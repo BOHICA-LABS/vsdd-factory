@@ -26,6 +26,32 @@ FRAME = Frame(
     module=sys.modules[__name__],
 )
 
+#: The sections of the project ingest's ``spec`` packet, in the design's
+#: order (rewrite/spec/workflows/ingest.md, "Produces"; ORCH-112, ruling 2):
+#: the report's parts first — the low-confidence areas and any critical
+#: security finding — then the recovered contract set, the measured
+#: baseline's parts, the toolchain lines the approval will write, and the
+#: review line last. Each pair's second half is the line the section prints
+#: when neither its field nor its rows hold data, in the part's own words.
+PACKET_SECTIONS = (
+    ("confidence", "no low-confidence area and no critical security finding "
+                   "is named"),
+    ("contracts", "the recovered contract set is empty"),
+    ("baseline", "the measured baseline has no part on record"),
+    ("toolchain", "the recovered toolchain holds no command the "
+                  "configuration lacks"),
+    ("review", "- the tool has not recomputed this review"),
+)
+
+#: ORCH-181: above "## How to decide", the sentence under which the packet
+#: prints the recovered commands the person may set before the approval.
+PACKET_RECOVERY = ("Set these before you approve: the baseline is taken again "
+                   "at the next survey of a cycle.")
+
+#: ORCH-185: what an approval starts, after the choices and before the
+#: who-settles sentence.
+PACKET_AFTER = "After approve: start work with /vsdd-factory:feature <what you want>."
+
 
 def frame_config(ctx) -> dict:
     ref = _is_reference(ctx)

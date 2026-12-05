@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-packet-sections-r3-C1-1",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "problem": "Caused by ORCH-374's fix. The green minimum is judged by artifacts.check_text only when a root is given, and only check_paths gives one: the write rule (rules/artifacts.py calls A.check_text(rel, text, config=..., references=None, old_size=...) with no root) does not judge it, while the state flush does (state/commits.py:196, check_paths over the changed files, an error refusing the path). Measured in a scratch clone: in a greenfield project a toolchain file `[commands] test = \"uv run pytest\"` / `test_report = \"junit:build/junit.xml\"` passes the write check with no problem, vsdd validate answers toolchain_green_refused, and `vsdd survey spec` is refused: 'some changed files stay uncommitted; the files refused: .factory/specs/architecture/toolchain.toml', with no reason; the same with `[flags] detected = true` added. A file the architect's write was allowed to make stops the cycle at the next opening flush, and fails the checkpoint's flush, until a person edits it. green_minimum_refusal also reads the file on disk, not the text check_text is given, so a write-time call would judge the old file. On the path of ordinary use: a greenfield spec whose architect's file lacks [paths].tests after the loop's fix rounds.",
+    "proposed_resolution": "Judge the text in hand: green_minimum_refusal(project, text), with check_text passing its own text. Then either (a) the write rule passes the project root to check_text, so the architect is refused at the write as the ruling's 'the write' asks (rules/artifacts.py is the artifacts-rule package's file: the orchestrating session gives the hunk line), or (b) the minimum becomes a problem the flush does not refuse (reported by validate, status and S-VALID, not by commits.flush). Test: a greenfield commands-only file refused at the write through the real hook rule (the arrangement of tests/hooks/test_artifacts_rule_*.py), or, for (b), the survey's opening flush not refused by a file the write took; break row: the root dropped from the write's call, or the flush's exemption dropped.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-packet-sections-r3-C1-2",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_packet_sections_units.py",
+    "problem": "Caused by this round's rewrites: two assertions were narrowed, and the account does not say so (the notes' rule 4). (1) test_the_feature_spec_packet_names_the_change_analysis held the delta's ids line with its cut, '- the analysis names: <eight ids> (2 more)'; now it holds only the prefix '- the analysis names: BC-1.01.001'. Confirmer's break, _delta_analysis printing every id uncut, leaves test_packet_sections_units.py, test_wf_feature_close.py and test_survey_build_*.py green (157 passed). (2) test_commands_unset_names_the_recovered_lines held the mixed fix (a placeholder for a key with no recovered line beside the run: lines of the recovered ones); with toolchain-commands.toml now carrying the whole pair it holds run: lines alone, and no test holds the mixed form. Confirmer's break, the placeholders dropped whenever any line is recovered, leaves test_packet_sections_units.py, test_fix_upkeep_riders.py and test_status_checks.py green. Not on the path of ordinary use.",
+    "proposed_resolution": "(1) In the real-path test, store a delta naming ten contracts (two changed, eight added) and assert the whole ids line with '(2 more)'; break row: the cut dropped from surveys/packet.py::_delta_analysis. (2) Add a test whose recovered file holds lint and format_check but neither test nor test_report, asserting the whole fix 'add test = <the project's test command> and test_report = <the project's test_report command> under [commands] in .factory/factory.toml; run: vsdd config set commands.lint ...; a gate with no command still never reads as a pass'; break row: placeholders dropped when a line is recovered.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r3-C1-3",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_spec.py; next/tests/unit/test_catalogue_validate.py; next/tests/unit/test_cycles_toolchain.py; next/tests/unit/test_status_report.py; next/tests/unit/test_survey_plan_fixture.py; next/tests/unit/test_survey_plan_settle.py",
+    "problem": "Six files outside the unit's lines in rewrite/plans/widen/wave-3/paths.txt changed. Each change brings a fixture input to the round's new validity, and no assertion changed: test_stage_done_reading gains a toolchain file and a coverage row; the toolchain sample of test_catalogue_validate.py, _TOOLCHAIN of test_cycles_toolchain.py, two files of test_status_report.py, and the TOOLCHAIN of test_survey_plan_fixture.py and test_survey_plan_settle.py gain test_report in the junit: form or a [paths].tests glob. The notes said that a file outside the lines which an entry needs is named and left alone, and the account says 'four' of them. A changed line there stops the join of any unit that holds the file.",
+    "proposed_resolution": "The orchestrating session rules on the six files: either fix-packet-sections gets hunk lines for the ones that must change, or the next fixer reverts the ones that ORCH-450's scoping makes unneeded (the pair asked only in the greenfield case) and names those that remain, with the reason for each.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

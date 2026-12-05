@@ -72,5 +72,8 @@ opened_when = "A unit cannot continue for one of four reasons, which the packet 
 approved = ["retry", "open-spike name=<name> (for spike_limit)", "skip (for an optional environment check)"]
 revise = ["direct -- <guidance>"]
 rejected = ["descope"]
-note = "retry (also \"I have supplied it\" for environment). open-spike writes a spike request ([[artifact:change-request]]); the unit waits until that spike is closed"
+note = """retry runs the blocked step once more with your note as guidance and keeps every stage that is done; the note is the next run's config.guidance. \
+open-spike writes a spike request ([[artifact:change-request]]); the unit waits until that spike is closed. \
+skip leaves the blocked step out and goes on, listed only for a step the script may leave out and refused with the packet's own words otherwise. \
+direct writes the frame again from its first stage with your note in every task. descope takes the unit out of the cycle"""
 

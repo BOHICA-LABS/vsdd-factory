@@ -200,7 +200,13 @@ def project(tmp_path, *, flags: bool = True, product_files: bool = True) -> Path
         proposal(root)
         decision_record(root)
     else:
-        spec_file(root, TOOLCHAIN_REL, '[toolchain]\nnote = "no flag proposal yet"\n')
+        # ORCH-484 (a): the file the unit's checks take — the empty
+        # repository's three, and no [flags] proposal in it. The world's
+        # factory.toml already holds a test command, so the minimum is not
+        # asked; the shape check takes the file as it stands.
+        spec_file(root, TOOLCHAIN_REL,
+                  '[commands]\ntest = "pytest"\ntest_report = "junit:report.xml"\n'
+                  '\n[paths]\ntests = ["tests/**"]\n')
     if product_files and flags:
         product(root, {
             "src/flags/api.py": 'def flag(key, default=None):\n    '

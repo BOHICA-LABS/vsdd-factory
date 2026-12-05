@@ -125,8 +125,8 @@
   {
     "id": "su-up-baseline-row-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
-    "old": "    return [\n        f\"- {_clip_bytes(_scrub(f'{part.name}: {part.mode}', project))}\"\n        for part in record.parts.values()\n    ]",
-    "new": "    return []",
+    "old": "    lines: list[str] = []\n    for part in record.parts.values():",
+    "new": "    lines: list[str] = []\n    for part in []:",
     "tests": [
       "tests/unit/test_survey_upkeep_stages.py::test_ingest_packet_through_the_real_checkpoint",
       "tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines"

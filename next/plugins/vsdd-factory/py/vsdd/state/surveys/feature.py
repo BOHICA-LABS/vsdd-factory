@@ -24,6 +24,18 @@ FRAME = Frame(
     module=sys.modules[__name__],
 )
 
+#: The sections the close's packet holds (ORCH-112), each with the line it
+#: prints when the close fills nothing for it: the run's feasibility issues
+#: and recommendations, the cycle's stored change analysis (P3SEAM-01), and
+#: the review verdict.
+PACKET_SECTIONS = (
+    ("issues", "the run raised no feasibility issue"),
+    ("recommended", "the run gave no recommendation"),
+    ("delta", "no change analysis is stored in the cycle's feature closure: "
+              "a trivial or bug-fix route closes with no spec decision"),
+    ("review", "no open finding stands against the feature"),
+)
+
 
 def precondition_rows(ctx) -> tuple[str, ...]:
     """With ``amend`` — or an active amendment request in the open cycle,
@@ -565,8 +577,16 @@ def _frame_baseline(ctx, cycle: dict) -> str:
     """The baseline the survey measures against: the cycle's stored one
     when the survey's cycle is open — what the cycle's delta runs compare
     against — else the standing reading (ORCH-198)."""
+    return cycle_baseline(ctx.root, cycle)
+
+
+def cycle_baseline(root, cycle: dict) -> str:
+    """The one reading of a cycle's baseline (ORCH-483): the cycle's stored
+    one when the record holds it, else the standing reading
+    (:func:`baseline_of`). The feature frame's rows and the toolchain's
+    scoping share it — never a second spelling."""
     stored = str(cycle.get("baseline", "") or "")
-    return stored if stored else baseline_of(ctx.root)
+    return stored if stored else baseline_of(root)
 
 
 def close_rule(ctx) -> bool:

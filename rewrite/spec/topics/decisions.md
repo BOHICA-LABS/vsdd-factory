@@ -21,6 +21,12 @@ grammar accepts every documented choice.
 
 `approve` maps to the status `approved`, `revise` and `hold` to `revise`, `drop`, `reject` and `descope` to
 `rejected`. Which choices each of the nine kinds accepts is [[table:decision-kinds]], one row per kind.
+A packet lists a choice only with the one line of what the choice does to the run — the line lives beside
+the verb in the choice table `py/vsdd/state/decisions.py`, which [[table:decision-kinds]]'s note repeats —
+and only when its reasons admit the decision's own; `skip` of a
+`blocked` decision is listed only where the step is one the script may leave out, and refused with the
+packet's own words otherwise. Every decision packet ends with "A person settles this: type
+`/vsdd-factory:decide <id> <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal."
 
 ## Qualified identifiers
 

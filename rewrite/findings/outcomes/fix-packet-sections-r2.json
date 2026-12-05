@@ -1,0 +1,86 @@
+[
+  {
+    "id": "ORCH-285",
+    "outcome": "fixed",
+    "what_was_done": "One cut rule for _clip, _clip_bytes and _cut_word in state/packets.py: the cut falls back to the last space only when that space lies inside the last 80 characters before the cap (_WORD_WINDOW, measured in bytes of the encoded cut for _clip_bytes); a word longer than the window is cut at the cap itself, so a long name keeps its first 1,200 characters and prose loses at most one word. test_render_clips_a_single_fat_line got its base assertion back ('F-1 [high]' and 'yy' in the packet, the line ending ' ...'), per the ruling that a fat word keeps its start and the confirmer's 'no yy' is not followed. New tests: prose cut at a word inside the window; a fat word and a 900-character one-word reason cut at the cap; the reopen budget file passes untouched. The spec page names no cut, so no sentence changed there.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_clip, _cut_word, _cut, _clip_bytes); next/tests/unit/test_packets.py (test_render_clips_a_single_fat_line, test_clip_cuts_prose_at_a_word_inside_the_window, test_clip_cuts_a_fat_word_at_the_cap)",
+    "test": "tests/unit/test_reopen_packet_budget.py::test_long_name_is_clipped_by_the_fit"
+  },
+  {
+    "id": "fix-packet-sections-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "With ORCH-285, one rule for both: _clip_bytes drops back to the last space of the byte cut when the cut ends inside a word (the whole cut when it holds no space), inside the 80-byte window, then appends the named cut. A multi-word line and a multi-byte line over _LINE_BYTES each end with a whole word followed by ' ...'. The guard stays for the callers that pass the real cap (_summary_line, _scrubbed_summary). Break row ps-byte-cut-returns-whole added to next/tests/unit/packet_sections_breaks.json.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_clip_bytes); next/tests/unit/test_packets.py::test_clip_bytes_ends_with_a_whole_word; next/tests/unit/packet_sections_breaks.json (ps-byte-cut-returns-whole)",
+    "test": "tests/unit/test_packets.py::test_clip_bytes_ends_with_a_whole_word"
+  },
+  {
+    "id": "fix-packet-sections-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) The always-true assertion at test_packets.py::test_render_clips_a_single_fat_line replaced by the base's assertion ('F-1 [high]' in packet and 'yy' in packet, the evidence line ending ' ...') as ORCH-285 rules — a fat word keeps its start, so 'yy' is in the packet; the confirmer's 'no yy' is not followed. (2) survey_upkeep_breaks.json restored to the base's serialization byte for byte (json indent 2 with the final newline; verified equal to git show dc007c023's rendering) with only the row su-up-baseline-row-drowned changed — that one row's old/new texts stay on the current row_ingest_packet code. (3) The four calls of test_survey_upkeep_stages.py that the first round's second pass changed to frame=ingest_frame are named here: test_ingest_packet_lines (two open_unit_decision calls, at the 'from vsdd.state.surveys import ingest' addition and at detail={'summary': 'the inline form'}) and test_ingest_packet_says_when_records_are_absent (two calls, the same shapes); they are also named in an addendum entry of rewrite/findings/outcomes/fix-packet-sections.json.",
+    "where": "next/tests/unit/test_packets.py; next/tests/unit/survey_upkeep_breaks.json; next/tests/unit/test_survey_upkeep_stages.py (named, unchanged this round); rewrite/findings/outcomes/fix-packet-sections.json (addendum)",
+    "test": "tests/unit/test_packets.py::test_render_clips_a_single_fat_line"
+  },
+  {
+    "id": "ORCH-284",
+    "outcome": "fixed",
+    "what_was_done": "In surveys/packet.py alone: a row is another unit's wiring and the frame's declaration says only which sections print their own lines. (1) A close's packet asks, after its declared sections and before the review section where the frame declares one, the rows of every section of DEFAULT_SECTIONS the frame does not declare, in the nine's order (new _asked_rows; a row is asked once, what it returns is printed bare — no heading, no absent-data line, nothing when a row returns nothing). (2) A blocked decision's packet asks the rows of every section the same way after the step, the reason and the kind — the Adoption line of a blocked story comes back. (3) The new lint tests/lint/test_packet_sections_rows.py walks every Row('packet', <section>, ...) of the surveys package as source and fails when the section is neither in DEFAULT_SECTIONS nor in some frame's PACKET_SECTIONS, holding its walk by name. Tests through the real builder: the blocked packet carries 'Adoption: story S-9.01: ...' once, and a row the test registers after 'toolchain' prints in a feature frame's spec packet before the review section, with no 'returned no' placeholder for the undeclared section. Said in rewrite/spec/topics/human-stops.md at the blocked packet and its rows. The table of breaks holds the entry's two breaks: ps-blocked-packet-asks-no-row and ps-undeclared-rows-not-asked. The blocked-rows test forces the one lazy row load (surveys.tables()) before it appends its probe row: the load refills _ROWS, so a probe appended before it is wiped and the test failed when it ran alone (caught by the breaks tool's control).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_section_lines, _asked_rows, open_unit_decision's blocked branch, module docstring); next/tests/lint/test_packet_sections_rows.py; next/tests/unit/test_packet_sections_units.py (test_the_blocked_packet_asks_the_packet_rows, test_a_row_after_an_undeclared_section_is_still_asked); rewrite/spec/topics/human-stops.md; next/tests/unit/packet_sections_breaks.json (ps-blocked-packet-asks-no-row, ps-undeclared-rows-not-asked)",
+    "test": "next/tests/unit/test_packet_sections_units.py::test_the_blocked_packet_asks_the_packet_rows and next/tests/lint/test_packet_sections_rows.py::test_every_packet_row_names_a_known_section"
+  },
+  {
+    "id": "P3SEAM-01",
+    "outcome": "fixed",
+    "what_was_done": "The feature frame's PACKET_SECTIONS declares a new section ('delta', absent line 'no change analysis is stored in the cycle's feature closure: a trivial or bug-fix route closes with no spec decision'), and surveys/packet.py fills it, where the close detail carries none, from the one reader that exists, gates/planlib.py::stored_delta: the route, the specification files the analysis names (the contract ids of contracts_changed and contracts_added, cut as the contract ids are cut, eight and '(N more)', the constant imported from row_ingest_packet), and its one-line why, scrubbed and cut at a word as the packet's other lines are. No second reader, no second path; the section prints for the feature frame's spec close alone. Tests through open_unit_decision with the feature frame: the section holds the three facts, and a cycle with no stored analysis prints the declared line. One sentence in rewrite/spec/topics/human-stops.md at the feature cycle's spec decision. A row of the table holds the entry's break: ps-delta-section-dropped, the section dropped from the declaration.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (PACKET_SECTIONS); next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_delta_analysis and the delta filler in _section_lines); next/tests/unit/test_packet_sections_units.py (test_the_feature_spec_packet_names_the_change_analysis, test_a_feature_cycle_with_no_stored_analysis_prints_the_declared_line); rewrite/spec/topics/human-stops.md; next/tests/unit/packet_sections_breaks.json (ps-delta-section-dropped)",
+    "test": "next/tests/unit/test_packet_sections_units.py::test_the_feature_spec_packet_names_the_change_analysis"
+  },
+  {
+    "id": "ORCH-166",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, moved to where the product line lives: test_the_blocked_step_is_the_step_the_assessor_chose and test_the_blocked_step_of_a_spike_limit_carries_the_method now run through the spec frame's real checkpoint (vsdd survey spec, the blocked and needs_spike records stored on the run, vsdd checkpoint spec --run, the packet file cycles/<cycle>/decisions/blocked.spec.md read back — the arrangement of test_t20_blocked_kinds_and_stuck_count) and assert '- the blocked step is contracts (method gather-contracts)', the whole reason, '- the kind is environment' and, for needs_spike, '- the blocked step is port-assessment (method assess-port)' and '- the kind is spike_limit'. The former story-checkpoint arrangement (_story_blocked) drove state/packets.py::render, which holds no method line, and was red whatever the code does. Break: _detail_step answering '' fails both (row ps-detail-step-answers-none).",
+    "where": "next/tests/unit/test_packet_sections_units.py (_spec_blocked, test_the_blocked_step_is_the_step_the_assessor_chose, test_the_blocked_step_of_a_spike_limit_carries_the_method); next/tests/unit/packet_sections_breaks.json (ps-detail-step-answers-none)",
+    "test": "next/tests/unit/test_packet_sections_units.py::test_the_blocked_step_is_the_step_the_assessor_chose"
+  },
+  {
+    "id": "ORCH-199",
+    "outcome": "fixed",
+    "what_was_done": "(a) test_status_names_the_refused_toolchain_path_once compares argv[3].split('.', 1)[1] with the keys of the recovered values and asserts each command's argv[4]; the exact path text asserts stand. The test now passes and fails on both breaks (the .factory prefix put back — its own break row ps-toolchain-prefix-twice — and the remedy parted by a space, which shlex's key assertion catches). (b) The new node file next/tests/workflows/packet_sections_notes.test.mjs holds the config.notes relay, one test per workflow: ingest ends at the tier check, feature at the no-request stop, spec at a blocked first intake step — each just after its relay line — and each run's result notes carries the stubbed survey's config.notes line. Measured: removing the relay line from ingest.js, from feature.js and from spec.js fails exactly that file's own test and none other, and the workflow files stand as the round found them (no line of the three was changed). The remedy parted by a space is held by the table row ps-remedy-parted-by-a-space.",
+    "where": "next/tests/unit/test_packet_sections_units.py::test_status_names_the_refused_toolchain_path_once; next/tests/workflows/packet_sections_notes.test.mjs; next/tests/unit/packet_sections_breaks.json (ps-toolchain-prefix-twice); next/tests/unit/packet_sections_breaks.json (ps-remedy-parted-by-a-space)",
+    "test": "next/tests/workflows/packet_sections_notes.test.mjs (one test per workflow; each fails on its file's removed relay line)"
+  },
+  {
+    "id": "fix-packet-sections-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Both true-in-the-product lines are now held by tests: test_the_spec_frame_names_the_planned_toolchain_line asserts the spec frame's declared line word for word where the close detail carries no toolchain data, and test_the_ingest_packet_names_the_refused_toolchain asserts, over fixtures/packet_sections/toolchain-recovered.toml through the ingest frame, the line '- the recovered toolchain would be refused at its application: [paths].junit_report is not a key' and the absence of 'holds no command the configuration lacks'. Breaks: the old spec line put back fails the first; the refused branch of recovered_toolchain made false fails the second. The refused-file line is said in rewrite/spec/workflows/ingest.md where the toolchain lines are described. The table holds the entry's breaks: ps-spec-toolchain-line-old-words (the old spec line put back) and ps-refused-branch-must-be-dead (the refused branch made false).",
+    "where": "next/tests/unit/test_packet_sections_units.py (test_the_spec_frame_names_the_planned_toolchain_line, test_the_ingest_packet_names_the_refused_toolchain); rewrite/spec/workflows/ingest.md; next/tests/unit/packet_sections_breaks.json (ps-spec-toolchain-line-old-words, ps-refused-branch-must-be-dead)",
+    "test": "next/tests/unit/test_packet_sections_units.py::test_the_ingest_packet_names_the_refused_toolchain"
+  },
+  {
+    "id": "ORCH-181",
+    "outcome": "fixed",
+    "what_was_done": "In the real-checkpoint ingest packet test (test_ingest_packet_through_the_real_checkpoint_holds_the_order): every packet line that starts 'vsdd config set commands.' is shlex.split and argv[4] equals the recovered value of that key (the fixture's junit_runner, lint_check and format_check commands), and at least one such line is seen. A second wrapping put into _recovery_block (each line printed as \"'<cmd>'\") would make shlex.split answer a different argv and the assertion fail. Break row offered to the confirmer's list; the table holds ps-retry-guidance-ignores-revise and ps-toolchain-prefix-twice as this round's adjacent guards. The table row ps-recovery-lines-double-wrapped holds the entry's break (a second wrapping in _recovery_block).",
+    "where": "next/tests/unit/test_packet_sections_units.py::test_ingest_packet_through_the_real_checkpoint_holds_the_order; next/tests/unit/packet_sections_breaks.json (ps-recovery-lines-double-wrapped)",
+    "test": "next/tests/unit/test_packet_sections_units.py::test_ingest_packet_through_the_real_checkpoint_holds_the_order"
+  },
+  {
+    "id": "fix-packet-sections-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The tie sentence in test_commands_check_ties_to_route_row_13 now reads 'the tie: route row 13 answers only when commands_unset does, for the gate keys test and test_report', and the case is added: a recovered lint line (the toolchain file holding [commands] lint) with test and test_report set — commands_unset names lint and route row 13 is silent. To make the arrangement honest the set-keys leg now edits the [commands] keys in the table the configuration already holds (the old raw append declared [commands] twice, which vsdd.config refuses, so the leg had been green through the load fault) and the approval is renewed after each change to the specification set, since a stale approval silences commands_problem.",
+    "where": "next/tests/unit/test_status_checks.py::test_commands_check_ties_to_route_row_13",
+    "test": "next/tests/unit/test_status_checks.py::test_commands_check_ties_to_route_row_13"
+  },
+  {
+    "id": "fix-packet-sections-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The F841 of the round's own test file is gone: test_the_contract_line_cuts_the_ids_at_eight calls _run(root) for its live ingest run without assigning the unused run_id name.",
+    "where": "next/tests/unit/test_packet_sections_units.py::test_the_contract_line_cuts_the_ids_at_eight",
+    "test": "next/tests/unit/test_packet_sections_units.py::test_the_contract_line_cuts_the_ids_at_eight (ruff clean: uv run --no-sync python -B -m ruff check --no-cache over the changed files)"
+  },
+  {
+    "id": "fix-packet-sections-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The table of breaks rewritten on the lines as they stand: ps-recovery-block-dropped looks for the import 'from ..toolchain import command_lines, recovered_commands' before 'answer = recovered_commands(root)', and ps-blocked-body-back-to-the-step-line-only for 'step = _blocked_step(root, run, detail_text)'. Six rows added: the baseline-record read put back in recovered_contracts (ps-baseline-record-read-back); _detail_step answering '' with the moved blocked-step tests (ps-detail-step-answers-none); the revise_records loop of done.retry_guidance removed (ps-retry-guidance-ignores-revise); the .factory/ prefix put back in toolchain_problem (ps-toolchain-prefix-twice); this round's two cut-rule guards (ps-fat-word-cut-back-to-the-last-space with fix-reopen-packet's test, ps-byte-cut-returns-whole). The table then grew by the seven rows the entries ORCH-284, P3SEAM-01, ORCH-199, ORCH-181 and fix-packet-sections-C1-1 demand (ps-blocked-packet-asks-no-row, ps-undeclared-rows-not-asked, ps-delta-section-dropped, ps-remedy-parted-by-a-space, ps-recovery-lines-double-wrapped, ps-spec-toolchain-line-old-words, ps-refused-branch-must-be-dead): 25 rows, every old text standing exactly once in its file; the table ends cannot_apply 0. Measured with the tool on 2026-12-04: packet_sections 25 breaks, 25 held, cannot_apply 0, exit 0; survey_upkeep 41 breaks, 41 held, cannot_apply 0, exit 0.",
+    "where": "next/tests/unit/packet_sections_breaks.json (25 rows)",
+    "test": "python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py fix-packet-sections next/tests/unit/packet_sections_breaks.json --timeout 1800"
+  }
+]

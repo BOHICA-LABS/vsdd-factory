@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-packet-sections-r4-C1-1",
+    "origin": "fix-packet-sections-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_green_scoping",
+    "problem": "Caused by the ORCH-483 fix. The arm `if (requests_list(project, kind=name, status=\"queued\") or requests_list(project, kind=name, status=\"active\")): return False` for name in (\"import\", \"ingest\") can never match. A request record's kind is only \"amendment\", \"spike\" or \"change\" (state/requests.py line 272; the change-request kind's row in policy/artifacts.toml). No ingest or import request exists. The docstring still says that an ingest is in progress when 'its request is queued or active'. Measured: with the arm replaced by `if False: return False`, test_packet_sections_units.py and test_fix_feature_baseline_resurvey.py stay green (72 passed). What really says that an ingest is in progress is the standing closure. The real `vsdd survey ingest` writes it at its first survey (state open, the baseline summary in it), and with it the scoping goes from True to False, measured. Not on the path of ordinary use: dead code and a docstring that misleads.",
+    "proposed_resolution": "Remove the requests_list arm and its import from _green_scoping. The docstring then says that a standing ingest or import is in progress while its standing closure (written at the ingest's first survey) stands and is not closed. No new test: the closure arm's test test_an_ingest_in_progress_is_not_asked_the_minimum and the row ps-scoping-standing-in-progress stand.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r4-C1-2",
+    "origin": "fix-packet-sections-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_unset_lines (the ORCH-440 branch `elif key == \"source\" and held == [\"**\"]:`)",
+    "problem": "Caused by the ORCH-440 fix. A toolchain file whose own [paths].source is the catch-all [\"**\"] is planned over init's [\"**\"] on every plan, so the plan never reads current. Measured in a scratch clone: the real init (source = [\"**\"]), a toolchain file with the three keys and source = [\"**\"], open_cycle, approve_spec, then the real `vsdd survey plan --json`. factory.toml keeps source = [\"**\"], and toolchain_plan answers pending afterwards with the line ('paths', 'source', ['**'], 'replaces the catch-all init wrote'). The same file with source = [\"tally/**\"] reads current after the application. Every later survey's toolchain_apply writes the same bytes again and answers applied. Every later spec close plans '[paths] source = [\\'**\\'] (replaces the catch-all init wrote)', which replaces nothing. Not on the path of ordinary use: the method and the skeleton ask the architect to name the product's own folders.",
+    "proposed_resolution": "In _unset_lines plan the catch-all's replacement only when the toolchain's value is not the catch-all itself: `elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:`. Test in test_packet_sections_units.py::test_the_catch_all_source_is_replaced_in_place, or one beside it: the same world with source = [\"**\"] in the toolchain file; the plan holds no source line, and after the application toolchain_plan reads current. Break row: the value check dropped; the new test is red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r4-C1-3",
+    "origin": "fix-packet-sections-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/toolchain.md line 21 to 22; rewrite/spec/commands/validate.md line 32; rewrite/spec/commands/status.md line 80; next/plugins/vsdd-factory/methods/architecture.md step 6",
+    "problem": "Caused by the ORCH-483 fix. The minimum's scope is still written as 'no baseline (stands) and no test command in factory.toml'. Since this round, _green_scoping also leaves out a standing ingest or import in progress: its standing closure stands and is not closed, so no baseline stands yet and the minimum is still not asked. It also leaves out an open cycle whose record stores a baseline. No page that states the scope says either. The spec file that owns the fact is artifacts/toolchain.md. Not on the path of ordinary use.",
+    "proposed_resolution": "One clause in rewrite/spec/artifacts/toolchain.md where it states the scope: the minimum is not asked during an ingest or import that has not closed, nor in an open cycle whose record stores a baseline. validate.md, status.md and the method's step 6 say the same in their scope clause or point to the artifact page. spec_lint stays at 0.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r4-C1-4",
+    "origin": "fix-packet-sections-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/survey_upkeep_breaks.json row su-hf-project-lock-scope; next/tests/unit/test_survey_upkeep_hotfix.py::test_open_beside_a_live_product_run (survey-upkeep's, landed; wave-3 paths.txt line 1119)",
+    "problem": "NOT THIS UNIT'S. The row su-hf-project-lock-scope (steps.py's hotfix lock scope: `if not kind and str(ctx.cycle or \"\").startswith(\"hotfix-\"):` -> `if False and ...`) is not held: its named test passes on the break. Measured twice: through run_breaks.py on this unit's tree (40 of 41 rows held, this one not), and by hand on a clone of 9ed315b3 without the unit (the row's old text stands once, the test is green on the break: 1 passed). The unit does not change that function, so the gap stands below it.",
+    "proposed_resolution": "survey-upkeep's package: the test test_open_beside_a_live_product_run is made to hold a reserved hotfix id against the project's lock scope beside a live product run (the opening refused when the hotfix reads the project's scope). Or the row names a test that does. run_breaks.py --only su-hf-project-lock-scope must answer held.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -1,4 +1,40 @@
-# toolchain: comments name the tables this file holds.
-# [commands]
+# toolchain: comments name the tables and the loader's keys; nothing else
+# may stand in the file: the apply refuses it whole (D9); the shapes, the
+# forms and the examples are methods/architecture.md's to say.
+# An empty repository's file states test and test_report (junit:<path>), the
+# pair together or not at all, [paths].tests, and the product's own folders
+# under [paths].source (source = ["tally/**"]) beside the classes that hold
+# what lies outside them (repo_config, manifests, docs). Init's catch-all
+# source = ["**"] counts as unset: the apply replaces it in place (D9).
+# [commands] — the loader's keys, a *_report value junit:<path> or sarif:<path>
+# build
+# test
 # test_report
-# [paths]
+# lint
+# format_check
+# run
+# ui_check
+# docs_check
+# mutation
+# scan
+# audit
+# bench
+# proofs
+# fidelity
+# fuzz
+# coverage
+# integration
+# lint_report
+# format_report
+# scan_report
+# [paths] — the loader's classes, each a list
+# tests
+# harness
+# ci
+# repo_config
+# manifests
+# docs
+# source
+# [flags] — the flag settings and the proposal, which the apply leaves to the
+# flags' own application; after an ingest the file always carries [flags] with
+# detected = true or detected = false, from the per-module analyses (with detected = true, enabled beside it)

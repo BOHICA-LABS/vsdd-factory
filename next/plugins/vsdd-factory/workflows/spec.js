@@ -4695,7 +4695,7 @@ const a = parseArgs(args, 'guidance', ['sources', 'variant', 'only', 'repo'])
 // One literal builds the result on every path (workflows/spec.md 3.2); R2 adds next alone.
 const out = {
   workflow: 'spec', subject: '', status: '', summary: '', verdicts: [],
-  counts: { agents: RUN.agents, spikes: RUN.spikes },
+  counts: { agents: RUN.agents, spikes: RUN.spikes }, notes: [],
 }
 const COUNTS = () => ({ agents: RUN.agents, spikes: RUN.spikes })
 
@@ -4835,6 +4835,7 @@ try {
   applyLimits(s.limits) // an unknown key fails the run through the close (R3)
 
   const config = s.config || {}
+  out.notes = Array.isArray(config.notes) ? config.notes : [] // ORCH-199: the survey's config.notes reaches the run's result
   const frame = config.frame && typeof config.frame === 'object' ? config.frame : null
   const revise = config.revise && typeof config.revise === 'object' ? config.revise : {}
   const guidanceText = typeof config.guidance === 'string' ? config.guidance : ''

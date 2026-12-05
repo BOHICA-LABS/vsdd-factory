@@ -782,7 +782,8 @@ def test_the_push_line_through_a_real_checkpoint(tmp_path, monkeypatch):
     root = spp.make(tmp_path)
     (root / ".factory" / "specs" / "architecture").mkdir(parents=True, exist_ok=True)
     (root / ".factory" / "specs" / "architecture" / "toolchain.toml").write_text(
-        '[commands]\ntest = "python -m pytest -q"\ntest_report = "report.xml"\n',
+        '[commands]\ntest = "python -m pytest -q"\n'
+        'test_report = "junit:report.xml"\n',
         encoding="utf-8",
     )
     approve_spec(root, CYCLE)
@@ -841,7 +842,8 @@ def test_push_row_survives_a_busy_store_through_a_real_checkpoint(tmp_path, monk
     root = spp.make(tmp_path)
     (root / ".factory" / "specs" / "architecture").mkdir(parents=True, exist_ok=True)
     (root / ".factory" / "specs" / "architecture" / "toolchain.toml").write_text(
-        '[commands]\ntest = "python -m pytest -q"\ntest_report = "report.xml"\n',
+        '[commands]\ntest = "python -m pytest -q"\n'
+        'test_report = "junit:report.xml"\n',
         encoding="utf-8",
     )
     approve_spec(root, CYCLE)

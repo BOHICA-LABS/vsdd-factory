@@ -20,6 +20,14 @@ FRAME = Frame(
     module=sys.modules[__name__],
 )
 
+#: The sections the close's packet holds (ORCH-112), with the line an empty
+#: estimate prints: the estimate of the measured plan gate, and the review
+#: line.
+PACKET_SECTIONS = (
+    ("estimate", "the plan gate measured no estimate"),
+    "review",
+)
+
 
 def plan_scope(root, cycle: str) -> str:
     """``delta`` with a baseline or a plan closed before, else ``full``

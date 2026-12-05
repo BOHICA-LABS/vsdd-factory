@@ -1,0 +1,6 @@
+# A recovered toolchain whose file holds neither key of the pair: the
+# [commands] lines it does hold are recovered, and the keys it lacks keep
+# the placeholder's words beside them (r3-C1-2, the mixed fix).
+[commands]
+lint = "uv run --no-project python tools/lint_check.py"
+format_check = "uv run --no-project python tools/format_check.py"

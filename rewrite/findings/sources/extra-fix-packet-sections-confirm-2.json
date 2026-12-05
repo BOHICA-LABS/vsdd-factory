@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-packet-sections-C2-1",
+  "origin": "fix-packet-sections, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_cut_word and its caller _clip_bytes)",
+  "problem": "CAUSED BY THE FIX. The guard this pass added to packets._cut_word ('if len(text) <= cap: return text') undoes the word cut of _clip_bytes, which calls _cut_word(cut, len(cut)) and relied on the cut always falling at the last space. Every packet row line over 1,200 bytes is now cut in the middle of a word again (ORCH-166's rule, built and confirmed in the first pass). Measured on the mark fix-packet-sections-2: packets._clip_bytes(('alpha beta gamma delta ' * 200).strip()) ends '... gamma delta alph …' (1,204 bytes); on bda04df8 it ended at a whole word. No test fails: the pytest line passes with it.",
+  "proposed_resolution": "Keep the guard for the callers that pass the real cap, and make _clip_bytes cut at a word itself: after the byte cut, when the cut ends inside a word (the next character of the text is not a space), drop back to the last space of the cut (the whole cut when it holds no space), then append ' …' — on bda04df8 the same two inputs gave '... gamma delta …' and 'F-1 [high] …'. Test in test_packets.py: a multi-word line over _LINE_BYTES clipped by _clip_bytes ends with a whole word followed by ' …', and a multi-byte line the same; break: the guard path (return the cut whole), which must fail it. Settle C1-2's assertion on the same text: 'F-1 [high]' kept, ' …' at the end, no 'yy'.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-packet-sections-C2-2",
+  "origin": "fix-packet-sections, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/packet_sections_breaks.json",
+  "problem": "CAUSED BY THE FIX. The round's breaks table no longer runs whole: rewrite/tools/run_breaks.py fix-packet-sections next/tests/unit/packet_sections_breaks.json --timeout 1800 ends {\"breaks\": 12, \"held\": 10, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 2} with exit 1, because this pass changed the lines two rows break: ps-recovery-block-dropped (old text '    from ..toolchain import recovered_commands\\n\\n    answer = recovered_commands(root)', now 'from ..toolchain import command_lines, recovered_commands') and ps-blocked-body-back-to-the-step-line-only (old text '    step = _blocked_step(root, run)', now '_blocked_step(root, run, detail_text)'). The table also holds no row for this pass's new guards (the contract ids, the step the assessor chose, direct's revise, the newer decision, the refused path).",
+  "proposed_resolution": "Rewrite the two rows' old and new texts on the lines as they stand (the recovery block's import line; the _blocked_step call), and add one row each for: recovered_contracts reading the baseline record again (test_ingest_packet_names_the_recovered_contract_ids), _detail_step answering '' (the moved blocked-step tests), the revise_records loop of done.retry_guidance removed (test_a_newer_settled_decision_ends_the_retry_note), the .factory/ prefix put back in toolchain_problem (test_status_names_the_refused_toolchain_path_once). The tool must end with cannot_apply 0 and every row held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-packet-sections-C2-3",
+  "origin": "fix-packet-sections, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_packet_sections_units.py::test_the_contract_line_cuts_the_ids_at_eight",
+  "problem": "CAUSED BY THE FIX. The default ruff rule set finds one new finding in the unit's new test file: tests/unit/test_packet_sections_units.py:375:5: F841 Local variable `run_id` is assigned to but never used (uv run --no-sync ruff check --no-cache over the unit's changed Python files; the three other findings, in artifacts.py and decisions.py, stand on the base too).",
+  "proposed_resolution": "Call _run(root) without the assignment: the call is needed (the live ingest run makes _closing_frame true), the name is not. ruff check --no-cache on the file then reports nothing new.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

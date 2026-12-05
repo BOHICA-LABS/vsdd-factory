@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-112",
+  "outcome": "not-fixed",
+  "what_was_done": "The sections, the order and the declared lines hold (the nine are gone from the ingest, spec, plan and feature packets; breaks held). Still wrong: (1) the recovered contract set is read from the ingest baseline record at the decide step, before the checkpoint's own row baseline_contracts (row_baseline.py, after closure) renews the record from the catalogue. Measured through the real survey ingest and checkpoint ingest with three recovered contracts BC-1..BC-3 on disk: the packet reads '- contracts: 0' and the record after the close holds BC-1, BC-2, BC-3. (2) No test holds the ids or the cut: removing the ids from the line (row_ingest_packet.recovered_contracts) fails no test; every order test matches only the prefix '- contracts:'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py (recovered_contracts)"
+ },
+ {
+  "id": "ORCH-181",
+  "outcome": "not-fixed",
+  "what_was_done": "The baseline modes, the not-measured words, the sentence and the one reader hold. Still wrong: (1) the packet's set lines are built by a second command_lines (row_ingest_packet.py:200), which wraps shlex.quote's output in double quotes: the real ingest packet prints vsdd config set commands.format_check \"'uv run --no-project python tools/format_check.py'\", so the shell hands over the value with its single quotes and the gate later runs one word (sh -c \"'echo measured'\" exits 127, not found). The quoting test tests toolchain.command_lines only; correcting the packet's quoting fails no test. (2) commands_unset's words changed where no line is recovered (ruled to stay as they are): 'add ... and ...' became 'test = <...>; test_report = <...> under [commands] ...', and with recovered lines the last set command runs on into 'under [commands] in .factory/factory.toml'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py (command_lines), next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_recovery_block), next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (commands_problem)"
+ },
+ {
+  "id": "ORCH-199",
+  "outcome": "not-fixed",
+  "what_was_done": "The one check (file_refusal) is read by the apply, the write rule, validate, status and the reader (breaks held). Still wrong: (1) the status problem toolchain_refused names '.factory/.factory/specs/architecture/toolchain.toml' in its text and fix (TOOLCHAIN_REL already begins with .factory/); the test asserts a substring and passes. (2) its hand remedy joins the vsdd config set commands with a space, so pasted as one line it is one vsdd call with the next commands as extra arguments. (3) the relay of config.notes into the result of ingest.js, feature.js and spec.js has no test: removing the three lines fails no node and no pytest test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (toolchain_problem); next/plugins/vsdd-factory/workflows/ingest.js, feature.js, spec.js (out.notes)"
+ },
+ {
+  "id": "ORCH-166",
+  "outcome": "not-fixed",
+  "what_was_done": "The environment packet through the real checkpoint holds the step, the method, the whole reason, the kind, one line a choice, no skip and the sentence; the refusal ends with the sentence. Still wrong: (1) the packet's step is a second reading (_blocked_step: the first final record whose status is blocked, whatever its kind) beside the one that opened the decision (unit_outcome.blocked_row: the first of a kind that opens one). Measured through the real checkpoint, a run with architecture blocked kind other and contracts blocked kind environment: headline 'contracts blocked', then '- the blocked step is architecture (method architecture)' with the architecture step's reason under 'the kind is environment'. (2) a spike_limit decision as the real checkpoint opens it (a needs_spike record) prints '- step port-assessment: a spike is owed' with no method; the round's spike test stores a blocked record of kind spike_limit, from which assess opens no decision. (3) open-spike is listed with no line of what it does, while human-stops.md says no choice is listed without its line and decisions.md says the table decision-kinds carries the line beside the verb (it is in decisions.py; the table holds a note). (4) no test holds the whole reason: cutting it at 160 characters fails no test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_blocked_step, _blocked_lines); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (the open-spike row); rewrite/spec/topics/human-stops.md, rewrite/spec/topics/decisions.md"
+ },
+ {
+  "id": "ORCH-206",
+  "outcome": "not-fixed",
+  "what_was_done": "The retry note rides as config.guidance with config.revise {} and the done stages kept, the caller's guidance wins, a later close ends it; skip is listed for no unmarked step and refused in the packet's words (breaks held). Still open: (1) no test holds direct's line against config.revise, which the ruling asks for. Measured today: direct gives config.revise {stage: review, note} and an empty done list, so the line is true but not held. (2) the second thing that ends the note, a newer settled decision, is not held: removing the revise_records loop in done.retry_guidance fails no test. (3) commands/survey.md, named in the entry, says nothing of where config.guidance comes from now or which wins.",
+  "where": "next/tests/unit/test_packet_sections_units.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (retry_guidance); rewrite/spec/commands/survey.md"
+ }
+]

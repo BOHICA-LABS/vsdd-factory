@@ -1,0 +1,14 @@
+[
+  {
+    "id": "P3SEAM-01",
+    "outcome": "not-fixed",
+    "what_was_done": "Two of the three facts hold: the route and the contract ids (eight and '(N more)') print from gates/planlib.py::stored_delta, the declared line prints for a cycle with no analysis, and both break rows hold. The third fact, 'its one-line why', does not exist in real use. surveys/packet.py::_delta_analysis reads delta.get('why'), but the stored analysis never holds that key. gates/feature_route.py::read_delta accepts exactly nine keys and refuses 'why' (measured: \"the change analysis does not have the nine keys; unknown: why\"). _store_delta adds only route, readiness, stories, run, digest and at. With a delta stored by the real _store_delta, the feature frame's spec packet has no '- why:' line (measured: WHY LINE PRESENT: False). test_the_feature_spec_packet_names_the_change_analysis passes only because it writes a made-up 'why' key into the closure by hand. It also calls open_unit_decision directly, where the proposed fix asked for the real feature checkpoint. The new sentence in rewrite/spec/topics/human-stops.md ('and its one-line why') says something the code cannot do.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_delta_analysis; next/tests/unit/test_packet_sections_units.py::test_the_feature_spec_packet_names_the_change_analysis; rewrite/spec/topics/human-stops.md"
+  },
+  {
+    "id": "fix-packet-sections-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Most of it holds. The two rows are rewritten and the four named guard rows are added. Measured: {\"breaks\": 25, \"held\": 25, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. One part is wrong. The account says the table holds the rows ORCH-199 demands, but ORCH-199's 'Break: the relay line removed, one per file' has no row. There is no runner 'node' row for the relay line of workflows/ingest.js, feature.js or spec.js, so the table cannot measure the new guard, next/tests/workflows/packet_sections_notes.test.mjs. I applied the three breaks by hand in a clone and each held: removing the line from ingest.js fails in::notes, from feature.js fails fe::notes, from spec.js fails sp::notes.",
+    "where": "next/tests/unit/packet_sections_breaks.json"
+  }
+]

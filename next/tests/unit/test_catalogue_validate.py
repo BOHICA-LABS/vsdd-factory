@@ -68,7 +68,9 @@ SAMPLES = {
     ),
     "toolchain": (
         ".factory/specs/architecture/toolchain.toml",
-        "[commands]\nbuild = \"make\"\ntest = \"make test\"\n[paths]\nsource = [\"src\"]\n",
+        "[commands]\nbuild = \"make\"\ntest = \"make test\"\n"
+        "test_report = \"junit:build/junit.xml\"\n"
+        "[paths]\ntests = [\"tests/**\"]\nsource = [\"src\"]\n",
     ),
     "assessment": (
         ".factory/specs/architecture/assessments/verification.md",

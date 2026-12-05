@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-packet-sections-r2-C1-1",
+    "origin": "fix-packet-sections-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::open_unit_decision (the blocked branch); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_packets.py::merge",
+    "problem": "Caused by this fix (ORCH-284 part 2). The blocked packet now asks the rows of every section, so survey-build's merge row (after 'assessment') runs for every blocked decision. That row prints '- the delivery said: <detail>' whenever the detail carries a 'detail' key, and every blocked row's detail does ('step <name>: <reason>'). So every blocked packet repeats the reason under a label that says a delivery spoke, even in a spec, ingest or plan run that has no delivery. Measured through the real spec checkpoint (the arrangement of _spec_blocked, one blocked record contracts/gather-contracts, kind environment): the packet reads '- the blocked step is contracts (method gather-contracts)', '- the step's whole reason: no credential for the vendor portal is set', '- the kind is environment', '- the delivery said: step contracts: no credential for the vendor portal is set'. The probe of the rows entry gives the same duplicate for blocked.S-9.01 ('- step implement: the port is taken' and '- the delivery said: step implement: the port is taken'). The base dc007c02 printed the same line among its eight placeholders, and the first round had removed it.",
+    "proposed_resolution": "In surveys/packet.py, the blocked branch of open_unit_decision gives _asked_rows a copy of the detail without its 'detail' key. _blocked_lines already prints that text once, as the step's whole reason or as the bare detail line. The conflict row reads only 'id', so the Adoption line stays. Test: in test_the_blocked_step_is_the_step_the_assessor_chose, assert 'the delivery said' not in packet and that the reason appears once. Break: the whole detail passed to _asked_rows again. If the orchestrating session prefers the row's own guard, the change goes into row_packets.merge (survey-build's file): answer nothing when the detail's text is a blocked step marker 'step <name>:'.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  }
+]

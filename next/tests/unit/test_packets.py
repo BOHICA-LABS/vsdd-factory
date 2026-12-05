@@ -171,13 +171,28 @@ def test_choices_follow_the_reason(tmp_path):
     assert f"vsdd decide blocked.{STORY} skip" not in stuck
 
     environment = packet_for("environment")
-    assert f"vsdd decide blocked.{STORY} skip" in environment
+    # ORCH-206: `skip` is listed only for a blocked step the script may
+    # leave out — the decision's own `skips` mark — and no step of the base
+    # is marked, so the packet lists it for no blocked decision and
+    # settle_decision refuses it with the packet's own words.
+    assert f"vsdd decide blocked.{STORY} skip" not in environment
 
     from vsdd.state.decisions import decision_open, settle_decision
     from vsdd.state.store import DecisionRefused
 
     decision_open(root, cycle=CYCLE, kind="blocked", subject=STORY,
                   reason="environment", packet=environment)
+    with pytest.raises(DecisionRefused):
+        settle_decision(root, f"blocked.{STORY}@{CYCLE}", "skip", [],
+                        "the clock drifted", "sess-packet")
+    marked = _row(kind="blocked", id=f"blocked.{STORY}", reason="environment",
+                  summary="the story cannot continue",
+                  detail="the cause: environment")
+    marked["skips"] = True
+    listed = render("blocked", STORY, marked, root=root)[1]
+    assert f"vsdd decide blocked.{STORY} skip" in listed
+    decision_open(root, cycle=CYCLE, kind="blocked", subject=STORY,
+                  reason="environment", packet=listed, skips=True)
     settled = settle_decision(root, f"blocked.{STORY}@{CYCLE}", "skip", [],
                               "the clock drifted", "sess-packet")
     assert settled["status"] == "approved"
@@ -203,13 +218,66 @@ def test_render_clips_a_single_fat_line(tmp_path, monkeypatch):
     })
     _summary, packet = render("finding", STORY, _row(), root=root)
     assert len(packet.encode("utf-8")) <= 11_000
+    # ORCH-285: the fat word keeps its start — the cut falls at the cap
+    # itself (a 40,000-character path is one word; the last space lies far
+    # outside the 80-character window), so the finding's mark and the path's
+    # start are both in the packet, the line ending with the named cut.
     assert "F-1 [high]" in packet and "yy" in packet
+    line = next(line for line in packet.splitlines() if line.startswith("- F-1 "))
+    assert line.endswith(" …"), line
 
     # The spec-gap fallback line (a step's reason) is clipped the same way.
     row = _row(kind="spec-gap", id=f"spec-gap.{STORY}", detail="z" * 40_000)
     _summary, packet = render("spec-gap", STORY, row, root=root)
     assert len(packet.encode("utf-8")) <= 11_000
     assert packet.count("z") < 40_000
+
+
+def test_clip_cuts_prose_at_a_word_inside_the_window():
+    """ORCH-285: prose — a line whose last space lies inside the last 80
+    characters before the cap — is cut at that word, never mid-word."""
+    from vsdd.state.packets import _clip
+
+    prose = "alpha beta gamma delta " * 200
+    cut = _clip(prose)
+    assert cut.endswith(" …")
+    assert cut[:-2].rstrip().split()[-1] in ("alpha", "beta", "gamma", "delta")
+
+
+def test_clip_cuts_a_fat_word_at_the_cap():
+    """ORCH-285: a word longer than any sentence has no word boundary worth
+    keeping — the mark alone is not the answer (the word cut of ORCH-166
+    dropped everything after the last space): the cut falls at the cap, the
+    name keeps its first 1,200 characters."""
+    from vsdd.state.packets import _LINE_CAP, _clip, _cut_word
+
+    fat = "- product/" + "a" * 1300 + "/BC-000.md"
+    assert _clip(fat) == fat[:_LINE_CAP] + " …"
+    assert _cut_word("y" * 900, 600) == "y" * 600
+
+
+def test_clip_bytes_ends_with_a_whole_word():
+    """fix-packet-sections-C2-1: the byte cut falls back to the last space of
+    the cut when the cut ends inside a word, so a multi-word and a
+    multi-byte line over the cap each end with a whole word and the named
+    cut — never a mid-word fragment."""
+    from vsdd.state.packets import _LINE_BYTES, _clip_bytes
+
+    prose = ("alpha beta gamma delta " * 200).strip()
+    assert _bytes(prose) > _LINE_BYTES
+    cut = _clip_bytes(prose)
+    assert cut.endswith(" …")
+    assert cut[:-2].rstrip().split()[-1] in ("alpha", "beta", "gamma", "delta"), cut
+
+    accented = "ó " * 800  # two bytes a character plus the space
+    assert _bytes(accented) > _LINE_BYTES
+    cut = _clip_bytes(accented)
+    assert cut.endswith(" …")
+    assert cut[-3] == "ó", cut  # the last word stands whole
+
+
+def _bytes(text: str) -> int:
+    return len(text.encode("utf-8"))
 
 
 def test_fit_drops_lines_when_five_clipped_cross_the_budget(tmp_path, monkeypatch):

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-484",
+    "outcome": "fixed",
+    "what_was_done": "The two unreached branches of the ruling's one function now have guarding tests and the artifact page carries the way-(A) clause. (1) test_tables_with_no_key_are_the_absent_case: an empty repository whose toolchain file is `[commands]\\n[paths]\\n` — green_minimum_refusal answers '', the real `vsdd validate --json` (caller key on the call) answers ok true with no toolchain_green_refused, and green_minimum_absent_refusal names 'states no command and no path'. Break row ps-green-silent-tables-no-key (the tables' `and section` dropped): held, red alone. (2) test_a_repo_only_file_is_judged_whole: a file whose only key stands under `[[repo]]` (`[repo.paths] tests`) is judged whole — green_minimum_refusal answers the minimum's 'supplies less than an empty repository needs' and green_minimum_absent_refusal is silent. Break row ps-green-repo-entry-judged-absent (the arm's `return True` -> `return False`): held. The arm stays: the minimum is meant to read [[repo]] entries (a hub's file with sub-repo keys is a file that states a key). (3) rewrite/spec/artifacts/toolchain.md: beside the three keys it now says that a file which states no command and no path — every line a comment, or tables with no key, the skeleton `vsdd new` stamps — is the absent file's case: validate, status and S-VALID say nothing of it until a key is written, and the close is held. spec_lint 0. validate.md and status.md already carried their clauses from the first pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (no product change owed; the branches stood); next/tests/unit/test_packet_sections_units.py (two tests); next/tests/unit/packet_sections_breaks.json (two rows); rewrite/spec/artifacts/toolchain.md"
+  },
+  {
+    "id": "fix-packet-sections-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Both halves. (1) test_the_hold_returns_for_an_ingest_frame, beside test_an_ingest_frame_ctx_keeps_its_done_and_its_guidance: an ingest-frame ctx over the mounted project (no toolchain file, no test command), spec_frame.close_rule monkeypatched to True and spec_frame.steps_list_of answering an architecture record with status done — after _hold_green_toolchain(ctx) the ctx.hold stays []. Break row ps-hold-frame-check-dropped (the frame check of _hold_green_toolchain replaced by `if False:`): held, red alone. (2) One clause added to rewrite/spec/commands/survey.md's guidance paragraph: while that close is held, the `spec` survey's done set loses `architecture`, so the next run's architecture step runs again and writes the file the close asks for.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py (no product change owed; the frame check stood); next/tests/unit/test_packet_sections_units.py (one test); next/tests/unit/packet_sections_breaks.json (one row); rewrite/spec/commands/survey.md"
+  },
+  {
+    "id": "fix-packet-sections-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The dead requests_list arm removed from _green_scoping (a request record's kind is only amendment, spike or change — no ingest or import request exists), and `from .requests import requests_list` with it. The docstring now says that a standing ingest or import is in progress while its standing closure, written at its first survey, stands and is not closed. The closure arm's test test_an_ingest_in_progress_is_not_asked_the_minimum passes unchanged and the row ps-scoping-standing-in-progress is held (run whole with the table: 68 of 68 rows held).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_green_scoping"
+  },
+  {
+    "id": "fix-packet-sections-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_unset_lines plans the catch-all's replacement only when the toolchain's own value is not the catch-all itself: `elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:` — a toolchain file whose [paths].source is [\"**\"] replaces nothing, so the plan reads current instead of rewriting the same bytes on every plan. test_the_catch_all_source_is_replaced_in_place gained a fourth case: the same world with source = [\"**\"] in the toolchain file — the plan holds no source line, the application answers applied, and the plan after it answers current with no source line. Break row ps-catch-all-self-replacement (the value check dropped): held. ps-catch-all-replaced's old text was brought to the fixed line so its break still applies.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_unset_lines; next/tests/unit/test_packet_sections_units.py; next/tests/unit/packet_sections_breaks.json"
+  },
+  {
+    "id": "fix-packet-sections-r4-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The scope of the minimum is now written whole in the fact's owner, rewrite/spec/artifacts/toolchain.md: for an empty repository — no baseline stands, no standing ingest or import is in progress (its standing closure, written at its first survey, stands unclosed), no open cycle's record stores a baseline, and factory.toml holds no test command. validate.md and status.md say the same in their scope clauses, each pointing to [[artifact:toolchain]]; methods/architecture.md's step 6 says it in its own scope clause in the same words (the method page carries no spec links). spec_lint answers 0.",
+    "where": "rewrite/spec/artifacts/toolchain.md; rewrite/spec/commands/validate.md; rewrite/spec/commands/status.md; next/plugins/vsdd-factory/methods/architecture.md"
+  }
+]

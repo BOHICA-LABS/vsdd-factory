@@ -52,7 +52,7 @@ exits 2 only outside any project (`none`), on `--fix` with `--wave`, or on a bad
 and mounts nothing in an `unmounted` clone (`init` does); a mount on another branch is a `failed` repair,
 with the terminal remedy (D11). The checks are the section table's core rows, 10 s each: `mount`, `records`,
 `validate`, `uncommitted`, `unpushed`, `lock`, `jobs`, `spikes`, `caps` (a record file past the byte limit its
-`[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands` and `hub`
+`[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands`, `toolchain` and `hub`
 (member repositories are not checked yet); each is silent when clean, and one that cannot measure answers
 `check_failed` naming itself. The repairs, in order — `mount` first, a mount that cannot be repaired leaves
 the rest `skipped` — are `lock`, `story_worktrees`, `spike_worktrees`, `runs`, `jobs`, `evidence`, `tmp`,
@@ -73,7 +73,17 @@ tool never moves a person's state directory by itself.
 
 On the `partial` condition (broken mount) the briefing names `/vsdd-factory:status --fix`, which remounts;
 uncommitted files in the old directory are kept and reported. It reports "commands not configured" when
-`[commands]` keys are unset — "a gate with no command still never reads as a pass". It reports a waived
+`[commands]` keys are unset — "a gate with no command still never reads as a pass" — naming every unset
+key a recovered toolchain line exists for and printing that line as the `vsdd config set commands.<name>`
+command to set it. A toolchain file the apply would refuse is `toolchain_refused`: the reason (the key
+and the keys that exist, the file refused whole, D9), the file, and the `vsdd config set` commands for
+the lines that are valid. In an empty repository — no baseline and no test command in `factory.toml`;
+the minimum is not asked during an ingest or import that has not closed, nor in an open cycle whose
+record stores a baseline ([[artifact:toolchain]]) —
+a toolchain file that supplies less than `[commands].test`, `[commands].test_report` and a
+`[paths].tests` glob is its own problem, `toolchain_green_refused`, the same report `vsdd validate` and
+the spec gate's S-VALID carry; a file that states no command and no path is the absent file's case and
+is silent here. It reports a waived
 cap file count and each missing member repository. After a hard crash it names `/vsdd-factory:status
 --fix` (and, for a terminal, `vsdd lock release`), or the lock lapses after 20 minutes.
 

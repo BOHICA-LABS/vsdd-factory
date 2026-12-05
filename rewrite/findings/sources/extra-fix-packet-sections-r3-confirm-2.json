@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-packet-sections-r3-C2-1",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; rewrite/spec/commands/survey.md",
+    "problem": "Caused by ORCH-374's fix: this pass's survey row and the first pass's checkpoint row. (1) The spec frame's two rows run in every frame. surveys/__init__.py::rows_after does not filter by frame, and neither spec.py::_send_the_architect_back nor _hold_green_toolchain checks ctx.frame.workflow. The ingest frame has a step named architecture (ingest.js's batch), and an ingest in progress has no baseline (baseline_of answers '' until its closure closes and its spec is approved). So toolchain._green_scoping holds for a brownfield ingest whose detection set no test command. Measured with frame ingest, done ['synthesis', 'architecture'] and no toolchain file: rows_after('survey','done') ends with green_toolchain_rerun, the row leaves done ['synthesis'], and it sets the guidance '.factory/specs/architecture/toolchain.toml is absent: an empty repository's toolchain file states [commands].test, [commands].test_report and [paths].tests ...'. These are greenfield words for a brownfield ingest. The ingest's close is held with the same sentence, and status and validate call the recovered file of an ingest in progress 'less than an empty repository needs'. (2) No test reaches the join of a caller's guidance. With the break `ctx.texts[\"guidance\"] = refusal`, test_packet_sections_units.py stays green (52 passed). (3) While the row's sentence rides, steps.py::_guidance returns it before retry_guidance is asked, so ORCH-206's retry note is not handed to that run. (4) No spec page says that the survey sends the architect back (commands/survey.md, workflows/spec.md).",
+    "proposed_resolution": "In surveys/spec.py, both rows return unless ctx.frame.workflow == 'spec'. Alternatively, _green_scoping answers False for a cycle whose request is an ingest, and the ingest gets its own words. In _send_the_architect_back, join the sentence to what _guidance would answer, the retry note included, never only to texts['guidance']. Add one clause to commands/survey.md. Tests: an ingest-frame ctx keeps 'architecture' in done and its guidance empty (break: the frame check dropped); a survey run with --guidance after the held checkpoint answers config.guidance holding both texts (break: `ctx.texts[\"guidance\"] = refusal`).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r3-C2-2",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py; next/tests/lint/test_spec_workflow.py",
+    "problem": "Caused by this round's accommodation of test_seam_stages. surveys/steps.py::survey_answer now puts output['gates'], the whole measured gate answers, into every frame's survey answer. survey.schema.json, the single source with its 20 required properties, does not type it, and surveys/__init__.py::_survey_empty still says 'The 20 keys of survey.schema.json'. No product code reads the key. It exists only so the arm `again.get(\"gates\")` of tests/lint/test_spec_workflow.py::test_seam_stages holds (line 332, W4's file) once the toolchain file the fixer gave that test lets the spec gate pass. Measured in a clone: with the line removed and the fixer's toolchain file kept, test_seam_stages fails 'a gated stage done without its gate'.",
+    "proposed_resolution": "Drop the output['gates'] line from steps.py::survey_answer. The orchestrating session rules on test_seam_stages's line 332, which is W4's file. In the product, a gated stage in done is already the gate's pass (row_stages._gated_stages), so the arm either asserts that through the gate's own command or goes. If the survey answer is meant to carry the gates, B4a types the key in survey.schema.json first; it is not added as a test accommodation.",
+    "packages": ["S3", "W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r3-C2-3",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/tests/unit/test_packet_sections_units.py; rewrite/spec/commands/status.md",
+    "problem": "Caused by ORCH-450's move of the pair under r3-C1-1's way (b). (1) green_minimum_refusal's pair sentence ends 'the file is refused whole (D9)', but nothing refuses the file. Measured in a greenfield project (survey_plan_project.make) with `[commands] test = \"pytest\"`: check_text [] (the write takes it), check_paths [] (the flush takes it), file_refusal '', and after approve_spec toolchain_plan answers pending with the line [commands] test = pytest. Only vsdd validate, status and S-VALID report toolchain_green_refused, with D9's whole-file words. test_the_pair_and_the_report_form_are_refused pins 'refused whole' for this sentence. (2) No product code passes green_minimum_refusal's new `text` parameter, since way (b) took the minimum out of check_text; only a test passes it. (3) toolchain._validate's docstring still says that 'test and test_report stand together or not at all' is checked there. (4) rewrite/spec/commands/status.md names toolchain_refused, but not the toolchain_green_refused problem that status_checks._check_toolchain now reports with its own fix.",
+    "proposed_resolution": "End the pair sentence with the minimum's clause instead of D9's ('an empty repository's file states both; a project at its specification does not converge without them'). Re-pin the test to that clause and assert 'refused whole' not in it (break row: D9's words put back). Drop the `text` parameter and its test line, or give it a product caller. Fix _validate's docstring. Add one clause for toolchain_green_refused to commands/status.md (spec_lint 0).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-packet-sections-r3-C2-4",
+    "origin": "fix-packet-sections-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/packet_sections_breaks.json",
+    "problem": "The break row ps-placeholders-dropped-when-recovered measures a crash, not the rule it names. Its new text `if placeholders and not lines:` reads `lines` before toolchain.commands_problem assigns it, so the function raises UnboundLocalError. The test then fails at 'no commands_unset problem' (measured in a clone with --tb=line), not at the dropped placeholders. A break that drops the placeholders for real, `if placeholders and not recovered:`, is held by test_commands_unset_keeps_placeholders_beside_recovered_lines (measured), so the test guards the rule and only the row is wrong.",
+    "proposed_resolution": "Change the row's new text to `    if placeholders and not recovered:` (the rest of the old text as is), then run run_breaks.py --only ps-placeholders-dropped-when-recovered: held.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

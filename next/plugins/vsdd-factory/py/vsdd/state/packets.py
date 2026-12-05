@@ -26,6 +26,10 @@ _MORE_LINES_SHOWN = 5
 #: Characters of one evidence line: a single fat line (a step's long reason,
 #: say) is clipped here, since the fit can only drop whole lines.
 _LINE_CAP = 1_200
+#: How far back from the cap a cut looks for a space (ORCH-285): prose is
+#: cut at a word, but a word longer than this window — a long path, a name
+#: with no space — is cut at the cap itself, its start kept.
+_WORD_WINDOW = 80
 #: Bytes of one stuck delivery line: multi-byte text can be several times
 #: its character length in bytes, while the budget counts bytes, so the
 #: delivery detail and needs_person are clipped by bytes (S4R-survey-2-C1-1).
@@ -47,12 +51,16 @@ def render(kind: str, story: str, detail: dict, *, root) -> tuple[str, str]:
     summary = _scrub(_summary_line(ident, kind, story, detail), root)
     reason = str(detail.get("reason", "") or "")
     head_block = f"# {ident}\n\n{summary}\n\n"
-    choice_block = _choice_block(_choices(kind, ident, reason))
-    body_budget = _PACKET_BUDGET - _bytes(head_block) - _bytes(choice_block)
+    # The last line of every packet is the who-settles sentence (ORCH-166).
+    tail_block = settle_line(ident) + "\n"
+    choice_block = _choice_block(_choices(kind, ident, reason,
+                                          skips=bool(detail.get("skips"))))
+    body_budget = (_PACKET_BUDGET - _bytes(head_block) - _bytes(choice_block)
+                   - _bytes(tail_block))
     decided = [_scrub(line, root) for line in _decided(kind, story, detail, root)]
     evidence = [_scrub(line, root) for line in _evidence(kind, story, detail, root)]
     decided_block, evidence_block = _fit(decided, evidence, max(body_budget, 0))
-    packet = head_block + decided_block + evidence_block + choice_block
+    packet = head_block + decided_block + evidence_block + choice_block + tail_block
     if _bytes(packet) > _PACKET_BUDGET:
         # Reachable only when head and choices alone cross the budget, which
         # the caps forbid (a 160-character summary, a bounded choice list):
@@ -88,16 +96,50 @@ def _fit(decided: list[str], evidence: list[str], budget: int) -> tuple[str, str
 
 
 def _clip(text: str, cap: int = _LINE_CAP) -> str:
-    """The line cut to ``cap`` characters, the cut named."""
-    return text if len(text) <= cap else text[:cap] + " …"
+    """The line cut to ``cap`` characters, the cut named, on a word
+    boundary — never in the middle of one (ORCH-166); a word longer than
+    :data:`_WORD_WINDOW` is cut at the cap itself, its start kept
+    (ORCH-285)."""
+    if len(text) <= cap:
+        return text
+    return _cut_word(text, cap) + " …"
+
+
+def _cut_word(text: str, cap: int) -> str:
+    """The text inside ``cap`` characters, cut after the last whole word the
+    cap allows (ORCH-166: a reason is cut at a word, never mid-word), by the
+    one cut rule (:func:`_cut`). Text within the cap stands whole — a word
+    is never lost to the cut."""
+    if len(text) <= cap:
+        return text
+    return _cut(text[:cap])
+
+
+def _cut(cut: str) -> str:
+    """The one cut rule of :func:`_clip`, :func:`_clip_bytes` and
+    :func:`_cut_word` (ORCH-285): the cut falls back to the last space only
+    when that space lies inside the last :data:`_WORD_WINDOW` characters of
+    the cut; where the last word is longer, the text stands cut at the cap,
+    so a long name keeps its first 1,200 characters and prose loses at most
+    one word."""
+    at = cut.rfind(" ")
+    if at < 0 or at < len(cut) - _WORD_WINDOW:
+        return cut
+    return cut[:at].rstrip()
 
 
 def _clip_bytes(text: str, cap: int = _LINE_BYTES) -> str:
     """The line cut to ``cap`` bytes, the cut named: the budget counts bytes,
-    so a multi-byte line is capped by bytes too (S4R-survey-2-C1-1)."""
+    so a multi-byte line is capped by bytes too, at a word boundary
+    (S4R-survey-2-C1-1; ORCH-166) — the same one rule, the window measured
+    in bytes of the encoded cut (ORCH-285)."""
     if _bytes(text) <= cap:
         return text
-    return text.encode("utf-8")[:cap].decode("utf-8", "ignore") + " …"
+    raw = text.encode("utf-8")[:cap]
+    at = raw.rfind(b" ")
+    if at >= 0 and at >= len(raw) - _WORD_WINDOW:
+        raw = raw[:at].rstrip(b" ")
+    return raw.decode("utf-8", "ignore") + " …"
 
 
 def _decided_block(lines: list[str], shown: int) -> str:
@@ -164,7 +206,8 @@ def _summary_line(ident: str, kind: str, story: str, detail: dict) -> str:
     )
     line = f"{ident}: {headline} (story {story})"
     if len(line) > _SUMMARY_CAP:
-        line = line[: _SUMMARY_CAP - 1].rstrip() + "…"
+        # cut at a word, never in the middle of one (ORCH-166)
+        line = _cut_word(line, _SUMMARY_CAP - 1).rstrip() + "…"
     return line
 
 
@@ -305,12 +348,15 @@ def _finding_line(finding: dict) -> str:
     return f"- {key} [{severity or '-'}]{place}{walled}"
 
 
-def _choices(kind: str, ident: str, reason: str = "") -> list[str]:
+def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) -> list[str]:
     """The kind's built choice lines from records' ``KINDS``, then the decide
     line. A choice whose reasons exclude the decision's own is left out, since
-    ``settle_decision`` would refuse it (S4R-survey-2-6). Grammar of topic
-    decisions: named values, a repeating key shows its repeat, the note after
-    ``--``."""
+    ``settle_decision`` would refuse it (S4R-survey-2-6); ``skip`` of a
+    ``blocked`` decision is listed only when the decision marks its step one
+    the script may leave out (ORCH-206). A choice that carries an effect line
+    (``Choice.line``) prints it under its command, one line of what the choice
+    does to the run (ORCH-166). Grammar of topic decisions: named values, a
+    repeating key shows its repeat, the note after ``--``."""
     from .decisions import KINDS
 
     modes = {"required": "{k}=<value>", "optional": "[{k}=<value>]"}
@@ -321,6 +367,8 @@ def _choices(kind: str, ident: str, reason: str = "") -> list[str]:
                 continue
             if choice.reasons and reason not in choice.reasons:
                 continue
+            if choice.verb == "skip" and not skips:
+                continue
             parts = [choice.verb]
             for key, mode in choice.keys.items():
                 if mode == "repeat":
@@ -329,9 +377,28 @@ def _choices(kind: str, ident: str, reason: str = "") -> list[str]:
                     parts.append(modes[mode].format(k=key))
             note = " -- <note>" if choice.note_required else " [-- note]"
             lines.append(f"vsdd decide {ident} {' '.join(parts)}{note}".rstrip())
+            line = choice.line
+            if line and kind == "blocked" and choice.verb == "retry" and reason == "stuck":
+                # ORCH-390: a stuck unit has no blocked step; its retry runs
+                # the frame's next step once more.
+                line = ("runs the frame's next step once more with your note "
+                        "as guidance and keeps every stage that is done")
+            if line:
+                lines.append(f"  - {line}")
     if not lines:
         lines.append(f"vsdd decide {ident} <choice> [-- note]")
     return lines
+
+
+def settle_line(ident: str) -> str:
+    """The one who-settles-it sentence (ORCH-166, ruling 4): the last line of
+    every decision packet and the end of the survey's refusal for a waiting
+    decision — one expression, shared by both packet builders and the
+    refusal."""
+    return (
+        f"A person settles this: type /vsdd-factory:decide {ident} <choice> in "
+        f"the session, or run vsdd decide {ident} <choice> in a terminal."
+    )
 
 
 # ----------------------------------------------------------------- helpers ---

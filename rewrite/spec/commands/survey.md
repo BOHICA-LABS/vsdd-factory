@@ -66,7 +66,8 @@ checks the story's decisions: a story
 whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
 line and the packet path, and a story a decision descoped is refused too; nothing is written and no lock
 is taken. The refusal lists the decision that waits in the answer's `decisions`, for the story and for
-every other frame. The mission is the request body's first line after the `Decision
+every other frame, and ends with "A person settles this: type `/vsdd-factory:decide <id> <choice>` in the
+session, or run `vsdd decide <id> <choice>` in a terminal." The mission is the request body's first line after the `Decision
 <id>@<cycle>, settled <stamp>` header that carries text — the settlement note, else the packet's first
 line that is not a heading — cut to 120 characters, on one line, never run. A latest `spec` decision stored `approved` that reads stale is opened again
 here too, under D9 below, and the refusal names it; a record not
@@ -179,6 +180,14 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
 - D11: a lock-free frame (`discover`, `spike`) takes no lock: the session's live run of the workflow
   and subject is returned when it holds no step record, else it is ended and a fresh one opens; the
   checkpoint ends the run. `run.request` holds 1,200 bytes at most.
+
+The survey's `config.guidance` is the caller's `--guidance-uri` when it gave one, else the note of the
+unit's newest settled `retry` of a `blocked` decision (ORCH-206: the note rides once as the next run's
+guidance and reopens nothing), until a later close of the unit or a newer settled decision ends it. When the `spec` close is held
+for the empty repository's toolchain file, its sentence rides the guidance beside either of those, never
+over them, and the done set loses
+`architecture`, so the next run's architecture step writes it; an ingest or feature survey hears
+none of it.
 
 `scope` is `full` or `delta` (`plan`, `feature`). The free text of `--request-uri`, `--guidance-uri`
 and `--question-uri` arrives percent-encoded and is bounded at 1,200 bytes; an option the frame does

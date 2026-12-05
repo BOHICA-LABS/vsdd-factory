@@ -57,6 +57,18 @@ def _run(inv, args) -> Reply:
         rels = artifacts.tree_rels(root)
     checked = sum(1 for rel in rels if artifacts.kind_of(rel) is not None)
     problems = artifacts.check_paths(root, rels, config=inv.config, references=True)
+    # ORCH-374 part 4, r3-C1-1 way (b): the empty-repository minimum is a
+    # project-level judgement, reported here, by status and by the spec
+    # gate's S-VALID — and never a per-file problem, so the opening flush
+    # does not refuse a file the write took.
+    from .toolchain import TOOLCHAIN_REL, green_minimum_refusal
+
+    if TOOLCHAIN_REL in rels:
+        green = green_minimum_refusal(root)
+        if green:
+            problems.append(
+                artifacts.Problem(TOOLCHAIN_REL, "toolchain_green_refused", green, "error")
+            )
     # The tree as a whole: register limits (always as warnings) and an item
     # defined twice (command:validate). A file both scans read is one
     # problem, not two (a finding of the widening): merged on

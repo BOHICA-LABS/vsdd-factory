@@ -21,7 +21,9 @@ is settled only by a person, through the typed `decide` command or in their own 
 
 The record holds `id`, `kind`, `status` (open, approved, revise, rejected, stale), `choice`, `values` (the
 `key=value` pairs), `note`, `digest`, `opened`, `settled`, `settled_by` (`session`, `terminal` or `import`),
-`settled_by_session`, and for a `blocked` decision its `reason`. A `spec` decision also holds `accepted`
+`settled_by_session`, and for a `blocked` decision its `reason` and, where the blocked step is one the
+script may leave out, `skips` (true; the packet lists `skip` only then, and `settle_decision` refuses it
+otherwise). A `spec` decision also holds `accepted`
 (the ids of the decision records it accepted), and no `files`: the specification set of a mid-sized project
 (about sixty files) passes the record's cap, so a `spec` decision carries no file list at any size, the
 import's decision the same.

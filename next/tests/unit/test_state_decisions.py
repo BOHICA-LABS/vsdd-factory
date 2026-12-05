@@ -460,10 +460,21 @@ def test_blocked_reason_gates(tmp_path):
     settled = decisions.settle_decision(root, "blocked.stuck", "retry", {}, "", "")
     assert settled["status"] == "approved"
 
-    # The environment decision skips; the spike_limit one passes the reason
-    # gate for open-spike, whose settlement writes the spike request
+    # The environment decision skips only when its step was marked one the
+    # script may leave out (ORCH-206: the decision record's `skips` field,
+    # written from the detail at open; nothing marks one without it, and
+    # the refusal is the packet's own words); the spike_limit one passes the
+    # reason gate for open-spike, whose settlement writes the spike request
     # (P3OPS-14 part 1: the request follows the record).
-    settled = decisions.settle_decision(root, "blocked.environment", "skip", {}, "", "")
+    with pytest.raises(DecisionRefused) as exc:
+        decisions.settle_decision(root, "blocked.environment", "skip", {}, "", "")
+    assert exc.value.code == "bad_choice"
+    assert "the script may leave out" in str(exc.value)
+    decisions.decision_open(
+        root, cycle="product-1", kind="blocked", packet="# O\n", subject="optional",
+        reason="environment", skips=True,
+    )
+    settled = decisions.settle_decision(root, "blocked.optional", "skip", {}, "", "")
     assert settled["choice"] == "skip"
     decisions.decision_open(
         root, cycle="product-1", kind="blocked", packet="# S\n", subject="twice",

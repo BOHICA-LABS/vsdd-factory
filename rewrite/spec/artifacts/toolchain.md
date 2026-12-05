@@ -9,7 +9,26 @@ sources: [state.md#2.5, state.md#2.12, BLUEPRINT.md#4.6]
 The machine row for this kind - path, identifier, frontmatter keys, cap, writer and lifecycle - is its row in [[table:artifacts]].
 
 From the blueprint's story kinds: an empty repository has the architect record the toolchain (`[commands]`,
-the JUnit report, `[paths]`) in this file, which is part of what the `spec` decision approves. The first
+the JUnit report, `[paths]`) in this file, which is part of what the `spec` decision approves. The file
+holds `[commands]` with the loader's keys, `[paths]` with the loader's classes as lists, and `[flags]` —
+the flag settings and the proposal, which after an ingest always carries `detected = true` or
+`detected = false`, the spec gate's check F-CHOICE asking it of an ingested project — and nothing
+else; a file that carries any other key is refused whole (D9), by the apply's own check, at the write
+(`toolchain_refused`), at `vsdd validate` and at the apply itself, the refusal naming the key and the
+keys that exist. In every project's file a `*_report` value holds its report's form — `junit:<path>`
+for `test_report`, `sarif:<path>` for the others, the path relative inside the worktree, a bare
+directory's `[paths].tests` name matching no file — refused with its own sentence, the report key's
+for a command under the key and the path's for a path outside the worktree. For an empty repository —
+no baseline stands, no standing ingest or import is in progress (its standing closure, written at its
+first survey, stands unclosed), no open cycle's record stores a baseline, and `factory.toml` holds no
+test command — the file states `[commands].test`,
+`[commands].test_report` and a `[paths].tests` glob, with `test` and `test_report` together or not at
+all; short of that, `vsdd validate`, `vsdd status` and the spec gate's S-VALID report the missing keys
+(`toolchain_green_refused`), and the `spec` close is held while the file stands absent. A file that
+states no command and no path — every line a comment, or tables with no key, the skeleton `vsdd new`
+stamps — is the absent file's case: those three say nothing of it until a key is written, and the
+close is held. A project
+outside the scope is not asked the pair. The first
 survey after that approval writes those values into the keys of `factory.toml` that are still unset, and the
 briefing announces it. `vsdd plan schedule` puts the scaffold chore story alone in the first wave, and its
 green gate is the first run of those commands. A project never needs a person to edit `factory.toml`

@@ -1,0 +1,10 @@
+# The greenfield leg's toolchain file as the architect of the real spec run
+# wrote it (run r-20261204-1334-q9, the architecture step, 2026-12-04): a
+# test command under the report's key, an invented [paths] key and a string
+# where a list is asked.
+[commands]
+test_report = "python -m pytest --tb=short"
+
+[paths]
+package = "tally"
+tests = "tests"

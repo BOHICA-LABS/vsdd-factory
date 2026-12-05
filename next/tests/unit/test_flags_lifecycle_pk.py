@@ -188,8 +188,14 @@ def test_kinds(tmp_path):
     packet = (root / ".factory/cycles/c-1/decisions/spec.md").read_text(
         encoding="utf-8")
     assert row["id"] == "spec"
-    toolchain_at = packet.find("the toolchain step returned no toolchain")
+    # ORCH-469's ruling, reading (A): a declared section whose field is
+    # empty and whose rows speak prints no empty line — the flag rows are
+    # asked after the section `toolchain`, they speak, and the toolchain
+    # section's empty line is not printed. The first anchor is the line of
+    # the section before.
+    recommended_at = packet.find("the recommended step returned no recommended")
     flags_at = packet.find("- the flag system: source named")
     estimate_at = packet.find("the estimate step returned no estimate")
-    assert toolchain_at > -1 and flags_at > -1 and estimate_at > -1
-    assert toolchain_at < flags_at < estimate_at
+    assert recommended_at > -1 and flags_at > -1 and estimate_at > -1
+    assert "the toolchain step returned no toolchain" not in packet
+    assert recommended_at < flags_at < estimate_at

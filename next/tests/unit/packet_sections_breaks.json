@@ -1,0 +1,787 @@
+[
+  {
+    "id": "ps-ingest-sections-back-to-the-nine",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "old": "PACKET_SECTIONS = (\n    (\"confidence\", \"no low-confidence area and no critical security finding \"\n                   \"is named\"),",
+    "new": "PACKET_SECTIONS_UNUSED = (\n    (\"confidence\", \"no low-confidence area and no critical security finding \"\n                   \"is named\"),",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_ingest_packet_holds_the_report_in_the_designs_order"
+    ],
+    "runner": "pytest",
+    "why": "Without the frame's declaration the packet falls back to the nine sections and the eight placeholder lines return, which the order test names."
+  },
+  {
+    "id": "ps-skip-listed-for-every-reason",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "            if choice.verb == \"skip\" and not skips:\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_blocked_packet_holds_the_step_the_kind_and_the_whole_reason"
+    ],
+    "runner": "pytest",
+    "why": "Listing `skip` for a blocked step no mark names is the defect ORCH-206 rules out; the packet test asserts skip is absent."
+  },
+  {
+    "id": "ps-summary-cut-mid-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        return _cut_word(line, _SUMMARY_CAP - 1).rstrip() + \"…\"",
+    "new": "        return line[:_SUMMARY_CAP - 1].rstrip() + \"…\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_summary_cut_lands_on_a_word"
+    ],
+    "runner": "pytest",
+    "why": "The plain slice cuts in the middle of a word, which the word-cut test notices through the SENTINELWORD fragment."
+  },
+  {
+    "id": "ps-settle-sentence-dropped-from-the-packet",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    settle = _settle_line(ident) + \"\\n\"",
+    "new": "    settle = \"\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_blocked_packet_holds_the_step_the_kind_and_the_whole_reason"
+    ],
+    "runner": "pytest",
+    "why": "Without the sentence the packet's last line is no longer the who-settles line, which the blocked packet test asserts."
+  },
+  {
+    "id": "ps-settle-sentence-dropped-from-the-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "        f\"[key=value ...] [-- note]`; the packet is {packet}. \"\n        + _settle_line(blocking),",
+    "new": "        f\"[key=value ...] [-- note]`; the packet is {packet}\",",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_survey_refusal_ends_with_the_who_settles_sentence"
+    ],
+    "runner": "pytest",
+    "why": "The refusal must end with the who-settles sentence (ORCH-166, ruling 4); dropping it unhinges the refusal test."
+  },
+  {
+    "id": "ps-recovery-block-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    from ..toolchain import command_lines, recovered_commands\n\n    answer = recovered_commands(root)",
+    "new": "    return \"\"\n    from ..toolchain import command_lines, recovered_commands\n\n    answer = recovered_commands(root)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_ingest_packet_holds_the_report_in_the_designs_order"
+    ],
+    "runner": "pytest",
+    "why": "Without the recovery block the recovered `vsdd config set` lines and their sentence vanish above How to decide, which the order test walks."
+  },
+  {
+    "id": "ps-after-approve-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "old": "PACKET_AFTER = \"After approve: start work with /vsdd-factory:feature <what you want>.\"",
+    "new": "PACKET_AFTER = \"\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_ingest_packet_holds_the_report_in_the_designs_order"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-185's line of what an approval starts sits after the choices; dropping it unorders the packet the test walks."
+  },
+  {
+    "id": "ps-commands-unset-keeps-placeholders",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    missing = [key for key in (\"test\", \"test_report\") if not section.get(key)]\n    missing += [key for key in recovered if key not in missing]",
+    "new": "    missing = [key for key in (\"test\", \"test_report\") if not section.get(key)]",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_commands_unset_names_the_recovered_lines"
+    ],
+    "runner": "pytest",
+    "why": "Naming only the gate's keys is ORCH-181's complaint; the recovered lines then print nowhere and the test notices."
+  },
+  {
+    "id": "ps-write-rule-ignores-the-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        problems.extend(_toolchain_problems(rel, text))",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_toolchain_refused_at_the_write_and_by_validate"
+    ],
+    "runner": "pytest",
+    "why": "A toolchain file the apply would refuse must be refused at the write and at validate (ORCH-199); disconnecting the check silences both, which the test measures."
+  },
+  {
+    "id": "ps-retry-note-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "    return \"\" if latest > newest else note",
+    "new": "    return \"\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_retry_note_rides_as_config_guidance_once"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-206's rider hands the settled retry's note to the next run as config.guidance; dropping the note starves the survey the test drives."
+  },
+  {
+    "id": "ps-blocked-body-back-to-the-step-line-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    step = _blocked_step(root, run, detail_text)",
+    "new": "    step = None",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_blocked_packet_holds_the_step_the_kind_and_the_whole_reason"
+    ],
+    "runner": "pytest",
+    "why": "The blocked packet must hold the blocked step's name and method (ORCH-166); losing the record read drops them and the test's first needle fails."
+  },
+  {
+    "id": "ps-settle-takes-any-skip",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if picked.verb == \"skip\" and not record.get(\"skips\", False):",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_settle_skips_refusal_carries_the_packets_words"
+    ],
+    "runner": "pytest",
+    "why": "settle_decision must refuse skip for a step no mark names, with the packet's own words (ORCH-206); ungating it settles what the packet does not list."
+  },
+  {
+    "id": "ps-fat-word-cut-back-to-the-last-space",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    at = cut.rfind(\" \")\n    if at < 0 or at < len(cut) - _WORD_WINDOW:\n        return cut\n    return cut[:at].rstrip()",
+    "new": "    at = cut.rfind(\" \")\n    if at > 0:\n        return cut[:at].rstrip()\n    return cut",
+    "tests": [
+      "tests/unit/test_reopen_packet_budget.py::test_long_name_is_clipped_by_the_fit",
+      "tests/unit/test_packets.py::test_clip_cuts_a_fat_word_at_the_cap"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-285: without the window the word cut drops everything after the last space, however far back — a fat name is cut to its mark alone and fix-reopen-packet's landed test is red again."
+  },
+  {
+    "id": "ps-byte-cut-returns-whole",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    raw = text.encode(\"utf-8\")[:cap]\n    at = raw.rfind(b\" \")\n    if at >= 0 and at >= len(raw) - _WORD_WINDOW:\n        raw = raw[:at].rstrip(b\" \")\n    return raw.decode(\"utf-8\", \"ignore\") + \" …\"",
+    "new": "    return text.encode(\"utf-8\")[:cap].decode(\"utf-8\", \"ignore\") + \" …\"",
+    "tests": [
+      "tests/unit/test_packets.py::test_clip_bytes_ends_with_a_whole_word"
+    ],
+    "runner": "pytest",
+    "why": "fix-packet-sections-C2-1: the byte cut must fall back to the last space of the cut inside the window; returned whole, a multi-word line over the cap ends mid-word."
+  },
+  {
+    "id": "ps-baseline-record-read-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    ids = sorted(str(entry.id)\n                 for entry in catalogue_entries(project, \"contract\"))",
+    "new": "    from ...gates.baseline import read as _bl_read\n    _record = _bl_read(project, _INGEST) or {}\n    ids = sorted(str(one) for one in (_record.get(\"contracts\") or []))",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_ingest_packet_names_the_recovered_contract_ids"
+    ],
+    "runner": "pytest",
+    "why": "The recovered contract set is read from the catalogue where the packet is built, not from the survey-time baseline record the checkpoint's row renews after the close; the record read names contracts that are not on disk yet."
+  },
+  {
+    "id": "ps-detail-step-answers-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    text = str(detail or \"\").strip()\n    if text.startswith(\"step \") and \":\" in text:\n        return text[len(\"step \"):].split(\":\", 1)[0].strip()\n    return \"\"",
+    "new": "    return \"\"\n    text = str(detail or \"\").strip()\n    if text.startswith(\"step \") and \":\" in text:\n        return text[len(\"step \"):].split(\":\", 1)[0].strip()",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_blocked_step_is_the_step_the_assessor_chose",
+      "tests/unit/test_packet_sections_units.py::test_the_blocked_step_of_a_spike_limit_carries_the_method"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-166: the blocked packet names the record the assessor chose, read by the detail's own step marker; answering the empty name drops to the run's first blocked record and both checkpoint tests are red."
+  },
+  {
+    "id": "ps-retry-guidance-ignores-revise",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "    for _qualified, record in revise_records(root, cycle, unit, workflow, decision):\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > latest:\n            latest = settled\n    return \"\" if latest > newest else note",
+    "new": "    return \"\" if latest > newest else note",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_a_newer_settled_decision_ends_the_retry_note"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-206: a newer revise-family settlement ends the retry note; without the revise_records loop the note outlives a newer direct and the test's second half fails."
+  },
+  {
+    "id": "ps-toolchain-prefix-twice",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        f\"fix {TOOLCHAIN_REL} — set every key the configuration \"",
+    "new": "        f\"fix .factory/{TOOLCHAIN_REL} — set every key the configuration \"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_status_names_the_refused_toolchain_path_once"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-199: the problem names the file's own path once; the .factory prefix put back spells .factory twice and the test's count and absence assertions fail."
+  },
+  {
+    "id": "ps-blocked-packet-asks-no-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        lines += _asked_rows(root, cycle, rows_detail, DEFAULT_SECTIONS, rows_after)",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_blocked_packet_asks_the_packet_rows"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-284: a blocked decision's packet asks the packet rows of every section after the step's lines; with the hookup gone the adoption line of a blocked story is lost again (the call's text as fix-packet-sections-r2-C1-1 left it)."
+  },
+  {
+    "id": "ps-undeclared-rows-not-asked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    undeclared = [name for name in DEFAULT_SECTIONS if name not in declared]",
+    "new": "    undeclared = []",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_a_row_after_an_undeclared_section_is_still_asked"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-284: the rows of the sections of DEFAULT_SECTIONS the frame does not declare are still asked, in the nine's order; the computation emptied, a row placed after an undeclared section is never asked again."
+  },
+  {
+    "id": "ps-delta-section-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    (\"recommended\", \"the run gave no recommendation\"),\n    (\"delta\", \"no change analysis is stored in the cycle's feature closure: \"\n              \"a trivial or bug-fix route closes with no spec decision\"),\n    (\"review\", \"no open finding stands against the feature\"),",
+    "new": "    (\"recommended\", \"the run gave no recommendation\"),\n    (\"review\", \"no open finding stands against the feature\"),",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_feature_spec_packet_names_the_change_analysis",
+      "tests/unit/test_packet_sections_units.py::test_a_feature_cycle_with_no_stored_analysis_prints_the_declared_line"
+    ],
+    "runner": "pytest",
+    "why": "P3SEAM-01: the feature frame's packet declares the stored change analysis as a section; dropped, the spec decision's packet names neither the analysis nor the declared absent line."
+  },
+  {
+    "id": "ps-spec-toolchain-line-old-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    (\"toolchain\", \"no toolchain line is planned yet: the approved toolchain \"\n                  \"file fills the unset [commands] keys at the next survey\"),",
+    "new": "    \"toolchain\",",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_spec_frame_names_the_planned_toolchain_line"
+    ],
+    "runner": "pytest",
+    "why": "fix-packet-sections-C1-1: the spec frame's declared toolchain line stands word for word; the old spec line (the toolchain step returned no toolchain) put back fails the exact sentence."
+  },
+  {
+    "id": "ps-refused-branch-must-be-dead",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    if state == \"refused\" and answer.get(\"error\"):",
+    "new": "    if False and answer.get(\"error\"):",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_ingest_packet_names_the_refused_toolchain"
+    ],
+    "runner": "pytest",
+    "why": "fix-packet-sections-C1-1: a refused toolchain file names the refusal in the ingest's packet instead of the declared line; the branch dead, the falsehood 'holds no command the configuration lacks' returns."
+  },
+  {
+    "id": "ps-recovery-lines-double-wrapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    return sentence + \"\\n\" + \"\\n\".join(command_lines(answer[\"commands\"])) + \"\\n\\n\"",
+    "new": "    return sentence + \"\\n\" + \"\\n\".join('\"' + line + '\"' for line in command_lines(answer[\"commands\"])) + \"\\n\\n\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_ingest_packet_through_the_real_checkpoint_holds_the_order"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-181: every recovered line is printed bare, one `vsdd config set` command a line; a second wrapping makes the line start with a quote mark and no line is found to shlex-split."
+  },
+  {
+    "id": "ps-remedy-parted-by-a-space",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    remedy = \"; \".join(valid)",
+    "new": "    remedy = \" \".join(valid)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_status_names_the_refused_toolchain_path_once"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-199: the status remedy is one `vsdd config set` command per valid line parted by '; ', so a paste runs each command in turn; parted by a space the split finds one command, not three."
+  },
+  {
+    "id": "ps-pair-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    for key in (\"test\", \"test_report\"):\n        other = \"test_report\" if key == \"test\" else \"test\"\n        if key in held and other not in held:",
+    "new": "    for key in (\"test\", \"test_report\"):\n        other = \"test_report\" if key == \"test\" else \"test\"\n        if False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_pair_and_the_report_form_are_refused"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: test and test_report stand together or not at all, the pair asked where the green minimum is asked (ORCH-450); the pair's check dead, a greenfield file with one alone slips past the pair's own sentence and the minimum's less-than walk answers instead."
+  },
+  {
+    "id": "ps-report-form-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        if not value.startswith(prefix):\n            bare = key[: -len(\"_report\")]",
+    "new": "        if False:\n            bare = key[: -len(\"_report\")]",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_pair_and_the_report_form_are_refused"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: a *_report value holds its report's form; the form's first branch dead, a command under a report key is taken again and the report-key sentence never prints."
+  },
+  {
+    "id": "ps-report-path-fault-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        path = value[len(prefix):]\n        if not path or path.startswith(\"/\") or \"..\" in path.split(\"/\"):",
+    "new": "        path = value[len(prefix):]\n        if False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_report_path_fault_has_its_own_sentence"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: the report's path must be relative inside the worktree; the path's branch dead, junit:/abs.xml, junit:build/../j.xml and junit: are taken again and the path's own sentence never prints."
+  },
+  {
+    "id": "ps-report-sentences-merged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                f\"[commands].{key} holds {value}: the report's path must be \"\n                \"relative inside the worktree; the file is refused whole (D9)\"",
+    "new": "                f\"[commands].{key} must be {form}: a report key holds where the report is written, not the command: put the command under `test`; the file is refused whole (D9)\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_report_path_fault_has_its_own_sentence"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: the path fault carries its own sentence; the two sentences merged again, the path fault is refused with the misleading command sentence and the path test's needle is gone."
+  },
+  {
+    "id": "ps-pair-scoped-to-the-green-minimum",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "def _validate_commands(commands: dict) -> None:",
+    "new": "def _validate_pair_everywhere(commands: dict) -> None:\n    held = {key: value for key, value in commands.items()\n            if isinstance(value, str) and value}\n    for key in (\"test\", \"test_report\"):\n        other = \"test_report\" if key == \"test\" else \"test\"\n        if key in held and other not in held:\n            raise _Refused(\n                f\"[commands].{other} is missing: test and test_report stand \"\n                \"together or not at all; the file is refused whole (D9)\"\n            )\n\n\ndef _validate_commands(commands: dict) -> None:\n    _validate_pair_everywhere(commands)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_a_file_with_test_alone_outside_the_scope_reads_pending"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-450, way (B): the pair is asked only where the green minimum is asked; asked of every project again, a file with test alone outside the scope is refused whole and never reads pending."
+  },
+  {
+    "id": "ps-toolchain-state-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "        state = str(planned.get(\"state\", \"\"))\n        error = str(planned.get(\"error\", \"\"))\n        if state == \"refused\" and error:",
+    "new": "        state = str(planned.get(\"state\", \"\"))\n        error = str(planned.get(\"error\", \"\"))\n        if False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_spec_close_names_a_refused_file"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: close_detail hands the plan's state and error on; dropped again, a refused file reads as 'no toolchain line is planned yet' and the packet loses the refusal."
+  },
+  {
+    "id": "ps-green-minimum-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if not missing:\n        return \"\"",
+    "new": "    return \"\"\n    if not missing:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_green_minimum_of_an_empty_repository",
+      "tests/unit/test_packet_sections_units.py::test_validate_reports_the_green_minimum"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374, part 4: a file that stands is weighed against what an empty repository needs; the minimum's answer dead, a file that supplies less is taken everywhere and neither validate nor the close names the missing keys (the pair keeps its own sentence before it)."
+  },
+  {
+    "id": "ps-tests-glob-bare-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            if isinstance(value, str) and \"*\" not in value and \".\" not in value:",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_green_minimum_of_an_empty_repository"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374, part 4: a [paths].tests glob that is a bare directory's name matches no file; the check dead, it is taken again and the glob sentence never prints."
+  },
+  {
+    "id": "ps-method-item-drops-flags",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": " — and `[flags]`, the flag settings and the proposal, which the apply leaves to the flags' own application: after an ingest the file always carries `[flags]` with `detected = true` or `detected = false`, from the per-module analyses (with `detected = true`, `enabled` beside it), and the spec gate's check F-CHOICE refuses an ingested project without it",
+    "new": "",
+    "tests": [
+      "tests/lint/test_packet_sections_architecture.py::test_the_method_names_flags_and_the_check_admits_them"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-369: the method's toolchain item names the [flags] table and the after-ingest duty; dropped, the architect is told the file holds two tables while the code admits three."
+  },
+  {
+    "id": "ps-task-sentence-drops-flags",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": ", and [flags], the flag settings and the proposal the apply leaves to the flags' own application",
+    "new": "",
+    "tests": [
+      "tests/lint/test_packet_sections_architecture.py::test_the_ingest_task_carries_the_generated_sentence"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-369: the ingest task's sentence and the lint's copy change together; the flags clause dropped from one, the two part and the lint is red."
+  },
+  {
+    "id": "ps-delta-why-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if facts:\n        lines.append(\"why: \" + _clip(_scrub(\", \".join(facts), root), 600))",
+    "new": "",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_feature_spec_packet_names_the_change_analysis"
+    ],
+    "runner": "pytest",
+    "why": "P3SEAM-01: the why line is built from the keys the store keeps; dropped, the packet names the route and the files but no why, which the feature checkpoint test notices."
+  },
+  {
+    "id": "ps-rows-see-the-whole-detail",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        rows_detail = {key: value for key, value in detail.items() if key != \"detail\"}\n        lines += _asked_rows(root, cycle, rows_detail, DEFAULT_SECTIONS, rows_after)",
+    "new": "        lines += _asked_rows(root, cycle, detail, DEFAULT_SECTIONS, rows_after)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_blocked_step_is_the_step_the_assessor_chose"
+    ],
+    "runner": "pytest",
+    "why": "fix-packet-sections-r2-C1-1: the whole detail passed again, every blocked packet repeats the reason under the merge row's 'the delivery said' label and the reason prints twice."
+  },
+  {
+    "id": "ps-stuck-lines-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if reason_kind == \"stuck\" and run:\n        lines += _stuck_lines(root, run)",
+    "new": "    if False:\n        lines += _stuck_lines(root, run)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_stuck_packet_names_the_loop_and_the_findings"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-390: a stuck packet names the loop at its cap and the open findings of the last review pass; the hookup dead, the packet tells the person the kind alone."
+  },
+  {
+    "id": "ps-stuck-retry-line-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "            if line and kind == \"blocked\" and choice.verb == \"retry\" and reason == \"stuck\":",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_stuck_packet_cuts_the_ids_and_names_the_retry"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-390: a stuck unit has no blocked step, and its retry line says what retry does for a stuck unit; the override dead, the packet claims a blocked step is run again."
+  },
+  {
+    "id": "ps-stuck-one-record-per-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            if pass_no < best_pass:\n                continue\n            if pass_no > best_pass:\n                best_pass = pass_no\n                gathered = {}",
+    "new": "            if pass_no < best_pass:\n                continue\n            if True:\n                best_pass = pass_no\n                gathered = {}",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_stuck_packet_names_the_loop_and_the_findings"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-390: the spec and feature loops run one desk reviewer a part per pass; gathering one record per pass again drops every reviewer of the last pass but the last stored, and the packet names those ids alone."
+  },
+  {
+    "id": "ps-toolchain-prefix-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        raise _Refused(refusal, file=TOOLCHAIN_REL)",
+    "new": "        raise _Refused(f\"{TOOLCHAIN_REL}: {refusal}\")",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_spec_close_names_a_refused_file"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-449: the plan's error is the fault alone and the reader — the sentence's one helper — names the file; the prefix put back into the plan's error, the packet names the file twice and the pinned line is gone."
+  },
+  {
+    "id": "ps-spec-frame-noun",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "                refused_at_application(\"toolchain file\", ctx.root, error)",
+    "new": "                refused_at_application(\"recovered toolchain\", ctx.root, error)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_spec_close_names_a_refused_file"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: each frame's own noun — the spec frame's close speaks of the toolchain file; the ingest's noun put back, the packet claims a recovered toolchain about a file the architect chose."
+  },
+  {
+    "id": "ps-flush-refuses-the-minimum-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        problems.extend(_toolchain_problems(rel, text))",
+    "new": "        problems.extend(_toolchain_problems(rel, text))\n        if root is not None:\n            from .toolchain import green_minimum_refusal as _gmr\n\n            _green = _gmr(root)\n            if _green:\n                problems.append(Problem(rel, \"toolchain_green_refused\", _green, \"error\"))",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_flush_does_not_refuse_a_file_the_write_took"
+    ],
+    "runner": "pytest",
+    "why": "r3-C1-1, way (b): the empty-repository minimum is not the per-file check's, so the opening flush never refuses a file the write took; the error-grade branch restored, the survey is refused with the files' list and no reason again."
+  },
+  {
+    "id": "ps-green-validate-report-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+    "old": "    if TOOLCHAIN_REL in rels:\n        green = green_minimum_refusal(root)",
+    "new": "    if False:\n        green = green_minimum_refusal(root)",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_validate_reports_the_green_minimum"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374 part 4, r3-C1-1: the empty-repository minimum is one of validate's reports; the promotion dead, `vsdd validate` answers exit 0 with no toolchain_green_refused problem."
+  },
+  {
+    "id": "ps-green-status-report-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    green = _green(root)\n    if green:",
+    "new": "    green = \"\"\n    if green:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_status_reports_the_green_minimum"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374 part 4, r3-C1-1: the empty-repository minimum is a problem of status beside the refused-file problem; the ask dead, status is silent about a file that supplies less."
+  },
+  {
+    "id": "ps-green-svalid-report-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "    if TOOLCHAIN_REL in scope[\"files\"]:\n        green = green_minimum_refusal(scope[\"root\"])",
+    "new": "    if False:\n        green = green_minimum_refusal(scope[\"root\"])",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_spec_gate_reports_the_green_minimum"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374 part 4, r3-C1-1: the spec gate's S-VALID carries the empty-repository minimum as its own error-grade problem; the ask dead, a short file is no finding of the gate."
+  },
+  {
+    "id": "ps-survey-row-unregistered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    Row(\"survey\", \"done\", \"green_toolchain_rerun\", _send_the_architect_back),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_held_close_sends_the_architect_back"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374: the held close reaches the architect through the survey row that takes architecture out of the done set and rides the hold's sentence as guidance; the row unregistered, the next survey counts the stage done again and the run repeats the hold."
+  },
+  {
+    "id": "ps-scoping-standing-in-progress",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            if closure and str(closure.get(\"state\", \"\")) != \"closed\":\n                return False",
+    "new": "            if False:\n                return False",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_an_ingest_in_progress_is_not_asked_the_minimum"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-483: a standing ingest or import in progress — its standing closure not closed — is no empty repository; the branch gone, the minimum is asked of it and the not-asked test is red."
+  },
+  {
+    "id": "ps-minimum-keys-drop-test_report",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        for key in (\"test\", \"test_report\")\n        if key not in held",
+    "new": "        for key in (\"test\",)\n        if key not in held",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_green_minimum_names_both_commands_of_a_paths_alone_file"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-374: the minimum names every key the file supplies less than; test_report dropped from its keys, a file of [paths] alone is refused without the [commands].test_report name."
+  },
+  {
+    "id": "ps-delta-cut-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        shown = ids[:_CONTRACT_IDS_SHOWN]\n        more = f\" ({len(ids) - len(shown)} more)\" if len(ids) > len(shown) else \"\"\n        lines.append(f\"the analysis names: {', '.join(shown)}{more}\")",
+    "new": "        lines.append(f\"the analysis names: {', '.join(ids)}\")",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_feature_spec_packet_names_the_change_analysis"
+    ],
+    "runner": "pytest",
+    "why": "r3-C1-2: the analysis ids line is cut as the contract ids are cut, eight and the count of the rest; the cut dropped, a stored analysis of ten contracts prints ten uncut ids and the whole-line assertion fails."
+  },
+  {
+    "id": "ps-placeholders-dropped-when-recovered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if placeholders:\n        parts.append(\"add \" + \" and \".join(placeholders)\n                     + \" under [commands] in .factory/factory.toml\")",
+    "new": "    if placeholders and not recovered:\n        parts.append(\"add \" + \" and \".join(placeholders)\n                     + \" under [commands] in .factory/factory.toml\")",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_commands_unset_keeps_placeholders_beside_recovered_lines"
+    ],
+    "runner": "pytest",
+    "why": "r3-C1-2: the placeholder's words stand beside the recovered `run:` lines whatever the mix; dropped when any line is recovered, the mixed fix is gone and the file of lint and format_check alone reads the run lines without the placeholders."
+  },
+  {
+    "id": "ps-relay-notes-ingest",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "  out.notes = Array.isArray(CONFIG.notes) ? CONFIG.notes : [] // ORCH-199: the survey's config.notes reaches the run's result",
+    "new": "",
+    "tests": [
+      "tests/workflows/packet_sections_notes.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-199, part 3: the ingest relay puts config.notes in the run result; the relay line gone, the run's result carries no notes and in::notes is red."
+  },
+  {
+    "id": "ps-relay-notes-feature",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "  out.notes = Array.isArray(config.notes) ? config.notes : [] // ORCH-199: the survey's config.notes reaches the run's result",
+    "new": "",
+    "tests": [
+      "tests/workflows/packet_sections_notes.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-199, part 3: the feature relay puts config.notes in the run result; the relay line gone, the run's result carries no notes and fe::notes is red."
+  },
+  {
+    "id": "ps-relay-notes-spec",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  out.notes = Array.isArray(config.notes) ? config.notes : [] // ORCH-199: the survey's config.notes reaches the run's result",
+    "new": "",
+    "tests": [
+      "tests/workflows/packet_sections_notes.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-199, part 3: the spec relay puts config.notes in the run result; the relay line gone, the run's result carries no notes and sp::notes is red."
+  },
+  {
+    "id": "ps-empty-line-beside-speaking-rows",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        if not produced:\n            produced = [declared_empty] if declared_empty else _field_lines(name, held)",
+    "new": "        if declared_empty:\n            produced = [declared_empty, *produced]",
+    "tests": [
+      "tests/unit/test_flags_lifecycle_pk.py::test_kinds"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-469, the ruling's reading (A): a declared section whose field is empty and whose rows speak prints no empty line; the declared line printed beside the rows again, pk::kinds finds 'the toolchain step returned no toolchain' in the packet and its not-in assertion is red."
+  },
+  {
+    "id": "ps-scoping-cycle-baseline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        for record in cycles_open(project):\n            if cycle_baseline(project, record):\n                return False",
+    "new": "        for record in cycles_open(project):\n            if False:\n                return False",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_minimum_is_not_asked_of_a_cycle_on_a_baseline"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-483: the scoping reads an open cycle's stored baseline through the frame's one reading; the branch gone, a feature cycle on an ingest baseline is asked an empty repository's minimum and the not-asked test is red."
+  },
+  {
+    "id": "ps-green-silent-stamped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if not _states_command_or_path(given):\n        return \"\"",
+    "new": "    if False:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_catalogue_new.py::test_n28_new_stamps_working_files"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-484's ruling, way (A), side one: what the tool stamps validates — a file that states no command and no path is the absent file's case; the branch gone, the stamped skeleton is reported toolchain_green_refused and the stamp's validate is red."
+  },
+  {
+    "id": "ps-green-silent-one-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if not _states_command_or_path(given):\n        return \"\"",
+    "new": "    if True:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_pair_and_the_report_form_are_refused"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-484's ruling, way (A), side two: a file that states one key is judged whole; every file read as the absent case, the one-key file's pair sentence is gone and the pair test is red."
+  },
+  {
+    "id": "ps-catch-all-replaced",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
+    "new": "        elif False:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_catch_all_source_is_replaced_in_place"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-440: the catch-all source = [\"**\"] init writes is no detected value and the toolchain's line replaces it in place; the branch gone, no source line is planned and the catch-all test is red."
+  },
+  {
+    "id": "ps-refusal-unscrubbed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return _clip_bytes(_scrub(words, root_of(project)))",
+    "new": "    return words",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_refused_at_application_scrubs_and_clips"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-358: the sentence's one helper scrubs the project's paths and clips at the packet's line cap; the helper returning its words raw, the machine path rides and the 2000-byte fault is not cut, and the helper test is red."
+  },
+  {
+    "id": "ps-note-file-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+    "old": "        note = f\"{file}: {error}\" if file else error",
+    "new": "        note = error",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_settle_note_names_the_refused_file"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-449: the apply's refusal of the file's shape carries the file, and the survey's note names it; the file dropped from the note, the note test is red."
+  },
+  {
+    "id": "ps-guidance-join-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    refusal = str(ctx.output.get(\"_green_refusal\", \"\") or \"\")\n    if refusal:\n        words = f\"{words} {refusal}\" if words else refusal",
+    "new": "    refusal = str(ctx.output.get(\"_green_refusal\", \"\") or \"\")\n    if refusal and not words:\n        words = refusal",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_guidance_carries_both_texts_after_the_held_close"
+    ],
+    "runner": "pytest",
+    "why": "r3-C2-1: the held close's sentence is joined to what the guidance answers, the caller's words kept and the retry note not crowded out; the join dropped, a caller's --guidance silences the sentence and the both-texts test is red."
+  },
+  {
+    "id": "ps-pair-d9-words-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                \"together or not at all; an empty repository's file states \"\n                \"both; a project at its specification does not converge \"\n                \"without them\"",
+    "new": "                \"together or not at all; the file is refused whole (D9)\"",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_pair_and_the_report_form_are_refused"
+    ],
+    "runner": "pytest",
+    "why": "r3-C2-3: the pair sentence carries the minimum's own words, for nothing refuses the file; D9's words put back, the re-pinned pair test is red."
+  },
+  {
+    "id": "ps-skeleton-cap",
+    "file": "next/plugins/vsdd-factory/templates/toolchain.toml",
+    "old": "# forms and the examples are methods/architecture.md's to say.",
+    "new": "# forms and the examples are methods/architecture.md's to say.\n# A further comment line: forty-one lines, the catalogue's cap blown.",
+    "tests": [
+      "tests/lint/test_packet_sections_architecture.py::test_the_template_holds_the_catalogues_cap"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-485: the skeleton holds at most the catalogue's 40 lines; one line more, the unit's own cap assertion is red."
+  },
+  {
+    "id": "ps-green-silent-tables-no-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        if isinstance(section, dict) and section:\n            return True",
+    "new": "        if isinstance(section, dict):\n            return True",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_tables_with_no_key_are_the_absent_case"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-484, way (A): tables with no key state no command and no path, the absent file's case; the emptiness unseen, `[commands]\\n[paths]` is judged whole and reported toolchain_green_refused and the absent-case test is red."
+  },
+  {
+    "id": "ps-green-repo-entry-judged-absent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                for table in (\"commands\", \"paths\")\n            ):\n                return True",
+    "new": "                for table in (\"commands\", \"paths\")\n            ):\n                return False",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_a_repo_only_file_is_judged_whole"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-484, way (A): a file whose only key stands under a [[repo]] entry is judged whole; the arm gone, the file is read as the absent case and the judged-whole test is red."
+  },
+  {
+    "id": "ps-hold-frame-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    if getattr(ctx.frame, \"workflow\", \"\") != \"spec\":\n        return\n    from ..store import StoreError",
+    "new": "    if False:\n        return\n    from ..store import StoreError",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_hold_returns_for_an_ingest_frame"
+    ],
+    "runner": "pytest",
+    "why": "r3-C2-1: the close's hold row is none of an ingest frame's business; the frame check gone, the held close's absence sentence lands in an ingest's hold and the ingest-frame hold test is red."
+  },
+  {
+    "id": "ps-catch-all-self-replacement",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
+    "new": "        elif key == \"source\" and held == [\"**\"]:",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_the_catch_all_source_is_replaced_in_place"
+    ],
+    "runner": "pytest",
+    "why": "r4-C1-2: a toolchain file whose own [paths].source is the catch-all replaces nothing; the value check gone, every plan rewrites the same bytes and never reads current, and the catch-all test's fourth case is red."
+  },
+  {
+    "id": "ps-architecture-row-directory-sentence-out",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "`Scope: recovered. Architecture directory: ${ARCH}.`],",
+    "new": "`Scope: recovered.`],",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_both_synthesize_rows_name_the_architecture_directory"
+    ],
+    "runner": "pytest",
+    "why": "The directory sentence is the architecture row's last sentence; taken out of the row, the exact row reader holds no sentence and the reader's own test is red in the architecture case."
+  },
+  {
+    "id": "ps-row-reader-first-pair-back",
+    "file": "next/tests/unit/test_ingest_verify_place.py",
+    "old": "    scan = at\n    while True:\n        at_pair = rows_text.find(\"],\", scan)\n        assert at_pair != -1, f\"the row {opener!r} never closes\"\n        scan = at_pair + 2\n        if rows_text[at_pair + 2:at_pair + 3] != \"\\n\":\n            continue  # the pair stands inside a task text, not at a line's end\n        follower = rows_text[at_pair + 3:].lstrip(\" \\t\")\n        if follower.startswith(\"['\") or follower.startswith(\"]\"):\n            return rows_text[at:at_pair]",
+    "new": "    end = rows_text.find(\"],\", at)\n    assert end != -1, f\"the row {opener!r} never closes\"\n    return rows_text[at:end]",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_row_block_finds_the_rows_real_close"
+    ],
+    "runner": "pytest",
+    "why": "With the cut at the first `],` pair put back, the reader ends a row at the pair inside its task text and the close case on the made batch is red."
+  },
+  {
+    "id": "ps-row-reader-line-end-out",
+    "file": "next/tests/unit/test_ingest_verify_place.py",
+    "old": "        if rows_text[at_pair + 2:at_pair + 3] != \"\\n\":\n            continue  # the pair stands inside a task text, not at a line's end\n        follower = rows_text[at_pair + 3:].lstrip(\" \\t\")",
+    "new": "        follower = rows_text[at_pair + 2:].lstrip(\" \\t\\n\")",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_row_block_finds_the_rows_real_close"
+    ],
+    "runner": "pytest",
+    "why": "With the line-end rule taken out, a mid-line pair followed by a row-like opener ends the row early and the close case on the made batch is red."
+  }
+]

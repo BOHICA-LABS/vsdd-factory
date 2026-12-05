@@ -1,0 +1,11 @@
+# A whole greenfield toolchain file: everything an empty repository's
+# specification needs (ORCH-374, part 4). A glob is relative to the
+# worktree's root and ** takes everything below a directory.
+[commands]
+test = "uv run --no-project python -m pytest"
+test_report = "junit:build/junit.xml"
+
+[paths]
+tests = ["tests/**"]
+repo_config = [".gitignore"]
+manifests = ["pyproject.toml"]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-packet-sections-r5-C2-1",
+    "origin": "fix-packet-sections-r5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_ingest_verify_place.py (MADE_BATCH, line 140); next/tests/unit/test_ingest_tasks_products.py (MADE_BATCH, line 142)",
+    "problem": "Caused by this pass's fix (5c1c982e..ebe8a4f5), in the made batch of the close case. The 'loose' row's close is ``open + `Third task: a close the line's own spaces follow.`],`` followed by two literal trailing spaces in the source line. Those two spaces are the whole point of the case's `pytest.raises(AssertionError, match=\"second row's opener\")`, and they cannot be seen. `git diff --check a95c290d -- next/tests/unit/test_ingest_verify_place.py next/tests/unit/test_ingest_tasks_products.py` exits 2 with 'trailing whitespace' on exactly those two lines. An editor that trims on save, or a whitespace fixer, removes them without anyone seeing it. The 'loose' row then closes normally, and test_row_block_finds_the_rows_real_close goes red in that file with `Failed: DID NOT RAISE <class 'AssertionError'>`, with no visible cause. This fails safe, because the result is red and not a false pass. No check of the tree catches it today: ruff's rule set does not include W291, check.py static passes, and run_breaks.py applies the diff with `--whitespace=nowarn`.",
+    "proposed_resolution": "In both files, change the same line the same way, and nothing else. In MADE_BATCH, write the two spaces as escapes: ``open + `Third task: a close the line's own spaces follow.`],\\x20\\x20``. The literal is a plain (not raw) triple-quoted string, so the bytes are the same, the source line has no trailing whitespace, and `git diff --check` is clean. The case docstring says the spaces are spelled as escapes. Test: test_row_block_finds_the_rows_real_close in each file stays green. Break: remove the `\\x20\\x20`, and the raise case reads `DID NOT RAISE`. A break row may hold this, for example `ps-row-reader-loose-close-spaces-out` on test_ingest_verify_place.py. Change no product line.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

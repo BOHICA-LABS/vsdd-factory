@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-166",
+  "outcome": "not-fixed",
+  "what_was_done": "The code is right: through the real spec frame checkpoint (vsdd checkpoint spec, scratch clone) a run with architecture blocked kind other and contracts blocked kind environment gives '- the blocked step is contracts (method gather-contracts)' with the contracts reason; a needs_spike record gives '- the blocked step is port-assessment (method assess-port)' and '- the kind is spike_limit'; a 450-character reason stands whole; open-spike carries its line; human-stops.md and decisions.md say where the line lives. Breaks held: open-spike's line dropped (test_blocked_packet_spike_limit_lists_open_spike_and_not_skip fails), the 160 cut (test_the_whole_reason_stands_cut_at_no_less_than_the_cap fails). STILL WRONG: the two tests of parts (1) and (2), test_the_blocked_step_is_the_step_the_assessor_chose and test_the_blocked_step_of_a_spike_limit_carries_the_method, are RED in the round's pytest line: they drive the story checkpoint, whose blocked packet is rendered by state/packets.py::render ('## What is decided ... ## The evidence / step contracts: ...'), not by surveys/packet.py, so no passing test guards the step choice or the needs_spike method (the break 'wanted = \"\"' in _blocked_step fails only the confirmer's own probe).",
+  "where": "next/tests/unit/test_packet_sections_units.py (_story_blocked and the two tests after it)"
+ },
+ {
+  "id": "ORCH-199",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) and (2) are right in the code: toolchain_problem names '.factory/specs/architecture/toolchain.toml' once and joins the hand remedy with '; ' (measured: three whole vsdd config set commands). STILL WRONG: (a) the new test test_status_names_the_refused_toolchain_path_once is RED: it asserts argv[3] in values, but argv[3] is 'commands.test_report' and the keys are bare; with that one line corrected the test passes and fails on both breaks (the .factory/ prefix put back; the remedy joined by a space), so today no passing test guards parts (1) and (2). (b) part (3) is not done, as the account says: no node test holds the config.notes relay; removing the out.notes line of workflows/ingest.js, feature.js or spec.js fails no node test (all 518 pass with each break).",
+  "where": "next/tests/unit/test_packet_sections_units.py::test_status_names_the_refused_toolchain_path_once; next/tests/workflows/"
+ },
+ {
+  "id": "fix-packet-sections-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Both lines are now true (measured: the spec frame declares 'no toolchain line is planned yet: the approved toolchain file fills the unset [commands] keys at the next survey'; an ingest packet over the refused fixture prints '- the recovered toolchain would be refused at its application: [paths].junit_report is not a key ... the file is refused whole (D9)' and no 'holds no command' line). STILL WRONG: no test holds either, as the account says: the spec line put back to 'the approval writes no command: every key is set' fails no test of test_packet_sections_units, test_survey_plan_close, test_survey_plan_frame or test_packets; the refused branch of recovered_toolchain removed fails no test of test_packet_sections_units or test_survey_upkeep_stages.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::recovered_toolchain"
+ },
+ {
+  "id": "fix-packet-sections-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Not started, as the account says, and measured so: test_packets.py:225 still reads assert \"yy\" not in packet or \"yy\" in packet; survey_upkeep_breaks.json is still rewritten whole against the base (914 lines changed, indent 1, no final newline) for the one row su-up-baseline-row-dropped; test_survey_upkeep_stages.py still passes frame=ingest_frame in four calls and the outcome record fix-packet-sections.json names no such change. Note: the _cut_word guard of this pass (fix-packet-sections-C2-1) now lets the 40,000-character line through mid-word, so the assertion the entry proposed ('no yy') fails today until C2-1 is fixed.",
+  "where": "next/tests/unit/test_packets.py::test_render_clips_a_single_fat_line; next/tests/unit/survey_upkeep_breaks.json; next/tests/unit/test_survey_upkeep_stages.py"
+ },
+ {
+  "id": "ORCH-181",
+  "outcome": "not-fixed",
+  "what_was_done": "Both parts hold in behaviour: row_ingest_packet.command_lines is gone and the packet's block prints toolchain.command_lines (measured through the real ingest checkpoint: shlex.split of the packet's set line gives argv[4] equal to the recovered value); commands_unset keeps 'add ... and ... under [commands] in .factory/factory.toml' and gives the set commands as 'run: a; b; c' with only the gate sentence after it, both cases asserted exactly (breaks held: the quotes put back in toolchain.command_lines, the placeholder words changed, prose after the run clause). LEFT: the packet-level test the entry asked for is not written; a second wrapping put into packet._recovery_block (the set line printed as \"'<cmd>'\") fails no test, because the packet tests match only 'vsdd config set commands.lint '.",
+  "where": "next/tests/unit/test_packet_sections_units.py (the real-checkpoint ingest packet tests)"
+ },
+ {
+  "id": "fix-packet-sections-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Three parts done and measured: _missing_commands is gone from status_checks.py, surveys/packet.py imports packets._cut_word and defines none, records/decision.md lists skips. LEFT, as the account says: test_status_checks.py::test_commands_check_ties_to_route_row_13 still says 'the problem exists exactly when route row 13 answers', which no longer holds when a recovered non-gate key (lint) is unset with test and test_report set: commands_unset fires and route row 13 does not.",
+  "where": "next/tests/unit/test_status_checks.py::test_commands_check_ties_to_route_row_13"
+ }
+]

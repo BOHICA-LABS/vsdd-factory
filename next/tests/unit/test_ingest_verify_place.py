@@ -68,12 +68,47 @@ def _own_region() -> str:
 
 
 def _row_block(rows_text: str, opener: str) -> str:
-    """One batch row's task text, from its opening to the row's close."""
+    """One batch row's task text, from its opening to the row's real close.
+
+    As the script writes every row of a batch, the row closes with the
+    ``],`` that ends a line and is followed by the next row's opening
+    bracket or by the batch's closing bracket; a ``],`` inside a task text
+    (a pair in mid-line, as the toolchain sentence's ``[flags], the``)
+    never ends a row. The bound: a ``],`` at a line's end inside a
+    template literal that spans lines, followed by a line opening with
+    ``['`` or ``]``, would end the row there; the script writes each task
+    line as its own literal joined by `` +``, so no task line ends in the
+    pair. And a close the scan skips (spaces trailing it, a comment line
+    between rows) puts the next row's opener inside the block: the assert
+    below refuses such a block, so a skipped close is red and not a false
+    pass.
+    """
     at = rows_text.find(opener)
     assert at != -1, f"the synthesize batch has no row {opener!r}"
-    end = rows_text.find("],", at)
-    assert end != -1, f"the row {opener!r} never closes"
-    return rows_text[at:end]
+    block = _row_to_the_close(rows_text, at, opener)
+    later = [
+        line for line in block.split("\n")[1:]
+        if line.lstrip(" \t").startswith("['")
+    ]
+    assert not later, (
+        f"the block of the row {opener!r} holds a second row's opener:"
+        " the row's close was skipped"
+    )
+    return block
+
+
+def _row_to_the_close(rows_text: str, at: int, opener: str) -> str:
+    """The scan for the row's close; the close's rule is stated in _row_block."""
+    scan = at
+    while True:
+        at_pair = rows_text.find("],", scan)
+        assert at_pair != -1, f"the row {opener!r} never closes"
+        scan = at_pair + 2
+        if rows_text[at_pair + 2:at_pair + 3] != "\n":
+            continue  # the pair stands inside a task text, not at a line's end
+        follower = rows_text[at_pair + 3:].lstrip(" \t")
+        if follower.startswith("['") or follower.startswith("]"):
+            return rows_text[at:at_pair]
 
 
 @pytest.mark.parametrize(
@@ -93,6 +128,46 @@ def test_both_synthesize_rows_name_the_architecture_directory(opener: str) -> No
         assert row.find(DIRECTORY_SENTENCE) < row.find("The measured baseline"), (
             "the directory sentence must stand before the baseline's JSON"
         )
+
+
+MADE_BATCH = """\
+    const batch = [
+      ['first', 'agent-one', 'method-one',
+        open + `First task holds [flags], the flag settings a first-pair reader ` +
+        `may mistake for a close, and holds [x], ['y'] in mid-line. ` +
+        `Last sentence of the first row.`],
+      ['loose', 'agent-three', 'method-three',
+        open + `Third task: a close the line's own spaces follow.`],  
+      ['second', 'agent-two', 'method-two',
+        open + `Second task: the batch's tail.`],
+    ]
+"""
+
+
+def test_row_block_finds_the_rows_real_close() -> None:
+    """The reader ends a row at its real close, not at a pair in its text.
+
+    On a made batch, not the shipped script: the first row's task text
+    holds ``[flags], the`` and a second mid-line pair followed by a
+    row-like opener (``[x], ['y']``), which only the line-end rule
+    rejects, so the block must reach the row's last sentence and hold
+    nothing of the second row, and the last row's block must end before
+    the batch's close. The middle row's close carries trailing spaces: the
+    scan passes that close by, and the reader's own assert names the
+    second row's opener it then finds in the block, so a skipped close is
+    red and not a false pass.
+    """
+    first = _row_block(MADE_BATCH, "['first', 'agent-one', 'method-one',")
+    assert "[flags], the" in first, "the first row lost its own task text"
+    assert "['y'] in mid-line" in first, "the first row lost its second mid-line pair"
+    assert "Last sentence of the first row." in first, "the row ends inside its task text"
+    assert "Second task" not in first, "the first row swallowed the second row"
+    with pytest.raises(AssertionError, match="second row's opener"):
+        _row_block(MADE_BATCH, "['loose', 'agent-three', 'method-three',")
+    last = _row_block(MADE_BATCH, "['second', 'agent-two', 'method-two',")
+    assert "Second task: the batch's tail." in last, "the last row lost its own task text"
+    assert "'first'" not in last, "the last row took the first row in"
+    assert "    ]" not in last, "the last row ran past the batch's close"
 
 
 def test_method_places_the_assessment_without_an_identifier() -> None:

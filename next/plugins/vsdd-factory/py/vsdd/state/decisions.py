@@ -70,12 +70,16 @@ class Choice:
     any_of: frozenset[str] = frozenset()
     reasons: frozenset[str] = frozenset()
     built: bool = True
+    #: The one line of what the choice does to the run, printed under the
+    #: choice in a decision packet (ORCH-166, ORCH-206: a person decides on
+    #: what each choice does); empty where the kind names no line.
+    line: str = ""
 
 
-def _c(line: str, *, status: str, keys: dict[str, str] | None = None,
+def _c(spec: str, *, status: str, keys: dict[str, str] | None = None,
        values: dict[str, tuple] | None = None, note: bool = False, any_of=(),
-       reasons=(), built: bool = True) -> Choice:
-    verb, _, _rest = line.partition(" ")
+       reasons=(), built: bool = True, effect: str = "") -> Choice:
+    verb, _, _rest = spec.partition(" ")
     return Choice(
         verb,
         status,
@@ -85,6 +89,7 @@ def _c(line: str, *, status: str, keys: dict[str, str] | None = None,
         any_of=frozenset(any_of),
         reasons=frozenset(reasons),
         built=built,
+        line=effect,
     )
 
 
@@ -155,14 +160,21 @@ KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
     },
     "blocked": {
         "approved": _group([
-            _c("retry", status="approved"),
+            _c("retry", status="approved",
+               effect="runs the blocked step once more with your note as "
+                      "guidance and keeps every stage that is done"),
             _c("open-spike name=<name> (for spike_limit)", status="approved",
-               keys={"name": _REQUIRED}, reasons=("spike_limit",)),
-            _c("skip (for an optional environment check)", status="approved",
-               reasons=("environment",)),
+               keys={"name": _REQUIRED}, reasons=("spike_limit",),
+               effect="writes a spike request; the unit waits until that "
+                      "spike is closed"),
+            _c("skip", status="approved", reasons=("environment",),
+               effect="leaves the blocked step out and goes on"),
         ]),
-        "revise": _group([_c("direct -- <guidance>", status="revise", note=True)]),
-        "rejected": _group([_c("descope", status="rejected")]),
+        "revise": _group([_c("direct -- <guidance>", status="revise", note=True,
+                             effect="writes the frame again from its first "
+                                    "stage with your note in every task")]),
+        "rejected": _group([_c("descope", status="rejected",
+                               effect="takes the unit out of the cycle")]),
     },
 }
 
@@ -611,6 +623,7 @@ def decision_open(
     dependencies=(),
     accepted=(),
     ref: str = "",
+    skips: bool = False,
     now: str | None = None,
 ) -> dict:
     """Write the ``open`` record and the packet, replacing that id's record.
@@ -665,6 +678,12 @@ def decision_open(
     }
     if reason:
         record["reason"] = reason
+    if skips:
+        # ORCH-206: the decision's detail marked its blocked step one the
+        # script may leave out (an optional environment check). Nothing on
+        # the base sets it yet; the field is the marker the packet and the
+        # settle refusal read.
+        record["skips"] = True
     if files and kind != "spec":
         # A spec decision stores no files (co-spec-state-C1-3): the
         # specification set of a mid-sized project passes the record's cap,
@@ -782,6 +801,19 @@ def settle_decision(
                 f"{choice} is available only to a decision opened with the reason "
                 + " or ".join(sorted(picked.reasons))
                 + f"; this one carries {record.get('reason', '')!r}",
+                choices=[c.verb for c in kind_choices],
+            )
+        if picked.verb == "skip" and not record.get("skips", False):
+            # ORCH-206: `skip` is listed only for a blocked step the script
+            # may leave out — an optional environment check. The marker is
+            # the decision record's `skips` field, written when the decision
+            # is opened from a detail that carries it; no step record of the
+            # base marks a step so, and the refusal is the packet's own words
+            # (the packet lists skip for no blocked decision).
+            raise DecisionRefused(
+                "bad_choice",
+                "skip is available only to a blocked step the script may leave "
+                "out, and no step of this decision carries that mark",
                 choices=[c.verb for c in kind_choices],
             )
         stored_values = _normalise(values)

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-358",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and measured: the pair and report-form checks (file_refusal), the real leg's file refused at the write and by vsdd validate naming [paths].package, and the spec packet's three answers through the real vsdd checkpoint spec (breaks held). Still wrong: (1) the 'relative path inside the worktree' half of the report form has no test that fails (confirmer's break of the path check to `if not path:` leaves the unit's tests and lint green, 48 passed), and junit:build/../j.xml, junit:/abs.xml and junit: are refused with the command sentence 'put the command under `test`'; (2) rewrite/spec/artifacts/toolchain.md says nothing of the pair, the report form or the bare-directory glob (THE PAGES of the entry); (3) surveys/spec.py::close_detail writes a second copy of row_ingest_packet.py's sentence with the ingest's noun, so a greenfield packet reads 'the recovered toolchain would be refused ...', unscrubbed and unclipped.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py; rewrite/spec/artifacts/toolchain.md; next/tests/unit/test_packet_sections_units.py"
+  },
+  {
+    "id": "ORCH-374",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and measured: green_minimum_refusal through check_paths (validate; the spec gate's S-VALID answers S-VALID:toolchain_green_refused, owner architect), the bare-directory glob refusal, the absent-file hold row. Still wrong: (1) the absent file never reaches the architect: after the held checkpoint (ok false, partial, progress false) the next vsdd survey spec answers done ['architecture', 'checks', 'review', ...], so the next run repeats the hold until the stuck rule opens blocked.spec; (2) no test fails when `if baseline_of(project): return False` is removed from _green_scoping, nor when test_report is dropped from the minimum's keys; (3) rewrite/spec/artifacts/toolchain.md and commands/validate.md say nothing of the minimum, toolchain_green_refused or the held close; (4) the skeleton's `# source` line says nothing of what happens to it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/plugins/vsdd-factory/templates/toolchain.toml; rewrite/spec/artifacts/toolchain.md; next/tests/unit/test_packet_sections_units.py"
+  },
+  {
+    "id": "fix-packet-sections-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The table holds 36 rows, all with runner pytest (the 25 of the starting tree and 11 new ones); no row has runner node or names tests/workflows/packet_sections_notes.test.mjs. Measured by hand in a clone: each relay line removed fails its own test (in::notes, fe::notes, sp::notes), so the rows hold once written.",
+    "where": "next/tests/unit/packet_sections_breaks.json"
+  },
+  {
+    "id": "ORCH-390",
+    "outcome": "not-fixed",
+    "what_was_done": "Built: the loop line, the findings line cut at eight, the stuck retry line, no 'the delivery said' (breaks held). Still wrong: _stuck_lines keeps one step record of the last pass (`pass_no > best[0]`), while the spec and feature loops run one desk reviewer a part per pass; measured through the real checkpoint with pass 3 stored by review-adversary-l1-p3 (code:a) and review-prd-l1-p3 (code:b, code:c): the packet reads '- the last review pass left open: code:a'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py"
+  },
+  {
+    "id": "ORCH-449",
+    "outcome": "not-fixed",
+    "what_was_done": "Not taken by the fix pass (the notes' paragraph of 16:42 came after it began): _evaluate still raises _Refused(f\"{TOOLCHAIN_REL}: {refusal}\"), so the plan's error opens with the file's name, and test_the_spec_close_names_a_refused_file pins that prefix; fix-route-toolchain's row 13 then names the file twice at the join.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py; next/tests/unit/test_packet_sections_units.py"
+  },
+  {
+    "id": "ORCH-450",
+    "outcome": "not-fixed",
+    "what_was_done": "Not taken: the pair rule is in file_refusal for every project. Measured: a project with a release baseline and a toolchain file of `test` alone is refused at the write and by validate ('[commands].test_report is missing: test and test_report stand together or not at all; the file is refused whole (D9)'); the ruling (B) wants it pending outside the greenfield scope.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/plugins/vsdd-factory/methods/architecture.md; next/plugins/vsdd-factory/templates/toolchain.toml; next/tests/unit/test_packet_sections_units.py"
+  }
+]

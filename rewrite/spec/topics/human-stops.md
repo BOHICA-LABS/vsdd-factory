@@ -9,7 +9,8 @@ sources: [pipeline.md#2.6, BLUEPRINT.md#4.11]
 Decisions as a person meets them: the three routine stops, the exceptional ones, queuing, and how
 work is reopened. The nine decision kinds, their grammar and their statuses are one table,
 [[table:decision-kinds]]; this topic is how a person encounters them. Each kind's choices are held
-once, in that table; where the wording here differs from the table's, the table's is the one.
+once, in that table, the one line of what a choice does to the run living beside its verb in
+`py/vsdd/state/decisions.py`; where the wording here differs from the table's, the table's is the one.
 
 A human stop exists only where a person must decide. It is always a workflow boundary: the workflow's
 checkpoint opens a decision, returns, and nothing waits inside a running script. The decision kinds
@@ -25,7 +26,14 @@ and records are [[record:decision]]).
   between design variants, and deciding whether to split into repositories are product and
   organisation decisions. Opened by `spec`; `feature` on the standard route or as an amendment;
   `multi` for a project-level specification. For an empty repository the packet also shows the
-  toolchain lines (`[commands]`, `[paths]`) that approval will write into `factory.toml`. Choices:
+  toolchain lines (`[commands]`, `[paths]`) that approval will write into `factory.toml`; a toolchain
+  file the apply would refuse is named by its refusal, with the file, and one whose keys are all set
+  says so — the 'no line planned' line never stands for either (ORCH-358). The packet of a
+  feature cycle's `spec` decision names the cycle's stored change analysis: the route it derived, the
+  specification files it names — the first eight and the count of the rest — and a why line spelled from
+  the keys the store keeps (the intent, the severity when the analysis holds one, the files estimate, the
+  critical modules), never a free-text `why` the store refuses; a cycle
+  that stores no analysis says so. Choices:
   `approve [variant=<id>] [topology=single or split]` → the specification set is locked, next is
   `plan`; `revise [stage=<name>] -- <guidance>` → `spec` or `feature` runs again from that stage (by
   default from the review stage) with the guidance; `drop`.
@@ -55,7 +63,11 @@ strings.
 - `spec` (the recovered baseline) — whether the recovered contracts, architecture and toolchain
   describe the system well enough to build on. Raised at the end of `ingest` with `as: project`.
   Approval locks them as the specification and, where `[commands]` or `[paths]` are unset, writes the
-  recovered toolchain into `factory.toml`. It is one decision, once per ingested project.
+  recovered toolchain into `factory.toml`. It is one decision, once per ingested project. Where a
+  `[commands]` key is unset and the recovered toolchain holds its line, the packet prints the
+  `vsdd config set` command for it above the choices, under "Set these before you approve: the
+  baseline is taken again at the next survey of a cycle.", and closes with "After approve: start work
+  with /vsdd-factory:feature <what you want>.".
 
 ## Exceptional stops
 
@@ -75,9 +87,21 @@ holds the waves after it ([[workflow:wave]]).
   was missing; opened the first time it happens); `spike_limit` (a step still needs an experiment
   after the spike limits, [[topic:spikes]]); `environment` (a credential, access right or tool is
   missing and cannot be supplied by an agent); `stuck` (the unit failed in two runs for no reason a
-  person was asked about). Choices: `retry` (also "I have supplied it" for `environment`),
-  `direct -- <guidance>`, `descope`. For `spike_limit` also `open-spike name=<name>` (a named,
-  human-led spike, [[topic:named-spikes]]). For an optional environment check also `skip`.
+  person was asked about). The packet holds the blocked step's name and method, the kind and the whole
+  reason the step gave, and every packet row another unit wires to the packet table is still asked after
+  those lines, once each; a close's packet asks the rows of the sections its frame does not declare too, in
+  the nine sections' order, before the review section where the frame declares one. The packet holds no
+  choice command without its line of what it does to the run: `retry`
+  runs the blocked step once more with your note as guidance and keeps every stage that is done (the
+  note is the next run's `config.guidance`); `direct -- <guidance>` writes the frame again from its
+  first stage with your note in every task; `descope` takes the unit out of the cycle. For
+  `spike_limit` also `open-spike name=<name>` (a named, human-led spike, [[topic:named-spikes]]). For
+  an optional environment check also `skip` — it leaves the blocked step out and goes on — listed only
+  where a step is so marked; `skip` on a step that is not is refused with the packet's own words. A
+  `stuck` unit's packet names the loop that is at its cap with its counts as the store holds them and
+  the open findings of the last review pass, the first eight and the count of the rest, and its
+  `retry` runs the frame's next step once more — there is no blocked step (ORCH-390). The
+  packet ends with the who-settles sentence ([[topic:decisions]]).
 
 The four reasons are one decision kind, because their choices are the same; the identifier is
 `blocked.<subject>`.
@@ -96,7 +120,9 @@ with the reason `stuck`. Kind `agent_budget` is not a decision; the run returns 
 - A decision is opened only by `vsdd checkpoint`, which is code. For the brief, the interactive brief
   skill runs `vsdd checkpoint brief` when the person says the draft is ready. The packet is a file a
   person can read: what is being decided, the evidence, the choices, and the recommendation where
-  there is one.
+  there is one. Every packet ends with "A person settles this: type `/vsdd-factory:decide <id>
+  <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal." — the same sentence the
+  survey's refusal for a waiting decision ends with.
 - A decision is settled only by a person. They type
   `/vsdd-factory:decide <id> <choice> [key=value ...] [-- note]`, which is the person-only `decide`
   skill ([[skill:decide]]). The hook runner sees the typed command on the prompt-expansion event and

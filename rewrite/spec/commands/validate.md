@@ -27,7 +27,18 @@ the whole tree in every mode, so `--changed` and a PATH report a register as it 
 item is reported when at least one of its defining files is among the files checked, against the whole
 tree. A `toml` or `json` body must parse (`frontmatter_invalid`), a `raw` file is checked for its size
 only, and for a kind with a template the frontmatter block is flat: a line over 200 characters, or
-starting with a space or a dash, is `frontmatter_invalid`. Every reference is checked for existence — a
+starting with a space or a dash, is `frontmatter_invalid`. A `toolchain` file the apply would refuse is
+refused here too (`toolchain_refused`), by the apply's own check, the refusal naming the key and the keys
+that exist. For an empty repository — no baseline and no test command in `factory.toml`; the minimum
+is not asked during an ingest or import that has not closed, nor in an open cycle whose record stores
+a baseline ([[artifact:toolchain]]) — a `toolchain`
+file that stands but supplies less than `[commands].test`, `[commands].test_report` and a
+`[paths].tests` glob is its own error here (`toolchain_green_refused`), the report `vsdd status` and the
+spec gate's S-VALID carry beside it and never a state flush's refusal of the file; a file that states no
+command and no path — the skeleton `vsdd new` stamps — is the absent file's case, and the tool stamps
+what validates: the minimum is asked at the specification's close, and the answer here says nothing of
+it until a key is written. Every reference is
+checked for existence — a
 kind's file by its derived path, an item by its heading, the items read from the whole tree. A
 relative `PATH` whose first component is `.factory` that the working directory does not hold is read
 against the project root.

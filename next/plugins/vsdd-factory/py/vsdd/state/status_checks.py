@@ -35,6 +35,7 @@ _CHECK_IDS = (
     "unclassed",
     "counts",
     "commands",
+    "toolchain",
 )
 
 
@@ -351,40 +352,45 @@ def _check_counts(root, obj, inv) -> list[dict]:  # noqa: ARG001
 
 
 def _check_commands(root, obj, inv) -> list[dict]:  # noqa: ARG001
-    missing = _missing_commands(root)
-    if not missing:
-        return []
-    detail = " and ".join(f"{key} = <the project's {key} command>" for key in missing)
-    return [
-        _problem(
-            "commands_unset",
-            f"[commands] has no {' and '.join(missing)}",
-            f"add {detail} under [commands] in .factory/factory.toml; a gate with no "
-            "command still never reads as a pass",
-        )
-    ]
+    """ORCH-181: the problem names every unset ``[commands]`` key a
+    recovered toolchain line exists for — through the one reader, so a line
+    the apply would refuse prints nothing — and its fix prints the
+    ``vsdd config set`` commands for those keys; where no recovered line
+    exists its words stay the placeholders they were."""
+    from .toolchain import commands_problem
+
+    found = commands_problem(root)
+    return [found] if found else []
 
 
-def _missing_commands(root) -> list[str]:
-    """The ``[commands]`` keys a gate needs and the configuration does not
-    set — the same list route row 13 answers on; the tie test holds the two
-    together."""
-    from ..config import load
-    from .decisions import spec_approved
-
-    try:
-        config = load(root / ".factory" / "factory.toml")
-        data = getattr(config, "data", config)
-    except Exception:
-        return []
-    section = data.get("commands") or {}
-    if not isinstance(section, dict):
-        return ["test", "test_report"]
-    approved, _why = spec_approved(root)
-    if not approved:
-        return []
-    missing = [key for key in ("test", "test_report") if not section.get(key)]
-    return [key for key in missing if key in ("test", "test_report")]
+def _check_toolchain(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    """ORCH-199: a toolchain file the apply would refuse is a problem of
+    status — the reason (the key and the keys that exist, D9's whole-file
+    word), the file, and the person's ``vsdd config set`` commands for the
+    lines that are valid. A file that is absent, that does not parse, or
+    that the apply would take is silent here. R3-C1-1, way (b): an empty
+    repository's file that supplies less than the minimum is a problem of
+    status too — the same report ``vsdd validate`` and the spec gate's
+    S-VALID carry, and never a flush's refusal of the file."""
+    from .toolchain import (
+        TOOLCHAIN_REL,
+        green_minimum_refusal as _green,
+        toolchain_problem,
+    )
+    problems = []
+    found = toolchain_problem(root)
+    if found:
+        problems.append(found)
+    green = _green(root)
+    if green:
+        problems.append(_problem(
+            "toolchain_green_refused",
+            green,
+            f"state what an empty repository needs in {TOOLCHAIN_REL} — "
+            "[commands].test, [commands].test_report and a [paths].tests "
+            "glob — or set the keys in .factory/factory.toml by hand",
+        ))
+    return problems
 
 
 # ------------------------------------------------------------- the briefing ---

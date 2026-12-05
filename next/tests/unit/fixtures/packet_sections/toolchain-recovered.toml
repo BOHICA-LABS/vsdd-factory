@@ -1,0 +1,10 @@
+# The recovered toolchain of the measured run of ORCH-199 (the project of
+# rehearse-b-r1-f): three [commands] lines, and a [paths] key the loader
+# does not know, whose whole-file refusal is the measured case.
+[commands]
+test_report = "uv run --no-project python tools/junit_runner.py"
+lint = "uv run --no-project python tools/lint_check.py"
+format_check = "uv run --no-project python tools/format_check.py"
+
+[paths]
+junit_report = "build/junit.xml"

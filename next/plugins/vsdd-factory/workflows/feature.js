@@ -4728,7 +4728,7 @@ const a = parseArgs(args, 'request', ['intent', 'severity', 'guidance', 'amend',
 // is '' until read; `stories` fills as the run starts children.
 const out = {
   workflow: 'feature', subject: '', status: '', summary: '', route: '', stories: [],
-  verdicts: [], counts: { agents: RUN.agents, spikes: RUN.spikes },
+  verdicts: [], counts: { agents: RUN.agents, spikes: RUN.spikes }, notes: [],
 }
 const ADDED = { agents: 0 } // the agents the runStories calls charged (RX P2)
 const fin = (o) => ({
@@ -4890,6 +4890,7 @@ try {
   applyLimits(s.limits) // an unknown key fails the run through the close (R3)
 
   const config = s.config || {}
+  out.notes = Array.isArray(config.notes) ? config.notes : [] // ORCH-199: the survey's config.notes reaches the run's result
   const frame = config.frame && typeof config.frame === 'object' ? config.frame : {}
   const revise = config.revise && typeof config.revise === 'object' ? config.revise : {}
   const guidanceText = typeof config.guidance === 'string' ? config.guidance : ''

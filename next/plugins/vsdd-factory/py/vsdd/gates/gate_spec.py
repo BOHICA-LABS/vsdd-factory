@@ -143,12 +143,23 @@ def part_of(files: list[str], config) -> dict[str, list[str]]:
 
 
 def _s_valid(scope: dict) -> list:
-    from ..state.artifacts import check_paths
+    from ..state.artifacts import Problem, check_paths
+    from ..state.toolchain import TOOLCHAIN_REL, green_minimum_refusal
 
     # every problem, warnings included: the measure counts the warnings and
     # turns the errors into findings (3.2's ``metrics.warnings``)
-    return list(check_paths(scope["root"], scope["files"], config=scope["config"],
-                            references=True))
+    problems = list(check_paths(scope["root"], scope["files"], config=scope["config"],
+                                references=True))
+    # ORCH-374 part 4, r3-C1-1 way (b): the empty-repository minimum rides
+    # here as its own error-grade problem, the file its own finding — the
+    # per-file check (the flush's channel) carries it no more.
+    if TOOLCHAIN_REL in scope["files"]:
+        green = green_minimum_refusal(scope["root"])
+        if green:
+            problems.append(
+                Problem(TOOLCHAIN_REL, "toolchain_green_refused", green, "error")
+            )
+    return problems
 
 
 def _s_items(scope: dict) -> list:

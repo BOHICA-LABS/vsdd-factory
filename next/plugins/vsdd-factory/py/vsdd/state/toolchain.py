@@ -32,19 +32,373 @@ TOOLCHAIN_REL = _load_policy("artifacts")["toolchain"]["glob"]
 _BY_HAND = " set them by hand:"
 
 
+def file_refusal(text: str) -> str:
+    """The apply's own check of a toolchain file's shape (ORCH-199): ``""``
+    when the apply would take the file's tables — whether a placement is
+    owed is the plan's other answers — else the refusal, naming the key and
+    the keys that exist for its table, and D9's whole-file word. One
+    function: the apply, the write rule of the kind ``toolchain``,
+    ``vsdd validate``, the status problem and :func:`recovered_commands` all
+    read this one. Shape only (ORCH-450): the pair — ``test`` with
+    ``test_report`` — is the empty repository's ask,
+    :func:`green_minimum_refusal`, and every project's file is asked the
+    report forms here."""
+    try:
+        given = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        return f"invalid TOML: {exc}"
+    try:
+        from ..config import SPECS
+
+        _validate(given, SPECS)
+    except _Refused as exc:
+        return exc.message
+    return ""
+
+
+def _green_scoping(project) -> bool:
+    """Whether the empty-repository minimum is asked of this project (ORCH-483):
+    the minimum is an empty repository's first specification's ask, so it is
+    not asked where a cycle is open whose record stores a baseline (the
+    frame's own reading, :func:`surveys.feature.cycle_baseline`), where a
+    standing ingest or import is in progress — its standing closure, written
+    at its first survey, stands and is not ``closed`` — or where a baseline
+    stands by :func:`surveys.feature.baseline_of` (a release, a closed
+    standing ingest or import) — and, when none of them holds,
+    ``factory.toml`` holds no test command. ``False`` for a store the check
+    cannot read."""
+    try:
+        from ..config import ConfigError, load as load_config
+        from .cycles import STANDING, closure_read, cycles_open
+        from .surveys.feature import baseline_of, cycle_baseline
+
+        for record in cycles_open(project):
+            if cycle_baseline(project, record):
+                return False
+        for name in ("import", "ingest"):
+            closure = closure_read(project, STANDING, name, "") or {}
+            if closure and str(closure.get("state", "")) != "closed":
+                return False
+        if baseline_of(project):
+            return False
+        data = getattr(load_config(_factory_path(project)), "data", {})
+    except (ConfigError, OSError, ValueError, ImportError):
+        return False
+    commands = data.get("commands")
+    return not (
+        isinstance(commands, dict) and str(commands.get("test", "") or "").strip()
+    )
+
+
+def _states_command_or_path(given: dict) -> bool:
+    """ORCH-484's ruling, way (A): whether the file states a command or a
+    path key at all. A file that states none — every line a comment, or
+    tables with no key, the skeleton as the tool stamps it — is read as the
+    absent file's case everywhere the minimum is read; a file that states
+    one key is judged whole."""
+    for table in ("commands", "paths"):
+        section = given.get(table)
+        if isinstance(section, dict) and section:
+            return True
+    repo = given.get("repo")
+    if isinstance(repo, list):
+        for entry in repo:
+            if isinstance(entry, dict) and any(
+                isinstance(entry.get(table), dict) and entry.get(table)
+                for table in ("commands", "paths")
+            ):
+                return True
+    return False
+
+
+def green_minimum_refusal(project) -> str:
+    """ORCH-374, part 4: what a toolchain file of an empty repository must
+    hold, for the file that stands at the project's toolchain path. ``""``
+    when the project is not asked (the scoping above), the file is absent
+    or refused whole (the shape's own check already names that fault), it
+    states no command and no path — the stamped skeleton, the absent file's
+    case (ORCH-484's ruling, way (A), :func:`_states_command_or_path`) — or
+    it supplies the three: ``[commands].test``, ``[commands].test_report``
+    and a ``[paths].tests`` glob. Else the refusal: the pair's sentence when
+    one of the pair stands without the other — ORCH-450 moved the pair here,
+    the empty repository's scope, out of the shape every project's file is
+    asked — else the minimum naming the keys the file supplies less
+    than."""
+    if not _green_scoping(project):
+        return ""
+    root = root_of(project)
+    try:
+        text = (root / TOOLCHAIN_REL).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    if file_refusal(text):
+        return ""
+    try:
+        given = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return ""
+    if not _states_command_or_path(given):
+        return ""
+    given_commands = given.get("commands") or {}
+    held = {
+        key: value
+        for key, value in given_commands.items()
+        if isinstance(value, str) and value
+    }
+    for key in ("test", "test_report"):
+        other = "test_report" if key == "test" else "test"
+        if key in held and other not in held:
+            # r3-C2-3: the pair is no whole-file refusal any more — the file
+            # is never refused for the pair; the sentence carries the
+            # minimum's own words.
+            return (
+                f"[commands].{other} is missing: test and test_report stand "
+                "together or not at all; an empty repository's file states "
+                "both; a project at its specification does not converge "
+                "without them"
+            )
+    missing = [
+        f"[commands].{key}"
+        for key in ("test", "test_report")
+        if key not in held
+    ]
+    tests = (given.get("paths") or {}).get("tests")
+    if not (
+        isinstance(tests, list)
+        and any(isinstance(one, str) and one and ("*" in one or "." in one) for one in tests)
+    ):
+        missing.append("[paths].tests")
+    if not missing:
+        return ""
+    return (
+        f"{TOOLCHAIN_REL} supplies less than an empty repository needs: "
+        f"{', '.join(missing)}; a project at its specification does not "
+        "converge without them"
+    )
+
+
+def green_minimum_absent_refusal(project) -> str:
+    """ORCH-374, part 4, the absent file: the same scoping and the same
+    three names, for a cycle whose toolchain file does not stand — the
+    refusal the spec survey's close is held for (``surveys/spec.py``). By
+    ORCH-484's ruling, way (A), the file as the tool stamps it — which
+    states no command and no path — is the absent file's case here too:
+    :func:`_states_command_or_path` judges it, the one function."""
+    if not _green_scoping(project):
+        return ""
+    path = root_of(project) / TOOLCHAIN_REL
+    if not path.exists():
+        return (
+            f"{TOOLCHAIN_REL} is absent: an empty repository's toolchain file "
+            "states [commands].test, [commands].test_report and [paths].tests, "
+            "and the specification does not converge without them"
+        )
+    try:
+        given = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return ""  # unparsable: the shape's own check names that fault
+    if _states_command_or_path(given):
+        return ""  # a file that stands and states a key: judged whole
+    return (
+        f"{TOOLCHAIN_REL} states no command and no path: an empty "
+        "repository's toolchain file states [commands].test, "
+        "[commands].test_report and [paths].tests, and the specification "
+        "does not converge without them"
+    )
+
+
+def recovered_commands(project) -> dict:
+    """ORCH-181 and ORCH-199's one reader of the recovered lines: the
+    ``[commands]`` lines of the toolchain file that the project
+    configuration lacks, read through the apply's own check, so a line the
+    apply would refuse is never printed as a line to set.
+
+    Answers ``{state, error, commands, valid}``: ``state`` ``absent`` (no
+    file, or one that does not parse — never a fault of the caller),
+    ``refused`` (the apply's check refuses the file whole) or ``ok``;
+    ``commands`` the ``(key, value)`` pairs of the keys that are unset, in
+    the file's order, when the state is ``ok``; ``valid`` the file's
+    well-formed ``[commands]`` pairs whatever the whole-file refusal — the
+    hand remedy a status problem prints beside the refusal. Writes nothing;
+    never raises for a file that is absent or unreadable."""
+    path = root_of(project) / TOOLCHAIN_REL
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return _recovered("absent", "", [], [])
+    refusal = file_refusal(text)
+    if refusal:
+        return _recovered("refused", refusal, [], _plain_pairs(text))
+    try:
+        data = _factory_data(project)
+    except (ValueError, OSError):
+        data = {}  # a configuration that does not load reads as all-unset
+    commands = (data.get("commands") or {}) if isinstance(data, dict) else {}
+    plain = _plain_pairs(text)
+    pairs = [
+        (key, value) for key, value in plain
+        if str(commands.get(key, "") or "") == ""
+    ]
+    return _recovered("ok", "", pairs, plain)
+
+
+def _factory_data(project) -> dict:
+    from ..config import load as load_config
+
+    config = load_config(_factory_path(project))
+    return getattr(config, "data", config)
+
+
+def command_lines(commands) -> list:
+    """ORCH-181: one ``vsdd config set`` line per ``(key, value)`` pair, the
+    value quoted so a POSIX shell — sh, bash and dash alike — takes it
+    whole: :func:`shlex.quote` singles the value and spells an embedded
+    single quote the shell's own way, so a double quote or a ``$`` inside a
+    recovered line reaches the configuration untouched."""
+    import shlex
+
+    return [
+        f"vsdd config set commands.{key} {shlex.quote(str(value))}"
+        for key, value in commands
+    ]
+
+
+def commands_problem(root) -> dict | None:
+    """ORCH-181, part 2: the ``commands_unset`` problem of status. It names
+    every unset ``[commands]`` key a recovered toolchain line exists for —
+    the gate's keys included, as before — and its fix prints the
+    ``vsdd config set`` commands for those keys, through the one reader, in
+    the place of the placeholders; a key with no recovered line keeps the
+    placeholder's words. ``None`` when nothing is unset or the
+    specification is not approved."""
+    from ..config import ConfigError, load as load_config
+    from .decisions import spec_approved
+
+    try:
+        config = load_config(_factory_path(root))
+        data = getattr(config, "data", config)
+    except (ConfigError, OSError, ValueError):
+        return None
+    section = data.get("commands") or {}
+    if not isinstance(section, dict):
+        section = {}
+    approved, _why = spec_approved(root)
+    if not approved:
+        return None
+    answer = recovered_commands(root)
+    recovered: dict = {}
+    if str(answer.get("state", "")) == "ok":
+        recovered = {key: value for key, value in answer.get("commands", [])}
+    missing = [key for key in ("test", "test_report") if not section.get(key)]
+    missing += [key for key in recovered if key not in missing]
+    if not missing:
+        return None
+    # ORCH-181: the keys with no recovered line keep the placeholder's
+    # words; the recovered set commands are a separate clause (`run: ...`),
+    # every command parted by `; ` so no prose follows one.
+    parts = []
+    placeholders = [
+        f"{key} = <the project's {key} command>"
+        for key in missing if key not in recovered
+    ]
+    if placeholders:
+        parts.append("add " + " and ".join(placeholders)
+                     + " under [commands] in .factory/factory.toml")
+    lines = command_lines([(key, recovered[key]) for key in missing
+                           if key in recovered])
+    if lines:
+        parts.append("run: " + "; ".join(lines))
+    return {
+        "code": "commands_unset",
+        "text": f"[commands] has no {' and '.join(missing)}",
+        "fix": "; ".join(parts)
+        + "; a gate with no command still never reads as a pass",
+    }
+
+
+def toolchain_problem(root) -> dict | None:
+    """ORCH-199, part 3: a toolchain file the apply would refuse is a
+    problem of status — the reason (the key and the keys that exist, D9's
+    whole-file word), the file, and the person's ``vsdd config set``
+    commands for the lines that are valid. Absent, unparsable and
+    applicable files are silent here."""
+    path = root_of(root) / TOOLCHAIN_REL
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    refusal = file_refusal(text)
+    if not refusal:
+        return None
+    valid = command_lines(recovered_commands(root).get("valid") or [])
+    # One `vsdd config set` command per valid line, parted by `; `: pasted
+    # as one line, the shell runs each command in turn (ORCH-199).
+    remedy = "; ".join(valid)
+    fix = (
+        f"fix {TOOLCHAIN_REL} — set every key the configuration "
+        "names, or drop the line that is not — or set the valid lines by "
+        "hand: " + remedy
+    ) if remedy else (
+        f"fix {TOOLCHAIN_REL}: set every key the configuration "
+        "names, or drop the line that is not"
+    )
+    return {
+        "code": "toolchain_refused",
+        "text": f"{TOOLCHAIN_REL} would be refused at the apply: {refusal}",
+        "fix": fix,
+    }
+
+
+def _recovered(state: str, error: str, commands: list, valid: list) -> dict:
+    return {"state": state, "error": error,
+            "commands": list(commands), "valid": list(valid)}
+
+
+def _plain_pairs(text: str) -> list:
+    """The file's ``[commands]`` pairs but ``env``'s: a key of the loader's
+    and a non-empty string value each, in the file's order."""
+    try:
+        given = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return []
+    from ..config import SPECS
+
+    section = given.get("commands")
+    if not isinstance(section, dict):
+        return []
+    return [
+        (str(key), value) for key, value in section.items()
+        if key != "env" and key in SPECS["commands"]
+        and isinstance(value, str) and value
+    ]
+
+
+def _plan(project, *, skip_approval: bool) -> dict:
+    try:
+        return _evaluate(project, skip_approval=skip_approval)
+    except _Refused as exc:
+        return _result("refused", exc.lines, exc.text, exc.message, exc.file)
+    except StoreError as exc:
+        return _result("refused", [], "", str(exc))
+    except (tomllib.TOMLDecodeError, OSError, ValueError) as exc:
+        return _result("refused", [], "", str(exc))
+
+
 def toolchain_plan(project) -> dict:
     """Read the toolchain file and ``factory.toml`` and return the keys to
     set: ``state``, ``lines`` (``{table, key, value}`` each), ``text`` (the
     candidate text, when a placement was made) and ``error``. Writes
     nothing."""
-    try:
-        return _evaluate(project)
-    except _Refused as exc:
-        return _result("refused", exc.lines, exc.text, exc.message)
-    except StoreError as exc:
-        return _result("refused", [], "", str(exc))
-    except (tomllib.TOMLDecodeError, OSError, ValueError) as exc:
-        return _result("refused", [], "", str(exc))
+    return _plan(project, skip_approval=False)
+
+
+def planned_lines(project) -> dict:
+    """The plan a packet prints (ORCH-358): :func:`toolchain_plan` with the
+    approval gate read as the close's own state — at the ``spec`` close the
+    decision is the one opening, so its unset keys are the lines the
+    approval will write, and ``not_approved`` never answers. The state is
+    ``refused``, ``none``, ``pending`` or ``current``."""
+    return _plan(project, skip_approval=True)
 
 
 def toolchain_apply(project) -> dict:
@@ -70,7 +424,7 @@ def toolchain_apply(project) -> dict:
     except StoreBusy:
         return _result("refused", [], "", "the flush lock is busy; try again shortly")
     except _Refused as exc:
-        return _result("refused", exc.lines, exc.text, exc.message)
+        return _result("refused", exc.lines, exc.text, exc.message, exc.file)
     except StoreError as exc:
         return _result("refused", [], "", str(exc))
     except (tomllib.TOMLDecodeError, OSError, ValueError) as exc:
@@ -81,41 +435,55 @@ def toolchain_apply(project) -> dict:
 
 
 class _Refused(Exception):
-    """One refusal: its message, the lines gathered so far, the candidate."""
+    """One refusal: its message, the lines gathered so far, the candidate,
+    and — ORCH-449, a refusal of the file's shape alone — the file the
+    fault belongs to, the plan's error riding with it."""
 
-    def __init__(self, message: str, lines=None, text: str = ""):
+    def __init__(self, message: str, lines=None, text: str = "", file: str = ""):
         super().__init__(message)
         self.message = message
         self.lines = list(lines or [])
         self.text = text
+        self.file = file
 
 
-def _result(state: str, lines, text: str, error: str) -> dict:
-    return {"state": state, "lines": list(lines), "text": text, "error": error}
+def _result(state: str, lines, text: str, error: str, file: str = "") -> dict:
+    answer = {"state": state, "lines": list(lines), "text": text, "error": error}
+    if file:
+        answer["file"] = file
+    return answer
 
 
 def _factory_path(project):
     return root_of(project) / ".factory" / "factory.toml"
 
 
-def _evaluate(project) -> dict:
-    """The plan: 3.3's refusal cases in table order, then the unset keys."""
-    from ..config import SPECS, ConfigError, load as load_config
+def _evaluate(project, *, skip_approval: bool = False) -> dict:
+    """The plan: 3.3's refusal cases in table order, then the unset keys.
+    With ``skip_approval`` the approval gate is not asked (the packet's
+    reading, :func:`planned_lines`)."""
+    from ..config import ConfigError, load as load_config
     from .decisions import spec_approved
     from .digests import spec_file_set
 
     if TOOLCHAIN_REL not in spec_file_set(project):
         return _result("none", [], "", "")
     toolchain_text = (root_of(project) / TOOLCHAIN_REL).read_text(encoding="utf-8")
-    try:
-        given = tomllib.loads(toolchain_text)
-    except tomllib.TOMLDecodeError as exc:
-        raise _Refused(f"{TOOLCHAIN_REL}: invalid TOML: {exc}") from exc
-    _validate(given, SPECS)
+    refusal = file_refusal(toolchain_text)
+    if refusal:
+        # The apply's own check, read through :func:`file_refusal` (ORCH-199:
+        # one check, not a copy); D9 refuses the file whole. The fault alone
+        # rides here (ORCH-449), the file with it, so a reader of the plan's
+        # error can name the file — the one refusal that carries it; the
+        # lock, hub and factory.toml refusals do not.
+        raise _Refused(refusal, file=TOOLCHAIN_REL)
+    given = tomllib.loads(toolchain_text)
 
-    approved, reason = spec_approved(project)
-    if not approved:
-        return _result("not_approved", [], "", reason or "the specification is not approved")
+    if not skip_approval:
+        approved, reason = spec_approved(project)
+        if not approved:
+            return _result("not_approved", [], "",
+                           reason or "the specification is not approved")
 
     path = _factory_path(project)
     try:
@@ -154,7 +522,10 @@ def _validate(given: dict, SPECS: dict) -> None:
     strings) and ``[paths]`` (the loader's keys); ``[flags]`` is
     ``flags-core``'s and is skipped; any other top-level key refuses. The
     planned lines are :func:`_unset_lines`'s, over the keys that survive this
-    check, so it gathers nothing itself."""
+    check, so it gathers nothing itself. Beyond the keys, shape only (the
+    pair is the empty repository's ask, :func:`green_minimum_refusal`,
+    ORCH-450): a ``*_report`` value carries its report's form, and a
+    ``[paths].tests`` glob is no bare directory's name (ORCH-358, ORCH-374)."""
     for table in ("commands", "paths"):
         _check_table(table, given.get(table), SPECS)
     for planned in given.get("repo") or []:
@@ -168,6 +539,71 @@ def _validate(given: dict, SPECS: dict) -> None:
     for key in given:
         if key not in ("commands", "paths", "flags", "repo"):
             raise _Refused(f"the toolchain file carries the top-level key {key!r}")
+    _validate_commands(given.get("commands") or {})
+    tests = (given.get("paths") or {}).get("tests")
+    if isinstance(tests, list):
+        for value in tests:
+            if isinstance(value, str) and "*" not in value and "." not in value:
+                raise _Refused(
+                    f"[paths].tests holds {value!r}, which matches no file: "
+                    "a glob is relative to the worktree's root and ** takes "
+                    "everything below a directory; the file is refused whole (D9)"
+                )
+
+
+#: The report form each ``*_report`` key holds, as the loader reads it
+#: (``gatelib.report_relative``, ``baseline.sarif_relative``).
+_REPORT_FORMS = {
+    "test_report": "junit:<path>",
+    "lint_report": "sarif:<path>",
+    "format_report": "sarif:<path>",
+    "scan_report": "sarif:<path>",
+}
+
+
+def refused_at_application(noun: str, project, error: str) -> str:
+    """ORCH-358: the one home of the sentence both frames print for a
+    refused toolchain file — ``the <noun> would be refused at its
+    application: <file>: <fault>``. The plan's error is the fault alone
+    (ORCH-449), so the file's name is added here, and the words are
+    scrubbed and clipped as the packet's lines are. The ingest frame's row
+    (:func:`surveys.row_ingest_packet.recovered_toolchain`) calls it with
+    the ``recovered toolchain``, the spec frame's close
+    (:func:`surveys.spec.close_detail`) with the ``toolchain file`` — each
+    frame's own noun."""
+    from .packets import _clip_bytes, _scrub
+
+    words = (
+        f"the {noun} would be refused at its application: {TOOLCHAIN_REL}: {error}"
+    )
+    return _clip_bytes(_scrub(words, root_of(project)))
+
+
+def _validate_commands(commands: dict) -> None:
+    """ORCH-358's report-form check over the file's own ``[commands]`` keys
+    — the pair is the empty repository's ask, :func:`green_minimum_refusal`
+    (ORCH-450), so this stays shape-only. Two sentences: a value without
+    the form's prefix is a command under a report key; a value with the
+    prefix whose path is not relative inside the worktree is the path's own
+    fault. Each refusal names its key and keeps D9's whole-file word."""
+    for key, form in _REPORT_FORMS.items():
+        value = commands.get(key)
+        if not isinstance(value, str) or not value:
+            continue
+        prefix = form[: form.index("<")]
+        if not value.startswith(prefix):
+            bare = key[: -len("_report")]
+            raise _Refused(
+                f"[commands].{key} must be {form}: a report key holds where "
+                f"the report is written, not the command: put the command "
+                f"under `{bare}`; the file is refused whole (D9)"
+            )
+        path = value[len(prefix):]
+        if not path or path.startswith("/") or ".." in path.split("/"):
+            raise _Refused(
+                f"[commands].{key} holds {value}: the report's path must be "
+                "relative inside the worktree; the file is refused whole (D9)"
+            )
 
 
 def _check_table(table: str, section, SPECS: dict) -> None:
@@ -185,7 +621,13 @@ def _check_table(table: str, section, SPECS: dict) -> None:
                 raise _Refused("[commands.env] must be a table of strings")
             continue
         if key not in known:
-            raise _Refused(f"[{table}].{key} is not a key of the project configuration")
+            # The refusal names the key and the keys that exist for the
+            # table, and D9's word: the file is refused whole (ORCH-199).
+            raise _Refused(
+                f"[{table}].{key} is not a key of the project configuration; "
+                f"the keys of [{table}] are {', '.join(known)}; "
+                "the file is refused whole (D9)"
+            )
         if table == "commands" and not isinstance(value, str):
             raise _Refused(f"[commands].{key} must be a string, got {value!r}")
         if table == "paths" and (
@@ -200,7 +642,9 @@ def _unset_lines(data: dict, given: dict) -> list[dict]:
     ``env`` key only absent — a person's empty env value is a set value, the
     loaded configuration already fills defaults over the other shapes. A
     value the toolchain leaves empty plans nothing, and a detected path class
-    is set, never overridden."""
+    is set, never overridden — the catch-all ``["**"]`` init writes for the
+    class ``source`` alone excepted: no detected value, the toolchain's line
+    replaces it (ORCH-440)."""
     pending: list[dict] = []
     commands = data.get("commands") or {}
     paths = data.get("paths") or {}
@@ -218,8 +662,24 @@ def _unset_lines(data: dict, given: dict) -> list[dict]:
         if isinstance(value, str) and value and key not in env:
             pending.append({"table": "commands.env", "key": key, "value": value})
     for key, value in given.get("paths", {}).items():
-        if isinstance(value, list) and value and not list(paths.get(key) or []):
+        if not (isinstance(value, list) and value):
+            continue
+        held = list(paths.get(key) or [])
+        if not held:
             pending.append({"table": "paths", "key": key, "value": value})
+        elif key == "source" and held == ["**"] and list(value) != ["**"]:
+            # ORCH-440, the ruling's part 1: the catch-all is no detected
+            # value — it is what init writes when it found NO source folder,
+            # so for the class `source` alone it counts as unset and the
+            # toolchain's line replaces it in place; every other set value
+            # stays as D39's answer 2 says. A toolchain file whose own
+            # [paths].source is the catch-all replaces nothing: the value
+            # equal, nothing is planned (r4-C1-2), or every plan would
+            # rewrite the same bytes and never read current.
+            pending.append({
+                "table": "paths", "key": key, "value": value,
+                "note": "replaces the catch-all init wrote",
+            })
     return pending
 
 
@@ -279,8 +739,13 @@ def _unset_line_re(item: dict) -> re.Pattern:
         # An env key is unset only when absent (D9): no line of it is ever
         # replaced, the value goes in after the region's last non-blank line.
         return re.compile(r"(?!)")
+    unset = r'(?:""|\[\])'
+    if item["table"] == "paths" and item["key"] == "source":
+        # ORCH-440: the catch-all line init wrote is the unset line of the
+        # class `source`, its value replaced in place.
+        unset = r'(?:""|\[\]|\["\*\*"\])'
     return re.compile(
-        rf"(?P<indent>\s*){re.escape(item['key'])}\s*=\s*(?:\"\"|\[\])\s*$"
+        rf"(?P<indent>\s*){re.escape(item['key'])}\s*=\s*{unset}\s*$"
     )
 
 

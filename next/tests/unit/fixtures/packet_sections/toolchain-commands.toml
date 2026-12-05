@@ -1,0 +1,8 @@
+# A recovered toolchain the apply would take: [commands] lines only, each a
+# key of the loader's, and no [paths] key beyond the loader's classes. test
+# and test_report stand together, the report in its junit: form (ORCH-358).
+[commands]
+test = "uv run --no-project python -m pytest"
+test_report = "junit:build/junit.xml"
+lint = "uv run --no-project python tools/lint_check.py"
+format_check = "uv run --no-project python tools/format_check.py"

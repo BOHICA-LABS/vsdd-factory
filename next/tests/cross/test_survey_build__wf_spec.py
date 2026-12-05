@@ -145,6 +145,18 @@ def test_stage_done_reading(spec_run, tmp_path: Path) -> None:
     _survey_build_or_skip(root, answer)
     run_id = answer["run_id"]
 
+    # ORCH-374, part 4: the specification does not converge while the
+    # toolchain file an empty repository needs is absent — the run's
+    # architecture stage is done, so the file stands before the close.
+    toolchain = root / ".factory" / "specs" / "architecture" / "toolchain.toml"
+    toolchain.parent.mkdir(parents=True, exist_ok=True)
+    toolchain.write_text(
+        '[commands]\ntest = "python -m pytest -q"\n'
+        'test_report = "junit:report.xml"\n'
+        '[paths]\ntests = ["tests/**"]\n',
+        encoding="utf-8",
+    )
+
     proc = __import__("subprocess").run(
         ["node", str(NEXT / "tests" / "workflows" / "spec_scenario.mjs"), "dump", "fresh"],
         capture_output=True, text=True, timeout=300,
@@ -160,6 +172,16 @@ def test_stage_done_reading(spec_run, tmp_path: Path) -> None:
             record = dict(result)
             record["step"]["run"] = run_id
             record["step"]["workflow"] = "spec"
+            # The toolchain file the close now asks for (ORCH-374, part 4)
+            # widens the scope the dumped review answered: the reviewer
+            # accounted for it, as a real pass written today would.
+            data = record.get("data") or {}
+            if str(record["step"].get("name", "")).startswith("review-") \
+                    and isinstance(data.get("coverage"), list):
+                record["data"] = dict(data, coverage=list(data["coverage"]) + [
+                    {"item": ".factory/specs/architecture/toolchain.toml",
+                     "state": "checked", "note": "shown"},
+                ])
             # Each record keeps the subject the script emitted: '' for the run's own steps,
             # 'scenarios' for the scenario loop's. store_step keeps the field as given;
             # _literal_segment spells '' as '_' only in the path segment, never in the

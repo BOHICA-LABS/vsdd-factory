@@ -21,7 +21,9 @@ the next briefing:
 2. `vsdd repos split`, which appends `[[repo]]` entries ([[config:repo]]).
 3. The survey, when an approved `spec` decision covers a toolchain file ([[artifact:toolchain]]) and
    `[commands]` or `[paths]` keys are still unset: it fills them from the toolchain file the `spec` decision
-   approved.
+   approved. A detected path class is set, never overridden — but the catch-all `source = ["**"]` that
+   `vsdd init` writes when it finds no source folder is no detected value: for the class `source` alone it
+   counts as unset, and the toolchain's line replaces it in place (D39, answer 2).
 
 Otherwise code only reads it, because the standard library can read TOML and cannot write it back with
 comments intact. Every other machine-written file is JSON. Unknown keys and wrong types are errors that the

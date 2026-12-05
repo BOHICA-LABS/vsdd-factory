@@ -131,10 +131,15 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         1,
         "the detached worker must not crash on a logging fault",
     ),
-    ("packet.py", "open_unit_decision"): (
+    ("packet.py", "_asked_rows"): (
         1,
         "a packet row's fault becomes its named line, never a broken packet "
         "(5.1's row)",
+    ),
+    ("packet.py", "_blocked_step"): (
+        1,
+        "a blocked step record that cannot be read leaves the packet to the "
+        "detail's own words; the record read is advisory (ORCH-166, 5.1)",
     ),
     ("brief.py", "_next"): (
         1,

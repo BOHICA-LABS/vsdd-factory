@@ -235,11 +235,13 @@ def test_ingest_packet_lines(tmp_path):
     from vsdd.gates.baseline import create
 
     create(root, "ingest", head=sup.sb.head_of(root))
+    from vsdd.state.surveys import ingest as ingest_frame
     from vsdd.state.surveys.packet import open_unit_decision
 
     record = open_unit_decision(
         root, cycle="_standing", kind="spec", unit="",
-        detail={"summary": "the recovered baseline is ready to approve"})
+        detail={"summary": "the recovered baseline is ready to approve"},
+        frame=ingest_frame)
     packet = (root / ".factory" / "cycles" / "_standing" / "decisions"
               / f"{record['id']}.md").read_text(encoding="utf-8")
     assert "- Low confidence: the portal module" in packet
@@ -268,7 +270,7 @@ def test_ingest_packet_lines(tmp_path):
                 data={"findings": []})
     record = open_unit_decision(
         root, cycle="_standing", kind="spec", unit="",
-        detail={"summary": "the inline form"})
+        detail={"summary": "the inline form"}, frame=ingest_frame)
     packet = (root / ".factory" / "cycles" / "_standing" / "decisions"
               / f"{record['id']}.md").read_text(encoding="utf-8")
     assert "- Low confidence: two pins." in packet, packet
@@ -279,11 +281,13 @@ def test_ingest_packet_says_when_records_are_absent(tmp_path):
     cannot serve is the line ``baseline: <error>``."""
     root = sup.make(tmp_path)
     _run(root, "ingest")
+    from vsdd.state.surveys import ingest as ingest_frame
     from vsdd.state.surveys.packet import open_unit_decision
 
     record = open_unit_decision(
         root, cycle="_standing", kind="spec", unit="",
-        detail={"summary": "the recovered baseline is ready to approve"})
+        detail={"summary": "the recovered baseline is ready to approve"},
+        frame=ingest_frame)
     packet = (root / ".factory" / "cycles" / "_standing" / "decisions"
               / f"{record['id']}.md").read_text(encoding="utf-8")
     assert "the synthesis step returned no summary" in packet
@@ -295,7 +299,7 @@ def test_ingest_packet_says_when_records_are_absent(tmp_path):
         {"baseline": {"parts": "junk"}}))
     record = open_unit_decision(
         root, cycle="_standing", kind="spec", unit="",
-        detail={"summary": "again"})
+        detail={"summary": "again"}, frame=ingest_frame)
     packet = (root / ".factory" / "cycles" / "_standing" / "decisions"
               / f"{record['id']}.md").read_text(encoding="utf-8")
     assert "baseline:" in packet

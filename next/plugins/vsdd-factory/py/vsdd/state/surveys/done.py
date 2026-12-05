@@ -223,3 +223,49 @@ def revise_point(root, cycle: str, unit: str, workflow: str, decision: str = "")
         if settled > newest:
             newest = settled
     return newest
+
+
+def retry_guidance(root, cycle: str, unit: str, subject, workflow: str,
+                   decision: str = "") -> str:
+    """ORCH-206: the note of the unit's newest settled ``retry`` of a
+    ``blocked`` decision, as the next run's ``config.guidance`` — the note
+    reaches the blocked step's task once, as the person's word in it, and
+    nothing done is reopened (``config.revise`` stays ``{}``; a ``retry``
+    is no revise).
+
+    The note is handed on once per settled decision: it ends when a later
+    close of the unit has run — a stage entry of the unit's closure stamped
+    after the settlement — or when a newer decision of the unit's was
+    settled, a newer ``retry`` (the newest note wins) or a newer
+    revise-family settlement alike. The caller's own ``--guidance`` wins
+    where both stand; this answers only the note.
+    """
+    from ..cycles import closure_read
+    from ..decisions import decisions_list
+    from ..store import root_of
+
+    root = root_of(root)
+    if not cycle:
+        return ""
+    newest, note = "", ""
+    for qualified, record in decisions_list(root, cycle=cycle, kind="blocked"):
+        if str(record.get("choice", "")) != "retry":
+            continue
+        if not owned(str(qualified).split("@", 1)[0], unit, workflow, decision):
+            continue
+        settled = str(record.get("settled", "") or "")
+        if settled > newest:
+            newest, note = settled, str(record.get("note", "") or "")
+    if not newest:
+        return ""
+    latest = newest
+    closure = closure_read(root, cycle, workflow, subject) or {}
+    for entry in (closure.get("stages") or {}).values():
+        at = str((entry or {}).get("at", "") or "") if isinstance(entry, dict) else ""
+        if at > latest:
+            latest = at
+    for _qualified, record in revise_records(root, cycle, unit, workflow, decision):
+        settled = str(record.get("settled", "") or "")
+        if settled > latest:
+            latest = settled
+    return "" if latest > newest else note

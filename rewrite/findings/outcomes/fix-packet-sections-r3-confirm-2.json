@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-358",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (2) hold, and the nouns of part (3) hold. Measured through the real vsdd validate: junit:/abs.xml, junit:build/../j.xml and junit: are refused with the path's own sentence ('[commands].test_report holds <value>: the report's path must be relative inside the worktree; the file is refused whole (D9)'), and 'pytest --junitxml=j.xml' with the command sentence. In a clone, the finding's break (`if not path:`) and the rows ps-report-path-fault-dropped, ps-report-sentences-merged and ps-spec-frame-noun each turn the unit's tests red. The page has the three clauses, and spec_lint gives 0. Still wrong: part (3) asked for one helper that builds the sentence 'scrubbed and clipped', and no test fails when the helper does neither. With `return words` in place of `return _clip_bytes(_scrub(words, root_of(project)))` in toolchain.refused_at_application, test_packet_sections_units.py stays green (52 passed). Only that file reads the sentence. Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/tests/unit/test_packet_sections_units.py"
+  },
+  {
+    "id": "ORCH-449",
+    "outcome": "not-fixed",
+    "what_was_done": "_evaluate now raises the fault alone. close_detail and recovered_toolchain name the file through refused_at_application, and the row ps-toolchain-prefix-put-back turns the test red in a clone. Still wrong: the ruling asked that every reader of the plan's error in this unit's files that prints the error alone gain the file's name. surveys/settle.py::_apply_toolchain (a hunk line of the unit) was not walked, and it now prints the fault without the file. Measured: an approved spec whose toolchain file carries [paths].junit_report gives the survey note 'the toolchain could not be applied: [paths].junit_report is not a key of the project configuration; the keys of [paths] are tests, harness, ci, repo_config, manifests, docs, source; the file is refused whole (D9)'. Before the round the note read '... applied: .factory/specs/architecture/toolchain.toml: [paths].junit_report ...'. No test holds the note. Not on the path of ordinary use: the write rule refuses such a file at the write, and status's toolchain_refused still names the file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py"
+  },
+  {
+    "id": "fix-packet-sections-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The account says test_survey_plan_fixture.py's and test_survey_plan_settle.py's additions were reverted, and they were not. git diff 64d89a88..9a0f35b2 touches neither file, and git diff 6a60fe08..9a0f35b2 still shows test_report in the junit: form plus a [paths].tests glob in test_survey_plan_settle.py's TOOLCHAIN, and the [paths].tests line in test_survey_plan_fixture.py. Measured in a clone: test_survey_plan_settle.py passes on the base text, so its whole addition is not needed. test_survey_plan_fixture.py needs only `test_report = \"junit:report.xml\"`: base text red, junit form alone 2 passed. This round also changed a product file outside the unit's lines without naming it as such: gates/gate_spec.py::_s_valid, which is G5's file (gate-plan own; wf-spec and flags-plan hunks in wave-3). tests/lint/test_spec_workflow.py (W4's, wf-spec own) is named. The kept reasons hold where measured: test_catalogue_validate.py at base is red with toolchain_green_refused, and test_cycles_toolchain.py and test_status_report.py's [paths] lines were reverted.",
+    "where": "next/tests/unit/test_survey_plan_settle.py; next/tests/unit/test_survey_plan_fixture.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py; next/tests/lint/test_spec_workflow.py"
+  }
+]

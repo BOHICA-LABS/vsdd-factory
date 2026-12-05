@@ -166,9 +166,12 @@ def survey_waits(ctx) -> None:
     if not blocking:
         return
     packet = cycle_dir(ctx.root, ctx.cycle) / "decisions" / f"{blocking}.md"
+    from ..packets import settle_line as _settle_line
+
     raise Stop(
         f"{unit} waits on decision {blocking}: `vsdd decide {blocking} <choice> "
-        f"[key=value ...] [-- note]`; the packet is {packet}",
+        f"[key=value ...] [-- note]`; the packet is {packet}. "
+        + _settle_line(blocking),
         fields={"decisions": [blocking]},
     )
 
@@ -399,6 +402,10 @@ def survey_answer(ctx) -> None:
     output["head"] = _head(ctx.root)
     output["done"] = sorted(output.get("_done", []))
     output.pop("_done", None)
+    # r3-C2-2's ruling: the answer keeps its twenty typed keys, the gate
+    # answers among them no more — a gated stage reads done only when its
+    # gate passed (row_stages._gated_stages), and the gate's own command
+    # answers `passed` to whoever asks it.
     units = getattr(ctx.module, "units", None)
     output["units"] = units(ctx) if units else []
     spikes = getattr(ctx.module, "spikes_used", None)
@@ -415,9 +422,12 @@ def survey_answer(ctx) -> None:
         "holdout": _holdout(ctx.root),
         "notes": list(ctx.errors),
         "revise": _revise(ctx),
-        "guidance": ctx.texts.get("guidance", ""),
+        "guidance": _guidance(ctx),
         "frame": frame,
     }
+    # the held-back sentence is answered in the guidance above, never leaked
+    # as a key of the answer (r3-C2-1)
+    output.pop("_green_refusal", None)
     config = config_of(ctx.root)
     output["limits"] = config.prelude_limits() if config else {}
     output["decisions"] = [
@@ -541,6 +551,7 @@ def checkpoint_decide(ctx) -> None:
                     unit="",
                     detail=detail,
                     run=ctx.run_id,
+                    frame=ctx.module,
                 )
             )
 
@@ -881,6 +892,31 @@ def _revise(ctx) -> dict:
         return {}
     stage = str((best.get("values") or {}).get("stage", "") or "review")
     return {"stage": stage, "note": str(best.get("note", "") or "")}
+
+
+def _guidance(ctx) -> str:
+    """The caller's ``--guidance`` when it gave one; ORCH-206's rider
+    otherwise: the note of the unit's newest settled ``retry`` of a blocked
+    decision, handed to the next run as ``config.guidance`` — once per
+    settled decision, and never over a guidance the caller typed. The green
+    refusal's sentence the spec frame's row held back (ORCH-374, part 4) is
+    joined after either, so it rides beside the retry note and does not
+    crowd it out (r3-C2-1)."""
+    own = ctx.texts.get("guidance", "")
+    if own:
+        words = own
+    else:
+        from .done import retry_guidance
+
+        unit = ctx.subject or ctx.frame.workflow
+        words = retry_guidance(
+            ctx.root, ctx.cycle, unit, ctx.subject, ctx.frame.workflow,
+            ctx.frame.decision,
+        )
+    refusal = str(ctx.output.get("_green_refusal", "") or "")
+    if refusal:
+        words = f"{words} {refusal}" if words else refusal
+    return words
 
 
 

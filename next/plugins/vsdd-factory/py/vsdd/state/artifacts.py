@@ -1100,6 +1100,7 @@ def check_text(
     references=None,
     old_size: int | None = None,
     items=None,
+    root=None,
 ) -> list[Problem]:
     """The write-time check of one project-relative POSIX path.
 
@@ -1107,6 +1108,9 @@ def check_text(
     ``dangling_reference`` for references to identified kinds and items.
     ``items`` may carry the identifiers the tree defines, per item id, so the
     reference check need not scan the tree again; it is computed when None.
+    ``root`` is the project root, accepted for the callers that hold one
+    (the per-file check weighs the file's shape only; the empty repository's
+    minimum is the status surfaces' judgement, ORCH-374 part 4, r3-C1-1).
     """
     rel = Path(rel).as_posix()
     registry_ = registry()
@@ -1155,10 +1159,28 @@ def check_text(
     problems.extend(_check_item_headings(registry_, kind, rel, body))
     if kind.tables:
         problems.extend(_check_tables(kind, rel, body))
+    if kind_name == "toolchain":
+        # ORCH-199: a toolchain file the apply would refuse is refused at
+        # the write and reported by validate, by the apply's own check —
+        # one function, read here, not a copy.
+        problems.extend(_toolchain_problems(rel, text))
+        # ORCH-374, part 4, r3-C1-1 way (b): the empty-repository minimum is
+        # a project-level judgement, asked by `vsdd validate`, by status and
+        # by the spec gate's S-VALID — never a problem of this per-file
+        # check, so the opening flush never refuses a file the write took.
     problems.extend(
         _check_references(registry_, kind, rel, frontmatter, references, items)
     )
     return problems
+
+
+def _toolchain_problems(rel: str, text: str) -> list[Problem]:
+    from .toolchain import file_refusal
+
+    refusal = file_refusal(text)
+    if not refusal:
+        return []
+    return [Problem(rel, "toolchain_refused", refusal, "error")]
 
 
 def _parse_problem(kind: Kind, rel: str, text: str) -> list[Problem]:
@@ -1779,6 +1801,7 @@ def check_paths(root, rels=None, *, config, references=True):
                 config=config,
                 references=root if references is True else (references or None),
                 items=item_map,
+                root=root,
             )
         )
     # A file of the item scan outside ``rels`` that cannot be read: reported

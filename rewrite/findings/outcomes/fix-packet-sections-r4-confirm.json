@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-484",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a), (b) and the ruling's way (A) hold: the three landed tests are green unedited (test_n28_new_stamps_working_files, test_c1_nine_keys_on_every_path, test_every_stated_place), and each goes red when the fixture or sample is put back. The rows ps-green-silent-stamped and ps-green-silent-one-key hold, and so do my breaks B5 and B6. Still wrong: (1) the ruling's one function toolchain.py::_states_command_or_path has two branches that no test reaches. The first is the 'tables with no key' guard: `if isinstance(section, dict) and section:` -> `if isinstance(section, dict):` leaves 62 tests green (test_packet_sections_units.py with test_n28). The second is the [[repo]] arm: its `return True` -> `return False` leaves 95 green (test_packet_sections_units.py, test_catalogue_new.py, test_catalogue_validate.py, test_status_checks.py). Only the comment-only skeleton is tested. (2) rewrite/spec/artifacts/toolchain.md lines 22 to 25 still say that short of the three keys validate, status and S-VALID report the missing keys, and that the spec close is held 'while the file stands absent'. By way (A), a file that states no command and no path is the absent file's case: those three are silent and the close is held. commands/validate.md and commands/status.md were changed; the artifact page was not. Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_states_command_or_path; next/tests/unit/test_packet_sections_units.py; next/tests/unit/packet_sections_breaks.json; rewrite/spec/artifacts/toolchain.md"
+  },
+  {
+    "id": "fix-packet-sections-r3-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Both rows return unless the frame's workflow is spec. The guidance join holds (B12 and ps-guidance-join-dropped hold), and the send-back's frame check is tested (B10 holds). Measured through the real `vsdd survey ingest`: the standing closure is written at the first survey, the scoping answers False, and validate answers ok for a recovered file with no test command. Still wrong: (1) the frame check of surveys/spec.py::_hold_green_toolchain (line 153) has no test that fails: with it dropped, 101 tests stay green (test_packet_sections_units.py, test_wf_ingest_seam.py, test_survey_upkeep_baseline.py, test_fix_feature_baseline_resurvey.py). (2) Part (4) is half done. The new clause of commands/survey.md says that the hold's sentence rides the guidance, but no page of rewrite/spec says that the survey takes `architecture` out of `done` so that the architect's step runs again (searched for it). Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::_hold_green_toolchain; next/tests/unit/test_packet_sections_units.py; rewrite/spec/commands/survey.md"
+  }
+]

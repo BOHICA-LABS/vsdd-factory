@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-packet-sections-C1-1",
+  "origin": "fix-packet-sections, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py (PACKET_SECTIONS, the toolchain line); next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (PACKET_SECTIONS, the toolchain line) with row_ingest_packet.recovered_toolchain",
+  "problem": "CAUSED BY THE FIX. Two declared empty lines of the toolchain section state something the code never measured. (1) The spec frame prints 'the approval writes no command: every key is set' whenever spec.close_detail's toolchain is empty. It is empty at every first spec close, because toolchain_plan answers not_approved before the approval; it is also empty when there is no file and when the file is refused. Measured on this tree with spec.close_detail and open_unit_decision on a spec project: every [commands] key empty, a toolchain.toml holding lint and format_check, toolchain_plan {state: not_approved, lines: []}, and the packet says 'the approval writes no command: every key is set'. On the base the same packet printed the placeholder 'the toolchain step returned no toolchain'. (2) The ingest frame prints 'the recovered toolchain holds no command the configuration lacks' when the reader answers refused. Measured with the refused fixture toolchain-recovered.toml, which holds test_report, lint and format_check, two of them unset: the packet says it holds no command the configuration lacks.",
+  "proposed_resolution": "A declared line must be true in every state that empties its section. (1) spec.py: replace the line with words that hold before the approval, for example 'no toolchain line is planned yet: the approved toolchain file fills the unset [commands] keys at the next survey'. Better, have packet.py print the spec frame's toolchain lines through toolchain.recovered_commands, which does not wait for the approval. (2) row_ingest_packet.recovered_toolchain: for the reader's state refused, print the reader's error ('the recovered toolchain is refused whole at the apply: <error>; vsdd status lists its valid lines') in place of the declared line. Tests: a spec packet with empty [commands] and a two-line toolchain that does not say 'every key is set', and an ingest packet with the refused fixture that names the refusal. Break each line back to today's words.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-packet-sections-C1-2",
+  "origin": "fix-packet-sections, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_packets.py (test_render_clips_a_single_fat_line); next/tests/unit/survey_upkeep_breaks.json; next/tests/unit/test_survey_upkeep_stages.py",
+  "problem": "CAUSED BY THE FIX, NOT IN THE ACCOUNT. Three changes to other units' test files that the fixer's return and outcome record do not name. (1) In test_render_clips_a_single_fat_line, the assertion 'F-1 [high]' in packet and 'yy' in packet became 'F-1 [high]' in packet plus assert \"yy\" not in packet or \"yy\" in packet, which is always true. The notes forbid weakening an existing assertion. (2) survey_upkeep_breaks.json is rewritten whole: indent 2 became 1, the final newline is dropped, 914 lines change, for a one-row change of su-up-baseline-row-dropped's old and new text. (3) test_survey_upkeep_stages.py's three ingest-packet calls gain frame=ingest_frame, although ORCH-112's ruling says those tests keep passing unchanged. The ruled design could have met that: the frame is found from the standing ingest close.",
+  "proposed_resolution": "(1) Assert the new behaviour by its text: the clipped line keeps 'F-1 [high]', ends in ' …' and holds no fragment of the 40,000-character word ('yy' not in packet). (2) Put survey_upkeep_breaks.json back to its own formatting, with only the su-up-baseline-row-dropped row's old and new changed. (3) Either let open_unit_decision find the ingest frame when no frame is passed (the standing cycle's spec close of the live ingest run, the rows' own _closing_frame test), so the survey-upkeep tests pass unchanged, or name the change and its reason in the outcome record. Name every such change in the return.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-packet-sections-C1-3",
+  "origin": "fix-packet-sections, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_missing_commands); next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_cut_word); rewrite/spec/records/decision.md; next/tests/unit/test_status_checks.py (test_commands_check_ties_to_route_row_13)",
+  "problem": "Beside the fix. (1) status_checks._missing_commands has no caller left: _check_commands reads toolchain.commands_problem now. (2) surveys/packet.py defines a second _cut_word identical to packets._cut_word, and imports the first one too, in _scrubbed_summary. (3) decision_open stores a new record field, skips, which rewrite/spec/records/decision.md does not list. (4) The tie test's sentence 'the problem exists exactly when route row 13 answers' is no longer true: commands_unset now also stands for an unset recovered key such as lint while test and test_report are set, where route row 13 stays quiet. The test measures no such case.",
+  "proposed_resolution": "Remove status_checks._missing_commands. Have packet.py import packets._cut_word instead of defining its own. Add skips to records/decision.md, as written only for a blocked decision whose step the script may leave out. Reword the tie in test_status_checks.py, or add a case with a recovered lint line and test and test_report set, and say which of status and route answers.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

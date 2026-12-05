@@ -64,22 +64,42 @@ def test_commands_check_ties_to_route_row_13(tmp_path):
     approve_spec(root)
     unset = [p for p in status_checks.checks(root, _obj(), None) if p["code"] == "commands_unset"]
     route_here = next_step(root)
-    # the tie: the problem exists exactly when route row 13 answers
+    # the tie: route row 13 answers only when commands_unset does, for the
+    # gate keys test and test_report
     row_13 = (
         route_here["kind"] == "human"
         and "lines to add to factory.toml" in route_here["args"]["reason"]
     )
     assert bool(unset) == row_13
     assert unset, "with the specification approved and no [commands], both answer"
-    # and once the commands are set, both go quiet
+    # and once the commands are set, both go quiet — the keys set in the
+    # table the configuration already holds, so the file stays valid TOML,
+    # and the approval is renewed over the changed specification set
     config = root / ".factory" / "factory.toml"
     text = config.read_text(encoding="utf-8")
-    text += '\n[commands]\ntest = "true"\ntest_report = "r.xml"\n'
-    config.write_text(text, encoding="utf-8")
+    assert 'test = ""' in text and 'test_report = ""' in text
+    config.write_text(
+        text.replace('test = ""', 'test = "true"')
+        .replace('test_report = ""', 'test_report = "r.xml"'),
+        encoding="utf-8")
+    approve_spec(root)
     again = [p for p in status_checks.checks(root, _obj(), None) if p["code"] == "commands_unset"]
     assert not again
     route_now = next_step(root)
     assert "lines to add to factory.toml" not in route_now["args"].get("reason", "")
+    # a recovered non-gate key such as lint is unset while the gate keys are
+    # set: commands_unset names lint, and route row 13 is silent
+    path = root / ".factory" / "specs" / "architecture" / "toolchain.toml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "[commands]\nlint = \"uv run --no-project python tools/lint_check.py\"\n",
+        encoding="utf-8")
+    approve_spec(root)
+    lint_unset = [p for p in status_checks.checks(root, _obj(), None)
+                  if p["code"] == "commands_unset"]
+    assert lint_unset and "lint" in lint_unset[0]["text"], lint_unset
+    route_lint = next_step(root)
+    assert "lines to add to factory.toml" not in route_lint["args"].get("reason", "")
 
 
 def test_counts_check_warns_at_forty(tmp_path, monkeypatch):

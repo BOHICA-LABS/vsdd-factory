@@ -25,7 +25,7 @@ def test_t24_approve_survey_plan_checkpoint(tmp_path, monkeypatch):
     (root / ".factory" / "specs" / "architecture").mkdir(parents=True, exist_ok=True)
     (root / ".factory" / "specs" / "architecture" / "toolchain.toml").write_text(
         '[commands]\ntest = "python -m pytest -q"\n'
-        'test_report = "report.xml"\n',
+        'test_report = "junit:report.xml"\n',
         encoding="utf-8",
     )
     spp.approve_spec(root, CYCLE)

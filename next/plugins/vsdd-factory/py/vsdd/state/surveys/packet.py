@@ -2,10 +2,25 @@
 (plan survey-plan.md 3.5).
 
 The packet's head is :func:`vsdd.state.packets.render`'s — ``# <id>``, a
-blank line, the question in one line — and the nine ordered sections follow;
-a row registered on the packet table appends its lines after its section. A
-section whose data is absent or of another type prints the line "the
-<step> step returned no <field>", never an empty section (5.1).
+blank line, the question in one line — and the frame's declared sections
+follow; a row registered on the packet table appends its lines after its
+section. A frame declares the sections its packet holds, in order, in one
+name — ``PACKET_SECTIONS`` on the frame module (ORCH-112); a frame that
+declares none keeps the nine of the first drawing. A section whose data is
+absent prints the line the frame declared for it where it declared one, and
+"the <step> step returned no <field>" where it did not, never an empty
+section (5.1).
+
+The packet of a ``blocked`` decision holds no section's own lines: the
+blocked step's name and method, the kind and the whole reason the step gave
+(ORCH-166), then the packet rows of every section, each asked once
+(ORCH-284). A close's packet asks the rows of the sections of
+:data:`DEFAULT_SECTIONS` its frame does not declare too, before the review
+section where the frame declares one. Every packet ends with the
+who-settles sentence (:func:`vsdd.state.packets.settle_line`), and the
+ingest's ``spec`` packet names, before the choices, the recovered commands
+to set (:data:`Frame.PACKET_RECOVERY`) and, after them, what an approval
+starts (:data:`Frame.PACKET_AFTER`).
 """
 
 from __future__ import annotations
@@ -14,7 +29,9 @@ from ..store import StoreRefused, root_of
 
 __all__: list[str] = []  # the facade lists only state-api names
 
-_SECTIONS = (
+#: The nine sections of the first drawing: a frame that declares none keeps
+#: them, so no packet changes that the round did not look at.
+DEFAULT_SECTIONS = (
     "decided", "changed", "issues", "recommended", "toolchain", "estimate",
     "ideas", "assessment", "review",
 )
@@ -27,52 +44,61 @@ _BUDGET = 11_000
 
 def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: dict,
                        run: str = "", digest: str = "", files=(),
-                       accepted=(), dependencies=(), ref: str = "") -> dict:
+                       accepted=(), dependencies=(), ref: str = "",
+                       frame=None) -> dict:
     """Open one decision for the unit: the record through the store, the
-    packet built from the sections (3.5's signature). ``unit`` ``""`` is the
-    workflow's own decision (D7); ``digest``, ``files``, ``dependencies`` and
-    ``ref`` stand in for the detail's when given — the ``merge`` decision
-    binds the delivery's patch id, dependencies and pull request (RS P3 a),
-    the ``release`` decision the ref and the commit it is approved for. A
+    packet built from the frame's declared sections (3.5's signature).
+    ``unit`` ``""`` is the workflow's own decision (D7); ``digest``,
+    ``files``, ``dependencies`` and ``ref`` stand in for the detail's when
+    given — the ``merge`` decision binds the delivery's patch id,
+    dependencies and pull request (RS P3 a), the ``release`` decision the
+    ref and the commit it is approved for. ``frame`` is the frame module
+    whose close opens the decision; its ``PACKET_SECTIONS`` (and, for the
+    ingest, ``PACKET_RECOVERY`` and ``PACKET_AFTER``) shape the packet. A
     blocked decision's ``reason`` travels with it — the store refuses a
     ``blocked`` record without one."""
     root = root_of(root)
     from ..packets import choice_block as _choice_block
     from ..packets import choices as _choices
     from ..packets import fit as _fit
+    from ..packets import settle_line as _settle_line
     from ..surveys import rows_after
     from ..decisions import decision_open
     from ..store import now as now_stamp
 
     ident = kind if not unit else f"{kind}.{unit}"
-    summary = str(detail.get("summary") or _default_summary(kind, unit))
-    if len(summary) > _SUMMARY_CAP:  # the head's summary cap, as render's
-        summary = summary[: _SUMMARY_CAP - 1].rstrip() + "…"
+    summary = _scrubbed_summary(str(detail.get("summary") or _default_summary(kind, unit)), root)
     detail = {**detail, "_kind": kind, "_unit": unit}  # H4 (D10)
-    lines: list[str] = []
-    for name in _SECTIONS:
-        held = detail.get(name)
-        if name == "review" and held is None:
-            # The review section prints the verdict: the open findings of the
-            # unit's last loop, both positions, where the close detail
-            # carries none of its own (plan widen/wave-3/survey-build.md 2).
-            held = _verdict_review(root, kind, unit)
-        lines += _field_lines(name, held)
-        for _name, fn in rows_after("packet", name):
-            try:
-                got = fn(root, cycle, detail)
-            except Exception as exc:
-                got = [f"the {name} row could not be read: {exc}"]
-            lines += [str(line) for line in got]
-        lines += [""]
+    head = f"# {ident}\n\n{summary}\n\n"
+    reason = str(detail.get("reason", "") or "")
+    if kind == "blocked":
+        # ORCH-166: the blocked step, the kind and the whole reason, and
+        # none of the frame's sections — whose rows are still asked, each
+        # one, after the step's lines (ORCH-284: the adoption line of a
+        # blocked story is another unit's wiring and comes back).
+        lines = _blocked_lines(root, run, detail)
+        # fix-packet-sections-r2-C1-1: the rows see the detail without its
+        # "detail" key — _blocked_lines prints that text once, and a row
+        # that reads it again (the waiting merge's "the delivery said")
+        # repeats the reason under a label that claims a delivery spoke.
+        rows_detail = {key: value for key, value in detail.items() if key != "detail"}
+        lines += _asked_rows(root, cycle, rows_detail, DEFAULT_SECTIONS, rows_after)
+        pre, tail = "", ""
+    else:
+        lines = _section_lines(root, cycle, kind, unit, detail,
+                               _declared(frame), rows_after)
+        pre = _recovery_block(root, frame)
+        tail = _after_line(frame)
     # The head and the whole choice section are paid first and are never
     # cut; the sections share the bytes that are left (packets.render's
     # rule), so no packet crosses the store's cap and faults the checkpoint.
-    head = f"# {ident}\n\n{summary}\n\n"
-    choice = _choice_block(_choices(kind, ident, str(detail.get("reason", ""))))
-    budget = _BUDGET - _bytes(head) - _bytes(choice)
+    settle = _settle_line(ident) + "\n"
+    choice = _choice_block(_choices(kind, ident, reason,
+                                    skips=bool(detail.get("skips"))))
+    budget = _BUDGET - _bytes(head) - _bytes(pre) - _bytes(choice) - _bytes(tail) \
+        - _bytes(settle)
     body, _evidence = _fit(lines, [], max(budget, 0))
-    packet = head + body + choice
+    packet = head + body + pre + choice + tail + settle
     record = decision_open(
         root,
         cycle=cycle,
@@ -80,10 +106,11 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
         subject=unit,
         digest=digest or str(detail.get("digest", "") or ""),
         files=list(files or detail.get("files") or []),
-        reason=str(detail.get("reason", "") or ""),
+        reason=reason,
         accepted=list(accepted or detail.get("accepted") or ()),
         dependencies=list(dependencies or detail.get("dependencies") or ()),
         ref=ref or str(detail.get("ref", "") or ""),
+        skips=bool(detail.get("skips", False)),
         packet=packet,
         now=now_stamp(),
     )
@@ -95,8 +122,279 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
     return row
 
 
+def _declared(frame) -> tuple:
+    """The frame's declared sections, in its order; the nine of the first
+    drawing when the frame declares none."""
+    sections = getattr(frame, "PACKET_SECTIONS", None) if frame is not None else None
+    return tuple(sections) if sections else DEFAULT_SECTIONS
+
+
+def _section_lines(root, cycle: str, kind: str, unit: str, detail: dict,
+                   sections: tuple, rows_after) -> list[str]:
+    """The packet's sections in the frame's order: a section's own field
+    lines, then its rows'; when neither holds data, the line the frame
+    declared for the section — in the part's own words, never a stranger's
+    "returned no" line (ORCH-112, ruling 2).
+
+    The rows of the sections of :data:`DEFAULT_SECTIONS` the frame does not
+    declare are still asked, in the nine's order, their lines printed before
+    the review section where the frame declares one — a row is another
+    unit's wiring and a frame's declaration says only which sections print
+    their own lines (ORCH-284)."""
+    lines: list[str] = []
+    declared = {entry if isinstance(entry, str) else entry[0] for entry in sections}
+    undeclared = [name for name in DEFAULT_SECTIONS if name not in declared]
+    for entry in sections:
+        name, declared_empty = (entry, None) if isinstance(entry, str) else entry
+        if name == "review" and undeclared:
+            # ORCH-284: the undeclared sections' rows, before the review
+            lines += _asked_rows(root, cycle, detail, undeclared, rows_after)
+            undeclared = []
+        held = detail.get(name)
+        if name == "delta" and not _holds(held):
+            # P3SEAM-01: the cycle's stored change analysis, from the one
+            # reader; a cycle that stores none keeps the declared line.
+            held = _delta_analysis(root, cycle)
+        if name == "review" and held is None:
+            # The review section prints the verdict: the open findings of the
+            # unit's last loop, both positions, where the close detail
+            # carries none of its own (plan widen/wave-3/survey-build.md 2).
+            held = _verdict_review(root, kind, unit)
+        produced = _field_lines(name, held) if _holds(held) else []
+        produced += _asked_rows(root, cycle, detail, (name,), rows_after)
+        if not produced:
+            produced = [declared_empty] if declared_empty else _field_lines(name, held)
+        lines += produced
+        lines += [""]
+    if undeclared:
+        # ORCH-284: no review declared — the undeclared sections' rows last
+        lines += _asked_rows(root, cycle, detail, undeclared, rows_after)
+    return lines
+
+
+def _asked_rows(root, cycle: str, detail: dict, sections, rows_after) -> list[str]:
+    """The rows of ``sections``, in order, each asked once (ORCH-284): what
+    a row returns is printed as it stands — no heading, no absent-data line,
+    nothing when a row returns nothing."""
+    lines: list[str] = []
+    for name in sections:
+        for _name, fn in rows_after("packet", name):
+            try:
+                got = fn(root, cycle, detail)
+            except Exception as exc:
+                got = [f"the {name} row could not be read: {exc}"]
+            lines += [str(line) for line in got]
+    return lines
+
+
+def _holds(field) -> bool:
+    """Whether a section's field carries data of its own (5.1: an absent
+    key, an empty list, an empty mapping and an empty string do not)."""
+    if isinstance(field, list):
+        return bool(field)
+    if isinstance(field, dict):
+        return bool(field)
+    if isinstance(field, str):
+        return bool(field)
+    return field is not None
+
+
+def _blocked_lines(root, run: str, detail: dict) -> list[str]:
+    """The body of a ``blocked`` decision's packet (ORCH-166): the blocked
+    step's name and method, the kind, and the whole reason the step gave,
+    cut at a word — from the run's blocked step record where the run is
+    known, else from the detail's own words."""
+    from ..packets import _cut_word
+
+    lines: list[str] = []
+    detail_text = str(detail.get("detail", "") or "")
+    step = _blocked_step(root, run, detail_text)
+    if step is not None:
+        name, method, reason = step
+        lines.append(f"- the blocked step is {name} (method {method})")
+        if reason:
+            lines.append(f"- the step's whole reason: {_cut_word(reason, 600)}")
+        elif detail_text:
+            lines.append(f"- the step's whole reason: {_cut_word(detail_text, 600)}")
+    elif detail_text:
+        lines.append(f"- {_cut_word(detail_text, 600)}")
+    reason_kind = str(detail.get("reason", "") or "")
+    if reason_kind:
+        lines.append(f"- the kind is {reason_kind}")
+    if reason_kind == "stuck" and run:
+        lines += _stuck_lines(root, run)
+    review = detail.get("review")
+    if isinstance(review, list):
+        lines += [f"- {item}" for item in review]
+    return lines
+
+
+def _stuck_lines(root, run: str) -> list[str]:
+    """ORCH-390: what a stuck unit's packet names beside the reason — the
+    loop that is at its cap with its counts as the store holds them, and
+    the open findings of the last review pass as the step records hold
+    them, the first eight ids and the count of the rest. Read from the
+    run's own record, the verdict store and the step records; what the
+    store does not hold prints no line."""
+    from ..store import StoreError, root_of
+
+    project = root_of(root)
+    try:
+        from ..runs import run_read
+
+        record = run_read(project, run) or {}
+        workflow = str(record.get("workflow", "") or "")
+        subject = str(record.get("subject", "") or "")
+    except (StoreError, OSError, ValueError):
+        return []
+    lines: list[str] = []
+    if not workflow:
+        return lines
+    try:
+        from .. import verdicts
+
+        used = int(verdicts.rounds_used(project, subject, workflow=workflow) or 0)
+        passes = int(verdicts.passes_used(project, subject, workflow=workflow) or 0)
+        cap = int(verdicts.cap_of(project, workflow) or 0)
+    except (StoreError, OSError, ValueError):
+        used, passes, cap = 0, 0, 0
+    if used or cap:
+        at = " at its cap" if cap and used >= cap else ""
+        lines.append(
+            f"- the {workflow} loop{at}: rounds used {used} of {cap}, "
+            f"passes counted {passes}"
+        )
+    try:
+        from ..steps import steps_list
+
+        best_pass: int = -1
+        #: The findings of the highest pass's reviewers, by step name — the
+        #: spec and feature loops run one desk reviewer a part per pass, so
+        #: a pass is more than one record, and the latest attempt of a name
+        #: wins (ORCH-390).
+        gathered: dict[str, list] = {}
+        for record in steps_list(project, workflow=workflow, subject=subject):
+            step = record.get("step") or {}
+            name = str(step.get("name", "") or "")
+            pass_no = step.get("pass")
+            if not name.startswith("review-") or not isinstance(pass_no, int):
+                continue
+            data = record.get("data") or {}
+            findings = data.get("findings")
+            if not isinstance(findings, list):
+                continue
+            if pass_no < best_pass:
+                continue
+            if pass_no > best_pass:
+                best_pass = pass_no
+                gathered = {}
+            gathered[name] = findings
+        if best_pass >= 0:
+            ids: list[str] = []
+            for held in gathered.values():
+                for one in held:
+                    if isinstance(one, dict):
+                        key = str(one.get("key", ""))
+                        if key and key not in ids:
+                            ids.append(key)
+            shown = ids[:8]
+            more = f" ({len(ids) - len(shown)} more)" if len(ids) > len(shown) else ""
+            words = ", ".join(shown) + more if ids else "none"
+            lines.append(f"- the last review pass left open: {words}")
+    except (StoreError, OSError, ValueError):
+        pass
+    return lines
+
+
+def _blocked_step(root, run: str, detail: str = ""):
+    """The record of the step the decision was opened for, as ``(name,
+    method, reason)`` — the step :func:`vsdd.state.unit_outcome.blocked_row`
+    chose, named by the detail's own ``step <name>:`` marker, needs_spike
+    included; its record gives the method and the reason (ORCH-166: one
+    reading, not two). A detail that names no step falls back to the run's
+    first final record whose status is ``blocked``. ``None`` when the run is
+    unknown or holds neither."""
+    if not run:
+        return None
+    from ..steps import final_records
+
+    try:
+        records = final_records(root, run)
+    except Exception:
+        return None
+    wanted = _detail_step(detail)
+    record = dict(records).get(wanted) if wanted else None
+    if record is None:
+        for name, candidate in records:
+            if candidate.get("status", "") == "blocked":
+                wanted, record = name, candidate
+                break
+    if record is None:
+        return None
+    step = record.get("step") or {}
+    blocked = record.get("blocked") or {}
+    return (
+        str(step.get("name", "") or wanted or ""),
+        str(step.get("method", "") or ""),
+        str(blocked.get("reason", "") or "") or _detail_reason(detail, wanted),
+    )
+
+
+def _detail_step(detail: str) -> str:
+    """The step name a blocked row's detail carries — ``step <name>: ...``
+    (:func:`vsdd.state.unit_outcome._row_blocked_record` spells it) — or
+    ``""`` when the detail names none."""
+    text = str(detail or "").strip()
+    if text.startswith("step ") and ":" in text:
+        return text[len("step "):].split(":", 1)[0].strip()
+    return ""
+
+
+def _detail_reason(detail: str, name: str) -> str:
+    """The words after the detail's ``step <name>:`` — a needs_spike row's
+    reason rides there, its record carrying no ``blocked`` key."""
+    text = str(detail or "").strip()
+    head = f"step {name}:"
+    return text[len(head):].strip() if name and text.startswith(head) else ""
+
+
+def _recovery_block(root, frame) -> str:
+    """ORCH-181: the recovered commands the person may set before the
+    approval, one `vsdd config set` line each, under the frame's sentence —
+    above "## How to decide". A toolchain file that is absent, that does not
+    parse, or that the apply would refuse prints nothing here (the reader
+    answers no command; a refused file is the status problem's, ORCH-199)."""
+    sentence = getattr(frame, "PACKET_RECOVERY", "") if frame is not None else ""
+    if not sentence:
+        return ""
+    from ..toolchain import command_lines, recovered_commands
+
+    answer = recovered_commands(root)
+    if str(answer.get("state", "")) != "ok" or not answer.get("commands"):
+        return ""
+    return sentence + "\n" + "\n".join(command_lines(answer["commands"])) + "\n\n"
+
+
+def _after_line(frame) -> str:
+    """ORCH-185: the frame's one line of what an approval starts, printed
+    after the choices and before the who-settles sentence."""
+    line = getattr(frame, "PACKET_AFTER", "") if frame is not None else ""
+    return f"{line}\n" if line else ""
+
+
 def _bytes(text: str) -> int:
     return len(text.encode("utf-8"))
+
+
+def _scrubbed_summary(summary: str, root) -> str:
+    """The head's summary: machine paths out (D33-21) and the cap cut at a
+    word (ORCH-166: a headline is never cut mid-word, nor mid-path)."""
+    from ..packets import _scrub, _cut_word
+
+    line = _scrub(summary, root)
+    if len(line) > _SUMMARY_CAP:
+        return _cut_word(line, _SUMMARY_CAP - 1).rstrip() + "…"
+    return line
 
 
 def _verdict_review(root, kind: str, unit: str) -> list | None:
@@ -122,6 +420,53 @@ def _verdict_review(root, kind: str, unit: str) -> list | None:
                              f"({finding.get('severity', '')})")
             else:
                 lines.append(f"{position}: {finding}")
+    return lines or None
+
+
+def _delta_analysis(root, cycle: str) -> list[str] | None:
+    """The cycle's stored change analysis, as the packet prints it
+    (P3SEAM-01): the route it derived, the specification files it names —
+    cut as the contract ids are cut, eight and the count of the rest — and
+    the why line its stored facts spell: the intent, the severity when the
+    analysis holds one, the files estimate, the critical modules (the
+    store's own keys: gates/feature_route.py::_store_delta adds no more,
+    and gates/feature_route.py::read_delta refuses a `why`), scrubbed and
+    cut at a word as the packet's other lines are. The one reader is
+    :func:`vsdd.gates.planlib.stored_delta`; ``None`` when the cycle stores
+    no analysis, which keeps the frame's declared line."""
+    from ...gates.planlib import stored_delta
+
+    delta = stored_delta(root, cycle)
+    if not delta:
+        return None
+    from ..packets import _clip, _scrub
+    from .row_ingest_packet import _CONTRACT_IDS_SHOWN
+
+    lines: list[str] = []
+    route = str(delta.get("route", "") or "")
+    if route:
+        lines.append(f"the change analysis names the {route} route")
+    ids = sorted({str(one) for one in list(delta.get("contracts_changed") or [])
+                  + list(delta.get("contracts_added") or [])})
+    if ids:
+        shown = ids[:_CONTRACT_IDS_SHOWN]
+        more = f" ({len(ids) - len(shown)} more)" if len(ids) > len(shown) else ""
+        lines.append(f"the analysis names: {', '.join(shown)}{more}")
+    facts: list[str] = []
+    intent = str(delta.get("intent", "") or "")
+    if intent:
+        facts.append(f"intent {intent}")
+    severity = str(delta.get("severity", "") or "")
+    if severity:
+        facts.append(f"severity {severity}")
+    estimate = delta.get("files_estimate")
+    if estimate not in (None, ""):
+        facts.append(f"{estimate} files estimated")
+    critical = [str(one) for one in list(delta.get("critical_modules") or [])]
+    if critical:
+        facts.append("critical modules: " + ", ".join(critical))
+    if facts:
+        lines.append("why: " + _clip(_scrub(", ".join(facts), root), 600))
     return lines or None
 
 

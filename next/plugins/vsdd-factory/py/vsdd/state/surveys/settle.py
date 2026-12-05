@@ -120,14 +120,19 @@ def _mark_amendment(ctx) -> None:
 def _apply_toolchain(ctx) -> None:
     """The approved toolchain file fills the unset keys; applied only under
     the run's lock (T21), and only for a frame that has one. A fault rises
-    (5.1); the apply's own refusal is the survey's note."""
+    (5.1); the apply's own refusal is the survey's note. A refusal of the
+    file's shape carries the file, so the note names it (ORCH-449); the
+    lock, hub and factory.toml refusals are printed as they stand."""
     if not ctx.frame.lock:
         return
     from ..toolchain import toolchain_apply
 
     result = toolchain_apply(ctx.root)
     if str(result.get("state", "")) == "refused":
-        ctx.errors.append(f"the toolchain could not be applied: {result.get('error', '')}")
+        file = str(result.get("file", "") or "")
+        error = str(result.get("error", "") or "")
+        note = f"{file}: {error}" if file else error
+        ctx.errors.append(f"the toolchain could not be applied: {note}")
 
 
 def _apply_selection(ctx) -> None:

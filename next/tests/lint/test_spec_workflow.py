@@ -253,6 +253,19 @@ def test_seam_stages(tmp_path: Path) -> None:
     from tests.unit import survey_plan_project as spp
 
     root = spp.make(tmp_path)
+    # ORCH-374, part 4: the plain make leaves [commands] empty — an empty
+    # repository by the toolchain scoping — so the close is held for the
+    # absent toolchain file and the next survey's done set loses
+    # `architecture`, the architect sent back to write it. This seam holds
+    # no toolchain stage: the file stands from the start.
+    toolchain = root / ".factory" / "specs" / "architecture" / "toolchain.toml"
+    toolchain.parent.mkdir(parents=True, exist_ok=True)
+    toolchain.write_text(
+        '[commands]\ntest = "python -m pytest -q"\n'
+        'test_report = "junit:report.xml"\n'
+        '[paths]\ntests = ["tests/**"]\n',
+        encoding="utf-8",
+    )
     key = spp.caller_key(root)
     code, out, err = spp.vsdd(root, "survey", "spec", "--wait", "540", "--json", key=key, tmp=tmp_path)
     assert code == 0, f"the survey refused: {code} {err}"
@@ -316,7 +329,20 @@ def test_seam_stages(tmp_path: Path) -> None:
     for name in ("domain", "contracts", "architecture", "properties",
                  "assessments-clones", "scenarios"):
         assert name in done, f"the survey's done lacks {name}: {sorted(done)}"
-    assert "checks" not in done or again.get("gates"), "a gated stage done without its gate"
+    assert "checks" not in done or _gate_passed(root, key, tmp_path), \
+        "a gated stage done without its gate"
+
+
+def _gate_passed(root, key, tmp_path) -> bool:
+    """r3-C2-2's ruling: the survey's answer keeps its twenty typed keys and
+    carries no gate answers — a gated stage reads done only when its gate
+    passed (row_stages._gated_stages), so the arm asks the gate's own
+    command for `passed` in this world."""
+    from tests.unit import survey_plan_project as spp
+
+    code, out, err = spp.vsdd(root, "gate", "spec", "--json", key=key, tmp=tmp_path)
+    assert code == 0, (out, err)
+    return json.loads(out).get("passed") is True
 
 
 def _dump(name: str) -> dict:

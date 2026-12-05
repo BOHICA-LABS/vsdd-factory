@@ -4614,7 +4614,7 @@ const ANALYSIS = '.factory/analysis'
 const ARCH = '.factory/specs/architecture'
 const PRODUCT = '.factory/specs/product'
 
-const out = { status: '', summary: '', progress: false, decisions: [], next: { kind: '' } }
+const out = { status: '', summary: '', progress: false, decisions: [], next: { kind: '' }, notes: [] }
 const COVERAGE = { share: 0, threshold: 0, rounds: 0 }
 const REVIEW = { outcome: '', reason: '', passes: 0 }
 const LASTGATE = { metrics: null }
@@ -4625,6 +4625,7 @@ let SUBJ = '', MODE = '', CONFIG = null
 const result = () => ({
   workflow: 'ingest', subject: SUBJ, status: out.status, summary: out.summary,
   progress: out.progress, decisions: out.decisions, next: out.next,
+  notes: out.notes,
   counts: COUNTS(), mode: MODE, modules: MODS, coverage: COVERAGE, review: REVIEW,
 })
 
@@ -4746,6 +4747,7 @@ try {
     return await end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
   }
   CONFIG = s.config || {}
+  out.notes = Array.isArray(CONFIG.notes) ? CONFIG.notes : [] // ORCH-199: the survey's config.notes reaches the run's result
   const override = CONFIG.tier_override
   if (override !== null && (typeof override !== 'object' || typeof override.model !== 'string' || typeof override.effort !== 'string')) {
     return await end('blocked', 'The survey answered no usable tier_override; config.tier_override is neither an object with model and effort nor null.')
@@ -5046,7 +5048,9 @@ try {
     const batch = [
       ['architecture', 'architect', 'architecture',
         open + `Recover the architecture of the codebase: the recovered architecture, the criticality of each ` +
-        `module, conventions, review rules, dependencies and toolchain. Scope: recovered. Architecture directory: ${ARCH}.`],
+        `module, conventions, review rules, dependencies and toolchain. ` +
+        `The toolchain file holds [commands] with the loader's keys, [paths] with the loader's classes as lists, and [flags], the flag settings and the proposal the apply leaves to the flags' own application, and nothing else; after an ingest it always carries [flags] with detected = true or detected = false, from the per-module analyses (with detected = true, enabled beside it), and the spec gate's F-CHOICE refuses an ingested project without it; methods/architecture.md names them, and the apply refuses another key whole. ` +
+        `Scope: recovered. Architecture directory: ${ARCH}.`],
       ['verification', 'architect', 'verification-assessment',
         open + `Assess the verification the codebase has today. Architecture directory: ${ARCH}.` +
         ' The measured baseline: ' +

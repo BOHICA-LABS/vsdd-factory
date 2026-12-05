@@ -117,8 +117,18 @@ source stops the run `blocked` before any step.
 
 - Step and agent: clerk.
 - Produces: the baseline closure record in `cycles/_standing/`, and decision `spec` on the recovered
-  baseline. The packet is the ingest report, with low-confidence areas and any critical security
-  finding at the top, the recovered contract set, the measured baseline and the toolchain lines.
+  baseline. The packet is the ingest report, in the frame's own declared sections: low-confidence areas
+  and any critical security finding first, then the recovered contract set (the count and the ids), the
+  measured baseline's parts — a part of mode `none` naming the `[commands]` key it was not measured by —
+  the toolchain lines the approval will write, and the review line. A `toolchain.toml` line for a key the
+  configuration lacks prints above the choices, under "Set these before you approve: the baseline is
+  taken again at the next survey of a cycle.", one `vsdd config set commands.<name>` line each; a
+  recovered `toolchain.toml` the apply would refuse prints the refusal in the packet instead ("the recovered
+  toolchain would be refused at its application: …") and no line to set — a file refused whole names no key
+  to set (D9) — and a toolchain file with no line to write keeps the frame's declared line, "the recovered
+  toolchain holds no command the configuration lacks". The
+  packet closes with "After approve: start work with /vsdd-factory:feature <what you want>." and the
+  who-settles sentence every decision packet ends with ([[topic:decisions]]).
 
 ### Step names
 
