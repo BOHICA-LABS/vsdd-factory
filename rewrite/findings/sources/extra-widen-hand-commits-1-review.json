@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-hand-commits-1-1",
+    "origin": "widening hand-commits-1, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (unit_items); next/tests/unit/test_hand_commits_list.py (test_unit_items_and_patches)",
+    "problem": "The promise of 3.1 and O6 6.3 that team-delivery is built on, HC.unit_items(root, cycle, story, head, *, write=False) -> list[str], the items hand:<12> (RT P2: result['hand_items'] = HC.unit_items(...), an array of strings of HC.ITEM's pattern, a required key of delivery-data, filtered in story.js by /^hand:[0-9a-f]{12}$/), is not kept. Parts: (1) unit_items returns _held_items' dicts {commit, author} unchanged, never the item strings. Reproduction in a clone of the mark: one entry {commit: <id>, author: 'Bob <b@x>'} held by the head; HC.unit_items(...) -> [{'commit': 'e4edcbc943b0...', 'author': 'Bob <b@x>'}], expected ['hand:e4edcbc943b0']. story.js's isHand filter would drop every such value and the delivery answer would fail its schema. (2) The unit's own test holds the wrong type: test_unit_items_and_patches asserts [one['commit'] for one in held] == [one, two]. (3) One unreadable entry drops every item: entries [{commit: <id>}, {author: 'no id'}] -> [] (the _Fault is caught around the whole list), where 3.1 says 'An unreadable entry is left out' (the readable one stays; review_items is what fails the verdict). review_items' story branch does turn the commits into items, so the two readers of one closure answer different types.",
+    "proposed_resolution": "In HC.unit_items return [item(one['commit']) for one in held], and read the entries one by one so that an entry that is not a dict or has no RT P1 id is left out and the rest are kept (a helper shared with review_items, which keeps answering None for such an entry). Test: test_unit_items_and_patches asserts == [HC.item(one), HC.item(two)] and, for a closure holding one good and one id-less entry, == [HC.item(good)]. Breaks: return the dicts; return [] on one bad entry.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hand-commits-1-2",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_cycle_listing, packet, _covering, changelog)",
+    "problem": "1.4 row 6 and the spec's sentence (TDC T-GAP refuses: 'the release packet lists every hand commit of the cycle with its author, the perimeter whose item covered it and any spec-gap decision it led to'; HC-5: one change-log line for each hand commit of the cycle) are not what the code computes. Parts: (1) _cycle_listing(wave='') calls listing(before=''), whose start (3.2) is the round of the last closed wave, so a hand commit that a wave gate covered is in neither the release packet nor the change log. Reproduction: plan waves w1, w2; a story base at B; hand commit h1; w1 closed with its done round at h1; hand commit h2. HC.packet(root, cycle, {'_kind': 'release'}) -> ['- 00643820b3ba Bob Field: hand two, after w1 (release)'] and HC.changelog(root, cycle) -> ['- hand two, after w1 (00643820b3ba, by hand)']: h1 is missing from both. (2) Hence _covering can never place a commit in a wave (every closed wave's covered head lies at or before the listing's start), so every line of a release packet reads '(release)' and the perimeter is never named. (3) The release perimeter's spec-gap decision is spec-gap.verify (the verify frame takes no subject, so the unit is the workflow), but the packet looks a commit's gap up under its label 'release', so no release-perimeter spec-gap is ever marked. (4) No test reaches any of this: test_packet_lists_the_cycle_s_hand_commits has its one closed wave at the base and its one hand commit after it; the breaks 'the wave packet answers []' (if kind != 'release': return []) and 'no spec-gap mark' (marks = None) were applied to a clone of the mark and every test of test_hand_commits_rows.py and test_hand_commits_list.py passed (not held).",
+    "proposed_resolution": "Give _cycle_listing for a release and for the change log the cycle's whole range: the start 3.2 gives a cycle's first perimeter (baseline head, else the stories' base, else the head), e.g. a keyword of _start that skips the waves, and keep the head at release.approved; keep _covering to label each commit with the closed wave whose round range holds it, 'release' for the rest; look the release-perimeter commits' gaps up under the verify run's unit. Tests in test_hand_commits_rows.py: the reproduction above, asserting the two packet lines '(w1)' and '(release)' and both change-log lines; a spec-gap.w1 decision opened through the store marks h1's line '; spec-gap.w1: <status>'; a wave packet ({'_unit': 'w1'}) lists w1's range. Breaks: start the release listing at the last wave; drop the mark; answer [] for a wave.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hand-commits-1-3",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hand_commits_rows.py (test_survey_lists_the_hand_commits)",
+    "problem": "The test that holds 'no network call' (D6, RT P4, 3.5; plan section 7's break 'Fetch'; the evidence the outcome of D33-34 cites) cannot fail. Its git wrapper is put on the PATH of the environ dict passed to dispatch.main in process, but the survey's git calls (state/gitrun.py) start their subprocess with the process's own environment, so the wrapper never runs. Measured in a clone of the mark: the wrapper changed to append a line to a file on every call; after the survey the file does not exist (WRAPPER CALLS: False). The break of the plan, a 'git fetch -q <remote> <branch>' added to row_hand_commits._notice_measured, was applied and the test passed (not held). The sample is also in local mode, where the survey's answer step fetches nothing either, so even a working wrapper would not tell RH's calls from the answer step's in pr mode.",
+    "proposed_resolution": "Run the survey through a child process whose environment carries the wrapper's PATH (the real launcher, as tests/unit/_fresh_repo.launcher does, with HOME a scratch folder), or monkeypatch gitrun's subprocess environment; first assert that the wrapper counted at least one call (the control), then that it counted no ls-remote, fetch or push made by RH: in pr mode count only the calls after the answer step's fetch, or compare with a survey of the same world with RH's row absent from the table. Break: the fetch above in _notice_measured, in local and in pr mode.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-4",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_notice, _notice_measured, _notice_fault)",
+    "problem": "5.1 row 5 (RH: anything raises, the record cannot be written -> the survey's answer as the base's, the key absent, the record says why) and D6 (the survey blocks nothing) do not hold. Parts: (1) _notice_fault writes the record again with no guard, and survey rows are run bare by surveys._run_rows, so a write that fails ends the survey. Reproduction: .factory/local/evidence/_hand made a file, then vsdd survey wave --json: exit 1, ok false, run_id '', error 'the wave survey could not finish: [Errno 17] File exists: .../.factory/local/evidence/_hand' - no run starts. (2) ctx.output['hand_commits'] is set before the write, so the same failure leaves the key in the answer ('hand_commits' in the answer: True). (3) The test the plan names for this row, hr::faults, does not exist: the break that makes the broad except catch nothing (except ZeroDivisionError) was applied to a clone of the mark and test_hand_commits_rows.py passed whole (not held).",
+    "proposed_resolution": "In _notice: build the notice, write it, and set ctx.output['hand_commits'] only after the write succeeded; in the except, pop 'hand_commits' and write the fault record inside its own try that swallows OSError and StoreError (the record says why when it can be written, and nothing else is attempted). Test test_hand_commits_rows.py::test_faults (hr::faults): factory.toml made unreadable (the row raises) -> exit 0, key absent, noticed.json state unmeasured naming the fault; the _hand folder a file -> exit 0, key absent, run_id set. Breaks: the except catches nothing; the fault writer unguarded; the key set before the write.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hand-commits-1-5",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (review_items, _range_review_items, unit_items, _held_items, listing, _write_patch, _cycle_listing, changelog, packet, target_branch)",
+    "problem": "3.1: 'Only entry raises; git's, the store's and the baseline's errors are 5.1's rows.' Other public functions raise. Parts, each measured in a clone of the mark: (1) review_items for wave and verify calls closure_find outside any try: a wave closure that does not parse -> StoreCorrupt '.../units/wave.w1.json: does not parse' (and closure_find's DecisionRefused ambiguous_unit likewise); (2) unit_items: a story closure that does not parse -> StoreCorrupt; with write=True and the story's evidence path a file -> FileExistsError from _write_patch (GitError and StoreRefused from the same call likewise); (3) listing with evidence='../climb' -> StoreRefused 'path segment must not carry a separator' (and an OSError of write_via_tmp likewise), though only GitError is caught around the patch writes; (4) changelog and packet with a cycle.json that does not parse -> StoreCorrupt from _cycle_listing's cycle_read, outside its except tuple (closure_read in _release_approved, _covered_head, _is_wave_of_plan and _covering likewise); the packet table's loop catches it, the change log's caller (part 2's RF.SECTIONS row) gets it; (5) target_branch raises ValueError for a hotfix id that spells no version (its docstring says so; 3.1's signature does not).",
+    "proposed_resolution": "Map each to its row at the function's edge: listing -> unmeasured naming the file or the subject; review_items -> (None, why); unit_items -> the entry left out (WR-hand-commits-1-1); changelog and packet -> their one error line; target_branch either documented in 3.1 as raising ValueError or answering '' (and every caller treating '' as off). Catch StoreError, GitError, OSError, ValueError and DecisionRefused by name, never Exception. Test: hl::faults gains one case a function: each given a corrupt closure, a corrupt cycle record, an unwritable evidence folder and an unsafe subject, asserting no raise and the row's answer. Break: remove each added except.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hand-commits-1-6",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (listing, _cycle_listing, _branch_head, _held_items/_holds, _spec_gaps, _at_hub, _class_of, _covered_head); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_local_head)",
+    "problem": "Where the measurement cannot be made the code answers 'nothing' instead of the error (5.1 row 6: packet and changelog that cannot list give the error as their one line; a check that passes when it cannot measure). Parts: (1) listing(head='') answers Listing('listed', '', branch, '', '', (), 0) - measured, no hand commit - where nothing was measured; _cycle_listing reaches it when git rev-parse <branch> fails (_branch_head answers ''): a clone without a local integration branch gets '- no hand commit' in the release packet and an empty change log (measured: develop deleted locally, a hand commit on the remote line -> packet ['- no hand commit'], changelog []), and RH in local mode reaches it the same way through _local_head; (2) _cycle_listing answers None on ConfigError, GitError, OSError, ValueError and _Fault, and packet and changelog print nothing: factory.toml that does not parse -> packet [] and changelog []; (3) _holds uses worktrees.is_ancestor, which answers False for git's 128, so a recorded hand commit whose id git cannot place is left out: delivery.hand_commits [{commit: 'a'*40}] -> failure_line '' and review_items('story') ([], ''), where 3.1 says 'not measurable' and 3.4 None; (4) defaults returned from handlers with no 5.1 row: _spec_gaps drops a decision whose status raises; _at_hub reads an is_hub that raises as no hub; _class_of classes every path 'other' on a ConfigError; _covered_head reads a malformed wave closure as '' and the wave packet then measures to the branch head; (5) the packet and the change log measure the local branch (git rev-parse <branch>), which in pr mode is not where the host merges: a stale local develop hides what the gate measured.",
+    "proposed_resolution": "listing with head '' answers unmeasured 'history_unmeasured: the head of <branch> cannot be read'; _cycle_listing returns the error text, and packet and changelog print it as their one line; _holds uses HC.ancestry and an 'unknown' is a fault naming the entry (failure_line 'not measurable', review_items None); each handler of part 4 either becomes a 5.1 row in the plan with its test or names its fault; in pr mode _cycle_listing measures at the tracking ref (refs/remotes/<remote>/<branch>) or at the release gate's head, as RH does. Tests: one a part in test_hand_commits_list.py and test_hand_commits_rows.py, each with the reproduction above. Breaks: answer listed for an empty head; return None from _cycle_listing; is_ancestor in _holds.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hand-commits-1-7",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-hand-commits-1.json",
+    "problem": "Six outcomes are 'fixed' where only a part was built here (K2: fixed only when every part is; the plan's 6 says d33-fix-2-C2-2 is 'fixed by hand-commits', D33-23 'held by hand-commits'). Parts: (1) D33-23: the gates' call, the verdict's items, the story unit's items, RF.SECTIONS' row and the green gate's line (H1 to H5, H9) are part 2's, as the builder's own findings_left says; (2) d33-fix-2-C2-2: rewrite/spec/commands/gate-wave.md line 106 and gate-release.md line 109 still open with 'Wherever the target branch has an upstream', the copies the finding names; (3) D33-17: the pr-mode delivery, its refusals, its closure keys' writers and queued are team-delivery-a's, team-delivery's and G4a's; (4) D33-34: the one remote budget (team-delivery's B7) is not built, and the test cited for the part built here cannot fail (WR-hand-commits-1-3); (5) D33-27: release's records are release's (G7); (6) D33-5: survey.schema.json still declares neither elsewhere nor hand_commits (team-claims), nor the checkpoint's sync, not_pushed, uncommitted or the status' work_claims and sync. The outcome file also cites tests by names that do not exist (hl::paths, ::items, ::patch).",
+    "proposed_resolution": "Each of the six becomes left-for-builder, its what_was_done 'Built here: <the part, with its test as named in the file>; remainder: <package>: <part>' (D33-23 and d33-fix-2-C2-2 to hand-commits part 2; D33-17 to team-delivery-a and team-delivery; D33-34 to team-delivery B7; D33-27 to release; D33-5 to team-claims and the units of its other fields), the where naming real test functions. The unit that builds the last part records fixed.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-8",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hand_commits_rows.py; next/tests/unit/test_hand_commits_list.py; next/tests/unit/hand_commits_breaks.json; next/tests/unit/hand_commits_project.py",
+    "problem": "Guards and paths with no test that fails (each break applied by rewrite/tools/run_breaks.py to a copy of the worktree, the named files run whole: not held). Parts: (1) pr mode's listed path: fetched = False in _notice_measured -> every test passes (only the unreachable case is tested); (2) review_items for verify: answering [] for verify -> every test passes; test_review_items_by_workflow passes subject 'S-1' to verify, finds no closure, gets ([], '') and asserts only 'items is not None'; the wave items' content is asserted only by the count of test_many; (3) the checkpoint row's guard that leaves a decision assess opened standing: dropping 'assessed.get(\"decision\") is not None' -> every test passes; (4) SH's five-author cut: dict(ranked) -> passes (the test has four authors and asserts <= 5); (5) entry's 20 paths a class and its subject cut at 120 -> pass; (6) hl::team_off never turns team use on (hp.make(team=True) is unused), so 'team.enabled unread' is not shown; (7) the briefing test's docstring claims 'the section never starts a process' and asserts nothing of it; (8) noticed.json that is not JSON (5.1 row 6) has no test; (9) the breaks table lacks the plan's breaks 'Fetch', 'raise from the row' and 'open on another run's record' (the last does hold when applied) and any break of 1.4 rows 5, 6 and No; (10) HP's teammate clone at a path with a space and an accent is never used: every listing is judged on the sample root, whose path has neither.",
+    "proposed_resolution": "Add, in test_hand_commits_rows.py: a pr-mode survey whose answer step fetched the target (listed, the key set); a checkpoint where assess opened a blocked step and a refusal note exists (assess's decision stands); six authors (five and authors_more 1); noticed.json not JSON; a status read under a monkeypatched subprocess.Popen that fails the test if called. In test_hand_commits_list.py: review_items('verify', <the verify run's subject>, head) on a cycle with a verify closure, asserting the items; entry with 25 paths of one class and a 300-character subject; hl::team_off run with team use on and off, equal answers; the listings run in a project at a path with a space and an accent. Add every break above to hand_commits_breaks.json.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-9",
+    "origin": "widening hand-commits-1, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_plan_lint.py (ALLOWED); next/plugins/vsdd-factory/py/vsdd/state/store.py (_LITERAL_SEGMENTS)",
+    "problem": "Two files outside the unit's lines of wave-6/paths.txt were changed, and the account reports one ('One shared-file hunk beyond paths.txt: _hand added to store.py'). Parts: (1) tests/unit/test_survey_plan_lint.py, survey-plan's test, gains the ALLOWED entry ('row_hand_commits.py', '_notice'), not reported as a hunk with its reason; (2) state/store.py's _LITERAL_SEGMENTS gains '_hand' (reported; needed, since the plan's evidence_dir(root, '_hand') is refused as unsafe_id otherwise), with no hunk line in paths.txt. Both changes are right in themselves.",
+    "proposed_resolution": "The orchestrating session adds two hunk lines for hand-commits-1 to wave-6/paths.txt (store.py: _LITERAL_SEGMENTS and safe_segment's docstring; test_survey_plan_lint.py: the ALLOWED row of row_hand_commits._notice), and the unit's return names both as hunks with their reasons.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-10",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_notice_measured); next/plugins/vsdd-factory/py/vsdd/state/status_hand.py (_record, brief)",
+    "problem": "The notice and its readers misreport. Parts: (1) for an unreachable head the record keeps the listing's count, authors and commits, and SH.brief prints a line for any count over 0, so the briefing reports the ref this survey did not fetch ('a ref this survey did not fetch is never listed', 3.5): pr mode, the tracking ref holding a hand commit, the remote gone -> state unreachable, count 1, and the briefing prints both 'Problem: the hand commits are unreachable Fix: run a survey' and 'Hand commits: 1 on develop since b272eda17f84 (Bob Field 1)'; (2) a noticed.json that does not parse reads as no record, key null and no problem, where 5.1 row 6 pairs 'not JSON' with the problem hand_unmeasured and its fix; (3) the survey key's entries hold the commit cut to 12 hex, which is no id of RT P1.",
+    "proposed_resolution": "For unreachable write count 0, authors {} and commits [] (start and head kept); SH.brief prints only for state listed; SH._record turns StoreCorrupt into the problem hand_unmeasured naming the file, fix 'run a survey'; the survey key's commit is the whole id. Tests: the pr-mode reproduction above (no 'Hand commits:' line); noticed.json '{not json' -> the problem.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hand-commits-1-11",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_log_range, _product_paths); rewrite/spec/tables/team-delivery-checks.toml (the head paragraph)",
+    "problem": "A rule no section of the plan asks for, written into TDC's definition paragraph, which paths.txt does not give this unit (its spec hunks are the rows T-NOTICE and T-GAP and the D33 passage): a first-parent commit whose paths all lie under .factory/ is 'the tool's own' and no hand commit. The tool never commits state to a product branch (topics/state-directory.md: product history holds no state), so such a commit is somebody's commit that no record holds, and the definition says who made it is not asked; the exclusion hides it. It also costs two git calls for every commit of every range (_product_paths runs before the record filter).",
+    "proposed_resolution": "Remove _product_paths and the TDC sentence, and invert test_a_state_commit_is_no_hand_commit (the commit is listed); or, if the rule is wanted, put it to the plan's owner for 3.2 and give it its test and break there.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-12",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/gate-result.schema.json (metrics.properties); the stamped scripts",
+    "problem": "Parts: (1) gate-result declares metrics.elsewhere, which RT P6 and paths.txt's H7 comment give to wave-gate-data alone (no green or release gate answers it); a departure the account does not name as one. (2) Each of the seven stamped workflow scripts grew by about 7.5 KB (discover.js 148,397 -> 155,930 bytes; about 52.7 KB in all), against the plan's 0.4 KB a script: the keys are stamped three times (S_GATE, S_STEP_RESULT, S_WAVE_GATE) with long descriptions.",
+    "proposed_resolution": "Remove elsewhere from gate-result's metrics.properties and shorten the descriptions to a few words; run tools/build.py; the fixture valid_hand-commits.json of gate-result stays valid.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-13",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (ID, _EMPTY_TREE); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_notice_measured, _notice_fault, _write)",
+    "problem": "One home [K8]. Parts: (1) HC.ID restates state/digests.py's COMMIT_ID_RE ([0-9a-f]{40}|[0-9a-f]{64}); (2) the notice's path evidence_dir(root, HC.HAND_EVIDENCE) / 'noticed.json' is built three times in RH and once in HC, and RH's three writes of it repeat one writer; (3) _EMPTY_TREE is SHA-1's empty tree, though ID accepts 64-hex ids: in a SHA-256 repository a parentless commit in range makes entry and the patch writer fail.",
+    "proposed_resolution": "Import digests.COMMIT_ID_RE and use fullmatch; HC.notice_path(root) and one writer that RH calls; for a parentless commit use git diff-tree --root -r and git show --format= --no-color --no-ext-diff in place of the empty tree's id.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-14",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/tests/unit/hand_commits_oracle.py",
+    "problem": "Parts: (1) the default ruff rule set reports two F541 in this new file (lines 60 and 62, f-strings without placeholders: f\"side_a.txt\", f\"side_b.txt\"); (2) the 40 seeded histories are six: _order rotates the six kinds by seed % 6 and nothing else depends on the seed but the authors, so the differential measures six histories seven times.",
+    "proposed_resolution": "Drop the two f prefixes; draw each history's kinds, their counts and order from random.Random(seed) (several of a kind, nested merges), so the 40 seeds are 40 histories.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-15",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/review-story-diff.md, review-wave.md, review-system.md (## Result's last sentence)",
+    "problem": "The new section says a hand commit that changes contracted behaviour is a stop of kind spec_gap; the Result section of the same three files still says 'A stop is `blocked`, kind `reviewer_blocked`, with the reason.' Read alone that sentence contradicts the section, and an agent may answer reviewer_blocked, which opens no spec-gap. The plan's section 8 also asks the return to name each test of another unit that refuses the kind spec_gap in a reviewer's method; the return names none and does not say there is none.",
+    "proposed_resolution": "Where the H8 rule (touch no other line) allows it, by the unit that owns the method text next (hand-commits part 2 or lint-close): 'Any other stop is `blocked`, kind `reviewer_blocked`, with the reason.' in the three files; the return states the search for tests that refuse spec_gap and its result.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-16",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (packet)",
+    "problem": "At a hub the packet answers its one line before it reads the detail, so every decision packet at a hub (a story's, a spec's, any detail that is a dict) gains 'hand commits of the members are listed by each member's gate and reviewed at no perimeter', where 3.5 gives the packet's lines to a release or a wave of the plan only.",
+    "proposed_resolution": "Move the _at_hub check after the _kind / _unit filter. The hub test (which skips until vsdd.state.hub imports) adds a story detail answering [].",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-17",
+    "origin": "widening hand-commits-1, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hand_commits_list.py; next/tests/unit/test_hand_commits_rows.py",
+    "problem": "Section 7's test names (hl::x is test_x) are not the names built: hl::paths, ::ties, ::team_off, ::many, ::odd, ::items, ::patch and hr::survey, ::status, ::packet, ::changelog, ::history, ::readable, ::gap stand under other names, and hr::faults is missing (WR-hand-commits-1-4). Other units' plans and ORDER.md 6.1 cite them by the plan's names (hl::examples, hl::ties).",
+    "proposed_resolution": "Rename to the plan's names (test_paths, test_ties, test_team_off, test_many, test_odd, test_items, test_patch; test_survey, test_status, test_packet, test_changelog, test_history, test_readable, test_gap; one function may hold several of today's), or record the map in the unit's return for the units that cite them.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

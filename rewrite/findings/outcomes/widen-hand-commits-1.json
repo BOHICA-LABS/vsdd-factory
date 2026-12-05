@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D33-23",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the library. HC (vsdd.state.handcommits): the listing of a target branch's first-parent range against every cycle's records, the states off/listed/rewritten/unmeasured, LISTED at 50 with MORE, the patch writer, entry, review_items, unit_items, refuse/refused, noticed, changelog, packet, failure_line. Team use on and off is one code path: the library reads no team.enabled (hl::team_off). The listing, the patch's writer and the two codes are tested as functions (hl::paths, ::examples, ::start, ::faults, ::items, ::failure_line, ::patch); no caller of the library stands yet. Remainder: hand-commits (part 2): the gates' call of the listing (H1, H2), the verdict's items (H3), the story unit's (H4), the row of RF.SECTIONS (H5) and the green gate's line (H9). The unit that builds the last part records fixed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py; next/tests/unit/test_hand_commits_list.py"
+  },
+  {
+    "id": "d33-fix-2-C2-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the survey's passage. The condition of commands/survey.md's D33 passage now reads 'Where T-NOTICE's runs cell has it act ([[table:team-delivery-checks]]) it lists the hand commits on the target branch (T-NOTICE)', instead of repeating the upstream condition. Remainder: hand-commits (part 2): the two gate pages, gate-wave.md:106 and gate-release.md:109. The unit that builds the last part records fixed.",
+    "where": "rewrite/spec/commands/survey.md (the Team use passage)"
+  },
+  {
+    "id": "D33-17",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the readers. The listing's records walk reads delivery.merged_sha and delivery.landed of every story closure, an unreviewed adoption reads nothing, and unit_items/review_items read delivery.hand_commits, by the promise O6 6.1 row 2; the closures the readers are judged on are written by the builder HP with those keys (hl::examples), and a made refused.json runs through the real checkpoint (hr::history). Remainder: team-delivery-a: the keys' writers in the delivery; team-delivery: the pr-mode delivery that moves the tracking ref the row reads. The unit that builds the last part records fixed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_recorded_ids, _hand_entries); next/tests/unit/test_hand_commits_list.py (hl::examples); next/tests/unit/test_hand_commits_rows.py (hr::history)"
+  },
+  {
+    "id": "D33-34",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the survey's hand-commit row makes no network call. The row reads the target's local head in local mode and the tracking ref's commit in pr mode (rev-parse of refs/remotes/origin/develop, no fetch), and records unreachable where this survey did not fetch that ref; a git wrapper on PATH counts zero network subcommands of the row's in local mode (hr::survey) and the answer's fetches alone in pr mode (hr::survey_pr_mode). Remainder: team-delivery B7: the 20-second budget that bounds the survey's other remote calls. The unit that builds the last part records fixed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py; next/tests/unit/test_hand_commits_rows.py (hr::survey, ::survey_pr_mode)"
+  },
+  {
+    "id": "D33-27",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the reader of a release closure's release.commit and release.landed[i].commit as recorded commits on the target's first-parent line, and the change log's reading of release.approved as its range's end (hl::examples, hr::changelog); the closure it reads is written by the builder HP with the promise's keys. Remainder: release (REL 3.4, 3.5): its records as the real release writes them, its part 5's scenario. The unit that builds the last part records fixed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_record_ids_of, _release_approved); next/tests/unit/test_hand_commits_list.py (hl::examples); next/tests/unit/test_hand_commits_rows.py (hr::changelog)"
+  },
+  {
+    "id": "D33-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the survey object's hand_commits key and its writer. The row after the survey's answer sets hand_commits (the whole commit ids the listing's rows carry, author name, subject, oldest first) for a listed notice alone, writes local/evidence/_hand/noticed.json, and the status section hand holds its key, briefing line and the hand_unmeasured problem (hr::survey, hr::survey_pr_mode, hr::status). Remainder: team-claims: survey.schema.json's hand_commits (the schema at this base refuses no added key, hr::survey runs the real survey); team-delivery: the elsewhere key. The unit that builds the last part records fixed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py; next/plugins/vsdd-factory/py/vsdd/state/status_hand.py; next/tests/unit/test_hand_commits_rows.py (hr::survey, ::survey_pr_mode, ::status)"
+  }
+]

@@ -14,6 +14,12 @@ The integration worktree; the commit range and the diff patch; the stories of th
 5. Shape each finding: `scope` `integration` (`unit`: one story alone at fault; `system`: only the whole product shows it); `owner` as the task says, and when the task names none, `test-writer` for category `test` or `coverage`, else `implementer` (for scope `spec`, the spec's owner); category `integration`, `spec-fidelity`, `code` or `test`; `location.path` relative to the tree root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
 
+## Commits made by hand
+
+An item `hand:<12 hex>` names a commit that reached the branch outside the factory. Its patch is the path the task gives with the item, else the file `hand.<12 hex>.patch` in the folder of the diff patch. Read it against the contracts of the modules it touches and report each defect as a finding.
+Its `coverage` entry is `checked` only when you read the patch: `not_checkable` and `skipped` leave it open for a person.
+When the commit changes behaviour a contract fixes, or adds behaviour no contract covers, stop: `blocked`, kind `spec_gap`, naming the commit and the contract; no other stop of this method has that kind.
+
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.
 - Fix anything.
@@ -23,4 +29,4 @@ The integration worktree; the commit range and the diff patch; the stories of th
 Before returning: every finding carries its key, its `owner`, a location with lines and a quote copied from the file, its severity and its category, and every item to account for has its `coverage` entry. `reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit. No closing command: a reviewer runs no gate.
 
 ## Result
-`step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason.
+`step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason. Any other stop — `spec_gap` among them — is of its own kind.

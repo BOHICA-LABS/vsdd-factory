@@ -194,7 +194,8 @@ approved flag settings in `factory.toml` and records the flags the code already 
 Not on the thin slice path. On a team the survey gains two steps: a sync after the two rows that read
 only the caller marker (`hooks_alive` and `shipped_script`) and before every other precondition,
 without which no run starts (T-FRESH), and a claim for each scope the run needs once the lock is taken
-(T-CLAIM). Wherever the target branch has an upstream it lists the hand commits on it (T-NOTICE),
+(T-CLAIM). Where T-NOTICE's `runs` cell has it act ([[table:team-delivery-checks]]) it lists the hand
+commits on the target branch (T-NOTICE),
 and for a story branch that T-BRANCH's `runs` cell has it look for on the remote, it brings in what
 arrived (T-BRANCH); there the adoption rule above gives way to the claim ([[topic:run-lock]]). Its
 object gains `elsewhere` and `hand_commits`. The checks are [[table:sync-checks]], [[table:work-claim-checks]] and

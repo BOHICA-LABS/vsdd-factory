@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-hand-commits-1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The range and the label are fixed and held (the release packet and the change log list the cycle's whole range; hc-release-range-last-wave and hc-gap-unit-release held). Still wrong: the spec-gap mark of a packet line names a decision that does not exist. _spec_gaps keeps the bare id ('spec-gap.verify') and packet prefixes 'spec-gap.' again. Measured on the mark's tree: '- 983a644cb0ad Bob Field: hand (release; spec-gap.spec-gap.verify: open)'. test_packet asserts only the substring \"spec-gap.verify\" in lines[1], which the doubled id passes. The reviewer's 'a spec-gap.w1 mark' case is not tested, and a wave-covered line would read spec-gap.spec-gap.w1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (packet, _spec_gaps); next/tests/unit/test_hand_commits_rows.py::test_packet"
+  },
+  {
+    "id": "WR-hand-commits-1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed: the cases the reviewer named are mapped, but the same mechanism still raises past 3.1 ('only entry raises'). Measured: (a) packet(root, cycle, {'_kind': 'wave', '_unit': 'w1'}) with units/plan.json corrupt raises StoreCorrupt from _is_wave_of_plan's closure_read, which stands outside every except (changelog on the same tree answers its one fault line). (b) packet(root, cycle, {'_kind': 'release'}) with a corrupt decision record raises StoreCorrupt from _spec_gaps' decisions_list, whose call is outside the except that guards decision_status. (c) target_branch(root, None, {'kind': 'hotfix', 'id': 'nope'}) still raises ValueError: the docstring now says so, and HC's own callers map it, but part 2's callers of the promised '-> str' would not. (d) noticed() raises by its docstring; SH wraps it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (packet, _is_wave_of_plan, _spec_gaps, target_branch, noticed)"
+  },
+  {
+    "id": "WR-hand-commits-1-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3 are fixed and held (hc-empty-head-listed, hc-cycle-fault-none, hc-holds-unknown-as-no). Part 4 is unchanged in effect and untested. Break B7 (_covered_head's _Fault answered as a head) passes 68 of 68. B8 (the _spec_gaps catch removed) passes. B9 (the _class_of catch removed) passes. Measured: with stages.gate-rX in w1's closure, the release packet labels the w1 commit '(release)' and the wave packet lists a commit made after w1's round under w1. _at_hub keeps 'except Exception' (5.1: the one broad except is RH._notice's), and so does refused(). Part 5's code is right (pr mode: the change log lists the pushed commit only, the local-only one not), but no test holds it: B2 (the pr branch of _measured_head disabled) passes all 68 tests of hl and hr. test_survey_pr_mode, which the account cites, measures RH's head, not the packet's or the change log's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_covered_head, _spec_gaps, _class_of, _at_hub, _measured_head); next/tests/unit/test_hand_commits_list.py; next/tests/unit/test_hand_commits_rows.py"
+  },
+  {
+    "id": "WR-hand-commits-1-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The file was not touched in the fix round: git diff 30e43a1b..1b67cdf9 has no hunk for it. All six entries still read outcome 'fixed', none has the form 'Built here: ...; remainder: <package>: <part>'. They cite tests that exist nowhere in the tree: test_survey_lists_the_hand_commits, test_status_reads_the_record_never_git, test_a_noted_refusal_blocks_the_run, test_changelog_lines. They also cite the removed function _held_items. D33-5 still says the survey key holds a '12-hex id', but it now holds the whole id.",
+    "where": "rewrite/findings/outcomes/widen-hand-commits-1.json"
+  },
+  {
+    "id": "WR-hand-commits-1-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 4, 5, 6, 7, 8 and 10 hold. (2) Verify: test_items writes the verify closure at subject 'w1', though a verify run locks and its subject is ''. In that world 'before' changes nothing: break B6 (verify measured with before=subject, as a wave) passes 56 of 56 tests of hl. (3) The standing-decision case of test_history runs _history with run2, which has no noted refusal, so _history returns before the guard is read: removing the guard ('or assessed.get(\"decision\") is not None') passes test_history. (9) The table has no break for 1.4 row 5: the plan's row-5 break is 'Cut the section from one', and the h8-section-cut row was dropped this round. Nor does it have one for row No's own path: removing Row('checkpoint', 'assess', 'hand_history', _history) fails test_history (held), but the break is not in the table.",
+    "where": "next/tests/unit/test_hand_commits_list.py::test_items; next/tests/unit/test_hand_commits_rows.py::test_history; next/tests/unit/hand_commits_breaks.json"
+  },
+  {
+    "id": "WR-hand-commits-1-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 3 hold. In part 1 the code zeroes count, authors and commits of an unreachable record, but no test can fail on it: test_survey_pr_mode deletes refs/remotes/origin/develop, so the listing is already unmeasured and empty. The reviewer's case, a stale tracking ref this survey did not fetch, is never arranged. Removing the three zeroing lines passes all 12 tests of hr.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_notice_measured); next/tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-hand-commits-1-r2-C1-1",
+    "origin": "widen-hand-commits-1-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+    "problem": "Caused by this round's fix of WR-hand-commits-1-6 part 4b. refused() now catches (StoreError, OSError) alone, but store.read_record lets a UnicodeDecodeError (a ValueError) through for a file whose bytes are not UTF-8. So a refused.json that is not JSON in that way makes refused() raise, and the wave checkpoint cannot finish. This breaks plan 5.1 row 7 ('refused.json absent, not JSON, or another run's: no decision'), refused's own docstring ('a store or filesystem fault of the read is this function's 5.1 row, never a raise') and the module docstring's never-raises list. Measured in a clone of the mark 1a00e246, with a scratch probe that copies hr::another_run_s_refusal_opens_nothing and writes the bytes b'{\"run\": \"\\xff\\xfe\"}' to .factory/local/evidence/_hand/refused.json. HC.refused raised UnicodeDecodeError 'utf-8' codec can't decode byte 0xff in position 9. `vsdd checkpoint wave --run <id> --json` exited 1 with {'ok': False, 'error': \"the wave checkpoint could not finish: 'utf-8' codec can't decode byte 0xff in position 9: invalid start byte\", 'status': ''}. With the earlier `except Exception` back in place, the same probe answers '' and the checkpoint exits 0 with {'ok': True, 'status': 'partial', 'decisions': []}. With `except (StoreError, OSError, ValueError)` it does the same, and test_no_broad_except and test_another_run_s_refusal_opens_nothing stay green. Not on the path of ordinary use: it needs a corrupt note.",
+    "proposed_resolution": "In handcommits.py::refused, catch (StoreError, OSError, ValueError): the kinds of _EDGES that a read can raise, so still no broad except. Add a third case, 'not utf-8', to tests/unit/test_hand_commits_rows.py::test_another_run_s_refusal_opens_nothing. It writes the bytes b'{\"run\": \"\\xff\\xfe\"}' to refused.json and asserts that the checkpoint answers ok true and that its status is not blocked. Break: drop ValueError from the catch; the test must fail. Add the break as a row of next/tests/unit/hand_commits_breaks.json. Left for M4's hand-commits part 2, unless the orchestrating session gives it a round.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-1-r2-C1-2",
+    "origin": "widen-hand-commits-1-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hand_commits_list.py",
+    "problem": "test_no_broad_except, the source check of WR-hand-commits-1-6 part 4b, looks only for the text 'except Exception', so it holds only one spelling of a broad handler. Measured in a clone of the mark 1a00e246: with refused's catch changed to `except:` the test gives 1 passed, and with `except (StoreError, Exception):` it gives 1 passed. Only the literal `except Exception:` fails it. Ruff's default E722 catches the bare `except:` unless noqa is set, and nothing catches the tuple form or `except BaseException`.",
+    "proposed_resolution": "In test_no_broad_except, parse handcommits.py with ast and fail on every ExceptHandler whose type is None, or names Exception or BaseException, alone or inside a tuple. Name the line in the message. Break: refused's catch becomes `except (StoreError, Exception):`; the test must fail. Add that break as a row of hand_commits_breaks.json beside hc-refused-broad-again. Left for M4's hand-commits part 2.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-1-r2-C1-3",
+    "origin": "widen-hand-commits-1-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hand_commits_rows.py",
+    "problem": "One case of ORCH-326's class is still standing, in a function this round changed. It is green today. The first leg of test_survey, in local mode through the real launcher, still judges the whole child process. Its line is `assert not net.exists(), f\"the survey called the remote: ...\"`: no ls-remote, fetch or push by any step of the survey. In pr mode this round replaced that kind of assertion with the in-process recorder and the wrapper's 'no push'. Today no step of the survey reaches the network in local mode: the wrapper's net log stays absent and the test passes. But a later unit that adds a network read to a local-mode survey would turn this test red for a reason that is not the row's. ORCH-69 has the same shape (a test that asserts a whole listing of calls a later unit adds to). An example is T-BRANCH's ls-remote for a story branch whose closure records delivery.pushed; team-delivery changes FR/steps.py. This round's rule allowed only the two named lines of test_survey_pr_mode to be replaced, so the fixer could not change this line.",
+    "proposed_resolution": "With the orchestrating session's ruling, since it replaces a standing assert line: in test_survey's first leg, replace `assert not net.exists()` with the whole-process assertions of the pr leg, git ran at all and `assert \"push\" not in net.read_text().split()`. Then run one in-process survey of the same world under _row_calls and call _no_network_of_the_row(seen, \"local mode, listed\"), so that local mode's listed path has the row's own calls counted. Breaks: hc-survey-lsremote-pr's ls-remote moved into _local_head must fail the in-process assertion, and rh-recorder-blind must fail `assert seen` there. Left for M4's hand-commits part 2.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-1-r2-C1-4",
+    "origin": "widen-hand-commits-1-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+    "problem": "Not caused by this unit, and not in a function it changed. It was met while measuring widen-hand-commits-1-r2-C1-1. store.read_record's docstring says that a file that does not parse raises StoreCorrupt naming the path. But a file whose bytes are not UTF-8 raises a bare UnicodeDecodeError: path.read_text(encoding='utf-8') is caught only for OSError. Measured from next/ with .venv/bin/python -B: read_record on a file holding the bytes {\"run\": \"\\xff\\xfe\"} raises UnicodeDecodeError ('utf-8' codec can't decode byte 0xff in position 9), a ValueError and no StoreError. Every caller that catches StoreError alone around read_record faults on such a file.",
+    "proposed_resolution": "In store.py::read_record, catch UnicodeDecodeError beside json.JSONDecodeError and raise StoreCorrupt('corrupt', f'{path}: does not parse: {exc}'). Add a test in the store's own test file: a record file with bytes that are not UTF-8 raises StoreCorrupt naming the path. Break: drop the new catch; the test must fail. The records-locks unit is built, so close-out takes it.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  }
+]

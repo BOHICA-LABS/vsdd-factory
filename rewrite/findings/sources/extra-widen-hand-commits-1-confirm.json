@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-hand-commits-1-C1-1",
+    "origin": "widening hand-commits-1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/hand_commits_breaks.json",
+    "problem": "Caused by the fix round: the breaks table lost its three rows for H7 and H8 (h7-required-lost-gr, h7-required-lost-wg, h8-section-cut). Plan section 7 asks for at least one break each for H7 and H8, and the plan's break for 1.4 row 5 is the H8 cut. The fix outcome of WR-hand-commits-1-12 says 'the break h7-required-lost-wg follows it', but no such row stands. The tests still guard: in a clone of the mark, gate-result's item required without 'files' fails test_schema_fixtures.py::test_invalid_fixture_fails[gate-result/invalid_hand-commits.json]; wave-gate-data's without 'commit' fails [wave-gate-data/invalid_hand-commits.json]; cutting the section from review-wave.md fails test_hand_commits_methods.py (2 failed). So only the table, the unit's done criterion, is short.",
+    "proposed_resolution": "Restore the three rows, with 'old' texts that match the current files: gate-result's required list without 'files'; wave-gate-data's without 'commit', against the fixture as it now reads; the H8 section cut from review-wave.md. Then run run_breaks.py hand-commits-1 over the whole table to exit 0.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hand-commits-1-C1-2",
+    "origin": "widening hand-commits-1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hand_commits_rows.py::test_survey_pr_mode",
+    "problem": "Caused by the fix of WR-hand-commits-1-3: the pr-mode no-network test asserts words.count('fetch') == 2, the base's own fetches: the answer step's fetch of the target and the T-BRANCH fetch of the story branch. That count belongs to another package's code, FR/steps.py (S3; HC-7 asks _head to read the cycle's target; team-delivery's B7 opens the same file). A later unit that changes it fails this test for a reason that is not this row's, against [E11].",
+    "proposed_resolution": "Count the row's own calls only. In process, through sbp.vsdd, monkeypatch subprocess.Popen with a recorder that is active only while RH._notice runs (wrap the Row's function with monkeypatch), and assert that no git argv it saw holds fetch, ls-remote or push. Keep the child-process wrapper for 'git ran at all' and for 'no ls-remote or push', and drop the pinned 2. Break: the fetch in _tracking_head (hc-survey-fetch-pr) must still fail.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

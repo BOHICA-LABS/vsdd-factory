@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-hand-commits-1-r4-C1-1",
+    "origin": "widen-hand-commits-1-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/status.schema.json (line 136, the description of hand_commits); rewrite/spec/tables/team-delivery-checks.toml (row T-NOTICE, cell refuses)",
+    "problem": "CAUSED BY THE ROUND'S FIX (ORCH-496). The new description sends the reader to the table for the notice's fields (\"(table team-delivery-checks, T-NOTICE)\"), on the ruling's premise that the table carries them. It carries four: T-NOTICE's refuses cell says \"its notice — state, start, count, authors — stands at local/evidence/_hand/noticed.json\". The key that vsdd status --json gives also holds branch, head and error (measured in a scratch clone of the last mark: the key's members were at, authors, branch, count, cycle, error, head, schema, start, state; vsdd.state.status_hand.collect also gives authors_more past five authors). Before the round the schema's description named branch, head and the error; after it no file under rewrite/spec names them for the status key (git grep over rewrite/spec: only T-NOTICE's four). The spec now says less than the code about the status key.",
+    "proposed_resolution": "In rewrite/spec/tables/team-delivery-checks.toml, row T-NOTICE, cell refuses, the phrase \"its notice — state, start, count, authors —\" becomes \"its notice — state, branch, start, head, count, authors, and the error when it cannot measure —\". The table stands at 16,186 bytes, 198 under the spec lint's limit, and the addition is about 45 bytes. No byte of either status schema copy changes: they stand 7 bytes under the limit. This is spec text only, so no test; the check is spec_lint reading 0 problem(s) and a read of T-NOTICE against the key list of vsdd.state.status_hand.collect.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

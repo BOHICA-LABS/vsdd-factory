@@ -131,6 +131,10 @@
         }
       }
     },
+    "hand_commits": {
+      "type": ["object", "null"],
+      "description": "The survey's last hand-commit notice (table team-delivery-checks, T-NOTICE); null when none."
+    },
     "stories": {
       "type": "array",
       "description": "The open wave's stories with their positions; 30 listed, then a count.",

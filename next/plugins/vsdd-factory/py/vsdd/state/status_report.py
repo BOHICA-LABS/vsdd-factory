@@ -83,6 +83,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("hub", "vsdd.state.status_hub"),
     Section("claims", "vsdd.state.status_claims"),
     Section("records", "vsdd.state.status_records"),
+    Section("hand", "vsdd.state.status_hand"),
     # <<< sections
 )
 

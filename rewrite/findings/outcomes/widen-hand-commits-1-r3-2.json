@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-hand-commits-1-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Words only, all four numbered parts, no code, test or break-row change (as the proposed fix directs). (1) row_hand_commits.py, the comment in _notice_measured above _write now reads: 'a fault of the write leaves the survey's answer the base's, and _notice puts back a key the base seeded.' (2) row_hand_commits.py, _notice_fault's docstring now reads: '_notice_fault strips any value of the failed attempt, and _notice restores the base's own answer for the key; the notice holds the fault's own words.' (3) test_hand_commits_rows.py, test_survey's 'Row 3, no remote' comment now reads 'the key absent or the base's empty seed', matching its assertion assert not data.get(\"hand_commits\") at the same leg. (4) test_hand_commits_rows.py, test_faults' docstring now reads 'the ``hand_commits`` key absent or the base's empty seed', matching its own assertions. Lines 33 of row_hand_commits.py and 379-384 of the test file (test_notice_keeps_the_base_s_answer) already carried the ruled wording and were left as they were. The amendment of plan 5.1 row 5 (wave-6/hand-commits-1.md:239) is the orchestrating session's; nothing under rewrite/plans/ was touched. A stale-wording check: the only remaining 'key absent' occurrences in the two files are the two correct ones the finding marks right.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_notice_measured comment, _notice_fault docstring); next/tests/unit/test_hand_commits_rows.py (test_survey comment, test_faults docstring)"
+  }
+]

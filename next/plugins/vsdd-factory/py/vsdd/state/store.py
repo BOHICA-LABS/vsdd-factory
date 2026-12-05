@@ -87,14 +87,15 @@ def state_dir_of(project) -> Path:
 
 
 _SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-_LITERAL_SEGMENTS = frozenset({"_standing", "_base", "_"})
+_LITERAL_SEGMENTS = frozenset({"_standing", "_base", "_hand", "_"})
 
 
 def safe_segment(value: str) -> str:
     """One path segment, validated: ``^[A-Za-z0-9][A-Za-z0-9._-]*$`` without
     ``..`` — refused anywhere in the segment, an id is never allowed to climb
     — or one of ``_standing``, ``_base`` (base reports beside the evidence
-    records) and ``_`` (an empty subject). Else ``unsafe_id``."""
+    records), ``_hand`` (the hand commits' notices, patches and refusals)
+    and ``_`` (an empty subject). Else ``unsafe_id``."""
     if not isinstance(value, str) or value == "":
         raise StoreRefused("unsafe_id", f"path segment must not be empty: {value!r}")
     if "/" in value or os.sep in value:

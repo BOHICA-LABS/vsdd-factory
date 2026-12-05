@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-hand-commits-1-7",
+    "outcome": "fixed",
+    "what_was_done": "All six entries of rewrite/findings/outcomes/widen-hand-commits-1.json (D33-23, d33-fix-2-C2-2, D33-17, D33-34, D33-27, D33-5) are rewritten as left-for-builder, each as 'Built here: <part, real test names>; remainder: <package>: <part>', with the remainders the finding names (D33-23 to hand-commits H1-H5 and H9; d33-fix-2-C2-2 to hand-commits gate-wave.md:106 and gate-release.md:109; D33-17 to team-delivery-a and team-delivery; D33-34 to team-delivery B7; D33-27 to release; D33-5 to team-claims and team-delivery). The removed function _held_items is no longer named; the tests cited are the real ones (hl::paths, ::examples, ::start, ::faults, ::items, ::failure_line, ::patch; hr::survey, ::survey_pr_mode, ::status, ::packet, ::changelog, ::history); the 12-hex claim is dropped - D33-5 now says the record carries the whole ids the listing's rows carry.",
+    "where": "rewrite/findings/outcomes/widen-hand-commits-1.json"
+  },
+  {
+    "id": "WR-hand-commits-1-2",
+    "outcome": "fixed",
+    "what_was_done": "In packet the spec-gap mark now prints the id as _spec_gaps holds it: _spec_gaps answers unit -> '<bare id>: <status>' and packet appends '; <mark>', so the release line ends '(release; spec-gap.verify: open)' - no doubled spec-gap.spec-gap.verify. test_packet asserts the whole release line and adds a spec-gap.w1 decision whose wave-covered line ends '(w1; spec-gap.w1: open)'. New break hc-gap-mark-doubled restores the 'spec-gap.' prefix and is held by test_packet.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (packet, _spec_gaps); next/tests/unit/test_hand_commits_rows.py (test_packet); next/tests/unit/hand_commits_breaks.json (hc-gap-mark-doubled)"
+  },
+  {
+    "id": "WR-hand-commits-1-5",
+    "outcome": "fixed",
+    "what_was_done": "Every public function now runs its body under one edge handler of the named errors (_EDGES: StoreError and its kinds, GitError, ConfigError, OSError, ValueError, _Fault - never Exception): packet and changelog answer the one '- <error>' line, review_items (None, why), unit_items [], failure_line 'hand commits: not measurable: <why>', listing 'unmeasured' - measured fault cases (a) and (b) included. hl::faults carries the walk: for each of listing, packet (release and wave details), changelog, review_items (story, wave and the outside plan), unit_items and failure_line, each store file it reads is corrupted in turn (the plan, wave, story, verify and release closures, a decision record, factory.toml, the cycle record) and its 5.1 answer is asserted, nothing raising. New break hc-edge-of-packet drops packet's edge handler; the walk fails. For target_branch and noticed the departure is recorded instead of a guard: 3.1's 'only entry raises' reads as entry (GitError, and now ConfigError from _class_of), noticed (StoreCorrupt, by its docstring) and target_branch (ValueError for a hotfix id that spells no version, by its docstring); passed to hand-commits part 2, whose callers of the promised '-> str' and noticed() must map or wrap them. Interface change to declare: entry raises ConfigError where the plan's 3.1 named only GitError (the finding's chosen row); listed in whatWasDone for part 2's launches.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (the wrappers listing/_listing_of, packet/_packet_of, changelog/_changelog_of, review_items/_review_items_of, unit_items/_unit_items_of, failure_line/_failure_line_of, _class_of); next/tests/unit/test_hand_commits_list.py (test_faults, the walk and the entry case); next/tests/unit/hand_commits_breaks.json (hc-edge-of-packet)"
+  },
+  {
+    "id": "WR-hand-commits-1-6",
+    "outcome": "fixed",
+    "what_was_done": "(4) _covered_head lets _Fault rise: the wave packet whose closure's rounds cannot be read is the one fault line naming wave.w1.json and the key, and the release packet labels no wave commit by the release any more (hr::test_the_packet_names_the_unreadable_round, the gate-rX world; break hc-covered-caught). _spec_gaps turns the faults of decisions_list and decision_status into the mark '; spec-gap: not readable: <why>' on the line the decision would have marked, keyed by the verify unit for the walk-wide fault (D8, T-GAP), tested in test_packet on a corrupt decision record. _at_hub catches ImportError alone: is_hub's own faults are the packet's edge. _class_of's ConfigError is entry's row (raised, tested in hl::faults; recorded as the 3.1 interface change). (5) hr::packet and hr::changelog each gain a pr-mode world, the local branch one push ahead of the tracking ref: both list only the pushed commits (break hc-measured-head-pr disables the pr branch of _measured_head and is held by both).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_covered_head, _spec_gaps, _at_hub, _class_of); next/tests/unit/test_hand_commits_rows.py (test_the_packet_names_the_unreadable_round, test_packet, test_changelog); next/tests/unit/hand_commits_breaks.json (hc-covered-caught, hc-measured-head-pr)"
+  },
+  {
+    "id": "WR-hand-commits-1-8",
+    "outcome": "fixed",
+    "what_was_done": "(2) test_items writes the verify closure at subject '' (closure_update(root, cycle, 'verify', '', ...)), calls review_items(root, 'verify', '', head), and arranges a closed wave w2 whose round sits between two hand commits: the verify listing (before='') answers the commit after the round, the wave-like listing at w2 holds the ones before it, so the two differ; new break hc-items-verify-wave measures verify like a wave and is held by test_items. (3) test_history notes the refusal for run2 itself (HC.refuse(root, run2, ...)) before calling _history on the standing decision and asserts the decision object is unchanged; new break rh-decision-guard drops the guard and is held. (9) hand_commits_breaks.json gains the h8-section-cut row (cuts '## Commits made by hand' from review-story-diff.md, held by tests/lint/test_hand_commits_methods.py::test_the_same_words_in_the_three_files) and the rh-checkpoint-row-gone row (removes the checkpoint Row, held by test_history). Parts 1, 4, 5, 6, 7, 8 and 10 were already in place and hold.",
+    "where": "next/tests/unit/test_hand_commits_list.py (test_items); next/tests/unit/test_hand_commits_rows.py (test_history); next/tests/unit/hand_commits_breaks.json (hc-items-verify-wave, rh-decision-guard, rh-checkpoint-row-gone, h8-section-cut)"
+  },
+  {
+    "id": "WR-hand-commits-1-10",
+    "outcome": "fixed",
+    "what_was_done": "hr::survey_pr_mode gains the reviewer's case: a stale refs/remotes/origin/develop that holds a hand commit, with the answer's own fetch failing (the origin pointed at an empty bare). The record zeroes - state 'unreachable', count 0, authors {}, commits [] - and the briefing prints no 'Hand commits:' line. New break rh-unreachable-zeroing removes the three-to-five zeroing lines and is held by the test (the stale measurement would otherwise pass for this survey's own, state listed).",
+    "where": "next/tests/unit/test_hand_commits_rows.py (test_survey_pr_mode); next/tests/unit/hand_commits_breaks.json (rh-unreachable-zeroing)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-hand-commits-1-1",
+    "origin": "widening hand-commits-1, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/release.md (HC-5, G7: the Team use passage)",
+    "problem": "HC-5: the change log gets one line for each hand commit of the cycle, but commands/release.md's Team use passage does not name the change log's hand-commit section, so a reader of the release command page cannot know the lines exist or what they spell.",
+    "proposed_resolution": "One sentence in the Team use passage of commands/release.md: the change log lists every hand commit of the cycle up to the approved commit, '- <subject> (<12>, by hand)' a line ([[table:team-delivery-checks]], T-GAP); the section's row is released by hand-commits' H5.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hand-commits-1-2",
+    "origin": "widening hand-commits-1, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/team-delivery.md (HC-6, G7 and W12: the hub)",
+    "problem": "HC-6: which perimeter reviews a hand commit of a hub's member is the user's question (RESOLUTIONS-team.md WG6-team-19). Until it is answered the packet says that no perimeter reviews the members' hand commits, and the topic page team-delivery.md does not state that default.",
+    "proposed_resolution": "A paragraph in team-delivery.md's 'Commits made by hand': at a hub, no perimeter reviews a member's hand commits; the decision packet says so in one line. Reworded (not enlarged) when the user answers.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hand-commits-1-3",
+    "origin": "widening hand-commits-1, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (HC-7, S3: _head)",
+    "problem": "HC-7: FR/steps.py::_head reads no cycle, so the survey's answer head in pr mode is always the integration branch's remote head. In a hotfix cycle the target is hotfix/<version>, whose tracking ref this survey did not fetch, so T-NOTICE's report reads unreachable there even when the hotfix's remote head is fetched and current. The remediation is _head reading the cycle's target (WT.target_of's branch) instead of the integration branch always.",
+    "proposed_resolution": "team-delivery's B7 already opens FR/steps.py for its budget hunk: in the same round, _head takes the cycle and reads WT.target_of's branch for a hotfix, the integration branch otherwise. The row here is written against that shape and corrects nothing today (the record says unreachable).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

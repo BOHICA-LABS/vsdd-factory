@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "gate": "wave",
+  "subject": "B5",
+  "passed": true,
+  "sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+  "evidence": "",
+  "failures": [],
+  "diff_patch": "",
+  "metrics": {
+    "hand_start": "5f6e7d8c9b0a1f2e3d4c5b6a7988979695949392",
+    "hand_more": 0,
+    "hand_commits": [
+      {
+        "commit": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+        "author": "Ada Quarry <ada@example.com>",
+        "subject": "widen the tally seed by hand",
+        "files": {
+          "other": ["tally/blade.py"]
+        },
+        "patch": ".factory/local/evidence/B5/hand.1a2b3c4d5e6f.patch"
+      }
+    ],
+    "elsewhere": [
+      {
+        "story": "S-9.02",
+        "holder": "ada@lime",
+        "at": "2026-12-01T09:00:00Z"
+      }
+    ]
+  },
+  "flaky": [],
+  "findings": [],
+  "unit": {},
+  "error": "",
+  "pending": [],
+  "worktree": "/p/.integr",
+  "base": "5f6e7d8c9b0a1f2e3d4c5b6a7988979695949392",
+  "stories": [],
+  "needs": {
+    "security": false,
+    "ui": false
+  },
+  "holdout_batches": [],
+  "fix_units": [],
+  "holdout": {
+    "seed": "",
+    "contracts": {}
+  },
+  "test_output": "",
+  "changed_files": []
+}

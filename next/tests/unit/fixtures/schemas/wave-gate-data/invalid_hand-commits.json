@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "gate": "wave",
+  "subject": "B5",
+  "passed": true,
+  "sha": "abc123",
+  "evidence": "",
+  "failures": [],
+  "diff_patch": "",
+  "metrics": {
+    "hand_commits": [
+      {
+        "author": "Ada Quarry <ada@example.com>",
+        "subject": "widen the tally seed by hand"
+      }
+    ]
+  },
+  "flaky": [],
+  "findings": [],
+  "unit": {},
+  "error": "",
+  "pending": [],
+  "worktree": "/p/.integr",
+  "base": "abc123",
+  "stories": [],
+  "needs": {
+    "security": false,
+    "ui": false
+  },
+  "holdout_batches": [],
+  "fix_units": [],
+  "holdout": {
+    "seed": "",
+    "contracts": {}
+  },
+  "test_output": "",
+  "changed_files": []
+}

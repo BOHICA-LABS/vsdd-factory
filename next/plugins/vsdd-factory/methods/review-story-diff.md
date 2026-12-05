@@ -24,6 +24,12 @@ Only when the story names `flag`, or carries an item to account for named `flag-
 `not-a-flag`: each marked line is not a flag read, and its reason holds.
 In stories, specifications and extraction: the checks the other duty rows assign to the adversary.
 
+## Commits made by hand
+
+An item `hand:<12 hex>` names a commit that reached the branch outside the factory. Its patch is the path the task gives with the item, else the file `hand.<12 hex>.patch` in the folder of the diff patch. Read it against the contracts of the modules it touches and report each defect as a finding.
+Its `coverage` entry is `checked` only when you read the patch: `not_checkable` and `skipped` leave it open for a person.
+When the commit changes behaviour a contract fixes, or adds behaviour no contract covers, stop: `blocked`, kind `spec_gap`, naming the commit and the contract; no other stop of this method has that kind.
+
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.
 - Fix anything, or write a file.
@@ -33,4 +39,4 @@ In stories, specifications and extraction: the checks the other duty rows assign
 Before returning: every finding carries its key, its `owner`, a location with lines and a quote copied from the file, its severity and its category, and every item to account for has its `coverage` entry. `reviewed_sha` is the second commit of the range in the task. No closing command: a reviewer runs no gate and writes no file.
 
 ## Result
-`step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason.
+`step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason. Any other stop — `spec_gap` among them — is of its own kind.

@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "gate": "wave",
+  "subject": "B2",
+  "passed": true,
+  "sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+  "evidence": "",
+  "metrics": {
+    "hand_commits": [
+      {
+        "commit": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+        "author": "Ada Quarry <ada@example.com>",
+        "subject": "widen the tally seed by hand",
+        "patch": ".factory/local/evidence/B2/hand.1a2b3c4d5e6f.patch"
+      }
+    ]
+  },
+  "failures": [],
+  "error": ""
+}

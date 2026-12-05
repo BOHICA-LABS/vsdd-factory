@@ -1,0 +1,548 @@
+[
+ {
+  "id": "hc-no-first-parent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    raw = git(root, \"log\", \"--first-parent\", \"--reverse\", \"-z\",\n              \"--format=%H%n%an%n%s\", f\"{start}..{head}\")",
+  "new": "    raw = git(root, \"log\", \"--reverse\", \"-z\",\n              \"--format=%H%n%an%n%s\", f\"{start}..{head}\")",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_examples",
+   "tests/unit/test_hand_commits_list.py::test_differential"
+  ],
+  "why": "The range is the branch's first-parent line (TDC's head): without the flag the side commits of a hand merge are listed as commits of their own."
+ },
+ {
+  "id": "hc-unreviewed-recorded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if str(how) == \"unreviewed\":\n            return",
+  "new": "        if str(how) == \"unreviewed\":\n            how = \"gates\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_examples"
+  ],
+  "why": "An unreviewed adoption records nothing (TDA 3.2): counting its merge as recorded would hide what landed outside the tool."
+ },
+ {
+  "id": "hc-start-open-wave",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if before and wave >= before:\n            continue",
+  "new": "        if before and wave > before:\n            continue",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_start"
+  ],
+  "why": "The waves before the asked one bound the range (3.2): a wave surveyed at itself must not measure from its own round, or its whole range is empty."
+ },
+ {
+  "id": "hc-ancestry-128-as-rewritten",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    code, message = _ancestry(root, start, head)\n    if code == 1:",
+  "new": "    code, message = _ancestry(root, start, head)\n    if code in (1, 128):\n        code = 1\n    if code == 1:",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_a_shallow_clone_names_the_remedy"
+  ],
+  "why": "git's 128 in a shallow clone is no answer at all: reading it as rewritten would command a merge where the remedy is git fetch --unshallow (T5, 5.1)."
+ },
+ {
+  "id": "hc-accept-short-id",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if merged_sha and not ID.fullmatch(merged_sha):\n            raise _Fault(f\"{path.name}: delivery.merged_sha\")",
+  "new": "        if merged_sha and not ID.fullmatch(merged_sha):\n            merged_sha = merged_sha[:40]",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_faults"
+  ],
+  "why": "An id of another shape in a record is unmeasured, naming the file and the key (RT P1, 5.1): abbreviating it would trust a value the grammar refuses."
+ },
+ {
+  "id": "hc-entry-no-commit-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not ID.fullmatch(commit):\n        return \"\", \"\", where + \" has no commit id\"",
+  "new": "    if not ID.fullmatch(commit):\n        return commit, \"\", \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_items"
+  ],
+  "why": "An entry with no commit id fails the verdict (3.4): accepting it would converge the review over a commit nobody accounted for."
+ },
+ {
+  "id": "hc-unit-items-dicts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        items.append(item(commit))",
+  "new": "        items.append({\"commit\": commit})",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_unit_items_and_patches"
+  ],
+  "why": "unit_items answers the ITEM strings (3.1): handing the delivery dicts of its own shape breaks its caller's concatenation of review items."
+ },
+ {
+  "id": "hc-unit-items-empty-on-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if not commit:\n            continue  # an unreadable entry is left out (3.1)",
+  "new": "        if not commit:\n            return []  # one bad entry empties the answer",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_items"
+  ],
+  "why": "Only the unreadable entry is left out (3.1): one id-less entry emptying the whole answer hides the hand commits that stand."
+ },
+ {
+  "id": "hc-items-ignore-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            if head and not _holds(root, head, commit):\n                continue\n            if write:",
+  "new": "            if False and head and not _holds(root, head, commit):\n                continue\n            if write:",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_unit_items_and_patches"
+  ],
+  "why": "unit_items names the entries the head holds (3.1): a commit the head lacks has no patch to read and no place in the verdict."
+ },
+ {
+  "id": "hc-holds-unknown-as-no",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    where = ancestry(root, commit, head)\n    if where == \"unknown\":\n        raise _Fault(",
+  "new": "    where = ancestry(root, commit, head)\n    if False:\n        raise _Fault(",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_items"
+  ],
+  "why": "A commit git cannot place is a fault, never 'no' (5.1: git's exit 128 is no answer): reading unknown as no drops a recorded hand commit from the verdict silently."
+ },
+ {
+  "id": "hc-empty-head-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not head:\n        # An empty head is nothing measured (5.1 row 6): the branch's tip",
+  "new": "    if False:\n        # An empty head is nothing measured (5.1 row 6): the branch's tip",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_faults"
+  ],
+  "why": "An empty head is nothing measured (5.1 row 6): answering an empty `listed` sells the packet and the change log an empty lie."
+ },
+ {
+  "id": "hc-cycle-fault-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except (ConfigError, GitError, _Fault, OSError, ValueError,\n            StoreCorrupt) as exc:\n        return str(exc)",
+  "new": "    except (ConfigError, GitError, _Fault, OSError, ValueError,\n            StoreCorrupt) as exc:\n        return None",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_faults"
+  ],
+  "why": "A measurement that cannot begin is the packet's and the change log's one fault line (5.1 row 6): answering None prints nothing, hiding the fault."
+ },
+ {
+  "id": "hc-release-range-last-wave",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            # The whole cycle: bounded where the cycle's first perimeter\n            # began, never by the wave closed last (whose round would cut\n            # the earlier hand commits out of the packet and the log).\n            before = _first_wave(root, cycle)",
+  "new": "            before = \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_packet",
+   "tests/unit/test_hand_commits_rows.py::test_changelog"
+  ],
+  "why": "The release packet and the change log list every hand commit of the cycle (1.4 row 6, T-GAP): ranging from the wave closed last cuts the earlier ones out."
+ },
+ {
+  "id": "hc-gap-unit-release",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        marks = gaps.get(\"verify\") if who == \"release\" else gaps.get(who)",
+  "new": "        marks = gaps.get(who)",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_packet"
+  ],
+  "why": "The release perimeter's spec-gap decision is spec-gap.verify (D8): looking it up under the label 'release' marks no commit."
+ },
+ {
+  "id": "hc-packet-any-kind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if kind != \"release\":\n        wave = str(unit or \"\")\n        if not wave or not _is_wave_of_plan(root, cycle, wave):\n            return []",
+  "new": "    if False:\n        wave = str(unit or \"\")\n        if not wave or not _is_wave_of_plan(root, cycle, wave):\n            return []",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_packet"
+  ],
+  "why": "The packet is quiet unless the detail names a release or a wave of the plan (3.5): a story detail gaining the release's lines floods every decision packet."
+ },
+ {
+  "id": "hc-patch-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    target = evidence_dir(root, evidence) / f\"hand.{commit[:12]}.patch\"",
+  "new": "    target = evidence_dir(root, evidence) / f\"hand-{commit[:12]}.patch\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_patch"
+  ],
+  "why": "The patch's name is the unit's own (3.1, row 5's fixture hand.<12>.patch): another shape is a contract drift every reader of the evidence feels."
+ },
+ {
+  "id": "hc-refusal-any-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if str(record.get(\"run\", \"\")) != str(run or \"\"):\n        return \"\"",
+  "new": "    if False:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_another_run_s_refusal_opens_nothing"
+  ],
+  "why": "A noted refusal is read by its own run's checkpoint alone (5.2): opening on another run's record blocks a run nothing was noted for."
+ },
+ {
+  "id": "rh-unreachable-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        notice[\"state\"] = \"unreachable\"\n        notice[\"error\"] = \"\"",
+  "new": "        notice[\"state\"] = \"listed\"\n        notice[\"error\"] = \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
+  ],
+  "why": "A ref this survey did not fetch is never listed (RT P4): a stale tracking ref would report hand commits the head in hand does not hold."
+ },
+ {
+  "id": "hc-survey-fetch-pr",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        return git(root, \"rev-parse\", f\"refs/remotes/{remote}/{branch}\").strip()",
+  "new": "        git(root, \"fetch\", remote, branch)\n        return git(root, \"rev-parse\", f\"refs/remotes/{remote}/{branch}\").strip()",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
+  ],
+  "why": "The survey fetches nothing (D6, RT P4): the row's own fetch is a second network call beside the answer step's, invisible to no wrapper."
+ },
+ {
+  "id": "hc-survey-fetch-local",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        return git(root, \"rev-parse\", branch).strip()",
+  "new": "        git(root, \"fetch\", branch)\n        return git(root, \"rev-parse\", branch).strip()",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey"
+  ],
+  "why": "The survey fetches nothing (D6, RT P4): in local mode a fetch of the target branch is a network call the wrapper must not see."
+ },
+ {
+  "id": "hc-row-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        _notice_fault(ctx, exc)",
+  "new": "        raise",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_faults"
+  ],
+  "why": "The survey's hand-commit row answers whatever rises (5.1 row 5): a fault of the notice leaving the row kills the whole survey for a fault one record can name."
+ },
+ {
+  "id": "sh-brief-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_hand.py",
+  "old": "    return [(\"notes\",\n             f\"Hand commits: {count} on {branch} since {start[:12]}{counted}\")]",
+  "new": "    return []",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_status"
+  ],
+  "why": "The briefing carries the hand-commit line for a listed count over 0 (3.5, T6): without it the person never hears the count."
+ },
+ {
+  "id": "rh-key-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_hand.py",
+  "old": "    record = _record(root_of(root))\n    if record is None:\n        return {\"hand_commits\": None}",
+  "new": "    record = _record(root_of(root))\n    if record is None:\n        return {}",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_status"
+  ],
+  "why": "The status key is always present: null with no record (3.5). A section that answers no key leaves the status object short of its schema."
+ },
+ {
+  "id": "sh-corrupt-null",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_hand.py",
+  "old": "    except (StoreCorrupt, OSError, ValueError):\n        return [{",
+  "new": "    except (StoreCorrupt, OSError, ValueError):\n        if False:\n            return [{",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_status"
+  ],
+  "why": "A record present that cannot be read is the problem hand_unmeasured (5.1 row 6): answering null with no problem hides a notice the survey wrote broken."
+ },
+ {
+  "id": "hc-edge-of-packet",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        return _packet_of(root_of(root), cycle, detail)\n    except _EDGES as exc:\n        return _fault_line(exc)",
+  "new": "    return _packet_of(root_of(root), cycle, detail)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_faults"
+  ],
+  "why": "Every public function answers its 5.1 edge (5.1): an unguarded packet raises through a corrupt record instead of answering the one fault line."
+ },
+ {
+  "id": "hc-items-verify-wave",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "                         before=(subject if workflow == \"wave\" else \"\"))",
+  "new": "                         before=subject if workflow == \"wave\" else \"w2\")",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_items"
+  ],
+  "why": "The verify listing is the cycle's, before no wave (3.4): measured like a wave's, its items miss and double the commits around the wave's round."
+ },
+ {
+  "id": "hc-gap-mark-doubled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            line += f\"; {marks}\"",
+  "new": "            line += f\"; spec-gap.{marks}\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_packet"
+  ],
+  "why": "The mark prints the id as _spec_gaps holds it, one `spec-gap.` (T-GAP): prefixing it again prints spec-gap.spec-gap.verify, an id no decision holds."
+ },
+ {
+  "id": "hc-covered-caught",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    return _round_sha(root, closure, wave, cycle)",
+  "new": "    try:\n        return _round_sha(root, closure, wave, cycle)\n    except _Fault:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_the_packet_names_the_unreadable_round"
+  ],
+  "why": "A wave closure whose rounds cannot be read faults (5.1): swallowing the fault labels the wave's own commits by the release and hides the unreadable closure."
+ },
+ {
+  "id": "hc-measured-head-pr",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if delivery_mode(config) == \"pr\":",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_packet",
+   "tests/unit/test_hand_commits_rows.py::test_changelog"
+  ],
+  "why": "In pr mode the packet and the change log measure the tracking ref (D6): measuring the local branch lists commits the host has not seen."
+ },
+ {
+  "id": "rh-unreachable-zeroing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        notice[\"state\"] = \"unreachable\"\n        notice[\"error\"] = \"\"\n        notice[\"count\"] = 0\n        notice[\"authors\"] = {}\n        notice[\"commits\"] = []",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
+  ],
+  "why": "A ref this survey did not fetch is never listed (RT P4): without the zeroing a stale tracking ref's measurement passes for this survey's own."
+ },
+ {
+  "id": "rh-decision-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "    if not isinstance(assessed, dict) or assessed.get(\"decision\") is not None:\n        return",
+  "new": "    if not isinstance(assessed, dict):\n        return",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_history"
+  ],
+  "why": "The row answers only when the assessment holds no decision (5.1): without the guard it overwrites a decision the assessment already holds."
+ },
+ {
+  "id": "rh-checkpoint-row-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "    Row(\"checkpoint\", \"assess\", \"hand_history\", _history),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_history"
+  ],
+  "why": "Row No of 1.4: a gate's noted refusal opens the run's blocked decision at the checkpoint - no row, no decision, and the run runs on."
+ },
+ {
+  "id": "h8-section-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+  "old": "## Commits made by hand\n\nAn item `hand:<12 hex>` names a commit that reached the branch outside the factory. Its patch is the path the task gives with the item, else the file `hand.<12 hex>.patch` in the folder of the diff patch. Read it against the contracts of the modules it touches and report each defect as a finding.\nIts `coverage` entry is `checked` only when you read the patch: `not_checkable` and `skipped` leave it open for a person.\nWhen the commit changes behaviour a contract fixes, or adds behaviour no contract covers, stop: `blocked`, kind `spec_gap`, naming the commit and the contract; no other stop of this method has that kind.\n\n",
+  "new": "",
+  "tests": [
+   "tests/lint/test_hand_commits_methods.py::test_the_same_words_in_the_three_files"
+  ],
+  "why": "3.6's section is the three reviewer methods' words (H8): a file without the section reviews a hand commit with no item to account for."
+ },
+ {
+  "id": "hc-edge-of-listing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                           before=before, evidence=evidence)\n    except _EDGES as exc:\n        return _unmeasured(branch, head, \"\", str(exc))",
+  "new": "    return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                       before=before, evidence=evidence)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_edges_of_listing[StoreError]"
+  ],
+  "why": "Every public function answers its 5.1 edge (5.1): an unguarded listing raises through a faulting record instead of answering unmeasured."
+ },
+ {
+  "id": "hc-edge-of-changelog",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        return _changelog_of(root_of(root), cycle, repo)\n    except _EDGES as exc:\n        return _fault_line(exc)",
+  "new": "    return _changelog_of(root_of(root), cycle, repo)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_edges_of_changelog[GitError]"
+  ],
+  "why": "Every public function answers its 5.1 edge (5.1): an unguarded changelog raises through a faulting record instead of answering the one fault line."
+ },
+ {
+  "id": "hc-edge-of-review-items",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        return _review_items_of(project, workflow, subject, head)\n    except _EDGES as exc:\n        return None, str(exc)",
+  "new": "    return _review_items_of(project, workflow, subject, head)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_edges_of_review_items[ConfigError]"
+  ],
+  "why": "Every public function answers its 5.1 edge (5.1): an unguarded review_items raises through a faulting record instead of answering (None, why)."
+ },
+ {
+  "id": "hc-edge-of-unit-items",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        return _unit_items_of(root, str(cycle or \"\"), story,\n                              str(head or \"\"), write=write)\n    except _EDGES:\n        return []",
+  "new": "    return _unit_items_of(root, str(cycle or \"\"), story,\n                          str(head or \"\"), write=write)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_edges_of_unit_items[OSError]"
+  ],
+  "why": "Every public function answers its 5.1 edge (5.1): an unguarded unit_items raises through a faulting record instead of answering []."
+ },
+ {
+  "id": "hc-edge-of-failure-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        return _failure_line_of(root, cycle, story, head)\n    except _EDGES as exc:\n        return f\"hand commits: not measurable: {exc}\"",
+  "new": "    return _failure_line_of(root, cycle, story, head)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_edges_of_failure_line[ValueError]"
+  ],
+  "why": "Every public function answers its 5.1 edge (5.1): an unguarded failure_line raises through a faulting record instead of answering the not-measurable line."
+ },
+ {
+  "id": "hc-status-catch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        except (StoreError, OSError, ValueError, KeyError) as exc:\n            out[unit] = f\"spec-gap: not readable: {exc}\"",
+  "new": "        except (OSError, ValueError, KeyError) as exc:\n            out[unit] = f\"spec-gap: not readable: {exc}\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_spec_gaps_marks_a_status_it_cannot_read"
+  ],
+  "why": "A status that cannot be read is the line's mark, never a faulted packet (5.1 row 6; WR-hand-commits-1-C2-3): without the store catch the mark escapes to the packet's edge."
+ },
+ {
+  "id": "hc-gap-walk-every-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        return {\"*\": f\"spec-gap: not readable: {exc}\"}",
+  "new": "        return {\"verify\": f\"spec-gap: not readable: {exc}\"}",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_packet",
+   "tests/unit/test_hand_commits_list.py::test_spec_gaps_marks_a_status_it_cannot_read"
+  ],
+  "why": "A fault of the decisions' walk is no unit's (WR-hand-commits-1-6 part 4a): keyed by verify alone, a wave's line loses its mark with nothing said."
+ },
+ {
+  "id": "hc-refused-broad-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "new": "    except Exception:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_no_broad_except"
+  ],
+  "why": "The one broad except of the unit is the survey row's _notice (5.1, WR-hand-commits-1-6 part 4b): a broad handler in the library swallows errors that are a red to be read."
+ },
+ {
+  "id": "hc-refused-notutf8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "new": "    except (StoreError, OSError):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_another_run_s_refusal_opens_nothing"
+  ],
+  "why": "Bytes that are not utf-8 raise UnicodeDecodeError, a ValueError the store's read lets through (widen-hand-commits-1-r2-C1-1): without the member the wave checkpoint dies on a corrupt note instead of answering no decision (5.1 row 7)."
+ },
+ {
+  "id": "hc-refused-broad-tuple",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "new": "    except (StoreError, Exception):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_no_broad_except"
+  ],
+  "why": "The source check reads the module's tree, so a broad member inside a tuple is caught as the plain Exception spelling is (widen-hand-commits-1-r2-C1-2): one spelling of a broad handler is none guarded."
+ },
+ {
+  "id": "hc-survey-lsremote-pr",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        return git(root, \"rev-parse\", f\"refs/remotes/{remote}/{branch}\").strip()",
+  "new": "        git(root, \"ls-remote\", remote, branch)\n        return git(root, \"rev-parse\", f\"refs/remotes/{remote}/{branch}\").strip()",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
+  ],
+  "why": "The survey fetches nothing (D6, RT P4): the row's own ls-remote is a network call the in-process recorder must catch, invisible to no assertion."
+ },
+ {
+  "id": "hc-survey-lsremote-local",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        return git(root, \"rev-parse\", branch).strip()",
+  "new": "        git(root, \"ls-remote\", \"origin\", branch)\n        return git(root, \"rev-parse\", branch).strip()",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey"
+  ],
+  "why": "The local mode's head read is the row's own call too (widen-hand-commits-1-r2-C1-3): an ls-remote put into it fails the in-process assertion of the listed leg, where the whole-process wrapper sees no push alone."
+ },
+ {
+  "id": "rh-recorder-blind",
+  "file": "next/tests/unit/test_hand_commits_rows.py",
+  "old": "        armed[0] = True",
+  "new": "        armed[0] = False",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_survey",
+   "tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
+  ],
+  "why": "A recorder that never arms proves nothing (ORCH-326): the test must demand at least one git call of the row's, not pass on an empty record."
+ },
+ {
+  "id": "h7-required-lost-gr",
+  "file": "next/plugins/vsdd-factory/schemas/gate-result.schema.json",
+  "old": "            \"required\": [\n              \"commit\",\n              \"author\",\n              \"subject\",\n              \"files\",\n              \"patch\"\n            ]",
+  "new": "            \"required\": [\n              \"commit\",\n              \"author\",\n              \"subject\",\n              \"patch\"\n            ]",
+  "tests": [
+   "tests/unit/test_schema_fixtures.py::test_invalid_fixture_fails[gate-result/invalid_hand-commits.json]"
+  ],
+  "why": "H7: a gate result's hand-commit item names the changed paths (3.1): without `files` required the invalid fixture passes and the schema keeps no key."
+ },
+ {
+  "id": "h7-required-lost-wg",
+  "file": "next/plugins/vsdd-factory/schemas/wave-gate-data.schema.json",
+  "old": "            \"required\": [\n              \"commit\",\n              \"author\",\n              \"subject\",\n              \"files\",\n              \"patch\"\n            ]",
+  "new": "            \"required\": [\n              \"author\",\n              \"subject\",\n              \"files\",\n              \"patch\"\n            ]",
+  "tests": [
+   "tests/unit/test_schema_fixtures.py::test_invalid_fixture_fails[wave-gate-data/invalid_hand-commits.json]"
+  ],
+  "why": "H7: a wave gate's hand-commit item names its commit (3.1): without `commit` required the invalid fixture passes and an id-less item is data."
+ },
+ {
+  "id": "rh-notice-restore-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py",
+  "old": "        _notice_fault(ctx, exc)\n        if had:\n            ctx.output[\"hand_commits\"] = base",
+  "new": "        _notice_fault(ctx, exc)",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_notice_keeps_the_base_s_answer"
+  ],
+  "why": "The row keeps the base's answer for the key (5.1 row 5, ORCH-392): without the restore a fault of the notice removes a hand_commits the base seeded (team use, D33-5), and the survey fails its own schema - on every tree the key is the base's."
+ },
+ {
+  "id": "hc-hub-old-import",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        from ..hub import is_hub",
+  "new": "        from .hub import is_hub",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_the_packet_asks_the_promise"
+  ],
+  "why": "The hub promise is vsdd.hub.is_hub, the module beside vsdd.state (hub-state 3.1, ORCH-393): the inner vsdd.state.hub offers no such name, so the packet never says its hub line and HC-6 is dead."
+ },
+ {
+  "id": "hc-hub-root-not-config",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    return bool(is_hub(load(Path(root) / \".factory\" / \"factory.toml\")))",
+  "new": "    return bool(is_hub(Path(root)))",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_the_packet_asks_the_promise"
+  ],
+  "why": "The promise answers from a configuration, never a root (hub-state 3.1, ORCH-393): the root given to is_hub reads as no hub, or an answer of nothing to do with the project's layout."
+ },
+ {
+  "id": "hc-refused-notjson",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "new": "    except (OSError, ValueError):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_rows.py::test_another_run_s_refusal_opens_nothing",
+   "tests/unit/test_hand_commits_list.py::test_faults"
+  ],
+  "why": "A refused.json that does not parse raises StoreCorrupt, the store's own member (widen-hand-commits-1-r2-C2-1): without it the wave checkpoint dies on a corrupt note instead of answering no decision (5.1 row 7)."
+ },
+ {
+  "id": "hc-refused-oserror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except (StoreError, OSError, ValueError):\n        return \"\"",
+  "new": "    except (StoreError, ValueError):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_refused_answers_every_fault_kind_of_the_read"
+  ],
+  "why": "The read's filesystem fault is refused's to answer '' (5.1; widen-hand-commits-1-r2-C2-1, held by kind at the read seam): dropping the member unmakes the promise the docstring states."
+ },
+ {
+  "id": "hc-edges-broad",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "_EDGES = (StoreError, GitError, ConfigError, OSError, ValueError, _Fault)",
+  "new": "_EDGES = (StoreError, GitError, ConfigError, OSError, ValueError, Exception, _Fault)",
+  "tests": [
+   "tests/unit/test_hand_commits_list.py::test_no_broad_except"
+  ],
+  "why": "The source check resolves the names a handler's type stands for (widen-hand-commits-1-r2-C2-2): a broad member inside the module tuple _EDGES makes six handlers broad at one stroke, none of them read as broad by the names alone."
+ }
+]

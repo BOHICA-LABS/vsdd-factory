@@ -266,7 +266,54 @@ const S_GATE = {
       "description": "Path of the evidence record."
     },
     "metrics": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "hand_commits": {
+          "type": "array",
+          "description": "The hand commits of the measured range (T-NOTICE), oldest first, at most 50.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "commit": {
+                "type": "string",
+                "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$",
+                "description": "The commit id, 40 or 64 lowercase hex."
+              },
+              "author": {
+                "type": "string",
+                "description": "Name <email>, as git records it."
+              },
+              "subject": {
+                "type": "string",
+                "description": "Cut at 120 characters."
+              },
+              "files": {
+                "type": "object",
+                "description": "The changed paths by product path class; no class is other."
+              },
+              "patch": {
+                "type": "string",
+                "description": "The commit's hand.<12>.patch beside the gate's evidence."
+              }
+            },
+            "required": [
+              "commit",
+              "author",
+              "subject",
+              "files",
+              "patch"
+            ]
+          }
+        },
+        "hand_start": {
+          "type": "string",
+          "description": "The commit the measured range starts at."
+        },
+        "hand_more": {
+          "type": "integer",
+          "description": "The hand commits beyond the 50 listed; the item hand:more stands for them."
+        }
+      }
     },
     "failures": {
       "type": "array",
@@ -1332,7 +1379,54 @@ const S_STEP_RESULT = {
             "description": "Path of the evidence record."
           },
           "metrics": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "hand_commits": {
+                "type": "array",
+                "description": "The hand commits of the measured range (T-NOTICE), oldest first, at most 50.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string",
+                      "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$",
+                      "description": "The commit id, 40 or 64 lowercase hex."
+                    },
+                    "author": {
+                      "type": "string",
+                      "description": "Name <email>, as git records it."
+                    },
+                    "subject": {
+                      "type": "string",
+                      "description": "Cut at 120 characters."
+                    },
+                    "files": {
+                      "type": "object",
+                      "description": "The changed paths by product path class; no class is other."
+                    },
+                    "patch": {
+                      "type": "string",
+                      "description": "The commit's hand.<12>.patch beside the gate's evidence."
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "author",
+                    "subject",
+                    "files",
+                    "patch"
+                  ]
+                }
+              },
+              "hand_start": {
+                "type": "string",
+                "description": "The commit the measured range starts at."
+              },
+              "hand_more": {
+                "type": "integer",
+                "description": "The hand commits beyond the 50 listed; the item hand:more stands for them."
+              }
+            }
           },
           "failures": {
             "type": "array",
@@ -2882,7 +2976,54 @@ const S_WAVE_GATE = {
       "description": "Path of the evidence record."
     },
     "metrics": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "hand_commits": {
+          "type": "array",
+          "description": "The hand commits of the measured range (T-NOTICE), oldest first, at most 50.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "commit": {
+                "type": "string",
+                "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$",
+                "description": "The commit id, 40 or 64 lowercase hex."
+              },
+              "author": {
+                "type": "string",
+                "description": "Name <email>, as git records it."
+              },
+              "subject": {
+                "type": "string",
+                "description": "Cut at 120 characters."
+              },
+              "files": {
+                "type": "object",
+                "description": "The changed paths by product path class; no class is other."
+              },
+              "patch": {
+                "type": "string",
+                "description": "The commit's hand.<12>.patch beside the gate's evidence."
+              }
+            },
+            "required": [
+              "commit",
+              "author",
+              "subject",
+              "files",
+              "patch"
+            ]
+          }
+        },
+        "hand_start": {
+          "type": "string",
+          "description": "The commit the measured range starts at."
+        },
+        "hand_more": {
+          "type": "integer",
+          "description": "The hand commits beyond the 50 listed; the item hand:more stands for them."
+        }
+      }
     },
     "failures": {
       "type": "array",

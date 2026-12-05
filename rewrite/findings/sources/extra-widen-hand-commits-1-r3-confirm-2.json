@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-hand-commits-1-r3-C2-1",
+  "origin": "widen-hand-commits-1-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-6/hand-commits-1.md (5.1, the row of `RH`, line 239)",
+  "problem": "Not in a file of the unit, so it is not in still_open, and not caused by this pass. It was the plan-side remainder of widen-hand-commits-1-r3-C1-1, which this confirmation counts as fixed in the unit's own words. With C1-1 closed, nothing else carries it. The plan's 5.1 row of `RH` still reads 'the survey's answer as the base's, the key absent; the record says why'. The ruled rule (ORCH-392, held by test_notice_keeps_the_base_s_answer and the break row rh-notice-restore-dropped) is the base's answer for the key: a seeded `hand_commits` stays the seed, and an absent key stays absent. Measured on 2b0b955a with team-claims below it: the real launcher's `vsdd survey wave --json`, with `.factory/local/evidence/_hand` planted as a file, gives exit 0, ok true, `hand_commits: []`. With the put-back dropped (the old pop) it gives exit 2: 'the survey object fails its schema: $.hand_commits: missing required property 'hand_commits''. Not on the path of ordinary use: it needs a fault.",
+  "proposed_resolution": "The orchestrating session changes the Must cell of that 5.1 row to 'the survey's answer as the base's: the base's own answer for the key (a seed stays the seed, an absent key stays absent); the record says why'. Its Test cell gains `hr::notice_keeps_the_base_s_answer`. No code or test changes. If the plan is not amended before hand-commits part 2 is planned, the planner of part 2 (M4) takes the same wording into its plan.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ }
+]

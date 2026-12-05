@@ -155,6 +155,12 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         "returned or logged, and `vsdd status` measures the leftover "
         "(survey-upkeep 3.2, 5.1; the one broad catch)",
     ),
+    ("row_hand_commits.py", "_notice"): (
+        1,
+        "the survey's hand-commit notice is the unit's one broad except "
+        "(hand-commits-1 5.1): whatever rises, the survey's answer is the "
+        "base's and the record says why",
+    ),
 }
 
 

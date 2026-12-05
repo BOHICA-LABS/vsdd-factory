@@ -40,7 +40,7 @@ unmeasured = "What the project's CI checks, and whether the repository requires 
 
 [T-NOTICE]
 form = "A step of `vsdd survey` (a report), and a part of `vsdd gate wave` and `vsdd gate release` (binding)"
-runs = "Wherever the target branch has an upstream: in every survey, after the fetch of the target branch where the delivery mode makes one; in the wave and release gates on the head they measure"
+runs = "Where `branch_remote` of the target branch answers `ok`: an upstream, or the one remote git records. In every survey, after the fetch of the target branch where the delivery mode makes one; in the wave and release gates on the head they measure"
 reads = """
 The first-parent line of the target branch from the head the cycle's previous perimeter covered to the
 head in hand. For a cycle's first perimeter that start is the baseline's head, or with no baseline the
@@ -49,18 +49,30 @@ base of the cycle's stories that is an ancestor of all the others. Also `deliver
 `vsdd release` recorded in its closure"""
 refuses = """
 The survey refuses nothing: it lists the hand commits in its result, and `vsdd status` and the briefing
-give their count with the authors. The gates put them in the gate result as `hand_commits` (commit,
-author, files by path class), write the patch of each beside the gate's evidence as
+give their count with the authors; its notice — state, branch, start, head, count, authors, and the
+error when it cannot measure — stands at `local/evidence/_hand/noticed.json`, and a gate's noted
+refusal at `local/evidence/_hand/refused.json`.
+The gates put them in the gate result as `metrics.hand_commits`
+(commit, author, files by path class), with the range's start and the count beyond the fifty listed as
+`metrics.hand_start` and `metrics.hand_more`, write the patch of each beside the gate's evidence as
 `hand.<sha12>.patch`, make each an item of the review (T-ITEMS) and print them in the wave's and the
 release's packet.
 Either gate fails when it cannot measure the range: with `history_rewritten` when the head the previous
 perimeter covered is not an ancestor of the head in hand, and with `history_unmeasured` when git cannot
 answer the ancestry test, as in a shallow clone, where the message names `git fetch --unshallow`. The
-unit is blocked with the reason `environment`, and a person decides.
+gate notes its refusal for the run, and the run's checkpoint opens `blocked` with the reason
+`environment` before it reads any `--outcome`: no script acts on an answer it cannot have. A person
+decides.
 A recorded baseline is never changed. A test, lint or scanner failure that a hand commit brought is not
 in the baseline, so the next green or wave gate fails on it as on any new failure; the gate result names
 the hand commits in range beside the failure, and the remedy is a fix story, never a revert."""
-unmeasured = "A hand commit that a later delivery's strategy folded into its own commit. `delivery.landed` lists what each delivery put on the branch, so the case needs a history edited by hand, which `history_rewritten` reports"
+unmeasured = """
+A pull request the host or a person merged is in no record until the story's next delivery adopts it:
+the survey counts it meanwhile, and no gate is reached, the story being pending. A hand commit that a
+later delivery's strategy folded into its own commit is the other window: `delivery.landed` lists what
+each delivery put on the branch, so that case needs a history edited by hand, which
+`history_rewritten` reports. No trailer hides a commit: a filter by a commit message would let a line
+anybody writes hide one"""
 
 [T-BRANCH]
 form = "A step of `vsdd survey` for each story this clone holds, and of `vsdd story deliver`"
@@ -134,8 +146,9 @@ refuses = """
 Closing the perimeter as if the specification still described the code. The checkpoint opens `spec-gap`
 for the unit, as it does for any such result ([[topic:human-stops]]). `amend` brings the specification up
 to the code through an amendment run ([[topic:amendments]]); the kind's other choices are its own. None of
-them removes the commit. The `release` packet lists every hand commit of the cycle with its author, the
-perimeter whose item covered it and any `spec-gap` decision it led to."""
+them removes the commit. A blocked result names no commit, so the packet ties a `spec-gap` decision to a
+hand commit by the decision's unit: the `release` packet lists every hand commit of the cycle with its
+author, the perimeter whose item covered it and any `spec-gap` decision it led to."""
 unmeasured = "Whether a hand commit changed specified behaviour. It is a reviewer's judgment; the program holds the reviewer to an answer for every item"
 
 [T-NEVER]
