@@ -6693,3 +6693,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-create-own-file not closed: a blocker in its base question (ORCH-589 to ORCH-591 numbered); its second round launched; co-final-product-6 ended and is taken by a fork Written at 11:00.
 
 - fix-hosted-8 closed by the stop rule at its confirmed fourth round, the guard measured wider nowhere than its base; sealed and joined as the thirty-seventh level, the top that lands; its suite runs Written at 11:03.
+
+- the brownfield bare leg's end read: the ci class is ORCH-585's second sighting; ORCH-592 to ORCH-595 numbered; the leg resumed as a scout Written at 11:06.
