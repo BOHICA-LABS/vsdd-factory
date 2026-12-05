@@ -1,0 +1,92 @@
+[
+ {
+  "id": "JR-3",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/commands/env-stop.md (paragraph in 'What it does') (the page rewrite/spec/commands/env-stop.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2-2.json quotes the sentence whole with the lines of the code it was read against. The first confirmer kept it open (the sentence said less than the code does); the second pass widened the sentence to what was measured. Confirmed at the second confirmation (5 of 5). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/commands/env-stop.md (paragraph in 'What it does')"
+ },
+ {
+  "id": "JR-1",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/commands/env-stop.md (section 'What it does') (the page rewrite/spec/commands/env-stop.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/commands/env-stop.md (section 'What it does')"
+ },
+ {
+  "id": "WV-3",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/workflows/verify.md (section 'scenarios') (the page rewrite/spec/workflows/verify.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/workflows/verify.md (section 'scenarios')"
+ },
+ {
+  "id": "WV-4",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/workflows/verify.md (section 'adversarial') (the page rewrite/spec/workflows/verify.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/workflows/verify.md (section 'adversarial')"
+ },
+ {
+  "id": "co-spec-late-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/topics/importer.md (section 'Files over their cap') (the page rewrite/spec/topics/importer.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/topics/importer.md (section 'Files over their cap')"
+ },
+ {
+  "id": "WR-wf-feature-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/topics/walled-findings.md (paragraph before 'A walled spike') (the page rewrite/spec/topics/walled-findings.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2-2.json quotes the sentence whole with the lines of the code it was read against. The first confirmer kept it open (the sentence said less than the code does); the second pass widened the sentence to what was measured. Confirmed at the second confirmation (5 of 5). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/topics/walled-findings.md (paragraph before 'A walled spike')"
+ },
+ {
+  "id": "ORCH-277",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/commands/sync.md (step 4 of 'What it does') (the page rewrite/spec/commands/sync.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/commands/sync.md (step 4 of 'What it does')"
+ },
+ {
+  "id": "WB-team-sync-1",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/commands/sync.md (step 4 of 'What it does') (the page rewrite/spec/commands/sync.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/commands/sync.md (step 4 of 'What it does')"
+ },
+ {
+  "id": "ORCH-63",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/topics/risks-hooks.md (item 12) (the page rewrite/spec/topics/risks-hooks.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/topics/risks-hooks.md (item 12)"
+ },
+ {
+  "id": "widen-rules-order-r5-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "A limit of 1.0, named in one sentence: rewrite/spec/topics/risks-hooks.md (item 13) (the page rewrite/spec/topics/risks-hooks.md); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json quotes the sentence whole with the lines of the code it was read against. Confirmed at the first confirmation (8 of 10). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/topics/risks-hooks.md (item 13)"
+ },
+ {
+  "id": "co-final-spec-2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the round's sentence of WV-3 (it said of the `hotfix` and `bugfix` routes together what is true of hotfix alone): the sentence on rewrite/spec/workflows/verify.md now says of each route what its own paragraph asks. Confirmed at the second confirmation (5 of 5). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/workflows/verify.md (the limit sentence in scenarios)"
+ },
+ {
+  "id": "co-final-spec-2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the round's sentence of ORCH-277 (it did not say that a path under `local/` taken after a failed tree read then stays): the sentence in step 4 of rewrite/spec/commands/sync.md ends with it, and with what the person does. Confirmed at the second confirmation (5 of 5). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/spec/commands/sync.md (step 4 of What it does)"
+ },
+ {
+  "id": "co-final-spec-2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor on the unit's own record: six of the ten rows of rewrite/findings/outcomes/co-final-spec-2.json put words between the page and the colon of their opening; every row was written again with the opening the round asks, the sentence quoted from its page. Confirmed at the second confirmation (5 of 5). Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/findings/outcomes/co-final-spec-2.json"
+ },
+ {
+  "id": "co-final-spec-2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "IT REACHED NO FIXER BY RULE: the first confirmer met it in a file that is not the round's and that the round did not make wrong. The cell `reads` of [T-INCOMING] in rewrite/spec/tables/sync-checks.toml still says the arrival check reads the files that differ against the registry, its schema and its cap, where the limit this round named on commands/sync.md (WB-team-sync-1) says it judges only that a record under cycles/ parses; the docstring of state/sync.py::_judge_arrived says parse, schema and cap too. The table stands four bytes under its cap and is held by team-delivery (a hunk line of wave 6, still to be cut); state/sync.py is held by the team line. It goes to the last close-out round by the rider U/.orch/leftovers/rider-co-final-spec-2-c1-4-sync-checks-reads.txt. Minor, words only, on no path of ordinary use; it stands in the unit's sources file rewrite/findings/sources/extra-co-final-spec-2-confirm.json, which lands with the unit. Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
+ },
+ {
+  "id": "co-final-spec-2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second confirmer's minor, records only, caused by the second pass (the rows of co-final-spec-2-C1-1 and co-final-spec-2-C1-2 in rewrite/findings/outcomes/co-final-spec-2-2.json opened as limits of 1.0, which neither is: a reader listing the limits by that opening counted twelve for this unit in place of ten). IT REACHED NO FIXER (the run ended there: ORCH-243) AND WAS CORRECTED BEFORE THE SEAL by the fork of the orchestrating session that took the report (U/.orch/co-final-spec-2-join/correct_c2_1_record.py: the two openings, in the confirmer's own proposed words; every word after them stands byte for byte): on the commit read the rows that open as limits are exactly the ten given. Read on the joined commit e3105f461a7b0513516fc9901df16c1e7badf53b. The round has no test and no table of breaks (ORCH-397: a spec-only round adds none); each sentence is held by what the confirmers read in the code or measured through the real hooks and commands. THE CHECKS OF THE JOINED COMMIT (a scratch clone; a spec-only level owes no whole suite: its diff is six pages of rewrite/spec and the unit's six record files): 0 problem(s); build --check: all generated copies are current; 30/30 checks passed; check: static passed; 1354 passed, 13 skipped in 229.11s (0:03:49) (U/.check/co-final-spec-2-report-joined-checks.txt).",
+  "where": "rewrite/findings/outcomes/co-final-spec-2-2.json (the rows of co-final-spec-2-C1-1 and co-final-spec-2-C1-2)"
+ }
+]

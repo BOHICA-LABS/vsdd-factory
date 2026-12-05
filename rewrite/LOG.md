@@ -6231,3 +6231,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:48 on 2026-12-04: fix-flag-contracts launched for ORCH-465 (the model server's short answers at 17.4 s). Written at 18:48.
 
 - 18:51 on 2026-12-04: fix-builder-sentence ended after two passes; a fork takes its report. Written at 18:51.
+
+- 18:53 on 2026-12-04: co-final-spec-2 (spec only) stacked as the nineteenth level; the rule for a leg's resume sharpened; WARMUP.md refreshed. Written at 18:53.
