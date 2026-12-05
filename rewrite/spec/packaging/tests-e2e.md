@@ -51,7 +51,9 @@ off by the budget among them not prompts at all. A judged try's session records 
 `<home>/projects/*/<sid>/` and its `<sid>.jsonl`, found by the session id under one of the
 project folders of the home and never by a folder name built here — the platform 2.1.336 names
 such a folder with every character that is no letter or digit a `-`, `memory/` staying; what a
-removal left is named in the report.
+removal left is named in the report, and only that: the courteous sweep of a resume treats a recorded
+session id whose records no project folder of the home holds as nothing to remove, and names it
+nowhere (e2e-smoke-owed-C2-1).
 
 All probes run on cheap models through `VSDD_TEST_TIER`, which `vsdd survey` turns into a tier override
 ([[doc:conventions]]).
@@ -122,8 +124,19 @@ Not on the thin slice path. The two things below are built this way (ledger entr
   steps from the `story` workflow on the `story-ready` fixture, stopped by the driver once the
   implement step has returned, and its experiment from the `spike` workflow started by its command.
   Probe 10 starts the `story` workflow on the same fixture in two sessions, the second once the first
-  holds the lock: the second is briefed not to start the run again and starts it once anyway; its survey, asked as
-  the workflow's own clerk step asks it, is refused with the first as holder, and the driver then stops the first.
+  holds the lock. Both legs ask the survey the way the workflow's own clerk step asks it (ORCH-313): one
+  plain `vsdd survey` Bash call through the real hook, whose rewrite carries the caller marker, and the
+  answer relayed as the clerk's own `StructuredOutput` call through the hook — the capture the plugin's
+  own, so the checks read no key the platform does not write, and the refused survey's exit status is read
+  from the `tool_result` matched to the survey call in any step transcript of the attempt: the call is
+  found by its form (the words `vsdd survey story` with the story's subject, the relay's `-C <dir>`
+  prefix and further flags such as `--wait 540` allowed), under whatever agent id the platform's record
+  carries (ORCH-313). The second leg's prompt is the typed
+  command, which the platform expands, its tools the story's list; the sentence that tells the session the
+  briefing's running-story line is expected travels as the driver's system-prompt addition
+  (`--append-system-prompt`), because the workflow's argument parser folds every trailing word of a prompt
+  into the story subject. The second's survey is refused with the first as holder, and the driver then stops
+  the first.
   Probe 8 is unchanged: with the hooks off its survey has no marker, and `hooks_alive` refuses.
 
 Two more come with package P3 ([[packaging:proof-script-origin]]).

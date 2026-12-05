@@ -2052,6 +2052,58 @@ def test_session_folder_removed_without_transcript(tmp_path):
     assert any("memory" in one for one in left)
 
 
+def test_left_outside_names_surviving_paths_only(tmp_path):
+    """A closed try whose leg recorded a session id and made no record: the
+    courteous sweep of the resume removes nothing and names nothing -- the
+    report's left_outside names only surviving paths, where the no-folder
+    refusal of a judged try's removal would name an attempt that left
+    nothing (e2e-smoke-owed-C2-1)."""
+    from tests.e2e.smoke.runner import remove_session_records
+    from tests.e2e.smoke.run import _left_of
+
+    home = tmp_path / "claude"
+    run_dir = tmp_path / "run"
+    (run_dir / "attempt-1").mkdir(parents=True)
+    session_id = "smoke-norecord"
+    (run_dir / "attempt-1" / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(run_dir), "claude_home": str(home), "removed_env": [],
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "attempts": [{"n": 1, "session_id": session_id}], "cost_usd": 0.0,
+    }), encoding="utf-8")
+    (home / "projects").mkdir(parents=True)
+    smoke: dict = {}
+    left = _left_of(run_dir, run_dir / "attempt-1", smoke, strict=False)
+    assert left == []
+    assert smoke.get("left_outside", []) == []
+    # the sweep's engine itself answers nothing for a session whose
+    # records no project folder of the home holds
+    assert remove_session_records(run_dir, run_dir / "attempt-1", strict=False) == []
+
+
+def test_judged_removal_refuses_no_project_folder(tmp_path):
+    """A judged try's removal of a session whose records stand nowhere is
+    still loud: the ProbeError names the no-project-folder refusal, while
+    the courteous sweep of the same shape stays silent
+    (fix-smoke-identity-C1-2)."""
+    from tests.e2e.smoke.runner import ProbeError, remove_session_records
+
+    home = tmp_path / "claude"
+    run_dir = tmp_path / "run"
+    (run_dir / "attempt-1").mkdir(parents=True)
+    session_id = "smoke-norecord"
+    (run_dir / "attempt-1" / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(run_dir), "claude_home": str(home), "removed_env": [],
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "attempts": [{"n": 1, "session_id": session_id}], "cost_usd": 0.0,
+    }), encoding="utf-8")
+    (home / "projects").mkdir(parents=True)
+    with pytest.raises(ProbeError) as raised:
+        remove_session_records(run_dir, run_dir / "attempt-1", strict=True)
+    assert "stand in no project folder" in str(raised.value), raised.value
+
+
 def test_transcript_symlink_found_not_followed(tmp_path):
     """A symlinked transcript is found by the one lookup and never
     followed: the removal refuses it (5.3), and the leg child copies

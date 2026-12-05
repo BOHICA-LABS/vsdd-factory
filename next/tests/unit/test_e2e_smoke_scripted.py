@@ -103,10 +103,9 @@ def test_identity_uuid_session(smoke_env, tmp_path, monkeypatch):
     mine = str(uuid.uuid4())
     first = dict(module.WORLD["first"])
     first["session_id"] = mine
-    first["calls"] = [
-        {"run_begin": dict(module._BEGIN_FIRST, session=mine)},
-        *module.WORLD["first"]["calls"][1:],
-    ]
+    # The plan's session id is the session's: the clerk's survey rides the
+    # caller marker the hook writes from the leg's own payload (ORCH-313),
+    # so the pinned id reaches the lock the way a real run's id reaches it.
     code, tier = _run_probe(smoke_env, tmp_path, monkeypatch, probe,
                             world={"first": first}, name="uuid")
     assert code == 0, read_json(tier / "smoke.json")["probes"]["identity"]["tries"][-1]["checks"]

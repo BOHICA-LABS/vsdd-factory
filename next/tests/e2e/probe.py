@@ -131,6 +131,10 @@ OPTIONS_DEFAULTS = {
     "budget_usd": None,  # the session's --max-budget-usd, for a killed attempt
     "refresh_plugin": False,
     "user_settings": False,
+    # A leg's own addition to the session's system prompt, carried in the
+    # argv as the platform takes one (ORCH-313): the smoke tier's second
+    # identity leg is the one setter; every other caller leaves it unset.
+    "system_prompt": "",
     "env": {},
     "plan_env": {},  # extra variables for a stand-in binary (tests)
     "cost_usd": 0.0,  # the fall-back cost when the result names none
@@ -1317,6 +1321,13 @@ SESSION_TOOLS = (
 
 def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: Path,
              opts: dict) -> list[str]:
+    # A leg's own system-prompt addition, where the platform takes one
+    # (`--append-system-prompt`): the smoke tier's second identity leg tells
+    # its session that the briefing's running-story line is expected
+    # (ORCH-313). Every caller that runs an attempt merges
+    # OPTIONS_DEFAULTS, where the empty default stands; a caller that hands
+    # a narrower dictionary -- the argv tests -- names no addition.
+    added = opts.get("system_prompt", "")
     command = [
         str(opts["claude_bin"]),
         "-p", probe.prompt,
@@ -1337,6 +1348,7 @@ def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: 
         "--model", _session_model(probe, evidence_tier_of(run_dir)),
         "--effort", "medium",
         "--max-budget-usd", str(_budget(probe, run_dir)),
+        *(["--append-system-prompt", added] if added else []),
     ]
     if not opts["user_settings"]:
         command += ["--setting-sources", "project,local", "--strict-mcp-config"]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-smoke-identity-C2-1",
+    "origin": "fix-smoke-identity, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/probes/p10_identity.py (_is_survey_call); next/tests/unit/test_fix_smoke_identity.py (test_survey_exit_reads_a_platform_agents_transcript)",
+    "problem": "Caused by the second fix of ORCH-313; not on the path of ordinary use. (1) No test reaches the leading '-C' branch of _is_survey_call (`if len(words) >= 2 and words[0] == \"-C\": del words[:2]`), and neither does any command a session can run: a shell command does not begin with '-C', and the relay's '-C <dir>' pair stands after 'vsdd' (story.js relay(): command.replace(/^vsdd /, `vsdd -C ${shellWord(RUN.dir)} `)), which the elif branch handles. Measured in a clone of the mark: the break `    if len(words) >= 2 and words[0] == \"-C\":` -> `    if False:` was NOT HELD by tests/unit/test_fix_smoke_identity.py, tests/unit/test_e2e_smoke_probes.py and tests/unit/test_e2e_smoke_scripted.py::test_identity (27 passed in 303 s). The checklist says a branch that no test reaches is tested or removed. (2) Nit: test_survey_exit_reads_a_platform_agents_transcript keys its transcript under 'a7c1d2e3f40516a7', which is 'a' and 15 hex digits, not the platform's 'a' and 16 hex digits that the test's name and the module's _OTHER_AGENT comment describe. The reader keys nothing by shape, so the test still holds its row.",
+    "proposed_resolution": "In next/tests/e2e/smoke/probes/p10_identity.py::_is_survey_call, remove the `if len(words) >= 2 and words[0] == \"-C\": del words[:2]` branch and turn the `elif` into `if`. Keep the `vsdd -C <dir>` handling, which test_survey_call_matched_by_form holds. Update the docstring and the spec sentence of rewrite/spec/packaging/tests-e2e.md if they name a second spelling. If the branch is kept, add an assertion to test_survey_call_matched_by_form for `-C /srv/tier/story vsdd survey story --subject S-1.01 --json`, and add a row to next/tests/unit/e2e_smoke_breaks.json: `    if len(words) >= 2 and words[0] == \"-C\":` -> `    if False:` on that test. In next/tests/unit/test_fix_smoke_identity.py::test_survey_exit_reads_a_platform_agents_transcript, use a 16-digit id (for example 'a7c1d2e3f40516a78') or reuse _OTHER_AGENT.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

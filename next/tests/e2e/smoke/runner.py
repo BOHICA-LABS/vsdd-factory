@@ -75,6 +75,12 @@ class Leg:
     stop_when: object = None  # callable(run_dir) -> bool
     prepare: object = None  # callable(run_dir)
     strip: tuple = ()
+    #: The leg's own addition to the session's system prompt, carried in
+    #: the driver's argv as the platform takes one (``--append-system-prompt``;
+    #: ORCH-313): probe 10's second leg tells its session that the
+    #: briefing's running-story line is expected. Empty by default, so no
+    #: other leg's argv carries the flag.
+    system_prompt: str = ""
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Leg) and other.name == self.name
@@ -515,6 +521,13 @@ def remove_session_records(run_dir: Path, attempt_dir: Path, *, strict: bool = T
         raise ProbeError(
             f"{attempt_dir}: the session's home or id is not recorded: the records stay"
         )
+    if not paths and not strict:
+        # The courteous sweep of a resume's leftovers: a recorded session id
+        # whose records no project folder of the home holds is nothing to
+        # remove, and the sweep names nothing -- the report's left_outside
+        # names only surviving paths (e2e-smoke-owed-C2-1). A judged try's
+        # removal is still loud: its refusal is the person's clue.
+        return []
     if len(paths) != 2:
         # The contrast names the folder the pre-ORCH-310 code looked in: a
         # tree of mixed vintage may have laid its records under just that

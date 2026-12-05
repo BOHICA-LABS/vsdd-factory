@@ -12,9 +12,11 @@ hook gate``) unless the project's settings set ``disableAllHooks``; exit 2
 blocks; an ``allow``, a tool of ``--allowedTools`` or a ``Read`` in the
 project admits and the call is run -- a call the hook's answer rewrote runs
 as the rewritten one, the caller marker's only ride (ORCH-313) -- and a
-call armed with ``capture_survey`` has its survey answer captured as the
-workflow's ``StructuredOutput`` payload; any other is refused and becomes
-one of the result's ``permission_denials``.
+call armed with ``capture_survey`` has its survey answer relayed as the
+clerk's own ``StructuredOutput`` call through the real hook, so the
+capture is the plugin's own and no key rides it that the platform does not
+write; any other is refused and becomes one of the result's
+``permission_denials``.
 
 Three further call kinds stand for what the platform's own workflow
 machinery does around a session, so that the checks read real state:
@@ -146,7 +148,7 @@ def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, captur
             _begin_run(call["run_begin"], project, lines, number, denials, capture, call)
             continue
         if "relay" in call:
-            _relay(_substituted(call["relay"]), plugin, project, capture, lines, number)
+            _relay(_substituted(call["relay"], project), plugin, project, capture, lines, number)
             continue
         tool = str(call.get("tool", "Bash"))
         tool_input = dict(call.get("input") or {})
@@ -224,7 +226,11 @@ def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, captur
             output, code = _run_call(tool, effective, plugin)
             _append_result(sink, number, output, is_error=bool(code), permission=None)
             if call.get("capture_survey"):
-                _capture_survey(project, capture, output, code, session_id)
+                _answer_through_hook(
+                    plugin, project, home, capture, session_id, output,
+                    agent=call.get("agent_type", "") if agent else "",
+                    agent_id=agent,
+                )
         else:
             # The platform's denial record of a result (ORCH-316): the tool
             # under ``tool_name``, with the call's id and its input.
@@ -398,13 +404,16 @@ def _launch_record(plan: dict, folder: Path, plugin: Path, session_id: str,
         pass  # no launch line: the session's calls meet the unread record
 
 
-def _capture_survey(project: Path, capture: Path, output: str, code: int,
-                    session_id: str) -> None:
-    """The survey's answer, captured where the workflow's own capture lays
-    it: a ``StructuredOutput`` payload whose ``tool_input`` is the survey
-    object and whose ``exit_code`` is the command's own (ORCH-313), read
-    through :func:`tests.e2e.smoke.evidence.survey_payload`. Only a real
-    survey object is captured; anything else answers no check."""
+def _answer_through_hook(plugin: Path, project: Path, home: Path, capture: Path,
+                         session_id: str, output: str, *, agent: str = "",
+                         agent_id: str = "") -> None:
+    """The clerk's own ``StructuredOutput`` call, played through the real
+    hook the way a real session plays it (ORCH-313): the survey's answer
+    object is the call's ``tool_input`` (item 1: the hook sees the whole
+    ``StructuredOutput`` call), the capture the plugin's own -- the world
+    writes no payload of its own, so no key rides the capture that the
+    platform does not write. Only a real survey answer is relayed;
+    anything else answers no check."""
     try:
         answer = json.loads(output)
     except (TypeError, ValueError):
@@ -417,19 +426,8 @@ def _capture_survey(project: Path, capture: Path, output: str, code: int,
     ):
         return  # the shape of ``evidence._is_survey_answer``, spelled here
         # because the stand-in runs as a script, before any package import
-    target = capture / "PreToolUse"
-    target.mkdir(parents=True, exist_ok=True)
-    (target / f"survey-{secrets.token_hex(4)}.json").write_text(
-        json.dumps({
-            "session_id": session_id,
-            "cwd": str(project),
-            "hook_event_name": "PreToolUse",
-            "tool_name": "StructuredOutput",
-            "tool_input": answer,
-            "exit_code": int(code),
-        }),
-        encoding="utf-8",
-    )
+    _hook(plugin, project, home, capture, session_id, "StructuredOutput", answer,
+          agent=agent, agent_id=agent_id)
 
 
 def _hook(
@@ -443,9 +441,13 @@ def _hook(
     *,
     agent: str = "",
     agent_id: str = "",
+    payload_extra: dict | None = None,
 ) -> tuple[int, dict | None]:
     """The plugin's real ``PreToolUse`` command, fed the payload item 52
-    gives; returns ``(exit code, its JSON answer)``."""
+    gives; returns ``(exit code, its JSON answer)``. ``payload_extra`` is
+    the break seam ``fix-smoke-identity-exit-code`` arms: no caller of the
+    shipped world passes it, so the payload carries only the keys the
+    platform writes (ORCH-313)."""
     payload = {
         "session_id": session_id,
         # The transcript's real path, as the platform's payload names it
@@ -463,6 +465,8 @@ def _hook(
         payload["agent_id"] = agent_id
     if agent:
         payload["agent_type"] = agent
+    if payload_extra:
+        payload.update(payload_extra)
     env = {
         **os.environ,
         "CLAUDE_PLUGIN_ROOT": str(plugin),
@@ -540,7 +544,7 @@ def _store_step(step: dict, project: Path, lines: list, number: str, denials: li
         from vsdd.state import steps as step_store
         from tests.unit.caller_markers import shipped as shipped_verdict
 
-        record_data = _substituted(step.get("record", {}))
+        record_data = _substituted(step.get("record", {}), project)
         # The finding is registered in the ledger whichever way the store
         # goes: in the real tier the shipped machinery registers the spike
         # around the step, not inside its store call.
@@ -700,18 +704,40 @@ def _capture_answer(capture: Path, answer) -> None:
     )
 
 
-def _substituted(value):
-    """``{run}`` in the plan's strings stands for the run the world began."""
+def _substituted(value, project: Path | None = None):
+    """``{run}`` in the plan's strings stands for the run the project
+    holds: read from the project's run store, as a real step's record reads
+    its run id -- where the run_begin shortcut's memory stood (ORCH-313:
+    the first leg's survey is a real call now)."""
     answer = _RUN_STATE.get("last") or {}
     run = answer.get("run", "")
-    run_id = run.get("id", "") if isinstance(run, dict) else run
+    run_id = run.get("id", "") if isinstance(run, dict) else str(run)
+    if not run_id and project is not None:
+        run_id = _project_run(project)
     if isinstance(value, dict):
-        return {key: _substituted(item) for key, item in value.items()}
+        return {key: _substituted(item, project) for key, item in value.items()}
     if isinstance(value, list):
-        return [_substituted(item) for item in value]
+        return [_substituted(item, project) for item in value]
     if isinstance(value, str):
         return value.replace("{run}", str(run_id))
     return value
+
+
+def _project_run(project: Path) -> str:
+    """The project's own run id, from the run store: the run the session's
+    survey opened."""
+    if "run" in _RUN_STATE:
+        return str(_RUN_STATE["run"])
+    try:
+        sys.path.insert(0, str(_plugin_py()))
+        from vsdd.state.runs import runs_list
+
+        runs = runs_list(project)
+        answer = str((runs[-1].get("id") if runs else "") or "")
+    except Exception:
+        answer = ""
+    _RUN_STATE["run"] = answer
+    return answer
 
 
 def _relay(command: str, plugin: Path, project: Path, capture: Path, lines: list, number: str) -> None:
@@ -920,6 +946,11 @@ def _parse(argv):
     parser.add_argument("--allowedTools", default="")
     parser.add_argument("--disallowedTools", dest="disallowedTools", default="")
     parser.add_argument("--claude-home", dest="claude_home", default="")
+    # The driver's system-prompt addition for a leg whose probe names one
+    # (ORCH-313): the world takes the flag as the platform's binary does
+    # and answers nothing of it -- the double's answer is the plan's.
+    parser.add_argument("--append-system-prompt", dest="append_system_prompt",
+                        default="")
     parser.add_argument("--strict-mcp-config", action="store_true")
     known, _rest = parser.parse_known_args(argv)
     return known

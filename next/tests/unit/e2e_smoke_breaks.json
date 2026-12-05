@@ -334,12 +334,12 @@
   {
     "id": "e2e-smoke-one-session-id",
     "file": "next/tests/e2e/smoke/probes/p10_identity.py",
-    "old": "_BEGIN_FIRST = {\"scope\": \"auto\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": FIRST_SESSION, \"cycle\": \"c-1\"}",
-    "new": "_BEGIN_FIRST = {\"scope\": \"auto\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": SECOND_SESSION, \"cycle\": \"c-1\"}",
+    "old": "        \"session_id\": FIRST_SESSION,\n",
+    "new": "        \"session_id\": SECOND_SESSION,\n",
     "tests": [
       "tests/unit/test_e2e_smoke_scripted.py::test_identity"
     ],
-    "why": "the lock records one session id for both legs, and the holder is not the first's"
+    "why": "both legs' sessions pinned to the second's id: one session id stands for the two legs of the probe (retargeted to the world's pinned ids, ORCH-313)"
   },
   {
     "id": "e2e-smoke-copy-after-load",
@@ -964,8 +964,8 @@
   {
     "id": "e2e-smoke-p10-typed-command",
     "file": "next/tests/e2e/smoke/probes/p10_identity.py",
-    "old": "            {\"tool\": \"Bash\", \"agent\": \"survey\", \"agent_type\": \"vsdd-factory:clerk\",\n             \"input\": {\"command\": SURVEY}, \"capture_survey\": True},",
-    "new": "            {\"tool\": \"Bash\", \"input\": {\"command\": S}},",
+    "old": "            {\"tool\": \"Bash\", \"agent\": SURVEY_AGENT,\n             \"agent_type\": \"vsdd-factory:clerk\",\n             \"input\": {\"command\": SURVEY}, \"capture_survey\": True},\n        ],\n    },",
+    "new": "            {\"tool\": \"Bash\", \"input\": {\"command\": S}},\n        ],\n    },",
     "tests": [
       "tests/unit/test_e2e_smoke_probes.py::test_each"
     ],
@@ -1024,12 +1024,12 @@
   {
     "id": "e2e-smoke-p10-code-part-untested",
     "file": "next/tests/e2e/smoke/probes/p10_identity.py",
-    "old": "        and code == \"1\"",
-    "new": "        and True",
+    "old": "        and code\n",
+    "new": "        and True\n",
     "tests": [
-      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts"
+      "tests/unit/test_fix_smoke_identity.py::test_second_refused_exit_part"
     ],
-    "why": "the captured answer's exit code is no part of the check (ORCH-313)"
+    "why": "the clerk's own result no part of the check: a clean result beside a refusing answer reads as a refusal (retargeted to the transcript reader's part, ORCH-313)"
   },
   {
     "id": "e2e-smoke-slow-refusal-dropped",
@@ -1080,5 +1080,96 @@
       "tests/unit/test_e2e_smoke_runner.py::test_not_run_sentence_names_both_sums"
     ],
     "why": "the closing sentence loses the printed sum (ORCH-315)"
+  },
+  {
+    "id": "fix-smoke-identity-exit-code",
+    "file": "next/tests/unit/e2e_smoke_world.py",
+    "old": "    _hook(plugin, project, home, capture, session_id, \"StructuredOutput\", answer,\n          agent=agent, agent_id=agent_id)",
+    "new": "    _hook(plugin, project, home, capture, session_id, \"StructuredOutput\", answer,\n          agent=agent, agent_id=agent_id, payload_extra={\"exit_code\": 1})",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_captured_payloads_carry_the_platforms_keys"
+    ],
+    "why": "the world's capture of the clerk's answer gains the invented 'exit_code' key no platform payload carries (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-identity-plain-prompt",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "PROMPT = S",
+    "new": "PROMPT = \"reply done\"",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_second_leg_prompt_is_the_typed_command"
+    ],
+    "why": "the second leg's prompt is a plain prompt the platform does not expand, and no test held it (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-identity-run-begin-shortcut",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "        \"calls\": [\n            # The story workflow's clerk step asks the survey before its\n            # steps run: one plain vsdd call through the real hook, whose\n            # wall row grants it and whose caller marker the hook writes;\n            # the answer rides the clerk's own StructuredOutput call\n            # through the hook, the capture the plugin's own (ORCH-313).\n            {\"tool\": \"Bash\", \"agent\": SURVEY_AGENT,\n             \"agent_type\": \"vsdd-factory:clerk\",\n             \"input\": {\"command\": SURVEY}, \"capture_survey\": True},",
+    "new": "        \"calls\": [\n            {\"run_begin\": {\"scope\": \"auto\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                           \"session\": FIRST_SESSION, \"cycle\": \"c-1\"}},",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_first_leg_survey_is_the_clerks_bash_call"
+    ],
+    "why": "the first leg's survey is back on the run_begin shortcut, where the world pins the session in the form instead of the clerk's own Bash call (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-owed-c2-1-no-record",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if not paths and not strict:",
+    "new": "    if False and not paths and not strict:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_left_outside_names_surviving_paths_only"
+    ],
+    "why": "the courteous sweep appends the no-folder refusal to left_outside again: the report names an attempt that left nothing (e2e-smoke-owed-C2-1)"
+  },
+  {
+    "id": "fix-smoke-identity-exit-reader",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "                return bool(item.get(\"is_error\"))",
+    "new": "                return True",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_survey_exit_reads_the_clerks_own_result",
+      "tests/unit/test_fix_smoke_identity.py::test_second_refused_exit_part"
+    ],
+    "why": "the survey's exit status is no longer read from the clerk's own tool_result: a clean result reads as a failed one (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-identity-platform-id",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "    for records in transcripts.values():",
+    "new": "    for records in [transcripts.get(SURVEY_AGENT) or []]:",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_survey_exit_reads_a_platform_agents_transcript"
+    ],
+    "why": "the reader is keyed back to the world's clerk name, an id the platform's transcript files never carry (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-identity-form-match",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "                and _is_survey_call(str(item[\"input\"].get(\"command\", \"\")))",
+    "new": "                and str(item[\"input\"].get(\"command\", \"\")) == SURVEY",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_survey_call_matched_by_form"
+    ],
+    "why": "the clerk's call is matched by one exact text again, so the relay's -C prefix and its --wait are missed and the real survey is not found (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-identity-no-command-condition",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "                and _is_survey_call(str(item[\"input\"].get(\"command\", \"\")))",
+    "new": "                and True",
+    "tests": [
+      "tests/unit/test_fix_smoke_identity.py::test_survey_exit_reads_a_platform_agents_transcript"
+    ],
+    "why": "the command condition is dropped: the first Bash call of the transcript, whatever it runs, is taken for the survey (ORCH-313)"
+  },
+  {
+    "id": "fix-smoke-identity-judged-sweep-quiet",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if not paths and not strict:",
+    "new": "    if not paths:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_judged_removal_refuses_no_project_folder"
+    ],
+    "why": "a judged try's removal goes quiet about a session whose records stand in no project folder, as only the courteous sweep should (fix-smoke-identity-C1-2)"
   }
 ]

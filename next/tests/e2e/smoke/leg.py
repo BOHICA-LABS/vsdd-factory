@@ -103,6 +103,9 @@ def _run_leg(leg: Leg, probe: SmokeProbe, run_dir: Path, args) -> int:
         "watch": _watch(run_dir, leg),
         "watch_every": 0.25,
         "kill_name": "stopped",
+        # The leg's own system-prompt addition, the driver's argv carries
+        # (ORCH-313): empty for every leg whose probe names none.
+        "system_prompt": leg.system_prompt,
         "plan_env": {
             "SMOKE_WORLD": str(run_dir / "world"),
             "SMOKE_LEG": leg.name,

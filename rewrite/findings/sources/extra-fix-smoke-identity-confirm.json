@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-smoke-identity-C1-1",
+    "origin": "fix-smoke-identity, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/e2e_smoke_breaks.json; next/tests/e2e/smoke/probes/p10_identity.py (PART_FAILURES)",
+    "problem": "Caused by the fix of ORCH-313. The whole breaks table no longer holds. run_breaks.py fix-smoke-identity over next/tests/unit/e2e_smoke_breaks.json gave {\"breaks\": 112, \"held\": 108, \"not_held\": 2, \"control_failed\": 0, \"cannot_apply\": 2, \"not_run\": 0}. (1) e2e-smoke-p10-holder-unread and e2e-smoke-p10-sentence-unread are NOT HELD by tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts. The PART_FAILURES deltas wrong_session and no_sentence give the second leg \"calls\": [], so no clerk transcript exists. _second_refused now answers 'not measurable: the clerk's transcript holds no survey result' before it reads the named session or the sentence. Measured: with the wrong_session delta merged into WORLD, the tier run through run.py gives exactly that text. The parts test of WR-e2e-smoke-2, which an earlier pass confirmed, no longer fails each part alone. (2) e2e-smoke-one-session-id and e2e-smoke-p10-code-part-untested CANNOT APPLY: the round removed their old texts (_BEGIN_FIRST; `and code == \"1\"`), so two guards lost their rows. The PART_FAILURES case wrong_code was also deleted from the data of an existing test; its part is now held only by tests/unit/test_fix_smoke_identity.py::test_second_refused_exit_part.",
+    "proposed_resolution": "In p10_identity.PART_FAILURES, each delta keeps the second leg's clerk Bash survey call (the SURVEY call with its agent and agent_type, capture_survey off) so the clerk's transcript holds the failed result. Each delta spoils only its own part through its world payload, so test_second_refused_parts reaches the named-session clause and the sentence clause. Retarget e2e-smoke-one-session-id to WORLD['first']'s line `        \"session_id\": FIRST_SESSION,\\n` -> `        \"session_id\": SECOND_SESSION,\\n` on tests/unit/test_e2e_smoke_scripted.py::test_identity (measured held by the confirmer). Retarget e2e-smoke-p10-code-part-untested to `        and code\\n` -> `        and True\\n` on tests/unit/test_fix_smoke_identity.py::test_second_refused_exit_part (measured held), or delete it as superseded by fix-smoke-identity-exit-reader. Then run the whole table through run_breaks.py: every row held.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-smoke-identity-C1-2",
+    "origin": "fix-smoke-identity, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/runner.py (remove_session_records); next/tests/unit/test_e2e_smoke_runner.py",
+    "problem": "Caused by the fix of e2e-smoke-owed-C2-1. The new condition `if not paths and not strict: return []` makes the courteous sweep quiet, and the account says a judged try's removal keeps its loud no-project-folder refusal. No test holds that judged path. The break `    if not paths and not strict:` -> `    if not paths:` makes a judged try's removal quiet for a session whose records stand nowhere, and it was NOT HELD by the whole tests/unit/test_e2e_smoke_runner.py. The only test that read the no-folder sentence was the courteous one that the rider changed.",
+    "proposed_resolution": "Add a test to tests/unit/test_e2e_smoke_runner.py. Use the closed try of test_left_outside_names_surviving_paths_only (a session id recorded in run.json, claude_home in command.json, an empty <home>/projects/) and call runner.remove_session_records(run_dir, attempt_dir, strict=True). It must raise ProbeError whose text holds 'stand in no project folder'. Add a row to next/tests/unit/e2e_smoke_breaks.json: `    if not paths and not strict:` -> `    if not paths:` on that test.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]
