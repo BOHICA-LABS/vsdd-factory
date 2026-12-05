@@ -6413,3 +6413,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:27 on 2026-12-05: co-final-product-3 launched with the three free entries of the close-out (62 of 80 are held by units in flight); the bash reader's three majors ruled to a bounded repair after co-final-spec-3. Written at 01:27.
 
 - 01:28 on 2026-12-05: hub-deliver's build run ended (the chain's third unit); a fork takes its report. Written at 01:28.
+
+- 01:35 on 2026-12-05: widen-proof-drivers-r4 taken from its journal (clean, one pass): ORCH-492 fixed; proof-drivers sealed and folded. Written at 01:35.
