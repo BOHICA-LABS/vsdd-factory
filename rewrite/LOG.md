@@ -6581,3 +6581,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:41 widen-hub-gates-r2 ended (the chain's first unit); a fork takes it and makes the chain behind it ready; the ingest leg's descope resume ended at the wave's own blocked decision; a fork reads it Written at 06:41.
 
 - 06:43 fix-git-write-rows-r2 ended after two passes; a fork takes it Written at 06:43.
+
+- 06:46 fix-hosted-8's second round not closed (33 spellings of a rebase's AI trailer still pass); its third round launched: every rebase with a trailer is refused; ORCH-540 to ORCH-542 numbered Written at 06:46.
