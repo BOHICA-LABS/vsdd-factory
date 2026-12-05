@@ -3285,3 +3285,13 @@ fix-hub-head  hunk rewrite/spec/topics/survey-at-a-hub.md
 # U/.orch/fix_review_data_r3_report_findings.json): verdicts-rest's test of the evaluation's cap stores a review record the store now refuses.
 # For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-review-data-r4-paths.txt`, ONCE, before the round fix-review-data-r4 is generated.
 fix-review-data  hunk next/tests/unit/test_verdicts_rest_eval.py
+
+# The round fix-hosted-6 (2026-12-04; cut from the stack's top): ORCH-460: the section survey_build of `vsdd status`
+# stamps its key `checked` with the status call's own time (the object's `updated`), not with a second reading
+# of the clock: a landed test that holds two status objects equal whole was red whenever a second turned between
+# its calls (a hosted leg has no rerun). One hunk of the section's module, a test file and a table of its own;
+# the landed test and status_report.py are not touched.
+fix-hosted-6  own  rewrite/findings/outcomes/fix-hosted-6*.json
+fix-hosted-6  own  next/tests/unit/test_fix_hosted_6.py
+fix-hosted-6  own  next/tests/unit/fix_hosted_6_breaks.json
+fix-hosted-6  hunk next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py
