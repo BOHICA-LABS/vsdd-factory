@@ -1,15 +1,7 @@
 [
  {
-  "id": "WR-hub-gates-10",
-  "unit": "hub-gates"
- },
- {
   "id": "WR-hub-gates-C2-4",
   "unit": "hub-run"
- },
- {
-  "id": "WR-hub-gates-C1-6",
-  "unit": "hub-gates"
  },
  {
   "id": "WR-hub-gates-F1-1",
@@ -28,19 +20,27 @@
   "unit": "hub-deliver"
  },
  {
-  "id": "ORCH-406",
-  "unit": "hub-gates"
+  "id": "widen-hub-gates-r2-C1-1",
+  "unit": "close-out"
  },
  {
-  "id": "widen-hub-gates-r1-C2-1",
-  "unit": "hub-gates"
+  "id": "fix-scaffold-lack-C1-3",
+  "unit": "close-out"
  },
  {
-  "id": "WR-hub-gates-SO-1",
-  "unit": "hub-gates"
+  "id": "widen-hub-gates-r2-C1-5",
+  "unit": "close-out"
  },
  {
-  "id": "widen-hub-gates-r1-C1-2",
+  "id": "widen-hub-gates-r2-C1-6",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-gates-r2-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-549",
   "unit": "hub-gates"
  }
 ]

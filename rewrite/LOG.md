@@ -6601,3 +6601,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-red-gate-skip stacked as the twenty-fifth level (9803aa10, suite green 07:08: 12,416 passed, no failure) Written at 07:09.
 
 - fix-shell-interior-quoting launched (ORCH-541); three forks started: fix-smoke-identity's report, the scout's third play's end, the cut of fix-red-by-removal (ORCH-538) Written at 07:12.
+
+- widen-hub-gates-r2 taken: closed; ORCH-549 numbered (a landed test errors at teardown on the joined tree); hub-gates joined as 0dbc7231 and its third round, tests only, launched Written at 07:14.

@@ -703,3 +703,15 @@ hub-gates  hunk next/tests/unit/hub_state_breaks.json
 hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py
 hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py
 hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py
+
+# The round widen-hub-gates-r2 (2026-12-05; the report's taker, 06:47): THREE HUNK LINES OWED, read by `unit.sh scope hub-gates` on the
+# unit as its stopped replay was finished (3cf57d9b on team-records c971873c). (1) gates/planlib.py: the round's first pass made
+# _head_files take the configuration its caller holds (a member's checkout has no .factory/factory.toml of its own) and removed
+# _integration_config; one caller, the answer in a single project unchanged (widen-hub-gates-r2-C1-3; co-final-product and
+# co-final-product-2, both stacked, changed other lines of the file; no round at work changes it). (2) and (3) the two pages the
+# second pass followed: commands/feature-route.md (the hub sentence of the readiness quote; the stale hub refusal out; 6,078 bytes;
+# fix-delta-module-map, stacked, added another sentence) and commands/gate-plan.md (P-READY once a [[repo]] entry and
+# P-READY:unmeasurable; 5,238 bytes; fix-plan-owner, at work, holds a hunk of the same page).
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+hub-gates  hunk rewrite/spec/commands/feature-route.md
+hub-gates  hunk rewrite/spec/commands/gate-plan.md
