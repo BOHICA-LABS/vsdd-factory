@@ -6533,3 +6533,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:10 the hosted run on check/3 ended: three hooks legs red by ORCH-499 and a new hosted-only red (ORCH-524, KeyError 'ruby'): the landing waits for both; fix-packet-sections joined and red by one landed test (ORCH-525); fix-origin-riders closed and joined; proof-drivers-r5 ended; a drive session joined two tool lines and stopped; the scout's findings ORCH-526 to ORCH-529 with rulings; five forks at work Written at 05:10.
 
 - 05:14 fix-packet-sections-r5 launched (ORCH-525, tests only, two landed readers of one class) Written at 05:14.
+
+- 05:16 a third greenfield leg started on a newer tree (rehearse-w-green-1, the skills' clause as stacked); a fork plays the cutover's proof B2 on the twenty-level top Written at 05:16.
