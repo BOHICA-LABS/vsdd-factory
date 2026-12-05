@@ -3643,3 +3643,17 @@ fix-plan-owner  hunk rewrite/spec/workflows/plan.md
 fix-plan-owner  hunk rewrite/spec/tables/step-methods.toml
 fix-plan-owner  hunk next/tests/workflows/plan.test.mjs
 fix-plan-owner  hunk next/tests/workflows/plan_scenario.mjs
+
+# The round fix-delta-module-map (2026-12-05; cut from the stack's top): one entry, on the path of ordinary use and of the
+# greenfield proof. ORCH-510, its parts (1) and (2): the delta method's step 2 gave the architect no way to read the
+# module map (a real run guessed module names and a two-file request went down the standard route): step 2 says
+# where the map is, how it is read today and what the analysis' modules hold; a test file and a table of the
+# round's own hold the method's text and the route's rule with a real map; one sentence of the command's page
+# if it is silent; one row of the architect lint's table if its predicate asks for it (lint-close, not yet cut,
+# has a path line of that file). The rule, the walls and the step's task are not on these lines.
+fix-delta-module-map  own  rewrite/findings/outcomes/fix-delta-module-map*.json
+fix-delta-module-map  own  next/tests/unit/test_fix_delta_module_map.py
+fix-delta-module-map  own  next/tests/unit/fix_delta_module_map_breaks.json
+fix-delta-module-map  hunk next/plugins/vsdd-factory/methods/delta-analysis.md
+fix-delta-module-map  hunk rewrite/spec/commands/feature-route.md
+fix-delta-module-map  hunk next/tests/lint/test_agents_architect_files.py

@@ -6463,3 +6463,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:12 on 2026-12-05: hand-commits-1 stacked as the fifteenth level; fix-plan-owner launched; the proof's request ruled by the route's rule (a manifest change: the homepage in pyproject.toml); ORCH-510 numbered (the architect cannot read the module map); proof-drivers' fifth round and fix-skill-approval-words launched; fix-harness-grant taken clean. Written at 03:12.
 
 - 03:14 on 2026-12-05: the director's ask answered: the worker is at its limit on the disk by my measure; one lean check started (the hosted shape under the floor Python on the fifteen-level top); a watcher reports the two marks the proof's leg waits for. Written at 03:14.
+
+- 03:15 on 2026-12-05: fix-delta-module-map launched (ORCH-510). Written at 03:15.
