@@ -6605,3 +6605,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-hub-gates-r2 taken: closed; ORCH-549 numbered (a landed test errors at teardown on the joined tree); hub-gates joined as 0dbc7231 and its third round, tests only, launched Written at 07:14.
 
 - fix-git-write-rows-r2 taken (not closed; ORCH-550 numbered) and its third round launched; co-final-product-6 cut and launched; co-final-product-5 ended, a fork takes it; three early checks started Written at 07:21.
+
+- fix-packet-sections-r5 taken from its journal, sealed e8dd2752, its join and suite run; hand-commits' early signal: mark early-1 6ef842da, the cut of proof-team-2 runs Written at 07:29.
