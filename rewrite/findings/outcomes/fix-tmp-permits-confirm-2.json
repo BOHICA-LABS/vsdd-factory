@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-tmp-permits-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Still two homes, as the fixer says: auto_allow._tmp_forms (next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py, the function the split of pass 2 made) reads the file field ({'NotebookEdit': 'notebook_path'}.get(ctx.tool, 'file_path') with its str/empty test) and the plugin root (ctx.env.get('CLAUDE_PLUGIN_ROOT', '') or '') by its own copy of write_scopes._raw_file_field and write_scopes._plugin_root. The reason for leaving it holds: rules/write_scopes.py is not on fix-tmp-permits's lines of rewrite/plans/widen/wave-3/paths.txt, and the round's notes name it as not this unit's. The two agree today: through the real launcher on the mark every scratch cell measured (plain git clone under the temporary directory, TMPDIR reached by a link, a link to the worktree's src/stats.py, a link to /dev/null, the spike-runner's /tmp/vsdd-spike-finding-SP-001.json) answers what it answered at the pass-1 mark ba66807d. Left for H3: one public reader file_forms(ctx) in rules/write_scopes.py (import inside the function), called by write_scopes.check and by auto_allow._tmp_forms; a test that the two read the same forms for a '..' spelling and for a link; break: the reader's raw argument dropped turns that test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (H3); next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_tmp_forms"
+  }
+]

@@ -591,6 +591,9 @@ def check(ctx, cfg):
         if tool == "Read":
             if _plugin_read(ctx):
                 return _permit(scope, ["plugin-read"])
+            if level >= _CORE and _scratch_file(ctx):
+                if _judges(ctx, "read-walls") and _judges(ctx, "secrets"):
+                    return _permit(scope, ["tmp-read"])
             return None
         if tool == "Bash":
             row = ctx.row  # a policy table that does not load leaves (rule.error)
@@ -768,6 +771,10 @@ def _edit(ctx, level: int) -> bool:
     target = ctx.target
     if literal is None or target is None:
         return False
+    if _scratch_file(ctx):
+        return True
+    if _architect_delta_create(ctx):
+        return True
     # the literal counts as typed in its last part (D4): a link outside the
     # worktree that points inside is refused on its own name, though the file
     # resolves in (WR-4, part 7). Of the literal's directories only the part
@@ -778,6 +785,231 @@ def _edit(ctx, level: int) -> bool:
     return _contained_fact(ctx, measured, resolve=False) and _contained_fact(
         ctx, Path(target)
     )
+
+
+def _scratch_file(ctx) -> bool:
+    """The builder's scratch file (ORCH-468): a file-tool target whose
+    every form lies in the temporary directory, read by the very forms
+    write-scopes reads, in no factory project, by a plugin agent whose row
+    grants ``git-commit`` — the callers whose methods carry the committing
+    methods' bullet. A link whose destination is elsewhere, a device path
+    and the platform's own paths keep a form of another region and stay
+    out, as does a file of a second project that stands under the
+    temporary directory. Positive grammar (ORCH-3): a form, project or row
+    that cannot be read permits nothing."""
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    if not str(row.name).startswith(str(getattr(plugin, "PLUGIN_NAME")) + ":"):
+        return False  # plugin agents only (D6)
+    families = row.get("commands") or ()
+    if "git-commit" not in families and "*" not in families:
+        return False
+    if not _tmp_forms(ctx):
+        return False
+    return _in_no_project(ctx)
+
+
+def _tmp_forms(ctx) -> bool:
+    """The region fact (a1) of the scratch facts (ORCH-468), shared with
+    the architect's create fact below: every form of the file-tool target,
+    read by the very arguments write-scopes gives :func:`paths.forms_of`
+    (rules/write_scopes.py::check), is of region ``tmp`` — and, ruled on
+    2026-12-05 (fix-tmp-permits-C1-3), no permit of the scratch facts
+    reaches the platform's own folder of the temporary directory, whose
+    subfolders hold each session's task outputs and its bundled skills: a
+    ``claude-<digits>`` folder directly inside it permits only under its
+    ``scratchpad`` of the ruled shape (``-<project>/<session>/scratchpad/``
+    — a project's folder there begins with ``-``, the platform's spelling
+    of the session's working directory — and the parts under the
+    ``scratchpad``), where the platform tells a session to keep its own
+    temporary files. A link into that folder is
+    that folder: the forms are the resolved ones the fact already reads."""
+    from ..hooks import paths
+
+    target = ctx.target_literal
+    if target is None:
+        return False
+    field = {"NotebookEdit": "notebook_path"}.get(ctx.tool, "file_path")
+    value = ctx.tool_input.get(field)
+    raw = value if isinstance(value, str) and value else None
+    forms = paths.forms_of(
+        target,
+        ctx.project,
+        where=ctx.cwd,
+        plugin_root=ctx.env.get("CLAUDE_PLUGIN_ROOT", "") or "",
+        raw=raw,
+    )
+    if not forms or any(form.region != "tmp" for form in forms):
+        return False
+    return _platform_folder_permits(form.path for form in forms)
+
+
+#: The platform's own folder of the temporary directory (the ruling of
+#: 2026-12-05, fix-tmp-permits-C1-3): one component, ``claude-`` and digits
+#: — the user id the platform names it under. It is the folder the
+#: temporary directory's own spelling holds as the FIRST part below it, not
+#: a ``claude-<digits>`` part deeper down a world's own tree
+#: (fix-tmp-permits-r2-C1-2).
+_PLATFORM_FOLDER_RE = re.compile(r"claude-\d+")
+
+#: The same match unfolded (fix-tmp-permits-r2-C2-3): where the file system
+#: folds case at a spelling of the temporary directory, the folder's name
+#: meets the call as typed — ``CLAUDE-501`` — and is the platform's own
+#: folder still. Derived from :data:`_PLATFORM_FOLDER_RE`, never spelled a
+#: second time; kept beside it, for the exact match stands wherever the
+#: file system reads case.
+_PLATFORM_FOLDER_FOLDED_RE = re.compile(_PLATFORM_FOLDER_RE.pattern, re.IGNORECASE)
+
+
+def _tmp_folds(base) -> bool:
+    """Whether the file system folds case at ``base``, measured at the
+    spelling itself, reading only. :func:`paths._folds` does not serve: it
+    probes a factory project's root — ``<root>/.FACTORY`` and
+    ``<root>/.factory`` one file — and the temporary directory holds no
+    ``.factory``, so it answered ``False`` at every spelling of the
+    temporary directory and the folded match never ran (finding
+    fix-tmp-permits-r2-C2-3). The predicate reads the nearest part of the
+    base that has a cased letter and respells it with its case swapped
+    under that part's own parent — the part's own, not the base's own,
+    which equals it only when the part is the base's last (finding
+    fix-tmp-permits-r3-C2-2): it answers ``True`` when the respelling
+    exists (:func:`os.path.lexists`) and is the same file as the part
+    (:func:`os.path.samefile`, which holds the device equality too — the
+    third round's ``st_dev`` line was dead code beside it). What the
+    predicate does not measure: a base with no cased part anywhere answers
+    ``False`` — nothing can be measured — and a mount point lying between
+    that cased part and the base is not seen. A fault of the
+    :func:`os.path.samefile` read other than absence raises — the caller's
+    refusal; a fault met reading the respelling's own entry
+    (:func:`os.path.lexists`) answers ``False``, as absence does."""
+    path = Path(base)
+    index = next(
+        (i for i in range(len(path.parts) - 1, -1, -1)
+         if path.parts[i] != path.parts[i].swapcase()),
+        None,
+    )
+    if index is None:
+        return False
+    component = Path(*path.parts[:index + 1])
+    respelt = component.parent / component.name.swapcase()
+    if not os.path.lexists(respelt):
+        return False
+    try:
+        same = os.path.samefile(component, respelt)
+    except FileNotFoundError:
+        return False
+    return same
+
+
+def _platform_folder_permits(form_paths) -> bool:
+    """False when a resolved form of the target lies under the platform's
+    own folder of the temporary directory — the ``claude-<digits>`` folder
+    directly inside it, read against the two resolved spellings of the
+    temporary directory (:func:`paths.tmp_root`, :func:`paths.slash_tmp`);
+    a ``claude-<digits>`` part deeper than the first below a spelling is no
+    such folder (fix-tmp-permits-r2-C1-2). A form of the folder permits
+    only under its ``scratchpad`` of the ruled shape
+    ``-<project>/<session>/scratchpad/<one or more parts>`` — the project's
+    part begins ``-``, the platform's spelling of a session's working
+    directory — the place the platform tells a session to keep its own
+    temporary files: the scratch facts answer nothing for the sessions'
+    task outputs and bundled skills the platform keeps in the rest of the
+    folder. The folder's name is matched as the file system reads it: where
+    case folds at the spelling (:func:`_tmp_folds`), ``CLAUDE-1234`` is
+    the folder too (fix-tmp-permits-r2-C2-3)."""
+    from ..hooks import paths
+
+    bases: list[str] = []
+    for root in (paths.tmp_root(), paths.slash_tmp()):
+        base = str(root)
+        if base not in bases:
+            bases.append(base)
+    for path in form_paths:
+        form = Path(os.path.realpath(str(path)))
+        for base in bases:
+            try:
+                below_root = form.relative_to(base)
+            except ValueError:
+                continue
+            parts = below_root.parts
+            if parts and (
+                _PLATFORM_FOLDER_RE.fullmatch(parts[0])
+                or (_tmp_folds(base)
+                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))
+            ):
+                if not _scratchpad_permits(parts[1:]):
+                    return False
+    return True
+
+
+def _scratchpad_permits(below) -> bool:
+    """The exception's own shape (the ruling of 2026-12-05): under the
+    platform's folder, ``-<project>/<session>/scratchpad/`` with at least
+    one part under the ``scratchpad`` — the ``scratchpad`` the third part
+    below the folder and never the last of the form. The project's part
+    begins ``-`` (fix-tmp-permits-r2-C1-2): the platform names a project's
+    folder by the session's absolute working directory with its separators
+    turned to ``-``, so ``bundled-skills``, ``tasks`` and every other top
+    folder of the platform's own making stays out."""
+    return len(below) >= 4 and below[0].startswith("-") and below[2] == "scratchpad"
+
+
+def _in_no_project(ctx) -> bool:
+    """The project fact (a2) of the scratch facts (ORCH-468), shared with
+    the architect's create fact below: the target lies in no factory
+    project — its nearest existing ancestor detects none, or the caller's
+    own."""
+    from .. import project as _project
+
+    probe = Path(os.path.abspath(str(ctx.target_literal)))
+    while not probe.exists() and probe.parent != probe:
+        probe = probe.parent
+    detected = _project.detect(probe)
+    if detected is not None:
+        project = ctx.project
+        if project is None:
+            return False
+        if os.path.realpath(detected.root) != os.path.realpath(project.root):
+            return False  # a file of another factory project: no permit
+    return True
+
+
+def _architect_delta_create(ctx) -> bool:
+    """The architect's change analysis (ORCH-493, methods/delta-analysis.md
+    step 3): a ``Write`` that CREATES a file under the temporary directory
+    — the scratch facts (a1) and (a2) above, shared and not copied — by the
+    row ``vsdd-factory:architect``, while the project's one live run is of
+    the workflow ``feature``. Nothing wider: an ``Edit``, a ``Write`` over
+    an existing file, another agent's row and another workflow get nothing
+    here; and a live run that cannot be read, or of which more than one is
+    live, permits nothing (ORCH-3, positive grammar)."""
+    if ctx.tool != "Write":
+        return False
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    if str(row.name) != f"{getattr(plugin, 'PLUGIN_NAME')}:architect":
+        return False
+    target = ctx.target
+    if target is None or os.path.lexists(target):
+        return False  # a CREATE: a Write over an existing file gets nothing
+    if not _tmp_forms(ctx) or not _in_no_project(ctx):
+        return False
+    project = ctx.project
+    if project is None:
+        return False
+    try:
+        from ..state import runs as _runs
+
+        live = _runs.runs_list(project, live=True)
+    except Exception:
+        return False
+    if len(live) != 1:
+        return False  # no live run, or more than one: no permit (ORCH-3)
+    return live[0].get("workflow", "") == "feature"
 
 
 def _literal_as_measured(ctx, literal: str) -> Path:

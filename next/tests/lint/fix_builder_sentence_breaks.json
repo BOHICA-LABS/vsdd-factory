@@ -70,5 +70,13 @@
     "new": "    \"wc\": Opt(clusters=\"lwcm\"),\n    \"python\": Opt(clusters=\"c\"),\n",
     "tests": ["tests/hooks/test_builder_sentence_permits.py::test_an_interpreter_one_liner_gets_no_permit"],
     "why": "the rule taught to answer a read form for `python`: the hook test fails — the bullet's world can answer a read form, and the interpreter one-liners stay refused in 1.0 (ORCH-424, part d)"
+  },
+  {
+    "id": "fbs-node-read-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"wc\": Opt(clusters=\"lwcm\"),\n",
+    "new": "    \"wc\": Opt(clusters=\"lwcm\"),\n    \"node\": Opt(clusters=\"e\"),\n",
+    "tests": ["tests/hooks/test_builder_sentence_permits.py::test_an_interpreter_one_liner_gets_no_permit"],
+    "why": "the rule taught to answer a read form for `node`: the hook test fails — the bullet names `node -e` beside `python -c`, and no row answers an interpreter one-liner in 1.0 (ORCH-424, fix-builder-sentence-C2-2)"
   }
 ]

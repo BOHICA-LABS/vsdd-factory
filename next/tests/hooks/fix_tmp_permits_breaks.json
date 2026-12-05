@@ -1,0 +1,389 @@
+[
+  {
+    "id": "ftp-tmp-read-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            if level >= _CORE and _scratch_file(ctx):\n                if _judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\"):\n                    return _permit(scope, [\"tmp-read\"])\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_read_back_is_permitted_by_tmp_read",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp]"
+    ],
+    "why": "the read row dropped from `check`: a Read of the scratch file answers nothing again — the ruling's read leg is gone (ORCH-468, way (A))"
+  },
+  {
+    "id": "ftp-scratch-branch-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if _scratch_file(ctx):\n        return True\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_write_of_a_new_scratch_file_is_permitted",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp]"
+    ],
+    "why": "the scratch branch of `_edit` dropped: the Write under the temporary directory answers nothing again — the ruling's write leg is gone (ORCH-468, way (A))"
+  },
+  {
+    "id": "ftp-tmp-test-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not forms or any(form.region != \"tmp\" for form in forms):\n        return False\n",
+    "new": "    if not forms or any(\n        not str(form.path).startswith(str(paths.tmp_root())) for form in forms\n    ):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_a_file_of_a_second_project_gets_no_permit",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-main-file]"
+    ],
+    "why": "the temporary directory read as a bare prefix of the temp root: every test world's project stands under it, so a file of the caller's own root reads as scratch — edit-main-file and the second project turn (the region test is load-bearing)"
+  },
+  {
+    "id": "ftp-device-let-in",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not forms or any(form.region != \"tmp\" for form in forms):\n        return False\n",
+    "new": "    if not forms or any(form.region not in (\"tmp\", \"outside\") for form in forms):\n        return False\n",
+    "tests": ["tests/hooks/test_fix_tmp_permits.py::test_a_device_file_gets_no_permit"],
+    "why": "a form of region `outside` accepted: the Write of /dev/null is approved — the device paths the walls keep are no scratch files (ORCH-468 (a1))"
+  },
+  {
+    "id": "ftp-literal-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not forms or any(form.region != \"tmp\" for form in forms):\n        return False\n",
+    "new": "    literal = Path(os.path.abspath(str(ctx.target_literal)))\n    if paths._region(\n        literal, ctx.project, ctx.env.get(\"CLAUDE_PLUGIN_ROOT\", \"\") or \"\"\n    ) != \"tmp\":\n        return False\n",
+    "tests": ["tests/hooks/test_fix_tmp_permits.py::test_a_link_to_elsewhere_gets_no_permit"],
+    "why": "the resolved form not judged, the literal alone: a link under the scratch folder whose destination is the project's own file reads of region `tmp` on its own name and is approved — the resolved form is what keeps the link cases shut (ORCH-468 (a1); measured: `_forms` gives that link the resolved form alone, so the literal must be judged by name for the case to turn)"
+  },
+  {
+    "id": "ftp-project-test-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    detected = _project.detect(probe)\n    if detected is not None:\n        project = ctx.project\n        if project is None:\n            return False\n        if os.path.realpath(detected.root) != os.path.realpath(project.root):\n            return False  # a file of another factory project: no permit\n    return True\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_project_test_holds_the_second_project_of_region_tmp"
+    ],
+    "why": "the project test (a2) dropped: with the caller's own project stood in as the context's, the second project's file under the temporary directory is of region `tmp` for this caller and the row approves the write into another project (through the real hook the context's project is found from the target first, so the real-ctx cells keep out on the region test; ORCH-468 (a2))"
+  },
+  {
+    "id": "ftp-family-test-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    families = row.get(\"commands\") or ()\n    if \"git-commit\" not in families and \"*\" not in families:\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-reviewer]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-reviewer]"
+    ],
+    "why": "the family test (a3) dropped: a reviewer's row, which grants no `git-commit`, is approved for the scratch file — the callers drift beyond the methods that carry the bullet (ORCH-468 (a3))"
+  },
+  {
+    "id": "ftp-read-row-without-read-walls",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "                if _judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\"):\n                    return _permit(scope, [\"tmp-read\"])\n",
+    "new": "                if _judges(ctx, \"secrets\"):\n                    return _permit(scope, [\"tmp-read\"])\n",
+    "tests": ["tests/hooks/test_fix_tmp_permits.py::test_no_permit_while_the_judged_rule_stays_silent"],
+    "why": "the read row asked without read-walls: the permit no longer rests on the wall judging at full strength — the read leg's judges are cut by one (ORCH-468 (c))"
+  },
+  {
+    "id": "ftp-read-row-without-secrets",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "                if _judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\"):\n                    return _permit(scope, [\"tmp-read\"])\n",
+    "new": "                if _judges(ctx, \"read-walls\"):\n                    return _permit(scope, [\"tmp-read\"])\n",
+    "tests": ["tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-no-secrets]"],
+    "why": "the secrets judge of the tmp-read row cut: the Read is approved where read-walls alone judges — the read leg's two judges are each pinned by a case (fix-tmp-permits-C1-1 (1))"
+  },
+  {
+    "id": "ftp-scratch-plugin-agent-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not str(row.name).startswith(str(getattr(plugin, \"PLUGIN_NAME\")) + \":\"):\n        return False  # plugin agents only (D6)\n",
+    "new": "",
+    "tests": ["tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-main]"],
+    "why": "the plugin-agent test of the scratch fact dropped: the main session, whose row grants '*', reads the scratch file approved — the ruling gives the main session nothing (fix-tmp-permits-C1-1 (2))"
+  },
+  {
+    "id": "ftp-project-none-permits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if project is None:\n            return False\n",
+    "new": "        if project is None:\n            return True\n",
+    "tests": ["tests/hooks/test_fix_tmp_permits.py::test_the_project_none_stand_in_answers_false"],
+    "why": "the (a2) project-less branch inverted: with the context's project stood in as None, a write into a second factory project under the temporary directory is approved — a project-less context is no permit (fix-tmp-permits-C1-1 (3))"
+  },
+  {
+    "id": "ftp-architect-caller-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if str(row.name) != f\"{getattr(plugin, 'PLUGIN_NAME')}:architect\":\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-po-feature]",
+      "tests/hooks/test_fix_tmp_permits.py::test_the_product_owners_delta_write_gets_no_permit"
+    ],
+    "why": "the architect caller test dropped: the product-owner in a feature run is approved too — the fact names one row and the caller test is what keeps it (ORCH-493 (1))"
+  },
+  {
+    "id": "ftp-architect-workflow-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if len(live) != 1:\n        return False  # no live run, or more than one: no permit (ORCH-3)\n    return live[0].get(\"workflow\", \"\") == \"feature\"\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-architect-other-workflow]",
+      "tests/hooks/test_fix_tmp_permits.py::test_the_architects_delta_write_in_another_workflow_gets_no_permit"
+    ],
+    "why": "the live-workflow test dropped: a Write of the delta file in a run of another workflow is approved — the fact names the workflow feature and no live run read, or more than one, permits nothing (ORCH-493 (4))"
+  },
+  {
+    "id": "ftp-architect-tool-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if ctx.tool != \"Write\":\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-architect-edit]"
+    ],
+    "why": "the tool test of the create fact dropped: the architect's Edit of a new file under the temporary directory is approved, where the fact names a Write and nothing wider (the gap fix-tmp-permits-C2-1 (1))"
+  },
+  {
+    "id": "ftp-architect-one-live-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if len(live) != 1:\n        return False  # no live run, or more than one: no permit (ORCH-3)\n    return live[0].get(\"workflow\", \"\") == \"feature\"\n",
+    "new": "    return any(run.get(\"workflow\", \"\") == \"feature\" for run in live)\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_architects_delta_write_with_two_live_runs_gets_no_permit"
+    ],
+    "why": "the one-live-run test widened to any(): with a feature and a discover run live at once the Write is approved, where exactly one live run is ruled (the gap fix-tmp-permits-C2-1 (2))"
+  },
+  {
+    "id": "ftp-architect-no-live-permits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if len(live) != 1:\n",
+    "new": "    if not live:\n        return True\n    if len(live) != 1:\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_architects_delta_write_with_no_live_run_gets_no_permit"
+    ],
+    "why": "no live run at all made to permit: the Write is approved while the runs store holds nothing live, where ORCH-3 rules a permit never out of an unreadable posture (the gap fix-tmp-permits-C2-1 (2))"
+  },
+  {
+    "id": "ftp-architect-unreadable-permits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        live = _runs.runs_list(project, live=True)\n    except Exception:\n        return False\n",
+    "new": "        live = _runs.runs_list(project, live=True)\n    except Exception:\n        return True\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_architects_create_fact_answers_false_when_the_runs_store_raises"
+    ],
+    "why": "a runs store that cannot be read made to permit: the fact answers True where a live run that cannot be read permits nothing (the gap fix-tmp-permits-C2-1 (2))"
+  },
+  {
+    "id": "ftp-architect-region-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not _tmp_forms(ctx) or not _in_no_project(ctx):\n        return False\n",
+    "new": "    if not _in_no_project(ctx):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-architect-in-project]"
+    ],
+    "why": "the region fact (a1) cut out of the create fact: the architect's Write at the project root is approved, where the fact takes a target of region tmp (the gap fix-tmp-permits-C2-1 (3); the rows test's silent judges let it through, write-scopes is not the pin)"
+  },
+  {
+    "id": "ftp-architect-project-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not _tmp_forms(ctx) or not _in_no_project(ctx):\n        return False\n",
+    "new": "    if not _tmp_forms(ctx):\n        return False\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_architects_create_fact_answers_false_for_a_target_in_a_second_project"
+    ],
+    "why": "the project fact (a2) cut out of the create fact: a new file of a second factory project under the temporary directory is approved, where the target lies in no project (the gap fix-tmp-permits-C2-1 (4))"
+  },
+  {
+    "id": "ftp-platform-folder-permitted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return _platform_folder_permits(form.path for form in forms)\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-in-platform-folder]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-in-platform-folder-skills]"
+    ],
+    "why": "the platform folder's exclusion dropped: a Write and a Read under the platform's own claude-<digits> folder of the temporary directory are approved again, where the ruling of 2026-12-05 (fix-tmp-permits-C1-3) gives them nothing"
+  },
+  {
+    "id": "ftp-platform-scratchpad-folded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return len(below) >= 4 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "new": "    return False\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-scratchpad]"
+    ],
+    "why": "the scratchpad exception folded into the exclusion: a Write and a Read under a scratchpad folder inside the platform's own folder answer nothing, where the ruling of 2026-12-05 (fix-tmp-permits-C1-3) keeps them answered as outside the folder; since fix-tmp-permits-r2-C1-2 the exception is the ruled shape `<project>/<session>/scratchpad/<one or more parts>`, and folding it turns the canonical scratchpad rows again"
+  },
+  {
+    "id": "ftp-platform-folder-anypart",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            parts = below_root.parts\n            if parts and (\n                _PLATFORM_FOLDER_RE.fullmatch(parts[0])\n                or (_tmp_folds(base)\n                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))\n            ):\n                if not _scratchpad_permits(parts[1:]):\n                    return False\n",
+    "new": "            parts = below_root.parts\n            for index, part in enumerate(parts):\n                if (\n                    _PLATFORM_FOLDER_RE.fullmatch(part)\n                    or (_tmp_folds(base)\n                        and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(part))\n                ) and not _scratchpad_permits(parts[index + 1:]):\n                    return False\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-work-claude]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-work-claude]"
+    ],
+    "why": "the first-part test widened to any part: a `claude-<digits>` component of a world's own tree under the temporary directory (`{tmp}/work/claude-5/n.md`) is read as the platform's folder and answers no decision, where the ruling names `<temporary directory>/claude-<digits>/` alone (fix-tmp-permits-r2-C1-2)"
+  },
+  {
+    "id": "ftp-architect-project-none-permits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    project = ctx.project\n    if project is None:\n        return False\n    try:\n        from ..state import runs as _runs\n",
+    "new": "    project = ctx.project\n    if project is None:\n        return True\n    try:\n        from ..state import runs as _runs\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_architects_create_fact_answers_false_when_the_project_is_none"
+    ],
+    "why": "the create fact's own project-less branch inverted: with the context's project stood in as None, a new file under the temporary directory is approved without any live run being read — a project-less context is no permit (fix-tmp-permits-r2-C1-1, the architect's twin of `ftp-project-none-permits`)"
+  },
+  {
+    "id": "ftp-platform-scratchpad-project-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return len(below) >= 4 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "new": "    return len(below) >= 4 and below[2] == \"scratchpad\"\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad-skills]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-scratchpad-skills]"
+    ],
+    "why": "the `<project>` part's `-` test dropped from the exception's shape: a Write and a Read under `claude-<digits>/bundled-skills/x/scratchpad/` are approved again, where the ruling of 2026-12-05 (fix-tmp-permits-r2-C1-2 (a)) reads a project's folder as the platform's spelling of a session's working directory and begins it `-`, so `bundled-skills` and every other top folder of the platform's own making stay out"
+  },
+  {
+    "id": "ftp-platform-scratchpad-last",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return len(below) >= 4 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "new": "    return len(below) >= 3 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad-last]"
+    ],
+    "why": "the never-the-last test loosened to three parts: a Write whose target is the `scratchpad` folder itself (`claude-<digits>/-p/s/scratchpad`, no part under it) is approved, where the ruled shape keeps at least one part under the `scratchpad` (fix-tmp-permits-r2-C1-2 (b))"
+  },
+  {
+    "id": "ftp-platform-scratchpad-anydepth",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return len(below) >= 4 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "new": "    return \"scratchpad\" in below\n",
+    "tests": [
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-in-platform-folder-skills-pad-deep]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-in-platform-folder-pad-last]"
+    ],
+    "why": "the exception's shape test replaced by a bare membership test: a `scratchpad` deeper than the third part below the platform's folder (under `bundled-skills/x/y/`) and a path whose last part is named `scratchpad` are approved, where the ruled shape is the place `-<project>/<session>/scratchpad/<one or more parts>` (fix-tmp-permits-r2-C1-2 (c); the round that was owed the finding of the second round, whose holder was wrongly named `ftp-platform-scratchpad-folded`)"
+  },
+  {
+    "id": "ftp-platform-slash-tmp-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    for root in (paths.tmp_root(), paths.slash_tmp()):\n",
+    "new": "    for root in (paths.tmp_root(),):\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_a_write_named_by_slash_tmp_under_the_platforms_folder_gets_no_permit",
+      "tests/hooks/test_fix_tmp_permits.py::test_a_read_named_by_slash_tmp_under_the_platforms_folder_gets_no_permit"
+    ],
+    "why": "the second spelling of the temporary directory dropped from the bases: the implementer's Write and Read under /tmp/claude-<uid>/<run>/<session>/tasks/, spelled by `paths.slash_tmp()` while the launcher's TMPDIR is the world's own, are approved again, where the folder is read against the two resolved spellings (fix-tmp-permits-r2-C1-2 (d))"
+  },
+  {
+    "id": "ftp-platform-folder-case-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            if parts and (\n                _PLATFORM_FOLDER_RE.fullmatch(parts[0])\n                or (_tmp_folds(base)\n                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))\n            ):\n",
+    "new": "            if parts and _PLATFORM_FOLDER_RE.fullmatch(parts[0]):\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_folded_match_of_the_platforms_folder_is_held"
+    ],
+    "why": "the folded match dropped: with the file system folding case at the spelling, a form under `CLAUDE-1234/-p/s/tasks/` escapes the platform folder's exclusion and takes the scratch and tmp-read permits, where the folder's name is matched as the file system reads it (fix-tmp-permits-r2-C2-3; the stand-in cell holds the guard on the case-sensitive worker, the skipped launcher case on the hosted macOS leg)"
+  },
+  {
+    "id": "ftp-platform-scratchpad-third-moved",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return len(below) >= 4 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "new": "    return len(below) >= 4 and below[0].startswith(\"-\") and \"scratchpad\" in below[1:-1]\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_exception_meets_its_oracle_over_a_walk_of_forms",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad-fourth]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad-second]"
+    ],
+    "why": "the third-part test loosened to a membership test: a `scratchpad` at the second or the fourth part below the platform's folder is approved, where the ruled shape keeps it the third part (`-<project>/<session>/scratchpad/`, fix-tmp-permits-r3-C1-1; the walk of test_the_exception_meets_its_oracle_over_a_walk_of_forms and the rows edit-tmp-scratchpad-fourth and edit-tmp-scratchpad-second hold the position)"
+  },
+  {
+    "id": "ftp-platform-scratchpad-refused-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return len(below) >= 4 and below[0].startswith(\"-\") and below[2] == \"scratchpad\"\n",
+    "new": "    return len(below) >= 4 and below[0] != \"bundled-skills\" and below[2] == \"scratchpad\"\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_exception_meets_its_oracle_over_a_walk_of_forms",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad-tasks-first]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-tmp-scratchpad-old-spelling]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-scratchpad-tasks-first]",
+      "tests/hooks/test_auto_allow_rows.py::test_row[read-tmp-scratchpad-old-spelling]"
+    ],
+    "why": "the `-` test of the exception's `<project>` part narrowed to the one name `bundled-skills`: the forms `tasks/x/scratchpad/` and the exception's old spelling `proj-x/sess-y/scratchpad/` are approved again, where the platform spells a project's folder by the session's working directory and begins it `-` (fix-tmp-permits-r3-C1-1; the walk of test_the_exception_meets_its_oracle_over_a_walk_of_forms and the rows it names hold the test)"
+  },
+  {
+    "id": "ftp-platform-folder-fold-always",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "                or (_tmp_folds(base)\n                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))\n",
+    "new": "                or _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0])\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_exact_match_of_the_platforms_folder_keeps_its_answer"
+    ],
+    "why": "the folded match applied on every file system, the measuring predicate turned to True: `CLAUDE-1234` is the platform's own folder where the file system reads case too, and the exact spelling's answer changes, where the exact match alone stands unless the file system folds at the spelling (fix-tmp-permits-r2-C2-3)"
+  },
+  {
+    "id": "ftp-tmp-folds-base-parent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    respelt = component.parent / component.name.swapcase()\n",
+    "new": "    respelt = path.parent / component.name.swapcase()\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part[t-beside-uncased-123]"
+    ],
+    "why": "the respelling made under the base's own parent again: with the temporary directory at `<tmp>/T/123` and the fold's link `t -> T` beside it, the predicate looks for `<tmp>/T/t` and answers False where the file system folds, so the folded match never runs and the permit lands wider than ruled (fix-tmp-permits-r3-C2-2; the case t-beside-uncased-123 of test_tmp_folds_measures_the_nearest_cased_part)"
+  },
+  {
+    "id": "ftp-tmp-folds-samefile-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        same = os.path.samefile(component, respelt)\n",
+    "new": "        same = True\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part[t-separate]",
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part[t-dangling]"
+    ],
+    "why": "the identity read dropped, the respelling's mere existence left to answer: a sibling folder spelled with the case swapped, and a link whose target is gone, each count as the same file, and the folded match runs where no fold can be measured or the measurement has nothing behind it — the permit lands wider than ruled (fix-tmp-permits-r3-C2-2; the cases t-separate and t-dangling of test_tmp_folds_measures_the_nearest_cased_part)"
+  },
+  {
+    "id": "ftp-tmp-folds-uncased-folds",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if index is None:\n        return False\n",
+    "new": "    if index is None:\n        return True\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part[no-cased-part]"
+    ],
+    "why": "a base with no cased part anywhere answers True: nothing can be measured at it, yet the folded match of the folder's name runs at every spelling and `CLAUDE-1234` becomes the platform's folder where the exact match alone stands (fix-tmp-permits-r3-C2-2; the case no-cased-part of test_tmp_folds_measures_the_nearest_cased_part)"
+  },
+  {
+    "id": "ftp-tmp-folds-notfound-folds",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    except FileNotFoundError:\n        return False\n",
+    "new": "    except FileNotFoundError:\n        return True\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part[t-dangling]"
+    ],
+    "why": "the fault of absence answered True: a respelling that stands only as a link to a gone target counts as the same file, where absence answers the narrow side and any other fault raises — the permit lands wider than ruled (fix-tmp-permits-r3-C2-2; the case t-dangling of test_tmp_folds_measures_the_nearest_cased_part)"
+  },
+  {
+    "id": "ftp-platform-folder-prefix",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            if parts and (\n                _PLATFORM_FOLDER_RE.fullmatch(parts[0])\n                or (_tmp_folds(base)\n                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))\n            ):\n",
+    "new": "            if parts and (\n                _PLATFORM_FOLDER_RE.match(parts[0])\n                or (_tmp_folds(base)\n                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))\n            ):\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_platform_folders_name_meets_its_oracle_over_a_walk_of_names"
+    ],
+    "why": "the exact match of the platform folder's name loosened to a prefix match: a scratch file under a near name — `claude-12a`, `claude-1234x` — reads of the platform's own folder and loses the scratch and tmp-read permits (the probe's form E04 turns from allow to none), where a form is excluded only when the name fullmatches `claude-<digits>` (fix-tmp-permits-r3-C2-3; the walk of test_the_platform_folders_name_meets_its_oracle_over_a_walk_of_names holds the class)"
+  },
+  {
+    "id": "ftp-tmp-folds-fault-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    except FileNotFoundError:\n        return False\n    return same\n",
+    "new": "    except OSError:\n        return False\n    return same\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part[t-loop]"
+    ],
+    "why": "a fault of the samefile read other than absence answered False, as absence is: the self-link standing at the respelling's name (ELOOP) is no measurement, and the folded match is skipped where nothing was measured — a fault of the samefile read other than absence raises, and the rule's entry answers no permit for a fact that raises (fix-tmp-permits-r4-C1-1; the case t-loop of test_tmp_folds_measures_the_nearest_cased_part)"
+  },
+  {
+    "id": "ftp-platform-folder-folded-prefix",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "                    and _PLATFORM_FOLDER_FOLDED_RE.fullmatch(parts[0]))\n",
+    "new": "                    and _PLATFORM_FOLDER_FOLDED_RE.match(parts[0]))\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_the_platform_folders_name_meets_its_oracle_where_the_base_folds"
+    ],
+    "why": "the folded spelling of the platform folder's name loosened to a prefix match: where the base folds, a near name — `claude-12a`, `claude-1234x` — reads of the platform's own folder and loses the permit, where a form is excluded only when the name fullmatches `claude-<digits>` ignoring case (fix-tmp-permits-r4-C1-2; the walk of test_the_platform_folders_name_meets_its_oracle_where_the_base_folds holds the class)"
+  }
+]

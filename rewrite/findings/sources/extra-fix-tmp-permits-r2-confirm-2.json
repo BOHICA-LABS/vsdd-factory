@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-tmp-permits-r2-C2-1",
+    "origin": "fix-tmp-permits-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md (the clause on the platform's own folder, about line 130)",
+    "problem": "The fix of fix-tmp-permits-r2-C1-2 made this clause stale. It says the folder gets no permit 'unless the target lies under a `scratchpad` folder inside it'. Since b9b1aa9 the code permits only the shape <project>/<session>/scratchpad/<one or more parts> (_scratchpad_permits: len(below) >= 4 and below[2] == 'scratchpad'). So /tmp/claude-1000/scratchpad/x.md, /tmp/claude-1000/a/scratchpad/x.md and /tmp/claude-1000/bundled-skills/x/y/scratchpad/SKILL.md are each 'under a scratchpad folder inside it', and the code gives each no decision (the last is the row edit-tmp-in-platform-folder-skills-pad-deep, expect none). The page measures 14913 bytes, 231 more than at a6160e9b.",
+    "proposed_resolution": "Name the shape in the clause: '... unless the target lies under `<project>/<session>/scratchpad/` inside it (the ruling of 2026-12-05)'. This adds about 30 bytes and stays within the ruling's 300; report the size. If fix-tmp-permits-r2-C1-2 (a) adds a test of the <project> part, say that too in the same clause. spec_lint stays at 0 problems.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-r2-C2-2",
+    "origin": "fix-tmp-permits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/auto-allow.toml (the head comment, the {tmp} placeholder line, line 22)",
+    "problem": "The fix made this line stale; it is the class of fix-tmp-permits-C2-3 and r2-C1-3 (the head names what the rows runner does). Since b9b1aa9, _run_row in test_auto_allow_rows.py sets tempfile.tempdir and TMPDIR to {tmp} for every row whose text holds {tmp}. For those rows {tmp} is the hook's temporary directory itself, and {tmp}/claude-<digits>/ is the platform's own folder. The head still reads '{tmp} a scratch folder under the temporary directory, in no project'. A row author who reads it cannot tell why {tmp}/claude-1234/... means the platform's folder while {tmp}/work/claude-5/... does not.",
+    "proposed_resolution": "Change the line to: '{tmp} the temporary directory the hook sees, in no project: a row whose text holds {tmp} runs with TMPDIR (and tempfile.tempdir) at it, so {tmp}/claude-<digits>/ is the platform's own folder'. No row changes; test_auto_allow_rows.py and tools/check.py static stay green.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-r2-C2-3",
+    "origin": "fix-tmp-permits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_platform_folder_permits, _PLATFORM_FOLDER_RE)",
+    "problem": "This round's second pass did not cause it: the case-sensitive match dates from the first pass's fix of fix-tmp-permits-C1-3. The platform's folder is matched case-sensitively, with _PLATFORM_FOLDER_RE.fullmatch(parts[0]) on a form that os.path.realpath keeps in its typed case. On a filesystem that folds case (the macOS default), /tmp/CLAUDE-501/bundled-skills/... and /tmp/Claude-501/<p>/<s>/tasks/x.md name the platform's own folder, are not matched, and answer as outside it: the scratch row and tmp-read permit them. paths.py already has the helpers for this class (_folds, _folded; WR-walls-write-7 for .factory). This cannot be measured on this Linux worker, whose disk is case-sensitive; it belongs to the hosted macOS leg. It is not on the path of ordinary use: it needs a chosen spelling.",
+    "proposed_resolution": "In _platform_folder_permits, when paths._folds(base) is true, match the first part case-insensitively: re.fullmatch(r'claude-\\d+', part, re.IGNORECASE), or paths._folded(part) against the folded pattern. Keep the exact match where the filesystem does not fold. Add a case that runs only where the temporary directory folds case (skipped elsewhere, with the reason): a Write of <tmp>/CLAUDE-<uid>/<uuid>/<uuid>/tasks/x.md gets no decision. Add a break row that drops the folded match and names that case.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

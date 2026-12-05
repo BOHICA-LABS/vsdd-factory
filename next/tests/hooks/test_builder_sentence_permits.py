@@ -17,15 +17,20 @@ at ``extended``:
 3. `python -c "print(1)"`, `python3 -I -c ...`, `uv run python -c ...`, and
    `cd <worktree> && python -m pytest -q` where the configured command is
    another: no permit, each, from the same three standpoints;
-4. the Write of a file under the temporary directory: no block — no rule of
-   the plugin answers a Write under the temporary directory, so the
-   platform's own permission decides (the unmeasured leg of
-   platform-proven-7 item 85, measured through the real launcher);
-5. the Read of that file by the same caller and `cat` of it: no rule answers
-   — no block (the walls stay silent under the temporary directory), and no
-   permit for the `cat`: no rule of the plugin answers a Read or a `cat`
-   under the temporary directory either, so the platform's own permission
-   decides, on the unmeasured leg of item 85;
+4. the Write of a file under the temporary directory: no block — write-scopes
+   stays silent under the temporary directory — and, since the ruling of
+   2026-12-04 (ORCH-468), the auto-allow row `edit` answers `allow` for it
+   where write-scopes and gate-guard judge, at `core` and at `extended`, for
+   both callers; before the row, through the real launcher, the same Write
+   got exit 0 and no decision (the unmeasured leg of platform-proven-7
+   item 85, measured through the real launcher);
+5. the Read of that file by the same caller: no block — the walls stay
+   silent — and, since the ruling (ORCH-468, 2026-12-04), the auto-allow row
+   `tmp-read` answers `allow` where read-walls and secrets judge; before it,
+   no rule of the plugin answered such a Read. The `cat` of it still gets no
+   permit: no rule of the plugin answers a `cat` under the temporary
+   directory, so the platform's own permission decides, on the unmeasured
+   leg of item 85;
 6. the Write of `scratch.py` at the worktree's root: write-scopes refuses it
    (`unclassified`), and its remedy says where a scratch file goes — under
    the temporary directory.
@@ -74,6 +79,7 @@ ONE_LINERS = (
     ("python-c", "python -c \"print(1)\""),
     ("python3-I-c", "python3 -I -c \"print(1)\""),
     ("uv-run-python-c", "uv run python -c \"print(1)\""),
+    ("node-e", "node -e \"console.log(1)\""),
     ("alien-pytest", "cd '{wt}' && python -m pytest -q"),
 )
 
@@ -96,11 +102,19 @@ MKDIR_FORMS = (
     ("own-cd", "mkdir -p src/pkg", "cd"),
 )
 
-#: Cell 3's spellings: every one-liner from every standpoint.
+#: Cell 3's spellings: every one-liner from every standpoint. A template
+#: that carries its own `cd` (the alien pytest form) is crossed with the
+#: `root` and `worktree` standpoints alone: its own `cd` IS the third
+#: standpoint, and crossing it again plays the same call from the same
+#: directory twice (fix-builder-sentence-C2-1).
 ONE_LINER_FORMS = tuple(
     (f"{label}-from-{standpoint}", template, standpoint)
     for label, template in ONE_LINERS
-    for standpoint in STANDPOINTS
+    for standpoint in (
+        ("root", "worktree")
+        if template.lstrip().startswith("cd ")
+        else STANDPOINTS
+    )
 )
 
 #: Cell 5's `cat` spellings, one per standpoint (the scratch path absolute
@@ -211,13 +225,48 @@ def _bash(root, command, caller, cwd, judging=("merge-guard",)):
             specific.get("permissionDecisionReason", ""))
 
 
-def _no_permit(world, scope, caller, command, cwd=None,
-               judging=("merge-guard",)):
-    """The cell's answer: no rule answers — the ordinary prompt decides."""
+#: The judging the ruling's write cell asks (ORCH-468): as in an install,
+#: write-scopes and gate-guard judge beside merge-guard.
+EDIT_JUDGING = ("merge-guard", "write-scopes", "gate-guard")
+
+#: The judging the ruling's read cell asks: read-walls and secrets beside
+#: merge-guard.
+READ_JUDGING = ("merge-guard", "read-walls", "secrets")
+
+
+def _row(world, tool, tool_input, caller, scope, judging, entries):
+    """One PreToolUse call through the real hook runner, the auto-allow row
+    fired beside the entries named, with the given judging: the decision as
+    ``(decision, reason)`` or ``None`` (ORCH-468)."""
     _tmp, built = world
     root, _worktree, _printed = built[scope]
-    decision = _bash(root, command, caller, cwd or root, judging)
-    assert decision is None, (command, decision)
+    payload = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": tool,
+        "session_id": "mcs-1",
+        "cwd": str(root),
+        "permission_mode": "default",
+        "agent_type": caller,
+        "agent_id": "mcs-1",
+        "tool_input": tool_input,
+    }
+    env = {
+        "VSDD_FACTORY_ROOT": str(root),
+        "VSDD_EVENTS_DIR": str(root / ".factory" / "events"),
+        "HOME": str(Path(root).parent),
+        "AA_JUDGING": json.dumps(list(judging)),
+        "AA_JUDGE": "{}",
+    }
+    code, out, err = helpers.run_hook(payload, "gate", entries=list(entries),
+                                      env=env)
+    assert code in (0, 10), (out, err)
+    decision = None
+    if out.strip():
+        parsed = json.loads(out)
+        specific = parsed.get("hookSpecificOutput", {})
+        decision = (specific.get("permissionDecision"),
+                    specific.get("permissionDecisionReason", ""))
+    return decision
 
 
 def _permit(world, scope, caller, command):
@@ -306,15 +355,22 @@ def test_an_interpreter_one_liner_gets_no_permit(world, scope, caller, standpoin
 @pytest.mark.parametrize("scope", SCOPES)
 def test_a_write_under_the_temporary_directory_is_not_blocked(world, scope,
                                                               caller):
-    """The Write of a file under the temporary directory: no block — no rule
-    of the plugin answers a Write under the temporary directory, so the
-    platform's own permission decides (the unmeasured leg of
-    platform-proven-7 item 85)."""
+    """The Write of a file under the temporary directory: no block —
+    write-scopes stays silent under the temporary directory — and the
+    auto-allow row `edit` answers `allow`, where write-scopes and gate-guard
+    judge, at `core` and at `extended`, for both callers (ORCH-468, ruled
+    2026-12-04; before the row, through the real launcher, the same Write
+    got exit 0 and no decision — the unmeasured leg of platform-proven-7
+    item 85)."""
     _tmp = world[0]
     scratch = _tmp / "scratch-area" / "note.md"
     scratch.parent.mkdir(parents=True, exist_ok=True)
-    _no_block(world, "Write", {"file_path": str(scratch), "content": "hi\n"},
-              caller, scope)
+    tool_input = {"file_path": str(scratch), "content": "hi\n"}
+    _no_block(world, "Write", dict(tool_input), caller, scope)
+    decision = _row(world, "Write", dict(tool_input), caller, scope,
+                    EDIT_JUDGING, entries=[WRITE_ROW, ROW])
+    assert decision is not None and decision[0] == "allow", decision
+    assert f"auto-allow ({scope}): edit" in decision[1], decision
 
 
 # --- cell 5: reading the scratch file back ------------------------------------
@@ -324,14 +380,18 @@ def test_a_write_under_the_temporary_directory_is_not_blocked(world, scope,
 @pytest.mark.parametrize("scope", SCOPES)
 def test_the_read_back_of_a_scratch_file_is_not_blocked(world, scope, caller):
     """The Read of a file under the temporary directory by the same caller:
-    the walls stay silent — no block, and no refusal (measured 2026-12-04).
-    Cause: no rule of the plugin answers a Read under the temporary
-    directory, so the platform's own permission decides, on the unmeasured
-    leg of platform-proven-7 item 85."""
+    the walls stay silent — no block, and no refusal (measured 2026-12-04) —
+    and the auto-allow row `tmp-read` answers `allow`, where read-walls and
+    secrets judge (ORCH-468, ruled 2026-12-04; before it no rule of the
+    plugin answered such a Read, on the unmeasured leg of item 85)."""
     scratch = world[0] / "scratch-area" / "note.md"
     _root, _worktree, code, _decision, err = _fire(
         world, [READ_ROW], "Read", {"file_path": str(scratch)}, caller, scope)
     assert code == 0, err
+    decision = _row(world, "Read", {"file_path": str(scratch)}, caller, scope,
+                    READ_JUDGING, entries=[READ_ROW, ROW])
+    assert decision is not None and decision[0] == "allow", decision
+    assert f"auto-allow ({scope}): tmp-read" in decision[1], decision
 
 
 @pytest.mark.parametrize("caller", CALLERS)

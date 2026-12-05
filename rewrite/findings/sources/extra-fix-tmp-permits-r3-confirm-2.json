@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-tmp-permits-r3-C2-1",
+    "origin": "fix-tmp-permits-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_tmp_permits.py",
+    "problem": "Caused by the fix of fix-tmp-permits-r2-C2-3. Not on the path of ordinary use. The two new stand-in cells pass only where the file system reads case. They fail where it folds case, as on the hosted macOS leg, the leg the fix's own skip reason sends the launcher cell to. (1) test_the_folded_match_of_the_platforms_folder_is_held makes <w>/T and then calls (fold / 't').symlink_to(fold / 'T'). Where case folds, the name t already is T, so the call raises FileExistsError (errno 17). Reproduced here by making the same call while a t already stands. (2) test_the_exact_match_of_the_platforms_folder_keeps_its_answer builds the world without the link and asserts that _platform_folder_permits([<w>/T/CLAUDE-1234/-p/s/tasks/x.md]) is True. Where case folds, _tmp_folds(<w>/T) finds <w>/t, which is T itself, and answers True. The folded match then applies and the function answers False. Measured here in the same world with the link t -> T in place: _tmp_folds is True and permits is False, which is exactly what the folded cell asserts and passes on.",
+    "proposed_resolution": "In each cell, right after (fold / 'T').mkdir(), read folds = os.path.lexists(fold / 't'). (1) The folded cell makes the link only when folds is False: where case folds, the file system is its own stand-in. It asserts False in both cases. (2) The exact cell calls pytest.skip when folds is True, with the reason that the world's file system folds case and the exact match alone is held where case is read. The break rows ftp-platform-folder-case-kept and ftp-platform-folder-fold-always stay held on this worker: run the table whole. The hosted macOS run of tests/hooks/test_fix_tmp_permits.py is the measure.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-r3-C2-2",
+    "origin": "fix-tmp-permits-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Caused by the fix of fix-tmp-permits-r2-C2-3. Not on the path of ordinary use: the default spellings /tmp, /private/tmp and .../T all end in a cased part. _tmp_folds does not measure what its docstring and the ruled resolution say ('respelled with its case swapped, under the same parent'), and no test holds its guards. (1) It respells the last cased part under path.parent, the base's own parent. That is the part's own parent only when the part is the base's last. For a base whose last part has no cased letter, it builds a path inside the base and answers False even where the file system folds, so the permit lands wider than ruled. Measured in one stand-in world W (W/T/123 and the link W/t -> T). With TMPDIR=W/T: _tmp_folds is True and _platform_folder_permits([W/T/CLAUDE-1234/-p/s/tasks/x.md]) is False. With TMPDIR=W/T/123: _tmp_folds(W/T/123) is False, because it looks for W/T/t, and _platform_folder_permits([W/T/123/CLAUDE-1234/-p/s/tasks/x.md]) is True. (2) No test holds four of its guards. Each break below, made in a clone of the mark a1eebc87 and run over the two unit files whole, answered 269 passed, 2 skipped: 'same = os.path.samefile(path, respelt)' to 'same = True' (a sibling of the other case that is another file counts as folding); 'if cased is None: return False' to 'return True'; 'except FileNotFoundError: return False' to 'return True'; and 'device = ...' to 'device = True'. (3) The st_dev comparison is dead code: it compares respelt with path after samefile(path, respelt), which already compares st_dev and st_ino.",
+    "proposed_resolution": "In _tmp_folds: let index be the last i with parts[i] != parts[i].swapcase(); component = Path(*path.parts[:index + 1]); respelt = component.parent / component.name.swapcase(). Answer lexists(respelt) and samefile(component, respelt). Drop the st_dev line, since samefile already holds it, and say so in the docstring. In next/tests/hooks/test_fix_tmp_permits.py, add one parametrized cell over stand-in worlds under the world's own temporary folder. Each case is skipped where the world's file system folds (lexists of the other case after mkdir). The cases: W/T with the link t -> T gives True; W/T/123 with the same link gives True; W/T with a separate folder W/t gives False; W/T with a dangling link W/t -> W/missing gives False; and _tmp_folds(Path('/')) gives False. Append break rows that name that cell: ftp-tmp-folds-base-parent (component.parent back to path.parent), ftp-tmp-folds-samefile-dropped, ftp-tmp-folds-uncased-folds and ftp-tmp-folds-notfound-folds. Run the table whole: every row held.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-r3-C2-3",
+    "origin": "fix-tmp-permits-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Not caused by this fix: the exact match has stood since the unit's earlier rounds. Found by the guard breaks the round's notes ask for. Not on the path of ordinary use. No test holds the exact match of the platform folder's name. In a clone of the mark a1eebc87, breaking _PLATFORM_FOLDER_RE.fullmatch(parts[0]) to _PLATFORM_FOLDER_RE.match(parts[0]) answers 269 passed, 2 skipped over tests/hooks/test_fix_tmp_permits.py and tests/hooks/test_auto_allow_rows.py. Under the break, a scratch file under a near name such as <tmp>/claude-12a/p/s/tasks/x.md or <tmp>/claude-1234x/... loses the scratch and tmp-read permits: the probe's form E04 turns from allow to none. The walk of test_the_exception_meets_its_oracle_over_a_walk_of_forms varies only the parts below claude-1234, never the folder's name.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_tmp_permits.py, extend the walk, or add a sibling walk, so that it also varies the folder's name: claude-1234 (the folder), claude-12a, claude-1234x, claude- and xclaude-1234, plus CLAUDE-1234 at a base where _tmp_folds answers False. The oracle: a form is excluded only when the name fullmatches claude-<digits>, or the folded form of it where the base folds. Append the break row ftp-platform-folder-prefix (fullmatch to match in the exact match) naming that walk, and run the table whole.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-r3-C2-4",
+    "origin": "fix-tmp-permits-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_tmp_permits_breaks.json",
+    "problem": "Caused by this fix. Six rows of the break table that no entry names were reformatted: their one-line \"tests\": [\"...\"] arrays now span three lines. The rows are ftp-device-let-in, ftp-literal-alone, ftp-read-row-without-read-walls, ftp-read-row-without-secrets, ftp-scratch-plugin-agent-dropped and ftp-project-none-permits. Parsed as JSON, the six rows are unchanged (measured against 53431c4f). The round's notes, however, allow only appends to the table and forbid reformatting anything else.",
+    "proposed_resolution": "Put those six arrays back in their one-line form as at 53431c4f (git show 53431c4f:next/tests/hooks/fix_tmp_permits_breaks.json). Keep the appended rows and the new old/new spellings of ftp-platform-folder-anypart and ftp-platform-folder-case-kept.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

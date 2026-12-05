@@ -118,7 +118,17 @@ What decision D4 lists, made to work unattended.
 
 - Edits inside story and spike worktrees and the state directory by a plugin agent, with `Edit` or
   `Write`: the target and the resolved file both lie in a story or spike worktree of the project or
-  under `<root>/.factory`, with `write-scopes` and `gate-guard` judging.
+  under `<root>/.factory`, with `write-scopes` and `gate-guard` judging. A builder's scratch file
+  is approved too: an `Edit` or `Write` whose target lies under the temporary directory, in no
+  project, by a plugin agent whose row grants `git-commit`, with `write-scopes` and `gate-guard`
+  judging, and a `Read` of such a file with `read-walls` and `secrets` judging; a shell command on
+  it still asks. The architect's change analysis is approved too: a `Write` that creates a file
+  under the temporary directory, in no project, by the row `vsdd-factory:architect`, while the
+  project's one live run is of the workflow `feature`, with `write-scopes` and `gate-guard`
+  judging — an `Edit`, a `Write` over an existing file, another agent's row, another workflow, and
+  a live run that cannot be read or of which more than one is live, get nothing. The platform's
+  own folder of the temporary directory (`claude-<digits>/`) gets no permit of the scratch file
+  or of the change analysis unless the target lies under `-<project>/<session>/scratchpad/`.
 - The project's configured commands (`P3SEAM-09`): the `build` and `test` keys of `[commands]` and
   of each `[[component]]`. A string that reads as one call with no dup matches a call with the same
   program whose raw words begin with the string's, when the call's effective directory is the

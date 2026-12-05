@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-tmp-permits-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The body and docstring of _tmp_folds rewritten to the confirmer's proposal, word for word: index is the last i whose part differs from its swapcase; component = Path(*path.parts[:index+1]); the respelling is made under that part's own parent (component.parent), no longer under the base's own parent; the answer is lexists(respelt) and samefile(component, respelt); the dead st_dev line is dropped (samefile already holds the device equality), said in the docstring. The docstring now says what the predicate measures and what it does not: the nearest part of the base that has a cased letter, under that part's own parent; a base with no cased part anywhere answers False (nothing can be measured); a mount point between that cased part and the base is not seen; any fault other than absence still raises. One parametrized cell, test_tmp_folds_measures_the_nearest_cased_part, added over five stand-in worlds under the world's own temporary folder (t-beside-t True, t-beside-uncased-123 True, t-separate False, t-dangling False, no-cased-part Path('/') False), each case reading the world it is given (lexists of the other case after the mkdir) and skipping where the fold swallows the stand-in. Four break rows appended: ftp-tmp-folds-base-parent, ftp-tmp-folds-samefile-dropped, ftp-tmp-folds-uncased-folds, ftp-tmp-folds-notfound-folds, each naming its failing cell; the unit's table ran 36 of 36 held. The bound held through the two probes: the first, played on the tree as found and again after the work, 0 answers differ both times; the second, exactly the eight answers of the form O23, each from allow to no decision, and no other. No other line of auto_allow.py changed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_tmp_folds body and docstring); next/tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_measures_the_nearest_cased_part; next/tests/hooks/fix_tmp_permits_breaks.json (four appended rows)"
+  },
+  {
+    "id": "fix-tmp-permits-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Both stand-in cells now read the world they are given: right after (fold / 'T').mkdir() each reads folds = os.path.lexists(fold / 't'). In test_the_folded_match_of_the_platforms_folder_is_held the link is made only when folds is False (where case folds the file system is its own stand-in) and False is asserted in both cases. In test_the_exact_match_of_the_platforms_folder_keeps_its_answer the cell calls pytest.skip when folds is True, with the reason that the world's file system folds case and the exact match alone is held where case is read. Both stay held on this worker (they ran green three times: alone, with TMPDIR at a symlink, and with TMPDIR at a folder T with a sibling link t), and the hosted macOS leg runs them without a FileExistsError or a false assertion.",
+    "where": "next/tests/hooks/test_fix_tmp_permits.py::test_the_folded_match_of_the_platforms_folder_is_held, ::test_the_exact_match_of_the_platforms_folder_keeps_its_answer"
+  },
+  {
+    "id": "fix-tmp-permits-r3-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "A sibling walk added, test_the_platform_folders_name_meets_its_oracle_over_a_walk_of_names, which varies the platform folder's NAME under each base spelling of the temporary directory: claude-1234, the near names claude-12a, claude-1234x, claude-, xclaude-1234, and the folded spelling CLAUDE-1234, over a below-form of no scratchpad shape (p/s/tasks/x.md) so the exclusion alone decides. The oracle is written from the page's clause: a form is excluded only when the name fullmatches claude-<digits>, or the folded form of it where the base folds (_tmp_folds). The walk decides only — no folder, file or link is made at either spelling — and holds by name that it is not empty (12 cases, some excluded, some not). Break row ftp-platform-folder-prefix appended (fullmatch to match in the exact match), naming that walk; the table ran 36 of 36 held, and the row's break turns the walk red while the older cells (which never vary the folder's name) stay green.",
+    "where": "next/tests/hooks/test_fix_tmp_permits.py::test_the_platform_folders_name_meets_its_oracle_over_a_walk_of_names; next/tests/hooks/fix_tmp_permits_breaks.json (appended row ftp-platform-folder-prefix)"
+  },
+  {
+    "id": "fix-tmp-permits-r3-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "The six reformatted rows of next/tests/hooks/fix_tmp_permits_breaks.json were put back in their one-line \"tests\" form as at 53431c4f: ftp-device-let-in, ftp-literal-alone, ftp-read-row-without-read-walls, ftp-read-row-without-secrets, ftp-scratch-plugin-agent-dropped and ftp-project-none-permits. The appended rows and the new old/new spellings of ftp-platform-folder-anypart and ftp-platform-folder-case-kept stand. git diff against since (1ad53000) on the table shows exactly the six arrays restored and the five appended rows, nothing else; the table parses as JSON with 36 rows.",
+    "where": "next/tests/hooks/fix_tmp_permits_breaks.json"
+  }
+]

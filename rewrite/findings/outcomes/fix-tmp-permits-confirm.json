@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-493",
+    "outcome": "not-fixed",
+    "what_was_done": "The notes' head of 00:34 on 2026-12-05 gave this round the architect's change-analysis Write as one more act of ORCH-468's class: a Write that CREATES a file under the temporary directory (region tmp, in no factory project) by vsdd-factory:architect while the live run is of the workflow feature. The mark ba66807d (00:50) does not hold it. `_scratch_file` still requires a row that grants the family git-commit, and the architect's row is tool_only and grants no command family. The fixer's account does not mention the clause. Measured by the confirmer through the real hook launcher (the mark's py/launch.sh, the real registry, no allowed tools, sh): the architect's Write of /tmp/ftp-delta-new.json at core and at extended answered exit 0 with no decision. The closing `vsdd feature route --run r-20261205-0600-8d --delta-file /tmp/ftp-delta-new.json` by the architect answered allow (gate-guard's caller marker), and the read walls did not refuse the /tmp argument. The product-owner's Write answered no decision, and its route call was blocked (gate-guard/not_granted). There are no case rows, rows-test ids, break rows or page clause for the act. The second pass takes it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_edit, _scratch_file)"
+  }
+]

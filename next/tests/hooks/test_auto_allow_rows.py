@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -208,6 +209,7 @@ def _payload(row: dict, paths: dict) -> dict:
         "Skill": "PreToolUse/auto-allow-skill.json",
     }[tool]
     payload = helpers.payload(name)
+    payload["tool_name"] = tool  # the Write rows share the Edit template
     if row["caller"]:
         payload["agent_type"] = row["caller"]
         payload["agent_id"] = "aa-" + row["id"]
@@ -319,6 +321,7 @@ def _paths(root, worktree, plugin_root, other):
         "{wt}": str(worktree),
         "{plugin}": str(plugin_root),
         "{other}": str(other),
+        "{tmp}": str(root.parent.parent / "scratch"),
     }
 
 
@@ -329,6 +332,19 @@ def _needs_port(row: dict) -> bool:
     return "{port}" in json.dumps(row)
 
 
+def _stand_live_run(root, workflow):
+    """The runs of ``root`` reset to exactly one live run, of ``workflow``,
+    by the real runs store (ORCH-493: the rows' world holds a live feature
+    run, for the architect's create fact; a row whose fact must read
+    another workflow stands it by naming ``live``)."""
+    import shutil
+
+    from vsdd.state import runs as runs_state
+
+    shutil.rmtree(root / ".factory" / "local" / "runs", ignore_errors=True)
+    return runs_state.run_open(root, workflow=workflow, cycle="C-1", session="aa-rows")
+
+
 @pytest.fixture()
 def world(tmp_path, monkeypatch):
     plugin_root = tmp_path / "standin-plugin"
@@ -336,6 +352,7 @@ def world(tmp_path, monkeypatch):
     root, worktree = make_case_project(tmp_path, "core")
     other = _second_project(tmp_path)
     (root / ".worktrees" / "_integration").mkdir(parents=True, exist_ok=True)
+    _stand_live_run(root, "feature")
     yield tmp_path, plugin_root, root, worktree, other, monkeypatch
 
 
@@ -361,6 +378,14 @@ def _run_row(world, row, scope=None, port=None):
     )
     paths = _paths(root, worktree, plugin_root, other)
     paths["{port}"] = str(port or 28100)
+    live = row.get("live")
+    if live is not None:
+        _stand_live_run(root, live)
+    exists = row.get("exists")
+    if exists:
+        target = Path(_replace(exists, paths))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("{}\n", encoding="utf-8")
     payload = _payload(row, paths)
     entries, env = _entries(row, monkeypatch, plugin_root)
     environment = {
@@ -370,7 +395,21 @@ def _run_row(world, row, scope=None, port=None):
         "AA_JUDGING": env["AA_JUDGING"],
         "AA_JUDGE": env["AA_JUDGE"],
     }
-    code, out, err = helpers.run_hook(payload, "gate", entries=entries, env=environment)
+    # For the rows whose call holds {tmp}: that folder is the temporary
+    # directory the hook sees, so a `claude-<digits>` part under it is the
+    # platform's own folder at its ruled place — the first part below the
+    # temporary directory's spelling (fix-tmp-permits-r2-C1-2). The hook
+    # runs in this process: tempfile's own global is what paths.tmp_root
+    # reads, the environment word is kept beside it for the record.
+    saved_tempdir = tempfile.tempdir
+    if "{tmp}" in json.dumps(row):
+        environment["TMPDIR"] = paths["{tmp}"]
+        tempfile.tempdir = paths["{tmp}"]
+    try:
+        code, out, err = helpers.run_hook(
+            payload, "gate", entries=entries, env=environment)
+    finally:
+        tempfile.tempdir = saved_tempdir
     return code, out, err
 
 
@@ -468,6 +507,28 @@ def test_closed():
         "filter-grep", "test-spaced", "commit", "commit-message", "git-status",
         "git-diff", "git-log", "edit", "edit-write", "edit-po", "workflow",
         "lint", "read-only", "ro-cat", "ro-ls", "ro-rg", "ro-find",
+        "edit-tmp", "edit-tmp-edit", "read-tmp", "edit-tmp-other-project",
+        "edit-tmp-at-off", "edit-tmp-reviewer", "edit-tmp-main",
+        "edit-tmp-no-write-scopes", "edit-tmp-blocked", "read-tmp-at-off",
+        "read-tmp-no-read-walls", "read-tmp-other-project", "read-tmp-reviewer",
+        "edit-tmp-architect-feature", "edit-tmp-architect-other-workflow",
+        "edit-tmp-architect-existing", "edit-tmp-po-feature",
+        "read-tmp-no-secrets", "read-tmp-main",
+        "edit-tmp-architect-edit", "edit-tmp-architect-in-project",
+        "edit-tmp-in-platform-folder", "edit-tmp-in-platform-folder-skills",
+        "edit-tmp-architect-in-platform-folder",
+        "edit-tmp-architect-in-platform-folder-skills",
+        "read-tmp-in-platform-folder", "read-tmp-in-platform-folder-skills",
+        "edit-tmp-scratchpad", "read-tmp-scratchpad",
+        "edit-tmp-architect-scratchpad",
+        "edit-tmp-work-claude", "read-tmp-work-claude",
+        "edit-tmp-scratchpad-skills", "read-tmp-scratchpad-skills",
+        "edit-tmp-scratchpad-last",
+        "edit-tmp-scratchpad-tasks-first", "edit-tmp-scratchpad-old-spelling",
+        "edit-tmp-scratchpad-fourth", "edit-tmp-scratchpad-second",
+        "read-tmp-scratchpad-tasks-first", "read-tmp-scratchpad-old-spelling",
+        "edit-tmp-in-platform-folder-skills-pad-deep",
+        "edit-tmp-in-platform-folder-pad-last",
         "scope-test-at-off", "scope-git-at-off", "scope-lint-at-core",
         "cmd-tail-semi", "cmd-tail-curl", "cmd-tail-subst", "cmd-tail-backtick",
         "cmd-tail-redirect", "cmd-tail-pipe-sh", "cmd-tail-sh-c", "cmd-tail-eval",

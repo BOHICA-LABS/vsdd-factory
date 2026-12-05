@@ -6,9 +6,11 @@
 #   id       unique
 #   scope    the configured scope of the case's project: off, core, extended
 #   caller   an agent_type; "" is the main session (no agent_type, no agent_id)
-#   tool     Bash, Read, Edit, Workflow or Skill
-#   call     the Bash command text, or the file path of Read/Edit
+#   tool     Bash, Read, Edit, Write, Workflow or Skill
+#   call     the Bash command text, or the file path of Read, Edit or Write
 #   input    the Workflow or Skill tool_input (inline table)
+#   live     a workflow; the world's runs reset to exactly one live run of it; without it, the world's one live run of `feature`
+#   exists   a path made, holding '{}', before the call
 #   judging  ids of the rules the row needs judging (fixture stand-ins)
 #   force    "" | "advise" | "block": one judging fixture forced to speak
 #   pair     the approved row this refusal differs from in one thing
@@ -17,6 +19,7 @@
 #
 # Placeholders in call and input: {root} the project root, {wt} the story
 # worktree, {plugin} the running plugin, {other} a second factory project.
+# {tmp} the temporary directory the hook sees, in no project: a row whose text holds {tmp} runs with TMPDIR (and tempfile.tempdir) at it, so {tmp}/claude-<digits>/ is the platform's own folder; a project's folder under it begins with -.
 
 # --- approved ------------------------------------------------------------------
 
@@ -190,6 +193,100 @@ tool = "Edit"
 call = "{root}/.factory/specs/product/prd.md"
 judging = ["write-scopes", "gate-guard"]
 pair = "edit"
+expect = "allow"
+
+[[row]]
+id = "edit-tmp"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/scratch/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "allow"
+
+[[row]]
+id = "edit-tmp-edit"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{tmp}/scratch/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "allow"
+
+[[row]]
+id = "read-tmp"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/scratch/note.md"
+judging = ["read-walls", "secrets"]
+expect = "allow"
+
+[[row]]
+id = "edit-tmp-architect-feature"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{tmp}/delta/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+expect = "allow"
+
+[[row]]
+id = "edit-tmp-scratchpad"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/-proj-x/sess-y/scratchpad/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "allow"
+
+[[row]]
+id = "read-tmp-scratchpad"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/claude-1234/-proj-x/sess-y/scratchpad/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "allow"
+
+[[row]]
+id = "edit-tmp-architect-scratchpad"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{tmp}/claude-1234/-proj-x/sess-y/scratchpad/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+pair = "edit-tmp-architect-feature"
+expect = "allow"
+
+# The scratch row answers as outside the platform's folder whenever the
+# `claude-<digits>` part is not the folder the temporary directory's own
+# spelling holds (fix-tmp-permits-r2-C1-2): `work/` is this world's own,
+# and the exception's shape holds whoever the project is named — a
+# `scratchpad` at the third part below the platform's folder, parts under
+# it. Approved by row `edit` (held by the break row
+# `ftp-platform-folder-anypart`).
+[[row]]
+id = "edit-tmp-work-claude"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/work/claude-5/n.md"
+judging = ["write-scopes", "gate-guard"]
+expect = "allow"
+
+[[row]]
+id = "read-tmp-work-claude"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/work/claude-5/n.md"
+judging = ["read-walls", "secrets"]
 expect = "allow"
 
 [[row]]
@@ -678,6 +775,262 @@ force = "block"
 pair = "edit"
 expect = "block"
 
+[[row]]
+id = "edit-tmp-other-project"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{other}/src/lib.rs"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-at-off"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/scratch/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-reviewer"
+scope = "core"
+caller = "vsdd-factory:code-reviewer"
+tool = "Write"
+call = "{tmp}/scratch/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-main"
+scope = "core"
+caller = ""
+tool = "Write"
+call = "{tmp}/scratch/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-no-write-scopes"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/scratch/note.md"
+judging = ["gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-blocked"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/scratch/note.md"
+judging = ["write-scopes", "gate-guard"]
+force = "block"
+pair = "edit-tmp"
+expect = "block"
+
+[[row]]
+id = "edit-tmp-architect-other-workflow"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{tmp}/delta/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "cycle"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-architect-existing"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{tmp}/delta/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+exists = "{tmp}/delta/analysis.json"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-po-feature"
+scope = "core"
+caller = "vsdd-factory:product-owner"
+tool = "Write"
+call = "{tmp}/delta/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-architect-edit"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Edit"
+call = "{tmp}/delta/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-architect-in-project"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{root}/notes.md"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-in-platform-folder"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/proj-x/sess-y/tasks/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-in-platform-folder-skills"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/bundled-skills/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-architect-in-platform-folder"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{tmp}/claude-1234/proj-x/sess-y/tasks/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-architect-in-platform-folder-skills"
+scope = "core"
+caller = "vsdd-factory:architect"
+tool = "Write"
+call = "{tmp}/claude-1234/bundled-skills/analysis.json"
+judging = ["write-scopes", "gate-guard"]
+live = "feature"
+pair = "edit-tmp-architect-feature"
+expect = "none"
+
+# The exception's shape is a place, not a name: a `scratchpad` deeper than
+# the third part below the platform's folder (here under
+# `bundled-skills/x/y/`) and a path whose last part is named `scratchpad`
+# get no permit (fix-tmp-permits-r2-C1-2; held by the break row
+# `ftp-platform-scratchpad-anydepth`).
+[[row]]
+id = "edit-tmp-in-platform-folder-skills-pad-deep"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/bundled-skills/x/y/scratchpad/SKILL.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-in-platform-folder-pad-last"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/proj-x/sess-y/tasks/scratchpad"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp"
+expect = "none"
+
+# The exception's `<project>` part is the platform's spelling of a session's
+# working directory and begins `-` (the ruling of 2026-12-05,
+# fix-tmp-permits-r2-C1-2): a `bundled-skills` first part and a `scratchpad`
+# with no part under it stand outside the shape. Held by the break rows
+# `ftp-platform-scratchpad-project-dropped` and `ftp-platform-scratchpad-last`.
+[[row]]
+id = "edit-tmp-scratchpad-skills"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/bundled-skills/x/scratchpad/SKILL.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp-scratchpad"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-scratchpad-last"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/-proj-x/sess-y/scratchpad"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp-scratchpad"
+expect = "none"
+
+# The exception's shape is the clause's own (fix-tmp-permits-r3-C1-1): the
+# first part begins `-`, the `scratchpad` is the third part below the
+# platform's folder, and at least one part lies under it. A first part the
+# platform's spelling does not use (`tasks`, or the exception's old spelling
+# `proj-x`) and a `scratchpad` at the second or the fourth part stand
+# outside it. Held by the break rows `ftp-platform-scratchpad-third-moved`
+# and `ftp-platform-scratchpad-refused-name`.
+[[row]]
+id = "edit-tmp-scratchpad-tasks-first"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/tasks/x/scratchpad/out.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp-scratchpad"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-scratchpad-old-spelling"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/proj-x/sess-y/scratchpad/note.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp-scratchpad"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-scratchpad-fourth"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/-proj-x/sess-y/tasks/scratchpad/n.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp-scratchpad"
+expect = "none"
+
+[[row]]
+id = "edit-tmp-scratchpad-second"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Write"
+call = "{tmp}/claude-1234/-proj-x/scratchpad/a/n.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit-tmp-scratchpad"
+expect = "none"
+
 # --- no permit: workflow-forms -------------------------------------------------
 
 [[row]]
@@ -877,6 +1230,125 @@ caller = "vsdd-factory:implementer"
 tool = "Read"
 call = "{plugin}/methods/link-out"
 pair = "read-method"
+expect = "none"
+
+[[row]]
+id = "read-tmp-at-off"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/scratch/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-no-read-walls"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/scratch/note.md"
+judging = ["secrets"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-other-project"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{other}/src/lib.rs"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-reviewer"
+scope = "core"
+caller = "vsdd-factory:code-reviewer"
+tool = "Read"
+call = "{tmp}/scratch/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-no-secrets"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/scratch/note.md"
+judging = ["read-walls"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-main"
+scope = "core"
+caller = ""
+tool = "Read"
+call = "{tmp}/scratch/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-in-platform-folder"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/claude-1234/proj-x/sess-y/tasks/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "none"
+
+[[row]]
+id = "read-tmp-in-platform-folder-skills"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/claude-1234/bundled-skills/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp"
+expect = "none"
+
+# The Write row's twin (fix-tmp-permits-r2-C1-2 (a): the exception's
+# `<project>` part begins `-`, so a `bundled-skills` `scratchpad` is no
+# exception here either). Pair `read-tmp-scratchpad`; held by the break row
+# `ftp-platform-scratchpad-project-dropped`.
+[[row]]
+id = "read-tmp-scratchpad-skills"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/claude-1234/bundled-skills/x/scratchpad/SKILL.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp-scratchpad"
+expect = "none"
+
+# The Write row's twins (fix-tmp-permits-r3-C1-1): a first part the
+# platform's spelling does not use — `tasks`, or the exception's old
+# spelling `proj-x` — stands outside the exception's shape, whose
+# `scratchpad` is the third part below the platform's folder. Held by the
+# break row `ftp-platform-scratchpad-refused-name`.
+[[row]]
+id = "read-tmp-scratchpad-tasks-first"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/claude-1234/tasks/x/scratchpad/out.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp-scratchpad"
+expect = "none"
+
+[[row]]
+id = "read-tmp-scratchpad-old-spelling"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{tmp}/claude-1234/proj-x/sess-y/scratchpad/note.md"
+judging = ["read-walls", "secrets"]
+pair = "read-tmp-scratchpad"
 expect = "none"
 
 # --- no permit: ro-forms --------------------------------------------------------

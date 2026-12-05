@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-tmp-permits-C1-1",
+    "origin": "fix-tmp-permits, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (check, Read branch; _scratch_file)",
+    "problem": "Caused by the fix: three guards of the new scratch row have no test that fails on their break. Each break was applied in a scratch clone of the mark ba66807d, and the set tests/hooks/test_fix_tmp_permits.py, test_auto_allow_rows.py, test_auto_allow_grammar.py, test_auto_allow_inputs.py, test_builder_sentence_permits.py, test_rules_secrets_auto_allow.py and tests/cross/test_auto_allow__hook_core.py still answered '343 passed' each time. (1) The secrets judge of the row tmp-read: `if _judges(ctx, \"read-walls\") and _judges(ctx, \"secrets\"):` cut to `if _judges(ctx, \"read-walls\"):`. Through the real launcher, in a project with `[hooks.rules.secrets] strength = \"advise\"` (secrets is the one judge of the four that is not locked), the implementer's Read of <scratch>/x/note.md answers no decision on the mark and `allow (tmp-read)` under the break. (2) The plugin-agent test inside `_scratch_file`: the Write path is covered by `_edit`'s own test, but the Read path reaches only this one. The main session's row grants commands `*`. With the two lines removed, the main session's Read of the scratch file answers `allow (tmp-read)` through the real launcher, where the mark gives no decision. The ruling says the main session gets nothing by this fact. (3) The branch `if project is None: return False` of the project test (a2): with it changed to `return True`, no test fails. No test reaches it.",
+    "proposed_resolution": "In next/tests/hooks/cases/auto-allow.toml, at the end of the section `no permit: read-forms`, add the rows `read-tmp-no-secrets` (implementer, core, Read of '{tmp}/scratch/note.md', judging [\"read-walls\"], pair read-tmp, expect none) and `read-tmp-main` (caller \"\", core, the same Read, judging [\"read-walls\", \"secrets\"], pair read-tmp, expect none). Add their ids to the round's line of the closed list in tests/hooks/test_auto_allow_rows.py. In next/tests/hooks/test_fix_tmp_permits.py, add a stand-in cell like test_the_project_test_holds_the_second_project_of_region_tmp in which the target's directory is detected as a factory project while ctx.project is None: `_scratch_file` answers False. In next/tests/hooks/fix_tmp_permits_breaks.json, add the break rows `ftp-read-row-without-secrets` (the judge cut as in (1)), `ftp-scratch-plugin-agent-dropped` (the startswith test of `_scratch_file` removed) and `ftp-project-none-permits` (`return False` -> `return True`), each naming its new case. Run the table whole through run_breaks.py: every row held.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-C1-2",
+    "origin": "fix-tmp-permits, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_tmp_permits.py",
+    "problem": "The new test file is not clean under ruff's default rule set (REVIEW-CHECKLIST reviewer step 3: a finding in a new file is a finding). `uv run --no-sync ruff check --no-cache tests/hooks/test_fix_tmp_permits.py` reports 'Found 14 errors.', all F811 'Redefinition of unused `world` from line 36', at lines 102, 155, 170, 183, 196, 223, 240, 253, 270, 303, 355, 382, 397 and 416. The imported fixture `world` is redefined by each test's parameter. The `# noqa: F401,F811` on the import line does not cover the redefinition sites.",
+    "proposed_resolution": "Add `# noqa: F811` to each def line that takes `world`, as tests/unit/test_skills_authoring_commands.py does, or bind the fixture so that no parameter shadows an import. Test: `uv run --no-sync ruff check --no-cache tests/hooks/test_fix_tmp_permits.py` exits 0, and the file stays green.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-C1-3",
+    "origin": "fix-tmp-permits, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_scratch_file)",
+    "problem": "The ruling (ORCH-468's 'one thing to measure and report, not to rule') says this measure goes into a finding when no reader of the product names the folder. The fixer measured it and wrote no finding. Measure: the row approves a builder's Write and Edit under /tmp/claude-<uid>/, the folder where Claude Code keeps its sessions' own scratch and task-output files. Through the real launcher on the mark ba66807d, the implementer and the test-writer, at core and at extended, writing /tmp/claude-1000/ftp-probe/x.md each answered `allow (auto-allow (<scope>): edit)` under sh, bash and dash. No reader of the product names that folder: grep of next/plugins/vsdd-factory/py/vsdd finds no `claude-<uid>` path.",
+    "proposed_resolution": "For the orchestrating session to rule. By default the row stays as ruled: the folder is of region tmp, and write-scopes already passes it. If the folder is ruled out, `_scratch_file` refuses a form under `<paths.slash_tmp() or paths.tmp_root()>/claude-<os.getuid()>/`, with a case row `edit-tmp-platform-scratch` (expect none), its id on the round's closed-list line, and a break row that drops the test. Either way, the outcome is written into rewrite/spec/rules/auto-allow.md's sentence or the ledger.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-tmp-permits-C1-4",
+    "origin": "fix-tmp-permits, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_scratch_file)",
+    "problem": "There is a second definition that agrees today. `_scratch_file` reads 'the very forms write-scopes reads' by copying write-scopes' two private readers word for word: `field = {\"NotebookEdit\": \"notebook_path\"}.get(ctx.tool, \"file_path\")` with its str/empty test (rules/write_scopes.py::_raw_file_field), and `ctx.env.get(\"CLAUDE_PLUGIN_ROOT\", \"\") or \"\"` (write_scopes._plugin_root). If write-scopes' forms call changes, the row reads other forms than the wall. Because the row only permits and write-scopes still judges, a drift loses a permit rather than letting a block through.",
+    "proposed_resolution": "Give rules/write_scopes.py one public reader, e.g. `file_forms(ctx)`, that returns the forms of a file tool's target as its `check` reads them. Its own check and auto_allow._scratch_file both call it, with the import inside the function. Add a test that the two read the same forms for a `..` spelling and a link. This needs H3's file (write_scopes.py), which this round may not touch.",
+    "packages": ["H6", "H3"],
+    "on_slice_path": false
+  }
+]
