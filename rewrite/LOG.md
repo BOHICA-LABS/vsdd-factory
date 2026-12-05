@@ -6517,3 +6517,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 04:44 the hosted shape under Python 3.15 on the eighteen-level top: six lines green, the hooks leg red by ORCH-499's one test alone Written at 04:44.
 
 - 04:47 fix-skill-approval-words closed by the stop rule, taken from its journal, sealed and joined above the top; its suite runs Written at 04:47.
+
+- 04:49 the brownfield bare rehearsal ended NO at the bugfix phase (stop needs_person: a test_report command is asked); a fork reads its end Written at 04:49.
+
+- 04:52 co-final-product-2 closed and sealed, not joined: five landed tests red on it (ORCH-515); its light second round launched at 04:52; ORCH-515 to ORCH-519 numbered Written at 04:52.

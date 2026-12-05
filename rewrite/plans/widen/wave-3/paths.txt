@@ -3714,3 +3714,19 @@ co-final-product-5  hunk next/tests/unit/release_tools_breaks.json
 # clause of the rule's page. rules-bash alone has changed the two files and is stacked; no round at work holds either.
 fix-hosted-8  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
 fix-hosted-8  hunk rewrite/spec/rules/bash-git.md
+
+# The round co-final-product-2 (2026-12-05): seven hunk lines the unit owes, added ONCE before its light second round.
+# FOUR PAGES of rewrite/spec that own a fact two fixes of its second pass changed (co-final-product-2-C1-1: the stored
+# import report's `dangling` rows are digests; co-final-product-2-C1-2: the maintain survey's scenario-freshness sweep
+# answers `nothing to start`): the seal's scope check names them OUTSIDE until these lines are in. Nobody in flight holds a
+# page (U/.orch/sweeps/holders_of.py at the report: fix-demo-story, stacked, holds a hunk line of the first).
+# THREE LANDED TEST FILES of the light second round co-final-product-2-r2 (five landed tests red on the unit's own sealed
+# tree by the round's own product changes; tests only): fix-staging-paths, stacked, holds a hunk line of the second
+# (three header lines); nobody holds the other two.
+co-final-product-2  hunk rewrite/spec/artifacts/holdout-scenario.md
+co-final-product-2  hunk rewrite/spec/commands/import.md
+co-final-product-2  hunk rewrite/spec/topics/importer.md
+co-final-product-2  hunk rewrite/spec/workflows/maintain.md
+co-final-product-2  hunk next/tests/unit/test_importer_cmd.py
+co-final-product-2  hunk next/tests/unit/test_co_importer_closeout.py
+co-final-product-2  hunk next/tests/unit/test_wf_maintain_rows.py
