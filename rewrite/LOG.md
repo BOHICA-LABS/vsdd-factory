@@ -6453,3 +6453,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:52 on 2026-12-05: fix-tmp-permits' second pass has made its mark with the architect's permit (ORCH-493); the worker is oversubscribed, no further CPU-heavy lane. Written at 02:52.
 
 - 02:54 on 2026-12-05: docs-user-2 stacked as the fourteenth level (suite green, none flaky). Written at 02:54.
+
+- 02:56 on 2026-12-05: the greenfield early stop read: the model's variance on the brief skill's words (ORCH-507); the leg resumed with one added reply; the scout shows the py.typed request on the standard route; a fork finds the request the proof can carry. Written at 02:56.
