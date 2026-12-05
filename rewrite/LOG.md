@@ -6211,3 +6211,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:21 on 2026-12-04: the second greenfield rehearsal stopped at a question to a person (the test_report command); a fork reads its closing. Written at 18:21.
 
 - 18:22 on 2026-12-04: fix-review-data stacked as the seventeenth level; the whole suite green. Written at 18:22.
+
+- 18:23 on 2026-12-04: the second whole hosted trial: only the two known reds; the repaired leg tool shows the hosted run's own picture. Written at 18:23.
