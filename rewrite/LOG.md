@@ -6583,3 +6583,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:43 fix-git-write-rows-r2 ended after two passes; a fork takes it Written at 06:43.
 
 - 06:46 fix-hosted-8's second round not closed (33 spellings of a rebase's AI trailer still pass); its third round launched: every rebase with a trailer is refused; ORCH-540 to ORCH-542 numbered Written at 06:46.
+
+- 06:48 fix-feature-dead-end closed by the stop rule, sealed, joined above the top; ORCH-543; today's findings' two fields corrected to their types Written at 06:48.
