@@ -6721,3 +6721,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-4 stacked, the second level of the new stack (suite green 11:50: 12,735 passed) Written at 11:51.
 
 - the record made whole for a compaction; fix-property-method-commands sealed and its second round launched (ORCH-585); ORCH-599 to ORCH-601 numbered; a fork cuts fix-fast-route-child-stories; the scout resumed a third time Written at 11:56.
+
+- fix-git-write-rows-r3 not closed (a permit wider than its ruling in four forms); ORCH-602 numbered; its fourth round launched Written at 11:59.

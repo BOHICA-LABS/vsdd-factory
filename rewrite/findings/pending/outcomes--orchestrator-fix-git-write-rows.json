@@ -85,26 +85,56 @@
  },
  {
   "id": "fix-git-write-rows-r2-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MAJOR, ON THE PATH OF ORDINARY USE, CAUSED BY THE SECOND PASS: the index reading of a `restore` operand that is absent from the disk asks the index alone, so a file that HEAD holds and the index no longer holds gets no permit: after `git rm -q <file>` the forms `restore --staged <file>`, `restore -S -W <file>`, `restore <file>`, and the old name after `git mv`, answer none where the unit as sealed after its first round answered allow (the report-taker's own measure on three trees: U/.check/fix-git-write-rows-r2-report-measure.txt). The reading the confirmer measured: the index overlaid with HEAD's tree (`ls-files --with-tree=HEAD`).",
+  "outcome": "fixed",
+  "what_was_done": "MAJOR, ON THE PATH OF ORDINARY USE, CAUSED BY THE SECOND PASS: the index reading of a `restore` operand that is absent from the disk asks the index alone, so a file that HEAD holds and the index no longer holds gets no permit: after `git rm -q <file>` the forms `restore --staged <file>`, `restore -S -W <file>`, `restore <file>`, and the old name after `git mv`, answer none where the unit as sealed after its first round answered allow (the report-taker's own measure on three trees: U/.check/fix-git-write-rows-r2-report-measure.txt). The reading the confirmer measured: the index overlaid with HEAD's tree (`ls-files --with-tree=HEAD`). FIXED AND CONFIRMED IN THE THIRD ROUND fix-git-write-rows-r3 (its result: rewrite/findings/results/fix-git-write-rows-r3.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "fix-git-write-rows-r2-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MAJOR BY ITS LABEL, TESTS ONLY, off the path of ordinary use, caused by the second pass: the guards of the index reading that no test fails for (the equality with the one entry; the fault handler; a unit test of the backslash that guards nothing; an unreachable branch).",
+  "outcome": "fixed",
+  "what_was_done": "MAJOR BY ITS LABEL, TESTS ONLY, off the path of ordinary use, caused by the second pass: the guards of the index reading that no test fails for (the equality with the one entry; the fault handler; a unit test of the backslash that guards nothing; an unreachable branch). FIXED AND CONFIRMED IN THE THIRD ROUND fix-git-write-rows-r3 (its result: rewrite/findings/results/fix-git-write-rows-r3.json; its outcome files are the account).",
   "where": "next/tests/hooks/test_fix_git_write_rows.py"
  },
  {
   "id": "fix-git-write-rows-r2-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MINOR, THE CLASS NOT CLOSED (its own forms, a folder deleted from the disk and alive in the index, answer none since the second pass): STILL ALLOWED AND NOT NAMED BY THE RULING, measured by the report-taker: a folder HEAD holds where the index holds a file of that name and the disk nothing (`restore -S -W`, `restore --staged`: git writes the folder back whole); an untracked file on the disk where the index holds a folder (`restore`, `-S -W`, `--staged`: git resets the staged files under it); `rm --cached` and `rm -q -f` of a folder that lives only in the index (git refuses both: nothing runs).",
+  "outcome": "fixed",
+  "what_was_done": "MINOR, THE CLASS NOT CLOSED (its own forms, a folder deleted from the disk and alive in the index, answer none since the second pass): STILL ALLOWED AND NOT NAMED BY THE RULING, measured by the report-taker: a folder HEAD holds where the index holds a file of that name and the disk nothing (`restore -S -W`, `restore --staged`: git writes the folder back whole); an untracked file on the disk where the index holds a folder (`restore`, `-S -W`, `--staged`: git resets the staged files under it); `rm --cached` and `rm -q -f` of a folder that lives only in the index (git refuses both: nothing runs). FIXED AND CONFIRMED IN THE THIRD ROUND fix-git-write-rows-r3 (its result: rewrite/findings/results/fix-git-write-rows-r3.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "ORCH-550",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MAJOR, off the path of ordinary use, THE REPORT-TAKER'S OWN FINDING: the index reading starts a git process of its own (subprocess.run, 10 s, once an operand), outside the hooks' budget (rewrite/spec/topics/hook-runner.md: a rule may start at most one git subprocess, with a 1.5 s timeout; hooks/gitfs.py::git is the one helper and counts it).",
+  "outcome": "fixed",
+  "what_was_done": "MAJOR, off the path of ordinary use, THE REPORT-TAKER'S OWN FINDING: the index reading starts a git process of its own (subprocess.run, 10 s, once an operand), outside the hooks' budget (rewrite/spec/topics/hook-runner.md: a rule may start at most one git subprocess, with a 1.5 s timeout; hooks/gitfs.py::git is the one helper and counts it). FIXED AND CONFIRMED IN THE THIRD ROUND fix-git-write-rows-r3 (its result: rewrite/findings/results/fix-git-write-rows-r3.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (read)"
+ },
+ {
+  "id": "fix-git-write-rows-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor of the third round, fixed in its second pass and confirmed by the second confirmation (the round's outcome files are the account).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor of the third round, fixed in its second pass and confirmed: the reading asks the operand's own text and never its realpath, so a tracked symbolic link reads as itself, and an operand whose parent folders descend through a symbolic link gets no permit (measured again by the report-taker: `restore link-dang` allow, `restore link-dir/a.rs` none).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S FOURTH ROUND fix-git-write-rows-r4 (U/.orch/fix_git_write_rows_r4.py) by the orchestrating session's ruling that a permit does not land wider than its ruling (files only); by the stop rule alone it would ride the close-out (off the path of ordinary use). MAJOR, NOT CAUSED BY THE THIRD ROUND (the same on the unit as sealed after its first and second rounds), off the path of ordinary use: THE PERMIT IS WIDER THAN ITS RULING FOR A FOLDER SPELLED THROUGH A LINKED FOLDER AND BACK OUT: the rule reads the operand by its realpath and git acts on its text: `restore link-dir/../top`, `restore -S -W link-dir/../top`, `restore --staged link-dir/../top` and `mv link-dir/../top top2` answer allow at both callers, core and extended (none on the base), and git 2.43.0 acts on the WHOLE folder top/ (run by the report-taker in scratch fixtures: the staged and unstaged changes of both files discarded; the folder moved); `rm --cached` of it and `restore link-dir/../lib.rs` answer allow too and git refuses them. The measure: U/.check/fix-git-write-rows-r3-report-measure.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S FOURTH ROUND fix-git-write-rows-r4 (U/.orch/fix_git_write_rows_r4.py) by the orchestrating session's ruling that a permit does not land wider than its ruling (files only); by the stop rule alone it would ride the close-out (off the path of ordinary use). MAJOR BY ITS LABEL, TESTS ONLY, caused by the third round's second pass, off the path of ordinary use: the fence of _git_table_form that reads the operand's own text (`_inside(worktree, asked)`) fails no test when it is removed; it is reached by `restore link-dir/../../readme.md` (none with it, allow without it; git refuses the form).",
+  "where": "next/tests/hooks/test_fix_git_write_rows.py; next/tests/hooks/fix_git_write_rows_breaks.json"
+ },
+ {
+  "id": "fix-git-write-rows-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S FOURTH ROUND fix-git-write-rows-r4 (U/.orch/fix_git_write_rows_r4.py) by the orchestrating session's ruling that a permit does not land wider than its ruling (files only); by the stop rule alone it would ride the close-out (off the path of ordinary use). MINOR, tests, caused by the third round's second pass: the non-UTF-8 test cannot fail for the arm it names (the rule's own catch-all swallows the error first) and two accounts of it are untrue; the fixture's gitlink is not committed where the docstrings say it is; the parameter `worktree` of _literal_path is never used.",
+  "where": "next/tests/hooks/test_fix_git_write_rows.py"
  }
 ]
