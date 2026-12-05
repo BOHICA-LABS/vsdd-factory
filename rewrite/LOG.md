@@ -6861,3 +6861,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - ORCH-659 (blocker: the release decision stale at birth under pull-request delivery) with ORCH-660 and ORCH-661 numbered; the repair round in preparation; the leg resumed a third time after a hand; proof-team-3 sealed; the CPU hold lifted after the director's measure. Written at 17:37.
 
 - fix-delta-bug-report stacked (eleven levels); check/6 pushed (row 66); fix-wave-prompt-words launched; the team rehearsal read ok on every check but the judge's own; fix-baseline-exit gets a second round (ORCH-662 to ORCH-664). Written at 17:41.
+
+- co-final-product-7 r2 closed, sealed and joining; fix-fast-route-child-stories not closed (ruling (b), ORCH-665, ORCH-666); a fifth check tree; the riders' sweep. Written at 17:44.
