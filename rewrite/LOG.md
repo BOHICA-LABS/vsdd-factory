@@ -6203,3 +6203,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 17:28 on 2026-12-04: the hosted-legs trial ended with three new reds beyond the two known (a fork measures their causes); fix-review-data-r3 taken: closed, joined, one landed test red by the unit's own rule (ORCH-459): the fourth round launched. Written at 17:28.
 
 - 18:02 on 2026-12-04: the hosted trial's new reds read: two were the leg tool's own (repaired, in place), one a race with the clock (ORCH-460): fix-hosted-6 launched; ORCH-460 to ORCH-462 numbered; a second whole trial started. Written at 18:02.
+
+- 18:06 on 2026-12-04: the joins still owed read ahead in scratch: fifteen clean, three expected stops, one new stop of fix-origin-riders (a fork writes a resolver), one meeting noted for origin-proof; the director answered on parallel work. Written at 18:06.
