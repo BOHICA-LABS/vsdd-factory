@@ -4,26 +4,6 @@
   "unit": "fix-create-own-file"
  },
  {
-  "id": "fix-create-own-file-C1-4",
-  "unit": "fix-create-own-file"
- },
- {
-  "id": "fix-create-own-file-C2-1",
-  "unit": "fix-create-own-file"
- },
- {
-  "id": "fix-create-own-file-C2-2",
-  "unit": "fix-create-own-file"
- },
- {
-  "id": "ORCH-589",
-  "unit": "fix-create-own-file"
- },
- {
-  "id": "ORCH-590",
-  "unit": "fix-create-own-file"
- },
- {
   "id": "fix-create-own-file-C1-7",
   "unit": "fix-walls-paths"
  },
@@ -34,5 +14,17 @@
  {
   "id": "ORCH-591",
   "unit": "fix-walls-paths"
+ },
+ {
+  "id": "fix-create-own-file-r2-C2-1",
+  "unit": "fix-create-own-file"
+ },
+ {
+  "id": "fix-create-own-file-r2-C2-2",
+  "unit": "fix-create-own-file"
+ },
+ {
+  "id": "ORCH-657",
+  "unit": "fix-create-own-file"
  }
 ]
