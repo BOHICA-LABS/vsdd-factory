@@ -7274,5 +7274,18 @@
   "where": "next/tests/hooks/test_team_records_callers.py::test_blocked_twin_starts_no_job (landed with team-records, stacked): `assert _job_specs(p.root) == first_jobs` after the second blocked call",
   "problem": "A LANDED TEST COMPARES THE WHOLE SPEC OF A JOB THAT MAY STILL BE RUNNING, SO IT FAILS UNDER LOAD AND PASSES ALONE. The test means that a blocked twin call starts no job; it holds that by comparing every field of every job spec before and after the blocked calls. The first, allowed call starts a real `sync` job in the background; when that job moves on between the two reads (its error_shape, finished and state fields are the job's own progress), the lists differ at index 0 though no job was started. Seen once: in the whole suite of fix-hosted-9's joined tree, bin 23, while two whole suites, seven real legs and the forks' test lines ran beside it; the test passed alone at once (flaky.txt) and stands in no earlier flaky list. Not fix-hosted-9's: that unit changes the bash rule's differential test and a guard file of its own. The hosted runners are slower than this worker when it is free, so the same race can show there.",
   "proposed_resolution": "In the close-out's next test pass: the test holds what it means and nothing a running job changes: the set of job keys with each job's command and args is equal before and after the blocked calls (no job more), or the first call's job is waited to its end before the first read; one break row (a blocked call that does start a job: the test fails). No product line changes."
+ },
+ {
+  "id": "ORCH-567",
+  "origin": "the orchestrating session's reading of the journal of the round fix-decompose-story-cuts (run wf_ccda1cc7-e45, ended 08:48 on 2026-12-05) against its ruling of ORCH-557 the same morning: the same kind of pin, in another unit's lint, not yet red",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "A2b",
+   "A6a"
+  ],
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py, the frame case (32 lines and a sha256 of next/plugins/vsdd-factory/methods/decompose.md without its step-3 line, computed on the unit's base 9591035352090ec89cf123c1dfcc02ea00e5f514); next/tests/lint/fix_decompose_story_cuts_breaks.json, the row that adds a line and reds the frame test",
+  "problem": "A TEST OF THE UNIT PINS EVERY OTHER LINE OF methods/decompose.md BY A HASH OF THE UNIT'S BASE AND THE FILE'S LINE COUNT, SO IT FAILS EVERY LATER CHANGE OF THE FILE BY ANYONE. The pin was the round's proof that its fixer changed one line and no other, which the round's own diff shows. As a standing test it turns red at the first round that adds a clause to another line of the outline's method: the root of the scaffold story's dead end owes exactly that on line 11 (ORCH-545 layer (3) part (b): a readiness chore carries no documentation; the outline gives a README a `docs` story), and the riders of ORCH-559 and of the two greenfield legs' second sightings stand in the unit's join folder for the same file. The same pin in fix-story-kind-words turned red at that unit's join (ORCH-557) and was ruled out of its standing test.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S RULING, AS FOR ORCH-557: THE FRAME PIN COMES OUT OF THE STANDING TEST, in the unit's second round, before its join: the frame case, its hash constant and its line count are removed; what the file holds of the step-3 line stays word for word (the carriers with their operator words, the three kinds not named, the control of `facade` and `port`); the break row that reds the frame test is taken out or re-pointed at a test that still holds its break; the table is run whole. No other assertion is removed or weakened."
  }
 ]
