@@ -3997,3 +3997,44 @@ fix-story-owner-sentence  hunk next/tests/workflows/story.test.mjs
 fix-story-owner-sentence  hunk rewrite/spec/workflows/story.md
 fix-story-owner-sentence  hunk next/plugins/vsdd-factory/workflows/wave.js
 fix-story-owner-sentence  hunk rewrite/spec/workflows/wave.md
+
+# The round co-final-product-7 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-7  own  rewrite/findings/outcomes/co-final-product-7*.json
+co-final-product-7  own  next/tests/unit/test_co_final_product_7_round.py
+co-final-product-7  own  next/tests/unit/co_final_product_7_breaks.json
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
+co-final-product-7  hunk rewrite/spec/tables/routes.toml
+co-final-product-7  hunk rewrite/spec/commands/status.md
+co-final-product-7  hunk next/tests/unit/co_final_product_5_breaks.json
+co-final-product-7  hunk next/tools/cutover.py
+co-final-product-7  hunk next/tests/unit/test_co_final_product_5_round.py
+co-final-product-7  hunk next/tests/unit/claims_adoption_breaks.json
+co-final-product-7  hunk next/tests/unit/fix_admission_first_breaks.json
+co-final-product-7  hunk next/tests/unit/fix_spec_assessments_breaks.json
+co-final-product-7  hunk next/tests/unit/route_blocked_breaks.json
+co-final-product-7  hunk next/tests/hooks/test_fix_hosted_9.py
+co-final-product-7  hunk next/tests/hooks/fix_hosted_9_breaks.json
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py
+co-final-product-7  hunk next/tests/unit/test_fix_joined_tool_line.py
+co-final-product-7  hunk next/tests/unit/fix_joined_tool_line_breaks.json
+co-final-product-7  hunk next/tests/unit/test_e2e_smoke_probes.py
+co-final-product-7  hunk next/tests/unit/test_ingest_verify_place.py
+co-final-product-7  hunk next/tests/unit/test_ingest_tasks_products.py
+co-final-product-7  hunk next/tests/unit/packet_sections_breaks.json
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+co-final-product-7  hunk rewrite/spec/workflows/spec.md
+co-final-product-7  hunk next/tests/hooks/test_team_records_callers.py
+co-final-product-7  hunk rewrite/spec/topics/status-report.md
+co-final-product-7  hunk rewrite/spec/schemas/status.schema.json
+co-final-product-7  hunk next/tests/cross/test_team_sync__flags_plan.py
+co-final-product-7  hunk next/tests/unit/test_status_report.py
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/toolchain.py
+co-final-product-7  hunk next/tests/unit/test_packet_sections_units.py
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/rules/decisions.py
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py
+co-final-product-7  hunk next/tests/unit/team_records_breaks.json
+co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+co-final-product-7  hunk rewrite/spec/topics/human-stops.md

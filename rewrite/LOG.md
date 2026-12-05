@@ -6647,3 +6647,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-story-method-names taken: closed, sealed b8b72a48; no widening and no false refusal; its join and suite run Written at 09:12.
 
 - rehearse-v-green-2 read (README-21): NO at the plan review's cap; the two-hour step was one runaway model answer; ORCH-568 to ORCH-570 numbered Written at 09:14.
+
+- fix-decompose-story-cuts-r2 and co-final-product-7 launched; widen-proof-green-r5 resumed after a lost answer; early hosted-shape (3.15) and linked-temp checks started on the 31-level top Written at 09:20.
