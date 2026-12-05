@@ -6737,3 +6737,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-team-3 cut on proof-team-2's built tree with the ruled stand-in; its build launched. Written at 12:26.
 
 - co-final-product-9 and co-final-product-10 launched; fix-tmp-permits' third round ended and is taken by a fork; a fork prepares co-final-spec-4. Written at 12:31.
+
+- The director answered row 51 on the owner's behalf: rewrite/v1 may be pushed after a green landing on the terms of the leave before noon. origin-proof's fourth round ended clean. Written at 12:34.
