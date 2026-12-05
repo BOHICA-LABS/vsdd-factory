@@ -1,21 +1,5 @@
 [
  {
-  "id": "widen-rules-bash-r5-C2-1",
-  "unit": "rules-bash"
- },
- {
-  "id": "widen-rules-bash-r6-C2-1",
-  "unit": "rules-bash"
- },
- {
-  "id": "widen-rules-bash-r6-C1-1",
-  "unit": "rules-bash"
- },
- {
-  "id": "widen-rules-bash-r6-C2-5",
-  "unit": "rules-bash"
- },
- {
   "id": "widen-rules-bash-r6-C2-2",
   "unit": "close-out"
  },
@@ -30,5 +14,21 @@
  {
   "id": "widen-rules-bash-r6-C1-4",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-rules-bash-r7-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-rules-bash-r7-C2-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "widen-rules-bash-r7-C2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-442",
+  "unit": "rules-bash"
  }
 ]

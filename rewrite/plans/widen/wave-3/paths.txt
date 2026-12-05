@@ -3306,3 +3306,9 @@ fix-flag-contracts  own  next/tests/lint/fix_flag_contracts_breaks.json
 fix-flag-contracts  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
 fix-flag-contracts  hunk rewrite/spec/tables/flag-duties.toml
 fix-flag-contracts  hunk rewrite/spec/topics/flag-system-choice.md
+
+# rules-bash, its sync round at the join (widen-rules-bash-r8; ORCH-442, the orchestrating session's ruling: the rule's
+# table as rules-bash leaves it is the product and the tie of the methods' git sentence follows it): the two rows
+# cd-git-chain and git-rev-parse-head leave REFUSED_FORMS for a tuple of their own, pinned at both scopes. The file is
+# fix-method-command-spelling's, stacked: free. For `python3 -B U/.orch/add_paths.py 3 U/.orch/rules-bash-r8-paths.txt`, ONCE.
+rules-bash  hunk next/tests/hooks/test_method_command_spelling_permits.py

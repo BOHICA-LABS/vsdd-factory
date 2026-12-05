@@ -668,3 +668,13 @@ origin-proof  hunk next/tests/cross/test_origin_proof__release_tools.py
 # unit's run or its next round repairs them.
 hub-run  hunk next/tests/unit/test_hub_state_frames.py
 hub-run  hunk next/tests/unit/test_survey_plan_lint.py
+
+# team-records, four files outside its lines that its second round (widen-team-records-r2, 2026-12-04) changed, each by a
+# ruled entry and each confirmed (U/.orch/team-records-join/README-r2-report.txt): rows of two tables of breaks of other
+# units (team-claims' for ORCH-383 and ORCH-385, five rows added; team-sync's one row brought level with the renamed line
+# of ORCH-359), and the landed test of the one-second tie with its break row (widen-team-records-r2-C1-2: the place, not
+# the stamp, orders two spec decisions; the leg asserts the tied answer and a pin test stands beside it).
+team-records  hunk next/tests/unit/team_claims_breaks.json
+team-records  hunk next/tests/unit/team_sync_breaks.json
+team-records  hunk next/tests/unit/test_ci2_tests_round.py
+team-records  hunk next/tests/unit/ci2_tests_breaks.json
