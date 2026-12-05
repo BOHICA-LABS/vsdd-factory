@@ -6675,3 +6675,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the early hosted-shape trial with the three landing repairs is green in every line, the hooks legs under both Pythons among them Written at 10:21.
 
 - fix-wave-descoped-pending stacked, the thirty-fifth level; fix-packet-py311 closed by the stop rule at its confirmed first pass (second pass stopped), sealed, its join runs; ORCH-583 numbered; fix-create-own-file ended and is taken by a fork Written at 10:28.
+
+- fix-packet-py311 stacked, the thirty-sixth level (suite green 10:40): the landing waits for fix-hosted-8 alone; the rescue of rehearse-x-green-1 ended NO at its scaffold story's fix step, a fork reads it Written at 10:41.

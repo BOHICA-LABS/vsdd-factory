@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-558",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation. The two lines of the recovered-toolchain row that held an f-string field over two lines (a shape Python 3.12 allows and 3.11 refuses) are one value in a variable and the f-string: the same sentence, and the module parses under the floor. A lint of the unit's own holds every Python file of plugins, tests and tools against the compiler where it runs, against the floor's grammar and against a reader of f-string fields that need Python 3.12, with a table of samples played against the compilers and a table of breaks. READ BY THE ORCHESTRATING SESSION under a real Python 3.11.17: 1,241 files of a tree that holds the fix parse, and the tree without it shows exactly the one line; the hosted-shape lines of a trial tree with the fix read green under Python 3.11 in all seven legs. THE ROUND WAS CLOSED BY THE STOP RULE after its first confirmation: the run's second pass was stopped by the orchestrating session three minutes in, with nothing changed (the worktree stood byte for byte at the confirmed mark a29fc2c3). THE WHOLE SUITE OF THE JOINED TREE 72bd2321fa89f1a10c8ab93c9b016bc29fe18107 (fix-packet-py311-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12575, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::recovered_toolchain; next/tests/lint/test_fix_packet_py311.py; next/tests/lint/fix_packet_py311_breaks.json"
+ },
+ {
+  "id": "fix-packet-py311-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's minor, left to the close-out's next test pass by the stop rule (not on the path of ordinary use): the reader does not read a replacement field nested in a format specification as a field of its own, so three samples Python 3.11 refuses pass it; no file of the tree has the shape. Rider: U/.orch/leftovers/rider-fix-packet-py311-c1-guard-test-three-entries.txt. THE WHOLE SUITE OF THE JOINED TREE 72bd2321fa89f1a10c8ab93c9b016bc29fe18107 (fix-packet-py311-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12575, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_packet_py311.py::fields_needing_312"
+ },
+ {
+  "id": "fix-packet-py311-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's major, tests only, left to the close-out's next test pass by the stop rule (not on the path of ordinary use): the guard passes when its walk reads nothing (a misnamed branch folder); no test holds by name that the walk is not empty. Rider: the same file. THE WHOLE SUITE OF THE JOINED TREE 72bd2321fa89f1a10c8ab93c9b016bc29fe18107 (fix-packet-py311-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12575, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_packet_py311.py::python_files"
+ },
+ {
+  "id": "fix-packet-py311-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's minor, left to the close-out's next test pass by the stop rule: the guard adds about ten seconds to the lint tier (each test reads and parses all files by itself). Rider: the same file. THE WHOLE SUITE OF THE JOINED TREE 72bd2321fa89f1a10c8ab93c9b016bc29fe18107 (fix-packet-py311-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12575, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_packet_py311.py"
+ }
+]
