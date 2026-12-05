@@ -6755,3 +6755,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The second landing of the day (hub-gates, co-final-product-4, co-final-product-6) at 12:59 and its push at 13:11 as d2626eba; seven joins chained on the pushed trunk; hub-deliver's sync round launched ahead; four reports taken; ORCH-606 to ORCH-610 numbered. Written at 13:17.
 
 - fix-verify-close-subject closed and sealed; the three landed units dropped; the older greenfield rescue's end read: nothing new, no third resume. Written at 13:21.
+
+- The brownfield scout's third end read: ORCH-611 and ORCH-612 numbered; row 56 asks the owner about amendments on a fast route; a fourth resume runs; the whole team rehearsal ended and is read by a fork; proof tree 11 is being cut. Written at 13:25.
