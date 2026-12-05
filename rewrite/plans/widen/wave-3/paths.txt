@@ -4284,3 +4284,13 @@ fix-frame-descope-pr  own  next/tests/unit/test_fix_frame_descope_pr.py
 fix-frame-descope-pr  own  next/tests/unit/fix_frame_descope_pr_breaks.json
 fix-frame-descope-pr  hunk next/plugins/vsdd-factory/py/vsdd/delivery/governed.py
 fix-frame-descope-pr  hunk rewrite/spec/topics/governed-delivery.md
+
+# The round fix-hosted-11 (2026-12-05; cut from the top of its minute): one entry, tests only, on the push's path.
+# ORCH-630: the hosted macOS leg unit-3 is red by tests/unit/test_hub_gates.py::test_flag_choice_member_threading:
+# the test writes README.md into a member the hub fixture seeded with readme.md; a case-folding file system
+# keeps one file. The runbook is named CLAUDE.md in that function; a new test emulates the write. One hunk
+# line: the landed test file (its one function); no product file, no fixture.
+fix-hosted-11  own  rewrite/findings/outcomes/fix-hosted-11*.json
+fix-hosted-11  own  next/tests/unit/test_fix_hosted_11.py
+fix-hosted-11  own  next/tests/unit/fix_hosted_11_breaks.json
+fix-hosted-11  hunk next/tests/unit/test_hub_gates.py

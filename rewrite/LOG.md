@@ -6789,3 +6789,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-verify-close-subject stacked (55b74781, suite 12,960 passed); rehearse-x-green-2 ended past its release, at spec-gap.feature: a fork reads it Written at 14:31.
 
 - fix-red-by-removal not closed: ORCH-627 to ORCH-629, its second round launched; the old rehearsal trees removed; rehearse-y-brown-ingest-1 ended at spec-gap.plan; forks: proof tree 12, the close-out's next rounds, two legs' ends Written at 14:38.
+
+- the hosted red is a test fault on a case-folding file system (ORCH-630): fix-hosted-11 launched; ORCH-631 (the flag choice scan at a hub's member) a rider; check/5 before the next landing Written at 14:50.
