@@ -3730,3 +3730,12 @@ co-final-product-2  hunk rewrite/spec/workflows/maintain.md
 co-final-product-2  hunk next/tests/unit/test_importer_cmd.py
 co-final-product-2  hunk next/tests/unit/test_co_importer_closeout.py
 co-final-product-2  hunk next/tests/unit/test_wf_maintain_rows.py
+
+# fix-packet-sections, TWO HUNK LINES OWED AFTER ITS FOURTH ROUND (written on 2026-12-05 by the fork that took the round's whole
+# report): the two spec pages the round changed for ORCH-440 part (a) by the orchestrating session's ruling (the catch-all
+# source = ["**"] that init writes is no detected value: one clause where the spec states D39's answer 2). The entry's `file`
+# named both; the round's nine lines (r4-paths.txt) did not. holders_of.py at 04:31 on 2026-12-05: nobody else holds either.
+# Until they are in, unit.sh scope and the join's scope line name both OUTSIDE.
+# For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-packet-sections-join/r4-paths-owed-two-spec-pages.txt`, ONCE, before the real join.
+fix-packet-sections  hunk rewrite/spec/decisions-later-2.md
+fix-packet-sections  hunk rewrite/spec/topics/project-configuration.md
