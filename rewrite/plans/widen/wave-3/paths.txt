@@ -3507,3 +3507,30 @@ fix-hosted-7  own  next/tests/hooks/fix_hosted_7_tables_breaks.json
 fix-hosted-7  hunk next/tests/cross/test_hub_state__wf_maintain.py
 fix-hosted-7  hunk next/tests/unit/hub_project.py
 fix-hosted-7  hunk next/tests/conftest.py
+
+# The round fix-harness-grant (2026-12-04; a new fix unit cut from the stack's top): ORCH-480, a blocker: the harness chore
+# of a codebase with no suite is given to devops by the method toolchain, whose write scope held
+# configuration alone: its Write of the runner was refused and the wave stopped at a spec gap no choice cures.
+# devops's row of policy/walls.toml gains the two creates for the method toolchain (new files only); the
+# wall's page and case table with one case project, the method toolchain (step 3), the agent's page and the
+# lint L-KIND with its table follow; a test file and a table of breaks of its own. rules/write_scopes.py,
+# gates/planlib.py and the story format are NOT on its lines (U/.orch/fix-harness-grant-join/README.txt).
+fix-harness-grant  own  rewrite/findings/outcomes/fix-harness-grant*.json
+fix-harness-grant  own  next/tests/hooks/test_fix_harness_grant.py
+fix-harness-grant  own  next/tests/hooks/fix_harness_grant_breaks.json
+fix-harness-grant  hunk next/plugins/vsdd-factory/py/vsdd/policy/walls.toml
+fix-harness-grant  hunk next/plugins/vsdd-factory/methods/toolchain.md
+fix-harness-grant  hunk rewrite/spec/rules/write-scopes.md
+fix-harness-grant  hunk rewrite/spec/agents/devops.md
+fix-harness-grant  hunk rewrite/spec/tables/lint-checks.toml
+fix-harness-grant  hunk next/tests/hooks/cases/write-scopes.toml
+fix-harness-grant  hunk next/tests/hooks/test_walls_write_examples.py
+fix-harness-grant  hunk next/tests/lint/test_roster_lint.py
+
+# The second sync round fix-staging-paths-r3 of the unit fix-staging-paths (ORCH-452 and the class WB-release-tools-4, counted down again):
+# test files that nobody holds are brought level with next/tests/tree.py; read with U/.orch/sweeps/holders_of.py when the round was made.
+fix-staging-paths  hunk next/tests/hooks/test_rules_bash_rows.py
+fix-staging-paths  hunk next/tests/unit/test_co_methods_texts.py
+fix-staging-paths  hunk next/tests/unit/test_co_tests_late_a_round.py
+fix-staging-paths  hunk next/tests/unit/test_no_abbrev_cli.py
+fix-staging-paths  hunk next/tests/unit/test_team_sync_breaks.py

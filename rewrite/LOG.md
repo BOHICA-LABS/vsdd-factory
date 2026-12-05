@@ -6361,3 +6361,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:59 on 2026-12-04: fix-hosted-7 launched (ORCH-479 the macOS path comparison, ORCH-486 the tests' order leak; tests only): the one round the next landing waits for. Written at 22:59.
 
 - 23:08 on 2026-12-04: fix-entry-empty-spec's joined tree is red by the cutover's readers test (its new test reads a spec page by a path the promoted layout lacks): ORCH-489, a sync round is made ready and a sweep of the units in flight runs; fix-staging-paths is joined above co-final-product instead. Written at 23:08.
+
+- 23:20 on 2026-12-04: launched fix-harness-grant (ORCH-480), fix-entry-empty-spec-r2 (ORCH-489) and fix-staging-paths-r3 (its own lint red at the join, as foreseen); hub-run's first round taken: sealed, its sync round waits for hub-gates. Written at 23:20.
