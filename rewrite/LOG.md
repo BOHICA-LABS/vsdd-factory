@@ -6781,3 +6781,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - docs-user-3, the ninth and last link, cut and its build launched; every unit of the chain is cut or built. Written at 14:04.
 
 - Proof tree 11 cut (U/rehearse-z) and two greenfield legs started on it through the hardened guard; the record made whole for a compaction. Written at 14:08.
+
+- The early long checks on hub-run's commit: one red by a test that reads git's transient lock (ORCH-623), green alone three times; everything else green. Written at 14:10.
