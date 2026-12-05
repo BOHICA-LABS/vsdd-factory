@@ -6847,3 +6847,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - lint-close's build launched, cut ahead, with a hosted builder; the resumed ingest leg ended on blocked.verify: a fork reads it Written at 17:06.
 
 - fix-route-blocked-fix-story stacked (66f358fa, suite 13,070 passed), the ninth level; fix-tmp-permits' join runs Written at 17:07.
+
+- After the compaction: proof-team-3's build and co-final-product-9 ended and went to forks; the live state given to the director in one table. Written at 17:13.
