@@ -3911,3 +3911,21 @@ co-final-product-6  hunk next/tests/unit/fix_origin_riders_breaks.json
 co-final-product-6  hunk next/tests/lint/test_fix_skill_approval_words.py
 co-final-product-6  hunk next/plugins/vsdd-factory/py/launch.sh
 co-final-product-6  hunk next/tests/unit/test_gate_wave_job.py
+
+# The round fix-red-by-removal (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-538 part (1): the red
+# gate's first freeze passed a tests step that took a delivered export and a delivered test out of the
+# base. The red rule fails by a name of its own, `red by removal` (one hunk inside gatelib.py::_red, beside
+# fix-red-gate-skip's: hub-gates, team-handoff and hand-commits change other functions of that file), and
+# one bullet of the gate's page. A test file and a table of the round's own. Three landed fixtures follow,
+# each in its one constant or line: the base text of make_moved_world (tests/unit/test_flags_duties_real.py),
+# one stand-in head suite (tests/unit/test_baseline_green.py) and the scripted run's stub of the sample story
+# (tests/unit/e2e_scripted.py). methods/failing-tests.md and regression-test.md are held by
+# fix-git-write-rows and are not on these lines: their sentence is a rider.
+fix-red-by-removal  own  rewrite/findings/outcomes/fix-red-by-removal*.json
+fix-red-by-removal  own  next/tests/unit/test_fix_red_by_removal.py
+fix-red-by-removal  own  next/tests/unit/fix_red_by_removal_breaks.json
+fix-red-by-removal  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+fix-red-by-removal  hunk rewrite/spec/commands/gate-red.md
+fix-red-by-removal  hunk next/tests/unit/test_flags_duties_real.py
+fix-red-by-removal  hunk next/tests/unit/test_baseline_green.py
+fix-red-by-removal  hunk next/tests/unit/e2e_scripted.py

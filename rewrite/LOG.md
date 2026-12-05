@@ -6611,3 +6611,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-run's sync round launched ahead on the chain; fix-hosted-8-r3 resumed after a lost answer; the scout's third play read, ORCH-551 to ORCH-553 numbered; fix-story-kind-words sealed; a fork takes fix-hosted-9 Written at 07:39.
 
 - fix-packet-sections stacked, the twenty-sixth level; co-final-product-5 sealed and joining; ORCH-554 to ORCH-556 numbered; proof-green's fifth round launched; the rescue leg ended NO at a finding decision Written at 07:44.
+
+- fix-red-by-removal launched (ORCH-538) in the reading that lets an honest stub pass; forks take fix-joined-tool-line and fix-plan-owner; hand-commits built Written at 07:48.
