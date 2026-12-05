@@ -6325,3 +6325,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:04 on 2026-12-04: fix-staging-paths-r2 ended; a fork takes its report and reads its lint on today's trunk. Written at 22:04.
 
 - 22:07 on 2026-12-04: fix-demo-story's sync round closed by a fork: sealed and folded; its join follows fix-flag-contracts' suite. Written at 22:07.
+
+- 22:08 on 2026-12-04: fix-flag-contracts stacked as the first level of the new stack (suite 11,118 passed, none failed); fix-demo-story is being joined above it. Written at 22:08.
