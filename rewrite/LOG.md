@@ -6323,3 +6323,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21:58 on 2026-12-04: the trunk is pushed (21:57, the sixth landing: 26 levels, a fast-forward of 150 commits); the hosted run is 47476022174; the owner is told in row 44; fix-flag-contracts is being joined onto the trunk. Written at 21:58.
 
 - 22:04 on 2026-12-04: fix-staging-paths-r2 ended; a fork takes its report and reads its lint on today's trunk. Written at 22:04.
+
+- 22:07 on 2026-12-04: fix-demo-story's sync round closed by a fork: sealed and folded; its join follows fix-flag-contracts' suite. Written at 22:07.
