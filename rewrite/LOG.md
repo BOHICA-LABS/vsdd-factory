@@ -6571,3 +6571,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:19 fix-feature-dead-end ended after two passes; a fork takes it Written at 06:19.
 
 - 06:22 fix-hosted-8-r2 ended after two passes; a fork measures the attribution check before the seal Written at 06:22.
+
+- 06:32 fix-vsdd-dir-wall-r2 ended after two passes; a fork takes it and measures the wall against the base Written at 06:32.
