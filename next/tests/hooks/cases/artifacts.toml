@@ -33,3 +33,19 @@ payload = "PreToolUse/artifacts-rule-write.json"
 set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/specs/architecture/SS-01.md", "tool_input.content" = "---\nid: SS-01\ntitle: Ingest\nstatus: active\ndepends_on: SS-01 SS-02\n---\n\nThe ingest service.\n" }
 expect = { outcome = "block", rule = "artifacts", code = "frontmatter_invalid" }
 launcher = true
+
+[[case]]
+name = "the story-writer's story with a method no agent lists is refused"
+project = "story-after-red"
+payload = "PreToolUse/artifacts-rule-story.json"
+set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/stories/E-9/S-9.02.md", "tool_input.content" = "---\nid: \"S-9.02\"\ntitle: Ingest one\nstatus: draft\ncycle: c-1\nkind: feature\npriority: P0\ncriticality: high\ncontracts: [BC-1.00.001]\nimpl_method: direct\ntests_method: direct\n---\n\n## Acceptance criteria\n\n### AC-1 (BC-1.00.001)\n\nIt ingests.\n" }
+expect = { outcome = "block", rule = "artifacts", code = "frontmatter_invalid" }
+launcher = true
+
+[[case]]
+name = "the story-writer's story whose stage methods the agents list passes"
+project = "story-after-red"
+payload = "PreToolUse/artifacts-rule-story.json"
+set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/stories/E-9/S-9.02.md", "tool_input.content" = "---\nid: \"S-9.02\"\ntitle: Ingest one\nstatus: draft\ncycle: c-1\nkind: feature\npriority: P0\ncriticality: high\ncontracts: [BC-1.00.001]\nimpl_method: ui-implementation\ntests_method: ui-tests\n---\n\n## Acceptance criteria\n\n### AC-1 (BC-1.00.001)\n\nIt ingests.\n" }
+expect = { outcome = "allow", rule = "artifacts" }
+launcher = true

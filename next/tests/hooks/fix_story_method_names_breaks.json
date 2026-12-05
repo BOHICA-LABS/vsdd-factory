@@ -1,0 +1,44 @@
+[
+  {
+    "id": "B1-reader-call-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "        problems.extend(story_method_problems(rel, text))",
+    "new": "        problems.extend([])",
+    "tests": [
+      "tests/hooks/test_fix_story_method_names.py::test_write_impl_method_direct_is_refused_for_every_kind[feature]",
+      "tests/hooks/test_fix_story_method_names.py::test_write_tests_method_direct_is_refused_where_a_tests_stage_exists[feature]",
+      "tests/hooks/test_fix_story_method_names.py::test_edit_turning_a_valid_key_into_direct_is_refused"
+    ],
+    "why": "With the reader's call taken out of the rule, the write-time refusal is gone: every story whose stage-method keys name no method of the stage's agent is allowed again, and the refusal cases of the round fail."
+  },
+  {
+    "id": "B2-ships-file-alone-membership",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "    if name not in shipped:",
+    "new": "    if not (root / \"methods\" / f\"{name}.md\").is_file():",
+    "tests": [
+      "tests/hooks/test_fix_story_method_names.py::test_write_method_of_another_agent_is_refused"
+    ],
+    "why": "With the membership check degraded to a shipped-file test, a method of ANOTHER stage's agent passes: the feature story carrying impl_method failing-tests is allowed again, and the other-agent's-method refusal fails."
+  },
+  {
+    "id": "B3-listless-agent-passes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "    if listed is None or not shipped:",
+    "new": "    if listed is None:",
+    "tests": [
+      "tests/hooks/test_fix_story_method_names.py::test_reader_fails_closed_when_an_agent_file_lists_nothing"
+    ],
+    "why": "With the empty-list case no longer failing closed, an agent file that lists no method the plugin ships passes a named method through the ordinary membership branch with the wrong reason, and the fail-closed test, which demands a problem naming the file, fails."
+  },
+  {
+    "id": "B4-shipped-trim-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "    shipped = [m for m in (listed or ()) if (root / \"methods\" / f\"{m}.md\").is_file()]",
+    "new": "    shipped = list(listed or ())",
+    "tests": [
+      "tests/hooks/test_fix_story_method_names.py::test_reader_refuses_a_listed_method_whose_file_is_not_shipped"
+    ],
+    "why": "With the shipped-file trim lost, a method the agent's file lists but the plugin does not ship passes the membership check: in a plugin copy whose methods/tdd.md is gone, impl_method tdd is allowed again, and the shipped-file test, which demands one refusal naming tdd with tdd out of the offered list, fails."
+  }
+]

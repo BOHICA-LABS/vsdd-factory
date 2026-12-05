@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-story-method-names-C1-1",
+    "origin": "fix-story-method-names, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "problem": "The shipped-file trim of the reader has no test. The ruling (b) of ORCH-526 makes the accepted names the agent's listed methods 'and of those the ones whose file methods/<name>.md the plugin ships'. _key_problem builds that set at `shipped = [m for m in (listed or ()) if (root / \"methods\" / f\"{m}.md\").is_file()]`. Replacing that line in a clone of the mark with `shipped = list(listed or ())` leaves all 22 cases of tests/hooks/test_fix_story_method_names.py green ('22 passed'), and no row of fix_story_method_names_breaks.json covers it. By hand on the mark, in a copy of the plugin with methods/tdd.md deleted, story_method_problems(feature, impl_method: tdd, root=copy) does refuse ('impl_method `tdd` is no method of the implementer; its methods: fix-findings, ...'), so the code is right today, but nothing holds it. The fix caused this. It is not on the path of ordinary use: tests/lint/test_agent_files.py holds every listed method to a shipped file, so the shipped tree never reaches the branch.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_story_method_names.py add test_reader_refuses_a_listed_method_whose_file_is_not_shipped: copy the plugin under tmp_path as test_reader_fails_closed_when_an_agent_file_lists_nothing does, delete methods/tdd.md, call reader.story_method_problems(STORY_REL, story_text('feature', 'tdd', None), root=copy), and assert one frontmatter_invalid problem whose message names `tdd` and whose list after 'its methods:' does not contain tdd. Add row B4-no-shipped-file-trim to next/tests/hooks/fix_story_method_names_breaks.json with old `    shipped = [m for m in (listed or ()) if (root / \"methods\" / f\"{m}.md\").is_file()]` and new `    shipped = list(listed or ())`, naming the new test, and run run_breaks.py over the table: every row held.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-story-method-names-C1-2",
+    "origin": "fix-story-method-names, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_story_method_names.py",
+    "problem": "The four reader-direct cases skip instead of failing when the reader is not found. The file imports vsdd.rules.artifacts inside try/except ImportError, and _reader() calls pytest.skip('the story-methods reader is not on this tree') when the module has no story_method_problems. The four cases are test_every_kind_rows_own_default_methods_are_allowed, test_reader_answers_one_sentence_per_bad_key and the two fail-closed tests. That skip was there for the red-first run on the base: there the file read '13 failed, 5 passed, 4 skipped', with 'SKIPPED [4] ... the story-methods reader is not on this tree'. After landing it is a hole. The riders for validate, the plan gate and the survey are meant to move or re-home the reader. If one moves or renames it, the fail-closed guards and the per-row default check go quietly to skipped, and the rule's 13 refusal cases still pass through whatever name the rule then calls.",
+    "proposed_resolution": "Replace the try/except ImportError block and the hasattr skip in _reader() with a hard import at module top: `from vsdd.rules.artifacts import story_method_problems`, with the four cases calling it directly, or `from vsdd.rules import artifacts as RA` with no guard. A missing or moved reader then turns the four cases red, not skipped. Break: in a clone, rename story_method_problems to story_method_problems_x in rules/artifacts.py, the rule's call included. Today the four cases skip; after the fix the file errors at collection or the four fail.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  }
+]

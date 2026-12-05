@@ -11,7 +11,9 @@ gate, are the story-kind rows of the same shipped table ([[table:story-kinds]]).
 the eighteen keys of the state design, with its single optional `method` key split into the two
 stage-method keys: `impl_method` (another method of the kind's implement agent) and `tests_method`
 (another method of the test-writer for the tests stage, `ui-tests` or `e2e-tests`), so a UI story can
-name `tests_method: ui-tests` and `impl_method: ui-implementation`. The survey and the admission
+name `tests_method: ui-tests` and `impl_method: ui-implementation`. A name the stage's agent does not
+list in its own file is refused at the write ([[rule:artifacts]]); an empty key takes the kind's own
+method. The survey and the admission
 commands resolve kind and override into the story unit; a write-grant suffix `@<method>` in the walls
 matches the resolved method of the caller's own stage ([[rule:write-scopes]]).
 

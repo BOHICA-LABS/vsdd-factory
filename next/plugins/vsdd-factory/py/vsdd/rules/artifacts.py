@@ -16,7 +16,9 @@ row's declared failure answers ([[topic:hook-failure]]).
 
 from __future__ import annotations
 
+import functools
 import os
+import re
 from pathlib import Path
 
 from ..hooks.model import Advise, Block
@@ -24,6 +26,9 @@ from ..hooks.model import Advise, Block
 __all__ = ["SELFTEST_CASES", "check"]
 
 _MAX_BLOCKS = 5
+
+_LISTED_RE = re.compile(r"Your methods: (.*?)\.")
+_NAME_RE = re.compile(r"`([a-z0-9-]+)`")
 
 
 def check(ctx, cfg):
@@ -89,6 +94,116 @@ def _mentions_state(path) -> bool:
     return any(part.casefold() == ".factory" for part in Path(spelled).parts)
 
 
+def _plugin_root() -> Path:
+    """The root of the plugin this code runs from: the ``agents`` and
+    ``methods`` folders are its own, beside the ``py`` tree."""
+    return Path(__file__).resolve().parents[3]
+
+
+@functools.lru_cache(maxsize=None)
+def _agent_methods(agent: str, root: Path) -> tuple[str, ...] | None:
+    """The method names the agent's own file lists, in the file's order;
+    ``None`` when the file is missing or unreadable. Read once a process:
+    the plugin's files do not change under a run."""
+    try:
+        text = (root / "agents" / f"{agent}.md").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    part = text.split("## Method", 1)
+    if len(part) != 2:
+        return ()
+    sentence = _LISTED_RE.search(part[1].split("\n## ", 1)[0])
+    return tuple(_NAME_RE.findall(sentence.group(1))) if sentence else ()
+
+
+def story_method_problems(rel: str, text: str, *, root: Path | None = None) -> list:
+    """The stage-method problems of one written story's frontmatter, the one
+    reader of the shipped lists (ORCH-526; the later rounds for ``vsdd
+    validate``, the plan gate and the survey call it where their homes
+    stand): no problem when a key is absent or empty — the kind's own method
+    stands — no problem when the key names a method of that stage's agent
+    with a shipped file, one problem a key otherwise, each of the code
+    ``frontmatter_invalid``."""
+    root = root if root is not None else _plugin_root()
+    from ..frontmatter import FrontmatterError, split as split_frontmatter
+    from ..policy import load as load_policy
+
+    try:
+        meta, _body = split_frontmatter(text)
+    except FrontmatterError:
+        return []  # no story frontmatter to read: the frontmatter check answers
+    kind = str(meta.get("kind", "") or "")
+    row = next(
+        (
+            candidate
+            for candidate in load_policy("artifacts").get("story-kind", [])
+            if isinstance(candidate, dict) and candidate.get("id") == kind
+        ),
+        {},
+    )
+    if not row:
+        return []  # a kind with no row: the kind's own check answers first
+    problems: list = []
+    problems.extend(
+        _key_problem(rel, "impl_method", "implement", meta, row, "implement_method", root)
+    )
+    problems.extend(
+        _key_problem(rel, "tests_method", "tests", meta, row, "tests_method", root)
+    )
+    return problems
+
+
+def _key_problem(
+    rel: str, key: str, stage: str, meta: dict, row: dict, default_key: str, root: Path
+) -> list:
+    """One key's answer: nothing when absent or empty, else the stage's
+    judgement."""
+    from ..state import artifacts as A
+
+    name = str(meta.get(key, "") or "")
+    if not name:
+        return []  # absent or empty: the kind's own method stands
+    agent = str(row.get(f"{stage}_agent", "") or "")
+    if not agent:
+        return [
+            A.Problem(
+                rel,
+                "frontmatter_invalid",
+                f"{key} `{name}` names a method for the {stage} stage, but"
+                f" the story's kind has no {stage} stage; drop the key",
+                "error",
+            )
+        ]
+    listed = _agent_methods(agent, root)
+    shipped = [m for m in (listed or ()) if (root / "methods" / f"{m}.md").is_file()]
+    if listed is None or not shipped:
+        # Fails closed: an agent file that is missing, unreadable, or lists
+        # nothing the plugin ships is a problem that names the file, never a
+        # pass for a name the reader could not check.
+        return [
+            A.Problem(
+                rel,
+                "frontmatter_invalid",
+                f"{key} `{name}` cannot be checked: agents/{agent}.md is"
+                " missing or lists no method the plugin ships; correct the"
+                " key or leave it empty for the kind's own",
+                "error",
+            )
+        ]
+    if name not in shipped:
+        return [
+            A.Problem(
+                rel,
+                "frontmatter_invalid",
+                f"{key} `{name}` is no method of the {agent}; its methods:"
+                f" {', '.join(shipped)}; leave the key empty for the kind's"
+                f" own ({row.get(default_key, '')})",
+                "error",
+            )
+        ]
+    return []
+
+
 def _form_outcomes(ctx, project, form, outcomes) -> None:
     """One state form, judged in the order the plan fixes: the kind, the
     lock, the text after the call, the content. An error at 1 to 3 ends the
@@ -141,6 +256,11 @@ def _form_outcomes(ctx, project, form, outcomes) -> None:
         rel, text, config=project.config, references=None, old_size=_old_size(ctx.target)
     )
     problems.extend(AL.taken(project.root, rel, text))
+    if kind_name == "story":
+        # The written story's stage-method keys against the shipped lists
+        # (ORCH-526), judged on the text after the call, as the other two
+        # gatherings are.
+        problems.extend(story_method_problems(rel, text))
     folded = _folded_twin(ctx, rel)
     for problem in problems:
         facts = _facts(kind_name)

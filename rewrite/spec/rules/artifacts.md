@@ -32,7 +32,10 @@ none of whose paths carries a `.factory` component — compared case-insensitive
 filesystem spells the directory in any case — is left alone entirely, no state module imported.
 
 The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` policy, are
-[[table:artifacts]]; there is one copy, and this rule reads it.
+[[table:artifacts]]; there is one copy, and this rule reads it. One list the rule reads is no table row: the
+methods a story's `impl_method` / `tests_method` are judged against are those the story kind's stage agent
+lists in its own file — the `## Method` section of the plugin's `agents/<agent>.md`, of them the names whose
+method file the plugin ships — read once a process.
 
 ## Checks and reason codes
 
@@ -43,7 +46,7 @@ The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` pol
 | The file is locked (below) | `artifact_frozen` |
 | The call cannot be computed from what the platform gives — another tool, a field missing or of another type, a target that is no file or cannot be read, an `old_string` that is empty, absent or ambiguous, a file that mixes CRLF and lone LF line ends, or a quote case the placement rule refuses (below). `Write` is always a way through | `edit_unmeasured` |
 | A record the lock must read does not parse, a lock cell nothing answers for, or a form of the call's path the project cannot place | `lock_unreadable` |
-| Frontmatter missing, outside the supported subset, or a required key absent or of the wrong type | `frontmatter_invalid` |
+| Frontmatter missing, outside the supported subset, or a required key absent or of the wrong type; on a story, an `impl_method` or `tests_method` that names no method of the story kind's stage agent, or a `tests_method` on a kind whose tests stage has no agent | `frontmatter_invalid` |
 | Identifier does not match the pattern, the file name, or the directory `dir` derives from it; a stem no record of the kind can carry; or the identifier is already taken: an item heading another file of the directory defines it. In a kind that holds items, a level-2 heading that reads as an identifier and matches no item pattern is also an `id_mismatch` (below) | `id_mismatch` |
 | The status value is not one the kind's frontmatter lists. The lists hold only values an agent may set (`draft`, `retired`, `dropped`, and so on); `approved`, `ready`, `done`, `proven` and `accepted` are computed from records and are in no list, so an agent that writes one is refused by the ordinary frontmatter check. There is no separate `code_only_value` check | `frontmatter_invalid` |
 | A reference is not a well-formed identifier of the referenced kind; the message names the form (below). Whether the artifact exists is not checked at the write, because stages write in an order (contracts before subsystems) and in parallel; `vsdd gate spec`, `vsdd gate plan`, `vsdd validate` and approval check existence | `reference_malformed` at the write; `dangling_reference` at a gate |
