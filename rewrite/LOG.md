@@ -6286,4 +6286,4 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - 20:38 on 2026-12-04: after the compaction both forks returned: fix-demo-story and fix-hub-head taken and sealed, trial joins clean, the 3.11 sweep of the top clean; my real joins run as one chain, each above a green level. Written at 20:38.
 
-- 20:42 on 2026-12-04: widen-proof-drivers-r2 ended, a fork takes it and readies the third round with the brief's sentence; docs-user-2's plan cell 3.5 amended by a fork, proof-green's three plan rows wait for its second round. Written at 20:41.
+- 20:41 on 2026-12-04: widen-proof-drivers-r2 ended, a fork takes it and readies the third round with the brief's sentence; docs-user-2's plan cell 3.5 amended by a fork, proof-green's three plan rows wait for its second round. Written at 20:41.
