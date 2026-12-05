@@ -2,7 +2,7 @@
  {
   "id": "ORCH-468",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the first pass, confirmed at both confirmations: the auto-allow rule approves a builder's scratch file: an Edit or Write whose every form lies under the temporary directory, in no factory project, by a plugin agent whose row grants git-commit, with write-scopes and gate-guard judging (_scratch_file, shared facts _tmp_forms and _in_no_project), and a Read of such a file by the row tmp-read with read-walls and secrets judging; a shell command on it still asks; a file of a second project under the temporary directory, a link whose destination is elsewhere, a device path and the platform's paths outside it get nothing. Measured through the real launcher under sh, bash and dash, core and extended, for the implementer and the test-writer. Read on the sealed commit a6160e9b15d93a06d2275d3ec510b9bdaaa445b9 on 99da6fec; 18 tests in the unit's file; the unit's table 13 of 13 held and fix-builder-sentence's table 10 of 10 over this unit's tree, played by the report-taker before the first seal with the worktree's own tables (U/.check/fix-tmp-permits-fix-tmp-permits-breaks.txt, -fbs-breaks.txt).",
+  "what_was_done": "Fixed in the first pass, confirmed at both confirmations: the auto-allow rule approves a builder's scratch file: an Edit or Write whose every form lies under the temporary directory, in no factory project, by a plugin agent whose row grants git-commit, with write-scopes and gate-guard judging (_scratch_file, shared facts _tmp_forms and _in_no_project), and a Read of such a file by the row tmp-read with read-walls and secrets judging; a shell command on it still asks; a file of a second project under the temporary directory, a link whose destination is elsewhere, a device path and the platform's paths outside it get nothing. Measured through the real launcher under sh, bash and dash, core and extended, for the implementer and the test-writer. Read on the sealed commit f00759b4aa87e590de8f993db286f542d3044eee on 99da6fec; 29 tests in the unit's file; the unit's table 13 of 13 held and fix-builder-sentence's table 10 of 10 over this unit's tree, played by the report-taker before the first seal with the worktree's own tables (U/.check/fix-tmp-permits-fix-tmp-permits-breaks.txt, -fbs-breaks.txt). AFTER THE SECOND ROUND (2 passes, ended not closed): the table 23 of 23 held and fix-builder-sentence's 10 of 10, played by the report-taker before the second seal (U/.check/fix-tmp-permits-fix-tmp-permits-r2-breaks.txt, -r2-fbs-breaks.txt); the measure against the base, the unit as sealed and the last mark: U/.check/fix-tmp-permits-r2-report-measure.txt (nothing permits on the mark that did not on the unit as sealed).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_fix_tmp_permits.py; rewrite/spec/rules/auto-allow.md"
  },
  {
@@ -20,7 +20,7 @@
  {
   "id": "ORCH-493",
   "outcome": "fixed",
-  "what_was_done": "Given to the round by the orchestrating session's notes head of 00:34 on 2026-12-05 (way A of its ruling), written by the first confirmer as the round's open blocker, FIXED IN THE SECOND PASS AND CONFIRMED THROUGH THE REAL LAUNCHER: the fact _architect_delta_create approves a Write that CREATES a file under the temporary directory, in no factory project, by the row vsdd-factory:architect, while the project's one live run is of the workflow feature, with write-scopes and gate-guard judging; the closing `vsdd feature route --run <id> --delta-file <tmp file>` answers allow; a cycle run, the product-owner, the main session, an existing file, an Edit, a Read, two live runs and no live run get no decision. The platform's part (a hook's allow is honoured for a Write outside the project, from a subagent too) was measured in real sessions by the orchestrating session's probe of 00:50 on 2026-12-05 (U/.orch/probes/hook-allow-outside-project-20261205-005001 and -005126). The measure in a real leg is the proof's own greenfield leg. Read on the sealed commit a6160e9b15d93a06d2275d3ec510b9bdaaa445b9 on 99da6fec; 18 tests in the unit's file; the unit's table 13 of 13 held and fix-builder-sentence's table 10 of 10 over this unit's tree, played by the report-taker before the first seal with the worktree's own tables (U/.check/fix-tmp-permits-fix-tmp-permits-breaks.txt, -fbs-breaks.txt).",
+  "what_was_done": "Given to the round by the orchestrating session's notes head of 00:34 on 2026-12-05 (way A of its ruling), written by the first confirmer as the round's open blocker, FIXED IN THE SECOND PASS AND CONFIRMED THROUGH THE REAL LAUNCHER: the fact _architect_delta_create approves a Write that CREATES a file under the temporary directory, in no factory project, by the row vsdd-factory:architect, while the project's one live run is of the workflow feature, with write-scopes and gate-guard judging; the closing `vsdd feature route --run <id> --delta-file <tmp file>` answers allow; a cycle run, the product-owner, the main session, an existing file, an Edit, a Read, two live runs and no live run get no decision. The platform's part (a hook's allow is honoured for a Write outside the project, from a subagent too) was measured in real sessions by the orchestrating session's probe of 00:50 on 2026-12-05 (U/.orch/probes/hook-allow-outside-project-20261205-005001 and -005126). The measure in a real leg is the proof's own greenfield leg. Read on the sealed commit f00759b4aa87e590de8f993db286f542d3044eee on 99da6fec; 29 tests in the unit's file; the unit's table 13 of 13 held and fix-builder-sentence's table 10 of 10 over this unit's tree, played by the report-taker before the first seal with the worktree's own tables (U/.check/fix-tmp-permits-fix-tmp-permits-breaks.txt, -fbs-breaks.txt). AFTER THE SECOND ROUND (2 passes, ended not closed): the table 23 of 23 held and fix-builder-sentence's 10 of 10, played by the report-taker before the second seal (U/.check/fix-tmp-permits-fix-tmp-permits-r2-breaks.txt, -r2-fbs-breaks.txt); the measure against the base, the unit as sealed and the last mark: U/.check/fix-tmp-permits-r2-report-measure.txt (nothing permits on the mark that did not on the unit as sealed).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_architect_delta_create); next/tests/hooks/cases/auto-allow.toml (edit-tmp-architect-*); next/tests/hooks/test_fix_tmp_permits.py; rewrite/spec/rules/auto-allow.md"
  },
  {
@@ -36,28 +36,64 @@
   "where": "next/tests/hooks/test_fix_tmp_permits.py"
  },
  {
-  "id": "fix-tmp-permits-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT, a measure and a ruling asked: the scratch row approves a builder's Write and Edit under /tmp/claude-<uid>/, the platform's own scratch (its sessions' scratchpads and task output files); the second pass recorded the measure and changed no product line (the entry's default). The second round fix-tmp-permits-r2 (U/.orch/fix_tmp_permits_r2.py) holds the measure as a case; whether the folder gets no permit is the orchestrating session's ruling.",
-  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_scratch_file)"
- },
- {
   "id": "fix-tmp-permits-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT for the unit's second round fix-tmp-permits-r2 (U/.orch/fix_tmp_permits_r2.py), by the orchestrating session's ruling that a permit's guards that no test holds are a permit that can widen unseen: the second confirmer's major, caused by the fix of ORCH-493: four guards of _architect_delta_create (the tool test, the one-live-run test in three ways, the region fact and the project fact inside it) fail no test when broken; every answer on the mark is as ruled: a test gap, not a wrong answer.",
-  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_fix_tmp_permits.py; next/tests/hooks/fix_tmp_permits_breaks.json"
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second round's first pass, tests only, confirmed: each of the four guards of the architect's create fact (the tool, the one live run with its three ways of failing, the region and the project) has the case that fails when it is broken, with a break row each; the guard `project is None`, which that list did not name, got its case and row in the second pass (fix-tmp-permits-r2-C1-1). Read on the sealed commit f00759b4aa87e590de8f993db286f542d3044eee on 99da6fec; 29 tests in the unit's file; the unit's table 13 of 13 held and fix-builder-sentence's table 10 of 10 over this unit's tree, played by the report-taker before the first seal with the worktree's own tables (U/.check/fix-tmp-permits-fix-tmp-permits-breaks.txt, -fbs-breaks.txt). AFTER THE SECOND ROUND (2 passes, ended not closed): the table 23 of 23 held and fix-builder-sentence's 10 of 10, played by the report-taker before the second seal (U/.check/fix-tmp-permits-fix-tmp-permits-r2-breaks.txt, -r2-fbs-breaks.txt); the measure against the base, the unit as sealed and the last mark: U/.check/fix-tmp-permits-r2-report-measure.txt (nothing permits on the mark that did not on the unit as sealed).",
+  "where": "next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_fix_tmp_permits.py; next/tests/hooks/fix_tmp_permits_breaks.json"
  },
  {
   "id": "fix-tmp-permits-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT for the unit's second round: the four launcher cells of ORCH-493 name one fixed path in the machine's shared /tmp and unlink it on every call.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second round, confirmed: the launcher cells name a path of the test's own under the temp folder its world makes; nothing in the shared /tmp is named or removed.",
   "where": "next/tests/hooks/test_fix_tmp_permits.py"
  },
  {
   "id": "fix-tmp-permits-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT for the unit's second round: the case table's head does not name the two keys the rows runner learned (`live`, `exists`) nor the tool Write.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second round, confirmed: the case table's head names the keys `live` and `exists` and the tool Write (and, by fix-tmp-permits-r2-C1-3, Write on its call line).",
   "where": "next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-tmp-permits-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "THE ORCHESTRATING SESSION'S RULING OF 2026-12-05 IS IN THE PRODUCT (the one product change ruled into the second round): the scratch row, the tmp-read row and the architect's create fact give no permit under the platform's own folder of the temporary directory, <temporary directory>/claude-<digits>/ (its sessions' task outputs, its bundled skills), read on the resolved forms against both spellings of the temporary directory (a link into the folder is the folder), but under <project>/<session>/scratchpad/<one or more parts>. MEASURED BY THE REPORT-TAKER THROUGH THE SHIPPED LAUNCHER WITH THE WHOLE REGISTRY ON THE BASE, THE UNIT AS SEALED AND THE LAST MARK (48 forms, five postures, core and extended: U/.check/fix-tmp-permits-r2-report-measure.txt): nothing permits on the mark that did not on the unit as sealed; inside the folder the mark answers as the base but for the exception. What the second confirmation left of it is fix-tmp-permits-r2-C1-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_tmp_forms, _platform_folder_permits, _scratchpad_permits); next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_fix_tmp_permits.py; rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "fix-tmp-permits-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major of the second round (the guard `project is None` of the architect's create fact failed no test): fixed in the second pass with a stand-in cell and the break row ftp-architect-project-none-permits, confirmed.",
+  "where": "next/tests/hooks/test_fix_tmp_permits.py; next/tests/hooks/fix_tmp_permits_breaks.json"
+ },
+ {
+  "id": "fix-tmp-permits-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor (the head's call line did not name Write): fixed in the second pass, confirmed.",
+  "where": "next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-tmp-permits-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT for the unit's third round fix-tmp-permits-r3 (U/.orch/fix_tmp_permits_r3.py), by the orchestrating session's ruling that a permit never lands wider than it was ruled and that a permit's guards no test holds can widen unseen: major by its label, off the path of ordinary use (each form needs a chosen name), caused by the fix of C1-3: (a) the exception is judged by shape alone, so <temporary directory>/claude-<digits>/bundled-skills/<x>/scratchpad/<file> answers allow for a builder's Write, Edit and Read and for the architect's Write in a feature run (measured by the second confirmer and by the report-taker through the launcher, on <tmp>/claude-1234 and on the real /tmp/claude-<uid>): WIDER THAN THE RULING, which keeps bundled-skills out; (b) the guard that the scratchpad is never the last part, (c) the break row for the exception's depth and (d) the /tmp spelling among the bases are held by no test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_scratchpad_permits, _platform_folder_permits); next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_fix_tmp_permits.py; next/tests/hooks/fix_tmp_permits_breaks.json"
+ },
+ {
+  "id": "fix-tmp-permits-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT for the unit's third round fix-tmp-permits-r3 (U/.orch/fix_tmp_permits_r3.py), by the orchestrating session's ruling that a permit never lands wider than it was ruled and that a permit's guards no test holds can widen unseen: minor: the page's clause says `under a scratchpad folder inside it` where the code permits <project>/<session>/scratchpad/<one or more parts> alone.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "fix-tmp-permits-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT for the unit's third round fix-tmp-permits-r3 (U/.orch/fix_tmp_permits_r3.py), by the orchestrating session's ruling that a permit never lands wider than it was ruled and that a permit's guards no test holds can widen unseen: minor: the case table's head line of {tmp} does not say that a row whose text holds {tmp} runs with the hook's temporary directory at it.",
+  "where": "next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-tmp-permits-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT for the unit's third round fix-tmp-permits-r3 (U/.orch/fix_tmp_permits_r3.py), by the orchestrating session's ruling that a permit never lands wider than it was ruled and that a permit's guards no test holds can widen unseen: minor, macOS (not measurable on this worker): the platform's folder is matched in the typed case, so on a file system that folds case another spelling of claude-<digits> names the folder and keeps the permits.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_platform_folder_permits); next/tests/hooks/test_fix_tmp_permits.py; next/tests/hooks/fix_tmp_permits_breaks.json"
  },
  {
   "id": "fix-tmp-permits-C1-4",
