@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-plan-delta-base-C1-1",
+    "origin": "fix-plan-delta-base, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "problem": "Caused by this round's fix. The empty-tree leg of changed_files runs git(state, \"hash-object\", \"-t\", \"tree\", \"--stdin\") with no input, and store.git -> gitrun._run passes input=None to subprocess.run, so git reads the calling process's own standard input. It is the only hash-object --stdin call in py/vsdd that gives no input=; every other one does. Measured on the mark ab79718d with a world whose cycle record sits in the state branch's first commit (the world of test_a_first_cycle_whose_record_is_in_the_first_state_commit). With stdin </dev/null: ok, 4 files. With stdin a pipe holding text: StoreRefused git_failed 'git hash-object -t tree --stdin exited 128: error: too-short tree object'. With stdin a pipe held open (as a terminal would be): StoreRefused after 10.02 s, 'timed out after 10 s'. The read also uses up the caller's stdin. The leg's own test passes only because pytest's default fd capture puts /dev/null on fd 0: `echo 'some text' | python -B -m pytest -q -s tests/unit/test_fix_plan_delta_base.py::test_a_first_cycle_whose_record_is_in_the_first_state_commit` fails with the same 'too-short tree object'. Off the path of ordinary use, because vsdd init's first state commit (cmd_init._create_branch: factory.toml, notes.json, .gitignore) holds no cycle record. The leg is reached only by a state branch whose first commit holds the record.",
+    "proposed_resolution": "In gate_spec.changed_files, give the empty-tree call an empty input: git(state, \"hash-object\", \"-t\", \"tree\", \"--stdin\", input=\"\") (it still names the empty tree in the repository's own object format). Add a case to next/tests/unit/test_fix_plan_delta_base.py that runs changed_files in a child python -B whose stdin is a pipe holding text, built on the first-commit world, and asserts that the record and the contract are in the set. Add a row to next/tests/unit/fix_plan_delta_base_breaks.json that drops input=\"\" and must turn that case red.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

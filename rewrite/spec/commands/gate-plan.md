@@ -22,10 +22,15 @@ so recovered or already-built contracts need no new story), every criterion trac
 has no cycle, no story is over the size limit, no placeholder text, every wave has scenarios or a recorded
 reason." The checks, in `vsdd.gates.gate_plan.PLAN_CHECKS`: P-VALID (a story file's own validity),
 P-APPROVED (the specification set's approval), P-COVER (every contract of the delta — in full scope
-every contract of the project, in delta scope exactly those that differ from the base or are
-untracked, D6, with no fallback to the whole set when none differ — is covered by a story criterion;
+every contract of the project, in delta scope exactly those that differ from the base —
+the commit the cycle opened on, the first parent of the commit that added the cycle's `cycle.json`,
+not the commit that first holds the record — or are untracked, D6, with no fallback to the whole set
+when none differ — is covered by a story criterion;
 a done story covers only what
 it closed after, and a done story whose closure carries no readable `closed` stamp covers nothing),
+P-STORY (a cycle on the standard route that holds no story does not pass — the cycle has no story: outline it;
+a pass with zero stories cannot stand, for the frame would call the stage `schedule`
+done and the plan workflow would skip the outline; a route that plans no story is no finding),
 P-CITE (a criterion cites a contract no contract of the project defines; both scopes, so the
 fast-route `--story` measure refuses it too), P-GRAPH (no ring in `depends_on`, no dependency
 neither in the cycle nor done), P-SIZE

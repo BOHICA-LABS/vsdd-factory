@@ -1,0 +1,83 @@
+[
+  {
+    "id": "ORCH-476-old-base-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "        parents = git(state, \"log\", \"--format=%P\", \"-n\", \"1\", added).strip()\n        # no parent: the empty tree, of the repository's own object format\n        # (4b825dc642cb6eb9a060e54bf8d69288fbee4904 under SHA-1) — the whole\n        # set is the delta. input=\"\" keeps git off the caller's own standard\n        # input: with none given, the child would read and spend it\n        # (fix-plan-delta-base-C1-1).\n        base = parents.split()[0] if parents else git(\n            state, \"hash-object\", \"-t\", \"tree\", \"--stdin\", input=\"\").strip()",
+    "new": "        base = added",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_the_real_order_plans_after_all",
+      "tests/unit/test_fix_plan_delta_base.py::test_changed_files_diffs_against_the_opening_commit"
+    ],
+    "why": "the old base — the state commit that first holds the cycle's record, in the real order the cycle's own checkpoint — empties the delta: the plan gate passes with no story and the survey calls `schedule` done, the measured blocker"
+  },
+  {
+    "id": "ORCH-476-empty-tree-leg-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "        base = parents.split()[0] if parents else git(\n            state, \"hash-object\", \"-t\", \"tree\", \"--stdin\", input=\"\").strip()",
+    "new": "        base = parents.split()[0] if parents else git(\n            state, \"rev-parse\", \"HEAD\").strip()",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_a_first_cycle_whose_record_is_in_the_first_state_commit"
+    ],
+    "why": "dropping the empty-tree leg reads a record that sits in the state branch's first commit against that same commit — the diff names nothing, the cycle's delta reads empty where the whole set is the delta"
+  },
+  {
+    "id": "ORCH-476-no-story-row-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "    (\"P-COVER\", (\"plan\",), _p_cover),\n    (\"P-STORY\", (\"plan\",), _p_story),",
+    "new": "    (\"P-COVER\", (\"plan\",), _p_cover),",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_a_delta_cycle_with_no_changed_contract_and_no_story_does_not_pass"
+    ],
+    "why": "without the P-STORY row a delta-scope cycle that changes no contract and holds no story passes the whole-plan measure with zero stories — the second door of the blocker, the frame then calls `schedule` done and the outline is skipped for good"
+  },
+  {
+    "id": "ORCH-476-route-condition-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "    if not (kind in (\"product\", \"feature\") and route == \"standard\"):\n        return []",
+    "new": "    if False:\n        return []",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_a_fast_route_cycle_with_no_story_passes"
+    ],
+    "why": "widened to every route the check holds a fast-route cycle's missing story against it, but a route that plans no story admits its one story by `--story` and the gate must stay green with zero stories"
+  },
+  {
+    "id": "ORCH-476-gate-spec-page-sentence-reverted",
+    "file": "rewrite/spec/commands/gate-spec.md",
+    "old": "against the state commit the cycle opened on, the first parent of the commit that added the\ncycle's `cycle.json`, whose own diff may hold the record and the cycle's first files together;\nthe state `HEAD` while the record is not committed; the empty tree when the record sits in the\nstate branch's first commit — plus the untracked;",
+    "new": "the state commit that added the cycle's `cycle.json`, else the state `HEAD` — plus the untracked;",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_the_pages_state_the_delta_base_and_the_no_story_check"
+    ],
+    "why": "the page must say the base the code reads: the commit the cycle opened on, not the commit that first holds the record — reverting the sentence puts the measured defect's reading back into the design"
+  },
+  {
+    "id": "ORCH-476-gate-plan-page-clauses-reverted",
+    "file": "rewrite/spec/commands/gate-plan.md",
+    "old": "every contract of the project, in delta scope exactly those that differ from the base —\nthe commit the cycle opened on, the first parent of the commit that added the cycle's `cycle.json`,\nnot the commit that first holds the record — or are untracked, D6, with no fallback to the whole set\nwhen none differ — is covered by a story criterion;\na done story covers only what\nit closed after, and a done story whose closure carries no readable `closed` stamp covers nothing),\nP-STORY (a cycle on the standard route that holds no story does not pass — the cycle has no story: outline it;\na pass with zero stories cannot stand, for the frame would call the stage `schedule`\ndone and the plan workflow would skip the outline; a route that plans no story is no finding),",
+    "new": "every contract of the project, in delta scope exactly those that differ from the base or are\nuntracked, D6, with no fallback to the whole set when none differ — is covered by a story criterion;\na done story covers only what\nit closed after, and a done story whose closure carries no readable `closed` stamp covers nothing),",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_the_pages_state_the_delta_base_and_the_no_story_check"
+    ],
+    "why": "the page must carry the delta's base beside P-COVER and the no-story check's clause directly after it — reverting both leaves the design without the check that shuts the no-story door"
+  },
+  {
+    "id": "ORCH-476-empty-tree-stdin-input-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "        base = parents.split()[0] if parents else git(\n            state, \"hash-object\", \"-t\", \"tree\", \"--stdin\", input=\"\").strip()",
+    "new": "        base = parents.split()[0] if parents else git(\n            state, \"hash-object\", \"-t\", \"tree\", \"--stdin\").strip()",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_changed_files_reads_no_stdin_on_the_empty_tree_leg"
+    ],
+    "why": "dropping input=\"\" leaves the hash-object --stdin child the caller's own standard input: with a pipe holding text the leg dies of 'too-short tree object' and with one held open it hangs to the timeout (measured, fix-plan-delta-base-C1-1); the leg's plain test misses it only because pytest's fd capture puts /dev/null on fd 0"
+  },
+  {
+    "id": "ORCH-497-old-road-to-the-pages-back",
+    "file": "next/tests/unit/test_fix_plan_delta_base.py",
+    "old": "    spec_page = design_path(\"commands/gate-spec.md\").read_text(encoding=\"utf-8\")",
+    "new": "    repo = Path(__file__).resolve().parents[3]\n    spec_page = (repo / \"rewrite/spec/commands/gate-spec.md\").read_text(encoding=\"utf-8\")",
+    "tests": [
+      "tests/unit/test_fix_plan_delta_base.py::test_the_module_builds_no_road_above_the_tree_to_the_pages"
+    ],
+    "why": "the pages test reads the design through the one reader, design_path — putting the climb above the tree's root and the path built from rewrite/spec back kills the module in the promoted layouts X3 and X8 (release-tools' proof: FileNotFoundError on <the laid tree>/rewrite/spec/commands/gate-spec.md); the row's test holds by the ast, so it fails on the break at once, staged too, where the old road itself still finds the page beside the tree"
+  }
+]

@@ -68,16 +68,30 @@ def scope_of(project, config) -> list[str]:
 
 def changed_files(root: Path, cycle: str) -> set[str]:
     """The specification files changed since the cycle opened (D6): the diff
-    against the state commit that added the cycle's ``cycle.json``, else
-    against the state ``HEAD``, plus the untracked. No fallback: when
-    nothing differs the set is empty (facts 1 and 2 of the plan's
-    section 4). A git that fails is 5.1's row 2 — the error rises."""
+    against the state commit the cycle opened on — the first parent of the
+    commit that added the cycle's ``cycle.json``, whose own diff may hold the
+    record and the cycle's first files together (the survey's checkpoint,
+    ORCH-476) — else, while the record is not committed yet, against the
+    state ``HEAD``. A record added in the state branch's first commit has no
+    parent: the base is the empty tree, and the whole set is the delta. Plus
+    the untracked. No fallback: when nothing differs the set is empty (facts
+    1 and 2 of the plan's section 4). A git that fails is 5.1's row 2 — the
+    error rises."""
     from ..state.store import git
 
     state = root / ".factory"
-    base = git(state, "log", "--diff-filter=A", "--format=%H", "-1", "--",
-               f"cycles/{cycle}/cycle.json").strip()
-    if not base:
+    added = git(state, "log", "--diff-filter=A", "--format=%H", "-1", "--",
+                f"cycles/{cycle}/cycle.json").strip()
+    if added:
+        parents = git(state, "log", "--format=%P", "-n", "1", added).strip()
+        # no parent: the empty tree, of the repository's own object format
+        # (4b825dc642cb6eb9a060e54bf8d69288fbee4904 under SHA-1) — the whole
+        # set is the delta. input="" keeps git off the caller's own standard
+        # input: with none given, the child would read and spend it
+        # (fix-plan-delta-base-C1-1).
+        base = parents.split()[0] if parents else git(
+            state, "hash-object", "-t", "tree", "--stdin", input="").strip()
+    else:
         base = git(state, "rev-parse", "HEAD").strip()
     changed: set[str] = set()
     raw = git(state, "diff", "--name-only", "-z", base, "--", ".") if base else ""

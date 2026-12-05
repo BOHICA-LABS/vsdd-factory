@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-plan-delta-base-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In gate_spec.changed_files the empty-tree leg now passes input=\"\" to git hash-object -t tree --stdin, so the child is fed an empty standard input instead of inheriting the caller's (the one hash-object --stdin call in py/vsdd without input=; the caller's own stdin is no longer read or spent). Reproduced before the fix on the first-commit world: with the caller's stdin a pipe holding text the leg raised StoreRefused git_failed 'git hash-object -t tree --stdin exited 128: error: too-short tree object', and 'echo some text | python -B -m pytest -q -s ...::test_a_first_cycle_whose_record_is_in_the_first_state_commit' failed as the finding measured; after the fix both pass. Added the regression test test_changed_files_reads_no_stdin_on_the_empty_tree_leg, which runs changed_files in a child python -B whose stdin is a pipe holding text, on the same first-commit world, and asserts that the cycle record and the new contract are in the changed set (it is red without the fix and green with it; the breaks tool holds its row). Refreshed the two older break rows whose old text had moved with the edit and appended the new row ORCH-476-empty-tree-stdin-input-dropped, which drops input=\"\"; the whole table ran through run_breaks.py: 7 breaks, 7 held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (changed_files, the empty-tree leg); test next/tests/unit/test_fix_plan_delta_base.py::test_changed_files_reads_no_stdin_on_the_empty_tree_leg; table next/tests/unit/fix_plan_delta_base_breaks.json, row ORCH-476-empty-tree-stdin-input-dropped"
+  }
+]

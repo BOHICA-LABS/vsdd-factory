@@ -13,7 +13,10 @@ Checks the specification set, or one part of it with `--only`.
 
 `vsdd gate spec [--full] [--only <part>] [--cycle <id>]`. Without `--full` the scope is the delta
 where `surveys.plan.plan_scope` answers `delta` (D3): the files changed since the cycle opened —
-the state commit that added the cycle's `cycle.json`, else the state `HEAD` — plus the untracked;
+against the state commit the cycle opened on, the first parent of the commit that added the
+cycle's `cycle.json`, whose own diff may hold the record and the cycle's first files together;
+the state `HEAD` while the record is not committed; the empty tree when the record sits in the
+state branch's first commit — plus the untracked;
 a part is one class's files, and its findings' owner is the planner row whose `write` holds it.
 A finding under `.factory/holdout/` is printed only to a caller rule R1 admits (D4); the others
 are counted in `metrics.walled`, one failure line names who sees them, and the gate fails.

@@ -169,9 +169,10 @@ def _p_approved(ctx) -> list[dict]:
 def cover_contracts(project, cycle: str) -> dict[str, str]:
     """The contracts of the cycle's delta (D6), ``(id, rel)``: the whole set
     when the plan scope is ``full``; in delta scope those that differ from
-    the base or are untracked — and none when none differ (no fallback:
-    D6's rule for the plan, where D3's whole-set fallback of the ``spec``
-    gate does not reach)."""
+    the base — the state commit the cycle opened on
+    (``gate_spec.changed_files``) — or are untracked; and none when none
+    differ (no fallback: D6's rule for the plan, where D3's whole-set
+    fallback of the ``spec`` gate does not reach)."""
     from ..state.store import root_of
 
     root = Path(root_of(project))
@@ -229,6 +230,29 @@ def _p_cover(ctx) -> list[dict]:
             owner, category="coverage",
         ))
     return findings
+
+
+def _p_story(ctx) -> list[dict]:
+    """A standard-route cycle that holds no story does not pass the
+    whole-plan measure (ORCH-476): a passing gate with zero stories would
+    make the frame's stage ``schedule`` read done, the outline would be
+    skipped for good and ``retry`` on blocked.plan would run the same survey.
+    A route that plans no story — a fast route's story is admitted by
+    ``--story``, a maintenance cycle owes none — is no finding."""
+    from ..state.cycles import cycle_read
+
+    record = cycle_read(ctx["root"], ctx["cycle"]) or {}
+    kind = str(record.get("kind", "") or "")
+    route = str(record.get("route", "standard") or "standard")
+    if not (kind in ("product", "feature") and route == "standard"):
+        return []
+    if ctx["stories"]:
+        return []
+    return [PL.finding(
+        f".factory/cycles/{ctx['cycle']}/cycle.json", "P-STORY:no_story",
+        "the cycle has no story: outline it", PL.owner_of("stories"),
+        category="coverage",
+    )]
 
 
 def _p_cite(ctx) -> list[dict]:
@@ -623,6 +647,7 @@ PLAN_CHECKS: tuple = (
     ("P-VALID", ("both",), _p_valid),
     ("P-APPROVED", ("both",), _p_approved),
     ("P-COVER", ("plan",), _p_cover),
+    ("P-STORY", ("plan",), _p_story),
     ("P-CITE", ("both",), _p_cite),
     ("P-GRAPH", ("plan",), _p_graph),
     ("P-SIZE", ("both",), _p_size),
