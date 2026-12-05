@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ffs-step1-back",
+    "file": "next/plugins/vsdd-factory/methods/fix-findings.md",
+    "old": "1. Per blocking finding: reproduce it, find the root cause, make the smallest change that fixes it, run the suite, commit; or dispute it, with evidence in `note`. A fix that needs a file the write hook refuses you (its refusal names the file's class and the role that writes it, and is final: reach the file no other way) is another role's: that finding is `disputed`, the hook's line and that role in `note`; fix what is yours and go on, a dispute is never a stop; `blocked`, kind `environment`, stays for an input or a tool a person supplies.",
+    "new": "1. Per blocking finding: reproduce it, find the root cause, make the smallest change that fixes it, run the suite, commit; or dispute it, with evidence in `note`.",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_fixer_step_disputes_a_file_the_write_hook_refuses"
+    ],
+    "why": "ORCH-545: without the sentence the fix step of a kind with no red gate has no word for a fix the write hook refuses; the lint must fail"
+  },
+  {
+    "id": "rsd-step3-back",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "3. Look for unmet clauses, untested edge cases, and behaviour the spec does not cover. A finding whose fix is a file the story's own stages do not write -- documentation (a file of the project's docs globs, a README among them) in a story that is not a `docs` story; a test in a story whose kind has no tests stage -- is still reported, never dropped: for such a finding this step holds over step 5's `scope` and `owner`, with `scope` `integration`, `owner` the agent that writes that class (`technical-writer` for documentation, `test-writer` for a test) whatever the task names for the story's other findings, and the item it answers to `not_checkable` with that reason; every finding the story's own stages can fix stays `unit` in step 5's shape, and the story's loop hands the rest to the wave, whose fix story is of the kind that owner builds.",
+    "new": "3. Look for unmet clauses, untested edge cases, and behaviour the spec does not cover.",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "ORCH-545: without the sentence the story's review has no word for where a finding the builder cannot fix goes; the lint must fail"
+  },
+  {
+    "id": "rsd-owner-devops",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "`technical-writer` for documentation",
+    "new": "`devops` for documentation",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave"
+    ],
+    "why": "ORCH-545: with devops named for documentation the wave's fix story would be a chore for the agent the write hook refuses; the lint must fail (the sentence's owner is held against the shipped [[story-kind]] rows)"
+  },
+  {
+    "id": "rw-step3-back",
+    "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+    "old": "3. Per deferred finding: still there, a finding under its own key, which keeps the `owner` it came with: you are given its key alone, so the owner is the agent that writes the key's file (`technical-writer` for documentation -- a file of the project's docs globs, a README among them; `test-writer` for a test), and step 5's for any other (its default is for a finding of your own): the wave's fix story is of the kind that owner builds; gone, `checked` with a note.",
+    "new": "3. Per deferred finding: still there, a finding under its own key; gone, `checked` with a note.",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_wave_step_three_keeps_the_deferred_findings_owner"
+    ],
+    "why": "ORCH-545: without the sentence the wave's adversary may re-owner a deferred finding and the fix story loses the kind its owner builds; the lint must fail"
+  },
+  {
+    "id": "rw-step3-owner-alone-back",
+    "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+    "old": "3. Per deferred finding: still there, a finding under its own key, which keeps the `owner` it came with: you are given its key alone, so the owner is the agent that writes the key's file (`technical-writer` for documentation -- a file of the project's docs globs, a README among them; `test-writer` for a test), and step 5's for any other (its default is for a finding of your own): the wave's fix story is of the kind that owner builds; gone, `checked` with a note.",
+    "new": "3. Per deferred finding: still there, a finding under its own key, which keeps the `owner` it came with (step 5's default `owner` is for a finding of your own): the wave's fix story is of the kind that owner builds; gone, `checked` with a note.",
+    "tests": [
+      "tests/lint/test_fix_finding_outside_scope.py::test_wave_step_three_keeps_the_deferred_findings_owner"
+    ],
+    "why": "ORCH-545 part (c), round 2: the round-1 line says the owner is kept, but the wave's adversary is given the deferred finding's key alone and so has no owner to keep -- step 5's default sends the README's fix story to the implementer, whom the write hook refuses; the lint must fail on the round-1 wording"
+  }
+]

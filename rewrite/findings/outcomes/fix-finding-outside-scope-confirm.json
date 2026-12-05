@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-545",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (a) and (b) confirmed: fix-findings.md line 10 makes the leg's devops fixer dispute both README findings, naming the technical-writer, and return done; review-story-diff.md line 14 makes the story adversary report the README finding with scope integration, owner technical-writer and the criterion not_checkable, and keeps a missing behaviour of a feature story unit. judge() at the story perimeter defers scope integration (conformance case j07-beyond-reach-deferred, passing). Part (c) does not work. review-wave.md line 12 says the deferred finding 'keeps the owner it came with', but the wave's adversary is never told that owner. workflows/wave.js, in the gate step, builds items = (g.stories).flatMap((u) => u.deferred).map((f) => f.key), and the task says 'Account for each of: <keys>'. The method's Inputs ('the deferred findings, with their keys') and seams-agents N-PIPE-3 ('as scope to check, not as conclusions') say the same. With the leg's key code:README.md:missing the adversary has no owner to keep, so step 5's default for category code applies: implementer. newfix.kind_of answers fix for implementer and docs for technical-writer (measured), so the wave's fix story goes to the implementer, whom the write hook refuses README.md. The road to the technical-writer is still not taken at the wave.",
+  "where": "next/plugins/vsdd-factory/methods/review-wave.md"
+ }
+]

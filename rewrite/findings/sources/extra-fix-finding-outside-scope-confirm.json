@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-finding-outside-scope-C1-1",
+  "origin": "fix-finding-outside-scope, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_finding_outside_scope.py",
+  "problem": "test_story_diff_step_three_hands_the_unwritable_to_the_wave checks that no kind word of the table appears on line 14 against a typed-out set, kind_words = {'feature', 'fix', 'port', 'facade', 'docs', 'chore', 'harness'}, and not against the [[story-kind]] rows it already loads. This is a second definition of the table's ids. It agrees today, but it goes against the ruling's (e) and the notes' 'never retype the table'. Measured in a scratch clone of the mark: with a row `guide` added to py/vsdd/policy/artifacts.toml and line 14 changed to 'not a `docs` or `guide` story', the test file still passes (5 passed).",
+  "proposed_resolution": "In test_story_diff_step_three_hands_the_unwritable_to_the_wave set kind_words = {row['id'] for row in rows} and assert that kind_words is not empty. Break: the probe above (a table row plus that kind named on line 14) turns the test red. Show it with a case that patches policy.load, because a break row can change only one file.",
+  "packages": ["A6a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-finding-outside-scope-C1-2",
+  "origin": "fix-finding-outside-scope, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_finding_outside_scope.py",
+  "problem": "Two tests freeze lines and files that other units change. test_the_frames_of_the_three_files_stand pins the sha256 of each method file with only this round's own line removed. test_the_designs_dispute_sentence_stands_wide asserts that fix-findings.md and test-fixes.md do not carry the design's sentence. Measured in a scratch clone of the mark: changing fix-findings.md line 7 (fix-git-write-rows' line) or review-story-diff.md line 17 (team-mint's line) turns the frame test red (1 failed, 4 passed). The launch names both units as not yet stacked. Adding 'A fix that is another role's file is `disputed`, naming the role.' to test-fixes.md (fix-git-write-rows' file) turns the carrier test red. Whichever unit is stacked after this one meets a landed test that is red with no defect behind it, and that unit may not edit it.",
+  "proposed_resolution": "In next/tests/lint/test_fix_finding_outside_scope.py, test_the_designs_dispute_sentence_stands_wide: drop the two assertions that fix-findings.md and test-fixes.md are not among the carriers. Keep len(carrying) >= 20 and the first test's 'another role'. In test_the_frames_of_the_three_files_stand the orchestrating session rules on (v) and picks one of two changes. Either also remove the named neighbours' lines from the pin (fix-findings.md lines 7 and 10; review-story-diff.md lines 14 and 17), or pin only the guarded lines (fix-findings.md line 23; review-story-diff.md line 16) plus the line counts. Break: the neighbour edits above leave the test green, and changing a pinned line turns it red.",
+  "packages": ["A2b", "A6a"],
+  "on_slice_path": false
+ }
+]

@@ -9,7 +9,7 @@ The integration worktree; the commit range and the diff patch; the stories of th
 ## Steps
 1. Read the patch, the stories, the contracts and the review rules. Each deferred finding is an item to account for, beside the seams the wave's stories make.
 2. Where the stories meet: a call against a definition another story changed; one thing defined twice; shared state; an error crossing the seam unhandled.
-3. Per deferred finding: still there, a finding under its own key; gone, `checked` with a note.
+3. Per deferred finding: still there, a finding under its own key, which keeps the `owner` it came with: you are given its key alone, so the owner is the agent that writes the key's file (`technical-writer` for documentation -- a file of the project's docs globs, a README among them; `test-writer` for a test), and step 5's for any other (its default is for a finding of your own): the wave's fix story is of the kind that owner builds; gone, `checked` with a note.
 4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
 5. Shape each finding: `scope` `integration` (`unit`: one story alone at fault; `system`: only the whole product shows it); `owner` as the task says, and when the task names none, `test-writer` for category `test` or `coverage`, else `implementer` (for scope `spec`, the spec's owner); category `integration`, `spec-fidelity`, `code` or `test`; `location.path` relative to the tree root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
