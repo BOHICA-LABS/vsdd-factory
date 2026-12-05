@@ -6445,3 +6445,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:44 on 2026-12-05: team-delivery's early signal stood at 02:43: a fork cuts hand-commits, the chain's sixth unit; the hosted legs' shape on the twelve-level top read. Written at 02:44.
 
 - 02:44 on 2026-12-05: the hosted legs' shape on the twelve-level top: twelve of twelve green (hooks left out: ORCH-499). Written at 02:44.
+
+- 02:45 on 2026-12-05: a fourth real leg started: the brownfield bare rehearsal with ORCH-480's repair. Written at 02:45.
