@@ -6631,3 +6631,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-joined-tool-line stacked, the twenty-ninth level; fix-story-owner-sentence launched (ORCH-545 layer 2a, ORCH-563); fix-gate-guard-depth sealed 998c82e6, not closed: seven false refusals, its third round waits for the reader's round Written at 08:32.
 
 - fix-tmp-permits-r2 taken: sealed f00759b4, not closed; its third round launched in the stricter reading Written at 08:38.
+
+- fix-plan-owner taken: closed, sealed 65bf26ac; the plan gate not widened; its join queued Written at 08:41.
