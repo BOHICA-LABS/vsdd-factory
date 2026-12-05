@@ -6819,3 +6819,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rows 61 and 62 answered by the director; the greenfield leg played the proof's whole script with one rescue; ORCH-643 and ORCH-644 numbered; row 63 asked (the judge and merge decisions) Written at 16:04.
 
 - fix-hosted-11 sealed bcb5bdb5 (ORCH-630), its join runs Written at 16:05.
+
+- a fork's probe wrote into two finished legs' folders through plain copies (repaired; legs read-only from now; the rule in take_report.txt); rehearse-x-green-1 read (ORCH-645) and resumed for its feature phase Written at 16:07.
