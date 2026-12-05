@@ -6787,3 +6787,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the live state read after the compaction of 14:10; the hosted run of the second push failed by one macOS job (row 55); the chain stopped at proof-drivers (ORCH-624); three rounds launched (fix-shell-variable-targets, fix-session-hand, fix-frame-descope-pr); ORCH-625 and ORCH-626 numbered; row 60 asked Written at 14:22.
 
 - fix-verify-close-subject stacked (55b74781, suite 12,960 passed); rehearse-x-green-2 ended past its release, at spec-gap.feature: a fork reads it Written at 14:31.
+
+- fix-red-by-removal not closed: ORCH-627 to ORCH-629, its second round launched; the old rehearsal trees removed; rehearse-y-brown-ingest-1 ended at spec-gap.plan; forks: proof tree 12, the close-out's next rounds, two legs' ends Written at 14:38.
