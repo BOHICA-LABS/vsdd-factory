@@ -6341,3 +6341,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:26 on 2026-12-04: the records of rules-bash r8 and team-records r3 taken by a fork; the generator of fix-git-write-rows repaired for a fourth holder; the order of the three cuts is fixed. Written at 22:26.
 
 - 22:29 on 2026-12-04: rules-bash stacked (third level; one test failed in its bin and passed alone: a wall answered nothing where a refusal was owed: a fork measures it); the three rounds behind it are cut and launched: fix-git-write-rows, fix-vsdd-dir-wall, fix-tmp-permits. Written at 22:29.
+
+- 22:30 on 2026-12-04: fix-entry-empty-spec closed by a fork: sealed, trial join clean; a waiter joins it behind co-final-product. Written at 22:30.
