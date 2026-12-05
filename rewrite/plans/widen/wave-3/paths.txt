@@ -3775,3 +3775,31 @@ fix-hosted-9  own  rewrite/findings/outcomes/fix-hosted-9*.json
 fix-hosted-9  own  next/tests/hooks/test_fix_hosted_9.py
 fix-hosted-9  own  next/tests/hooks/fix_hosted_9_breaks.json
 fix-hosted-9  hunk next/tests/hooks/test_rules_bash_destructive.py
+
+# The round fix-story-method-names (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-526: a story's
+# impl_method or tests_method could name a method that does not exist and nothing in code stopped it. The one
+# reader of the shipped list (the methods the stage's agent file lists; a module of the round's own) and the
+# refusal at the write in the artifacts rule; two rows of the rule's case table; the rule's page and the
+# story's page. state/artifacts.py, cmd_validate.py, policy/artifacts.toml, gate_plan.py, planlib.py,
+# story_unit.py and surveys/story.py are held by other runs and are not on these lines: their parts are riders.
+fix-story-method-names  own  rewrite/findings/outcomes/fix-story-method-names*.json
+fix-story-method-names  own  next/plugins/vsdd-factory/py/vsdd/state/story_methods.py
+fix-story-method-names  own  next/tests/hooks/test_fix_story_method_names.py
+fix-story-method-names  own  next/tests/hooks/fix_story_method_names_breaks.json
+fix-story-method-names  hunk next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
+fix-story-method-names  hunk rewrite/spec/rules/artifacts.md
+fix-story-method-names  hunk rewrite/spec/artifacts/story.md
+fix-story-method-names  hunk next/tests/hooks/cases/artifacts.toml
+
+# The round fix-red-gate-skip (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-528: the red gate's first
+# freeze passed and froze a skipped new test. The red rule names a skipped new test as a failure of its own
+# (one hunk inside gatelib.py::_red: hub-gates, team-handoff and hand-commits change other functions of that
+# file), the page's sentence, one line of the properties method. A test file and a table of the round's own.
+# methods/failing-tests.md, regression-test.md, architecture.md and review-specs.md are held by other units
+# and are not on these lines: their sentences are riders.
+fix-red-gate-skip  own  rewrite/findings/outcomes/fix-red-gate-skip*.json
+fix-red-gate-skip  own  next/tests/unit/test_fix_red_gate_skip.py
+fix-red-gate-skip  own  next/tests/unit/fix_red_gate_skip_breaks.json
+fix-red-gate-skip  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+fix-red-gate-skip  hunk rewrite/spec/commands/gate-red.md
+fix-red-gate-skip  hunk next/plugins/vsdd-factory/methods/verification-properties.md

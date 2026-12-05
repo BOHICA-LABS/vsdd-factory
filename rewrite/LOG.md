@@ -6541,3 +6541,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:18 widen-team-handoff-r2 ended after two passes; a fork takes it and makes team-mint and flags-approve ready Written at 05:18.
 
 - 05:21 fix-hosted-9 launched (ORCH-524, tests only, on the push's path; the local hosted image gains ruby); fix-joined-tool-line launched (ORCH-530); ORCH-531 numbered; fix-delta-module-map closed, sealed and joined above the top Written at 05:21.
+
+- 05:22 the resumed greenfield rehearsal ended NO in the first story's review loop: a test finding went to the implementer, whom the walls refuse; a fork reads it and cuts the repair Written at 05:22.
+
+- 05:26 fix-story-method-names (ORCH-526) and fix-red-gate-skip (ORCH-528) launched; ORCH-527 not cut in its narrow form: it would widen the plan gate Written at 05:26.
