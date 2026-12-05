@@ -1,0 +1,284 @@
+[
+ {
+  "id": "D33-17",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: Part 5's T-BRANCH in the survey: the held story's branch is asked, listed once, fetched once and brought in under the one remote budget (row_team_delivery.survey_branch over BR.bring_in/remote.heads/fetch_many, with BR.asked's runs cell); the part's blocks reach the units through row_team_blocks. Parts 1 to 4 and the table were part A's (widen-team-delivery-a). Tests: tests/unit/test_team_delivery_survey.py (sv:arrived, sv:taken, sv:quiet) and test_team_delivery_deliver.py::test_items_...; Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py; tests/unit/test_team_delivery_survey.py"
+ },
+ {
+  "id": "D33-23",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: Part 3, the scripts' side at the three perimeters: story.js holds isHand, the takeGreen filter and the delivery's hand_items handoff; wave.js's review gives the adversary each hand item with its patch and returns the pass's uncovered items (plus hand:more) as coverage_missing; verify.js's review does the same over the measured answer. Held by tests/workflows/team_delivery.test.mjs (tw::arrived, tw::hand, tw::verify) and the two node suites. The ledger's row (hand-commits' part) records the id. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/workflows/{story,wave,verify}.js; tests/workflows/team_delivery.test.mjs"
+ },
+ {
+  "id": "D33-26",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: Part 3: adoption.RULES['here'] is one rule that always answers none (the held story's arrival is T-BRANCH's business), and the survey's branch row supplies the two team branches. Held by sv:taken (the next holder's branch is made at the pushed head with no upstream) and by survey-upkeep's adoption table test. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py; tests/unit/test_team_delivery_survey.py (sv:taken)"
+ },
+ {
+  "id": "D33-27",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: Part 5's scenario (rl:protected): a bare repository that declines direct pushes to the shared branches through its pre-receive hook gets the default pr release by pull requests, and the page is made (test_protected_branches_are_landed_by_pull_requests). Recorded for the part; release's landing is release's, as built. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_release_work.py (rl:protected)"
+ },
+ {
+  "id": "D33-34",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: All four parts: one listing and one fetch of every held story branch and, in pr mode, the survey's fetch of the target share BR.REMOTE_BUDGET through BR.left (B7: worktrees.target_head/_remote_head grew the timeout keyword, steps.survey_answer passes left(ctx), a fetch with no time left raises before any git call); a story the budget cannot read is blocked environment, never 'nothing arrived'; T-BRANCH and T-FRESH state it; five pushed stories against a delayed remote return inside the budget (sv:budget). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/{surveys/row_team_delivery.py,surveys/steps.py,worktrees.py}; tests/unit/test_team_delivery_survey.py (sv:budget)"
+ },
+ {
+  "id": "REL-5",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: Built as on a YES of the probe (RT T1): host.release runs gh release create <tag> --verify-tag then gh release view <tag> --json url,tagName and answers the url; the page part of RL.PARTS after tag, done in local mode, with release.github_release false or with release.page in the closure; the M-HOST refusal of release.py is gone. Tests: rl:page (a second call finds the page), rl:blind (no url, another tagName), rl:protected. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py; next/plugins/vsdd-factory/py/vsdd/gates/{release.py,release_land.py}; next/tests/unit/test_release_work.py"
+ },
+ {
+  "id": "TC-2",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: apply_assessment asks the claim first: a story this clone no longer holds is assessed not at all (False, None, []), so the store's refusal cannot follow an opened decision; the run answers partial through RTD.held. Held by wv:lost. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py; tests/unit/test_team_delivery_wave.py (wv:lost)"
+ },
+ {
+  "id": "d33-fix-2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Made by the unit's build; where the review found it unheld by a test (WR-team-delivery-4 to -9, -12), the fix passes gave it its test and its break row and the confirmations held them. The builder's account: T-NEVER's runs cell states the branches the rules ride (a story branch the runs cell has the remote asked, a target with an upstream); scenario 23's shape is covered by sv:quiet: local mode with an unpushed, locally rebased branch makes no listing and no fetch. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/tables/team-delivery-checks.toml (T-NEVER); tests/unit/test_team_delivery_survey.py (sv:quiet)"
+ },
+ {
+  "id": "TD-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's remainder: admission's fetch of the target and the adoption look's per-story ls-remote sit outside the survey's one remote budget (with WB-team-delivery-1; package S3). Not on the path of ordinary use: a slow remote costs a second read, no answer changes. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py; rewrite/findings/sources/extra-widen-team-delivery.json (WB-team-delivery-1)"
+ },
+ {
+  "id": "WR-team-delivery-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. checkpoint_held marks the run partial only where claims.state_of == 'elsewhere'; TM.lost stays for the delivery's apply_assessment. A wv test runs the real `vsdd checkpoint story` and `checkpoint wave` with team on: a delivered story's released claim reads free and does not hold the run; another clone's claim answers partial; exit 0. Break row RTD-held-lost-back. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (checkpoint_held, the row team_delivery_held after the checkpoint's answer step)"
+ },
+ {
+  "id": "WR-team-delivery-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. _subjects passes repo=site.name to cycle_units (the member's stories only, as wave.py:59 reads them), and row_team_blocks writes the adoption key only for this run's units (the run's subject in a story run, a unit of ctx.output in a wave run). sv:hub is rebuilt on a real hub world with a separate member checkout: the other member's story is not listed, not fetched, not brought in, and gains no adoption key. Break row RTD-repo-dropped. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (_subjects, survey_branch); row_team_blocks.py (survey_blocks)"
+ },
+ {
+  "id": "WR-team-delivery-5",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. rl:protected uses an `update` hook (a pre-receive that reads $1 is never run by git), declines develop and main alike, and logs every ref it sees: the hook runs, no shared branch is pushed directly, and each pull request the release opened was merged (`pr merge` once per create). Break row RL-pushes-target pushes the target directly under the hook. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_release.py (test_protected_branches_are_landed_by_pull_requests); rewrite/findings/outcomes/widen-team-delivery.json (D33-27)"
+ },
+ {
+  "id": "WR-team-delivery-8",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. The settle test's clone record is stamped by hand after clone_new (a written-now stamp collided with a run's start and made _guard_free refuse the case's decisions at random); the schedule stand-in is installed with monkeypatch.setattr on the real module, not a sys.modules replacement; the B1 and B2 rows of the breaks table carry full statements with their indentation (they held only by an IndentationError before). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_wave.py (test_settle_moves_no_story_another_clone_holds)"
+ },
+ {
+  "id": "WR-team-delivery-9",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. The three 'here' tests of test_claims_adoption_states are re-pointed to the one-rule form B3 settled (test_here_story_the_adopting_row_adopts, test_here_story_the_conflict_row_writes_the_key, test_the_rows_are_tied_and_elsewhere_answers_none - the last asserts the one rule and its `none` answer); a survey-level test holds B3 through the real `vsdd survey wave` (a held story with the remote ahead and no pull request joins the run with no conflict key); the break B3-here-conflicts names both. All ten tests of the file pass with B3 in. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py (B3); next/tests/unit/test_claims_adoption_states.py (team-claims); rewrite/findings/outcomes/widen-team-delivery.json (D33-26)"
+ },
+ {
+  "id": "WR-team-delivery-12",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. The spec's parts table gains the `page` row after `tag` (done when local mode, github_release false or release.page set; else the page made and the url recorded), read back against RL.PARTS (nine rows, same order); release.work's docstring says nine parts. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/commands/release.md (the parts table under 'What it does'); next/plugins/vsdd-factory/py/vsdd/gates/release.py (work's docstring)"
+ },
+ {
+  "id": "WR-team-delivery-14",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. The five broad excepts are gone: survey_branch lets claim-store faults reach the survey's path H; deliver._hand_items catches GitError only around the head read; gate_wave._elsewhere's two are removed with the rewrite of WR-3. The survey's broad-handler lint names none of this unit's files. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (survey_branch, two handlers); next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_hand_items); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_elsewhere, two handlers)"
+ },
+ {
+  "id": "WR-team-delivery-15",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. The tables are split as the remedy says: team-delivery-more-checks.toml holds T-NEVER and T-WAVE, sync-fresh-checks.toml holds T-FRESH (each registered in registry.d/d33.toml, both under the 16 KB cap with the pointers left behind). The dropped sentences are restored: T-BRANCH's `no upstream until its first push (T-REMOTE)`, T-DELIVERY's `stuck` is unchanged and The repository's rules decide, T-NEVER's runs is RT T2's sentence word for word, T-FRESH's budget sentence is T2's word for word. The wrong sentences are corrected: the survey and the delivery are the places a held branch is measured, the wave run (not the wave gate) ... Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/tables/team-delivery-checks.toml (T-DELIVERY, T-BRANCH); rewrite/spec/tables/sync-checks.toml (T-FRESH); rewrite/spec/topics/team-delivery.md; rewrite/spec/workflows/story.md"
+ },
+ {
+  "id": "WR-team-delivery-18",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first fix pass and held by the first confirmation. _page_notes writes the notes under the job's own folder (.factory/local/tmp/<key>.release-notes.md), rewritten per call - no NamedTemporaryFile left in the system's temporary folder; host.release carries the create's answer into the HostError of both the failed-view and the unreadable-view branches. The test replays the 5.2 kill point (page made, closure write killed): the second create answers `already exists` at the double, the view still gives the url, and the assert names the create's line when the view is blind. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_page_notes, page); next/plugins/vsdd-factory/py/vsdd/delivery/host.py (release)"
+ },
+ {
+  "id": "WR-team-delivery-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). sv:quiet's world now carries what a local delivery needs: passing red (with its frozen list), green and demo evidence records on the rebased head through evidence_write, the converged verdict on the closure, and a rebased commit with a change of its own (a file the target does not hold, so row 13 has a diff). The real `vsdd story deliver` answers state merged (exit 0, hand_items []), the target develop holds the rebased work, and the wrapper's log stays empty through survey and delivery alike. Break DL-lists-in-local lists a remote that does not exist in the delivery's path: the listing raises inside the delivery's job worker and ... Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_quiet_local_mode_makes_no_remote_call); rewrite/spec/tables/team-delivery-checks.toml (T-NEVER runs); rewrite/spec/packaging/proof-team.md (23); rewrite/findings/outcomes/widen-team-delivery.json (d33-fix-2-C2-1)"
+ },
+ {
+  "id": "WR-team-delivery-6",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). sv:budget's spent half asserts the one develop fetch as admission's own TD-2 read, outside the survey's remote budget (<= 1, with the reason in a comment), where the old == 0 counted admission's fetch as the survey's. B7-no-timeout-guard is held by a new direct test: WT._remote_head(root, 'develop', timeout=0) raises WorktreeError('git', 'no time left ...') with a recording gitrun.git that saw no call. All three rows are held: B7-head-own-budget and RTD-lists-per-story fail the budget test, B7-no-timeout-guard fails the direct test. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_budget_one_remote_budget_for_every_call, its wrapper); rewrite/findings/outcomes/widen-team-delivery.json (D33-34, D33-17)"
+ },
+ {
+  "id": "WR-team-delivery-7",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). tw::hand's unchecked-item case and tw::verify's measured case use the schema-valid unchecked state 'skipped' (the review-data enum knows checked, not_checkable, skipped — never 'unchecked'), and assert the run's verdict answers not converged; tw::hand's convergence contrast keeps its 'checked' record and now also holds hand_more 1 open over every checked item. New break rows WJ-checked-filter and VJ-checked-filter break the c.state === 'checked' filters (wave.js handGaps, verify.js finishRound) to a state nobody writes, and WJ-hand-more-dropped and VJ-hand-more-dropped break the hand:more concats; each makes its test fail. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/workflows/team_delivery.test.mjs (tw::arrived, tw::hand, tw::verify); rewrite/findings/outcomes/widen-team-delivery.json (D33-23)"
+ },
+ {
+  "id": "WR-team-delivery-10",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). The table is played whole again with this unit's rows all held: RL-pushes-target is rewritten as a real direct push of the release commit to refs/heads/<target> inside _land_pr (git push <remote> <release_commit>:refs/heads/<branch> before the job runner is built), which the repository's update hook declines — the landing answers refused with the decline and no pull request is opened; the checked filters and hand:more concats have rows; WR-3's skip-empty-holders has B2-skip-empty-holders; sv:quiet's delivery has DL-lists-in-local. Reported under WR-team-delivery-10 in the outcome: the four part-A rows A1-believes-unmeasured, ... Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/team_delivery_breaks.json (this part's 14 rows)"
+ },
+ {
+  "id": "WR-team-delivery-11",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). verify.js's finishRound no longer re-maps what it is given: the hand items arrive already mapped ({item, patch}) from the baseline's or the measured answer's metrics, and finishRound reads them as given — the .filter((e) => e && e.commit) that emptied handItems is gone. tw::verify asserts the measured answer's item stands in the verdict's coverage_missing while no reviewer record marks it checked (the run answers not converged), and a new tw::verify case holds the convergence contrast: with the pass's adversary record marking the item checked the verdict converges with coverage_missing [], and with hand_more 1 the same record is ... Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (review(k), B6)"
+ },
+ {
+  "id": "WR-team-delivery-16",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). The delivery-data schema is back to the base's compact formatting with only the hand_items property and the required member added (3 insertions, 2 deletions against the base), and tools/build.py ran over it: build --check is clean and the generated prelude's S_DELIVERY follows. _remote_tag's change is held by a test of this unit (test_remote_tag_reads_the_peeled_commit: an annotated tag's peeled answer reads as the commit, a tag the remote does not hold reads empty) and filed for the release package as WR-team-delivery-F2-1 in rewrite/findings/sources/extra-widen-team-delivery-fix-2.json. The plugin weighs 6,664,765 bytes (the cap ... Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/workflow-lib/prelude.js; next/plugins/vsdd-factory/workflows/{ingest,multi,plan,spec}.js; next/tests/workflows/toys/*.js; next/tests/unit/fixtures/schemas/delivery-data/*.json; next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag); next/plugins/vsdd-factory/schemas/delivery-data.schema.json; next/tests/workflows/story_scenario.mjs"
+ },
+ {
+  "id": "WR-team-delivery-17",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). The unused `from types import SimpleNamespace as NS` is gone from the two-remotes test, and the xfail member test the F821s sat in is rewritten (see WR-team-delivery-C1-1), defining the wrapper's log it reads. ruff over every file this unit touches reports nothing new against the base. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py:167; next/tests/unit/test_team_delivery_{survey,wave,release}.py; next/tests/unit/test_release_work.py:7; next/tests/unit/test_team_delivery_deliver.py:477"
+ },
+ {
+  "id": "WR-team-delivery-19",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). The row's own network-free reading is kept, and tied to WT.target_head's reading by a test over the three configuration shapes — [branches] with no integration (both answer develop), a custom integration branch trunk (both answer trunk), and a configuration that does not load, a non-dict (both answer develop): _integration_branch(config) equals target_head's branch in all three. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (_asked, _integration_branch, survey_branch)"
+ },
+ {
+  "id": "WR-team-delivery-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second fix pass and held by the second confirmation (the first confirmation had left it open or raised it). Each change outside this unit's lines, named as a hunk with its reason for the orchestrating session's ruling. (1) next/tests/unit/test_claims_adoption_states.py: the two tests renamed to what they assert — test_here_story_the_one_rule_answers_none_and_moves_nothing and test_here_story_the_one_rule_writes_no_conflict_key (they hold B3's one-rule settlement this unit's WR-9 built; the bodies stand as the last round left them). (2) next/plugins/vsdd-factory/py/vsdd/delivery/branch.py: BR.asked's home=None keyword, which WR-19's survey row needs to read a member's upstream at the member's checkout — team-delivery-a's file, this unit's ... Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_claims_adoption_states.py; next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (asked); rewrite/spec/registry.d/d33.toml; rewrite/spec/tables/{team-delivery-more-checks,sync-fresh-checks}.toml; next/tests/unit/team_delivery_breaks.json (part A's rows)"
+ },
+ {
+  "id": "WR-team-delivery-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, A HUB ONLY, NOT FIXED: the file is hub-run's (state/surveys/row_hub.py: hub_answer reads the member's target again with the default 60 s, outside the survey's 20 s remote budget); the first fixer filed it as WR-team-delivery-F1-1 with the one-statement remedy. hub-run is stacked: An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_answer, _target_head)"
+ },
+ {
+  "id": "WR-team-delivery-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's entry for WR-team-delivery-13 (the same defect under the fixer's id), with the unit's expected-failure test that must be rebuilt first (WR-team-delivery-C1-1). An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_answer)"
+ },
+ {
+  "id": "WR-team-delivery-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, LEFT OPEN BY THE SECOND CONFIRMATION. The gate's half is fixed and held (the error names a claim that does not read; the break B2-skip-empty-holders is held); the wave script's pendingStop still prints '(held by )' for such a claim. An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_elsewhere, and B1's _settle through it)"
+ },
+ {
+  "id": "WR-team-delivery-20",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, LEFT OPEN BY THE SECOND CONFIRMATION. The survey tests run the real entry points now; the held half of test_checkpoint_wave_delivered_done_and_held_partial asserts exit 0 only where the real command answers partial. An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_survey.py (sv:units, sv:batch, sv:taken, sv:hub); next/tests/unit/test_team_delivery_wave.py (wv:lost); next/tests/unit/test_team_delivery_deliver.py (dl:items)"
+ },
+ {
+  "id": "WR-team-delivery-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, LEFT OPEN BY THE SECOND CONFIRMATION. The member test of the budget still fails in its setup (the wrong session holds the lock) and can never pass unexpectedly; it is rebuilt first in the entry of WR-team-delivery-F1-1. An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_budget_at_a_member_answers_unread_head)"
+ },
+ {
+  "id": "WR-team-delivery-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, LEFT OPEN BY THE SECOND CONFIRMATION. Four links re-pointed; three more still cite team-delivery-checks for rows the split moved (commands/release.md:108, commands/gate-wave.md:106, topics/team-claims.md:84). An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/tables/sync-checks.toml; rewrite/spec/topics/long-commands.md:61; rewrite/spec/tables/script-origin-checks.toml:106; rewrite/spec/topics/worktrees.md:76; rewrite/spec/workflows/wave.md:142"
+ },
+ {
+  "id": "WR-team-delivery-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, LEFT OPEN BY THE SECOND CONFIRMATION. The second confirmer's new minor: the break row DL-lists-in-local measures an exception path (a remote that does not exist), not a listing the wrapper logs. An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/team_delivery_breaks.json (DL-lists-in-local)"
+ },
+ {
+  "id": "WR-team-delivery-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, LEFT OPEN BY THE SECOND CONFIRMATION. The second confirmer's new minor: sv:budget's spent half asserts <= 1 fetch of the target where exactly one (admission's) runs. An entry of the unit's round of entries ahead (widen-team-delivery-ahead, U/.orch/team_delivery_ahead.py). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call"
+ },
+ {
+  "id": "WR-team-delivery-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: four rows of part A in the table of breaks are not held (A1-believes-unmeasured, A3-adopts-any-merged-one, A4-adopt-dropsthings-extra, BR-pushed-before-merge); read again by the report-taker on the worktree before the seal: {\"breaks\": 44, \"held\": 40, \"not_held\": 4, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. FOR team-delivery-a's SYNC ROUND. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/team_delivery_breaks.json (A1-believes-unmeasured, A3-adopts-any-merged-one, A4-adopt-dropsthings-extra, BR-pushed-before-merge); next/tests/unit/test_team_delivery_deliver.py; next/tests/unit/test_team_delivery_branch.py"
+ },
+ {
+  "id": "WR-team-delivery-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the fixture closure-record/valid_future-fields.json fails team-delivery-a's closure schema ('expected object, got string'), red on the base alike; it is the cause of ORCH-639's two landed tests. FOR team-delivery-a's SYNC ROUND. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json; next/plugins/vsdd-factory/schemas/closure-record.schema.json"
+ },
+ {
+  "id": "WR-team-delivery-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the page rewrite/spec/commands/story-deliver.md stands at 16,643 bytes, over the 16,384 bytes cap, identical at this unit's base: team-delivery-a's hunk (the spec lint's one problem on this tree). FOR team-delivery-a's SYNC ROUND: a split or a cut of that page. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "WR-team-delivery-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the page rewrite/spec/commands/story-deliver.md stands at 16,643 bytes, over the 16,384 bytes cap, identical at this unit's base: team-delivery-a's hunk (the spec lint's one problem on this tree). FOR team-delivery-a's SYNC ROUND: a split or a cut of that page. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "WB-team-delivery-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the page rewrite/spec/commands/story-deliver.md stands at 16,643 bytes, over the 16,384 bytes cap, identical at this unit's base: team-delivery-a's hunk (the spec lint's one problem on this tree). FOR team-delivery-a's SYNC ROUND: a split or a cut of that page. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "rewrite/spec/commands/story-deliver.md (team-delivery-a's hunk, as its uncommitted work stands in this unit's base)"
+ },
+ {
+  "id": "WR-team-delivery-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: tests/unit/test_release_work.py::test_kill_points and ::test_branch_proofs are red on the tree below team-delivery-a (92701c35) and on this base alike; read on the stack's top at this unit's join. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_release_land.py, next/tests/unit/test_release_work.py"
+ },
+ {
+  "id": "WR-team-delivery-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's entry for the record: the unit changed gates/release.py::_remote_tag (an annotated tag's peeled answer is read as the commit) and holds it by a test; the release unit's own sources hold no entry for it. Nothing is open in the code. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag)"
+ },
+ {
+  "id": "WR-team-delivery-F2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: ruff F821 in cli/cmd_repos_scan.py on this early tree (hub-run's file as its builder had it); read on the stack's top at this unit's join: hub-run is stacked in its final form. Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py"
+ },
+ {
+  "id": "WR-team-delivery-F2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the lint's mention example of `vsdd claim release` is stale on this tree: team-handoff's (its fifth round carries ORCH-622, the same line). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (the mention example 'Try `vsdd claim release`.')"
+ },
+ {
+  "id": "WB-team-delivery-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's foreign entry (minor, package S3): admission's fetch of the target and the adoption look's per-story ls-remote stand outside the survey's remote budget (TD-2's remainder). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py (its fetch of the target at admission) and next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (a measured gated stage's fetch)"
+ },
+ {
+  "id": "WB-team-delivery-2",
+  "outcome": "fixed",
+  "what_was_done": "The builder's foreign entry on team-claims' test of the adoption rows: made by this unit's own WR-team-delivery-9 and -C1-3 (the three tests re-pointed to the one-rule form B3 builds, named as hunks). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/unit/test_claims_adoption_states.py::test_the_rows_are_tied_and_elsewhere_answers_none (team-claims)"
+ },
+ {
+  "id": "WB-team-delivery-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's foreign entry: the verify scenario's fixture keys folded by this unit's hunk (wf-verify's file); read at the unit's sync, where the stack's form of tests/workflows/verify_scenario.mjs meets it (two regions stop three-way over the stack's top). Read on the sealed commit b07d25c258f9dcad4c746daf36e806b85cc74357.",
+  "where": "next/tests/workflows/verify.test.mjs (wf-verify) with next/tests/workflows/verify_scenario.mjs"
+ }
+]

@@ -1,0 +1,82 @@
+[
+ {
+  "id": "TD-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-team-delivery-13",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-F1-1",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-3",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-20",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-C1-1",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-C1-2",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-C2-1",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-C2-2",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-team-delivery-C1-4",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WR-team-delivery-C1-5",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WR-team-delivery-F1-2",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WR-team-delivery-F2-2",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WB-team-delivery-4",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WR-team-delivery-F1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-team-delivery-F2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-team-delivery-F2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-team-delivery-F2-4",
+  "unit": "team-handoff"
+ },
+ {
+  "id": "WB-team-delivery-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-team-delivery-3",
+  "unit": "team-delivery"
+ }
+]

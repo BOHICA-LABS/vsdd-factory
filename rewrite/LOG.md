@@ -6829,3 +6829,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-hub-flag-scan launched (ORCH-631); ORCH-646 numbered Written at 16:25.
 
 - co-final-product-7 sealed bd24cd5f, not closed (two reds on the join: ORCH-647, ORCH-649); its repair round launched on the unit as joined; ORCH-648 a rider Written at 16:28.
+
+- team-delivery's build report taken: closed and sealed b07d25c2; ORCH-650 (one own test red in the hosted shape) Written at 16:28.
