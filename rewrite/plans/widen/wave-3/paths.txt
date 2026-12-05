@@ -3746,3 +3746,32 @@ fix-packet-sections  hunk rewrite/spec/topics/project-configuration.md
 # for one: U/.orch/sweeps/holders_of.py at the writing). The unit's table of breaks is on its own line already.
 fix-packet-sections  hunk next/tests/unit/test_ingest_verify_place.py
 fix-packet-sections  hunk next/tests/unit/test_ingest_tasks_products.py
+
+# The round fix-joined-tool-line (2026-12-05; cut from the stack's top): one entry on landed code, on the proofs' path.
+# ORCH-530: a driver line joined with another command (`vsdd driver on && vsdd status --json`) runs unmarked,
+# the tool refuses with a sentence that blames the hooks, and the drive session stops. The refusal says the
+# true cause and the line to run again; the drive skill runs that one line again alone, once; the pages of
+# the two commands, of the skill and of the skill file's frame follow. The marker is not widened:
+# hooks/caller.py is read and is not on these lines; skills/decide/SKILL.md and every landed test file are
+# not on them either; no block is added to the hooks in this form.
+fix-joined-tool-line  own  rewrite/findings/outcomes/fix-joined-tool-line*.json
+fix-joined-tool-line  own  next/tests/unit/test_fix_joined_tool_line.py
+fix-joined-tool-line  own  next/tests/unit/fix_joined_tool_line_breaks.json
+fix-joined-tool-line  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py
+fix-joined-tool-line  hunk next/plugins/vsdd-factory/skills/drive/SKILL.md
+fix-joined-tool-line  hunk rewrite/spec/commands/driver-on.md
+fix-joined-tool-line  hunk rewrite/spec/commands/driver-pause.md
+fix-joined-tool-line  hunk rewrite/spec/skills/drive.md
+fix-joined-tool-line  hunk rewrite/spec/topics/skill-file.md
+
+# The round fix-hosted-9 (2026-12-05; cut from the stack's top, above rules-bash): one entry, tests only, on the
+# push's path. ORCH-524: the three hosted hooks legs are red by the differential of the interpreters' grammar
+# (KeyError: 'ruby'): it runs every interpreter it finds on the PATH and holds marker programs for python3,
+# perl and node; the hosted images hold ruby. The differential gains a table of the interpreters it never
+# runs; a test file and a table of the round's own hold the grammar against the test's tables and play the
+# differential with a ruby stand-in on the PATH and without. co-final-product-2 holds six other lines of the
+# landed test file (another hunk); the rule's product file and page are co-final-product-4's and untouched.
+fix-hosted-9  own  rewrite/findings/outcomes/fix-hosted-9*.json
+fix-hosted-9  own  next/tests/hooks/test_fix_hosted_9.py
+fix-hosted-9  own  next/tests/hooks/fix_hosted_9_breaks.json
+fix-hosted-9  hunk next/tests/hooks/test_rules_bash_destructive.py
