@@ -1,6 +1,10 @@
 [
  {
-  "id": "ORCH-540",
-  "unit": "fix-hosted-8"
+  "id": "fix-hosted-8-r3-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-hosted-8-r4-C1-1",
+  "unit": "close-out"
  }
 ]

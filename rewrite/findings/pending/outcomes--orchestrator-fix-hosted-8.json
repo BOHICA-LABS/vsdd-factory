@@ -25,8 +25,32 @@
  },
  {
   "id": "ORCH-540",
+  "outcome": "fixed",
+  "what_was_done": "BY THE ORCHESTRATING SESSION'S RULING (no spelling of git rebase that writes an AI co-author trailer may pass where every rebase with a trailer was refused before the unit; what the reader cannot read fails closed) THE UNIT WAS NOT CLOSED AFTER ITS SECOND ROUND: measured by the report-taker through the real hook, whole registry, as the main session from a story worktree, each refused opaque_git on the base and passing on the second round's tree: the literal trailer inside parentheses, a command substitution in double quotes or a process substitution (the reader reads such an interior's quoted words split at their blanks); a value the check does not read (`--trailer \"$T\"` with the advice alone, a partial variable, `$(...)`, backticks); git's other spellings of a trailer (`Co-authored-by=Claude ...`, `Co-authored-by : Claude ...`: git 2.56.1 writes the co-author line for each); a token given by configuration (`-c trailer.co.key=...`, GIT_CONFIG_* in front of the call, a stored key: `co: Claude ...`). Narrower than after the first round (111 of 130 spellings passed there, 33 now, 12 of them on the base too). The tables: U/.orch/fix-hosted-8-join/r2-probe/. FIXED IN THE THIRD ROUND fix-hosted-8-r3 (U/.orch/fix_hosted_8_r3.py) AND MEASURED AGAIN BY ITS REPORT-TAKER on the same tables: only passes became refusals, and no spelling that can write an AI co-author trailer passes; the one limit left stands on the page (a trailer command stored in a git configuration), unless the round took the way that refuses every rebase with a trailer.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/test_fix_hosted_8.py; next/tests/hooks/fix_hosted_8_breaks.json; rewrite/spec/rules/bash-git.md"
+ },
+ {
+  "id": "ORCH-574",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the unit's fourth round and confirmed (1 of 1): the clause _rebase_trailer_blocks asks every word of call.rest and no longer stops at the first double dash, so a rebase whose --trailer stands behind a double dash given as the value of --exec, -x, -X or --onto is refused bash-git/rebase_trailer, as every rebase with a trailer was refused before the unit; three cases of the unit's test and two rows of its table hold it. MEASURED AGAINST THE BASE BY THE REPORT-TAKER ON THE FIXER'S MARK (U/.check/fix-hosted-8-r4-report-measure.txt): no answer of the four tables turned from refusal to pass at any of the three callers; two turned from pass to refusal, both a trailer after a real double dash, which git itself refuses; every reproduction of the finding and fifteen further spellings that carry a trailer are refused; no ordinary command is newly blocked. Read on the joined commit c6b0ac9fec99601de2a51cfe82bed42d99c70332.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_rebase_trailer_blocks; next/tests/hooks/test_fix_hosted_8.py; next/tests/hooks/fix_hosted_8_breaks.json"
+ },
+ {
+  "id": "fix-hosted-8-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The third round's second confirmer's entry, the major its last pass made: numbered ORCH-574 by the orchestrating session and fixed by the fourth round (the row ORCH-574 of this record).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_rebase_trailer_blocks; rewrite/findings/sources/extra-fix-hosted-8-r3-confirm-2.json"
+ },
+ {
+  "id": "fix-hosted-8-r3-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "BY THE ORCHESTRATING SESSION'S RULING (no spelling of git rebase that writes an AI co-author trailer may pass where every rebase with a trailer was refused before the unit; what the reader cannot read fails closed) THE UNIT WAS NOT CLOSED AFTER ITS SECOND ROUND: measured by the report-taker through the real hook, whole registry, as the main session from a story worktree, each refused opaque_git on the base and passing on the second round's tree: the literal trailer inside parentheses, a command substitution in double quotes or a process substitution (the reader reads such an interior's quoted words split at their blanks); a value the check does not read (`--trailer \"$T\"` with the advice alone, a partial variable, `$(...)`, backticks); git's other spellings of a trailer (`Co-authored-by=Claude ...`, `Co-authored-by : Claude ...`: git 2.56.1 writes the co-author line for each); a token given by configuration (`-c trailer.co.key=...`, GIT_CONFIG_* in front of the call, a stored key: `co: Claude ...`). Narrower than after the first round (111 of 130 spellings passed there, 33 now, 12 of them on the base too). The tables: U/.orch/fix-hosted-8-join/r2-probe/. SEALED, NOT CLOSED: the entry is the unit's third round fix-hosted-8-r3 (U/.orch/fix_hosted_8_r3.py --id ORCH-540).",
-  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (_message_blocks, _attribution_pattern)"
+  "what_was_done": "The third round's minor, left to the close-out by the stop rule: the open list for the builder of H2, re-measured by the third round's second confirmer on its final tree: each case answers as on the base (not caused by the unit). Rider: U/.orch/leftovers/rider-fix-hosted-8-r3-r4-left-entries.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; rewrite/findings/sources/extra-fix-hosted-8-r3-confirm.json"
+ },
+ {
+  "id": "fix-hosted-8-r4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The fourth round's confirmer's entry (major by the checklist, tests only, not on the path of ordinary use; no product file is wrong), left to the close-out's next test pass by the stop rule: the break row ORCH-574-cut-back holds a new text that does not compile, so the breaks tool counts it held by a crash and not by the tests; the repair is one line of that row. The run's second pass was stopped by the orchestrating session before it changed a file. Rider: U/.orch/leftovers/rider-fix-hosted-8-r3-r4-left-entries.txt.",
+  "where": "next/tests/hooks/fix_hosted_8_breaks.json (the row ORCH-574-cut-back); rewrite/findings/sources/extra-fix-hosted-8-r4-confirm.json"
  }
 ]

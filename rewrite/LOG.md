@@ -6697,3 +6697,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the brownfield bare leg's end read: the ci class is ORCH-585's second sighting; ORCH-592 to ORCH-595 numbered; the leg resumed as a scout Written at 11:06.
 
 - widen-hub-gates-r4 ended clean and was taken from its journal; hub-gates' stopped replay finished; its join follows the landing Written at 11:07.
+
+- the final top's whole suite green (12,614 passed); the candidate's fourteen hosted-shape lines and seven linked-temp parts green; fix-hosted-8 stacked, the thirty-seventh level; the landing follows Written at 11:15.
