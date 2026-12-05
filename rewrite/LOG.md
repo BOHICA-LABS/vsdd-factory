@@ -6427,3 +6427,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:05 on 2026-12-05: the scout's blocker read against the design: a documentation request through feature is a capability the design does not hold (row 45 for the owner); ORCH-501 to ORCH-503 numbered; ruled: a defect round that stops such a request at once, and the proof's request becomes a source change, played first by the scout; the scout stopped. Written at 02:05.
 
 - 02:15 on 2026-12-05: fix-plan-delta-base stacked (twelfth level; ORCH-476 on the stack); the remaining linked-temp parts run side by side; the hosted legs' shape runs on the new top; a fork prepares a fresh brownfield ingest leg and a fresh greenfield first-cycle leg. Written at 02:15.
+
+- 02:25 on 2026-12-05: the scout's second play started (the leg put back to 00:22 with a source-class request; not a proof); ORCH-504 numbered (a fast-route feature cycle that cannot be delivered is a dead end) and ruled; a fork writes its round. Written at 02:25.
