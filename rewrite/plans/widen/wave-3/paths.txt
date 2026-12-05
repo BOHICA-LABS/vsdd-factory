@@ -4227,3 +4227,13 @@ fix-release-gate-baseline  own  next/tests/unit/fix_release_gate_baseline_breaks
 fix-release-gate-baseline  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
 fix-release-gate-baseline  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 fix-release-gate-baseline  hunk rewrite/spec/commands/gate-release.md
+
+# The round fix-delta-bug-report (2026-12-05; cut from the top of its minute): one entry, method words on landed code.
+# ORCH-612: the delta analysis read a one-line bug report as the wanted behaviour and named no contract
+# changed. Two sentences at the end of step 2 of methods/delta-analysis.md say what a bug report is and
+# what a changed contract is; a lint holds them by their text and ties them to the shipped tables. One
+# hunk line: the method; no gate, no schema, no script, no page.
+fix-delta-bug-report  own  rewrite/findings/outcomes/fix-delta-bug-report*.json
+fix-delta-bug-report  own  next/tests/lint/test_fix_delta_bug_report.py
+fix-delta-bug-report  own  next/tests/lint/fix_delta_bug_report_breaks.json
+fix-delta-bug-report  hunk next/plugins/vsdd-factory/methods/delta-analysis.md
