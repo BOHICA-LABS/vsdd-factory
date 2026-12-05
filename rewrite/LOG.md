@@ -6431,3 +6431,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:25 on 2026-12-05: the scout's second play started (the leg put back to 00:22 with a source-class request; not a proof); ORCH-504 numbered (a fast-route feature cycle that cannot be delivered is a dead end) and ruled; a fork writes its round. Written at 02:25.
 
 - 02:28 on 2026-12-05: hub-deliver's build run taken by a fork: sealed; its trial join stops in 13 files and merges wrong in six seams (ORCH-505); its sync round is written and waits for hub-run. Written at 02:28.
+
+- 02:31 on 2026-12-05: fix-hosted-7 taken from its journal (closed by the stop rule), sealed, folded and joined above the top; its suite runs. Written at 02:31.
