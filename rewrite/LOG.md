@@ -6447,3 +6447,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:44 on 2026-12-05: the hosted legs' shape on the twelve-level top: twelve of twelve green (hooks left out: ORCH-499). Written at 02:44.
 
 - 02:45 on 2026-12-05: a fourth real leg started: the brownfield bare rehearsal with ORCH-480's repair. Written at 02:45.
+
+- 02:50 on 2026-12-05: the fresh greenfield rehearsal ended NO in its first phase after fourteen minutes (the brief's decision did not open; the survey names ingest): a fork reads it. Written at 02:50.
