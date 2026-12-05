@@ -6415,3 +6415,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:28 on 2026-12-05: hub-deliver's build run ended (the chain's third unit); a fork takes its report. Written at 01:28.
 
 - 01:35 on 2026-12-05: widen-proof-drivers-r4 taken from its journal (clean, one pass): ORCH-492 fixed; proof-drivers sealed and folded. Written at 01:35.
+
+- 01:47 on 2026-12-05: flags-duties-b taken and closed by the stop rule; its real join and suite run; flags-approve waits for team-handoff's minting module. Written at 01:47.
