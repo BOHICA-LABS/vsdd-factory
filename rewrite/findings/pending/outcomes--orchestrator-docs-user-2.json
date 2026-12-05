@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-docs-user-2-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 41d7a9de) AND CONFIRMED AT THE FIRST CONFIRMATION (checked eight, confirmed three: this entry among them; the confirmer's own breaks on a clone of that mark failed a test). No outcome file holds the entry, because the first fix pass wrote none of its own (its sources file is an empty array and the outcome files of the run are the builder's, the two confirmers' and the second pass's): this row stands in its place. Under 'Where a run stops' of running-the-pipeline.md the copy of part 1's sentence is gone and a sentence that stands alone points at Your own workflows ('A run asked for in words instead of started by its command is refused at its first step; see Your own workflows.'); the old duplicate put back fails a test. The plan's cell 3.5 still gives OD's sentence word for word: the amendment of that cell is the orchestrating session's. THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/docs/running-the-pipeline.md; next/tests/lint/test_docs_user_named.py"
+ },
+ {
+  "id": "WR-docs-user-2-6",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 41d7a9de) AND CONFIRMED AT THE FIRST CONFIRMATION (checked eight, confirmed three: this entry among them; the confirmer's own breaks on a clone of that mark failed a test). No outcome file holds the entry, because the first fix pass wrote none of its own (its sources file is an empty array and the outcome files of the run are the builder's, the two confirmers' and the second pass's): this row stands in its place. dn holds the items of plan 1.1 that no test held: the ids under 'Tuning a rule' of configuration.md equal sorted(rule.id for rule in vsdd.hooks.registry.RULES), each once, with the link to reference/rules.md (the break 'bash-git added to the list' fails it on this base: THE SAME TEST IS THE ONE THAT READS RED ON A TREE THAT HOLDS rules-bash, whose two ids the page's list then lacks: the meeting's own entry). THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/tests/lint/test_docs_user_named.py; next/docs/configuration.md; next/docs/troubleshooting.md"
+ },
+ {
+  "id": "WR-docs-user-2-7",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 41d7a9de) AND CONFIRMED AT THE FIRST CONFIRMATION (checked eight, confirmed three: this entry among them; the confirmer's own breaks on a clone of that mark failed a test). No outcome file holds the entry, because the first fix pass wrote none of its own (its sources file is an empty array and the outcome files of the run are the builder's, the two confirmers' and the second pass's): this row stands in its place. dx measures the recipe's facts instead of substrings: the cron line is run and its output file read (both streams, appended), the report forms are read as pairs, the skip variable has one home; the breaks '2>&1 dropped', 'junit: and sarif: swapped', 'the skip variable's name changed' and 'the plist's StandardErrorPath to /dev/null' each fail a test. THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/tests/lint/test_docs_user_recipe.py"
+ },
+ {
+  "id": "WR-docs-user-2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "FIXED IN PART BY THE TWO PASSES AND KEPT OPEN BY THE SECOND CONFIRMATION IN ONE PART; LEFT FOR THE UNIT'S NEXT ROUND (widen-docs-user-2-r1, the sync round at its join). The page is right and held (the cron block's PATH line, the property list's EnvironmentVariables, the install sentence, the bare-PATH paragraph as a whole, echo \"$PATH\"); major by its label as an outcome marked fixed that is not, in part, and NOT ON THE PATH OF ORDINARY USE: the cron half of 'both bare PATHs named' is held by no test (_schedule_problems finds 'PATH=/usr/bin:/bin' as a substring of launchd's 'PATH=/usr/bin:/bin:/usr/sbin:/sbin'; the in-test copy drops three facts at once): each bare PATH judged beside its scheduler, one copy a fact, a break row that strikes cron's and keeps launchd's, and ORCH-282's sentence in the unit's outcome file brought level. THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/tests/lint/test_docs_user_named.py; next/tests/unit/docs_user_2_breaks.json; rewrite/findings/outcomes/widen-docs-user-2.json"
+ },
+ {
+  "id": "WR-docs-user-2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "WRITTEN BY THE SECOND CONFIRMER, REACHED NO FIXER (ORCH-245); LEFT FOR THE UNIT'S NEXT ROUND (widen-docs-user-2-r1), tests only. Minor, a gap in the guards the fix of WR-docs-user-2-3 and -4 built, the page right: a sentence the fix removed can come back beside the new one unseen (the unconditional 'not caused by anything you did' of records_disagree and launch_not_seen; 'A refusal reads the same everywhere ...' beside the intro): every mark in the met-again sentence, and an absence check on the intro. THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/tests/lint/test_docs_user_named.py"
+ },
+ {
+  "id": "WB-docs-user-2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "WRITTEN BY THE BUILDER, REACHED NO FIXER BY RULE (a spec page, no line of the unit): minor: the bullet of rewrite/spec/packaging/documentation.md that sums up docs/troubleshooting.md names four headings and not the refused-runs entries (one ### origin/<code> a code) nor the link from Old state found to the migration page, which the plan and the page carry. LEFT FOR docs-user-3, THE UNIT THAT HOLDS THE PAGE (its hunk line of wave 7; U/.orch/docs-user-3-join/rider-docs-user-2-builders-two.txt goes into its builder's notes at its cut). THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "rewrite/spec/packaging/documentation.md"
+ },
+ {
+  "id": "WB-docs-user-2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "WRITTEN BY THE BUILDER, REACHED NO FIXER BY RULE (docs-user-1's page and origin-refusals' rule): minor: getting-started.md says the session briefing names 'when a call was refused, the refusal and its code'; rules/session_briefing.py adds no such line and status_report.render names no refused call: refusals surface in the refusing tool call and as origin.refused events. This unit's troubleshooting intro was worded to the tree. LEFT FOR docs-user-3, THE UNIT THAT HOLDS getting-started.md (its hunk line of wave 7; the same rider, U/.orch/docs-user-3-join/rider-docs-user-2-builders-two.txt): the sentence is narrowed to the refusal's message and the event log (the runner line is origin-refusals' and is not built for 1.0). THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/docs/getting-started.md; rewrite/spec/packaging/script-origin-docs.md"
+ },
+ {
+  "id": "ORCH-470",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE MEETING WITH rules-bash AT THE UNIT'S JOIN (the plan's EARLY CUT table: 'its two rows of RULES ... a line of configuration.md'); LEFT FOR THE UNIT'S SYNC ROUND widen-docs-user-2-r1 (the unit joins second, so it repairs). On a tree that holds rules-bash the registry has eighteen rules (bash-destructive and bash-git beside the sixteen) and the paragraph under 'Tuning a rule' of configuration.md names sixteen: dn's rule-list test is red there by design. The paragraph gains the two ids; the generated reference page is built again. THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/docs/configuration.md; next/docs/reference/rules.md (generated)"
+ },
+ {
+  "id": "ORCH-471",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE MEETING WITH hub-run AT ITS JOIN (the plan's EARLY CUT table: hub-run brings workflows/multi.js, so /vsdd-factory:multi: 'a subsection'): on a tree that holds hub-run, dn's test that asks one subsection a shipped workflow under 'The commands' of running-the-pipeline.md is red by design, the page having eleven. LEFT FOR hub-run's SYNC ROUND, the unit that joins second (U/.orch/hub-run-join/meeting-docs-user-2-scripts-lint.txt): the subsection ### /vsdd-factory:multi in the form of the eleven, from hub-run's own spec page. THE BUILD RUN OF docs-user-2 (run wf_e7b7ff7f-b12; the report taken by a fork on 2026-12-04 from 19:33; U/.orch/docs-user-2-join/README-report.txt): the review raised eight, the first confirmation held three, the second held five more, and the unit is closed by the stop rule; its table of breaks 27 of 27 and part 1's table on its tree 56 of 56, played by the report-taker before the seal.",
+  "where": "next/docs/running-the-pipeline.md"
+ }
+]

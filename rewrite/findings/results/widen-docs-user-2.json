@@ -1,0 +1,234 @@
+{
+ "logs": [
+  "Review of docs-user-2: Not done: one major on the path of ordinary use stays open, so the unit needs another fix round. Every check passes. The tree equals the mark 656ef777 (each untracked file compared with cmp against the mark). Changed files: the three pages (hunk lines), the two test files and the breaks table (own lines), and the unit's two findings files. Nothing else changed, and I saw no sign of a read or write under the main checkout. OR-5 is confirmed: there is one ### origin/<code> heading for each of the 11 codes of ALL_CODES. Breaks B1 and B2 hold, and so does my own probe (a heading for a state that is no code). Through the real RF.message, all 11 refusal pointers land on a heading. Rows of 1.4: W4 holds and R holds. W5 holds only in the test's own environment. Under the scheduler's real environment the cron line exits 127 with 'exec: claude: not found' (WR-docs-user-2-1, major, on path; it is ORCH-282, which is open for D2 and written for this unit). Seven minors: (2) the On a schedule paragraph says fix stories stop at the green gate, but since e7413047c (ORCH-305) maintain runs report-only, and the same page says so in the maintain subsection; (3) the troubleshooting entries are short of OD's form: the codes that are not the person's doing are not marked, and 'the start line' is jargon; (4) the intro's account of how a refusal reads and where to find it; (5) the first-step sentence stands twice on one page, with a 'then' that points at nothing; (6) no test holds the rules list (it goes stale when rules-bash adds its two rows), the migration link or the first-step sentence; (7) dx checks some facts only by substring, and keeps its own copy of SKIP_VARIABLE; (8) no outcome entries for ORCH-282, ORCH-307, ORCH-152 (2) and WB-docs-user-1-3. Departures that are right: the intro names the event log and not the briefing (WB-docs-user-2-2, checked: no status or briefing line reads origin.refused); the line about a second start while the lock is held is left out; dn::scripts reads GR.workflows, so a subsection for multi is owed when hub-run ships. Break copy: the task's clone of refs/widen/docs-user-2/last, as ORCHESTRATION.md section 3 gives it. The breaks tool ran from the worktree's own rewrite/tools copy; it clones HEAD plus uncommitted changes, which equals the mark.. 8 findings, 1 blocker or major.",
+  "Round 1 for docs-user-2: 3 of 8 fixes confirmed, 6 still open.",
+  "Round 2 for docs-user-2: 5 of 6 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-docs-user-2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/docs-user-2",
+  "base": "34fac856b715c35b029c3da11a96bc0a75503649",
+  "marks": {
+   "built": "656ef777f6a4bb68cccf3fd5de9c5a2a870ec08a",
+   "fix-1": "41d7a9de2f30fd0eff8a86d967279ae1e1a36ee3",
+   "fix-2": "c4a5082a1febc62d863cdaa4681fdeef22e3f0d6"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-docs-user-2.json",
+    "widen-docs-user-2-fix.json",
+    "widen-docs-user-2-confirm.json",
+    "widen-docs-user-2-fix-2.json",
+    "widen-docs-user-2-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-docs-user-2.json",
+    "rewrite/findings/sources/extra-widen-docs-user-2-review.json",
+    "rewrite/findings/sources/extra-widen-docs-user-2-confirm.json",
+    "rewrite/findings/sources/extra-widen-docs-user-2-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built per plan section 8's order. Eleven script subsections (discover, feature, ingest, maintain, plan, release, spec, spike, story, verify, wave \u2014 every stem GR.workflows gives on this base; multi.js is not shipped here) under \"The commands\" of running-the-pipeline.md, OD's first-step refusal sentence under \"Where a run stops\", and ## On a schedule last with R8's three-line wrapper word for word, cron and launchd forms, and the run's lessons (output file, no questions, vsdd status after, commands.test/test_report/lint/lint_report with junit:/sarif:, --max-budget-usd, tens of minutes, findings-count caveat, no lock claim). configuration.md Tuning a rule names all sixteen RULES ids and links reference/rules.md. troubleshooting.md: migration link under Old state found, ## Refused runs with ### origin/<code> for all eleven ALL_CODES from RF.CODES/WORDINGS, no state/path/digest (WB-docs-user-2-2 records that the briefing surfaces no refusal; my intro words to the tree). New dn, dx; breaks table 7/7; part 1's 56/56 from my tree. OR-5 closed. Mark recorded.",
+   "mark": "656ef777f6a4bb68cccf3fd5de9c5a2a870ec08a",
+   "files_changed": 8,
+   "tests": [
+    {
+     "test": "tests/lint/test_docs_user_named.py::TestOriginHeadings::test_one_heading_a_code (dn::origin_headings)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_entries_hold_plain_words (dn::origin_plain)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_named.py::TestOriginPlain::test_an_entry_with_a_path_or_digest_is_judged (dn::origin_plain)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_named.py::TestScripts::test_one_subsection_a_workflow (dn::scripts)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_recipe (dx::recipe)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_plist (dx::plist)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron (dx::cron)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_the_code_facts_stand (dx)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestSkeleton (dp::skeleton, incl. DL.heading_problems and the negative control)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestSet (dp::set)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions (dp::mentions, ::references, ::links)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestCountsAndVersions (dp::counts, ::staging, ::versions, ::readme)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestTeamWithheld (dp::team_withheld)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestFixedSentences (dp::d38, ::origin_limit, ::own_workflows)",
+     "state": "passed"
+    },
+    {
+     "test": "full measured line (tests/unit/test_gen_reference_pages.py test_gen_reference_cmd.py test_story_ready.py test_e2e_fixture.py, tests/hooks/test_step_results.py test_ordinary_commands.py, tests/lint) through the queue",
+     "state": "1450 passed, 13 skipped, 0 failed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "DU2-B1-code-dropped: '### origin/unreadable' heading removed from troubleshooting.md",
+     "test_that_failed": "tests/lint/test_docs_user_named.py::TestOriginHeadings::test_one_heading_a_code"
+    },
+    {
+     "applied": "DU2-B2-state-that-is-no-code: entry names no_saved_copy",
+     "test_that_failed": "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_entries_hold_plain_words"
+    },
+    {
+     "applied": "DU2-B3-subsection-removed: '### /vsdd-factory:verify' dropped",
+     "test_that_failed": "tests/lint/test_docs_user_named.py::TestScripts::test_one_subsection_a_workflow"
+    },
+    {
+     "applied": "DU2-B4-session-persistence-off: --no-session-persistence added to the wrapper",
+     "test_that_failed": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_recipe (+ ::plist, ::cron)"
+    },
+    {
+     "applied": "DU2-B5-plist-answer-lost: launchd StandardOutPath to /dev/null",
+     "test_that_failed": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_plist"
+    },
+    {
+     "applied": "DU2-B6-cron-answer-lost: cron line redirects to /dev/null",
+     "test_that_failed": "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    },
+    {
+     "applied": "DU2-B7-count-half-alone: 'Twenty agents ship.' injected into concepts.md (part 1's B16 count half)",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_no_hand_written_count"
+    }
+   ],
+   "spec_readback": "OD and DS read back against the three pages (plan section 2; no spec file edited). OD on running-the-pipeline.md: all four \"Your own workflows\" points stand unchanged (dp::own_workflows holds them), and OD's \"refuses at its first step\" sentence now stands under \"Where a run stops\" as 3.5 orders. OD on troubleshooting.md: \"one entry for each code, told and do in plain words, nothing of how the check works\" \u2014 done for all eleven ALL_CODES; the codes that are not the person's doing are marked (not_shipped after an update \u2014 start a new session \u2014 or a differing install \u2014 reinstall or build; no_reference; platform_unrecognised; records_disagree and launch_not_seen met again); platform_unrecognised at length naming the flag --no-session-persistence, the variable CLAUDE_CODE_SKIP_PROMPT_HISTORY, both doctor-printed versions, and no setting that lets a run through; not_shipped's ultracode/named-workflow cause. OD on configuration.md: the limit paragraph and \"No setting relaxes this rule\" stand whole (dp::origin_limit). DS bullets: running-the-pipeline now matches its bullet (each workflow command, stops, resume, drive, tested recipe with Workflow allowed); troubleshooting's four part-1 headings stand unrenamed with Refused runs added; configuration names each rule by id with the generated reference/rules.md link. One correction to the tree, not the spec: refusals surface as origin.refused events and in the refusing tool call; the session briefing adds no refusal line (WB-docs-user-2-2), so my intro names the event log, not the briefing.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed' / 'check: static passed'. pytest line (queue): '1450 passed, 13 skipped in 300.60s (0:05:00)'. node: 'pass 552 / fail 0 / cancelled 0 / skipped 0'. spec_lint: '0 problem(s)'. breaks (mine): '{\\\"breaks\\\": 7, \\\"held\\\": 7, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}'. breaks (docs-user-1's, after my hunks): '{\\\"breaks\\\": 56, \\\"held\\\": 56, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}'. dn/dx/dp alone on the final tree: '31 passed in 0.83s'.",
+   "tests_passed": 1450,
+   "tests_failed": 0,
+   "findings_fixed": 1,
+   "findings_left": [],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "None on interfaces or substance. Recorded judgements: (a) the Refused runs intro says the refusal's trail is the origin.refused event and points at vsdd status/doctor, instead of repeating OD's '(vsdd status, vsdd doctor, the session briefing)', because the briefing's runner lines name no refusal \u2014 recorded as WB-docs-user-2-2 with the getting-started sentence of part 1; (b) the recipe says only what the leg D-R1 evidence supports and OMITS what was not measured (what a second start meets while the lock is held), per the notes' item 7; (c) no sh/pytest counter ever runs in next/tests in-place \u2014 the break-measure tool clones the tree, so no __pycache__ under next/plugins (verified none)."
+   ],
+   "spec_files_changed": [],
+   "deferred": [
+    "The real run of the recipe (platform item 25, leg D-R1): the orchestrating session's, after wf-maintain closes; the section lands with the line that run used, which is the line I wrote (the notes' D-R1 evidence). A differing result is a light round on this unit (R5).",
+    "docs-user-3: the team page and its dp::team_page; dp::team_withheld left unedited and passing.",
+    "A subsection for /vsdd-factory:multi when hub-run's multi.js ships: dn::scripts reads GR.workflows dynamically and will demand it at the meeting.",
+    "part 1's getting-started.md sentence on the briefing and refusals (WB-docs-user-2-2): not my page, not my hunk."
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-docs-user-2-1",
+     "file": "rewrite/spec/packaging/documentation.md",
+     "package": "D2",
+     "blocking": false
+    },
+    {
+     "id": "WB-docs-user-2-2",
+     "file": "next/docs/getting-started.md",
+     "package": "P4",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: one major on the path of ordinary use stays open, so the unit needs another fix round. Every check passes. The tree equals the mark 656ef777 (each untracked file compared with cmp against the mark). Changed files: the three pages (hunk lines), the two test files and the breaks table (own lines), and the unit's two findings files. Nothing else changed, and I saw no sign of a read or write under the main checkout. OR-5 is confirmed: there is one ### origin/<code> heading for each of the 11 codes of ALL_CODES. Breaks B1 and B2 hold, and so does my own probe (a heading for a state that is no code). Through the real RF.message, all 11 refusal pointers land on a heading. Rows of 1.4: W4 holds and R holds. W5 holds only in the test's own environment. Under the scheduler's real environment the cron line exits 127 with 'exec: claude: not found' (WR-docs-user-2-1, major, on path; it is ORCH-282, which is open for D2 and written for this unit). Seven minors: (2) the On a schedule paragraph says fix stories stop at the green gate, but since e7413047c (ORCH-305) maintain runs report-only, and the same page says so in the maintain subsection; (3) the troubleshooting entries are short of OD's form: the codes that are not the person's doing are not marked, and 'the start line' is jargon; (4) the intro's account of how a refusal reads and where to find it; (5) the first-step sentence stands twice on one page, with a 'then' that points at nothing; (6) no test holds the rules list (it goes stale when rules-bash adds its two rows), the migration link or the first-step sentence; (7) dx checks some facts only by substring, and keeps its own copy of SKIP_VARIABLE; (8) no outcome entries for ORCH-282, ORCH-307, ORCH-152 (2) and WB-docs-user-1-3. Departures that are right: the intro names the event log and not the briefing (WB-docs-user-2-2, checked: no status or briefing line reads origin.refused); the line about a second start while the lock is held is left out; dn::scripts reads GR.workflows, so a subsection for multi is owed when hub-run ships. Break copy: the task's clone of refs/widen/docs-user-2/last, as ORCHESTRATION.md section 3 gives it. The breaks tool ran from the worktree's own rewrite/tools copy; it clones HEAD plus uncommitted changes, which equals the mark.",
+   "tests_rerun": "(1) tools/build.py --check: 'build --check: all generated copies are current'. (2) tools/check.py static: '30/30 checks passed', 'check: static passed'. (3) pytest of tests/lint/test_docs_user_recipe.py and tests/lint/test_docs_user_named.py: '8 passed in 0.33s'. (4) tests/lint/test_docs_user_pages.py and tests/unit/test_gen_reference_pages.py: '61 passed in 1.20s'. (5) node --test of the workflows and conformance tests: 'pass 552, fail 0, cancelled 0, skipped 0'. (6) spec_lint.py: '0 problem(s)'. (7) ruff --select F821,F822 and the default ruff rule set over the two new test files: 'All checks passed!'. (8) run_breaks.py over the unit's table: 7 of 7 held; over part 1's table: 56 of 56 held. (9) Step 12, the unit's tests and dp with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 (only C.utf8 is installed), standard input closed and TMPDIR a symlink to a folder with a space in its name: '31 passed'. (10) My own breaks in the clone of the mark. Held: a dead link in a new subsection (dp::links); a heading for several_ties (dn, both tests). Not held, 31 passed or 4 passed: tests-first dropped from the rules list; the migration link removed; the first-step sentence removed; the cron output sent to /dev/null with the substrings kept; a relative output file; '2>&1 >>' order; the junit: and sarif: forms swapped. (11) A reproduction with a stand-in only (no real session): the page's cron line under env -i with PATH=/usr/bin:/bin exits 127, 'exec: claude: not found'. (12) No __pycache__ under next/plugins. My scratch directories were removed by their own paths.",
+   "interfaces_checked": 9,
+   "interfaces_as_promised": 7,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 8,
+   "blockers": 0,
+   "majors": 1
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All eight review findings fixed in unit docs-user-2 (worktree /Users/jmagady/dev2/vsdd-factory-units/docs-user-2, branch widen/docs-user-2). No interface of plan section 3 changed shape except the one the findings themselves ordered (below). Mark: 41d7a9de2f30fd0eff8a86d967279ae1e1a36ee3. Checks: build --check \"all generated copies are current\"; check.py static 30/30 passed; pytest line 1454 passed, 13 skipped, 0 failed (13 skips: pre-existing conditional skips in test_ci_workflow, test_feature_workflow, test_spec_workflow, test_roster_lint, test_docs_contrib_files - files this unit did not touch, none in files I changed); node 552 pass, 0 fail; spec_lint 0 problem(s). Break tables: this unit's 18/18 held, part 1's docs_user_1_breaks.json 56/56 held on my tree after my hunks. No __pycache__ under next/plugins after the runs. No foreign defects found: rewrite/findings/sources/extra-widen-docs-user-2-fix.json is an empty array. Interface note for other units: the sentence under \"Where a run stops\" is no longer OD's sentence word for word (plan 3.5's cell) but the stand-alone pointer sentence WR-docs-user-2-5 prescribed - \"A run asked for in words instead of started by its command is refused at its first step; see Your own workflows.\"; the plan-cell amendment itself is rewrite/plans/'s, not mine to edit. Logname/SHELL were not modelled in dx::cron's environment (HOME, LC_ALL and a bare PATH=/usr/bin:/bin plus the block's own assignment lines only): the measured mechanism, the scheduler's bare PATH overridden by the block's own PATH= line, is what the break rows DU2-B8/B9 prove. ORCH-152's leftover sentence (getting-started.md, The session briefing, says more than the tree) remains owed at the meeting, remedy in WB-docs-user-2-2; the vsdd status/doctor refusal-listing lines remain owed at the meeting with origin-report.",
+     "mark": "41d7a9de2f30fd0eff8a86d967279ae1e1a36ee3",
+     "tests_passed": 1454,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current | check.py static: 30/30 checks passed (\"check: static passed\") | pytest line (tests/unit/test_gen_reference_pages.py, test_gen_reference_cmd.py, test_story_ready.py, test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/lint; one process, through the queue): \"1454 passed, 13 skipped in 330.21s\" (13 skips are pre-existing conditional skips of test_ci_workflow/test_feature_workflow/test_spec_workflow/test_roster_lint/test_docs_contrib_files, none in a file this round changed) | node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 552, fail 0 | rewrite/tools/spec_lint.py: \"0 problem(s)\" | run_breaks docs-user-2: {\"breaks\": 18, \"held\": 18, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; part 1's table from this tree's copy: {\"breaks\": 56, \"held\": 56, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} | no __pycache__ under next/plugins after the runs | JSON records validated: outcomes/widen-docs-user-2.json, sources/extra-widen-docs-user-2-fix.json, sources/extra-widen-docs-user-2.json, tests/unit/docs_user_2_breaks.json all parse as arrays | mark command printed 41d7a9de2f30fd0eff8a86d967279ae1e1a36ee3. No target of the pytest line was dropped: every named file exists in this worktree.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "TREE CHANGED SINCE THE LAST MARK. refs/widen/docs-user-2/last = fix-1 = 41d7a9de. On disk, next/tests/unit/docs_user_2_breaks.json holds a row DU2-B18-report-forms-swapped that is not in the mark. It was written at 17:34:38, three minutes after the mark at 17:31:20. Every other file equals the mark. I judged the mark's tree. At the mark the same swap break (my P12) fails test_the_code_facts_stand, so the test holds. The B18 row reaches the commit only if the orchestrating session commits the worktree as it stands.\n\nTHE FIVE COMMANDS, each as one Bash call:\n(1) tools/build.py --check: 'build --check: all generated copies are current'.\n(2) tools/check.py static: exit 0, '30/30 checks passed', 'check: static passed'. Run again after I wrote my two files: the same.\n(3) pytest of tests/lint/test_docs_user_recipe.py and tests/lint/test_docs_user_named.py: '12 passed in 0.32s'. No target was dropped.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 552 tests, 552 pass, 0 fail.\n(5) rewrite/tools/spec_lint.py: exit 0, '0 problem(s)'. Run again at the end: the same.\n\nCHECKLIST CONFIRMER STEP 1:\n- ruff --select F821,F822 and the default ruff rule set over both unit test files: 'All checks passed!' each time.\n- Probe: part 1's dp and the two generator test files (tests/lint/test_docs_user_pages.py, tests/unit/test_gen_reference_pages.py, tests/unit/test_gen_reference_cmd.py): 89 passed.\n\nBREAKS, through the main checkout's run_breaks.py:\n- The unit's table: 18 of 18 held (the mark's 17 plus the on-disk B18).\n- Part 1's table, from this tree's copy: 56 of 56 held.\n\nMY OWN BREAKS: 16 probes on a clone of the mark (41d7a9de) under my own mktemp root. Each was run with <worktree>/next/.venv/bin/python -B -m pytest over dx, dn and dp.\n- These failed a test, so they are held: launch_not_seen's mark struck; bash-git added to the Tuning list; 2>&1 dropped from the cron line; junit: and sarif: swapped; PATH=/usr/bin:/bin hard-coded in the cron block; the old duplicate sentence back under 'Where a run stops'; the skip variable's name changed on the page; the plist's StandardErrorPath set to /dev/null.\n- These passed 35 of 35, so they are not held: the plugin-installed sentence removed; the bare-PATH paragraph removed; WR-2 (2)'s old ending put back; the green-gate sentence put back beside the report-only one; 'with the clear command' removed; an entry ending 'The start line.' with a capital T; the Refused runs intro reverted; 'vsdd events recent --type origin.refused' removed.\n\nENVIRONMENT: GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed, and TMPDIR a symlink to a folder with a space: 12 passed. With TMPDIR set directly to a folder whose path holds a space, test_cron fails: '/bin/sh: 1: space/dx-recipe-.../home/.local/bin:/usr/bin:/bin: not found'. That is WR-docs-user-2-C1-1.\n\nLIVE PROBE: bin/vsdd with HOME set to my scratch folder, in a scratch git project.\n- vsdd init: exit 0.\n- vsdd survey maintain --json: refused with '[origin/unjudged] At a terminal or in the main session: start it by its command: ...', the remedy first.\n- vsdd events recent --type origin.refused: listed 'origin.refused warn None/unjudged terminal'.\n- vsdd status: 'Next: the work is done'.\n\nOTHER CHECKS:\n- No real claude on /usr/bin:/bin on this machine, so the B8 break cannot reach a real session.\n- No __pycache__ under next/plugins in the worktree or the clone.\n- I ran no tools/build.py, because I changed no source of it.\n- No failure outside this unit's files.\n- Removed my one scratch root, /tmp/docs-user-2.bwIufR, by its exact path.\n- Files written: rewrite/findings/outcomes/widen-docs-user-2-confirm.json (5 entries) and rewrite/findings/sources/extra-widen-docs-user-2-confirm.json (1 entry). Both parse as arrays.",
+     "checked": 8,
+     "confirmed": 3,
+     "still_open": 6
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all six findings of the docs-user-2 confirm round in /Users/jmagady/dev2/vsdd-factory-units/docs-user-2 (key docs-user-2, package D2); mark c4a5082a1febc62d863cdaa4681fdeef22e3f0d6.\n\nWR-docs-user-2-2 (major): dropped the untrue clause \"and its last words name the lines to add\" from ## On a schedule (the sentence now reads \"maintain runs report-only: it sweeps and reports, and writes no fix story\"); the promise is recorded as owed at the meeting (waits for fix-upkeep-riders-C1-4/W11+S3). Two new checks hold the section: dx::test_report_only_sentence_matches_the_tree refuses \"the gate cannot measure\" and ties the last-words clause to the code (fails today unless workflows/maintain.js reads report_only_lines/report_only_reason); dn::test_maintains_delivered_fixes_go_on_through_verify requires \"go on through `/vsdd-factory:verify`\" under ### /vsdd-factory:maintain. Breaks DU2-B10 (updated), DU2-B19, DU2-B26.\n\nWR-docs-user-2-3: the marks of records_disagree and launch_not_seen moved into their met-again sentences (\"If a run started that way is refused with this code too, that is not caused by anything you did: ...\"); _mark_problems requires the mark in the sentence holding \"refused with this code too\" for those two codes; the start-line placeholder check is now case-folded; a required-phrase check holds session_cleared's \"clear command\". Tests: dn::test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence, dn::test_the_session_cleared_entry_says_how, plus the extended marks test; breaks DU2-B20, DU2-B21, DU2-B22.\n\nWR-docs-user-2-1: dn::test_on_a_schedule_names_what_the_line_rests_on holds the install sentence (\"installed and enabled for the project\" with getting-started.md linked in that sentence) and the bare-PATH paragraph (both bare PATHs and echo \"$PATH\"); breaks DU2-B24, DU2-B25.\n\nWR-docs-user-2-4: dn::test_the_refused_runs_intro_says_where_refusals_are_listed holds the ## Refused runs intro (events command, starts-with-the-tag, remedy-first aside), each fact bitten on a copy; break DU2-B23.\n\nWR-docs-user-2-8: ORCH-282's what_was_done rewritten to the environment dx::cron actually builds (HOME, LC_ALL, DX_RECORD, PYTHONDONTWRITEBYTECODE, PATH=/usr/bin:/bin, plus the block's lines laid over as cron lays them; no LOGNAME/SHELL) and ORCH-307's (d) corrected to the settled clause, in rewrite/findings/outcomes/widen-docs-user-2.json.\n\nWR-docs-user-2-C1-1: dx::cron now builds the job environment as cron does (base env HOME, LC_ALL, DX_RECORD, PYTHONDONTWRITEBYTECODE, PATH=/usr/bin:/bin; block NAME=value lines laid over as dict entries with placeholders filled; [\"/bin/sh\",\"-c\",job] with no shell prefix), and the stand-in's home is now \"my h\u00f8me\" (a space, as the project \"my pr\u00f8ject\") so the test holds the spaced-path case itself. Break DU2-B27 restores the unquoted shell prefix and test_cron fails.\n\nInterfaces unchanged: no plan section 3 interface altered; the six new dn/dx test methods are additive; dp (docs-user-1's test file) untouched.\n\nForeign defects: none (extra-widen-docs-user-2-fix-2.json is an empty array).\n\nOWED AT THE MEETING: the page may promise the lines in the run's last words once fix-upkeep-riders-C1-4 (W11, S3) lands \u2014 dx ties the clause to workflows/maintain.js reading report_only_lines/report_only_reason, so it may be restored then without a test change. No other promise coded against a missing unit; no test of this unit skips.\n\nChecks (all run in this worktree): build.py --check: \"all generated copies are current\"; check.py static: \"check: static passed\"; pytest line (test_gen_reference_pages, test_gen_reference_cmd, test_story_ready, test_e2e_fixture, test_step_results, test_ordinary_commands, tests/lint): 1460 passed, 13 skipped, 0 failed; node --test: 552 pass, 0 fail; spec_lint.py: 0 problem(s); run_breaks docs-user-2: 27 breaks, 27 held; run_breaks docs-user-1 from this tree (its worktree is sealed, so the scratch mapping UNIT_ROOT pointed the key at this tree): 56 breaks, 56 held. No __pycache__ under next/plugins. No real session started; no scratch directory left.",
+     "mark": "c4a5082a1febc62d863cdaa4681fdeef22e3f0d6",
+     "tests_passed": 1460,
+     "tests_failed": 0,
+     "checks": "build.py --check: \"build --check: all generated copies are current\"; check.py static: \"check: static passed\"; pytest line (test_gen_reference_pages.py, test_gen_reference_cmd.py, test_story_ready.py, test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/lint \u2014 one process, through the queue): \"1460 passed, 13 skipped\"; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 552, fail 0\"; spec_lint.py: \"0 problem(s)\"; run_breaks docs-user-2: {\"breaks\": 27, \"held\": 27, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; run_breaks docs-user-1 from this tree: {\"breaks\": 56, \"held\": 56, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; no __pycache__ found under next/plugins. Every target of the pytest line names a file that exists in the worktree; none dropped.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the mark refs/widen/docs-user-2/last (c4a5082a). The worktree matches it file for file: each file of the diff from 34fac856 to c4a5082a compared equal (cmp), and git status shows nothing else. The diff 41d7a9de..c4a5082a was read whole.\n\nChecks as given:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: 30/30 checks passed, exit 0.\n- pytest of tests/lint/test_docs_user_recipe.py and tests/lint/test_docs_user_named.py, through test_slot: 18 passed, exit 0. No target was dropped.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 552 tests, 552 passed, 0 failed, 0 skipped.\n- spec_lint.py: 0 problems, run again after my files were written.\n- ruff F821,F822 and default ruff over the two test files: all checks passed.\n- Rows of 1.4 run again: dp, dx and dn together (tests/lint/test_docs_user_pages.py and the two files), 41 passed, none skipped.\n\nEnvironment (checklist step 12): GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL de_DE.UTF-8 or fr_FR.UTF-8, stdin closed. With TMPDIR a folder whose path holds a space, 18 passed. With TMPDIR a symlink to it, 18 passed. So test_cron no longer depends on the temporary folder (C1-1).\n\nBreaks tables, through run_breaks.py:\n- docs-user-2 table: 27 breaks, 27 held, 0 not held, 0 control failures (DU2-B10 and DU2-B18 to DU2-B27 among them).\n- Part 1's table next/tests/unit/docs_user_1_breaks.json, run with key docs-user-2 from this tree: 56 of 56 held. This confirms WB-docs-user-1-3.\n\nConfirmer breaks, made on a clone of the mark under a mktemp directory and run with next/.venv/bin/python -B -m pytest over dx, dn and dp (control 41 passed). These were caught:\n- the built mark's old intro put back;\n- launch_not_seen's mark moved back before its met-again sentence;\n- 'THE START LINE' in upper case in origin/unreadable;\n- echo \"$PATH\" dropped alone;\n- the getting-started.md link moved out of the install sentence;\n- the cron job's PATH hard-coded to /usr/bin:/bin.\n\nThese passed 41 of 41, so no test catches them:\n- (a) records_disagree's or launch_not_seen's old unconditional sentence put back beside the kept conditional mark (WR-docs-user-2-C2-1);\n- (b) 'A refusal reads the same everywhere: the tag with the cause, then the remedy.' added beside the intro (WR-docs-user-2-C2-1);\n- (c) cron's bare PATH struck from the paragraph, two ways (WR-docs-user-2-1 kept open);\n- (d) wordings of the two clauses the fix removed, which the tests do not match: 'the run's last words list the lines to add', and 'Every fix story stops at its green gate.'\n\nThe clauses in (d) are off the page and the exact wordings are refused, so I did not list (d).\n\nPer finding:\n- WR-docs-user-2-2 confirmed. The sentence now reads 'it sweeps and reports, and writes no fix story'. That is true of maintain.js: with report_only set it runs no runOne and no new-fix. Nothing in the shipped scripts reads report_only_lines or report_only_reason.\n- WR-docs-user-2-3 confirmed for its parts (a) to (c). The gap in (a) above is listed as C2-1.\n- WR-docs-user-2-4 confirmed.\n- WR-docs-user-2-8 confirmed. ORCH-282's environment text matches _environment and test_cron (no LOGNAME or SHELL), and ORCH-307 (d) is true. ORCH-282's new 'both bare PATHs' claim is folded into WR-docs-user-2-1.\n- WR-docs-user-2-C1-1 confirmed.\n\nHousekeeping:\n- Every changed file is inside the unit's lines of paths.txt.\n- No __pycache__ under next/plugins.\n- I ran no product CLI and started no session.\n- My two scratch directories (/tmp/docs-user-2.bzG80S and /tmp/docs-user-2.1DMylj) are removed by their own paths.\n- build.py was not run without --check, because I changed no source.\n\nFiles written:\n- rewrite/findings/outcomes/widen-docs-user-2-confirm-2.json\n- rewrite/findings/sources/extra-widen-docs-user-2-confirm-2.json\n\nBoth parse as JSON arrays.",
+     "checked": 6,
+     "confirmed": 5,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-docs-user-2-1",
+    "severity": "major",
+    "file": "next/tests/lint/test_docs_user_named.py",
+    "problem": "Not on the path of ordinary use: the page's sentence stands and is true. Major as an outcome marked fixed that is not, in part.\n\nWhat holds now:\n- The install sentence: DU2-B24 holds, and so does a break that moves the getting-started.md link out of that sentence.\n- The PATH paragraph as a whole (DU2-B25), and echo \"$PATH\" on its own.\n\nOne part of the proposed fix is still not built: 'both bare PATHs named', each check biting on a copy. The cron half is held by no test:\n- _schedule_problems looks for 'PATH=/usr/bin:/bin' as a substring, and launchd's 'PATH=/usr/bin:/bin:/usr/sbin:/sbin' contains it.\n- The in-test copy drops all three facts at once, not one per copy.\n\nMeasured on a clone of the mark c4a5082a: with 'cron with `PATH=/usr/bin:/bin`,' struck, or 'cron with a bare one,' in its place, 41 of 41 tests of dx, dn and dp pass.\n\nORCH-282's fix-round-2 sentence in rewrite/findings/outcomes/widen-docs-user-2.json says the paragraph is held 'with both bare PATHs'. That is true only of launchd's.",
+    "proposed_fix": "In _schedule_problems, judge each bare PATH beside its scheduler. Either require 'cron with `PATH=/usr/bin:/bin`' and 'launchd with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`' in the flat section, or match cron's with a boundary, e.g. re.search(r'PATH=/usr/bin:/bin(?![:/\\w])', flat).\n\nIn test_on_a_schedule_names_what_the_line_rests_on, bite each fact on its own copy, one copy per fact.\n\nAdd a row to next/tests/unit/docs_user_2_breaks.json that strikes 'cron with `PATH=/usr/bin:/bin`,' and keeps launchd's. The test must fail.\n\nThen correct ORCH-282's fix-round-2 sentence in rewrite/findings/outcomes/widen-docs-user-2.json to match.",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-2-C2-1",
+    "severity": "minor",
+    "file": "next/tests/lint/test_docs_user_named.py",
+    "problem": "New. A gap in the guards built by the fix of WR-docs-user-2-3 and WR-docs-user-2-4. It is not a regression: the page is right. Not on the path of ordinary use.\n\nThe rule: a sentence the fix removed because it contradicts the entry must not come back. The guards only check that the new sentence is present, so the old one can return beside it. Measured on a clone of the mark, dx, dn and dp:\n\n(1) OD marks records_disagree and launch_not_seen as not the person's doing only when 'met again by a run started by its command'. These pass 41 of 41, the conditional mark kept:\n- 'Records gone missing or at odds are not caused by anything you did.' put back ahead of 'Start the run again by its command.' in origin/records_disagree;\n- 'Hooks that missed the start are not caused by anything you did.' put back in origin/launch_not_seen.\nEach entry then contradicts itself, as WR-docs-user-2-3 (a) found. _mark_problems checks only that the met-again sentence holds the mark, not that no mark stands outside it.\n\n(2) WR-docs-user-2-4 proposed checking that the intro 'does not say the cause comes before the remedy everywhere'. What was built requires 'remedy first' to be present instead. Adding 'A refusal reads the same everywhere: the tag with the cause, then the remedy.' beside the current intro passes 41 of 41.",
+    "proposed_fix": "(1) In _mark_problems, for each code of _MET_AGAIN_ONLY, split the flat body into sentences, e.g. re.split(r'(?<=[.:])\\s+', body). A sentence that holds _NOT_YOURS without _MET_AGAIN is a problem. Keep today's check that the met-again sentence holds the mark.\n\n(2) In test_the_refused_runs_intro_says_where_refusals_are_listed, add an absence check: the intro holds neither 'reads the same everywhere' nor 'the cause, then the remedy'. Bite it on a copy that adds the sentence.\n\nBreaks, as rows of next/tests/unit/docs_user_2_breaks.json:\n- the unconditional sentence put back beside the met-again mark, one row for records_disagree and one for launch_not_seen;\n- the old-order sentence added beside the intro.\nEach must fail its test.",
+    "packages": [
+     "D2"
+    ]
+   }
+  ]
+ }
+}

@@ -6265,3 +6265,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 19:47 on 2026-12-04: fix-origin-riders ended after two passes; a fork takes its report by the read-ahead. Written at 19:47.
 
 - 19:49 on 2026-12-04: fix-hosted-5 stacked as the twenty-second level (suite and four hosted legs green); the director's fact on the worker's load recorded. Written at 19:49.
+
+- 19:50 on 2026-12-04: team-records' second round ended: a fork carries the first three units of the team line into the line; docs-user-2's build run taken: sealed, not joined; ORCH-470 and ORCH-471 numbered. Written at 19:50.
