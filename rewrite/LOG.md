@@ -6801,3 +6801,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the early long checks on the top: two hosted-shape lines red (unit-4, three tests of origin-proof); a fork prepares fix-hosted-12 Written at 15:05.
 
 - co-final-spec-4 stacked (7d45fc84, suite 12,960 passed), the fifth level Written at 15:08.
+
+- the cutover's proof B2 on the pushed head d2626eba: the seven known reds green in both promoted layouts, ORCH-603's test the only red, nothing new Written at 15:08.
