@@ -1,0 +1,27 @@
+[
+  {
+    "id": "WB-docs-user-2-1",
+    "origin": "widening docs-user-2, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/documentation.md",
+    "problem": "The bullet for docs/troubleshooting.md lists \"A tool call was blocked\", \"uv is missing\", \"The plugin did not load\" and \"Old state found\" alone, so a reader of the design alone does not see that the page must also carry the refused-runs entries of script-origin-docs.md (one ### origin/<code> a code) and the pointer from Old state found to the migration page; the plan carries both duties, the bullet that sums the page up does not.",
+    "proposed_resolution": "When a spec round or docs-user-3 next edits rewrite/spec/packaging/documentation.md, extend the troubleshooting bullet with the refused-runs entries and the migration link.",
+    "packages": [
+      "D2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-docs-user-2-2",
+    "origin": "widening docs-user-2, builder",
+    "severity": "minor",
+    "where": "next/docs/getting-started.md; rewrite/spec/packaging/script-origin-docs.md",
+    "problem": "Checked per the launch notes' sentence duty: the briefing built by rules/session_briefing.py adds only the auto-allow scope, another-session, flush-failed and log-writability lines to the status render, and status_report.render names no refused call, so the getting-started sentence \"the session briefing ... when a call was refused, the refusal and its code\" states more than the tree does; refusals surface in the refusing tool call and as origin.refused events in the log the status and briefing read. The troubleshooting intro of this unit was worded to the tree; the getting-started sentence is not this unit's page.",
+    "proposed_resolution": "Either a small runner line in session_briefing (package P4, origin-refusals) that names a recent origin.refused with its code, or narrow the getting-started sentence (docs-user-1's page) to the refusal message and the event log.",
+    "packages": [
+      "P4",
+      "D2"
+    ],
+    "on_slice_path": false
+  }
+]

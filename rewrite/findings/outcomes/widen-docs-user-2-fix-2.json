@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-docs-user-2-2",
+    "outcome": "fixed",
+    "what_was_done": "The untrue clause is off the page: the sentence under Beside the settings reads 'maintain runs report-only: it sweeps and reports, and writes no fix story.', with no promise about the run's last words — no shipped script reads the frame's report_only_lines or report_only_reason (they stand only in state/surveys/maintain.py; fix-upkeep-riders-C1-4 owns putting them into the summary), and the promise is recorded as owed at the meeting. Held by two checks now: dx::test_report_only_sentence_matches_the_tree refuses 'the gate cannot measure' in the section (the stale green-gate wording), and ties the last-words clause to the code should it come back — if the section claims the last words name the lines, the test fails unless workflows/maintain.js reads report_only_lines or report_only_reason; today it reads neither, so the restored clause fails. And the maintain subsection's ending is held: dn::test_maintains_delivered_fixes_go_on_through_verify requires 'go on through `/vsdd-factory:verify`' under ### /vsdd-factory:maintain (break DU2-B26 reverts the ending). Breaks: DU2-B10 updated (green-gate sentence added beside the report-only one), DU2-B19 new (the last-words clause restored). dx::test_the_code_facts_stand also requires 'writes no fix story'. ORCH-307's (d) corrected in the round-1 outcomes file.",
+    "where": "next/docs/running-the-pipeline.md (## On a schedule, ### /vsdd-factory:maintain untouched); next/tests/lint/test_docs_user_recipe.py (RecipeTest::test_report_only_sentence_matches_the_tree); next/tests/lint/test_docs_user_named.py (TestNamedPages::test_maintains_delivered_fixes_go_on_through_verify); next/tests/unit/docs_user_2_breaks.json (DU2-B10, DU2-B19, DU2-B26)"
+  },
+  {
+    "id": "WR-docs-user-2-3",
+    "outcome": "fixed",
+    "what_was_done": "(a) The marks of records_disagree and launch_not_seen moved into their met-again sentences: both entries now read 'If a run started that way is refused with this code too, that is not caused by anything you did: `vsdd doctor` shows …', and the unconditional pardons ('Records gone missing or at odds are not caused by anything you did.', 'Hooks that missed the start are not caused by anything you did.') are gone. _mark_problems requires, for these two codes, the mark in the sentence that holds 'refused with this code too' (a mark beside it — before the sentence, with a dot between — fails; OD marks them only 'met again by a run started by its command'); held by dn::test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence, break DU2-B20 moves the mark back. (b) The placeholder check compares case-folded: 'the start line' in body.casefold(); held in dn::test_the_codes_that_are_no_ones_doing_are_marked, break DU2-B21 ends origin/main_session with 'The start line.'. (c) A required-phrase check for session_cleared ('clear command'): dn::test_the_session_cleared_entry_says_how, break DU2-B22 strikes 'with the clear command'.",
+    "where": "next/docs/troubleshooting.md (### origin/records_disagree, ### origin/launch_not_seen); next/tests/lint/test_docs_user_named.py (_mark_problems, TestOriginPlain); next/tests/unit/docs_user_2_breaks.json (DU2-B20, DU2-B21, DU2-B22)"
+  },
+  {
+    "id": "WR-docs-user-2-1",
+    "outcome": "fixed",
+    "what_was_done": "The two unheld halves are held. dn::test_on_a_schedule_names_what_the_line_rests_on requires, under ## On a schedule of running-the-pipeline.md: the claim 'installed and enabled for the project' with a link to getting-started.md standing in the sentence that holds the claim (sentence-split, so a link elsewhere in the section does not stand in); and the PATH instruction — echo \"$PATH\", and both bare PATHs named (PATH=/usr/bin:/bin, PATH=/usr/bin:/bin:/usr/sbin:/sbin). Each check bites on a copy in the test: one without the install sentence, one without the PATH instruction. Breaks DU2-B24 (install sentence dropped) and DU2-B25 (PATH paragraph dropped) hold the sentences to the test; DU2-B8 and DU2-B9 (the blocks' PATH lines) still hold, as does the confirmer's hard-coded PATH=/usr/bin:/bin break of dx::cron.",
+    "where": "next/tests/lint/test_docs_user_named.py (TestNamedPages::test_on_a_schedule_names_what_the_line_rests_on, _schedule_problems); next/tests/unit/docs_user_2_breaks.json (DU2-B24, DU2-B25); the page needed no change"
+  },
+  {
+    "id": "WR-docs-user-2-4",
+    "outcome": "fixed",
+    "what_was_done": "dn::test_the_refused_runs_intro_says_where_refusals_are_listed judges the intro of ## Refused runs (the text before the first ### heading) and requires three facts: 'vsdd events recent --type origin.refused' (where refusals are listed without reading an agent's output), 'starts with the tag' (how a refusal begins), and 'remedy first' (the aside that keeps the cause-before-remedy order from being universal — the intro does not claim the cause always comes first). Each fact's absence is bitten on a copy in the test; dp::mentions catches only a wrong command, not a missing one, so the presence checks stand beside it. Break DU2-B23 drops the events sentence; the test fails.",
+    "where": "next/docs/troubleshooting.md (## Refused runs, the intro — unchanged, now held); next/tests/lint/test_docs_user_named.py (TestNamedPages::test_the_refused_runs_intro_says_where_refusals_are_listed, _INTRO_FACTS); next/tests/unit/docs_user_2_breaks.json (DU2-B23)"
+  },
+  {
+    "id": "WR-docs-user-2-8",
+    "outcome": "fixed",
+    "what_was_done": "ORCH-282's what_was_done rewritten as dx::cron builds the job's environment: HOME, LC_ALL, DX_RECORD, PYTHONDONTWRITEBYTECODE and PATH=/usr/bin:/bin, with the block's own NAME=value lines laid over it as cron lays them — neither LOGNAME nor SHELL is set — and the stand-in's home under a folder whose name holds a space. ORCH-307's (d) corrected once WR-docs-user-2-2's clause was settled: the sentence says report-only (sweeps and reports, writes no fix story), the last-words promise waits for fix-upkeep-riders-C1-4 and is off the page, and dx::test_report_only_sentence_matches_the_tree refuses the green-gate wording and ties the clause to the code. The other five outcomes of the file were read and stand (WB-docs-user-1-3: DU2-B7 holds, part 1's table 56 of 56 on this tree).",
+    "where": "rewrite/findings/outcomes/widen-docs-user-2.json (ORCH-282, ORCH-307)"
+  },
+  {
+    "id": "WR-docs-user-2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "dx::cron builds the job's environment as cron does, and no longer builds shell text from the block: it starts from HOME, LC_ALL, DX_RECORD, PYTHONDONTWRITEBYTECODE and PATH=/usr/bin:/bin (the test's own _environment at the bare path), lays the block's NAME=value lines over that environment as dict entries with the placeholders filled, and runs ['/bin/sh', '-c', <job command>] with no shell prefix — each value one word to cron, whatever it holds, so no path length or place the test's temporary folder happens to have can break it (E17). The stand-in's home is now self.tmp / 'my høme' — a folder whose name holds a space, as the project 'my prøject' does — so the test holds the spaced-path case itself. Break DU2-B27 puts the unquoted prefix back in the test (old round-1 form) and test_cron fails on the spaced home: the unquoted PATH assignment word-splits at the space and the job never reaches the stand-in.",
+    "where": "next/tests/lint/test_docs_user_recipe.py (RecipeTest::test_cron, setUp); next/tests/unit/docs_user_2_breaks.json (DU2-B27)"
+  }
+]

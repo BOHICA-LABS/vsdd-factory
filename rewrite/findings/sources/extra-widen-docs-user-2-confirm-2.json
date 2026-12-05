@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-docs-user-2-C2-1",
+    "origin": "widening docs-user-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_docs_user_named.py (_mark_problems; TestNamedPages::test_the_refused_runs_intro_says_where_refusals_are_listed)",
+    "problem": "A gap in the guards that the fix of WR-docs-user-2-3 and WR-docs-user-2-4 built. It is not a regression: the page is right. The rule: a sentence the fix removed because it contradicts the entry must not come back. The guards check only that the new sentence is present, so the old sentence can stand beside it unnoticed. Measured on a clone of the mark c4a5082a, against dx, dn and dp (41 tests). (1) OD (packaging/script-origin-docs.md) marks records_disagree and launch_not_seen as not the person's doing only when 'met again by a run started by its command'. Put back 'Records gone missing or at odds are not caused by anything you did.' ahead of 'Start the run again by its command.' in origin/records_disagree, with the mark in the met-again sentence kept: 41 of 41 pass. The same holds for 'Hooks that missed the start are not caused by anything you did.' in origin/launch_not_seen: 41 of 41 pass. Each entry then contradicts itself as WR-docs-user-2-3 (a) found. _mark_problems asks only that the met-again sentence holds the mark; it does not refuse a mark that stands outside it. (2) WR-docs-user-2-4 proposed checking that the intro 'does not say the cause comes before the remedy everywhere'. What was built instead requires 'remedy first' to be present. Add 'A refusal reads the same everywhere: the tag with the cause, then the remedy.' beside the current intro: 41 of 41 pass.",
+    "proposed_resolution": "(1) In _mark_problems, for each code of _MET_AGAIN_ONLY, split the flat body into sentences, for example re.split(r'(?<=[.:])\\s+', body). Any sentence that holds _NOT_YOURS but not _MET_AGAIN is a problem, so every mark must stand in the met-again sentence. Keep today's check that the met-again sentence holds the mark. (2) In test_the_refused_runs_intro_says_where_refusals_are_listed, add an absence check: the intro holds neither 'reads the same everywhere' nor 'the cause, then the remedy'. Bite it on a copy that adds the sentence. Breaks, as rows of next/tests/unit/docs_user_2_breaks.json: the unconditional sentence put back beside the met-again mark, one row for records_disagree and one for launch_not_seen; and the old-order sentence added beside the intro. Each must fail its test.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

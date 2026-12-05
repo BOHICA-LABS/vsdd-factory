@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-docs-user-2-C1-1",
+    "origin": "widening docs-user-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_docs_user_recipe.py (RecipeTest.test_cron)",
+    "problem": "CAUSED BY THE FIX OF WR-docs-user-2-1 AND WR-docs-user-2-7: dx::cron gets cron's handling of an environment line wrong, and so it depends on where the temporary folder is (E17). The test turns each NAME=value line of the cron block into the shell text 'NAME=value' plus 'export NAME', unquoted, ahead of the job line, and runs that under /bin/sh -c. cron reads such a line literally to its end: no word splitting, no expansion. So a value that holds a space fails here, and would work under cron. Measured: with TMPDIR set to a folder whose path holds a space, test_cron fails. Its output: '/bin/sh: 1: space/dx-recipe-pnx36ds7/home/.local/bin:/usr/bin:/bin: not found'. The other three tests of the file pass. The same run passes with TMPDIR set to a symlink to that folder, the checklist's environment, because the symlink's own path holds no space. Before the fix the test passed the PATH through the environment and did not have this dependence.",
+    "proposed_resolution": "In test_cron, build the job's environment the way cron does. Start from HOME, LC_ALL, DX_RECORD, PYTHONDONTWRITEBYTECODE and PATH=/usr/bin:/bin. Lay the block's NAME=value lines over that environment as given, with the placeholders filled. Run ['/bin/sh', '-c', job command] with no shell prefix. Make the test hold the case itself: put the stand-in's home under a folder whose name holds a space, as the project 'my prøject' does. Break: put the unquoted prefix back; test_cron must fail on the test's own spaced path.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

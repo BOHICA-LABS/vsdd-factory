@@ -31,7 +31,13 @@ Each hook rule is tuned from `[hooks.rules.<id>]` in the project file: set
 beside it. `vsdd rules` prints the rule table with each rule's current
 strength in this project. Some rules are locked: their strength is fixed by
 the design and the project's table cannot relax them — `vsdd rules` shows
-which.
+which. The rules of the table are `artifacts`, `auto-allow`,
+`bash-destructive`, `bash-git`, `compaction`, `decisions`, `gate-guard`,
+`lifecycle-log`, `merge-guard`, `purity-advice`, `read-walls`,
+`script-origin`, `secrets`, `session-briefing`, `spike-bounds`,
+`step-results`, `tests-first` and `write-scopes`; what each one watches,
+and which options its entry takes, the generated
+[docs/reference/rules.md](reference/rules.md) lists rule by rule.
 
 ## Delivery mode
 

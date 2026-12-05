@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-docs-user-2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Most of it is held now. The install sentence is held: DU2-B24 holds, and so does a confirmer's break that moves the getting-started.md link out of that sentence. The PATH paragraph as a whole is held (DU2-B25), and so is echo \"$PATH\" on its own (a confirmer's break that drops only it fails dn). Still open is one part of the proposed fix: 'both bare PATHs named', with each check biting on a copy. The cron half is held by no test. _schedule_problems looks for 'PATH=/usr/bin:/bin' as a substring, and launchd's 'PATH=/usr/bin:/bin:/usr/sbin:/sbin' contains it. The in-test copy drops all three facts at once instead of one per copy. Measured on a clone of the mark c4a5082a: with 'cron with `PATH=/usr/bin:/bin`,' struck from the paragraph, or with 'cron with a bare one,' in its place, 41 of 41 tests of dx, dn and dp pass. ORCH-282's fix-round-2 sentence in rewrite/findings/outcomes/widen-docs-user-2.json says the paragraph is held 'with both bare PATHs'. That is true only of launchd's. Major as an outcome marked fixed that is not, in part. Not on the path of ordinary use: the page's sentence stands and is true.",
+    "where": "next/tests/lint/test_docs_user_named.py (_schedule_problems, TestNamedPages::test_on_a_schedule_names_what_the_line_rests_on); rewrite/findings/outcomes/widen-docs-user-2.json (ORCH-282)"
+  }
+]

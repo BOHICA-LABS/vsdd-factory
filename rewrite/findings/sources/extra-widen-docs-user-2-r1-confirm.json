@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-docs-user-2-r1-C1-1",
+    "origin": "widen-docs-user-2-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_docs_user_named.py",
+    "problem": "A gap in the sentence walk that the fix of WR-docs-user-2-C2-1 added to _mark_problems. It is not a regression: the page is right, and the two pardons the finding named are refused (breaks DU2-B30 and DU2-B31 hold). Not on the path of ordinary use. The walk compares case-sensitively: `if _NOT_YOURS in sentence and _MET_AGAIN not in sentence`. So an unconditional pardon that begins its sentence with a capital, 'Not caused by anything you did', passes beside the met-again mark. Measured on a clone of the mark 51284942: 'Not caused by anything you did, records go missing or fall out of step.' put ahead of 'Start the run again by its command.' in origin/records_disagree, and dx, dn and dp pass 41 of 41. The same file already casefolds the start-line check for the same reason (_START_LINE, break DU2-B21-start-line-capitalised). The test's own in-file copy, in test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence, writes `_NOT_YOURS.capitalize()`, which the walk does not see. So no in-file copy reaches the new branch; only the two break rows do.",
+    "proposed_resolution": "TESTS ONLY (next/tests/lint/test_docs_user_named.py and next/tests/unit/docs_user_2_breaks.json; no sentence of a page changes). In _mark_problems' sentence walk, compare casefolded text: `low = sentence.casefold()`, then `if _NOT_YOURS in low and _MET_AGAIN not in low`. In test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence, add an in-file copy for each code of _MET_AGAIN_ONLY that keeps the entry's met-again sentence with its mark and adds an unconditional pardon beside it. Make one pardon lowercase in mid-sentence and one capitalised at the start of its sentence, and assert that _mark_problems names the code for each copy. Add a break row (the next free DU2-B number): 'Not caused by anything you did, records go missing or fall out of step.' put ahead of 'Start the run again by its command.' in origin/records_disagree of next/docs/troubleshooting.md. The test must fail.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

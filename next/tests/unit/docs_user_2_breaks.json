@@ -1,0 +1,334 @@
+[
+  {
+    "id": "DU2-B1-code-dropped",
+    "file": "next/docs/troubleshooting.md",
+    "old": "### origin/unreadable\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginHeadings::test_one_heading_a_code"
+    ],
+    "why": "W4, R: a code of ALL_CODES with no entry leaves the refusal's pointer without its landing; dn::origin_headings must refuse"
+  },
+  {
+    "id": "DU2-B2-state-that-is-no-code",
+    "file": "next/docs/troubleshooting.md",
+    "old": "record disagreed, so tidying the records into an acceptance is not a way\nround.",
+    "new": "record disagreed, so tidying the records into an acceptance is not a way\nround. The state behind it here is no_saved_copy.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_entries_hold_plain_words"
+    ],
+    "why": "R, RS R7: an entry names a state that is no code, which the entry discipline refuses"
+  },
+  {
+    "id": "DU2-B3-subsection-removed",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "### /vsdd-factory:verify\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestScripts::test_one_subsection_a_workflow"
+    ],
+    "why": "R: a script on the tree whose subsection is gone is a hole the commands section cannot afford"
+  },
+  {
+    "id": "DU2-B4-session-persistence-off",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "exec claude -p \"/vsdd-factory:maintain\" --allowedTools",
+    "new": "exec claude -p \"/vsdd-factory:maintain\" --no-session-persistence --allowedTools",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_recipe",
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_plist",
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    ],
+    "why": "W5, R8: the recipe keeps session records; a wrapper that stops them is judged by the stand-in's record"
+  },
+  {
+    "id": "DU2-B5-plist-answer-lost",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "<key>StandardOutPath</key>\n    <string>&lt;project&gt;/vsdd-maintain.out</string>",
+    "new": "<key>StandardOutPath</key>\n    <string>/dev/null</string>",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_plist"
+    ],
+    "why": "W5: the scheduled run speaks only on standard output, so the property list must send it to a file"
+  },
+  {
+    "id": "DU2-B6-cron-answer-lost",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": ">> '<project>/vsdd-maintain.out' 2>&1",
+    "new": "> /dev/null 2>&1",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    ],
+    "why": "W5: the cron line, like the property list, must send the run's last words to the file the person reads"
+  },
+  {
+    "id": "DU2-B7-count-half-alone",
+    "file": "next/docs/concepts.md",
+    "old": "## Spikes",
+    "new": "## Spikes\n\nTwenty agents ship.",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_no_hand_written_count"
+    ],
+    "why": "the launch notes of docs-user-2: part 1's B16 with the count half alone — dp::counts catches a hand-written count on this tree"
+  },
+  {
+    "id": "DU2-B8-cron-path-line-dropped",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "PATH=<your PATH>\n0 4 * * *",
+    "new": "0 4 * * *",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    ],
+    "why": "WR-docs-user-2-1: cron starts a job with PATH=/usr/bin:/bin, where claude is not; the block's own PATH= line is what carries the stand-in"
+  },
+  {
+    "id": "DU2-B9-plist-environment-dropped",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "    <key>EnvironmentVariables</key>\n    <dict>\n        <key>PATH</key>\n        <string>&lt;your PATH&gt;</string>\n    </dict>\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_plist"
+    ],
+    "why": "WR-docs-user-2-1: launchd starts a user agent with a bare PATH; the property list must carry it in EnvironmentVariables"
+  },
+  {
+    "id": "DU2-B10-green-gate-sentence-back",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "While `commands.test`\nor `commands.test_report` is unset, maintain runs report-only: it sweeps\nand reports, and writes no fix story.",
+    "new": "While `commands.test`\nor `commands.test_report` is unset, maintain runs report-only: it sweeps\nand reports, and writes no fix story. With no test command and no test\nreport configured, every fix story stops at its green gate with the words\n`commands.test is not configured; the gate cannot measure`.",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_report_only_sentence_matches_the_tree"
+    ],
+    "why": "WR-docs-user-2-2: since ORCH-305 maintain runs report-only with no test command; the stale green-gate wording back beside the report-only sentence is refused"
+  },
+  {
+    "id": "DU2-B11-no-reference-mark-struck",
+    "file": "next/docs/troubleshooting.md",
+    "old": "shown to be the plugin's. A damaged install is not caused by anything you\ndid. `vsdd doctor`",
+    "new": "shown to be the plugin's. `vsdd doctor`",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_codes_that_are_no_ones_doing_are_marked"
+    ],
+    "why": "WR-docs-user-2-3: OD marks the codes that are not the person's doing; origin/no_reference without the mark is judged"
+  },
+  {
+    "id": "DU2-B12-start-line-restored",
+    "file": "next/docs/troubleshooting.md",
+    "old": "command, in a new session: an improvised run is refused again",
+    "new": "the start line, in a new session: an improvised run is refused again",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_codes_that_are_no_ones_doing_are_marked"
+    ],
+    "why": "WR-docs-user-2-3: 'the start line' is the code's placeholder, which the page fills with the remedy; an entry that leans on it is judged"
+  },
+  {
+    "id": "DU2-B13-tuning-list-minus-tests-first",
+    "file": "next/docs/configuration.md",
+    "old": " `tests-first` and `write-scopes`",
+    "new": " `write-scopes`",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestTunedRules::test_the_tuning_list_is_the_registry_s"
+    ],
+    "why": "WR-docs-user-2-6: the closed list under Tuning a rule is registry.RULES, read in the test; a rule gone from the list turns it false loudly"
+  },
+  {
+    "id": "DU2-B14-migration-link-dropped",
+    "file": "next/docs/troubleshooting.md",
+    "old": "[docs/migrating-from-rc.md](migrating-from-rc.md)",
+    "new": "the migration page",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_old_state_found_links_the_migration_page"
+    ],
+    "why": "WR-docs-user-2-6: the link to the migration page under Old state found is a duty of plan 1.1 a test holds"
+  },
+  {
+    "id": "DU2-B15-first-step-pointer-dropped",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "A run asked for in words instead of started by its command is refused at\nits first step; see Your own workflows.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_where_a_run_stops_points_at_your_own_workflows"
+    ],
+    "why": "WR-docs-user-2-5, WR-docs-user-2-6: the pointer sentence under Where a run stops is held by a test"
+  },
+  {
+    "id": "DU2-B16-cron-redirect-order",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": ">> '<project>/vsdd-maintain.out' 2>&1",
+    "new": "2>&1 >> '<project>/vsdd-maintain.out'",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    ],
+    "why": "WR-docs-user-2-7: with the redirections in this order the standard error never reaches the file, which the run's answer file shows"
+  },
+  {
+    "id": "DU2-B17-cron-relative-out",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": ">> '<project>/vsdd-maintain.out' 2>&1",
+    "new": ">> vsdd-maintain.out 2>&1",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    ],
+    "why": "WR-docs-user-2-7: a relative output path lands in cron's working folder, not in the project the page names; the test reads the project's file"
+  },
+  {
+    "id": "DU2-B18-report-forms-swapped",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "`commands.test_report`\ntakes `junit:` followed by the path of the report, and\n`commands.lint_report` takes `sarif:` followed by the path.",
+    "new": "`commands.test_report`\ntakes `sarif:` followed by the path of the report, and\n`commands.lint_report` takes `junit:` followed by the path.",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_the_code_facts_stand"
+    ],
+    "why": "WR-docs-user-2-7: the report form rides its key as adjacent spans, and the junit: form is tied to the reader that takes it, so the swapped forms fail"
+  },
+  {
+    "id": "DU2-B19-last-words-clause-restored",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "it sweeps\nand reports, and writes no fix story.",
+    "new": "it sweeps\nand reports, writes no fix story, and its last words name the lines to add.",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_report_only_sentence_matches_the_tree"
+    ],
+    "why": "WR-docs-user-2-2: the promise is tied to the code — the shipped maintain.js reads neither report_only_lines nor report_only_reason (fix-upkeep-riders-C1-4), so the restored clause fails"
+  },
+  {
+    "id": "DU2-B20-met-again-mark-moved",
+    "file": "next/docs/troubleshooting.md",
+    "old": "so it cannot be accepted. Start the run again by its command. If a\nrun started that way is refused with this code too, that is not caused by\nanything you did: `vsdd doctor` shows whether Claude Code is newer than\nthe version this plugin was tested through.",
+    "new": "so it cannot be accepted. Records gone missing or at odds are not\ncaused by anything you did. Start the run again by its command. If a\nrun started that way is refused with this code too, `vsdd doctor` shows\nwhether Claude Code is newer than the version this plugin was tested\nthrough.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence"
+    ],
+    "why": "WR-docs-user-2-3: OD marks records_disagree only 'met again by a run started by its command'; a mark beside that sentence contradicts the entry, and the judgement refuses it"
+  },
+  {
+    "id": "DU2-B21-start-line-capitalised",
+    "file": "next/docs/troubleshooting.md",
+    "old": "A command that works for a factory run was called by the main session, not\nby a step of a factory workflow. Start the run again by its command, in the\nsession that serves you.",
+    "new": "A command that works for a factory run was called by the main session, not\nby a step of a factory workflow. Start the run again by its command, in the\nsession that serves you. The start line.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_codes_that_are_no_ones_doing_are_marked"
+    ],
+    "why": "WR-docs-user-2-3: eight of RF.CODES' do texts begin 'The start line', so the placeholder check reads any case; an entry ending 'The start line.' is judged"
+  },
+  {
+    "id": "DU2-B22-clear-command-struck",
+    "file": "next/docs/troubleshooting.md",
+    "old": "This session was cleared with the clear command while this workflow run was\ngoing.",
+    "new": "This session was cleared while this workflow run was going.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_session_cleared_entry_says_how"
+    ],
+    "why": "WR-docs-user-2-3: the entry owes the person the how — cleared with the clear command — and a presence check holds it"
+  },
+  {
+    "id": "DU2-B23-events-command-dropped",
+    "file": "next/docs/troubleshooting.md",
+    "old": "every refusal\nwrites one `origin.refused` event there, with its code beside it, and\n`vsdd events recent --type origin.refused` lists the refusals.",
+    "new": "every refusal\nwrites one `origin.refused` event there, with its code beside it.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_the_refused_runs_intro_says_where_refusals_are_listed"
+    ],
+    "why": "WR-docs-user-2-4: dp::mentions catches only a wrong command, never a missing one; the intro's events command is held by a presence check of its own"
+  },
+  {
+    "id": "DU2-B24-install-sentence-dropped",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "It rests on the plugin, too: `claude -p`\nfinds the `/vsdd-factory:maintain` command only where the plugin is\ninstalled and enabled for the project, as \"Install\" in\n[docs/getting-started.md](getting-started.md) says.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_on_a_schedule_names_what_the_line_rests_on"
+    ],
+    "why": "WR-docs-user-2-1: ORCH-282 (a) asks the section to say the line rests on the plugin installed and enabled for the project, with its link; the sentence is held by a presence check"
+  },
+  {
+    "id": "DU2-B25-path-paragraph-dropped",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "A scheduler starts a job with a bare `PATH` — cron with\n`PATH=/usr/bin:/bin`, launchd with `PATH=/usr/bin:/bin:/usr/sbin:/sbin` —\nthat holds neither `claude` (its own installer puts it in `~/.local/bin`,\nHomebrew in `/opt/homebrew/bin`) nor the commands of the project's own\nconfiguration, which the run's sessions inherit that `PATH` from. Put your\nterminal's `PATH` (`echo \"$PATH\"`) into the scheduler: as a first line in\nthe cron block below, and as `EnvironmentVariables` with a `PATH` entry in\nthe property list.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_on_a_schedule_names_what_the_line_rests_on"
+    ],
+    "why": "WR-docs-user-2-1: the bare-PATH paragraph — both bare PATHs named and echo \"$PATH\" into both schedulers — is held by a presence check"
+  },
+  {
+    "id": "DU2-B26-maintain-ending-reverted",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "Delivering fixes opens a maintenance cycle when none is\nopen, and its fixes go on through `/vsdd-factory:verify` to the release\ndecision, like any other change.",
+    "new": "Delivering fixes opens a maintenance cycle when none is\nopen, like any other change.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_maintains_delivered_fixes_go_on_through_verify"
+    ],
+    "why": "WR-docs-user-2-2: the routing of a delivered maintenance fix through /vsdd-factory:verify is the spec's, and a presence check under ### /vsdd-factory:maintain holds it"
+  },
+  {
+    "id": "DU2-B27-cron-unquoted-prefix-back",
+    "file": "next/tests/lint/test_docs_user_recipe.py",
+    "old": "            # cron starts the job under its bare PATH and lays the block's\n            # NAME=value lines over that environment as given: each value\n            # one word to cron, a folder of the person's PATH among them,\n            # never shell text built from the block.\n            environment = self._environment(record, path=\"/usr/bin:/bin\",\n                                            home=str(self.home))\n            for name, value in assignments:\n                environment[name] = (\n                    value.replace(PATH_PLACEHOLDER, self._persons_path())\n                    .replace(PLACEHOLDER, str(self.project)))\n            done = subprocess.run(\n                [\"/bin/sh\", \"-c\", command],\n                env=environment,",
+    "new": "            prefix = \"\"\n            for name, value in assignments:\n                value = value.replace(PATH_PLACEHOLDER, self._persons_path())\n                value = value.replace(PLACEHOLDER, str(self.project))\n                prefix += \"%s=%s\\nexport %s\\n\" % (name, value, name)\n            done = subprocess.run(\n                [\"/bin/sh\", \"-c\", prefix + command],\n                env=self._environment(record, path=\"/usr/bin:/bin\",\n                                      home=str(self.home)),",
+    "tests": [
+      "tests/lint/test_docs_user_recipe.py::RecipeTest::test_cron"
+    ],
+    "why": "WR-docs-user-2-C1-1: the block's lines as unquoted shell text word-splits the PATH value; the test's own home folder holds a space, so the restored prefix form fails"
+  },
+  {
+    "id": "DU2-B28-tuning-list-minus-bash-git",
+    "file": "next/docs/configuration.md",
+    "old": "`bash-destructive`, `bash-git`, `compaction`",
+    "new": "`bash-destructive`, `compaction`",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestTunedRules::test_the_tuning_list_is_the_registry_s"
+    ],
+    "why": "ORCH-470: the closed list under Tuning a rule is the registry's own, read; bash-git struck turns the list false again and the test refuses it"
+  },
+  {
+    "id": "DU2-B29-cron-path-unspecified",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "cron with\n`PATH=/usr/bin:/bin`, launchd with",
+    "new": "cron with a bare one, launchd with",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_on_a_schedule_names_what_the_line_rests_on"
+    ],
+    "why": "WR-docs-user-2-1: each bare PATH is judged beside its scheduler's name; with cron's struck the section no longer names cron's PATH and the guard refuses the copy"
+  },
+  {
+    "id": "DU2-B30-records-pardon-restored",
+    "file": "next/docs/troubleshooting.md",
+    "old": "The records of this workflow run are incomplete or do not agree with each\nother, so it cannot be accepted. Start the run again by its command.",
+    "new": "The records of this workflow run are incomplete or do not agree with each\nother, so it cannot be accepted. Records gone missing or at odds are not\ncaused by anything you did. Start the run again by its command.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence"
+    ],
+    "why": "WR-docs-user-2-C2-1: the unconditional pardon beside the met-again sentence contradicts the advice again; the sentence walk of _mark_problems refuses it"
+  },
+  {
+    "id": "DU2-B31-launch-pardon-restored",
+    "file": "next/docs/troubleshooting.md",
+    "old": "The factory did not see this workflow run start: the hooks were not running\nat that moment, or what they noted of it is gone. Start the run again by\nits command.",
+    "new": "The factory did not see this workflow run start: the hooks were not running\nat that moment, or what they noted of it is gone. Hooks that missed the\nstart are not caused by anything you did. Start the run again by its\ncommand.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence"
+    ],
+    "why": "WR-docs-user-2-C2-1: launch_not_seen's pardon is the met-again sentence's alone; the unconditional sentence restored beside it is refused by the sentence walk"
+  },
+  {
+    "id": "DU2-B32-intro-old-order-restored",
+    "file": "next/docs/troubleshooting.md",
+    "old": "are the first places to look when a run is not\nbehaving.",
+    "new": "are the first places to look when a run is not\nbehaving. A refusal reads the same everywhere: the tag with the cause,\nthen the remedy.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestNamedPages::test_the_refused_runs_intro_says_where_refusals_are_listed"
+    ],
+    "why": "WR-docs-user-2-C2-1: the old-order sentence the WR-docs-user-2-4 fix removed must not come back beside the intro; the absence check refuses it"
+  },
+  {
+    "id": "DU2-B33-records-pardon-capitalised",
+    "file": "next/docs/troubleshooting.md",
+    "old": "The records of this workflow run are incomplete or do not agree with each\nother, so it cannot be accepted. Start the run again by its command.",
+    "new": "The records of this workflow run are incomplete or do not agree with each\nother, so it cannot be accepted. Not caused by anything you did, records go\nmissing or fall out of step. Start the run again by its command.",
+    "tests": [
+      "tests/lint/test_docs_user_named.py::TestOriginPlain::test_the_marks_of_records_and_launch_stand_in_the_met_again_sentence"
+    ],
+    "why": "r1-C1-1: a pardon capitalised at the start of its sentence slips a case-sensitive walk beside the met-again sentence; the casefolded sentence walk refuses it"
+  }
+]

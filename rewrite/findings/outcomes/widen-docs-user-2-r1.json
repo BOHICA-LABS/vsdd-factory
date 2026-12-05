@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-470",
+    "outcome": "fixed",
+    "what_was_done": "In next/docs/configuration.md, under ## Tuning a rule, the closed list gained `bash-destructive` and `bash-git` where the sorted order puts them (after `auto-allow`), each in backquotes, each once, and the paragraph's line breaks were brought level; no other sentence of the page changed. The red was shown first: tests/lint/test_docs_user_named.py as it stood on the joined tree answered 1 failed ('the list misses the registry's rules [bash-destructive, bash-git]') with 12 passed, and 13 passed after the edit. The three user pages were read once for a sentence the two rules make untrue or owe: troubleshooting.md speaks of a rule generically and points at vsdd rules and docs/configuration.md, which now lists all eighteen, and running-the-pipeline.md names no rule id, so nothing goes under still_open. Break row DU2-B28-tuning-list-minus-bash-git added (bash-git struck from the list: the test fails). docs/reference/rules.md is generated and untouched; tools/build.py --check answers that every generated copy is current.",
+    "where": "next/docs/configuration.md; next/tests/unit/docs_user_2_breaks.json (DU2-B28); next/tests/lint/test_docs_user_named.py::TestTunedRules::test_the_tuning_list_is_the_registry_s"
+  },
+  {
+    "id": "WR-docs-user-2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests and one record sentence only; no sentence of a page changed. _SCHEDULER_FACTS now names each bare PATH beside its scheduler (cron with `PATH=/usr/bin:/bin`, launchd with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, echo \"$PATH\"), so cron's half can no longer pass inside launchd's; the gap was shown first on copies in a scratch folder — the guard as it stood answered no problem both with cron's half struck and with 'cron with a bare one,' in its place. test_on_a_schedule_names_what_the_line_rests_on now bites each scheduler fact on its own copy, one copy a fact. Break row DU2-B29-cron-path-unspecified added (cron's struck, launchd's kept: the test fails). ORCH-282's fix-round-2 sentence in rewrite/findings/outcomes/widen-docs-user-2.json was corrected to say each bare PATH named beside its scheduler, to record that the earlier check was flat presence whose cron half passed inside launchd's, and to name break DU2-B29.",
+    "where": "next/tests/lint/test_docs_user_named.py (TestNamedPages::test_on_a_schedule_names_what_the_line_rests_on, _schedule_problems); next/tests/unit/docs_user_2_breaks.json (DU2-B29); rewrite/findings/outcomes/widen-docs-user-2.json (ORCH-282 sentence)"
+  },
+  {
+    "id": "WR-docs-user-2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only; no sentence of a page changed. (1) _mark_problems, for each code of _MET_AGAIN_ONLY, now walks the flat body sentence by sentence (re.split on (?<=[.:])): a sentence that holds _NOT_YOURS without _MET_AGAIN is a problem, and today's check that the met-again sentence holds the mark is kept. The gap was shown first on copies in a scratch folder: the unconditional pardon restored in origin/records_disagree and in origin/launch_not_seen answered no problem. (2) test_the_refused_runs_intro_says_where_refusals_are_listed now also checks that the intro holds neither 'reads the same everywhere' nor 'the cause, then the remedy', bitten on a copy that adds the old-order sentence (the copy trips both phrases). Break rows DU2-B30-records-pardon-restored, DU2-B31-launch-pardon-restored and DU2-B32-intro-old-order-restored added; each must fail its named test.",
+    "where": "next/tests/lint/test_docs_user_named.py (_mark_problems, TestNamedPages::test_the_refused_runs_intro_says_where_refusals_are_listed); next/tests/unit/docs_user_2_breaks.json (DU2-B30, DU2-B31, DU2-B32)"
+  }
+]
