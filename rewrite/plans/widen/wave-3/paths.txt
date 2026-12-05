@@ -4192,3 +4192,13 @@ co-final-product-10  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructi
 co-final-product-10  hunk rewrite/spec/rules/bash-destructive.md
 co-final-product-10  hunk next/tests/hooks/test_co_final_product_4_bash.py
 co-final-product-10  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
+
+# The round fix-route-blocked-fix-story (2026-12-05; cut from the stack's top): one entry on landed code.
+# ORCH-597: while the blocked decision of a wave's own fix story is open the route names the wave workflow and
+# every run records a round. The route's rows for the open wave read the survey's units of the wave (the
+# plan's members and the admissions of its runs); row 15 names the fix story's decision. One hunk line:
+# state/route.py (the functions _wave_state and _wave_rows); no page, no gate, no workflow script.
+fix-route-blocked-fix-story  own  rewrite/findings/outcomes/fix-route-blocked-fix-story*.json
+fix-route-blocked-fix-story  own  next/tests/unit/test_fix_route_blocked_fix_story.py
+fix-route-blocked-fix-story  own  next/tests/unit/fix_route_blocked_fix_story_breaks.json
+fix-route-blocked-fix-story  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py

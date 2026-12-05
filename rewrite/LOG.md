@@ -6739,3 +6739,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-9 and co-final-product-10 launched; fix-tmp-permits' third round ended and is taken by a fork; a fork prepares co-final-spec-4. Written at 12:31.
 
 - The director answered row 51 on the owner's behalf: rewrite/v1 may be pushed after a green landing on the terms of the leave before noon. origin-proof's fourth round ended clean. Written at 12:34.
+
+- fix-route-blocked-fix-story launched (ORCH-597, the route). Written at 12:35.
