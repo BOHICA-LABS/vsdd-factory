@@ -75,7 +75,7 @@ tree does; `RS` R9 names what each page is written from.
 
 | Page | P2 adds |
 |---|---|
-| `running-the-pipeline.md` | Under "The commands", a `###` subsection for each script of `P/workflows/` that `P1`'s page does not hold, named `/vsdd-factory:<stem>`, written from `SP/workflows/<stem>.md`; under "Where a run stops", `OD`'s sentence on a run refused at its first step, word for word; `## On a schedule` (3.6), last |
+| `running-the-pipeline.md` | Under "The commands", a `###` subsection for each script of `P/workflows/` that `P1`'s page does not hold, named `/vsdd-factory:<stem>`, written from `SP/workflows/<stem>.md`; under "Where a run stops", a sentence on a run refused at its first step, pointing to "Your own workflows"; `## On a schedule` (3.6), last |
 | `configuration.md` | Under "Tuning a rule", each rule of `registry.RULES` that the base's page could not name, by its id, with the link to `reference/rules.md` |
 | `troubleshooting.md` | `## Refused runs`, after "Old state found": how a refusal reads, where refusals are listed (`vsdd status`, `vsdd doctor`), then `### origin/<code>` for each code of `RF.ALL_CODES`, each entry `OD`'s form: what was told and what to do, from `RF.CODES[code]` and, for `not_shipped`, `RF.WORDINGS`. Under "Old state found", the link to `migrating-from-rc.md` |
 
