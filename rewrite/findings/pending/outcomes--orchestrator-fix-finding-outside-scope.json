@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-545",
+  "outcome": "fixed",
+  "what_was_done": "LAYER (1) OF THE FINDING ONLY, THE METHODS' LAYER, by the orchestrating session's ruling (no product code, no workflow script, no wall, no grant; the design unchanged); layer (2) part (a), the story script's owner sentence, is the round fix-story-owner-sentence and layer (3) part (b), the outline's method, is fix-decompose-story-cuts-r2: each writes its own row. One line each of three methods: a fixer whose fix needs a file the write hook refuses disputes that finding with the hook's line and the role in its note and goes on (a dispute is never a stop); the story's reviewer reports a finding whose fix is a file the story's own stages do not write with scope integration and the owner that writes its class, so the story's loop hands it to the wave; the wave's reviewer works the owner out of the deferred finding's key, which is all it is given, so the wave's fix story is of the kind that owner builds. Confirmed at the second confirmation (three of three; the first confirmation held parts (a) and (b) and left part (c)). Taken from the run's journal by the orchestrating session (method text and tests). THE WHOLE SUITE OF THE JOINED TREE 4e3a593dbc1fd2dde00f3c1f909215d63544a132 (fix-finding-outside-scope-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12564, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/fix-findings.md (step 1), methods/review-story-diff.md (step 3), methods/review-wave.md (step 3); next/tests/lint/test_fix_finding_outside_scope.py; next/tests/lint/fix_finding_outside_scope_breaks.json"
+ },
+ {
+  "id": "fix-finding-outside-scope-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, fixed in the second pass and confirmed: the kind words on the method's line are read from the shipped story-kind rows, no longer from a typed-out set; a test adds a kind to the table and holds that the lint turns red. THE WHOLE SUITE OF THE JOINED TREE 4e3a593dbc1fd2dde00f3c1f909215d63544a132 (fix-finding-outside-scope-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12564, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_finding_outside_scope.py::test_story_diff_step_three_hands_the_unwritable_to_the_wave, ::test_a_kind_added_to_the_table_and_named_on_the_line_turns_the_lint_red"
+ },
+ {
+  "id": "fix-finding-outside-scope-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, fixed in the second pass and confirmed: the whole-file hash pins are gone and the two assertions that fix-findings.md and test-fixes.md do not carry the design's sentence are dropped. WHAT STILL STANDS, KNOWN TO THE ORCHESTRATING SESSION FOR THE LATER JOINS: the frame test holds the three files' line counts and two lines by their numbers; a unit that adds a line to one of the files meets it red with no defect behind it, and gets a light round that finds the lines by their text. THE WHOLE SUITE OF THE JOINED TREE 4e3a593dbc1fd2dde00f3c1f909215d63544a132 (fix-finding-outside-scope-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12564, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_finding_outside_scope.py::test_the_frames_of_the_three_files_stand, ::test_the_designs_dispute_sentence_stands_wide"
+ }
+]

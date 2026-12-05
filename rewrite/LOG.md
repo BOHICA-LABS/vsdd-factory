@@ -6669,3 +6669,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-hosted-10 stacked, the thirty-third level (suite green 09:58); rehearse-x-green-1 ended NO at its plan with a spec-gap decision open, a fork reads it Written at 10:00.
 
 - co-final-product-4 ended and is taken by a fork (a guard's change) Written at 10:09.
+
+- fix-finding-outside-scope stacked, the thirty-fourth level; fix-wave-descoped-pending closed, its join runs; ORCH-577 to ORCH-582 numbered; rehearse-x-green-1 resumed as a rescue; a fork cuts fix-plan-schedule-loop Written at 10:15.
