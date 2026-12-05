@@ -6279,3 +6279,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:19 on 2026-12-04: the team chain joined, red by two tests of team-records (ORCH-473): a third round is made; the suite of the first two alone runs; fix-origin-riders taken; co-final-spec taken and one major ruled a limit. Written at 20:19.
 
 - 20:19 on 2026-12-04: team-records' third round launched (ORCH-473); the team line's first three stack together after it. Written at 20:19.
+
+- 20:22 on 2026-12-04: fix-hub-head ended after two passes; a fork seals it and sweeps the tree for files the floor Python cannot compile. Written at 20:22.
