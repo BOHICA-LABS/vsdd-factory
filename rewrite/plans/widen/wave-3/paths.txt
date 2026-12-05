@@ -4354,3 +4354,15 @@ fix-hub-flag-scan  own  next/tests/unit/test_fix_hub_flag_scan.py
 fix-hub-flag-scan  own  next/tests/unit/fix_hub_flag_scan_breaks.json
 fix-hub-flag-scan  hunk next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py
 fix-hub-flag-scan  hunk next/tests/unit/test_hub_gates.py
+
+# co-final-product-7, owed at its report (2026-12-05; co-final-product-7-C1-9): two files its fixers changed outside its lines; nobody else holds them (U/.orch/sweeps/holders_of.py at the report): the lint ORCH-554's rider asks for (new), and one landed pin of the packet's own test file that ORCH-560's review-show line moves ('(and 6 more)' to '(and 7 more)').
+co-final-product-7  own  next/tests/lint/test_breaks_rows_stand.py
+co-final-product-7  hunk next/tests/unit/test_packets.py
+
+# widen-co-final-product-7-r2 (2026-12-05): the join repair of co-final-product-7 (ORCH-647): rows of tables of breaks that nobody at work
+# holds are anchored again on the joined tree; the unit's own lines hold the lint file and its own tables;
+# and one case of a landed test of the done survey that the unit's change of the covers claim turned red.
+co-final-product-7  hunk next/tests/hooks/rules_bash_breaks.json
+co-final-product-7  hunk next/tests/unit/fix_hub_head_breaks.json
+co-final-product-7  hunk next/tests/unit/test_survey_plan_done.py
+co-final-product-7  hunk next/tests/unit/wf_wave_breaks.json

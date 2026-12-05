@@ -6827,3 +6827,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-team-delivery-a-r2 and widen-hand-commits-r1 launched with hosted writers, ahead of the units' joins; ORCH-626's way (A) is in the second Written at 16:19.
 
 - fix-hub-flag-scan launched (ORCH-631); ORCH-646 numbered Written at 16:25.
+
+- co-final-product-7 sealed bd24cd5f, not closed (two reds on the join: ORCH-647, ORCH-649); its repair round launched on the unit as joined; ORCH-648 a rider Written at 16:28.

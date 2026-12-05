@@ -21,7 +21,7 @@
     "id": "D33-20",
     "outcome": "fixed",
     "what_was_done": "The rule starts the job layer's worker (`jobs.attach(..., wait=0, retry=\"vsdd sync\")`) keyed by the decision, after the id is resolved and the record stands; nothing after the record refuses, and a start that raises tells the fallback instead. Pending the probe of section 8 (TR-5).",
-    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py::test_typed_settle_publishes"
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py::test_typed"
   },
   {
     "id": "PR7-5",
@@ -33,7 +33,7 @@
     "id": "D33-31",
     "outcome": "fixed",
     "what_was_done": "The caller: the typed settle's publish job is `sync.job_spec(root, session=<the session>, label=\"\", settle=<bare>@<cycle>)` attached with `wait=0`; the registered job's spec carries `settle=`, its command is `sync`, and its subject the settlement's key.",
-    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py::test_typed_settle_publishes; next/tests/unit/test_team_records_publish.py::test_terminal"
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py::test_typed; next/tests/unit/test_team_records_publish.py::test_terminal"
   },
   {
     "id": "D33-19",
