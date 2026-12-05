@@ -6623,3 +6623,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof tree 9 made and four fresh legs started on it; the early hosted-shape check on the 25-level top read the three known reds alone; fix-smoke-identity sealed c1a3957b (ORCH-565 numbered); proof-drivers sealed 8a33d360 after its sixth round Written at 08:17.
 
 - fix-hosted-9 stacked, the twenty-eighth level (suite green 08:19; one flaky test read: ORCH-566 numbered); fix-joined-tool-line joined above it, its suite runs Written at 08:20.
+
+- fix-story-kind-words-r2 launched: the frame pins out and the root of the scaffold story's dead end on the story and review methods Written at 08:25.
