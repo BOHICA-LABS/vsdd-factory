@@ -6331,3 +6331,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:13 on 2026-12-04: fix-entry-empty-spec closed clean in one pass and fix-packet-sections-r3 ended after two; forks take both. Written at 22:13.
 
 - 22:16 on 2026-12-04: rules-bash's eighth round and team-records' third closed (ORCH-442 and ORCH-473 fixed and confirmed); both sealed by me; their joins start by themselves as each level below reads green. Written at 22:16.
+
+- 22:17 on 2026-12-04: fix-demo-story stacked as the second level (suite 11,137 passed, none failed); rules-bash's join started above it by itself. Written at 22:17.
