@@ -412,6 +412,23 @@ RULES: tuple[RuleEntry, ...] = (
         ),
     ),
     RuleEntry(
+        id="bash-destructive",
+        on=(("PreToolUse", ("Bash",)),),
+        kind="gate",
+        fail="closed",
+        summary="Destructive shell, git and GitHub commands",
+    ),
+    RuleEntry(
+        id="bash-git",
+        on=(("PreToolUse", ("Bash",)),),
+        kind="gate",
+        fail="closed",
+        summary=(
+            "Force push, --no-verify, AI attribution, command families by "
+            "agent, spike branches leaving their sandbox"
+        ),
+    ),
+    RuleEntry(
         id="spike-bounds",
         on=(("PreToolUse", ()), ("SubagentStop", ())),
         kind="gate",

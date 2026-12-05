@@ -566,6 +566,15 @@ pair = "commit"
 expect = "none"
 
 [[row]]
+id = "git-show"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' show --stat HEAD"
+judging = []
+expect = "allow"
+
+[[row]]
 id = "git-adversary"
 scope = "core"
 caller = "vsdd-factory:adversary"
@@ -1097,3 +1106,14 @@ tool = "Bash"
 call = "curl -sS -X POST -d '{\"a\":1}' http://127.0.0.1:{port}/api"
 pair = "loopback-demo"
 expect = "none"
+
+# the finding WR-rules-bash-19: the listing options are the family table's
+# own, valued options taking their next word, so a listing with one stands
+# approved at extended
+[[row]]
+id = "ta-branch-contains-head"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' branch --contains HEAD"
+expect = "allow"

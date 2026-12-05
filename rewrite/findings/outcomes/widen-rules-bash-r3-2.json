@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-rules-bash-5",
+    "outcome": "fixed",
+    "what_was_done": "config_value_commands decides the spaced --config-env by _command_key(key), the one predicate the attached form, -c and the merge-guard page use: for a command key the value is the variable's assignment on the segment and an unassigned variable is unreadable (git-other, the position test), an inert key's value stays literal and plain. _RUNS_VALUE_KEYS and _runs_value_key are deleted. H5's row of test_global_option_table_is_one is respelled to 'NAME=t git --config-env user.name=NAME commit -m x' (git refuses the old spelling with exit 128) and keeps commit_on_guarded firing. Measured, main at the root through the whole registry: the spaced uploadpack form exits 10 merge-guard/push_to_guarded and the spaced gitProxy form 10 bash-destructive/protected_path_delete, as their attached twins do; both exited 0 pre-fix. Break seen to fail: with the pre-fix closed list in place the whole-registry test fails its two spaced rows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_value_commands); next/tests/hooks/test_merge_guard.py (test_config_env_spaced_variable_runs_its_assignment, test_global_option_table_is_one)"
+  },
+  {
+    "id": "WR-rules-bash-C1-7",
+    "outcome": "fixed",
+    "what_was_done": "The spelling list in _tree_secret is replaced by _TARGET_OPTION_TABLE: for cp, mv, ln and install the -t/--target-directory value is read as getopt reads it — apart, attached with =, hugged, or as the last letter of a one-dash cluster taking the rest of the word or else the next word (-rt dest, -rtdest) — and a destination given this way is no candidate, so every operand is a source. rsync and scp have no target option (rsync's -t is --times), so their last operand stays the destination. Rows added to test_f2: 'cp -rt dest templates' passes with dest/.env (refused pre-fix), 'cp -rt out1 envsrc' and 'rsync -t envsrc/ out2/' refuse env_file_copy with envsrc/.env (exited 0 pre-fix). Break seen to fail: the pre-fix tree — no cluster reading, cp's -t applied to rsync — failed this test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (_tree_secret, _TARGET_OPTION_TABLE); next/tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  },
+  {
+    "id": "WR-rules-bash-18",
+    "outcome": "fixed",
+    "what_was_done": "The limit sentence of rewrite/spec/rules/secrets.md now names what the rule does not read: a curl or wget configuration the command reaches in a way the page does not list — the rc under the HOME, CURL_HOME, XDG_CONFIG_HOME or WGETRC the session started with, or a file one configuration names inside another. The code part of the ruling stood and holds: the expansion refusals and the B16 to B19 break rows of test_t7_web_config_expansions_and_the_four_readings pass. spec_lint: 0 problems, every page under its size cap.",
+    "where": "rewrite/spec/rules/secrets.md (the limit sentence)"
+  },
+  {
+    "id": "WR-rules-bash-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "_entry_classifier loads the configuration from the project's state directory — ctx.project.root/.factory/factory.toml, as vsdd.project.path_class does — and keeps matching each entry relative to the listing's worktree root; the broad 'except Exception' is replaced by the named faults (ConfigError, PolicyInvalid). test_measure_classifies_the_worktree_listing_in_one_pass runs the same 300-entry delete as the implementer in the story worktree, whose tree holds no .factory: pre-fix the measure fell back to the per-entry classes_of and the test failed with 'assert 604 < 100'; post-fix the run makes 4 policy loads and 2 listdir calls, each under 100. Break seen to fail: loading from the listing's cwd is the pre-fix state and fails the worktree row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_entry_classifier); next/tests/hooks/test_rules_bash_destructive.py::test_measure_classifies_the_worktree_listing_in_one_pass"
+  },
+  {
+    "id": "widen-rules-bash-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _string_feeds, a command string the parse reads at all is judged by _pipe_level_blocks over its own segments, opaque or not — the parser reads the quoting, the redirection of the stream and the wrapped reader's word (sudo, env), which the split cannot. Only a string with no segments falls to the text split, tokenised by the parser's lexer (shell._lex, the regular expression deleted) with the shell keywords dropped. The four strings are rows in cases/bash-destructive.toml expecting rce_pipe_to_shell; through the whole registry as the implementer each exited 0 pre-fix and 10 post-fix, and the four C2-1 pass rows stay green because their parses are not opaque. Break seen to fail: the pre-fix regular-expression split failed the four rows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_string_feeds, _text_feeds); next/tests/hooks/cases/bash-destructive.toml (rows string-opaque-*)"
+  },
+  {
+    "id": "widen-rules-bash-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "config_form reads its options up to the first operand: an action option (--get, --get-all, --get-regexp, --get-urlmatch, --get-color, --get-colorbool, --list, -l) decides a read and a write option decides a write there; the display options (--show-origin, --show-scope, --show-names, --name-only, -z) leave it to the operand count; after the first operand the legacy form parses no option. The six spellings git 2.50.1 writes with block as main at the root (merge-guard/opaque_git) and as the implementer (bash-git/family_not_granted) — rows config-show-*, config-trailing-*, config-alias-trailing-write in bash-git.toml and test_config_form_reads_its_options_before_the_first_operand; the five -4 reads stay git-read and the three C1-1 cases stay allowed, with one-operand display reads ('git config --show-origin core.hooksPath') pinned reads. The merge-guard page's read-form sentence is corrected: --show-* is a read only beside a --get* or --list action. Break seen to fail: the pre-fix tree answered read at the first --show-* word and after an operand, and the six-row tests failed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_form, CONFIG_DISPLAY_OPTIONS); next/tests/hooks/test_rules_bash_hunks.py; next/tests/hooks/cases/bash-git.toml; rewrite/spec/rules/merge-guard.md"
+  },
+  {
+    "id": "widen-rules-bash-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_entry_classifier applies the class table's globbed classes first, as paths._classify does — an entry a globbed class matches is neither source nor tests — and only then the product precedence; the globbed classes match the entry's path below the real project root, the spelling the one home matches against. test_entry_classifier_agrees_with_the_one_home_of_classes compares the classifier with ctx.classes_of over a .reference file under a source glob, a source file, a tests file and a docs file: pre-fix the .reference row answered source against the home's reference and the test failed; post-fix all four agree. Break seen to fail: dropping the globbed step is the pre-fix state and fails the reference row. (The batch classifier stays in rules/bash_destructive.py; its move into hooks/paths.py is the close-out's, after fix-walls-paths lands.)",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_entry_classifier); next/tests/hooks/test_rules_bash_destructive.py::test_entry_classifier_agrees_with_the_one_home_of_classes"
+  },
+  {
+    "id": "widen-rules-bash-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "This file records the outcome object for WR-rules-bash-F2-1 beside the nine of this round, closing it as the duplicate of WR-rules-bash-14 with the ledger's own form, so the rebuilt ledger closes it.",
+    "where": "rewrite/findings/outcomes/widen-rules-bash-r3-2.json (the WR-rules-bash-F2-1 object)"
+  },
+  {
+    "id": "widen-rules-bash-r3-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The recursive git rm form measures no call that destroys no worktree file: _touches_no_worktree exempts a call holding --cached, or a dry run (-n apart or in a cluster, --dry-run). Rows in cases/bash-destructive.toml: 'git rm -r --cached src' and 'git rm -rn src' pass as the implementer through the whole registry (exited 10 pre-fix), beside 'git rm -r src', which still blocks git_rm_protected. Break seen to fail: the pre-fix reading of -r alone blocked the two pass rows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_recursive_blocks, _touches_no_worktree); next/tests/hooks/cases/bash-destructive.toml (rows writes-git-rm-*)"
+  },
+  {
+    "id": "WR-rules-bash-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "Closed as the duplicate of WR-rules-bash-14, by its ruling: the sanctioned hunk of test_paths_unlistable.py stands — the implementer's rows 7 and 18 answer exit 10 with the code bash-git/family_not_granted and nothing else, the main session's rows answer 0, and of every row a rule_error, a runner_timeout or a traceback is refused — and with the hunk reverted those rows fail. Recorded here by the orchestrating session's fix for widen-rules-bash-r3-C1-4, so the rebuilt ledger shows F2-1 closed.",
+    "where": "next/tests/hooks/test_paths_unlistable.py (test_measurement_passes rows 7 and 18)"
+  }
+]

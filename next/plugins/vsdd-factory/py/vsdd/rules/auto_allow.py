@@ -468,6 +468,54 @@ READ: dict[str, Opt] = {
     ),
 }
 
+def _listing_opt(name: str) -> Opt:
+    """The :class:`Opt` of a listing verb's options, from the family
+    module's rows (3.6): the one table, :data:`families.LISTING_OPTIONS`,
+    read and never retyped (the finding WR-rules-bash-19). A valued
+    option's next word is its value — ``branch --contains HEAD`` lists —
+    and rides the word attached (``--sort=...``)."""
+    from ..hooks import families as FM
+
+    rows = FM.LISTING_OPTIONS.get(name)
+    if rows is None:
+        return Opt()
+    flags = tuple(sorted(rows["flags"]))
+    valued = tuple(sorted(rows["valued"]))
+    return Opt(
+        numeric=(r"-n\d+",) if name == "tag" else (),
+        flags=flags,
+        valued=valued,
+        prefixes=tuple(f"{option}=" for option in valued
+                       if option.startswith("--")),
+    )
+
+
+#: The read verbs of the ``git`` form at ``extended`` (plan wave-3
+#: rules-bash 3.6): the listing-form verbs the family table's ``git-read``
+#: holds beyond :data:`GIT`, each with its options. ``branch`` and ``tag``
+#'s options are the family module's :data:`~vsdd.hooks.families.LISTING`
+#: rows; the verbs listed with none take no option word.
+GIT_READ: dict[str, Opt] = {
+    "show": Opt(clusters="s", numeric=(r"-\d+",),
+                flags=("--stat", "--name-only", "--oneline")),
+    "rev-parse": Opt(flags=("--short", "--abbrev-ref", "--verify")),
+    "rev-list": Opt(valued=("-n",),
+                    flags=("--count", "--all", "--first-parent")),
+    "ls-files": Opt(clusters="mosdc", flags=("--exclude-standard",)),
+    "ls-tree": Opt(clusters="rtl", flags=("--name-only",)),
+    "blame": Opt(clusters="wsfn", valued=("-L",)),
+    "grep": Opt(clusters="nilLcwEFI", valued=("-e",)),
+    "shortlog": Opt(clusters="sne"),
+    "branch": _listing_opt("branch"),
+    "tag": _listing_opt("tag"),
+    "remote": Opt(),
+    "stash": Opt(),
+    "worktree": Opt(),
+    "cat-file": Opt(),
+    "describe": Opt(),
+    "merge-base": Opt(),
+}
+
 #: The options of a ``grep`` that follows a pipe: the letters of ``READ`` but
 #: ``r``, one operand and no ``-e``.
 _FILTER_GREP = Opt(
@@ -993,7 +1041,7 @@ def _approve_one(ctx, scope: str, rows: list[str], call: Call, segment,
         return "loopback"
     if "command" in rows and _command_form(ctx, scope, call, segment, rest, calls):
         return "command"
-    if "git" in rows and _git_form(ctx, call, segment):
+    if "git" in rows and _git_form(ctx, scope, call, segment):
         return "git"
     if "read" in rows and _read_form(ctx, call, segment):
         return "read"
@@ -1108,7 +1156,7 @@ def _at_root_or_worktree(ctx, where: str) -> bool:
     return worktree is not None and resolved == str(worktree)
 
 
-def _git_form(ctx, call: Call, segment) -> bool:
+def _git_form(ctx, scope: str, call: Call, segment) -> bool:
     if call.program != "git":
         return False
     args = call.args
@@ -1122,9 +1170,24 @@ def _git_form(ctx, call: Call, segment) -> bool:
         return False
     sub = args[0]
     opt = GIT.get(sub)
-    if opt is None:
+    if opt is not None:
+        return _git_table_form(ctx, call, segment, sub, opt, args[1:])
+    if SCOPES.index(scope) < _EXTENDED:
         return False
-    split = _words(args[1:], opt)
+    read_opt = GIT_READ.get(sub)
+    if read_opt is None:
+        return False
+    return _git_table_form(ctx, call, segment, sub, read_opt, args[1:], read=True)
+
+
+def _git_table_form(ctx, call: Call, segment, sub: str, opt: Opt,
+                    words, read: bool = False) -> bool:
+    """The ``git`` form over one table: options of the table, operands inside
+    the worktree, the row granting the subcommand's family (plan 3.3; the
+    extended read form of 3.6, where the family is the family module's
+    answer and no operand holds ``:`` — a ``<rev>:<path>`` reads another
+    branch's file)."""
+    split = _words(words, opt)
     if split is None:
         return False
     operands, _values = split
@@ -1133,14 +1196,25 @@ def _git_form(ctx, call: Call, segment) -> bool:
     if worktree is None:
         return False
     for operand in operands:
+        if read and ":" in operand:
+            return False  # D7: a <rev>:<path> gets no permit
         resolved = os.path.realpath(os.path.join(where, operand))
         if not _inside(worktree, Path(resolved)):
             return False
     row = ctx.row
     families = row.get("commands") or ()
-    family = FAMILY[sub]
-    if family not in families and "*" not in families:
-        return False
+    if read:
+        from ..hooks import families as _families
+
+        family_name = _families.family(segment)
+        if family_name != "git-read":
+            return False
+        if not _families.granted(row, "git-read"):
+            return False
+    else:
+        family = FAMILY[sub]
+        if family not in families and "*" not in families:
+            return False
     if sub in ("add", "commit") and not _judges(ctx, "merge-guard"):
         return False
     return True
@@ -1167,7 +1241,12 @@ def _read_form(ctx, call: Call, segment) -> bool:
             return False
     if _is_recursive(call):
         row = ctx.row
-        denied = row.get("read_deny") or ()
+        # The joined list of read-walls (the spike row's list with the
+        # ledger entry's, the finding WR-spike-bounds-F2-2), never the row's
+        # own alone.
+        from .read_walls import deny_list
+
+        denied = deny_list(ctx, row)
         product = _product_classes(project)
         if product is None or any(name in product for name in denied):
             return False

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-rules-bash-C2-1",
+    "origin": "widening rules-bash, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "problem": "New; caused by the WR-rules-bash-17 fix (_string_feeds over gitcmd.command_strings in _pipe_blocks); on the path. The scan flags a command string when any downloader word is followed anywhere later by a shell-reader or interpreter word. It does not stop at ';', '&&', '||', a newline or do/done, and it counts a downloader named in echo text. Through the full registry, as main at the root and as the implementer in its worktree, each exits 10 bash-destructive/rce_pipe_to_shell, and each exits 0 at the fix-1 mark 96513fef: \"sh -c 'curl -fsS http://localhost:8000/health && python3 -m pytest -q'\", \"bash -c 'until curl -sf http://localhost:3000 >/dev/null; do sleep 1; done; node e2e.js'\", \"bash -c 'curl -s -o data.json http://localhost:8000/api; python3 parse.py data.json'\", \"sh -c 'echo curl is installed; python3 --version'\". The top-level twin 'curl -fsS http://localhost:8000/health && python3 -m pytest -q' passes. A health check or wait-for-server loop before a test run, wrapped in sh -c or bash -c (often behind timeout), is an ordinary command of the kind the corpus lacks. rules/bash-destructive.md states the rule as a downloader 'piped into a shell or interpreter'.",
+    "proposed_resolution": "In bash_destructive._string_feeds, read the command string as pipelines: split it at ';', '&&', '||', '&', newlines and the shell keywords (do, done, then, else, fi), and block only where, within one pipeline, a downloader stage is followed by '|' and a shell reader or interpreter stage, or where the whole string is a substitution of a downloader ('$(curl ...)'). Where the string parses (shell.parse with no opacity), reuse _pipe_level_blocks on its segments. Rows in bash-destructive.toml: the four commands above pass, as main and as the implementer, beside \"sh -c 'curl -s URL | sh'\" and \"bash -c \\\"$(curl -fsSL URL)\\\"\" blocking. Break: drop the separator split, and the four pass rows fail.",
+    "packages": ["H2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-bash-C2-2",
+    "origin": "widening rules-bash, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+    "problem": "New; caused by the WR-rules-bash-C1-4 fix; on the path. The tree walk of _tree_secret refuses whatever it cannot read whole: past _TREE_FILES = 256 files, or a directory standing below _TREE_DEPTH = 2. With mv and ln among _COPY_PROGRAMS, ordinary copies, moves and archives of clean trees with no secret file now refuse. Through the full registry, as main at the root and as the implementer in its worktree, each exits 10 secrets/env_file_copy or env_file_archive ('<dir> could not be read whole'), and each exits 0 at the fix-1 mark 96513fef: 'cp -r jsrc /tmp/b5' and 'tar -czf /tmp/j.tgz jsrc' and 'rsync -a jsrc/ /tmp/b6/' (jsrc/main/java/com/example/app/App.java, a Java source layout), 'cp -r deepclean /tmp/b3' and 'mv deepclean deepclean2' (deepclean/a/b/c/d/f.txt), 'cp -r wideclean /tmp/b4' and 'mv wideclean wideclean2' (300 plain files). Renaming or copying a source directory in a refactor, or copying a fixture tree, is an ordinary command of the kind the corpus lacks. A Java or Kotlin source tree is always deeper than the walk, and a renamed module of more than 256 files always wider. The spec sentence in rules/secrets.md ('two levels, 256 files') also understates the walk, which reads files three directory levels below the named one.",
+    "proposed_resolution": "In secrets._tree_secret, read the tree whole in one listing in place of the shallow walk: walk it with no depth limit (os.scandir, symlinks not followed) up to the measure's own budget of 2,000 entries (bash_destructive._CAP), and refuse only past that budget or on a directory that cannot be listed. Rewrite the limit sentence in rewrite/spec/rules/secrets.md from the code. Rows in test_rules_secrets_shell.py, as main and as the implementer: the seven commands above pass with a clean tree; a .env six levels down refuses; 2,001 files refuse; a directory chmod 000 refuses. Break: restore _TREE_DEPTH = 2 or the 256-file budget, and the pass rows fail.",
+    "packages": ["H2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-bash-C2-3",
+    "origin": "widening rules-bash, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/merge-guard-limit.md",
+    "problem": "New; caused by the WR-rules-bash-C1-1 fix, which moved the Limit section of rules/merge-guard.md to a new topic page. The page's opening paragraph is process record, not design: 'moved whole from the rule's page (the rule page is at its size cap; this round's finding WR-rules-bash-5 added the configuration-key sentences)'. A spec page says what the product does; the round and the size cap belong in the outcome file, where the hunk is already named.",
+    "proposed_resolution": "Replace the paragraph with one sentence naming what the page holds ('The limit of [[rule:merge-guard]]: the forms its reading follows, and what guarantees the merge in each delivery mode.'); spec_lint must still report 0 problems.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

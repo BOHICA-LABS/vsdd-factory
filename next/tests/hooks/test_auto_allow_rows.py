@@ -492,7 +492,8 @@ def test_closed():
         "callers-subagent", "callers-other",
         "read-skills", "web-researcher", "web-main",
         "loopback-demo", "loopback-unjudged", "loopback-foreign",
-        "loopback-impl",
+        "loopback-impl", "git-show",
+        "ta-branch-contains-head",  # rules-bash, WR-rules-bash-19: the table gained the row
     }
     assert set(ids) == plan, (set(ids) ^ plan)
 

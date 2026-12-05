@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-rules-bash-r8-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Docstrings only, no assertion changed, in next/tests/hooks/test_method_command_spelling_permits.py. Part (1): the docstring of test_the_git_sentence_names_the_verbs_the_rule_reads no longer says '(all four cells): each key permitted, and `rev-parse HEAD`, `rm`, `mv`, `restore` and `show` getting none' — it now reads 'Measured 2026-12-04 through the real hook: each key permitted at both scopes; `rm`, `mv` and `restore` getting none at both scopes; `rev-parse HEAD` and `show` getting none at core and the rule's permit at extended (READS_BY_SCOPE, ORCH-442)', which is what the confirmer measured (rev-parse and show live in the extended read table GIT_READ, not in GIT). Part (2): the module docstring no longer says unqualified 'every form the real run of 2026-12-03 saw refused gets none' — it now continues 'except the forms ``READS_BY_SCOPE`` holds, which the rule reads at ``extended``', so cd-git-chain's extended permit no longer contradicts the file's own test. No break row (docstrings only). Verified: tests/hooks/test_method_command_spelling_permits.py alone through the queue — 89 passed; ruff over the file — clean.",
+  "where": "next/tests/hooks/test_method_command_spelling_permits.py — the module docstring and the docstring of test_the_git_sentence_names_the_verbs_the_rule_reads"
+ }
+]

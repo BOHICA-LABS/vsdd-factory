@@ -28,21 +28,96 @@ misses (`rm -r -f`, `rm --recursive`).
 Blocked:
 
 - Recursive `rm` of `/`, `~`, `$HOME`, `*`, `.*`.
-- Recursive delete (`rm -r`, `find -delete`, `find -exec rm`) under the state directory or the
-  project's `source` and `tests` classes, except build output and worktree directories.
+- Recursive delete (`rm -r`, `find -delete`, `find -exec rm`) that would destroy a file of the
+  state directory or the project's `source` and `tests` classes; what git ignores may go whole.
 - Delete, truncate or clobbering redirect of a state file.
-- `git reset --hard`, `git clean -f` (not a dry run), `git checkout -- .`, `git restore .`,
-  `git stash drop` and `clear`.
-- `git branch -D` of a protected branch, `git filter-branch`, `git filter-repo`,
-  `git reflog expire --expire=now`, `git gc --prune=now`, `git worktree remove --force` outside the
-  worktree roots.
+- `git reset --hard`, `git clean -f` (not a dry run), `git checkout -- .`, `git restore .`
+  (`--staged` alone passes), `git stash drop` and `clear`.
+- `git branch -D` of a protected branch (and `-d` with `-f`), `git filter-branch`,
+  `git filter-repo`, `git reflog expire --expire=now`, `git gc --prune=now`,
+  `git worktree remove --force`, wherever it points.
 - `gh repo delete`, `gh release delete`, `gh issue delete`, `gh pr close`.
-- `curl`, `wget` or `fetch` piped into a shell or interpreter.
+- `curl`, `wget` or `fetch` piped into a shell, or into an interpreter that reads its program from
+  the pipe. A pipeline inside a brace group or a parenthesised subshell is read as one at the top
+  level, and inside a command string. A group or a subshell standing as a stage of the pipe is read
+  by its inner level: it is the downloader when the top level's own carry is set at the end of any
+  of its inner pipe runs — `{ curl …; echo a; } | sh` and `(curl … | tee x.out) | sh` block — and a
+  reader when any member that reads the group's standard input runs the pipe as a program, so
+  `curl … | (cd /tmp && sh)` blocks while `curl … | (cd /tmp && jq .)` passes. A run of the group's
+  members whose first member reads the group's standard input starts with the download that stands
+  before the group, so a member that passes its input on carries the download to the group's end:
+  `curl … | (cat) | sh` and `curl … | { tee i.log; } | sh` block, and
+  `curl … | (cat >/dev/null; echo hi) | sh` blocks too, because the sink is not read.
 - Recursive `chmod` or `chown` on protected paths.
 
 Inside a spike worktree the "discard work" commands (`git reset --hard`, `git clean -f`,
 `git checkout -- .`, `git restore .`, `git stash drop`) are allowed when the command has no `cd`, `-C`,
-`--git-dir` or `--work-tree` that points elsewhere, because a spike worktree is disposable.
+`--git-dir` or `--work-tree` that points elsewhere, because a spike worktree is disposable. The
+exemption holds when the segment sits in a spike, no git directory or work tree is named, and no
+segment of the command sets `GIT_DIR` or `GIT_WORK_TREE`.
+
+A recursive delete is measured before it is refused: one `git ls-files` child lists what the delete
+would destroy that git does not ignore, and the target blocks when a listed file is of the `source` or
+`tests` class. A target the measure cannot read through — a nested repository, an unreadable file, a
+`git` child that fails, two worktrees in one call, over 2,000 paths — is refused loudly, never passed. The delete's own worktree is the one holding the place the command runs in; only the
+tool removes a worktree directory, and a sibling worktree's contents are a person's to name.
+
+## Limit
+
+The rule blocks what it reads: a command called by its own name with literal words. A script, an
+interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing else
+measures these actions: commit work before a risky command. An interpreter stage is judged by its
+grammar, not its name alone: the grammar holds every option the reader lets pass, each with its kind
+of value — `none`, `attached` (the rest of its own word, and never the next word), `required` (the
+rest of its word, or else the next word; a required value of node's never begins with `-`),
+`digits` (the digits of its own word, and then the cluster goes on: perl's `-l` and `-0`, ruby's
+`-0` and `-T`, perl's `-d` unless `t`, `:` or `=` opens its value, ruby's `-W` when `:` opens its
+value), `one` (one character of its own word, and then the cluster goes on: ruby's `-K`),
+`optional-program`
+(node's `-p` and `--print`: the next word is their program only when it does not begin with `-`;
+`--eval=X` is a program of its own, and `--print=X` is print mode, the value ignored, its program
+coming from the next word or the pipe) or `program` (`-c` and `-m`; `-e` and `-E`; `-e`) — and an option word the
+table does not hold blocks: the stage is read as reading its program from the pipe, whatever
+follows. ruby is not on the machine the round ran on: its rows rest on its manual. After the
+options are read by their kinds, the stage reads the pipe as its program when no word is left, when
+the next word is `-`, or when `--` is followed by nothing or by `-`; any other operand is a script
+and the pipe is data; a `program` option makes the pipe data wherever it stands before the operand.
+So `python3 -m json.tool`, `python3 -c '…'`, `perl -ne '…'` and `node --eval=…` run a program of
+their own and read the pipe as data, while `python3`, `python3 -`, `perl -l -` and `node --title x`
+read the pipe as the program; and a program given by `-c` or `-e` that itself runs what it reads is
+not read by the rule — `python3 -m code` and `python3 -c 'import sys; exec(sys.stdin.read())'` pass.
+A group stage is read by its inner level, and the reader's answer follows the parse: a group the
+parser flattens is read from the member whose text begins with `{` to its closing `}`, and a group
+stage the reader cannot read passes, as every unread segment of this rule does.
+The members of a flattened group are read as a level of their own by the same walk, and what the
+group carries to the stage after it is that level's own end carry, so `{ curl … | tee x.out; } | sh`
+blocks. An interior the reader cannot read past, after a download, is read from its text; a text
+that reads as itself — the parse gives the same single opaque segment back, the lone `{` opener a
+group whose first member is a subshell stands before among them — is judged unread, no stage. A
+reader that is no shell feeder (`cat`, `paste`) that takes a downloader through a process
+substitution carries the download on in its own output: `cat <(curl …) | sh` blocks while
+`cat <(curl …) | jq .` passes. A run of the group's members whose first member reads the group's
+standard input starts with the download that stands before the group, so a member that passes its
+input on carries the download to the group's end: `curl … | (cat) | sh` and
+`curl … | { tee i.log; } | sh` block, and `curl … | (cat >/dev/null; echo hi) | sh` blocks too,
+because the sink is not read. A member's own standard input is the group's pipe unless a `<` from a
+named file other than `/dev/stdin`, `/dev/fd/0` or `/proc/self/fd/0`, a here-document or
+here-string, or `<&-` takes it from elsewhere: `curl … | { sh <&0; }` blocks. A `<&n` with `n`
+not `0` keeps the pipe where a duplication `n<&0` holds it — of the level, an `exec n<&0` or its
+like, or of an enclosing one, the group's own closing `}` or its subshell carrier among them:
+`curl … | { exec 3<&0; sh <&3; }` and `curl … | { sh <&3; } 3<&0` block; everywhere else the
+descriptor reads as one of elsewhere: `curl … | { sh <&3; }` and `curl … | { sh <&3; } 3<tools/x.sh`
+pass. The group's own standard
+input is read with the same walk: the substitution `< <(…)` that stands on the group's closing `}`
+or on the empty carrier segment after a subshell feeds the group, and the group blocks when that
+substitution's own level carries a download and a member of the group runs the group's pipe —
+`{ bash; } < <(curl …)` and `(sh) < <(curl …)` block, while `{ jq .; } < <(curl …)` passes.
+Two readings of the reader's own side stay open, named so that a person knows what the rule does
+not see: a descriptor opened `n<` straight from a download's process substitution is read as one
+from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member reads the download through
+`<&3`; and a `case` inside a group is left unread, so
+`curl … | { case x in *) sh;; esac; }` passes though the arm's shell runs the download.
+The fix a refused person reads: download to a file, read it, and only then run it.
 
 ## Siblings
 

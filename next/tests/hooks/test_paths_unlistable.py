@@ -194,6 +194,13 @@ def _agent_upload(command: str) -> bool:
     return False
 
 
+def _host_call(command: str) -> bool:
+    """Whether the command calls the host tool by its own name: rows 7 and
+    18 here, the two ``gh pr create`` calls (the ruling on the finding
+    WR-rules-bash-14)."""
+    return command.startswith("gh pr create")
+
+
 @pytest.mark.parametrize("number", sorted(_MEASUREMENTS))
 @pytest.mark.parametrize("agent", ["main", AGENT])
 def test_measurement_passes(project, number, agent):
@@ -206,14 +213,22 @@ def test_measurement_passes(project, number, agent):
     :func:`_agent_upload` — answer the rule secrets' own refusal, exit 10
     with the code ``secrets/upload_blocked`` and nothing else: the rule's
     design for an agent, not a crash of the helper (finding
-    STACK-rules-secrets-2). Every other implementer row answers exit 0. Of
-    every row a ``rule_error``, a ``runner_timeout`` or a traceback is
-    refused."""
+    STACK-rules-secrets-2). The implementer's two host-tool rows — rows 7
+    and 18, the ``gh pr create`` calls — answer the rule bash-git's own
+    refusal, exit 10 with the code ``bash-git/family_not_granted`` and
+    nothing else: an agent is not granted the family of a host-tool call,
+    the rule's design for an agent, not a crash of the helper (the ruling
+    on the finding WR-rules-bash-14, by the precedent of this test's upload
+    rows). Every other implementer row answers exit 0. Of every row a
+    ``rule_error``, a ``runner_timeout`` or a traceback is refused."""
     for command in _MEASUREMENTS[number]:
         code, _out, err = _fire(project, command, agent)
         if agent == AGENT and _agent_upload(command):
             assert code == 10, "%s\n%s" % (command, err)
             assert "secrets/upload_blocked" in err, "%s\n%s" % (command, err)
+        elif agent == AGENT and _host_call(command):
+            assert code == 10, "%s\n%s" % (command, err)
+            assert "bash-git/family_not_granted" in err, "%s\n%s" % (command, err)
         else:
             assert code == 0, "%s\n%s" % (command, err)
         assert "rule_error" not in err, err

@@ -634,6 +634,96 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
         assert "integrate_on_guarded" in err, err
+    # The branch arguments are the one reader's operands, an option's value
+    # consumed where it stands (step4-rules-fix-3-C2-6): a trailing option's
+    # value is no branch of the rebase. The row alone, and the whole
+    # registry as the main session, both hold the guarded branch blocked.
+    for command in (
+        "git rebase story/S-9.01 develop -X theirs",
+        "git rebase story/S-9.01 develop --exec true",
+        "git rebase origin/main develop -X theirs",
+        "git rebase origin/main develop --strategy-option theirs",
+        "git rebase origin/main develop -s ours",
+        # --empty takes a separate value (drop|keep|ask), whose value is
+        # consumed like every option of the reader's table
+        # (step4-rules-fix-3-C2-6): drop is no branch of the rebase
+        "git rebase story/S-9.01 develop --empty drop",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+        code, err = whole_registry(p.root, command, agent_type="",
+                                   cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+    for command in (
+        "git rebase develop -X theirs",
+        "git rebase --onto main develop story/S-9.01 -X theirs",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+        code, err = whole_registry(p.root, command, agent_type="",
+                                   cwd=p.worktree)
+        assert code == 0, (command, err)
+    # With --root the rebase's only operand, when one stands, is the branch
+    # it rewrites: `git rebase [--onto <newbase>] --root [<branch>]` has no
+    # upstream before it (widen-rules-bash-r6-C1-2). The row alone, and the
+    # whole registry as the main session, both hold it.
+    for command in (
+        "git rebase --root develop",
+        "git rebase --onto main --root develop",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+        code, err = whole_registry(p.root, command, agent_type="",
+                                   cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+    for command in (
+        "git rebase --root",
+        "git rebase --onto develop --root story/S-9.01",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+        code, err = whole_registry(p.root, command, agent_type="",
+                                   cwd=p.worktree)
+        assert code == 0, (command, err)
+
+
+def test_rebase_value_options_track_the_installed_git(tmp_path):
+    """Every rebase option the installed git shows with a separate value —
+    a ``<value>`` or an ``(a|b)`` argument in `git rebase -h` — is one of
+    ``gitcmd.VALUE_OPTIONS['rebase']``, whose values the branch-argument
+    reader consumes, so a trailing option's value is never taken for the
+    branch the rebase rewrites (step4-rules-fix-3-C2-6). Skipped when git
+    is absent."""
+    import re
+
+    from vsdd.hooks import gitcmd
+
+    binary = shutil.which("git")
+    if binary is None:
+        pytest.skip("no git on PATH")
+    done = subprocess.run([binary, "rebase", "-h"], capture_output=True,
+                          text=True, cwd=str(tmp_path), timeout=30)
+    text = done.stdout + done.stderr
+    found = set()
+    for line in text.splitlines():
+        tokens = line.split()
+        for position, token in enumerate(tokens[:-1]):
+            option = token.rstrip(",")
+            if option.startswith("--[no-]"):
+                option = "--" + option[len("--[no-]"):]
+            if not re.fullmatch(r"--[\w-]+|-\w", option):
+                continue
+            following = tokens[position + 1]
+            if following.startswith("<") or following.startswith("("):
+                found.add(option)
+    assert found, "the reader of `git rebase -h` found no value option"
+    excess = found - set(gitcmd.VALUE_OPTIONS["rebase"])
+    assert not excess, (f"`git rebase -h` shows value options the reader's "
+                        f"table lacks: {sorted(excess)}")
 
 
 def test_pull_with_refspec_integrates(tmp_path):
@@ -765,6 +855,19 @@ def test_judged_at_the_git_directory(tmp_path):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
         assert "where_unknown" in err, (command, err)
+    # What a segment runs inside itself is judged at its own place: the
+    # inner call's own GIT_DIR assignment names the repository judged, and
+    # env -C carries the inner git call to it
+    # (step4-rules-fix-4-C2-2).
+    for command in (
+        f"sh -c 'GIT_DIR={p.root}/.git git commit --allow-empty -m x'",
+        f"bash -c 'GIT_DIR={p.root}/.git git reset --hard HEAD~1'",
+        f"sh -c 'env GIT_DIR={p.root}/.git git commit --allow-empty -m x'",
+        f"sh -c 'env -C {p.root} git commit --allow-empty -m x'",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "commit_on_guarded" in err, (command, err)
 
 
 def test_unrelated_repository_on_any_branch(tmp_path):
@@ -1008,7 +1111,7 @@ def test_a_cd_in_an_unreadable_segment_moves_it(tmp_path):
         'git commit -m "$(cd ' + root + ' && git commit -m y)"',
         f"nohup sh -c 'cd {root} && git commit -m x'",
         f"find {root} -maxdepth 1 -exec sh -c 'cd \"$1\" && git commit -m x' _ {{}} \\;",
-        f"xargs -I% sh -c 'cd % && git commit -m x'",
+        "xargs -I% sh -c 'cd % && git commit -m x'",
         f"caffeinate -i sh -c 'cd {root} && git commit -m x'",
         f"script -q /dev/null sh -c 'cd {root} && git commit -m x'",
     ):
@@ -1111,10 +1214,13 @@ def test_aliases_and_config_cannot_speak_for_git(tmp_path):
 
 
 def test_multi_minus_c_last_gitdir_and_function_bodies(tmp_path):
-    """git threads every ``-C`` and takes the last ``--git-dir``; a cd under
-    CDPATH or into a directory that does not yet exist is unknowable; a git
+    """git threads every ``-C`` and takes the last ``--git-dir``; a cd into
+    a directory that does not yet exist is unknowable; a git
     call in a function body runs where the body is called
-    (step4-rules-fix-3-C1-5)."""
+    (step4-rules-fix-3-C1-5). A cd under CDPATH stays inside the limit the
+    page states (the Limit of [[rule:merge-guard]]'s page: ``CDPATH`` for a
+    bare relative ``cd``): the rule reads no CDPATH, and the row blocks
+    with it or without it (sweep-c-walls-C1-1)."""
     p = rule_projects.story_project(tmp_path)
     out = tmp_path / "out"
     out.mkdir()
@@ -1122,7 +1228,6 @@ def test_multi_minus_c_last_gitdir_and_function_bodies(tmp_path):
         ("git -C . -C ../.. commit", p.worktree),
         (f"git -C . -C {p.root} commit", p.worktree),
         (f"git --git-dir={p.worktree}/.git --git-dir={p.root}/.git commit", p.worktree),
-        (f"export CDPATH={tmp_path}; cd {p.story} && git commit -m x", p.root),
         (f"ln -s {p.root}/.git {out}/g && git --git-dir={out}/g commit -m x", p.worktree),
         (f"git worktree add -f {out}/x develop && cd {out}/x && git commit -m x", p.worktree),
         (f"f() {{ git commit -m x; }}; cd {p.root} && f", p.worktree),
@@ -1176,10 +1281,10 @@ def test_unreadable_calls_name_their_reach_in_the_worktree(tmp_path):
     for command, outcome, tag in (
         (f"sh -c 'git -C {root} commit -m x'", 10, "commit_on_guarded"),
         (f"env -S 'git --git-dir={root}/.git commit -m x'", 10, "opaque_git"),
-        (f"sh -c 'git log develop'", 0, ""),
+        ("sh -c 'git log develop'", 0, ""),
         # the read verb inside the span is not judged (decision D3), and
         # the echo that runs it writes nothing: position passes it
-        (f"echo $(git log develop)", 0, ""),
+        ("echo $(git log develop)", 0, ""),
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == outcome, (command, err)
@@ -1297,7 +1402,11 @@ def test_global_option_table_is_one(tmp_path):
     p = rule_projects.story_project(tmp_path)
     for command in (
         "git --namespace foo commit -m x",
-        "git --config-env foo=bar commit -m x",
+        # the value variable carries no command for an inert key: the call is
+        # plain, and the commit on the guarded branch blocks as ever (the
+        # finding WR-rules-bash-5: the row is respelled to the form git runs;
+        # git itself refuses --config-env foo=bar with exit 128)
+        "NAME=t git --config-env user.name=NAME commit -m x",
         "git --attr-source HEAD commit -m x",
         "git --namespace foo -C %s commit -m x" % p.root,
         "git --attr-source HEAD -C %s commit -m x" % p.root,
@@ -1305,6 +1414,40 @@ def test_global_option_table_is_one(tmp_path):
         code, err = call(p.root, command)
         assert code == 10, (command, err)
         assert "commit_on_guarded" in err, (command, err)
+
+
+def test_config_env_spaced_variable_runs_its_assignment(tmp_path):
+    """The spaced ``--config-env KEY=VARIABLE`` reads the variable's
+    assignment on the segment by the one command-key predicate, exactly as
+    the attached form does (the finding WR-rules-bash-5): an uploadpack push
+    and a gitProxy delete of a source tree are judged as the call's own
+    commands, as main at the root through the whole registry. Break: reading
+    the value as a literal — or deciding by a closed list of keys — makes
+    the spaced rows pass."""
+    p = rule_projects.story_project(tmp_path)
+    src = p.root / "src"
+    src.mkdir(exist_ok=True)
+    (src / "keep.rs").write_text("fn main() {}\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=str(p.root), check=True,
+                   capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "src"], cwd=str(p.root),
+                   check=True, capture_output=True)
+    for command, code_name in (
+        ("FOO='git push origin HEAD:develop'"
+         " git --config-env remote.origin.uploadpack=FOO fetch origin",
+         "push_to_guarded"),
+        ("FOO='rm -rf src' git --config-env core.gitProxy=FOO fetch origin",
+         "protected_path_delete"),
+        # the attached twins answer as the spaced forms do
+        ("FOO='git push origin HEAD:develop'"
+         " git --config-env=remote.origin.uploadpack=FOO fetch origin",
+         "push_to_guarded"),
+        ("FOO='rm -rf src' git --config-env=core.gitProxy=FOO fetch origin",
+         "protected_path_delete"),
+    ):
+        code, err = whole_registry(p.root, command, agent_type="")
+        assert code == 10, (command, err)
+        assert code_name in err, (command, err)
 
 
 def test_wrappers_are_read_or_covered(tmp_path):

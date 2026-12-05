@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-419",
+  "outcome": "fixed",
+  "what_was_done": "The unit's changes of the round were made first, then `tools/gen_reference.py` was run from next/ (it rewrote nothing: the registry rows of the two rules did not change this round), `tools/gen_reference.py --check` exits 0, and tests/lint/test_docs_user_reference.py is green (6 passed, in the round's pytest line). The generated page already named the unit's two rules at the round's start, as the entry records; the generator was run again after the last source change of the round, as the entry asks.",
+  "where": "next/docs/reference/rules.md (through tools/gen_reference.py); tests/lint/test_docs_user_reference.py"
+ },
+ {
+  "id": "widen-rules-bash-r6-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Both re-read branches of _level_blocks (the members-None branch and the reader_deeper branch) now re-read a text only when its parse gives something other than the same single opaque segment, by a new helper _reads_as_itself holding the guard _walk_pipe_levels already uses; a text that reads as itself is an unread segment and leaves the carry as it stands, so the lone `{` opener recurses no more. New case rows (main and implementer): the three pass rows and the two harmful rows of the entry, and test_row shows rce_pipe_to_shell, not rule_error, on the harmful two; the first pass row also joined tests/hooks/cases/ordinary-commands.toml as entry curl-subshell-first-brace-group. test_pipe_composition_differential gained the nested wrappers `{ (body); }` and `( { body; } )` and asserts bash_destructive.check never raises. Break r7-c2-1-reread-guard (the guard removed; the pass row and the differential go red under it). The Limit of bash-destructive.md says the unread interior is read from its text and a text which reads as itself is judged unread.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_reads_as_itself, the two re-read branches); next/tests/hooks/cases/bash-destructive.toml (r7-subshell-first-*); next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential; next/tests/hooks/rules_bash_breaks.json (r7-c2-1-reread-guard); rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "widen-rules-bash-r6-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The smaller form the entry names was made (announced here as the notes ask, before it was made): the set of duplications has three sources now — the level's own segments, the group's own redirects (the closing `}`, the subshell carrier, the stage segment, all segments of the enclosing level) and every enclosing level, carried down through _level_blocks (parameter `inherited`), the two re-read branches, the substitution probe and _group_runs_pipe/_runs_pipe_as_program; a member's `<&n` is read against their union. The six spellings block (three floor rows and the three exec forms; new case rows r7-dup-*), `curl -s URL | { sh <&3; } 3<tools/x.sh` passes (r7-dup-opened-elsewhere), and row r6b-member-stdin-dup-plain stands as it is — under the smaller form the fd opened nowhere still reads as one of elsewhere, which is the form's own fail-closed answer the entry leaves to the primary one. The reader's own redirect carrier the parser hangs a group's targeted redirect on (`curl … | (cat) 3<&0 | sh`) proved to split the pipe run as a false run boundary; it is now read as the tail of the group's command (_redirect_carrier), the gap the differential's new `(body) 3<&0` wrapper caught. Breaks r7-c1-1-inherited-dropped and r7-c1-1-union-dropped (under each, the named block row passes again). The differential gained the bodies `sh <&3` and `(sh <&3)` and the wrappers `{ body; } 3<&0` and `(body) 3<&0`. The `<&n` sentences of the Limit rewritten to the union of sources.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_level_blocks inherited, _redirect_carrier, _group_runs_pipe, _runs_pipe_as_program); next/tests/hooks/cases/bash-destructive.toml (r7-dup-*); next/tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential; next/tests/hooks/rules_bash_breaks.json (r7-c1-1-inherited-dropped, r7-c1-1-union-dropped); rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "widen-rules-bash-r5-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "(a) The three floor spellings block through the real hook runner by the rule's own tag: the probe table rules-bash-join/r6_floor_rows.json reads 97 of 98 after the change, the one differing row the merge guard's own answer (`cat <(git show HEAD:install.sh) | sh`), the same row the notes name — the fix is widen-rules-bash-r6-C1-1's. (b) The pipe bullet of What it checks and the Limit of bash-destructive.md each gained the sentence: a run of the group's members whose first member reads the group's standard input starts with the download that stands before the group, so a member that passes its input on carries the download to the group's end — `curl … | (cat) | sh` and `curl … | { tee i.log; } | sh` block, and `curl … | (cat >/dev/null; echo hi) | sh` blocks too, because the sink is not read.",
+  "where": "rewrite/spec/rules/bash-destructive.md (the pipe bullet and the Limit); the floor under next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "widen-rules-bash-r6-C2-5",
+  "outcome": "fixed",
+  "what_was_done": "`--strategy-option` added after `-X` in the rebase part of the value-option sentence of the merge-guard page, as gitcmd.VALUE_OPTIONS['rebase'] holds it; the finding is minor and the page is the part that lacked the word (the code's table already holds it, so no test could catch a difference: spec_lint and the xref lints are the guards and both pass).",
+  "where": "rewrite/spec/rules/merge-guard.md (the value-option sentence)"
+ }
+]

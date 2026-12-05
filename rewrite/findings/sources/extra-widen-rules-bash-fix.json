@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-rules-bash-F1-1",
+    "origin": "widening rules-bash, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/hooks/test_paths_unlistable.py",
+    "problem": "Review finding WR-rules-bash-14, which belongs to the file's owner (H3, walls-read): implementer rows 7 and 18 run 'gh pr create' and expect exit 0, but the design's family grant refuses it for the implementer (family_not_granted, the bash-git rule), so the line is red. Measured in this worktree with the fixer's own run of the file. The file is not in this unit's paths.txt lines, so it is not edited here. The fix is the owner's: run rows 7 and 18 as main, or expect bash-git/family_not_granted for the implementer.",
+    "proposed_resolution": "In test_paths_unlistable.py::test_measurement_passes, keep rows 7 and 18 at exit 0 for the main session only, and expect exit 10 with the code bash-git/family_not_granted for the implementer (as test_rules_bash_rows::test_row[family-implementer-gh-pr-create] already pins).",
+    "packages": ["H3"],
+    "on_slice_path": true
+  }
+]

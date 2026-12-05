@@ -30,8 +30,9 @@ the uploads. The first block returns.
 
 In `Bash` the rule blocks what it can read: a listed program or an input redirect naming a secret
 file, a secret variable printed, a listing of the environment, a credential printed by `gh` or `git`
-and, for an agent, a secret in a web address and an upload. A subshell, a substitution, a variable
-holding the path, a script, an interpreter or a program outside the lists passes. Keep secrets out of
+and, for an agent, a secret in a web address and an upload. A variable holding the path, a script, an
+interpreter or a program outside the lists passes. What a segment runs inside itself is read where
+the parser reads it. Keep secrets out of
 the project tree and of the environment Claude Code starts in; `secret_globs` adds files.
 
 Blocked:
@@ -46,7 +47,8 @@ Blocked:
 - Shell reads of the same files by a listed read program (`cat`, `grep` and their fellows), by an
   input redirect of any program — read as at `/` when the segment's directory is unknown, where
   only the `name` rows can match, with a `$HOME/`-prefixed word read below the home — and shell
-  copies (`cp`, `mv`, `rsync`, `scp`, `install`, `ln` — the last word, the destination, is not read)
+  copies (`cp`, `mv`, `rsync`, `scp`, `install`, `ln` — the destination — the last word, or the
+  `-t`/`--target-directory` value of `cp`, `mv`, `ln` and `install` — is not read)
   and archives (`tar`, `zip`, `7z`, `gzip`, `bzip2`, `xz`, `zstd` — a word beginning `--exclude`, and
   the word after a bare `--exclude` or `-x`, are not reads). For `grep`, `egrep`, `fgrep`, `rg`,
   `awk`, `sed`, `jq` and `yq` the first word not beginning `-` is the pattern and is not read, unless
@@ -103,14 +105,34 @@ address, a download to a name that is a secret class is refused whatever stands 
 person running the command themselves, or a name that is no secret class. The limit, with the
 others the page has: a name
 that only an expansion builds — a shell variable, a quote, a glob of the shell that matches
-nothing yet, curl's own `{}` and `[]` in an upload name — wrapper programs, `git credential`
-behind a global option, and trees handed to copy and archive programs are not read by this rule;
-the last three are rules-bash's. Neither read are wget's `-e`/`--execute` rc commands
-(`wget -e 'post_file = .env'` passes; the dense `post_file=.env` is caught by the `=` split of the
-word as typed) and a config curl may read that names a file by itself — `-K`/`--config` with a
-file of `url = file:///...` lines, a `.curlrc` of `proto-default = file` — whose own text no word
-of the command shows; it stays item 10 of the open list for rules-bash
-(widen-rules-secrets-r4-C1-7).
+nothing yet, curl's own `{}` and `[]` in an upload name — and wrapper programs and `git credential`
+behind a global option are not read by this rule, and neither is a curl or wget configuration the
+command reaches in a way this page does not list — the rc under the `HOME`, `CURL_HOME`,
+`XDG_CONFIG_HOME` or `WGETRC` the session started with, or a file one configuration names inside
+another. The item 10 reading of the open list
+(widen-rules-secrets-r4-C1-7) is rules-bash's and is built: wget's `-e`/`--execute` value is read
+whatever its spacing (`post_file = .env` as the dense `post_file=.env`), a `-K`/`--config` file —
+apart, attached (`-Kcfg`) or spelled `--config=` — is read whole, every `key = value` line's value
+judged a candidate, a wget `-e`/`--execute` value the same way, and the rc file the command's own
+`HOME`, `CURL_HOME`, `XDG_CONFIG_HOME` or `WGETRC` assignment — or an `export` of one of them in
+an earlier segment — points at is read the same way —
+a configuration that exists and cannot be read fails closed (`env_file_config`). A directory a
+copy or archive program is handed is read whole in one listing — no depth limit, no symbolic
+link followed, up to 2,000 entries, the source operands alone (a copy's last operand and — for
+`cp`, `mv`, `ln` and `install`, which read `-t`/`--target-directory` as getopt reads a cluster —
+a one-dash word read letter by letter, a valued letter (`-S`, and install's `-m`, `-o`, `-g`)
+taking the rest of the word or else the next word and ending the cluster, only a `t` read as the
+option naming the destination, and the unique prefixes of `--target-directory` accepted as
+getopt_long accepts them; its `-t` or `--target-directory` value;
+`rsync` and `scp` have no target option — zip's first operand
+and tar's `-f` value are destinations; a valued letter the table leaves, install's BSD `-B`,
+`-D`, `-f`, `-M` and `-T`, is read as a flag of the cluster) — so
+`tar -czf x.tgz .`, `cp -r . /tmp/backup`, `zip -r x.zip .` and `rsync -a ./ host:dir` refuse when
+a secret file stands inside the tree; a tree past the 2,000-entry budget, or with a
+directory that cannot be listed, refuses with the command's own code and names which — it never
+passes unread. A web-configuration variable the command assigns or exports with an expansion
+(`HOME=$PWD`, `CURL_HOME="$(pwd)"`) fails closed the same way: where the rc stands is a question
+for run time.
 
 Web tools: every call is logged as `web.call` with its host, and a call is blocked when any string of
 its input, at any depth, holds the value of a secret-named environment variable of eight characters
@@ -145,6 +167,16 @@ evaluator and the demo recorder exercise the `POST` and `PUT` endpoints of the p
 started; without it, scenarios for an API product would all score as not run. The case table has an
 allowed loopback upload, a blocked upload to another host, and a blocked upload to a loopback port
 the run did not start; a `wget` upload's fix names `curl`, whose grammar the exception reads.
+
+## Limit
+
+The rule reads the command's words, the tree its one listing gives it, and the credential spellings
+its tables hold — no further. A recursive copy of a directory that holds a secret file is refused
+through the listing: the entries it names are what the walk judges, and nothing past the listing's
+classes or the 2,000-entry budget is read. `git credential fill` is
+refused by its spelling alone, the helper configuration unread: `git -c credential.helper=
+credential fill` with the emptied helper is refused with the rest, and the reading of the helper's
+value is D11's planned limit.
 
 ## Messages
 

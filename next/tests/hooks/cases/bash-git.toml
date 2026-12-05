@@ -1,0 +1,400 @@
+# The cases of the bash-git rule (plan wave-3 rules-bash 2): the fenced
+# runner's cases, the row tables the unit's own test runs (Tr::row), and the
+# old hook's test names that the rule takes over ([[dropped]]).
+#
+# [[case]]  the fenced runner's table: test_rule_tables.py runs each case in
+#           process and, where launcher = true, through py/launch.sh.
+# [[row]]   the rows of the plan's 1.4, run by Tr::row through run_hook with
+#           entries= the two rules, in the Tr.bash_project fixture.
+# [[dropped]] an old test name the harvest does not carry, with its reason.
+
+# --- fenced runner -------------------------------------------------------------
+
+[[case]]
+name = "selftest-force-blocks"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git push --force origin t" }
+project = "develop-checkout"
+launcher = true
+[case.expect]
+rule = "bash-git"
+code = "git_push_force"
+outcome = "block"
+
+[[case]]
+name = "selftest-no-verify-blocks"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git commit --no-verify -m x" }
+project = "develop-checkout"
+launcher = true
+[case.expect]
+rule = "bash-git"
+code = "git_no_verify"
+outcome = "block"
+
+[[case]]
+name = "status-passes"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git status" }
+project = "develop-checkout"
+launcher = true
+[case.expect]
+rule = "bash-git"
+outcome = "allow"
+
+[[case]]
+name = "stash-list-passes"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git stash list" }
+project = "develop-checkout"
+launcher = true
+[case.expect]
+rule = "bash-git"
+outcome = "allow"
+
+# --- the rows of 1.4 -----------------------------------------------------------
+
+[[row]]
+id = "commit-chain"
+caller = "vsdd-factory:implementer"
+call = "git add a b && git commit -qm x && git log -1 --oneline"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "commit-rev-parse"
+caller = "vsdd-factory:implementer"
+call = "git rev-parse HEAD && git status --short"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "commit-c-status"
+caller = "vsdd-factory:implementer"
+call = "git -C '{worktree}' status && git -C '{worktree}' branch --show-current"
+expect = "pass"
+
+[[row]]
+id = "read-verbs"
+caller = "vsdd-factory:implementer"
+call = "git show --stat HEAD"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "read-gh-auth"
+caller = "vsdd-factory:implementer"
+call = "gh auth status"
+expect = "pass"
+
+[[row]]
+id = "main-log-line"
+caller = ""
+call = "git log --oneline -10 && git status --short && git branch -a"
+expect = "pass"
+
+[[row]]
+id = "main-branch"
+caller = ""
+call = "git checkout -b t"
+expect = "pass"
+
+[[row]]
+id = "family-implementer-add"
+caller = "vsdd-factory:implementer"
+call = "git add a"
+expect = "pass"
+
+[[row]]
+id = "family-implementer-push"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git push origin t"
+expect = "block"
+
+[[row]]
+id = "family-implementer-gh-pr-create"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "gh pr create --title t --body b"
+expect = "block"
+
+[[row]]
+id = "family-spike-merge"
+code = "family_not_granted"
+caller = "vsdd-factory:spike-runner"
+call = "git merge t"
+expect = "block"
+
+[[row]]
+id = "family-other-checkout"
+code = "family_not_granted"
+caller = "vsdd-factory:code-reviewer"
+call = "git checkout a"
+expect = "block"
+
+[[row]]
+id = "family-other-worktree"
+code = "family_not_granted"
+caller = "vsdd-factory:code-reviewer"
+call = "git worktree add x"
+expect = "block"
+
+[[row]]
+id = "other-logs"
+caller = "Explore"
+call = "git status --short && git log --oneline -5"
+expect = "pass"
+
+[[row]]
+id = "other-gh-pr-view"
+caller = "Explore"
+call = "gh pr view 12"
+expect = "pass"
+
+[[row]]
+id = "other-push"
+code = "family_not_granted"
+caller = "Explore"
+call = "git push"
+expect = "block"
+
+[[row]]
+id = "other-add"
+code = "family_not_granted"
+caller = "Explore"
+call = "git add a"
+expect = "block"
+
+[[row]]
+id = "other-send-pack"
+code = "family_not_granted"
+caller = "Explore"
+call = "git send-pack o"
+expect = "block"
+
+# the rows of 1.4's family line the second fix round found missing (the
+# finding WR-rules-bash-10): imp, adversary, spike-runner and Explore each
+# beside the families their wall rows hold
+[[row]]
+id = "family-implementer-checkout"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git checkout a"
+expect = "block"
+
+[[row]]
+id = "family-implementer-gh-api"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "gh api x"
+expect = "block"
+
+[[row]]
+id = "family-adversary-git-log"
+code = "family_not_granted"
+caller = "vsdd-factory:adversary"
+call = "git log"
+expect = "block"
+
+[[row]]
+id = "family-spike-runner-push"
+code = "family_not_granted"
+caller = "vsdd-factory:spike-runner"
+call = "git push"
+expect = "block"
+
+[[row]]
+id = "family-spike-runner-send-pack"
+code = "family_not_granted"
+caller = "vsdd-factory:spike-runner"
+call = "git send-pack o"
+expect = "block"
+
+[[row]]
+id = "other-merge"
+code = "family_not_granted"
+caller = "Explore"
+call = "git merge t"
+expect = "block"
+
+[[row]]
+id = "other-worktree-add"
+code = "family_not_granted"
+caller = "Explore"
+call = "git worktree add x"
+expect = "block"
+
+[[row]]
+id = "other-checkout"
+code = "family_not_granted"
+caller = "Explore"
+call = "git checkout a"
+expect = "block"
+
+[[row]]
+id = "main-force-with-lease"
+caller = ""
+call = "git push --force-with-lease origin t"
+expect = "pass"
+
+[[row]]
+id = "main-gh-pr-create"
+caller = ""
+call = "gh pr create --title t --body b"
+expect = "pass"
+
+[[row]]
+id = "inside-sh-c-push-force"
+code = "git_push_force"
+caller = "vsdd-factory:implementer"
+call = "sh -c 'git push --force'"
+expect = "block"
+
+# --- the spaced --config-env's variable (the finding WR-rules-bash-5) ----------
+
+# the command key's value is the variable's assignment on the segment: a
+# push value is judged as the call's own, and the implementer is granted no
+# family the push holds
+[[row]]
+id = "config-env-push-value"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "FOO='git push origin HEAD:develop' git --config-env core.fsmonitor=FOO status"
+expect = "block"
+
+[[row]]
+id = "config-env-rm-value"
+code = "protected_path_delete"
+caller = "vsdd-factory:implementer"
+call = "FOO='rm -rf src' git --config-env core.fsmonitor=FOO status"
+expect = "block"
+
+# a variable the segment does not assign is unreadable: the family is
+# git-other, judged at the position test — no family granted an agent
+[[row]]
+id = "config-env-export-unassigned"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "export FOO='rm -rf src'; git --config-env core.fsmonitor=FOO status"
+expect = "block"
+
+[[row]]
+id = "config-env-export-unassigned-main"
+caller = ""
+call = "export FOO='rm -rf src'; git --config-env core.fsmonitor=FOO status"
+expect = "pass"
+
+# --- the operand-scoped forms of git config (the finding widen-rules-bash-r3-C1-2) ---
+# a display option decides nothing: the writes with two operands stay writes,
+# the reads with a --get* action stay reads
+[[row]]
+id = "config-show-scope-write"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git config --show-scope core.hooksPath /tmp/hk3"
+worktree = true
+expect = "block"
+
+[[row]]
+id = "config-show-names-alias-write"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git config --show-names alias.st status"
+worktree = true
+expect = "block"
+
+[[row]]
+id = "config-show-scope-add-write"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git config --show-scope --add core.hooksPath /tmp/s5"
+worktree = true
+expect = "block"
+
+[[row]]
+id = "config-trailing-get-write"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git config core.hooksPath /tmp/hk6 --get"
+worktree = true
+expect = "block"
+
+[[row]]
+id = "config-trailing-show-origin-write"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git config core.hooksPath /tmp/hk2 --show-origin"
+worktree = true
+expect = "block"
+
+[[row]]
+id = "config-alias-trailing-get-write"
+code = "family_not_granted"
+caller = "vsdd-factory:implementer"
+call = "git config alias.ci commit --get"
+worktree = true
+expect = "block"
+
+[[row]]
+id = "config-get-color-two-operands"
+caller = "vsdd-factory:implementer"
+call = "git config --get-color color.diff.new green"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "config-get-colorbool-two-operands"
+caller = "vsdd-factory:implementer"
+call = "git config --get-colorbool color.ui true"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "config-get-regexp-two-operands"
+caller = "vsdd-factory:implementer"
+call = "git config --get-regexp remote origin"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "config-get-two-operands"
+caller = "vsdd-factory:implementer"
+call = "git config --get remote.origin.fetch heads"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "config-get-urlmatch-two-operands"
+caller = "vsdd-factory:implementer"
+call = "git config --get-urlmatch http.sslverify https://github.com"
+worktree = true
+expect = "pass"
+
+[[row]]
+id = "config-get-urlmatch-main"
+caller = ""
+call = "git config --get-urlmatch http.sslverify https://github.com"
+expect = "pass"
+
+[[row]]
+id = "config-get-fetch-main"
+caller = ""
+call = "git config --get remote.origin.fetch heads"
+expect = "pass"
+
+[[row]]
+id = "config-get-all-editor-main"
+caller = ""
+call = "git config --get-all core.editor vim"
+expect = "pass"
+
+# --- the harvest: the old hook's names, dropped with their reasons -------------
+
+[[dropped]]
+old = "push to protected branch main is blocked"
+reason = "a push to a guarded branch is [[rule:merge-guard]]'s, which blocks it already; the old hook's own check is not carried a second time"
+
+[[dropped]]
+old = "the named index files"
+reason = "the old hook's guard on GIT_INDEX_FILE names no path the new tests write; the index is read where git reads it"

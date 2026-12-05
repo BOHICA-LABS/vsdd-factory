@@ -149,6 +149,11 @@ def _deny_list(ctx, row):
     return names
 
 
+#: The public name the other rules read the joined list by (the finding
+#: WR-rules-bash-19: no underscore name crosses a module's edge).
+deny_list = _deny_list
+
+
 class _JoinedDeny:
     """The row as :func:`reads.denies_product` and :func:`reads.denies_state`
     read it, the joined list of :func:`_deny_list` in place of the row's own

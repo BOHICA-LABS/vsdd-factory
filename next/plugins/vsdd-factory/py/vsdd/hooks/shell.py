@@ -34,12 +34,12 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 __all__ = ["Redirect", "Segment", "Command", "parse", "GIT_GLOBAL_VALUE_OPTIONS",
            "GIT_FREE_TEXT_OPTIONS", "free_text_value_words", "HEREDOC_SHELL_READERS",
            "shell_command_string", "cut_heredocs", "INNER_DEPTH", "spans",
-           "without_spans", "data_heredoc_only"]
+           "without_spans", "data_heredoc_only", "walk"]
 
 # No "\r": a carriage return is an ordinary word character in sh, bash, dash
 # and zsh, so it cannot end a word or start a comment
@@ -77,13 +77,15 @@ _OPAQUE_PROGRAMS = ("eval", "xargs")
 #: (S4R-rules-C2-2).
 _WRAPPER_PROGRAMS = frozenset(
     {"command", "env", "exec", "nohup", "time", "nice",
-     "timeout", "stdbuf", "setsid", "ionice", "sudo", "builtin"}
+     "timeout", "stdbuf", "setsid", "ionice", "sudo", "builtin",
+     "caffeinate"}
 )
 
 #: The options of the wrappers that stand alone (S4R-rules-7). Another
 #: option-shaped word after a wrapper cannot be parsed here, and the segment
 #: counts opaque: the wrapped program is not guessed.
 _WRAPPER_FLAGS = {
+    "caffeinate": ("-i", "-d", "-s", "-u"),
     "env": ("-i", "--ignore-environment"),
     "nice": (),
     "command": ("-p",),
@@ -103,6 +105,7 @@ _WRAPPER_FLAGS = {
 #: (--chdir) paired wrongly, and env's ``-C``/``--chdir`` lose their value
 #: (S4R-rules-C2-2).
 _WRAPPER_VALUE_FLAGS = {
+    "caffeinate": ("-t", "-w"),
     "env": ("-u", "--unset", "-S", "--split-string", "-C", "--chdir"),
     "nice": ("-n", "--adjustment"),
     "timeout": ("-s", "--signal", "-k", "--kill-after"),
@@ -115,7 +118,7 @@ _WRAPPER_LONG_VALUE_PREFIXES = {
     "env": ("--unset=", "--split-string=", "--chdir="),
     "nice": ("--adjustment=",),
     "timeout": ("--signal=", "--kill-after="),
-    "stdbuf": (),
+    "stdbuf": ("--input=", "--output=", "--error="),
     "ionice": ("--class=", "--priority="),
     "sudo": ("--user=", "--group=", "--prompt=", "--close-from=", "--chdir=",
              "--chroot=", "--command-timeout=", "--preserve-env="),
@@ -699,19 +702,19 @@ def cut_heredocs(text: str) -> str:
     return cleaned
 
 
-def _line_openers(text: str, index: int) -> list[tuple[int, str, int]]:
+def _line_openers(text: str, index: int) -> list[tuple[int, str, int, bool]]:
     """The here-document openers of the line the one at ``index`` opens, in
-    order: ``(start, delimiter, after)`` each. Quotes on the line are read
-    as quoting, so a ``<<`` inside them is no opener. Empty when the opener
-    at ``index`` itself has no delimiter word: the line is then read as the
-    ordinary characters it is."""
-    delimiter, after = _heredoc_delimiter(text, index)
+    order: ``(start, delimiter, after, quoted)`` each. Quotes on the line are
+    read as quoting, so a ``<<`` inside them is no opener. Empty when the
+    opener at ``index`` itself has no delimiter word: the line is then read
+    as the ordinary characters it is."""
+    delimiter, after, quoted = _heredoc_delimiter(text, index)
     if delimiter is None:
         return []
     line_end = text.find("\n", index)
     if line_end < 0:
         line_end = len(text)
-    found: list[tuple[int, str, int]] = [(index, delimiter, after)]
+    found: list[tuple[int, str, int, bool]] = [(index, delimiter, after, quoted)]
     position = after
     while position < line_end:
         char = text[position]
@@ -730,9 +733,9 @@ def _line_openers(text: str, index: int) -> list[tuple[int, str, int]]:
                 continue
         if (char == "<" and text.startswith("<<", position)
                 and _heredoc_starts_op(text, position)):
-            more, past = _heredoc_delimiter(text, position)
+            more, past, quoted_more = _heredoc_delimiter(text, position)
             if more is not None:
-                found.append((position, more, past))
+                found.append((position, more, past, quoted_more))
             position = past if more is not None else position + 2
             continue
         position += 1
@@ -777,8 +780,8 @@ def _arithmetic_command_end(text: str, index: int) -> int | None:
     return None
 
 
-def _carry_bodies(text: str, openers: list[tuple[int, str, int]],
-                  pieces: list[str], bodies: list[tuple[str, str]]) -> int:
+def _carry_bodies(text: str, openers: list[tuple[int, str, int, bool]],
+                  pieces: list[str], bodies: list[tuple[str, str, bool]]) -> int:
     """Keep the openers' whole line in the cleaned text and cut each body
     after the line's newline, in opener order; the index past the last body
     comes back. A line with no newline (the text's last) carries no body."""
@@ -786,17 +789,21 @@ def _carry_bodies(text: str, openers: list[tuple[int, str, int]],
     line_end = text.find("\n", openers[-1][2])
     if line_end < 0:
         pieces.append(text[start:])
-        bodies.extend((delimiter, "") for _s, delimiter, _a in openers)
+        bodies.extend((delimiter, "", quoted)
+                      for _s, delimiter, _a, quoted in openers)
         return len(text)
     pieces.append(text[start : line_end + 1])
     cursor = line_end + 1
-    for order, (_start, delimiter, after) in enumerate(openers):
+    for order, (_start, delimiter, after, quoted) in enumerate(openers):
         # The first body is searched from the opener itself; each later one
         # from the line the body before it ended on.
         search_from = after if order == 0 else cursor - 1
         end = _heredoc_end(text, search_from, delimiter)
-        bodies.append((delimiter, text[cursor:end].rstrip("\n")))
-        cursor = end
+        bodies.append((delimiter, text[cursor:end].rstrip("\n"), quoted))
+        # the closing line itself is no body and no command of the cleaned
+        # text: the walk steps past it (WB-rules-order-2)
+        newline = text.find("\n", end)
+        cursor = len(text) if newline < 0 else newline + 1
     return cursor
 
 
@@ -824,8 +831,10 @@ def _heredoc_starts_op(text: str, index: int) -> bool:
     return before in " \t\n;&|(<>" or before.isdigit() or before == "&"
 
 
-def _heredoc_delimiter(text: str, index: int) -> tuple[str | None, int]:
-    """The delimiter word after the ``<<`` at ``index``; quotes stripped."""
+def _heredoc_delimiter(text: str, index: int) -> tuple[str | None, int, bool]:
+    """The delimiter word after the ``<<`` at ``index``; quotes stripped, and
+    whether the word was quoted (a quoted body is data, an unquoted body's
+    substitutions run — the finding WR-rules-bash-5)."""
     size = len(text)
     index += 2
     if index < size and text[index] == "-":
@@ -833,28 +842,31 @@ def _heredoc_delimiter(text: str, index: int) -> tuple[str | None, int]:
     while index < size and text[index] in " \t":
         index += 1
     if index >= size or text[index] == "\n":
-        return None, index
+        return None, index, False
     if text[index] in "'\"":
         quote = text[index]
         close = text.find(quote, index + 1)
         if close < 0:
-            return None, index
-        return text[index + 1 : close], close + 1
+            return None, index, False
+        return text[index + 1 : close], close + 1, True
     start = index
     while index < size and text[index] not in " \t\n;&|<>()":
         index += 1
-    return (text[start:index] or None), index
+    return (text[start:index] or None), index, False
 
 
 def _heredoc_end(text: str, after: int, delimiter: str) -> int:
     """The start of the line that closes the body: the first line equal to the
-    delimiter (leading tabs allowed, for ``<<-``), searched after the opener."""
+    delimiter (leading tabs allowed, for ``<<-``), searched after the opener.
+    The body ends where that line begins — the delimiter's own line is no
+    part of the body, and no phantom segment reads it (the finding
+    WB-rules-order-2)."""
     newline = text.find("\n", after)
     while newline != -1 and newline + 1 < len(text):
         line_end = text.find("\n", newline + 1)
         line_end = len(text) if line_end < 0 else line_end
         if text[newline + 1 : line_end].strip("\t") == delimiter:
-            return line_end + 1 if line_end < len(text) else len(text)
+            return newline + 1
         newline = line_end
     return len(text)
 
@@ -873,6 +885,22 @@ def parse(text: str, cwd: str, _depth: int = 0) -> Command:
             redirects=(), where=os.path.abspath(cwd) if cwd else "", opaque=True,
         )
         return Command(text=text, segments=(inert,), opaque=True)
+
+
+def walk(segments):
+    """Yield each segment, then :func:`walk` of its ``inner`` when that is a
+    tuple — what the segment runs inside itself, depth first, each inner
+    segment at its own place (plan wave-3 rules-bash 3.4). The one walk the
+    rules read a command's whole segment tree by: a rule that loops the
+    top-level segments alone sees only the command's surface. Never
+    raises."""
+    try:
+        for segment in tuple(segments):
+            yield segment
+            if segment.inner is not None:
+                yield from walk(segment.inner)
+    except Exception:
+        return
 
 
 def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
@@ -896,8 +924,23 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
                 groups.append((joiner, [], True))
                 joiner = ""
                 continue
-        if kind == "op" and value == ")":
-            depth = max(0, depth - 1)
+        if kind == "op" and value == ")" and depth == 0:
+            # A close of no subshell — a case arm's ``x)``. The tokens before
+            # it are a case header: they stay a segment of their own when
+            # they carry a substitution, whose command the walk reads (the
+            # finding WR-rules-bash-17), and are dropped, as the landing's
+            # shape keeps, when they are plain words.
+            if any(token[0] == "word" and token[1].subst for token in current):
+                if current:
+                    groups.append((joiner, current, False))
+                current = []
+                joiner = ""
+                continue
+            current = []
+            joiner = ""
+            continue
+        if kind == "op" and value == ")" and depth > 0:
+            depth -= 1
             if depth == 0:
                 # The subshell keeps its own tokens as its segment's text, so
                 # a rule reads what the subshell itself holds and never the
@@ -937,7 +980,7 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
             taken = _consume_bodies(group, pending)
             # A here-document a subshell's interior reads is shell text the
             # subshell runs: it rides the segment's text like the rest.
-            held = " ".join(body for _name, body in taken if body)
+            held = " ".join(body for _name, body, _quoted in taken if body)
             if held:
                 inner_text = f"{inner_text} {held}" if inner_text else held
             moves = any(
@@ -965,7 +1008,7 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
                 hop = None  # another pipeline element follows the cd
             elif joiner == "|":
                 hop = ""  # the pipeline's last element: the directory is unknown
-        segments.append(segment)
+        segments.append(_with_config_values(segment, _depth))
         if hop is not None:
             where_now = hop
         fed = " ".join(segment.args)
@@ -991,6 +1034,63 @@ def _inner_command(text: str, where: str, depth: int) -> tuple[Segment, ...] | N
     return command.segments
 
 
+def _with_config_values(segment: "Segment", depth: int) -> "Segment":
+    """The segment with each command-running configuration key's value
+    parsed into its ``inner`` (the finding WR-rules-bash-5): the value is
+    what git runs on the call's behalf, so every rule's walk judges it, the
+    destructive and secrets rules among them. A segment whose own interior
+    was not read keeps ``inner`` ``None`` — there the unread-span signal
+    must not be lost, and the values ride the readers that parse them
+    (``gitcmd.config_value_commands``, the family module's and
+    merge-guard's). Never raises."""
+    try:
+        if os.path.basename(segment.program or "") != "git":
+            return segment
+        if depth + 1 > INNER_DEPTH:
+            return segment
+        if segment.inner is None and (segment.opaque
+                                      or _spans_present(segment)):
+            return segment
+        values, _unreadable = _config_value_commands(segment)
+        if not values:
+            return segment
+        extras: list[Segment] = []
+        for text in values:
+            command = parse(text, segment.where, depth + 1)
+            extras.extend(command.segments)
+        if not extras:
+            return segment
+        if segment.inner is None:
+            return replace(segment, inner=tuple(extras))
+        return replace(segment, inner=(*segment.inner, *extras))
+    except Exception:
+        return segment
+
+
+def _spans_present(segment: "Segment") -> bool:
+    """Whether any word of the segment holds a ``$(...)`` or backtick span —
+    an ``inner`` of ``None`` may then mean ``unread``, and is kept."""
+    words = [segment.program, *(word for word in segment.args)]
+    if any(spans(word) for word in words if word):
+        return True
+    for _name, value in segment.assignments:
+        if spans(value):
+            return True
+    for redirect in segment.redirects:
+        if spans(redirect.target):
+            return True
+    return False
+
+
+def _config_value_commands(segment: "Segment") -> tuple[tuple[str, ...], bool]:
+    """The command values of a git segment, read through
+    :mod:`vsdd.hooks.gitcmd` (the one home) on first use — a lazy import, for
+    the module reads this one at its own import."""
+    from . import gitcmd
+
+    return gitcmd.config_value_commands(segment)
+
+
 def _data_heredoc_only(seg: Segment) -> bool:
     """Whether the segment's only opacity is a here-document whose reader is
     no shell: the body is data, and an unread interior is no blind spot
@@ -1006,10 +1106,11 @@ def _data_heredoc_only(seg: Segment) -> bool:
 data_heredoc_only = _data_heredoc_only
 
 
-def _consume_bodies(group: list[object], pending: list[tuple[str, str]]) -> list[tuple[str, str]]:
+def _consume_bodies(group: list[object],
+                    pending: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
     """Take the here-document bodies this segment's ``<<`` openers read, in
     order, so the later segments keep their own."""
-    taken: list[tuple[str, str]] = []
+    taken: list[tuple[str, str, bool]] = []
     for index, (kind, value) in enumerate(group):
         if kind == "op" and value in ("<<", "<<-"):
             following = group[index + 1] if index + 1 < len(group) else None
@@ -1020,13 +1121,14 @@ def _consume_bodies(group: list[object], pending: list[tuple[str, str]]) -> list
     return taken
 
 
-def _take_body(pending: list[tuple[str, str]], delimiter: str) -> tuple[str, str]:
+def _take_body(pending: list[tuple[str, str, bool]],
+               delimiter: str) -> tuple[str, str, bool]:
     """The recorded body whose opener read ``delimiter`` — the first still
     pending whose name matches, else the first at all."""
-    for position, (name, body) in enumerate(pending):
+    for position, (name, body, quoted) in enumerate(pending):
         if name == delimiter:
             return pending.pop(position)
-    return pending.pop(0) if pending else ("", "")
+    return pending.pop(0) if pending else ("", "", False)
 
 
 #: The POSIX reserved words a leading word may carry before the program; and
@@ -1060,7 +1162,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
     args: list[str] = []
     arg_words: list[_Word] = []
     redirects: list[Redirect] = []
-    bodies: list[tuple[str, str]] = []
+    bodies: list[tuple[str, str, bool]] = []
     opaque = False
     at_program = True
     header = False  # a for/case header: not a command, judged by no program
@@ -1151,7 +1253,9 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
         if hop is not None:
             where = hop
     opaque = opaque or header or _own_opacity(program, args)
-    held = " ".join(body for _name, body in bodies if body)
+    held = " ".join(body for _name, body, _quoted in bodies if body)
+    unquoted = " ".join(body for _name, body, quoted in bodies
+                        if body and not quoted)
     reader = os.path.basename(program) in HEREDOC_SHELL_READERS
     if not opaque and joiner == "|" and reader and _reads_stdin(args):
         # A shell that reads the pipe before it, with no -c and no script
@@ -1189,7 +1293,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             opaque=opaque,
             inner=_own_inner(program, args, assignments, redirects, held,
                              where, depth, joiner, header, body_group,
-                             wrapper_unread),
+                             wrapper_unread, unquoted),
         ),
         move,
         held,
@@ -1197,16 +1301,19 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
 
 
 def _own_inner(program, args, assignments, redirects, held, where, depth,
-               joiner, header, body_group, wrapper_unread):
+               joiner, header, body_group, wrapper_unread, unquoted_held=""):
     """What the segment runs inside itself (decision D2), or ``None``: the
     ``$(...)`` and backtick spans of its words, assignment values and
     redirect targets, and a shell interpreter's command string or
-    here-document body, each parsed at the segment's own ``where``. A
-    ``for`` or ``case`` header is no command, but the substitutions in its
-    words run as commands of the segment's own and are read
-    (WR-rules-order-7). The opacities the parse does not enter — ``eval``,
-    ``xargs``, a function body, ``<(…)``, a pipe-fed shell, an unparsed
-    wrapper option, the depth spent — leave it unread."""
+    here-document body, each parsed at the segment's own ``where``. An
+    unquoted here-document body's substitutions run whoever reads the body
+    — ``git commit -F - <<EOF`` among them — and are read as the segment's
+    own (the finding WR-rules-bash-5). A ``for`` or ``case`` header is no
+    command, but the substitutions in its words run as commands of the
+    segment's own and are read (WR-rules-order-7). The opacities the parse
+    does not enter — ``eval``, ``xargs``, a function body, ``<(…)``, a
+    pipe-fed shell, an unparsed wrapper option, the depth spent — leave it
+    unread."""
     if depth + 1 > INNER_DEPTH or wrapper_unread or body_group:
         return None
     if program in _OPAQUE_PROGRAMS or "<(" in program:
@@ -1215,6 +1322,11 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     if joiner == "|" and reader and _reads_stdin(args):
         return None  # a pipe-fed shell runs the text fed to it
     texts: list[str] = []
+    if program:
+        # a substitution in the program word itself — a case header's
+        # ``case $(...) in`` among them — runs as a command of the
+        # segment's own (the finding WR-rules-bash-17)
+        texts.extend(span for span in spans(program) if span.strip())
     for word in args:
         texts.extend(span for span in spans(word) if span.strip())
     for _name, value in assignments:
@@ -1226,6 +1338,8 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
         texts.append(string)
     elif reader and held:
         texts.append(held)
+    elif unquoted_held:
+        texts.extend(span for span in spans(unquoted_held) if span.strip())
     if not texts:
         return None
     collected: list[Segment] = []
@@ -1268,10 +1382,35 @@ def _wrapper_options(wrapper: str, tokens: list[object], index: int):
     count = len(tokens)
     pieces: list[str] = []
     chdir: tuple[str, str] | None = None
+
+    def hugged_value_flag(word: str) -> str | None:
+        """The short value option of ``wrapper`` whose value a word hugs, or
+        ``None``: the word begins with the option and is longer than it
+        (``-uNAME`` for env, ``-n5`` for nice, ``-oL`` for stdbuf, ``-s9``
+        for timeout, ``-c2`` for ionice, ``-uroot`` for sudo; the finding
+        ORCH-97). A bundle whose opening letter is no value option is read
+        letter by letter by the caller's cluster reading instead; a word
+        that opens with no letter of the tables leaves the rest unread."""
+        if not word.startswith("-") or word.startswith("--") or len(word) < 3:
+            return None
+        for flag in _WRAPPER_VALUE_FLAGS.get(wrapper, ()):
+            if len(flag) == 2 and word.startswith(flag):
+                return flag
+        return None
+
     while index < count:
         kind, value = tokens[index]
         if kind != "word":
-            return None, False, pieces, chdir  # a redirect or a parenthesis amid the options
+            if isinstance(value, str) and _is_redirect(value) and wrapper != "exec":
+                # A redirect ends every wrapper's own options but exec's: the
+                # passage past it is where the redirect stands, and the caller
+                # reads it as any other redirect of the segment (the finding
+                # WR-rules-bash-6: sh -c 'env > /tmp/e' is entered). `exec`
+                # with redirects and no program repoints the child's own
+                # descriptors, which the reader does not enter (the ruling of
+                # widen-agents-reviewers-r6-C1-1, kept).
+                return index, False, pieces, chdir
+            return None, False, pieces, chdir  # a parenthesis amid the options
         word = value.text  # type: ignore[attr-defined]
         if word == "--":  # end of the wrapper's options
             index += 1
@@ -1294,6 +1433,10 @@ def _wrapper_options(wrapper: str, tokens: list[object], index: int):
             # words (S4R-rules-7).
             pieces.extend(["-S", attached])
             return count, True, pieces, chdir
+        if word in _WRAPPER_FLAGS.get(wrapper, ()):
+            pieces.append(word)
+            index += 1
+            continue
         if any(word.startswith(prefix)
                for prefix in _WRAPPER_LONG_VALUE_PREFIXES.get(wrapper, ())):
             pieces.append(word)
@@ -1303,6 +1446,24 @@ def _wrapper_options(wrapper: str, tokens: list[object], index: int):
                 chdir = ("--chroot", word[len("--chroot="):])
             index += 1
             continue
+        bare = word.partition("=")[0]
+        if "=" not in word and any(
+                prefix.rstrip("=") == bare
+                for prefix in _WRAPPER_LONG_VALUE_PREFIXES.get(wrapper, ())):
+            # a long name takes its value from the next word, getopt's other
+            # spelling of it (--user root beside --user=root; the finding
+            # widen-rules-bash-r4-C1-2)
+            if index + 1 < count and tokens[index + 1][0] == "word":
+                taken = tokens[index + 1][1].text  # type: ignore[attr-defined]
+                pieces.extend([word, taken])
+                if bare in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()):
+                    chdir = (bare, taken)
+                elif wrapper in _WRAPPER_CHROOT_OPTIONS \
+                        and bare in ("-R", "--chroot"):
+                    chdir = ("", taken)  # no separate value rides with a chroot
+                index += 2  # the option and its separate value
+                continue
+            return None, False, pieces, chdir  # the value is missing
         if word in _WRAPPER_VALUE_FLAGS.get(wrapper, ()):
             if index + 1 < count and tokens[index + 1][0] == "word":
                 taken = tokens[index + 1][1].text  # type: ignore[attr-defined]
@@ -1314,11 +1475,58 @@ def _wrapper_options(wrapper: str, tokens: list[object], index: int):
                 index += 2  # the option and its separate value
                 continue
             return None, False, pieces, chdir  # the value is missing
-        if word in _WRAPPER_FLAGS.get(wrapper, ()):
+        hugged = hugged_value_flag(word)
+        if hugged is not None:
+            # a short value option with its value attached: the ordinary
+            # spelling of several wrappers and the only spelling of stdbuf's
+            # (the finding ORCH-97: -uNAME, -n5, -oL, -s9, -c2, -C/dir)
+            taken = word[len(hugged):]
+            pieces.extend([hugged, taken])
+            if hugged in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()):
+                chdir = (hugged, taken)
+            elif wrapper in _WRAPPER_CHROOT_OPTIONS and hugged in ("-R", "--chroot"):
+                chdir = ("", taken)
+            index += 1
+            continue
+        # getopt's cluster: a one-dash word is read letter by letter, a
+        # valued letter taking the rest of the word, or else the next word,
+        # and ending the cluster (the finding widen-rules-bash-r4-C1-2:
+        # sudo -Eu root); nice's obsolete -N spelling of its adjustment is
+        # its own (nice -10 rm -rf /)
+        letters = word[1:]
+        valued_short = None
+        unread = False
+        for position, letter in enumerate(letters):
+            if "-" + letter in _WRAPPER_FLAGS.get(wrapper, ()):
+                continue
+            if "-" + letter in _WRAPPER_VALUE_FLAGS.get(wrapper, ()):
+                valued_short = "-" + letter
+                rest = letters[position + 1:]
+                break
+            unread = True
+            break
+        if unread and not (wrapper == "nice" and letters.isdigit()):
+            return None, False, pieces, chdir  # a letter the tables lack
+        if valued_short is None:
             pieces.append(word)
             index += 1
             continue
-        return None, False, pieces, chdir  # an option that cannot be parsed
+        if not rest:
+            if index + 1 < count and tokens[index + 1][0] == "word":
+                rest = tokens[index + 1][1].text  # type: ignore[attr-defined]
+                pieces.extend([word, rest])
+                index += 2  # the cluster and its separate value
+            else:
+                return None, False, pieces, chdir  # the value is missing
+        else:
+            pieces.append(word)
+            index += 1
+        if valued_short in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()):
+            chdir = (valued_short, rest)
+        elif wrapper in _WRAPPER_CHROOT_OPTIONS \
+                and valued_short in ("-R", "--chroot"):
+            chdir = ("", rest)
+        continue
     for _ in range(_WRAPPER_LEADING_OPERANDS.get(wrapper, 0)):
         # timeout's duration precedes the program
         if index < count and tokens[index][0] == "word":
@@ -1403,7 +1611,7 @@ GIT_GLOBAL_VALUE_OPTIONS = ("-C", "-c", "--git-dir", "--work-tree", "--namespace
 #: the user supplies. A dollar sign or a backtick inside such a value is the
 #: value's own text, never a command the rule must chase (S4R-rules-C1-1);
 #: the rules that read a git call import this, so no second list drifts.
-GIT_FREE_TEXT_OPTIONS = ("-m", "--message", "-F", "--file")
+GIT_FREE_TEXT_OPTIONS = ("-m", "--message", "-F", "--file", "--trailer")
 
 
 def free_text_value_words(args) -> set[int]:

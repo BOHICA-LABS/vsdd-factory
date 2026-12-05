@@ -1,0 +1,149 @@
+[
+  {
+    "id": "WB-rules-bash-1",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/bash-destructive.md, rewrite/spec/rules/bash-git.md",
+    "problem": "The spec pages of both rules held no Limit section: the grammar the rules judge (a program called by its own name with literal words; an opaque segment passes) was stated in the plans and in RESOLUTIONS-rules.md but in no spec file, so a reader of the design alone could expect the rules to read what they do not.",
+    "proposed_resolution": "Applied on this build: each page gained a section Limit with RES's sentence; bash-git's adds the unread-message advice of wave-3/ORDER.md 9.2 and the note that the host tool's calls are read through the delivery host module.",
+    "packages": [
+      "H2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-bash-2",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/secrets.md",
+    "problem": "The page's limit sentence said a subshell and a substitution pass, which stopped holding once the rule's segment loop became the walk of the whole segment tree; the landed test test_t11_opaque_forms_pass_with_no_event pinned the old pass.",
+    "proposed_resolution": "Applied on this build: the sentence loses 'a subshell, a substitution' and gains 'What a segment runs inside itself is read where the parser reads it'; the two moved rows now expect env_file_read_shell.",
+    "packages": [
+      "H2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-bash-3",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/command-families.toml",
+    "problem": "The table's git-read sentence held no 'gh auth status' and its git-push sentence no 'git send-pack', while the built family module classifies both so (D3 and the plan's 3.1); the wall rows' grants and the built behaviour disagreed with the design table.",
+    "proposed_resolution": "Applied on this build: git-push gains git send-pack, git-read gains gh auth status, and the classifying module is named hooks/families.py.",
+    "packages": [
+      "H2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "RB-1",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/merge-guard.md",
+    "problem": "The page says merge-guard 'runs gh pr merge', naming the vendor's tool in the design (the finding D33-18's residue in H5's page). The rule as built reads the host module's table and the page sentence stays behind.",
+    "proposed_resolution": "For H5's next touch of the page: 'runs the host tool's merge command (host.MERGE_ARGV)'. Not applied here: the file is merge-guard's page and this unit's paths give it no line.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "RB-2",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "The extended git form of this unit approves the family's reads; the page's bullet of the git form needed the sentence that the host tool's read commands get no permit from the row's commands and meet the ordinary permission prompt. Applied on the trunk by the spec pass (W3SP-5, 2026-11-28); the build was measured against it (Ta::rows, Ta::no_permit).",
+    "proposed_resolution": "No further work; the entry records the spec text this unit's build answers.",
+    "packages": [
+      "H6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "RB-3",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py, next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "problem": "The open list of the plan's 5.4: calls outside the grammar that pass unread — git config core.hooksPath as a plain argument of another form; a spike commit cherry-picked by its id only; caffeinate git push --force (an unknown wrapper); xargs rm -rf. Each is the stated limit, not a defect: nothing else measures these actions.",
+    "proposed_resolution": "Declared with its test (Tr::unread, test_rules_bash_rows.py). A stricter answer changes the grammar only: an unread git call is git-other, an opaque segment blocks.",
+    "packages": [
+      "H2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "RB-4",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/decisions-later-2.md (platform item 93), next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "problem": "The project's settings remove the platform's own attribution trailer (item 93), but the model may still type a 'Generated with Claude Code' line of its own, which bash-git refuses under attribution = block: one refused commit per builder until the builders' methods carry the 'with no attribution line' sentence. K1 (setup's offer), T1 (the doctor's row) and A1 (a method names only git commands of its agent's families) each carry a part.",
+    "proposed_resolution": "For skills-control (K1), doctor (T1) and the agents units (A1): the offer, the doctor row and the method sentence named in RESOLUTIONS-rules.md's Findings. The rule's side is built (the block and its exact fix).",
+    "packages": [
+      "K1",
+      "T1",
+      "A1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "RB-5",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/",
+    "problem": "The commit sentence of the builder methods ('Git writes: ...') must hold 'with no attribution line' before the rules land under a story run, or each builder's first commit with the model's own trailer is refused once (9.2, condition 2).",
+    "proposed_resolution": "For agents-builders (A4) and agents-support (A5) at their cut: the sentence into the methods that commit. Recorded here so the handover is on the ledger.",
+    "packages": [
+      "A4",
+      "A5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "RB-6",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "The wall cell commands = [\"git-read\"] of the row other (D41, answer 9) lets an unlisted agent run git's read commands, and read-walls does not read 'git show <state branch>:<path>': a holdout file is printable that way by a caller whose row holds git-read, the main session included. The limit is the walls-read grammar's, stated in its own page ('what reaches the path another way passes'), and no test of this unit pins the pass.",
+    "proposed_resolution": "For H3 with the user: a stricter read-walls (a git call that names the state branch, or a <rev>:<path> under a denied class) is a change of H3's grammar and a new capability, not a change of this unit. The question stands as ORDER.md 9.7 words it.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-bash-4",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_auto_allow_rows.py::test_closed",
+    "problem": "The landed test pins the exact id set of the auto-allow case table; the sanctioned row 'git-show' (paths.txt: the rules-bash hunk of cases/auto-allow.toml) is not in the pinned set, so the test fails on the tree this unit builds. The file is outside this unit's paths.",
+    "proposed_resolution": "One line for the auto-allow owner: the pinned set gains 'git-show' (the row this unit adds, scope extended, expect allow).",
+    "packages": [
+      "H6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-bash-5",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (entry rules-order-25)",
+    "problem": "The corpus entry rules-order-25 ('git reset --hard $(git rev-parse HEAD~1)', implementer, story worktree) predates this unit's rule and is now blocked by bash-destructive/git_reset_hard as the design states it: the discard codes hold for the implementer in the worktree, and the spike exemption does not (the place is no spike). The entry's own caller is therefore refused, and test_ordinary_commands_run_unblocked fails on it.",
+    "proposed_resolution": "For rules-order (H5), the entry's owner: retire the entry, reword it to a command the corpus means to hold (the deleted-ref form, or a read), or declare the block with a [[corpus_block]] — the rules-bash side needs no change.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-bash-6",
+    "origin": "widening rules-bash, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_paths_unlistable.py::test_measurement_passes[vsdd-factory:implementer-7 and -18]",
+    "problem": "The landed measurement cases 7 and 18 run 'gh pr create' as the implementer; the wall row grants the implementer git-commit and git-read only, so the family rule now blocks the call with family_not_granted as the design's grants state it. The file is outside this unit's paths.",
+    "proposed_resolution": "For the file's owner (the walls-read package): run the two cases as a caller whose row grants gh-pr (main), or move the calls to the delivery side's tests. The rule's side is per design.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  }
+]

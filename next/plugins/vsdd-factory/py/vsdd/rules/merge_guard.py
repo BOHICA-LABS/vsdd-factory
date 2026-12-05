@@ -204,13 +204,21 @@ def _segment(ctx, seg, poisoned, heads):
             return None
         if program in HEREDOC_SHELL_READERS and shell_command_string(list(seg.args)):
             return None
-    if program == "gh":
-        if len(seg.args) >= 2 and seg.args[0] == "pr" and seg.args[1] == "merge":
+    if _is_host_program(seg, program):
+        # The host tool's calls stop here: only its merge is the rule's
+        # judgement (the finding D33-18; wave-3 ORDER.md 1.1).
+        if _is_host_merge_call(seg, program):
+            from ..delivery import host as _host
+
+            merge_argv = _host.MERGE_ARGV[0]
             if not seg.where:
-                return _block(ctx, "where_unknown", _unknown_where("gh pr merge"))
+                return _block(ctx, "where_unknown", _unknown_where(merge_argv))
             if _guarded(ctx, seg) is None:
                 return None  # a segment in no factory project is not judged
-            return _block(ctx, "direct_merge", "merges a pull request with gh")
+            return _block(
+                ctx, "direct_merge",
+                f"merges a pull request with {merge_argv[0]}",
+            )
         return None
     if not _git_bearing(seg, program):
         return None
@@ -251,14 +259,40 @@ def _segment(ctx, seg, poisoned, heads):
     return _plain(ctx, seg, heads)
 
 
+def _is_host_program(seg, program: str) -> bool:
+    """Whether the segment's program is the host tool's own: the first word
+    of the host module's merge row names it, so the rule spells the tool
+    nowhere (the finding D33-18)."""
+    from ..delivery import host as _host
+
+    return bool(_host.MERGE_ARGV) and program == _host.MERGE_ARGV[0][0]
+
+
+def _is_host_merge_call(seg, program: str) -> bool:
+    """Whether the segment is the host tool's merge command, by the table of
+    the host module: the row's first word names the program, the one matcher
+    answers the argv (the finding D33-18)."""
+    from ..delivery import host as _host
+    from ..hooks.families import argv_match as _argv_match
+
+    if not _host.MERGE_ARGV:
+        return False
+    if program != _host.MERGE_ARGV[0][0]:
+        return False
+    return _argv_match(_host.MERGE_ARGV, seg) is not None
+
+
+
 def _command_value_segments(seg):
     """The segments of the command-running configuration keys' and
     environment names' values, each parsed at the segment's own place (the
     finding WR-rules-order-C1-2, decision D2); the flag says a value that
-    cannot be read, which leaves the whole to the position judgement."""
-    commands = gitcmd.command_values(seg)
+    cannot be read — an unassigned ``--config-env`` variable, an
+    ``include.path`` file, a variable's value — which leaves the whole to
+    the position judgement (the finding WR-rules-bash-5)."""
+    commands, unreadable = gitcmd.config_value_commands(seg)
     if not commands:
-        return (), False
+        return (), unreadable
     collected = []
     for text in commands:
         parsed = shell.parse(text, seg.where)
@@ -266,7 +300,7 @@ def _command_value_segments(seg):
             if sub.opaque and sub.inner is None and not shell.data_heredoc_only(sub):
                 return (), True
         collected.extend(parsed.segments)
-    return tuple(collected), False
+    return tuple(collected), unreadable
 
 
 def _walk_inner(ctx, seg, poisoned, heads, extras=()):
@@ -614,9 +648,16 @@ def _git(ctx, verb, rest, placement, candidates, operands, values,
                           _on(verb, label, names))
         if verb == "rebase":
             # The last positional names the branch that gets rewritten; the
-            # first is only the upstream (S4R-rules-5).
-            branch_args = _rebase_branch_args(rest)
-            if len(branch_args) >= 2:
+            # first is only the upstream (S4R-rules-5) — unless --root is
+            # under way, whose only operand, when one stands, is the branch
+            # rewritten: `git rebase [--onto <newbase>] --root [<branch>]`
+            # (widen-rules-bash-r6-C1-2). The branch arguments are the
+            # reader's operands, every option's value consumed where it
+            # stands (step4-rules-fix-3-C2-6).
+            branch_args = _rebase_branch_args(operands)
+            judged = len(branch_args) >= 2 or (
+                "--root" in rest and branch_args)
+            if judged:
                 if _expanded(branch_args[-1]):
                     return _ambiguous(ctx, "rebase", names)
                 if any(_same_branch(branch_args[-1], name) for name in names):
@@ -875,29 +916,15 @@ def _thread_heads(heads, key, at, verb, rest, operands, values, before=frozenset
         heads[key] = (frozenset({None}), True, before)
 
 
-def _rebase_branch_args(rest):
-    """The positionals of a ``git rebase``, ``--onto``'s value aside: the last
-    names the branch that gets rewritten, the first the upstream
-    (S4R-rules-5)."""
-    found = []
-    skip = False
-    for arg in rest:
-        if skip:
-            skip = False
-            continue
-        if arg == "--onto":
-            skip = True  # the next word is the value, not a positional
-            continue
-        if arg.startswith("--onto="):
-            continue
-        if arg == "--":
-            break
-        if arg.startswith("-") and len(arg) > 1:
-            continue
-        if arg == "-":
-            continue
-        found.append(arg)
-    return found
+def _rebase_branch_args(operands):
+    """The positionals of a ``git rebase``, the reader's own operands: the
+    last names the branch that gets rewritten, the first the upstream
+    (S4R-rules-5). ``hooks/gitcmd.py`` consumed every option's value where
+    it stands — ``--onto``'s and each of
+    ``gitcmd.VALUE_OPTIONS['rebase']``'s — so a trailing option's value is
+    never taken for the branch the rebase rewrites
+    (step4-rules-fix-3-C2-6)."""
+    return list(operands)
 
 
 
@@ -1030,9 +1057,14 @@ def _not_plain(ctx, seg, heads):
     may expand to one)."""
     chunks = _segment_chunks(seg)
     if _is_gh_pr_merge(chunks):
+        # The command's words are the host module's table's (the finding
+        # D33-18: the rule spells the tool nowhere).
+        from ..delivery import host as _host
+
+        merge_words = " ".join(_host.MERGE_ARGV[0])
         return _block(
             ctx, "opaque_git",
-            "the command runs gh pr merge where the parse cannot see ("
+            "the command runs " + merge_words + " where the parse cannot see ("
             + _of(_guarded_known(ctx)) + ").",
         )
     placement = _placement(ctx, seg)
@@ -1200,9 +1232,16 @@ def _unplacable() -> str:
 
 
 def _is_gh_pr_merge(chunks):
-    for index, word in enumerate(chunks[:-2]):
-        if word == "gh" and chunks[index + 1] == "pr" and chunks[index + 2] == "merge":
-            return True
+    """Whether the scanned words hold the host tool's merge command, read by
+    the table of the host module (the finding D33-18: the rule names the
+    tool nowhere)."""
+    from ..delivery import host
+
+    for row in host.MERGE_ARGV:
+        size = len(row)
+        for index in range(max(0, len(chunks) - size + 1)):
+            if tuple(chunks[index:index + size]) == tuple(row):
+                return True
     return False
 
 
@@ -1296,6 +1335,18 @@ def _is_ref(value: str, names) -> bool:
     )
 
 
+def guarded_branch(project, name: str) -> bool:
+    """Whether the branch name is a guarded one in ``project`` — its
+    integration or release name, or a ``hotfix/<anything>`` branch
+    (decision D4) — by the rule's own names and name test (rules-order D4).
+    The one shared name of the judgement; the destructive rule reads it. A
+    project of ``None`` is judged by the defaults."""
+    names = _branch_names(project)
+    if names is None:
+        names = ("develop", "main")
+    return _is_ref(name, names)
+
+
 def _name(value: str) -> str:
     suffix = "refs/heads/"
     return value[len(suffix):] if value.startswith(suffix) else value
@@ -1312,10 +1363,12 @@ def _pushed(branch, names) -> str:
     return f"git push writes {branch}, a guarded branch ({_of(names)})."
 
 
-def _unknown_where(verb: str) -> str:
+def _unknown_where(merge_argv) -> str:
+    """The reason for a merge the parse cannot place: the command's words are
+    the host module's table's (the finding D33-18)."""
     return (
-        f"git {verb} runs in a directory the parse cannot resolve; the guarded "
-        "branches are not put at risk."
+        f"git {' '.join(merge_argv)} runs in a directory the parse cannot "
+        "resolve; the guarded branches are not put at risk."
     )
 
 

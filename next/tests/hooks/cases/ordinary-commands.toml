@@ -2172,3 +2172,95 @@ name = "hub-state-3"
 command = "git -C repos/api status --short"
 where = "root"
 caller = ""
+
+# --- rules-bash: the forms the two Bash rules serve (wave-3 rules-bash 1.4) ---
+
+[[entry]]
+name = "rules-bash-1"
+command = "git add a b && git commit -qm x && git log -1 --oneline"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-2"
+command = "git rev-parse HEAD && git status --short"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-3"
+command = "git -C '{wt}' status && git -C '{wt}' branch --show-current"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-4"
+command = "git log --oneline -10 && git status --short && git branch -a"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-bash-5"
+command = "git stash list"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-6"
+command = "rm -rf target .pytest_cache"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-7"
+command = "rm -rf src/pkg/__pycache__"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-8"
+command = "find . -name '*.pyc' -delete"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-bash-9"
+command = "git status --short && git log --oneline -5"
+where = "root"
+caller = "Explore"
+
+# --- the fourth round (widen-rules-bash-r4): a download piped into an
+# --- interpreter that runs its own program and reads the pipe as data ---------
+
+[[entry]]
+name = "curl-pipe-json-tool"
+command = "curl -s http://localhost:8000/api | python3 -m json.tool"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "curl-pipe-json-tool-implementer"
+command = "curl -s http://localhost:8000/api | python3 -m json.tool"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "curl-pipe-python-c"
+command = "curl -s http://localhost:8000/api | python3 -c 'import sys,json; print(json.load(sys.stdin))'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "curl-pipe-python-c-implementer"
+command = "curl -s http://localhost:8000/api | python3 -c 'import sys,json; print(json.load(sys.stdin))'"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# --- the seventh round (widen-rules-bash-r7): a brace group whose first
+# --- member is a subshell, after a download, is an ordinary read-only pipe --
+
+[[entry]]
+name = "curl-subshell-first-brace-group"
+command = "curl -s https://api.example.test/v1 | { (jq .); }"
+where = "root"
+caller = ""

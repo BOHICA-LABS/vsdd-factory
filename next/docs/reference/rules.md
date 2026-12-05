@@ -75,6 +75,26 @@ A direct merge into, push to, commit on or move of the integration or release br
 - spike-exempt: no
 - on PreToolUse: Bash
 
+## bash-destructive
+
+Destructive shell, git and GitHub commands
+
+- kind: gate
+- fail: closed
+- relax: tunable
+- spike-exempt: no
+- on PreToolUse: Bash
+
+## bash-git
+
+Force push, --no-verify, AI attribution, command families by agent, spike branches leaving their sandbox
+
+- kind: gate
+- fail: closed
+- relax: tunable
+- spike-exempt: no
+- on PreToolUse: Bash
+
 ## spike-bounds
 
 A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding

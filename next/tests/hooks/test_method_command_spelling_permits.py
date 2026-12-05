@@ -8,7 +8,9 @@ gets: for the plugin's implementer and test-writer in a story worktree of the
 sample project, at the scopes ``core`` and ``extended``, with the project's
 configured test command as ``vsdd config --json`` prints it, every form the
 sentences name gets the rule's permit and every form the real run of
-2026-12-03 saw refused gets none. Measured on 7adbeb59, 2026-12-04.
+2026-12-03 saw refused gets none, except the forms ``READS_BY_SCOPE``
+holds, which the rule reads at ``extended``. Measured on 7adbeb59,
+2026-12-04.
 """
 
 from __future__ import annotations
@@ -76,14 +78,26 @@ REFUSED_FORMS = (
     ("semi-grep", "cd '{wt}' && {tc} 2>&1 | tail -20; grep -c x build/junit.xml"),
     ("no-cd-elsewhere", "{tc}"),
     ("unittest", "cd '{wt}' && python -m unittest discover -s tests"),
-    ("cd-git-chain",
-     "cd '{wt}' && git add src/stats.py && git commit -m x && git rev-parse HEAD"),
-    # the verbs the git sentence leaves to the ordinary prompt (measured
-    # 2026-12-04, all four cells): the sentence names no permit for them
-    ("git-rev-parse-head", "git -C '{wt}' rev-parse HEAD"),
+    # the verbs the git sentence leaves to the ordinary prompt: the sentence
+    # names no permit for them, at every scope (git-rm, git-mv and
+    # git-restore stand here: the round fix-git-write-rows moves them later,
+    # from its own base)
     ("git-rm", "git -C '{wt}' rm src/stats.py"),
     ("git-mv", "git -C '{wt}' mv src/stats.py src/stats2.py"),
     ("git-restore", "git -C '{wt}' restore src/stats.py"),
+)
+
+#: The two git forms the rule does not read at every scope (ORCH-442): at
+#: ``extended`` the git reader holds `rev-parse` in its extended read table
+#: and reads a chain segment by segment, so each form gets the rule's
+#: permit; at ``core`` the verb the approval table does not hold leaves each
+#: form the ordinary prompt. Measured 2026-12-04 through the real hook, the
+#: four cells — the two forms, permitted at ``extended``, refused at
+#: ``core``.
+READS_BY_SCOPE = (
+    ("cd-git-chain",
+     "cd '{wt}' && git add src/stats.py && git commit -m x && git rev-parse HEAD"),
+    ("git-rev-parse-head", "git -C '{wt}' rev-parse HEAD"),
 )
 
 FILTER_LEAD = "one filter the approval rule reads ("
@@ -234,6 +248,26 @@ def test_every_refusal_of_the_real_run_stays_refused(world, scope, caller, label
     assert decision is None, (label, decision)
 
 
+@pytest.mark.parametrize("caller", CALLERS)
+@pytest.mark.parametrize("scope", SCOPES)
+@pytest.mark.parametrize("label, template", READS_BY_SCOPE)
+def test_the_rule_reads_these_forms_by_scope(world, scope, caller, label, template):
+    """The forms the rule reads by scope: at ``extended`` each is permitted —
+    the decision is an allow whose reason names the auto-allow rule, as the
+    permitted-forms tests above assert it — and at ``core`` each gets no
+    permit, the old refusal word for word. Both sides stay pinned: the test
+    fails when either scope's answer changes."""
+    _tmp, built = world
+    root, worktree, printed = built[scope]
+    command = template.replace("{wt}", str(worktree)).replace("{tc}", printed)
+    decision = _run(root, command, caller, root)
+    if scope == "extended":
+        assert decision is not None and decision[0] == "allow", (label, decision)
+        assert "auto-allow" in decision[1], decision
+    else:
+        assert decision is None, (label, decision)
+
+
 def test_the_git_chain_is_refused_from_another_directory_too(world):
     """The four-call git chain is refused wherever it is typed: from a
     directory that is neither root nor worktree, as from the root — the verb
@@ -280,8 +314,9 @@ def test_the_git_sentence_names_the_verbs_the_rule_reads():
     ``vsdd.rules.auto_allow.GIT``, read from the module and not spelled again
     here — the sentence cannot promise a verb the rule does not read, and it
     cannot miss one the rule grants. Measured 2026-12-04 through the real
-    hook (all four cells): each key permitted, and `rev-parse HEAD`, `rm`,
-    `mv`, `restore` and `show` getting none."""
+    hook: each key permitted at both scopes; `rm`, `mv` and `restore`
+    getting none at both scopes; `rev-parse HEAD` and `show` getting none
+    at core and the rule's permit at extended (READS_BY_SCOPE, ORCH-442)."""
     at = GIT_SENTENCE.index(VERB_LEAD) + len(VERB_LEAD)
     span = GIT_SENTENCE[at:GIT_SENTENCE.index("(the head's id", at)]
     named = re.findall(r"`([^`]+)`", span)

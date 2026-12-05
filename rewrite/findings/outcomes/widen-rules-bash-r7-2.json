@@ -1,0 +1,20 @@
+[
+ {
+  "id": "widen-rules-bash-r6-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The one part of the entry's fix that was still open: the third pass row of the finding's ordinary pipes. Added [[row]] r7-subshell-first-wget (caller \"\") and r7-subshell-first-wget-impl (caller \"vsdd-factory:implementer\", worktree = true), call \"wget -qO- https://api.example.test/v1 | { (grep -c ok); } | cat\", expect \"pass\", to next/tests/hooks/cases/bash-destructive.toml, and added both test ids to the tests of the break r7-c2-1-reread-guard in next/tests/hooks/rules_bash_breaks.json. Both rows pass on the mark through the real runner (34 of 34 r7 rows); under the break the whole subshell-first set exits 10 with rule_error, so the break is held (68 of 68).",
+  "where": "next/tests/hooks/cases/bash-destructive.toml (rows r7-subshell-first-wget, r7-subshell-first-wget-impl), next/tests/hooks/rules_bash_breaks.json (break r7-c2-1-reread-guard), tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-subshell-first-wget] and -impl"
+ },
+ {
+  "id": "widen-rules-bash-r7-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Parts (1) to (4): added the five spellings as rows, main and implementer, expect block, code rce_pipe_to_shell — r7-inherit-reader-group ({ sh <&3; } < <(curl ...) 3<&0), r7-inherit-reader-subshell-first ({ (sh <&3); } < <(curl ...) 3<&0), r7-inherit-reader-deeper ((exec 4<&0; sh <&3) < <(curl ...) 3<&0), r7-inherit-pipe-subshell and r7-inherit-pipe-brace (the two piped forms of part (4)) — and one break for each of the six edits, each naming its rows: r7-c1-1-group-runs-inherited and r7-c1-1-reader-group-arg (part (1)), r7-c1-1-rpap-inherited and r7-c1-1-rpap-arg (part (2)), r7-c1-1-reader-deeper-inherited (part (3)), r7-c1-1-members-none-inherited (part (4)); every break verified to turn its own spelling to pass and nothing else. Parts (5) and (6): the finding's smaller form taken — the reader_deeper _reads_as_itself guard removed (the members-None guard one level down already stops the loop and the result was discarded) and the substitution probe's inherited=duplicated removed (that level starts with incoming False and its blocks were thrown away); both removals measured to change no verdict (ten spellings in process, then the whole battery). The two breaks whose old text spanned the edited lines were reseated to the new text: r6b-group-stdin-feed-ignored and r6b-unconditional-carry-restored, and r5-C2-1-reader-fed-carry beside them. test_pipe_composition_differential gained the wrappers { body; } < <(curl ...) 3<&0 and (body) < <(curl ...) 3<&0 with the bodies sh <&3, (sh <&3) and exec 4<&0; sh <&3 (240 compositions, 115 marker-ran, all asserted). Breaks table 68 of 68 held, no control failure.",
+  "where": "next/tests/hooks/cases/bash-destructive.toml (ten r7-inherit-* rows), next/tests/hooks/rules_bash_breaks.json (six r7-c1-1-* breaks; r6b-group-stdin-feed-ignored, r6b-unconditional-carry-restored, r5-C2-1-reader-fed-carry reseated), next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (the two removals), next/tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential"
+ },
+ {
+  "id": "widen-rules-bash-r7-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Wrote one sentence for each of the two cases into the Limit of rewrite/spec/rules/bash-destructive.md: a descriptor opened n< straight from a download's process substitution ({ sh <&3; } 3< <(curl ...)) is read as one from elsewhere, and a case inside a group is left unread (curl ... | { case x in *) sh;; esac; }), each with its passing spelling. Both spellings verified to pass on the mark before the sentence was written. spec_lint: 0 problems.",
+  "where": "rewrite/spec/rules/bash-destructive.md (Limit)"
+ }
+]

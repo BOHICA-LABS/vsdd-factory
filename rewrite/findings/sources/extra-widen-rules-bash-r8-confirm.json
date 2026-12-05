@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-rules-bash-r8-C1-1",
+    "origin": "widen-rules-bash-r8, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_method_command_spelling_permits.py",
+    "problem": "The fix did not cause this. It was already there at the join, written against the rule before rules-bash. The tie file still states, in two docstrings, the same measurement that ORCH-442 part (3) brought level in the REFUSED_FORMS comment, and the file's own new test now contradicts them. (1) The docstring of test_the_git_sentence_names_the_verbs_the_rule_reads says: 'Measured 2026-12-04 through the real hook (all four cells): each key permitted, and `rev-parse HEAD`, `rm`, `mv`, `restore` and `show` getting none.' Measured by the confirmer through the real launcher (sh plugins/vsdd-factory/py/launch.sh hook gate, the whole registry, a real git story worktree, the implementer): at extended, `git -C W rev-parse HEAD` and `git -C W show HEAD` each get ('allow', 'vsdd-factory hook: auto-allow (extended): git'); at core both get none; `rm` and `restore` get none at both scopes. (2) The module docstring says 'every form the real run of 2026-12-03 saw refused gets none'. cd-git-chain was one of the real run's refused forms, and it is now pinned as permitted at extended (READS_BY_SCOPE).",
+    "proposed_resolution": "Change only the docstrings in next/tests/hooks/test_method_command_spelling_permits.py; no assertion changes. (1) In test_the_git_sentence_names_the_verbs_the_rule_reads, write: each key permitted at both scopes; `rm`, `mv` and `restore` getting none at both scopes; `rev-parse HEAD` and `show` getting none at core and the rule's permit at extended (READS_BY_SCOPE, ORCH-442). (2) In the module docstring, write: every form the real run saw refused gets none, except the forms READS_BY_SCOPE holds, which the rule reads at extended. No break row is needed, because only docstrings change. If the orchestrating session closes this round, the round fix-git-write-rows takes it with the sentence's end it rewrites.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

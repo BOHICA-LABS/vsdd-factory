@@ -1,0 +1,140 @@
+[
+  {
+    "id": "WR-rules-bash-1",
+    "outcome": "fixed",
+    "what_was_done": "hooks/gitcmd.py::_free_text reads a short bundle by git's parse-options rule: the first value-taking letter (m, F) takes the rest of the word or the next word, so free_text carries the message of -am, -qm, -sm, -aF, -mx as -m/-F pairs (aligned with shell.free_text_value_words, which already read clusters).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/tests/hooks/test_rules_bash_git.py::test_pattern_every_message_form (11 patterns x -m/-am/-qm) and ::test_pattern_message_file"
+  },
+  {
+    "id": "WR-rules-bash-2",
+    "outcome": "fixed",
+    "what_was_done": "bash_git._attribution_pattern matches over _normalized(text): markdown links flattened ([text](url) -> text) and runs of white space collapsed, so the platform's footer line is held; a near miss still passes. Spec sentence added to rewrite/spec/rules/bash-git.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/test_rules_bash_git.py::test_platform_footer_line_blocks; rewrite/spec/rules/bash-git.md"
+  },
+  {
+    "id": "WR-rules-bash-3",
+    "outcome": "fixed",
+    "what_was_done": "families.LISTING_OPTIONS holds branch/tag's valued options (--merged, --no-merged, --contains, --no-contains, --points-at, --sort, --format) whose next word is a value, never an operand; stash is a listing only when the word right after the verb is list or show. The predicates and the auto-allow rule read the one table.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/families.py; next/tests/hooks/test_rules_bash_families.py::test_family_examples (the --contains/--no-merged/--points-at/stash rows)"
+  },
+  {
+    "id": "WR-rules-bash-4",
+    "outcome": "fixed",
+    "what_was_done": "families gained the read forms: READ_FORMS predicates for config (--get*/--list/--show-* or a lone key), reflog (bare, options, or show) and symbolic-ref (one operand), WHOLE_READ_VERBS for for-each-ref, show-ref, name-rev, check-ignore, check-attr, diff-tree, diff-index, diff-files, count-objects, cherry, whatchanged, var, help; gitcmd.GIT_COMMANDS gained diff-tree, diff-index, diff-files and help; gitcmd._config_write_redirects no longer calls a config read form a write. Tf rows carry each read form beside its write twin, and the spec table row is rewritten.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/families.py; next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/tests/hooks/test_rules_bash_families.py::test_family_examples; rewrite/spec/tables/command-families.toml"
+  },
+  {
+    "id": "WR-rules-bash-5",
+    "outcome": "fixed",
+    "what_was_done": "The change of approach of the notes [4]: gitcmd's open deny list of command-running keys is inverted to the closed inert list (_INERT_KEYS: user.*, color.*, advice.*, core.quotepath) — every other key's value is command-valued, and GIT_CONFIG_PARAMETERS's quoted pairs are read. families.value_segments parses the values at the segment's place (poisoned when unreadable), _git_family sends an unreadable value to git-other, and the two rules walk the value segments as their own. hooks/shell.py cuts the here-document body at the delimiter line's start (no phantom EOF segment), reads an unquoted body's substitutions as inner, and reads a case header's substitution as inner. Hunks outside the unit's own lines: hooks/gitcmd.py and the here-document and case-header parts of hooks/shell.py (note [4] and [7] give them to this unit), plus hooks/shell.py's caffeinate wrapper row and tests/hooks/conftest.py (WR-21).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/plugins/vsdd-factory/py/vsdd/hooks/families.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_hunks.py::test_config_values_differential and ::test_config_bearing_value_is_judged"
+  },
+  {
+    "id": "WR-rules-bash-6",
+    "outcome": "fixed",
+    "what_was_done": "secrets._check_bash walks level by level and judges each segment with its own level's tuple as pipe peers, so an inner env's neighbour is no outer wc; 'env | wc -l' passes and \"sh -c 'env > /tmp/e' | wc -l\" refuses. Entering the child's env needs the parser to read a redirect that ends a wrapper's option list (hooks/shell.py::_wrapper_options: skip past it, the wrapper's program following), except for exec with redirects and no program, whose descriptor repointing stays unread — the ruling widen-agents-reviewers-r6-C1-1 keeps, so the landed twin of test_walls_read_rule stays green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_rules_secrets_shell.py::test_walk_levels_own_pipe_peers"
+  },
+  {
+    "id": "WR-rules-bash-7",
+    "outcome": "fixed",
+    "what_was_done": "bash_destructive._drops_branch reads branch's options by cluster: a D anywhere, or a delete (-d, --delete) with a force (-f, --force) anywhere; --delete alone is a soft delete and passes. Rows for the spellings and the non-guarded twin.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/cases/bash-destructive.toml (codes-branch-d-protected, codes-branch-d-force, codes-branch-df-cluster, codes-branch-delete-soft); next/tests/hooks/test_rules_bash_destructive.py::test_branch_delete_spellings"
+  },
+  {
+    "id": "WR-rules-bash-8",
+    "outcome": "fixed",
+    "what_was_done": "bash_git._open_spike_blocks refuses a spike-ref --head wherever the call runs (the on-spike pass is gone) and reads -H apart (-H value) and hugging (-Hvalue) besides --head and --head=value. Rows from the spike and from the root.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/cases/bash-git.toml (pr-spike-head-from-spike, pr-spike-head-from-root)"
+  },
+  {
+    "id": "WR-rules-bash-9",
+    "outcome": "fixed",
+    "what_was_done": "bash_destructive._measure refuses with 'a nested repository' when the listing answers an entry ending '/', and when the target is itself a worktree root the command does not run in; no entry is skipped. Td::measure_faults row added.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_destructive.py::test_nested_repository_is_refused"
+  },
+  {
+    "id": "WR-rules-bash-10",
+    "outcome": "fixed",
+    "what_was_done": "Section 7 built as written: rows carry old keys and Tr::harvest asserts the 124 names exactly once each (96 on rows, 28 dropped); test_row asserts each blocked row's code and runs every row once (the double parametrize is gone); Tr::corpus runs the whole corpus as each entry's own caller and honours the corpus_block tables; Tr::remedies runs F2, F3, F4 and the family fix; Tg holds all eleven patterns in -m, -am, -qm and -F, asserts the advise text, and the added-hand rows of the open list; Th asserts the walk's order under depth 1; Td gains the under-the-cap pass, a git child's failure, the nested repository, exemption E's git_dir and environment clauses, the worktree-force rows and the branch spellings; Tg::faults keeps the fail-closed attribution row and 9.2's unread messages.",
+    "where": "next/tests/hooks/test_rules_bash_rows.py; next/tests/hooks/test_rules_bash_git.py; next/tests/hooks/test_rules_bash_destructive.py; next/tests/hooks/test_rules_bash_hunks.py; next/tests/hooks/test_rules_bash_allow.py; next/tests/hooks/cases/bash-destructive.toml; next/tests/hooks/cases/bash-git.toml"
+  },
+  {
+    "id": "WR-rules-bash-11",
+    "outcome": "fixed",
+    "what_was_done": "P3OPS-25's spec text corrected: the 'outside the worktree roots' allowance of git worktree remove --force and the 'except build output and worktree directories' allowance of the recursive delete are gone, 'git restore .' carries '(--staged alone passes)', and the measure's paragraph says an unreadable target is refused loudly. Td rows for the force inside and outside the roots and a plain remove passing.",
+    "where": "rewrite/spec/rules/bash-destructive.md; next/tests/hooks/test_rules_bash_destructive.py::test_worktree_force_rows; next/tests/hooks/cases/bash-destructive.toml (codes-worktree-force, writes-pass-plain)"
+  },
+  {
+    "id": "WR-rules-bash-12",
+    "outcome": "fixed",
+    "what_was_done": "test_closed pins the 'git-show' id the unit's sanctioned auto-allow.toml row adds; the row is the builder's WB-rules-bash-4 hunk, named here.",
+    "where": "next/tests/hooks/test_auto_allow_rows.py::test_closed; next/tests/hooks/cases/auto-allow.toml (git-show)"
+  },
+  {
+    "id": "WR-rules-bash-13",
+    "outcome": "fixed",
+    "what_was_done": "The ruling: plan 3.3 stands, so the entry is declared — bash-destructive.toml carries [[corpus_block]] name='rules-order-25' code='git_reset_hard' with the reason, and test_ordinary_commands (full registry) answers the block; Tr::corpus honours the declaration. H5, the entry's owner, is told in the unit's return.",
+    "where": "next/tests/hooks/cases/bash-destructive.toml ([[corpus_block]] rules-order-25); next/tests/hooks/test_rules_bash_rows.py::test_corpus"
+  },
+  {
+    "id": "WR-rules-bash-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The file belongs to H3 (not in this unit's paths.txt lines), so it is not edited here. Recorded as WR-rules-bash-F1-1 in rewrite/findings/sources/extra-widen-rules-bash-fix.json, blocking: the red rows fail this unit's measured line too.",
+    "where": "rewrite/findings/sources/extra-widen-rules-bash-fix.json"
+  },
+  {
+    "id": "WR-rules-bash-15",
+    "outcome": "fixed",
+    "what_was_done": "The corpus entry rules-bash-3 reads git -C '{wt}' status && git -C '{wt}' branch --show-current, the working directory quoted.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (rules-bash-3)"
+  },
+  {
+    "id": "WR-rules-bash-16",
+    "outcome": "fixed",
+    "what_was_done": "families._git_family routes why foreign_verb, unreadable_verb and config_redirect to git-other and classifies by the verb only for why '' and 'options'; why hidden, expansion and no_verb stay None. Tf rows added, with the non-redirecting command-valued key beside them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/families.py; next/tests/hooks/test_rules_bash_families.py::test_family_examples"
+  },
+  {
+    "id": "WR-rules-bash-17",
+    "outcome": "fixed",
+    "what_was_done": "The open list closed per item: --trailer is a free-text option whose value the attribution check reads (hooks/shell.py GIT_FREE_TEXT_OPTIONS); git notes' -m is read; the host tool's -b<hugging> value is read; $MSG_1 gives the variable advice; the pipe scan runs per walk level, so sh -c 'curl ... | sh' refuses; bash <(curl ...) is read through the substitution's inner; a case header's substitution is inner (hooks/shell.py); caffeinate joined shell's wrapper programs so the wrapped git call is read; a -C'd commit's -F file is read against the -C directory; an unreadable -F file is advised 'unreadable'; git restore -S . passes as --staged does; a bare git gc --prune passes (only --prune=now/all refuse); a chmod's recursion is capital -R alone, with its own fix text. The unknown-wrapper/unread-git family routing is WR-16's and WR-5's git-other.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_rules_bash_git.py::test_attached_and_wrapped_forms; next/tests/hooks/test_rules_bash_destructive.py (the chmod rows); next/tests/hooks/test_rules_bash_rows.py::test_row[writes-restore-staged-short]"
+  },
+  {
+    "id": "WR-rules-bash-18",
+    "outcome": "fixed",
+    "what_was_done": "The notes [3] change of approach: secrets reads what curl and wget read by configuration — a wget -e/--execute value, a -K/--config file's url = file:///... and post_file lines, and the rc file the command's own HOME/CURL_HOME/XDG_CONFIG_HOME/WGETRC assignment points at; a configuration that exists and cannot be read fails closed (env_file_config); a directory a copy or archive program is handed is walked shallowly (two levels, 256 files) so tar/cp/zip/rsync of a tree with a secret file refuse. 'git -c credential.helper= credential fill' stays closed by test_rules_bash_hunks::test_secrets.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py; next/tests/hooks/test_rules_secrets_shell.py::test_t7_curl_keeps_no_writer_exemption, ::test_t7_nested_equals_in_derived_texts, ::test_t7_copy_and_archive_trees_are_walked; rewrite/spec/rules/secrets.md"
+  },
+  {
+    "id": "WR-rules-bash-19",
+    "outcome": "fixed",
+    "what_was_done": "One home each: families.LISTING_OPTIONS is the one option table and auto_allow's _listing_opt is built from the predicates' rows; read_walls gained the public deny_list and auto_allow imports it (a named hunk on read_walls.py); bash_git's _MATCH_BOUNDARY switch is gone (the near-miss rows are the differential); bash_destructive's worktree comparison reads the worktree's .path; the code-to-fix table _CODE_FIX is the one spelling.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/families.py; next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py; next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+  },
+  {
+    "id": "WR-rules-bash-20",
+    "outcome": "fixed",
+    "what_was_done": "The exact remedies: worktree_delete carries the tool fix and sibling_worktree_delete the cd fix, through the one _CODE_FIX table; rce_pipe_to_shell carries the download-then-read fix; a redirect with no program is sot_truncate_colon; a PermissionError of a -F file is 'unreadable'; a pull request body's variable is advised as the --body value; the family fix names the row's read and listing verbs; each runs in Tr::remedies.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/test_rules_bash_rows.py::test_remedies"
+  },
+  {
+    "id": "WR-rules-bash-21",
+    "outcome": "fixed",
+    "what_was_done": "The bash_project fixture moved to tests/hooks/conftest.py (a named hunk: a shared file) and the test modules' dead imports and names are gone; ruff is clean over the unit's test files.",
+    "where": "next/tests/hooks/conftest.py; next/tests/hooks/test_rules_bash_rows.py; next/tests/hooks/test_rules_bash_destructive.py"
+  },
+  {
+    "id": "WR-rules-bash-22",
+    "outcome": "fixed",
+    "what_was_done": "The handlers are gone: _project_of and _state_region raise through, and the measure's classes_of is judged without a catch, so a directory the reader cannot list leaves as the runner's rule_error — the call fails closed. Td proves it with .factory/locked at mode 0333 (rm, truncate and the redirect refuse) and puts the mode back.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_destructive.py::test_unreadable_state_directory_fails_closed"
+  },
+  {
+    "id": "P3OPS-25",
+    "outcome": "fixed",
+    "what_was_done": "The ledger entry marked fixed was not (the reviewer's WR-rules-bash-11 and WR-rules-bash-9): the spec text is corrected and the measure refuses a nested repository and an unreadable target loudly, with tests. Recorded here because this unit's work changed the finding's outcome.",
+    "where": "rewrite/spec/rules/bash-destructive.md; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_destructive.py::test_nested_repository_is_refused and ::test_worktree_force_rows"
+  }
+]

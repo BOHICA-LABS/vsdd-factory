@@ -53,7 +53,9 @@ def test_shell_command_string_inner():
 def test_heredoc_fed_to_a_shell_is_inner():
     inner = inner_of("sh <<'EOF'\ngit push origin develop\nEOF")
     assert inner is not None
-    assert [s.program for s in inner] == ["git", "EOF"]
+    # the delimiter's line is no segment of the body: the body is cut at the
+    # delimiter line's start (the finding WR-rules-bash-5, WB-rules-order-2)
+    assert [s.program for s in inner] == ["git"]
 
 
 def test_data_heredoc_is_none():

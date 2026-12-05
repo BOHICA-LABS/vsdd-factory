@@ -1,0 +1,14 @@
+[
+  {
+    "id": "P3OPS-25",
+    "outcome": "fixed",
+    "what_was_done": "(1) A recursive deletion is refused only when the measure (one git ls-files child, plans 3.3 step 7) shows it would destroy a file of class source or tests that git does not ignore; build output goes whole. (2) The delete's own worktree is the one holding the segment's place; a recursive delete inside another worktree blocks as sibling_worktree_delete with the cd fix. (3) Only the tool removes a worktree directory: step 4 blocks a target at or above <root>/.worktrees or <root>/.claude/worktrees and a worktree's own directory, measured by hooks/paths.linked_worktree_of; git worktree remove --force blocks wherever it points. (4) A sibling case holds from the main checkout too. (5) The spec text of section 2 says it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; tests: next/tests/hooks/test_rules_bash_destructive.py (test_measure_examples, test_steps, test_from_main_checkout_claude_tree, test_pattern_passes_build_output), next/tests/hooks/cases/bash-destructive.toml"
+  },
+  {
+    "id": "D33-18",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the host module's seven rule tables (FAMILY_ARGV, DESTRUCTIVE_ARGV, PULL_TEXT_ARGV, PULL_TEXT_OPTIONS, PULL_TEXT_FILE_OPTIONS, PULL_OPEN_ARGV, PULL_HEAD_OPTIONS) and the rules' reading of the host tool through families.argv_match — merge-guard's six statements, bash-git and bash-destructive, with guarded_branch added; no file but the host module and the secrets rule spells the tool, and rules/secrets.py holds the quoted word at exactly one statement. Remainder for G7 (gate-sweep) and M2 (team-harness's rows): their calls of the host module; for close-out: the host-tool rows of rules/secrets.py (the gh credential rows), whose move behind the host module is a later build.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py, next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py, next/plugins/vsdd-factory/py/vsdd/hooks/families.py; tests: next/tests/hooks/test_rules_bash_hunks.py (test_merge_argv, test_tool_named_once), next/tests/unit/test_delivery_pr_host.py::test_tool_named_once"
+  }
+]

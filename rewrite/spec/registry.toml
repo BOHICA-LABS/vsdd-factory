@@ -185,6 +185,11 @@ summary = "Where each adopted decision is built, as links."
 group = "index"
 sources = ["BLUEPRINT.md#2.4"]
 
+[topic.merge-guard-limit]
+summary = "The limit of the merge-guard rule: the forms its reading follows, and what guarantees the merge in each delivery mode."
+group = "rules"
+sources = ["hooks.md#2.10", "hooks.md#2.11.4", "BLUEPRINT.md#5.4"]
+
 [topic.glossary]
 summary = "The terms the design uses, each defined once or linked to the thing that defines it."
 group = "index"

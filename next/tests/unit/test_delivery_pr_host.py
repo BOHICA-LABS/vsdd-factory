@@ -307,7 +307,7 @@ def test_tool_named_once():
     sec = PLUGIN_PY / "rules" / "secrets.py"
     offenders = []
     for path in PLUGIN_PY.rglob("*.py"):
-        if path.name == "host.py" or path.name == "merge_guard.py":
+        if path.name == "host.py":
             continue
         if path == sec:
             continue

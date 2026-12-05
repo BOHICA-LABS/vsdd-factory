@@ -1,0 +1,50 @@
+[
+  {
+    "id": "widen-rules-bash-r3-C2-6",
+    "outcome": "fixed",
+    "what_was_done": "The interpreter stage of rce_pipe_to_shell is judged by its grammar and not its name: _pipe_level_blocks asks _runs_pipe_as_program, which holds a shell stage to the old reading and sends an interpreter to _interpreter_reads_pipe — the stage blocks only when it names no program of its own (no -c/-m for python, no -e/-E alone or in a cluster for perl and ruby, no -e/-p/--eval/--print for node) and no script operand but '-'. The rows: the download piped into python3 -m json.tool, python3 -c, python3 parse.py, node -e, node --eval=, perl -ne and the same inside sh -c passes as main and as the implementer; curl|python3, curl|python3 -, curl|perl still block. Rows in cases/bash-destructive.toml (r4-interpreter-*, among them the boundary row r4-interpreter-perl-cluster-ne-bare: the bare cluster perl -ne names a program and passes, which the cluster-marker break of rules_bash_breaks.json holds), corpus entries curl-pipe-json-tool and curl-pipe-python-c as both callers, probe rows r3-C2-6: 102 of 102. Page amended (row and limit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; rows next/tests/hooks/cases/bash-destructive.toml; corpus next/tests/hooks/cases/ordinary-commands.toml; page rewrite/spec/rules/bash-destructive.md"
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "config_form applies the first-operand cutoff to the legacy form alone: after a subcommand word the options are read wherever they stand, a value option consumes its value, and the key is the first operand after the subcommand. git config set --comment user.name core.hooksPath /tmp/hkd now blocks opaque_git (key core.hooksPath) and git config set --file other.cfg user.name x passes (key user.name, another file); the six legacy rows of the third round stand. The _config_write_redirects docstring no longer lists --show-* among the read forms. merge-guard.md names the subcommand form beside the legacy one. Rows in test_rules_bash_hunks.py::test_config_subcommand_form_reads_options_where_they_stand; probe rows r3-C2-1 green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_form, _config_write_redirects); test next/tests/hooks/test_rules_bash_hunks.py; page rewrite/spec/rules/merge-guard.md"
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "_touches_no_worktree reads options only before the first '--': what follows it is a pathspec whatever it looks like. git rm -r -- src -n and git rm -r -- --cached src block git_rm_protected again, git rm -r --ignore-unmatch -- src -n blocks as the implementer in its worktree (new row r4-git-rm-pathspec-option), and the controls --cached apart and -n apart pass. Probe rows r3-C2-2 green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; row next/tests/hooks/cases/bash-destructive.toml"
+  },
+  {
+    "id": "WR-rules-bash-C1-7",
+    "outcome": "fixed",
+    "what_was_done": "_TARGET_OPTION_TABLE is a table of each program's valued options — cp, mv, ln: S and t with --suffix and --target-directory; install: S, t, m, o, g with --suffix, --target-directory, --mode, --owner, --group — read letter by letter: a valued letter takes the rest of the word or else the next word and ends the cluster, only a t read as the option names the destination, and the unique prefixes of --target-directory are accepted (getopt_long). Valued long options consume their value. The list from the manual pages on this machine and GNU's: cp GNU -S/--suffix, -t/--target-directory (BSD cp: -S is a flag, no -t); mv GNU -S, -t (BSD mv: none valued); ln GNU -S, -t (BSD ln: none valued); install GNU -S, -t, -m, -o, -g (BSD adds -B, -D, -f, -M, -T, which the page's limit names as the table's leftovers). cp -S.tmp -b templates dest, install -gstaff templates dest and cp --target dest templates pass with dest/.env present; cp -S.bak -rt out envsrc refuses env_file_copy. Rows in test_f2_tree_limits_and_destinations; the cluster sentence of secrets.md made true and extended. Break rows r4-C1-7-*.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py; test next/tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations; page rewrite/spec/rules/secrets.md"
+  },
+  {
+    "id": "ORCH-97",
+    "outcome": "fixed",
+    "what_was_done": "_wrapper_options reads an attached value for each short option of _WRAPPER_VALUE_FLAGS through the new _hugged_value_flag beside it (the word begins with the option and is longer than it: -uNAME, -n5, -oL, -s9, -c2, -uroot, -C/dir, -R/root), the chdir and chroot pairings carried over, a bundle it cannot tell apart staying opaque; no other line of hooks/shell.py changed. Each attached form answers as its spaced twin through the whole registry — the nine rows and the five controls, as main at the root and as the implementer in its worktree — in test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins (gate-guard person_only, bash-destructive catastrophic_root and rce_pipe_to_shell, merge-guard commit_on_guarded as main with the implementer at 0). merge-guard now reads nice -n5 git commit. Break rows r4-ORCH-97-*. The gate-guard.md open-list clause is the spec round's (the page is on no line of this unit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_wrapper_options, _hugged_value_flag; the two tables unchanged in content); test next/tests/hooks/test_rules_bash_hunks.py"
+  },
+  {
+    "id": "ORCH-157",
+    "outcome": "fixed",
+    "what_was_done": "Mechanism read and named: the parser hands a subshell's commands to the rule as the segment's inner, which _inner_command fills from the segment's text — but returns None when the inner parse holds an opaque segment with no inner of its own (a bare sh, a sh -c string), so (curl -s URL | sh) left inner=None and the pipe-level walk, which descends only through inner, saw nothing, while (rm -rf /) filled inner and blocked. Repair in the unit's own file: _walk_pipe_levels, the pipe walk's descent, parses the text of a segment the parser left unread (opaque, no program, no args, no redirects, no assignments) as one more level — at the top, inside sh -c through _string_feeds, and nested — and the brace group's judgment is unchanged. The three block rows (r4-subshell-pipe-blocks, -inside-sh-, -after-cd-) and the three pass controls hold. Page sentence added. Probe rows subshell green. Break row r4-ORCH-157-subshell-descent.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_walk_pipe_levels); rows next/tests/hooks/cases/bash-destructive.toml; page rewrite/spec/rules/bash-destructive.md"
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The first way, ruled: the inert segment a parser fault leaves — opaque, no program, the whole command its text — is judged by _text_feeds, which is reached from the descent of _walk_pipe_levels when the re-parse repeats the fault, and _text_feeds itself spreads a word's own text at '|' and the blanks, so the pipeline of a quoted command string the faulted parse held in one word is read. With shell._parse raised, sh -c 'curl -s URL | sh' still blocks rce_pipe_to_shell (test_parse_fault_still_blocks_the_command_string, with the ctx built and the rule's check run; the fault exercises _string_feeds's parse too). _text_feeds and _STRING_KEYWORDS are not deleted. Break row r4-C2-3-inert-text-fallback (judging the inert segment with the level run instead fails the test).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; test next/tests/hooks/test_rules_bash_destructive.py"
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "Ctx dropped from the line-18 import of test_rules_bash_destructive.py (RuleEntry kept): F401 at line 18 and F811 at lines 221 and 607 are gone, the two function-local imports of Ctx standing as the only ones. The default ruff set reports nothing for the file (checked with .venv/bin/ruff check --no-cache, and with --select F821,F822, over every Python file the round changed). No break row: the entry is a lint rider with no behaviour boundary to hold.",
+    "where": "next/tests/hooks/test_rules_bash_destructive.py"
+  }
+]

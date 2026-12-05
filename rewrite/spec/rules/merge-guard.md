@@ -50,7 +50,18 @@ options must each be one its own option table knows, spelled out in full: an abb
 --stdin`), or a value attached to a branch-resetting letter (`-Cmain`, `-Bmain`,
 `--force-create=main`) makes the call not plain. A `-c`, `--config-env` or `GIT_CONFIG_*` key that
 redirects what a verb means — `alias.*`, `push.*`, `remote.<name>.push` — and a `git config` write
-of such a key are not plain either. A plain segment is judged as below, at the place git would
+of such a key are not plain either. Every other key's value is a command git may run: the
+closed inert list (`user.*`, `color.*`, `advice.*`, `core.quotepath`) leaves the call plain,
+another key's value is read as a command of the call's own, and an unreadable one (an
+`include.path` file, an unassigned `--config-env` variable) goes to the position test.
+`git config`'s read forms (`--get*`, `--list`, `get`, `list`, a lone key; a `--show-*` display
+option is a read only beside a `--get*` or `--list` action, and in the legacy form — the key
+operand before its value — the options are read up to the
+first operand, after which the legacy form parses no option; in the subcommand form (`set`,
+`unset`, `get`, `list`, `rename-section`, `remove-section`, `edit`) git's own reading holds: the
+options are read wherever they stand, a value option takes its value, and the key is the first
+operand after the subcommand) are
+plain. A plain segment is judged as below, at the place git would
 act: the git directory when `--git-dir` or `GIT_DIR` names one — the last `--git-dir` given, the
 project found from it (symlinks resolved), the main checkout's root — else the
 segment's own directory, which every `-C` threads in order (the last standing) and a wrapper's
@@ -104,7 +115,7 @@ them in every project, by letter case too on macOS. In a hub every judged call i
 blocked (`config_invalid`). An option of a governed verb that takes a separate value (`push -o`,
 `--push-option`, `--repo`, `--receive-pack`, `--exec`; `checkout -b`, `-B`, `--orphan`,
 `--conflict`, `--pathspec-from-file`; `switch -c`, `--create`, `-C`, `--force-create`, `--orphan`,
-`--conflict`; `rebase --onto`, `-C`, `-x`, `--exec`, `-X`, `-s`, `--strategy`, `--whitespace`)
+`--conflict`; `rebase --onto`, `-C`, `-x`, `--exec`, `-X`, `--strategy-option`, `-s`, `--strategy`, `--whitespace`, `--empty`)
 consumes the next word. A segment in no
 factory project blocks when its text carries a reach into one: a `-C`, a `--git-dir` or
 `--work-tree`, a `GIT_DIR`/`GIT_WORK_TREE` spelling, a `cd`, or a far verb. So a builder's
@@ -134,7 +145,10 @@ A name that is not literal, a detached checkout (`--detach`, the `-d` of either 
 unknown,
 an unknown branch is judged as a guarded one and named so in the reason, and a two-argument `rebase` is
 judged by its own row above, which is what names the branch it rewrites
-(step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1). An export, a
+(step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1). With `--root` the rebase's only operand, when one
+stands, is the branch it rewrites — `git rebase [--onto <newbase>] --root [<branch>]` has no upstream
+before it — and it is judged as the two-argument form's second argument is
+(widen-rules-bash-r6-C1-2). An export, a
 declaration or a bare assignment of `GIT_DIR` or `GIT_WORK_TREE` before a program that is not that
 segment's own git call — and an opaque segment whose text names either — makes every later
 git-bearing segment `where_unknown`, which blocks. A `cd`, `pushd` or `popd` that is an element of a
@@ -189,28 +203,8 @@ The checks that make a merge legitimate are the tool's, in code: the list under 
 
 ## Limit
 
-The rule reads the text of a tool call. It cannot see git run by a script, make or an interpreter, and
-a git command can be written in more forms than its reading follows, so one it does not follow can
-pass. What is merged is guaranteed by delivery's own checks ([[command:story-deliver]]). What protects
-the two branches from such a move in each delivery mode, and that no guard at the ref is built for
-1.0, is decision D38 ([[doc:decisions-later]]).
-
-The rule guards against what an agent writes in ordinary work, on purpose or by mistake, and it is not
-widened to chase spellings. A form found to pass that would change a guarded branch gets a reading and
-a blocked case only when it is ordinary: git called by its own name with literal words, as a person
-would type the command, alone or joined to other commands; or any form that a run's own record shows
-an agent wrote. Every other form found stays inside this limit and gets neither. This limit
-covers only the forms the reading above does not follow. Where "What it checks" covers a form and the
-code does not do what it says, that is a defect: the code is fixed and the form gets a blocked case,
-whatever the form. Such are a form that
-needs something to change what its words mean (an alias, a configuration key or environment variable
-that redirects a verb or a place, an expansion, glob or brace in the program or in a branch name,
-`eval`, a function, `CDPATH` for a bare relative `cd`), a ref written as git resolves it but nobody
-types it (`heads/<name>`, a wildcard, a bare `:`), a `update-ref` or `symbolic-ref` reached through
-`HEAD`, a `checkout --track origin/<branch>`, a `bash -o <option> -c`, text piped to `bash -`, a
-symlinked place, and the program reached through an expansion, a glob or an alias. Package H5's
-builder makes that call for each form found,
-and its reviewer checks each call.
+The rule's limit of forms, and what guarantees the merge in each delivery mode, are a
+topic of their own: [[topic:merge-guard-limit]].
 
 ## Boundary with bash-git
 

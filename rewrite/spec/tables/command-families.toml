@@ -1,19 +1,28 @@
 # The git and GitHub command families and the callers each is allowed for. Machine copy of the family
 # table of hooks.md section 2.11.1. Sources: hooks.md#2.11.1, agents-skills.md#2.9.
 #
-# shell.py classifies each git or gh segment of a Bash command into exactly one family, and a wall row's
+# hooks/families.py classifies each git or gh segment of a Bash command into exactly one family, and a wall row's
 # commands list grants families (see [[table:walls]]). A row with no commands key, or commands = [], may
 # run none of them, which is how the holdout evaluator gets "no git". Its other restriction, no command
 # that names a source, test or specification path, is read-walls applied to Bash. A call of the plugin's
 # own tool is in no git family.
 #
 # The first six families are closed lists. git-other is whatever is left, so a command nobody thought
-# of is refused for every agent that is not granted it, not allowed.
+# of is refused for every agent that is not granted it, not allowed. A call a configuration key
+# redirects (an alias, a push refspec), a verb the reader cannot read, and a command-running key
+# whose value cannot be read are git-other, never classified by their verb.
 
 [families]
 git-commit = "git commit, git add, git rm, git mv, git restore"
-git-read = "git status, diff, log, show, rev-parse, rev-list, ls-files, ls-tree, cat-file, blame, grep, describe, merge-base, shortlog, and the listing forms of branch, tag, remote, stash and worktree (no name to create, move or delete); gh pr view, list, status, checks and diff; gh run view and list"
-git-push = "git push, git tag with a push"
+git-read = """
+git status, diff, log, show, rev-parse, rev-list, ls-files, ls-tree, cat-file, blame, grep, describe,
+merge-base, shortlog, for-each-ref, show-ref, name-rev, check-ignore, check-attr, diff-tree, diff-index,
+diff-files, count-objects, cherry, whatchanged, var, help, and the listing forms of branch, tag, remote,
+stash, worktree (no name to create, move or delete), and the read forms of config (--get*, --list/-l,
+--show-*, the get and list subcommands, or a lone key, with the value-taking options --file/-f, --blob,
+--type, --default and --comment consumed), reflog (bare or show) and symbolic-ref (one operand); gh pr view, list, status, checks and
+diff; gh run view and list; gh auth status"""
+git-push = "git push, git send-pack, git tag with a push"
 git-integrate = "git merge, git rebase, git cherry-pick"
 git-worktree = "git worktree add, remove, prune"
 gh-pr = "gh pr create, edit, merge"

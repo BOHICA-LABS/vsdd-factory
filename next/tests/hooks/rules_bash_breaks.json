@@ -1,0 +1,747 @@
+[
+ {
+  "id": "r4-C2-6-name-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            elif carry and _runs_pipe_as_program(program, segment):",
+  "new": "            elif carry and program in _SHELL_FEEDERS:",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-interpreter-json-tool]"
+  ],
+  "why": "judging an interpreter by its name alone blocks the download piped into python3 -m json.tool, whose program the stage runs itself"
+ },
+ {
+  "id": "r4-C2-6-stdin-dash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if word == \"-\":\n            # the pipe is the program; the words after it are its argv\n            return True",
+  "new": "        if word == \"-\":\n            # the pipe is the program; the words after it are its argv\n            return False",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-interpreter-dash-argv]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "reading '-' as continue takes --version and its kin for a script operand, and python3 - --version 1.7.1 passes where it must block"
+ },
+ {
+  "id": "r4-C2-1-subcommand-cutoff",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "            if seen_operand and not subcommand:",
+  "new": "            if seen_operand:",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_config_subcommand_form_reads_options_where_they_stand"
+  ],
+  "why": "applying the legacy first-operand cutoff to the subcommand form keeps the option's value as the key, and the core.hooksPath write passes"
+ },
+ {
+  "id": "r4-C2-1-value-consumption",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "            if \"=\" not in word and name in CONFIG_VALUE_OPTIONS \\",
+  "new": "            if False and \"=\" not in word and name in CONFIG_VALUE_OPTIONS \\",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_config_subcommand_form_reads_options_where_they_stand"
+  ],
+  "why": "a value option that consumes nothing makes the --file value the key, and the write of user.name to another file blocks"
+ },
+ {
+  "id": "r4-C2-2-read-past-dashdash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if word == \"--\":\n            break",
+  "new": "        if word == \"@@never@@\":\n            break",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-git-rm-pathspec-option]"
+  ],
+  "why": "reading options past the first -- takes the pathspec -n for the dry run, and the recursive removal of src passes"
+ },
+ {
+  "id": "r4-C1-7-cp-suffix-letter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "    \"cp\": (frozenset({\"S\", \"t\"}), frozenset({\"--suffix\", \"--target-directory\"})),",
+  "new": "    \"cp\": (frozenset({\"t\"}), frozenset({\"--suffix\", \"--target-directory\"})),",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "without -S among the valued letters, the t of the suffix value .tmp reads as the target, and cp -S.tmp -b src dest walks dest"
+ },
+ {
+  "id": "r4-C1-7-install-group-letter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "    \"install\": (frozenset({\"S\", \"t\", \"m\", \"o\", \"g\"}),",
+  "new": "    \"install\": (frozenset({\"S\", \"t\", \"m\", \"o\"}),",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "without -g among the valued letters, the t of the cluster -gstaff reads as the target, and install -gstaff src dest walks dest"
+ },
+ {
+  "id": "r4-C1-7-target-prefixes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "            matched = [entry for entry in longs\n                       if option_name == entry\n                       or (len(option_name) > 2\n                           and entry.startswith(option_name))]\n            if matched:\n                value = word[len(option_name) + 1:] if \"=\" in word else None",
+  "new": "            matched = [entry for entry in longs if option_name == entry]\n            if matched:\n                value = word[len(option_name) + 1:] if \"=\" in word else None",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "without the unique prefixes of --target-directory, cp --target dest templates/config.toml names no target, dest walks as a source, and the ordinary copy refuses"
+ },
+ {
+  "id": "r4-ORCH-97-spaced-flag",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    \"env\": (\"-u\", \"--unset\", \"-S\", \"--split-string\", \"-C\", \"--chdir\"),",
+  "new": "    \"env\": (\"--unset\", \"-S\", \"--split-string\", \"-C\", \"--chdir\"),",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "with -u gone from env's value flags, the spaced env -u VSDD_X names no wrapped program and the person-only decide passes"
+ },
+ {
+  "id": "r4-ORCH-157-subshell-descent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if segment.program or segment.args or segment.redirects \\\n                    or segment.assignments or not segment.opaque:\n                continue",
+  "new": "            if segment.program or segment.args or segment.redirects \\\n                    or segment.assignments or not segment.opaque:\n                continue\n            continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-subshell-pipe-blocks]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-subshell-inside-sh-blocks]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-subshell-after-cd-blocks]"
+  ],
+  "why": "a walk that never descends into the subshell the parser left unread sees no pipeline inside the parentheses, and the three subshell rows pass"
+ },
+ {
+  "id": "r4-C2-3-inert-text-fallback",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if _text_feeds(text):",
+  "new": "                if False:",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_parse_fault_still_blocks_the_command_string"
+  ],
+  "why": "the inert segment of a parser fault left to the level run, which passes it, lets the faulted command string pass unread"
+ },
+ {
+  "id": "r4-ORCH-97-chdir-pairing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if hugged in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()):\n                chdir = (hugged, taken)",
+  "new": "            if False:\n                chdir = (hugged, taken)",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without the chdir pairing of the hugged branch, env -C/ rm -rf usr runs where the reader cannot say, and the outside verdict goes"
+ },
+ {
+  "id": "r4-C1-2-substitution-descent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            for text in _substitution_texts(segment):",
+  "new": "            for text in ():",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-substitution-pipe]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-substitution-assignment]"
+  ],
+  "why": "without the descent into the substitution spans, a pipeline inside a command substitution passes unread"
+ },
+ {
+  "id": "r4-C1-2-stdbuf-long",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    \"stdbuf\": (\"--input=\", \"--output=\", \"--error=\"),",
+  "new": "    \"stdbuf\": (),",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-wrapper-long-value]",
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without stdbuf's long names, stdbuf --output=L rm -rf / counts unread and the destructive rm passes"
+ },
+ {
+  "id": "r4-C1-2-nice-N",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if unread and not (wrapper == \"nice\" and letters.isdigit()):",
+  "new": "        if unread:",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-wrapper-nice-adjustment]",
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without nice's obsolete -N form, nice -10 rm -rf / counts unread and the destructive rm passes"
+ },
+ {
+  "id": "r4-C1-2-cluster-valued-letter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if \"-\" + letter in _WRAPPER_VALUE_FLAGS.get(wrapper, ()):",
+  "new": "            if False:",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-wrapper-cluster-value]",
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without the valued letter of a cluster, sudo -Eu root rm -rf / counts unread and the destructive rm passes"
+ },
+ {
+  "id": "r4-C1-2-gh-attached-short",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    elif word.startswith(\"-\") and len(word) > 2:\n        bare = word[:2]\n        attached = True",
+  "new": "    elif word.startswith(\"-\") and len(word) > 2:\n        bare = word\n        attached = False",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-gh-attribution-attached]"
+  ],
+  "why": "without the attached short value, the -b spelling of the attribution body rides no option and the pull request opens unblocked"
+ },
+ {
+  "id": "r4-C1-7-last-word-drop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "    elif kind == \"env_file_copy\":\n        args, _destination = copy_operands(os.path.basename(seg.program), args)",
+  "new": "    elif kind == \"env_file_copy\":\n        if args:\n            args = args[:-1]  # D9: the last word is the destination",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "restoring the last-word drop sends the direct-file reader back to disagreeing with the tree walk about cp -t out envsrc/.env"
+ },
+ {
+  "id": "r4-C1-7-next-word-skip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "                if letter in shorts:\n                    rest = letters[position + 1:]\n                    if not rest and index < count:\n                        index += 1  # the value stands apart\n                    break",
+  "new": "                if letter in shorts:\n                    rest = letters[position + 1:]\n                    break",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "without the next-word skip, -S envsrc leaves envsrc an operand, the secret file of it is walked, and the ordinary copy refuses"
+ },
+ {
+  "id": "r4-C1-7-tree-reader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "        sources, _destination = copy_operands(name, args)",
+  "new": "        sources, _destination = list(seg.args), None",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "walking every operand of a -t copy puts the destination tree back into the walk, and the ordinary copy of templates refuses"
+ },
+ {
+  "id": "r5-C2-6-attached-as-required",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "              \"i\": \"attached\", \"x\": \"attached\", \"C\": \"attached\",",
+  "new": "              \"i\": \"required\", \"x\": \"attached\", \"C\": \"attached\",",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-perl-i-script]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-perl-i-dash-x]"
+  ],
+  "why": "an attached option read as required takes the next word for its value, and perl -i parse.pl blocks while perl -i - x passes"
+ },
+ {
+  "id": "r5-C2-6-required-as-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    \"python3\": ({\"W\": \"required\", \"X\": \"required\",\n                 \"B\": \"none\", \"u\": \"none\", \"E\": \"none\", \"I\": \"none\",",
+  "new": "    \"python3\": ({\"W\": \"required\", \"X\": \"none\",\n                 \"B\": \"none\", \"u\": \"none\", \"E\": \"none\", \"I\": \"none\",",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "a required option read as none consumes no value, and the download piped into python3 -X importtime passes where the interpreter reads its program from the pipe"
+ },
+ {
+  "id": "r5-C2-6-unknown-option-passing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            kind = longs.get(name)\n            if kind is None:\n                return True  # an option the table does not hold: fails closed",
+  "new": "            kind = longs.get(name)\n            if kind is None:\n                continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-node-unknown-option]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-python-unknown-option]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "an unknown option let through reads its follower for a script operand, and node --no-such-option x passes where the reader fails closed"
+ },
+ {
+  "id": "r5-C2-6-dashdash-dash-passing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            return args[index] == \"-\"",
+  "new": "            return False",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-python-dashdash-dash]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-node-dashdash-dash]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "reading the word after -- as a script whatever it is lets -- - pass, and the download piped into python3 -- - runs"
+ },
+ {
+  "id": "r5-C2-6-cluster-first-letter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        position = 0\n        length = len(read)\n        while position < length:",
+  "new": "        position = 0\n        length = min(len(read), 1)\n        while position < length:",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r4-interpreter-perl-cluster-ne-bare]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "a cluster read at its first letter alone does not see the program letter of -ne, and the download piped into the bare cluster perl -ne blocks"
+ },
+ {
+  "id": "r5-C2-1-long-name-chdir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                if bare in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()):\n                    chdir = (bare, taken)",
+  "new": "                if False:\n                    chdir = (bare, taken)",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without the long-name branch's chdir pairing, env --chdir / rm -rf usr and sudo --chdir / rm -rf usr as main go from 10 write-scopes/outside_project to 0"
+ },
+ {
+  "id": "r5-C2-1-cluster-chdir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if valued_short in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()):\n            chdir = (valued_short, rest)",
+  "new": "        if False:\n            chdir = (valued_short, rest)",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without the cluster branch's chdir pairing, env -iC / rm -rf usr and sudo -ED / rm -rf usr as main go from 10 write-scopes/outside_project to 0"
+ },
+ {
+  "id": "r5-C2-1-wrapper-flags-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if word in _WRAPPER_FLAGS.get(wrapper, ()):\n            pieces.append(word)\n            index += 1\n            continue",
+  "new": "        if False and word in _WRAPPER_FLAGS.get(wrapper, ()):\n            pieces.append(word)\n            index += 1\n            continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_hunks.py::test_wrappers_attached_values_answer_as_their_spaced_twins"
+  ],
+  "why": "without the early _WRAPPER_FLAGS check, sudo --preserve-env rm -rf /, env --ignore-environment rm -rf / and timeout --foreground 5 rm -rf / pass, and timeout --foreground 30 git status pins opaque"
+ },
+ {
+  "id": "r5-C2-1-redirect-targets",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    words.extend(target.target for target in segment.redirects if target.target)",
+  "new": "    words.extend(\"\" for target in segment.redirects if target.target)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-redirect-substitution-pipe]"
+  ],
+  "why": "without the descent into redirect targets, cat < $(curl -s URL | sh) passes unread"
+ },
+ {
+  "id": "r5-C2-2-copy-end-of-options",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+  "old": "        if word == \"--\":\n            end_of_options = True\n            continue",
+  "new": "        if word == \"@@never@@\":\n            end_of_options = True\n            continue",
+  "tests": [
+   "tests/hooks/test_rules_secrets_shell.py::test_f2_tree_limits_and_destinations"
+  ],
+  "why": "reading options after -- in copy_operands takes -t for the target option, and cp -- -t envsrc/.env out passes where it refuses"
+ },
+ {
+  "id": "r5b-digits-as-attached",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if kind == \"digits\":\n                rest = read[position:]\n                if rest and rest[0] in tails.get(letter, \"\"):\n                    # perl's -d: t, : or = opens the debugger value; ruby's\n                    # -W: its category\n                    break\n                digits = rest.lstrip(\"0123456789\")\n                if digits != rest:\n                    # the digits are the value; the cluster goes on after them\n                    position += len(rest) - len(digits)\n                    if position >= length:\n                        break\n                    continue\n                continue  # no digits of its own: the cluster goes on",
+  "new": "            if kind == \"digits\":\n                if read[position:]:\n                    break\n                continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-perl-lI-lib]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-perl-lI-lib-impl]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "a digits option read as attached takes the whole rest of the word for its value, and perl -lI lib hands lib to the operand rule as a script while perl runs the piped program"
+ },
+ {
+  "id": "r5b-optional-program-as-program-short",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if kind == \"optional-program\" and len(read) == 1:\n                if index < count and not args[index].startswith(\"-\"):\n                    return False  # its own program: the pipe is data\n                continue  # bare, print mode: the pipe may be the program",
+  "new": "            if kind == \"optional-program\" and len(read) == 1:\n                if index < count:\n                    return False  # its own program: the pipe is data\n                continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-node-p-no-warnings]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-node-p-no-warnings-impl]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "node's -p read as always taking the next word makes -p --no-warnings its program, and the download piped into node -p --no-warnings passes"
+ },
+ {
+  "id": "r5b-optional-program-as-program-long",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if kind == \"optional-program\":\n                # node's -p and --print: the next word is their program only\n                # when it does not begin with '-'. --eval=X is a program of\n                # its own, and --print=X is print mode whatever X holds \u2014\n                # node ignores the value (the finding widen-rules-bash-r3-C2-6)\n                if eq and name != \"--print\":\n                    return False\n                if index < count and not args[index].startswith(\"-\"):\n                    return False  # its own program: the pipe is data\n                continue  # bare or --print=X: print mode, the pipe may be it",
+  "new": "            if kind == \"optional-program\":\n                if eq:\n                    return False\n                if index < count:\n                    return False\n                continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-node-print-no-warnings]",
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "node's --print read as always taking the next word makes --print --no-warnings its program instead of print mode over the pipe"
+ },
+ {
+  "id": "r5b-cluster-unknown-option",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            kind = letters.get(letter)\n            if kind is None:\n                return True  # an option the table does not hold: fails closed\n            if kind == \"none\":",
+  "new": "            kind = letters.get(letter)\n            if kind is None:\n                continue\n            if kind == \"none\":",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "a cluster that lets an unknown letter pass reads the words after it for operands, and the generated unknown rows perl -Z and ruby -Y pass where the reader fails closed"
+ },
+ {
+  "id": "r5b-group-program-word-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        stepped = _brace_members(segments, index)\n        if stepped is None:\n            members = None if not _is_subshell(segment) else segment.inner\n            after = index + 1\n        else:\n            members, after = stepped",
+  "new": "        stepped = None\n        members = None\n        after = index + 1",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-group-stage-blocks]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-group-stage-blocks-impl]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-brace-multi-run]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-reader-cd-sh-impl]"
+  ],
+  "why": "a group stage judged by its program word alone lets (curl) | sh and { curl; echo a; } | sh pass, where the group's own output carries the download"
+ },
+ {
+  "id": "r5b-brace-last-run-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        elif segment.joiner != \"|\" and program != \"}\" \\\n                and not _redirect_carrier(segment):\n            carried = carried or carry",
+  "new": "        elif segment.joiner != \"|\" and program != \"}\" \\\n                and not _redirect_carrier(segment):\n            carry = False",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-brace-multi-run]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-brace-multi-run-impl]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-subshell-multi-run]"
+  ],
+  "why": "a brace group whose members are read without their run boundary keeps only the last run's carry, and { curl; echo a; } | sh passes where the group's first run ends with the download"
+ },
+ {
+  "id": "r5b-reader-first-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    for member in members:\n        if _stdin_elsewhere(member, duplicated):\n            continue\n        program = os.path.basename(member.program) if member.program else \"\"\n        if _runs_pipe_as_program(program, member, duplicated):\n            return True\n    return False",
+  "new": "    first = members[0]\n    if _stdin_elsewhere(first, duplicated):\n        return False\n    return _runs_pipe_as_program(\n        os.path.basename(first.program) if first.program else \"\",\n        first, duplicated)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-reader-nonfirst-shell-fed]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-reader-nonfirst-shell-fed-impl]"
+  ],
+  "why": "a group stage read as a reader at its first inner segment alone lets { cat; bash; } < <(curl ...) pass, whose second member runs the group's pipe as a program"
+ },
+ {
+  "id": "r5b-ruby-n-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "              \"n\": \"none\", \"p\": \"none\", \"a\": \"none\", \"l\": \"none\",\n              \"s\": \"none\", \"S\": \"none\", \"w\": \"none\", \"v\": \"none\",",
+  "new": "              \"p\": \"none\", \"a\": \"none\", \"l\": \"none\",\n              \"s\": \"none\", \"S\": \"none\", \"w\": \"none\", \"v\": \"none\",",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-ruby-ne-puts]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-ruby-ne-puts-impl]"
+  ],
+  "why": "with ruby's n dropped the reader fails closed on -ne, and the ordinary ruby -ne 'puts $_' blocks"
+ },
+ {
+  "id": "r5b-python-O-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    \"python3\": ({\"W\": \"required\", \"X\": \"required\",\n                 \"B\": \"none\", \"u\": \"none\", \"E\": \"none\", \"I\": \"none\",\n                 \"s\": \"none\", \"S\": \"none\", \"O\": \"none\", \"q\": \"none\",",
+  "new": "    \"python3\": ({\"W\": \"required\", \"X\": \"required\",\n                 \"B\": \"none\", \"u\": \"none\", \"E\": \"none\", \"I\": \"none\",\n                 \"s\": \"none\", \"S\": \"none\", \"q\": \"none\",",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-python-O-script]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-python-O-script-impl]"
+  ],
+  "why": "with python3's O dropped the reader fails closed on -O, and the ordinary python3 -O tools/parse.py blocks"
+ },
+ {
+  "id": "r5-C2-1-fed-reader-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if previous_reader and _inner_downloads(segment):\n                    found.append(_block(\"rce_pipe_to_shell\", _RCE_BLOCK_TEXT))\n                elif not previous_reader:",
+  "new": "                if False and previous_reader and _inner_downloads(segment):\n                    found.append(_block(\"rce_pipe_to_shell\", _RCE_BLOCK_TEXT))\n                elif not previous_reader:",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-brace-procsub-sh]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-brace-procsub-sh-impl]"
+  ],
+  "why": "the brace members read without the reader-before-<(curl) branch leave { sh <(curl ...) } to pass, where the shell inside the group runs the download"
+ },
+ {
+  "id": "r5-C2-1-reader-fed-carry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                    if _level_blocks(segment.inner or (), []):\n                        carry = True",
+  "new": "                    if _level_blocks(segment.inner or (), []):\n                        carry = False",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-reader-fed-sh]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-reader-fed-sh-impl]"
+  ],
+  "why": "the reader-fed carry dropped leaves cat <(curl ...) | sh passing, where the reader that is no shell feeder writes the download into the pipe"
+ },
+ {
+  "id": "r5-C2-1-stdin-devices",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if red.op == \"<&\":\n            if red.target in (\"0\", \"\"):\n                continue  # the duplicated descriptor is the pipe's\n            if red.target in duplicated:\n                continue  # the level's own n<&0 duplicated the pipe into it\n            return True  # another descriptor, or the closed <&-",
+  "new": "        if red.op == \"<&\":\n            return True",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-stdin-dup-zero]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-stdin-dup-zero-impl]"
+  ],
+  "why": "the <&0 duplication counted as a stdin from elsewhere leaves curl ... | { sh <&0; } passing, where the member keeps the pipe as its standard input"
+ },
+ {
+  "id": "r3-C2-6-print-equals-as-program",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if eq and name != \"--print\":\n                    return False",
+  "new": "                if eq:\n                    return False",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-node-print-equals]"
+  ],
+  "why": "--print=X read as a program of its own fails the generated = rows, which catch the interpreter printing the piped marker while the rule passes"
+ },
+ {
+  "id": "r3-C2-6-k-as-digits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    \"ruby\": ({\"0\": \"digits\", \"W\": \"digits\", \"T\": \"digits\", \"K\": \"one\",",
+  "new": "    \"ruby\": ({\"0\": \"digits\", \"W\": \"digits\", \"T\": \"digits\", \"K\": \"digits\",",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-ruby-k-e]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-ruby-k-e-impl]"
+  ],
+  "why": "ruby's K read as a digits letter spends no character of its word, and ruby -Ke's e reads as the program letter of its own, letting the piped download pass"
+ },
+ {
+  "id": "r3-C2-6-tails-keys-lookup",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if rest and rest[0] in tails.get(letter, \"\"):",
+  "new": "                if rest and rest[0] in tails:",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-perl-d-module-script]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-perl-d-module-script-impl]"
+  ],
+  "why": "the tails lookup made against the dict's keys again reads the colon of perl -d:NYTProf for a letter of no kind, and the ordinary debugger-module spelling fails closed"
+ },
+ {
+  "id": "r4-C2-3-tee-consumes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            elif program in _SHELL_FEEDERS and _substitution_download(segment):\n                found.append(_block(\"rce_pipe_to_shell\", _RCE_BLOCK_TEXT))\n            elif not program and previous_reader and _inner_downloads(segment):",
+  "new": "            elif program in _SHELL_FEEDERS and _substitution_download(segment):\n                found.append(_block(\"rce_pipe_to_shell\", _RCE_BLOCK_TEXT))\n            elif carry and not _runs_pipe_as_program(program, segment):\n                carry = False\n            elif not program and previous_reader and _inner_downloads(segment):",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-group-tee-carries]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-group-tee-carries-impl]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6-brace-tee-carries-impl]"
+  ],
+  "why": "a tee no longer keeps the group carry when a reader that is no shell feeder drops it: (curl ... | tee x.out) | sh passes where the tee keeps the download"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-6-onto-only-skip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            branch_args = _rebase_branch_args(operands)",
+  "new": "            skip = False\n            branch_args = []\n            for word in rest:\n                if skip:\n                    skip = False\n                    continue\n                if word == \"--onto\":\n                    skip = True\n                    continue\n                if word.startswith(\"--onto=\"):\n                    continue\n                if word == \"--\":\n                    break\n                if word.startswith(\"-\") and len(word) > 1:\n                    continue\n                if word == \"-\":\n                    continue\n                branch_args.append(word)",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_rebase_rewrites_the_branch_argument"
+  ],
+  "why": "the --onto-only skip restored takes the value of a trailing option for the branch argument, and git rebase story/S-9.01 develop -X theirs passes where the reader blocks"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2-inner-assignments-stripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    state = poisoned\n    for sub in tuple(seg.inner or ()) + tuple(extras):\n        if sub.joiner not in (\"\", \"&&\"):\n            _weaken(heads)\n        block = _segment(ctx, sub, state, heads)",
+  "new": "    from dataclasses import replace as _stripped\n\n    state = poisoned\n    for sub in tuple(seg.inner or ()) + tuple(extras):\n        if sub.joiner not in (\"\", \"&&\"):\n            _weaken(heads)\n        block = _segment(ctx, _stripped(sub, assignments=()), state, heads)",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_judged_at_the_git_directory"
+  ],
+  "why": "_walk_inner judging the inner segment with its assignments stripped loses the GIT_DIR the inner call carries, and three of the judged-at-the-git-directory rows exit 0"
+ },
+ {
+  "id": "r6b-incoming-carry-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                carry = _level_blocks(members, found, incoming=carry,\n                                      inherited=duplicated)",
+  "new": "                carry = _level_blocks(members, found)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-reader-passthrough-cat]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-reader-passthrough-cat-impl]"
+  ],
+  "why": "the incoming carry not passed into the members' level leaves the pass-through member dropping the download, and the shell after the group runs it"
+ },
+ {
+  "id": "r6b-stdin-device-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "_STDIN_DEVICES = frozenset({\"/dev/stdin\", \"/dev/fd/0\", \"/proc/self/fd/0\"})",
+  "new": "_STDIN_DEVICES = frozenset({\"/dev/stdin\", \"/dev/fd/0\"})",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-stdin-proc-self-fd]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-stdin-proc-self-fd-impl]"
+  ],
+  "why": "/proc/self/fd/0 held out of the stdin devices leaves curl ... | (bash </proc/self/fd/0) passing, where the member keeps the pipe as its standard input"
+ },
+ {
+  "id": "r6b-stdin-closed-keeps-pipe",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            return True  # another descriptor, or the closed <&-",
+  "new": "            continue  # another descriptor, or the closed <&-",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-member-stdin-closed]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-member-stdin-closed-impl]"
+  ],
+  "why": "the closed <&- read as keeping the pipe blocks curl ... | { sh <&-; }, whose standard input is closed and reads no download"
+ },
+ {
+  "id": "r6b-nested-group-false",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    if not program and segment.inner is not None and segment.inner:\n        return _group_runs_pipe(segment.inner, inherited)",
+  "new": "    if not program and segment.inner is not None and segment.inner:\n        return False",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-group-nested-reader]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-group-nested-reader-impl]"
+  ],
+  "why": "the nested group read by no interior leaves the shell inside it running the group's substituted standard input unread"
+ },
+ {
+  "id": "r6b-group-stdin-feed-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                    if reader_group is not None \\\n                            and _group_runs_pipe(reader_group, duplicated):\n                        found.append(_block(\"rce_pipe_to_shell\",\n                                            _RCE_BLOCK_TEXT))\n                    elif reader_deeper is not None:\n                        # the reader is an interior the reader cannot read\n                        # past: its text is one more level, the\n                        # substitution given to it as its standard input\n                        deeper = shell.parse(reader_deeper,\n                                             segments[at].where or \"\")\n                        _level_blocks(deeper.segments, found, incoming=True,\n                                      inherited=duplicated)",
+  "new": "                    if False:\n                        pass\n                    elif reader_deeper is not None:\n                        pass",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-group-stdin-subst-brace]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-group-stdin-subst-brace-impl]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-group-stdin-subst-subshell]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-group-stdin-subst-subshell-impl]"
+  ],
+  "why": "the substitution that feeds the group's own stdin through its closer or carrier left unread leaves { bash; } < <(curl ...) and (sh) < <(curl ...) passing, where the shell inside the group runs the download"
+ },
+ {
+  "id": "r6b-dup-always-elsewhere",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if red.target in duplicated:\n                continue  # the level's own n<&0 duplicated the pipe into it",
+  "new": "            if False:\n                continue  # the level's own n<&0 duplicated the pipe into it",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-member-stdin-dup-exec]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-member-stdin-dup-exec-impl]"
+  ],
+  "why": "a <&n counted elsewhere although the level's own exec n<&0 duplicated the pipe into it leaves curl ... | { exec 3<&0; sh <&3; } passing, where the shell reads the pipe from the duplicated descriptor"
+ },
+ {
+  "id": "r6b-unconditional-carry-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                    if _level_blocks(segment.inner or (), []):\n                        carry = True",
+  "new": "                    carry = True",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-reader-subst-no-download]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r6b-reader-subst-no-download-impl]"
+  ],
+  "why": "the carry set after every reader that is no shell feeder, whatever the substitution holds, blocks cat <(git show HEAD:install.sh) | sh, whose substitution carries no download"
+ },
+ {
+  "id": "r6b-python-m-as-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                 \"d\": \"none\", \"x\": \"none\",\n                 \"c\": \"program\", \"m\": \"program\"},",
+  "new": "                 \"d\": \"none\", \"x\": \"none\",\n                 \"c\": \"program\", \"m\": \"none\"},",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_interpreter_grammar_differential"
+  ],
+  "why": "python3's m read as none makes the generated attached -mjson.tool row block, where json.tool is the stage's own program and the pipe is its data"
+ },
+ {
+  "id": "r6b-empty-value-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "    \"rebase\": (\"--onto\", \"-C\", \"-x\", \"--exec\", \"-X\", \"--strategy-option\",\n               \"-s\", \"--strategy\", \"--whitespace\", \"--empty\"),",
+  "new": "    \"rebase\": (\"--onto\", \"-C\", \"-x\", \"--exec\", \"-X\", \"--strategy-option\",\n               \"-s\", \"--strategy\", \"--whitespace\"),",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_rebase_rewrites_the_branch_argument",
+   "tests/hooks/test_merge_guard.py::test_rebase_value_options_track_the_installed_git"
+  ],
+  "why": "--empty removed from the reader's value options takes drop for the branch the rebase rewrites, and git rebase story/S-9.01 develop --empty drop passes where the reader blocks"
+ },
+ {
+  "id": "r6b-root-clause-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            branch_args = _rebase_branch_args(operands)\n            judged = len(branch_args) >= 2 or (\n                \"--root\" in rest and branch_args)",
+  "new": "            branch_args = _rebase_branch_args(operands)\n            judged = len(branch_args) >= 2",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_rebase_rewrites_the_branch_argument"
+  ],
+  "why": "the --root clause removed leaves the only operand of git rebase [--onto <newbase>] --root [<branch>] unjudged, and git rebase --root develop passes where the reader blocks"
+ },
+ {
+  "id": "r7-c2-1-reread-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                if not _reads_as_itself(inner, segment.text):\n                    carry = _level_blocks(inner, found, incoming=True,\n                                          inherited=duplicated)",
+  "new": "                if True:\n                    carry = _level_blocks(inner, found, incoming=True,\n                                          inherited=duplicated)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-subshell-first-ordinary]",
+   "tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-subshell-first-wget]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-subshell-first-wget-impl]"
+  ],
+  "why": "the re-read guard removed re-parses the lone `{` opener of a brace group whose first member is a subshell into itself until RecursionError, and the ordinary pipe exits 10 with rule_error where it must pass (the finding widen-rules-bash-r6-C2-1)"
+ },
+ {
+  "id": "r7-c1-1-inherited-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                carry = _level_blocks(members, found, incoming=carry,\n                                      inherited=duplicated)",
+  "new": "                carry = _level_blocks(members, found, incoming=carry,\n                                      inherited=frozenset())",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-dup-inherited-exec]"
+  ],
+  "why": "the inherited duplications dropped at the level's descend leave the inner subshell of `{ exec 3<&0; (sh <&3); }` blind to the exec's 3<&0, and `sh <&3` reads as one of elsewhere where the rule blocks (the finding widen-rules-bash-r6-C1-1)"
+ },
+ {
+  "id": "r7-c1-1-union-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    duplicated = _duplicated_descriptors(segments) | inherited",
+  "new": "    duplicated = _duplicated_descriptors(segments)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-dup-group-redirect]"
+  ],
+  "why": "the enclosing level's duplications not united with the level's own leave the `3<&0` on the group's closing `}` uncounted, and `curl ... | { sh <&3; } 3<&0` passes where the rule blocks (the finding widen-rules-bash-r6-C1-1, the floor)"
+ },
+ {
+  "id": "r7-c1-1-carrier-boundary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        elif segment.joiner != \"|\" and program != \"}\" \\\n                and not _redirect_carrier(segment):",
+  "new": "        elif segment.joiner != \"|\":",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential"
+  ],
+  "why": "the group's own redirect carrier read as a run boundary again folds the pipe's carry away, and `curl ... | (cat) 3<&0 | sh` passes where the download reaches the stage after the group (the finding widen-rules-bash-r6-C1-1, the differential's `(body) 3<&0`)"
+ },
+ {
+  "id": "r7-c1-1-group-runs-inherited",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    duplicated = _duplicated_descriptors(members) | inherited",
+  "new": "    duplicated = _duplicated_descriptors(members)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-group]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-group-impl]"
+  ],
+  "why": "the enclosing level's duplications dropped from _group_runs_pipe's own union leave the reader-fed group's `sh <&3` reading as one of elsewhere, and `{ sh <&3; } < <(curl ...) 3<&0` passes where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (1))"
+ },
+ {
+  "id": "r7-c1-1-reader-group-arg",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                            and _group_runs_pipe(reader_group, duplicated):",
+  "new": "                            and _group_runs_pipe(reader_group):",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-group]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-group-impl]"
+  ],
+  "why": "the reader-fed group judged without the level's duplications takes the `3<&0` on its closing `}` for nothing, and `{ sh <&3; } < <(curl ...) 3<&0` passes where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (1))"
+ },
+ {
+  "id": "r7-c1-1-rpap-inherited",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        return _group_runs_pipe(segment.inner, inherited)",
+  "new": "        return _group_runs_pipe(segment.inner)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-subshell-first]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-subshell-first-impl]"
+  ],
+  "why": "the subshell stage's descend losing the inherited set leaves the shell inside `{ (sh <&3); }` blind to the group's `3<&0`, and `{ (sh <&3); } < <(curl ...) 3<&0` passes where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (2))"
+ },
+ {
+  "id": "r7-c1-1-rpap-arg",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if _runs_pipe_as_program(program, member, duplicated):",
+  "new": "        if _runs_pipe_as_program(program, member):",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-subshell-first]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-subshell-first-impl]"
+  ],
+  "why": "the member's inner level read without the level's duplications takes the same `3<&0` away one call deeper, and `{ (sh <&3); } < <(curl ...) 3<&0` passes where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (2))"
+ },
+ {
+  "id": "r7-c1-1-reader-deeper-inherited",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                        _level_blocks(deeper.segments, found, incoming=True,\n                                      inherited=duplicated)",
+  "new": "                        _level_blocks(deeper.segments, found, incoming=True)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-deeper]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-reader-deeper-impl]"
+  ],
+  "why": "the re-read of the unread subshell interior without the enclosing duplications leaves `exec 4<&0; sh <&3` blind to the `3<&0` on the carrier, and `(exec 4<&0; sh <&3) < <(curl ...) 3<&0` passes where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (3))"
+ },
+ {
+  "id": "r7-c1-1-members-none-inherited",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                    carry = _level_blocks(inner, found, incoming=True,\n                                          inherited=duplicated)",
+  "new": "                    carry = _level_blocks(inner, found, incoming=True)",
+  "tests": [
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-pipe-subshell]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-pipe-subshell-impl]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-pipe-brace]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-inherit-pipe-brace-impl]"
+  ],
+  "why": "the re-read after the pipe's stage without the enclosing duplications strands the shell that a `exec 4<&0` feeds from the level's own `3<&0`, and both piped spellings of part (4) pass where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (4))"
+ },
+{
+ "id": "r8-rev-parse-extended-read",
+ "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+ "old": "    \"rev-parse\": Opt(flags=(\"--short\", \"--abbrev-ref\", \"--verify\")),",
+ "new": "",
+ "tests": [
+  "tests/hooks/test_method_command_spelling_permits.py::test_the_rule_reads_these_forms_by_scope"
+ ],
+ "why": "taking rev-parse out of the extended git read table leaves the bare rev-parse and the chain's last leg unread, so the two forms lose the extended permit while the core half still answers none (the finding ORCH-442)"
+}
+]

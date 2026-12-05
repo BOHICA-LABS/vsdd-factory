@@ -20,6 +20,7 @@ walk's (:class:`~vsdd.hooks.shell.Segment` ``inner``).
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,7 +42,7 @@ __all__ = [
     "bearing", "command_strings", "words", "positionals", "names_path",
     "chunks", "not_plain_readable", "options_plain", "config_directed",
     "config_write_redirects", "command_values", "span_at_reading_position",
-    "rebase_head_name",
+    "config_form", "config_value_commands", "rebase_head_name",
 ]
 
 #: The branch prefix a hotfix is named by (decision D4): one predicate for
@@ -53,25 +54,18 @@ HOTFIX_PREFIX = "hotfix/"
 NOT_PLAIN = ("hidden", "expansion", "no_verb", "foreign_verb",
              "unreadable_verb", "options", "config_redirect")
 
-#: Configuration keys whose value is a command git runs, and the environment
-#: names of the same kind: the value is read as a command of the call's own
-#: (the finding WR-rules-order-C1-2, the open list of H5), parsed at the
+#: The closed list of inert configuration keys (the finding WR-rules-bash-5,
+#: in place of the old deny list of command-running keys): their values are
+#: names, colours and booleans git never runs, so a key of theirs leaves the
+#: call plain. Every other key's value is read as a command of the call's own
+#: (:func:`command_values`, the finding WR-rules-order-C1-2), parsed at the
 #: segment's place, and a value that is no git-bearing command — a pager
 #: boolean, ``cat``, ``less -R``, ``true`` — leaves the call plain.
-_COMMAND_KEYS = frozenset({
-    "core.fsmonitor", "core.sshcommand", "core.pager", "core.editor",
-    "core.hookspath", "core.askpass", "diff.external", "gpg.program",
-    "sequence.editor",
-})
+_INERT_KEYS = frozenset({"core.quotepath"})
 
-#: The per-driver tails of the three-part command-valued key families:
-#: ``filter.<driver>.<tail>``, ``diff.<driver>.<tail>``, ``merge.<driver>.<tail>``
-#: (the open list of H5).
-_COMMAND_KEY_FAMILIES = {
-    "filter": frozenset({"clean", "smudge", "process"}),
-    "diff": frozenset({"textconv", "command"}),
-    "merge": frozenset({"driver"}),
-}
+#: The key namespaces that are inert whole: ``user.name``, ``color.ui``,
+#: ``advice.detachedHead`` and their kin.
+_INERT_KEY_PREFIXES = ("user.", "color.", "advice.")
 
 _ENV_RUNNERS = frozenset({
     "GIT_EXTERNAL_DIFF", "GIT_PAGER", "GIT_EDITOR", "GIT_SEQUENCE_EDITOR",
@@ -251,7 +245,7 @@ VALUE_OPTIONS = {
     "checkout": ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file"),
     "switch": ("-c", "--create", "-C", "--force-create", "--orphan", "--conflict"),
     "rebase": ("--onto", "-C", "-x", "--exec", "-X", "--strategy-option",
-               "-s", "--strategy", "--whitespace"),
+               "-s", "--strategy", "--whitespace", "--empty"),
 }
 
 #: The short letters of a governed verb that change, create, reset or delete
@@ -287,12 +281,13 @@ GIT_COMMANDS = frozenset({
     "cherry", "cherry-pick", "citool", "clean", "clone", "column", "commit",
     "commit-graph", "commit-tree", "config", "count-objects", "credential",
     "credential-cache", "credential-store", "cvsexportcommit", "daemon",
-    "describe", "diff", "difftool", "fast-export", "fast-import",
+    "describe", "diff", "difftool", "diff-files", "diff-index", "diff-tree",
+    "fast-export", "fast-import",
     "fetch", "fetch-pack", "filter-branch", "fmt-merge-msg", "for-each-ref",
     "for-each-repo", "format-patch", "fsck", "fsmonitor--daemon", "gc",
     "get-tar-commit-id", "grep", "gui", "hash-object", "http-backend",
     "http-fetch", "http-push", "imap-send", "index-pack", "init",
-    "init-db", "interpret-trailers", "log", "ls-files", "ls-remote",
+    "help", "init-db", "interpret-trailers", "log", "ls-files", "ls-remote",
     "ls-tree", "mailinfo", "mailsplit", "maintenance", "merge",
     "merge-base", "merge-file", "merge-index", "merge-one-file", "merge-tree",
     "mergetool", "mktag", "mktree", "multi-pack-index", "mv", "name-rev",
@@ -536,28 +531,53 @@ def _values(verb, tail):
 def _free_text(args):
     """The ``(option, value)`` pairs of the free-text options (``-m``,
     ``--message``, ``-F``, ``--file``): the one table in
-    :mod:`~vsdd.hooks.shell`."""
+    :mod:`~vsdd.hooks.shell`. A short bundle is read by git's parse-options
+    rule: the first value-taking letter (``m``, ``F``) takes the rest of the
+    word, or the next word when the word ends there (the finding
+    WR-rules-bash-1: ``-am``, ``-qm``, ``-aF``)."""
     found = []
     words = list(args)
-    pending = False
-    for index, word in enumerate(words):
-        if pending:
-            pending = False
-            found.append((words[index - 1], word))
-            continue
+    index = 0
+    count = len(words)
+    while index < count:
+        word = words[index]
+        index += 1
         if word in GIT_FREE_TEXT_OPTIONS:
-            pending = True
+            if index < count:
+                found.append((word, words[index]))
+                index += 1
             continue
-        bundle = _free_bundle_attached(word)
-        if bundle is not None:
-            found.append(bundle)
+        if word.startswith("--") or not word.startswith("-") or word == "-":
+            bundle = _free_bundle_attached(word)
+            if bundle is not None:
+                found.append(bundle)
+            continue
+        matched = False
+        for position in range(1, len(word)):
+            letter = word[position]
+            if not letter.isalpha():
+                break
+            if letter in ("m", "F"):
+                value = word[position + 1:]
+                if value:
+                    found.append((f"-{letter}", value))
+                elif index < count:
+                    found.append((f"-{letter}", words[index]))
+                    index += 1
+                matched = True
+                break
+        if not matched:
+            bundle = _free_bundle_attached(word)
+            if bundle is not None:
+                found.append(bundle)
     return tuple(found)
 
 
 def _free_bundle_attached(word):
     """The ``(option, value)`` of a free-text value riding its option word
-    (``-mx``, ``--message=x``), or ``None``."""
-    for long_form in ("--message=", "--file="):
+    (``-mx``, ``--message=x``, and every long free-text option's attached
+    form — ``--trailer=x``, the finding WR-rules-bash-17), or ``None``."""
+    for long_form in ("--message=", "--file=", "--trailer="):
         if word.startswith(long_form) and len(word) > len(long_form):
             return ("-" * 0 + long_form.rstrip("="), word[len(long_form):])
     if not word.startswith("-") or word.startswith("--"):
@@ -691,31 +711,151 @@ def _redirecting_key(key: str) -> bool:
 
 def _command_key(key: str) -> bool:
     """Whether a configuration key's value is a command git runs: the value
-    is read as a command of the call's own (the open list of H5:
-    ``core.fsmonitor``, ``diff.external``, a filter's or pager's command and
-    kin). A key ending in ``.program`` names a command — git's
-    ``gpg.<format>.program`` family (the finding WR-rules-order-18, the
-    rule fix-1 held and the second pass dropped, put back here)."""
+    is read as a command of the call's own. The closed list of inert keys
+    — namespaces of keys whose values are names, colours and booleans
+    (``user.*``, ``color.*``, ``advice.*``, ``core.quotepath``), and the
+    keys the corpus of ordinary commands and the shipped methods set —
+    leaves the call plain; every other key's value is read as a command
+    (the change of approach of the finding WR-rules-bash-5, in place of the
+    open deny list of H5). A key ending in ``.program`` names a command —
+    git's ``gpg.<format>.program`` family (the finding WR-rules-order-18,
+    the rule fix-1 held and the second pass dropped, put back here)."""
     lowered = key.lower()
-    if lowered in _COMMAND_KEYS or lowered.startswith("pager."):
-        return True
-    if lowered.endswith(".program"):
-        return True
-    parts = lowered.split(".")
-    if len(parts) == 3:
-        tails = _COMMAND_KEY_FAMILIES.get(parts[0])
-        return tails is not None and parts[2] in tails
-    return len(parts) == 2 and parts[0] == "credential" and parts[1] == "helper"
+    # The inversion is total: any key the inert list does not hold —
+    # ``core.fsmonitor``, ``diff.external``, a filter's or pager's command,
+    # ``gpg.<format>.program``, ``credential.helper`` and their kin — has a
+    # value git may run.
+    return not (lowered.startswith(_INERT_KEY_PREFIXES)
+                or lowered in _INERT_KEYS)
+
+
+#: The options of ``git config`` that consume the word after them, read or
+#: write — so a later ``--get*`` is not hidden behind a ``--file`` value
+#: (the finding WR-rules-bash-4: ``git config --file .gitmodules
+#: --get-regexp path`` reads). An attached ``=value`` rides the option word.
+CONFIG_VALUE_OPTIONS = frozenset({
+    "--file", "-f", "--blob", "--type", "--default", "--comment",
+})
+
+#: The write options of ``git config``: with one present the call writes.
+CONFIG_WRITE_OPTIONS = frozenset({
+    "--add", "--unset", "--unset-all", "--replace-all",
+    "--rename-section", "--remove-section", "--edit", "-e",
+})
+
+#: The subcommands of git config's own form (git >= 2.46): the writes and
+#: the reads.
+CONFIG_WRITE_SUBCOMMANDS = frozenset({
+    "set", "unset", "rename-section", "remove-section", "edit",
+})
+CONFIG_READ_SUBCOMMANDS = frozenset({"get", "list"})
+
+
+def _config_read_option(word: str) -> bool:
+    """Whether the option word is one of ``git config``'s read actions —
+    every ``--get*`` spelling and ``--list``/``-l``. A read action makes the
+    call a read whatever operand count follows it (the findings
+    WR-rules-bash-4 and WR-rules-bash-C1-1: ``--get-color``'s and
+    ``--get-urlmatch``'s second operand is a value of the read, never a key
+    written). A display option (``--show-*``, ``--name-only``, ``-z``)
+    decides nothing (the finding widen-rules-bash-r3-C1-2)."""
+    return word in ("--list", "-l") or word.startswith("--get")
+
+
+#: The display options of ``git config``: they change how a value is shown,
+#: never whether the call reads or writes (the finding
+#: widen-rules-bash-r3-C1-2: the six display-and-trailing spellings git
+#: 2.50.1 writes with are writes).
+CONFIG_DISPLAY_OPTIONS = frozenset({
+    "--show-origin", "--show-scope", "--show-names", "--name-only", "-z",
+})
+
+
+def config_form(words) -> tuple[str, str]:
+    """The form of the words after ``git config``: ``("write", key)`` when
+    the call writes ``key`` — a value operand following the key, a write
+    option (``--add``, ``--unset*``, ``--replace-all``, ``--rename-section``,
+    ``--remove-section``, ``-e``/``--edit``) or a write subcommand (``set``,
+    ``unset``, ``rename-section``, ``remove-section``, ``edit``) — and
+    ``("read", "")`` when it reads: every ``--get*`` form, ``--list``/
+    ``-l``, the ``get`` and ``list`` subcommands, and a lone key, which
+    names no value to write (the finding WR-rules-bash-4). In the legacy
+    form the options are read up to the first operand: an action option
+    (``--get*``, ``--list``/``-l``) decides a read and a write option a
+    write there, a display option (``--show-*``, ``--name-only``, ``-z``)
+    decides nothing, and after the first operand the legacy form parses no
+    option, so an option word there is no read's answer (the finding
+    widen-rules-bash-r3-C1-2). After a subcommand word git's own reading
+    holds: options are read wherever they stand, a value option takes its
+    value, and the key is the first operand after the subcommand (the
+    finding widen-rules-bash-r3-C2-1 — ``git config set --comment user.name
+    core.hooksPath /tmp/hkd`` writes ``core.hooksPath``). The
+    one reader of the form: :func:`_config_write_redirects` and the family
+    table's read forms share it. A key is a word with a dot in it; a first
+    operand without one is read as the subcommand word."""
+    operands: list[str] = []
+    write_option = False
+    seen_operand = False
+    subcommand = False
+    index = 0
+    count = len(words)
+    while index < count:
+        word = words[index]
+        index += 1
+        if word == "--":
+            operands.extend(words[index:])
+            break
+        if word.startswith("-") and len(word) > 1:
+            if seen_operand and not subcommand:
+                # the legacy form parses no option after its first operand:
+                # an option word there decides nothing and is no operand
+                continue
+            name = word.partition("=")[0]
+            if _config_read_option(word):
+                # a read action answers before the operands are counted:
+                # every --get* form is a read whatever follows it (the
+                # findings WR-rules-bash-4 and WR-rules-bash-C1-1)
+                return ("read", "")
+            if name in CONFIG_DISPLAY_OPTIONS or name in CONFIG_VALUE_OPTIONS:
+                pass
+            elif name in CONFIG_WRITE_OPTIONS:
+                write_option = True
+            if "=" not in word and name in CONFIG_VALUE_OPTIONS \
+                    and index < count:
+                index += 1  # the option's value, never an operand
+            continue
+        operands.append(word)
+        if not seen_operand:
+            seen_operand = True
+            subcommand = "." not in word and (
+                word in CONFIG_WRITE_SUBCOMMANDS
+                or word in CONFIG_READ_SUBCOMMANDS)
+    if operands and "." not in operands[0] and (
+            operands[0] in CONFIG_WRITE_SUBCOMMANDS
+            or operands[0] in CONFIG_READ_SUBCOMMANDS):
+        # the subcommand form: the key, where the verb takes one, follows
+        key = operands[1] if len(operands) > 1 else ""
+        if operands[0] in CONFIG_WRITE_SUBCOMMANDS:
+            return ("write", key)
+        return ("read", "")
+    if write_option or len(operands) >= 2:
+        return ("write", operands[0] if operands else "")
+    return ("read", "")
 
 
 def _config_write_redirects(rest) -> bool:
     """Whether ``git config`` writes a key of the same family — a redirecting
     key, or one whose value is a command git runs: the write plants a
-    spelling a later call would run unseen (step4-rules-fix-3-C1-4)."""
-    operands = [word for word in rest if not (word.startswith("-") and len(word) > 1)]
-    if not operands:
+    spelling a later call would run unseen (step4-rules-fix-3-C1-4). A read
+    form — every ``--get*``, ``--list``/``-l``, the ``get`` and ``list``
+    subcommands, and a lone key — writes nothing; a display option
+    (``--show-*``, ``--name-only``, ``-z``) decides nothing of it (the
+    findings WR-rules-bash-4 and WR-rules-bash-C1-1: the main session's
+    ``git config remote.origin.url`` is a read, never a redirect)."""
+    form, key = config_form(rest)
+    if form != "write" or not key:
         return False
-    return _redirecting_key(operands[0]) or _command_key(operands[0])
+    return _redirecting_key(key) or _command_key(key)
 
 
 def _git_dir_of(seg):
@@ -811,19 +951,77 @@ def command_values(seg) -> tuple[str, ...]:
     ``GIT_CONFIG_KEY_N``/``GIT_CONFIG_VALUE_N`` pair, and of a command-running
     environment name (the finding WR-rules-order-C1-2, the open list of H5).
     The values are as typed, the parse's quote removal applied."""
+    return config_value_commands(seg)[0]
+
+
+def config_value_commands(seg) -> tuple[tuple[str, ...], bool]:
+    """The command strings git runs on the call's behalf, and whether one of
+    them cannot be read (the finding WR-rules-bash-5). Read are the value of
+    a command-running key set by ``-c``/``--config-env``, of a
+    ``GIT_CONFIG_KEY_N``/``..._VALUE_N`` pair and of ``GIT_CONFIG_PARAMETERS``,
+    and of a command-running environment name. Unreadable — the flag that
+    sends the call to the family ``git-other`` and to the position test —
+    are: a ``--config-env=key=VARIABLE`` whose variable the segment does not
+    assign (the value is in the environment); every ``include.path`` and
+    ``includeIf.*.path`` key, whose value names a configuration file this
+    reader does not parse; and a value that is itself a variable."""
     found: list[str] = []
+    unreadable = False
+    assigned = dict(seg.assignments)
     previous = ""
+
+    def _key_value(key: str, value: str) -> None:
+        nonlocal unreadable
+        lowered = key.lower()
+        if lowered == "include.path" or (
+                lowered.startswith("includeif.") and lowered.endswith(".path")):
+            # the value names a configuration file whose keys are not
+            # parsed here: what git runs from it is not known
+            unreadable = True
+            return
+        if not value:
+            return
+        if "$" in value or "`" in value:
+            unreadable = True
+            return
+        if _command_key(key):
+            found.append(value)
+
     for word in seg.args:
         if previous in ("-c", "--config-env"):
             key, _sep, value = word.partition("=")
-            if value and _command_key(key):
-                found.append(value)
+            if previous == "--config-env":
+                # the spaced form of --config-env names a variable exactly
+                # as its attached form does, and the same predicate decides:
+                # for a command key the value is the variable's assignment
+                # on the segment, and an unassigned variable's value is in
+                # the environment, unreadable here (the finding
+                # WR-rules-bash-5). An inert key's value is a name, colour
+                # or boolean git never runs, and stays plain either way —
+                # the value's readability changes nothing it does (the
+                # meeting with test_global_option_table_is_one:
+                # commit_on_guarded keeps firing under it).
+                if _command_key(key):
+                    if "$" in value or "`" in value:
+                        unreadable = True
+                    elif value in assigned:
+                        _key_value(key, assigned[value])
+                    else:
+                        unreadable = True
+                else:
+                    _key_value(key, value)
+            else:
+                _key_value(key, value)
             previous = ""
             continue
         if word.startswith("--config-env="):
-            key, _sep, value = word[len("--config-env="):].partition("=")
-            if value and _command_key(key):
-                found.append(value)
+            key, _sep, name = word[len("--config-env="):].partition("=")
+            if "$" in name or "`" in name:
+                unreadable = True
+            elif name in assigned:
+                _key_value(key, assigned[name])
+            else:
+                unreadable = True
             previous = ""
             continue
         previous = word
@@ -842,7 +1040,28 @@ def command_values(seg) -> tuple[str, ...]:
             mate = paired.get(upper[len("GIT_CONFIG_KEY"):])
             if mate and _command_key(key):
                 found.append(mate)
-    return tuple(found)
+        elif upper == "GIT_CONFIG_PARAMETERS" and value:
+            found.extend(_parameter_pair_values(value))
+    return tuple(found), unreadable
+
+
+#: One quoted chunk of a ``GIT_CONFIG_PARAMETERS`` value (git's own grammar:
+#: `'key' 'value'` pairs).
+_PARAMETER_CHUNK = re.compile(r"'([^']*)'|\"([^\"]*)\"")
+
+
+def _parameter_pair_values(text: str) -> tuple[str, ...]:
+    """The values of a ``GIT_CONFIG_PARAMETERS`` assignment: its quoted
+    chunks in key, value pairs, each command-valued key's value read as the
+    call's own (the finding WR-rules-bash-5)."""
+    chunks = [first if first is not None else second
+              for first, second in _PARAMETER_CHUNK.findall(text)]
+    values: list[str] = []
+    for position in range(0, len(chunks) - 1, 2):
+        value = chunks[position + 1]
+        if value and _command_key(chunks[position]):
+            values.append(value)
+    return tuple(values)
 
 
 def span_at_reading_position(seg) -> bool:

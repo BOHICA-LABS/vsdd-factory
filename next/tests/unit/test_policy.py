@@ -69,11 +69,13 @@ class TestMainRow:
 class TestOtherRow:
     def test_every_key_is_pinned(self):
         # Any subagent the main session dispatches that no row lists falls to [other]: the
-        # strictest treatment, pinned cell for cell (C2-R2).
+        # strictest treatment, pinned cell for cell (C2-R2). D41, answer 9: the row holds
+        # git-read, so the platform's unlisted agents run git's reads and the host tool's.
         row = WALLS["other"]
-        assert set(row) == {"read_deny", "write"}
+        assert set(row) == {"read_deny", "write", "commands"}
         assert set(row["read_deny"]) == {"holdout", "reviews", "runs", "cache"}
         assert row["write"] == ["project"]
+        assert row["commands"] == ["git-read"]
 
     def test_unlisted_dispatched_agents_read_holdout_only_through_the_other_row(self):
         # The holdout-reader invariant is stated over the vsdd-factory:* rows; the [other] row

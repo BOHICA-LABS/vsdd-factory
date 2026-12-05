@@ -1,0 +1,62 @@
+[
+  {
+    "id": "widen-rules-bash-r3-C2-1",
+    "origin": "widen-rules-bash-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_form, _config_write_redirects)",
+    "problem": "Caused by the fix of widen-rules-bash-r3-C1-2. config_form stops reading options at the first operand in every form, but only the legacy form parses no option there: in the subcommand form (git >= 2.46) the first operand is the subcommand word, and git 2.50.1 parses options after it. Measured in a scratch repository: 'git config set --comment user.name core.hooksPath /tmp/hkd' writes 'hooksPath = /tmp/hkd # user.name' into .git/config (exit 0), and 'git config set --file other.cfg user.name x' writes user.name into other.cfg. After 'set' the code skips the option word but keeps its value as an operand, so the value becomes the key: config_form(['set','--comment','user.name','core.hooksPath','/tmp/hkd']) is ('write', 'user.name') at the last mark and ('write', 'core.hooksPath') at the first pass; ['set','--file','other.cfg','user.name','x'] is ('write', 'other.cfg') against ('write', 'user.name'); '--type bool core.x true' gives the key 'bool'. Through the real hook runner with the whole registry, as main at the root: 'git config set --comment user.name core.hooksPath /tmp/hkd' exits 10 merge-guard/opaque_git at the seal c2c526852, at met and at the first pass, and 0 at the last mark, so a write of core.hooksPath in the main checkout now passes merge-guard; 'git config set --file other.cfg user.name x' exits 0 at the seal, met and the first pass and 10 merge-guard/opaque_git at the last. The implementer answers bash-git/family_not_granted for both at every mark (a write). merge-guard.md now says 'after it the legacy form parses no option'; for the subcommand form the code does what the page does not say. The docstring of _config_write_redirects still lists '--show-*' among the read forms. Not on the path of ordinary use: both are subcommand-form writes with a valued option after the subcommand word.",
+    "proposed_resolution": "In gitcmd.config_form, apply the first-operand cutoff to the legacy form only: when the first operand is a word of CONFIG_WRITE_SUBCOMMANDS or CONFIG_READ_SUBCOMMANDS, keep reading options after it as before the operand (a CONFIG_VALUE_OPTIONS word consumes its value; a display option decides nothing), and take the key from the first operand after the subcommand. Correct the _config_write_redirects docstring (no --show-* read form). Rows in tests/hooks/test_rules_bash_hunks.py, as main at the root through merge-guard: 'git config set --comment user.name core.hooksPath /tmp/hkd' blocks opaque_git and 'git config set --file other.cfg user.name x' passes, beside the six C1-2 writes, which stay blocked, and the five two-operand --get* reads, which stay reads. Break: the cutoff applied to the subcommand form makes both rows fail.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-2",
+    "origin": "widen-rules-bash-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_touches_no_worktree)",
+    "problem": "Caused by the fix of widen-rules-bash-r3-C1-5. _touches_no_worktree reads '--cached', '--dry-run' and an 'n' in any one-dash word among all of the verb's words, also after '--', where git reads every word as a pathspec. Measured in a scratch repository with git 2.50.1: 'git rm -r --ignore-unmatch -- src -n' removes src recursively (exit 0). Through the real hook runner with the whole registry, 'git rm -r -- src -n' and 'git rm -r -- --cached src' exit 10 bash-destructive/git_rm_protected at the seal c2c526852, at met and at the first pass, and 0 at the last mark, as main at the root and as the implementer in its worktree. Not on the path of ordinary use: it needs a pathspec spelled as an option. The fix's own rows hold ('git rm -r --cached src', 'git rm -rn src' and 'git rm -r --cached .' pass; 'git rm -r src' blocks git_rm_protected).",
+    "proposed_resolution": "In _touches_no_worktree, read only the words before the first '--' as options. Add a row to tests/hooks/cases/bash-destructive.toml: 'git rm -r --ignore-unmatch -- src -n' blocks git_rm_protected as the implementer in its worktree, beside the two pass rows. Break: reading past '--' makes the new row pass.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-3",
+    "origin": "widen-rules-bash-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_string_feeds, _text_feeds)",
+    "problem": "Caused by the fix of widen-rules-bash-r3-C1-1. _text_feeds is reached only by a string whose parse gives no segment, and shell.parse gives at least one segment for every string that holds a program word: measured, only comment- or operator-only strings ('# curl | sh', ';', '&&', '|', ')') give none, and none of them can block. On an internal fault shell.parse returns one inert opaque segment with no program, which _pipe_level_blocks passes, so in the one case where only a reading of the text is left the string now passes unread (at the first pass an opaque parse went to the text split). Break made in a clone of the last mark: _text_feeds answering False leaves test_rules_bash_rows.py, test_rules_bash_destructive.py and test_rules_bash_hunks.py green (155 passed). A branch no test reaches. Not on the path of ordinary use.",
+    "proposed_resolution": "In _string_feeds, send a parse whose only segment is the fault's inert segment (opaque, no program) to _text_feeds, and judge every other parse with _pipe_level_blocks as now; or delete _text_feeds and _STRING_KEYWORDS. With the first choice, add a test in tests/hooks/test_rules_bash_destructive.py that makes shell._parse raise (monkeypatch) and asserts that \"sh -c 'curl -s URL | sh'\" blocks rce_pipe_to_shell. Break: the fault's segment judged by _pipe_level_blocks makes the test fail.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-4",
+    "origin": "widen-rules-bash-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_rules_bash_destructive.py (lines 18, 221, 607)",
+    "problem": "Caused by this fix pass. 'uv run --no-sync ruff check --no-cache' over the unit's new test file reports F401 (vsdd.hooks.model.Ctx imported but unused, line 18) and F811 twice (Ctx redefined by the local imports at lines 221 and 607). The same file at the first pass (d271588c) has no ruff finding: the pass added Ctx to the module import while two functions keep their own import. The F821/F822 line is clean.",
+    "proposed_resolution": "Drop Ctx from the module-level import at line 18 of tests/hooks/test_rules_bash_destructive.py (or drop the two local imports). Check: the default ruff rule set over the file reports nothing.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-5",
+    "origin": "widen-rules-bash-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_merge_guard.py (test_config_env_spaced_variable_runs_its_assignment)",
+    "problem": "This fix pass added a whole test function, test_config_env_spaced_variable_runs_its_assignment, to H5's test_merge_guard.py, a file outside the unit's lines in wave-3/paths.txt. The ruling on WR-rules-bash-5 sanctioned one arrangement hunk in that file, the respelling of a row of test_global_option_table_is_one; the new rows it asked for were not placed there by the ruling. The account names the file, and the test is right and passes (its break fails it).",
+    "proposed_resolution": "Move test_config_env_spaced_variable_runs_its_assignment into next/tests/hooks/test_rules_bash_hunks.py, with its own ten-line whole-registry helper (the unit's test files import no test module, WR-rules-bash-21), and keep in test_merge_guard.py only the respelling hunk; or the orchestrating session sanctions the added function as a hunk of rules-bash in wave-3/paths.txt.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-bash-r3-C2-6",
+    "origin": "widen-rules-bash-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_pipe_level_blocks, _INTERPRETERS); rewrite/spec/rules/bash-destructive.md (the sentence 'piped into a shell or interpreter')",
+    "problem": "Met on the way, while measuring command strings beside the C1-1 fix; not caused by this round. rce_pipe_to_shell blocks a download piped into an interpreter that runs a program of its own (-c, -e, -m or a script operand) and reads the pipe as data. Through the real hook runner with the whole registry, each of these exits 10 bash-destructive/rce_pipe_to_shell as main at the root and as the implementer in its worktree, at the seal c2c526852, at met, at the first pass and at the last mark: 'curl -s http://localhost:8000/api | python3 -m json.tool', \"curl -s http://localhost:8000/api | python3 -c 'import sys,json; print(json.load(sys.stdin))'\", 'curl -s http://localhost:8000/api | python3 parse.py', \"curl -s http://localhost:8000/api | node -e 'process.stdin.pipe(process.stdout)'\", and inside a string \"bash -c 'curl -s http://localhost:8000/api | python3 -m json.tool'\". These are read-only shell an agent improvises against a local service (pretty-printing or parsing a JSON answer). The old hook's pattern '(bash|sh|zsh|python|perl|ruby)\\b' does not match 'python3' (no word boundary between 'n' and '3'), so the old system let the python3 forms pass. The page says 'piped into a shell or interpreter', and the ruling on WR-rules-bash-C2-1 restates it, so the page's sentence is what needs the orchestrating session's ruling. On the path of ordinary use: it blocks an ordinary read-only command.",
+    "proposed_resolution": "Amend rewrite/spec/rules/bash-destructive.md: a download blocks when piped into a shell, or into an interpreter that reads its program from the pipe. In _pipe_level_blocks, an _INTERPRETERS stage blocks only with no program of its own: no -c or -m (python, python3), no -e/-E (perl, ruby), no -e/-p/--eval/--print (node), and no script operand other than '-'. Rows in tests/hooks/cases/bash-destructive.toml: 'curl -s URL | python3 -m json.tool', \"curl -s URL | python3 -c 'import sys,json; print(json.load(sys.stdin))'\", 'curl -s URL | python3 parse.py' and \"curl -s URL | node -e 'process.stdin.pipe(process.stdout)'\" pass; 'curl -s URL | python3', 'curl -s URL | python3 -' and 'curl -s URL | perl' block rce_pipe_to_shell, at the top level and inside sh -c. The first two pass forms join the corpus of ordinary commands. Break: judging an interpreter by its name alone makes the pass rows fail.",
+    "packages": ["H2"],
+    "on_slice_path": true
+  }
+]

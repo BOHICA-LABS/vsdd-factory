@@ -57,6 +57,7 @@ relaxed_by = "hooks.main_session_wall"         # false drops holdout from read_d
 [other]                                        # any agent type that is not listed: the strictest treatment
 read_deny = ["holdout", "reviews", "runs", "cache"]
 write = ["project"]
+commands = ["git-read"]                        # D41, answer 9: git's reads and the host tool's; every other family is bash-git's family_not_granted
 
 # ---- planners ----------------------------------------------------------------
 

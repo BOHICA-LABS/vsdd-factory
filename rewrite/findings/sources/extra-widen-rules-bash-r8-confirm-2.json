@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-rules-bash-r8-C2-1",
+    "origin": "widen-rules-bash-r8, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_method_command_spelling_permits.py",
+    "problem": "The fix caused this (the round's second pass, widen-rules-bash-r8-C1-1 part (2)). The module docstring now reads: 'every form the real run of 2026-12-03 saw refused gets none, except the forms ``READS_BY_SCOPE`` holds, which the rule reads at ``extended``. Measured on 7adbeb59, 2026-12-04.' The exception clause was added before an unchanged 'Measured on 7adbeb59', so the record now dates the exception to a commit where it is false. 7adbeb59 is an ancestor of the base 1894c756 and its rules/auto_allow.py has no GIT_READ and no `rev-parse` (git show 7adbeb59:next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py | grep -n 'GIT_READ\\|\"rev-parse\"' prints nothing): there both READS_BY_SCOPE forms got no permit at extended, which is why the tie was green on its own tree. The exception was measured on rules-bash as joined (cc69e29e on 1894c756). Measured by this confirmer through the real launcher (sh plugins/vsdd-factory/py/launch.sh hook gate, whole registry, a real git story worktree, the implementer) on the worktree as it stands: at extended `git -C W rev-parse HEAD` and the cd-git-chain each ('allow', 'vsdd-factory hook: auto-allow (extended): git'), at core both none. No effect on use: a docstring, not on the path of ordinary use.",
+    "proposed_resolution": "Change only the module docstring's last sentence in next/tests/hooks/test_method_command_spelling_permits.py, no assertion and no other line: 'Measured on 7adbeb59, 2026-12-04; the forms ``READS_BY_SCOPE`` holds measured at both scopes on rules-bash as joined (cc69e29e on 1894c756), 2026-12-04.' No break row (a docstring only; test_the_rule_reads_these_forms_by_scope pins the behaviour it records). If the orchestrating session closes this round, the round fix-git-write-rows takes it together with the sentence's end it rewrites and the git-rm, git-mv and git-restore rows it moves.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

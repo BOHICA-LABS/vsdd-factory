@@ -30,3 +30,24 @@ project = "story-after-red"
 payload = "PreToolUse/bash-main.json"
 set = { "tool_input.command" = "git commit --allow-empty -m x" }
 expect = { outcome = "allow", rule = "merge-guard" }
+
+[[case]]
+name = "a --get-urlmatch config read at the root passes as main"
+project = "develop-checkout"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git config --get-urlmatch http.sslverify https://github.com" }
+expect = { outcome = "allow", rule = "merge-guard" }
+
+[[case]]
+name = "a two-operand --get config read at the root passes as main"
+project = "develop-checkout"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git config --get remote.origin.fetch heads" }
+expect = { outcome = "allow", rule = "merge-guard" }
+
+[[case]]
+name = "a --get-all config read at the root passes as main"
+project = "develop-checkout"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "git config --get-all core.editor vim" }
+expect = { outcome = "allow", rule = "merge-guard" }

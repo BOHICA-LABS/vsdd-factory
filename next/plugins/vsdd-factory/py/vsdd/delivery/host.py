@@ -27,6 +27,54 @@ from typing import Callable, Sequence
 #: What a rule guards (D33-18): the argv prefix of the one merge the host makes.
 MERGE_ARGV = (("gh", "pr", "merge"),)
 
+# ---------------------------------------------------------------------------
+# The rule tables (plan wave-3 rules-bash 3.5, the finding D33-18): what the
+# rules read of the host tool's calls, each a table of ``(words, value)``
+# rows for :func:`vsdd.hooks.families.argv_match`. The rules never spell the
+# program's name: they read these tables, so no second home drifts.
+
+#: The family of a host-tool call: the reads are ``git-read`` (the family
+#: table, D41 answer 8); the pull request's writes are ``gh-pr``; every other
+#: call of the program is ``git-other``.
+FAMILY_ARGV = (
+    (("gh", "pr", "view"), "git-read"),
+    (("gh", "pr", "list"), "git-read"),
+    (("gh", "pr", "status"), "git-read"),
+    (("gh", "pr", "checks"), "git-read"),
+    (("gh", "pr", "diff"), "git-read"),
+    (("gh", "run", "view"), "git-read"),
+    (("gh", "run", "list"), "git-read"),
+    (("gh", "auth", "status"), "git-read"),
+    (("gh", "pr", "create"), "gh-pr"),
+    (("gh", "pr", "edit"), "gh-pr"),
+    (("gh", "pr", "merge"), "gh-pr"),
+    (("gh",), "git-other"),
+)
+
+#: The host-tool calls a delete or a close, each with its ``bash-destructive``
+#: code (the rules row reads the value as the code).
+DESTRUCTIVE_ARGV = (
+    (("gh", "repo", "delete"), "gh_repo_delete"),
+    (("gh", "release", "delete"), "gh_release_delete"),
+    (("gh", "issue", "delete"), "gh_issue_delete"),
+    (("gh", "pr", "close"), "gh_pr_close"),
+)
+
+#: The calls whose option values carry the pull request's title and body
+#: text, the options that hold them, and the file options whose file is read:
+#: read by ``bash-git``'s attribution check.
+PULL_TEXT_ARGV = (
+    (("gh", "pr", "create"), True),
+    (("gh", "pr", "edit"), True),
+)
+PULL_TEXT_OPTIONS = ("-t", "--title", "-b", "--body")
+PULL_TEXT_FILE_OPTIONS = ("-F", "--body-file")
+
+#: The call that opens a pull request, and the options whose value names the
+#: head branch it opens from: read by ``bash-git``'s spike check.
+PULL_OPEN_ARGV = ((("gh", "pr", "create"), True),)
+PULL_HEAD_OPTIONS = ("-H", "--head")
+
 #: The pull request's JSON fields, and the checks', as the tables of this
 #: module read them (5.4 (3)).
 PULL_FIELDS = ("number,url,state,headRefOid,headRefName,baseRefName,mergeable,"

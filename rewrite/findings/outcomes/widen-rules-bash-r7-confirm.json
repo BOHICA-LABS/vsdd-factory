@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-rules-bash-r6-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The code part holds and is confirmed: the _reads_as_itself guard stops the re-read of the lone `{` opener; through the real hook runner (rb_r4_probe.py, whole registry, main@root and impl@worktree) the four ordinary rows of r7_rows.json pass on the mark 67ffd547 (exit 10 rule_error on since 5b585f2a), and so do `… | { (jq .) > out.json; }`, `… | { (jq .) & wait; }`, `… | { (jq .) | cat; }`; `{ (bash); }`, `{ (sh); }`, `{ (cat) | sh; }` block by rce_pipe_to_shell. The break of _reads_as_itself (made to return False, in a clone of the mark) turns r7-subshell-first-* and the differential red; r7-c2-1-reread-guard is held in the table (62 of 62). What is still wrong is one part of the entry's fix: of the three pass rows the entry names for bash-destructive.toml, `wget -qO- https://api.example.test/v1 | { (grep -c ok); } | cat` is not in the table (main or implementer). The table holds two pass rows, r7-subshell-first-ordinary and r7-subshell-first-redirect; the account's \"3 pass\" is not true of the tree. To do: add [[row]] r7-subshell-first-wget (caller \"\") and r7-subshell-first-wget-impl (caller vsdd-factory:implementer, worktree = true), call exactly that command, expect = \"pass\", and add their two test ids to the tests of break r7-c2-1-reread-guard in rules_bash_breaks.json.",
+  "where": "next/tests/hooks/cases/bash-destructive.toml; next/tests/hooks/rules_bash_breaks.json"
+ }
+]

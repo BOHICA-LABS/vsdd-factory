@@ -1,0 +1,1615 @@
+"""The ``bash-destructive`` rule (plan wave-3 rules-bash 3.3;
+[[rule:bash-destructive]]).
+
+Carries over the old ``destructive-command-guard`` gate with its reason
+codes, and measures a recursive delete's cost the way the design states it
+(the finding P3OPS-25): build output is what git ignores, measured by one
+``git ls-files`` child; the delete's own worktree is the one holding the
+segment's place; only the tool removes a worktree directory. Each segment
+of the walk of the command is judged; every distinct verdict is returned;
+all else passes without a word (section 5.4).
+
+The host-tool calls are read through the tables of
+:mod:`vsdd.delivery.host` by :func:`vsdd.hooks.families.argv_match` — the
+program is never named here (the finding D33-18).
+"""
+
+from __future__ import annotations
+
+import os
+from fnmatch import fnmatch
+from pathlib import Path
+
+from ..hooks import families as FM
+from ..hooks import gitcmd
+from ..hooks import shell
+from ..hooks import writes as wr
+from ..hooks.model import Block
+
+__all__ = ["check", "SELFTEST_CASES"]
+
+#: The exact fixes (3.3), one per family of codes.
+FIX_RESTORE = "Restore named files: git restore <file>."
+FIX_DELETE = "Delete named files: rm <file>. What git ignores may go whole."
+FIX_WORKTREE = "Run it inside that worktree: cd <its directory> first."
+FIX_TOOL = "Use the Edit or Write tool, or the vsdd command."
+FIX_CHMOD = ("Change the mode of the named files; run a recursive chmod "
+             "only after checking the tree.")
+FIX_RCE = "Download to a file, read it, and only then run it."
+
+_INTERPRETERS = frozenset({"python", "python3", "perl", "ruby", "node"})
+
+#: One row per interpreter, what its own options read like (the ruling on
+#: widen-rules-bash-r3-C2-6, held to each program's manual): its option
+#: letters and its long names, each with one of six kinds of value —
+#: ``none`` (no value), ``attached`` (the rest of its word, and never the
+#: next word), ``required`` (the rest of its word, or else the next word),
+#: ``digits`` (the digits of its own word, then the cluster goes on: perl's
+#: ``-l`` and ``-0`` take octal digits and nothing else, ruby's ``-0``,
+#: ``-W`` and ``-T`` their one level — perl's ``-d`` the same unless
+#: ``t``, ``:`` or ``=`` opens its value, see :data:`_VALUE_TAILS`),
+#: ``one`` (one character of its own word, and then the cluster goes on:
+#: ruby's ``-K`` takes its version letter) or ``optional-program`` (node's
+#: ``-p`` and ``--print``: the next word is their program only when it does
+#: not begin with ``-``, and ``--print=X`` is print mode, the value
+#: ignored) — and a ``program`` option
+#: naming a program of its own, so the stage reads the pipe as data
+#: wherever it stands: python from ``-c`` and ``-m``; perl from ``-e`` and
+#: ``-E``; ruby from ``-e`` alone (its ``-E`` is a required option). AN
+#: OPTION WORD THE TABLE DOES NOT HOLD BLOCKS: the stage is read as reading
+#: its program from the pipe, whatever follows — an option an interpreter
+#: gains, or one nobody listed, errs toward a refusal a person can read and
+#: never toward a pass. node does not cluster its short options, and a
+#: required value of node's never begins with ``-``; python, perl and ruby
+#: read a one-dash word letter by letter, so ``-ne`` is ``-n`` and ``-e``
+#: and ``-lane`` is four of them. ruby is not installed on this machine:
+#: its rows rest on its manual.
+_INTERPRETER_GRAMMAR = {
+    "python": ({"W": "required", "X": "required",
+                "B": "none", "u": "none", "E": "none", "I": "none",
+                "s": "none", "S": "none", "O": "none", "q": "none",
+                "b": "none", "P": "none", "R": "none", "v": "none",
+                "d": "none", "x": "none",
+                "c": "program", "m": "program"},
+               {"--check-hash-based-pycs": "required"}, True),
+    "python3": ({"W": "required", "X": "required",
+                 "B": "none", "u": "none", "E": "none", "I": "none",
+                 "s": "none", "S": "none", "O": "none", "q": "none",
+                 "b": "none", "P": "none", "R": "none", "v": "none",
+                 "d": "none", "x": "none",
+                 "c": "program", "m": "program"},
+                {"--check-hash-based-pycs": "required"}, True),
+    "perl": ({"0": "digits", "l": "digits", "d": "digits",
+              "i": "attached", "x": "attached", "C": "attached",
+              "D": "attached", "M": "attached", "m": "attached",
+              "F": "attached", "I": "required",
+              "n": "none", "a": "none", "p": "none", "w": "none",
+              "s": "none", "S": "none", "t": "none", "T": "none",
+              "U": "none", "W": "none", "X": "none", "f": "none",
+              "c": "none",
+              "e": "program", "E": "program"},
+             {}, True),
+    "ruby": ({"0": "digits", "W": "digits", "T": "digits", "K": "one",
+              "F": "attached", "x": "attached",
+              "I": "required", "r": "required", "C": "required",
+              "E": "required",
+              "n": "none", "p": "none", "a": "none", "l": "none",
+              "s": "none", "S": "none", "w": "none", "v": "none",
+              "d": "none", "c": "none",
+              "e": "program"},
+             {"--encoding": "required"}, True),
+    "node": ({"r": "required", "C": "required",
+              "e": "optional-program", "p": "optional-program"},
+             {"--require": "required", "--conditions": "required",
+              "--import": "required", "--loader": "required",
+              "--env-file": "required", "--env-file-if-exists": "required",
+              "--input-type": "required", "--experimental-loader": "required",
+              "--title": "required", "--redirect-warnings": "required",
+              "--inspect-port": "required", "--unhandled-rejections": "required",
+              "--disable-warning": "required", "--icu-data-dir": "required",
+              "--config-file": "required", "--max-old-space-size": "required",
+              "--stack-size": "required",
+              "--eval": "optional-program", "--print": "optional-program",
+              "--no-warnings": "none", "--enable-source-maps": "none",
+              "--experimental-vm-modules": "none",
+              "--trace-warnings": "none", "--no-deprecation": "none",
+              "--expose-gc": "none", "--preserve-symlinks": "none",
+              "--experimental-strip-types": "none"},
+             False),
+}
+
+#: The letters of ``digits`` whose value does not open with a digit (the
+#: manuals'): the rest of perl's ``-d`` word is its debugger module when
+#: ``t``, ``:`` or ``=`` opens it, and the cluster goes on otherwise, and
+#: the rest of ruby's ``-W`` word is its category when ``:`` opens it (its
+#: level is a digit).
+_VALUE_TAILS = {"perl": {"d": "t:="}, "ruby": {"W": ":"}}
+
+#: The programs a download's output reaches when it is run as commands: the
+#: shell readers, the interpreters, and the shell builtins that take a
+#: script (the finding WR-rules-bash-17: ``python3 <(curl …)``, ``source
+#: <(curl …)``, ``. <(curl …)``).
+_SHELL_FEEDERS = shell.HEREDOC_SHELL_READERS | _INTERPRETERS \
+    | frozenset({"source", "."})
+
+_DOWNLOADERS = frozenset({"curl", "wget", "fetch"})
+
+_REDIRECT_CLOBBERS = frozenset({">", ">|", "&>"})
+
+#: The ``rm`` operand spellings of the catastrophic forms (step 1).
+_SPOT_SPELLINGS = frozenset({
+    "/", "/*", "~", "~/", "$HOME", "$HOME/", "${HOME}", "*", ".*",
+})
+
+_CAP = 2000
+
+_MEASURE_ARGS = ("-z", "--cached", "--others", "--exclude-standard")
+
+SELFTEST_CASES = (
+    {
+        "code": "git_stash_discard",
+        "payload": {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {"command": "git stash drop"},
+        },
+    },
+)
+
+
+def check(ctx, cfg):
+    """Every segment of the walk held to the rule's checks; the list of
+    distinct verdicts, or ``None``. Never raises on a segment: a segment the
+    readers cannot read passes — the rule blocks what it reads."""
+    if ctx.tool != "Bash":
+        return None
+    command = ctx.command
+    if command is None:
+        return None
+    environment_git = _environment_sets_git_dir(command)
+    verdicts: list[Block] = []
+    seen = set()
+    for segment in shell.walk(command.segments):
+        for verdict in _segment(ctx, cfg, segment, environment_git):
+            key = (verdict.code, verdict.reason)
+            if key in seen:
+                continue
+            seen.add(key)
+            verdicts.append(verdict)
+    for verdict in _pipe_blocks(command):
+        key = (verdict.code, verdict.reason)
+        if key not in seen:
+            seen.add(key)
+            verdicts.append(verdict)
+    return verdicts or None
+
+
+def _environment_sets_git_dir(command) -> bool:
+    """Whether any segment of the command sets GIT_DIR or GIT_WORK_TREE —
+    part of the spike exemption E (3.3)."""
+    for segment in shell.walk(command.segments):
+        for name, _value in segment.assignments:
+            if name.upper() in ("GIT_DIR", "GIT_WORK_TREE"):
+                return True
+    return False
+
+
+def _project_of(ctx, where: str):
+    # No handler: a project that cannot be read raises, and the runner
+    # fails closed with rule_error (the finding WR-rules-bash-22 — a check
+    # that passes when it cannot measure is a silent hole).
+    return ctx.project_at(where) if where else None
+
+
+# --- one segment -------------------------------------------------------------------
+
+
+def _segment(ctx, cfg, seg, environment_git: bool):
+    call = gitcmd.read(seg)
+    found: list[Block] = []
+    if call is not None:
+        found.extend(_discard_blocks(ctx, seg, call, environment_git))
+        found.extend(_history_blocks(ctx, seg, call))
+    found.extend(_host_blocks(ctx, seg, cfg))
+    found.extend(_state_target_blocks(ctx, seg, call))
+    found.extend(_recursive_blocks(ctx, seg, call))
+    return found
+
+
+# --- the git codes -----------------------------------------------------------------
+
+_SPIKE_CODES = ("git_reset_hard", "git_clean_force", "git_checkout_dot",
+                "git_restore_dot", "git_stash_discard")
+
+
+def _discard_blocks(ctx, seg, call, environment_git: bool):
+    """The discard codes (F1): ``reset --hard``, a forced ``clean``, a
+    checkout or restore of the whole tree, a stash thrown away — never when
+    the exemption E holds (3.3)."""
+    code = _discard_code(call)
+    if code is None:
+        return []
+    if _spike_exempt(ctx, seg, call, environment_git):
+        return []
+    return [_block(code, _DISCARD_REASONS[code])]
+
+
+_DISCARD_REASONS = {
+    "git_reset_hard": "git reset --hard throws away the worktree's changes.",
+    "git_clean_force": "git clean -f deletes what git does not ignore.",
+    "git_checkout_dot": "git checkout . throws away every change in the tree.",
+    "git_restore_dot": "git restore . throws away every change in the tree.",
+    "git_stash_discard": "git stash throws away the stashed work.",
+}
+
+
+def _discard_code(call):
+    verb = call.verb
+    rest = list(call.rest)
+    if verb == "reset":
+        return "git_reset_hard" if "--hard" in rest else None
+    if verb == "clean":
+        return "git_clean_force" if _forced(rest, allow_dry_run=True) else None
+    if verb in ("checkout", "restore"):
+        spot = _spot_word(call)
+        if not spot:
+            return None
+        if verb == "restore" and _unstaging_only(rest):
+            return None  # unstaging destroys nothing (decision D6)
+        return "git_checkout_dot" if verb == "checkout" else "git_restore_dot"
+    if verb == "stash":
+        if call.operands and call.operands[0] in ("drop", "clear"):
+            return "git_stash_discard"
+    return None
+
+
+def _spike_exempt(ctx, seg, call, environment_git: bool) -> bool:
+    """The exemption E (3.3): the segment sits in a spike, no git directory
+    or work tree is named, and no segment of the command sets GIT_DIR or
+    GIT_WORK_TREE."""
+    if not seg.where or not ctx.spike_at(seg.where):
+        return False
+    if call.git_dir is not None:
+        return False
+    words = list(call.rest) + list(call.globals)
+    if any(word == "--work-tree" or word.startswith("--work-tree=")
+           for word in words):
+        return False
+    return not environment_git
+
+
+def _unstaging_only(rest) -> bool:
+    """Whether a ``git restore`` of ``.`` unstages without restoring: a
+    staged reading with no worktree one (decision D6). The worktree is
+    restored when ``--worktree`` stands, or when ``-W`` does — apart, hugged
+    or in a cluster (``-SW``, ``-WS``, the finding WR-rules-bash-C1-2: on
+    git 2.50.1 ``git restore -SW .`` discards the worktree's changes too)."""
+    staged = "--staged" in rest
+    worktree = "--worktree" in rest
+    for word in rest:
+        if not word.startswith("-") or word.startswith("--") or len(word) == 1:
+            continue
+        letters = word[1:]
+        if "S" in letters:
+            staged = True
+        if "W" in letters:
+            worktree = True
+    return staged and not worktree
+
+
+def _forced(rest, allow_dry_run: bool) -> bool:
+    """Whether the option words carry a forcing form; a dry run (``-n``,
+    ``--dry-run``) leaves the pass (3.3)."""
+    dry = "--dry-run" in rest
+    forced = "--force" in rest
+    for word in rest:
+        if not word.startswith("-") or word.startswith("--") or len(word) == 1:
+            continue
+        letters = word[1:]
+        if "f" in letters:
+            forced = True
+        if "n" in letters:
+            dry = True
+    return forced and not (allow_dry_run and dry)
+
+
+def _spot_word(call) -> str:
+    for operand in call.operands:
+        if operand in (".", "./", "*", ":/"):
+            return operand
+    return ""
+
+
+def _history_blocks(ctx, seg, call):
+    """The history codes: a guarded branch deleted, a history rewritten, a
+    reflog or its objects expired, a worktree forced away (3.3)."""
+    verb = call.verb
+    rest = list(call.rest)
+    if verb == "branch" and _drops_branch(rest):
+        for operand in call.operands:
+            if _guarded(ctx, seg, operand):
+                return [_block(
+                    "git_branch_d_protected",
+                    f"git branch deletes {operand}, a guarded branch.",
+                )]
+        return []
+    if verb in ("filter-branch", "filter-repo"):
+        return [_block("git_filter_history", f"git {verb} rewrites history in place.")]
+    if verb == "reflog" and call.operands and call.operands[0] == "expire":
+        if _expires(call):
+            return [_block(
+                "git_reflog_expire",
+                "git reflog expire drops the record of the history's changes.",
+            )]
+        return []
+    if verb == "gc" and _prunes(call):
+        return [_block(
+            "git_gc_prune_now",
+            "git gc --prune drops unreachable objects at once.",
+        )]
+    if verb == "worktree" and call.operands and call.operands[0] == "remove" \
+            and _forced(rest, allow_dry_run=False):
+        return [_block(
+            "git_worktree_force",
+            "git worktree remove --force deletes a worktree's uncommitted "
+            "work; only the tool removes a worktree.",
+        )]
+    return []
+
+
+def _drops_branch(rest) -> bool:
+    """A guarded branch is dropped when a cluster carries ``D``, or when a
+    delete (``-d``, ``--delete``) meets a force (``-f``, ``--force``) — read
+    by cluster, not by whole word (the finding WR-rules-bash-7: ``-df``,
+    ``-d -f``; ``--delete`` alone is ``-d``, no ``-D``)."""
+    strong = False
+    soft = False
+    forced = "--force" in rest
+    for word in rest:
+        if not word.startswith("-") or word.startswith("--") or len(word) == 1:
+            continue
+        letters = word[1:]
+        strong = strong or "D" in letters
+        soft = soft or "d" in letters
+        forced = forced or "f" in letters
+    soft = soft or "--delete" in rest
+    return strong or (soft and forced)
+
+
+def _expires(call) -> bool:
+    words = list(call.rest)
+    for index, word in enumerate(words):
+        for option in ("--expire", "--expire-unreachable"):
+            if word == option and index + 1 < len(words) \
+                    and words[index + 1] in ("now", "all"):
+                return True
+            if word.startswith(f"{option}=") \
+                    and word.partition("=")[2] in ("now", "all"):
+                return True
+    return False
+
+
+def _prunes(call) -> bool:
+    """``--prune=now`` and ``--prune=all`` drop unreachable objects at once;
+    a bare ``--prune`` keeps the grace period and passes (the finding
+    WR-rules-bash-17: no over-block)."""
+    for word in call.rest:
+        if word in ("--prune=now", "--prune=all"):
+            return True
+    return False
+
+
+def _guarded(ctx, seg, name: str) -> bool:
+    """Whether the branch name is one [[rule:merge-guard]] guards, by its
+    own names and name test (rules-order D4): the one home."""
+    from . import merge_guard as mg
+
+    if not name or name.startswith("-"):
+        return False
+    project = _project_of(ctx, seg.where)
+    return mg.guarded_branch(project, name)
+
+
+# --- the host tool's codes -----------------------------------------------------------
+
+
+def _host_blocks(ctx, seg, cfg):
+    """The host-tool delete and close calls (3.3), by the host module's
+    table: the row's value is the code; ``gh_pr_close`` passes when the
+    project's ``allow_pr_close`` is true."""
+    code = FM.argv_match(FM.host().DESTRUCTIVE_ARGV, seg)
+    if code is None:
+        return []
+    if code == "gh_pr_close":
+        options = getattr(cfg, "options", None)
+        if isinstance(options, dict) and options.get("allow_pr_close") is True:
+            return []
+    return [_block(code, "the host tool's call deletes or closes "
+                        "irreversibly.", None)]
+
+
+# --- the pipe ------------------------------------------------------------------------
+
+
+def _pipe_blocks(command):
+    """``rce_pipe_to_shell``: in one run of ``|``-joined segments a
+    downloader stands before a shell or an interpreter (3.3). Each walk
+    level is judged with its own run of segments — a pipe inside
+    ``sh -c '...'`` is the shell's own (the finding WR-rules-bash-17) — and
+    a process substitution a shell reader takes its input from is the
+    download run as a command. Plan 5.4's change of approach: the text of
+    every command string a shell runs is scanned too, even where the inner
+    reading is opaque."""
+    found: list[Block] = []
+    found.extend(_walk_pipe_levels(command.segments))
+    for segment in shell.walk(command.segments):
+        for text in gitcmd.command_strings(segment):
+            if _string_feeds(text):
+                found.append(_block(
+                    "rce_pipe_to_shell",
+                    "the output of the network is run as a shell command.",
+                ))
+                break
+    return found
+
+
+def _walk_pipe_levels(segments):
+    """The blocks of every pipeline level the parser reads: each level's own
+    run of segments, then what its segments run inside them. A parenthesised
+    subshell's commands are among them: the parser reads them from the
+    subshell segment's text, and hands them over as ``inner`` only when
+    nothing inside was left unread — an opaque segment there (a bare
+    ``sh``, a ``sh -c '...'``) leaves ``inner`` ``None``, so the descent
+    parses the segment's text as one more level, exactly as a brace group's
+    pipeline is judged (the finding ORCH-157). The one inert segment a
+    parse fault leaves — opaque, no program, the whole command its text —
+    is judged by :func:`_text_feeds`, which needs no parse (the finding
+    widen-rules-bash-r3-C2-3)."""
+    found: list[Block] = []
+    level = list(segments)
+    judged: set[str] = set()
+    while level:
+        found.extend(_pipe_level_blocks(level))
+        following = []
+        for segment in level:
+            if segment.inner is not None:
+                following.extend(segment.inner)
+                continue
+            # a substitution's commands ride ``inner`` when the parse read
+            # them whole; an unread one (a pipe-fed shell among them) is
+            # descended here, from the spans of the segment's own words and
+            # assignment values, exactly as a subshell's text is (the
+            # finding widen-rules-bash-r4-C1-2: echo $(curl -s URL | sh))
+            for text in _substitution_texts(segment):
+                if text in judged:
+                    continue
+                judged.add(text)
+                deeper = shell.parse(text, segment.where or "")
+                following.extend(deeper.segments)
+            text = segment.text
+            if not text or text in judged:
+                continue
+            if segment.program or segment.args or segment.redirects \
+                    or segment.assignments or not segment.opaque:
+                continue
+            judged.add(text)
+            deeper = shell.parse(text, segment.where or "")
+            inner = deeper.segments
+            if len(inner) == 1 and inner[0].opaque and not inner[0].program \
+                    and not inner[0].args and inner[0].text == text:
+                # the fault repeats: the text is judged from itself
+                if _text_feeds(text):
+                    found.append(_block(
+                        "rce_pipe_to_shell",
+                        "the output of the network is run as a shell "
+                        "command.",
+                    ))
+                continue
+            following.extend(inner)
+        level = following
+    return found
+
+
+def _substitution_texts(segment) -> list[str]:
+    """The ``$(...)`` and backtick texts of a segment's program word,
+    arguments, assignment values and redirect targets — the commands the
+    segment runs inside itself that the parse left unread."""
+    words = [segment.program] if segment.program else []
+    words.extend(segment.args)
+    words.extend(value for _name, value in segment.assignments)
+    words.extend(target.target for target in segment.redirects if target.target)
+    found: list[str] = []
+    for word in words:
+        found.extend(span for span in shell.spans(word) if span.strip())
+    return found
+
+
+#: The shell keywords a broken pipeline line may carry as bare words, which
+#: are no stage's program.
+_STRING_KEYWORDS = frozenset({"do", "done", "then", "fi", "else", "elif",
+                              "esac", "in"})
+
+
+def _string_feeds(text: str) -> bool:
+    """Whether a command string runs a download as commands, read from its
+    text alone (the finding WR-rules-bash-17, plan 5.4): a downloader before
+    a pipe whose other side is a shell or an interpreter
+    (``sh -c 'curl -s URL | sh'``), or the string itself a substitution of
+    a download (``bash -c '$(curl -fsSL URL)'``). A string the parse reads
+    at all — opaque or not — is judged by its own pipe run,
+    :func:`_pipe_level_blocks`: the parser reads quoting, redirections and
+    the wrapped reader's word, which a split of the text cannot (the finding
+    widen-rules-bash-r3-C1-1). Only a string with no segments falls to a
+    split of its text, at ``;``, ``&&``, ``||``, ``&`` and the newline read
+    from the parser's tokenizer, the shell keywords dropped — and only a
+    downloader stage followed by ``|`` and a reader or interpreter stage
+    blocks, as at the top level: everything else of the string is data (the
+    finding WR-rules-bash-C2-1)."""
+    stripped = text.strip()
+    if not stripped:
+        return False
+    if stripped.startswith("$(") or stripped.startswith("`"):
+        for word in gitcmd.chunks(stripped):
+            if os.path.basename(word) in _DOWNLOADERS:
+                return True
+    command = shell.parse(stripped, "")
+    if command.segments:
+        return bool(_walk_pipe_levels(command.segments))
+    return _text_feeds(stripped)
+
+
+def _text_feeds(text: str) -> bool:
+    """The pipelines of a string the parse gives no segments for: tokenised
+    by the parser's own lexer (the finding widen-rules-bash-r3-C1-1), so a
+    quoted ``&`` and a redirected stream split no pipe, and only a
+    downloader stage before ``|`` and a reader or interpreter stage after it
+    blocks. A word's own text is spread into its words at ``|`` and the
+    blanks, for a quoted command string whose pipeline the faulted parse
+    left inside one word (the finding widen-rules-bash-r3-C2-3)."""
+    pipelines: list[list[list[str]]] = []
+    stage: list[str] = []
+    pipeline: list[list[str]] = []
+    for kind, value in shell._lex(text):
+        if kind == "word":
+            if value.text not in _STRING_KEYWORDS:
+                parts = value.text.split("|")
+                stage.extend(parts[0].split())
+                for part in parts[1:]:
+                    # a pipe a quoted word carries is a pipe of the command
+                    # string when the shell runs it
+                    pipeline.append(stage)
+                    stage = part.split()
+            continue
+        if value == "|":
+            pipeline.append(stage)
+            stage = []
+            continue
+        if stage or pipeline:
+            pipeline.append(stage)
+            pipelines.append(pipeline)
+            stage, pipeline = [], []
+    if stage or pipeline:
+        pipeline.append(stage)
+        pipelines.append(pipeline)
+    for stages in pipelines:
+        for position in range(len(stages) - 1):
+            before = [word for earlier in stages[:position + 1]
+                      for word in earlier]
+            after = stages[position + 1]
+            if not before or not after:
+                continue
+            if any(os.path.basename(word) in _DOWNLOADERS for word in before) \
+                    and os.path.basename(after[0]) in _SHELL_FEEDERS:
+                return True
+    return False
+
+
+#: The shell strings a stage's own program is judged against below, said
+#: once: the block the pipe walk answers wherever the download is run.
+_RCE_BLOCK_TEXT = "the output of the network is run as a shell command."
+
+
+def _pipe_level_blocks(segments):
+    """One level of the pipe walk, each run of ``|``-joined stages judged
+    with the stage before it. A stage that is a group or a parenthesised
+    subshell is read as a level by this same walk, a subshell's inner level
+    as ever (the one loop of the ruling on widen-rules-bash-r5-C2-1): the
+    members' blocks are the stage's, and the stage carries the members'
+    level's own end state — so a ``tee`` keeps it and ``{ curl …;
+    echo a; }`` is one stage, its members read within their runs — and it
+    is a reader when any inner segment that reads the group's standard
+    input runs the pipe as a program, the incoming carry given to those
+    members alone (the ruling on widen-rules-bash-r4-C2-3). A group stage
+    the reader cannot read passes, as every unread segment of this rule
+    does. The parser flattens a brace group into its members and one
+    closing ``}`` segment, so a flattened group is read as one stage, from
+    the member whose text begins with ``{`` to its closing ``}``."""
+    found: list[Block] = []
+    _level_blocks(segments, found)
+    return found
+
+
+def _level_blocks(segments, found, incoming=False,
+                  inherited=frozenset()) -> bool:
+    """The one loop over a level's segments, its blocks appended to
+    ``found``; the answer is the level's own carry at its end — whether a
+    run of the level ended with a download still in play, which is what a
+    group stage carries to the stage after it. ``carry`` is the pipe of the
+    current run: a downloader sets it, a stage that runs the pipe as a
+    program takes it and blocks, any other stage leaves it as it stands,
+    and a run boundary folds it into the level's carry, for every run's
+    output is the group's output. A run of a group's members starts with
+    the incoming carry — the download the group's own standard input
+    brings, standing before the group — when that run's first member reads
+    the group's standard input (:func:`_stdin_elsewhere` says when it does
+    not): a pass-through member then carries the download to the group's
+    end carry, and a shell member blocks on the same line a top-level stage
+    blocks, so the group's check is this loop's own, stated once (the
+    ruling on widen-rules-bash-r5-C2-1). A stage that follows a reader
+    whose redirect is the empty-target ``<`` of a process substitution is
+    the download that reader takes through ``<(...)``: after a shell feeder
+    it blocks, for the reader runs the download, and after a reader that is
+    no shell feeder (``cat``, ``paste``) the carry is set only when the
+    substitution's own level ends with the download in play — a reader of a
+    substitution that holds no download carries nothing (the finding
+    widen-rules-bash-r6-C1-3). The group the substitution feeds itself —
+    the empty-target ``<`` stands on the group's closing ``}``, or on the
+    empty carrier segment after a subshell — is such a reader too: the
+    group blocks when the substitution's level carries a download and a
+    member of the group runs the group's pipe (the finding
+    widen-rules-bash-r6-C1-1). The duplications an enclosing level holds
+    ride ``inherited`` and are united with the level's own — the group's
+    own closing ``}``, its subshell carrier and its stage segment among
+    them (the same finding)."""
+    carry = False
+    carried = False
+    previous_reader = False
+    last_group = None
+    last_group_end = -1
+    # a member's `<&n` is read against the level's own duplications and the
+    # ones every enclosing level holds — the group's own closing `}`, its
+    # subshell carrier and its stage segment among them (the finding
+    # widen-rules-bash-r6-C1-1)
+    duplicated = _duplicated_descriptors(segments) | inherited
+    index = 0
+    count = len(segments)
+    while index < count:
+        segment = segments[index]
+        stepped = _brace_members(segments, index)
+        if stepped is None:
+            members = None if not _is_subshell(segment) else segment.inner
+            after = index + 1
+        else:
+            members, after = stepped
+        program = os.path.basename(segment.program) if segment.program else ""
+        if index == 0:
+            # the level's first member: its joiner may be the outer pipe's
+            # own (a flattened brace member keeps the `|` it was read as a
+            # stage of), so the run's seed does not wait for a boundary
+            carry = incoming and not _stdin_elsewhere(segment, duplicated)
+        elif segment.joiner != "|" and program != "}" \
+                and not _redirect_carrier(segment):
+            carried = carried or carry
+            # the run starts with the incoming carry when its first member
+            # reads the group's standard input (the ruling on
+            # widen-rules-bash-r5-C2-1)
+            carry = incoming and not _stdin_elsewhere(segment, duplicated)
+        if members is None:
+            if program in _DOWNLOADERS:
+                carry = True
+            elif carry and _runs_pipe_as_program(program, segment):
+                found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+                carry = False
+            elif program in _SHELL_FEEDERS and _substitution_download(segment):
+                found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+            elif not program and previous_reader and _inner_downloads(segment):
+                found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+            elif carry and not program and segment.inner is None \
+                    and segment.opaque and segment.text:
+                # A stage the reader cannot read past — the parser left a
+                # subshell's interior unread (a duplication the inner reader
+                # holds out, the finding widen-rules-bash-r6-C1-1). Its text
+                # is one more level, the incoming carry given to it, and its
+                # end carry is what the stage carries to the stage after it.
+                # A text that reads as itself — the parse gives the same
+                # single opaque segment back, the fault repeated (the lone
+                # `{` opener a brace group whose first member is a subshell
+                # stands before, the finding widen-rules-bash-r6-C2-1) — is
+                # an unread segment and no stage: the carry stands.
+                deeper = shell.parse(segment.text, segment.where or "")
+                inner = deeper.segments
+                if not _reads_as_itself(inner, segment.text):
+                    carry = _level_blocks(inner, found, incoming=True,
+                                          inherited=duplicated)
+            previous_reader = program in _SHELL_FEEDERS
+        else:
+            # A group whose output the reader before it takes through
+            # ``<(...)`` feeds that reader's own input, never the pipe: the
+            # download is data to the reader, and the group is no stage of
+            # the pipe (the finding WR-rules-bash-17). Any other group is
+            # one stage: its members are read as a level by the same walk,
+            # the incoming carry given to the runs whose first member reads
+            # the group's standard input, and what the group carries to the
+            # stage after it is that level's own end carry (the ruling on
+            # widen-rules-bash-r5-C2-1).
+            fed = index > 0 and any(
+                red.op == "<" and not red.target
+                for red in segments[index - 1].redirects)
+            if fed:
+                at = index - 1
+                if _carrier_segment(segments[at]):
+                    at -= 1
+                reader_group = None
+                reader_deeper = None
+                if last_group is not None and at == last_group_end - 1:
+                    reader_group = last_group
+                elif segments[at].opaque and not segments[at].program \
+                        and segments[at].inner is None and segments[at].text:
+                    reader_deeper = segments[at].text
+                if previous_reader and _inner_downloads(segment):
+                    found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+                elif not previous_reader:
+                    # the reader here is the group itself where the
+                    # substitution follows the group's own stdin redirect,
+                    # a cat or a paste elsewhere: its output carries the
+                    # substitution's own level end carry, no more (the
+                    # findings widen-rules-bash-r6-C1-3 and -C1-1)
+                    if _level_blocks(segment.inner or (), []):
+                        carry = True
+                    if reader_group is not None \
+                            and _group_runs_pipe(reader_group, duplicated):
+                        found.append(_block("rce_pipe_to_shell",
+                                            _RCE_BLOCK_TEXT))
+                    elif reader_deeper is not None:
+                        # the reader is an interior the reader cannot read
+                        # past: its text is one more level, the
+                        # substitution given to it as its standard input
+                        deeper = shell.parse(reader_deeper,
+                                             segments[at].where or "")
+                        _level_blocks(deeper.segments, found, incoming=True,
+                                      inherited=duplicated)
+            else:
+                carry = _level_blocks(members, found, incoming=carry,
+                                      inherited=duplicated)
+            last_group = members
+            last_group_end = after
+            previous_reader = False
+        index = after
+    return carried or carry
+
+
+def _reads_as_itself(segments, text) -> bool:
+    """Whether a re-read of ``text`` gives the same single opaque segment
+    back — the one segment a parse fault leaves, no program, no arguments,
+    the whole text its own (the guard :func:`_walk_pipe_levels` holds). The
+    lone ``{`` opener a brace group whose first member is a subshell stands
+    before is such a segment (the finding widen-rules-bash-r6-C2-1): an
+    unread segment, and the re-read of its text judges nothing."""
+    return (len(segments) == 1 and segments[0].opaque
+            and not segments[0].program and not segments[0].args
+            and segments[0].text == text)
+
+
+def _carrier_segment(segment) -> bool:
+    """The empty redirect carrier the parser puts a group's own stdin
+    substitution after: no program, no interior, nothing but the empty
+    targets of the reader ``<`` (the finding widen-rules-bash-r6-C1-1)."""
+    return (not segment.program and segment.inner is None and not segment.args
+            and any(red.op == "<" and not red.target
+                    for red in segment.redirects))
+
+
+def _redirect_carrier(segment) -> bool:
+    """The empty segment the parser hangs a group's own redirects on after
+    a subshell — ``curl … | (cat) 3<&0 | sh``: no program, no arguments, no
+    interior, redirects alone. It is the tail of the group's own command,
+    no run boundary: the pipe's carry rides through it (the finding
+    widen-rules-bash-r6-C1-1, the differential's ``(body) 3<&0``)."""
+    return (not segment.program and segment.inner is None
+            and not segment.args and bool(segment.redirects))
+
+
+def _duplicated_descriptors(segments) -> frozenset:
+    """The descriptors a duplication ``n<&0`` — an ``exec n<&0`` or any
+    other ``n<&0`` on a segment of the level — duplicates the level's
+    standard input into: a member's ``<&n`` keeps the pipe only for these,
+    and is counted elsewhere otherwise (the finding
+    widen-rules-bash-r6-C1-1). The level's own segments alone; the group's
+    own redirects (the closing ``}``, the subshell carrier, the stage
+    segment) and every enclosing level are united in at the callers."""
+    found = set()
+    for segment in segments:
+        for red in segment.redirects:
+            if red.target == "0" and red.op.endswith("<&") \
+                    and red.op[:-2].isdigit():
+                found.add(red.op[:-2])
+    return frozenset(found)
+
+
+def _is_subshell(segment) -> bool:
+    """Whether the segment runs a group by itself: no program of its own
+    and the segments of its interior as ``inner``. A parenthesised subshell
+    and the unnamed segment a reader's ``<(curl …)`` redirect feeds share
+    the shape — the walk tells them apart by the reader's own redirect
+    (the finding WR-rules-bash-17)."""
+    return not segment.program and segment.inner is not None
+
+
+def _brace_members(segments, index):
+    """The members of the flattened brace group the segment at ``index``
+    opens — a group member's text begins with ``{`` — as ``(members,
+    after)``, the closing ``}`` spent with the group; ``None`` when the
+    segment opens no group: no closing ``}`` follows (a ``{a,b}`` brace
+    expansion is no group), or the member is one itself."""
+    if not segments[index].text.startswith("{"):
+        return None
+    end = index
+    while end < len(segments) and segments[end].program != "}":
+        end += 1
+    if end == index or end >= len(segments):
+        return None
+    return segments[index:end], end + 1
+
+
+#: The device words a `<` names the standard input itself by, no file of
+#: another name: a member redirected to one keeps the group's pipe (the
+#: ruling on widen-rules-bash-r5-C2-1).
+_STDIN_DEVICES = frozenset({"/dev/stdin", "/dev/fd/0", "/proc/self/fd/0"})
+
+#: The stdin operators whose word always names somewhere other than the
+#: pipe: a here-document and its dash form, a here-string, and the
+#: bidirectional form.
+_STDIN_FILE_OPS = frozenset({"<<", "<<-", "<<<", "<>"})
+
+
+def _stdin_elsewhere(member, duplicated=frozenset()) -> bool:
+    """Whether a member's own standard input comes from somewhere other
+    than the group's pipe (the ruling on widen-rules-bash-r5-C2-1): only a
+    `<` from a named file other than a standard-input device, a
+    here-document or here-string, a duplication from another descriptor
+    (`<&n` with ``n`` not ``0``, save where a duplication ``n<&0`` of the
+    level or of an enclosing one — the group's own redirects among them —
+    duplicated the pipe into it, the finding widen-rules-bash-r6-C1-1) or
+    the closed `<&-` take it from elsewhere; `<&0`, `</dev/stdin` and
+    their kin keep the pipe. The empty-target `<` of a process
+    substitution feeds the member from the substitution."""
+    for red in member.redirects:
+        if red.op == "<":
+            if not red.target:
+                return True  # the process substitution feeds the member
+            if red.target in _STDIN_DEVICES:
+                continue  # the device is the pipe
+            return True  # a named file
+        if red.op == "<&":
+            if red.target in ("0", ""):
+                continue  # the duplicated descriptor is the pipe's
+            if red.target in duplicated:
+                continue  # the level's own n<&0 duplicated the pipe into it
+            return True  # another descriptor, or the closed <&-
+        if red.op in _STDIN_FILE_OPS:
+            return True
+    return False
+
+
+def _group_runs_pipe(members, inherited=frozenset()) -> bool:
+    """Whether any member of a group stage runs the pipe as a program (the
+    ruling on widen-rules-bash-r4-C2-3, any member, not only the first):
+    the group's standard input is each member's own unless the member's
+    stdin is redirected from elsewhere (:func:`_stdin_elsewhere`), with the
+    duplications of an enclosing level counted too (the finding
+    widen-rules-bash-r6-C1-1)."""
+    duplicated = _duplicated_descriptors(members) | inherited
+    for member in members:
+        if _stdin_elsewhere(member, duplicated):
+            continue
+        program = os.path.basename(member.program) if member.program else ""
+        if _runs_pipe_as_program(program, member, duplicated):
+            return True
+    return False
+
+
+def _runs_pipe_as_program(program: str, segment,
+                          inherited=frozenset()) -> bool:
+    """Whether a stage of a downloader's pipe runs what the pipe brings it
+    (the ruling on widen-rules-bash-r3-C2-6): a shell does, with or without
+    options; an interpreter only when it reads its PROGRAM from the pipe —
+    it names no program of its own (:func:`_interpreter_reads_pipe`) — and
+    the shell builtins that take a script do, as ever. A group or a
+    subshell stage is read by its inner level: any segment of it that
+    reads the group's standard input and runs the pipe as a program decides
+    (:func:`_group_runs_pipe`, the ruling on widen-rules-bash-r4-C2-3), the
+    enclosing level's duplications carried in (the finding
+    widen-rules-bash-r6-C1-1)."""
+    if program in _INTERPRETERS:
+        return _interpreter_reads_pipe(segment)
+    if not program and segment.inner is not None and segment.inner:
+        return _group_runs_pipe(segment.inner, inherited)
+    return program in _SHELL_FEEDERS
+
+
+def _interpreter_reads_pipe(segment) -> bool:
+    """Whether an interpreter stage reads its program from the pipe: each
+    word is read the way the interpreter reads it, by its grammar in
+    :data:`_INTERPRETER_GRAMMAR` (the ruling on widen-rules-bash-r3-C2-6),
+    and the reader fails closed: an option word the table does not hold
+    blocks, whatever follows it. A one-dash word is read letter by letter
+    for python, perl and ruby; node does not cluster. An option's kind
+    reads its value: ``required`` takes the rest of the word, or else the
+    next word (``-W ignore``, ``-X importtime``, ``perl -I lib``,
+    ``ruby -E UTF-8``, ``node -r dotenv/config``; a required value of
+    node's never begins with ``-``, so ``node -p --no-warnings`` is print
+    mode and an option), ``attached`` takes the rest of its own word and
+    never the next (perl's ``-i``, ``-C`` and their kin, so ``perl -CI lib``
+    runs the pipe while ``perl -i parse.pl`` runs its script), ``digits``
+    takes the digits of its own word and then lets the cluster go on
+    (``perl -lI lib`` reads ``-l`` alone and ``-I lib`` with it, and
+    ``perl -0777I lib`` spends the digits on ``-0``), ``one`` takes one
+    character of its own word and lets the cluster go on (ruby's ``-K``:
+    ``ruby -Ku parse.rb`` runs its script, ``ruby -Ke`` reads the pipe),
+    ``none`` takes
+    nothing, a ``program`` option takes its own program as its value
+    (``-c``, ``-m json.tool``, ``-e``, alone or inside a cluster such as
+    ``-ne``) and makes the pipe data, and an ``optional-program`` option of
+    node's takes the next word as its program only when it does not begin
+    with ``-`` (``-p``, ``--print``: ``node --print --no-warnings s.js``
+    runs its script, ``node -p --title x`` is print mode); ``--eval=X`` is
+    a program of its own, and ``--print=X`` is print mode whatever the
+    value holds — node ignores it — its program coming from the next word
+    or the pipe. The operand rule: after the options are read by their
+    kinds, the stage reads the pipe as its program when no word is left,
+    when the next word is ``-``, or when ``--`` is followed by nothing or
+    by ``-``; any other operand is a script and the pipe is data."""
+    name = os.path.basename(segment.program)
+    letters, longs, clustered = _INTERPRETER_GRAMMAR[name]
+    tails = _VALUE_TAILS.get(name, {})
+    args = segment.args
+    count = len(args)
+    index = 0
+    while index < count:
+        word = args[index]
+        index += 1
+        if word == "-":
+            # the pipe is the program; the words after it are its argv
+            return True
+        if not word.startswith("-"):
+            return False  # a script operand: the stage runs its own program
+        if word == "--":
+            # '--' ends the options: the word after it is the operand, '-'
+            # reads the pipe, any other word is the script
+            if index >= count:
+                return True  # nothing after it: the pipe is the program
+            return args[index] == "-"
+        if word.startswith("--"):
+            name, eq, _value = word.partition("=")
+            kind = longs.get(name)
+            if kind is None:
+                return True  # an option the table does not hold: fails closed
+            if kind == "optional-program":
+                # node's -p and --print: the next word is their program only
+                # when it does not begin with '-'. --eval=X is a program of
+                # its own, and --print=X is print mode whatever X holds —
+                # node ignores the value (the finding widen-rules-bash-r3-C2-6)
+                if eq and name != "--print":
+                    return False
+                if index < count and not args[index].startswith("-"):
+                    return False  # its own program: the pipe is data
+                continue  # bare or --print=X: print mode, the pipe may be it
+            if kind == "required" and not eq and index < count \
+                    and (clustered or not args[index].startswith("-")):
+                index += 1  # the option takes the next word as its value
+            continue
+        read = word[1:]
+        if not read:
+            continue
+        if not clustered:
+            kind = letters.get(read[:1])
+            if kind is None:
+                return True  # an option the table does not hold: fails closed
+            if kind == "optional-program" and len(read) == 1:
+                if index < count and not args[index].startswith("-"):
+                    return False  # its own program: the pipe is data
+                continue  # bare, print mode: the pipe may be the program
+            if kind == "required" and len(read) == 1 and index < count \
+                    and not args[index].startswith("-"):
+                index += 1  # the option takes the next word as its value
+            continue
+        position = 0
+        length = len(read)
+        while position < length:
+            letter = read[position]
+            position += 1
+            kind = letters.get(letter)
+            if kind is None:
+                return True  # an option the table does not hold: fails closed
+            if kind == "none":
+                continue
+            if kind == "program":
+                # a bare program letter of a clustering interpreter refuses
+                # its own command line and runs nothing (python3 -c, perl
+                # -ne), so the cluster passes; with its program, wherever
+                # it stands, the pipe is data
+                return False
+            if kind == "digits":
+                rest = read[position:]
+                if rest and rest[0] in tails.get(letter, ""):
+                    # perl's -d: t, : or = opens the debugger value; ruby's
+                    # -W: its category
+                    break
+                digits = rest.lstrip("0123456789")
+                if digits != rest:
+                    # the digits are the value; the cluster goes on after them
+                    position += len(rest) - len(digits)
+                    if position >= length:
+                        break
+                    continue
+                continue  # no digits of its own: the cluster goes on
+            if kind == "one":
+                # one character of the word is the value (ruby's -K); the
+                # cluster goes on
+                if read[position:]:
+                    position += 1
+                continue
+            if read[position:]:
+                break  # the rest of the word is the value (attached)
+            if kind == "required" and index < count:
+                index += 1  # the next word is the value
+            break  # required takes its value apart; attached never takes the next word
+    return True
+
+
+def _inner_downloads(segment) -> bool:
+    """Whether a substitution segment's inner runs a downloader — the
+    ``<(curl ...)`` the parse reads as an unnamed segment feeding a shell
+    (the finding WR-rules-bash-17)."""
+    inner = segment.inner or ()
+    return any(os.path.basename(sub.program or "") in _DOWNLOADERS
+               for sub in inner)
+
+
+def _substitution_download(segment) -> bool:
+    """Whether a word of the segment runs a downloader inside a process
+    substitution — ``bash <(curl -s x)`` (the finding WR-rules-bash-17)."""
+    for word in segment.args:
+        at = word.find("<(")
+        while at != -1:
+            inside = word[at + 2:]
+            head = inside.strip().split(" ", 1)[0] if inside.strip() else ""
+            if os.path.basename(head) in _DOWNLOADERS:
+                return True
+            at = word.find("<(", at + 2)
+    return False
+
+
+# --- the state targets (F4) -----------------------------------------------------------
+
+_STATE_CODES = {
+    "sot_delete": "rm deletes a file of the state directory.",
+    "git_rm_protected": "git rm removes a tracked file of the state directory.",
+    "sot_truncate_cmd": "truncate empties a file of the state directory.",
+    "sot_clobber_cpnull": "cp /dev/null wipes a file of the state directory.",
+    "sot_truncate_colon": "the redirect empties a file of the state directory.",
+    "sot_clobber_redirect": "the redirect overwrites a file of the state "
+                            "directory.",
+}
+
+
+def _state_target_blocks(ctx, seg, call):
+    """A delete, truncate or clobbering redirect of a file whose region is
+    ``state`` (3.3). An append, ``tee`` and ``sed -i`` are write-scopes'."""
+    program = os.path.basename(seg.program) if seg.program else ""
+    found: list[Block] = []
+    for redirect in seg.redirects:
+        if redirect.op not in _REDIRECT_CLOBBERS or not redirect.target:
+            continue
+        if _state_region(ctx, redirect.target, seg):
+            # a bare redirect, like `:` with one, truncates (the finding
+            # WR-rules-bash-20)
+            code = "sot_truncate_colon" if program in ("", ":") \
+                else "sot_clobber_redirect"
+            found.append(_block(code, _STATE_CODES[code], FIX_TOOL))
+    if program == "rm":
+        if _any_state(ctx, seg, wr.write_targets(seg)):
+            found.append(_block("sot_delete", _STATE_CODES["sot_delete"], FIX_TOOL))
+    elif program == "git" and call is not None and call.verb == "rm":
+        if _any_state(ctx, seg, _absolute(seg, _git_targets(call))):
+            found.append(_block("git_rm_protected",
+                                _STATE_CODES["git_rm_protected"], FIX_TOOL))
+    elif program == "truncate":
+        if _any_state(ctx, seg, wr.write_targets(seg)):
+            found.append(_block("sot_truncate_cmd",
+                                _STATE_CODES["sot_truncate_cmd"], FIX_TOOL))
+    elif program == "cp":
+        operands = [word for word in seg.args if not word.startswith("-")]
+        if operands and operands[0] == "/dev/null" and len(operands) > 1:
+            if _state_region(ctx, operands[1], seg):
+                found.append(_block("sot_clobber_cpnull",
+                                    _STATE_CODES["sot_clobber_cpnull"], FIX_TOOL))
+    return found
+
+
+def _git_targets(call):
+    """The paths a ``git rm`` names: the one reader's operands."""
+    return [operand for operand in call.operands if not operand.startswith("-")]
+
+
+def _absolute(seg, targets):
+    where = seg.where or ""
+    return [target if os.path.isabs(target) else os.path.join(where, target)
+            for target in targets]
+
+
+def _any_state(ctx, seg, targets) -> bool:
+    return any(_state_region(ctx, target, seg) for target in targets)
+
+
+def _state_region(ctx, target, seg) -> bool:
+    # Raises through: a directory the reader cannot list is refused loudly,
+    # the runner's rule_error fails the call closed (the finding
+    # WR-rules-bash-22), never judged as no state region.
+    return any(form.region == "state" for form in _forms(ctx, target, seg))
+
+
+def _forms(ctx, target, seg):
+    from ..hooks.paths import forms_of
+
+    where = seg.where or ""
+    absolute = target if os.path.isabs(target) else os.path.join(where, target)
+    project = _project_of(ctx, absolute)
+    return forms_of(absolute, project, where=where or None)
+
+
+# --- the recursive forms (steps 1 to 7) ------------------------------------------------
+
+
+def _recursive_blocks(ctx, seg, call):
+    """The recursive forms and their seven steps (3.3): ``rm`` recursive,
+    ``git rm -r``, ``find`` deleting, a recursive permission change."""
+    program = os.path.basename(seg.program) if seg.program else ""
+    if program == "rm" and _recursive_cluster(seg.args):
+        return _steps(ctx, seg, "rm", targets=_raw_operands(seg),
+                      pattern=None)
+    if program == "git" and call is not None and call.verb == "rm" \
+            and _recursive_cluster(list(call.rest)) \
+            and not _touches_no_worktree(list(call.rest)):
+        return _steps(ctx, seg, "git rm", targets=_raw_operands(seg),
+                      pattern=None)
+    if program == "find":
+        return _find_blocks(ctx, seg)
+    if program in ("chmod", "chown", "chgrp"):
+        # the mode programs recurse by capital ``-R`` alone (a lower-case
+        # ``-r`` removes read permission: no recursion — the finding
+        # WR-rules-bash-17)
+        if _recursive_cluster(seg.args, letters="R") \
+                or "--recursive" in seg.args:
+            return _steps(ctx, seg, "chmod", targets=_raw_operands(seg),
+                          pattern=None)
+    return []
+
+
+def _raw_operands(seg) -> list[str]:
+    """The operand words of the segment as typed: the raw spellings the
+    steps judge."""
+    return [word for word in seg.args if not word.startswith("-")]
+
+
+def _recursive_cluster(words, letters: str = "rR") -> bool:
+    for word in words:
+        if word == "--recursive":
+            return True
+        if word.startswith("-") and not word.startswith("--") \
+                and len(word) > 1 \
+                and any(letter in word[1:] for letter in letters):
+            return True
+    return False
+
+
+def _touches_no_worktree(rest) -> bool:
+    """Whether a recursive ``git rm`` destroys no worktree file (the finding
+    widen-rules-bash-r3-C1-5): a call holding ``--cached``, or a dry run
+    (``-n`` apart or in a cluster, or ``--dry-run``), removes from the index
+    or measures alone. The page blocks a recursive delete that would destroy
+    a worktree file; these forms destroy none. An option is read only
+    before the first ``--``: what follows it is a pathspec, whatever it
+    looks like (the finding widen-rules-bash-r3-C2-2 — ``git rm -r -- src
+    -n`` removes ``src``)."""
+    cached = False
+    dry = False
+    for word in rest:
+        if word == "--":
+            break
+        if word == "--cached":
+            cached = True
+        elif word == "--dry-run":
+            dry = True
+        elif word.startswith("-") and not word.startswith("--") \
+                and len(word) > 1 and "n" in word[1:]:
+            dry = True
+    return cached or dry
+
+
+def _find_blocks(ctx, seg):
+    """A ``find`` with ``-delete``, or ``-exec``/``-execdir``/``-ok`` of
+    ``rm``; its targets are the words before the first option, ``(`` or
+    ``!``, else ``.`` (3.3)."""
+    args = list(seg.args)
+    deleting = "-delete" in args
+    exec_rm = False
+    for index, word in enumerate(args):
+        if word in ("-exec", "-execdir", "-ok") and index + 1 < len(args) \
+                and os.path.basename(args[index + 1]) == "rm":
+            exec_rm = True
+    if not deleting and not exec_rm:
+        return []
+    targets: list[str] = []
+    for word in args:
+        if word.startswith("-") or word in ("(", "!", ")"):
+            break
+        targets.append(word)
+    if targets and targets[0] == "find":
+        targets = targets[1:]
+    if not targets:
+        targets = ["."]
+    pattern = _find_pattern(args)
+    return _steps(ctx, seg, "find", targets=_absolute(seg, targets),
+                  pattern=pattern)
+
+
+def _find_pattern(args) -> tuple[str, bool] | None:
+    """The one ``-name``/``-iname`` value, when the call has no ``-o``,
+    ``-or``, ``!``, ``-not`` or ``(`` besides it (decision D4)."""
+    if any(word in ("-o", "-or", "!", "-not", "(") for word in args):
+        return None
+    for index, word in enumerate(args):
+        if word in ("-name", "-iname") and index + 1 < len(args):
+            return (args[index + 1], word == "-iname")
+    return None
+
+
+def _steps(ctx, seg, program, targets, pattern):
+    """Steps 1 to 7 per target, the first that holds (3.3). The measure is
+    one child for all the targets left."""
+    code = _CODE_OF[program]
+    measured: list[str] = []
+    for raw in targets:
+        if program == "rm" and raw in _SPOT_SPELLINGS:
+            return [_block("catastrophic_root",
+                           f"rm of {raw} takes the whole tree.", FIX_DELETE)]
+        if "$" in raw or "`" in raw:
+            continue  # unread: the rule blocks what it reads
+        if not os.path.isabs(raw) and not seg.where:
+            continue  # a relative target where the place is unknown: unread
+        target = raw if os.path.isabs(raw) else os.path.join(seg.where, raw)
+        forms = _forms(ctx, target, seg)
+        if any(form.region == "state" for form in forms):
+            return [_block(code, f"{target} holds the state the tool reads.",
+                           FIX_TOOL)]
+        if program != "chmod" and not pattern:
+            hit = _worktree_deleted(ctx, seg, target)
+            if hit:
+                # the fix is the table's: only the tool removes a worktree
+                return [_block("worktree_delete",
+                               f"{target} is a worktree's directory; only the "
+                               "tool removes a worktree.")]
+        if not any(form.region == "project" for form in forms):
+            continue  # step 5: no form of it is project: passes
+        if program != "chmod" and _other_worktree(ctx, seg, target):
+            return [_block("sibling_worktree_delete",
+                           f"{target} lies in another worktree than the one "
+                           "the command runs in.", FIX_WORKTREE)]
+        measured.append(target)
+    if not measured:
+        return []
+    return _measure(ctx, seg, code, measured, pattern)
+
+
+def _worktree_deleted(ctx, seg, target: str) -> bool:
+    """Step 4: the target is at or above ``<root>/.worktrees`` or
+    ``<root>/.claude/worktrees``, or is a worktree's own directory (the
+    finding WG3-rules-5, measured M4)."""
+    root = _project_root(ctx, seg)
+    if root is None:
+        return False
+    resolved = os.path.realpath(target)
+    root_resolved = os.path.realpath(str(root))
+    for relative in (".worktrees", os.path.join(".claude", "worktrees")):
+        directory = os.path.join(root_resolved, relative)
+        if resolved == directory or directory.startswith(resolved + os.sep):
+            return True
+    linked = _linked_worktree(target, root)
+    if linked is not None:
+        linked_resolved = os.path.realpath(str(linked))
+        return resolved == linked_resolved \
+            or linked_resolved.startswith(resolved + os.sep)
+    return False
+
+
+def _other_worktree(ctx, seg, target: str) -> bool:
+    """Step 6: the target lies in a worktree other than that of the
+    segment's own place (3.3; decision D5)."""
+    own = _containing_worktree(ctx, seg.where or "")
+    other = _containing_worktree(ctx, target)
+    if other is None:
+        return False
+    if own is None:
+        return True  # the caller is outside any worktree (D5)
+    # the worktree's own path, not its repr: _containing_worktree answers a
+    # Path or a Worktree (the finding WR-rules-bash-19)
+    own_path = getattr(own, "path", own)
+    other_path = getattr(other, "path", other)
+    return os.path.realpath(str(own_path)) != os.path.realpath(str(other_path))
+
+
+def _containing_worktree(ctx, place: str):
+    if not place:
+        return None
+    root = _project_root(ctx, _seg_at(place))
+    if root is None:
+        return None
+    linked = _linked_worktree(place, root)
+    if linked is not None:
+        return linked
+    from ..project import containing_worktree
+
+    return containing_worktree(place, root)
+
+
+def _seg_at(place: str):
+    class _Seg:
+        where = place
+
+    return _Seg()
+
+
+def _linked_worktree(target, root):
+    from ..hooks.paths import linked_worktree_of
+
+    try:
+        return linked_worktree_of(target, root)
+    except Exception:
+        return None
+
+
+def _project_root(ctx, seg):
+    where = getattr(seg, "where", "") or ""
+    project = _project_of(ctx, where)
+    if project is None:
+        return None
+    return getattr(project, "root", None)
+
+
+def _entry_classifier(ctx, cwd):
+    """The one classifier of a listing's entries (the finding
+    WR-rules-bash-C1-5): the product classes by the shipped precedence and
+    the project's own ``[paths]`` configuration, the tables read once for
+    the measure and each entry judged by its path below the listing's
+    worktree root — the root every listed entry sits in by construction. The
+    configuration is the project's state directory's own,
+    ``ctx.project.root/.factory/factory.toml`` as :func:`vsdd.project.
+    path_class` reads it — a story worktree holds no ``.factory`` of its own
+    — while the entries stay matched relative to the listing's worktree root
+    (the finding WR-rules-bash-C1-5). The class table's globbed classes are
+    applied first, as ``paths._classify`` applies them: an entry a globbed
+    class matches is neither source nor tests (the finding
+    widen-rules-bash-r3-C1-3). No per-entry policy read and no per-entry
+    spelling of the tree. ``None`` when the tables or the configuration
+    cannot be read here, and the caller falls back to
+    :meth:`ctx.classes_of`."""
+    project = ctx.project
+    if project is None or project.root is None:
+        return None
+    try:
+        from ..config import ConfigError
+        from ..config import load as load_config
+        from ..globs import glob_regex
+        from ..hooks import policy as policy_module
+        from ..hooks.policy import PolicyInvalid
+
+        classes_table = policy_module.tables().classes
+        precedence = classes_table.get("_product", {}).get("precedence", ())
+        # the configuration is the project root's own, never the listing's
+        config = load_config(Path(project.root) / ".factory" / "factory.toml")
+        data = getattr(config, "data", config)
+        compiled: list[tuple[str, list]] = []
+        for name in precedence:
+            from_config = classes_table.get(name, {}).get("from_config", "")
+            section, _, key = from_config.partition(".")
+            globs = (data.get(section) or {}).get(key, []) \
+                if isinstance(data, dict) else []
+            compiled.append((
+                name,
+                [glob_regex(str(glob)) for glob in globs],
+            ))
+        globbed: list[tuple[str, list]] = []
+        for name, spec in classes_table.items():
+            if not isinstance(spec, dict):
+                continue
+            globs = spec.get("globs")
+            if not isinstance(globs, list):
+                continue
+            globbed.append((name, [glob_regex(str(glob)) for glob in globs]))
+        base = Path(os.path.realpath(str(project.root)))
+
+        def classify(full: str) -> frozenset:
+            relative = os.path.relpath(full, cwd).replace(os.sep, "/")
+            if relative == "." or relative.startswith(".."):
+                return frozenset()
+            # the globbed classes match the entry as the project root holds
+            # it, the spelling paths._classify matches against
+            rooted = os.path.relpath(os.path.realpath(full), base)
+            if not rooted.startswith(".."):
+                rooted = rooted.replace(os.sep, "/")
+                for name, matchers in globbed:
+                    for match in matchers:
+                        if match.fullmatch(rooted):
+                            return frozenset((name,))
+            for name, matchers in compiled:
+                for match in matchers:
+                    if match.fullmatch(relative):
+                        return frozenset((name,))
+            return frozenset()
+
+        return classify
+    except (ConfigError, PolicyInvalid):
+        return None
+
+
+def _measure(ctx, seg, code, measured, pattern):
+    """Step 7, the measure (the finding P3OPS-25): one ``git ls-files``
+    child lists what the delete would destroy that git does not ignore. A
+    target blocks with its form's code when a listed file under it is
+    ``source`` or ``tests``."""
+    from ..hooks import gitfs
+
+    roots = []
+    for target in measured:
+        try:
+            root = gitfs.worktree_root(target)
+        except Exception:
+            root = None
+        if root is None:
+            return [_unmeasured(code, target, "no worktree root")]
+        roots.append(os.path.realpath(str(root)))
+    if len(set(roots)) > 1:
+        return [_unmeasured(code, measured[0], "the targets sit in two "
+                                                  "worktrees")]
+    for target in measured:
+        # a nested repository: a .git inside the target that is not the
+        # worktree's own — the root itself carries one by nature — or a
+        # target that is a worktree root the command does not run in (the
+        # finding WR-rules-bash-9): the listing reads neither reliably
+        if os.path.exists(os.path.join(target, ".git")):
+            from ..hooks import gitfs as _gitfs
+
+            own = _gitfs.worktree_root(target)
+            if own is None or os.path.realpath(str(own)) != os.path.realpath(target):
+                return [_unmeasured(code, target, "a nested repository")]
+            seat = _gitfs.worktree_root(seg.where) if seg.where else None
+            if seat is None or os.path.realpath(str(seat)) != os.path.realpath(target):
+                return [_unmeasured(code, target, "a nested repository")]
+    cwd = roots[0]
+    # one resolution of each target for the whole listing (the finding
+    # WR-rules-bash-C1-5: the measure classifies the listing in one pass —
+    # the class table is compiled once in the policy module, the targets are
+    # resolved once here, and each entry is resolved once below)
+    classify = _entry_classifier(ctx, cwd)
+    measured_real = [(target, os.path.realpath(target)) for target in measured]
+    specs: list[str] = []
+    for target in measured:
+        specs.extend(_specs_of(target, pattern))
+    try:
+        run = gitfs.git(ctx, ["ls-files", "-z", *_MEASURE_ARGS, "--", *specs],
+                        cwd=cwd)
+    except Exception as error:  # git missing, the budget, the timeout
+        return [_unmeasured(code, measured[0], f"git failed ({error})")]
+    if run.returncode != 0:
+        text = (run.stderr or "").strip()
+        why = text.splitlines()[0] if text else f"exit {run.returncode}"
+        return [_unmeasured(code, measured[0], why)]
+    entries = [entry for entry in run.stdout.split("\0") if entry]
+    if len(entries) > _CAP:
+        return [_unmeasured(code, measured[0], "over 2,000 paths")]
+    for entry in entries:
+        full = entry if os.path.isabs(entry) else os.path.join(cwd, entry)
+        if entry.endswith("/"):
+            # a nested repository's own entry — the read cannot see past it
+            # (the finding WR-rules-bash-9: refused, never skipped)
+            target = next((t for t in measured if _under(full, t)),
+                          measured[0])
+            return [_unmeasured(code, target, "a nested repository")]
+        resolved = os.path.realpath(full)
+        for target, target_real in measured_real:
+            if not (resolved == target_real
+                    or resolved.startswith(target_real + os.sep)):
+                continue
+            if pattern and not _pattern_hits(full, target, pattern):
+                continue
+            if classify is not None:
+                classes = classify(full)
+            else:
+                classes = ctx.classes_of(full, where=seg.where or None)
+            if "source" in classes or "tests" in classes:
+                return [_block(
+                    code,
+                    f"{target} holds {entry}, which the delete would destroy "
+                    "and git does not ignore.",
+                    FIX_DELETE,
+                )]
+    return []
+
+
+def _unmeasured(code, target, why) -> Block:
+    return _block(code, f"what {target} holds could not be measured ({why}).",
+                  FIX_DELETE)
+
+
+def _under(entry: str, target: str) -> bool:
+    entry_resolved = os.path.realpath(entry)
+    target_resolved = os.path.realpath(target)
+    return entry_resolved == target_resolved \
+        or entry_resolved.startswith(target_resolved + os.sep)
+
+
+def _pattern_hits(entry: str, target: str, pattern) -> bool:
+    """Whether a listed file's name, or a directory component below the
+    target, matches the pattern (3.3)."""
+    pat, icase = pattern
+    relative = os.path.relpath(entry, target)
+
+    def hit(text: str) -> bool:
+        return fnmatch(text.lower(), pat.lower()) if icase else fnmatch(text, pat)
+
+    if hit(os.path.basename(relative)):
+        return True
+    return any(hit(component) for component in relative.split(os.sep)[:-1])
+
+
+def _specs_of(target: str, pattern) -> list[str]:
+    """The pathspecs of one target (3.3, WG3-rules-6): the target alone when
+    it holds a glob character; for a pattern ``p`` the two
+    ``:(glob)<t>/**/<p>`` and ``:(glob)<t>/**/<p>/**``, ``icase`` for
+    ``-iname``."""
+    if pattern:
+        pat, icase = pattern
+        if any(character in target for character in ("*", "?", "[", "\\")):
+            return [target]
+        prefix = ":(icase,glob)" if icase else ":(glob)"
+        return [f"{prefix}{target}/**/{pat}", f"{prefix}{target}/**/{pat}/**"]
+    return [target]
+
+
+_CODE_OF = {
+    "rm": "protected_path_delete",
+    "find": "find_delete_protected",
+    "git rm": "git_rm_protected",
+    "chmod": "recursive_permission_change",
+}
+
+#: The one code-to-fix table (the finding WR-rules-bash-19): every code's
+#: exact fix stated once.
+_CODE_FIX = {
+    "git_reset_hard": FIX_RESTORE,
+    "git_clean_force": FIX_RESTORE,
+    "git_checkout_dot": FIX_RESTORE,
+    "git_restore_dot": FIX_RESTORE,
+    "git_stash_discard": FIX_RESTORE,
+    "protected_path_delete": FIX_DELETE,
+    "find_delete_protected": FIX_DELETE,
+    "git_rm_protected": FIX_DELETE,
+    "recursive_permission_change": FIX_CHMOD,
+    "catastrophic_root": FIX_DELETE,
+    "worktree_delete": FIX_TOOL,
+    "sibling_worktree_delete": FIX_WORKTREE,
+    "git_worktree_force": FIX_TOOL,
+    "rce_pipe_to_shell": FIX_RCE,
+    "sot_delete": FIX_TOOL,
+    "sot_truncate_cmd": FIX_TOOL,
+    "sot_clobber_cpnull": FIX_TOOL,
+    "sot_truncate_colon": FIX_TOOL,
+    "sot_clobber_redirect": FIX_TOOL,
+}
+
+
+def _block(code: str, reason: str, fix: str | None = None) -> Block:
+    if fix is None:
+        fix = _CODE_FIX.get(code)
+    return Block(code, reason, fix) if fix is not None else Block(code, reason)

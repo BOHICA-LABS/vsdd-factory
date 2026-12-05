@@ -20,14 +20,16 @@ from __future__ import annotations
 import os
 import re
 import tomllib
+from fnmatch import fnmatch
 
 from .. import events as _events
 from ..globs import glob_regex
+from ..hooks import gitcmd
 from ..hooks import registry as _registry
 from ..hooks import webcalls as _wc
 from ..hooks.model import Block
 from ..hooks.reads import read_targets
-from ..hooks.shell import HEREDOC_SHELL_READERS, Segment, shell_command_string
+from ..hooks.shell import Segment
 
 __all__ = [
     "SECRET_FILES",
@@ -92,6 +94,95 @@ _PATTERN_PROGRAMS = frozenset({"grep", "egrep", "fgrep", "rg", "awk", "sed", "jq
 #: are not reads) programs.
 _COPY_PROGRAMS = frozenset({"cp", "mv", "rsync", "scp", "install", "ln"})
 _ARCHIVE_PROGRAMS = frozenset({"tar", "zip", "7z", "gzip", "bzip2", "xz", "zstd"})
+
+#: The valued options of the copy programs — each program's short letters
+#: and long names that take a value, from the manual pages on this machine
+#: and GNU's (cp, mv, ln: ``-S``/``--suffix`` and ``-t``/
+#: ``--target-directory``; install adds ``-m``/``--mode``, ``-o``/``--owner``
+#: and ``-g``/``--group``). A one-dash word is read letter by letter as
+#: getopt reads a cluster: a valued letter takes the rest of the word, or
+#: else the next word, and ends the cluster; only a ``t`` read as the option
+#: names the destination (the finding WR-rules-bash-C1-7 — ``cp -S.tmp -b
+#: src dest`` and ``install -gstaff src dest`` name no target). The
+#: unique prefixes of ``--target-directory`` are accepted as GNU's
+#: getopt_long accepts them (``--target``, ``--target-dir``, each with
+#: ``=`` or a next word). ``rsync`` and ``scp`` have no target option —
+#: ``rsync``'s ``-t`` is ``--times`` — so their last operand is the
+#: destination.
+_TARGET_OPTION_TABLE: dict[str, tuple[frozenset, frozenset]] = {
+    "cp": (frozenset({"S", "t"}), frozenset({"--suffix", "--target-directory"})),
+    "mv": (frozenset({"S", "t"}), frozenset({"--suffix", "--target-directory"})),
+    "ln": (frozenset({"S", "t"}), frozenset({"--suffix", "--target-directory"})),
+    "install": (frozenset({"S", "t", "m", "o", "g"}),
+                frozenset({"--suffix", "--target-directory", "--mode",
+                           "--owner", "--group"})),
+}
+
+_TARGET_DIRECTORY_OPTION = "--target-directory"
+
+
+def copy_operands(name: str, args) -> tuple[list[str], str | None]:
+    """The ``(sources, destination)`` of a copy program's arguments, read by
+    :data:`_TARGET_OPTION_TABLE`'s grammar, the one reader of the fact (the
+    finding WR-rules-bash-C1-7): a one-dash word is read letter by letter,
+    a valued letter taking the rest of the word, or else the next word, and
+    ending the cluster; a ``t`` read as the option — or a long name that is
+    ``--target-directory`` or a unique prefix of it, with ``=`` or a next
+    word — names the destination; ``--`` ends the options, whatever follows
+    it. Without a target option the last operand is the destination and the
+    rest are sources; with one, every operand is a source and the option's
+    value is the destination."""
+    args = list(args)
+    shorts, longs = _TARGET_OPTION_TABLE.get(name, (frozenset(), frozenset()))
+    operands: list[str] = []
+    destination: str | None = None
+    end_of_options = False
+    index = 0
+    count = len(args)
+    while index < count:
+        word = args[index]
+        index += 1
+        if end_of_options:
+            operands.append(word)
+            continue
+        if word == "--":
+            end_of_options = True
+            continue
+        if word.startswith("--") and len(word) > 2:
+            option_name = word.partition("=")[0]
+            matched = [entry for entry in longs
+                       if option_name == entry
+                       or (len(option_name) > 2
+                           and entry.startswith(option_name))]
+            if matched:
+                value = word[len(option_name) + 1:] if "=" in word else None
+                if value is None and index < count:
+                    value = args[index]
+                    index += 1
+                if _TARGET_DIRECTORY_OPTION in matched and value is not None:
+                    destination = value
+            continue
+        if word.startswith("-") and len(word) > 1:
+            letters = word[1:]
+            for position, letter in enumerate(letters):
+                if letter == "t" and "t" in shorts:
+                    rest = letters[position + 1:]
+                    if rest:
+                        destination = rest
+                    elif index < count:
+                        destination = args[index]
+                        index += 1
+                    break
+                if letter in shorts:
+                    rest = letters[position + 1:]
+                    if not rest and index < count:
+                        index += 1  # the value stands apart
+                    break
+            continue
+        operands.append(word)
+    if destination is None and operands:
+        return operands[:-1], operands[-1]
+    return operands, destination
 
 _LIST_PROGRAMS = frozenset({"printenv", "set", "export"})
 _DECLARE_PROGRAMS = frozenset({"declare", "typeset"})
@@ -465,21 +556,51 @@ def _check_bash(ctx, cfg) -> Block | None:
         return None
     agent = _agent_row(ctx)  # a policy fault leaves (3.1)
     named = named_secret_variables(ctx)
-    for outer_index, segment in enumerate(command.segments):
-        # the segment's pipe neighbours are its own level's (outer) segments;
-        # an inner segment's are the segments of the ``-c`` string — the pipe
-        # is read within the level (WR-rules-secrets-12)
-        block = _check_segment(
-            ctx, cfg, segment, agent, named, command.segments, outer_index
-        )
-        if block is not None:
-            return block
-        inner = list(_inner_segments(segment))
-        for index, seg in enumerate(inner):
-            block = _check_segment(ctx, cfg, seg, agent, named, inner, index)
+    # Every segment of the walk — the command's own and what each segment
+    # runs inside itself, the parser's reading — is judged, and each level
+    # with its own neighbours: a segment's pipe peers are the segments of
+    # the level it stands in, never an outer one (the finding
+    # WR-rules-bash-6: the flat walk made an inner env's neighbour an outer
+    # wc).
+    level = list(command.segments)
+    exported: dict[str, str] = {}
+    while level:
+        for index, seg in enumerate(level):
+            block = _check_segment(ctx, cfg, seg, agent, named, level, index,
+                                   exported)
             if block is not None:
                 return block
+            exported.update(_config_exports(seg))
+        following: list[Segment] = []
+        for segment in level:
+            if segment.inner is not None:
+                following.extend(segment.inner)
+        level = following
     return None
+
+
+#: The environment names whose value points a curl or wget at its own
+#: configuration (the finding WR-rules-bash-18).
+_WEB_CONFIG_ENVS = frozenset({"HOME", "CURL_HOME", "XDG_CONFIG_HOME", "WGETRC"})
+
+_EXPORT_PROGRAMS = frozenset({"export", "declare", "typeset", "set", "env"})
+
+_ASSIGNMENT_WORD = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", re.DOTALL)
+
+
+def _config_exports(seg: Segment) -> dict[str, str]:
+    """The web-config environment names an ``export``-ish segment puts into
+    the environment for the segments after it (``export HOME=.; curl URL``),
+    with their values as typed; a value with an expansion is carried as it
+    stands and judged unreadable where it is used."""
+    program = os.path.basename(seg.program) if seg.program else ""
+    found: dict[str, str] = {}
+    if program in _EXPORT_PROGRAMS:
+        for word in seg.args:
+            match = _ASSIGNMENT_WORD.match(word)
+            if match is not None and match.group(1) in _WEB_CONFIG_ENVS:
+                found[match.group(1)] = match.group(2)
+    return found
 
 
 def _agent_row(ctx) -> bool:
@@ -487,26 +608,8 @@ def _agent_row(ctx) -> bool:
     return ctx.row.name != "main"
 
 
-def _inner_segments(segment: Segment):
-    """Every inner segment of a shell interpreter's ``-c`` string — one
-    level (3.1): a nested interpreter's own ``-c`` call is yielded too, so
-    its redirects are judged (WR-rules-secrets-12, WR-rules-secrets-18
-    part 5), and an inner segment may stand opaque (a nested ``-c`` call is
-    one, always); only outer segments are entered, so no second level is."""
-    if not segment.program:
-        return
-    if os.path.basename(segment.program) not in HEREDOC_SHELL_READERS:
-        return
-    string = shell_command_string(segment.args)
-    if not string:
-        return
-    from ..hooks.shell import parse as _parse
-
-    inner = _parse(string, segment.where)
-    yield from inner.segments
-
-
-def _check_segment(ctx, cfg, seg: Segment, agent: bool, named, peers, index) -> Block | None:
+def _check_segment(ctx, cfg, seg: Segment, agent: bool, named, peers, index,
+                   exported: dict | None = None) -> Block | None:
     if agent and seg.program:
         name = os.path.basename(seg.program)
         if name in ("curl", "wget", "http"):
@@ -520,7 +623,7 @@ def _check_segment(ctx, cfg, seg: Segment, agent: bool, named, peers, index) -> 
     hit = _variable_block(seg, named)
     if hit is not None:
         return hit
-    hit = _files_block(ctx, cfg, seg)
+    hit = _files_block(ctx, cfg, seg, exported)
     if hit is not None:
         return hit
     if agent and seg.program:
@@ -559,13 +662,20 @@ def _credential_block(seg: Segment) -> Block | None:
                     )
         return None
     if name == "git" and args:
-        if args[0] == "credential" and len(args) > 1 and args[1] == "fill":
+        # The one reader of a git call (D11's test; the plan's hunk): the
+        # verb and its first operand, so a credential call behind a global
+        # option is read too.
+        call = gitcmd.read(seg)
+        if call is None:
+            return None
+        if call.verb == "credential" and call.operands \
+                and call.operands[0] == "fill":
             return _block(
                 "credential_print", "git credential fill prints the credential.", FIX_CREDENTIAL
             )
-        if args[0].startswith("credential-"):
+        if call.verb.startswith("credential-"):
             return _block(
-                "credential_print", f"git {args[0]} reads the credential.", FIX_CREDENTIAL
+                "credential_print", f"git {call.verb} reads the credential.", FIX_CREDENTIAL
             )
         return None
     if name.startswith("git-credential-"):
@@ -1030,7 +1140,7 @@ def _unquoted_fields(text: str) -> list[str]:
     return fields
 
 
-def _files_block(ctx, cfg, seg: Segment) -> Block | None:
+def _files_block(ctx, cfg, seg: Segment, exported: dict | None = None) -> Block | None:
     name = os.path.basename(seg.program) if seg.program else ""
     if name in _COPY_PROGRAMS:
         kind = "env_file_copy"
@@ -1067,6 +1177,29 @@ def _files_block(ctx, cfg, seg: Segment) -> Block | None:
                 return _block(
                     "env_file_copy", f"{resolved} is a secret file ({hit}).", FIX_COPY
                 )
+        # what the program reads by configuration (the finding
+        # WR-rules-bash-18): a wget -e value — apart, attached or hugging —
+        # a curl -K file's entries, and the rc the command's own
+        # environment points at, an earlier export of one of its names
+        # included
+        named, unreadable = _web_config_reads(ctx, seg, name, home, exported)
+        if unreadable:
+            return _block(
+                "env_file_config",
+                "the program's configuration file could not be read; what "
+                "it reads is not known.",
+                FIX_COPY,
+            )
+        for path in named:
+            resolved = path if os.path.isabs(path) \
+                else os.path.join(seg.where or "/", path)
+            hit = is_secret_file(
+                resolved, home=home, root=_root(ctx), globs=_globs_of(ctx, cfg)
+            )
+            if hit is not None:
+                return _block(
+                    "env_file_copy", f"{resolved} is a secret file ({hit}).", FIX_COPY
+                )
     elif kind:
         targets = read_targets(_trimmed_segment(seg, kind, home), home)
         for path in targets:
@@ -1075,10 +1208,314 @@ def _files_block(ctx, cfg, seg: Segment) -> Block | None:
             )
             if hit is not None:
                 return _block(kind, f"{path} is a secret file ({hit}).", _CODE_FIX[kind])
-        # a tree handed to a copy or archive program is not walked: the files
-        # the command names are the reads (widen-rules-secrets-r4-C2-2 and
-        # r4-C2-3 settled by taking the walk out; the trees are rules-bash's)
+        # a tree handed to a copy or archive program is read whole (the
+        # finding WR-rules-bash-C2-2: one listing, no depth limit, no
+        # symbolic link followed, up to 2,000 entries). A tree past the
+        # budget, or with a directory that cannot be listed, refuses loudly
+        # with the reason named; it never passes unread (the finding
+        # WR-rules-bash-C1-4).
+        if kind in ("env_file_copy", "env_file_archive"):
+            verdict = _tree_secret(ctx, cfg, seg, name, home)
+            if verdict is not None:
+                path, reading = verdict
+                if reading == "budget":
+                    return _block(
+                        kind,
+                        f"{path} could not be read whole: more than the "
+                        f"{_TREE_ENTRIES:,} entries the walk reads.",
+                        _CODE_FIX[kind],
+                    )
+                if reading == "unlistable":
+                    return _block(
+                        kind,
+                        f"{path} could not be read whole: a directory of it "
+                        "could not be listed.",
+                        _CODE_FIX[kind],
+                    )
+                return _block(kind, f"{path} is a secret file ({reading}).",
+                              _CODE_FIX[kind])
     return _redirect_block(ctx, cfg, seg)
+
+
+#: The options of a ``tar`` whose next word is no source tree.
+_TAR_VALUED = frozenset({"-f", "-C", "--file", "--directory"})
+
+#: How many entries the tree decision reads of a directory handed to a copy
+#: or archive program (the finding WR-rules-bash-C2-2): the tree is read
+#: whole in one listing, no depth limit and no symbolic link followed, up to
+#: the measure's own budget; past it the tree refuses, it never passes
+#: unread.
+_TREE_ENTRIES = 2000
+
+#: The keys of a curl or wget configuration whose value names a file the
+#: program reads.
+_CONFIG_FILE_KEYS = frozenset({"post_file", "body", "body_file", "input",
+                               "cacert", "capath"})
+_CONFIG_LINE = re.compile(r"^\s*([A-Za-z_][\w-]*)\s*=\s*(.+?)\s*$")
+
+#: How many bytes of a configuration file the reading takes.
+_MAX_CONFIG_BYTES = 65536
+
+#: The rc file each program reads by itself, under the home the command's
+#: own assignments set (``HOME=.``, ``CURL_HOME``, ``XDG_CONFIG_HOME``,
+#: ``WGETRC`` — the finding WR-rules-bash-18); the ambient environment is
+#: not the command's doing and is not judged.
+_RC_PATHS = {
+    "curl": ((".curlrc",), (".config", "curl", "curlrc")),
+    "wget": ((".wgetrc",),),
+}
+
+
+def _read_config_entries(path: str) -> tuple[bool, list[str]]:
+    """The files a curl or wget configuration names: ``(True, paths)`` when
+    it was read, ``(False, [])`` when it exists and cannot be. The
+    configuration is read whole: the value of every ``key = value`` line is
+    a candidate, for the program's own key grammar is wider than any list
+    this rule can restate — ``upload-file``, ``output-document`` and their
+    kin all name files (the finding WR-rules-bash-18), and a ``url =
+    file:///...`` line names its path."""
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as handle:
+            text = handle.read(_MAX_CONFIG_BYTES)
+    except OSError:
+        return False, []
+    found: list[str] = []
+    for line in text.splitlines():
+        match = _CONFIG_LINE.match(line)
+        if match is None:
+            continue
+        key, value = match.group(1).lower(), match.group(2).strip("'\"")
+        if key == "url" and value.startswith("file://"):
+            found.append(value[len("file://"):])
+        elif value:
+            found.append(value)
+    return True, found
+
+
+def _read_config_text(text: str) -> tuple[bool, list[str]]:
+    """The files one inline configuration entry names: ``post_file = .env``.
+    The value of every ``key = value`` line is a candidate, as in
+    :func:`_read_config_entries`: the program's own key grammar is wider
+    than any list this rule can restate (the finding WR-rules-bash-18)."""
+    match = _CONFIG_LINE.match(text.strip())
+    if match is None:
+        return True, []
+    key, value = match.group(1).lower(), match.group(2).strip("'\"")
+    if key == "url" and value.startswith("file://"):
+        return True, [value[len("file://"):]]
+    if value:
+        return True, [value]
+    return True, []
+
+
+def _web_config_reads(ctx, seg: Segment, name: str, home: str,
+                      exported: dict | None = None):
+    """The files a curl or wget reads by configuration (the finding
+    WR-rules-bash-18): the value of ``-e``/``--execute`` — apart, attached
+    (``--execute=...``) or hugging (``-e...``) — the entries of a
+    ``-K``/``--config`` file, apart, attached or hugging, and the rc file
+    the command's own ``HOME``/``CURL_HOME``/``XDG_CONFIG_HOME``/
+    ``WGETRC`` assignment points at, an ``export`` of one of them in an
+    earlier segment included. ``(paths, unreadable)`` comes back: a
+    configuration that exists and cannot be read fails closed. The command
+    with any config option or config variable gets no pass unless its
+    configuration is read whole — every entry's value is a candidate."""
+    paths: list[str] = []
+    unreadable = False
+    where = seg.where or "/"
+    args = list(seg.args)
+    index = 0
+    while index < len(args):
+        word = args[index]
+        if name == "wget" and (word in ("-e", "--execute")
+                               or word.startswith("--execute=")
+                               or word.startswith("-e") and len(word) > 2
+                               and not word.startswith("--")):
+            if word.startswith("--execute="):
+                value, step = word.partition("=")[2], 1
+            elif word in ("-e", "--execute"):
+                value, step = (args[index + 1], 2) if index + 1 < len(args) \
+                    else ("", 1)
+            else:
+                value, step = word[2:], 1  # hugging: -e'post_file = .env'
+            if value:
+                _ok, named = _read_config_text(value)
+                paths.extend(named)
+            index += step
+            continue
+        if word in ("-K", "--config") or word.startswith("--config=") \
+                or (word.startswith("-K") and len(word) > 2):
+            if word.startswith("--config="):
+                value, step = word.partition("=")[2], 1
+            elif word in ("-K", "--config"):
+                value, step = (args[index + 1], 2) if index + 1 < len(args) \
+                    else ("", 1)
+            else:
+                value, step = word[2:], 1  # hugging: -Kcfg2.txt
+            if value and value != "-" and "$" not in value and "`" not in value:
+                resolved = value if os.path.isabs(value) \
+                    else os.path.join(where, value)
+                if os.path.exists(resolved):
+                    ok, named = _read_config_entries(resolved)
+                    if ok:
+                        paths.extend(named)
+                    else:
+                        unreadable = True
+            index += step
+            continue
+        index += 1
+    assignments = dict(seg.assignments)
+    for name_, value in (exported or {}).items():
+        assignments.setdefault(name_, value)
+    configs: list[str] = []
+    # a web-configuration variable assigned or exported with an expansion
+    # names its file at run time, where this read cannot follow: it fails
+    # closed (the finding WR-rules-bash-18)
+    for variable in _WEB_CONFIG_ENVS:
+        value = assignments.get(variable)
+        if value and any(character in value for character in "$`"):
+            return paths, True
+    if name == "wget" and assignments.get("WGETRC"):
+        configs.append(assignments["WGETRC"])
+    if name == "curl" and assignments.get("CURL_HOME"):
+        configs.append(os.path.join(assignments["CURL_HOME"], ".curlrc"))
+    if name == "curl" and assignments.get("XDG_CONFIG_HOME"):
+        configs.append(os.path.join(assignments["XDG_CONFIG_HOME"],
+                                    "curl", "curlrc"))
+    home_assigned = assignments.get("HOME")
+    if home_assigned:
+        for relative in _RC_PATHS.get(name, ()):
+            configs.append(os.path.join(home_assigned, *relative))
+    for config in configs:
+        resolved = config if os.path.isabs(config) \
+            else os.path.join(where, config)
+        if not os.path.isfile(resolved):
+            continue
+        ok, named = _read_config_entries(resolved)
+        if ok:
+            paths.extend(named)
+        else:
+            unreadable = True
+    return paths, unreadable
+
+
+def _archive_candidates(name, args, valued, excludes):
+    """The source operands of a program outside :data:`_TARGET_OPTION_TABLE`
+    (the finding WR-rules-bash-C1-7): ``rsync`` and ``scp`` name their
+    destination by their last operand, ``zip`` by its first operand, and
+    ``tar`` by its ``-f`` value, with ``-C`` moving where its operands
+    stand; the program's own exclusions fill ``excludes``. The destinations
+    stand aside: only the sources come back."""
+    candidates: list[str] = []
+    base = ""
+    skip_next = False
+    exclude_next = False
+    for index, word in enumerate(args):
+        if skip_next:
+            skip_next = False
+            continue
+        if exclude_next:
+            exclude_next = False
+            if not word.startswith("-"):
+                excludes.append(word)
+            continue
+        if word.startswith("-"):
+            if word.startswith("--exclude="):
+                excludes.append(word[len("--exclude="):])
+                continue
+            if word in valued or word.partition("=")[0] in valued:
+                attached = "=" in word
+                if name == "tar" and word in ("-C", "--directory") \
+                        and not attached and index + 1 < len(args):
+                    base = args[index + 1]
+                skip_next = not attached and index + 1 < len(args) \
+                    and not args[index + 1].startswith("-")
+            if word == "--exclude" or (name == "zip" and word == "-x"):
+                exclude_next = True
+            continue
+        pattern = word.partition("=")[2] \
+            if word.startswith("--exclude=") else None
+        if pattern:
+            excludes.append(pattern)
+            continue
+        candidates.append(os.path.join(base, word) if base else word)
+    # the destinations stand aside: only the sources are walked — for
+    # ``rsync`` and ``scp`` the last operand is the destination
+    if name in _COPY_PROGRAMS:
+        return candidates[:-1]
+    if name in ("zip", "7z"):
+        return candidates[1:]  # the first operand is the archive
+    return candidates
+
+
+def _tree_secret(ctx, cfg, seg: Segment, name: str, home: str):
+    """The walk of a directory handed to a copy or archive program (the
+    finding WR-rules-bash-18): the tree is read whole in one listing, with
+    no depth limit and no symbolic link followed, up to
+    :data:`_TREE_ENTRIES` (2,000) entries; the first ``(path, hit)`` secret
+    file it holds comes back. ``(target, "budget")`` when the tree is past
+    that budget and ``(target, "unlistable")`` when a directory of it
+    cannot be listed — both refuse (the findings WR-rules-bash-C2-2 and
+    WR-rules-bash-C1-4), never pass. Only the source operands are walked:
+    the last operand of a copy program and its ``-t`` value, the first
+    operand of ``zip``, and ``tar``'s ``-f`` value are destinations the
+    program writes, not trees it reads (the finding WR-rules-bash-C1-7). A
+    ``tar``'s ``-C`` directory is where its operands stand from there on;
+    the program's own exclusions leave their names out of the walk
+    (``tar --exclude=.``, ``zip -x``, the landed rows of the fifth
+    round)."""
+    valued = _TAR_VALUED if name == "tar" else frozenset()
+    excludes: list[str] = []
+    args = list(seg.args)
+    if name in _TARGET_OPTION_TABLE:
+        # one reader of a copy's operands (the finding WR-rules-bash-C1-7):
+        # only the sources are walked, whatever their spellings name
+        sources, _destination = copy_operands(name, args)
+    else:
+        sources = _archive_candidates(name, args, valued, excludes)
+    where = seg.where or "/"
+    for candidate in sources:
+        if ":" in candidate:
+            continue  # a remote of the network
+        directory = candidate if os.path.isabs(candidate) \
+            else os.path.join(where, candidate)
+        if not os.path.isdir(directory):
+            continue
+        failed: list[str] = []
+
+        def _unlistable(error):
+            failed.append(str(error))
+
+        walked = 0
+        for root, dirs, files in os.walk(directory.rstrip("/") or "/",
+                                         followlinks=False, onerror=_unlistable):
+            if failed:
+                break
+            for entry in files:
+                walked += 1
+                if walked > _TREE_ENTRIES:
+                    return directory, "budget"
+                path = os.path.join(root, entry)
+                if _excluded(path, entry, excludes):
+                    continue
+                hit = is_secret_file(path, home=home, root=_root(ctx),
+                                     globs=_globs_of(ctx, cfg))
+                if hit is not None:
+                    return path, hit
+        if failed:
+            return directory, "unlistable"
+    return None
+
+
+def _excluded(path: str, entry: str, excludes: list[str]) -> bool:
+    """Whether a walked file is one of the program's own exclusions: the
+    pattern against the file's name and its path below the tree."""
+    for pattern in excludes:
+        if fnmatch(entry, pattern) or fnmatch(path, pattern) \
+                or fnmatch(os.path.relpath(path, pattern if
+                                           os.path.isdir(pattern) else "."), pattern):
+            return True
+    return False
 
 
 def _literal_target(text: str, where: str, home: str) -> str:
@@ -1160,13 +1597,16 @@ def _trimmed_segment(seg: Segment, kind: str, home: str) -> Segment:
     """A copy of the segment with D8 to D10 applied, for ``read_targets``:
     the pattern word dropped (D8), the destination dropped (D9, COPY), the
     exclusions dropped (D9, ARCHIVE), and a ``$HOME/``-prefixed word spelled
-    ``~/`` so ``read_targets`` takes it below the home (D10)."""
+    ``~/`` so ``read_targets`` takes it below the home (D10). The copy's
+    sources come from :func:`copy_operands` — the one reader of a copy's
+    operands, so the direct file and the tree walk cannot disagree (the
+    finding WR-rules-bash-C1-7: ``cp -t out envsrc/.env`` reads
+    ``envsrc/.env`` as the source it is)."""
     args = list(seg.args)
     if kind == "env_file_read_shell" and os.path.basename(seg.program) in _PATTERN_PROGRAMS:
         args = _pattern_words_kept(args)
     elif kind == "env_file_copy":
-        if args:
-            args = args[:-1]  # D9: the last word is the destination
+        args, _destination = copy_operands(os.path.basename(seg.program), args)
     elif kind == "env_file_archive":
         args = _archive_words(args)
     trimmed = [_home_word(word) for word in args]

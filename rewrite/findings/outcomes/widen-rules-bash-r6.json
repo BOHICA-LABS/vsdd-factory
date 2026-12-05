@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-299",
+  "outcome": "fixed",
+  "what_was_done": "The stopped replay's one conflicted file, hooks/registry.py, is resolved as ruled on 2026-12-03: the stack's table whole and in its order (gate-guard, secrets, read-walls, write-scopes, artifacts, tests-first, merge-guard, spike-bounds, decisions, script-origin, step-results, session-briefing, compaction, lifecycle-log, purity-advice, auto-allow), with the unit's two RuleEntry rows, word for word as the fifth round has them, inserted after merge-guard and before spike-bounds; no other line changed. tools/build.py ran (0 files regenerated, the copy current). grep -rn -E '^(<<<<<<<|=======|>>>>>>>)' next rewrite/spec prints nothing. The lint tests that hold the order (test_hooks_wiring, test_lint_close_order, test_origin_verdict_wire) pass inside the pytest line.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+ },
+ {
+  "id": "widen-rules-bash-r5-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "ONE LOOP UNDER ONE RULE, as ruled. _group_stage_downloads is gone; _pipe_level_blocks is now a thin wrapper over _level_blocks, the one walk that reads a brace group's members as a level with the same carry rule a subshell's inner level gets, and returns the level's own end carry (the carry of every run, folded at each run boundary) as the group stage's carry to the stage after it — so { curl …; echo a; } | sh, (curl … | tee x.out) | sh and { curl … | tee x.out; } | sh block, the tee keeps the carry, and the incoming carry standing before the group no longer leaks past it. A reader that is no shell feeder that takes a downloader through <(...) sets the carry for the stage after it (cat <(curl) | sh blocks; cat <(curl) | jq . passes), and a shell feeder before the <(...) blocks as before. A member's stdin counts as from elsewhere only for a < from a named file other than /dev/stdin, /dev/fd/0 and /proc/self/fd/0, a here-document or here-string, <&n with n not 0, or <&- (_stdin_elsewhere; _STDIN_REDIRECTS is gone): curl … | { sh <&0; } and | { sh </dev/stdin; } block. Every row of the probe with want=block is a case row, as main and as the implementer (r6-* rows of bash-destructive.toml), plus the pass rows of part (2). The earlier r5-C2-1 break rows in rules_bash_breaks.json were re-pointed to the rewritten text (r5b-reader-first-segment, r5b-brace-last-run-only) and three new break rows hold the branch (fed-reader-branch, reader-fed-carry, stdin-devices). Probe rb_r6_rows: 72 of 72 after (14 of 72 before); rb_r5_rows stays 140 of 140; the 418-verdict corpus and case capture changed in nothing. Spec page Limit extended (members as a level, the reader that carries the download on, the stdin devices).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/cases/bash-destructive.toml (r6-* rows); next/tests/hooks/rules_bash_breaks.json; rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-6",
+  "outcome": "fixed",
+  "what_was_done": "Every part, as ruled. (1) _interpreter_reads_pipe reads --print=<anything> as bare --print — print mode, node ignoring the value — so the program comes from the next word that does not begin with '-', else the operand rule; --eval=X stays a program of its own. Case row r5b-node-print-equals (+impl) is turned from pass to block, and rows of --print=1 -, --print=1 --, --print=1 -- -, -p --print=1 and --print=x --no-warnings block while --print=1 -- s.js passes. (2) _spelling_rows now builds the name=value form for every program and optional-program long with the six trailers (not only required longs), so the generated differential carries the = rows and property (i) fails on a wrong reading — verified: the r3-C2-6-print-equals-as-program break fails the differential. (3) ruby's K is a new kind one (one character of its own word, then the cluster goes on): ruby -Ke blocks, ruby -Ku parse.rb passes; ruby's -W: takes the rest of its word through _VALUE_TAILS (ruby W ':'), ruby -W:no-deprecated parse.rb passes; the differential generator yields the attached value row and cluster pairs for one letters too. (4) The digits branch reads rest[0] in tails.get(letter, '') — perl -d:NYTProf parse.pl passes again. (5) The code, its comment and the spec page agree: --print=X is print mode, its program from the next word or the pipe. ALSO, the second confirmer's note from ORCH-243: each holdout assertion's message now names what the row holds (option and kind) instead of the undefined done.stderr — done. Break r3-C2-6-k-as-digits and r3-C2-6-tails-keys-lookup hold.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/test_rules_bash_destructive.py; next/tests/hooks/cases/bash-destructive.toml; next/tests/hooks/rules_bash_breaks.json; rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "widen-rules-bash-r4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "As ruled. Rows of the finding's own spellings with no leading curl, as main and as the implementer: r6-group-tee-carries ((curl … | tee x.out) | sh), r6-group-run-echo ((curl …; echo a) | sh), r6-brace-tee-carries ({ curl … | tee x.out; } | sh) — each block. The carry after a group stage is the group's own (it follows from the one loop of r5-C2-1): the incoming carry is given only to the members that read the group's stdin, through _group_runs_pipe, and never stands past the group. The over-block of curl … | (cat >/dev/null; echo hi) | sh is gone on this tree (probe rb_r5_rows row for it stays 140 of 140; the r5 row r5b-subshell-multi-run still blocks). Break r4-C2-3-tee-consumes ('a tee no longer keeps the group carry' implemented as a reader that is no shell feeder dropping the carry) fails the tee rows, held by the breaks tool.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py; next/tests/hooks/cases/bash-destructive.toml; next/tests/hooks/rules_bash_breaks.json"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-6",
+  "outcome": "fixed",
+  "what_was_done": "As ruled, the first of the two permitted repairs: merge_guard._rebase_branch_args now takes hooks/gitcmd.py's own operands — gitcmd.read(seg).operands, which consumed the value of every option of gitcmd.VALUE_OPTIONS['rebase'] where it stands — and no second list of value options exists in merge_guard.py; hooks/gitcmd.py is read, not changed. test_rebase_rewrites_the_branch_argument grew the five blocked spellings (rebase story/S-9.01 develop -X theirs, … develop --exec true, origin/main develop -X theirs, … --strategy-option theirs, … -s ours), each through the row alone AND as the main session through the whole registry, and the two passing spellings (git rebase develop -X theirs, git rebase --onto main develop story/S-9.01 -X theirs) both ways. Break row step4-rules-fix-3-C2-6-onto-only-skip restores the --onto-only skip over rest at the branch-argument read; the breaks tool holds it (the trailing-option rows exit 0 under it).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_merge_guard.py; next/tests/hooks/rules_bash_breaks.json"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests and the table only; no line of merge_guard.py changed for this entry. test_judged_at_the_git_directory gained the four inner-segment rows from the story worktree, each asserting commit_on_guarded: sh -c 'GIT_DIR=<root>/.git git commit --allow-empty -m x', bash -c 'GIT_DIR=<root>/.git git reset --hard HEAD~1', sh -c 'env GIT_DIR=<root>/.git git commit …' and sh -c 'env -C <root> git commit …'. Break row step4-rules-fix-4-C2-2-inner-assignments-stripped makes _walk_inner judge the inner segment with its assignments stripped (a frozen-replace of each inner segment); the breaks tool holds it (three of the rows exit 0 under it).",
+  "where": "next/tests/hooks/test_merge_guard.py; next/tests/hooks/rules_bash_breaks.json"
+ },
+ {
+  "id": "sweep-c-walls-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The CDPATH row (export CDPATH=<tmp>; cd <story> && git commit -m x) is dropped from test_multi_minus_c_last_gitdir_and_function_bodies, and the docstring says a cd under CDPATH stays inside the limit the page states, pointing at the Limit of merge-guard.md (CDPATH for a bare relative cd). No reading of CDPATH was built; the block the remaining rows assert is untouched.",
+  "where": "next/tests/hooks/test_merge_guard.py"
+ },
+ {
+  "id": "WR-rules-secrets-18",
+  "outcome": "fixed",
+  "what_was_done": "Parts 4 and 5 only, as ruled: NO NEW READING. rewrite/spec/rules/secrets.md gained a Limit section (kept under the page's 16 KB cap, spec_lint 0 problems) naming both: a recursive copy of a directory that holds a secret file is refused through the one listing the copy is handed, and nothing past the listing's classes or the 2,000-entry budget is read; git credential fill is refused by its spelling alone, the helper configuration unread, so git -c credential.helper= credential fill with the emptied helper is refused with the rest — D11's planned limit. One pass row for each in test_recursive_copy_and_emptied_helper_rows whose comment says it is the page's limit: cp -r . /tmp/backup (env_file_copy; measured 10 on this tree, the secret file among the listing's named entries) and git -c credential.helper= credential fill (credential_print; measured 10 on this tree, alongside a bare git credential fill). The reading of neither was one statement in a function this round opens, so no code change was made.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (unchanged); next/tests/hooks/test_rules_secrets_shell.py; rewrite/spec/rules/secrets.md"
+ }
+]

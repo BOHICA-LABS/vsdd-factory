@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-rules-bash-F2-1",
+  "origin": "widening rules-bash, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/hooks/test_paths_unlistable.py",
+  "problem": "Review finding WR-rules-bash-14, unchanged since the first fix round recorded it as WR-rules-bash-F1-1 (measured again on this tree, 2026-12-01): in test_measurement_passes, rows 7 and 18 run 'gh pr create' as vsdd-factory:implementer and expect exit 0, but through the full registry the call is refused with bash-git/family_not_granted gh-pr — the implementer's wall row grants no gh-pr — so the file is red in every hooks run. The file is not in this unit's paths.txt lines, so it is not edited here; this unit's own side is pinned green by test_rules_bash_rows.py::test_row[family-implementer-gh-pr-create].",
+  "proposed_resolution": "For the file's owner (H3): keep rows 7 and 18 at exit 0 for the main session and expect exit 10 with the code bash-git/family_not_granted for the implementer, as the rows test already pins; or run the two measurements as main only.",
+  "packages": ["H3"],
+  "on_slice_path": true
+ }
+]

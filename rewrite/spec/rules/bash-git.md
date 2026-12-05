@@ -27,15 +27,21 @@ default, each relaxable per project by a person.
 
 Blocked:
 
-- `git push --force` and `-f` (with `--force-with-lease` allowed on branches other than the integration
-  and release branches).
-- `--no-verify`, `-n` on commit, `--no-gpg-sign`, and `-c core.hooksPath=`.
-- AI attribution (the eleven old patterns) in a commit message or in pull request text.
+- `git push --force` and `-f` (with `--force-with-lease` allowed here, and a push onto the
+  integration or release branch [[rule:merge-guard]]'s).
+- `--no-verify`, `-n` on commit (an `n` before the first of `mFCctSu` in a bundle), `--no-gpg-sign`,
+  and `-c core.hooksPath=`.
+- AI attribution (the eleven old patterns) in a commit message or in pull request text. The
+  patterns are matched over the text with markdown links flattened and runs of white space
+  collapsed, so the platform's own footer line, `Generated with [Claude Code](...)`, is held; the
+  value-carrying letters of a bundle (`-am`, `-qm`, `-aF`) are read as `-m` and `-F` are.
+  `attribution` is `block` (the default), `advise` or `off`, for this check alone.
 - A command family the caller's row does not grant (see [[table:command-families]] and
   [[table:walls]]).
 - For spikes: a `spike/*` branch leaving its sandbox — nobody may merge, cherry-pick or rebase a
-  `spike/*` ref onto another branch, or open a pull request whose head is one; the spike runner's row
-  grants no push, no merge and no pull request.
+  `spike/*` ref onto another branch, or open a pull request whose head is one; the pull request's
+  `--head` (or `-H`, spelled attached or apart) is judged wherever the call runs, in a spike worktree
+  or out of one. The spike runner's row grants no push, no merge and no pull request.
 
 Pushes and merges onto the integration and release branches belong to [[rule:merge-guard]].
 
@@ -44,3 +50,14 @@ Pushes and merges onto the integration and release branches belong to [[rule:mer
 Like [[rule:bash-destructive]], it works on a parsed command. It reads what the command points at: a
 commit made with `git commit -F <file>` has its message file scanned for attribution; the old hook
 scanned only the command string.
+
+## Limit
+
+The rule blocks what it reads: a command called by its own name with literal words. A script, an
+interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing else
+measures these actions: commit work before a risky command. A message the rule cannot read (a `-F`
+file absent at the call, unreadable or named with an expansion; an `-m` value that is one variable)
+passes, with an advice that says so.
+
+The host tool's calls are read through the tables of the delivery host module; the rule spells the
+tool nowhere.
