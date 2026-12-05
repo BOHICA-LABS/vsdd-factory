@@ -874,3 +874,44 @@ origin-report  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py
 origin-report  hunk next/tests/cross/test_team_sync__flags_plan.py
 # The spec's page of the status report: one paragraph on which lists the fit shortens first and what the bound is of.
 origin-report  hunk rewrite/spec/topics/status-report.md
+
+# fix-origin-riders, the twenty files its round changed outside its lines, MADE AGAIN ON THE FINAL STATE at 20:05 on 2026-12-04 (the mark
+# fix-origin-riders-confirm-2, c1db6e9c, which the worktree equals file by file; `unit.sh scope fix-origin-riders`): THE SAME TWENTY as at the
+# first mark. Each change was read against the round's account by the fork that took the report: seventeen hold marker lines
+# (@pytest.mark.origin_refused and its import) and nothing else; co_hook_core_breaks.json holds the two rows re-pointed by ORCH-56 in the
+# base's layout (fix-origin-riders-C1-2, fixed); test_story_ready.py two literals pinned to the fixture's command (ORCH-192's -B);
+# test_wf_release_rows.py the repair of test_other_frames that widen-origin-refusals-r3-C1-2's ruling grants (a judged caller, two assertions).
+# For `python3 -B U/.orch/add_paths.py 4 <this file>`, ONCE, by the orchestrating session, BEFORE the unit's join (join_one.sh reads the scope).
+fix-origin-riders  hunk next/tests/cross/test_team_sync__origin_refusals.py
+fix-origin-riders  hunk next/tests/hooks/test_origin_refusals_steps.py
+fix-origin-riders  hunk next/tests/hooks/test_rule_tables.py
+fix-origin-riders  hunk next/tests/lint/test_origin_refusals_lock.py
+fix-origin-riders  hunk next/tests/unit/co_hook_core_breaks.json
+fix-origin-riders  hunk next/tests/unit/test_commit_made_story_gates.py
+fix-origin-riders  hunk next/tests/unit/test_gate_refreeze.py
+fix-origin-riders  hunk next/tests/unit/test_origin_refusals_open.py
+fix-origin-riders  hunk next/tests/unit/test_origin_refusals_run.py
+fix-origin-riders  hunk next/tests/unit/test_prelude_tool.py
+fix-origin-riders  hunk next/tests/unit/test_registers_spikes_open.py
+fix-origin-riders  hunk next/tests/unit/test_registers_spikes_seam.py
+fix-origin-riders  hunk next/tests/unit/test_schemas_widen.py
+fix-origin-riders  hunk next/tests/unit/test_story_ready.py
+fix-origin-riders  hunk next/tests/unit/test_survey.py
+fix-origin-riders  hunk next/tests/unit/test_survey_build_story.py
+fix-origin-riders  hunk next/tests/unit/test_survey_cli.py
+fix-origin-riders  hunk next/tests/unit/test_team_sync_survey.py
+fix-origin-riders  hunk next/tests/unit/test_wf_release_rows.py
+fix-origin-riders  hunk next/tests/unit/test_wf_spike_discover_replay.py
+
+# fix-origin-riders, its sync round fix-origin-riders-r2 (U/.orch/fix_origin_riders_r2.py; U/.orch/fix-origin-riders-join/README-report.txt): the six
+# files of the 22 tests its teardown guard fails on the joined tree. MADE LEVEL at 20:05 on 2026-12-04 WITH THE WHOLE SUITE OF THE UNIT'S FINAL
+# STATE LAID ON THE STACK'S TOP fix-hosted-5 (a scratch clone, 19:50 to 20:04, U/.check/for-ahead2-fix-origin-riders-full/: 22 errors at
+# teardown, all the guard's, no failed test; the same 22 as the read-ahead's). If the list grows when the unit is joined again above
+# e2e-smoke-owed, the new files go into a second file (rejoin_and_list.sh writes it). ONCE:
+# python3 -B U/.orch/add_paths.py 4 U/.orch/fix-origin-riders-r2-paths.txt
+fix-origin-riders  hunk next/tests/hooks/test_origin_report_briefing.py
+fix-origin-riders  hunk next/tests/hooks/test_origin_report_launch_unread.py
+fix-origin-riders  hunk next/tests/unit/test_e2e_smoke_probes.py
+fix-origin-riders  hunk next/tests/unit/test_e2e_smoke_scripted.py
+fix-origin-riders  hunk next/tests/unit/test_origin_report_cli.py
+fix-origin-riders  hunk next/tests/unit/test_origin_report_lines.py
