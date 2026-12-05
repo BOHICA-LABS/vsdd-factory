@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-426",
+  "outcome": "fixed",
+  "what_was_done": "THE RULED FORM, CLOSED IN THE SECOND PASS: in the read walls' judgment of a Bash call, a segment whose program is the plugin's own tool is judged through a copy without its words when the call is read whole (not cut) and its subcommand is one of a closed list of file-less entries (env start, env stop, status, list, refs, coverage, path, config, explain, rules, review show, --version, --help, -h); its input redirects stay read targets, `_vsdd` and the raw-text mention judge the call as before, every other subcommand and every cut call keeps its words judged (export pdf, render diagram, feature route --delta-file, validate of a holdout file are refused again). Measured by both confirmations through the real launcher: the holdout-evaluator's and the scenario-reviewer's `vsdd -C <project> env start` and `env stop` pass in the catch-all project, in and outside the project; every plain read stays refused. Breaks 13 of 13 on the sealed tree; the landed walls table reads as on the base. WHAT THE FIX ITSELF LEFT WIDER THAN THE RULING IS THE SECOND ROUND'S: fix-vsdd-dir-wall-C2-1 and -C2-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_WORDLESS_ENTRIES, _wordless_tool_segment, the loop of _bash); next/tests/hooks/test_fix_vsdd_dir_wall.py; next/tests/hooks/fix_vsdd_dir_wall_breaks.json; rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "ORCH-440",
+  "outcome": "fixed",
+  "what_was_done": "THE RULED SECOND HALF: the judgment of words is not changed; where a word of a Bash call is refused for the class source and the project's source class is the catch-all, the refusal keeps the lock first and ends with the way on (name the product's source folders in [paths].source of .factory/factory.toml); holdout and runs refusals, a source refusal where the class names folders, and the file tools' refusals keep their sentences byte for byte. Held by the first confirmation.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_F_SOURCE_CATCHALL, _source_catchall, _class_block); next/tests/hooks/test_fix_vsdd_dir_wall.py"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The three early returns of _source_catchall are reached by a test of their own and three break rows (c12-project-none-return, c12-non-dotted-return, c12-config-error-return); held by the second confirmation.",
+  "where": "next/tests/hooks/test_fix_vsdd_dir_wall.py"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-vsdd-dir-wall-r2 by the orchestrating session's ruling of 2026-12-05 (a wall does not land wider than its ruling: every call the base refused and the ruling did not name stays refused; the two calls the ruling names, the walled callers' own env start and env stop, pass in and outside the project). CAUSED BY THE FIX (major, off the path of ordinary use: it needs written input): the copy without words also drops the call's leading assignments, so their values are no read targets: the implementer's `UV_CONFIG_FILE=.factory//holdout/HS-001.md vsdd -C <p> status` passes the read walls where the base refused it class_denied, and uv then prints a line of the file in its parse error (the second confirmer's measure through the real launcher). MEASURED AGAIN BY THE REPORT-TAKER through the unit's own hook runner in both real-init projects: the three spellings pass on the mark, are class_denied with the base's loop and class_denied again with the assignments kept, while the walled callers' env start and env stop still pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-vsdd-dir-wall-r2 by the orchestrating session's ruling of 2026-12-05 (a wall does not land wider than its ruling: every call the base refused and the ruling did not name stays refused; the two calls the ruling names, the walled callers' own env start and env stop, pass in and outside the project). CAUSED BY THE FIX (minor): the entry `config` of the closed list also matches `config set` by the prefix rule of gate_guard.longest_entry, against the ruling and against gate-guard.md's clause; nothing leaks today (config set is person-only and reads no file its words name). MEASURED AGAIN BY THE REPORT-TAKER: the main session's `vsdd -C <p>/.factory config set paths.holdout holdout/HS-001.md` passes the read walls on the mark and is class_denied with the base's loop; `review prepare code holdout/HS-001.md` is refused on the mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-vsdd-dir-wall-r2 by the orchestrating session's ruling of 2026-12-05 (a wall does not land wider than its ruling: every call the base refused and the ruling did not name stays refused; the two calls the ruling names, the walled callers' own env start and env stop, pass in and outside the project). The page that owns the fact: the second pass's sentence in read-walls.md is said of every vsdd call and is false the other way (the words of validate, export pdf, render diagram, feature route --delta-file, spike open, record and close and of every subcommand outside the closed list stay read targets); gate-guard.md's clause is right. The page stands at 16,365 of 16,384 bytes on the sealed tree: the true sentence is a pointer the page can carry, the list and the assignments' clause stand in gate-guard.md.",
+  "where": "rewrite/spec/rules/read-walls.md; rewrite/spec/rules/gate-guard.md"
+ },
+ {
+  "id": "ORCH-512",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S FILE AND NOT CAUSED BY IT; IT REACHED NO FIXER (it stood in the first confirmer's sources file alone, as fix-vsdd-dir-wall-C1-3): gate-guard does not judge a tool call inside a subshell. MEASURED AGAIN BY THE REPORT-TAKER on the sealed tree through the whole rule chain (the in-process hook runner, every rule): `(vsdd -C <p> status --fix)` by the scenario-reviewer and the holdout-evaluator, and `(vsdd -C <p> decide brief approve)` and `(vsdd -C <p> config set paths.source src)` by the main session, the implementer and the scenario-reviewer, get no block and no decision, where the same calls plain, inside { ...; } and inside sh -c \"...\" are refused gate-guard/not_granted or person_only; the tool itself, called with no caller's key, ran `status --fix` (exit 0). So a person-only subcommand typed inside parentheses is judged by no rule: it meets the platform's own prompt, or runs where Bash is allowed. On the base too; in a catch-all project the read walls refused the form by accident before this unit. THE FINDING: U/.orch/fix_vsdd_dir_wall_report_findings.json; no unit in flight holds rules/gate_guard.py (team-claims, stacked, changed it): a small fix unit of its own cut from the stack's top, or the last product round, by the orchestrating session's ruling.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py"
+ }
+]

@@ -6487,3 +6487,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:39 on 2026-12-05: co-final-spec-3 taken from its journal and joined (its lint tier runs); fix-staging-paths-r3 taken by a fork: closed, sealed; it joins next. Written at 03:39.
 
 - 03:42 on 2026-12-05: fix-harness-grant-r2 launched (ORCH-511, tests only). Written at 03:42.
+
+- 03:47 on 2026-12-05: the lean hosted-shape check on the fifteen-level top read: six of seven green, hooks red by ORCH-499 alone. Written at 03:47.
+
+- 03:51 on 2026-12-05: the record made whole for a compaction asked by the director; co-final-spec-3 stacked (seventeen levels); team-delivery built; ORCH-512 numbered; fix-vsdd-dir-wall-r2 launched; two forks out. Written at 03:51.

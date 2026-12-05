@@ -1,30 +1,32 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 00:23 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 03:51 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk with every
 check before a push and the landing's steps, the stack with the units joined or sealed and not stacked, the
 chain, the model server, how a run's report is taken, the forks, the background tasks, the proofs, my
 rulings, what waits on the owner, what I owe in order, my errors); the statements of 20:29 and 16:52 on
-2026-12-04 follow it in the same row and are read for a command, not for the state; part (0.10) holds every
+2026-12-04 and of 00:23 on 2026-12-05 follow it in the same row and are read for a command, not for the state; part (0.10) holds every
 step as one dated sentence, newest last.
 
-Where things stood at 00:23 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 00:23 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The
+Where things stood at 03:51 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
+BEGINS WITH "THE STATE AT THE COMPACTION OF 03:51 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The
 owner's date is NOON ON SATURDAY 2026-12-05, TODAY; their five decisions of 2026-12-03 and their word of 06:16 on
-2026-12-04 stand. The trunk is pushed as `4dfc52f7` (21:57 on 2026-12-04, the sixth landing of that day); its
-hosted run 47476022174 had 26 jobs green and one macOS leg red by one test (ORCH-479); THE NEXT LANDING WAITS FOR
-fix-hosted-7 (ORCH-479, ORCH-486) and for every check the statement's first point names. The stack holds NINE
-levels above the pushed trunk (the top fix-entry-empty-spec); e2e-smoke-owed is joined above it and its suite runs.
-A unit is joined only above a level whose suite is read green; the real joins are mine and start by waiters; a test
-that fails in a suite and passes alone is read before its level is stacked. THREE JOINS ARE FREE AND FIRST:
-hand-commits-1, team-handoff, docs-user-2. The chain's fifth unit, team-delivery, builds since 20:00 on 2026-12-04;
-four units follow. No real leg plays: the third greenfield rehearsal ended NO at 00:22 (a fork reads it) and both
-brownfield rehearsals ended NO by the product (ORCH-476, ORCH-480, ORCH-481, ORCH-482, ORCH-492, each in a round or
-waiting for one). The fresh greenfield leg must start by about 04:00 on 2026-12-05. THE TEAM PROOF'S SECOND HALF AND
-THE BROWNFIELD PROOF E4 CANNOT BE PLACED BEFORE NOON. THE DATE IS AT RISK. The next free finding id is in the index.
+2026-12-04 stand. The trunk is pushed as `4dfc52f7` (21:57 on 2026-12-04); THE NEXT LANDING WAITS FOR fix-hosted-8
+ALONE (ORCH-499, a hosted-only red the early check found) and for every check the statement's first point names.
+The stack holds SEVENTEEN levels above the pushed trunk (the top co-final-spec-3, spec only); fix-staging-paths is
+joined above it and its suite runs. A unit is joined only above a level whose suite is read green; the real joins
+are mine, one whole suite at a time; a product change of the walls, the permits or a reader is taken by a fork,
+never from the journal. The chain: team-delivery is built, hand-commits, the sixth unit, builds since 03:34; three
+units follow. FOUR REAL LEGS PLAY (a scout of a standard feature cycle, a greenfield rehearsal to its first
+release, two brownfield rehearsals); THE PROOF'S OWN GREENFIELD LEG STARTS WHEN A WATCHER REPORTS TWO MARKS (the
+changed request and the approval in the script; the skills' sentence): its tree and start commands stand in the
+statement's point (8). The architect's permit (ORCH-493) is fixed and confirmed. ONE QUESTION WAITS ON THE OWNER
+(row 45: a documentation change through the feature workflow, in 1.0 or a named limit). THE TEAM PROOF'S SECOND
+HALF AND THE BROWNFIELD PROOF E4 CANNOT BE PLACED BEFORE NOON. THE DATE IS AT RISK. The next free finding id is in
+the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
