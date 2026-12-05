@@ -1,0 +1,52 @@
+[
+ {
+  "id": "both-places-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    tree = _story_tree(root, subject) if workflow == \"story\" else None\n",
+  "new": "    from . import worktrees as _wt\n    try:\n        tree = _wt.story_path(root, subject)\n        tree = tree if (tree / \".git\").exists() else None\n    except _wt.WorktreeError:\n        tree = None\n",
+  "tests": [
+   "tests/unit/test_fix_verify_close_subject.py::test_verify_close_holds_the_verdict_and_proves"
+  ],
+  "why": "the first place back as on the base b5447b49: _closure_form asks for the story worktree of the subject for every workflow again, with the base's narrow lookup there (StoreRefused let through) — the verify close faults with 'path segment must not be empty'"
+ },
+ {
+  "id": "story-tree-catch-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    from . import worktrees\n    from .store import StoreRefused\n\n    try:\n        tree = worktrees.story_path(root, subject)\n    except (worktrees.WorktreeError, StoreRefused):\n        return None\n",
+  "new": "    from . import worktrees\n\n    try:\n        tree = worktrees.story_path(root, subject)\n    except worktrees.WorktreeError:\n        return None\n",
+  "tests": [
+   "tests/unit/test_fix_verify_close_subject.py::test_story_tree_answers"
+  ],
+  "why": "the second place alone back as on the base: a subject that is no story id raises StoreRefused instead of answering None"
+ },
+ {
+  "id": "no-tree-at-all",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    tree = _story_tree(root, subject) if workflow == \"story\" else None\n",
+  "new": "    tree = None\n",
+  "tests": [
+   "tests/unit/test_fix_verify_close_subject.py::test_the_wave_and_story_closures_keep_their_forms"
+  ],
+  "why": "no worktree asked for any workflow, the story's included: the story twin's patch_id reads empty"
+ },
+ {
+  "id": "worktree-error-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    except (worktrees.WorktreeError, StoreRefused):\n        return None\n",
+  "new": "    except StoreRefused:\n        return None\n",
+  "tests": [
+   "tests/unit/test_fix_verify_close_subject.py::test_story_tree_answers"
+  ],
+  "why": "the catch narrowed to StoreRefused alone: a safe segment that is no story id ('w1', which story_path refuses with WorktreeError) raises out of _story_tree and the test is red"
+ },
+ {
+  "id": "evidence-no-safe-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        candidate = root / \".worktrees\" / safe_segment(name)\n",
+  "new": "        candidate = root / \".worktrees\" / name\n",
+  "tests": [
+   "tests/unit/test_fix_verify_close_subject.py::test_an_unsafe_id_answers_as_on_the_base"
+  ],
+  "why": "the evidence lookup's guard gone: an unsafe id reaches no refusal in _worktree_of, evidence answers None and the test's StoreRefused is never raised"
+ }
+]

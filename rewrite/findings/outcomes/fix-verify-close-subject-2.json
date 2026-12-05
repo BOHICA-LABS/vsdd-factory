@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-verify-close-subject-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Row 'both-places-back' of next/tests/unit/fix_verify_close_subject_breaks.json is rewritten as one short edit at the first place alone: old is the single line '    tree = _story_tree(root, subject) if workflow == \"story\" else None\\n' of _closure_form; new is the inline block that asks worktrees.story_path there with the base's narrow lookup (WorktreeError caught and tree=None, StoreRefused let through), so the base's behaviour holds for every workflow while _story_tree keeps the round's widened catch. Its test stays test_verify_close_holds_the_verdict_and_proves, applied by hand on the mark: the broken run failed with 'the verify checkpoint could not finish: path segment must not be empty: \\''' (fault's sentence present, file restored after, md5 verified). Occurrence counted: the old text occurs once on the mark; with team-handoff's (8d872b13->6bba5535) and hand-commits' (c1d4680e->691befa1) changes of verdicts.py laid over it in a scratch clone, both applying cleanly with git apply --3way, it still occurs once. The old rows story-tree-catch-back and no-tree-at-all stand unchanged (their old texts occur once on the mark and once under the overlays). The whole table ran through run_breaks.py: 5 rows, 5 held, 0 control failures.",
+    "where": "next/tests/unit/fix_verify_close_subject_breaks.json row 'both-places-back'; test next/tests/unit/test_fix_verify_close_subject.py::test_verify_close_holds_the_verdict_and_proves"
+  },
+  {
+    "id": "fix-verify-close-subject-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The wrong sentence about entry (a)(6) in rewrite/findings/outcomes/fix-verify-close-subject.json is corrected: the record now says that on the mark covering answers None for an id that is no story id, where the base raised (StoreRefused from _story_tree -> story_path -> safe_segment), and that no product caller reaches covering with one — the evidence lookup refuses it first in gate_evidence._worktree_of, and delivery's review_state runs only after admission.require_story, which refuses it through run_require, closure_read and story_path. Held in the round's test: next/tests/unit/test_fix_verify_close_subject.py::test_an_unsafe_id_answers_as_on_the_base asserts verdicts.covering(root, '../x') is None and that gate_evidence.evidence(root, 'review', '../x') raises StoreRefused (measured on the mark before writing: covering('../x') -> None; evidence('review','../x') raises StoreRefused 'path segment must not carry a separator'). New break row 'evidence-no-safe-segment' drops safe_segment from _worktree_of; it is held by run_breaks.py (the evidence assertion fails, since evidence answers None without the refusal).",
+    "where": "rewrite/findings/outcomes/fix-verify-close-subject.json (sentence on entry (a)(6)); test next/tests/unit/test_fix_verify_close_subject.py::test_an_unsafe_id_answers_as_on_the_base; breaks next/tests/unit/fix_verify_close_subject_breaks.json row 'evidence-no-safe-segment'"
+  },
+  {
+    "id": "fix-verify-close-subject-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "test_story_tree_answers now also asks 'w1' — a safe segment that is no story id (the wave subject; story_path refuses it with WorktreeError, measured) — among the subjects it expects None for, so the WorktreeError half of _story_tree's changed catch is reached. New break row 'worktree-error-back' narrows the catch back to '    except StoreRefused:' alone; it is held by run_breaks.py: with the break, 'w1' raises WorktreeError out of _story_tree and test_story_tree_answers fails. Whole table through run_breaks.py: 5 rows, 5 held.",
+    "where": "next/tests/unit/test_fix_verify_close_subject.py::test_story_tree_answers; breaks next/tests/unit/fix_verify_close_subject_breaks.json row 'worktree-error-back'"
+  }
+]

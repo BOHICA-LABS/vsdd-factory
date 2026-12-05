@@ -998,12 +998,14 @@ def _chain(loops) -> bool:
 
 
 def _story_tree(root, subject: str):
-    """``.worktrees/<subject>/`` when it exists, else ``None``."""
+    """``.worktrees/<subject>/`` when it exists, else ``None``; ``None`` too
+    for a subject that is no story id."""
     from . import worktrees
+    from .store import StoreRefused
 
     try:
         tree = worktrees.story_path(root, subject)
-    except worktrees.WorktreeError:
+    except (worktrees.WorktreeError, StoreRefused):
         return None
     return tree if (tree / ".git").exists() else None
 
@@ -1469,11 +1471,14 @@ def summary(project, subject: str, *, workflow: str = "story") -> dict | None:
 
 
 def _closure_form(project, subject: str, computed: dict, workflow: str = "story") -> dict:
+    """The story tree is asked for only when the workflow is ``story`` — the
+    patch id is the one thing it serves, and the form already writes ``''``
+    for every other workflow's."""
     from .cycles import closure_find
     from .store import root_of
 
     root = root_of(project)
-    tree = _story_tree(root, subject)
+    tree = _story_tree(root, subject) if workflow == "story" else None
     closure = closure_find(project, workflow, subject) or {}
     base = (closure.get("delivery") or {}).get("base", "")
     return {

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-verify-close-subject-C1-1",
+  "origin": "fix-verify-close-subject, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_verify_close_subject_breaks.json",
+  "problem": "The break row 'both-places-back' is one old/new edit that spans the whole file from def _story_tree to the first lines of _closure_form (about 480 lines), _compute's _rebuild(...) call among them. team-handoff (sealed 6bba5535, onto 8d872b13) and hand-commits (refs/widen/hand-commits/last 691befa1, onto c1d4680e) both change that call. Measured in a scratch clone of the mark 5b9a379a: with team-handoff's change of verdicts.py laid over it (git apply --3way, clean), the row's old text occurs 0 times, and with hand-commits stacked on top it still occurs 0 times. The rows 'story-tree-catch-back' and 'no-tree-at-all' still occur once. So the row stops applying once the round meets those two units at their joins.",
+  "proposed_resolution": "Rewrite row 1 as a short edit at the first place alone that also brings back the base's narrow lookup there. For example, old `    tree = _story_tree(root, subject) if workflow == \"story\" else None\\n`, new `    from . import worktrees as _wt\\n    try:\\n        tree = _wt.story_path(root, subject)\\n        tree = tree if (tree / \".git\").exists() else None\\n    except _wt.WorktreeError:\\n        tree = None\\n`. That is the base's behaviour for every workflow, StoreRefused let through. Keep tests ['tests/unit/test_fix_verify_close_subject.py::test_verify_close_holds_the_verdict_and_proves']; its failure text must still hold 'path segment must not be empty'. Check that the row's old text occurs once on the mark and once with team-handoff's and hand-commits' changes of verdicts.py laid over it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-verify-close-subject-C1-2",
+  "origin": "fix-verify-close-subject, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/fix-verify-close-subject.json",
+  "problem": "The outcome's account of entry (a)(6) is wrong about covering. It says 'covering's raise comes from the same refusal _compute's steps_list keeps for runs that hold records'. Measured on the base b5447b49 and the mark 5b9a379a: verdicts.covering(root, '../x') and covering(root, 'a b') raise StoreRefused from _story_tree -> story_path -> safe_segment on the base. On the mark they answer None, on a fresh store and on a store that holds story and wave records, because covering returns at `tree is None` before it reaches _compute. Likewise delivery.checks.review_state(root, '', {...}) on a fresh store raises on the base and answers {'kind': 'none', 'refusal': 'no converged review verdict for : , '} on the mark. With '../x' or 'a b' it still raises on the mark, now from cycles.closure_path or steps._collect. No product caller reaches covering with such an id. gate_evidence.evidence(project, 'review', id) refuses first in _head_of -> _worktree_of -> safe_segment, which raises in both columns. The delivery's review_state and review_state_pr run only after checks.admission -> admission.require_story, and require_story refuses an unsafe id through run_require, closure_read and story_path. So the ruling's stop for the second place does not fire and the code change stands, but the record does not say what was measured.",
+  "proposed_resolution": "Correct the sentence in the outcome record. It should say that on the mark covering answers None for an id that is no story id, where the base raised, and that no caller reaches it, giving the two refusals above (gate_evidence._worktree_of, admission.require_story). Then hold that in the round's test beside test_story_tree_answers: verdicts.covering(root, '../x') is None, and gate_evidence.evidence(root, 'review', '../x') raises StoreRefused. Break: drop safe_segment from gate_evidence._worktree_of; the evidence assertion fails.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-verify-close-subject-C1-3",
+  "origin": "fix-verify-close-subject, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_verify_close_subject.py",
+  "problem": "The WorktreeError half of _story_tree's catch, which the fix changed to `except (worktrees.WorktreeError, StoreRefused)`, is reached by no test. story_path refuses with WorktreeError a safe segment that is no story id ('w1', 'x', 'spike-x', 'c-1', measured). Before the fix, the closure form of every non-story workflow went through that branch, and the twin test's wave subject reaches it on the base. After the fix only covering reaches it, for example through gate_evidence.evidence(project, 'review', subject) of a spike worktree .worktrees/spike-<subject>. test_story_tree_answers asks '', '../x' and 'no such story', which all refuse with StoreRefused, and a story id. Break measured on the mark: `except StoreRefused:` alone, with WorktreeError dropped, held nowhere. 596 tests passed: the round's test file, test_verdicts*.py, test_state_gate_evidence.py, test_delivery_*.py, test_survey_build_*.py, test_gate_release_*.py, test_wf_verify_seam.py, test_measured_verdicts_cut.py and test_unit_outcome.py. The same break on the base held nowhere either: 590 landed tests passed.",
+  "proposed_resolution": "In test_story_tree_answers, add a safe segment that is no story id, 'w1' (the wave subject), to the subjects that answer None. Add a fourth row to fix_verify_close_subject_breaks.json: old `    except (worktrees.WorktreeError, StoreRefused):\\n        return None\\n`, new `    except StoreRefused:\\n        return None\\n`, tests ['tests/unit/test_fix_verify_close_subject.py::test_story_tree_answers']. The row must hold.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

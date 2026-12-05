@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-verify-close-subject-C2-1",
+  "origin": "fix-verify-close-subject, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_verify_close_subject.py",
+  "problem": "Caused by the fix of C1-2. The new test test_an_unsafe_id_answers_as_on_the_base was put in the middle of test_story_tree_answers, so it took that test's second half. On the mark 97bef2e1 the worktree half (git worktree add of .worktrees/<STORY>, then _story_tree(root, STORY) == root/.worktrees/STORY and (tree/'.git').exists()), lines 308-316, runs inside test_an_unsafe_id_answers_as_on_the_base, and that test's docstring does not mention it. test_story_tree_answers now checks only the None answers, but its docstring still says 'a story id with a worktree gives the worktree's path'. On 5b9a379a both halves were in test_story_tree_answers (git show). Nothing is lost from what the file checks, but each test's name and docstring now say something different from what it checks.",
+  "proposed_resolution": "Move lines 308-316 (from `base = subprocess.run([... 'rev-parse', 'develop'] ...)` through `assert (tree / \".git\").exists(), tree`) back to the end of test_story_tree_answers. test_an_unsafe_id_answers_as_on_the_base then keeps only its covering and evidence assertions. Check that the file passes (7 tests), and that rows story-tree-catch-back and worktree-error-back still turn test_story_tree_answers red and evidence-no-safe-segment still turns test_an_unsafe_id_answers_as_on_the_base red (rewrite/tools/run_breaks.py fix-verify-close-subject next/tests/unit/fix_verify_close_subject_breaks.json: 5 held).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-verify-close-subject-C2-2",
+  "origin": "fix-verify-close-subject, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/fix-verify-close-subject.json",
+  "problem": "Caused by the fix round. The fixer edited the ORCH-551 entry's what_was_done and left two counts stale. The entry still says 'Test next/tests/unit/test_fix_verify_close_subject.py, six cases' and 'Breaks table next/tests/unit/fix_verify_close_subject_breaks.json, three rows, every row held'. On the mark the file holds seven test functions (pytest: 7 passed), because test_an_unsafe_id_answers_as_on_the_base was added. The table holds five rows (both-places-back, story-tree-catch-back, no-tree-at-all, worktree-error-back, evidence-no-safe-segment), every one held when applied by hand in a clone of the mark. 'Row 1's failure text carries ...' still holds for the rewritten row 1.",
+  "proposed_resolution": "In the ORCH-551 entry of rewrite/findings/outcomes/fix-verify-close-subject.json, write 'seven cases' for 'six cases' (or name the seven), and 'five rows, every row held' for 'three rows, every row held'. Name rows 4 and 5 and their tests (worktree-error-back -> test_story_tree_answers; evidence-no-safe-segment -> test_an_unsafe_id_answers_as_on_the_base). Check: python3 -B -c 'import json; print(len(json.load(open(\"next/tests/unit/fix_verify_close_subject_breaks.json\"))))' prints 5.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
