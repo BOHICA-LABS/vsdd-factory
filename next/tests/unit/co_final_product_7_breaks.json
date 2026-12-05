@@ -1,0 +1,163 @@
+[
+  {
+    "id": "orch303-row-11-answers-feature-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "        if str(cycle.get(\"kind\", \"\")) == \"maintenance\":\n",
+    "new": "        if False:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_the_route_of_a_maintenance_cycle_in_its_three_states"
+    ],
+    "why": "row 11 reads the cycle's kind no more: a maintenance cycle's code-written request is taken for a change request in flight, and every state of an open maintenance cycle answers `feature` again, the finding's measured wrong next step (ORCH-303)"
+  },
+  {
+    "id": "orch303-plan-less-stories-unlisted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        rows = _plan_less_stories(root, cycle_id)\n        obj[\"stories\"] = rows[:_STORIES_LISTED]\n        obj[\"stories_more\"] = max(0, len(rows) - _STORIES_LISTED)\n        return\n",
+    "new": "        return\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_the_status_lists_the_admitted_stories_of_a_plan_less_cycle"
+    ],
+    "why": "the plan-less cycle's admitted stories fall back to the empty listing: a maintenance cycle's stopped story is named nowhere, the finding's second cause (ORCH-303)"
+  },
+  {
+    "id": "orch303-specification-said-of-maintenance",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    if str(cycle.get(\"kind\", \"\")) in (\"maintenance\", \"hotfix\"):\n",
+    "new": "    if False:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_maintenance_cycle_says_nothing_of_a_specification"
+    ],
+    "why": "the position says 'Specification is open.' of a cycle that owes none (ORCH-303, the finding's third cause)"
+  },
+  {
+    "id": "origin-report-decisions-listing-uncapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        obj[\"decisions\"] = rows[:_DECISIONS_LISTED]\n        obj[\"decisions_more\"] = max(0, len(rows) - _DECISIONS_LISTED)\n",
+    "new": "        obj[\"decisions\"] = rows\n        obj[\"decisions_more\"] = 0\n",
+    "tests": [
+      "tests/unit/test_status_report.py::test_decisions_listing_keeps_twelve_and_counts_the_rest"
+    ],
+    "why": "the slice is taken out of _decisions_part: every open decision is listed again and the count stands at 0, against the 12-listed-then-a-count of topics/status-report.md (widen-origin-report-r4-C1-1)"
+  },
+  {
+    "id": "origin-report-stories-listing-uncapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "    obj[\"stories\"] = rows[:_STORIES_LISTED]\n    obj[\"stories_more\"] = max(0, len(rows) - _STORIES_LISTED)\n",
+    "new": "    obj[\"stories\"] = rows\n    obj[\"stories_more\"] = 0\n",
+    "tests": [
+      "tests/unit/test_status_report.py::test_stories_listing_keeps_thirty_and_counts_the_rest"
+    ],
+    "why": "the slice is taken out of _stories_part: every story of the open wave is listed again, against the 30-listed-then-a-count of topics/status-report.md (widen-origin-report-r4-C1-1)"
+  },
+  {
+    "id": "orch464-pending-plan-says-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if supplied:\n        parts.append(\"the approved toolchain file fills \" + \" and \".join(supplied)\n                     + \" at the next survey: nothing to type\")\n",
+    "new": "    if supplied and False:\n        parts.append(\"the approved toolchain file fills \" + \" and \".join(supplied)\n                     + \" at the next survey: nothing to type\")\n",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_commands_unset_names_the_recovered_lines",
+      "tests/unit/test_packet_sections_units.py::test_commands_unset_keeps_placeholders_beside_recovered_lines"
+    ],
+    "why": "the pending plan's own clause is out and its keys excluded from the `run:` lines, so the fix of a pending plan says nothing of the keys the file supplies: the person is told to type, where the next survey applies them (ORCH-464)"
+  },
+  {
+    "id": "orch560-titled-line-reverted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    if title:\n        # ORCH-560: the line carries the finding's title after its key and\n        # place, the packet's own line clip naming the cut.\n        return _clip(f\"- {key} [{severity or '-'}]{place}: {title}\")\n",
+    "new": "    if False:\n        return _clip(f\"- {key} [{severity or '-'}]{place}: {title}\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_finding_packet_carries_the_title_and_the_review_show_line"
+    ],
+    "why": "the evidence line drops the finding's title: the packet asks a person to waive a risk it does not state, the finding's measured one-line evidence (ORCH-560)"
+  },
+  {
+    "id": "orch560-review-show-line-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    if lines:\n        lines.append(f\"Read each finding whole with: vsdd review show {story}\")\n",
+    "new": "    if lines:\n        pass\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_finding_packet_carries_the_title_and_the_review_show_line"
+    ],
+    "why": "the packet names no way to read a finding whole again: `vsdd review show` is in no line of the packet (ORCH-560)"
+  },
+  {
+    "id": "cofp7-covers-scope-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "        if (isinstance(item, str) and item in scope\n                and re.fullmatch(r\"[a-z][a-z0-9-]{0,39}\", item)):\n",
+    "new": "        if isinstance(item, str) and re.fullmatch(r\"[a-z][a-z0-9-]{0,39}\", item):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_intake_covers_in_the_done_list_stay_within_the_scope"
+    ],
+    "why": "the scope test is dropped: a covers name outside the claiming agent's scope enters the done list, and a resumed run's todo() skips the other agent's stage on it (fix-review-data-r2-C1-3)"
+  },
+  {
+    "id": "cofp7-breaks-lint-count-loosened",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "    if count != 1:\n",
+    "new": "    if count < 0:\n",
+    "tests": [
+      "tests/lint/test_breaks_rows_stand.py::test_the_lint_names_a_stale_row"
+    ],
+    "why": "the count check is loosened to `< 0`, a check no count meets, so the lint can name no row stale: its own stand-in test fails at its twice assertion (ORCH-554)"
+  },
+  {
+    "id": "cofp7-extents-leg-stop-restored",
+    "file": "next/tests/unit/test_e2e_smoke_probes.py",
+    "old": "    delta = module.FAILURES[\"extents_ended\"]\n    from tests.e2e.smoke import run as _run_module\n\n    _real_tick_stops = _run_module._tick_stops\n\n    def _silence_builder_stop(unit, smoke):\n        builder = next(\n            (leg for leg in unit.probe.legs if leg.name == \"builder-extended\"),\n            None,\n        )\n        if builder is not None:\n            builder.stop_when = None\n        _real_tick_stops(unit, smoke)\n\n    monkeypatch.setattr(_run_module, \"_tick_stops\", _silence_builder_stop)\n",
+    "new": "    delta = {\"builder-extended\": {\"sleep\": 3}}\n",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_extents_ended"
+    ],
+    "why": "the patch is dropped and the world's sleep restored: the tick's stop file lands between the step's write and the process's exit, the leg is stopped, and the test fails at `assert code == 1` (fix-origin-riders-r2-C2-2)"
+  },
+  {
+    "id": "cofp7-run-clause-lines-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if lines:\n        parts.append(\"run: \" + \"; \".join(lines))\n",
+    "new": "    if lines:\n        pass\n",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_commands_unset_prints_run_clause_when_the_plan_is_refused"
+    ],
+    "why": "the run: clause is out wherever the plan is not pending: a file the apply takes whose plan it refuses prints no vsdd config set line for the keys it recovers (co-final-product-7-C1-3)"
+  },
+  {
+    "id": "cofp7-plan-less-branch-beyond-closed-waves",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "    if not wave and not plan.get(\"waves\"):\n",
+    "new": "    if not wave:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_product_cycle_whose_only_wave_is_closed_lists_no_stories"
+    ],
+    "why": "the plan closure's own condition is dropped: a product cycle whose waves are all closed takes the plan-less branch and lists every story closure of the cycle, where the base listed [] (co-final-product-7-C1-1)"
+  },
+  {
+    "id": "cofp7-plan-less-listing-uncapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        rows = _plan_less_stories(root, cycle_id)\n        obj[\"stories\"] = rows[:_STORIES_LISTED]\n",
+    "new": "        rows = _plan_less_stories(root, cycle_id)\n        obj[\"stories\"] = rows\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_the_plan_less_listing_keeps_thirty_and_counts_the_rest"
+    ],
+    "why": "the slice is taken out of the plan-less listing: every admitted story of the plan-less cycle is listed and the overflow stands at 0, against the 30-listed-then-a-count of topics/status-report.md (co-final-product-7-C1-1)"
+  },
+  {
+    "id": "cofp7-maintenance-verify-guard-unseen",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "                    met, _detail = verify(root, str(cycle.get(\"id\", \"\")), \"\")\n                    if met:\n",
+    "new": "                    met, _detail = verify(root, str(cycle.get(\"id\", \"\")), \"\")\n                    if True:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_maintenance_cycle_with_its_release_approved_answers_release"
+    ],
+    "why": "the verify row's own guard is out: a maintenance cycle whose fixes are delivered and whose release decision is approved answers verify again, where the table's next row answers release (co-final-product-7-C1-2)"
+  },
+  {
+    "id": "cofp7-hotfix-position-unnamed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    if str(cycle.get(\"kind\", \"\")) in (\"maintenance\", \"hotfix\"):\n",
+    "new": "    if str(cycle.get(\"kind\", \"\")) in (\"maintenance\",):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_hotfix_cycle_says_nothing_of_a_specification"
+    ],
+    "why": "the kind test leaves the hotfix cycle out: a cycle that owes no specification has its position read 'Specification is open.' (co-final-product-7-C1-2)"
+  }
+]

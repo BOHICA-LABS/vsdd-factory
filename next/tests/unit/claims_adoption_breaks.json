@@ -67,8 +67,8 @@
   {
     "id": "B7-four-keys-every-time",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
-    "old": "    if closure is None or not base or branch_missing or not delivery.get(\"branch\"):\n        target_branch, base = worktrees.target_of(\n            root, config, _cycle_record(root, cycle))\n        if closure is None or not closure.get(\"admitted_by\"):",
-    "new": "    if True:\n        target_branch, base = worktrees.target_of(\n            root, config, _cycle_record(root, cycle))\n        if True:",
+    "old": "    if closure is None or not base or branch_missing or not delivery.get(\"branch\"):\n        target_branch, base = worktrees.target_of(\n            site.git, config, _cycle_record(root, cycle))\n        if closure is None or not closure.get(\"admitted_by\"):",
+    "new": "    if True:\n        target_branch, base = worktrees.target_of(\n            site.git, config, _cycle_record(root, cycle))\n        if True:",
     "tests": [
       "tests/unit/test_claims_adoption_states.py::test_second_admission_changes_none_of_the_four"
     ],

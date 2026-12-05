@@ -317,7 +317,8 @@ def _evidence(kind: str, story: str, detail: dict, root) -> list[str]:
 
 def _finding_evidence(root, story: str) -> list[str]:
     """The blocking findings, the uncovered items, and the keys waived before
-    (D7): opening ``finding.<s>`` again replaces them."""
+    (D7): opening ``finding.<s>`` again replaces them. After the evidence,
+    the command that reads a finding whole (ORCH-560)."""
     from . import verdicts
 
     verdict = verdicts.public_verdict(root, story)
@@ -330,6 +331,8 @@ def _finding_evidence(root, story: str) -> list[str]:
     waived = verdicts.waivers(root, story)
     if waived:
         lines.append("Waived before (repeat them to keep them): " + ", ".join(waived))
+    if lines:
+        lines.append(f"Read each finding whole with: vsdd review show {story}")
     return lines
 
 
@@ -344,8 +347,16 @@ def _finding_line(finding: dict) -> str:
         place = f" at {location.get('path')}"
         if location.get("line_start"):
             place += f":{location.get('line_start')}"
-    walled = " (walled)" if finding.get("walled") else ""
-    return f"- {key} [{severity or '-'}]{place}{walled}"
+    if finding.get("walled"):
+        # ORCH-560: a walled finding keeps key and severity only — its body
+        # is held out of the tracked packet by the wall, its title with it.
+        return f"- {key} [{severity or '-'}] (walled)"
+    title = str(finding.get("title", "") or "").strip()
+    if title:
+        # ORCH-560: the line carries the finding's title after its key and
+        # place, the packet's own line clip naming the cut.
+        return _clip(f"- {key} [{severity or '-'}]{place}: {title}")
+    return f"- {key} [{severity or '-'}]{place}"
 
 
 def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) -> list[str]:

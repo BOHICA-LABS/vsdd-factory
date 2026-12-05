@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-554",
+    "outcome": "not-fixed",
+    "what_was_done": "The five re-anchored rows are right: each old stands once and each row is held when its own tests run under its break in a clone of the mark a8eb70de (B7-four-keys-every-time, FA-four-keys-every-time, orch205-r1-config-frame-not-required, orch205-r3-refused-config-three-members, wrap-off). The lint is held too (cofp7-breaks-lint-count-loosened, and my own break `count != 1` -> `count == 0`). Still wrong: (1) the lint does not read every next/tests/**/*_breaks.json, as the rider and its own docstring say. _tables() globs only tests/unit and tests/hooks: 134 of the 146 tables on the mark. The 12 under tests/lint (10) and tests/team (2) are never read. Measured with the lint's own row_fault over all 146 tables and 3,111 rows: today only the three known rows fail, so the 12 tables stand, but a later stale row in them goes unseen. (2) KNOWN_STALE lists a third row, route_blocked_breaks.json::refusal-without-ids, with no rider or record, although the rider allows only the two rows that have riders and the table is on this round's lines. Its old stands 0 times in state/surveys/steps.py, because b5447b49 put `+ _settle_line(blocking),` before `fields={\"decisions\": [blocking]},`. (3) test_the_lint_names_a_stale_row makes a tempfile.mkdtemp directory and never removes it, so every run leaves a breaks-lint-* folder in TMPDIR.",
+    "where": "next/tests/lint/test_breaks_rows_stand.py (_tables, KNOWN_STALE, test_the_lint_names_a_stale_row); next/tests/unit/route_blocked_breaks.json (refusal-without-ids)"
+  },
+  {
+    "id": "fix-packet-sections-r5-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The required change is made: both MADE_BATCH lines spell the spaces as \\x20\\x20 and the docstrings say so. But the outcome's measure is false. In a clone of the mark a8eb70de I replaced \"`],\\x20\\x20\\n\" with \"`],\\n\" in each file. test_row_block_finds_the_rows_real_close then fails in both test_ingest_verify_place.py and test_ingest_tasks_products.py with 'Failed: DID NOT RAISE <class 'AssertionError'>', which is exactly what the finding predicts. The optional break row was dropped on the false claim that it 'stays green'. A false discrepancy was reported to fix-packet-sections.",
+    "where": "rewrite/findings/outcomes/co-final-product-7.json (the entry's account); next/tests/unit/packet_sections_breaks.json or next/tests/unit/co_final_product_7_breaks.json (the row the measure shows holdable)"
+  }
+]

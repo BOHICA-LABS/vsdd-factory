@@ -605,8 +605,8 @@
  {
   "id": "r6b-empty-value-removed",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
-  "old": "    \"rebase\": (\"--onto\", \"-C\", \"-x\", \"--exec\", \"-X\", \"--strategy-option\",\n               \"-s\", \"--strategy\", \"--whitespace\", \"--empty\"),",
-  "new": "    \"rebase\": (\"--onto\", \"-C\", \"-x\", \"--exec\", \"-X\", \"--strategy-option\",\n               \"-s\", \"--strategy\", \"--whitespace\"),",
+  "old": "    \"rebase\": (\"--onto\", \"-C\", \"-x\", \"--exec\", \"-X\", \"--strategy-option\",\n               \"-s\", \"--strategy\", \"--whitespace\", \"--empty\", \"--trailer\"),",
+  "new": "    \"rebase\": (\"--onto\", \"-C\", \"-x\", \"--exec\", \"-X\", \"--strategy-option\",\n               \"-s\", \"--strategy\", \"--whitespace\", \"--trailer\"),",
   "tests": [
    "tests/hooks/test_merge_guard.py::test_rebase_rewrites_the_branch_argument",
    "tests/hooks/test_merge_guard.py::test_rebase_value_options_track_the_installed_git"

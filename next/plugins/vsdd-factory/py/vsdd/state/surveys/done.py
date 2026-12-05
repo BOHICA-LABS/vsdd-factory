@@ -153,10 +153,18 @@ def final_stages(root, run_id: str, steps_list) -> list[str]:
 
 def _covers(record: dict) -> set[str]:
     """D1: an ``intake`` step adds the names of ``data.covers`` that fit the
-    grammar; no other step marks stages through ``covers`` (D1, 5.4)."""
+    grammar, a name kept only within the claiming agent's scope — the
+    ``row_stages.INTAKE_SCOPE`` row of the step's own name, the one table
+    both readers of a covers claim share (co-spec-late-C1-8;
+    fix-review-data-r2-C1-3); no other step marks stages through ``covers``
+    (D1, 5.4)."""
     import re
 
-    if str((record.get("step") or {}).get("name", "") or "") != "intake":
+    from .row_stages import INTAKE_SCOPE
+
+    name = str((record.get("step") or {}).get("name", "") or "")
+    scope = INTAKE_SCOPE.get(name)
+    if scope is None:
         return set()
     data = record.get("data")
     if not isinstance(data, dict):
@@ -166,7 +174,8 @@ def _covers(record: dict) -> set[str]:
         return set()
     found = set()
     for item in covers:
-        if isinstance(item, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,39}", item):
+        if (isinstance(item, str) and item in scope
+                and re.fullmatch(r"[a-z][a-z0-9-]{0,39}", item)):
             found.add(item)
     return found
 

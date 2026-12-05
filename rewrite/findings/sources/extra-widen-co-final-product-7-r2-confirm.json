@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-co-final-product-7-r2-C1-1",
+    "origin": "widen-co-final-product-7-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_breaks_rows_stand.py",
+    "problem": "Caused by this round's fix (ORCH-647 (B)). The comment line above KNOWN_STALE's hub_gates_breaks.json entry (line 45) names two riders: U/.orch/co-final-product-9-join/rider-orch-647-stale-rows.txt and U/.orch/hub-deliver-join/rider-orch-647-stale-rows.txt. Only the first stands: `ls /Users/jmagady/dev2/vsdd-factory-units/.orch/hub-deliver-join/rider-orch-647-stale-rows.txt` answers 'No such file or directory' (measured 2026-12-05 after the round; the round's script wrote the rider into co-final-product-9-join alone, though the ruling names hub-deliver as a holder of hub_gates_breaks.json). The comment sends hub-deliver's reader to a rider that is not there. Nothing is lost: the lint's second test tells whoever anchors hg-10 again, in its own words, to take it out of the list.",
+    "proposed_resolution": "The orchestrating session writes U/.orch/hub-deliver-join/rider-orch-647-stale-rows.txt (the co-final-product-9 rider's text, the hg-10 line) when it hands the rider to hub-deliver; or, if no rider goes to hub-deliver, the comment line above \"hub_gates_breaks.json\" in KNOWN_STALE names only the rider that stands. It is a comment, so no test or break applies; afterwards `ls` of every rider path the comments of KNOWN_STALE name finds a file.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

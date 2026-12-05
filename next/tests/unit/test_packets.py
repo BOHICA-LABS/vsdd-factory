@@ -299,7 +299,8 @@ def test_fit_drops_lines_when_five_clipped_cross_the_budget(tmp_path, monkeypatc
     _summary, packet = render("finding", STORY, _row(), root=root)
     shown = [line for line in packet.splitlines() if line.startswith("- F-")]
     assert len(shown) < 5, "the fit must drop a line, not serve all five"
-    assert "(and 6 more)" in packet
+    assert "(and 7 more)" in packet  # the review-show line of ORCH-560 is evidence too, the fit drops it first
+
     assert len(packet.encode("utf-8")) <= 11_000
     assert "## How to decide" in packet
     assert "vsdd decide" in packet

@@ -1,9 +1,9 @@
 [
  {
   "id": "fh-own-repo-in-set",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
-  "old": "    for name in vh.names(config):",
-  "new": "    for name in (\"\", *vh.names(config)):",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    heads: dict[str, str] = {}\n    for name in _names(config):",
+  "new": "    heads: dict[str, str] = {}\n    for name in (\"\", *_names(config)):",
   "tests": [
    "tests/unit/test_fix_hub_head.py::test_hub_level_surveys_answer_the_members_string",
    "tests/unit/test_fix_hub_head.py::test_a_commit_in_the_hubs_own_repository_moves_nothing"
@@ -12,9 +12,9 @@
  },
  {
   "id": "fh-checkout-head-not-branch",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
-  "old": "            commit = gitrun.git(one.git, \"rev-parse\", one.branch).strip()",
-  "new": "            commit = gitrun.git(one.git, \"rev-parse\", \"HEAD\").strip()",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            heads[name] = gitrun.git(one.git, \"rev-parse\", one.branch).strip()",
+  "new": "            heads[name] = gitrun.git(one.git, \"rev-parse\", \"HEAD\").strip()",
   "tests": [
    "tests/unit/test_fix_hub_head.py::test_a_member_on_another_branch_measures_at_its_integration_head"
   ],
@@ -63,9 +63,9 @@
  },
  {
   "id": "fh-fault-anonymous",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
-  "old": "        except gitrun.GitError as exc:\n            raise gitrun.GitError(\n                f\"member {name}: {exc}\", exc.returncode, exc.stderr\n            ) from exc",
-  "new": "        except gitrun.GitError:\n            raise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            raise gitrun.GitError(f\"member {name}: {exc}\", exc.returncode,\n                                  exc.stderr) from exc",
+  "new": "            raise",
   "tests": [
    "tests/unit/test_fix_hub_head.py::test_a_member_without_its_integration_branch_holds_the_close"
   ],
@@ -93,9 +93,9 @@
  },
  {
   "id": "fh-unsorted",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
-  "old": "    return hashlib.sha1(\"\\n\".join(sorted(lines)).encode(\"utf-8\")).hexdigest()",
-  "new": "    return hashlib.sha1(\"\\n\".join(lines).encode(\"utf-8\")).hexdigest()",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "        \"\\n\".join(sorted(f\"{name} {commit}\" for name, commit in heads.items()))",
+  "new": "        \"\\n\".join(f\"{name} {commit}\" for name, commit in heads.items())",
   "tests": [
    "tests/unit/test_fix_hub_head.py::test_the_members_lines_are_sorted_before_they_are_hashed"
   ],

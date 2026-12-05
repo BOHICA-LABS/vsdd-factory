@@ -98,6 +98,12 @@ def _run(inv, args) -> Reply:
     _log(log, "decision.recorded", decision=record.get("id", ""), choice=choice)
     if team:
         return _publish(inv, log, record, qualified, record_path)
+    # ORCH-184: the terminal settle commits its own record through the flush
+    # every other writer uses — the state directory is clean after it, what
+    # status's own check calls clean.
+    from .commits import flush
+
+    flush(inv.root, f"decide {record.get('id', '')}")
     return Reply(data=_answer(record, "", "", [], True, sync_state))
 
 

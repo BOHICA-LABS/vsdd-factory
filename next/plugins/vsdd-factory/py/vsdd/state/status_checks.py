@@ -145,13 +145,29 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:  # noqa: ARG001
     if not lines:
         return []
     detail = ", ".join(line.strip() for line in lines[:5])
+    # ORCH-184: a typed settlement commits its own record, so where the
+    # only change is decision records the remedy is the repair alone — no
+    # command is half way through.
+    only_decisions = all(
+        _porcelain_path(line).startswith("cycles/")
+        and "/decisions/" in _porcelain_path(line)
+        for line in lines
+    )
+    remedy = ("/vsdd-factory:status --fix" if only_decisions else
+              "/vsdd-factory:status --fix, or finish the command that stopped midway")
     return [
         _problem(
             "uncommitted_state",
             f"the state directory holds uncommitted changes: {detail}",
-            "run /vsdd-factory:status --fix, or finish the command that stopped midway",
+            f"run {remedy}",
         )
     ]
+
+
+def _porcelain_path(line: str) -> str:
+    """The path of one ``git status --porcelain`` line: the XY field, one
+    space, then the path."""
+    return line[3:] if len(line) > 3 else line.lstrip()
 
 
 def _check_unpushed(root, obj, inv) -> list[dict]:  # noqa: ARG001
@@ -442,7 +458,11 @@ def _position(obj: dict, cycle: dict) -> list[str]:
     tail = []
     spec = units.get("spec", "")
     plan = units.get("plan", "")
-    if wave:
+    if str(cycle.get("kind", "")) in ("maintenance", "hotfix"):
+        # ORCH-303: a cycle of these kinds is cut from its tag and owes no
+        # specification or plan; the position says nothing of them.
+        pass
+    elif wave:
         if spec == "closed" and plan == "closed":
             tail.append("Specification and plan are closed.")
     elif spec != "closed":

@@ -102,8 +102,16 @@ condition = "A cycle is open: a spec-gap decision was settled amend and nothing 
 next = "feature with amend"
 
 [[row]]
-condition = "A cycle is open: a change request is in flight, its feature unit is not closed, and it awaits no decision (finding CL-R5: a unit can be closed while its decision is open)"
+condition = "A cycle is open: a change request is in flight, its feature unit is not closed, and it awaits no decision (finding CL-R5: a unit can be closed while its decision is open); a maintenance cycle's request is written by code from the sweep findings, so this row is not for it, and the two rows below answer (finding ORCH-303)"
 next = "feature"
+
+[[row]]
+condition = "A cycle is open of kind maintenance: a story is admitted and neither delivered nor descoped (the next run takes the stopped story up; finding ORCH-303)"
+next = "maintain"
+
+[[row]]
+condition = "A cycle is open of kind maintenance: a story is admitted and every admitted one is delivered or descoped, and the row `verify`'s own state holds - the release decision is absent, stale or revise, and verify has not converged on the current commit (the table's fixture: a maintenance cycle with delivered fixes gives verify; finding ORCH-303)"
+next = "verify"
 
 [[row]]
 condition = "A cycle is open: the latest spec decision is approved and reads stale (finding P3OPS-10)"

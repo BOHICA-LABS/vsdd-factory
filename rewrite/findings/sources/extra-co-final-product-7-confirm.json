@@ -1,0 +1,92 @@
+[
+  {
+    "id": "co-final-product-7-C1-1",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_stories_part, the `if not wave:` branch; _plan_less_stories)",
+    "problem": "Caused by this round's fix of ORCH-303, together with the cap of widen-origin-report-r4-C1-1. Two faults. (1) The 'plan-less' listing runs for any cycle with no open wave. admission.open_wave answers '' when every wave of the plan is closed, so a feature or product cycle after its last wave closes now lists every story closure of the cycle. On the base it listed none. rewrite/spec/commands/status.md item 2, written by this fix, says the admitted stories are listed only 'for a cycle that has no plan'. (2) That listing skips the 30-listed cap: no slice and no stories_more. topics/status-report.md and status.schema.json say 30 listed, then a count (maxItems 30). Measured on the mark a8eb70de through the real store (the _mounted fixture of test_status_report.py, open_cycle, a plan with one wave of 35 stories, 35 delivered story closures). While the wave is open, status() lists 30. After the wave closure is set closed, it lists 35 and stories_more is 0.",
+    "proposed_resolution": "In _stories_part, take the plan-less branch only when the cycle has no plan closure or its plan has no waves. A cycle whose waves are all closed lists [], as on the base. Cap the plan-less rows the way the open wave's are: obj['stories'] = rows[:_STORIES_LISTED] and obj['stories_more'] = max(0, len(rows) - _STORIES_LISTED). Tests in next/tests/unit/test_co_final_product_7_round.py: a product cycle whose only wave is closed gives stories [] and stories_more 0; 31 admitted stories of a maintenance cycle give 30 listed and stories_more 1. Add break rows in next/tests/unit/co_final_product_7_breaks.json: the plan-closure condition dropped (the first test fails) and the slice taken out of the plan-less listing (the second fails).",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-7-C1-2",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (_one_cycle, the maintenance verify row's `if met:`); next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_position, the hotfix half of the kind test)",
+    "problem": "Caused by the fix of ORCH-303: two branches it added are reached by no test (major by the checklist's rule for a guard with no failing test; off the path of ordinary use, because the code reads right). (1) The maintenance verify row's own guard. In a clone of the mark a8eb70de, `if met:` -> `if True:` leaves tests/unit/test_co_final_product_7_round.py and tests/unit/test_route.py green. A maintenance cycle whose fixes are delivered and whose verify has converged, or whose release decision is approved, would then answer verify again and nothing would fail. (2) _position's kind test also covers hotfix, which the entry does not ask for. `(\"maintenance\", \"hotfix\")` -> `(\"maintenance\",)` leaves test_co_final_product_7_round.py, test_status_report.py and test_status_checks.py green.",
+    "proposed_resolution": "(1) In test_the_route_of_a_maintenance_cycle_in_its_three_states, or in a new case of the same file, add a fourth state: every admitted story delivered and verify converged on the current commit (or the release decision approved). Assert the answer the table's next row gives (measure it: the release row by routes.toml), and that it is not verify. Add a break row `if met:` -> `if True:` in next/tests/unit/co_final_product_7_breaks.json. (2) Either drop the hotfix half (the entry names maintenance alone), or hold it with a case: a hotfix cycle opened by the real store whose spec unit is not closed says nothing of a specification in the briefing's position. Add a break row for the hotfix half.",
+    "packages": ["S3", "S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-7-C1-3",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (commands_problem, the `run:` clause); next/tests/unit/test_packet_sections_units.py",
+    "problem": "Caused by the fix of ORCH-464. The two landed cases that reached commands_problem's `run:` clause were re-pinned to the pending shape, and no test reaches the clause now (major by the checklist's rule for a path with no failing test). In a clone of the mark a8eb70de, `if lines:` -> `if False:` before `parts.append(\"run: \" ...)` leaves test_packet_sections_units.py, test_status_checks.py and test_fix_route_toolchain.py green. The outcome says 'the run: clause's own coverage moved to the refused-file case'. That is false: test_commands_unset_refused_file_prints_no_supply_clause asserts a fix with no `run:` clause, because recovered_commands refuses a refused file whole and recovers no line.",
+    "proposed_resolution": "Measure whether a state exists where recovered_commands answers ok, the keys are unset and toolchain_plan is not pending: for example a file that file_refusal accepts and the plan's _evaluate refuses. If one exists, add a case in test_packet_sections_units.py asserting the `run: vsdd config set commands.<key> ...` clause for it, and a break row (`if lines:` -> `if False:`) in next/tests/unit/co_final_product_7_breaks.json. If none exists, remove the clause, say why in commands_problem's docstring, and correct the round's outcome of ORCH-464.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-7-C1-4",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_joined_tool_line_breaks.json (B3); next/tests/unit/co_final_product_7_breaks.json (cofp7-breaks-lint-count-loosened)",
+    "problem": "Caused by this round: two rows of breaks state something their break does not do. The rule is that a row's why states the measured effect and its break changes only what the why names. (1) B3 was widened to a two-line old, but its new keeps only `        return \"vsdd driver pause\"\\n`. The spelled-id return `return f\"vsdd driver pause {word}\"` is dropped too. Measured in a clone of the mark a8eb70de: under B3, four tests of test_fix_joined_tool_line.py fail (without_marker_names_the_line_with_its_id, spells_the_id_as_one_parsable_shell_word, id_holding_a_line_break_spells_one_line, without_an_id_spells_the_placeholder_line). The row names one test, and its why speaks of the missing-id placeholder alone. (2) The why of cofp7-breaks-lint-count-loosened says the lint 'cannot fail on a row whose old stands twice or not at all'. Measured under its break (`count >= 0`), the lint calls every row stale, including a row that stands once: test_the_lint_names_a_stale_row fails at `assert row_fault(table, held) is None` with 'its old stands 1 times'.",
+    "proposed_resolution": "(1) B3's new becomes `            return f\"vsdd driver pause {word}\"\\n        return \"vsdd driver pause\"\\n`, so only the missing-id branch changes. Run the table's row whole and check that only test_driver_pause_without_an_id_spells_the_placeholder_line fails. (2) Either make the break a true loosening (`if count != 1:` -> `if count < 0:`), so the stand-in fails at its twice assertion as the why says, or rewrite the why from the measure: every row reads stale and the stand-in fails at its held assertion. Then run rewrite/tools/run_breaks.py over both tables whole: every row held.",
+    "packages": ["S2b", "CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-7-C1-5",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_team_sync__flags_plan.py (test_x2_over_the_bound_a_sections_counted_list_gives_first; _section_lists_still_hold)",
+    "problem": "Caused by this round's re-point of leg 2 for widen-origin-report-r4-C1-1. The landed assertion `assert kept >= 1` was deleted, and the outcome does not name it with its old and new form (it names the other changes). The helper _section_lists_still_hold is still defined and is now called nowhere in next/tests. The leg itself still holds the fit's order: my break that runs the core's loop first fails it at `(7, 13)`.",
+    "proposed_resolution": "Name the deletion in the round's outcome. The old assertion was `kept >= 1`. The new state, measured with the caps, is flags 0 kept and 20 counted. Use the helper for the measured shape, `assert not _section_lists_still_hold(obj)` (every section list emptied before the core's problems are counted), or remove it.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-7-C1-6",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/status.md (item 2); next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_text, off this round's lines)",
+    "problem": "Caused in part by the fix of ORCH-303. status.md item 2 now says the report shows a plan-less cycle's admitted stories 'each with its position and, when its last step is blocked, the step's reason'. Only --json carries the reason. Played on the mark a8eb70de through bin/vsdd (the round's own stopped maintenance project): --json gives {'id': 'S-0.01', 'position': 'red', 'reason': 'the delivery conflicts with the base: which side yields?'}. The text form prints 'Stories:' then '  S-0.01: red', with no reason.",
+    "proposed_resolution": "cmd_status.py::_text prints the reason after the position when the row has one (`  S-0.01: red: <reason>`), with a test through bin/vsdd status and a break row. That file is S2c's and not on this round's lines, so the orchestrating session adds the line or routes it to S2c. Otherwise status.md item 2 says the reason is the --json row's `reason`.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-7-C1-7",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json (rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions); next/tests/unit/co_late_tools_breaks.json (co-late-tools-B15, co-late-tools-B16)",
+    "problem": "NOT THIS UNIT'S FILES: the rest of the class of co-final-product-5-C2-1. Its rider asks for the why of every row that breaks the retire fallback to be written from what is measured, and test_retire to be taken out of the two rows whose break does not fail it. This round's lines hold only co_final_product_5_breaks.json, whose row cofp5-retire-fallback-never-taken is made and confirmed: under its break, the three named tests fail with exit 2 (assert (2 == 0)). The other four rows are untouched. Not measured by this confirmer.",
+    "proposed_resolution": "As the rider rider-co-final-product-5-c2-1-retire-row-why.txt gives it. For each of the four rows, run its named tests under its break one by one with pytest -rA, and state in the why only the reply the failing assertion saw: its state, exit code and test line. Take test_retire out of rt-cu-already-on-no-entry and co-late-tools-B16 if their break does not fail it. Then run rewrite/tools/run_breaks.py over both tables whole: every row held.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-7-C1-8",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (KINDS, the finding kind's choices)",
+    "problem": "NOT THIS UNIT'S FILE: the third part of ORCH-560. Each choice of the `finding` kind is to get its effect line, as the blocked kind's choices have, and it is not built. The rider defers it to the holders of state/decisions.py (flags-approve, hub-deliver). The round's other two parts are made and confirmed: the titled evidence line and the review-show line, each held by its break.",
+    "proposed_resolution": "When flags-approve and hub-deliver have landed, or by a rider of theirs: each `finding` choice in KINDS gets one effect line. waive: the keys are waived and the story goes on to its delivery, the waiver listed at the release. direct: exactly one more round with the guidance. descope: the story leaves the wave, with the stories that depend on it named. waive-coverage: the items are waived. Test in the packet's own file that each line stands under its choice, with a break row each.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-7-C1-9",
+    "origin": "co-final-product-7, confirmation",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/paths.txt (the lines of co-final-product-7)",
+    "problem": "NOT A FIXER'S FILE: the round changed two files that are not on its lines, and the fixer's account reports both. next/tests/lint/test_breaks_rows_stand.py is new; ORCH-554's rider asks for 'one new lint file under next/tests/lint/', but the entry's lines omit it. next/tests/unit/test_packets.py had its landed pin '(and 6 more)' re-pointed to '(and 7 more)', because ORCH-560's review-show line is one more evidence line the fit drops. Without that re-point the test goes red.",
+    "proposed_resolution": "The orchestrating session adds `co-final-product-7  own  next/tests/lint/test_breaks_rows_stand.py` and `co-final-product-7  hunk  next/tests/unit/test_packets.py` to the round's lines before the seal, or rules otherwise. No product or test change is needed.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

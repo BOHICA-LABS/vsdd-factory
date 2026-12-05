@@ -424,7 +424,8 @@ def _decisions_part(obj: dict, root: Path, cycle_id: str, problems: list[dict]) 
                     "blocked": bool(record.get("blocked", False)),
                 }
             )
-        obj["decisions"] = rows
+        obj["decisions"] = rows[:_DECISIONS_LISTED]
+        obj["decisions_more"] = max(0, len(rows) - _DECISIONS_LISTED)
     except Exception as exc:
         problems.append(
             {
@@ -474,9 +475,19 @@ def _stories_part(obj: dict, root: Path, cycle_id: str) -> None:
     from .story_unit import position
 
     wave = open_wave(root, cycle_id)
-    if not wave:
-        return
     plan = closure_read(root, cycle_id, "plan", "") or {}
+    if not wave and not plan.get("waves"):
+        # ORCH-303: a cycle that has no plan — a maintenance cycle
+        # included — has no open wave: its admitted stories are listed
+        # here, each with its position and, where its last step is
+        # blocked, the step's reason. A cycle whose plan has waves that
+        # are all closed falls through and lists [] as on the base
+        # (co-final-product-7-C1-1: the plan-less branch was taken
+        # whenever no wave was open, and uncapped).
+        rows = _plan_less_stories(root, cycle_id)
+        obj["stories"] = rows[:_STORIES_LISTED]
+        obj["stories_more"] = max(0, len(rows) - _STORIES_LISTED)
+        return
     stories = list(((plan.get("waves") or {}).get(wave)) or [])
     rows = []
     for story in stories:
@@ -485,7 +496,66 @@ def _stories_part(obj: dict, root: Path, cycle_id: str) -> None:
         except Exception:
             pos = ""
         rows.append({"id": str(story), "position": pos})
-    obj["stories"] = rows
+    obj["stories"] = rows[:_STORIES_LISTED]
+    obj["stories_more"] = max(0, len(rows) - _STORIES_LISTED)
+
+
+def _plan_less_stories(root: Path, cycle_id: str) -> list[dict]:
+    """The admitted stories of a cycle that has no plan (ORCH-303), each
+    with its position and, where its last step is blocked, the step's
+    reason."""
+    from .cycles import closures_list
+    from .story_unit import position
+
+    rows: list[dict] = []
+    for record in closures_list(root, cycle_id):
+        if str(record.get("workflow", "")) != "story":
+            continue
+        story = str(record.get("subject", ""))
+        if not story:
+            continue
+        try:
+            pos = position(root, cycle_id, story)
+        except Exception:
+            pos = ""
+        row: dict = {"id": story, "position": pos}
+        reason = _blocked_step_reason(root, story)
+        if reason:
+            row["reason"] = reason
+        rows.append(row)
+    return rows
+
+
+def _blocked_step_reason(root: Path, story: str) -> str:
+    """The reason of the story's last step, when that step's record reads
+    ``blocked`` (ORCH-303); ``""`` when none does or the records cannot be
+    read."""
+    from . import steps as steps_store
+
+    try:
+        records = steps_store.steps_list(root, workflow="story", subject=story)
+    except Exception:
+        return ""
+    best: tuple[tuple[int, int], dict] | None = None
+    for index, record in enumerate(records):
+        step = record.get("step") or {}
+        try:
+            attempt = int(step.get("attempt", 1))
+        except (TypeError, ValueError):
+            attempt = 1
+        key = (attempt, index)
+        if best is None or key > best[0]:
+            best = (key, record)
+    if best is None:
+        return ""
+    record = best[1]
+    if str(record.get("status", "")) != "blocked":
+        return ""
+    blocked = record.get("blocked") or {}
+    if not isinstance(blocked, dict):
+        return ""
+    words = str(blocked.get("question", "") or "").strip()
+    return words or str(blocked.get("reason", "") or "").strip()
 
 
 def _others_part(obj: dict, open_cycles: list[dict]) -> None:

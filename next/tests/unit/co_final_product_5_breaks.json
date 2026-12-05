@@ -30,6 +30,6 @@
       "tests/unit/test_release_tools_cutover.py::test_retire_rerun_after_the_fact_is_already",
       "tests/unit/test_release_tools_cutover.py::test_retire_rerun_lists_the_four_steps_and_the_residue"
     ],
-    "why": "The fallback's acceptance broken toward refusal, the half no row of release_tools_breaks.json reaches: rt-cu-already-on-no-entry ('if True:') and rt-cu-retire-fallback-conditions (the repository condition dropped) both still answer already for a finished retire, so test_retire_rerun_after_the_fact_is_already and test_retire_rerun_lists_the_four_steps_and_the_residue stood under no row. Never taken, a rerun of a finished retire falls through CutoverError to the refused branch and repeats the four steps on an already-retired repository instead of answering already at exit 0 (WR-release-tools-2, the reply's shape WR-release-tools-C2-2)."
+    "why": "The fallback's acceptance broken toward refusal, the half no row of release_tools_breaks.json reaches: rt-cu-already-on-no-entry ('if True:') and rt-cu-retire-fallback-conditions (the repository condition dropped) both still answer already for a finished retire, so test_retire_rerun_after_the_fact_is_already and test_retire_rerun_lists_the_four_steps_and_the_residue stood under no row. Never taken, a rerun of a finished retire falls through to the refused branch and answers refused at exit 2, with the remedy that names the path form, where it must answer already at exit 0 with the four steps did:false and the residue (WR-release-tools-2, the reply's shape WR-release-tools-C2-2)."
   }
 ]

@@ -347,9 +347,10 @@ def test_t7_stage_absent_unknown_and_artifact_gone(tmp_path):
 
     intake = run_open(root, workflow="spec", cycle=CYCLE, session="s3", subject="")
     spp.step_record(root, intake["id"], "intake", workflow="spec", subject="",
-                    data={"covers": ["a"]})
+                    data={"covers": ["domain", "a"]})
     measured = stages(root, PLAIN_FRAME, CYCLE, "", run=intake["id"])
-    assert measured["done"] == ["a", "checks", "intake", "review"]
+    # fix-review-data-r2-C1-3: a name is kept only within the step's scope (state/surveys/row_stages.py::INTAKE_SCOPE)
+    assert measured["done"] == ["checks", "domain", "intake", "review"]
 
     # An artifact of an entry gone: the stage is not done (5.1).
     spp.stage_entry(root, CYCLE, "spec", "", "synthesis", at="2026-11-24T08:00:00Z",

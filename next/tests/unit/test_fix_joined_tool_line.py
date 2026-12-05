@@ -139,6 +139,34 @@ def test_driver_pause_spells_the_id_as_one_parsable_shell_word(tmp_path):
     )
 
 
+def test_driver_pause_id_holding_a_backtick_names_the_placeholder(tmp_path):
+    """fix-joined-tool-line-C1-1 part 2: an id whose word holds a backtick
+    would end the refusal's own quoting — the span of `run `...` again`
+    would stop inside the id — so the line names the placeholder instead,
+    and the whole message stays one parsable sentence."""
+    root = _project(tmp_path)
+    code, _out, err = _run_driver(root, "driver", "pause", "D`1")
+    assert code == 2, err
+    spoken = re.search(r"run `([^`]+)` again", err)
+    assert spoken, err
+    assert "`" not in spoken.group(1), spoken.group(1)
+    assert shlex.split(spoken.group(1))[:3] == ["vsdd", "driver", "pause"]
+
+
+def test_driver_pause_id_holding_a_line_break_spells_one_line(tmp_path):
+    """fix-joined-tool-line-C1-1 part 3: a line break inside an id is folded
+    away, and the refusal keeps one line, its span one shell word."""
+    root = _project(tmp_path)
+    code, _out, err = _run_driver(root, "driver", "pause", "D\n1")
+    assert code == 2, err
+    spoken = re.search(r"run `([^`]+)` again", err)
+    assert spoken, err
+    assert "\n" not in spoken.group(1), spoken.group(1)
+    assert shlex.split(spoken.group(1)) == ["vsdd", "driver", "pause", "D 1"], (
+        spoken.group(1)
+    )
+
+
 def test_driver_pause_without_an_id_spells_the_placeholder_line(tmp_path):
     """fix-joined-tool-line-C1-2: pause with no id at all names the line with
     its placeholder, so the branch is seen by a test."""

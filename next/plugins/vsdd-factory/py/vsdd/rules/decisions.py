@@ -75,6 +75,18 @@ def check(ctx, cfg):
     if isinstance(settled, Block):
         return settled
 
+    # ORCH-184: a typed settlement commits its own record through the flush
+    # every other writer uses — with team use off no job is started, so
+    # nothing else would commit it, and the state directory is clean after
+    # the settle that status's own check calls clean. A fault of the commit
+    # is a problem of status, never of the settlement (it never raises).
+    try:
+        from ..state.commits import flush
+
+        flush(root, f"decide {str(settled.get('id', ''))}")
+    except Exception:
+        pass
+
     # The publish of a typed settlement on a team clone (T-SETTLE): the id
     # resolved before the settle, the job started after it. Nothing after
     # the record refuses — a fault of the publish is told, the decision

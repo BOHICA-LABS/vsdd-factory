@@ -77,10 +77,14 @@ def _spoken_line(args) -> str:
     (ORCH-530): a session runs that one line again, alone. The id is spelled
     as one shell word (shlex.quote, fix-joined-tool-line-C1-1), so the line
     parses whatever the caller passed; a line break inside an id is folded
-    away, to keep the refusal one line."""
+    away, to keep the refusal one line; an id that holds a backtick would
+    end the message's own quoting (fix-joined-tool-line-C1-1 part 2), so the
+    line names the placeholder instead of the word."""
     if args.action == "pause":
         if args.decision:
             word = shlex.quote(" ".join(args.decision.split()))
+            if "`" in word:
+                return "vsdd driver pause <decision id>"
             return f"vsdd driver pause {word}"
         return "vsdd driver pause <decision id>"
     return "vsdd driver on"

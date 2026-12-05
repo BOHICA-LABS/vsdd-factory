@@ -187,18 +187,40 @@ def _no_cycle(root) -> dict | None:
 
 
 def _one_cycle(root, cycle: dict) -> dict | None:
-    """Row 11, then the stale row — the table's order. The walk below serves
-    the standard rows when these do not match."""
+    """Row 11, the two maintenance rows, then the stale row — the table's
+    order. The walk below serves the standard rows when these do not
+    match."""
     request = str(cycle.get("request", "") or "")
     if request and request != "brief":
-        # CL-R5, row 11: the change request is in flight while its feature
-        # unit is not closed and awaits no decision — the bare `spec` decision
-        # included. A closed unit with its decision open is closed still:
-        # M1 refuses the survey, and the row cannot send a second survey.
-        not_closed = not _feature_closed(root, str(cycle.get("id", "")))
-        if not_closed and not _unit_decision_open(root, str(cycle.get("id", "")),
-                                                  request):
-            return _workflow("feature")
+        if str(cycle.get("kind", "")) == "maintenance":
+            # ORCH-303: a maintenance cycle's request is written by code
+            # from the sweep findings — no change request is in flight — so
+            # row 11's `feature` is not for it, and the rows after it
+            # answer. A story admitted and neither delivered nor descoped
+            # gives `maintain` (the next run takes the stopped story up);
+            # every admitted story delivered or descoped gives `verify`,
+            # with the row's own guards (a release decision approved, or
+            # verify already converged, answers behind it).
+            stories = _maintenance_admitted(root, str(cycle.get("id", "")))
+            if stories:
+                if any(state == "" for _name, state in stories):
+                    return _workflow("maintain")
+                from ..preconditions import ROWS
+
+                verify = ROWS.get("verify_ready")
+                if verify is not None:
+                    met, _detail = verify(root, str(cycle.get("id", "")), "")
+                    if met:
+                        return _workflow("verify")
+        else:
+            # CL-R5, row 11: the change request is in flight while its feature
+            # unit is not closed and awaits no decision — the bare `spec` decision
+            # included. A closed unit with its decision open is closed still:
+            # M1 refuses the survey, and the row cannot send a second survey.
+            not_closed = not _feature_closed(root, str(cycle.get("id", "")))
+            if not_closed and not _unit_decision_open(root, str(cycle.get("id", "")),
+                                                      request):
+                return _workflow("feature")
     stale = _stale_spec(root)
     if stale:
         qualified, = stale
@@ -211,6 +233,29 @@ def _one_cycle(root, cycle: dict) -> dict | None:
 
 
 # ----------------------------------------------------------------- helpers ---
+
+
+def _maintenance_admitted(root, cycle: str) -> list[tuple[str, str]]:
+    """The maintenance cycle's admitted stories as ``(name, state)`` pairs,
+    ``state`` ``delivered``, ``descoped`` or ``""`` — the story closure's
+    own words, read from the one store (ORCH-303)."""
+    from ..cycles import closures_list
+
+    rows: list[tuple[str, str]] = []
+    for record in closures_list(root, cycle):
+        if str(record.get("workflow", "")) != "story":
+            continue
+        subject = str(record.get("subject", ""))
+        if not subject:
+            continue
+        if record.get("descoped"):
+            state = "descoped"
+        elif (record.get("delivery") or {}).get("merged_sha"):
+            state = "delivered"
+        else:
+            state = ""
+        rows.append((subject, state))
+    return rows
 
 
 def _open_cycles(root) -> list[dict]:

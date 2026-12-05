@@ -144,8 +144,8 @@
  {
   "id": "ww-drop-walled-filter",
   "file": "next/plugins/vsdd-factory/workflows/wave.js",
-  "old": "        .filter((f) => f && f.key && !walled(f))",
-  "new": "        .filter((f) => f && f.key)",
+  "old": "        .filter((f) => f && f.key && !walled(f))\n        .slice(0, 20)\n        .map((f) => f.key)",
+  "new": "        .filter((f) => f && f.key)\n        .slice(0, 20)\n        .map((f) => f.key)",
   "tests": [
    "tests/workflows/wave.test.mjs"
   ],

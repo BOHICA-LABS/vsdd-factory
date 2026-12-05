@@ -293,6 +293,25 @@ def commands_problem(root) -> dict | None:
     missing += [key for key in recovered if key not in missing]
     if not missing:
         return None
+    # ORCH-464: when the approved toolchain file's plan is pending, the
+    # next survey that holds the run's lock applies its lines (ORCH-357),
+    # so the keys it supplies are named and no `vsdd config set` command is
+    # printed for them; the `run:` clause stays where no survey will apply
+    # the file — a plan the apply refuses is toolchain_problem's remedy.
+    supplied: list[str] = []
+    try:
+        plan = toolchain_plan(root)
+    except Exception:
+        plan = {}
+    if str(plan.get("state", "")) == "pending":
+        wanted = set(missing)
+        supplied = [
+            str(line.get("key", ""))
+            for line in (plan.get("lines") or [])
+            if str(line.get("table", "")) == "commands"
+            and str(line.get("key", "")) in wanted
+        ]
+        supplied = [key for key in missing if key in supplied]
     # ORCH-181: the keys with no recovered line keep the placeholder's
     # words; the recovered set commands are a separate clause (`run: ...`),
     # every command parted by `; ` so no prose follows one.
@@ -304,13 +323,26 @@ def commands_problem(root) -> dict | None:
     if placeholders:
         parts.append("add " + " and ".join(placeholders)
                      + " under [commands] in .factory/factory.toml")
+    if supplied:
+        parts.append("the approved toolchain file fills " + " and ".join(supplied)
+                     + " at the next survey: nothing to type")
     lines = command_lines([(key, recovered[key]) for key in missing
-                           if key in recovered])
+                           if key in recovered and key not in supplied])
     if lines:
         parts.append("run: " + "; ".join(lines))
+    owed = [key for key in missing if key not in supplied]
+    if owed:
+        text = f"[commands] has no {' and '.join(owed)}"
+        if supplied:
+            text += " (the approved toolchain file supplies " + " and ".join(supplied) + ")"
+    elif supplied:
+        text = (f"[commands] has no {' and '.join(missing)}"
+                " (the approved toolchain file supplies them)")
+    else:
+        text = f"[commands] has no {' and '.join(missing)}"
     return {
         "code": "commands_unset",
-        "text": f"[commands] has no {' and '.join(missing)}",
+        "text": text,
         "fix": "; ".join(parts)
         + "; a gate with no command still never reads as a pass",
     }

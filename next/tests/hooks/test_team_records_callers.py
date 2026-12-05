@@ -149,28 +149,47 @@ def test_typed(tmp_path):
     assert settles[0]["command"] == "sync"
 
 
+def _job_identities(root: Path) -> list[dict]:
+    """What a job registration adds, stripped of the fields a running job
+    changes under itself — its error shape, finished and state fields are
+    the job's own progress (ORCH-566): one row per job, its command,
+    subject and args."""
+    return [
+        {
+            "command": str(row.get("command", "")),
+            "subject": str(row.get("subject", "")),
+            "args": row.get("args", {}),
+        }
+        for row in _job_specs(root)
+    ]
+
+
 def test_blocked_twin_starts_no_job(tmp_path):
     """The blocked twin: a store refusal answers a block, and no publish job
-    is registered."""
+    is registered. The comparison holds the job's command, subject and args
+    alone — the record of a running job moves under itself between the two
+    reads, and the test's meaning is that the blocked calls start no job
+    (ORCH-566; the former whole-spec comparison was named here, measured
+    failing under load once)."""
     p = team_project(tmp_path)
     from tests.unit import story_progress
 
     story_progress.decision_open(p.root, "plan")
     code, err, rendered = call(str(p.root), "plan.S-9.01 approve -- ship it")
     assert code == 0, err
-    first_jobs = _job_specs(p.root)
+    first_jobs = _job_identities(p.root)
     # Settling again: the settlement is listed, so the refusal is
     # ``unpublished`` and its remedy runs the sync.
     code, err, rendered = call(str(p.root), "plan.S-9.01 approve -- ship it")
     assert code == 10, err
     assert CLOSED_TAG + "unpublished" in err, err
     assert rendered is None
-    assert _job_specs(p.root) == first_jobs
+    assert _job_identities(p.root) == first_jobs
     # The unknown id: refused before anything reads the clone record.
     code, err, rendered = call(str(p.root), "no-such approve")
     assert code == 10, err
     assert CLOSED_TAG + "unknown" in err, err
-    assert _job_specs(p.root) == first_jobs
+    assert _job_identities(p.root) == first_jobs
 
 
 def test_bare_id_with_a_listed_twin_resolves(tmp_path):
@@ -247,7 +266,9 @@ def test_settle_asks_no_network(tmp_path, monkeypatch):
     story_progress.decision_open(p.root, "plan")
     code, err, rendered = call(str(p.root), "plan.S-9.01 approve -- ship it")
     assert code == 0, err
-    assert asked == [False], asked
+    # every ask reads the preflight with no network (D3); the settle's own
+    # flush reads it once more since ORCH-184, still offline
+    assert asked and set(asked) == {False}, asked
 
 
 def _standing_plan(p):

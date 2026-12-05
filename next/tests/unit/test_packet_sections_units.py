@@ -597,9 +597,12 @@ def test_retry_note_rides_as_config_guidance_once(tmp_path):
 
 def test_commands_unset_names_the_recovered_lines(tmp_path):
     """status's commands_unset names every unset key a recovered line
-    exists for and prints the `vsdd config set` commands (ORCH-181): the
-    placeholder words for the key no line covers, then the recovered
-    commands as a separate `run:` clause that no prose follows."""
+    exists for; the file's plan is pending here, so the keys it supplies
+    are the next survey's to write (ORCH-357) and the fix says so instead
+    of printing `vsdd config set` commands for them (ORCH-464). Before the
+    pending plan's own clause, on the same fixture, the fix was the
+    `run:` commands of every recovered line (measured on 2cb3b3eb and
+    pinned here until then)."""
     root = _mounted(tmp_path)
     _write_toolchain(root)
     from .state_fixtures import approve_spec, open_cycle
@@ -612,29 +615,26 @@ def test_commands_unset_names_the_recovered_lines(tmp_path):
     found = [p for p in checks(root, config, None) if p["code"] == "commands_unset"]
     assert found, "no commands_unset problem"
     text, fix = found[0]["text"], found[0]["fix"]
-    assert text == "[commands] has no test and test_report and lint and format_check"
+    assert text == ("[commands] has no test and test_report and lint and "
+                    "format_check (the approved toolchain file supplies them)")
     # ORCH-358: the fixture's [commands] hold the pair (test and test_report
-    # together, the report in its junit: form), so every recovered line is
-    # printed and no placeholder stands.
+    # together, the report in its junit: form), so the file supplies every
+    # missing key and no placeholder stands.
     assert fix == (
-        "run: "
-        "vsdd config set commands.test 'uv run --no-project python -m pytest'; "
-        "vsdd config set commands.test_report junit:build/junit.xml; "
-        "vsdd config set commands.lint 'uv run --no-project python "
-        "tools/lint_check.py'; "
-        "vsdd config set commands.format_check 'uv run --no-project python "
-        "tools/format_check.py'; "
+        "the approved toolchain file fills test and test_report and lint "
+        "and format_check at the next survey: nothing to type; "
         "a gate with no command still never reads as a pass"
     )
 
 
 def test_commands_unset_keeps_placeholders_beside_recovered_lines(tmp_path):
     """r3-C1-2: the whole fix is the mixed form — the placeholder's words
-    for a key with no recovered line stand beside the `run:` lines of the
-    recovered ones, however many lines are recovered. A file whose
-    [commands] hold lint and format_check but neither key of the pair reads
-    both forms; the placeholders are not dropped because a line was
-    recovered."""
+    for a key with no recovered line stand beside the pending plan's own
+    clause for the keys the file supplies, however many lines are
+    recovered (ORCH-464: the plan is pending, so the survey writes them
+    and no `run:` commands are printed for them — before the pending
+    plan's own clause, on the same fixture, the `run:` lines of the
+    recovered keys stood here, measured on 2cb3b3eb)."""
     root = _mounted(tmp_path)
     _write_toolchain(
         root, (FIXTURES / "toolchain-r3-mixed.toml").read_text(encoding="utf-8")
@@ -648,15 +648,15 @@ def test_commands_unset_keeps_placeholders_beside_recovered_lines(tmp_path):
     config = {"locks": [], "spikes": []}
     found = [p for p in checks(root, config, None) if p["code"] == "commands_unset"]
     assert found, "no commands_unset problem"
+    assert found[0]["text"] == ("[commands] has no test and test_report "
+                                "(the approved toolchain file supplies lint "
+                                "and format_check)")
     assert found[0]["fix"] == (
         "add test = <the project's test command> and test_report = <the "
         "project's test_report command> under [commands] in "
         ".factory/factory.toml; "
-        "run: "
-        "vsdd config set commands.lint 'uv run --no-project python "
-        "tools/lint_check.py'; "
-        "vsdd config set commands.format_check 'uv run --no-project python "
-        "tools/format_check.py'; "
+        "the approved toolchain file fills lint and format_check at the "
+        "next survey: nothing to type; "
         "a gate with no command still never reads as a pass"
     )
 
@@ -684,6 +684,66 @@ def test_commands_unset_placeholder_where_no_line_is_recovered(tmp_path):
     )
     assert "vsdd config set" not in found[0]["fix"]
     assert "commands_unset" in found[0]["code"]
+
+
+def test_commands_unset_refused_file_prints_no_supply_clause(tmp_path):
+    """A toolchain file the apply refuses is applied by no survey, so the
+    problem's words and placeholders stand as before ORCH-464 and no
+    supplies clause is printed; the refusal itself is toolchain_problem's
+    (ORCH-199)."""
+    root = _mounted(tmp_path)
+    _write_toolchain(root, TOOLCHAIN_REFUSED)
+    from .state_fixtures import approve_spec, open_cycle
+
+    open_cycle(root)
+    approve_spec(root)
+    from vsdd.state.status_checks import checks
+
+    config = {"locks": [], "spikes": []}
+    found = [p for p in checks(root, config, None) if p["code"] == "commands_unset"]
+    assert found, "no commands_unset problem"
+    assert found[0]["text"] == "[commands] has no test and test_report"
+    assert found[0]["fix"] == (
+        "add test = <the project's test command> and test_report = <the "
+        "project's test_report command> under [commands] in "
+        ".factory/factory.toml; a gate with no command still never reads "
+        "as a pass"
+    )
+    assert "nothing to type" not in found[0]["fix"]
+
+
+def test_commands_unset_prints_run_clause_when_the_plan_is_refused(tmp_path):
+    """co-final-product-7-C1-3: the ``run:`` clause of the recovered lines
+    stands where the plan is not pending and supplies nothing — a file
+    whose shape the apply takes (``recovered_commands`` answers ``ok``)
+    and whose plan the apply refuses: the file names a ``[[repo]]`` entry
+    and this project is not a hub. No placeholder stands (every missing
+    key is recovered) and no supplies clause (nothing is pending); measured
+    on be9b305e3, 2026-12-05."""
+    root = _mounted(tmp_path)
+    _write_toolchain(
+        root,
+        "[commands]\n"
+        "test = \"uv run --no-project python -m pytest\"\n"
+        "test_report = \"junit:build/junit.xml\"\n"
+        "\n[[repo]]\nname = \"member\"\n",
+    )
+    from .state_fixtures import approve_spec, open_cycle
+
+    open_cycle(root)
+    approve_spec(root)
+    from vsdd.state.status_checks import checks
+
+    config = {"locks": [], "spikes": []}
+    found = [p for p in checks(root, config, None) if p["code"] == "commands_unset"]
+    assert found, "no commands_unset problem"
+    assert found[0]["text"] == "[commands] has no test and test_report"
+    assert found[0]["fix"] == (
+        "run: vsdd config set commands.test 'uv run --no-project python -m "
+        "pytest'; vsdd config set commands.test_report "
+        "junit:build/junit.xml; a gate with no command still never reads as "
+        "a pass"
+    )
 
 
 # --------------------------------------------------------- ORCH-199 ------

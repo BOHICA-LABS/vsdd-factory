@@ -87,8 +87,8 @@
   {
     "id": "orch205-r1-config-frame-not-required",
     "file": "next/plugins/vsdd-factory/schemas/survey.schema.json",
-    "old": "\"required\": [\"tier_override\", \"review_rules\", \"holdout\", \"notes\", \"revise\", \"guidance\", \"frame\"]",
-    "new": "\"required\": [\"tier_override\", \"review_rules\", \"holdout\", \"notes\", \"revise\", \"guidance\"]",
+    "old": "        \"guidance\",\n        \"frame\"\n      ]",
+    "new": "        \"guidance\"\n      ]",
     "tests": [
       "tests/lint/test_seam_2_schema_names.py"
     ],
@@ -108,8 +108,8 @@
   {
     "id": "orch205-r3-refused-config-three-members",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
-    "old": "    output[\"config\"] = {\n        \"tier_override\": _tier_override(ctx.inv),\n        \"review_rules\": _review_rules(ctx.root),\n        \"holdout\": _holdout(ctx.root),\n        \"notes\": list(ctx.errors),\n        \"revise\": _revise(ctx),\n        \"guidance\": ctx.texts.get(\"guidance\", \"\"),\n        \"frame\": dict(frame_config(ctx)) if frame_config else {},\n    }",
-    "new": "    output[\"config\"] = {\n        \"tier_override\": _tier_override(ctx.inv),\n        \"review_rules\": _review_rules(ctx.root),\n        \"holdout\": _holdout(ctx.root),\n        \"frame\": dict(frame_config(ctx)) if frame_config else {},\n    }",
+    "old": "    output[\"config\"] = {\n        \"tier_override\": _tier_override(ctx.inv),\n        \"review_rules\": _review_rules(ctx.root),\n        \"holdout\": _holdout(ctx.root),\n        \"notes\": list(ctx.errors),\n        \"revise\": _revise(ctx),\n        \"guidance\": _guidance(ctx),\n        \"frame\": frame,\n    }",
+    "new": "    output[\"config\"] = {\n        \"tier_override\": _tier_override(ctx.inv),\n        \"review_rules\": _review_rules(ctx.root),\n        \"holdout\": _holdout(ctx.root),\n        \"frame\": frame,\n    }",
     "tests": [
       "tests/unit/test_fix_spec_assessments_orch204.py"
     ],

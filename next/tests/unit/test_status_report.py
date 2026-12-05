@@ -538,6 +538,48 @@ def test_decisions_packet_paths_and_others_case(tmp_path):
     assert blocked["blocked"] is True or blocked["kind"] == "blocked"
 
 
+def test_decisions_listing_keeps_twelve_and_counts_the_rest(tmp_path):
+    """The listing keeps 12 open decisions and counts the rest in
+    ``decisions_more`` (topics/status-report.md; finding
+    widen-origin-report-r4-C1-1), through the real store."""
+    root = _mounted(tmp_path)
+    from vsdd.state.decisions import decision_open
+
+    from .state_fixtures import open_cycle
+
+    open_cycle(root, "auth-sso")
+    for number in range(1, 14):  # 13 open decisions
+        decision_open(
+            root,
+            cycle="auth-sso",
+            kind="spec",
+            packet=f"# spec.{number}\n\nq {number}\n\nMore.\n",
+            subject=f"s-{number}",
+        )
+    obj = status_report.status(root)
+    assert len(obj["decisions"]) == 12
+    assert obj["decisions_more"] == 1
+
+
+def test_stories_listing_keeps_thirty_and_counts_the_rest(tmp_path):
+    """The listing keeps 30 stories of the open wave and counts the rest in
+    ``stories_more`` (topics/status-report.md; finding
+    widen-origin-report-r4-C1-1), through the real store."""
+    root = _mounted(tmp_path)
+    from vsdd.state.cycles import closure_update
+
+    from .state_fixtures import open_cycle
+
+    open_cycle(root, "auth-sso")
+    waves = {"W-01": [f"S-{n:02d}" for n in range(1, 32)]}  # 31 stories
+    closure_update(root, "auth-sso", "plan", "",
+                   lambda record: record.update({"waves": waves}))
+    obj = status_report.status(root)
+    assert len(obj["stories"]) == 30
+    assert obj["stories_more"] == 1
+    assert [row["id"] for row in obj["stories"]][0] == "S-01"
+
+
 def test_others_line_keeps_identifiers_intact(tmp_path):
     """The others line is built through _others_part from two open cycles,
     and the first character only is upper-cased: a real upper-case story id

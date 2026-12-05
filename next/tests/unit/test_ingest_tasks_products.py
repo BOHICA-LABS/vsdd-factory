@@ -139,7 +139,7 @@ MADE_BATCH = """\
         `may mistake for a close, and holds [x], ['y'] in mid-line. ` +
         `Last sentence of the first row.`],
       ['loose', 'agent-three', 'method-three',
-        open + `Third task: a close the line's own spaces follow.`],  
+        open + `Third task: a close the line's own spaces follow.`],\x20\x20
       ['second', 'agent-two', 'method-two',
         open + `Second task: the batch's tail.`],
     ]
@@ -154,7 +154,8 @@ def test_row_block_finds_the_rows_real_close() -> None:
     row-like opener (``[x], ['y']``), which only the line-end rule
     rejects, so the block must reach the row's last sentence and hold
     nothing of the second row, and the last row's block must end before
-    the batch's close. The middle row's close carries trailing spaces: the
+    the batch's close. The middle row's close carries trailing spaces, spelled
+    as ``\x20\x20`` escapes so no whitespace fixer trims them away: the
     scan passes that close by, and the reader's own assert names the
     second row's opener it then finds in the block, so a skipped close is
     red and not a false pass.

@@ -552,9 +552,27 @@ def test_extents_ended(smoke_env, tmp_path, monkeypatch):
     """An extended builder leg that ended normally, its implement step
     stored and never stopped, is no extents evidence: the check fails on
     the state alone (WR-e2e-smoke-9), on the delta world p07.FAILURES
-    keeps under ``extents_ended``."""
+    keeps under ``extents_ended``. The leg's end is by construction: its
+    stop condition is silenced for the run (fix-origin-riders-r2-C2-2) —
+    the world's sleep of 0 left the race to the tick, whose stop file a
+    tick landing between the step's write and the process's exit turned
+    into a stopped leg, and the check then passed."""
     probe, module = _probe_module("prompts")
     delta = module.FAILURES["extents_ended"]
+    from tests.e2e.smoke import run as _run_module
+
+    _real_tick_stops = _run_module._tick_stops
+
+    def _silence_builder_stop(unit, smoke):
+        builder = next(
+            (leg for leg in unit.probe.legs if leg.name == "builder-extended"),
+            None,
+        )
+        if builder is not None:
+            builder.stop_when = None
+        _real_tick_stops(unit, smoke)
+
+    monkeypatch.setattr(_run_module, "_tick_stops", _silence_builder_stop)
     code, tier = _run_probe(smoke_env, tmp_path, monkeypatch, probe,
                             world=delta, name="extents-ended")
     assert code == 1

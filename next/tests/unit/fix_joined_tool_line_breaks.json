@@ -23,12 +23,12 @@
   {
     "id": "B3",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
-    "old": "        return \"vsdd driver pause <decision id>\"\n",
-    "new": "        return \"vsdd driver pause\"\n",
+    "old": "            return f\"vsdd driver pause {word}\"\n        return \"vsdd driver pause <decision id>\"\n",
+    "new": "            return f\"vsdd driver pause {word}\"\n        return \"vsdd driver pause\"\n",
     "tests": [
       "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_without_an_id_spells_the_placeholder_line"
     ],
-    "why": "the pause line is spelled without the placeholder for the missing id: ' <decision id>' replaced by '' in _spoken_line (fix-joined-tool-line-C1-2; also keeps ORCH-530 ii seen)"
+    "why": "the pause line is spelled without the placeholder for the missing id: ' <decision id>' replaced by '' in _spoken_line (fix-joined-tool-line-C1-2)"
   },
   {
     "id": "B4",
@@ -49,5 +49,36 @@
       "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_spells_the_id_as_one_parsable_shell_word"
     ],
     "why": "the shlex.quote of the spelled id is dropped, so an id holding a quote or a backtick breaks the line the refusal tells the session to run again (fix-joined-tool-line-C1-1)"
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "            return f\"vsdd driver pause {word}\"\n",
+    "new": "            return \"vsdd driver pause <decision id>\"\n",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_without_marker_names_the_line_with_its_id",
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_spells_the_id_as_one_parsable_shell_word"
+    ],
+    "why": "the spelled id is replaced by the placeholder, so a pause that names its id (D-1) refuses without the line it came from (fix-joined-tool-line-C2-1: the guard ORCH-530 ii asks for, its two tests failing under it)"
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "            if \"`\" in word:\n                return \"vsdd driver pause <decision id>\"\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_id_holding_a_backtick_names_the_placeholder"
+    ],
+    "why": "the backtick guard is dropped: an id whose word holds a backtick ends the message's own quoting, and the span of `run `...` again` stops inside the id, so the backtick case fails (fix-joined-tool-line-C1-1 part 2)"
+  },
+  {
+    "id": "B8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "            word = shlex.quote(\" \".join(args.decision.split()))\n",
+    "new": "            word = shlex.quote(args.decision)\n",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_id_holding_a_line_break_spells_one_line"
+    ],
+    "why": "the fold of a line break inside the id is dropped: the spelled word holds the break, the refusal is two lines against the round's ruling, and the line-break case fails (fix-joined-tool-line-C1-1 part 3)"
   }
 ]

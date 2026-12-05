@@ -754,8 +754,8 @@
   {
     "id": "ps-architecture-row-directory-sentence-out",
     "file": "next/plugins/vsdd-factory/workflows/ingest.js",
-    "old": "`Scope: recovered. Architecture directory: ${ARCH}.`],",
-    "new": "`Scope: recovered.`],",
+    "old": "`Scope: recovered. Architecture directory: ${ARCH}.` +",
+    "new": "`Scope: recovered.` +",
     "tests": [
       "tests/unit/test_ingest_verify_place.py::test_both_synthesize_rows_name_the_architecture_directory"
     ],
@@ -783,5 +783,15 @@
     ],
     "runner": "pytest",
     "why": "With the line-end rule taken out, a mid-line pair followed by a row-like opener ends the row early and the close case on the made batch is red."
+  },
+  {
+    "id": "ps-row-reader-loose-close-spaces-out",
+    "file": "next/tests/unit/test_ingest_verify_place.py",
+    "old": "`],\\x20\\x20\n",
+    "new": "`],\n",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_row_block_finds_the_rows_real_close"
+    ],
+    "why": "the two trailing spaces of the loose close are the raise case's whole subject: spelled as \\x20\\x20 escapes so no editor trims them, and trimmed here the case reads no AssertionError and test_row_block_finds_the_rows_real_close fails with DID NOT RAISE (fix-packet-sections-r5-C2-1)"
   }
 ]

@@ -101,39 +101,36 @@ def test_a_stood_for_python_tabled_and_a_reasonless_key_are_named(
     the stood-for one included (the finding fix-hosted-9-C1-1)."""
     grammar = bash_destructive._INTERPRETER_GRAMMAR
     original_not_run = dict(getattr(landed, "_NOT_RUN", {}))
+    original_stdin = dict(landed._STDIN_PROGRAM)
+    original_script = dict(landed._SCRIPT_PROGRAM)
 
     monkeypatch.setattr(
         landed, "_NOT_RUN", dict(original_not_run, python="stood for"))
     problems = _grammar_problems(grammar)
-    assert any(
-        item.startswith("python")
-        and "stood for by python3 and also a key of _NOT_RUN" in item
-        for item in problems), problems
+    assert problems == [
+        "python: stood for by python3 and also a key of _NOT_RUN"], problems
 
     monkeypatch.setattr(
         landed, "_STDIN_PROGRAM",
-        dict(landed._STDIN_PROGRAM, python=("py.stdin",)))
+        dict(original_stdin, python=("py.stdin",)))
     monkeypatch.setattr(
         landed, "_SCRIPT_PROGRAM",
-        dict(landed._SCRIPT_PROGRAM, python=("py.script",)))
+        dict(original_script, python=("py.script",)))
     monkeypatch.setattr(landed, "_NOT_RUN", dict(original_not_run))
     problems = _grammar_problems(grammar)
-    for table in ("_STDIN_PROGRAM", "_SCRIPT_PROGRAM"):
-        assert any(
-            item.startswith("python")
-            and f"stood for by python3 and also a key of {table}" in item
-            for item in problems), (table, problems)
+    assert problems == [
+        "python: stood for by python3 and also a key of _STDIN_PROGRAM",
+        "python: stood for by python3 and also a key of _SCRIPT_PROGRAM",
+    ], problems
 
-    monkeypatch.setattr(
-        landed, "_STDIN_PROGRAM", dict(landed._STDIN_PROGRAM))
-    monkeypatch.setattr(
-        landed, "_SCRIPT_PROGRAM", dict(landed._SCRIPT_PROGRAM))
+    # restored from the copies taken at the top: a copy of the table as the
+    # second case left it would keep python a key of the marker programs
+    # (fix-hosted-9-C2-1)
+    monkeypatch.setattr(landed, "_STDIN_PROGRAM", dict(original_stdin))
+    monkeypatch.setattr(landed, "_SCRIPT_PROGRAM", dict(original_script))
     monkeypatch.setattr(landed, "_NOT_RUN", dict(original_not_run, ruby=""))
     problems = _grammar_problems(grammar)
-    assert any(
-        item.startswith("ruby")
-        and "_NOT_RUN holds it without a reason" in item
-        for item in problems), problems
+    assert problems == ["ruby: _NOT_RUN holds it without a reason"], problems
 
 
 def test_the_differential_counts_alike_with_and_without_ruby(

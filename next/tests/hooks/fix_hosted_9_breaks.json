@@ -49,5 +49,15 @@
    "tests/hooks/test_fix_hosted_9.py::test_a_stood_for_python_tabled_and_a_reasonless_key_are_named"
   ],
   "why": "a key of _NOT_RUN whose reason is empty falls through to the message that says _NOT_RUN does not hold it, which is false: it holds it, without a reason, and its own message says so"
+ },
+ {
+  "id": "reasonless-append-keeps-going",
+  "file": "next/tests/hooks/test_fix_hosted_9.py",
+  "old": "            problems.append(\n                f\"{interpreter}: _NOT_RUN holds it without a reason\")\n            continue\n",
+  "new": "            problems.append(\n                f\"{interpreter}: _NOT_RUN holds it without a reason\")\n",
+  "tests": [
+   "tests/hooks/test_fix_hosted_9.py::test_a_stood_for_python_tabled_and_a_reasonless_key_are_named"
+  ],
+  "why": "the `continue` after the reasonless append is dropped, so the interpreter is named twice, its reasonless line and the false 'in no table of the test's' line the guard replaced (fix-hosted-9-C2-1 part 2): the guard test, which holds the whole answer, fails"
  }
 ]

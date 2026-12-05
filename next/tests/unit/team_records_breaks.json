@@ -230,7 +230,7 @@
     "tests": [
       "tests/unit/test_team_records_report.py::test_render_tells_one_settlement_once"
     ],
-    "why": "WR-team-records-12: one line per settlement — the problem line; a brief line of its own tells the same settlement twice in the briefing."
+    "why": "WR-team-records-12: one line per settlement \u2014 the problem line; a brief line of its own tells the same settlement twice in the briefing."
   },
   {
     "id": "tr-aside-reason-lost",
@@ -441,5 +441,35 @@
       "tests/unit/test_team_records_decisions.py::test_unreadable_sibling_stops_no_opening"
     ],
     "why": "widen-team-records-r2-C1-1: a sibling of the kind whose record does not read is skipped for the place and its path named in the opening's answer; the skip removed, the corrupt sibling's StoreCorrupt rises out of the opening and the test fails with it."
+  },
+  {
+    "id": "tr-refusal-attaches-a-job",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    except StoreRefused as exc:\n        reason = str(exc).rstrip(\".\")",
+    "new": "    except StoreRefused as exc:\n        reason = str(exc).rstrip(\".\")\n        from ..gates import jobs as _jobs\n        from ..state.sync import job_spec as _job_spec\n        _jobs.attach(root, _job_spec(root, session=\"the-blocked-twin\",\n                                     label=\"\", settle=qualified + \".blocked\"),\n                     wait=0, retry=\"vsdd sync\")\n",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_blocked_twin_starts_no_job"
+    ],
+    "why": "a blocked twin call attaches its publish job on the refusal, so the blocked calls start a job and the test's identity comparison sees a second row (ORCH-566: the comparison holds what a registration adds, not what a running job changes under itself)"
+  },
+  {
+    "id": "tr-typed-settle-commits-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    try:\n        from ..state.commits import flush\n\n        flush(root, f\"decide {str(settled.get('id', ''))}\")\n    except Exception:\n        pass\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_typed_settlement_commits_its_record"
+    ],
+    "why": "the typed settlement's flush is dropped: the decision record stands uncommitted in the state directory, and status lists uncommitted_state for a settle that stopped nowhere (ORCH-184)"
+  },
+  {
+    "id": "tr-terminal-settle-commits-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+    "old": "    from .commits import flush\n\n    flush(inv.root, f\"decide {record.get('id', '')}\")\n    return Reply(data=_answer(record, \"\", \"\", [], True, sync_state))\n",
+    "new": "    return Reply(data=_answer(record, \"\", \"\", [], True, sync_state))\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_typed_settlement_commits_its_record"
+    ],
+    "why": "the terminal settle's flush is dropped: the decision record stands uncommitted after `vsdd decide` too (ORCH-184)"
   }
 ]

@@ -78,7 +78,9 @@ holds the waves after it ([[workflow:wave]]).
 - `finding` — a review loop reached its cap with an upheld blocking finding or an uncovered item, or
   a critical or security finding that an agent may not dismiss. Choices: `waive key=<key> [key=<key>
   ...] -- <reason>` (risk acceptance), `waive-coverage item=<item> [item=<item> ...] -- <reason>`,
-  `direct -- <guidance>` (exactly one more round with the guidance), `descope`.
+  `direct -- <guidance>` (exactly one more round with the guidance), `descope`. The packet's evidence
+  carries each finding's title after its key and place — a walled finding key and severity only — and
+  names `vsdd review show <unit>`, which reads a finding whole (ORCH-560).
 - `spec-gap` — a reviewer showed that the approved specification is silent or wrong on a point the
   story depends on. Choices: `amend` (the gap joins the amendment run, [[topic:amendments]]),
   `not-a-gap -- <reason>`, `descope`.
