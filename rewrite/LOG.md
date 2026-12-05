@@ -6747,3 +6747,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The first team rehearsal runs: rehearse-team-1 (whole) and rehearse-team-stories-1 on the tree of proof-team-2's built mark, a scout and not a proof. fix-story-owner-sentence ended and is taken by a fork. Written at 12:42.
 
 - An agent's stray edit in the main checkout's next/ restored and a tripwire started; co-final-spec-4 and fix-release-gate-baseline launched; ORCH-604 numbered. Written at 12:50.
+
+- fix-tmp-permits' third round not closed (nothing wider than sealed; a hosted macOS red and a permit edge left); its fourth round launched; row 54 asks the owner for throwaway check branches again. Written at 12:51.
