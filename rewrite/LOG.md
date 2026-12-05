@@ -6215,3 +6215,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:23 on 2026-12-04: the second whole hosted trial: only the two known reds; the repaired leg tool shows the hosted run's own picture. Written at 18:23.
 
 - 18:28 on 2026-12-04: the gauge said too slow again: the brownfield bare leg stopped; no real leg plays; a fork reads both brownfield legs' denials. Written at 18:28.
+
+- 18:30 on 2026-12-04: widen-flags-lifecycle-r2 ended after two passes; a fork takes its report. Written at 18:30.
