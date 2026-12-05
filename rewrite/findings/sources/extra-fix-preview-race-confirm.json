@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-preview-race-C1-1",
+    "origin": "fix-preview-race, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_preview_server.py (test_wait_for_event_lines_counts_only_whole_lines)",
+    "problem": "Brought in by the ORCH-451 fix: a new stand-in test that depends on timing, the same kind of load flake the round set out to remove. The writer thread writes half a line, sets half_written, sleeps 0.5 s and then writes the rest. The main thread, after half_written.wait, calls wait_for_event_lines(sink, 1, 0.25) and expects an AssertionError ('0 whole line(s)'). That holds only when the helper's whole 0.25 s budget, plus up to one 0.05 s interval of wait_until, ends before the writer's 0.5 s sleep does. In other words, the main thread must not be held off the CPU for more than about 0.25 s between the event and the helper's last probe. Under the load of a whole suite such a stall makes the helper see the whole line, and the test fails with 'Failed: DID NOT RAISE <class AssertionError>'. A hosted leg has no rerun, so that is a red leg. Measured in a clone of the mark 5f4d1d6c: with time.sleep(0.3) added after 'assert half_written.wait(timeout=5)', standing in for a stall of 0.3 s, the test fails with DID NOT RAISE (1 failed in 0.88s). Unchanged, it passes on the idle worker.",
+    "proposed_resolution": "In test_wait_for_event_lines_counts_only_whole_lines, take the timing out of the negative half. Give the writer a second threading.Event (for example rest_allowed) and have it call rest_allowed.wait(timeout=5) where it now calls time.sleep(0.5). The main thread sets rest_allowed only after the 'with pytest.raises(AssertionError)' block and its '0 whole line(s)' assertion, then joins the thread and makes the positive call wait_for_event_lines(sink, 1, 5). The half line then stands for the whole short budget however the scheduler runs. Keep the docstring's meaning and every existing assertion of the test. Test of the fix: the same stall added after half_written.wait (time.sleep(0.3), and time.sleep(1.0)) leaves the test green in a scratch clone. FPR2 of next/tests/unit/fix_preview_race_breaks.json must stay held, because the broken helper still returns the half line at once and DID NOT RAISE still follows; run the table again with run_breaks.py.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-preview-race-C1-2",
+    "origin": "fix-preview-race, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_preview_server.py (wait_for_event_lines: 'holder[:] = whole'; test_click_event's assertion 'assert len(wait_for_event_lines(server, before + 1, 5)) == before + 1')",
+    "problem": "No test pins what the new helper's docstring promises and what one converted assertion of test_click_event relies on. The helper is to 'return every whole line it holds then', not only the first <count>. Measured in a clone of the mark 5f4d1d6c: with 'holder[:] = whole' changed to 'holder[:] = whole[:count]', all four stand-in tests and test_click_event still pass (5 passed). Under that break the cap assertion 'assert len(wait_for_event_lines(server, before + 1, 5)) == before + 1, \"only the cap-sized message of the five was written\"' can never fail. Only the later count after the 0.4 s of silence ('after == before + 1') would still catch a second line. With the helper intact, the same assertion does fail on a product break that lets the 4097-byte message through: 'if (payload.length > EVENT_MAX)' changed to 'EVENT_MAX + 1' in server.mjs gives 'assert 4 == (2 + 1)'.",
+    "proposed_resolution": "Add one stand-in test of the helper in next/tests/unit/test_preview_server.py, with no server. It writes two whole lines into state/events.jsonl under tmp_path before the call, calls wait_for_event_lines(_EventsSink(tmp_path), 1, 5), and asserts that both lines are returned. Add a row FPR4 to next/tests/unit/fix_preview_race_breaks.json: old '            holder[:] = whole\\n', new '            holder[:] = whole[:count]\\n', naming that test. It must be held by run_breaks.py.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-preview-race-C1-3",
+    "origin": "fix-preview-race, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_preview_cli.py (test_record, line 261: assert wait_until(lambda: events_path.exists(), 5), then line 267: kept = events_path.read_text(...))",
+    "problem": "This test has the same shape as ORCH-451 but is not this round's file, which left it by ruling. It waits for the events file to EXIST and later reads it for the line '\"w2-click\"'. appendEvent of server.mjs creates the file with the open of fs.appendFileSync and writes the line by the next system call. strace of node's appendFileSync on the worker shows openat(..., O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC) = 20 and then write(20, \"{\\\"a\\\":1}\\n\", 8) as two calls. Here the read comes only after a whole second run of the command (_start, a node process that must answer already_running). So it meets the empty file only if the server is held off the CPU between those two calls for the length of a whole process run. That is far less likely than the poll-and-read of ORCH-451, but not impossible on a loaded hosted leg, which has no rerun. Not reproduced: it is a judgement read from the code.",
+    "proposed_resolution": "In test_record, change only the wait's condition so that it waits for what the test reads: assert wait_until(lambda: events_path.exists() and '\"w2-click\"' in events_path.read_text(encoding='utf8') and events_path.read_text(encoding='utf8').endswith('\\n'), 5). Keep the message, the budget and every other assertion byte for byte. The stand-in tests of wait_for_event_lines in test_preview_server.py already show the hazard. A break: put the condition back to exists() alone and check that a stand-in writer with a delayed line turns the read red.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

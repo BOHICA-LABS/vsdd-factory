@@ -15,6 +15,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -39,6 +40,175 @@ def server(tmp_path: Path) -> Server:
     one.start()
     yield one
     one.stop()
+
+
+# ---- ORCH-451: the events helper and its stand-in tests ---------------------
+
+
+class _EventsSink:
+    """The slice of Server the events helper reads: a session directory."""
+
+    def __init__(self, session: Path) -> None:
+        self.session = session
+
+
+def _whole_lines(text: str) -> list[str]:
+    """ORCH-451: the whole lines of the events file's text. A line counts
+    only when its line break is written: ``appendEvent`` of server.mjs
+    creates the file with the append's open and writes the line and its
+    break in one call after it, so between the two the file exists and is
+    empty, and a part of a line is not a line either."""
+    return text.split("\n")[:-1]
+
+
+def wait_for_event_lines(server: Server, count: int, budget: float = 5.0) -> list[str]:
+    """ORCH-451: wait, within ``budget``, until the session's events file
+    holds at least ``count`` whole lines, and return every whole line it
+    holds then. A line counts only when its line break is written; a file
+    that is absent or empty holds none. The helper waits for what a test
+    reads — the lines — not for the file's existence: under a whole suite's
+    load the file stood empty for a moment between the open and the write,
+    and a wait for existence followed by a read of the first line answered
+    IndexError. When the budget ends it fails with words that say how many
+    whole lines stood and what the file held; it never answers IndexError
+    and never an empty answer."""
+    events = server.session / "state" / "events.jsonl"
+    holder: list[str] = []
+    seen_whole = 0
+    seen_text = "absent"
+
+    def probe() -> bool:
+        nonlocal seen_whole, seen_text
+        try:
+            text = events.read_text(encoding="utf8")
+        except OSError:
+            seen_whole = 0
+            seen_text = "absent"
+            return False
+        whole = _whole_lines(text)
+        seen_whole = len(whole)
+        seen_text = repr(text)
+        if len(whole) >= count:
+            holder[:] = whole
+            return True
+        return False
+
+    assert wait_until(probe, budget), (
+        f"the events file held {seen_whole} whole line(s) within {budget}s,"
+        f" the file stood {seen_text}"
+    )
+    return holder
+
+
+RACED_CLICK_LINE = '{"type": "click", "choice": "a", "text": "Label", "id": "x"}'
+
+
+def test_wait_for_event_lines_reads_the_line_written_late(tmp_path: Path):
+    """ORCH-451's stand-in of appendEvent, with no server and no node: the
+    events file is opened for appending — the open creates it — and its line
+    is written half a second later. The helper waits for the whole line and
+    returns it, and the line parses."""
+    events = tmp_path / "state" / "events.jsonl"
+    events.parent.mkdir(parents=True, exist_ok=True)
+    sink = _EventsSink(tmp_path)
+
+    def writer():
+        with open(events, "a", encoding="utf8") as handle:
+            time.sleep(0.5)
+            handle.write(RACED_CLICK_LINE + "\n")
+
+    thread = threading.Thread(target=writer, daemon=True)
+    thread.start()
+    lines = wait_for_event_lines(sink, 1, 5)
+    thread.join(timeout=5)
+    event = json.loads(lines[0])  # the read: the old condition answered IndexError here
+    assert lines == [RACED_CLICK_LINE]
+    assert event["type"] == "click"
+
+
+def test_the_events_file_holds_no_line_at_its_first_existence(tmp_path: Path):
+    """The hazard ORCH-451 came from, held so that nobody takes the old wait
+    back as equal: the open that creates the file and the write of the line
+    are two steps, so at the moment the file first exists it holds no line,
+    and the old pair — a wait for the file's existence, then the read of its
+    first line — answers IndexError. Half a second later the line is there."""
+    events = tmp_path / "state" / "events.jsonl"
+    events.parent.mkdir(parents=True)
+    with open(events, "a", encoding="utf8") as handle:
+        assert events.exists()
+        assert events.read_text(encoding="utf8").splitlines() == []
+        assert wait_until(lambda: events.exists(), 5)  # the old wait: true at once
+        with pytest.raises(IndexError):
+            events.read_text(encoding="utf8").splitlines()[0]
+        time.sleep(0.5)  # the server's write comes after the open, half a second later
+        handle.write(RACED_CLICK_LINE + "\n")
+    lines = wait_for_event_lines(_EventsSink(tmp_path), 1, 5)
+    assert lines == [RACED_CLICK_LINE]
+
+
+def test_wait_for_event_lines_counts_only_whole_lines(tmp_path: Path):
+    """A line whose line break is not written yet does not count: within a
+    short budget that sees only the half line the helper fails, and once the
+    rest and its break are written it returns only the whole line."""
+    events = tmp_path / "state" / "events.jsonl"
+    events.parent.mkdir(parents=True, exist_ok=True)
+    sink = _EventsSink(tmp_path)
+    half_written = threading.Event()
+    rest_allowed = threading.Event()
+
+    def writer():
+        with open(events, "a", encoding="utf8") as handle:
+            handle.write('{"type": ')
+            handle.flush()
+            half_written.set()
+            rest_allowed.wait(timeout=5)
+            handle.write('"click", "choice": "a"}\n')
+
+    thread = threading.Thread(target=writer, daemon=True)
+    thread.start()
+    assert half_written.wait(timeout=5)
+    with pytest.raises(AssertionError) as raised:
+        wait_for_event_lines(sink, 1, 0.25)
+    assert "0 whole line(s)" in str(raised.value)
+    rest_allowed.set()  # the half line stands for the whole budget however the scheduler runs
+    thread.join(timeout=5)
+    lines = wait_for_event_lines(sink, 1, 5)
+    assert lines == ['{"type": "click", "choice": "a"}']
+    assert json.loads(lines[0])["choice"] == "a"
+
+
+def test_wait_for_event_lines_fails_with_words_when_the_budget_ends(tmp_path: Path):
+    """A writer that never writes — the file stands where it opened it, with
+    no line in it: within the short budget given the helper fails with its
+    own words, which say how many whole lines stood and what the file held;
+    never with an IndexError and never an empty answer."""
+    events = tmp_path / "state" / "events.jsonl"
+    sink = _EventsSink(tmp_path)
+    events.parent.mkdir(parents=True)
+    with open(events, "a", encoding="utf8"):
+        pass  # the writer opened the file and wrote nothing
+    with pytest.raises(AssertionError) as raised:
+        wait_for_event_lines(sink, 1, 0.3)
+    words = str(raised.value)
+    assert "0 whole line(s)" in words
+    assert "''" in words  # what the file held: nothing
+
+
+def test_wait_for_event_lines_returns_every_whole_line(tmp_path: Path):
+    """Confirm C1-2: the helper returns every whole line the file holds, not
+    only the first <count> — the promise of its docstring and the promise
+    test_click_event's cap assertion
+    ``len(wait_for_event_lines(server, before + 1, 5)) == before + 1`` leans
+    on. Two whole lines stand in the file; the call asks for one and gets
+    both."""
+    events = tmp_path / "state" / "events.jsonl"
+    events.parent.mkdir(parents=True, exist_ok=True)
+    first = RACED_CLICK_LINE
+    second = '{"type": "hover", "choice": "b"}'
+    events.write_text(f"{first}\n{second}\n", encoding="utf8")
+    lines = wait_for_event_lines(_EventsSink(tmp_path), 1, 5)
+    assert lines == [first, second]
+    assert json.loads(lines[1])["choice"] == "b"
 
 
 def write_fake_deps(session: Path):
@@ -378,10 +548,8 @@ def test_click_event(server: Server):
     try:
         client.handshake_response()
         client.send_text(json.dumps({"type": "click", "choice": "a", "text": "Label", "id": "x"}))
-        assert wait_until(lambda: (server.session / "state" / "events.jsonl").exists(), 5)
-        event = json.loads(
-            (server.session / "state" / "events.jsonl").read_text(encoding="utf8").splitlines()[0]
-        )
+        events = wait_for_event_lines(server, 1, 5)
+        event = json.loads(events[0])
         assert set(event) == EVENT_LINE_KEYS, "six keys, unknown keys not copied"
         assert event["type"] == "click" and event["choice"] == "a"
         assert event["text"] == "Label" and event["id"] == "x"
@@ -390,10 +558,7 @@ def test_click_event(server: Server):
         # A choice with optional keys absent: null, not missing.
         lines = (server.session / "state" / "events.jsonl").read_text(encoding="utf8")
         client.send_text(json.dumps({"type": "choice", "choice": "b", "who": "stranger"}))
-        assert wait_until(
-            lambda: len((server.session / "state" / "events.jsonl").read_text(encoding="utf8")
-                        .strip().split("\n")) == 2, 5)
-        lines = (server.session / "state" / "events.jsonl").read_text(encoding="utf8").strip().split("\n")
+        lines = wait_for_event_lines(server, 2, 5)
         second = json.loads(lines[1])
         assert set(second) == EVENT_LINE_KEYS
         assert second["text"] is None and second["id"] is None
@@ -417,10 +582,9 @@ def test_click_event(server: Server):
         client.send_text("{not json")
         client.send_text(json.dumps({"type": "hover", "choice": "a"}))
         client.send_text(json.dumps({"type": "click"}))  # no choice key
-        assert wait_until(
-            lambda: len((server.session / "state" / "events.jsonl")
-                        .read_text(encoding="utf8").strip().split("\n")) == before + 1, 5
-        ), "only the cap-sized message of the five was written"
+        assert len(wait_for_event_lines(server, before + 1, 5)) == before + 1, (
+            "only the cap-sized message of the five was written"
+        )
         time.sleep(0.4)
         after = len((server.session / "state" / "events.jsonl").read_text(encoding="utf8").strip().split("\n"))
         assert after == before + 1, "nothing further was written"

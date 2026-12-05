@@ -1,0 +1,34 @@
+[
+  {
+    "id": "FPR1",
+    "file": "next/tests/unit/test_preview_server.py",
+    "old": "        if len(whole) >= count:",
+    "new": "        if events.exists():",
+    "tests": ["tests/unit/test_preview_server.py::test_wait_for_event_lines_reads_the_line_written_late"],
+    "why": "the helper's condition is put back to the file's existence: it answers the empty file's [] at the moment the file first exists, and the stand-in of the late line dies of the old IndexError (ORCH-451)."
+  },
+  {
+    "id": "FPR2",
+    "file": "next/tests/unit/test_preview_server.py",
+    "old": "    return text.split(\"\\n\")[:-1]",
+    "new": "    return text.split(\"\\n\")",
+    "tests": ["tests/unit/test_preview_server.py::test_wait_for_event_lines_counts_only_whole_lines"],
+    "why": "the helper is made to count a line without its line break: the stand-in's half line satisfies the helper within its short budget and the awaited AssertionError never comes (ORCH-451)."
+  },
+  {
+    "id": "FPR3",
+    "file": "next/tests/unit/test_preview_server.py",
+    "old": "    assert wait_until(probe, budget), (",
+    "new": "    if not wait_until(probe, budget):\n        return []\n    if False: (",
+    "tests": ["tests/unit/test_preview_server.py::test_wait_for_event_lines_fails_with_words_when_the_budget_ends"],
+    "why": "the helper is made to answer an empty list when the budget ends instead of failing with its words: the silent-writer stand-in gets no AssertionError and fails (ORCH-451)."
+  },
+  {
+    "id": "FPR4",
+    "file": "next/tests/unit/test_preview_server.py",
+    "old": "            holder[:] = whole\n",
+    "new": "            holder[:] = whole[:count]\n",
+    "tests": ["tests/unit/test_preview_server.py::test_wait_for_event_lines_returns_every_whole_line"],
+    "why": "the helper is made to return only the first <count> whole lines instead of every whole line the file holds: the stand-in that asks for one line while two stand in the file then gets one line and the promised equality fails (fix-preview-race-C1-2)."
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-preview-race-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The timing is taken out of the negative half of test_wait_for_event_lines_counts_only_whole_lines. The writer takes a second threading.Event, rest_allowed, and calls rest_allowed.wait(timeout=5) where it called time.sleep(0.5); the main thread sets rest_allowed only after the 'with pytest.raises(AssertionError)' block and its '0 whole line(s)' assertion, then joins the thread and makes the positive wait_for_event_lines(sink, 1, 5) call. The docstring's meaning and every existing assertion stand byte for byte; no sleep remains in the test. The half line now stands for the whole 0.25 s budget however the scheduler runs. MEASURED, each single test through the queue: the confirm's red reproduced first — with time.sleep(0.3) added after 'assert half_written.wait(timeout=5)' the unfixed test fails 'Failed: DID NOT RAISE <class AssertionError>' (1 failed in 0.90s); with the fix the same stall passes (1 passed in 0.96s) and a stall of time.sleep(1.0) passes too (1 passed in 1.62s); the stall then removed and the test green (5 passed for the helper's stand-ins together). FPR2 of next/tests/unit/fix_preview_race_breaks.json is still held: run_breaks.py over the whole table answers 4 held, 0 not_held, 0 control_failed.",
+    "where": "next/tests/unit/test_preview_server.py::test_wait_for_event_lines_counts_only_whole_lines"
+  },
+  {
+    "id": "fix-preview-race-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Added one stand-in test of the helper, with no server: test_wait_for_event_lines_returns_every_whole_line writes two whole lines (RACED_CLICK_LINE and a hover line) into state/events.jsonl under tmp_path before the call, calls wait_for_event_lines(_EventsSink(tmp_path), 1, 5), and asserts that BOTH lines are returned and that the second parses. Added row FPR4 to next/tests/unit/fix_preview_race_breaks.json: old '            holder[:] = whole\\n', new '            holder[:] = whole[:count]\\n', naming that test. run_breaks.py over the whole table: FPR4 held ('1 failed in 0.42s') with its control green — under the break the helper returns only the first line and the promised equality fails — beside FPR1-FPR3 kept: 4 held, 0 not_held, 0 control_failed, exit 0. Unbroken, the five stand-in tests of the helper pass together (5 passed through the queue).",
+    "where": "next/tests/unit/test_preview_server.py::test_wait_for_event_lines_returns_every_whole_line and next/tests/unit/fix_preview_race_breaks.json (row FPR4)"
+  }
+]
