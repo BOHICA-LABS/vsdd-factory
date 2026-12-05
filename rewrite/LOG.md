@@ -6741,3 +6741,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The director answered row 51 on the owner's behalf: rewrite/v1 may be pushed after a green landing on the terms of the leave before noon. origin-proof's fourth round ended clean. Written at 12:34.
 
 - fix-route-blocked-fix-story launched (ORCH-597, the route). Written at 12:35.
+
+- The cutover's proof B2 played on the pushed commit: eight tests red in the promoted layouts, seven known (repaired by co-final-product-6, stacked) and one new, numbered ORCH-603. Written at 12:37.
