@@ -3803,3 +3803,16 @@ fix-red-gate-skip  own  next/tests/unit/fix_red_gate_skip_breaks.json
 fix-red-gate-skip  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 fix-red-gate-skip  hunk rewrite/spec/commands/gate-red.md
 fix-red-gate-skip  hunk next/plugins/vsdd-factory/methods/verification-properties.md
+
+# The round fix-story-kind-words (2026-12-05; cut from the stack's top): one entry on landed text, no product code.
+# ORCH-532: a story of product behaviour written with the kind facade (no tests stage, no red gate) is built
+# without a test and ends in a blocked decision; no method says what a kind is for. One line of the
+# story-writer's method (step 3) and one of the stories' review (step 2) come to say it; a lint of the
+# round's own holds the sentence's lists against the shipped story-kind rows. co-final-product-2 (story.md
+# line 21) and team-mint (review-stories.md line 18), not yet stacked, change other lines of the two files:
+# measured three-way, no conflict. service-clone.md and gate_plan.py are riders, not on these lines.
+fix-story-kind-words  own  rewrite/findings/outcomes/fix-story-kind-words*.json
+fix-story-kind-words  own  next/tests/lint/test_fix_story_kind_words.py
+fix-story-kind-words  own  next/tests/lint/fix_story_kind_words_breaks.json
+fix-story-kind-words  hunk next/plugins/vsdd-factory/methods/story.md
+fix-story-kind-words  hunk next/plugins/vsdd-factory/methods/review-stories.md
