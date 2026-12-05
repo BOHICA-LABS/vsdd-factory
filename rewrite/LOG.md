@@ -6575,3 +6575,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:32 fix-vsdd-dir-wall-r2 ended after two passes; a fork takes it and measures the wall against the base Written at 06:32.
 
 - 06:35 the brownfield ingest rehearsal read: ORCH-537 to ORCH-539 with rulings; fix-decompose-story-cuts launched; the leg resumed with a descope as a rescue Written at 06:35.
+
+- 06:40 THE PROOF'S OWN GREENFIELD LEG ENDED NO at the first story: a review finding for a README went to devops, whom the walls refuse docs; the second leg of that shape; a fork cuts the repair; the owner told that E3 will very likely not be passed by noon (row 50) Written at 06:40.
