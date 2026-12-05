@@ -10,7 +10,8 @@ nothing.
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+from tests.tree import ROOT, tree_path
+
 TABLE = Path(__file__).resolve().parent / "dated_tests_breaks.json"
 
 
@@ -34,13 +35,13 @@ def test_every_id_is_unique_and_non_empty():
 
 def test_every_named_file_exists():
     for entry in _load():
-        path = ROOT / entry["file"]
+        path = tree_path(entry["file"])
         assert path.is_file(), entry["id"]
 
 
 def test_old_stands_exactly_once_and_differs_from_new():
     for entry in _load():
-        path = ROOT / entry["file"]
+        path = tree_path(entry["file"])
         text = path.read_text(encoding="utf-8")
         assert entry["old"] != entry["new"], entry["id"]
         assert text.count(entry["old"]) == 1, entry["id"]
@@ -51,7 +52,7 @@ def test_every_test_id_names_an_existing_test():
         assert entry["tests"], entry["id"]
         for test_id in entry["tests"]:
             file_part, _, name = test_id.partition("::")
-            path = ROOT / "next" / file_part
+            path = ROOT / file_part
             assert path.is_file(), test_id
             assert name and "::" not in name, test_id
             assert f"def {name}" in path.read_text(encoding="utf-8"), test_id

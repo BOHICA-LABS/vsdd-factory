@@ -30,3 +30,14 @@ deleted from the tree; both remain in history and under the tag `archive/rc-line
 
 Before the promotion commit, an annotated tag `archive/rc-line` is put on the tip of `origin/develop`, so the last
 state of the old source has a permanent name.
+
+## Existing only while the tree is staged
+
+Deleted by the promotion commit, beside the old tree, are the entries that exist only while the tree is staged: their
+promise is kept the day the promotion is made, and nothing of them is left to keep. One bullet a file, the path as it
+stands before the move:
+
+- `.github/workflows/next.yml`
+- `next/tests/unit/test_release_tools_x3.py`
+- `next/tests/unit/release_tools_layout.py`
+- `next/tests/lint/test_staging_only.py`

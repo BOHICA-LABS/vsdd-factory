@@ -10,7 +10,8 @@ import ast
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+from tests.tree import ROOT, tree_path
+
 TABLE = Path(__file__).resolve().parent / "walls_rule_breaks.json"
 
 
@@ -32,7 +33,7 @@ def test_every_break_names_live_text_and_tests():
     old and new differ, and every named test id names a test that exists."""
     table = _load_table()
     for entry in table:
-        target = ROOT / entry["file"]
+        target = tree_path(entry["file"])
         assert target.exists(), (entry["id"], entry["file"])
         text = target.read_text(encoding="utf-8")
         assert entry["old"] != entry["new"], entry["id"]
@@ -48,7 +49,7 @@ def _assert_collectable(break_id: str, test_id: str) -> None:
     module, so pytest collects it — the measure runs it, this test does
     not."""
     path, _, name = test_id.partition("::")
-    module_path = ROOT / "next" / path
+    module_path = ROOT / path
     assert module_path.exists(), (break_id, test_id, "no such test file")
     tree = ast.parse(module_path.read_text(encoding="utf-8"))
     names = {

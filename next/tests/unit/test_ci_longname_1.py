@@ -27,8 +27,9 @@ import pytest
 
 from vsdd import project
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
-REPO = NEXT.parent
 HOOK_ENTRY = NEXT / "plugins" / "vsdd-factory" / "py" / "hook.py"
 BREAKS_TABLE = NEXT / "tests" / "unit" / "ci_longname_breaks.json"
 
@@ -185,7 +186,7 @@ def test_every_break_old_stands_once_in_its_file() -> None:
     table = json.loads(BREAKS_TABLE.read_text(encoding="utf-8"))
     assert isinstance(table, list) and table
     for entry in table:
-        text = (REPO / entry["file"]).read_text(encoding="utf-8")
+        text = tree_path(entry["file"]).read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, entry["id"]
 
 

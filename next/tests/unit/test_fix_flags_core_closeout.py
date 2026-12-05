@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import pytest
 
+from pathlib import Path
+
+from tests.tree import tree_path
 from tests.unit import flags_project as FP
 from tests.unit import state_fixtures as fx
 from tests.unit.test_artifacts_rule_validate import STORY, locked_project, problems, vsdd
@@ -239,12 +242,11 @@ def test_the_table_of_breaks_names_its_texts_once():
     """The round's rule: each break's ``old`` stands exactly once in its
     file, so the break the tool applies is the one the table means."""
     import json
-    from pathlib import Path
 
-    here = Path(__file__).resolve()
-    root = here.parents[3]
-    table = json.loads((here.parent / "fix_flags_core_breaks.json").read_text("utf-8"))
+    table = json.loads(
+        (Path(__file__).resolve().parent / "fix_flags_core_breaks.json").read_text("utf-8")
+    )
     assert table, "the table of breaks is not empty"
     for entry in table:
-        text = (root / entry["file"]).read_text(encoding="utf-8")
+        text = tree_path(entry["file"]).read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, entry["id"]

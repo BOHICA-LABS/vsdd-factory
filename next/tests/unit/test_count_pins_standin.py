@@ -19,6 +19,7 @@ from vsdd.cli import dispatch
 from vsdd.cli.dispatch import Command
 
 from .test_no_abbrev_cli import whole_name_walk
+from tests.tree import ROOT, tree_path
 
 #: The stand-in's words: a name no registered command takes.
 WORDS = ("stand-in",)
@@ -82,9 +83,8 @@ def test_the_break_table_keeps_itself_honest():
     assert isinstance(table, list) and table, "the break table is a non-empty array"
     ids = [entry["id"] for entry in table]
     assert len(ids) == len(set(ids)), "every break is named once"
-    repo = Path(__file__).resolve().parents[3]
     for entry in table:
-        target = repo / entry["file"]
+        target = tree_path(entry["file"])
         assert target.is_file(), f"{entry['id']}: {entry['file']} does not exist"
         text = target.read_text(encoding="utf-8")
         assert entry["old"] != entry["new"], f"{entry['id']}: old and new are the same"
@@ -93,7 +93,7 @@ def test_the_break_table_keeps_itself_honest():
         assert entry["tests"], f"{entry['id']}: names no test"
         for test_id in entry["tests"]:
             file_part, _, name = test_id.partition("::")
-            source = repo / "next" / file_part
+            source = ROOT / file_part
             assert source.is_file(), f"{entry['id']}: {file_part} does not exist"
             assert f"def {name}(" in source.read_text(encoding="utf-8"), (
                 f"{entry['id']}: {name} is not a test of {file_part}"

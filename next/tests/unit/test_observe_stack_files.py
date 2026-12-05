@@ -13,16 +13,15 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from pathlib import Path
 
 import tomllib
 import yaml
 
 from tests.design import design_path
+from tests.tree import ROOT
 
-WORKTREE = Path(__file__).resolve().parents[3]
-STACK = WORKTREE / "next" / "plugins" / "vsdd-factory" / "observability"
-PLUGIN = WORKTREE / "next" / "plugins" / "vsdd-factory"
+STACK = ROOT / "plugins" / "vsdd-factory" / "observability"
+PLUGIN = ROOT / "plugins" / "vsdd-factory"
 TABLE = design_path("tables/event-types.toml")
 
 #: The indexed Loki labels of D7's one list, in the label spelling.

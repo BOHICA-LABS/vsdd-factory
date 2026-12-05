@@ -181,7 +181,7 @@ def test_remedy(tmp_path, monkeypatch):
     The tool runs on a laid-out git repository (plan 8's command), with an
     entry under `## [Unreleased]` (WR-release-tools-14)."""
     from tests.unit.e2e_scripted import build_scripted_run
-    from tests.unit.release_tools_layout import lay_out
+    from tests.tree import copy_tree
 
     art = tmp_path / "e2e-artifacts"
     story_dir = art / "e2e-story-plain"
@@ -189,7 +189,7 @@ def test_remedy(tmp_path, monkeypatch):
     build_scripted_run(story_dir / "plain-1")
     story_version = json.loads((story_dir / "plain-1" / "run.json").read_text())["claude_version"]
 
-    root = lay_out(tmp_path / "repo")
+    root = copy_tree(tmp_path / "repo")
     changelog = root / "CHANGELOG.md"
     text = changelog.read_text(encoding="utf-8")
     if "## [Unreleased]" in text:

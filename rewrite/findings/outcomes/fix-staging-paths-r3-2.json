@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-staging-paths-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _bind_target's position-wise branch (next/tests/lint/test_staging_paths.py): a position is bound only when it is an ast.Name (its column's lowest place, as before); an ast.Tuple or ast.List position is recursed through _bind_target with a synthetic column ast.Tuple(elts=[element.elts[position] for element in value_node.elts], ctx=ast.Load()) and iterated=True, so nested unpacking binds position by position; a Starred, Attribute or Subscript position binds nothing and raises nothing. All five inputs of the record are guarded: the four with no place -- 'for name, (old, new) in ...', 'for a, *b in ...', 'for self.a, b in ...', \"for D['k'], v in ...\" -- are case (30), asserted []; the (base, n) loop is the column case beside it, asserted above-root at its body line 4. Comprehensions and _module_bindings readers share the branch (the recursion is in _bind_target itself). Break row staging-paths-29 of next/tests/lint/staging_paths_breaks.json routes every position through _bind_name again; applied by hand, test_the_walk_finds_the_other_spellings then fails (verified: 1 failed, restored after). The module docstring and _bind_target's docstring now name exactly what the walk reads.",
+    "where": "next/tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings (case 30 and the column case), break row staging-paths-29 of next/tests/lint/staging_paths_breaks.json"
+  },
+  {
+    "id": "WB-release-tools-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Left-for-builder by the entry's own ruling (the id is fixed when the walk finds none). Recorded what the walk still finds after this round: four files, each a row of OWED whose holder still holds it (holders_of.py, read from the main checkout in the confirm round and unchanged by this round's diffs -- tests/cross/test_team_sync__origin_refusals.py, tests/lint/test_origin_refusals_lock.py, tests/unit/test_origin_refusals_run.py, tests/unit/test_state_decisions.py). The pass-two action this entry names is done: the OWED row for tests/unit/test_origin_refusals_run.py is narrowed to 'fix-origin-riders' (fix-hosted-5 has landed; holders_of.py prints fix-origin-riders alone). The three files of fix-origin-riders and the one of fix-packet-sections are brought level by their holders' own rounds or the cutover's light round; each holder takes its row out in the same change (test_owed_rows_are_found_and_live tells it).",
+    "where": "next/tests/lint/test_staging_paths.py (OWED list; test_owed_rows_are_found_and_live green)"
+  },
+  {
+    "id": "fix-staging-paths-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The one-tuple unwrap is removed from _bind_target's Tuple branch: the position-wise branch covers a literal of one tuple for an iterated target, and an assignment unpacks the outer literal of its value and no more. 'ONE = (NEXT,)' then 'TOP = ONE[0] / \"x\"', 'T: tuple = (NEXT, 1)' then 'TOP2 = T[0]', and '(a,) = ((NEXT,),)' then 'B = a[0]' are case (29), asserted [] (the third answered [('above-root', 4)] before). A break row takes 'iterated and' out of the one-element elif: staging-paths-30, applied by hand test_the_walk_finds_the_other_spellings fails (verified: 1 failed, restored after); the ONE case then fails. Passing iterated=True from _statement's AnnAssign branch is covered by the same row's class: with the flag defaulted true (row 28) the assigned-literal case (23) fails, and the T: tuple AnnAssign of case (29) guards it. The record's sentence is corrected: the module docstring and _bind_target's docstring now say the literal rules are an iteration target's and an assignment unpacks the outer literal, no one-tuple unwrap.",
+    "where": "next/tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings (case 29), break row staging-paths-30 of next/tests/lint/staging_paths_breaks.json"
+  },
+  {
+    "id": "fix-staging-paths-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The at-least way of the entry, one scope rule for both passes in next/tests/lint/test_staging_paths.py: _statement builds function_env and class_env without the enclosing _GLOBALS key ({k: v for k, v in env.items() if k is not _GLOBALS}), so each scope's Global branch makes its own declared set -- the first pass already started a nested def or class with set() (the C2-2 fix), the second pass now agrees. Both inputs of the record are level cases asserted []: the outer-declares-Y/inner-declares-X form (case 31, test_nested_scope_second.py) and the outer-declares-X/inner-local-X form (test_nested_scope_encloses.py); both answered [('above-root', 9)] before. Not the symtable way (the preferred branch): the walk stays a hand-kept differential, matching the rest of the engine. Break row staging-paths-31 restores function_env = dict(env); applied by hand, test_the_walk_finds_the_other_spellings fails (verified: 1 failed, restored after) -- both cases then answer above-root. Row 5 of the table, whose old text was function_env = dict(env), is re-pointed to the line as it stands.",
+    "where": "next/tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings (case 31), break row staging-paths-31 (and re-pointed row staging-paths-5) of next/tests/lint/staging_paths_breaks.json"
+  }
+]

@@ -364,8 +364,8 @@
   {
     "id": "rt-x3-next-link-put-back",
     "file": "next/tests/unit/release_tools_layout.py",
-    "old": "    shutil.copytree(NEXT / \"tests\" / \"design\", dest / \"tests\" / \"design\", dirs_exist_ok=True)\n    shutil.copytree(_spec_home(), dest / \"rewrite\" / \"spec\")\n    _git(dest, \"init\", \"-q\")",
-    "new": "    shutil.copytree(NEXT / \"tests\" / \"design\", dest / \"tests\" / \"design\", dirs_exist_ok=True)\n    shutil.copytree(_spec_home(), dest / \"rewrite\" / \"spec\")\n    link = dest.parent / \"next\"\n    if not link.exists():\n        try:\n            link.symlink_to(dest, target_is_directory=True)\n        except OSError:\n            pass\n    _git(dest, \"init\", \"-q\")",
+    "old": "    _copy_tree(dest)\n    shutil.copytree(NEXT / \"tests\" / \"design\", dest / \"tests\" / \"design\", dirs_exist_ok=True)\n    shutil.copytree(_spec_home(), dest / \"rewrite\" / \"spec\")",
+    "new": "    _copy_tree(dest)\n    shutil.copytree(NEXT / \"tests\" / \"design\", dest / \"tests\" / \"design\", dirs_exist_ok=True)\n    shutil.copytree(_spec_home(), dest / \"rewrite\" / \"spec\")\n    link = dest.parent / \"next\"\n    if not link.exists():\n        try:\n            link.symlink_to(dest, target_is_directory=True)\n        except OSError:\n            pass",
     "tests": [
       "tests/unit/test_release_tools_x3.py::test_the_layout_command_lays_the_tree_out"
     ],

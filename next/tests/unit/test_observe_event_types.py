@@ -37,10 +37,10 @@ from vsdd.hooks.model import (
     EVENT_RULE_WOULD_BLOCK,
 )
 from tests.design import design_path
+from tests.tree import ROOT
 from vsdd.observe import queries
 
-WORKTREE = Path(__file__).resolve().parents[3]
-PLUGIN = WORKTREE / "next" / "plugins" / "vsdd-factory"
+PLUGIN = ROOT / "plugins" / "vsdd-factory"
 PACKAGE = PLUGIN / "py" / "vsdd"
 
 

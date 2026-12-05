@@ -23,7 +23,6 @@ from vsdd.rules import auto_allow as AA
 from vsdd.rules.auto_allow import FAMILY, GIT, READ, _words, read_command
 
 ROW = next(row for row in RULES if row.id == "auto-allow")
-REPO = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture()

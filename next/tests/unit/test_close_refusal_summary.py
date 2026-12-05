@@ -11,6 +11,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
 TABLE = NEXT / "tests" / "unit" / "close_refusal_breaks.json"
 
@@ -36,7 +38,7 @@ def test_break_rows_stand_once_in_their_files() -> None:
     rows = json.loads(TABLE.read_text())
     assert len(rows) > 0, "the breaks table is empty"
     for row in rows:
-        text = (NEXT.parent / row["file"]).read_text()
+        text = tree_path(row["file"]).read_text()
         count = text.count(row["old"])
         assert count == 1, f"{row['id']}: {row['file']} holds the old line {count} times"
 

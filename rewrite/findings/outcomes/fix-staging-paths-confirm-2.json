@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-317",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) to (8) of the first confirmation are fixed and guarded: each case of test_the_walk_finds_the_other_spellings is found; staging-paths-11 and -12 held; my breaks (statement descent off, module alias resolution off, in-function ImportFrom off, os.path.join off, abspath step off) each fail that test; the first confirmer's two breaks on real files (cwd=ROOT.parent / \"next\" in test_gate_sweep_breaks.py, assert (NEXT.parent / entry[\"file\"]).is_file() in test_fix_gate_release_breaks.py) now fail test_every_found_file_is_level_or_owed. The walk on the base 7adbeb59 finds exactly the 43 files (31 of the round, 12 OWED), test_env_head_cli.py at 35, 38, 219, 310 and 329. CLASS NOT CLOSED (second confirmation, same mechanism): collect_offences returns [] at tests/unit depth for (9) a function that reads a module-level place bound later in the module (def test_x(): return NEXT.parent / 'a' before NEXT = Path(__file__).resolve().parents[2]); written into tests/unit/test_fix_gate_release_breaks.py above HERE/NEXT, test_every_found_file_is_level_or_owed: 1 passed; (10) a for target (for _base in (NEXT,): _ABOVE = _base.parent; in the same real file: 1 passed), a with ... as target, a comprehension target; (11) global NEXT bound in setup_module and climbed in a test; (12) a tuple target against a tuple value (A, B = Path(__file__).resolve().parents[2], 1; A.parent); (13) '..' as a climb ((Path(__file__).resolve().parent / '..' / '..' / '..'), os.path.join(os.path.dirname(__file__), '..', '..', '..')) and os.pardir; (14) PurePosixPath(__file__).parents[3]; (15) import tests.unit.test_x without alias, then tests.unit.test_x.NEXT.parent. The ruling names every name bound to such a path at module level or inside a function; (9) to (12) are such names. No file of the tree escapes today: a two-pass walk (module bound first) finds no further offence, and no file climbs from __file__ by '..' or os.pardir.",
+    "where": "next/tests/lint/test_staging_paths.py"
+  },
+  {
+    "id": "fix-staging-paths-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The row's file branch is fixed and judged (staging-paths-14 held). The named test's module branch of _row_holds, 'assert not staged_now and module_path in staging_only, (entry[\"id\"], test_id)', has no test that fails on its break: with the list check dropped ('assert not staged_now') or with the whole assert removed, test_a_missing_path_fails_unless_the_page_lists_it and test_the_breaks_table_holds give 2 passed. While staged no row reaches the branch; promoted, rows staging-paths-8, -9 and -10 reach it (their tests live in the deleted test_staging_only.py and test_release_tools_x3.py), so an unlisted missing module would pass there unseen.",
+    "where": "next/tests/lint/test_staging_paths.py"
+  }
+]

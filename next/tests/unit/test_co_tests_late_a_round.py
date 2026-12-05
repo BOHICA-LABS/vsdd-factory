@@ -7,9 +7,8 @@ its file, the same precondition tools/run_breaks.py applies a break under."""
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-NEXT = Path(__file__).resolve().parents[2]
+from tests.tree import ROOT, tree_path
 
 #: The rows this round added, by table: every one is asserted to stand, and
 #: no count of any table is pinned.
@@ -49,9 +48,9 @@ def test_the_rows_this_round_added_stand():
     """Every row this round added stands in its table, names a file and tests,
     and its ``old`` stands exactly once in its file."""
     for table_name, ids in NEW_ROWS.items():
-        table_path = NEXT / "tests" / "unit" / table_name
+        table_path = ROOT / "tests" / "unit" / table_name
         if not table_path.exists():  # the lint table lives beside its test
-            table_path = NEXT / "tests" / "lint" / table_name
+            table_path = ROOT / "tests" / "lint" / table_name
         table = json.loads(table_path.read_text(encoding="utf-8"))
         by_id = {entry["id"]: entry for entry in table}
         assert table, table_name
@@ -61,7 +60,7 @@ def test_the_rows_this_round_added_stand():
             for key in ("file", "old", "new", "tests", "why"):
                 assert entry.get(key), f"{row_id}: the row lacks {key}"
             assert entry["new"] != entry["old"], row_id
-            text = (NEXT.parent / entry["file"]).read_text(encoding="utf-8")
+            text = tree_path(entry["file"]).read_text(encoding="utf-8")
             assert text.count(entry["old"]) == 1, (
                 f"{row_id}: the old text stands {text.count(entry['old'])} times "
                 f"in {entry['file']}, not once"

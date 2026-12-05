@@ -13,6 +13,8 @@ import time
 
 import pytest
 
+from tests.tree import tree_path
+
 NEXT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(NEXT, "plugins", "vsdd-factory", "py"))
 
@@ -99,13 +101,11 @@ def test_the_breaks_table_rows_stand_once():
     exactly once in the file it breaks, so the tool's patch is exact."""
     import json
 
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__)))))
-    table_path = os.path.join(root, "next", "tests", "unit", "co_late_tools_breaks.json")
+    table_path = tree_path("next/tests/unit/co_late_tools_breaks.json")
     with open(table_path, encoding="utf-8") as handle:
         rows = json.load(handle)
     assert isinstance(rows, list) and rows, "the table holds rows"
     for row in rows:
-        with open(os.path.join(root, row["file"]), encoding="utf-8") as handle:
+        with open(tree_path(row["file"]), encoding="utf-8") as handle:
             text = handle.read()
         assert text.count(row["old"]) == 1, f"{row['id']}: the old text stands once"

@@ -45,6 +45,7 @@ import tests.unit.state_fixtures as fx
 from tests.design import design_path
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from tests.tree import tree_path
 from vsdd.delivery import local as delivery_local
 from vsdd.hooks import registry
 from vsdd.state import artifact_lock as AL
@@ -683,7 +684,7 @@ def test_the_table_of_breaks_names_text_standing_once():
     names the tests that guard it."""
     table = Path(__file__).resolve().parent / "co_state_breaks.json"
     for entry in json.loads(table.read_text(encoding="utf-8")):
-        path = Path(__file__).resolve().parents[3] / entry["file"]
+        path = tree_path(entry["file"])
         text = path.read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, entry["id"]
         assert entry["new"] != entry["old"], entry["id"]

@@ -21,8 +21,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
-ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_PY = NEXT / "plugins" / "vsdd-factory" / "py"
 BREAKS = NEXT / "tests" / "unit" / "co_late_hooks_gates_breaks.json"
 
@@ -118,7 +119,7 @@ def test_each_break_old_stands_once_in_its_file():
         identifier = entry["id"]
         assert identifier not in seen, f"two breaks are named {identifier}"
         seen.add(identifier)
-        text = (ROOT / entry["file"]).read_text(encoding="utf-8")
+        text = tree_path(entry["file"]).read_text(encoding="utf-8")
         count = text.count(entry["old"])
         assert count == 1, (
             f"{identifier}: old stands {count} times in {entry['file']}, not once"

@@ -26,11 +26,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-NEXT = ROOT / "next"
+from tests.tree import ROOT, tree_path
+
+NEXT = ROOT
 TABLE = Path(__file__).resolve().parent / "battery_import_breaks.json"
 BATTERY = Path(__file__).resolve().parent / "test_index_wall_markers.py"
-PLANNER = ROOT / "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py"
+PLANNER = ROOT / "plugins" / "vsdd-factory" / "py" / "vsdd" / "state" / "imports" / "plan.py"
 
 #: Lines of the battery file the finding names, per fragment: each stands in
 #: the file and is part of some entry's ``old``.
@@ -89,7 +90,7 @@ def test_every_entry_names_its_line_and_its_test():
     assert isinstance(entries, list) and len(entries) >= 1
     wanted: dict[str, list[str]] = {}
     for entry in entries:
-        file = ROOT / entry["file"]
+        file = tree_path(entry["file"])
         assert file.exists(), (entry["id"], entry["file"])
         text = file.read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, (

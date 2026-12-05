@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-release-tools-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The code side is right: the confirmer's own run of the lint's walk (tests.lint.test_staging_paths.walked()) on the worktree finds exactly 8 files, each a row of OWED, and holders_of.py run from the main checkout prints a holder for each (tests/cross/test_team_sync__origin_refusals.py and tests/lint/test_origin_refusals_lock.py: fix-origin-riders; tests/unit/test_co_methods_texts.py: co-tests-a-owed, path lines also of fix-review-data; tests/unit/test_co_tests_late_a_round.py: co-tests-a-owed; tests/unit/test_no_abbrev_cli.py and tests/unit/test_team_sync_breaks.py: team-claims; tests/unit/test_origin_refusals_run.py: fix-hosted-5, fix-origin-riders; tests/unit/test_state_decisions.py: fix-packet-sections). What is wrong is the outcome: the fixer's record in rewrite/findings/outcomes/fix-staging-paths-r2.json says `fixed`, while the entry's own ruling is 'The id is fixed when the walk finds none, and left-for-builder while a row is left', and the record's own text says the same. Eight rows are left, so the outcome is left-for-builder: the eight files are brought level by their holders' rounds or by the cutover's light round once the holders are stacked. The promotion proof run by the confirmer shows what they still cost: the static line after X3 and the one after X8 are each red by tests/lint/test_origin_refusals_lock.py::test_no_configuration and ::test_store_calls.",
+    "where": "rewrite/findings/outcomes/fix-staging-paths-r2.json"
+  }
+]

@@ -18,8 +18,9 @@ import pytest
 
 import vsdd.globs as globs
 
-_REPO = Path(__file__).resolve().parents[3]  # the worktree root; the table's
-# `file` fields are repository-relative, as the break tool reads them
+# The tree's root; the table's `file` fields are repository-relative, as the
+# break tool reads them, and resolve by the tree's own place (ORCH-317).
+from tests.tree import ROOT, tree_path
 
 
 def test_f2_1_the_matchers_literal_escape_matches_the_path_alone():
@@ -53,13 +54,13 @@ def test_every_break_of_the_round_stands_onside_in_its_file():
     once in its file, different from ``new``, with at least one test to
     judge the break by."""
     table = json.loads(
-        (_REPO / "next" / "tests" / "unit" / "co_importer_breaks.json").read_text()
+        (ROOT / "tests" / "unit" / "co_importer_breaks.json").read_text()
     )
     assert isinstance(table, list) and table, "the round's table of breaks"
     for entry in table:
         assert entry["old"] != entry["new"], entry["id"]
         assert entry["tests"], entry["id"]
-        text = (_REPO / entry["file"]).read_text()
+        text = tree_path(entry["file"]).read_text()
         assert text.count(entry["old"]) == 1, (
             entry["id"], entry["file"],
         )

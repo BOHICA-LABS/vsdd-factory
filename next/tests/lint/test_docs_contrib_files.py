@@ -22,6 +22,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
 
 _LINT = NEXT / "tests" / "lint"
@@ -842,7 +844,7 @@ class TestTheTable(unittest.TestCase):
             with self.subTest(brake=entry.get("id")):
                 for key in ("id", "file", "old", "new", "tests", "why"):
                     self.assertIn(key, entry, entry.get("id"))
-                self.assertTrue((NEXT.parent / entry["file"]).is_file(), entry["file"])
+                self.assertTrue(tree_path(entry["file"]).is_file(), entry["file"])
                 self.assertTrue(entry["tests"], entry["id"])
                 self.assertNotEqual(entry["old"], entry["new"], entry["id"])
 

@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 from tests.design import design_path
+from tests.tree import ROOT, tree_path
 from tests.unit import _jobs_rest, _repo
 from tests.unit._repo import set_keys
 from tests.unit.test_cmd_env import _launch_cli, _launcher_environ, write_marker
@@ -36,10 +37,9 @@ from vsdd.gates.jobs import job_key, root_of
 # plugin; they are not imported from the test module ``test_env_head_flow``
 pytest_plugins = ["tests.unit.env_head_fixtures"]
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 BREAKS = Path(__file__).resolve().parent / "env_head_breaks.json"
 PAGE = design_path("commands/env-start.md")
-SHIPPED_SCHEMA = REPO_ROOT / "next" / "plugins" / "vsdd-factory" / "schemas" / "env-result.schema.json"
+SHIPPED_SCHEMA = ROOT / "plugins" / "vsdd-factory" / "schemas" / "env-result.schema.json"
 
 requires_uv = pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
 
@@ -220,7 +220,7 @@ def test_launched(tmp_path, patches, finish):
 def test_one_caller():
     """No module of the plugin but ``gates/env.py`` and ``gates/cmd_env.py``
     calls ``env.start`` or imports ``start`` from ``gates.env``."""
-    plugin_py = REPO_ROOT / "next" / "plugins" / "vsdd-factory" / "py" / "vsdd"
+    plugin_py = ROOT / "plugins" / "vsdd-factory" / "py" / "vsdd"
     allowed = {"gates/env.py", "gates/cmd_env.py"}
     offenders = []
     for path in sorted(plugin_py.rglob("*.py")):
@@ -311,7 +311,7 @@ def test_ruff_clean():
     registered as a plugin above; no line needs a ``noqa`` consent."""
     done = subprocess.run(
         [sys.executable, "-m", "ruff", "check", "--no-cache", str(Path(__file__))],
-        cwd=REPO_ROOT / "next",
+        cwd=ROOT,
         capture_output=True,
         text=True,
         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
@@ -330,7 +330,7 @@ def test_break_table_is_honest():
         [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q",
          "-p", "no:cacheprovider",
          "tests/unit/test_env_head_flow.py", "tests/unit/test_env_head_cli.py"],
-        cwd=REPO_ROOT / "next",
+        cwd=ROOT,
         capture_output=True,
         text=True,
         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
@@ -339,7 +339,7 @@ def test_break_table_is_honest():
     collected = {line.strip() for line in listing.stdout.splitlines() if "::" in line}
     for entry in entries:
         assert {"id", "file", "old", "new", "tests", "why"} <= set(entry), entry["id"]
-        path = REPO_ROOT / entry["file"]
+        path = tree_path(entry["file"])
         assert path.exists(), entry["id"]
         text = path.read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, entry["id"]

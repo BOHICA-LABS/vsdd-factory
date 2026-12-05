@@ -44,7 +44,6 @@ E2E_PATH = NEXT / ".github" / "workflows" / "e2e.yml"
 RELEASE_PATH = NEXT / ".github" / "workflows" / "release.yml"
 FILL_PATH = NEXT / "tests" / "design" / "fill.py"
 RELEASE_TOOL_PATH = NEXT / "tools" / "release.py"
-CHECK_PATH = NEXT / "tools" / "check.py"
 TABLE_PATH = NEXT / "tests" / "lint" / "fix_job_limits_breaks.json"
 
 
@@ -72,6 +71,20 @@ def fresh_fill():
     global _fill_counter
     _fill_counter += 1
     return _module(f"vsdd_fill_fjl_{_fill_counter}", FILL_PATH)
+
+
+def _small_source(root: Path) -> Path:
+    """A source of the test's own under its temp folder: every directory the
+    manifest lists, one file in each (ORCH-418: the tree's own rewrite/spec
+    stands no more after the cutover's X8, so a state of the fill tool is
+    arranged on a source the test built)."""
+    source = root / "the-test's-own-spec"
+    for name in MANIFEST_DIRS:
+        directory = source / name
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "the-specs-one-file.md").write_text(
+            "the spec's bytes\n", encoding="utf-8")
+    return source
 
 
 def release_doc() -> dict:
@@ -245,6 +258,7 @@ def test_lost_remedy_takes_the_spec_from_the_parents_commit(tmp_path):
 def test_unfilled_when_a_source_stands(tmp_path, capsys):
     """A source stands and no copy does: `unfilled`, exit 0, as today."""
     fill = fresh_fill()
+    fill._check_tool = lambda: types.SimpleNamespace(SPEC_DIR=_small_source(tmp_path))
     dest = tmp_path / "design"
     dest.mkdir()
     code = fill.main(["--check", "--to", str(dest)])
@@ -255,11 +269,10 @@ def test_unfilled_when_a_source_stands(tmp_path, capsys):
 
 def test_filled_when_a_copy_stands(tmp_path, capsys):
     """A copy stands and the source is gone: `filled`, exit 0."""
-    check_tool = _module("vsdd_check_fjl", CHECK_PATH)
-    source = check_tool.SPEC_DIR
     fill = fresh_fill()
     dest = tmp_path / "design"
     dest.mkdir()
+    source = _small_source(tmp_path)
     assert fill.main(["--write", "--from", str(source), "--to", str(dest)]) == 0
     fill = fresh_fill()
     fill._check_tool = lambda: types.SimpleNamespace(SPEC_DIR=tmp_path / "no-spec-here")
@@ -272,11 +285,10 @@ def test_filled_when_a_copy_stands(tmp_path, capsys):
 def test_partial_and_unmeasured_as_on_base(tmp_path, capsys):
     """Two of the four states that stood answer as they did: a drifted copy
     is `partial` (exit 1, the remedy), a nested copy `unmeasured` (exit 2)."""
-    check_tool = _module("vsdd_check_fjl_partial", CHECK_PATH)
-    source = check_tool.SPEC_DIR
     fill = fresh_fill()
     dest = tmp_path / "design"
     dest.mkdir()
+    source = _small_source(tmp_path)
     assert fill.main(["--write", "--from", str(source), "--to", str(dest)]) == 0
     drifted = dest / MANIFEST_DIRS[0] / "zz-drifted.md"
     drifted.write_text("drifted\n", encoding="utf-8")

@@ -6,10 +6,10 @@ every named test id names a test that exists."""
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-NEXT = Path(__file__).resolve().parents[2]
-TABLE = NEXT / "tests" / "hooks" / "spike_label_breaks.json"
+from tests.tree import ROOT, tree_path
+
+TABLE = ROOT / "tests" / "hooks" / "spike_label_breaks.json"
 
 
 def test_break_table_holds():
@@ -19,7 +19,7 @@ def test_break_table_holds():
     assert len(ids) == len(set(ids)), "every break is named once"
     for entry in table:
         where = f"{entry['id']}"
-        target = NEXT.parent / entry["file"]
+        target = tree_path(entry["file"])
         assert target.is_file(), f"{where}: {entry['file']} does not exist"
         text = target.read_text(encoding="utf-8")
         assert entry["old"] != entry["new"], f"{where}: old and new are the same"
@@ -29,10 +29,10 @@ def test_break_table_holds():
         runner = entry.get("runner", "pytest")
         for test_id in entry["tests"]:
             if runner == "node":
-                assert (NEXT / test_id).is_file(), f"{where}: {test_id} does not exist"
+                assert (ROOT / test_id).is_file(), f"{where}: {test_id} does not exist"
                 continue
             file_part, _, name = test_id.partition("::")
-            source = NEXT / file_part
+            source = ROOT / file_part
             assert source.is_file(), f"{where}: {file_part} does not exist"
             assert f"def {name}(" in source.read_text(encoding="utf-8"), (
                 f"{where}: {name} is not a test of {file_part}"

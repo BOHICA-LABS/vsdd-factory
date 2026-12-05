@@ -17,10 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _fresh_repo import cli  # noqa: E402
 
+from tests.tree import tree_path  # noqa: E402
 from vsdd.state import status_fix  # noqa: E402
 from vsdd.state.mount import detect  # noqa: E402
-
-WT = Path(__file__).resolve().parents[3]
 
 _REMEDY = "mv .factory .factory.old && git worktree prune && vsdd init"
 
@@ -217,5 +216,5 @@ def test_my_breaks_table_rows_stand_exactly_once():
     )
     assert table, "no rows"
     for row in table:
-        text = (WT / row["file"]).read_text(encoding="utf-8")
+        text = tree_path(row["file"]).read_text(encoding="utf-8")
         assert text.count(row["old"]) == 1, row["id"]

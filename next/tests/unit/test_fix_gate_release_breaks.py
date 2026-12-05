@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.tree import tree_path
+
 HERE = Path(__file__).resolve().parent
 NEXT = HERE.parents[1]
 TABLE = HERE / "gate_release_breaks.json"
@@ -27,7 +29,7 @@ def test_the_table_parses_as_a_list_of_well_shaped_entries():
 
 @pytest.mark.parametrize("entry", ENTRIES, ids=[one["id"] for one in ENTRIES])
 def test_every_break_is_guarded(entry):
-    file = NEXT.parent / entry["file"]
+    file = tree_path(entry["file"])
     assert file.is_file(), entry["file"]
     text = file.read_text(encoding="utf-8")
     assert entry["old"] != entry["new"], entry["id"]

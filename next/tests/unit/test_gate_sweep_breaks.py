@@ -10,11 +10,10 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[3]
-NEXT = REPO / "next"
-TABLE = NEXT / "tests" / "unit" / "gate_sweep_breaks.json"
+from tests.tree import ROOT, tree_path
+
+TABLE = ROOT / "tests" / "unit" / "gate_sweep_breaks.json"
 
 _collected: dict = {}
 
@@ -32,7 +31,7 @@ def collected(test_file: str) -> set:
         done = subprocess.run(
             [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
              "--collect-only", test_file],
-            cwd=NEXT, capture_output=True, text=True,
+            cwd=ROOT, capture_output=True, text=True,
             env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
         assert done.returncode == 0, (test_file, done.stdout, done.stderr)
         _collected[test_file] = {line.strip() for line in done.stdout.splitlines()
@@ -53,7 +52,7 @@ def test_every_entry_names_a_break_that_can_be_applied():
 
 def test_every_old_text_stands_once():
     for entry in entries():
-        target = REPO / entry["file"]
+        target = tree_path(entry["file"])
         assert target.is_file(), (entry["id"], entry["file"])
         text = target.read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, (entry["id"], entry["file"])
@@ -63,5 +62,5 @@ def test_every_named_test_id_collects():
     for entry in entries():
         for test_id in entry["tests"]:
             test_file = test_id.split("::")[0]
-            assert (NEXT / test_file).is_file(), (entry["id"], test_id)
+            assert (ROOT / test_file).is_file(), (entry["id"], test_id)
             assert test_id in collected(test_file), (entry["id"], test_id)

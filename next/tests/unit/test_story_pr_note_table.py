@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
 TABLE = NEXT / "tests" / "unit" / "story_pr_note_breaks.json"
 
@@ -25,7 +27,7 @@ def test_the_breaks_table_is_honest():
             assert entry.get(key) or entry.get(key) == "", (entry["id"], key)
         assert entry["old"] != entry["new"], entry["id"]
         assert entry.get("runner") == "node", entry["id"]
-        target = NEXT.parent / entry["file"]
+        target = tree_path(entry["file"])
         assert target.is_file(), (entry["id"], entry["file"])
         text = target.read_text(encoding="utf-8")
         found = text.count(entry["old"])

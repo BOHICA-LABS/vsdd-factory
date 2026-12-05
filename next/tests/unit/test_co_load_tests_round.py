@@ -14,6 +14,8 @@ import time
 import types
 from pathlib import Path
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
 TABLE = NEXT / "tests" / "unit" / "co_load_tests_breaks.json"
 
@@ -160,7 +162,7 @@ def test_breaks_table_old_texts_stand_exactly_once():
     for entry in table:
         for key in ("id", "file", "old", "new", "tests", "why"):
             assert key in entry, f"{entry} lacks {key}"
-        text = (NEXT.parent / entry["file"]).read_text(encoding="utf-8")
+        text = tree_path(entry["file"]).read_text(encoding="utf-8")
         found = text.count(entry["old"])
         assert found == 1, (
             f"{entry['id']}: the old text stands {found} times in {entry['file']}, not once"

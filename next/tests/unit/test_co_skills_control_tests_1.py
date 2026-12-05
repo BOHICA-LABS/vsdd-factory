@@ -11,8 +11,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
-ROOT = Path(__file__).resolve().parents[3]
 TABLE = NEXT / "tests" / "unit" / "co_skills_control_tests_breaks.json"
 
 
@@ -22,7 +23,7 @@ def test_every_break_old_stands_exactly_once_in_its_file():
     for one in breaks:
         assert one["file"] and one["old"] and one["new"] and one["tests"], one.get("id")
         assert one["new"] != one["old"], one["id"]
-        path = ROOT / one["file"]
+        path = tree_path(one["file"])
         text = path.read_text(encoding="utf-8")
         assert text.count(one["old"]) == 1, (one["id"], one["file"], text.count(one["old"]))
         for test in one["tests"]:

@@ -36,6 +36,7 @@ import tomllib
 
 from test_ci_validate import ROSTER_PATH  # one home for the roster's path (WR-ci-12)
 from test_ci_workflow import NEXT, load_ci, leg_matrices, pyproject_testpaths
+from tests.tree import tree_path
 
 BREAKS_PATH = NEXT / "tests" / "unit" / "ci_legs_breaks.json"
 
@@ -197,7 +198,7 @@ def test_breaks_table_wellformed() -> None:
     for entry in entries:
         assert set(entry) == {"id", "file", "old", "new", "tests", "why"}, \
             f"break {entry.get('id')} carries {sorted(entry)}"
-        text = (NEXT.parent / entry["file"]).read_text(encoding="utf-8")
+        text = tree_path(entry["file"]).read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, \
             f"break {entry['id']}: the old text stands once in {entry['file']}"
         assert entry["tests"], f"break {entry['id']} names the tests it must redden"

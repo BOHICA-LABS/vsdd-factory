@@ -1,3 +1,4 @@
+# staging-only: the promotion commit deletes this file
 """The proof in a copy laid out as after cutover steps X3 and X8 (plan
 release-tools.md 1.1, the x3 tests; ``LY`` = ``release_tools_layout.py``).
 
@@ -164,12 +165,11 @@ def test_the_readers_are_the_whole_rule(tree):
     assert not any("test_release_tools_x3" in test_id for test_id in ids), (
         "the proof file is not a reader"
     )
-    # Plan 1.3's row, named for RT-F5 (WR-release-tools-C1-2): the tests that
-    # reach the plugin through the layout's `next` arithmetic are left out,
-    # no `next` link standing beside the tree to hold them up.
+    # Plan 1.3's row, named for RT-F5 (WR-release-tools-C1-2): the last test
+    # that reaches the plugin through the layout's `next` arithmetic is left
+    # out until its holder brings it level with tests/tree.py (ORCH-317);
+    # the observe tests are level, and run in the layout.
     for head in (
-        "tests/unit/test_observe_event_types.py::",
-        "tests/unit/test_observe_stack_files.py::",
         "tests/unit/test_env_head_cli.py::",
     ):
         assert not any(test_id.startswith(head) for test_id in ids), (
@@ -216,6 +216,39 @@ def test_the_layout_command_lays_the_tree_out(tmp_path):
     )
     assert again.returncode == 2
     assert "not empty" in again.stderr
+
+
+def test_the_laid_files_are_the_trees_plus_the_kept_workflow(tmp_path):
+    """ORCH-323: the tree the layout lays, its design copy aside, holds
+    exactly the files of the tree's own listing and the one old workflow the
+    promotion keeps, ``.github/workflows/semgrep.yml`` -- the sample
+    project's covered ``factory.toml`` forced in with the rest, so the
+    layout is the tree the promotion leaves, by count and by name."""
+    root = lay_out(tmp_path / "repo")
+    laid = set(
+        subprocess.run(["git", "ls-files"], cwd=str(root), check=True,
+                       capture_output=True, text=True).stdout.split()
+    )
+    laid -= {name for name in laid if name.startswith("rewrite/")}
+    expected = set(
+        subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+                       cwd=str(NEXT), check=True,
+                       capture_output=True, text=True).stdout.split()
+    ) | {".github/workflows/semgrep.yml"}
+    expected.discard(".venv")  # the interpreter's own link, not the tree's file
+    assert laid == expected, sorted(laid ^ expected)[:20]
+
+
+def test_the_kept_workflow_is_demanded(tmp_path, monkeypatch):
+    """ORCH-323 part 1: ``lay_out`` insists on the workflow the promotion
+    keeps. Where ``.github/workflows/semgrep.yml`` stands not in the
+    repository that holds the tree, laying the tree out fails naming it."""
+    import tests.unit.release_tools_layout as layout
+
+    monkeypatch.setattr(layout, "_repository", lambda: (tmp_path, "next/"))
+    with pytest.raises(AssertionError) as raised:
+        layout.lay_out(tmp_path / "repo")
+    assert "semgrep.yml" in str(raised.value), raised.value
 
 
 def test_as_after_x8_the_checks_pass_on_the_copies_alone(tree):

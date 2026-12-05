@@ -15,7 +15,6 @@ hook test name onto a row of the tables or a dropped entry.
 from __future__ import annotations
 
 import json
-import re
 import tomllib
 from pathlib import Path
 
@@ -23,11 +22,15 @@ import pytest
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from tests.tree import ROOT
 from vsdd.hooks.model import RuleEntry
 
 TABLES = helpers.NEXT / "tests" / "hooks" / "cases"
-OLD_BATS = helpers.NEXT.parent / "plugins" / "vsdd-factory" / "tests" / \
-    "destructive-guard.bats"
+#: The old destructive-guard suite's @test names, copied beside the case
+#: tables with their source named: the old plugin's own test folder is
+#: deleted by the cutover's promotion (step X3), this copy is not (ORCH-452).
+OLD_TEST_NAMES = ROOT / "tests" / "hooks" / "cases" / \
+    "destructive-guard-old-tests.txt"
 
 ROW_FILES = ("bash-git.toml", "bash-destructive.toml")
 
@@ -196,12 +199,12 @@ def test_harvest():
     """The 124 old names: each is carried by exactly one row's ``old`` list
     or by exactly one dropped entry, and no row carries a name the old hook
     has not (plan 1.4; the finding WR-rules-bash-10 — no keyword mapping to
-    arbitrary ids)."""
-    names = []
-    for line in OLD_BATS.read_text(encoding="utf-8").splitlines():
-        match = re.match(r'@test "([^"]+)"', line.strip())
-        if match:
-            names.append(match.group(1))
+    arbitrary ids). The names are read from the tree's own copy, the source
+    named in the copy's head: the old plugin's test folder is deleted by the
+    promotion (ORCH-452)."""
+    names = [line.strip() for line in
+             OLD_TEST_NAMES.read_text(encoding="utf-8").splitlines()]
+    names = [name for name in names if name and not name.startswith("#")]
     assert len(names) == 124, len(names)
     carried: dict[str, str] = {}
     for which in ROW_FILES:

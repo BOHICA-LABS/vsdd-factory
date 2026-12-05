@@ -1,3 +1,4 @@
+# staging-only: the promotion commit deletes this file
 """The tree as cutover step X3 leaves it, and the readers' ids (CI-F2, the
 ``release-tools`` unit's proof; the x3 tests are its only callers).
 
@@ -41,6 +42,13 @@ import sys
 import tomllib
 from pathlib import Path
 
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from tests.tree import copy_tree as _copy_tree  # noqa: E402
+from tests.tree import repository as _repository  # noqa: E402
+
 NEXT = Path(__file__).resolve().parents[2]
 
 _PROOF = "test_release_tools_x3.py"
@@ -75,11 +83,10 @@ READ_ALONE_FILES = frozenset({
 #: "next"`` of a test file's own path, or a constant built the same way --
 #: measure the copy only while a link stands beside the layout, and no link
 #: is laid (WR-release-tools-C1-2: the link was outside the tree it laid
-#: out). The cutover doc rewrites them to the promoted tree (RT-F5, CO2 or
-#: close-out); until then ``readers`` leaves them out, by name.
+#: out). The observe tests are level with ``tests/tree.py`` since then
+#: (ORCH-317); the last of the row, kept by name until its holder
+#: (fix-flags-jobs-plugins) brings it level too.
 RT_F5_NEXT_PARENT = frozenset({
-    "test_observe_event_types.py",
-    "test_observe_stack_files.py",
     "test_env_head_cli.py",
 })
 
@@ -91,28 +98,25 @@ def _git(dest: Path, *arguments: str) -> None:
 
 
 def lay_out(dest: Path) -> Path:
-    """Copy every entry of ``next/`` — the dot-entries too — and the spec,
-    and commit. Returns ``dest``."""
+    """Copy every entry of ``next/`` — the dot-entries too, every tracked
+    file forced in (ORCH-323) — beside them the one old workflow the
+    promotion keeps, and the spec, and commit. Returns ``dest``."""
     dest = Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
-    listing = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-        cwd=str(NEXT), check=True, capture_output=True,
-    ).stdout
-    for name in (part.decode("utf-8") for part in listing.split(b"\0") if part):
-        source = NEXT / name
-        if not source.is_file():
-            continue
-        target = dest / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+    _copy_tree(dest)
     shutil.copytree(NEXT / "tests" / "design", dest / "tests" / "design", dirs_exist_ok=True)
     shutil.copytree(_spec_home(), dest / "rewrite" / "spec")
-    _git(dest, "init", "-q")
+    repository_top, _prefix = _repository()
+    kept = repository_top / ".github" / "workflows" / "semgrep.yml"
+    if not kept.is_file():
+        raise AssertionError(f"the workflow the promotion keeps stands not: {kept}")
+    target = dest / ".github" / "workflows" / "semgrep.yml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(kept, target)
     _git(dest, "-c", "user.name=layout", "-c", "user.email=layout@example.invalid",
          "add", "-A")
     _git(dest, "-c", "user.name=layout", "-c", "user.email=layout@example.invalid",
-         "commit", "-q", "--no-gpg-sign", "-m", "the tree as after cutover step X3")
+         "commit", "-q", "--no-gpg-sign",
+         "-m", "the tree as after cutover step X3, its design copy and the kept workflow")
     return dest
 
 

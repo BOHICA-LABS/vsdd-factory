@@ -23,9 +23,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from tests.tree import tree_path
+
 HERE = Path(__file__).resolve().parent
 NEXT = HERE.parents[1]
-REPO = NEXT.parent
 TABLE = HERE / "co_tests_small_breaks.json"
 
 
@@ -99,7 +100,7 @@ def test_the_break_table_keeps_itself_honest():
     ids = [entry["id"] for entry in table]
     assert len(ids) == len(set(ids)), "every break is named once"
     for entry in table:
-        target = REPO / entry["file"]
+        target = tree_path(entry["file"])
         assert target.is_file(), f"{entry['id']}: {entry['file']} does not exist"
         text = target.read_text(encoding="utf-8")
         assert entry["old"] != entry["new"], f"{entry['id']}: old and new are the same"

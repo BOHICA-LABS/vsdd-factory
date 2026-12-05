@@ -24,8 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-NEXT = ROOT / "next"
+from tests.tree import ROOT, tree_path
+
 TABLE = Path(__file__).resolve().parent / "team_sync_breaks.json"
 
 #: Lines a person's data rests on, per file, that some entry must guard:
@@ -111,7 +111,7 @@ def test_every_entry_names_its_line_and_its_test():
     assert isinstance(entries, list) and len(entries) >= 1
     wanted: dict[str, list[str]] = {}
     for entry in entries:
-        file = ROOT / entry["file"]
+        file = tree_path(entry["file"])
         assert file.exists(), (entry["id"], entry["file"])
         text = file.read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, (
@@ -135,7 +135,7 @@ def _collected(test_ids: list[str], python: str, environment: dict[str, str]) ->
     out = subprocess.run(
         [python, "-B", "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider",
          *test_ids],
-        cwd=NEXT, capture_output=True, text=True, env=environment,
+        cwd=ROOT, capture_output=True, text=True, env=environment,
     )
     assert out.returncode == 0, out.stdout + out.stderr
     return {line for line in out.stdout.splitlines() if line.startswith("tests/")}
@@ -163,7 +163,7 @@ def test_the_table_check_runs_green_without_python_on_PATH(tmp_path):
     out = subprocess.run(
         [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
          "tests/unit/test_team_sync_breaks.py::test_every_entry_names_its_line_and_its_test"],
-        cwd=NEXT, capture_output=True, text=True, env=environment,
+        cwd=ROOT, capture_output=True, text=True, env=environment,
     )
     assert out.returncode == 0, out.stdout + out.stderr
 
@@ -178,7 +178,7 @@ def test_every_guarded_line_is_named_by_an_entry():
     for entry in entries:
         by_file.setdefault(entry["file"], []).append(entry["old"])
     for file, fragments in GUARDED.items():
-        text = (ROOT / file).read_text(encoding="utf-8")
+        text = tree_path(file).read_text(encoding="utf-8")
         olds = by_file.get(file, [])
         for fragment in fragments:
             assert fragment in text, (file, fragment, "stands in no file")

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
 
 #: The rows this round added, by table (the path of the table relative to
@@ -67,8 +69,8 @@ def test_spawn_bytecode_break_rows_stand_once(row_id):
 def _row_stands_once(table: str, row_id: str) -> None:
     rows = json.loads((NEXT / table).read_text(encoding="utf-8"))
     row = next(row for row in rows if row["id"] == row_id)
-    target = NEXT.parent / row["file"]  # the repository root: rows name
-    # their file from there ("next/tests/..."), the tables sit under next/
+    target = tree_path(row["file"])  # rows name their file from the
+    # repository root ("next/tests/...")
     text = target.read_text(encoding="utf-8")
     assert text.count(row["old"]) == 1, (
         f"{row_id}: the row's `old` stands {text.count(row['old'])} times "

@@ -1,11 +1,10 @@
 """The co-preview-lint round's own records: its table of breaks is sound."""
 
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+from tests.tree import ROOT, tree_path
 
-TABLE = ROOT / "next" / "tests" / "unit" / "co_preview_lint_breaks.json"
+TABLE = ROOT / "tests" / "unit" / "co_preview_lint_breaks.json"
 
 
 def test_each_break_old_stands_exactly_once():
@@ -15,7 +14,7 @@ def test_each_break_old_stands_exactly_once():
     entries = json.loads(TABLE.read_text(encoding="utf8"))
     assert entries, "the table of breaks is empty"
     for entry in entries:
-        text = (ROOT / entry["file"]).read_text(encoding="utf8")
+        text = tree_path(entry["file"]).read_text(encoding="utf8")
         standing = text.count(entry["old"])
         assert standing == 1, (
             f"{entry['id']}: the break's old stands {standing} times "

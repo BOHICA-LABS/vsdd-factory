@@ -15,6 +15,8 @@ import json
 import unittest
 from pathlib import Path
 
+from tests.tree import tree_path
+
 # NEXT is the tree's own root, the folder that holds tests/, plugins/ and
 # tools/: next/ while the tree is staged, the repository's root once it is
 # promoted.
@@ -119,7 +121,7 @@ class TestCoCheckBound(unittest.TestCase):
                     self.assertIn(key, entry)
                 self.assertNotEqual(entry["old"], entry["new"])
                 self.assertTrue(entry["tests"], "a break names the tests that guard its line")
-                text = (NEXT.parent / entry["file"]).read_text(encoding="utf-8")
+                text = tree_path(entry["file"]).read_text(encoding="utf-8")
                 self.assertEqual(text.count(entry["old"]), 1,
                                  f"{entry['id']}: old stands in {entry['file']} exactly once")
 

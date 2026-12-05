@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-staging-paths-C1-1",
+    "origin": "fix-staging-paths, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_staging_paths.py",
+    "problem": "The fix added a promoted-only tolerance to test_the_breaks_table_holds that is wider than its reason. Two branches do 'if not target.exists(): assert not staged(); continue', one for a row's file and one for a named test's module. Once the tree is promoted they accept ANY missing path, not only the files the deletions page lists as existing only while staged. A row whose file is renamed or lost after the cutover passes silently in the promoted tree. Staged, no test reaches either branch (every row's file and test module stands); only the proof's promoted runs reach them.",
+    "proposed_resolution": "In test_the_breaks_table_holds, tolerate a missing path only when it is one of the page's staging-only bullets. Read the bullets of the last section of design_path(\"packaging/cutover-deletions.md\") in this file, with a literal argument, because test_staging_only.py is deleted at the promotion. Compare after tree_path, or after stripping next/. Every other missing path fails with the row's id. Add a test that judges a small table under tmp_path through the same function: a row whose file is absent and not listed fails, and a row naming a listed staging-only file passes once not staged. Break: drop the list check, and that case fails.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-staging-paths-C1-2",
+    "origin": "fix-staging-paths, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_layout.py",
+    "problem": "lay_out's new guard, 'if not kept.is_file(): raise AssertionError(f\"the workflow the promotion keeps stands not: {kept}\")' (ORCH-323 part 1), is reached by no test. In every run the repository holds .github/workflows/semgrep.yml.",
+    "proposed_resolution": "Add one test to tests/unit/test_release_tools_x3.py (ORCH-323 part 1 is the hunk this round may touch there). Monkeypatch release_tools_layout._repository to return (tmp_path, \"next/\"), and assert that lay_out(tmp_path / \"repo\") raises AssertionError naming .github/workflows/semgrep.yml. Break: change the guard to 'if False:', and the test fails, because shutil.copy2 then raises FileNotFoundError. The other way is to remove the guard and let copy2's FileNotFoundError be the failure.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-staging-paths-C1-3",
+    "origin": "fix-staging-paths, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_staging_only.py",
+    "problem": "test_no_survivor_imports_a_marked_module calls _marked_files() inside its survivor comprehension once per file: 'if path.relative_to(ROOT).as_posix() not in _marked_files()'. Each call walks and reads every *.py under tests/ and tools/ (746 and 4 files on 2026-12-04), so the test reads the tree quadratically. Measured with --durations in the worktree on 2026-12-04: 46.28 s for this test alone, against 5.34 s for the whole walk of test_staging_paths.py::test_every_found_file_is_level_or_owed. It runs in the static tier's lint suite and in the unit line of every run.",
+    "proposed_resolution": "Compute 'marked = _marked_files()' once at the top of the test and use it both for marked_stems and for the survivor filter. Measure the duration again; it should be a few seconds. No break row is needed, because the change is not a guard.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

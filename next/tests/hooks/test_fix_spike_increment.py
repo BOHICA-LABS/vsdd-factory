@@ -14,6 +14,7 @@ from pathlib import Path
 
 from tests.hooks import test_spike_bounds_rule as ru
 from tests.hooks import test_spike_bounds_support as sup
+from tests.tree import tree_path
 from tests.unit import test_registers_spikes_support as rs_sup
 
 
@@ -252,7 +253,6 @@ def test_round_trip_keeps_the_mark(tmp_path):
 
 def test_each_break_row_names_its_hunk_once():
     """Every row's ``old`` stands exactly once in the file it breaks."""
-    repo_root = Path(__file__).resolve().parents[3]
     table = json.loads(
         (Path(__file__).parent / "fix_spike_increment_breaks.json").read_text(
             encoding="utf-8"
@@ -260,5 +260,5 @@ def test_each_break_row_names_its_hunk_once():
     )
     assert isinstance(table, list) and table
     for row in table:
-        text = (repo_root / row["file"]).read_text(encoding="utf-8")
+        text = tree_path(row["file"]).read_text(encoding="utf-8")
         assert text.count(row["old"]) == 1, row["id"]

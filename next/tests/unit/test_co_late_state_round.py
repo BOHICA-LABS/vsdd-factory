@@ -19,8 +19,8 @@ from vsdd.cli.dispatch import main as dispatch_main
 
 from ._repo import make_project
 from .test_config_set_cmd import _run_bin
+from tests.tree import tree_path
 
-REPO = Path(__file__).resolve().parents[3]
 BREAKS_TABLE = Path(__file__).resolve().parent / "co_late_state_breaks.json"
 
 #: The rows of the round's table, by name: the walk below is not empty and
@@ -257,6 +257,6 @@ def test_break_rows_stand_in_their_files():
     assert rows, "the table is not empty"
     assert {row["id"] for row in rows} == set(ROW_IDS)
     for row in rows:
-        source = (REPO / row["file"]).read_text(encoding="utf-8")
+        source = tree_path(row["file"]).read_text(encoding="utf-8")
         assert source.count(row["old"]) == 1, row["id"]
         assert source.count(row["new"]) == 0, row["id"]

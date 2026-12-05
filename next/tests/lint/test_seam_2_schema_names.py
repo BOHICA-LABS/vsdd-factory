@@ -22,7 +22,6 @@ import unittest
 from pathlib import Path
 
 NEXT = Path(__file__).resolve().parents[2]
-REPO = NEXT.parent
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 
 

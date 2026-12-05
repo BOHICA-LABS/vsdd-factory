@@ -33,8 +33,9 @@ import tomllib
 import unittest
 from pathlib import Path
 
-NEXT = Path(__file__).resolve().parents[2]
-REPO = Path(__file__).resolve().parents[3]
+from tests.tree import ROOT, tree_path
+
+NEXT = ROOT
 METHODS = NEXT / "plugins" / "vsdd-factory" / "methods"
 OWED = Path(__file__).resolve().parent / "method_command_spelling_owed.json"
 BREAKS = Path(__file__).resolve().parent / "fix_method_command_spelling_breaks.json"
@@ -289,7 +290,7 @@ class TestTheBreaksTable(unittest.TestCase):
         rows = json.loads(BREAKS.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(rows), 5)
         for row in rows:
-            text = (REPO / row["file"]).read_text(encoding="utf-8")
+            text = tree_path(row["file"]).read_text(encoding="utf-8")
             self.assertEqual(text.count(row["old"]), 1, row["id"])
 
     def test_each_row_names_a_proof(self):

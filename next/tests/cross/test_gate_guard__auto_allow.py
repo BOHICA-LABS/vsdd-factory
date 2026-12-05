@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 
 from tests.hooks import runner_helpers as helpers
+from tests.tree import repository
 from vsdd.hooks.model import Ctx, RuleConfig
 from vsdd.hooks.registry import RULES
 
@@ -202,20 +203,19 @@ def test_workflow_named(ready, entries):
 
 
 def _porcelain():
-    """The porcelain listing of ``next/plugins`` with the sha256 of every
-    file it lists — ``--untracked-files=all``, so no directory collapses, and
-    a deleted file counts as absent. The listing alone misses a rewrite of a
-    file that is already modified and a new file in an already-untracked
-    directory (WR-auto-allow-C2-2)."""
+    """The porcelain listing of the shipped plugin's tree with the sha256 of
+    every file it lists — ``--untracked-files=all``, so no directory
+    collapses, and a deleted file counts as absent. The listing alone misses
+    a rewrite of a file that is already modified and a new file in an
+    already-untracked directory (WR-auto-allow-C2-2)."""
     import hashlib
     import subprocess
-    from pathlib import Path
 
-    repo = Path(__file__).resolve().parents[3]
+    top, prefix = repository()
     done = subprocess.run(
         ["git", "--no-optional-locks", "status", "--porcelain", "-z",
-         "--untracked-files=all", "next/plugins"],
-        cwd=repo, capture_output=True, text=True, timeout=120,
+         "--untracked-files=all", f"{prefix}plugins"],
+        cwd=top, capture_output=True, text=True, timeout=120,
     )
     assert done.returncode == 0, done.stderr
     hashes: dict[str, str] = {}
@@ -225,7 +225,7 @@ def _porcelain():
         # `XY path`, the rename's second half (`path`) carrying no status
         path = entry[3:] if len(entry) > 2 and entry[2] == " " else entry
         try:
-            hashes[path] = hashlib.sha256((repo / path).read_bytes()).hexdigest()
+            hashes[path] = hashlib.sha256((top / path).read_bytes()).hexdigest()
         except OSError:
             hashes[path] = ""  # deleted: absent, its sha is the empty string
     return done.stdout, hashes

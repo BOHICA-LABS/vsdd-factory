@@ -26,8 +26,8 @@ from tests.unit import test_index_wall_markers as batt
 from vsdd.hooks.model import _HookProject
 from vsdd.state.requests import request_read
 
-ROOT = Path(__file__).resolve().parents[3]
-NEXT = ROOT / "next"
+from tests.tree import ROOT, tree_path
+
 TABLE = Path(__file__).resolve().parent / "import_titles_breaks.json"
 
 #: A second epic in flight beside the battery's E-2: two stories, no marker
@@ -62,7 +62,7 @@ def test_the_import_titles_breaks_table_is_honest():
     assert isinstance(entries, list) and len(entries) >= 3
     wanted: dict[str, list[str]] = {}
     for entry in entries:
-        file = ROOT / entry["file"]
+        file = tree_path(entry["file"])
         assert file.exists(), (entry["id"], entry["file"])
         text = file.read_text(encoding="utf-8")
         assert text.count(entry["old"]) == 1, (
@@ -84,7 +84,7 @@ def _collected(test_ids: list[str], python: str, environment: dict) -> set[str]:
     out = subprocess.run(
         [python, "-B", "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider",
          *test_ids],
-        cwd=NEXT, capture_output=True, text=True, env=environment,
+        cwd=ROOT, capture_output=True, text=True, env=environment,
     )
     assert out.returncode == 0, out.stdout + out.stderr
     return {line for line in out.stdout.splitlines() if line.startswith("tests/")}

@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-WORKTREE = Path(__file__).resolve().parents[3]
-E2E = WORKTREE / "next" / "tests" / "e2e"
+from tests.tree import ROOT
+
+E2E = ROOT / "tests" / "e2e"
 
 FLAG = "--no-session-persistence"
 SWITCH = "CLAUDE_CODE_SKIP_PROMPT_HISTORY=1"

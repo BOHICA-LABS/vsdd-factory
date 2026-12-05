@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+from tests.tree import tree_path
 from vsdd.events import EventLog, _TS_RE, stamp
 from vsdd.hooks import launches, policy
 
@@ -96,9 +97,8 @@ def test_breaks_table_old_texts_stand_once():
     assert isinstance(table, list) and table
     identifiers = [entry["id"] for entry in table]
     assert len(identifiers) == len(set(identifiers)), "duplicate break ids"
-    repo = Path(__file__).resolve().parents[3]
     for entry in table:
-        text = (repo / entry["file"]).read_text(encoding="utf-8")
+        text = tree_path(entry["file"]).read_text(encoding="utf-8")
         count = text.count(entry["old"])
         assert count == 1, (
             f"{entry['id']}: the break's old text stands {count} times in {entry['file']}"

@@ -1,0 +1,129 @@
+# The old destructive-guard suite's test names, one per line: the copy the
+# harvest test reads. Source: plugins/vsdd-factory/tests/destructive-guard.bats
+# as it stands at commit 4570c93e (the unit fix-staging-paths' base,
+# 2026-12-04). The old plugin's own test folder is deleted by the cutover's
+# promotion (step X3); this copy stands in the tree and survives it.
+blocks git reset --hard
+blocks git reset --hard with no ref
+allows git reset --soft
+allows git stash
+blocks git clean -f
+blocks git clean -fd
+blocks git clean --force
+allows git clean -n (dry-run)
+allows git clean --dry-run
+blocks git checkout -- .
+allows git checkout -- specific file
+blocks git restore .
+blocks rm -rf .factory/
+blocks rm -rf .factory/specs/
+blocks rm -rf .factory/stories/
+blocks rm -rf src/
+blocks rm -rf tests/
+blocks rm -r .factory/specs/
+blocks rm -Rf .factory/
+blocks rm -fr .factory/
+allows rm -rf target/
+allows rm -rf node_modules/
+allows rm -rf dist/
+allows rm -rf .worktrees/STORY-001/
+blocks rm STATE.md
+blocks rm BC-INDEX.md
+blocks rm VP-INDEX.md
+blocks rm STORY-INDEX.md
+blocks rm prd.md
+allows rm of temp file
+allows rm of build artifact
+blocks git rm -r .factory/specs/
+blocks git rm .factory/STATE.md
+blocks git rm -r .factory/stories/
+allows cargo test
+allows git status
+allows git add
+allows git commit
+allows ls
+allows cat
+hook file exists and is executable
+hook passes syntax check
+registry wires destructive-command-guard
+hook provides fix suggestions in block messages
+allows empty command
+allows missing command field
+blocks rm -rf .factory inside subshell
+blocks rm -rf .factory in pipe chain
+blocks rm -rf .factory after cd
+blocks git reset --hard in multi-command
+blocks rm STATE.md with full path
+blocks rm -rf /
+blocks rm -rf /*
+blocks rm -rf ~
+blocks rm -rf ~/
+blocks rm -rf \$HOME
+blocks rm -rf *
+blocks rm -rf .*
+blocks rm -fr / (flag order variant)
+blocks rm -rf .factory (no trailing slash)
+blocks rm --recursive .factory
+blocks echo > STATE.md (clobber)
+allows echo >> STATE.md (append)
+blocks : > STATE.md (truncate idiom)
+blocks truncate -s 0 STATE.md
+blocks cp /dev/null STATE.md
+allows sed -i on STATE.md
+blocks find .factory -delete
+blocks find src -exec rm
+blocks git stash drop
+blocks git stash clear
+blocks git branch -D main
+blocks git branch -D master
+blocks git branch -D develop
+allows git branch -D feature/x
+blocks git filter-branch
+blocks git filter-repo
+blocks git reflog expire --expire=now
+blocks git gc --prune=now
+allows git gc
+blocks git worktree remove --force outside .worktrees
+allows git worktree remove (no force)
+blocks git commit --no-verify
+blocks git rebase --no-verify
+blocks git commit --no-gpg-sign
+blocks gh repo delete
+blocks gh release delete
+blocks gh pr close
+blocks gh issue delete
+allows gh pr create
+allows gh issue close
+blocks curl | bash
+blocks wget | sh
+allows curl to file
+blocks chmod -R on .factory
+blocks chown -R on src/
+allows chmod on single file
+guard_allows_shadow_delete: rm -rf .factory/.factory/ exits 0
+guard_blocks_real_factory_delete: rm -rf .factory/ exits 2
+guard_blocks_factory_specs_delete: rm -rf .factory/specs/ exits 2
+guard_allows_shadow_find_delete: find .factory/.factory -delete exits 0
+guard_blocks_real_factory_find_delete: find .factory -delete exits 2
+emit: block event written on rm -rf /
+emit: reason=git_reset_hard on git reset --hard
+emit: reason=sot_delete on rm STATE.md
+emit: reason=protected_path_delete on rm -rf .factory/
+emit: allowed commands produce NO event
+emit: hook still blocks when CLAUDE_PLUGIN_ROOT is unset
+emit: hook still blocks when emit-event path is broken
+emit: VSDD_TELEMETRY=off — hook still blocks, no event written
+C-1: rm -rf .factory/ .factory/.factory MUST exit 2 (real target present)
+C-2: rm -rf .factory/specs .factory/.factory MUST exit 2 (real subtree present)
+H-1a: find .factory -delete ; echo .factory/.factory MUST exit 2 (real find target)
+H-1b: find .factory/.factory -delete ; find .factory -delete MUST exit 2 (real find present)
+positive: rm -rf .factory/.factory/ alone exits 0 (shadow only)
+positive: find .factory/.factory -delete alone exits 0 (shadow only)
+C2-CRIT-1a: rm -rf .factory/.factory/../specs MUST exit 2 (..traversal to real specs)
+C2-CRIT-1b: rm -rf .factory/.factory/.. MUST exit 2 (..traversal to real .factory)
+C2-CRIT-1c: rm -rf .factory/.factory/../../ MUST exit 2 (double ..traversal)
+C2-CRIT-1d: find .factory/.factory/.. -delete MUST exit 2 (..traversal in find)
+C2-HIGH-2a: rm -rf .factory/.factory/.factory MUST exit 0 (nested shadow, no escape)
+regression: rm -rf .factory/.factory/ still exits 0 after pass-2 fix
+regression: rm -rf .factory/.factory/logs still exits 0 after pass-2 fix
+regression: find .factory/.factory -delete still exits 0 after pass-2 fix

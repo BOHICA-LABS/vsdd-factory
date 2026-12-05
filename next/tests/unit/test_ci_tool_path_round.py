@@ -65,6 +65,7 @@ from pathlib import Path
 import pytest
 
 from tests.tool_path import with_tools, with_uv
+from tests.tree import repository, tree_path
 
 TESTS = Path(__file__).resolve().parents[1]
 
@@ -162,9 +163,12 @@ def test_the_converted_arrangements_stay_converted():
     assert not strangers, "converted arrangements undone:\n" + "\n".join(strangers)
 
 
-def _table_strangers(repo: Path, table: Path) -> list[str]:
+def _table_strangers(repo: Path | None, table: Path) -> list[str]:
     """The strangers of the breaks-table walk over the repository root
-    ``repo``, whose rows are read from ``table``."""
+    ``repo``, whose rows are read from ``table``. With no root given, every
+    row's file is resolved by the tree's one resolver of a row -- the rows of
+    the round's own table name their file from the repository root, ``next/``
+    staged, bare promoted."""
     rows = json.loads(table.read_text(encoding="utf-8"))
     strangers = [] if rows else ["the table holds rows"]
     seen = set()
@@ -176,7 +180,7 @@ def _table_strangers(repo: Path, table: Path) -> list[str]:
             strangers.append(f'{row["id"]}: old and new are the same text')
         if not row["tests"] or not row["why"]:
             strangers.append(f'{row["id"]}: the row names no test or no why')
-        path = repo / row["file"]
+        path = tree_path(row["file"]) if repo is None else repo / row["file"]
         if row["file"] not in OWNED and not path.exists():
             continue  # a file its owner removed: the row passes
         text = path.read_text(encoding="utf-8")
@@ -200,7 +204,7 @@ def test_breaks_table_rows_stand_once_in_their_files():
     an owner's reshape of its own line leaves the row to run_breaks.py's
     CANNOT APPLY, not to a red guard (ci-tool-path-r2-C1-1)."""
     strangers = _table_strangers(
-        TESTS.parents[1], Path(__file__).parent / "ci_tool_path_breaks.json")
+        None, Path(__file__).parent / "ci_tool_path_breaks.json")
     assert not strangers, "the breaks table drifted:\n" + "\n".join(strangers)
 
 
@@ -348,7 +352,7 @@ def test_the_helper_adds_one_directory_with_one_link():
     real_uv = shutil.which("uv")
     if real_uv is None:
         pytest.skip("uv is not installed")
-    checkout = TESTS.parents[1]
+    checkout = repository()[0]
     tools_dir = with_tools(["git", "sh"])
     one_dir = None
     for base in ("/usr/bin:/bin", ""):
@@ -388,7 +392,7 @@ def test_the_session_folder_is_removed_at_exit(tmp_path):
     assert done.returncode == 0, done.stderr
     printed = [line for line in done.stdout.splitlines() if line.strip()]
     assert len(printed) == 2, done.stdout
-    checkout = TESTS.parents[1]
+    checkout = repository()[0]
     for line in printed:
         folder = Path(line)
         resolved = folder.resolve()

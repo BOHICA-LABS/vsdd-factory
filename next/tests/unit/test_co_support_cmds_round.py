@@ -24,6 +24,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.tree import tree_path
+
 from tests.hooks import runner_helpers as helpers
 from tests.unit import _doctor_support as sup
 from vsdd.doctor import shim
@@ -250,9 +252,8 @@ def test_breaks_table_holds_its_old_texts():
     that stands in it exactly once and differs from the break, and tests it
     names by id — so the round's measure (rewrite/tools/run_breaks.py) can
     apply, judge and revert each entry."""
-    root = Path(__file__).resolve().parents[3]
     for entry in json.loads(BREAKS.read_text(encoding="utf-8")):
-        source = (root / entry["file"]).read_text(encoding="utf-8")
+        source = tree_path(entry["file"]).read_text(encoding="utf-8")
         assert source.count(entry["old"]) == 1, f"{entry['id']}: old stands once"
         assert entry["old"] != entry["new"], entry["id"]
         assert entry["tests"], f"{entry['id']}: names tests"

@@ -26,9 +26,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tests.tree import ROOT as _TREE, tree_path
+
 HERE = Path(__file__).resolve().parent
 SUITE = HERE.parent
-REPO = HERE.parents[2]
 SUITE_EMAIL = "tests@example.invalid"
 
 
@@ -150,7 +151,7 @@ def test_a_run_carrying_a_persons_global_configuration_still_answers_the_suite_i
     child = subprocess.run(
         [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
          "tests/unit/test_ci_git_identity_1.py::test_session_answers_the_suite_identity"],
-        cwd=SUITE.parent, env=env, capture_output=True, text=True, timeout=600)
+        cwd=_TREE, env=env, capture_output=True, text=True, timeout=600)
     assert child.returncode == 0, child.stdout + child.stderr
 
 
@@ -158,6 +159,6 @@ def test_breaks_table_old_texts_stand_once():
     table = json.loads((HERE / "ci_git_identity_breaks.json").read_text(encoding="utf-8"))
     assert table, "the breaks table is not empty"
     for row in table:
-        text = (REPO / row["file"]).read_text(encoding="utf-8")
+        text = (tree_path(row["file"])).read_text(encoding="utf-8")
         count = text.count(row["old"])
         assert count == 1, f'{row["id"]}: {row["file"]} holds the old text {count} times'

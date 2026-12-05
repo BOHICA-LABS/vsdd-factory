@@ -24,6 +24,8 @@ import unittest
 from collections import namedtuple
 from pathlib import Path
 
+from tests.tree import tree_path
+
 NEXT = Path(__file__).resolve().parents[2]
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 BREAKS_TABLE = NEXT / "tests" / "unit" / "co_late_plugin_texts_breaks.json"
@@ -343,7 +345,7 @@ class TestBreaksTable(unittest.TestCase):
             with self.subTest(id=row["id"]):
                 for key in ("id", "file", "old", "new", "tests", "why"):
                     self.assertIn(key, row)
-                path = NEXT.parent / row["file"]
+                path = tree_path(row["file"])
                 text = path.read_text(encoding="utf-8")
                 self.assertEqual(text.count(row["old"]), 1, f"{row['id']}: old must stand once")
 

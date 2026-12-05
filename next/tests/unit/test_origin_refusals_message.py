@@ -7,15 +7,14 @@ from __future__ import annotations
 
 import re
 import tomllib
-from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
 from vsdd.hooks import origin as ORIGIN
 from vsdd.state import origin_refusal as RF
 
-WORKTREE = Path(__file__).resolve().parents[3]
-TABLE = WORKTREE / "rewrite" / "spec" / "tables" / "script-origin-codes.toml"
+TABLE = design_path("tables/script-origin-codes.toml")
 
 #: The states of the verdict, each with the keys of the shipped answer.
 STATES = ORIGIN.STATES + ("unjudged",)

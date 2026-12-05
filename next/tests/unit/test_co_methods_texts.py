@@ -12,17 +12,17 @@ from __future__ import annotations
 
 import json
 import unittest
-from pathlib import Path
 
-NEXT = Path(__file__).resolve().parents[2]
-PLUGIN = NEXT / "plugins" / "vsdd-factory"
+from tests.tree import ROOT, tree_path
+
+PLUGIN = ROOT / "plugins" / "vsdd-factory"
 
 CONVENTIONS = PLUGIN / "methods" / "conventions.md"
 TECHNICAL_WRITER = PLUGIN / "agents" / "technical-writer.md"
 FIX_FINDINGS = PLUGIN / "methods" / "fix-findings.md"
 TEST_FIXES = PLUGIN / "methods" / "test-fixes.md"
 STORY_JS = PLUGIN / "workflows" / "story.js"
-BREAKS_TABLE = NEXT / "tests" / "unit" / "co_methods_breaks.json"
+BREAKS_TABLE = ROOT / "tests" / "unit" / "co_methods_breaks.json"
 
 
 class TestConventionsInputsQualifier(unittest.TestCase):
@@ -174,7 +174,7 @@ class TestBreaksTable(unittest.TestCase):
         for entry in table:
             walked += 1
             with self.subTest(id=entry["id"]):
-                target = NEXT.parent / entry["file"]
+                target = tree_path(entry["file"])
                 self.assertEqual(
                     target.read_text(encoding="utf-8").count(entry["old"]),
                     1,

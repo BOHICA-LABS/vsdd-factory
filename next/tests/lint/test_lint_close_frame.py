@@ -16,6 +16,8 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from tests.design import design_path
+
 NEXT = Path(__file__).resolve().parents[2]
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 
@@ -302,7 +304,7 @@ class TestDesignHome(unittest.TestCase):
     design's page -- the checker demands what the page says, not a typed
     copy of it."""
 
-    PAGE = NEXT.parent / "rewrite" / "spec" / "topics" / "skill-file.md"
+    PAGE = design_path("topics/skill-file.md")
 
     def test_the_sentences_are_the_pages(self):
         # The readers answer with the page's quoted sentences, not with a
