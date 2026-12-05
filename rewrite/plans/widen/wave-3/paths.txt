@@ -3739,3 +3739,10 @@ co-final-product-2  hunk next/tests/unit/test_wf_maintain_rows.py
 # For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-packet-sections-join/r4-paths-owed-two-spec-pages.txt`, ONCE, before the real join.
 fix-packet-sections  hunk rewrite/spec/decisions-later-2.md
 fix-packet-sections  hunk rewrite/spec/topics/project-configuration.md
+
+# The round fix-packet-sections-r5 (2026-12-05; a light round on the unit as joined above fix-skill-approval-words, tests only): one entry, ORCH-525.
+# The landed readers of a row of the ingest's synthesize batch (the same seven lines in two landed test files) are
+# made to find the row's real close; nobody else holds either file (no worktree changes one and no unit has a line
+# for one: U/.orch/sweeps/holders_of.py at the writing). The unit's table of breaks is on its own line already.
+fix-packet-sections  hunk next/tests/unit/test_ingest_verify_place.py
+fix-packet-sections  hunk next/tests/unit/test_ingest_tasks_products.py
