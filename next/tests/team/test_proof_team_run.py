@@ -417,9 +417,17 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
     code, printed = _refuses(["--dir", str(held)], standin)
     assert code == 2 and "holds something" in printed, printed
 
-    inside = NEXT / f".refusal-probe-{os.getpid()}"
+    # a work tree of the test's own: the checkout itself need not be one (a
+    # hosted floor leg downloads an archive with no .git, and so does a
+    # release), and a refusal that did not hold must never make a run
+    # directory inside the tree
+    work_tree = tmp_path / "a-work-tree"
+    subprocess.run(["git", "init", "-q", str(work_tree)], check=True,
+                   capture_output=True, text=True)
+    inside = work_tree / "a-run"
     code, printed = _refuses(["--dir", str(inside)], standin)
     assert code == 2 and "git work tree" in printed, printed
+    assert not inside.exists(), "the refused run made its directory"
 
     no_version = tmp_path / "no-version.sh"
     no_version.write_text('#!/bin/sh\necho "nothing to see"\n')

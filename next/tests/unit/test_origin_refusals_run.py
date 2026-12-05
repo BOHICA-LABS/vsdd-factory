@@ -573,13 +573,28 @@ def test_selftest_step_results_case_blocks_as_expected(tmp_path):
     test_session_rules__gate_guard and test_hook_core__rules_order both
     stand on it)."""
     from tests.hooks.test_runner import base_env
+    from tests.tool_path import interpreter_env, with_uv
     from vsdd.cli import cmd_hooks
     from vsdd.hooks import registry
     from vsdd.hooks.caller import PLUGIN_ROOT
 
     entries = [entry for entry in registry.RULES if entry.id == "step-results"]
     assert entries, "the shipped registry lost the step-results rule"
+    # the launcher's children find uv and its interpreters on any machine: a
+    # hosted runner keeps uv on the PATH alone (setup-uv's own folder, which
+    # no of the launcher's fallback folders names) and the interpreters where
+    # only UV_PYTHON_INSTALL_DIR names them (tests/tool_path.py; the
+    # selftest's own test builds the same environment, see selftest_env in
+    # tests/hooks/test_hook_core_prompt.py)
     environment = dict(base_env(PLUGIN_ROOT))
+    environment["PATH"] = with_uv()
+    environment.update(interpreter_env())
+    # a home of the test's own: the launcher's fallback folders under the
+    # person's home (~/.local/bin, ~/.cargo/bin) then hold no uv on any
+    # machine, so the PATH above is what the case stands on here as it is on
+    # a hosted runner
+    environment["HOME"] = str(tmp_path / "home")
+    (tmp_path / "home").mkdir()
     environment["XDG_CACHE_HOME"] = str(tmp_path / ".cache")
     result, code = cmd_hooks.selftest(PLUGIN_ROOT, environment, rules=entries)
     statuses = [(case["rule"], case["code"], case["status"])

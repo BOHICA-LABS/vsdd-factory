@@ -1,0 +1,22 @@
+[
+  {
+    "id": "orch433-the-path-line-taken-out",
+    "file": "next/tests/unit/test_origin_refusals_run.py",
+    "old": "    environment[\"PATH\"] = with_uv()\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected"
+    ],
+    "why": "The PATH line taken out (ORCH-433): the test's environment is again one with no PATH, and with the test's own HOME the launcher's fallback folders hold no uv on this worker either, so the launcher answers `uv is not installed`, exits 2 with no block line, and the case reads launch_failed where blocked is asserted -- the hosted run's own words, now held here."
+  },
+  {
+    "id": "orch434-git-init-becomes-mkdir",
+    "file": "next/tests/team/test_proof_team_run.py",
+    "old": "    work_tree = tmp_path / \"a-work-tree\"\n    subprocess.run([\"git\", \"init\", \"-q\", str(work_tree)], check=True,\n                   capture_output=True, text=True)",
+    "new": "    work_tree = tmp_path / \"a-work-tree\"\n    work_tree.mkdir()",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_refusals"
+    ],
+    "why": "The `git init` call replaced by a plain mkdir (ORCH-434): the folder is no work tree, the driver's parent walk finds no .git, no refusal is raised and the run is made, so the assertion `code == 2 and \"git work tree\" in printed` fails and the added assertion finds the refused directory made -- the floor leg's shape, reproduced on this worker."
+  }
+]

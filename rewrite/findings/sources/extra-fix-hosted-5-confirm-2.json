@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-hosted-5-C2-1",
+    "origin": "fix-hosted-5, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/fix-hosted-5.json",
+    "problem": "Brought in by this pass's fix, the withdrawal of next/tests/lint/test_fix_hosted_5.py. The ORCH-433 outcome entry in rewrite/findings/outcomes/fix-hosted-5.json was not amended, so it no longer matches the tree. Its what_was_done still says 'The guard for the class is next/tests/lint/test_fix_hosted_5.py: an ast walker ... every landed caller passes it on the repaired tree, the real pre-repair function body ... is named a stranger by it, and its fixture file shows both the repaired and the bare form'. Its where still lists 'guard next/tests/lint/test_fix_hosted_5.py'. The file is gone both from the mark 3a331b68 and from the worktree (git diff 8bfb29a2 3a331b68 deletes it; tests/lint holds no fix_hosted file). rewrite/tools/findings.py keys outcomes by id (outcomes[entry['id']] = entry, lines 132-135). No later outcome file carries an entry for ORCH-433: fix-hosted-5-2.json carries fix-hosted-5-C1-1 only. So the ledger's ORCH-433 record will cite a guard that does not stand. The withdrawal, and the fact that the break row orch433-the-path-line-taken-out alone holds the repair, are reported only under fix-hosted-5-C1-1. The ORCH-433 repair itself holds: it was measured green in the ubuntu unit-4 shape under 3.11 and 3.15, and its break reads launch_failed both here and in that container.",
+    "proposed_resolution": "Records only. Correct the ORCH-433 entry in rewrite/findings/outcomes/fix-hosted-5.json, or add an ORCH-433 entry to a later outcome file of the round so that it supersedes the first. Drop the sentence that begins 'The guard for the class is next/tests/lint/test_fix_hosted_5.py', and drop 'guard next/tests/lint/test_fix_hosted_5.py' from where. In their place say that the guard was withdrawn under the round's ruling (a rule of about forty lines, or no guard; see fix-hosted-5-C1-1) and that break row orch433-the-path-line-taken-out of next/tests/unit/fix_hosted_5_breaks.json holds the repair. Check: no outcome entry for ORCH-433 that applies last names a file absent from the tree.",
+    "packages": ["CI"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hosted-5-C2-2",
+    "origin": "fix-hosted-5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_hosted_5_breaks.json",
+    "problem": "Met while measuring the break rows that the fixer's outcome cites, and not caused by this pass. The why of row orch434-git-init-becomes-mkdir says that with the mkdir break 'the assertion `code == 2 and \"git work tree\" in printed` fails and the added assertion finds the refused directory made'. Under that break pytest stops at the first assertion (tests/team/test_proof_team_run.py, test_n_refusals, the line `assert code == 2 and \"git work tree\" in printed, printed`). The added `assert not inside.exists()` is therefore never reached, and no row of the table holds it. Measured in a scratch clone of the mark 3a331b68. (a) The mkdir break gives '1 failed in 7.47s' on the first assertion, with the driver's run report printed. (b) A product-side break in tests/e2e/team_run.py, placed before `problem = _refuse_directory(directory)`, makes the directory before the refusal: `if not directory.exists():\\n            directory.mkdir(parents=True)\\n`. Under it the added assertion fails alone: 'AssertionError: the refused run made its directory', 1 failed in 0.41s. So the assertion guards, but the table neither holds it nor describes it correctly.",
+    "proposed_resolution": "Tests only, in next/tests/unit/fix_hosted_5_breaks.json. Change the why of row orch434-git-init-becomes-mkdir to say only that the first assertion fails. Add a row orch434-the-run-made-before-its-refusal with file next/tests/e2e/team_run.py, old \"        problem = _refuse_directory(directory)\\n\", new \"        if not directory.exists():\\n            directory.mkdir(parents=True)\\n        problem = _refuse_directory(directory)\\n\", and tests [\"tests/team/test_proof_team_run.py::test_n_refusals\"]. Its why: the refused run made its directory, and `assert not inside.exists()` fails. Measured held in a scratch clone (1 failed in 0.41s).",
+    "packages": ["CI"],
+    "on_slice_path": false
+  }
+]
