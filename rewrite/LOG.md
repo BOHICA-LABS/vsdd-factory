@@ -6421,3 +6421,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:49 on 2026-12-05: the scout found the next blocker of the greenfield feature cycle: a story whose deliverable is README.md cannot be implemented (the docs class is not the implementer's); a fork reads the design and the ways to repair. Written at 01:49.
 
 - 01:58 on 2026-12-05: flags-duties-b stacked as the eleventh level (suite green but for one test that passed alone: ORCH-486's known leak, read). Written at 01:58.
+
+- 02:03 on 2026-12-05: fix-plan-delta-base-r2 taken from its journal (ORCH-497 fixed); the unit sealed, folded and joined above flags-duties-b; its suite runs. Written at 02:03.
