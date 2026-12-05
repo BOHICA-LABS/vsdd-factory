@@ -6403,3 +6403,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:03 on 2026-12-05: fix-plan-delta-base taken and sealed not closed; ORCH-497 and ORCH-498 numbered; its second round launched (tests only). Written at 01:03.
 
 - 01:13 on 2026-12-05: the director's ask on parallel work answered: 22 runs, a scout and two checks at work; two lanes that waited for nothing (a spec round, the free leftovers) are being written by forks. Written at 01:13.
+
+- 01:19 on 2026-12-05: the early hosted-shape check of the present top: twelve lines green, the hooks leg red by a test that pins a git option table to the installed git (git 2.56.1 shows --trailer): ORCH-499; a fork writes the round fix-hosted-8; the landing waits for it too. Written at 01:19.
