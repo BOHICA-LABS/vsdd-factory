@@ -6335,3 +6335,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:17 on 2026-12-04: fix-demo-story stacked as the second level (suite 11,137 passed, none failed); rules-bash's join started above it by itself. Written at 22:17.
 
 - 22:19 on 2026-12-04: co-final-product taken and sealed, ORCH-477 and ORCH-478 numbered; rules-bash joined above fix-demo-story, its suite runs; waiters hold the queue of joins; hub-gates' path lines added. Written at 22:19.
+
+- 22:25 on 2026-12-04: widen-proof-green-r2 ended; a fork takes its report and reads what the probe copies out of the claude home. Written at 22:25.
