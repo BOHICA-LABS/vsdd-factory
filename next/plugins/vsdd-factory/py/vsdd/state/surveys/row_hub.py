@@ -268,6 +268,7 @@ def hub_answer(ctx) -> None:
     ``config.frame`` gains ``repo``, and at the hub level ``repos``. A
     single project's answer stands."""
     from ... import hub as vh
+    from ..gitrun import GitError
     from .steps import config_of
 
     site = getattr(ctx, "site", None)
@@ -282,18 +283,54 @@ def hub_answer(ctx) -> None:
         ctx.output["project_dir"] = str(site.git)
         ctx.output["head"] = _target_head(site)
     else:
-        from .. import hub as sh
-
         ctx.output["project_dir"] = str(ctx.root)
         repos = vh.names(config)
         frame.setdefault("repos", list(repos))
         try:
-            sites = [sh.site(ctx.root, "")]
-            for name in repos:
-                sites.append(sh.site(ctx.root, name))
-            ctx.output["head"] = sh.head(sites)
-        except (vh.HubError, OSError) as exc:
-            ctx.errors.append(str(exc))  # a member's fault is the answer's note
+            ctx.output["head"] = hub_head(ctx.root, config)
+        except (vh.HubError, GitError, OSError) as exc:
+            # P1's string cannot be read: the answer carries no head at all —
+            # never the hub repository's own that survey_answer set before
+            # this row ran (whose notes copy was taken from ctx.errors then
+            # too, so the member's fault goes into the answer's notes here
+            # as well; the 17:07 ruling of fix-hub-head).
+            ctx.output["head"] = ""
+            ctx.output["config"].setdefault("notes", []).append(str(exc))
+            ctx.errors.append(str(exc))  # the close's hold line reads it too
+
+
+def hub_head(root, config) -> str:
+    """The one hub head (RESOLUTIONS-hub.md P1): the SHA-1 hex of the sorted
+    ``<name> <head>`` lines of every ``[[repo]]`` entry, the head commit of
+    its integration branch read as ``git rev-parse <branch>`` in the
+    member's directory. The hub's own repository is not in the set and a
+    checkout's ``HEAD`` is not read — a member checked out on another branch
+    still measures at its integration head — so the string moves when a
+    member's head moves and only then; it is the string the gates at a hub
+    record, the one :func:`vsdd.state.surveys.verify._target` holds the
+    ``verify`` close's verdict to. A hub with no member answers the SHA-1 of
+    the empty text. ``HubError`` (a member not cloned, no checkout) and
+    ``OSError`` leave it from the member's site; a git fault leaves it a
+    :class:`GitError` whose message names the member — the survey's note and
+    the close's hold line read it. Hub-run's ``SH.hub_heads`` with
+    ``SH.head_of`` answer these bytes for the same hub."""
+    import hashlib
+
+    from ... import hub as vh
+    from .. import gitrun
+    from .. import hub as sh
+
+    lines = []
+    for name in vh.names(config):
+        one = sh.site(root, name)
+        try:
+            commit = gitrun.git(one.git, "rev-parse", one.branch).strip()
+        except gitrun.GitError as exc:
+            raise gitrun.GitError(
+                f"member {name}: {exc}", exc.returncode, exc.stderr
+            ) from exc
+        lines.append(f"{name} {commit}")
+    return hashlib.sha1("\n".join(sorted(lines)).encode("utf-8")).hexdigest()
 
 
 def hub_wave_subject(ctx) -> None:

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-hub-head-C1-1",
+  "origin": "fix-hub-head, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_hub_state_frames.py",
+  "problem": "Caused by this round's fix. The re-pinned head assertion of test_f_paths (lines 138-142) is a single-quoted f-string whose replacement field spans three lines and nests a call. That syntax arrived in Python 3.12 (PEP 701). The project's floor is 3.11 (next/pyproject.toml requires-python >=3.11), and the hosted `unit` job runs pytest under 3.11 on ubuntu-latest and macos-latest (.github/workflows/next.yml, matrix python ['3.11', '3.15']). Measured with the uv-managed 3.11.17 interpreter: compile() of the file fails with 'SyntaxError: unterminated string literal (detected at line 139)'; the base's file compiles. Effect on the 3.11 legs: in part unit-3 (tests/unit/test_[g-i]*.py) a collection error stops the whole leg before any test runs (pytest's default); in part unit-2, test_fix_hub_head.py imports _wave_closed_for_verify from that module inside _wave_closed, so its five tests that call it fail; in part hooks, tests/cross/test_hub_state__wf_wave.py imports _member_story from it. Under 3.14 everything is green. Ruff (no 3.11 target) and check.py's python_compiles_on_the_floor (which parses the plugin package only) do not see it. The round also changed lines of that file outside the head assertion (module-level `import hashlib` and `import subprocess`), although point (6) of the ruling says nothing else in that file changes. The account reports that change.",
+  "proposed_resolution": "In test_f_paths, write the hand computation without a multi-line f-string. Use a loop over (('api', 'repos/api'), ('web', 'repos/web é')) that runs subprocess.run(['git', '-C', str(hub / rel), 'rev-parse', 'main'], check=True, capture_output=True, text=True).stdout.strip() into a variable and then appends f'{name} {head}'. Put `import hashlib` and `import subprocess` inside test_f_paths, and restore the module's import block byte for byte as at the base, so the file differs from 43b849ba only inside test_f_paths: the removed local SH import and the head assertion. Check: compile every Python file this round wrote or changed (test_fix_hub_head.py too) with the uv-managed 3.11 interpreter, or with ast.parse(source, feature_version=(3, 11)), and give the line in the return.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-hub-head-C1-2",
+  "origin": "fix-hub-head, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_hub_head.py",
+  "problem": "No test fails for one part of P1's string: the lines are sorted before hashing (ruling (1): 'the lines <name> <head>, sorted, joined by one newline'; hub-run's SH.head_of sorts too). The fixture lists api before web, so file order already is sorted order. Measured break in a scratch clone of refs/widen/fix-hub-head/last: in row_hub.py::hub_head, `\"\\n\".join(sorted(lines))` changed to `\"\\n\".join(lines)`; tests/unit/test_fix_hub_head.py plus tests/unit/test_hub_state_frames.py: 25 passed (NOT HELD). On a hub whose [[repo]] entries are not in name order (make_hub(tmp, members=(('web', 'repos/web é'), ('api', 'repos/api'))), measured file order ('web', 'api')), the unsorted string (ee7297ce...) differs from the sorted one (7d92f0f6...). So that break would move the survey's head and the close's commit off the gates' string while every test stays green. The code sorts today; only the guard is missing.",
+  "proposed_resolution": "Add a test to test_fix_hub_head.py on make_hub(tmp_path, members=(('web', 'repos/web é'), ('api', 'repos/api'))). It asserts that the hub-level `survey multi --json` head equals the SHA-1 of the sorted lines computed by hand from git rev-parse main, and that it differs from the hash of the lines in file order, so the case measures the sort. Add the row fh-unsorted to fix_hub_head_breaks.json, naming that test: old `    return hashlib.sha1(\"\\n\".join(sorted(lines)).encode(\"utf-8\")).hexdigest()`, new the same line without sorted().",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-head-C1-3",
+  "origin": "fix-hub-head, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/survey_build_breaks.json",
+  "problem": "Not this unit's, and not caused by it. The landed row wr-11-first-release cannot apply: its `old` text (`    ctx.texts[\"first_release\"] = not baseline_of(ctx.root)\\n\\n\\ndef scope(ctx) -> str:`) stands 0 times in state/surveys/verify.py, on this unit's tree and on its base 43b849ba alike. Measured with git show 43b849ba:... | grep -c. Commit 01cd5ef20 (ORCH-198, fix-feature-baseline) rewrote that line as `not _cycle_baseline(ctx.root, ctx.cycle)`, and it now stands twice (survey_request and _facts). The row measures nothing: WR-survey-build-11 part 3, a first_release read from a key no cycle record carries, has no break that runs. The main checkout's run_breaks.py over survey_build_breaks.json with this round's --only list printed cannot_apply 1, held 8.",
+  "proposed_resolution": "survey-build's table, survey_build_breaks.json, row wr-11-first-release: point `old` at the current unique text in survey_request, `    ctx.texts[\"first_release\"] = not _cycle_baseline(ctx.root, ctx.cycle)\\n\\n\\ndef _cycle_baseline(root, cycle: str) -> str:`. Keep `new` as `bool(record.get(\"first_release\", False))` with the same tail, and the test tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate. Then play the row and see it held. If the ORCH-198 rows of fix_feature_baseline_breaks.json already guard the line, delete the row instead, saying so in the outcome.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

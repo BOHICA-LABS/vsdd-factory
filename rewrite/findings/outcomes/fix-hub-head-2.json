@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-207",
+  "outcome": "fixed",
+  "what_was_done": "The still-open part (3) of the round's ruling, the survey's fault path. In row_hub.py::hub_answer's except branch: (a) ctx.output[\"head\"] is cleared to \"\" — when hub_head cannot read P1's string the answer carries no head, never the hub repository's own that survey_answer set before this row ran; (b) str(exc) is appended to ctx.output[\"config\"][\"notes\"] (survey_answer copied ctx.errors into the notes before this row ran, so the ctx.errors append alone is lost) and the ctx.errors line is kept. The close's side already holds: _target's fault is a ctx.hold line naming the member and close_rule stands down (two empty strings do not close; breaks fh-close-fault-empty-commit, fh-fault-anonymous). In test_fix_hub_head.py::test_a_member_without_its_integration_branch_holds_the_close the two vacuous assertions (head != api's main, head != web's HEAD) are replaced by data[\"head\"] == \"\" and any(\"member web\" in n for n in data[\"config\"][\"notes\"]). Two rows added to fix_hub_head_breaks.json, fh-fault-head-kept (drops (a)) and fh-fault-note-lost (drops (b)), each failing that test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_answer's except branch); next/tests/unit/test_fix_hub_head.py::test_a_member_without_its_integration_branch_holds_the_close; next/tests/unit/fix_hub_head_breaks.json rows fh-fault-head-kept, fh-fault-note-lost"
+ },
+ {
+  "id": "fix-hub-head-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The 3.12+-only nested multi-line f-string in test_hub_state_frames.py::test_f_paths is rewritten as a plain 3.11 loop: for (name, rel) in ((\"api\", \"repos/api\"), (\"web\", \"repos/web é\")) it runs subprocess.run([\"git\", \"-C\", str(hub / rel), \"rev-parse\", \"main\"], check=True, capture_output=True, text=True).stdout.strip() and appends f\"{name} {head}\" to member_lines, then sorts. The module import block is restored byte for byte as at 43b849ba (the round's module-level import hashlib and import subprocess are gone) and both imports stand inside test_f_paths; the file now differs from the base only inside test_f_paths (checked with git diff). Every Python file the round wrote or changed parses with ast.parse(src, feature_version=(3, 11)): row_hub.py, verify.py, test_hub_state_frames.py, test_fix_hub_head.py.",
+  "where": "next/tests/unit/test_hub_state_frames.py::test_f_paths (imports and the hand computation)"
+ },
+ {
+  "id": "fix-hub-head-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The sorted join of P1's string now has its guard. New test in test_fix_hub_head.py, test_the_members_lines_are_sorted_before_they_are_hashed, on make_hub(tmp_path, members=((\"web\", \"repos/web é\"), (\"api\", \"repos/api\"))) — the configuration lists web first: it asserts the hub-level `survey multi --json` head equals the SHA-1 of the sorted lines computed by hand from `git rev-parse main` in both members, and that this differs from the hash of the lines in the configuration's order. New row fh-unsorted in fix_hub_head_breaks.json: old `return hashlib.sha1(\"\\n\".join(sorted(lines)).encode(\"utf-8\")).hexdigest()`, new the same line without sorted(); the row fails the test.",
+  "where": "next/tests/unit/test_fix_hub_head.py::test_the_members_lines_are_sorted_before_they_are_hashed; next/tests/unit/fix_hub_head_breaks.json row fh-unsorted"
+ }
+]

@@ -120,7 +120,6 @@ def test_f_paths(tmp_path):
     `repo`, `repos` at the hub level."""
     hub = make_hub(tmp_path)
     key = write_caller(hub, session_id=SESSION)
-    from vsdd.state import hub as SH
     from vsdd.state.locks import lock_entries
 
     # spike, --repo optional: the root and SH.head, the member's name in
@@ -130,8 +129,27 @@ def test_f_paths(tmp_path):
     data = _data(out)
     assert code == 0, data
     assert data["project_dir"] == str(hub)
-    assert data["head"] == SH.head([SH.site(hub, ""), SH.site(hub, "api"),
-                                    SH.site(hub, "web")])
+    # re-pinned by fix-hub-head (ORCH-207; the old text pinned the hub's own
+    # site into the set: `SH.head([SH.site(hub, ""), SH.site(hub, "api"),
+    # SH.site(hub, "web")])`): P1's string over the members alone, computed
+    # by hand — every `[[repo]]` entry's integration branch head. The hand
+    # computation is a plain loop with the imports local to this test: the
+    # module block stays byte for byte the base's (fix-hub-head-C1-1; the
+    # floor is 3.11 and a nested multi-line f-string is 3.12+ syntax).
+    import hashlib
+    import subprocess
+
+    member_lines = []
+    for name, rel in (("api", "repos/api"), ("web", "repos/web é")):
+        head = subprocess.run(
+            ["git", "-C", str(hub / rel), "rev-parse", "main"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        member_lines.append(f"{name} {head}")
+    member_lines.sort()
+    assert data["head"] == hashlib.sha1(
+        "\n".join(member_lines).encode("utf-8")
+    ).hexdigest()
     frame = data["config"]["frame"]
     assert frame["repo"] == "api" and frame["repos"] == ["api", "web"], frame
 

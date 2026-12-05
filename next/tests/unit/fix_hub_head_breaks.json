@@ -1,0 +1,104 @@
+[
+ {
+  "id": "fh-own-repo-in-set",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    for name in vh.names(config):",
+  "new": "    for name in (\"\", *vh.names(config)):",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_hub_level_surveys_answer_the_members_string",
+   "tests/unit/test_fix_hub_head.py::test_a_commit_in_the_hubs_own_repository_moves_nothing"
+  ],
+  "why": "ORCH-207 (b): the hub's own repository put back into the set — the head moves on a commit in the hub's own repository and is no longer the members' string."
+ },
+ {
+  "id": "fh-checkout-head-not-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "            commit = gitrun.git(one.git, \"rev-parse\", one.branch).strip()",
+  "new": "            commit = gitrun.git(one.git, \"rev-parse\", \"HEAD\").strip()",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_a_member_on_another_branch_measures_at_its_integration_head"
+  ],
+  "why": "ORCH-207 (d): the checkout's HEAD read where the integration branch's head belongs — a member on another branch moves the string."
+ },
+ {
+  "id": "fh-close-root-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if vh.is_hub(config):\n        from .. import hub as sh\n\n        return sh.site(root, \"\", config=config).branch, hub_head(root, config)\n    return worktrees.target_head(root, config)",
+  "new": "    if False:\n        pass\n    return worktrees.target_head(root, config)",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_the_verify_close_counts_at_the_hub_head",
+   "tests/unit/test_fix_hub_head.py::test_a_member_commit_older_than_the_close_does_not_count"
+  ],
+  "why": "ORCH-208: the `_target` hub branch taken out — the close counts at the hub repository's own integration head again, which does not move when a member moves."
+ },
+ {
+  "id": "fh-digest-root-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return {\n        \"summary\": f\"the cycle is verified at {str(ctx.texts.get('commit', ''))[:12]}\",\n        \"review\": review,\n        \"digest\": str(ctx.texts.get(\"commit\", \"\")),",
+  "new": "    _root_head = _target(ctx.root, \"\")[1]\n    return {\n        \"summary\": f\"the cycle is verified at {str(ctx.texts.get('commit', ''))[:12]}\",\n        \"review\": review,\n        \"digest\": str(_root_head),",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_the_verify_close_counts_at_the_hub_head"
+  ],
+  "why": "ORCH-208: the digest written from the root's own integration head instead of the commit the verdict was counted at."
+ },
+ {
+  "id": "fh-close-fault-empty-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    try:\n        branch, commit = _target(ctx.root, ctx.cycle)\n    except (HubError, GitError, OSError) as exc:\n        # an unreadable hub head is never an empty commit: two empty strings\n        # must not close — the hold names the member and the close stands down\n        line = f\"the target commit cannot be read: {exc}\"\n        ctx.hold.append(line)\n        if line not in ctx.errors:\n            ctx.errors.append(line)\n        return False",
+  "new": "    try:\n        branch, commit = _target(ctx.root, ctx.cycle)\n    except (HubError, GitError, OSError):\n        branch, commit = \"\", \"\"",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_an_unreadable_member_holds_the_close"
+  ],
+  "why": "ORCH-208, the fault at the close turned into an empty commit: with an empty-headed verdict two empty strings compare equal and the close happens on a hub whose head cannot be read."
+ },
+ {
+  "id": "fh-second-computing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "            ctx.output[\"head\"] = hub_head(ctx.root, config)",
+  "new": "            from .. import hub as _sh\n            ctx.output[\"head\"] = _sh.head([_sh.site(ctx.root, _n) for _n in vh.names(config)])",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_a_member_on_another_branch_measures_at_its_integration_head"
+  ],
+  "why": "ORCH-207, `hub_answer` given a computing of its own beside the one function: it reads each checkout's HEAD, so the survey's `head` leaves `_target`'s commit when a member sits on another branch."
+ },
+ {
+  "id": "fh-fault-anonymous",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "        except gitrun.GitError as exc:\n            raise gitrun.GitError(\n                f\"member {name}: {exc}\", exc.returncode, exc.stderr\n            ) from exc",
+  "new": "        except gitrun.GitError:\n            raise",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_a_member_without_its_integration_branch_holds_the_close"
+  ],
+  "why": "ORCH-208 (g), the fault unnamed: a git fault raised on without the member's name, so the close's hold line no longer names the member."
+ },
+ {
+  "id": "fh-fault-head-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "            ctx.output[\"head\"] = \"\"\n            ctx.output[\"config\"].setdefault(\"notes\", []).append(str(exc))\n            ctx.errors.append(str(exc))  # the close's hold line reads it too",
+  "new": "            ctx.output[\"config\"].setdefault(\"notes\", []).append(str(exc))\n            ctx.errors.append(str(exc))  # the close's hold line reads it too",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_a_member_without_its_integration_branch_holds_the_close"
+  ],
+  "why": "ORCH-207 (3)(a) dropped: with the clearing line gone the answer keeps the head the base answer row set — the hub repository's own — so a hub whose members' string cannot be read answers a head of a part of nothing again."
+ },
+ {
+  "id": "fh-fault-note-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "            ctx.output[\"head\"] = \"\"\n            ctx.output[\"config\"].setdefault(\"notes\", []).append(str(exc))\n            ctx.errors.append(str(exc))  # the close's hold line reads it too",
+  "new": "            ctx.output[\"head\"] = \"\"\n            ctx.errors.append(str(exc))  # the close's hold line reads it too",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_a_member_without_its_integration_branch_holds_the_close"
+  ],
+  "why": "ORCH-207 (3)(b) dropped: the fault is appended to ctx.errors alone, whose notes copy survey_answer took before this row ran — the member's fault reaches no field of the answer and stays silent."
+ },
+ {
+  "id": "fh-unsorted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    return hashlib.sha1(\"\\n\".join(sorted(lines)).encode(\"utf-8\")).hexdigest()",
+  "new": "    return hashlib.sha1(\"\\n\".join(lines).encode(\"utf-8\")).hexdigest()",
+  "tests": [
+   "tests/unit/test_fix_hub_head.py::test_the_members_lines_are_sorted_before_they_are_hashed"
+  ],
+  "why": "fix-hub-head-C1-2: the lines hashed in the configuration's order, not sorted — the hub head leaves P1's string (and hub-run's head_of) whenever the [[repo]] table lists a member that is not first in sort order."
+ }
+]

@@ -23,6 +23,12 @@ every member's, joined under the run ([[topic:state-api]]). At a member, the mai
 member's integration worktree at the member's integration head when it is absent, before its frame row
 reads it (wave-4 ORDER.md 9.2; [[topic:worktrees]]). `project_dir` and `head` are the member's
 directory and its target head for story, wave and maintain; every other frame, `--repo` or not, answers
-the root and `SH.head` (D7). `survey multi` is the hub's own
+the root and `SH.head` (D7) — at a hub the one hub head: the SHA-1 of the sorted `<name> <head>` lines
+of every member, the head of its integration branch read as `git rev-parse <branch>` in the member's
+directory, the hub's own repository not in the set and a checkout's `HEAD` not read, so the string moves
+when a member's head moves and only then; a hub with no member answers the SHA-1 of the empty text. That
+one string is what the gates at a hub record. The `verify` close at a hub holds its verdict to that
+string as the commit it is counted at, and writes it as the digest of the release decision it opens.
+`survey multi` is the hub's own
 frame: its precondition is `layout_hub`, its answer's `config.frame` holds `{repos: [{name, state,
 stories, delivered, part}], order, due}`, and its checkpoint closes no unit.

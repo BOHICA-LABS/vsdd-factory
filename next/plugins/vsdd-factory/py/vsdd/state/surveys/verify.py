@@ -87,9 +87,17 @@ def _gate_required(route: str) -> tuple:
 
 def _target(root, cycle: str) -> tuple:
     """The target branch and its head — a hotfix cycle's branch at the
-    release tag, the integration head otherwise (3.5)."""
+    release tag, the integration head otherwise (3.5). At a hub the commit
+    is the hub head over the members' integration branches
+    (RESOLUTIONS-hub.md P1), the branch named unchanged: the one string the
+    hub-level survey answers and the gates at a hub record, so the verdict
+    is counted at the tree that is released (ORCH-207, ORCH-208). A member's
+    fault leaves as ``HubError``, ``GitError`` or ``OSError`` — the close's
+    rule words it, a hold line that names the member."""
     from .. import worktrees
+    from ... import hub as vh
     from ...config import load
+    from .row_hub import hub_head
 
     config = load(root / ".factory" / "factory.toml")
     from ..cycles import cycle_read
@@ -97,6 +105,10 @@ def _target(root, cycle: str) -> tuple:
     record = cycle_read(root, cycle) or {}
     if record.get("kind", "") == "hotfix":
         return worktrees.target_of(root, config, record)
+    if vh.is_hub(config):
+        from .. import hub as sh
+
+        return sh.site(root, "", config=config).branch, hub_head(root, config)
     return worktrees.target_head(root, config)
 
 
@@ -194,12 +206,23 @@ def close_rule(ctx) -> bool:
     holding on standing on every route closed nothing while the gate
     stayed away). Failing facts are lines in ``ctx.hold`` (RS P15)."""
     from .. import verdicts
+    from ..gitrun import GitError
+    from ...hub import HubError
     from . import held
 
     if held(ctx):
         return False
     _facts(ctx)
-    branch, commit = _target(ctx.root, ctx.cycle)
+    try:
+        branch, commit = _target(ctx.root, ctx.cycle)
+    except (HubError, GitError, OSError) as exc:
+        # an unreadable hub head is never an empty commit: two empty strings
+        # must not close — the hold names the member and the close stands down
+        line = f"the target commit cannot be read: {exc}"
+        ctx.hold.append(line)
+        if line not in ctx.errors:
+            ctx.errors.append(line)
+        return False
     ctx.texts["ref"] = f"refs/heads/{branch}"
     ctx.texts["commit"] = commit
     route = ctx.texts.get("route", "standard")
