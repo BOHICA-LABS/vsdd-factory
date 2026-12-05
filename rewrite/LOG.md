@@ -6451,3 +6451,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:50 on 2026-12-05: the fresh greenfield rehearsal ended NO in its first phase after fourteen minutes (the brief's decision did not open; the survey names ingest): a fork reads it. Written at 02:50.
 
 - 02:52 on 2026-12-05: fix-tmp-permits' second pass has made its mark with the architect's permit (ORCH-493); the worker is oversubscribed, no further CPU-heavy lane. Written at 02:52.
+
+- 02:54 on 2026-12-05: docs-user-2 stacked as the fourteenth level (suite green, none flaky). Written at 02:54.
