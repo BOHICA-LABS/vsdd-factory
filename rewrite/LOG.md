@@ -6591,3 +6591,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:56 the hosted run on check/4 ended: the three hooks legs red by ORCH-499, ORCH-524 and ORCH-544 alone, as the local check showed; every other leg green Written at 06:56.
 
 - 06:57 fix-red-gate-skip clean, taken from its journal, sealed; its join waits behind fix-feature-dead-end's suite Written at 06:57.
+
+- 06:58 widen-proof-green-r4 ended after two passes; a fork takes it and plays the judge on the night's legs Written at 06:58.
