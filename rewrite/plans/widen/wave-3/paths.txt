@@ -3367,3 +3367,68 @@ fix-plan-delta-base  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
 fix-plan-delta-base  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
 fix-plan-delta-base  hunk rewrite/spec/commands/gate-spec.md
 fix-plan-delta-base  hunk rewrite/spec/commands/gate-plan.md
+
+# The round fix-git-write-rows (2026-12-04; cut from a stack top that holds rules-bash): ORCH-424, the part the methods carry:
+# the auto-allow rule's git table reads the git writes rm, mv and restore beside add and commit (operands inside
+# the caller's story worktree, the family granted, merge-guard judging); case rows, the closed list, the page;
+# the git sentence of the committing methods follows (a file is removed or renamed with git rm or mv), with its
+# constant, the tie's three rows and two break rows; a tie test to the family table and a table of breaks.
+fix-git-write-rows  own  rewrite/findings/outcomes/fix-git-write-rows*.json
+fix-git-write-rows  own  next/tests/hooks/test_fix_git_write_rows.py
+fix-git-write-rows  own  next/tests/hooks/fix_git_write_rows_breaks.json
+fix-git-write-rows  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+fix-git-write-rows  hunk next/tests/hooks/cases/auto-allow.toml
+fix-git-write-rows  hunk next/tests/hooks/test_auto_allow_rows.py
+fix-git-write-rows  hunk rewrite/spec/rules/auto-allow.md
+fix-git-write-rows  hunk next/tests/lint/test_method_command_spelling.py
+fix-git-write-rows  hunk next/tests/hooks/test_method_command_spelling_permits.py
+fix-git-write-rows  hunk next/tests/lint/fix_method_command_spelling_breaks.json
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/clone-fidelity.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/data-migration.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/e2e-tests.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/equivalence-tests.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/failing-tests.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/fuzzing.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/mutation.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/performance.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/port-translation.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/proofs.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/regression-test.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/repo-setup.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/sdk-generation.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/security-scan.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/service-clone.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/tdd.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/ui-implementation.md
+fix-git-write-rows  hunk next/plugins/vsdd-factory/methods/ui-tests.md
+
+# The round fix-vsdd-dir-wall (2026-12-04; cut from a stack top that holds rules-bash): ORCH-426: in a project whose source
+# class is the catch-all `**`, the read walls let the plugin's own tool call pass for a caller that denies a
+# product class (judged by what the call reveals and by its redirects); every plain read stays refused; one
+# clause of the gate-guard page; ORCH-440: the refusal of a word of another program's call there ends with
+# the way on (the source folders named in [paths].source) and stays a refusal; tests through the real hook
+# runner and a table of breaks of its own.
+fix-vsdd-dir-wall  own  rewrite/findings/outcomes/fix-vsdd-dir-wall*.json
+fix-vsdd-dir-wall  own  next/tests/hooks/test_fix_vsdd_dir_wall.py
+fix-vsdd-dir-wall  own  next/tests/hooks/fix_vsdd_dir_wall_breaks.json
+fix-vsdd-dir-wall  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-vsdd-dir-wall  hunk rewrite/spec/rules/gate-guard.md
+fix-vsdd-dir-wall  hunk rewrite/spec/rules/read-walls.md
+
+# The round fix-tmp-permits (2026-12-04; cut from a stack top that holds rules-bash and fix-builder-sentence): ORCH-468:
+# the auto-allow rule's row edit approves a builder's Edit or Write of a scratch file under the temporary
+# directory (the region tmp as write-scopes reads it, in no project, the row granting git-commit) and a row
+# of its own approves the Read of it; case rows with the placeholder {tmp}, one sentence of a page, cells 4
+# and 5 of fix-builder-sentence's hook test re-pinned; two tests-only minors of that file ride it
+# (fix-builder-sentence-C2-1, fix-builder-sentence-C2-2); a test file through the real hook runner and a table of breaks.
+fix-tmp-permits  own  rewrite/findings/outcomes/fix-tmp-permits*.json
+fix-tmp-permits  own  next/tests/hooks/test_fix_tmp_permits.py
+fix-tmp-permits  own  next/tests/hooks/fix_tmp_permits_breaks.json
+fix-tmp-permits  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+fix-tmp-permits  hunk next/tests/hooks/cases/auto-allow.toml
+fix-tmp-permits  hunk next/tests/hooks/test_auto_allow_rows.py
+fix-tmp-permits  hunk rewrite/spec/rules/auto-allow.md
+fix-tmp-permits  hunk next/tests/hooks/test_builder_sentence_permits.py
+fix-tmp-permits  hunk next/tests/lint/fix_builder_sentence_breaks.json
