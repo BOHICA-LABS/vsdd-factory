@@ -6579,3 +6579,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:40 THE PROOF'S OWN GREENFIELD LEG ENDED NO at the first story: a review finding for a README went to devops, whom the walls refuse docs; the second leg of that shape; a fork cuts the repair; the owner told that E3 will very likely not be passed by noon (row 50) Written at 06:40.
 
 - 06:41 widen-hub-gates-r2 ended (the chain's first unit); a fork takes it and makes the chain behind it ready; the ingest leg's descope resume ended at the wave's own blocked decision; a fork reads it Written at 06:41.
+
+- 06:43 fix-git-write-rows-r2 ended after two passes; a fork takes it Written at 06:43.
