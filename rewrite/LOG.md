@@ -6283,3 +6283,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:22 on 2026-12-04: fix-hub-head ended after two passes; a fork seals it and sweeps the tree for files the floor Python cannot compile. Written at 20:22.
 
 - 20:30 on 2026-12-04: the record made whole for a compaction; fix-first-manifest and fix-hosted-6 stacked (24 levels); ORCH-474 numbered and its round launched. Written at 20:30.
+
+- 20:38 on 2026-12-04: after the compaction both forks returned: fix-demo-story and fix-hub-head taken and sealed, trial joins clean, the 3.11 sweep of the top clean; my real joins run as one chain, each above a green level. Written at 20:38.

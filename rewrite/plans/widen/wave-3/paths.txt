@@ -3326,3 +3326,11 @@ fix-entry-empty-spec  hunk rewrite/spec/topics/governed-delivery.md
 fix-entry-empty-spec  hunk next/plugins/vsdd-factory/methods/repo-setup.md
 fix-entry-empty-spec  hunk next/tests/unit/test_fix_first_manifest.py
 fix-entry-empty-spec  hunk next/tests/unit/fix_first_manifest_breaks.json
+
+# fix-demo-story, two test files outside its lines that its second pass changed on the first confirmer's word (the report of
+# 2026-12-04, U/.orch/fix-demo-story-join/README-report.txt): fix-demo-story-C1-1: the dropped-report leg of
+# tests/unit/test_gate_demo.py::test_recording_checked is replaced (the gate writes report.md itself: ORCH-422);
+# fix-demo-story-C1-8: one line in tests/cross/test_gate_plan__gate_wave.py::test_wave_scenarios_are_the_active_ones (the
+# project gains a run command: ORCH-427). For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-demo-story-paths-report.txt`, ONCE.
+fix-demo-story  hunk next/tests/unit/test_gate_demo.py
+fix-demo-story  hunk next/tests/cross/test_gate_plan__gate_wave.py
