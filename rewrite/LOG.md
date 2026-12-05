@@ -6253,3 +6253,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 19:22 on 2026-12-04: the third greenfield rehearsal started on the fourth tree (the greenfield minimum and the brief's tools sentence are on it); ORCH-469 numbered and ruled. Written at 19:22.
 
 - 19:22 on 2026-12-04: the generator for ORCH-468 ready and tried dry; three rounds wait for rules-bash on the stack. Written at 19:22.
+
+- 19:24 on 2026-12-04: fix-hosted-5 ended after two passes; a fork takes its report and plays the two hosted legs on the joined tree. Written at 19:24.
