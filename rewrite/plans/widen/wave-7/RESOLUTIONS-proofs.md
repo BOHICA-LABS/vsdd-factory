@@ -95,7 +95,14 @@ driver or a failed O-DRIVER, each check file holds the same three checks after `
   counted entry of its `checks` is ok. `checks` or `origin` absent: not measurable.
 - `hooks_healthy` and `caps`: the two entries of `PB.GENERAL_CHECKS` of those names, taken from that
   public tuple by `name`, their `fn` run on the evidence. They hold over a chain of sessions: no event
-  line of a bad type anywhere; `vsdd validate` and every cap.
+  line of a bad type anywhere; `vsdd validate` and every cap. ONE SPARING, ruled on 2026-12-05
+  (ORCH-508), made in `green_checks.py`: where the probe's `hooks_healthy` fails with exactly its
+  sentence for `n` lines of `rule.timeout`, and every one of those lines carries `cause` `load` (the
+  product's own mark of a deadline the machine caused, ORCH-168), and they number at most two in a
+  leg, the check answers ok and names each (rule, hook event, milliseconds), and the report's figure
+  `hooks` lists them; every other answer of the probe stands word for word, its not-measurable
+  answers too. `brown_checks.py` follows by a rider of proof-brown; until then the cross test holds
+  the three checks equal on worlds that carry no such line.
 
 The other five entries of that tuple judge one story session (its last attempt against the story
 script; twelve agent starts) and stay the story tier's, which passed on the same commit (`O7` 1.1). A
