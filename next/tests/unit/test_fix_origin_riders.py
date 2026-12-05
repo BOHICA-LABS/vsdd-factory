@@ -306,15 +306,14 @@ def test_every_verdict_fixture_teardown_lifts_the_facade():
     materialized the flat name on the package, where it outlives the test
     and stands for a later test of another file in the same process; the
     teardown drops it -- ``state_pkg.__dict__.pop("verdict", None)``, or
-    ``vars(...)`` of the same module. The rows of breaks that take the pop
-    out of a copy fail here."""
+    ``vars(...)`` of the same module. Every module under ``tests/`` is
+    scanned, the shared helper modules among them, not only the test
+    modules (fix-origin-riders-C2-2): a helper no test registers as a
+    plugin would bring the leak in without a failure here. The rows of
+    breaks that take the pop out of a copy fail here."""
     tests_root = Path(__file__).resolve().parents[1]
     broken = []
     for path in sorted(tests_root.rglob("*.py")):
-        name = path.name
-        if not (name.startswith("test_") or name.endswith("_test.py")
-                or name == "conftest.py"):
-            continue
         tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
         state_aliases, verdicts_aliases = _module_aliases(tree)
         for node in tree.body:

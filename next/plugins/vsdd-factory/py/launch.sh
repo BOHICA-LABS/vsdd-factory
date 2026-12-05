@@ -89,7 +89,7 @@ find_uv() {                                 # sets uv, or leaves it empty
 }
 
 clean_env() {
-  unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP
+  unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP UV_CONFIG_FILE
   PYTHONSAFEPATH=1
   PYTHONUTF8=1
   PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/vsdd-factory/pycache"

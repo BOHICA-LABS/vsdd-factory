@@ -902,7 +902,7 @@ def test_baseline_reference_none_when_the_base_wrote_no_report(tmp_path):
 
     # the base has no tests/test_broken.py to deliver: the command writes no
     # report there, while the head's run does
-    test_cmd = "if [ -f tests/test_broken.py ]; then python tools/junit_runner.py; fi"
+    test_cmd = f"if [ -f tests/test_broken.py ]; then {sys.executable} tools/junit_runner.py; fi"
     ns = delivered(tmp_path, failing=FAILING_TEST, test_cmd=test_cmd)
     record = cycle_read(ns.root, ns.cycle)
     record["baseline"] = "ingest"
@@ -950,7 +950,7 @@ def test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call(tm
     from vsdd.gates import baseline as BL
     from vsdd.state.cycles import cycle_read, cycle_write
 
-    test_cmd = "if [ -f tests/test_broken.py ]; then python tools/junit_runner.py; fi"
+    test_cmd = f"if [ -f tests/test_broken.py ]; then {sys.executable} tools/junit_runner.py; fi"
     ns = wave_project.make(tmp_path, [STORY, "S-9.02"])
     wave_project.deliver(ns, STORY, {"tally/blade.py": GOOD_SOURCE,
                                      "tests/test_broken.py": FAILING_TEST})

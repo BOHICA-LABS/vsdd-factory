@@ -74,9 +74,6 @@ _MODULE = object()
 #: brought level by its holder, and the row fails the day the file is
 #: level -- the holder's report-taker hears it from the riders.
 OWED = {
-    "tests/cross/test_team_sync__origin_refusals.py": "fix-origin-riders",
-    "tests/lint/test_origin_refusals_lock.py": "fix-origin-riders",
-    "tests/unit/test_origin_refusals_run.py": "fix-origin-riders",
     "tests/unit/test_state_decisions.py": "fix-packet-sections",
 }
 

@@ -12,8 +12,6 @@ from pathlib import Path
 
 import pytest
 
-WORKTREE = Path(__file__).resolve().parents[3]
-
 
 def _team_sync_row():
     """The team_sync row of the surveys package, or the skip."""

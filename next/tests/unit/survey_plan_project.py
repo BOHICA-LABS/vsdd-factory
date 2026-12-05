@@ -217,6 +217,7 @@ def plan_review_ok(monkeypatch):
     These tests exercise the close mechanics without review records: the
     plan, spec and feature review verdict stands in converged. A test that
     needs the real verdict re-patches it."""
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts
 
     real = verdicts.verdict
@@ -236,3 +237,8 @@ def plan_review_ok(monkeypatch):
     verdicts.verdict = fake
     yield
     verdicts.verdict = real
+    # ORCH-263 (WB-origin-refusals-r4-1): a read of ``vsdd.state.verdict``
+    # while the fake stood materialized the facade's flat name on the
+    # package, where it outlives the test; drop it, so a later test of
+    # another file resolves the real function again.
+    state_pkg.__dict__.pop("verdict", None)

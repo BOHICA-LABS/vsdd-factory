@@ -1,0 +1,79 @@
+[
+ {
+  "id": "B-co6-survey-helper-lifts-flat-name",
+  "file": "next/tests/unit/survey_plan_project.py",
+  "old": "    verdicts.verdict = real\n    # ORCH-263 (WB-origin-refusals-r4-1): a read of ``vsdd.state.verdict``\n    # while the fake stood materialized the facade's flat name on the\n    # package, where it outlives the test; drop it, so a later test of\n    # another file resolves the real function again.\n    state_pkg.__dict__.pop(\"verdict\", None)",
+  "new": "    verdicts.verdict = real",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade"
+  ],
+  "runner": "pytest",
+  "why": "fix-origin-riders-C2-2: the shared helper's autouse fixture puts the real verdict back but lifts no facade flat name, and the widened structural test that scans every module under tests/ fails on it."
+ },
+ {
+  "id": "B-co6-lock-plugin-py-level-again",
+  "file": "next/tests/lint/test_origin_refusals_lock.py",
+  "old": "PLUGIN_PY = ROOT / \"plugins\" / \"vsdd-factory\" / \"py\"",
+  "new": "PLUGIN_PY = ROOT.parent / \"next\" / \"plugins\" / \"vsdd-factory\" / \"py\"",
+  "tests": [
+   "tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"
+  ],
+  "runner": "pytest",
+  "why": "WB-release-tools-4: the lock test's plugin path climbs above the tree's root and joins a constant next again; the walk finds the file offending with no OWED row left to hold it, and the level lint fails."
+ },
+ {
+  "id": "B-co6-approval-docstrings-narrow-tail",
+  "file": "next/tests/lint/test_fix_skill_approval_words.py",
+  "old": "not allow the call -- and says the session runs the line without asking for\nthe approval the platform asks for (the model the drive and decide skills\nalready use); the brief's",
+  "new": "not allow the call -- and says the session runs the line without asking\nfirst (the model the drive and decide skills already use); the brief's",
+  "tests": [
+   "tests/unit/test_co_final_product_6_round.py::test_approval_words_docstrings_carry_the_narrowed_tail"
+  ],
+  "runner": "pytest",
+  "why": "fix-skill-approval-words-C2-1: the module docstring describes the broad tail C1-1 removed again, and the round's docstring test, which reads the narrowed tail and refuses the broad one, fails."
+ },
+ {
+  "id": "B-co6-launch-unsets-uv-config-file",
+  "file": "next/plugins/vsdd-factory/py/launch.sh",
+  "old": "  unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP UV_CONFIG_FILE",
+  "new": "  unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP",
+  "tests": [
+   "tests/unit/test_co_final_product_6_round.py::test_launcher_cli_version_survives_a_hostile_uv_config_file"
+  ],
+  "runner": "pytest",
+  "why": "fix-vsdd-dir-wall-r2-C1-4: the unset gone, uv reads the non-TOML file UV_CONFIG_FILE names in spite of --no-config, the cli entry fails with the missing-Python message, and the round's launcher test fails."
+ },
+ {
+  "id": "B-co6-gate-wave-interpreter-command",
+  "file": "next/tests/unit/test_gate_wave_job.py",
+  "old": "    # report there, while the head's run does\n    test_cmd = f\"if [ -f tests/test_broken.py ]; then {sys.executable} tools/junit_runner.py; fi\"",
+  "new": "    # report there, while the head's run does\n    test_cmd = \"if [ -f tests/test_broken.py ]; then python tools/junit_runner.py; fi\"",
+  "tests": [
+   "tests/unit/test_co_final_product_6_round.py::test_baseline_tests_start_the_runner_from_this_interpreter"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-461: the first baseline command names a bare python again, which the job layer's command_env cannot answer for on a machine with python3 and no python, and the round's interpreter test fails."
+ },
+ {
+  "id": "B-co6-hook-entry-unsets-uv-config-file",
+  "file": "next/plugins/vsdd-factory/py/launch.sh",
+  "old": "  unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP UV_CONFIG_FILE",
+  "new": "  unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP",
+  "tests": [
+   "tests/unit/test_co_final_product_6_round.py::test_launcher_hook_entry_answers_alike_with_the_variable"
+  ],
+  "runner": "pytest",
+  "why": "co-final-product-6-C1-1: the unset gone, the leg that carries UV_CONFIG_FILE lets uv read the non-TOML file in spite of --no-config, so the hook entry no longer answers that payload as the leg without the variable answers, and the round's hook test fails."
+ },
+ {
+  "id": "B-co6-command-env-applies-commands-env",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+  "old": "    if config is not None:\n        table = config.get(\"commands\").get(\"env\") or {}\n        env.update({str(k): str(v) for k, v in table.items()})",
+  "new": "    if config is not None:\n        pass  # the break: [commands.env] reaches no configured command",
+  "tests": [
+   "tests/unit/test_co_final_product_6_round.py::test_configured_command_takes_uv_config_file_from_commands_env"
+  ],
+  "runner": "pytest",
+  "why": "co-final-product-6-C1-2: the [commands.env] update of command_env gone, a configured command sees none of the table -- UV_CONFIG_FILE among it, which the launcher has already unset from the caller's environment -- and the round's command test fails."
+ }
+]

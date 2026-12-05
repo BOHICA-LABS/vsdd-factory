@@ -45,6 +45,11 @@ Expanded row for `--no-config --offline --no-python-downloads`: the hook must be
 project and must never touch the network. A stdlib-only script has nothing to download, and an
 interpreter download inside a hook call would be slow and would fail in a sandbox. If no Python 3.11
 or newer is installed, uv exits 2 and the launcher prints the fix (`uv python install 3.12`). The
+launcher also unsets `UV_CONFIG_FILE`: `--no-config` is its intent, and uv would otherwise still read
+the file the variable names and fail on a file that is not TOML. The unset reaches the project's
+configured commands: they do not inherit `UV_PYTHON`, `PYTHONPATH`, `PYTHONHOME`, `PYTHONSTARTUP` or
+`UV_CONFIG_FILE`, which the launcher unsets before the tool runs ([[config:commands]]; a project whose
+command needs one of them sets it under `[commands.env]`). The
 three flags cost nothing (measured: 35 to 37 ms with or without them).
 
 Illustrative skeleton of the `hook` entry (the real file is about 70 lines):
@@ -78,7 +83,7 @@ uv=$(command -v uv 2>/dev/null) || for d in "$HOME/.local/bin" "$HOME/.cargo/bin
 done
 [ -n "$uv" ] || fail uv_missing "uv is not installed, so the factory gates cannot run. In your own terminal run: brew install uv (or: curl -LsSf https://astral.sh/uv/install.sh | sh), then restart Claude Code."
 
-unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP
+unset UV_PYTHON PYTHONPATH PYTHONHOME PYTHONSTARTUP UV_CONFIG_FILE
 export PYTHONSAFEPATH=1 PYTHONUTF8=1 VSDD_FACTORY_ROOT="$FACTORY_ROOT"
 export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/vsdd-factory/pycache"
 

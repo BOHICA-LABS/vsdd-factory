@@ -13,14 +13,14 @@ import tomllib
 from pathlib import Path
 
 from tests.hooks import rule_projects
+from tests.tree import ROOT
 from tests.unit import story_ready
 from tests.unit.caller_markers import verdict, write
 from tests.unit.story_ready import run_vsdd
 
 import pytest
 
-WORKTREE = Path(__file__).resolve().parents[3]
-PLUGIN_PY = WORKTREE / "next" / "plugins" / "vsdd-factory" / "py"
+PLUGIN_PY = ROOT / "plugins" / "vsdd-factory" / "py"
 WALLS = PLUGIN_PY / "vsdd" / "policy" / "walls.toml"
 
 STORY = "S-9.01"

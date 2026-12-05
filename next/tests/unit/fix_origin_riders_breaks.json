@@ -264,5 +264,16 @@
   ],
   "runner": "pytest",
   "why": "fix-origin-riders-r2-C1-1: the prefix the after-the-loop walk allows is changed to p05_workflow, the liveness tiers that hold the refusals fail the walk, and the test names them in its assertion message."
+ },
+ {
+  "id": "B-fr-reads-only-plants-refusal",
+  "file": "next/tests/unit/test_origin_report_cli.py",
+  "old": "    ORP.refuse(root, SESSION, code=\"unjudged\", command=\"vsdd\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_reads_only"
+  ],
+  "runner": "pytest",
+  "why": "fix-origin-riders-r2-C2-1: the refusal test_reads_only asserts on is not planted, its report answers refused = 0, and the test's new assertions on the status report's origin section fail."
  }
 ]

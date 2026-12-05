@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-6-C1-1",
+  "origin": "co-final-product-6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_6_round.py",
+  "problem": "Caused by this round's fix of fix-vsdd-dir-wall-r2-C1-4 (its new test); off the path of ordinary use. test_launcher_hook_entry_answers_alike_with_the_variable runs `sh py/launch.sh hook gate` with an environment copied from the caller's (_environment: os.environ.copy() plus HOME, PYTHONDONTWRITEBYTECODE and the extra) and relies on the launcher finding the project from its working directory. The launcher's find-root.sh starts at CLAUDE_PROJECT_DIR when it is set, so a caller environment that holds CLAUDE_PROJECT_DIR (or VSDD_FACTORY_HOOKS=off, or VSDD_EVENTS_DIR) turns the test red for a reason that is not the fix. Measured on the worktree: `env CLAUDE_PROJECT_DIR=<a scratch folder that is no factory project> uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/unit/test_co_final_product_6_round.py::test_launcher_hook_entry_answers_alike_with_the_variable` -> 1 failed, `assert 0 == 2` (the launcher took the scratch folder as the start, found no project and exited 0 inert); with the variable unset it passes. The tree's own launcher runner tests/hooks/_helpers.py sets CLAUDE_PROJECT_DIR to the project and pops VSDD_FACTORY_HOOKS and VSDD_EVENTS_DIR.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_6_round.py, give the launcher a controlled environment as tests/hooks/_helpers.py does: in test_launcher_hook_entry_answers_alike_with_the_variable (or in _environment with the project passed in) set environment[\"CLAUDE_PROJECT_DIR\"] = str(project) and pop VSDD_FACTORY_HOOKS and VSDD_EVENTS_DIR before the extra is applied. No assertion changes. Proof: the command above with CLAUDE_PROJECT_DIR set to a scratch folder passes, and the existing row B-co6-launch-unsets-uv-config-file plus a row naming this test with the unset removed are both held.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-6-C1-2",
+  "origin": "co-final-product-6, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/launch.sh",
+  "problem": "Made wider by this round's fix of fix-vsdd-dir-wall-r2-C1-4; off the path of ordinary use. clean_env unsets UV_CONFIG_FILE in the launcher's own shell, so the variable is gone not only for the launcher's `uv run --no-config` but for the vsdd process uv starts and for everything that process starts: gates/jobs.py::command_env copies os.environ (\"the person's [environment], scrubbed\" of the tool's variables), so a project's configured command (for example a test command `uv run pytest`) no longer sees a UV_CONFIG_FILE the person set (an index URL, native-tls), and nothing says so. Measured with a copy of the shipped launch.sh and find-root.sh beside a stand-in cli.py that prints os.environ.get('UV_CONFIG_FILE'), UV_CONFIG_FILE naming an empty (valid) TOML file: the base form of clean_env -> 'child sees UV_CONFIG_FILE = <the file>'; the fixed form -> 'child sees UV_CONFIG_FILE = None'. The same is already true of UV_PYTHON, PYTHONPATH, PYTHONHOME and PYTHONSTARTUP; no spec page says that configured commands do not inherit them, and [commands.env] is the remedy that exists.",
+  "proposed_resolution": "Ship it as a stated limit: in rewrite/spec/topics/hook-launcher.md (beside the quoted unset line) and in rewrite/spec/config/commands.md, one sentence each: configured commands do not inherit UV_PYTHON, PYTHONPATH, PYTHONHOME, PYTHONSTARTUP or UV_CONFIG_FILE, which the launcher unsets; a project that needs one sets it under [commands.env]. Test in tests/unit/test_jobs.py (or the launcher's tests): a project with [commands.env] UV_CONFIG_FILE = '<file>' whose configured command prints the variable, run through bin/vsdd with the variable also in the caller's environment, prints the [commands.env] value; break: command_env's update from [commands.env] removed, the test fails. If the owner prefers to keep the person's value for children instead, the alternative is to unset it only for uv's own read (the launcher saves it in a launcher-private name that command_env restores before its scrub), with the same test.",
+  "packages": ["B2"],
+  "on_slice_path": false
+ }
+]

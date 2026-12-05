@@ -12,8 +12,9 @@ from pathlib import Path
 
 import pytest
 
-WORKTREE = Path(__file__).resolve().parents[3]
-PLUGIN_PY = WORKTREE / "next" / "plugins" / "vsdd-factory" / "py"
+from tests.tree import ROOT
+
+PLUGIN_PY = ROOT / "plugins" / "vsdd-factory" / "py"
 
 _REQUIRED_VALUES = {"story": "S-9.01", "run": "r-1", "wait": "0", "subject": "S-9.01"}
 

@@ -1,7 +1,8 @@
 """ORCH-507 (fix-skill-approval-words-1): the approval clause of the brief,
 review and defer skills says who asks -- the platform, when the scope does
-not allow the call -- and says the session runs the line without asking
-first (the model the drive and decide skills already use); the brief's
+not allow the call -- and says the session runs the line without asking for
+the approval the platform asks for (the model the drive and decide skills
+already use); the brief's
 step 8 makes the person's word that the draft is ready the word for the
 product-owner pass and for the checkpoint, both run with no further
 question to the person.
@@ -43,7 +44,8 @@ def _clauses(body: str) -> list[str]:
 def test_approval_clause_says_who_asks():
     """Each of the three clauses is the pinned sentence, word for word: it
     conditions the asking on the scope, names the platform as the one that
-    asks, and tells the session to run the line without asking first."""
+    asks, and tells the session to run the line without asking for that
+    approval itself."""
     for name in ("brief", "review", "defer"):
         _front, body = S.skill(name)
         clauses = _clauses(body)

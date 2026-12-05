@@ -105,7 +105,7 @@ does = "Read by the guard command in hooks.json: the guard walks up from it (or 
 who = "Set by Claude Code."
 
 # Hygiene set or unset by the launcher for every hook call (hooks.md 2.2):
-#   unset UV_PYTHON, PYTHONPATH, PYTHONHOME, PYTHONSTARTUP
+#   unset UV_PYTHON, PYTHONPATH, PYTHONHOME, PYTHONSTARTUP, UV_CONFIG_FILE
 #   export PYTHONSAFEPATH=1, PYTHONUTF8=1, VSDD_FACTORY_ROOT, and
 #   PYTHONPYCACHEPREFIX=<cache>/vsdd-factory/pycache (bytecode cached outside the installed plugin)
 #   export VSDD_FACTORY_HOOK_STARTED_MS (the hook entry only: the launch's start, ORCH-161)

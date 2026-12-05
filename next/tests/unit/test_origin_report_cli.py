@@ -470,10 +470,13 @@ def test_reads_only(tmp_path, monkeypatch):
         }
 
     before = mtimes()
-    _run(root, "-C", root, "status", "--json", key=write(root, session_id=SESSION,
-                                                         origin=None),
-         environ={"VSDD_EVENTS_DIR": str(events)})
+    code, data, err, _text = _run(root, "-C", root, "status", "--json",
+                                  key=write(root, session_id=SESSION, origin=None),
+                                  environ={"VSDD_EVENTS_DIR": str(events)})
     assert mtimes() == before, "vsdd status wrote or touched a file"
+    assert code == 0, err
+    assert data["origin"]["refused"] == 1, data["origin"]
+    assert data["origin"]["codes"][0]["code"] == "unjudged", data["origin"]
     from tests.unit import _doctor_support as sup
 
     sup.doctor(root, "doctor", "--json", home=sup.make_home(tmp_path),
