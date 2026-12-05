@@ -765,3 +765,7 @@ hub-deliver  hunk next/tests/cross/test_gate_release__hub_gates.py
 # WB-hub-deliver-5 leaves it out): the hotfix opening at a hub answers the base's M5 and queues the request, a named hunk of the
 # route's hotfix branch. team-records (stacked) changed the file by a hunk line of its own.
 hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+
+# team-handoff, its fifth round widen-team-handoff-r5 (the join above hub-run: the lint example that names a command the unit registers).
+# For `python3 -B U/.orch/add_paths.py 5 U/.orch/team-handoff-join/paths-r5-owed.txt`, once; then rename it paths-r5-added.txt.
+team-handoff  hunk next/tests/lint/test_lint_xref.py
