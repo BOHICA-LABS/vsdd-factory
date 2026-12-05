@@ -6395,3 +6395,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:59 on 2026-12-05: the light round widen-hand-commits-1-r4 launched (ORCH-496). Written at 00:59.
 
 - 01:01 on 2026-12-05: the generators of fix-baseline-exit (ORCH-481) and fix-plan-owner (ORCH-482) written ahead of their base; my rulings for both as notes heads. Written at 01:01.
+
+- 01:01 on 2026-12-05: widen-proof-brown-r3 taken by a fork: closed, sealed; trial join clean (1,479 passed); the judge on the real bare leg reads FAIL by the stop. Written at 01:01.
+
+- 01:02 on 2026-12-05: widen-team-handoff-r2 launched (a stopped replay, four files, nine entries). Written at 01:02.

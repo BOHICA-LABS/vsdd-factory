@@ -89,7 +89,10 @@ def main(argv=None) -> int
 `judge` builds one object on every path, in `_report`: `{proof, run, commit, tier, ok, failed, not_shown,
 checks}`; `checks` is `[Result._asdict()]`, `failed` the names of the counted checks not `ok`, `not_shown` the
 sentences of what the run does not show (no demo evidence, no holdout evaluation: ORCH-457; as built by the
-round widen-proof-brown-r2), printed by `main` as `not shown: <sentence>` lines beside the verdict.
+round widen-proof-brown-r2; since the round widen-proof-brown-r3 read from the run's project by `_not_shown`,
+proof-green's function word for word: `[]` when the configuration holds a `[commands] run`, one sentence when the
+configuration does not read, whatever the way it fails, and never a raise; a seam test holds the two judges'
+lists equal), printed by `main` as `not shown: <sentence>` lines beside the verdict.
 
 | Path | `ok`, exit of `main` | Keys |
 |---|---|---|
