@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-545",
+  "outcome": "fixed",
+  "what_was_done": "LAYER (2), PART (a), made and confirmed at both confirmations (PART (b) IS NOT TAKEN BY THE ORCHESTRATING SESSION'S RULING: D10 stands, a blocked fix step is a stop; layer (1), the methods' words, landed with fix-finding-outside-scope). In workflows/story.js the review task of a kind with no red gate reads `Name the owner of each finding: <the implement agent>; for a finding whose fix is a file that agent may not write (<words>), the agent that writes it, and the scope \"integration\"`, the words built from the agent's write grants (a mirror of four walls.toml rows in the script, held against the shipped tables by a node test and a Python test): facade `documentation; a test`, docs `a test`, harness `documentation`, the chore at repo-setup and toolchain `documentation; a change of a test that already exists`, the chore at ci `documentation; a test`. The fixer's stop and every reader of it stand byte for byte; no wall, grant, schema, method file or generated block changed; the one landed assertion that pinned the old sentence follows it; one sentence of rewrite/spec/workflows/story.md (the page 13,563 bytes). MEASURED AGAINST THE BASE BY THE REPORT-TAKER on the base cce0536a and on the final mark 45544a6d, and again on the unit laid above the stack's top c669c294 (U/.check/fix-story-owner-sentence-report/ (measure-story-base.out, measure-story-final.out, wave-base.out, wave-final.out)): for nine rows (feature, fix, port, facade, docs, harness, the chore at repo-setup, toolchain and ci) the road of a finding in three shapes is the same on both trees (scope integration and another agent: deferred, no fix step; scope unit: the fix step of the kind's builder), a blocked fixer ends the run blocked on both (D10), and every prompt of a clean run is equal but for the owner sentence; the three kinds with a red gate keep `as your method directs`. A DEPARTURE FROM THE RULING'S ONE LINE, ACCEPTED BY THE REPORT-TAKER FOR THE ORCHESTRATING SESSION TO OVERTURN: the second pass added the 21-line mirror beside the line (fix-story-owner-sentence-C2-3). Breaks 8 of 8 held through the main checkout's tool before the seal. Read on the sealed commit 42b8a4d8ecf3e058de0cac7e9a288bcdb824ea71.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (the review loop: IMPL_GRANTS, outsideWords, the task's sentence); next/tests/workflows/story_owner_sentence.test.mjs; next/tests/unit/test_fix_story_owner_sentence.py; next/tests/unit/fix_story_owner_sentence_breaks.json; next/tests/workflows/story.test.mjs; rewrite/spec/workflows/story.md"
+ },
+ {
+  "id": "ORCH-563",
+  "outcome": "fixed",
+  "what_was_done": "ITS SCRIPT PART, made and confirmed: workflows/wave.js gives the gate's reviewers, in the context they share, `Deferred findings, each with the owner and the title it came with: <list as JSON>` (the same findings and order as the items, never a walled one, at most twenty, absent when nothing is deferred); the items block and the adversary's task line stand byte for byte (team-delivery appends to that line). MEASURED BY THE REPORT-TAKER on the base and on the final mark (U/.check/fix-story-owner-sentence-report/ (measure-story-base.out, measure-story-final.out, wave-base.out, wave-final.out)): every prompt of a wave run with no deferred finding is equal; with one, the adversary's task gains the sentence and nothing else moves; a holdout finding and one under .factory/holdout never reach the list; of twenty-two, twenty. One sentence of rewrite/spec/workflows/wave.md (7,862 bytes). ITS METHOD PART (the Inputs line and step 3 of methods/review-wave.md, which still say the reviewer is given the key alone) stays a rider of the method riders' round (U/.orch/team-delivery-join/rider-w-green-1-wave-review-task-key-owner-title.txt). Read on the sealed commit 42b8a4d8ecf3e058de0cac7e9a288bcdb824ea71.",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js (the gate's review: deferredWhole, the shared context); next/tests/workflows/story_owner_sentence.test.mjs; next/tests/unit/test_fix_story_owner_sentence.py; rewrite/spec/workflows/wave.md"
+ },
+ {
+  "id": "fix-story-owner-sentence-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major, caused by the first pass (the ruling's own words gave every kind with no red gate `documentation; a test`, which told a harness story's reviewer that the verifier may not write a test and a scaffold chore's that devops may not create one): fixed in the second pass and confirmed: the parenthesis is keyed on the implement agent's write grants; the harness road is a twin (a test finding owned by the verifier with scope unit reaches fix-verifier-l1-p1; a documentation finding is deferred); two break rows hold it. Read on the sealed commit 42b8a4d8ecf3e058de0cac7e9a288bcdb824ea71.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js; next/tests/workflows/story_owner_sentence.test.mjs; next/tests/unit/test_fix_story_owner_sentence.py; next/tests/unit/fix_story_owner_sentence_breaks.json"
+ },
+ {
+  "id": "fix-story-owner-sentence-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT BY THE STOP RULE (major by the checklist: the class is not closed for source; NOT CAUSED BY THE ROUND: the same on the base): the parenthesis reads the docs and tests grants alone, so a finding whose fix is product source still goes to the verifier, the technical-writer or devops. THE ORDINARY CASE (a scaffold chore's finding on the source file devops created) is ORCH-534's and is cured by the wall, fix-create-own-file; on the pushed trunk a refused fix is disputed and never a stop (methods/fix-findings.md, landed). A RULING OF THE ORCHESTRATING SESSION FIRST: it widens the parenthesis the ruling named, and its words depend on that wall. Rider: U/.orch/fix-story-owner-sentence-join/rider-c2-1-source-class-and-the-create-own-file-wall.txt.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (outsideWords); rewrite/findings/sources/extra-fix-story-owner-sentence-confirm-2.json"
+ },
+ {
+  "id": "fix-story-owner-sentence-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT (minor, caused by the second pass): the Given sentence of rewrite/spec/workflows/story.md states a wider rule (any class the walls row grants nothing for) than the script builds (documentation and tests). It is written with C2-1's ruling. Rider: U/.orch/fix-story-owner-sentence-join/rider-c2-1-source-class-and-the-create-own-file-wall.txt.",
+  "where": "rewrite/spec/workflows/story.md (### review, the Given bullet); rewrite/findings/sources/extra-fix-story-owner-sentence-confirm-2.json"
+ },
+ {
+  "id": "fix-story-owner-sentence-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT (minor, caused by the second pass): IMPL_GRANTS is a second home of four walls.toml rows; two tests hold it; its fallback for an unknown agent is reached by no test. For a round that may change generated blocks (the prelude's generated:tables). Rider: U/.orch/fix-story-owner-sentence-join/rider-c2-1-source-class-and-the-create-own-file-wall.txt.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (IMPL_GRANTS); rewrite/findings/sources/extra-fix-story-owner-sentence-confirm-2.json"
+ }
+]

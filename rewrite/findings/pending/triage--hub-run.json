@@ -1,37 +1,5 @@
 [
  {
-  "id": "WR-hub-run-11",
-  "unit": "hub-run"
- },
- {
-  "id": "ORCH-401",
-  "unit": "hub-run"
- },
- {
-  "id": "WR-hub-gates-C2-4",
-  "unit": "hub-run"
- },
- {
-  "id": "WR-hub-run-F2-1",
-  "unit": "hub-gates"
- },
- {
-  "id": "WR-hub-run-F1-1",
-  "unit": "hub-gates"
- },
- {
-  "id": "WR-hub-run-21",
-  "unit": "hub-gates"
- },
- {
-  "id": "WR-hub-run-F1-2",
-  "unit": "hub-gates"
- },
- {
-  "id": "WR-hub-run-F1-3",
-  "unit": "hub-gates"
- },
- {
   "id": "WR-hub-run-F2-2",
   "unit": "close-out"
  },
@@ -60,11 +28,19 @@
   "unit": "close-out"
  },
  {
-  "id": "widen-hub-run-r1-C2-1",
-  "unit": "hub-run"
+  "id": "widen-hub-run-r1-C2-2",
+  "unit": "close-out"
  },
  {
-  "id": "widen-hub-run-r1-C2-2",
+  "id": "widen-hub-run-r2-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-run-r2-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-run-r2-C2-2",
   "unit": "close-out"
  }
 ]

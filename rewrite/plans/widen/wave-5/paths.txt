@@ -736,3 +736,32 @@ hub-run  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
 # fix-wave-descoped-pending (at work) and hand-commits (built) on other lines; gate-sweep.md by nobody else.
 hub-gates  hunk rewrite/spec/commands/gate-wave.md
 hub-gates  hunk rewrite/spec/commands/gate-sweep.md
+
+# hub-run, its sync round widen-hub-run-r2, ONLY IF docs-user-2 stands under it at its join and the orchestrating session gives it
+# the finding of U/.orch/docs_user_2_report_findings.json (its second entry, numbered; U/.orch/hub-run-join/meeting-docs-user-2-scripts-lint.txt):
+# the subsection of /vsdd-factory:multi under "The commands" of the user page, which docs-user-2's lint asks of a tree that ships multi.js.
+# For `python3 -B U/.orch/add_paths.py 5 U/.orch/hub-run-join/paths-docs-user-2-scripts-lint.txt`, once.
+hub-run  hunk next/docs/running-the-pipeline.md
+
+# hub-deliver, OWED BEFORE ITS REAL JOIN (2026-12-05; U/.orch/hub-deliver-join/README-report.txt): the one file outside the unit's
+# lines that its second fix pass changed (WR-hub-deliver-C2-1: `**kwargs` and an `args` keyword added to job_context, a fixture
+# of the delivery units). `unit.sh scope hub-deliver` names it, and join_one.sh ends with exit 5 while no line stands. The sync
+# round widen-hub-deliver-r1 reverts the hunk, so the line serves the join and the round alone.
+hub-deliver  hunk next/tests/unit/delivery_fixtures.py
+
+# hub-deliver, its sync round widen-hub-deliver-r1 (2026-12-05; U/.orch/hub-deliver-join/README-report.txt): the files outside
+# the unit's lines that the join's rulings change. (1) wf-release's landed cross test, which runs for the first time at this
+# unit's join and passes no caller's key (WR-hub-deliver-F1-1); nobody holds it. (2) flags-lifecycle's landed table of breaks:
+# two rows whose old text this unit's hunks changed are brought level by their text (WR-hub-deliver-C2-3); nobody holds it.
+# (3) and (4) hub-gates' table of breaks and its cross test of the release gate: the legs and the row that pin the hub refusal
+# for a MEMBER, or metrics.repos of the joined release answer, follow what this unit builds (FJ-7, WV-7; the rider
+# U/.orch/hub-deliver-join/rider-hub-gates-r1-paths.txt); hub-gates holds both as its own and stands below this unit by then.
+hub-deliver  hunk next/tests/cross/test_hub_deliver__wf_release.py
+hub-deliver  hunk next/tests/unit/flags_lifecycle_breaks.json
+hub-deliver  hunk next/tests/unit/hub_gates_breaks.json
+hub-deliver  hunk next/tests/cross/test_gate_release__hub_gates.py
+
+# hub-deliver, its sync round widen-hub-deliver-r1, ONLY WHEN WB-hub-deliver-5 RIDES IT (the generator's default; --without
+# WB-hub-deliver-5 leaves it out): the hotfix opening at a hub answers the base's M5 and queues the request, a named hunk of the
+# route's hotfix branch. team-records (stacked) changed the file by a hunk line of its own.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
