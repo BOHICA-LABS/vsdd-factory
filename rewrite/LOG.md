@@ -6475,3 +6475,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:23 on 2026-12-05: co-final-product-3 stacked as the sixteenth level (suite green, none flaky); fix-harness-grant joins above it. Written at 03:23.
 
 - 03:25 on 2026-12-05: fix-git-write-rows taken by a fork, sealed not closed; its light second round launched (a restore or mv of a folder must get no permit). Written at 03:25.
+
+- 03:26 on 2026-12-05: fix-vsdd-dir-wall ended: ORCH-426's case fixed; a major caused by the fix (assignments of an exempt call no longer judged): a fork takes it and writes a light second round. Written at 03:26.
