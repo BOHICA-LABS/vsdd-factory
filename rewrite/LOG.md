@@ -6529,3 +6529,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 04:57 fix-packet-sections-r4 closed by the stop rule, sealed, joined above the top; its suite runs; ORCH-520 numbered Written at 04:57.
 
 - 05:03 the brownfield bare rehearsal's stop read as right by the design; ORCH-521 to ORCH-523 numbered; the leg resumed as a rescue with the report key's row Written at 05:03.
+
+- 05:10 the hosted run on check/3 ended: three hooks legs red by ORCH-499 and a new hosted-only red (ORCH-524, KeyError 'ruby'): the landing waits for both; fix-packet-sections joined and red by one landed test (ORCH-525); fix-origin-riders closed and joined; proof-drivers-r5 ended; a drive session joined two tool lines and stopped; the scout's findings ORCH-526 to ORCH-529 with rulings; five forks at work Written at 05:10.

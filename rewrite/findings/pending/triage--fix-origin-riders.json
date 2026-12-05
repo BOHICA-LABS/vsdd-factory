@@ -1,7 +1,7 @@
 [
  {
   "id": "fix-origin-riders-C1-3",
-  "unit": "fix-staging-paths"
+  "unit": "close-out"
  },
  {
   "id": "fix-origin-riders-C1-4",
@@ -12,11 +12,11 @@
   "unit": "close-out"
  },
  {
-  "id": "fix-origin-riders-C2-1",
-  "unit": "fix-origin-riders"
+  "id": "fix-origin-riders-r2-C2-1",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-467",
-  "unit": "fix-origin-riders"
+  "id": "fix-origin-riders-r2-C2-2",
+  "unit": "close-out"
  }
 ]
