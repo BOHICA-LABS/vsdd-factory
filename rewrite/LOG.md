@@ -6707,3 +6707,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - after the push: hub-gates joined onto the trunk, its suite runs; fix-commit-trailer-spellings launched (ORCH-542); five forks at work Written at 11:28.
 
 - co-final-product-6 taken: closed, sealed; its join chained behind co-final-product-4; the brownfield scout ended at its ci chore's review Written at 11:31.
+
+- the 37 landed units dropped and the scratch trees removed; fix-decompose-story-cuts-r2 taken from its journal and sealed, its third round being prepared Written at 11:38.
