@@ -1,37 +1,5 @@
 [
  {
-  "id": "WR-flags-lifecycle-8",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-10",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-13",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-16",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-C2-1",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-C2-2",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-C2-3",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "WR-flags-lifecycle-C2-4",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
   "id": "FL-1",
   "unit": "spec-round"
  },
@@ -52,27 +20,7 @@
   "unit": "spec-round"
  },
  {
-  "id": "FL-6",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
   "id": "WR-flags-lifecycle-F1-1",
   "unit": "close-out"
- },
- {
-  "id": "WR-flags-lifecycle-F2-1",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "ORCH-266",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "ORCH-267",
-  "unit": "widen-flags-lifecycle-r2"
- },
- {
-  "id": "ORCH-268",
-  "unit": "widen-flags-lifecycle-r2"
  }
 ]

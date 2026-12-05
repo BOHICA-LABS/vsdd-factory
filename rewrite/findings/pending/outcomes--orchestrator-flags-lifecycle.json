@@ -43,8 +43,8 @@
  },
  {
   "id": "WR-flags-lifecycle-8",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Parts (a), (b) and most of (c) hold: each new fault test fails on its break, and debt() now answers the not-measured row. Two things are still wrong. (1) _flags_on still answers False on a configuration fault, which (c) named. Measured with pull_sections on a removal story (S-7.03) and factory.toml '[flags\\nbroken': the answer is ['## Rollback', 'checkout-v2 is removed: turning it off is no way back', 'Revert the commit this pull request merges as.']. The Feature flags section that stood before the fault is gone, and no line names the fault. (2) The new _removal_detail line for _delivered_enable's fault is reached by no test: removing it leaves test_flags_lifecycle_rm.py at 20 passed, 1 xfailed. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (major; not on the path of ordinary use): Parts (a), (b) and most of (c) hold: each new fault test fails on its break, and debt() now answers the not-measured row. Two things are still wrong. (1) _flags_on still answers False on a configuration fault, which (c) named. Measured with pull_sections on a removal story (S-7.03) and factory.toml '[flags\\nbroken': the answer is ['## Rollback', 'checkout-v2 is removed: turning it off is no way back', 'Revert the commit this pull request merges as.']. The Feature flags section that stood before the fault is gone, and no line names the fault. (2) The new _removal_detail line for _delivered_enable's fault is reached by no test: removing it leaves test_flags_lifecycle_rm.py at 20 passed, 1 xfailed. Not on the path of ordinary use. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
  },
  {
@@ -55,8 +55,8 @@
  },
  {
   "id": "WR-flags-lifecycle-10",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Part (a) holds: wl-item-line-under-auto fails it::unaskable_under_auto. Part (b) is still wrong. TOP's Removal now names the unaskable scope as 'a key with an upper-case letter or any character outside a-z0-9._-', but that class is incomplete. Measured with LC.unit_of: 'a..b', '..' and 'a...b' give None, because safe_segment refuses '..' anywhere; it::odd's own 'a..b' case is one of them. The scope passed for open question 1 of decisions-later-2.md has the same gap. The checklist grades a spec sentence that a finding marked fixed was about as major; this one is not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (major; not on the path of ordinary use): Part (a) holds: wl-item-line-under-auto fails it::unaskable_under_auto. Part (b) is still wrong. TOP's Removal now names the unaskable scope as 'a key with an upper-case letter or any character outside a-z0-9._-', but that class is incomplete. Measured with LC.unit_of: 'a..b', '..' and 'a...b' give None, because safe_segment refuses '..' anywhere; it::odd's own 'a..b' case is one of them. The scope passed for open question 1 of decisions-later-2.md has the same gap. The checklist grades a spec sentence that a finding marked fixed was about as major; this one is not on the path of ordinary use. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "rewrite/spec/topics/flag-lifecycle.md"
  },
  {
@@ -73,8 +73,8 @@
  },
  {
   "id": "WR-flags-lifecycle-13",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Part (1) holds: rows_after runs in module order, so flag_removals runs before maintain_batch and a breach of ORDER 6.4 would fail the test; the waiting story is planted. Part (2) departs from the promise, which is proposal(root, **keys) and approve(root, flags=\"\") (wave-3 flags-plan.md section 2). _worlds passes tmp_path as root and uses proposal's return value as the project root, which the promise does not give. test_fill_after_named and test_both_packets call FP.approve(root) with flags left at \"\". That is a plain approve with no values.flags, so by D11 `enabled` is not set and the `enabled is True` assertion fails at the meeting because of the test's own setup, though _worlds' docstring says approve settles flags=<source>. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (major; not on the path of ordinary use): Part (1) holds: rows_after runs in module order, so flag_removals runs before maintain_batch and a breach of ORDER 6.4 would fail the test; the waiting story is planted. Part (2) departs from the promise, which is proposal(root, **keys) and approve(root, flags=\"\") (wave-3 flags-plan.md section 2). _worlds passes tmp_path as root and uses proposal's return value as the project root, which the promise does not give. test_fill_after_named and test_both_packets call FP.approve(root) with flags left at \"\". That is a plain approve with no values.flags, so by D11 `enabled` is not set and the `enabled is True` assertion fails at the meeting because of the test's own setup, though _worlds' docstring says approve settles flags=<source>. Not on the path of ordinary use. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/tests/cross/test_flags_plan__flags_lifecycle.py"
  },
  {
@@ -91,8 +91,8 @@
  },
  {
   "id": "WR-flags-lifecycle-16",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Unchanged on the tree, and the reason holds: paths.txt gives this unit no line for tree_checks.py. TC._fixable still adds 'removal stories not built yet' before it imports lifecycle, and LC still imports TC's private _real_day. The defect is carried as WR-flags-lifecycle-F2-1 (F6), which records it as major while this finding is minor. READ ON THE TRIALS OF THE JOIN: flags-jobs' own later round already moved the line 'removal stories not built yet' into the except ImportError branch of TC._fixable (the joined tree holds that text), so the first part of this entry is gone at the join, and flags-jobs' landed test of the world without the module is then the red one (the fork's third finding); what is left is the public name for TC._real_day, which LC still imports by its private name. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (minor; not on the path of ordinary use): Unchanged on the tree, and the reason holds: paths.txt gives this unit no line for tree_checks.py. TC._fixable still adds 'removal stories not built yet' before it imports lifecycle, and LC still imports TC's private _real_day. The defect is carried as WR-flags-lifecycle-F2-1 (F6), which records it as major while this finding is minor. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py"
  },
  {
@@ -145,26 +145,26 @@
  },
  {
   "id": "WR-flags-lifecycle-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Partly introduced by this round. Two entries make lifecycle.py fail to compile and count as held only because the module no longer imports: wl-run-lock-swallowed (this round, IndentationError at line 492) and wl-ap-flags-absent-none (round 1, invalid syntax at line 108). Their well-formed forms hold, as measured. No entry names it::killed, it::examples or pr::no_record's corrupt leg (C1-2's named break); each fails on a hand break. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (minor; not on the path of ordinary use): Partly introduced by this round. Two entries make lifecycle.py fail to compile and count as held only because the module no longer imports: wl-run-lock-swallowed (this round, IndentationError at line 492) and wl-ap-flags-absent-none (round 1, invalid syntax at line 108). Their well-formed forms hold, as measured. No entry names it::killed, it::examples or pr::no_record's corrupt leg (C1-2's named break); each fails on a hand break. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/tests/unit/flags_lifecycle_breaks.json"
  },
  {
   "id": "WR-flags-lifecycle-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Caused by this round's fix of WR-10. _kept_locked reads factory.toml again, outside any except, to take `removal`, so items(root, config) raises ConfigError when the file cannot be read at the lock, against plan 3.4 ('raises nothing'). Measured: round 1's code answers a problems line; this round's raises ConfigError. keep_items still catches it, so the checkpoint row loses nothing. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (minor; not on the path of ordinary use): Caused by this round's fix of WR-10. _kept_locked reads factory.toml again, outside any except, to take `removal`, so items(root, config) raises ConfigError when the file cannot be read at the lock, against plan 3.4 ('raises nothing'). Measured: round 1's code answers a problems line; this round's raises ConfigError. keep_items still catches it, so the checkpoint row loses nothing. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
  },
  {
   "id": "WR-flags-lifecycle-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Beside the fix of C1-4. With the spec_file_set statement kept, an absent toolchain file never reaches the read, so _flags_table's 'except FileNotFoundError: return None' is reached by no test: dropping it leaves ap and pk at 13 passed. The account's 'absences stay answered by FileNotFoundError' is not what the code does. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (minor; not on the path of ordinary use): Beside the fix of C1-4. With the spec_file_set statement kept, an absent toolchain file never reaches the read, so _flags_table's 'except FileNotFoundError: return None' is reached by no test: dropping it leaves ap and pk at 13 passed. The account's 'absences stay answered by FileNotFoundError' is not what the code does. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
  },
  {
   "id": "WR-flags-lifecycle-C2-4",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Introduced by this round's test. On the passing path, rm::mint_second_process waits out second_done.wait(10) while the second writer is blocked on the lock the first writer holds, so the event cannot come: 11.39 s measured. The break's failure also depends on the second writer minting within those 10 s. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: Left by the second confirmation (minor; not on the path of ordinary use): Introduced by this round's test. On the passing path, rm::mint_second_process waits out second_done.wait(10) while the second writer is blocked on the lock the first writer holds, so the event cannot come: 11.39 s measured. The break's failure also depends on the second writer minting within those 10 s. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/tests/unit/test_flags_lifecycle_rm.py"
  },
  {
@@ -235,8 +235,8 @@
  },
  {
   "id": "FL-6",
-  "outcome": "left-for-builder",
-  "what_was_done": "The builder's finding (major, package F6, flags-jobs' file; the plan's conditional hunk FL-6, RR P6), shown by the review's WR-flags-lifecycle-6 and marked by the strict xfail tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b: TC's `held` reads the stored rejected records alone, while LC.decision_of (RR P6) picks a stored approved record first: with an approval in one cycle and a rejected until-ahead in another, TC answers `held` while the pick is `approved`, so the two readers disagree and rm::one_answer's example (b) fails. TC._fixable's unconditional 'removal stories not built yet' before the lifecycle import is the same file's second line (recorded as WR-flags-lifecycle-F1-3). READ BY THE REPORT-TAKER: the state of example (b), an approval in one cycle and a rejection whose until is ahead in another, does not arise through the tool in one clone (after an approval no removal decision is opened, and a new one is opened only when the old day has passed); it arises with two clones that answered the same flag differently, or with a record written by hand: off the path of ordinary use, and the page's sentence 'one answer, the two readers agree' is untrue there. The hunk: In TC.removal, let `held` follow LC.decision_of's pick: held exactly when the picked record is `rejected` with an `until` ahead (the same _real_day reader, one home). The hunk is owed at the meeting with flags-jobs' close; until then the strict xfail rm::one_answer_approval_b marks it. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: The builder's finding (major, package F6, flags-jobs' file; the plan's conditional hunk FL-6, RR P6), shown by the review's WR-flags-lifecycle-6 and marked by the strict xfail tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b: TC's `held` reads the stored rejected records alone, while LC.decision_of (RR P6) picks a stored approved record first: with an approval in one cycle and a rejected until-ahead in another, TC answers `held` while the pick is `approved`, so the two readers disagree and rm::one_answer's example (b) fails. TC._fixable's unconditional 'removal stories not built yet' before the lifecycle import is the same file's second line (recorded as WR-flags-lifecycle-F1-3). READ BY THE REPORT-TAKER: the state of example (b), an approval in one cycle and a rejection whose until is ahead in another, does not arise through the tool in one clone (after an approval no removal decision is opened, and a new one is opened only when the old day has passed); it arises with two clones that answered the same flag differently, or with a record written by hand: off the path of ordinary use, and the page's sentence 'one answer, the two readers agree' is untrue there. The hunk: In TC.removal, let `held` follow LC.decision_of's pick: held exactly when the picked record is `rejected` with an `until` ahead (the same _real_day reader, one home). The hunk is owed at the meeting with flags-jobs' close; until then the strict xfail rm::one_answer_approval_b marks it. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (TC.removal, _removal_attempts)"
  },
  {
@@ -253,26 +253,26 @@
  },
  {
   "id": "WR-flags-lifecycle-F2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "The second fixer's finding in flags-jobs' file (it calls it major; the reviewer's WR-flags-lifecycle-16, minor, is the same defect): Carried from fixer round 1 (WR-flags-lifecycle-F1-3, unchanged on the tree). TC._fixable adds 'removal stories not built yet' unconditionally before it imports the lifecycle module, so with LC present the line is false; it reaches the release section's unmeasured row and report debt's not-measured rows. The same file, same hunk: export _real_day under a public name so LC stops importing TC's private one (the one-home rule). paths.txt still gives this unit no line for tree_checks.py, so the fix is not made here. READ ON THE TRIALS OF THE JOIN: flags-jobs' own later round already moved the line 'removal stories not built yet' into the except ImportError branch of TC._fixable (the joined tree holds that text), so the first part of this entry is gone at the join, and flags-jobs' landed test of the world without the module is then the red one (the fork's third finding); what is left is the public name for TC._real_day, which LC still imports by its private name. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: The second fixer's finding in flags-jobs' file (it calls it major; the reviewer's WR-flags-lifecycle-16, minor, is the same defect): Carried from fixer round 1 (WR-flags-lifecycle-F1-3, unchanged on the tree). TC._fixable adds 'removal stories not built yet' unconditionally before it imports the lifecycle module, so with LC present the line is false; it reaches the release section's unmeasured row and report debt's not-measured rows. The same file, same hunk: export _real_day under a public name so LC stops importing TC's private one (the one-home rule). paths.txt still gives this unit no line for tree_checks.py, so the fix is not made here. READ ON THE TRIALS OF THE JOIN: flags-jobs' own later round already moved the line 'removal stories not built yet' into the except ImportError branch of TC._fixable (the joined tree holds that text), so the first part of this entry is gone at the join, and flags-jobs' landed test of the world without the module is then the red one (the fork's third finding); what is left is the public name for TC._real_day, which LC still imports by its private name. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable, _real_day)"
  },
  {
   "id": "ORCH-266",
-  "outcome": "left-for-builder",
-  "what_was_done": "The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): THE REPLAY OF THE UNIT ONTO THE TRUNK STOPS IN TWO FILES, one region each (both trials of the join): next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile (the unit's hunk H7 against the two imports flags-jobs' later round put into the same lines) and rewrite/spec/topics/flag-lifecycle.md, 'The product under review' (the unit's sentence for FS-1 against the sentence flags-story's round landed, which names the F-KEY row as the rule's home). It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): THE REPLAY OF THE UNIT ONTO THE TRUNK STOPS IN TWO FILES, one region each (both trials of the join): next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile (the unit's hunk H7 against the two imports flags-jobs' later round put into the same lines) and rewrite/spec/topics/flag-lifecycle.md, 'The product under review' (the unit's sentence for FS-1 against the sentence flags-story's round landed, which names the F-KEY row as the rule's home). Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/tests/unit/test_flags_jobs_m.py; rewrite/spec/topics/flag-lifecycle.md"
  },
  {
   "id": "ORCH-267",
-  "outcome": "left-for-builder",
-  "what_was_done": "The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): THE UNIT'S TESTS ARE RED AT THE MEETING WITH flags-jobs AS IT CLOSED: three stand-in fixtures import names flags-jobs' round removed from its test module (23 tests error at setup), and behind them nine tests fail by their own arrangements against landed code (a tree handed to TC.removal that does not stand; the builder's settle reading a decision by its bare id after the cycle's record was rewritten; a rejected record with an empty until, which the landed check refuses to read); the product's path from a due finding to the open decision was probed and stands; on a tree without flags-plan the cross test with wf-maintain fails for want of the plan module. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): THE UNIT'S TESTS ARE RED AT THE MEETING WITH flags-jobs AS IT CLOSED: three stand-in fixtures import names flags-jobs' round removed from its test module (23 tests error at setup), and behind them nine tests fail by their own arrangements against landed code (a tree handed to TC.removal that does not stand; the builder's settle reading a decision by its bare id after the cycle's record was rewritten; a rejected record with an empty until, which the landed check refuses to read); the product's path from a due finding to the open decision was probed and stands; on a tree without flags-plan the cross test with wf-maintain fails for want of the plan module. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/tests/unit/test_flags_lifecycle_db.py; next/tests/unit/test_flags_lifecycle_rel.py; next/tests/unit/test_flags_lifecycle_rm.py; next/tests/cross/test_wf_maintain__flags_lifecycle.py"
  },
  {
   "id": "ORCH-268",
-  "outcome": "left-for-builder",
-  "what_was_done": "The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): flags-jobs' LANDED TEST OF THE WORLD WITHOUT THE LIFECYCLE MODULE IS RED THE MOMENT THE MODULE STANDS: tests/unit/test_flags_jobs_m.py::test_findings asserts the unmeasured line 'removal stories not built yet', which TC._fixable now writes only where the module cannot be imported. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the light sync round widen-flags-lifecycle-r2, whose own outcome file is the account. Before it: The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): flags-jobs' LANDED TEST OF THE WORLD WITHOUT THE LIFECYCLE MODULE IS RED THE MOMENT THE MODULE STANDS: tests/unit/test_flags_jobs_m.py::test_findings asserts the unmeasured line 'removal stories not built yet', which TC._fixable now writes only where the module cannot be imported. Joined as dba950e3c9f17e9d7feb168b775bb7ed9056f68b.",
   "where": "next/tests/unit/test_flags_jobs_m.py (test_findings)"
  }
 ]

@@ -506,3 +506,11 @@ hand-commits-1  hunk next/plugins/vsdd-factory/workflows/*.js
 # Two more for the unit's second round (widen-hand-commits-1-r2), which carries the rider co-late-plugin-texts-C1-2
 # where the level below holds that round's lint: the one sentence of review-story-diff.md (the unit's own hunk line)
 # changes together with the row of the lint's owed list and two rows of its table of breaks.
+
+# flags-duties-b (wave 6, F4), lines owed before the launch of its second round widen-flags-duties-b-r2 (a sync
+# round), read at the trial of its join on 2026-12-04: the round carries ONE PRODUCT ENTRY in a file of the landed
+# flags-story, WR-flags-duties-b-F2-3 (F-USED refuses a finished withdrawal of the flag's own story, whose duty is to
+# delete every read): one statement of story_checks._used_clause, and one sentence of the row of F-USED in the table
+# where the row does not say it. Not owed when the round is written with `--f23 close-out`.
+flags-duties-b  hunk next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py
+flags-duties-b  hunk rewrite/spec/tables/flag-story-checks.toml
