@@ -85,7 +85,8 @@ head's that the merge-base lacks. A manifest the tool cannot read is seen only w
 `paths.manifests` lists it. `dependencies.toml` is read only as `[[dependency]]` tables of exactly
 `ecosystem` (of npm, pypi, cargo, go), `name` and `version`, strings; `*` approves any; else the
 file approves nothing. An entry text in a decision record is `<ecosystem>:<name>`, one space, the
-`spec` to the end. This is all 1.0 reads (decision D41). `Pipfile`, `setup.py`, `pom.xml` and `build.gradle` have no reader:
+`spec` to the end; the `spec` may be empty (a dependency the manifest names with no constraint), the
+one space still written. This is all 1.0 reads (decision D41). `Pipfile`, `setup.py`, `pom.xml` and `build.gradle` have no reader:
 one is seen only when a `paths.manifests` glob matches it, and is then a `not read as a manifest` reason;
 unglobbed, it is not seen. `tool.poetry`, npm `overrides`, go `replace` and cargo `patch` lie in the rest
 of a manifest that is read, so a change to one leaves the file unread (`the rest of the manifest changed`)

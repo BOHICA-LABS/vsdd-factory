@@ -218,5 +218,15 @@
       "tests/unit/test_fix_first_manifest.py::test_the_approved_row_carries_the_toolchains_test_runner"
     ],
     "why": "the approved list's row not honoured: the * that carries the toolchain's test runner approves nothing"
+  },
+  {
+    "id": "ffm-build-backend-left-out",
+    "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
+    "old": "`scripts`), `build-system.build-backend`, dependencies the approved list holds",
+    "new": "`scripts`), dependencies the approved list holds",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_the_method_names_the_build_system_backend_key"
+    ],
+    "why": "build-system.build-backend left out of the step-2 sentence again: the method no longer names a key that passes unread (fix-first-manifest-C2-2)"
   }
 ]

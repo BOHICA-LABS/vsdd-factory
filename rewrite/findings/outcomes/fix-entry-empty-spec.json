@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-474",
+    "outcome": "fixed",
+    "what_was_done": "parse_entry (next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py, the one clause) reads an empty spec when the space is present: `or not spec` dropped, `not sep` kept; a text without the space ('pypi:requests') is still None and entry_text, _note_of_decisions and the readers are untouched. The topic rewrite/spec/topics/governed-delivery.md's entry-text sentence gained the clause that the spec may be empty (a dependency the manifest names with no constraint), the one space still written; spec_lint 0 problems. Measure (a), played before the change on the base 43a13ded: the person's approval of 'pypi:ruff ' added nothing (approved list without the entry, matches False; note 'the decision merge.S-9.01 holds a bad entry text' where a valid dependencies.toml stands, 'dependencies.toml is absent' masking it where none does) and the second story waited again with 'dependency pypi:ruff  (the decision ... bad entry text)'; after the change the entry sits on the approved list, the note is empty, and the second story is delivered merged with no dependency reason and opens no decision. Tests in next/tests/unit/test_fix_entry_empty_spec.py: the round trip parse_entry(entry_text(e)) == e for an unconstrained entry of every reader that can make one (pyproject project.dependencies, optional-dependencies, dependency-groups and build-system.requires, requirements, package.json and Cargo.toml by a value of \"\"; go.mod cannot, its require line is two words), the approved case through dependencies.approved (entry approved, note empty), the second story end to end (merged, no dependency reason, no merge.S-9.02 decision), a text without the space still None, two spaces keep the second in the spec, and the topic's clause. Breaks table next/tests/unit/fix_entry_empty_spec_breaks.json: `or not spec` put back (round trip and approved case fail) and the topic's clause removed — both HELD by rewrite/tools/run_breaks.py. Not this round, named: the reason's double space ('dependency pypi:ruff  (') still shows after the repair — it is joined in next/plugins/vsdd-factory/py/vsdd/delivery/governed.py line 115 ('dependency ' + entry text ending in a space) which hub-deliver and team-delivery-a hold; it is a rider for the last close-out round.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py::parse_entry; next/tests/unit/test_fix_entry_empty_spec.py; next/tests/unit/fix_entry_empty_spec_breaks.json; rewrite/spec/topics/governed-delivery.md"
+  },
+  {
+    "id": "fix-first-manifest-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The module docstring of next/tests/unit/test_fix_first_manifest.py now reads 'the keys of _TOOL_UV_PASS_KEYS (package and managed, which the leg met, and the harmless keys of uv's settings reference added for fix-first-manifest-C1-2)' in place of the stale 'the keys package and managed'; text only, no test or break row changed.",
+    "where": "next/tests/unit/test_fix_first_manifest.py (module docstring)"
+  },
+  {
+    "id": "fix-first-manifest-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Step 2 of next/plugins/vsdd-factory/methods/repo-setup.md names `build-system.build-backend` beside the nine project keys that pass unread; no other line of the method changed and the method lints stayed green (tests/lint/test_method_command_spelling.py, tests/lint/test_builder_sentence.py). Test test_the_method_names_the_build_system_backend_key added to next/tests/unit/test_fix_first_manifest.py: the method names the key, and dependencies.read of a first manifest holding [build-system] requires = [\"hatchling\"], build-backend = \"hatchling.build\" reads with an empty rest and the hatchling entry from requires alone. Break row ffm-build-backend-left-out in next/tests/unit/fix_first_manifest_breaks.json (drop the name from the method) HELD by run_breaks.py.",
+    "where": "next/plugins/vsdd-factory/methods/repo-setup.md (step 2); next/tests/unit/test_fix_first_manifest.py::test_the_method_names_the_build_system_backend_key; next/tests/unit/fix_first_manifest_breaks.json"
+  }
+]

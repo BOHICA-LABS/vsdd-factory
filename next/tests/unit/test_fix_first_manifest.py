@@ -1,12 +1,14 @@
 """A greenfield project's first manifest (ORCH-423, the ruling of
 2026-12-04 14:35: the product gives).
 
-Of a ``pyproject.toml``'s ``[tool.uv]``, the keys ``package`` and ``managed``
-name no dependency and no source of one: they pass unread, so the first
-manifest a scaffold writes (the real rehearsal's leg, S-0.01 on 2026-12-04)
-is read and its delivery opens no merge decision. Every other key of the
-table stays in the rest (``dev-dependencies``, ``sources``, ...), and a new
-manifest WITH a dependency still asks a person, by its entry. The rider: the
+Of a ``pyproject.toml``'s ``[tool.uv]``, the keys of ``_TOOL_UV_PASS_KEYS``
+(``package`` and ``managed``, which the leg met, and the harmless keys of
+uv's settings reference added for fix-first-manifest-C1-2) name no
+dependency and no source of one: they pass unread, so the first manifest a
+scaffold writes (the real rehearsal's leg, S-0.01 on 2026-12-04) is read and
+its delivery opens no merge decision. Every other key of the table stays in
+the rest (``dev-dependencies``, ``sources``, ...), and a new manifest WITH a
+dependency still asks a person, by its entry. The rider: the
 toolchain's own tools have their row in ``dependencies.toml``, the skeleton
 says so, and the scaffold's method says what a first manifest may hold.
 
@@ -414,6 +416,26 @@ def test_the_method_names_the_nine_project_keys():
     assert "the keys of `project` that pass unread" in method
     assert ".factory/specs/architecture/dependencies.toml" in method
     assert "`delivery.dependency_changes`" in method
+
+
+def test_the_method_names_the_build_system_backend_key():
+    """The step-2 sentence names ``build-system.build-backend``, which also
+    passes unread (fix-first-manifest-C2-2): named beside the project keys,
+    and the reader passes a first manifest that holds it with nothing in the
+    rest — the entries come from ``[build-system] requires`` alone."""
+    from vsdd.delivery import dependencies
+
+    method = (PLUGIN / "methods" / "repo-setup.md").read_text(encoding="utf-8")
+    assert "build-system.build-backend" in method
+
+    made = dependencies.read(
+        "pyproject.toml",
+        '[project]\nname = "greenfield"\nversion = "0.1.0"\n\n'
+        '[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n',
+    )
+    assert made is not None
+    assert made.rest == ""
+    assert made.entries == (dependencies.Entry("pypi", "hatchling", ""),)
 
 
 def test_the_skeleton_and_the_scaffold_method_say_it():

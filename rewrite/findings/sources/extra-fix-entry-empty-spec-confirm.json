@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-entry-empty-spec-C1-1",
+    "origin": "fix-entry-empty-spec, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+    "problem": "Not caused by this unit, in a file it does not hold (the remainder of fix-first-manifest-C2-3, which ORCH-474's proposed fix (4) named 'NOT IN THIS ROUND: a rider for the last close-out round'; recorded here so that it keeps an owner once ORCH-474 closes as fixed). The reason a person reads for an unconstrained dependency is joined from entry_text, which ends in the one space of the grammar: 'dependency ' + ', '.join(entry_text(one) ...) + ' (' + note + ')'. Measured by the confirmer on the unit's last mark 0a3e2240 through fx.work on a scratch project (requirements.txt 'ruff', and a first pyproject.toml with [build-system] requires = [\"hatchling\"]): the detail is \"waits for a person's merge decision: dependency pypi:ruff  (dependencies.toml is absent)\" and \"... dependency pypi:hatchling  (dependencies.toml is absent)\" (two spaces before the parenthesis), and with a valid dependencies.toml \"waits for a person's merge decision: dependency pypi:ruff \" (a trailing space). Cosmetic: the wait, the record's dependencies ['pypi:ruff '] and the approval after this round's fix all work.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/delivery/governed.py, in the join of the dependency reason (the `listed = [dependencies.entry_text(one) ...]` line), write each entry for the reason as dependencies.entry_text(one).rstrip(' ') so that an empty spec shows as 'pypi:ruff'; leave entries_text and the record's `dependencies` exactly entry_text (the decision record must keep the text parse_entry reads back, ORCH-474). Test in the close-out round's own file: a new unconstrained dependency waits with the detail \"waits for a person's merge decision: dependency pypi:ruff (dependencies.toml is absent)\" (one space) while the closure's delivery.dependencies is still ['pypi:ruff ']; break: drop the rstrip and the test fails.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  }
+]

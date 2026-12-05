@@ -1,0 +1,33 @@
+[
+  {
+    "id": "fes-or-not-spec-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    if not sep or not colon or not ecosystem or not name:",
+    "new": "    if not sep or not colon or not ecosystem or not name or not spec:",
+    "tests": [
+      "tests/unit/test_fix_entry_empty_spec.py::test_the_round_trip_of_an_unconstrained_entry_of_each_reader",
+      "tests/unit/test_fix_entry_empty_spec.py::test_an_approved_merge_decision_of_an_empty_spec_approves_it"
+    ],
+    "why": "`or not spec` put back: parse_entry refuses the empty-spec entry text again, the round trip is broken and the approved decision approves nothing (ORCH-474)"
+  },
+  {
+    "id": "fes-topic-clause-removed",
+    "file": "rewrite/spec/topics/governed-delivery.md",
+    "old": "`spec` to the end; the `spec` may be empty (a dependency the manifest names with no constraint), the\none space still written. This is all 1.0 reads",
+    "new": "`spec` to the end. This is all 1.0 reads",
+    "tests": [
+      "tests/unit/test_fix_entry_empty_spec.py::test_the_topic_says_the_spec_may_be_empty"
+    ],
+    "why": "the empty-spec clause removed from the topic's entry-text sentence: the design no longer says what the readers write and parse_entry reads"
+  },
+  {
+    "id": "fes-topic-road-built-from-rewrite",
+    "file": "next/tests/unit/test_fix_entry_empty_spec.py",
+    "old": "    return design_path(\"topics/governed-delivery.md\")",
+    "new": "    return Path(fx.__file__).resolve().parents[2].parent / \"rewrite\" / \"spec\" / \"topics\" / \"governed-delivery.md\"",
+    "tests": [
+      "tests/unit/test_fix_entry_empty_spec.py::test_the_module_builds_no_road_to_the_spec_folder"
+    ],
+    "why": "the helper's read put back on a path built from rewrite/spec: staged the topic test still passes (the spec stands beside the tree), so the row names the guard, which fails at once; after cutover step X8 release-tools' test_the_readers_pass_as_after_x8 fails the same break with the FileNotFoundError (ORCH-489)"
+  }
+]

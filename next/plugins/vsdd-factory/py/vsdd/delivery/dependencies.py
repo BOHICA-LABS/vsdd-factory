@@ -96,7 +96,7 @@ def parse_entry(text: str) -> Entry | None:
     line, _, _rest = str(text).partition("\n")
     head, sep, spec = line.partition(" ")
     ecosystem, colon, name = head.partition(":")
-    if not sep or not colon or not ecosystem or not name or not spec:
+    if not sep or not colon or not ecosystem or not name:
         return None
     if ecosystem not in ECOSYSTEMS:
         return None
