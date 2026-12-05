@@ -6537,3 +6537,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:16 a third greenfield leg started on a newer tree (rehearse-w-green-1, the skills' clause as stacked); a fork plays the cutover's proof B2 on the twenty-level top Written at 05:16.
 
 - 05:17 fix-origin-riders stacked, the twenty-first level (suite green without one failure, 12,377 passed) Written at 05:17.
+
+- 05:18 widen-team-handoff-r2 ended after two passes; a fork takes it and makes team-mint and flags-approve ready Written at 05:18.
