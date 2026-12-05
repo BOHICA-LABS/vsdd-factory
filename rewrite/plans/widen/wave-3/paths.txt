@@ -4122,3 +4122,25 @@ fix-property-method-commands  hunk rewrite/spec/commands/validate.md
 fix-property-method-commands  hunk rewrite/spec/commands/init.md
 fix-property-method-commands  hunk rewrite/spec/commands/status.md
 fix-property-method-commands  hunk next/tests/unit/test_init_detect_checks.py
+
+# The round fix-baseline-exit (2026-12-05; a new fix unit cut from the stack's top, which holds hub-gates): ORCH-481,
+# part (1), a major: a check whose command is configured and whose report key is not was not measured at
+# the baseline, so its inherited failure failed every story's green gate. gates/baseline.py measures such
+# a part in mode exit (_measure_part, _risable_today); the judgement rules are not changed; three pages
+# and the ingest packet's row follow; a test file and a table of breaks of its own; six landed test
+# files of the baseline may be brought to the new truth (U/.orch/fix-baseline-exit-join/README-ahead.txt).
+fix-baseline-exit  own  rewrite/findings/outcomes/fix-baseline-exit*.json
+fix-baseline-exit  own  next/tests/unit/test_fix_baseline_exit.py
+fix-baseline-exit  own  next/tests/unit/fix_baseline_exit_breaks.json
+fix-baseline-exit  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+fix-baseline-exit  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+fix-baseline-exit  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py
+fix-baseline-exit  hunk rewrite/spec/records/baseline.md
+fix-baseline-exit  hunk rewrite/spec/commands/gate-green.md
+fix-baseline-exit  hunk rewrite/spec/topics/brownfield.md
+fix-baseline-exit  hunk next/tests/unit/test_baseline_compare.py
+fix-baseline-exit  hunk next/tests/unit/test_baseline_findings.py
+fix-baseline-exit  hunk next/tests/unit/test_baseline_green.py
+fix-baseline-exit  hunk next/tests/unit/test_baseline_ingest.py
+fix-baseline-exit  hunk next/tests/unit/test_baseline_record.py
+fix-baseline-exit  hunk next/tests/unit/test_survey_upkeep_baseline.py
