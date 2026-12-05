@@ -6715,3 +6715,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-story-kind-words-r2 taken and sealed, its third round launched (six entries); the ingest leg's and the w rescue's ends read: ORCH-596 to ORCH-598 numbered; a fresh brownfield ingest leg on tree 10 Written at 11:44.
 
 - co-final-product-8 cut and launched (thirteen entries, six majors; twenty path lines of wave 3) Written at 11:47.
+
+- fix-decompose-story-cuts-r3 launched (ORCH-586's part (c)) Written at 11:48.
