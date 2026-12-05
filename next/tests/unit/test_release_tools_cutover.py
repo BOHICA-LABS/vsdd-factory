@@ -65,11 +65,12 @@ def project_of(tmp_path, *, name: str = "vantage", worktrees=("clean",), dirty=(
         json.dumps(document, indent=2), encoding="utf-8"
     )
     # The old state as it stands, committed: the rc.25 project of the record
-    # is clean until a test adds dirt. The settings file is ignored by the
-    # person's global git ignore, so it is added forced, beside the mount's
-    # worktree link; the story worktrees are linked worktrees of their own
-    # branches and are added by no listing of this one.
-    subprocess.run(["git", "add", "-Af", "--", ".claude", ".factory"],
+    # is clean until a test adds dirt. The settings file is ignored by no
+    # rule of the session's git (ORCH-192: the session gitconfig names empty
+    # excludes and attributes files), so it is added plainly, beside the
+    # mount's worktree link; the story worktrees are linked worktrees of
+    # their own branches and are added by no listing of this one.
+    subprocess.run(["git", "add", "-A", "--", ".claude", ".factory"],
                    cwd=str(project), check=True, capture_output=True)
     subprocess.run(["git", "commit", "-qm", "the old state as it stands"],
                    cwd=str(project), check=True, capture_output=True)

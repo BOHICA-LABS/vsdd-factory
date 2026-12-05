@@ -25,7 +25,7 @@ relax = "Yes"
 fail = "closed"
 
 [rules.read-walls]
-tools = ["Read", "Grep", "Glob", "Bash", "Agent", "Task", "the browser navigation tools"]
+tools = ["Read", "Grep", "Glob", "Bash", "Agent", "Task", "the browser navigation tools", "SubagentStop (the final-message check)"]
 checks = "The caller's row may not read the path class the call reaches; the dispatch table"
 result = "Block"
 relax = "Locked"
@@ -76,8 +76,8 @@ relax = "Yes"
 fail = "closed"
 
 [rules.spike-bounds]
-tools = ["Any guarded tool called by a spike runner, including its StructuredOutput call", "Agent and Task (to record who dispatched a spike runner)", "SubagentStop"]
-checks = "A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding ([[topic:spikes]])"
+tools = ["Any guarded tool called by a spike runner, including its StructuredOutput call", "Agent and Task (to record who dispatched a spike runner)", "A file-writing tool or Bash by a caller whose row denies holdout (the walled worktree)", "SubagentStop"]
+checks = "A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding ([[topic:spikes]]); a caller whose row denies holdout may not write into a walled spike's kept worktree (walled_worktree)"
 result = "Block"
 relax = "No"
 fail = "closed, except at stop"

@@ -15,6 +15,8 @@ from vsdd.state.runs import run_read, runs_list
 from vsdd.state.store import write_record
 from vsdd.state.worktrees import remove_story, story_path
 
+import pytest
+
 STORY = "S-9.01"
 OTHER = "sess-other-8888"
 
@@ -58,6 +60,7 @@ def test_survey_story_ready(tmp_path):
     assert closure["admitted_by"] == "plan"
 
 
+@pytest.mark.origin_refused
 def test_survey_without_marker_takes_nothing(tmp_path):
     root = make_story_project(tmp_path)
     code, data, _err = _survey(root, {"HOME": str(tmp_path)})  # no VSDD_CALLER

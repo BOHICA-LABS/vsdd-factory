@@ -45,7 +45,7 @@ def test_product_directory_keeps_the_project_configuration(tmp_path):
     config = _config(root)
     assert config.get("delivery", "mode") == "local"
     assert config.get("state", "push") is False
-    assert config.command("test") == "python -m pytest -q"
+    assert config.command("test") == "python -B -m pytest -q"
 
 
 def test_product_directory_sets_paths_from_the_sample(tmp_path):
@@ -72,7 +72,7 @@ def test_product_is_committed_on_the_integration_branch(tmp_path):
     # commands.test before the product was copied in, and the copy takes
     # only the sample's [paths].
     config = load_config(root / ".factory" / "factory.toml")
-    assert config.command("test") == "python -m pytest -q"
+    assert config.command("test") == "python -B -m pytest -q"
     assert config.get("delivery", "mode") == "local"
 
 

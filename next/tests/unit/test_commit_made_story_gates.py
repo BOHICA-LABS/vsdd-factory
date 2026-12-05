@@ -240,6 +240,7 @@ def _origin_refusals(root) -> list[dict]:
     return [event for event in read if event.get("type") == "origin.refused"]
 
 
+@pytest.mark.origin_refused
 def test_the_event_carries_the_callers_session(tmp_path):
     """The event's session is the one that ran the gate, carried to the job
     in its args; a run command of a caller with no verdict is refused

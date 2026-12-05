@@ -8,6 +8,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from tests.hooks import rule_projects
 from tests.unit import story_ready
 from tests.unit.caller_markers import verdict, write
@@ -91,6 +93,7 @@ def test_shipped(tmp_path):
     assert rows["shipped_script"]["detail"] == ""
 
 
+@pytest.mark.origin_refused
 def test_refused(tmp_path):
     """R1: ``survey`` from an inline run, from a file, a direct dispatch, the
     main session, a marker with no ``origin``, and with no marker at all —
@@ -158,6 +161,7 @@ def test_refused(tmp_path):
     assert event.get("session_id", "") == "terminal", event
 
 
+@pytest.mark.origin_refused
 def test_file_alike(tmp_path):
     """A copy and an edited copy of a shipped script are told alike: one
     ``detail``, the wording ``file``."""
@@ -202,6 +206,7 @@ def test_could_run(tmp_path):
     assert is_valid(answer, schema_of("survey"), _registry())
 
 
+@pytest.mark.origin_refused
 def test_path_table(tmp_path):
     """3.3's second path, tested on ``judge`` directly (``--repo`` is not
     built at ``usage``): ``next.args.repo`` for ``api``, not for ``a b``."""

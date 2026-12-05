@@ -35,7 +35,11 @@ SESSION = "sess-1234-5678"
 def make_project(tmp_path, *, product=None, story: str = "S-9.01", cycle: str = "c-1") -> Path:
     """A project ready for ``vsdd survey story --subject <story>``."""
     root = _make_project(Path(tmp_path), remote=False)
-    set_keys(root, "commands", test="python -m pytest -q", test_report="report.xml")
+    # -B (ORCH-174): the fixture's test command imports the project's product
+    # in the project itself; a run that wrote bytecode there would let a
+    # stale .pyc of equal source length stand for a later source, and two
+    # sources of one length would not be seen apart by class.
+    set_keys(root, "commands", test="python -B -m pytest -q", test_report="report.xml")
     set_keys(root, "delivery", mode="local")
     # The record-writing steps are the loader's one recipe (decision D1:
     # ``tests/e2e/fixtures/load.py`` owns them); this builder calls it and

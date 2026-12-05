@@ -11,6 +11,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tests.unit import origin_report_project as ORP  # noqa: E402
@@ -56,6 +58,7 @@ def _run(root, *args, key: str | None = None, environ=None, tty=False) -> tuple:
 # ------------------------------------------------------------------ status ---
 
 
+@pytest.mark.origin_refused
 def test_status_lines_and_json(tmp_path):
     """Rows 1 and 2: after refused calls the D36 lines stand under the
     sections, ``--json``'s ``origin`` is ``origin_report``'s and passes the
@@ -102,6 +105,7 @@ def test_status_lines_and_json(tmp_path):
     assert any(problem["code"] == "origin_refused" for problem in data["problems"])
 
 
+@pytest.mark.origin_refused
 def test_status_checks_resolve_the_events_dir(tmp_path):
     """WR-origin-report-1, the path of ordinary use: the checks verb reads
     the events though ``status`` popped the object's own key, so the newest
@@ -180,6 +184,7 @@ def test_status_launches_with_a_marker(tmp_path):
     assert data["origin"]["launches"] is None
 
 
+@pytest.mark.origin_refused
 def test_status_bound_with_a_marker(tmp_path):
     """WR-origin-report-7: the key is bounded again after the checks verb
     filled ``launches`` — through ``vsdd status --json`` with a caller
@@ -236,6 +241,7 @@ def _refused_survey(root: Path, *, state: str, workflow: str, session: str) -> N
     assert rows["shipped_script"]["met"] is False, data
 
 
+@pytest.mark.origin_refused
 def test_from_file(tmp_path):
     """A copy and an edited copy, each refused by the real survey in its own
     project: the code is ``not_shipped`` in both, the lines are equal once
@@ -279,6 +285,7 @@ def test_from_file(tmp_path):
 # ------------------------------------------------------------------- doctor ---
 
 
+@pytest.mark.origin_refused
 def test_doctor_rows(tmp_path, monkeypatch):
     """Row 3 through the real command: 3.4's ids and statuses, the exit
     status unchanged, ``launches`` with a marker ``ok`` and without one
@@ -355,6 +362,7 @@ def test_doctor_rows(tmp_path, monkeypatch):
     assert "no launch" in empty["summary"]
 
 
+@pytest.mark.origin_refused
 def test_doctor_rows_read_with_the_row_own_session(tmp_path, monkeypatch):
     """The doctor's own reader (widen-origin-report-r2-C2-1): through the
     real ``bin/vsdd doctor --json``, the row built with the caller marker's
@@ -437,6 +445,7 @@ def test_doctor_unmeasured_and_raising(tmp_path, monkeypatch):
 # ---------------------------------------------------------- reads_only, schema ---
 
 
+@pytest.mark.origin_refused
 def test_reads_only(tmp_path, monkeypatch):
     """``status`` and ``doctor`` change no file's time under ``.factory/``.
     The launch record is aged first: a refresh touches only a record older

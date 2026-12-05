@@ -17,6 +17,8 @@ from tests.unit import story_ready
 from tests.unit.caller_markers import verdict, write
 from tests.unit.story_ready import run_vsdd
 
+import pytest
+
 WORKTREE = Path(__file__).resolve().parents[3]
 PLUGIN_PY = WORKTREE / "next" / "plugins" / "vsdd-factory" / "py"
 WALLS = PLUGIN_PY / "vsdd" / "policy" / "walls.toml"
@@ -65,6 +67,7 @@ def test_shipped(tmp_path):
     assert "[origin/" not in (json.dumps(data) + err), (code, data, err)
 
 
+@pytest.mark.origin_refused
 def test_refused(tmp_path):
     """R2: the same callers' run command — inline, from a file, a direct
     dispatch, the main session, no origin, and no marker; on a terminal and
@@ -137,6 +140,7 @@ def test_refused(tmp_path):
     assert len(origin_events(root)) == seen, "an admitted call wrote an event"
 
 
+@pytest.mark.origin_refused
 def test_no_marker(tmp_path):
     """5.1: a key with no file and a corrupt marker are ``unjudged``, exit 2;
     the state of the project is not the refusal's business."""
@@ -339,6 +343,7 @@ def test_light(tmp_path):
     assert proc.stdout.strip() == "[]", proc.stdout
 
 
+@pytest.mark.origin_refused
 def test_worker(tmp_path):
     """U6: a gate that went detached — its worker is no command of the
     dispatcher and finishes unjudged; the clerk's detach is taken to the
@@ -407,6 +412,7 @@ def test_run_record(tmp_path):
     assert RF.live_run(root, "corrupt") == {"workflow": "", "subject": ""}
 
 
+@pytest.mark.origin_refused
 def test_log_fault(tmp_path):
     """5.1: no events directory and an unwritable one leave the refusal
     standing."""
@@ -432,6 +438,7 @@ def test_log_fault(tmp_path):
     assert code == 2 and "[origin/unjudged]" in err, (code, err)
 
 
+@pytest.mark.origin_refused
 def test_flags_fault(tmp_path):
     """A second parse that fails still refuses: every dest counts as given,
     and the decision is the refusal, never a crash."""
@@ -495,6 +502,7 @@ def test_raw_command_flags():
     assert flags == ("--json", "--wait", "--run"), flags
 
 
+@pytest.mark.origin_refused
 def test_remedy_start(tmp_path):
     """The start line is the remedy: a real launch by name through the real
     recorder, then the refused command from a step of that run — the hook
@@ -536,6 +544,7 @@ def test_remedy_start(tmp_path):
     assert "[origin/" not in (out + err), (code, out, err)
 
 
+@pytest.mark.origin_refused
 def test_remedy_alone(tmp_path):
     """``cd x && vsdd gate red ...`` refused; the command alone admitted."""
     root = prepared(tmp_path)

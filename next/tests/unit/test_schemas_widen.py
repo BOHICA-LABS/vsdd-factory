@@ -651,6 +651,7 @@ def test_real_survey_passes_the_edited_schema(tmp_path):
         assert isinstance(config["holdout"][threshold], (int, float)), threshold
 
 
+@pytest.mark.origin_refused
 def test_refused_survey_passes_the_edited_schema(tmp_path):
     from . import story_ready
 

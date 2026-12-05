@@ -94,6 +94,7 @@ def case_payload(tmp_path: Path, case: dict) -> tuple[str, Path, dict]:
     return json.dumps(body), root, body
 
 
+@pytest.mark.origin_refused
 @pytest.mark.parametrize("case", cases(), ids=[case["name"] for case in cases()])
 def test_case_table_both_ways(case, tmp_path):
     """Every case passes in process; a blocking case also exits 2 through the

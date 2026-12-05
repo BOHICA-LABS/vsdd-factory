@@ -105,6 +105,18 @@ def _empty_world(probe) -> World:
     return world
 
 
+def _origin_refusal_events(tier: Path) -> list[dict]:
+    """The ``origin.refused`` events the tier's project event logs hold."""
+    logged = [
+        json.loads(row)
+        for path in sorted(tier.glob("**/events/*.jsonl"))
+        for row in path.read_text(encoding="utf-8").splitlines()
+        if row.strip()
+    ]
+    return [one for one in logged if one.get("type") == "origin.refused"]
+
+
+@pytest.mark.origin_refused
 def test_each(smoke_env, tmp_path, monkeypatch):
     """For every discovered probe: a world that passes, and for each check
     one that fails it alone and one without its evidence."""
@@ -115,6 +127,17 @@ def test_each(smoke_env, tmp_path, monkeypatch):
         module = _module_of(probe)
         code, tier = _run_probe(smoke_env, tmp_path, monkeypatch, probe, name="pass")
         checks = _checks_of(tier, probe)
+        # The liveness probe's survey is refused by design: the tier runs
+        # with hooks disabled, so the terminal's call carries no verdict,
+        # and the probe's own checks say the refusal (the answer's ok false,
+        # hooks_alive unmet, exit 1, nothing started). What the test asserts
+        # of the event the door wrote is its code and command.
+        if probe.name == "liveness":
+            met = _origin_refusal_events(tier)
+            assert met, "the liveness pass world holds no origin.refused event"
+            assert all(
+                one["code"] == "unjudged" and one["command"] == "survey" for one in met
+            ), met
         failing = [
             one for one in checks
             if not one["ok"] and not _owed_to_a_round(one)
@@ -155,6 +178,26 @@ def test_each(smoke_env, tmp_path, monkeypatch):
                 f"{probe.id}.{result_name}: the delta failed {[one['name'] for one in hit]}"
             )
     assert failures == 0, f"{failures} probe(s) failed their pass world"
+    # The marker answers the teardown guard for the whole test, so the test
+    # says here what its marker stands for: every tier folder under tmp_path
+    # that holds an origin.refused event is a liveness tier -- the survey is
+    # refused by design there, the probe's own checks say so -- and every
+    # event there is the unjudged survey refusal. The pass world's assertion
+    # above pins the liveness pass tier; this walk reaches its delta worlds
+    # too, and every other probe's tiers, under the one mark
+    # (fix-origin-riders-r2-C1-1: the four delta events answered nothing).
+    refused_tiers = [
+        (folder, _origin_refusal_events(folder))
+        for folder in sorted(tmp_path.glob("tier-*"))
+    ]
+    with_refusal = [(folder, met) for folder, met in refused_tiers if met]
+    assert all(
+        folder.name.startswith("tier-p08_liveness-") for folder, _ in with_refusal
+    ), [(folder.name, met) for folder, met in with_refusal]
+    assert all(
+        one["code"] == "unjudged" and one["command"] == "survey"
+        for _folder, met in with_refusal for one in met
+    ), [(folder.name, met) for folder, met in with_refusal]
 
 
 def _owed_to_a_round(one: dict) -> bool:

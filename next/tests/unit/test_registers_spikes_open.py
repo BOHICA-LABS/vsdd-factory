@@ -309,6 +309,7 @@ def test_asker_type_mismatch(tmp_path):
     assert code == 1 and reply["reason"] == "asker_mismatch"
 
 
+@pytest.mark.origin_refused
 def test_no_caller(tmp_path):
     """R2: no marker at all — the dispatcher's origin gate refuses (no caller
     is exempt) — and the main session's marker (an empty agent id), which the

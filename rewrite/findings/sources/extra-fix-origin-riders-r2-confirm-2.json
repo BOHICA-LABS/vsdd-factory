@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-origin-riders-r2-C2-1",
+    "origin": "fix-origin-riders-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_origin_report_cli.py",
+    "problem": "Caused by the fix of ORCH-467 (a); off the path of ordinary use. tests/unit/test_origin_report_cli.py::test_reads_only takes @pytest.mark.origin_refused but asserts nothing of the refusal it plants. Its event comes from ORP.refuse(root, SESSION, code=\"unjudged\", command=\"vsdd\") (measured in a clone of refs/widen/fix-origin-riders/last with the marker off: the guard names reads-proj/proj/.factory/local/events/<day>.jsonl). The test then discards the result of its `vsdd status --json` call and of its `vsdd doctor --json` call, and asserts only that neither touched a file's mtime under .factory/. The launch file's ruling for (a) asks that each marked test assert what the report says of its event, and the fixer's account says each does; for this one test that is not true. The other 22 marked tests each assert the report's or the door's reading of the event.",
+    "proposed_resolution": "In tests/unit/test_origin_report_cli.py::test_reads_only, keep the status call's result: `code, data, err, _text = _run(root, \"-C\", root, \"status\", \"--json\", key=..., environ={\"VSDD_EVENTS_DIR\": str(events)})`. After the existing mtime assertion, add `assert code == 0, err`, `assert data[\"origin\"][\"refused\"] == 1, data[\"origin\"]` and `assert data[\"origin\"][\"codes\"][0][\"code\"] == \"unjudged\", data[\"origin\"]`. Measured in a scratch clone: the test passes with these lines, and it fails with `assert 0 == 1` when the ORP.refuse line is dropped. Add a break row to next/tests/unit/fix_origin_riders_breaks.json that drops the ORP.refuse line of test_reads_only: the new assertion fails.",
+    "packages": ["S3", "close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-origin-riders-r2-C2-2",
+    "origin": "fix-origin-riders-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py",
+    "problem": "NOT THIS UNIT'S: the unit did not change the test, the probe or the runner. tests/unit/test_e2e_smoke_probes.py::test_extents_ended failed once (assert 0 == 1: the tier passed the delta world) in a confirmer's run of the seven files of the round. That run was in a scratch clone of the mark 04566b84, with the markers taken off, while two other pytest lines ran. The test passed by itself (1 passed in 6.50s), in the round's whole line (2097 passed, 19 skipped) and in the seven files alone (63 passed). Reading: p07_prompts.FAILURES['extents_ended'] is {'builder-extended': {'sleep': 0}}. The stand-in stores the implement step and exits at once. tests/e2e/smoke/run.py::_tick_stops writes the stop file whenever stop_when (stored_story_step) holds while the leg's process.poll() is still None. When the tick comes between the step's write and the process's exit, the leg is 'stopped', p07's _builder_extents passes, and the test's `assert code == 1` fails. The failed tier's smoke.json showed extents True, no_prompt_extended True, spike_closed True. The delta depends on timing.",
+    "proposed_resolution": "Make the delta deterministic: in tests/unit/test_e2e_smoke_probes.py::test_extents_ended, give the builder-extended leg of the run a stop_when that never holds (monkeypatch the probe's Leg, or let the wrapper's delta carry it), so that the leg ends normally by construction and _builder_extents fails on 'ended, not stopped'. Break: drop the patch and restore the world's sleep of 3: the leg is stopped and the test fails at `assert code == 1`.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

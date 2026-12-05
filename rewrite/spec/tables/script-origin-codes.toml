@@ -100,7 +100,11 @@ when = "The run's first entry in this session's launch record is a resume: the r
 code = "resumed_elsewhere"
 
 [state.launch_conflict]
-when = "An entry after the first is not a resume, or two entries of the run carry different digests"
+when = """
+An entry after the first is not a resume, or two entries of the run carry different digests. The
+same-launch exception, and this row is its one home: when a line marked `late` is among the run's
+entries, every entry after the first that is not a resume and carries the late line's digest is that
+launch written twice, whichever stands first, and not a conflict"""
 code = "records_disagree"
 
 [state.no_reference]

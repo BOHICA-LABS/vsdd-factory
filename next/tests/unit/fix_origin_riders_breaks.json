@@ -1,0 +1,268 @@
+[
+ {
+  "id": "B-fr-conftest-caller",
+  "file": "next/tests/unit/test_delivery_pr_cmd.py",
+  "old": "        env={**_env(tmp_path), \"HOME\": str(tmp_path),\n             \"VSDD_CALLER\": story_ready.write_caller(ns.root)},\n    )\n    assert done.returncode == 2, done.stderr\n    assert \"not a story id\" in done.stderr, done.stderr\n    assert \"[origin/\" not in done.stderr, done.stderr",
+  "new": "        env={**_env(tmp_path), \"HOME\": str(tmp_path)},\n    )\n    assert done.returncode == 2, done.stderr\n",
+  "tests": [
+   "tests/unit/test_delivery_pr_cmd.py::test_usage_exit_two"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the caller is gone, the call earns the origin refusal and its event, and the autouse fixture origin_refused_asserted fails the test whose project holds an origin.refused event the test does not assert. The row's old also drops the test's own [origin/ assertion, so the fixture alone holds the row."
+ },
+ {
+  "id": "B-fr-fixture-guard",
+  "file": "next/tests/conftest.py",
+  "old": "    seen = _refusal_event_files(tmp_path)\n    if seen:",
+  "new": "    seen = []  # BREAK: the teardown check is gone (widen-origin-refusals-r3-C1-2)\n    if seen:",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_the_origin_refused_fixture_fails_an_unasserted_refusal"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the autouse fixture's teardown check is gone, the unmarked probe that writes an origin.refused event into its own tmp_path answers no error, and the probe test fails at its first run."
+ },
+ {
+  "id": "B-fr-cross-root",
+  "file": "next/tests/cross/test_survey_build__wf_ingest.py",
+  "old": "                              env={\"VSDD_FACTORY_ROOT\": str(root), \"VSDD_CALLER\": key})",
+  "new": "                              env={\"VSDD_FACTORY_ROOT\": str(NEXT), \"VSDD_CALLER\": key})",
+  "tests": [
+   "tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_review_is_stored"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-jobs-F1-1: the hook's root is the repository's own next/ tree again, the event file lands under next/.factory, and the test's assertion that nothing is written under next/.factory fails."
+ },
+ {
+  "id": "B-fr-emit-whole-table",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+  "old": "    from ..cli.dispatch import resolve_prefix  # the ask path only; see the docstring\n\n    best = resolve_prefix(candidates)\n",
+  "new": "    from ..cli.dispatch import commands  # BREAK: the whole table again (ORCH-56)\n\n    best = ()\n    for words in commands():\n        if len(words) > len(best) and candidates[: len(words)] == words:\n            best = words\n",
+  "tests": [
+   "tests/hooks/test_fix_origin_riders.py::test_ask_path_imports_only_the_calls_family"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-56: the ask path imports the dispatcher's whole table again, the fresh process holds cmd_ modules outside the call's family, and the module row goes red."
+ },
+ {
+  "id": "B-fr-resolver-dirs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+  "old": "    except Exception:  # the same rule as the guard around _load_command\n        return ()",
+  "new": "    except Exception:\n        raise  # BREAK: the guard branch raises again (ORCH-56)",
+  "tests": [
+   "tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-56 and fix-origin-riders-C2-1: the _package_dirs guard branch raises instead of answering (), the package whose own import fails becomes a fault on the ask path, and the resolver test fails at its badpkg assertion."
+ },
+ {
+  "id": "B-fr-resolver-load",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+  "old": "            except Exception:  # a broken module is no name, never a fault here\n                continue",
+  "new": "            except Exception:  # BREAK: the broken module raises again (ORCH-56)\n                raise",
+  "tests": [
+   "tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-56: the _load_command guard branch raises instead of skipping, a cmd_ module that fails to import becomes a fault on the ask path, and the resolver test fails at its zap assertion."
+ },
+ {
+  "id": "B-fr-wait-zero",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+  "old": "WAIT_SECONDS = 1.0",
+  "new": "WAIT_SECONDS = 0.0",
+  "tests": [
+   "tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r4-C1-1: the product constant at 0 widens to 0, the late read waits nowhere, and the judged call answers no_launch_record instead of shipped."
+ },
+ {
+  "id": "B-fr-story-ready-B",
+  "file": "next/tests/unit/story_ready.py",
+  "old": "    set_keys(root, \"commands\", test=\"python -B -m pytest -q\", test_report=\"report.xml\")",
+  "new": "    set_keys(root, \"commands\", test=\"python -m pytest -q\", test_report=\"report.xml\")",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_equal_length_sources_are_seen_apart_by_the_gate"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-174: the fixture's test command writes bytecode again, the red gate's test run plants a stale __pycache__ beside a source of equal length, and the equal-length test fails at the green gate."
+ },
+ {
+  "id": "B-fr-gitconfig-excludes",
+  "file": "next/tests/conftest.py",
+  "old": "        f\"[core]\\n    excludesFile = {excludes_file}\\n\"",
+  "new": "        f\"[core]\\n\"",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_the_suite_scratch_repository_ignores_nothing_from_outside"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-192: core.excludesFile is taken out of the session gitconfig, the planted global ignore file (XDG_CONFIG_HOME's git/ignore, holding .claude) reaches the scratch repository, and the test's check-ignore answers a rule from outside it -- on every machine, the probe's HOME and XDG_CONFIG_HOME carry the planted rules."
+ },
+ {
+  "id": "B-fr-gitconfig-attributes",
+  "file": "next/tests/conftest.py",
+  "old": "        f\"[core]\\n    excludesFile = {excludes_file}\\n\"\n        f\"    attributesFile = {attributes_file}\\n\",",
+  "new": "        f\"[core]\\n    excludesFile = {excludes_file}\\n\",",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_the_suite_scratch_repository_ignores_nothing_from_outside"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-192 (fix-origin-riders-C1-1): core.attributesFile is taken out of the session gitconfig, the planted global attributes file (XDG_CONFIG_HOME's git/attributes, '* diff=planted') reaches the scratch repository, and the test's check-attr prints a rule from outside it -- on every machine."
+ },
+ {
+  "id": "B-fr-verdict-pop",
+  "file": "next/tests/unit/test_survey_story_routes.py",
+  "old": "    state_pkg.__dict__.pop(\"verdict\", None)",
+  "new": "    # BREAK: the facade's flat name is left on the package (WB-origin-refusals-r4-1)",
+  "tests": [
+   "tests/unit/test_survey_story_routes.py::test_rows_amend_and_spike",
+   "tests/unit/test_verdicts.py::test_flat_name_resolves",
+   "tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade"
+  ],
+  "runner": "pytest",
+  "why": "WB-origin-refusals-r4-1: without the teardown drop the fake's flat name outlives the test on the package, and test_flat_name_resolves, run after a test of the repaired file in one process, reads a stale verdict; the round's structural test of every verdict fixture's teardown fails with it too."
+ },
+ {
+  "id": "B-fr-verdict-pop-settle",
+  "file": "next/tests/unit/test_survey_story_settle.py",
+  "old": "    state_pkg.__dict__.pop(\"verdict\", None)",
+  "new": "    # BREAK: the facade's flat name is left on the package (WB-origin-refusals-r4-1)",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade"
+  ],
+  "runner": "pytest",
+  "why": "WB-origin-refusals-r4-1: the settle copy's drop is taken out, its fixture stands the fake's flat name on the package and lifts nothing, and the structural test names the fixture."
+ },
+ {
+  "id": "B-fr-verdict-pop-team-core",
+  "file": "next/tests/cross/test_team_core__survey_plan.py",
+  "old": "    state_pkg.__dict__.pop(\"verdict\", None)",
+  "new": "    # BREAK: the facade's flat name is left on the package (WB-origin-refusals-r4-1)",
+  "tests": [
+   "tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade"
+  ],
+  "runner": "pytest",
+  "why": "WB-origin-refusals-r4-1: the team_core copy's drop is taken out, its fixture stands the fake's flat name on the package and lifts nothing, and the structural test names the fixture."
+ },
+ {
+  "id": "B-fr-kill-event",
+  "file": "next/tests/unit/test_gate_wave_job.py",
+  "old": "    subprocess.run([\"kill\", \"-9\", str(pid)], capture_output=True)",
+  "new": "    pass  # BREAK: the kill is gone (WR-survey-build-F1-3)",
+  "tests": [
+   "tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded"
+  ],
+  "runner": "pytest",
+  "why": "WR-survey-build-F1-3: the kill is removed, the job's process group survives, and the test fails by the event -- the probe os.killpg(pgid, 0) raises no ProcessLookupError -- not by the wall-time cap."
+ },
+ {
+  "id": "B-fr-worker-exits",
+  "file": "next/tests/unit/test_gate_wave_job.py",
+  "old": "    _set_commands(ns.root, build=\"sleep 31\", lint=\"true\",\n                  test=f\"sleep 32 && {sys.executable} tools/junit_runner.py\",\n                  test_report=\"junit:build/junit.xml\", mutation=\"sleep 33; : {report}\")",
+  "new": "    _set_commands(ns.root, build=\"exit 3\", lint=\"true\",\n                  test=f\"{sys.executable} tools/junit_runner.py\",\n                  test_report=\"junit:build/junit.xml\", mutation=\"true; : {report}\")",
+  "tests": [
+   "tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded"
+  ],
+  "runner": "pytest",
+  "why": "WR-survey-build-F1-3: the worker exits before its lanes run -- the build is 'exit 3' and the long sleeps are gone -- and the first wait, bound to the worker's exit, fails at once in under 30 s by the event, not by its cap."
+ },
+ {
+  "id": "B-fr-cross-marker",
+  "file": "next/tests/cross/test_origin_refusals__team_claims.py",
+  "old": "@pytest.mark.origin_refused\ndef test_an_unjudged_survey_leaves_the_remote_as_it_was(tmp_path, monkeypatch):",
+  "new": "def test_an_unjudged_survey_leaves_the_remote_as_it_was(tmp_path, monkeypatch):",
+  "tests": [
+   "tests/cross/test_origin_refusals__team_claims.py::test_an_unjudged_survey_leaves_the_remote_as_it_was"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-briefing-marker",
+  "file": "next/tests/hooks/test_origin_report_briefing.py",
+  "old": "@pytest.mark.origin_refused\ndef test_the_briefing_line(tmp_path):",
+  "new": "def test_the_briefing_line(tmp_path):",
+  "tests": [
+   "tests/hooks/test_origin_report_briefing.py::test_the_briefing_line"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-launch-unread-marker",
+  "file": "next/tests/hooks/test_origin_report_launch_unread.py",
+  "old": "@pytest.mark.origin_refused\ndef test_the_record_says_what_status_says(tmp_path):",
+  "new": "def test_the_record_says_what_status_says(tmp_path):",
+  "tests": [
+   "tests/hooks/test_origin_report_launch_unread.py::test_the_record_says_what_status_says"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-cli-marker",
+  "file": "next/tests/unit/test_origin_report_cli.py",
+  "old": "@pytest.mark.origin_refused\ndef test_status_bound_with_a_marker(tmp_path):",
+  "new": "def test_status_bound_with_a_marker(tmp_path):",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_status_bound_with_a_marker"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-lines-marker",
+  "file": "next/tests/unit/test_origin_report_lines.py",
+  "old": "@pytest.mark.origin_refused\ndef test_path_table(tmp_path):",
+  "new": "def test_path_table(tmp_path):",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_path_table"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-smoke-scripted-marker",
+  "file": "next/tests/unit/test_e2e_smoke_scripted.py",
+  "old": "@pytest.mark.origin_refused\ndef test_liveness(smoke_env, tmp_path, monkeypatch):",
+  "new": "def test_liveness(smoke_env, tmp_path, monkeypatch):",
+  "tests": [
+   "tests/unit/test_e2e_smoke_scripted.py::test_liveness"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-smoke-probes-marker",
+  "file": "next/tests/unit/test_e2e_smoke_probes.py",
+  "old": "@pytest.mark.origin_refused\ndef test_each(smoke_env, tmp_path, monkeypatch):",
+  "new": "def test_each(smoke_env, tmp_path, monkeypatch):",
+  "tests": [
+   "tests/unit/test_e2e_smoke_probes.py::test_each"
+  ],
+  "runner": "pytest",
+  "why": "widen-origin-refusals-r3-C1-2: the marker line is taken off the test, so the autouse fixture origin_refused_asserted fails at its teardown -- the test's project holds an origin.refused event and no mark answers it."
+ },
+ {
+  "id": "B-fr-resolver-guard-wide",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+  "old": "    except Exception:  # the same rule as the guard around _load_command\n        return ()",
+  "new": "    except (Refuse, RegistrationError, ImportError, ValueError):\n        return ()",
+  "tests": [
+   "tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages"
+  ],
+  "runner": "pytest",
+  "why": "fix-origin-riders-C2-1: the guard around _package_dirs is narrowed back to its four exceptions, and the RuntimeError of pkg_rt's __init__ gets out of resolve_prefix, whose docstring promises it never raises."
+ },
+ {
+  "id": "B-fr-smoke-probes-delta-prefix",
+  "file": "next/tests/unit/test_e2e_smoke_probes.py",
+  "old": "        folder.name.startswith(\"tier-p08_liveness-\") for folder, _ in with_refusal",
+  "new": "        folder.name.startswith(\"tier-p05_workflow-\") for folder, _ in with_refusal",
+  "tests": [
+   "tests/unit/test_e2e_smoke_probes.py::test_each"
+  ],
+  "runner": "pytest",
+  "why": "fix-origin-riders-r2-C1-1: the prefix the after-the-loop walk allows is changed to p05_workflow, the liveness tiers that hold the refusals fail the walk, and the test names them in its assertion message."
+ }
+]

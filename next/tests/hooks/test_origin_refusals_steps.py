@@ -13,6 +13,8 @@ from tests.hooks.runner_helpers import run_hook
 from tests.hooks.test_runner import base_env
 from vsdd.state.steps import step_read
 
+import pytest
+
 
 def call_real(p, result, session_keys, entries=None):
     """One StructuredOutput call through the hook runner with the registry
@@ -67,6 +69,7 @@ def test_stored(tmp_path):
     assert any(event.get("run") == p.run for event in recorded)
 
 
+@pytest.mark.origin_refused
 def test_refused(tmp_path):
     """R3: a step result of an improvised run — the same result from a run
     judged shipped stores (the launcher case beside its twin)."""
@@ -102,6 +105,7 @@ def test_refused(tmp_path):
     assert step_read(p.root, p.run, f"story/{p.story}/implement.1") is not None
 
 
+@pytest.mark.origin_refused
 def test_refused_file_wording(tmp_path):
     """D36-9 part 6's file case at O-STORE: a run that started from a script
     file — the verdict ``not_shipped`` with ``scriptPath`` among the keys —
@@ -139,6 +143,7 @@ def test_no_identity(tmp_path):
     assert not events(p, "origin.refused")
 
 
+@pytest.mark.origin_refused
 def test_old_core(tmp_path):
     """5.1: a context with no attribute ``origin`` is blocked — no fixture
     row stands in, so nothing judged shipped passes by accident."""
@@ -161,6 +166,7 @@ def test_old_core(tmp_path):
     assert "not_shipped_run" in (out + err)
 
 
+@pytest.mark.origin_refused
 def test_order(tmp_path):
     """The origin block comes before a gate mismatch and an ungrounded
     finding: a step of a run that cannot count is told so at once."""

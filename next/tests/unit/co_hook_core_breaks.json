@@ -76,19 +76,19 @@
   },
   {
     "id": "c2-1-shortest-match",
-    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
-    "old": "        if len(words) > len(best) and candidates[: len(words)] == words:",
-    "new": "        if (not best or len(words) < len(best)) and candidates[: len(words)] == words:",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+    "old": "                    len(command.words) > len(best)\n",
+    "new": "                    not best or len(command.words) < len(best)\n",
     "tests": ["tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"],
-    "why": "The naming rule is the longest registered tuple the dispatcher resolves; a shortest match names `vsdd checkpoint` for `vsdd checkpoint brief --json` and `vsdd config` for `vsdd config set a b`, and both added rows go red (fix-hook-caller-C2-1)."
+    "why": "The naming rule is the longest registered tuple the dispatcher resolves; a shortest match names `vsdd checkpoint` for `vsdd checkpoint brief --json` and `vsdd config` for `vsdd config set a b`, and both added rows go red (fix-hook-caller-C2-1; re-pointed at the family resolver of ORCH-56, whose row in emit.py the resolver replaced)."
   },
   {
     "id": "c2-1-first-match-in-table-order",
-    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
-    "old": "        if len(words) > len(best) and candidates[: len(words)] == words:",
-    "new": "        if not best and candidates[: len(words)] == words:",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+    "old": "                    len(command.words) > len(best)\n",
+    "new": "                    not best and len(command.words) > len(best)\n",
     "tests": ["tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"],
-    "why": "A first match in table order stops the walk at the one-word registration in each nesting pair (cmd_checkpoint before cmd_checkpoint_brief, cmd_config before its set refinement): both rows of the pair test go red (fix-hook-caller-C2-1)."
+    "why": "A first match in table order stops the walk at the one-word registration in each nesting pair (cmd_checkpoint before cmd_checkpoint_brief, cmd_config before its set refinement): both rows of the pair test go red (fix-hook-caller-C2-1; re-pointed at the family resolver of ORCH-56, whose row in emit.py the resolver replaced)."
   },
   {
     "id": "c1-4-capture-carries-a-private-stamp-copy",

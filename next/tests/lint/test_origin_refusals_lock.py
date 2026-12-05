@@ -95,6 +95,7 @@ def required_argv(parser) -> list[str]:
     return argv
 
 
+@pytest.mark.origin_refused
 def test_switches(tmp_path):
     """Every option of every run command, set against a marker that is not
     shipped, exits 2 with the state directory unchanged and the answer an
@@ -152,6 +153,7 @@ def test_switches(tmp_path):
     assert origin_refused >= 5, origin_refused
 
 
+@pytest.mark.origin_refused
 def test_missing_verdict(tmp_path):
     """The four readers refuse a call with no verdict."""
     from tests.hooks import rule_projects

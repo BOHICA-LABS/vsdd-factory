@@ -200,10 +200,12 @@ def _asked_vsdd_name(command_text: str) -> str:
     longest registered word tuple that prefixes the call's leading non-option
     words — the rule of ``vsdd.cli.dispatch._resolve`` — so ``vsdd retire
     STORY-7 --json`` names ``vsdd retire`` and ``vsdd events report daily
-    --json`` names ``vsdd events report daily``. The table's keys are read on
-    this ask path only, where the person waits anyway, so the hook imports no
-    ``cmd_`` module on its every run. ``""`` when no registered tuple matches
-    (a bare ``vsdd``): the reason then says so without a name.
+    --json`` names ``vsdd events report daily``. The name is read on this ask
+    path only, where the person waits anyway, and by the family resolver
+    ``dispatch.resolve_prefix`` (ORCH-56): only the ``cmd_`` modules of the
+    first word's family are imported, never the dispatcher's whole table.
+    ``""`` when no registered tuple matches (a bare ``vsdd``): the reason then
+    says so without a name.
 
     The call reached this function marked, and ``hooks.caller`` has already
     parsed the same text and held it to ``is_vsdd_call``: the parse gives a
@@ -215,12 +217,9 @@ def _asked_vsdd_name(command_text: str) -> str:
     while index + 1 < len(rest) and rest[index] in GIT_GLOBAL_VALUE_OPTIONS:
         index += 2
     candidates = tuple(rest[index:])
-    from ..cli.dispatch import commands  # the ask path only; see the docstring
+    from ..cli.dispatch import resolve_prefix  # the ask path only; see the docstring
 
-    best: tuple[str, ...] = ()
-    for words in commands():
-        if len(words) > len(best) and candidates[: len(words)] == words:
-            best = words
+    best = resolve_prefix(candidates)
     if not best:
         return ""
     return " ".join(["vsdd", *best])

@@ -12,6 +12,8 @@ import json
 import os
 from pathlib import Path
 
+import pytest
+
 from tests.hooks import origin_steps, rule_projects
 from tests.hooks.runner_helpers import run_hook  # noqa: E402
 from tests.hooks.test_runner import base_env  # noqa: E402
@@ -49,6 +51,7 @@ def _env(root: Path) -> dict:
     }
 
 
+@pytest.mark.origin_refused
 def test_the_record_says_what_status_says(tmp_path):
     """The recorder's line for a by-name launch with no script is the
     record's unread shape with reason ``script``, and ``vsdd status`` reads

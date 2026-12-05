@@ -22,6 +22,7 @@ NODE = NEXT / "plugins" / "vsdd-factory" / "bin"
 
 from tests.unit import test_registers_ideas_support as ideas  # noqa: E402
 from tests.unit.caller_markers import shipped  # noqa: E402
+import pytest  # noqa: E402
 
 
 def _commit_all(root: Path) -> None:
@@ -156,6 +157,7 @@ def _words_of(command: str) -> list[str]:
     return words
 
 
+@pytest.mark.origin_refused
 def test_rp_quick(tmp_path: Path) -> None:
     """A1, A2: the commands the shipped script dictates (the dump of its quick
     scenario) run through ``bin/vsdd`` and the hook runner with the real ids:

@@ -11,6 +11,8 @@ import json
 import os
 from pathlib import Path
 
+import pytest
+
 from tests.hooks import runner_helpers as helpers  # noqa: E402
 from tests.hooks.runner_helpers import payload, run_hook  # noqa: E402
 
@@ -50,6 +52,7 @@ def _rule_errors(project: Path, rules: list[str]) -> None:
             log.log("rule.error", "warn", rule=rule, detail=f"crash {number}")
 
 
+@pytest.mark.origin_refused
 def test_the_briefing_line(tmp_path):
     """Three refusals of one code: one ``Problem:`` line with the code, the
     count and the cut ``do``, inside the briefing's limits; two refusals
@@ -82,6 +85,7 @@ def test_the_briefing_line(tmp_path):
         assert "calls were refused" not in out
 
 
+@pytest.mark.origin_refused
 def test_the_briefing_line_names_the_sessions_launch(tmp_path):
     """The briefing's fix for a repeated code of a session with an unread
     launch names the session it speaks of (WR-origin-report-C2-1), in the
@@ -98,6 +102,7 @@ def test_the_briefing_line_names_the_sessions_launch(tmp_path):
     assert "the launch was not at fault." in lines[0]
 
 
+@pytest.mark.origin_refused
 def test_the_line_survives_two_repeated_rules(tmp_path):
     """RS P7's first case: with two rules' repeated ``rule.error`` problems
     before it, the ``origin_refused`` line is in the briefing, whole."""
@@ -114,6 +119,7 @@ def test_the_line_survives_two_repeated_rules(tmp_path):
     assert "Rules failing repeatedly:" in text
 
 
+@pytest.mark.origin_refused
 def test_ten_problems_and_the_object(tmp_path):
     """RS P7's second case: with ten other problems the briefing is inside
     its limits, holds the project, driver and Next lines, and ``vsdd

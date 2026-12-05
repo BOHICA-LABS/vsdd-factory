@@ -16,6 +16,8 @@ from tests.unit import survey_build_project as sbp
 from tests.unit import survey_plan_project as spp
 from tests.unit.survey_plan_project import caller_key  # noqa: F401
 
+import pytest
+
 STORY = story_progress.STORY
 CYCLE = story_progress.CYCLE
 WAVE = "w1"
@@ -82,6 +84,7 @@ def test_same_as_base(tmp_path):
     assert data["done"] == [], data  # still the closure's entries
 
 
+@pytest.mark.origin_refused
 def test_the_no_marker_answer_lists_its_rows(tmp_path):
     """RS P14's no-marker answer, at the listing D2 decides for the row
     ``shipped_script`` (RS P3): the refusal lists the rows judged so far —

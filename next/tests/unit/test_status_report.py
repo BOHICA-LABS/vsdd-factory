@@ -628,7 +628,6 @@ def test_corrupt_run_of_a_live_locked_run_is_named_by_both_readers(tmp_path):
     from _repo import run_init
 
     run_init(root, "init")
-    from vsdd.state import locks as locks_store
     from vsdd.state import runs as runs_store
     from vsdd.state.store import now
 

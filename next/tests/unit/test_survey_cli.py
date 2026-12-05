@@ -11,6 +11,8 @@ from pathlib import Path
 from . import story_ready
 from .story_ready import make_project as make_story_project
 
+import pytest
+
 STORY = "S-9.01"
 LAUNCH_SH = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "py" / "launch.sh"
 
@@ -54,6 +56,7 @@ def test_cli_survey_then_checkpoint(tmp_path):
     assert run_read(root, survey["run_id"])["ended"]
 
 
+@pytest.mark.origin_refused
 def test_cli_survey_no_marker_exits_1_with_full_object(tmp_path):
     root = make_story_project(tmp_path)
     answered = _cli(root, "survey", "story", "--subject", STORY, "--json", marker=None)

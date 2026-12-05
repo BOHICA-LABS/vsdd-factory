@@ -1,0 +1,44 @@
+[
+ {
+  "id": "widen-origin-refusals-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Part (1): row B-fr-conftest-caller's old now also drops test_usage_exit_two's own third assertion ('assert \"[origin/\" not in done.stderr'), so the autouse fixture origin_refused_asserted alone holds the row. A new test of the fixture, tests/unit/test_fix_origin_riders.py::test_the_origin_refused_fixture_fails_an_unasserted_refusal, runs `python -B -m pytest -q -p no:cacheprovider -p tests.conftest <probe>` from next/ on a probe that writes one {\"type\": \"origin.refused\"} line into its tmp_path/p/.factory/local/events/x.jsonl: the unmarked run answers 1 passed, 1 error carrying the fixture's message; the @pytest.mark.origin_refused twin answers 1 passed, no error. Break: B-fr-fixture-guard (the teardown check removed: seen = []) -- held, the new test fails. Part (2): the marker is taken OFF tests/unit/test_wf_release_rows.py::test_other_frames (recorded here as a wrong-reason pass repaired: its markerless bin/vsdd call answered rc 1 with shipped_script [origin/unjudged] and its 'retro' assertion passed on that refusal); the call now carries a judged caller, written by tests/unit/caller_markers.write with the shipped verdict through VSDD_CALLER, the form the suite's other real-survey tests use, and asserts '[origin/' not in the answer and that the answer's config carries 'frame' before the retro assertion.",
+  "where": "next/tests/conftest.py (fixture unchanged, held); next/tests/unit/test_fix_origin_riders.py::test_the_origin_refused_fixture_fails_an_unasserted_refusal; next/tests/unit/test_wf_release_rows.py::test_other_frames; next/tests/unit/fix_origin_riders_breaks.json rows B-fr-conftest-caller, B-fr-fixture-guard"
+ },
+ {
+  "id": "ORCH-56",
+  "outcome": "fixed",
+  "what_was_done": "Added tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages: under tmp_path put on sys.path with monkeypatch.syspath_prepend it builds the package fakecmds (cmd_zap.py raising ImportError at import; cmd_zip.py registering ('zip',)) and asserts resolve_prefix(('zap','x'), packages=('fakecmds',)) == () and resolve_prefix(('zip','x'), packages=('fakecmds',)) == ('zip',); it also builds badpkg, whose __init__ raises, and asserts resolve_prefix(('zip',), packages=('badpkg',)) == (). Both guard branches of resolve_prefix are now reached: except (Refuse, RegistrationError, ImportError, ValueError) around _package_dirs and except Exception around _load_command. Two rows added to fix_origin_riders_breaks.json, one per branch turned to raise: B-fr-resolver-dirs and B-fr-resolver-load; each held, each failing the new test.",
+  "where": "next/tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages; next/tests/unit/fix_origin_riders_breaks.json rows B-fr-resolver-dirs, B-fr-resolver-load"
+ },
+ {
+  "id": "widen-spec-round-2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "In rewrite/spec/tables/rules.toml [rules.spike-bounds]: the tools cell gained 'A file-writing tool or Bash by a caller whose row denies holdout (the walled worktree)' before 'SubagentStop', as rules/spike-bounds.md 'Runs on' (line 20) has it; the checks cell was extended after its present sentence with '; a caller whose row denies holdout may not write into a walled spike's kept worktree (walled_worktree)', as the rule page's 'The walled worktree' (line 161) has it. registry.py's spike-bounds summary is kept as a substring of the checks cell. Nothing else of the table changed. spec_lint answers 0 problems; tests/hooks/test_spike_bounds_rule.py and tests/lint are green (1348 passed, 13 skipped).",
+  "where": "rewrite/spec/tables/rules.toml [rules.spike-bounds]; checked by rewrite/tools/spec_lint.py and next/tests/hooks/test_spike_bounds_rule.py::test_the_row_and_the_page_agree"
+ },
+ {
+  "id": "WR-survey-build-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_kill_mid_measure_is_bounded rewired, each wait bound to its event and to the event's impossibility, the cap at 300 s (the file's own subprocess timeout). The first wait now fails at once, with rc/out/err, when first.poll() is not None (a worker that exited can never offer a running pid) and keeps the 300 s outer cap as the loud fallback. The second wait ends when 'sleep 32' and 'sleep 33' are both seen, and fails at once when os.kill(pid, 0) raises ProcessLookupError or `first` has exited, with the 300 s cap behind them. No assertion weakened; the probes read the job record and the process as before. Two rows in fix_origin_riders_breaks.json: B-fr-kill-event kept (the kill removed: the test fails by the event -- os.killpg(pgid, 0) raises no ProcessLookupError), and the new B-fr-worker-exits (build='exit 3' with the sleeps removed: the test fails at once, in under 30 s, by the worker's exit and not by the cap -- held in 2.75 s).",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded; next/tests/unit/fix_origin_riders_breaks.json rows B-fr-kill-event, B-fr-worker-exits"
+ },
+ {
+  "id": "WB-origin-refusals-r4-1",
+  "outcome": "fixed",
+  "what_was_done": "Added tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade: it reads every test module under next/tests (test_*.py, *_test.py, conftest.py) with ast, finds each collected fixture that assigns <verdicts alias>.verdict, and asserts that its teardown, after the yield, pops the facade's flat name -- state_pkg.__dict__.pop('verdict', ...) or vars(the module).pop(...) -- under any module alias. Three rows of breaks, one per copy of plan_review_ok_local, each held by the structural test: B-fr-verdict-pop-settle (pop removed in tests/unit/test_survey_story_settle.py), B-fr-verdict-pop-team-core (tests/cross/test_team_core__survey_plan.py), B-fr-verdict-pop-routes (tests/unit/test_survey_story_routes.py; the pairing row with tests/unit/test_verdicts.py::test_flat_name_resolves stays in the row as before). The routes copy keeps its original two-test pairing too. The shared helper next/tests/unit/survey_plan_project.py is another unit's file: its dormant autouse fixture (a helper module with no test functions) is outside the structural test's scan and is recorded here as a defence no current test trips.",
+  "where": "next/tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade; next/tests/unit/fix_origin_riders_breaks.json rows B-fr-verdict-pop-settle, B-fr-verdict-pop-team-core, B-fr-verdict-pop"
+ },
+ {
+  "id": "fix-origin-riders-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "tests/unit/test_fix_origin_riders.py::test_the_suite_scratch_repository_ignores_nothing_from_outside now runs the scratch repository's git commands with HOME and XDG_CONFIG_HOME at a folder of tmp_path that holds git/ignore with '.claude' and git/attributes with '* diff=planted' (GIT_CONFIG_NOSYSTEM=1 keeps the system configuration out, so the probe reads the same rules on every machine, a CI runner's included; the session's own GIT_CONFIG_GLOBAL stays in force, for it is the arrangement under test). It asserts check-ignore answers 1 and that `git check-attr -a -- .claude/settings.local.json` prints nothing. Two rows in fix_origin_riders_breaks.json: B-fr-gitconfig-excludes (excludesFile out) kept and re-worded for the planted rules, and the new B-fr-gitconfig-attributes (attributesFile out); each held, on every machine, the probe carrying its own planted rules.",
+  "where": "next/tests/unit/test_fix_origin_riders.py::test_the_suite_scratch_repository_ignores_nothing_from_outside; next/tests/unit/fix_origin_riders_breaks.json rows B-fr-gitconfig-excludes, B-fr-gitconfig-attributes"
+ },
+ {
+  "id": "fix-origin-riders-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "next/tests/unit/co_hook_core_breaks.json is restored to the layout of the base 6a60fe08 (the base's 2-space indent and inline lists; 13 rows, byte-shape as the base) so that only the rows c2-1-shortest-match and c2-1-first-match-in-table-order differ in content: git diff 6a60fe08 -- next/tests/unit/co_hook_core_breaks.json is the one 6-line hunk of the two rows (file re-pointed at the resolver of dispatch.py, old/new re-cut to its guards, the why carrying the re-pointing remark). Both rows run through run_breaks.py --only: held. The two pinned literals of the fixture's -B command in next/tests/unit/test_story_ready.py stand (needed by ORCH-174's row B-fr-story-ready-B, which is held). The two paths lines ('fix-origin-riders hunk next/tests/unit/co_hook_core_breaks.json' and '... test_story_ready.py') are NOT yet in wave-4/paths.txt of the main checkout: the orchestrating session adds them, as the finding gives it.",
+  "where": "next/tests/unit/co_hook_core_breaks.json (restored layout, two rows re-pointed); run_breaks.py --only c2-1-shortest-match c2-1-first-match-in-table-order: 2 held"
+ }
+]

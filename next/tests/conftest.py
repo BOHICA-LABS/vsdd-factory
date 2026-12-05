@@ -41,10 +41,27 @@ they are replaced, absence included, and put back at the finish, so a
 copy of these hooks driven inside a run leaves the run's own arrangement
 in force and the person's environment is left as it was found. The folder
 is removed at the finish, beside the cache folder, so a run leaves
-nothing behind.
+nothing behind. The session gitconfig names empty excludes and attributes
+files of the session's own besides (ORCH-192): a scratch repository of the
+run reads no ignore or attribute rule from outside itself, so the person's
+global ignore file -- which holds ``.claude`` -- hides no file of a project
+the run builds, and a test that adds its project's ``.claude`` needs no
+forcing flag.
+
+Origin refusals asserted (the riders of origin-refusals, decision D36): every
+refusal of the three script-origin doors writes one ``origin.refused`` event
+into the calling project's event log, under the test's own temporary folder. A
+test that meets such a refusal must assert it: an autouse fixture reads the
+test's project events at the teardown and fails a test whose project holds a
+refusal event the test does not assert, and a test that asserts the refusal --
+``[origin/`` in an answer, or the event itself -- takes the marker
+``pytest.mark.origin_refused`` to say so. A test a later unit brings above
+this one, meeting the origin refusal while asserting a refusal of its own,
+then fails by itself instead of passing unseen.
 """
 
 import getpass
+import json
 import os
 import shutil
 import sys
@@ -140,13 +157,38 @@ def pytest_configure(config) -> None:
     )
     _SESSION["session"] = Path(tempfile.mkdtemp(prefix="vsdd-session-cache-"))
     os.environ["XDG_CACHE_HOME"] = str(_SESSION["session"])
+    # The riders of origin-refusals (widen-origin-refusals-r3-C1-2): the
+    # marker of the origin-refusal guard is registered here, so a test that
+    # takes it raises no unknown-mark warning. A driver that passes no
+    # config (the lint-cache tests call this hook directly) registers
+    # nothing.
+    add_marker = getattr(config, "addinivalue_line", None)
+    if add_marker is not None:
+        add_marker(
+            "markers",
+            "origin_refused: the test asserts the [origin/...] refusal it meets, "
+            "and its project may hold an origin.refused event at the teardown",
+        )
     # CI-3: the suite's git is its own -- an identity in a configuration file
     # of the session's, and none of the person's configuration. See the
     # docstring's git-identity paragraph.
     _SESSION["git_conf"] = Path(tempfile.mkdtemp(prefix="vsdd-tests-gitconf-"))
     conf_file = _SESSION["git_conf"] / "gitconfig"
-    conf_file.write_text("[user]\n    name = vsdd tests\n    email = tests@example.invalid\n",
-                         encoding="utf-8")
+    # ORCH-192: the session's excludes and attributes files are empty files
+    # of the session's own, named by the session gitconfig's [core] section:
+    # a scratch repository of the suite then reads no ignore or attribute
+    # rule from outside itself (the person's global ignore file, which holds
+    # ``.claude``, among them), and a test that adds its project's
+    # ``.claude`` needs no forcing flag.
+    excludes_file = _SESSION["git_conf"] / "excludes"
+    excludes_file.touch()
+    attributes_file = _SESSION["git_conf"] / "attributes"
+    attributes_file.touch()
+    conf_file.write_text(
+        "[user]\n    name = vsdd tests\n    email = tests@example.invalid\n"
+        f"[core]\n    excludesFile = {excludes_file}\n"
+        f"    attributesFile = {attributes_file}\n",
+        encoding="utf-8")
     # CI-3 (ci-git-identity-C1-1): what the environment carried is recorded
     # before it is replaced, absence included, and pytest_sessionfinish puts
     # it back, so a copy of these hooks driven inside a run leaves the run's
@@ -429,3 +471,65 @@ def store_step_shipped_origin():
     defaults["origin"] = shipped()
     yield
     defaults["origin"] = original
+
+
+# ---------------------------------------------------------------------------
+# The origin-refusal events a test's own project holds (decision D36; the
+# riders of origin-refusals, widen-origin-refusals-r3-C1-2).
+#
+# Every refusal of the three script-origin doors -- the survey's
+# ``shipped_script`` row, the dispatcher's run gate, the step-results rule --
+# writes one ``origin.refused`` event, and the event lands under the calling
+# project, in the test's own temporary folder. A test that meets the refusal
+# must assert it: one that asserts a refusal of its own and instead meets the
+# origin refusal would else pass unseen, and no red-green differential can
+# find it. The fixture reads the events of the test's own temp project at the
+# teardown and fails a test whose project holds a refusal event the test does
+# not assert; a test that asserts the refusal -- ``[origin/`` in an answer, or
+# the event -- takes ``@pytest.mark.origin_refused``, registered in
+# ``pytest_configure``.
+
+
+def _refusal_event_files(project: Path) -> list[str]:
+    """The paths under ``project`` whose event log holds an
+    ``origin.refused`` line, relative to ``project``; unreadable files are
+    passed by, the way a fault of the log never changes the refusal."""
+    seen: list[str] = []
+    for path in sorted(project.rglob("*.jsonl")):
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            if "origin.refused" not in line:
+                continue
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if event.get("type") == "origin.refused":
+                seen.append(str(path.relative_to(project)))
+                break
+    return seen
+
+
+@pytest.fixture(autouse=True)
+def origin_refused_asserted(request, tmp_path):
+    """Fail a test whose own temp project holds an ``origin.refused`` event
+    the test does not assert (widen-origin-refusals-r3-C1-2). The events of
+    the test's own temp project only are read; a test marked
+    ``origin_refused`` says it asserts the refusal, and answers nothing."""
+    yield
+    if request.node.get_closest_marker("origin_refused") is not None:
+        return
+    seen = _refusal_event_files(tmp_path)
+    if seen:
+        pytest.fail(
+            "the test's project holds an origin.refused event the test does "
+            "not assert (widen-origin-refusals-r3-C1-2): "
+            + ", ".join(seen)
+            + ". A test that meets a refusal of the script-origin doors "
+            "asserts it; take @pytest.mark.origin_refused when the assertion "
+            "is the refusal the test was written for.",
+            pytrace=False,
+        )

@@ -9,6 +9,8 @@ from tests.unit import gate_project
 from tests.unit.gate_project import STORY, run_gate
 from tests.unit.test_gate_red import SOURCE_CLASS_TEST, assert_gate_shape
 
+import pytest
+
 TW = gate_project.TEST_WRITER
 IMPL = gate_project.IMPLEMENTER
 
@@ -163,6 +165,7 @@ def test_refreeze_needs_a_red_record(tmp_path):
     assert not (Path(root) / ".factory" / "local" / "evidence" / STORY).exists()
 
 
+@pytest.mark.origin_refused
 def test_refreeze_only_for_the_test_writer(tmp_path):
     root, run = setup_red(tmp_path)
     # the implementer's marker: no grant

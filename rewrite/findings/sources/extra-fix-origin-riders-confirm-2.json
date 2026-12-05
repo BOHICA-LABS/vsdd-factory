@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-origin-riders-C2-1",
+  "origin": "fix-origin-riders, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py::resolve_prefix; next/tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages",
+  "problem": "Caused by the fix of ORCH-56 (round 1). The round-2 test does not catch it, because its badpkg raises ImportError. The docstring of resolve_prefix says 'It never raises', and ORCH-56 asks for no raise on 'a module that fails to import'. The guard around _package_dirs catches only (Refuse, RegistrationError, ImportError, ValueError), and _package_dirs wraps only ImportError from importlib.import_module. A command package whose __init__ raises anything else gets out of the resolver. Measured in a clone of refs/widen/fix-origin-riders/last, with PYTHONPATH=<clone>/next/plugins/vsdd-factory/py:<probe dir>: resolve_prefix(('zip',), packages=('pkg_rt',)) raises RuntimeError, and resolve_prefix(('zip',), packages=('pkg_syn',)) raises SyntaxError. Here pkg_rt/__init__.py is `raise RuntimeError(\"rt\")` and pkg_syn/__init__.py is `def (:`. Off the path of ordinary use: the dispatcher's own _resolve fails the same call loudly, so the only effect is that the ask path's wording becomes a hook fault and not a question.",
+  "proposed_resolution": "In dispatch.resolve_prefix, widen the guard around `dirs = _package_dirs(packages)` to `except Exception: return ()`. That is the same rule as the guard around _load_command. Keep _package_dirs and commands() loud, because _resolve, --help and the lints need the loud error. In tests/hooks/test_fix_origin_riders.py::test_the_resolver_survives_broken_modules_and_packages, add two packages under tmp_path: one whose __init__ raises RuntimeError and one whose __init__ is a syntax error. Assert that resolve_prefix answers () for each. Break: a new row in next/tests/unit/fix_origin_riders_breaks.json that narrows the guard back to (Refuse, RegistrationError, ImportError, ValueError); the test fails at the RuntimeError package. As an alternative, change the docstring so that it states the narrower promise (an ImportError only), and record that limit in the spec file that owns the resolver.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-origin-riders-C2-2",
+  "origin": "fix-origin-riders, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/survey_plan_project.py::plan_review_ok (about line 213); next/tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade",
+  "problem": "Not caused by this unit; the file belongs to another unit. The autouse fixture plan_review_ok of the shared helper survey_plan_project.py assigns verdicts.verdict = fake. Its teardown puts the real verdict back but does not drop the facade's flat name (no state_pkg.__dict__.pop(\"verdict\", None)), which is the shape WB-origin-refusals-r4-1 repaired in three other copies. No test registers it today: grep finds no `from ... import plan_review_ok` and no pytest_plugins entry naming tests.unit.survey_plan_project. The suite does use pytest_plugins for other helper modules, for example tests/unit/test_flags_jobs_e.py. The round's structural test scans only test_*.py, *_test.py and conftest.py. A module that registers this helper as a plugin would therefore bring in the leak without a failure. The fixer recorded this fixture in its outcome as dormant, which is true, but no package owns it.",
+  "proposed_resolution": "The owner of tests/unit/survey_plan_project.py adds `import vsdd.state as state_pkg` and, after `verdicts.verdict = real` in plan_review_ok, the line `state_pkg.__dict__.pop(\"verdict\", None)`, as in next/tests/unit/test_survey_plan_fixture.py. Then widen the scan of tests/unit/test_fix_origin_riders.py::test_every_verdict_fixture_teardown_lifts_the_facade to every tests/**/*.py, as WB-origin-refusals-r4-1 proposed. Add a row of breaks with the pop removed from survey_plan_project.py; the structural test must fail on it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

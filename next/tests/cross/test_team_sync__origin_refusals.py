@@ -41,6 +41,7 @@ def _frozen(root: Path) -> list[str]:
     )
 
 
+@pytest.mark.origin_refused
 def test_refused_survey_leaves_the_remote(tmp_path):
     """R1's surveys, with ``[team] enabled`` against a bare remote: the
     survey a shipped marker admits moves the remote's refs (its team row

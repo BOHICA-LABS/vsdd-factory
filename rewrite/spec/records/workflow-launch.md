@@ -43,8 +43,9 @@ below). Fields in [[schema:workflow-launch]].
 - **`resume`**: true when `tool_input.resumeFromRunId` equals `tool_response.runId`.
 - **`late`**: present, and true, on the line the rule wrote at the run's first acceptance call because
   the launch's own `PostToolUse` left no line (ORCH-163): the digest is the run's one saved copy's,
-  judged against the manifest as a launch by name's is. The recorder's own lines carry no `late`. It
-  decides nothing; the entry it carries is a launch like any other.
+  judged against the manifest as a launch by name's is. The recorder's own lines carry no `late`. The
+  entry it carries is a launch like any other; the field's one office is the same-launch exception of
+  the `launch_conflict` row in [[table:script-origin-codes]].
 
 A launch the recorder could not read gets a line of a second shape, `{"v", "ts", "session_id",
 "unread"}`, where `unread` is `run` (the payload had no `runId`), `script` (it had no `script` text),
@@ -78,10 +79,9 @@ one the launcher found, whatever directory a later `vsdd -C` call names.
 
 - The verdict (O-VERDICT), by session id and run id, from the same place: the session's own project,
   not the one a call's `-C` names. It needs the run's first line to be a launch whose `workflow` is not
-  empty, every later one to be a resume, and one digest on all of them; the recorder's own line of the
-  launch and the line marked `late` count as the same launch seen again, whichever stands first, not
-  two launches (findings C1-1, C2-1). It never takes "the newest
-  line": a line added later cannot change what the first one says.
+  empty and one digest on all the run's lines; what it asks of the lines after the first is the
+  same-launch rule that the `launch_conflict` row of [[table:script-origin-codes]] defines. It never
+  takes "the newest line": a line added later cannot change what the first one says.
 - `vsdd status`, `vsdd doctor` and the session briefing, for the launches of the calling session
   (O-REPORT in [[table:script-origin-proof-checks]]).
 

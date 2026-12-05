@@ -59,9 +59,22 @@ def test_tool_main(smoke_env, tmp_path, monkeypatch):
     assert all(one["ok"] for one in checks), checks
 
 
+@pytest.mark.origin_refused
 def test_liveness(smoke_env, tmp_path, monkeypatch):
     checks = _one(smoke_env, tmp_path, monkeypatch, "liveness")
     assert all(one["ok"] for one in checks), checks
+    # The probe's survey is refused by design: the tier runs with hooks
+    # disabled, so the terminal's call carries no verdict, and the probe's
+    # own checks say the refusal (the answer's ok false, hooks_alive unmet,
+    # exit 1, nothing started). What the test asserts of the event the door
+    # wrote is its code and command, read from the project's event log.
+    from tests.unit.test_e2e_smoke_probes import _origin_refusal_events
+
+    met = _origin_refusal_events(tmp_path / "tier-liveness")
+    assert met, "the liveness tier holds no origin.refused event"
+    assert all(
+        one["code"] == "unjudged" and one["command"] == "survey" for one in met
+    ), met
 
 
 def test_broken(smoke_env, tmp_path, monkeypatch):

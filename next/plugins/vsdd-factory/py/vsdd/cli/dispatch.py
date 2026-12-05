@@ -287,6 +287,43 @@ def _resolve(packages: tuple[str, ...], candidates: tuple[str, ...]) -> Command:
     return max(found.values(), key=lambda pair: len(pair[1].words))[1]
 
 
+def resolve_prefix(
+    candidates: tuple[str, ...], packages: tuple[str, ...] = COMMAND_PACKAGES
+) -> tuple[str, ...]:
+    """The longest registered word tuple that prefixes ``candidates``, or
+    ``()`` — the rule ``_resolve`` finds a command by, quiet where ``_resolve``
+    is loud (ORCH-56).
+
+    Only the modules of the first word's family are imported, never the whole
+    table: the hook's ask path calls this while the person waits. It never
+    raises. A word no family holds, an empty tuple and a module that fails to
+    import give ``()`` or are skipped, where ``_resolve`` would refuse: the
+    answer feeds a question's wording, and a fault there must not block a
+    call that the permission decision would allow."""
+    if not candidates:
+        return ()
+    try:
+        dirs = _package_dirs(packages)
+    except Exception:  # the same rule as the guard around _load_command
+        return ()
+    family = candidates[0].replace("-", "_")
+    best: tuple[str, ...] = ()
+    for package, base in dirs:
+        for stem in _family_modules(base, family):
+            try:
+                entries = _load_command(package, stem)
+            except Exception:  # a broken module is no name, never a fault here
+                continue
+            for command in entries:
+                if (
+                    len(command.words) > len(best)
+                    and command.words[0].replace("-", "_") == family
+                    and _prefix_of(command.words, candidates)
+                ):
+                    best = command.words
+    return best
+
+
 def commands(packages: tuple[str, ...] = COMMAND_PACKAGES) -> dict[tuple[str, ...], Command]:
     """Import every ``cmd_`` module; words -> Command. Loud on duplicates and
     malformed modules: ``--help``, B6's lints and the tests use this."""

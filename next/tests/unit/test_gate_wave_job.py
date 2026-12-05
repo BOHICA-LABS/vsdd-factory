@@ -491,8 +491,14 @@ def test_kill_mid_measure_is_bounded(tmp_path):
     store = ns.root / ".factory" / "local" / "jobs"
     pid = None
     pgid = None
+    # WR-survey-build-F1-3: the wait is bound to the event it waits for --
+    # the job's own record offering a running process -- and to the event's
+    # impossibility: a worker that has already exited can never offer one,
+    # so the wait fails at once with rc/out/err. The clock is only the
+    # outer cap that fails loudly, set to the file's subprocess timeout,
+    # not the bound itself.
     started = time.monotonic()
-    while time.monotonic() - started < 30:
+    while pid is None:
         for path in sorted(store.glob("*.json")) if store.is_dir() else []:
             try:
                 record = json.loads(path.read_text())
@@ -503,21 +509,38 @@ def test_kill_mid_measure_is_bounded(tmp_path):
                 pgid = record.get("command_pgid")
         if pid:
             break
+        if first.poll() is not None:
+            pytest.fail(
+                "the worker exited before it ran: "
+                + f"rc={first.poll()} out={first.stdout.read()!r} err={first.stderr.read()!r}")
+        if time.monotonic() - started >= 300:
+            pytest.fail(
+                "the worker never ran: "
+                + (f"rc={first.poll()} out={first.stdout.read()!r} err={first.stderr.read()!r}"
+                   if first.poll() is not None else "still running"))
         time.sleep(0.4)
-    assert pid, (
-        "the worker never ran: "
-        + (f"rc={first.poll()} out={first.stdout.read()!r} err={first.stderr.read()!r}"
-           if first.poll() is not None else "still running"))
     # both lanes must be under way before the kill: wait until the unique
-    # long sleeps of the shared lane and of the mutation lane run at once
+    # long sleeps of the shared lane and of the mutation lane run at once,
+    # by the same event-and-cap shape (WR-survey-build-F1-3): the wait ends
+    # on the event, and fails at once when the worker is gone -- the lanes
+    # can then never both run
     seen_shared = seen_own = False
-    for _ in range(60):
+    started_scan = time.monotonic()
+    while not (seen_shared and seen_own):
         scan = subprocess.run(["ps", "-axo", "command="], capture_output=True)
         text = scan.stdout.decode("utf-8", "replace")
         seen_shared = "sleep 32" in text
         seen_own = "sleep 33" in text
         if seen_shared and seen_own:
             break
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            pytest.fail(f"the worker's process is gone: {(seen_shared, seen_own)}")
+        if first.poll() is not None:
+            pytest.fail(f"the worker exited before the lanes ran: {(seen_shared, seen_own)}")
+        if time.monotonic() - started_scan >= 300:
+            pytest.fail(f"the lanes never ran together: {(seen_shared, seen_own)}")
         time.sleep(0.5)
     assert seen_shared and seen_own, (seen_shared, seen_own)  # the second lane ran
     time.sleep(1.0)  # the lane commands are under way

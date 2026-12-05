@@ -23,6 +23,7 @@ def _origin_refusal_module():
         return None
 
 
+@pytest.mark.origin_refused
 def test_an_unjudged_survey_leaves_the_remote_as_it_was(tmp_path, monkeypatch):
     module = _origin_refusal_module()
     if module is None:

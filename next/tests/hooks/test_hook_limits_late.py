@@ -652,11 +652,14 @@ def test_three_real_deadlines_arm_the_switch(tmp_path, shortened_deadline):
     was running, and is no other call's load — and the third call is
     quarantined, exiting 0 as at the base."""
     project = helpers.make_project(tmp_path)
-    fresh = {
-        "VSDD_FACTORY_HOOKS_QUARANTINE": "slowpoke",
-        "VSDD_FACTORY_HOOK_STARTED_MS": str(int(time.time() * 1000)),
-    }
     for _ in range(2):
+        # The stamp is the call's own (widen-fix-hook-limits-r3-C1-1): taken
+        # anew before every call, so no call of the three is judged on a
+        # stamp a predecessor's deadline has aged past the runner-late line.
+        fresh = {
+            "VSDD_FACTORY_HOOKS_QUARANTINE": "slowpoke",
+            "VSDD_FACTORY_HOOK_STARTED_MS": str(int(time.time() * 1000)),
+        }
         env = base_env(project, dict(fresh))
         code, out, err = _timeout_call(project, env)
         assert code == 10, err
@@ -664,6 +667,10 @@ def test_three_real_deadlines_arm_the_switch(tmp_path, shortened_deadline):
         timeouts = _events_of_type(read_events(project), "rule.timeout")
         assert timeouts and all(event.get("cause") == "rule" for event in timeouts), timeouts
 
+    fresh = {
+        "VSDD_FACTORY_HOOKS_QUARANTINE": "slowpoke",
+        "VSDD_FACTORY_HOOK_STARTED_MS": str(int(time.time() * 1000)),
+    }
     env = base_env(project, dict(fresh))
     code, out, err = _timeout_call(project, env)
     assert code == 0, err  # quarantined: the rule is skipped

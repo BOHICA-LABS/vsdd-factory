@@ -611,5 +611,16 @@
   ],
   "runner": "pytest",
   "why": "ORCH-263: the flat name is left in place, and in one process the fake stands on the package for test_flat_name_resolves, which reads a stale object."
+ },
+ {
+  "id": "B-or-r4-8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+  "old": "    world = _World(payload, root, WAIT_SECONDS, time.sleep)",
+  "new": "    world = _World(payload, root, 0.0, time.sleep)",
+  "tests": [
+   "tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped"
+  ],
+  "runner": "pytest",
+  "why": "r4-C1-1: the shipped path's late read answers without the wait of O-VERDICT, ahead of the recorder whose line the test lands inside the window, and the judged call answers no_launch_record."
  }
 ]

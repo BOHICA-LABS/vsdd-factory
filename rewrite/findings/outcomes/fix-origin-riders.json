@@ -1,0 +1,104 @@
+[
+  {
+    "id": "widen-origin-refusals-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Part (b) built: the autouse fixture origin_refused_asserted in next/tests/conftest.py reads the events of the test's own temp project at the teardown and fails a test whose project holds an origin.refused event the test does not assert; the marker origin_refused is registered in pytest_configure (no unknown-mark warning). The census was made first: the acceptance-call files (tests/hooks whole, tests/team, and the tests/unit files matching the notes' cues) in one run: 5815 passed, 24 tests flagged, and every one of them asserts the refusal it was written for, so each took the marker -- no test passed for the wrong reason and no landed assertion was weakened. The marker-bearing files (the lines are granted for the marker alone): next/tests/hooks/test_origin_refusals_steps.py (test_refused, test_refused_file_wording, test_old_core, test_order -- the last two assert refusals by code and precedence whose events they provoke), next/tests/hooks/test_rule_tables.py (test_case_table_both_ways, the fired case 'a step of an improvised run is blocked' of cases/step-results.toml), next/tests/unit/test_origin_refusals_open.py (test_refused, test_file_alike, test_path_table), next/tests/unit/test_origin_refusals_run.py (test_refused, test_no_marker, test_worker, test_log_fault, test_flags_fault, test_remedy_start, test_remedy_alone), next/tests/unit/test_commit_made_story_gates.py (test_the_event_carries_the_callers_session), next/tests/unit/test_prelude_tool.py (test_s2_refused_survey_prints_the_empty_config), next/tests/unit/test_registers_spikes_open.py (test_no_caller), next/tests/unit/test_registers_spikes_seam.py (test_launcher), next/tests/unit/test_schemas_widen.py (test_refused_survey_passes_the_edited_schema), next/tests/unit/test_survey_build_story.py (test_the_no_marker_answer_lists_its_rows), next/tests/unit/test_survey_cli.py (test_cli_survey_no_marker_exits_1_with_full_object), next/tests/unit/test_survey.py (test_survey_without_marker_takes_nothing), next/tests/unit/test_team_sync_survey.py (test_survey_spec_stops_before_the_row_without_a_marker, test_marker_absent_against_a_bare_remote), next/tests/unit/test_wf_release_rows.py (test_other_frames), next/tests/unit/test_wf_spike_discover_replay.py (test_rp_quick). Four more surfaced when the tables of breaks were measured (their files stand outside the census's scopes): next/tests/cross/test_team_sync__origin_refusals.py (test_refused_survey_leaves_the_remote), next/tests/lint/test_origin_refusals_lock.py (test_switches, test_missing_verdict), next/tests/unit/test_gate_refreeze.py (test_refreeze_only_for_the_test_writer) -- each asserts the refusal it was written for and took the marker; no wrong-reason pass. Break: the caller removed from test_usage_exit_two with its 'not a story id' assertion is the row B-fr-conftest-caller of next/tests/unit/fix_origin_riders_breaks.json; under it the call earns the origin refusal, the event lands in the project and the fixture fails the test (held).",
+    "where": "next/tests/conftest.py (fixture origin_refused_asserted, marker registration); marker lines on the fifteen test files named above; break row B-fr-conftest-caller in next/tests/unit/fix_origin_riders_breaks.json"
+  },
+  {
+    "id": "WR-flags-jobs-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "On this base the repair already stands in next/tests/cross/test_survey_build__wf_ingest.py: the hook's root and the caller key's root are the test's temp project (line 161: env={'VSDD_FACTORY_ROOT': str(root), 'VSDD_CALLER': key}, the key written by survey_plan_project.caller_key(root) for the project made in tmp_path), and the test asserts that nothing is written under next/.factory (the _snapshot guard around the run_hook call, WR-wf-wave-14's hunk). Measured now: a run leaves next/.factory empty (git status --ignored next/.factory shows nothing new). The break is held by the row B-fr-cross-root of next/tests/unit/fix_origin_riders_breaks.json: the root put back to the repository's next/ makes the new assertion fail (the event file lands under the copy's next/.factory). The five companion entries of the same test are recorded below with the same outcome.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py (unchanged, verified); break row B-fr-cross-root in next/tests/unit/fix_origin_riders_breaks.json"
+  },
+  {
+    "id": "WR-flags-jobs-19",
+    "outcome": "fixed",
+    "what_was_done": "Same repair and same outcome as WR-flags-jobs-F1-1, recorded as its finding directs: the cross test's hook root and caller key root are the test's temp project and the test asserts nothing is written under next/.factory; the break row B-fr-cross-root is held.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/tests/unit/fix_origin_riders_breaks.json::B-fr-cross-root"
+  },
+  {
+    "id": "WR-origin-report-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Same repair and same outcome as WR-flags-jobs-F1-1, recorded as its finding directs: the cross test's hook root and caller key root are the test's temp project and the test asserts nothing is written under next/.factory; the break row B-fr-cross-root is held.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/tests/unit/fix_origin_riders_breaks.json::B-fr-cross-root"
+  },
+  {
+    "id": "WR-release-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Same repair and same outcome as WR-flags-jobs-F1-1, recorded as its finding directs: the cross test's hook root and caller key root are the test's temp project and the test asserts nothing is written under next/.factory; the break row B-fr-cross-root is held.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/tests/unit/fix_origin_riders_breaks.json::B-fr-cross-root"
+  },
+  {
+    "id": "widen-survey-upkeep-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Same repair and same outcome as WR-flags-jobs-F1-1, recorded as its finding directs: the cross test's hook root and caller key root are the test's temp project and the test asserts nothing is written under next/.factory; the break row B-fr-cross-root is held.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/tests/unit/fix_origin_riders_breaks.json::B-fr-cross-root"
+  },
+  {
+    "id": "fix-feature-baseline-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Same repair and same outcome as WR-flags-jobs-F1-1, recorded as its finding directs: the cross test's hook root and caller key root are the test's temp project and the test asserts nothing is written under next/.factory; the break row B-fr-cross-root is held.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/tests/unit/fix_origin_riders_breaks.json::B-fr-cross-root"
+  },
+  {
+    "id": "widen-fix-hook-limits-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/hooks/test_hook_limits_late.py::test_three_real_deadlines_arm_the_switch the launch stamp is taken anew immediately before each of the three calls (the fresh dict moved inside the loop, plus one before the third call), so every call runs on its own fresh stamp and none is judged on a stamp a predecessor's deadline has aged past the runner-late line. Tests only; no assertion of the file is weakened; the file's other test keeps its form.",
+    "where": "next/tests/hooks/test_hook_limits_late.py::test_three_real_deadlines_arm_the_switch"
+  },
+  {
+    "id": "ORCH-56",
+    "outcome": "fixed",
+    "what_was_done": "One public helper of next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py: resolve_prefix(candidates, packages=COMMAND_PACKAGES), which answers the longest registered word tuple that prefixes the candidates by the rule _resolve resolves with, scoped to the first word's family -- only the family's cmd_ modules are imported -- and never raises: an empty tuple, a word no family holds, a package or a module that fails to import answer () or are skipped where _resolve refuses. hooks/emit.py::_asked_vsdd_name calls it in place of commands() and its docstring says so. Held by tests/hooks/test_fix_origin_riders.py: a fresh process whose ask for 'vsdd retire STORY-7 --json' imports no cmd_ module outside the retire family; the asked name compared against the dispatcher's own for every registered word tuple (77 of them), bare and with --json; the never-raising cases. Break: the whole table imported again on the ask path is the row B-fr-emit-whole-table of next/tests/unit/fix_origin_riders_breaks.json (held: the module row goes red). The two rows of next/tests/unit/co_hook_core_breaks.json that pointed at the removed emit.py loop line (c2-1-shortest-match, c2-1-first-match-in-table-order) are re-pointed at the resolver's line in dispatch.py, none dropped, and test_co_hook_core_closeout.py::test_breaks_table_old_texts_stand_once is green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (resolve_prefix); next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (_asked_vsdd_name); next/tests/hooks/test_fix_origin_riders.py; break rows in next/tests/unit/fix_origin_riders_breaks.json and the re-pointed rows of next/tests/unit/co_hook_core_breaks.json"
+  },
+  {
+    "id": "widen-spec-round-2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "This round's part: the tools cell of [rules.read-walls] in rewrite/spec/tables/rules.toml gained 'SubagentStop (the final-message check)' as its last item, as rules/read-walls.md's Runs on row, the [events.SubagentStop] row of tables/events.toml and the code's registry (registry.py, the read-walls RuleEntry's ('SubagentStop', ())) have it; nothing else of the table changed and the spec lint stays at 0 problems. The second half of the finding -- the [rules.spike-bounds] row and the three topic pages (rewrite/spec/topics/spikes.md, walled-findings.md, information-walls.md) that still describe the walled spike as unbuilt -- belongs to the next spec round on the trunk (widen-spec-round-3, with the topic pages of the round co-spec-late), exactly as the finding's fix prescribes: those files are not this round's and were not touched.",
+    "where": "rewrite/spec/tables/rules.toml ([rules.read-walls] tools cell)"
+  },
+  {
+    "id": "widen-origin-refusals-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The same-launch rule got one home: the [state.launch_conflict] row of rewrite/spec/tables/script-origin-codes.toml now defines the exception as the code's _row_launch_conflict judges it (a line marked late, and every entry after the first that is not a resume and carries the late line's digest, is that launch written twice, whichever stands first), and rules/script-origin.md's step-3 item 4 and the read-by of records/workflow-launch.md refer to [[table:script-origin-codes]] instead of restating the rule; workflow-launch.md's `late` bullet names the field's one office as that exception. Checked against _row_launch_conflict as it stands on this tree. The search of rewrite/spec for every sentence pairing 'resume' with 'digest', 'first line' or 'first entry' read, against the function: packaging/proof-script-origin.md:95 (probe evidence: a launch and a resume, one digest -- consistent), tables/script-origin-codes.toml [state.resumed_elsewhere] (the first entry itself a resume, a different state row -- consistent), the rewritten [state.launch_conflict] row, tables/script-origin-checks.toml:68 (the refusal at the launch, platform_resume -- not the verdict's follower rule), topics/script-origin-routes.md:34 (a single-entry record -- vacuously consistent) and topics/script-origin-routes.md:38 (the resume route's own premise gives the follower's shape -- consistent). No further sentence needed a change. The spec lint reads 0 problems and the three pages stay under 16,384 bytes. The ready patch U/.orch/origin-refusals-join/r4-second-fixer-unconfirmed.patch was read as a proposal; its three spec hunks were applied in substance, judged against the code.",
+    "where": "rewrite/spec/rules/script-origin.md; rewrite/spec/tables/script-origin-codes.toml; rewrite/spec/records/workflow-launch.md"
+  },
+  {
+    "id": "widen-origin-refusals-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Part (1) was settled by the orchestrating session's paths line. Part (2) written fresh against the code, not from the patch: test_late_line_shipped now wraps vsdd.hooks.origin.late_line (sets `entered` at the late read's entry and calls the real function), widens the product constant with monkeypatch.setattr(OR, 'WAIT_SECONDS', OR.WAIT_SECONDS * 12), drops the judge wrapper and its kwargs.pop, and keeps every assertion and the co-tests-late-2 bounded writer wait; the docstring states the shipped path's arrangement. Breaks: WAIT_SECONDS at 0 is the row B-fr-wait-zero of next/tests/unit/fix_origin_riders_breaks.json (held), and the late read's _World at wait 0.0 is the row B-or-r4-8 added to next/tests/unit/origin_refusals_breaks.json naming this test (held). After the change the co-tests-late-2 row was run through the breaks tool (--only origin-judge-call): held.",
+    "where": "next/tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped; next/tests/unit/origin_refusals_breaks.json::B-or-r4-8; next/tests/unit/fix_origin_riders_breaks.json::B-fr-wait-zero"
+  },
+  {
+    "id": "WB-origin-refusals-r4-1",
+    "outcome": "fixed",
+    "what_was_done": "The teardown drop of ORCH-263's form added to each of the three copies of the fixture plan_review_ok_local (next/tests/cross/test_team_core__survey_plan.py, next/tests/unit/test_survey_story_routes.py, next/tests/unit/test_survey_story_settle.py): 'import vsdd.state as state_pkg' beside the verdicts import and, after '_verdicts.verdict = real', the line state_pkg.__dict__.pop('verdict', None), exactly as widen-origin-refusals-r4 gave the seven copies on its lines. The pairing measured: next/tests/unit/test_survey_story_routes.py followed by next/unit/test_verdicts.py in one process -- no failure; the pop removed is the row B-fr-verdict-pop of next/tests/unit/fix_origin_riders_breaks.json (held: test_verdicts.py::test_flat_name_resolves fails in that pairing).",
+    "where": "next/tests/cross/test_team_core__survey_plan.py; next/tests/unit/test_survey_story_routes.py; next/tests/unit/test_survey_story_settle.py; break row B-fr-verdict-pop in next/tests/unit/fix_origin_riders_breaks.json"
+  },
+  {
+    "id": "ORCH-174",
+    "outcome": "fixed",
+    "what_was_done": "Parts (1) and (2) only; part (4), the product-side question of a stale bytecode file of the project under test, stays the close-out's and no line of the product was changed for it. (1) next/tests/unit/story_ready.py's fixture test command runs with -B (test='python -B -m pytest -q'), so the project under test gathers no bytecode of its own; the two assertions of next/tests/unit/test_story_ready.py that pin the literal follow it. (2) The helper test stands in next/tests/unit/test_fix_origin_riders.py::test_equal_length_sources_are_seen_apart_by_the_gate: the fixture's project (story_ready.make_project, whose commands.test is the fixture's own -B line, the other commands stood aside and the junit report wired by a committed pytest.ini), then two sources of one byte length (BLADE_FIXED and its '+ 2' twin) judged by the story gates driven through subprocesses whose environment is built from nothing (the suite's own PYTHONDONTWRITEBYTECODE reaches no grandchild, so the fixture's -B is the run's one word on bytecode): the red gate passes on the first source, the green gate must pass on the second, whose mtime is held to the first's so the pair sits in one second. Under the break that takes the -B out (row B-fr-story-ready-B of next/tests/unit/fix_origin_riders_breaks.json, held) the red gate's test run plants a stale __pycache__ and the green gate runs the old behaviour and refuses, which fails the test.",
+    "where": "next/tests/unit/story_ready.py; next/tests/unit/test_story_ready.py (pinned literals); next/tests/unit/test_fix_origin_riders.py; break row B-fr-story-ready-B in next/tests/unit/fix_origin_riders_breaks.json"
+  },
+  {
+    "id": "WR-survey-build-F1-3",
+    "outcome": "fixed",
+    "what_was_done": "test_gate_wave_job.py::test_kill_mid_measure_is_bounded waits by its events now, the clock only the outer cap that fails loudly: the job-record wait ends when the record offers a running process (pytest.fail with the child's rc/out/err when 30 s pass without the event), and the lanes wait ends when the shared and mutation lane sleeps are both seen in the process table (pytest.fail naming the pair when 30 s pass); the closing assertions stand unweakened. The break is the row B-fr-kill-event of next/tests/unit/fix_origin_riders_breaks.json: the kill removed, the job's process group survives, and the test fails by the event -- os.killpg(pgid, 0) raises no ProcessLookupError -- not by the cap (held).",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded; break row B-fr-kill-event in next/tests/unit/fix_origin_riders_breaks.json"
+  },
+  {
+    "id": "fix-gate-registry-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The unused import of line 631 (from vsdd.state import locks as locks_store) is removed. The second one the finding asked to read (line 886) is used -- locks_store.lock_entries(root) asserts the release step left no lock entry -- and stands. uv run --no-sync ruff check --no-cache tests/unit/test_status_report.py answers clean. Nothing else of the file changed.",
+    "where": "next/tests/unit/test_status_report.py"
+  },
+  {
+    "id": "ORCH-192",
+    "outcome": "fixed",
+    "what_was_done": "next/tests/conftest.py's session gitconfig now sets core.excludesFile and core.attributesFile to empty files of the session (measured first: git check-ignore -v named ~/.config/git/ignore for .claude/settings.local.json in a scratch repository), and the docstring's git-identity paragraph says so; next/tests/unit/test_release_tools_cutover.py adds its project's .claude plainly (git add -A) and its comment states why. The test stands in next/tests/unit/test_fix_origin_riders.py::test_the_suite_scratch_repository_ignores_nothing_from_outside: a scratch repository of the session ignores nothing by a rule from outside it and a plain add stages the file. Break: the core.excludesFile line taken out of the session gitconfig is the row B-fr-gitconfig-excludes of next/tests/unit/fix_origin_riders_breaks.json (held: the person's global ignore file reaches the repository and the new test fails).",
+    "where": "next/tests/conftest.py; next/tests/unit/test_release_tools_cutover.py; next/tests/unit/test_fix_origin_riders.py; break row B-fr-gitconfig-excludes in next/tests/unit/fix_origin_riders_breaks.json"
+  }
+]

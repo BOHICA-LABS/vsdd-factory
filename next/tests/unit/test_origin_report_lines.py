@@ -13,6 +13,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import origin_report_project as ORP  # noqa: E402
@@ -59,6 +61,7 @@ def _schema_errors(obj: dict) -> list:
 # --------------------------------------------------------------- path_table ---
 
 
+@pytest.mark.origin_refused
 def test_path_table(tmp_path):
     """3.1: on each path the nine keys and their types, and the report rides
     in the shipped status schema beside ``valid_minimal``."""
@@ -104,6 +107,7 @@ def test_path_table(tmp_path):
 # -------------------------------------------------------------------- lines ---
 
 
+@pytest.mark.origin_refused
 def test_lines(tmp_path):
     """3.3: each of the seven lines from its cause, none without it."""
     root, events = _project(tmp_path)
@@ -345,6 +349,7 @@ def test_lines(tmp_path):
 # ------------------------------------------------------------------ repeats ---
 
 
+@pytest.mark.origin_refused
 def test_repeats(tmp_path):
     """By hand from O-REPORT: one problem a code at :data:`SO.REPEATS`, the
     older files out of the count, malformed lines in no count."""
@@ -557,6 +562,7 @@ def test_launch_examples(tmp_path):
 # ------------------------------------------------------- no_state and wording ---
 
 
+@pytest.mark.origin_refused
 def test_no_state(tmp_path):
     """A state is never a code: no state name of the verdict stands in a
     line, a key or a problem."""
@@ -588,6 +594,7 @@ def test_wording(tmp_path):
 # ------------------------------------------------- grammar, bound, unreadable ---
 
 
+@pytest.mark.origin_refused
 def test_grammar(tmp_path):
     """5.1: a refused input first read in its good form; the bad forms are
     malformed, the field empty, the line cut. Each field's grammar is read
@@ -637,6 +644,7 @@ def test_grammar(tmp_path):
         assert rep["codes"][0]["workflow"] == "", (changes, rep["codes"])
 
 
+@pytest.mark.origin_refused
 def test_bound(tmp_path):
     """Every code, four lines each, the longest fields and a command of
     wide characters: the whole key stays under :data:`SO.ORIGIN_BYTES`
@@ -796,6 +804,7 @@ def test_fit():
 # ------------------------------------------------------------- remedy_is_ox ---
 
 
+@pytest.mark.origin_refused
 def test_remedy_is_ox(tmp_path):
     """``newest.start`` is ``OX.start_line(workflow)``; ``fix`` is
     ``OX.do_of(...)``, cut; ``OC``'s ``HEAD`` is ``OX.LEAD_CHARS``."""
@@ -844,6 +853,7 @@ def _oc_head() -> int:
 # --------------------------------------------------------------- event_seam ---
 
 
+@pytest.mark.origin_refused
 def test_event_seam(tmp_path, monkeypatch):
     """Through the real dispatcher: a run command refused with no verdict
     writes one event, and the report reads it. A call with no marker at all

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-origin-riders-C1-1",
+    "origin": "fix-origin-riders, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_origin_riders.py::test_the_suite_scratch_repository_ignores_nothing_from_outside",
+    "problem": "Caused by the fix of ORCH-192. The new test holds its break only on a machine that has a global ignore file. The test reads whatever global ignore the machine has, and plants none of its own. Measured in a clone with the row B-fr-gitconfig-excludes applied. With the person's HOME (which has ~/.config/git/ignore) the result is '1 failed'. With HOME and XDG_CONFIG_HOME at an empty folder, as on a CI runner, the result is '1 passed', so the row is not held there. Separately, the half of the fix that sets core.attributesFile has no test and no row of breaks.",
+    "proposed_resolution": "In that test, run the repository's git commands with XDG_CONFIG_HOME (and HOME) set to a folder of tmp_path. That folder holds git/ignore with the line '.claude' and git/attributes with the line '* diff=planted'. Git reads both by default when core.excludesFile and core.attributesFile are unset. Keep the check-ignore assertion, which must answer 1. Add `git check-attr -a -- .claude/settings.local.json`, which must print nothing. Breaks: the excludesFile line taken out of the session gitconfig (B-fr-gitconfig-excludes), and a new row with the attributesFile line taken out. Each fails the test on every machine.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-origin-riders-C1-2",
+    "origin": "fix-origin-riders, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_hook_core_breaks.json; next/tests/unit/test_story_ready.py",
+    "problem": "Caused by the fixes of ORCH-56 and ORCH-174. Two changed files stand outside the round's lines (wave-4/paths.txt lines 830 to 852). The account reports both changes, and both follow from the fixes: two break rows whose old text the resolver removed, and two literals pinned to the fixture's command. co_hook_core_breaks.json, however, was rewritten whole: the indent changed from 2 to 1 and the inline test lists were expanded, which adds up to 238 diff lines. Only the rows c2-1-shortest-match and c2-1-first-match-in-table-order changed in content. The other 11 rows are equal as data.",
+    "proposed_resolution": "The orchestrating session adds the lines 'fix-origin-riders hunk next/tests/unit/co_hook_core_breaks.json' and 'fix-origin-riders hunk next/tests/unit/test_story_ready.py' to wave-4/paths.txt. The next fixer restores co_hook_core_breaks.json to the layout of the base 6a60fe08, so that only the two re-pointed rows differ. Check: `git diff 6a60fe08 -- next/tests/unit/co_hook_core_breaks.json` shows only those two rows, and `run_breaks.py fix-origin-riders next/tests/unit/co_hook_core_breaks.json --only c2-1-shortest-match c2-1-first-match-in-table-order` reports both held.",
+    "packages": ["H1", "G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-origin-riders-C1-3",
+    "origin": "fix-origin-riders, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json (rows rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions, rt-cu-done-from-blank-agent)",
+    "problem": "Not caused by this round; the same holds at its base 6a60fe08. The old text of these three rows stands nowhere in next/tools/cutover.py (count 0). The breaks tool cannot apply them, so the tests they name are no longer measured against their breaks.",
+    "proposed_resolution": "Re-point each row's old text at the line of next/tools/cutover.py that now carries the condition it breaks. Today that is the retire branch's `if` and the agent-and-residue reader. Run `run_breaks.py <unit> next/tests/unit/release_tools_breaks.json --only <the three ids>`: all three held, none cannot_apply.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-origin-riders-C1-4",
+    "origin": "fix-origin-riders, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/survey_build_breaks.json (rows wr-11-first-release, wr-16c-lock-scope)",
+    "problem": "Not caused by this round; the same holds at its base 6a60fe08. The old text of wr-11-first-release stands nowhere in next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py. The old text of wr-16c-lock-scope stands nowhere in next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py. Both counts are 0, so the breaks tool cannot apply either row.",
+    "proposed_resolution": "Re-point both rows at the lines that now set ctx.texts['first_release'] in verify.py and that choose the hotfix cycle's lock scope in steps.py. Run `run_breaks.py <unit> next/tests/unit/survey_build_breaks.json --only wr-11-first-release wr-16c-lock-scope`: both held.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-origin-riders-r2-C1-1",
+    "origin": "fix-origin-riders-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py",
+    "problem": "Caused by the fix of ORCH-467 (b). The marker @pytest.mark.origin_refused on tests/unit/test_e2e_smoke_probes.py::test_each answers the teardown guard for the whole test. The test runs all eleven probes, each in its pass world and in one delta world per check, but it asserts the refusal only in the liveness probe's pass-world tier (_origin_refusal_events(tier) inside `if probe.name == \"liveness\"`). Measured in a clone of refs/widen/fix-origin-riders/last with the marker taken off: the guard names five event files, all of them p08_liveness's: tier-p08_liveness-pass/p08_liveness.1, tier-p08_liveness-delta-exit_one/p08_liveness.1 and .2, and tier-p08_liveness-delta-nothing_started/p08_liveness.1 and .2 (each under survey/project/.factory/local/events/). Nothing asserts the four delta files. Under the marker, a refusal that a delta world of any other probe met later would also pass unseen. The pass worlds of the other probes stay under the guard through unmarked tests of test_e2e_smoke_scripted.py and test_e2e_smoke_runner.py. This is off the path of ordinary use: it concerns how far a test guard reaches, not the product.",
+    "proposed_resolution": "In tests/unit/test_e2e_smoke_probes.py::test_each, after the loop, read the origin.refused events of every tier folder under tmp_path (the existing helper _origin_refusal_events, called on each tmp_path.glob('tier-*') folder). Assert that every folder holding such an event is a tier-p08_liveness-* folder, and that each event there has code unjudged and command survey. Keep the pass world's assertion. Add a break row to next/tests/unit/fix_origin_riders_breaks.json that changes the folder prefix the new assertion allows to tier-p05_workflow-: the test then fails and names the liveness folders.",
+    "packages": ["E1", "close-out"],
+    "on_slice_path": false
+  }
+]

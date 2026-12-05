@@ -15,6 +15,8 @@ from tests.unit._team_sync import pair
 from vsdd.cli import dispatch
 from vsdd.state.sync import opening
 
+import pytest
+
 
 def _run(root, *args: str, home=None) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
@@ -71,6 +73,7 @@ def test_opening_claims_not_built(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.origin_refused
 def test_survey_spec_stops_before_the_row_without_a_marker(tmp_path):
     """sv:no_marker — the row sits after ``marker``: a survey with no
     caller marker stops at the marker step, before the sync, and the
@@ -114,6 +117,7 @@ def test_checkpoint_publishes_through_the_push(tmp_path):
     assert record is not None and record["sync"]["state"] == "synced"
 
 
+@pytest.mark.origin_refused
 def test_marker_absent_against_a_bare_remote(tmp_path):
     """sv:no_marker — the row sits after ``marker``: a survey with no
     caller marker stops at the marker step, before the sync, and the

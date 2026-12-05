@@ -93,6 +93,7 @@ def test_hook_marker(tmp_path):
     assert reply["finding"] is None  # only open's refusal carries a finding
 
 
+@pytest.mark.origin_refused
 def test_launcher(tmp_path):
     """R5: outside an initialised project the launcher exits 2; inside one,
     a spike command that opens a run without a marker is refused by the

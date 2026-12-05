@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-origin-refusals-r3-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The autouse fixture origin_refused_asserted and the registered marker stand and work (measured in a clone of refs/widen/fix-origin-riders/last). Two parts are wrong. (1) No test and no row of breaks fails when the fixture's teardown check is removed. Row B-fr-conftest-caller is held by the test's own third assertion, `assert \"[origin/\" not in done.stderr`, and not by the fixture. Measured: the row applied with the fixture intact gives '1 failed, 1 error'. The row applied with the check removed (seen = []) still gives '1 failed', so the row stays held. With that third assertion also dropped, the fixture intact gives '1 passed, 1 error' and the fixture removed gives '1 passed'. (2) tests/unit/test_wf_release_rows.py::test_other_frames took the marker, but it asserts no origin refusal. Its real `bin/vsdd -C <root> survey plan --json` carries no marker and is refused. Measured with the marker removed: rc 1, error 'hooks_alive: no caller marker ...; shipped_script: [origin/unjudged] ...', and the fixture fails it at teardown. Its only assertion on the answer, `\"retro\" not in json.dumps(answer)`, therefore passes on the refusal. That is the wrong-reason pass the ruling says to repair, not to mark. The account's 'every one of them asserts the refusal it was written for' is false for this test.",
+    "where": "next/tests/conftest.py (origin_refused_asserted); next/tests/unit/fix_origin_riders_breaks.json (B-fr-conftest-caller); next/tests/unit/test_wf_release_rows.py::test_other_frames"
+  },
+  {
+    "id": "ORCH-56",
+    "outcome": "not-fixed",
+    "what_was_done": "The family resolver works. A fresh process asking for 'vsdd retire STORY-7 --json' imports only vsdd.state.cmd_retire, and the ask takes about 82 ms. B-fr-emit-whole-table and the re-pointed co_hook_core rows c2-1-shortest-match and c2-1-first-match-in-table-order are held. The finding's 'never raises ... for a module that fails to import' has no test. Both guard branches of dispatch.resolve_prefix, `except (Refuse, RegistrationError, ImportError, ValueError): return ()` around _package_dirs and `except Exception: continue` around _load_command, were changed to re-raise in a clone. tests/hooks/test_fix_origin_riders.py, tests/hooks/test_emit.py and tests/unit/test_dispatch.py still gave 37 passed. test_the_resolver_never_raises covers only an empty tuple and a word no family holds.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py::resolve_prefix; next/tests/hooks/test_fix_origin_riders.py"
+  },
+  {
+    "id": "widen-spec-round-2-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The [rules.read-walls] tools cell now ends with 'SubagentStop (the final-message check)', which agrees with rules/read-walls.md 'Runs on' and with the registry. The other cell the entry gives this round was left undone. The entry's problem says 'WITH IT, THE SAME TABLE (WB-spike-walled-2, its row only; its three topic pages are the round co-spec-late's)', and the launch's `about` says 'two cells of the rules table'. orchestrator-co-spec-late.json assigns WB-spike-walled-2's part (1) to this rider round. The fixer left it 'with the next spec round' and wrote that 'those files are not this round's', but rules.toml is this round's hunk line. On the tree, [rules.spike-bounds] still registers no walled-worktree check. Its tools cell has no 'a file-writing tool or Bash by a caller whose row denies holdout', which rules/spike-bounds.md 'Runs on' (line 20) has. Its checks cell has no walled_worktree write check, which rules/spike-bounds.md 'The walled worktree' (line 161) has.",
+    "where": "rewrite/spec/tables/rules.toml [rules.spike-bounds]"
+  },
+  {
+    "id": "WR-survey-build-F1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The change does not alter behaviour, so the wall clock still bounds both waits. The first wait was 'loop while elapsed < 30, break on the record's pid, then assert pid with the child's rc/out/err'. It is now 'loop while pid is None, pytest.fail with the same text at elapsed >= 30'. The two fail at the same 30 s under every timing. The lane scan was a 60-fold loop of ps plus sleep 0.5, which takes 30 s or more and stretches under load. It is now a strict 30 s monotonic window, which is tighter under load. Neither wait ends on the event that it can never come: the child `first` exiting is read only after the 30 s. The row B-fr-kill-event (kill removed, failing at os.killpg(pgid, 0)) does not measure the change, because that probe was on the base already. The test passes on this idle machine, as it did before the change.",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded"
+  },
+  {
+    "id": "WB-origin-refusals-r4-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The teardown drop stands in all three copies. Only the copy in test_survey_story_routes.py is held: with its pop removed, the pairing with tests/unit/test_verdicts.py::test_flat_name_resolves fails (row B-fr-verdict-pop). For the other two copies the finding asks for a row of breaks per file, and none exists. Measured in a clone: with the pop removed, tests/unit/test_survey_story_settle.py plus test_flat_name_resolves gives 11 passed, the same as at the base. tests/cross/test_team_core__survey_plan.py plus test_flat_name_resolves gives 2 passed. Nothing fails when the drop is removed from those two files, and the account does not say so.",
+    "where": "next/tests/unit/test_survey_story_settle.py; next/tests/cross/test_team_core__survey_plan.py (plan_review_ok_local); next/tests/unit/fix_origin_riders_breaks.json"
+  }
+]

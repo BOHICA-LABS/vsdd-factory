@@ -257,16 +257,26 @@ def test_other_frames(tmp_path):
     assert assessed["decision"] is not None
 
     # The real survey plan through bin/vsdd holds no retro: whatever the tool
-    # answers over a plain project, its frame carries no facts.
+    # answers over a plain project, its frame carries no facts. The call
+    # carries a judged caller, in the form the suite's other real-survey
+    # tests use, so the answer is the tool's own and not the script-origin
+    # refusal a call with no verdict earns (widen-origin-refusals-r3-C1-2).
+    import os
     import subprocess
+
+    from tests.unit.caller_markers import write as write_caller_marker
 
     bin_vsdd = NEXT / "plugins" / "vsdd-factory" / "bin" / "vsdd"
     proc = subprocess.run(
         [str(bin_vsdd), "-C", str(root), "survey", "plan", "--json"],
         capture_output=True, text=True, timeout=300,
+        env={"HOME": str(tmp_path), "PATH": os.environ["PATH"],
+             "VSDD_CALLER": write_caller_marker(root, session_id="sess-rel-rows")},
     )
     assert proc.stdout.strip(), proc.stderr
     answer = json.loads(proc.stdout)
+    assert "frame" in answer["config"], answer
+    assert "[origin/" not in json.dumps(answer), answer
     assert "retro" not in json.dumps(answer), answer
 
 

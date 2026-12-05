@@ -16,6 +16,8 @@ from pathlib import Path
 from vsdd.cli.dispatch import empty_of
 from vsdd.schema import load_registry, validate
 
+import pytest
+
 NEXT = Path(__file__).resolve().parents[2]
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 PRELUDE = NEXT / "workflow-lib" / "prelude.js"
@@ -140,6 +142,7 @@ def test_s1_started_survey_prints_the_seven_members(tmp_path):
     assert not errors, "; ".join(str(e) for e in errors)
 
 
+@pytest.mark.origin_refused
 def test_s2_refused_survey_prints_the_empty_config(tmp_path):
     """Row 3 of 1.4: refused, `config` is the empty one of 3.3."""
     from . import story_ready

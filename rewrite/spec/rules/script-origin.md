@@ -87,8 +87,9 @@ The procedure of step 3, from the payload of one call. Each way it can end has a
    neither place is not a direct dispatch but a session whose records the rule cannot read.
 3. The run's text has two witnesses: the lines of the session's launch record with that run id, and the
    one saved copy `workflows/scripts/*-<run id>.js`, which the platform writes at the launch.
-4. The verdict is `shipped` when the first line is a launch whose text the manifest held, every later
-   line is a resume, all lines carry one digest and the saved copy has that digest.
+4. The verdict is `shipped` when the first line is a launch whose text the manifest held, the later
+   lines answer the same-launch rule that the `launch_conflict` row of [[table:script-origin-codes]]
+   defines, all lines carry one digest and the saved copy has that digest.
 
 The function never raises: a fault while judging is the state `unreadable`. It reads no configuration
 and no environment variable. The manifest it reads only where the launch line and the late line read

@@ -400,6 +400,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/ingest/feature review verdict in converged so the close
     mechanics are what each test exercises. "scenarios" keeps the real
     verdict (RS P9 b)."""
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -415,4 +416,11 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263, the form the seven repairs of widen-origin-refusals-r4
+    # gave the copies on that unit's lines: a read of
+    # ``vsdd.state.verdict`` while the fake stood materialized the flat
+    # name on the package, where it would outlive the test and stand for
+    # a later test of another file in the same process; the fake is
+    # lifted here (WB-origin-refusals-r4-1).
+    state_pkg.__dict__.pop("verdict", None)
 

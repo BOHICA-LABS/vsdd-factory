@@ -119,21 +119,23 @@ def test_late_line_shipped(tmp_path, monkeypatch):
     while the step's call is being judged, and the marker's verdict is
     ``shipped`` — the wait is not only the refusal's.
 
-    How the wait is given: ``judge`` takes it as the keyword ``wait``, whose
-    default is the constant ``WAIT_SECONDS = 1.0`` (vsdd/hooks/origin.py); the
-    rule's ``_judge`` (vsdd/rules/script_origin.py) passes ``wait=0.0`` after
-    the late read has waited and found no entry (finding r3-C2-2), and the
-    rule reads no configuration and no environment variable. The
-    hook runs in process here (``run_hook``), so the test wraps
-    ``vsdd.hooks.origin.judge`` — no product change — to (a) raise an event
-    the writer thread observes at the judge's own entry, and (b) widen the
-    wait to twelve product waits, whatever wait arrives. The writer lands the
-    line one fixed
-    ``WAIT_STEP`` after that event: arranged, not hoped for, and a fixed
-    slice of the widened window — a fraction keyed to ``WAIT_SECONDS`` would
-    vanish with it under the break. Break: ``WAIT_SECONDS`` at 0 (the break
-    names the line in origin.py) answers ``no_launch_record`` and fails the
-    test."""
+    Where the wait lives on the shipped path: the rule's ``_judge``
+    (vsdd/rules/script_origin.py) calls ``late_line`` first, whose ``_World``
+    waits the constant ``WAIT_SECONDS = 1.0`` (vsdd/hooks/origin.py) on the
+    record, polling; the judge it calls afterwards takes ``wait=0.0`` (finding
+    r3-C2-2), so the one wait of the call is the late read's. The hook runs in
+    process here (``run_hook``), so the test wraps
+    ``vsdd.hooks.origin.late_line`` — no product change — to raise an event
+    the writer thread observes at the late read's own entry and then call the
+    real function, and it widens the product constant to twelve product waits
+    so the arranged window is deep inside it. The writer lands the line one
+    fixed ``WAIT_STEP`` slice after that event: arranged, not hoped for, and
+    a fixed slice of the widened window — a fraction keyed to
+    ``WAIT_SECONDS`` would vanish with it under the break. Breaks:
+    ``WAIT_SECONDS`` at 0 (the break names the line in origin.py), and the
+    late read's ``_World`` at wait 0.0 (break row B-or-r4-8, next/tests/unit/
+    origin_refusals_breaks.json): the call then reads before the line stands,
+    whoever the scheduler runs first, and answers ``no_launch_record``."""
     import threading
     import time
 
@@ -141,17 +143,17 @@ def test_late_line_shipped(tmp_path, monkeypatch):
 
     fx = OSession.build(tmp_path, "A")
     entered = threading.Event()
-    real_judge = OR.judge
+    real_late_line = OR.late_line
+    monkeypatch.setattr(OR, "WAIT_SECONDS", OR.WAIT_SECONDS * 12)
 
-    def judging(payload, root, **kwargs):
+    def late_reading(payload, root, *, ts):
         entered.set()
-        kwargs.pop("wait", None)  # the rule passes its own wait (r3-C2-2); widened here
-        return real_judge(payload, root, wait=OR.WAIT_SECONDS * 12, **kwargs)
+        return real_late_line(payload, root, ts=ts)
 
-    monkeypatch.setattr(OR, "judge", judging)
+    monkeypatch.setattr(OR, "late_line", late_reading)
 
     def late_line():
-        # The wait is bounded (co-load-tests-r2-C1-1): when the judge is
+        # The wait is bounded (co-load-tests-r2-C1-1): when the late read is
         # never entered — a regression on the rule's path — the writer
         # returns instead of blocking the pytest process forever at the
         # interpreter's shutdown join.
