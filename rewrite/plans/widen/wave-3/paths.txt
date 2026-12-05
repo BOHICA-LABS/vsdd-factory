@@ -3657,3 +3657,9 @@ fix-delta-module-map  own  next/tests/unit/fix_delta_module_map_breaks.json
 fix-delta-module-map  hunk next/plugins/vsdd-factory/methods/delta-analysis.md
 fix-delta-module-map  hunk rewrite/spec/commands/feature-route.md
 fix-delta-module-map  hunk next/tests/lint/test_agents_architect_files.py
+
+# The path line the second pass of the round fix-git-write-rows owes (2026-12-05; found by the report-taker with `unit.sh scope`):
+# decision D4 of rewrite/spec/decisions.md lists the git verbs the auto-allow rule approves; the round added rm, mv and restore to
+# the rule and the confirmer (fix-git-write-rows-C1-5) had the sentence brought level. No unit that stands or is to be cut holds a
+# line of the page (U/.orch/sweeps/holders_of.py).
+fix-git-write-rows  hunk rewrite/spec/decisions.md

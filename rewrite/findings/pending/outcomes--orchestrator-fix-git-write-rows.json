@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ORCH-424",
+  "outcome": "fixed",
+  "what_was_done": "THE PART THE RULING OF 14:35 ON 2026-12-04 CARRIES: the git table of the auto-allow rule holds rm (-q, -f, --quiet, --force, --cached; no -r), mv (-f, --force) and restore (--staged, -S, --worktree, -W; no --source), each of the family git-commit, with merge-guard judging every write verb; nine case rows and their ids on the closed list; the sentence of the twenty committing methods names the five writes (a file is removed or renamed with git rm or mv); the page and decision D4 name them; a tie test to the family table (red on the base); breaks 11 of 11 and the spelling lint's 8 of 8 on the sealed tree. The first confirmation held the main part and kept the id open for its minors, which the second pass answered and the second confirmation held. NOT IN IT, by the rulings: a plain rm, mkdir, mv or cp and the interpreter one-liners get no row in 1.0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (GIT, FAMILY, the merge-guard line); next/tests/hooks/cases/auto-allow.toml; next/plugins/vsdd-factory/methods/ (twenty files); rewrite/spec/rules/auto-allow.md; rewrite/spec/decisions.md (D4)"
+ },
+ {
+  "id": "widen-rules-bash-r8-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The rider of rules-bash's eighth round (the docstring sentence of the tie) applied word for word in the first pass and held by both confirmations.",
+  "where": "next/tests/hooks/test_method_command_spelling_permits.py"
+ },
+ {
+  "id": "fix-git-write-rows-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The refusal row git-restore-source is spelled with a bare head so that the row's own option list decides; the row git-restore-s added; the break fwtr-restore-source-taken held.",
+  "where": "next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-git-write-rows-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The git sentence of the twenty committing methods ends with what was measured through the real launcher: `clean` is refused by the Bash wall (bash-git/family_not_granted, bash-destructive/git_clean_force) and `rev-parse` meets the prompt at core and is read at extended; the break fwtr-clean-named-at-the-prompt held.",
+  "where": "next/tests/lint/test_method_command_spelling.py; the twenty methods"
+ },
+ {
+  "id": "fix-git-write-rows-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The two records the move of the three verbs had made false (a docstring of the tie; a comment) are level.",
+  "where": "next/tests/hooks/test_method_command_spelling_permits.py"
+ },
+ {
+  "id": "fix-git-write-rows-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Decision D4 names rm, mv and restore beside add and commit, with the ruling that added them. THE PATH LINE OF THAT PAGE WAS OWED AT THE REPORT (U/.orch/fix-git-write-rows-join/paths-owed-decisions.txt).",
+  "where": "rewrite/spec/decisions.md"
+ },
+ {
+  "id": "fix-git-write-rows-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Settled as a named limit on the page: `the worktree` is a story or spike worktree of the project (the hook knows no caller's story); the approved row git-rm-other-story pins the measured answer.",
+  "where": "rewrite/spec/rules/auto-allow.md; next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-git-write-rows-C1-7",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S AND NOT A NEW FINDING: it is ORCH-486 (an order leak of the tests: tests/hooks/test_auto_allow_inputs.py run before tests/hooks/test_rules_secrets_auto_allow.py in one process leaves the walls without classes), repaired by fix-hosted-7, stacked on 2026-12-05. Measured by the report-taker: on the unit's own tree the round's line reads 2 failed, 396 passed (those two); on the sealed unit replayed onto the stack's top docs-user-2 the pair reads 27 passed.",
+  "where": "next/tests/hooks/test_auto_allow_inputs.py; next/tests/conftest.py (fix-hosted-7)"
+ },
+ {
+  "id": "fix-git-write-rows-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). The code holds (an operand of rm, mv or restore that starts with `:` or carries `*`, `?` or `[` gets no permit; a folder for rm); what stood open after the second confirmation: no row breaks each branch of the guard (git-rm-question, git-restore-bracket, git-restore-exclude and two break rows).",
+  "where": "next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/fix_git_write_rows_breaks.json"
+ },
+ {
+  "id": "fix-git-write-rows-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). CAUSED BY THE FIX: `git restore` of a folder or of the worktree's root (`restore src`, `restore src/..`, `restore '<wt>'`, `restore -W src/..`) and `git mv` of a folder answer allow; measured again by the report-taker on the mark 0929f8c3 through the case table's own row runner. The ruling: rm, mv and restore read files only.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). The page's two places differ: the git form says every operand is a literal path for every verb, the code checks it for rm, mv and restore; the core bullet says only inside the worktree.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "fix-git-write-rows-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). CAUSED BY THE FIX: _literal_path raises IndexError on an empty operand, which the tokenizer yields; the answer none came from the swallowed error, not from a rule.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S FILE AND NOT CAUSED BY IT; IT REACHED NO FIXER (it stood in the second confirmer's sources file alone): bash-destructive reads an operand after `--` as an option: `git -C '<wt>' rm -- -r` is blocked as worktree_delete where it removes the one file named `-r`. Minor, off the path of ordinary use. PLACED with the bash rule's reader (the bounded repair ruled on 2026-12-05, which waits for co-final-spec-3): the rider U/.orch/leftovers/rider-fix-git-write-rows-c2-4-rm-dashdash.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ }
+]
