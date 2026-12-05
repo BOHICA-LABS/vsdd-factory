@@ -6437,3 +6437,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:36 on 2026-12-05: two more real legs started (a fresh brownfield ingest leg with ORCH-476's repair; a fresh greenfield leg to its first release); ORCH-506 numbered; proof-green's third round ended not closed and its fourth is being written with my ruling on hooks_healthy. Written at 02:36.
 
 - 02:41 on 2026-12-05: fix-feature-dead-end launched (ORCH-504; the design's D39 already holds a cycle closed with no version); docs-user-2's sync round ended clean and is taken; its join waits for fix-hosted-7's green. Written at 02:41.
+
+- 02:42 on 2026-12-05: the seven linked-temp parts on the earlier top read: one red by the link, ORCH-479 itself; nothing new. Written at 02:42.
+
+- 02:43 on 2026-12-05: fix-hosted-7 stacked as the thirteenth level (suite green, none flaky); the landing waits for fix-hosted-8 alone; hand-commits-1's light round taken clean, its join chained behind docs-user-2's. Written at 02:43.
