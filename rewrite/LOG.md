@@ -6655,3 +6655,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-hub-gates-r3 taken from its journal: sealed d1b5051d; its join queued behind fix-story-method-names Written at 09:24.
 
 - fix-story-method-names stacked, the thirty-second level; hub-gates' join stopped in one region of ingest.js (ORCH-573), its light round being cut; the record made whole for a compaction Written at 09:28.
+
+- fix-hosted-8-r3 ended with ORCH-540 confirmed and a new major, ORCH-574; fix-hosted-8-r4 launched (one entry); fix-wave-descoped-pending ended and is taken by a fork Written at 09:42.
