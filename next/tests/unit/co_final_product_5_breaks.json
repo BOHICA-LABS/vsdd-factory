@@ -1,0 +1,35 @@
+[
+  {
+    "id": "cofp5-events-wait-back-at-existence",
+    "file": "next/tests/unit/test_preview_server.py",
+    "old": "        if len(whole) >= count:\n            holder[:] = whole\n            return True",
+    "new": "        if events.exists():\n            holder[:] = whole\n            return True",
+    "tests": [
+      "tests/unit/test_preview_server.py::test_wait_for_event_lines_reads_the_line_written_late",
+      "tests/unit/test_preview_server.py::test_wait_for_event_lines_fails_with_words_when_the_budget_ends"
+    ],
+    "why": "ORCH-451's raced wait put back: the helper answers at the events file's first existence, the file stands empty for a moment between the append's open and its write, and the stand-in's read of its first line answers IndexError -- the red the whole suite saw on 2026-12-04."
+  },
+  {
+    "id": "cofp5-residue-read-folded-into-the-agent-reader",
+    "file": "next/tools/cutover.py",
+    "old": "    def agent_of() -> str:\n        document = _settings_object(project)\n        document_box.append(document)\n        return _agent_key(document)[0]",
+    "new": "    def agent_of() -> str:\n        document = _settings_object(project)\n        residue = _residue(project, document)\n        document_box.append(document)\n        residue[\"old_key\"] = _agent_key(document)[1]\n        problems.extend(residue.pop(\"problems\", []))\n        answer[\"residue\"] = residue\n        return _agent_key(document)[0]",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_row_keeps_the_agent_when_a_residue_file_fails"
+    ],
+    "why": "The residue read folded into the agent reader, the shape co-last-product-C1-2's row rt-cu-done-from-blank-agent breaks toward: an unreadable .mcp.json inside the agent's read takes the agent key down with it, and the row answers an empty agent where vsdd-factory:orchestrator:orchestrator stands today."
+  },
+  {
+    "id": "cofp5-retire-fallback-never-taken",
+    "file": "next/tools/cutover.py",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and _retire_finished(typed)):",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire",
+      "tests/unit/test_release_tools_cutover.py::test_retire_rerun_after_the_fact_is_already",
+      "tests/unit/test_release_tools_cutover.py::test_retire_rerun_lists_the_four_steps_and_the_residue"
+    ],
+    "why": "The fallback's acceptance broken toward refusal, the half no row of release_tools_breaks.json reaches: rt-cu-already-on-no-entry ('if True:') and rt-cu-retire-fallback-conditions (the repository condition dropped) both still answer already for a finished retire, so test_retire_rerun_after_the_fact_is_already and test_retire_rerun_lists_the_four_steps_and_the_residue stood under no row. Never taken, a rerun of a finished retire falls through CutoverError to the refused branch and repeats the four steps on an already-retired repository instead of answering already at exit 0 (WR-release-tools-2, the reply's shape WR-release-tools-C2-2)."
+  }
+]

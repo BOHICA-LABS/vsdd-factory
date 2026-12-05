@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-last-product-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The three rows were re-anchored and each `old` now stands exactly once (measured: 53 rows, none other than once; rewrite/tools/run_breaks.py over release_tools_breaks.json whole: 53 held of 53). One part of the entry is not as the outcome records it. The rider says the five tests named each fail under their row, and the outcome says they do. They do not: rt-cu-already-on-no-entry answers 'held: 1 failed, 1 passed' in the breaks tool's own output, and in a clone of the mark 5cb4c03f, test_retire passes under that row's break 'if True:'. A fallback taken for every directory still answers already for the finished retire that test_retire asks about. So the row is held by test_retire_refuses_an_unlisted_repository_with_old_keys alone. The fallback's acceptance (a finished retire that the record no longer names answers already at exit 0) is broken toward refusal by no row of any table, and test_retire_rerun_after_the_fact_is_already and test_retire_rerun_lists_the_four_steps_and_the_residue are named by no row of any table. Measured in the clone: with the two-line condition replaced by 'if False:', test_retire, both rerun tests and test_retire_refuses_a_plain_directory_and_a_backupless_repository fail (4 failed, 38 passed of test_release_tools_cutover.py). Not on the path of ordinary use: this is a table of breaks and a record.",
+    "where": "next/tests/unit/release_tools_breaks.json row rt-cu-already-on-no-entry; rewrite/findings/outcomes/co-final-product-5.json (the co-last-product-C1-2 entry); next/tests/unit/co_final_product_5_breaks.json (where the missing row belongs)"
+  }
+]

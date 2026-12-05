@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-5-C1-1",
+    "origin": "co-final-product-5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json",
+    "problem": "Caused by this round's fix. The fixer rewrote the `why` of the row rt-cu-retire-fallback-conditions to say that, with the repository condition dropped, 'an empty directory and an unlisted repository answer already at exit 0'. The break does not do the second half. Measured in a clone of the mark 5cb4c03f under that row's break: test_retire_refuses_a_plain_directory_and_a_backupless_repository fails at line 808 alone (the empty directory answers already, exit 0). An unlisted repository answers exactly as it does unbroken: the backupless one is still refused by _retire_finished's first check (cutover.py line 807, broken by the row co-late-tools-B15 of co_late_tools_breaks.json), and one with no settings answers already with or without the break. The old text's half 'an unlisted repository without a backup' belonged to the backup test, which has moved into _retire_finished, and the new why kept the clause without that test.",
+    "proposed_resolution": "Rewrite only that row's `why` in next/tests/unit/release_tools_breaks.json; `old`, `new` and `tests` stay. Suggested text: 'The fallback answers only a git repository whose retirement finishes; with the repository condition dropped, a directory that is no git repository (an empty one) answers already at exit 0 (WR-release-tools-C2-2). The backupless half of the test is _retire_finished's first check, which co-late-tools-B15 breaks.' Then run tests/unit/test_co_final_product_5_round.py::test_every_row_of_the_rounds_tables_stands_exactly_once and rewrite/tools/run_breaks.py over the table whole: every row held. No test changes.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  }
+]

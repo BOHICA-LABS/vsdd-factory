@@ -182,13 +182,13 @@
   {
     "id": "rt-cu-already-on-no-entry",
     "file": "next/tools/cutover.py",
-    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and backup.exists() and _retire_finished(typed)):",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and _retire_finished(typed)):",
     "new": "            if True:",
     "tests": [
       "tests/unit/test_release_tools_cutover.py::test_retire",
       "tests/unit/test_release_tools_cutover.py::test_retire_refuses_an_unlisted_repository_with_old_keys"
     ],
-    "why": "The fallback answers only a git repository whose backup stands; taken for every directory without settings, a plain folder or a backupless project answers already (WR-release-tools-C2-2)."
+    "why": "The fallback answers only a repository whose retirement finishes, the backup test now standing inside _retire_finished; taken for every directory, an unlisted repository answers already (WR-release-tools-C2-2)."
   },
   {
     "id": "rt-cu-resolution-dropped",
@@ -486,12 +486,12 @@
   {
     "id": "rt-cu-retire-fallback-conditions",
     "file": "next/tools/cutover.py",
-    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and backup.exists() and _retire_finished(typed)):",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and _retire_finished(typed)):",
     "new": "            if args.retire and typed.is_dir() and _retire_finished(typed):",
     "tests": [
       "tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository"
     ],
-    "why": "The fallback answers only a git repository whose backup stands; the conditions dropped, an empty directory and an unlisted repository without a backup answer already at exit 0 (WR-release-tools-C2-2)."
+    "why": "The fallback answers only a git repository whose retirement finishes; with the repository condition dropped, a directory that is no git repository (an empty one) answers already at exit 0 (WR-release-tools-C2-2). The backupless half of the test is _retire_finished's first check, which co-late-tools-B15 breaks."
   },
   {
     "id": "rt-cu-installed-now-raw",
@@ -506,8 +506,8 @@
   {
     "id": "rt-cu-done-from-blank-agent",
     "file": "next/tools/cutover.py",
-    "old": "    # The agent key in its own reader, the residue's other files in a second\n    # one (WR-release-tools-C2-3): a file the residue reads that fails -- an\n    # unreadable .mcp.json, say -- leaves the agent key measured, and done\n    # stands on the agent's own read alone, never on a blank agent.\n    def agent_of() -> str:\n        return _agent_key(_settings_object(project))[0]\n\n    def residue_of() -> dict:\n        document = _settings_object(project)\n        residue = _residue(project, document)\n        residue[\"old_key\"] = _agent_key(document)[1]\n        problems.extend(residue.pop(\"problems\", []))\n        return residue\n\n    reader(\"agent\", agent_of)\n    reader(\"residue\", residue_of)\n    answer[\"done\"] = \"agent\" not in failed and bool(\n        _final(answer[\"version\"]) and not answer[\"agent\"].startswith(\"vsdd-factory:\")\n    )",
-    "new": "    def agent_and_residue() -> str:\n        settings = _settings_object(project)\n        residue = _residue(project, settings)\n        value, foreign = _agent_key(settings)\n        residue[\"old_key\"] = foreign\n        answer[\"residue\"] = residue\n        problems.extend(residue.pop(\"problems\", []))\n        return value\n\n    reader(\"agent\", agent_and_residue)\n    answer[\"done\"] = bool(\n        _final(answer[\"version\"]) and not answer[\"agent\"].startswith(\"vsdd-factory:\")\n    )",
+    "old": "    # The agent key in its own reader, the residue's other files in a second\n    # one (WR-release-tools-C2-3): a file the residue reads that fails -- an\n    # unreadable .mcp.json, say -- leaves the agent key measured, and done\n    # stands on the agent's own read alone, never on a blank agent. The\n    # settings document is read once and handed on (widen-release-tools-\n    # r3-C1-1): a file that is no JSON object is named once, by the agent's\n    # reader, and the residue reads on with an empty document.\n    document_box: list[dict] = []\n\n    def agent_of() -> str:\n        document = _settings_object(project)\n        document_box.append(document)\n        return _agent_key(document)[0]\n\n    def residue_of() -> dict:\n        document = document_box[0] if document_box else {}\n        residue = _residue(project, document)\n        residue[\"old_key\"] = _agent_key(document)[1]\n        problems.extend(residue.pop(\"problems\", []))\n        return residue\n\n    reader(\"agent\", agent_of)\n    reader(\"residue\", residue_of)\n    answer[\"done\"] = \"agent\" not in failed and bool(\n        _final(answer[\"version\"]) and not answer[\"agent\"].startswith(\"vsdd-factory:\")\n    )",
+    "new": "    # One reader over agent and residue (the break: the document's single\n    # read and its hand-on undone where it hurts): a file the residue reads\n    # that fails takes the agent's read down with it, and done stands\n    # without the failed guard, True from a blank agent.\n    def agent_of() -> str:\n        document = _settings_object(project)\n        residue = _residue(project, document)\n        value, foreign = _agent_key(document)\n        residue[\"old_key\"] = foreign\n        answer[\"residue\"] = residue\n        problems.extend(residue.pop(\"problems\", []))\n        return value\n\n    def residue_of() -> dict:\n        return {\"terms\": [], \"hooks\": [], \"servers\": [], \"old_key\": \"\"}\n\n    reader(\"agent\", agent_of)\n    reader(\"residue\", residue_of)\n    answer[\"done\"] = bool(\n        _final(answer[\"version\"]) and not answer[\"agent\"].startswith(\"vsdd-factory:\")\n    )",
     "tests": [
       "tests/unit/test_release_tools_cutover.py::test_row_keeps_the_agent_when_a_residue_file_fails",
       "tests/unit/test_release_tools_cutover.py::test_row_done_false_when_the_settings_are_no_object"
