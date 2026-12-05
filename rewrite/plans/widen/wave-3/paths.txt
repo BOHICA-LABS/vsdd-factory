@@ -4237,3 +4237,50 @@ fix-delta-bug-report  own  rewrite/findings/outcomes/fix-delta-bug-report*.json
 fix-delta-bug-report  own  next/tests/lint/test_fix_delta_bug_report.py
 fix-delta-bug-report  own  next/tests/lint/fix_delta_bug_report_breaks.json
 fix-delta-bug-report  hunk next/plugins/vsdd-factory/methods/delta-analysis.md
+
+# The round fix-shell-variable-targets (2026-12-05; cut from the stack's top): one entry on landed code.
+# ORCH-616: the reader of a Bash command's write targets leaves out a word that holds a `$`, so a write through a
+# name the same command assigned a literal to passes plugin_write, outside_project and shell_state_write with
+# no word. The reader follows such a name; an unknown name answers as today; no rule's file changes. Hunk lines: hooks/writes.py (the threading and the resolution) and hooks/model.py (one line).
+# One sentence of rewrite/spec/rules/tests-first.md, the section on what the rule reads in a Bash call.
+fix-shell-variable-targets  own  rewrite/findings/outcomes/fix-shell-variable-targets*.json
+fix-shell-variable-targets  own  next/tests/hooks/test_fix_shell_variable_targets.py
+fix-shell-variable-targets  own  next/tests/hooks/fix_shell_variable_targets_rows.json
+fix-shell-variable-targets  own  next/tests/hooks/fix_shell_variable_targets_breaks.json
+fix-shell-variable-targets  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+fix-shell-variable-targets  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+fix-shell-variable-targets  hunk rewrite/spec/rules/tests-first.md
+
+# The round fix-session-hand (2026-12-05; cut from the stack's top): two entries on landed code, words only.
+# ORCH-592 and ORCH-617: twice a real session did what a stage or a person owes, sent on by a refusal's
+# remedy. The round changes three remedies (the merge guard's for the row main, gate-guard/plugin_write,
+# write-scopes/outside_project), the sentence a command's crash carries, one step of the drive skill,
+# one standing line of the session briefing, their pages and a lint over every remedy.
+# No condition and no code of a block changes; the one expectation of test_dispatch.py follows the message.
+fix-session-hand  own  rewrite/findings/outcomes/fix-session-hand*.json
+fix-session-hand  own  next/tests/hooks/test_fix_session_hand.py
+fix-session-hand  own  next/tests/lint/test_fix_session_hand_remedies.py
+fix-session-hand  own  next/tests/hooks/fix_session_hand_breaks.json
+fix-session-hand  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+fix-session-hand  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+fix-session-hand  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+fix-session-hand  hunk next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py
+fix-session-hand  hunk next/plugins/vsdd-factory/skills/drive/SKILL.md
+fix-session-hand  hunk rewrite/spec/rules/gate-guard.md
+fix-session-hand  hunk rewrite/spec/rules/write-scopes.md
+fix-session-hand  hunk rewrite/spec/rules/merge-guard.md
+fix-session-hand  hunk rewrite/spec/skills/drive.md
+fix-session-hand  hunk next/tests/unit/test_dispatch.py
+fix-session-hand  hunk next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py
+fix-session-hand  hunk rewrite/spec/rules/session-briefing.md
+
+# The round fix-frame-descope-pr (2026-12-05; cut from the stack's top): one entry on landed code.
+# ORCH-619: in pull-request mode the person's descope on the frame's blocked.feature takes no story out: the
+# predicate that guards the close of a story's pull request (delivery/governed.py::_rejected) gains the
+# frame's case (a feature cycle on a fast route or with no route written, blocked.feature stored rejected);
+# tests in both delivery modes through the gh double; one clause of the page that states the predicate. Way P1: the function _rejected and one helper below it; no line of close_pull.
+fix-frame-descope-pr  own  rewrite/findings/outcomes/fix-frame-descope-pr*.json
+fix-frame-descope-pr  own  next/tests/unit/test_fix_frame_descope_pr.py
+fix-frame-descope-pr  own  next/tests/unit/fix_frame_descope_pr_breaks.json
+fix-frame-descope-pr  hunk next/plugins/vsdd-factory/py/vsdd/delivery/governed.py
+fix-frame-descope-pr  hunk rewrite/spec/topics/governed-delivery.md
