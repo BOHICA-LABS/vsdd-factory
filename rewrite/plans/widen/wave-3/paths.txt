@@ -3880,3 +3880,16 @@ fix-hosted-10  own  rewrite/findings/outcomes/fix-hosted-10*.json
 fix-hosted-10  own  next/tests/hooks/test_fix_hosted_10.py
 fix-hosted-10  own  next/tests/hooks/fix_hosted_10_breaks.json
 fix-hosted-10  hunk next/tests/conftest.py
+
+# The round fix-shell-interior-quoting (2026-12-05; cut from the stack's top): one entry on the shell reader. ORCH-541: hooks/shell.py
+# read the interior of a subshell, of a process substitution and of a command substitution inside double
+# quotes with its quoting lost; an AI attribution line on a commit inside parentheses passed the attribution
+# rule. The three interiors are read as command texts with their quoting kept, to the reader's own depth;
+# nothing else of the reader changes. A test file and a table of the round's own; the one landed assertion
+# that pinned the pieces' reading (tests/hooks/test_rules_order_inner.py). No rule module, hooks/writes.py or
+# spec page is on these lines.
+fix-shell-interior-quoting  own  rewrite/findings/outcomes/fix-shell-interior-quoting*.json
+fix-shell-interior-quoting  own  next/tests/hooks/test_fix_shell_interior_quoting.py
+fix-shell-interior-quoting  own  next/tests/hooks/fix_shell_interior_quoting_breaks.json
+fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+fix-shell-interior-quoting  hunk next/tests/hooks/test_rules_order_inner.py
