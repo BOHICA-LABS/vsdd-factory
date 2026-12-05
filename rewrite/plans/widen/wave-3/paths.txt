@@ -3830,3 +3830,14 @@ fix-create-own-file  own  next/tests/hooks/fix_create_own_file_breaks.json
 fix-create-own-file  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
 fix-create-own-file  hunk rewrite/spec/rules/write-scopes.md
 fix-create-own-file  hunk next/tests/hooks/cases/write-scopes.toml
+
+# The round fix-decompose-story-cuts (2026-12-05; cut from the stack's top): one entry on landed text, no product code.
+# ORCH-539: the outline's method says nothing of how one contract is cut into stories; a plan cut one function's
+# contract into the code, its export and a story of tests alone, which can hold no red test. One line of the
+# outline's method (methods/decompose.md step 3) comes to say what a story is; a lint of the round's own holds
+# it. Nobody holds the file; step 2 stands byte for byte. The story-writer's and the review's words and the plan
+# gate's check are riders, not on these lines.
+fix-decompose-story-cuts  own  rewrite/findings/outcomes/fix-decompose-story-cuts*.json
+fix-decompose-story-cuts  own  next/tests/lint/test_fix_decompose_story_cuts.py
+fix-decompose-story-cuts  own  next/tests/lint/fix_decompose_story_cuts_breaks.json
+fix-decompose-story-cuts  hunk next/plugins/vsdd-factory/methods/decompose.md
