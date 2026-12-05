@@ -4323,3 +4323,14 @@ fix-hub-scan-listing  own  rewrite/findings/outcomes/fix-hub-scan-listing*.json
 fix-hub-scan-listing  own  next/tests/unit/test_fix_hub_scan_listing.py
 fix-hub-scan-listing  own  next/tests/unit/fix_hub_scan_listing_breaks.json
 fix-hub-scan-listing  hunk next/tests/unit/test_skills_control_commands.py
+
+# The round fix-hosted-12 (2026-12-05; cut from the top of its minute): one entry, tests only, on the push's path.
+# ORCH-642: the hosted-shape line unit-4 is red under both Pythons by three tests of the origin proof: they play
+# the interactive leg or the reload fact, which need tmux, and do not name tmux and skip as their siblings
+# do. Each gains the siblings' guard; a new test holds the instance and the class. Two hunk lines: the two
+# landed test files (three functions); no product file, no file of the proof's instruments.
+fix-hosted-12  own  rewrite/findings/outcomes/fix-hosted-12*.json
+fix-hosted-12  own  next/tests/unit/test_fix_hosted_12.py
+fix-hosted-12  own  next/tests/unit/fix_hosted_12_breaks.json
+fix-hosted-12  hunk next/tests/unit/test_origin_proof_legs.py
+fix-hosted-12  hunk next/tests/unit/test_origin_proof_runner.py
