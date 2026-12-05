@@ -6637,3 +6637,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-smoke-identity stacked, the thirtieth level (suite green 08:42: 12,516 passed) Written at 08:42.
 
 - fix-decompose-story-cuts ended; ORCH-567 numbered (its frame pin comes out); a fork takes it and cuts its second round Written at 08:49.
+
+- fix-plan-owner stacked, the thirty-first level (suite green 08:53: 12,527 passed) Written at 08:53.
