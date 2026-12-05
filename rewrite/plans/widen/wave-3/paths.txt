@@ -3432,3 +3432,24 @@ fix-tmp-permits  hunk next/tests/hooks/test_auto_allow_rows.py
 fix-tmp-permits  hunk rewrite/spec/rules/auto-allow.md
 fix-tmp-permits  hunk next/tests/hooks/test_builder_sentence_permits.py
 fix-tmp-permits  hunk next/tests/lint/fix_builder_sentence_breaks.json
+
+# fix-packet-sections, its fourth round fix-packet-sections-r4 (the sync round on the joined commit), written on 2026-12-04 by the
+# fork that took the report of the third round (README-r3-report.txt beside this file). NINE HUNK LINES, wave 3:
+#   the first: ORCH-469 by reading (A): the unit re-pins one test of flags-lifecycle (pk::kinds), which is landed;
+#   the other five: the test files outside the unit's lines that its third round changed (fix-packet-sections-r3-C1-3): each
+#   brings a fixture input (a toolchain file, a coverage row) to the validity the round's new checks define; no assertion changed;
+#   test_spec_workflow.py also holds the arm that -r3-C2-2 re-pins. next/tests/unit/test_survey_plan_settle.py gets NO line: the
+#   fourth round takes it back to its base text (the scope names it OUTSIDE until then).
+#   the last three: the landed files of the report's second finding (three toolchain files the unit's new checks refuse or
+#   report: flags-plan's fixture, the sample of the architect's stated place, the stamped skeleton's test).
+#   WHO ELSE HOLDS THEM (holders_of.py, 22:30 on 2026-12-04): see README-r3-report.txt, point 6.
+# For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-packet-sections-join/r4-paths.txt`, ONCE, before the generator's real run.
+fix-packet-sections  hunk next/tests/unit/test_flags_lifecycle_pk.py
+fix-packet-sections  hunk next/tests/cross/test_survey_build__wf_spec.py
+fix-packet-sections  hunk next/tests/lint/test_spec_workflow.py
+fix-packet-sections  hunk next/tests/unit/test_catalogue_validate.py
+fix-packet-sections  hunk next/tests/unit/test_status_report.py
+fix-packet-sections  hunk next/tests/unit/test_survey_plan_fixture.py
+fix-packet-sections  hunk next/tests/unit/flags_plan_project.py
+fix-packet-sections  hunk next/tests/hooks/test_agents_architect_walls.py
+fix-packet-sections  hunk next/tests/unit/test_catalogue_new.py

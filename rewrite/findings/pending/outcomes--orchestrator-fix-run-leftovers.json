@@ -2,37 +2,37 @@
  {
   "id": "ORCH-182",
   "outcome": "fixed",
-  "what_was_done": "The class closed in the third round; the fourth added the two tests to the break row. Confirmed by the confirmation of fix-run-leftovers-r4.",
+  "what_was_done": "The class closed in the third round; the fourth added the two tests to the break row. Confirmed by the confirmation of fix-run-leftovers-r4. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py; next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
  },
  {
   "id": "fix-run-leftovers-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Confirmed by the second confirmation (the three measured cases hold: a spike survey during a live ingest, another session's refused ingest survey, and a re-entry move nothing; a discover survey moves nothing; the cross test tests/cross/test_survey_build__wf_ingest.py::test_finished_run_closes_needs_human_over_the_review_verdict, which the first pass had broken and its fixer had called a known red, passes unchanged). The guard _contested of row_leftovers.py reads the lock entries and the live run records; what the row leaves in place the opening flush leaves out of its commit. ITS OWN DEFECT IS fix-run-leftovers-C2-1 (the guard stands down for a stale holder and for a live lock-free run).",
+  "what_was_done": "Confirmed by the second confirmation (the three measured cases hold: a spike survey during a live ingest, another session's refused ingest survey, and a re-entry move nothing; a discover survey moves nothing; the cross test tests/cross/test_survey_build__wf_ingest.py::test_finished_run_closes_needs_human_over_the_review_verdict, which the first pass had broken and its fixer had called a known red, passes unchanged). The guard _contested of row_leftovers.py reads the lock entries and the live run records; what the row leaves in place the opening flush leaves out of its commit. ITS OWN DEFECT IS fix-run-leftovers-C2-1 (the guard stands down for a stale holder and for a live lock-free run). Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
  },
  {
   "id": "fix-run-leftovers-C1-2",
   "outcome": "fixed",
-  "what_was_done": "Confirmed by the second confirmation: the undo loop is held by a test with two leftovers of which the second cannot be moved (the survey refuses naming it, the first file is back at its path, no trace under .factory/local/leftovers; the move is a plain rename since shutil.move's copy fall-back half moved a file); the clause `unchanged` by a rule test with a tracked file changed in the working tree; the three fault branches planted, each with its fall-back named on the pages (step-results.md item 9, survey.md) and a row of breaks. The table of breaks: 13 of 13 held, run by the fork on the tree as sealed.",
+  "what_was_done": "Confirmed by the second confirmation: the undo loop is held by a test with two leftovers of which the second cannot be moved (the survey refuses naming it, the first file is back at its path, no trace under .factory/local/leftovers; the move is a plain rename since shutil.move's copy fall-back half moved a file); the clause `unchanged` by a rule test with a tracked file changed in the working tree; the three fault branches planted, each with its fall-back named on the pages (step-results.md item 9, survey.md) and a row of breaks. The table of breaks: 13 of 13 held, run by the fork on the tree as sealed. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py; next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tests/unit/run_leftovers_breaks.json"
  },
  {
   "id": "fix-run-leftovers-C1-3",
   "outcome": "fixed",
-  "what_was_done": "The reviews class left the set-aside in the third round: an on-demand report stays at its path and is committed. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04).",
+  "what_was_done": "The reviews class left the set-aside in the third round: an on-demand report stays at its path and is committed. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04). Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py (_create_only_state_classes); rewrite/spec/commands/survey.md"
  },
  {
   "id": "fix-run-leftovers-C2-1",
   "outcome": "fixed",
-  "what_was_done": "The guard counts a stale holder and a lock-free run as the survey's page says, in the third round. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04).",
+  "what_was_done": "The guard counts a stale holder and a lock-free run as the survey's page says, in the third round. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04). Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
  },
  {
   "id": "fix-run-leftovers-C2-2",
   "outcome": "fixed",
-  "what_was_done": "The three hunks in other units' test files are gone, in the third round. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04).",
+  "what_was_done": "The three hunks in other units' test files are gone, in the third round. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04). Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/tests/unit/test_checkpoint.py; next/tests/unit/test_checkpoint_mapping.py; next/tests/unit/test_survey.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py"
  },
  {
@@ -44,43 +44,43 @@
  {
   "id": "ORCH-273",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the third round and confirmed.",
+  "what_was_done": "Fixed in the third round and confirmed. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/tests/workflows/maintain_scenario.mjs (lines 69 and 109); next/plugins/vsdd-factory/schemas/survey.schema.json (required)"
  },
  {
   "id": "ORCH-68",
   "outcome": "fixed",
-  "what_was_done": "The rider, made by the third round and confirmed by its second confirmation: an agent whose run was ended while it worked is told so and told to stop: the step-results refusal run_not_live says `The run has ended: nothing this agent returns can be stored — stop and say so in your last message` when the run's record carries an end (an unknown run keeps the answer-again text), and every gate command's admission refusal carries the same sentence from ONE home, state/runs.py::RUN_ENDED_AGENT_SENTENCE through ended_message; tests through the real hook and the real `gate red`; the cleared-session arm and another refusal code on an ended run each have a test and a break row. WHAT MEETS IT: origin-refusals' fourth round answers an ended run before the store is asked, in its own words: the second finding of U/.orch/fix_run_leftovers_r3_findings.json.",
+  "what_was_done": "The rider, made by the third round and confirmed by its second confirmation: an agent whose run was ended while it worked is told so and told to stop: the step-results refusal run_not_live says `The run has ended: nothing this agent returns can be stored — stop and say so in your last message` when the run's record carries an end (an unknown run keeps the answer-again text), and every gate command's admission refusal carries the same sentence from ONE home, state/runs.py::RUN_ENDED_AGENT_SENTENCE through ended_message; tests through the real hook and the real `gate red`; the cleared-session arm and another refusal code on an ended run each have a test and a break row. WHAT MEETS IT: origin-refusals' fourth round answers an ended run before the store is asked, in its own words: the second finding of U/.orch/fix_run_leftovers_r3_findings.json. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/plugins/vsdd-factory/py/vsdd/state/runs.py; next/tests/hooks/test_run_leftovers_rule.py"
  },
  {
   "id": "fix-run-leftovers-r3-C1-1",
   "outcome": "fixed",
-  "what_was_done": "The break row rl-walk-before-classified holds since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4.",
+  "what_was_done": "The break row rl-walk-before-classified holds since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/tests/unit/test_run_leftovers_row.py; next/tests/unit/run_leftovers_breaks.json"
  },
  {
   "id": "fix-run-leftovers-r3-C1-2",
   "outcome": "fixed",
-  "what_was_done": "Caused by the third round's first pass and fixed by its second, confirmed: when the run records cannot be read (a stray file under .factory/local/runs, a corrupt record) a whole flush no longer fails: it leaves out every untracked file of the create-only classes, commits the rest and names the fault in its answer; reproduced through `vsdd status --fix` and PreCompact with a .DS_Store under local/runs. What no page says of it is fix-run-leftovers-r3-C2-2.",
+  "what_was_done": "Caused by the third round's first pass and fixed by its second, confirmed: when the run records cannot be read (a stray file under .factory/local/runs, a corrupt record) a whole flush no longer fails: it leaves out every untracked file of the create-only classes, commits the rest and names the fault in its answer; reproduced through `vsdd status --fix` and PreCompact with a .DS_Store under local/runs. What no page says of it is fix-run-leftovers-r3-C2-2. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
  },
  {
   "id": "fix-run-leftovers-r3-C1-3",
   "outcome": "fixed",
-  "what_was_done": "The rendered block holds the sentence once since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4.",
+  "what_was_done": "The rendered block holds the sentence once since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
  },
  {
   "id": "fix-run-leftovers-r3-C1-4",
   "outcome": "fixed",
-  "what_was_done": "Confirmed by the second confirmation: _contested's own catch is gone, set_aside's is the one, and the planted-fault test with its break row measures it.",
+  "what_was_done": "Confirmed by the second confirmation: _contested's own catch is gone, set_aside's is the one, and the planted-fault test with its break row measures it. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
  },
  {
   "id": "fix-run-leftovers-r3-C1-5",
   "outcome": "fixed",
-  "what_was_done": "Confirmed by the second confirmation: the page's clause on the width reads `analysis` alone until a table of the stages' task paths exists; the on-demand review skill's `reviews` reports stay put; the page stays under its cap.",
+  "what_was_done": "Confirmed by the second confirmation: the page's clause on the width reads `analysis` alone until a table of the stages' task paths exists; the on-demand review skill's `reviews` reports stay put; the page stays under its cap. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "rewrite/spec/commands/survey.md"
  },
  {
@@ -92,13 +92,13 @@
  {
   "id": "fix-run-leftovers-r3-C2-1",
   "outcome": "fixed",
-  "what_was_done": "One home for the record walk, the two tests and the two break rows, since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4.",
+  "what_was_done": "One home for the record walk, the two tests and the two break rows, since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
  },
  {
   "id": "fix-run-leftovers-r3-C2-2",
   "outcome": "fixed",
-  "what_was_done": "Item 9 of rules/step-results.md says it since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4.",
+  "what_was_done": "Item 9 of rules/step-results.md says it since the fourth round. Confirmed by the confirmation of fix-run-leftovers-r4. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "rewrite/spec/rules/step-results.md"
  },
  {
@@ -110,31 +110,31 @@
  {
   "id": "ORCH-362",
   "outcome": "fixed",
-  "what_was_done": "The three regions hold both sides and the page and the pointer are under the lint's limits. Confirmed by the confirmation of fix-run-leftovers-r4.",
+  "what_was_done": "The three regions hold both sides and the page and the pointer are under the lint's limits. Confirmed by the confirmation of fix-run-leftovers-r4. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/tests/unit/fixtures/schemas/survey/valid_minimal.json; rewrite/spec/commands/survey.md; rewrite/spec/schemas/survey.schema.json"
  },
  {
   "id": "ORCH-363",
   "outcome": "fixed",
-  "what_was_done": "THE MEETING WITH origin-refusals, worked by the fourth round and confirmed by its second confirmation. The 14 tests of tests/hooks/test_run_leftovers_rule.py that were refused not_shipped_run carry the shipped verdict through the tree's own helpers (SHIPPED_ROW, caller_markers.shipped(): no marker written by hand, no refusal loosened). THE ENDED-RUN SENTENCE HAS ONE HOME, state/runs.py::RUN_ENDED_AGENT_SENTENCE, as ruled: the liveness block's reason holds it once and its remedy is the sentence with the way back; the first confirmation found the ruled condition of part (3) unmet (a run that ends between the liveness check and the store was told to answer again), and the second pass put the run_not_live branch of _refusal_fix back, reading the same home through _ended_remedy, with a race test and two break rows. The landed assertion of tests/hooks/test_step_results.py::test_ended_run_remedy_says_the_run_has_ended follows the one home's words (old: `Stop, and say in your last message that the run has ended`; new: `stop and say so in your last message`); the four table cases are kept. The fourth round ran in the unit's stopped replay onto 70922baf (fix-claims-adoption as it stood joined on team-claims a39e4e97 above origin-refusals; two passes; marks 8b384f64 and 7dc1f6fc, the confirmers' c320da29 and 59382a01): the first confirmation held 7 of 8 and wrote two entries, the second held 2 of 2 and left one minor. The report-taker ended the replay with `unit.sh continue` (one commit on 70922baf whose tree is the last mark's), ran the table of breaks whole by the main checkout's tool on that commit (28 of 28 held) and tried the join in scratch: onto the stack's top alone it stops in eight files, each against team-claims' lines; above the top with team-claims, fix-claims-adoption and team-records replayed in that order it has no stop, and on that tree: 2,961 passed, 22 skipped, 1 xfailed, none failed (266 test files: the round's line and 17 consumer files), node 579 of 579, static 30 of 30, the spec lint 0 problems, build --check current (U/.orch/fix-run-leftovers-join/README-r4-report.txt).",
+  "what_was_done": "THE MEETING WITH origin-refusals, worked by the fourth round and confirmed by its second confirmation. The 14 tests of tests/hooks/test_run_leftovers_rule.py that were refused not_shipped_run carry the shipped verdict through the tree's own helpers (SHIPPED_ROW, caller_markers.shipped(): no marker written by hand, no refusal loosened). THE ENDED-RUN SENTENCE HAS ONE HOME, state/runs.py::RUN_ENDED_AGENT_SENTENCE, as ruled: the liveness block's reason holds it once and its remedy is the sentence with the way back; the first confirmation found the ruled condition of part (3) unmet (a run that ends between the liveness check and the store was told to answer again), and the second pass put the run_not_live branch of _refusal_fix back, reading the same home through _ended_remedy, with a race test and two break rows. The landed assertion of tests/hooks/test_step_results.py::test_ended_run_remedy_says_the_run_has_ended follows the one home's words (old: `Stop, and say in your last message that the run has ended`; new: `stop and say so in your last message`); the four table cases are kept. The fourth round ran in the unit's stopped replay onto 70922baf (fix-claims-adoption as it stood joined on team-claims a39e4e97 above origin-refusals; two passes; marks 8b384f64 and 7dc1f6fc, the confirmers' c320da29 and 59382a01): the first confirmation held 7 of 8 and wrote two entries, the second held 2 of 2 and left one minor. The report-taker ended the replay with `unit.sh continue` (one commit on 70922baf whose tree is the last mark's), ran the table of breaks whole by the main checkout's tool on that commit (28 of 28 held) and tried the join in scratch: onto the stack's top alone it stops in eight files, each against team-claims' lines; above the top with team-claims, fix-claims-adoption and team-records replayed in that order it has no stop, and on that tree: 2,961 passed, 22 skipped, 1 xfailed, none failed (266 test files: the round's line and 17 consumer files), node 579 of 579, static 30 of 30, the spec lint 0 problems, build --check current (U/.orch/fix-run-leftovers-join/README-r4-report.txt). Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/plugins/vsdd-factory/py/vsdd/state/runs.py; next/tests/hooks/test_run_leftovers_rule.py; next/tests/hooks/test_step_results.py; next/tests/hooks/cases/step-results.toml"
  },
  {
   "id": "ORCH-365",
   "outcome": "fixed",
-  "what_was_done": "The landed test changes with the invariant, as ruled, and the first confirmation of the fourth round held it: test_n11_flush_commits_the_samples asserts every sample of another kind tracked after a whole flush as before, the analysis sample UNTRACKED after the first whole flush with its file still at its path, and COMMITTED by a second whole flush once a done step record, stored through the store's own functions, names it. Nothing else of the file changed; the unit holds a hunk line of it.",
+  "what_was_done": "The landed test changes with the invariant, as ruled, and the first confirmation of the fourth round held it: test_n11_flush_commits_the_samples asserts every sample of another kind tracked after a whole flush as before, the analysis sample UNTRACKED after the first whole flush with its file still at its path, and COMMITTED by a second whole flush once a done step record, stored through the store's own functions, names it. Nothing else of the file changed; the unit holds a hunk line of it. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "next/tests/unit/test_catalogue_validate.py"
  },
  {
   "id": "ORCH-364",
   "outcome": "fixed",
-  "what_was_done": "FOR THIS UNIT: its one commit bears its own subject since the fourth round's report (the replay had kept the label `fix-run-leftovers: its round, not closed`): `fix(next): what a run leaves behind: a survey sets an earlie...`, given by the report-taker with an amend of the commit that ended the replay (the index row's own command; signed; the tree unchanged). The change of the orchestrating session's own tool that the entry also names (a label refused at `continue`) is no part of the product and stays with that session.",
+  "what_was_done": "FOR THIS UNIT: its one commit bears its own subject since the fourth round's report (the replay had kept the label `fix-run-leftovers: its round, not closed`): `fix(next): what a run leaves behind: a survey sets an earlie...`, given by the report-taker with an amend of the commit that ended the replay (the index row's own command; signed; the tree unchanged). The change of the orchestrating session's own tool that the entry also names (a label refused at `continue`) is no part of the product and stays with that session. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "the unit's commit (widen/fix-run-leftovers); rewrite/tools/unit.sh"
  },
  {
   "id": "fix-run-leftovers-r4-C1-1",
   "outcome": "fixed",
-  "what_was_done": "The first confirmer's entry (minor), caused by the first pass's spec edits and fixed by the second, confirmed: the pointer's description says again `Delivered built by C1, typed whole by B4a` (398 characters, under the lint's 400), and item 9 of rules/step-results.md closes its parenthesis after `set it aside`, the two fault sentences following as sentences of their own.",
+  "what_was_done": "The first confirmer's entry (minor), caused by the first pass's spec edits and fixed by the second, confirmed: the pointer's description says again `Delivered built by C1, typed whole by B4a` (398 characters, under the lint's 400), and item 9 of rules/step-results.md closes its parenthesis after `set it aside`, the two fault sentences following as sentences of their own. Joined on the stack as 9ed315b3582d7da28e406643dd8b158a1abf0437.",
   "where": "rewrite/spec/schemas/survey.schema.json; rewrite/spec/rules/step-results.md"
  },
  {

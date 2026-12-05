@@ -6351,3 +6351,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:39 on 2026-12-04: fix-staging-paths-r2 taken by a fork: sealed; above rules-bash its lint is red by one file: a second sync round follows its join. Written at 22:39.
 
 - 22:42 on 2026-12-04: the hosted run of the push ended: 26 jobs green, one red: a macOS-only path comparison in one cross test (ORCH-479); a fork sweeps for the same fault with a linked temporary root and readies fix-hosted-7; the owner is told. Written at 22:42.
+
+- 22:50 on 2026-12-04: the four wall failures traced to a test-order leak (ORCH-486, tests only; rides fix-hosted-7); fix-run-leftovers stacked (seven levels); the bare leg's end read: ORCH-480 blocker (the harness chore's write grant), ORCH-481, ORCH-482; fix-packet-sections joined beside the top, ORCH-483 to ORCH-485 numbered, its fourth round launched. Written at 22:50.
