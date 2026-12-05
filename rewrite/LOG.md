@@ -6493,3 +6493,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:51 on 2026-12-05: the record made whole for a compaction asked by the director; co-final-spec-3 stacked (seventeen levels); team-delivery built; ORCH-512 numbered; fix-vsdd-dir-wall-r2 launched; two forks out. Written at 03:51.
 
 - 03:53 on 2026-12-05: the proof's own greenfield leg started (rehearse-v-green-1) on a tree with the architect's permit, the changed request, the approval in the script and the skills' sentence. Written at 03:53.
+
+- 03:58 fix-gate-guard-depth launched (ORCH-512; task wz94v7la9, run wf_81387aeb-740); seven path lines of wave 3; the entry within the design (D39 question 9 kept; the approval not widened) Written at 03:58.

@@ -3675,3 +3675,19 @@ fix-staging-paths  own  next/tests/hooks/cases/destructive-guard-old-tests.txt
 # devops row's two grants of each of the classes source and tests; nobody else holds the file (no worktree changes
 # it and no unit has a line for it). The unit's table of breaks is on its own line already.
 fix-harness-grant  hunk next/tests/hooks/test_walls_write_grants.py
+
+# The round fix-gate-guard-depth (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-512: gate-guard judged
+# the plugin's own tool call in a top-level segment, a group and one level of a shell's command string, and not
+# inside a subshell: a person-only call typed in parentheses got no block. The rule's call-side judgments are
+# made at every depth the shell reader reads; what the reader did not read passes as today (D39 question 9)
+# and the approval with the caller's marker stays the one plain call's. A test file and a table of the round's
+# own; two rows of the rule's case table; the one landed case that pins a deeper level as passing; the page's
+# sentences on what the rule reads (fix-vsdd-dir-wall holds one clause of that page in another paragraph).
+# hooks/shell.py and hooks/caller.py are read and are not on these lines.
+fix-gate-guard-depth  own  rewrite/findings/outcomes/fix-gate-guard-depth*.json
+fix-gate-guard-depth  own  next/tests/hooks/test_fix_gate_guard_depth.py
+fix-gate-guard-depth  own  next/tests/hooks/fix_gate_guard_depth_breaks.json
+fix-gate-guard-depth  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+fix-gate-guard-depth  hunk rewrite/spec/rules/gate-guard.md
+fix-gate-guard-depth  hunk next/tests/hooks/test_gate_guard_bash.py
+fix-gate-guard-depth  hunk next/tests/hooks/cases/gate-guard.toml
