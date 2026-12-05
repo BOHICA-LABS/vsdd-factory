@@ -6857,3 +6857,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-delta-bug-report taken from its journal and joined above the top (suite running); fix-hosted-12 in its second pass; fix-fast-route-child-stories with a fork; the permits' round of row 65 in preparation. Written at 17:26.
 
 - check/5's hosted run read: macOS unit-3 green; macOS unit-4 red by ORCH-642's three tests and two new ones (ORCH-658); fix-hosted-13 cut and with a fork; fix-property-method-commands-r2 ended. Written at 17:29.
+
+- ORCH-659 (blocker: the release decision stale at birth under pull-request delivery) with ORCH-660 and ORCH-661 numbered; the repair round in preparation; the leg resumed a third time after a hand; proof-team-3 sealed; the CPU hold lifted after the director's measure. Written at 17:37.

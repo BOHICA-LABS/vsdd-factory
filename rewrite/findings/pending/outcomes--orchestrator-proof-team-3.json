@@ -1,0 +1,74 @@
+[
+ {
+  "id": "D33-30",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part 2 is built and held: step 5 of the setup skill gains, after its last sentence, the rule by `team.use` (off: the offer, once, after the notice; on: the clone has joined, with its label; unmeasured: nothing offered) and one `text` fence after step 5 holding the one line `vsdd config set team.enabled true`; the skill asks nothing and runs nothing for it. Held by the lint test, which holds the passage as one constant word for word and fails on nine altered copies, by the pin's two sentences, by the team test of the real `vsdd init` on a joining clone (off and on), and by the table of breaks (12 of 12 rows of next/tests/unit/proof_team_3_breaks.json held, run by the report-taker). The review walked the row through the real launcher. In the hosted legs' shape under Python 3.11 and 3.15 the unit's two new test files and the changed lint file pass (the floor shape of the team file among them); the changed unit test file shows there the two tests that are red on this early base and named in the launch notes, and none of its own. WHAT IS LEFT: part 3, the team page, is docs-user-3's; leg S, the one real typing of setup on a joining clone, is the orchestrating session's before the unit lands; the unit is not joined before next/tests/team/PASSED stands (the team proof passed).",
+  "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md (step 5); next/tests/lint/test_proof_team_passage.py; next/tests/team/test_proof_team_passage.py"
+ },
+ {
+  "id": "WR-proof-team-3-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation: the lint test holds 3.6's passage as one constant and asks equality of step 5's prose after the approval sentence, whitespace folded and case kept; the first fence after step 5 must be a `text` fence of the one line.",
+  "where": "next/tests/lint/test_proof_team_passage.py"
+ },
+ {
+  "id": "WR-proof-team-3-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation: the generator with the ambiguous name is gone; the default ruff rules pass on the file.",
+  "where": "next/tests/lint/test_proof_team_passage.py"
+ },
+ {
+  "id": "WR-proof-team-3-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation: the row PT3-team-search takes the lint's own `[team]` search out and the loud test fails; 12 of 12 rows of next/tests/unit/proof_team_3_breaks.json held, run by the report-taker.",
+  "where": "next/tests/unit/proof_team_3_breaks.json"
+ },
+ {
+  "id": "WR-proof-team-3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation: the search for `team.enabled` lowers on its own and no longer rides on the fold; two copies and the rows PT3-fold-keeps-case and PT3-team-enabled-upper hold the case-keeping fold and the search.",
+  "where": "next/tests/lint/test_proof_team_passage.py"
+ },
+ {
+  "id": "WR-proof-team-3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation: a fence that stands inside step 5 above the passage is a problem (a prose line of step 5 after the first fence's opening); the row PT3-fence-above-passage holds it.",
+  "where": "next/tests/lint/test_proof_team_passage.py"
+ },
+ {
+  "id": "WR-proof-team-3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open, minor, off the path of ordinary use: the lint's search for `team.enabled` reads the body below the frontmatter alone and the pin is case-sensitive, so the setting named in another case in the skill's description escapes both (measured by the second confirmer at the marks 0879ea29 and 32fb32b3). The confirmer's repair is tests only (the search over the whole file, one copy, one row PT3-team-enabled-front): it rides in the unit's sync round (U/.orch/proof-team-3-join/README-report.txt, part 4).",
+  "where": "next/tests/lint/test_proof_team_passage.py (_problems)"
+ },
+ {
+  "id": "WR-proof-team-3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the unit changes no schema, no fixture, no node file and no page but skills/setup.md and config/team.md; the fixture closure-record/valid_future-fields.json holds `merged_by` as a string while the schema of this early base types it as an object (team-delivery-a's early probe d58cb51d6). team-delivery-a AS SEALED (32a2e47c3c7674f17e089b5684063de6eb6959f5) holds the fixture in the object form: the check schema_fixtures_exist_and_round_trip passes there (measured by the report-taker in a clone). Gone at the unit's sync onto the chain as stacked; read there.",
+  "where": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json (team-delivery-a)"
+ },
+ {
+  "id": "WR-proof-team-3-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's entry for WR-proof-team-3-C1-3 (the same fixture, measured again): team-delivery-a's, repaired in its sealed form 32a2e47c3c7674f17e089b5684063de6eb6959f5; read at the unit's sync.",
+  "where": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json (team-delivery-a)"
+ },
+ {
+  "id": "WR-proof-team-3-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the unit changes no schema, no fixture, no node file and no page but skills/setup.md and config/team.md; the page rewrite/spec/commands/story-deliver.md stands at 16,643 bytes on this early base, over the cap (team-delivery-a's hunk as its early probe had it). team-delivery-a AS SEALED holds it at 16,377 bytes and the spec lint answers 0 problems there (measured by the report-taker in a clone). Gone at the unit's sync; read there.",
+  "where": "rewrite/spec/commands/story-deliver.md (team-delivery-a)"
+ },
+ {
+  "id": "WB-proof-team-3-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's: the unit changes no schema, no fixture, no node file and no page but skills/setup.md and config/team.md; two literals of tests/workflows/story_resume.test.mjs lack `hand_items`, which team-delivery's early probe (9f842f1c6) made required in the delivery-data schema, so two node tests are red on this early base. team-delivery AS SEALED (b07d25c258f9dcad4c746daf36e806b85cc74357) holds the key in both: node --test of that file answers 6 of 6 passed there (measured by the report-taker in a clone): the repair is team-delivery's own, made before its seal; its round widen-team-delivery-r1 owes nothing for it, and proof-team-2's worktree, an early tree too, shows the same two reds until its own sync. Gone at the unit's sync; read there.",
+  "where": "next/tests/workflows/story_resume.test.mjs (team-delivery)"
+ },
+ {
+  "id": "WR-proof-team-3-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's entry for WB-proof-team-3-1 (the same two node tests): team-delivery's, repaired in its sealed form b07d25c258f9dcad4c746daf36e806b85cc74357; read at the unit's sync.",
+  "where": "next/tests/workflows/story_resume.test.mjs (team-delivery)"
+ }
+]

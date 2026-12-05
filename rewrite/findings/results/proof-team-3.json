@@ -1,0 +1,217 @@
+{
+ "logs": [
+  "Review of proof-team-3: The unit works as its plan promises. No blocker, no major. Three minor findings, all M5, none on the path of ordinary use; all are in the unit's own test files and table. I judged the tree at the mark 0879ea29; the working tree equals the mark blob for blob. Changed paths: the 8 files under next/ and rewrite/spec are each a line of proof-team-3 in wave-7/paths.txt. The other 2 are the builder's own record files. Nothing was read or written under the main checkout beyond what the notes sanction. The main checkout's untracked file 'BelongsTo=break1' is named by no file of this unit.\n\nInterfaces, 7 checked and 7 as promised:\n- Step 5 of setup/SKILL.md holds 3.6's passage word for word after the sentence 'Unless the scope allows the call...'. It is a new paragraph inside step 5's region, before step 6.\n- The first fence after step 5 is a text fence holding exactly 'vsdd config set team.enabled true'.\n- No `[team]` stands in the skill.\n- PINNED[\"setup\"] gains team-whole and team-ask.\n- The pin's team clause excepts setup's one line, and the --repo assertion stays for setup.\n- VALUE_WORDS gains off, on, unmeasured, pr and required under the plan's comment.\n- docs-user-3's promise (ORDER 6, row 1) holds.\n\nRow 1 of 1.4 was walked through the real launcher, with a scratch HOME and git configuration, the session's CLAUDE* variables dropped and a pty for the person's commands:\n- The joining clone is `unmounted`.\n- Its `vsdd init --label` answers the T-JOIN notice with none of [team], enabled or config set, and team.use is off.\n- On the clone that has the project, the line as a person exits 0 ('state': 'set').\n- `vsdd status --fix` syncs and names the missing setting with its remedy: 'team use cannot be turned on while delivery.ci is not required. In your own terminal: vsdd config set delivery.ci required'.\n- The on path and its label 't\u00ebam box' are held by p:notice, which I broke.\n- Leg S, the one real typing of setup, is the orchestrating session's and still owed.\n\nBreaks, all in a clone of the mark: 16 of my own, 16 held. They include:\n- the plan's literal break 'the [team] search dropped', caught by test_the_passage_is_loud;\n- team.enabled named in step 7;\n- each value's marker dropped;\n- the fence moved into step 6, and a sh fence put first;\n- a pinned sentence reworded;\n- the label and team.use broken in cmd_init;\n- the line put in another skill, and 'config set team' in prose.\n\nrun_breaks.py held 6 of 6 for proof_team_3_breaks.json, 3 of 3 for co_skills_control_tests_breaks.json and 10 of 10 for e2e_story_breaks.json.\n\nLedger: 1 entry checked and confirmed. D33-30 is rightly left-for-builder:\n- Part 2 is built here and its tests fail on their breaks.\n- Part 1 is the round fix-team-notice, whose notice p:notice_off holds (break B3 fails it). The plan asks the outcome to name that round's outcome record, ORCH-94 'fixed' in rewrite/findings/outcomes/fix-team-notice.json; it names only the round and its key.\n- Part 3 goes to docs-user-3 (D2).\n\nDepartures that are right: no generated reference page, since tools/gen_reference.py is not on this base (notes item 7). S3 is quoted from the base as VALUE_WORDS.\n\nCorrections to the builder's account:\n- check.py static's one failed check of 30 is schema_fixtures_exist_and_round_trip, not the pytest step. Ruff (29 findings outside RUFF_KNOWN, all under plugins/py and tools) and pytest fail as separate steps. All three are red below the unit, in files it did not touch.\n- The return gives the bytes of setup/SKILL.md (7,328 to 8,165, confirmed) but not the plugin's total size that notes E8 asks for.\n\nThe foreign defect WB-proof-team-3-1 (two story_resume.test.mjs fixtures without hand_items, package M4) is confirmed red at base 5289f9d2.\n\nSpec read-back: rewrite/spec/skills/setup.md and rewrite/spec/config/team.md say what the skill does. Spec lint has the same single problem as at base.\n\nEnvironment: own tests pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, stdin closed and TMPDIR a symlink to a directory with a space. A non-English locale cannot be measured here (only C and en_US are installed).\n\nNo __pycache__ under next/plugins. My scratch directories were removed by their exact paths.. 3 findings, 0 blocker or major.",
+  "Round 1 for proof-team-3: 3 of 3 fixes confirmed, 2 still open.",
+  "Round 2 for proof-team-3: 2 of 2 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-proof-team-3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/proof-team-3",
+  "base": "5289f9d2f372f2ab17639d8cfddd45a3155cb06d",
+  "marks": {
+   "built": "0879ea2901a38ec10dca4411bea5219d4a0185cf",
+   "fix-1": "3cbe06f9d20df9e0b0daeee4b25afcd0005ca594",
+   "fix-2": "32fb32b3786cd3be525e51ddfb1b9d2df76d8670"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-proof-team-3.json",
+    "widen-proof-team-3-fix.json",
+    "widen-proof-team-3-confirm.json",
+    "widen-proof-team-3-fix-2.json",
+    "widen-proof-team-3-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-proof-team-3.json",
+    "rewrite/findings/sources/extra-widen-proof-team-3-review.json",
+    "rewrite/findings/sources/extra-widen-proof-team-3-fix.json",
+    "rewrite/findings/sources/extra-widen-proof-team-3-confirm.json",
+    "rewrite/findings/sources/extra-widen-proof-team-3-fix-2.json",
+    "rewrite/findings/sources/extra-widen-proof-team-3-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the team-use passage of setup (S1: step 5 gains the team.use rule for off/on/unmeasured and one text fence holding `vsdd config set team.enabled true`), the pin's team clause excepting setup's one line plus the two pinned sentences (S2), and the five value words under the comment \"the values of `team.use` and of the delivery keys, named in step 5\" (S3; VALUE_WORDS still stands as the base held it). Spec read-back made in skills/setup.md and config/team.md. Two new test files (lp, p) pass; the breaks table's six rows plus co-skills-control-tests' three and e2e_story's ten all hold. SU: 7,328 -> 8,165 bytes; no __pycache__. Full line 1,148 passed, 36 failed (every one a red named in the launch notes), 8 skipped. One foreign defect filed: two story_resume fixtures lack hand_items since team-delivery's early-probe (node 356/358). Departure: generated no reference page (gen_reference.py is not on this base; the notes rule it). Mark recorded. Blocked on nothing.",
+   "mark": "0879ea2901a38ec10dca4411bea5219d4a0185cf",
+   "files_changed": 10,
+   "tests": [
+    {
+     "test": "tests/lint/test_proof_team_passage.py::test_the_passage_offers_team_use (lp:passage)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_proof_team_passage.py::test_the_passage_is_loud (lp:passage, failure-is-loud: line doubled, info string sh, sentence reworded, [team] added)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/team/test_proof_team_passage.py::test_p_notice_off (p:notice)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/team/test_proof_team_passage.py::test_p_notice_on_and_label (p:notice, team.use on with label 't\u00ebam box' shown as data)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_skills_control_files.py::test_no_repo_hint_no_team_passage_no_rewrite (S2's pin)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_skills_control_files.py::test_pinned_sentence_is_loud[setup.team-whole] and [setup.team-ask] (S2's two pinned sentences, loud when dropped)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_skills_control_commands.py::test_setup_keys_are_the_replies (S3; with the break PT3-value-word dropping `required` from the list it fails)",
+     "state": "passed"
+    },
+    {
+     "test": "full line: tests/unit/test_skills_control_commands.py tests/team tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint",
+     "state": "1148 passed, 36 failed (all 36 named reds at my base, none mine), 8 skipped, 1 xfailed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "PT3-fence-line: the fence's line changed to `vsdd config set team.enabled false`",
+     "test_that_failed": "tests/lint/test_proof_team_passage.py::test_the_passage_offers_team_use (and ::test_the_passage_is_loud)"
+    },
+    {
+     "applied": "PT3-team-bracket: `[team]` added to step 5's passage",
+     "test_that_failed": "tests/lint/test_proof_team_passage.py::test_the_passage_offers_team_use and tests/lint/test_skills_control_files.py::test_no_repo_hint_no_team_passage_no_rewrite"
+    },
+    {
+     "applied": "PT3-repo-in-setup: a `--repo` hint added to setup (setup is not excepted from the --repo assertion)",
+     "test_that_failed": "tests/lint/test_skills_control_files.py::test_no_repo_hint_no_team_passage_no_rewrite"
+    },
+    {
+     "applied": "PT3-line-in-another-skill: decide gains the line `vsdd config set team.enabled true`",
+     "test_that_failed": "tests/lint/test_skills_control_files.py::test_no_repo_hint_no_team_passage_no_rewrite"
+    },
+    {
+     "applied": "PT3-notice-token: _NOTICE_OFF restored to its pre-PT-3 text naming [team], enabled and config set",
+     "test_that_failed": "tests/team/test_proof_team_passage.py::test_p_notice_off"
+    },
+    {
+     "applied": "PT3-value-word: `required` dropped from VALUE_WORDS",
+     "test_that_failed": "tests/unit/test_skills_control_commands.py::test_setup_keys_are_the_replies"
+    }
+   ],
+   "spec_readback": "rewrite/spec/skills/setup.md: step 5 now carries the rule by team.use after the shared-settings sentence - off offers team use once, a person turns it on on the clone that has the project in their own terminal with the one line the skill shows as text and then syncs (/vsdd-factory:status --fix); it is on for the whole project or not at all, needing delivery.mode pr, delivery.ci required, a served remote, a full clone and no hub; on says this clone has joined with team.label; unmeasured says the remote's settings could not be read; \"Ask nothing and run nothing for it: only a person turns team use on.\" - and \"Team use (decision D33...)\" now ends \"The passage that offers team use is step 5's; package M5 added it when the team proof passed ([[packaging:proof-team]]).\" rewrite/spec/config/team.md, \"Who writes it\": \"setup shows the line to add, to a person whose clone joins a project with team use off.\" Spec lint: the same single pre-existing problem at my base (commands/story-deliver.md over 16 KB), no new problem.",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check static: \"29/30 checks passed (1 failed) / FAILED tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current / FAILED tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone / 2 failed, 938 passed, 7 skipped, 1 deselected, 1 xfailed in 108.27s / FAIL pytest: the test run failed / SKIP gen_reference: tools/gen_reference.py is not built (package D2) / check: static failed\" (both failures on the notes' red list; the one failed check is that pytest step) | pytest line: \"36 failed, 1148 passed, 8 skipped, 1 xfailed, 3 warnings in 1112.72s (0:18:32)\" - the 36 are exactly the notes' reds: proof-team-2's 29 named scenarios, tests/team/test_proof_team_base.py::test_s18_two_remotes, tests/team/test_team_harness_double.py::test_td_delivery, tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume and ::test_person_import_runs_and_launcher_form | node: \"tests 358, pass 356, fail 2, cancelled 0, skipped 0\" - \"\u2716 a resumed delivered story whose read-back names no merge claims none\" and \"\u2716 a child whose delivered read-back names no merge ends done with empty fields\", both \"missing required property \\\"hand_items\\\"\" (foreign defect) | spec_lint: \"commands/story-deliver.md: 16 KB is over the 16 KB limit; split it / 1 problem(s)\" (unchanged from base) | run_breaks: {\"breaks\": 6, \"held\": 6}; {\"breaks\": 3, \"held\": 3}; {\"breaks\": 10, \"held\": 10}",
+   "tests_passed": 1184,
+   "tests_failed": 36,
+   "findings_fixed": 1,
+   "findings_left": [
+    "D33-30 part 3 (the team page, next/docs/team.md): docs-user-3 records 'D33-30 part 3, the team page: built here'",
+    "leg S: the orchestrating session types /vsdd-factory:setup for real from this worktree before the unit lands"
+   ],
+   "new_findings": 1,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/skills/setup.md",
+    "rewrite/spec/config/team.md"
+   ],
+   "deferred": [
+    "The team page next/docs/team.md - docs-user-3's, cut after this part's builder is done",
+    "docs/reference/skills.md - the generated page: gen_reference.py does not stand on this base (the notes' item 9), so I generated nothing; the sync that runs the generator writes it",
+    "Leg S, the one real typing of setup - the orchestrating session's run from this worktree"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-proof-team-3-1",
+     "file": "next/tests/workflows/story_resume.test.mjs (with next/plugins/vsdd-factory/schemas/delivery-data.schema.json)",
+     "package": "M4",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "The unit works as its plan promises. No blocker, no major. Three minor findings, all M5, none on the path of ordinary use; all are in the unit's own test files and table. I judged the tree at the mark 0879ea29; the working tree equals the mark blob for blob. Changed paths: the 8 files under next/ and rewrite/spec are each a line of proof-team-3 in wave-7/paths.txt. The other 2 are the builder's own record files. Nothing was read or written under the main checkout beyond what the notes sanction. The main checkout's untracked file 'BelongsTo=break1' is named by no file of this unit.\n\nInterfaces, 7 checked and 7 as promised:\n- Step 5 of setup/SKILL.md holds 3.6's passage word for word after the sentence 'Unless the scope allows the call...'. It is a new paragraph inside step 5's region, before step 6.\n- The first fence after step 5 is a text fence holding exactly 'vsdd config set team.enabled true'.\n- No `[team]` stands in the skill.\n- PINNED[\"setup\"] gains team-whole and team-ask.\n- The pin's team clause excepts setup's one line, and the --repo assertion stays for setup.\n- VALUE_WORDS gains off, on, unmeasured, pr and required under the plan's comment.\n- docs-user-3's promise (ORDER 6, row 1) holds.\n\nRow 1 of 1.4 was walked through the real launcher, with a scratch HOME and git configuration, the session's CLAUDE* variables dropped and a pty for the person's commands:\n- The joining clone is `unmounted`.\n- Its `vsdd init --label` answers the T-JOIN notice with none of [team], enabled or config set, and team.use is off.\n- On the clone that has the project, the line as a person exits 0 ('state': 'set').\n- `vsdd status --fix` syncs and names the missing setting with its remedy: 'team use cannot be turned on while delivery.ci is not required. In your own terminal: vsdd config set delivery.ci required'.\n- The on path and its label 't\u00ebam box' are held by p:notice, which I broke.\n- Leg S, the one real typing of setup, is the orchestrating session's and still owed.\n\nBreaks, all in a clone of the mark: 16 of my own, 16 held. They include:\n- the plan's literal break 'the [team] search dropped', caught by test_the_passage_is_loud;\n- team.enabled named in step 7;\n- each value's marker dropped;\n- the fence moved into step 6, and a sh fence put first;\n- a pinned sentence reworded;\n- the label and team.use broken in cmd_init;\n- the line put in another skill, and 'config set team' in prose.\n\nrun_breaks.py held 6 of 6 for proof_team_3_breaks.json, 3 of 3 for co_skills_control_tests_breaks.json and 10 of 10 for e2e_story_breaks.json.\n\nLedger: 1 entry checked and confirmed. D33-30 is rightly left-for-builder:\n- Part 2 is built here and its tests fail on their breaks.\n- Part 1 is the round fix-team-notice, whose notice p:notice_off holds (break B3 fails it). The plan asks the outcome to name that round's outcome record, ORCH-94 'fixed' in rewrite/findings/outcomes/fix-team-notice.json; it names only the round and its key.\n- Part 3 goes to docs-user-3 (D2).\n\nDepartures that are right: no generated reference page, since tools/gen_reference.py is not on this base (notes item 7). S3 is quoted from the base as VALUE_WORDS.\n\nCorrections to the builder's account:\n- check.py static's one failed check of 30 is schema_fixtures_exist_and_round_trip, not the pytest step. Ruff (29 findings outside RUFF_KNOWN, all under plugins/py and tools) and pytest fail as separate steps. All three are red below the unit, in files it did not touch.\n- The return gives the bytes of setup/SKILL.md (7,328 to 8,165, confirmed) but not the plugin's total size that notes E8 asks for.\n\nThe foreign defect WB-proof-team-3-1 (two story_resume.test.mjs fixtures without hand_items, package M4) is confirmed red at base 5289f9d2.\n\nSpec read-back: rewrite/spec/skills/setup.md and rewrite/spec/config/team.md say what the skill does. Spec lint has the same single problem as at base.\n\nEnvironment: own tests pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, stdin closed and TMPDIR a symlink to a directory with a space. A non-English locale cannot be measured here (only C and en_US are installed).\n\nNo __pycache__ under next/plugins. My scratch directories were removed by their exact paths.",
+   "tests_rerun": "- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: exit 1, '29/30 checks passed (1 failed)'.\n  - The one failed check is schema_fixtures_exist_and_round_trip (closure-record valid_future-fields.json, red below).\n  - FAIL ruff: 29 findings outside RUFF_KNOWN, all in plugins/vsdd-factory/py and tools.\n  - pytest: '2 failed, 938 passed, 7 skipped, 1 deselected, 1 xfailed'. The two are test_lint_check_cmd::test_known_table_is_current and test_lint_xref::test_a_design_command_passes_while_the_build_runs_alone, both on the notes' red list.\n  - SKIP gen_reference.\n- Own tests, tests/team/test_proof_team_passage.py and tests/lint/test_proof_team_passage.py: '4 passed in 5.27s'.\n- Node (tests/workflows and tests/conformance): 'pass 356, fail 2'. Both failures are in story_resume.test.mjs (missing hand_items); reproduced at base 5289f9d2 ('pass 4, fail 2' for that file).\n- spec_lint: '1 problem(s)', commands/story-deliver.md over 16 KB. Identical at base.\n- My pytest line through the queue (tests/team/test_proof_team_passage.py tests/unit/test_skills_control_commands.py tests/lint): '5 failed, 956 passed, 7 skipped, 1 xfailed in 111.60s'. All five failures are on the notes' red list: test_drive_loop_and_decide_resume, test_person_import_runs_and_launcher_form, test_check::test_every_registered_check, test_known_table_is_current, test_a_design_command_passes_while_the_build_runs_alone.\n- ruff F821,F822 over the unit's 4 Python files: clean. Default ruff: 1 E741 in the new lp file.\n- run_breaks.py: proof_team_3 6/6 held, co_skills_control_tests 3/3, e2e_story 10/10.\n- 16 manual breaks: 16 held. 4 probes of the 5.4 surface: 3 accepted (filed as WR-proof-team-3-1).\n- Environment run of the own tests: 4 passed.",
+   "interfaces_checked": 7,
+   "interfaces_as_promised": 7,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 3,
+   "blockers": 0,
+   "majors": 0
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All three review findings fixed in the worktree /Users/jmagady/dev2/vsdd-factory-units/proof-team-3 (uncommitted, as required). WR-1: next/tests/lint/test_proof_team_passage.py now holds 3.6's passage as one constant (PASSAGE, verified word for word against the plan quote and the skill); _problems compares step 5's prose after the anchor sentence \"Unless the scope allows the call, it asks for the person's approval.\" with whitespace folded and case kept, so an emptied or reworded clause fails; _step5_region treats a line opening with ``` or ~~~ as a fence boundary, so a ~~~ block before the text fence is caught as \"not text\"; _fold no longer lowercases. test_the_passage_is_loud gained the reviewer's copies 1 and 3; I simulated both copies against the old logic (no problem raised \u2014 the gap confirmed) and the new logic (both fail loudly). Two breaks rows added (PT3-off-clause-emptied, PT3-sh-block-before-fence). WR-2: the E741 `l` generator is gone; ruff prints \"All checks passed!\". WR-3: row PT3-team-search added, dropping the `[team]` search lines from _problems; under that break the loud test's `[team]` copy fails its specific assertion, so the row holds; run_breaks.py answers 9 of 9 held (reviewer predicted 7 of 7 for their single added row; this round adds three rows) and e2e_story_breaks.json answers 10 of 10 held. No interface the plan's section 3 promises changed. Lines red at base and not mine, seen in my runs, all named in the launch notes' red lists: tests/team proof-team-2's own scenarios (claims s02/s06/s07/s15, base s18, decisions s24-27, delivery s32-39, handoff s28-31, leg g x2, refs s40-44, setups s19/20/23), test_team_harness_double::test_td_delivery (origin-refusals meeting), tests/lint/test_check.py::test_every_registered_check, test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, test_lint_xref.py design-command test, and tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume (below hub-deliver) and ::test_person_import_runs_and_launcher_form (hub-gates' own build). Foreign defects: WR-proof-team-3-F1-1 (rewrite/spec/commands/story-deliver.md over the 16 KB spec_lint limit, standing at my base byte-identical, last writer team-delivery-a's early-probe, package M4, blocking for every tree's spec_lint; written to rewrite/findings/sources/extra-widen-proof-team-3-fix.json) and the builder's WB-proof-team-3-1 (two story_resume node tests missing hand_items, M4), which I verified still stands in the node check. Outcomes written to rewrite/findings/outcomes/widen-proof-team-3-fix.json; both JSONs parse as arrays. Temp directories removed; no __pycache__ under next/plugins. Mark: 3cbe06f9d20df9e0b0daeee4b25afcd0005ca594.",
+     "mark": "3cbe06f9d20df9e0b0daeee4b25afcd0005ca594",
+     "tests_passed": 1148,
+     "tests_failed": 36,
+     "checks": "build --check: 'all generated copies are current' (clean; no build source changed, so tools/build.py itself was not run). check.py static: 2 failed, 938 passed \u2014 both red at base and named in the notes (test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, hub-state's own build; test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, below hub-deliver). Pytest line (tests/unit/test_skills_control_commands.py tests/team tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint): 36 failed, 1148 passed, 8 skipped, 1 xfailed in 16:08 \u2014 every failure on the notes' red-at-base lists (31 tests/team incl. proof-team-2's own scenarios and test_td_delivery, 2 in test_skills_control_commands.py, 3 in tests/lint); my unit's own tests green (test_proof_team_passage 2 passed, sf's pin green, sc's value-words test green, p tests green); the two sc reds and the registered-checks test also fail alone (real reds, base-attributed); no __pycache__ under next/plugins. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 356 pass, 2 fail of 358 \u2014 the two story_resume tests lacking hand_items (WB-proof-team-3-1, M4, standing at fix-1). spec_lint.py: 1 problem \u2014 commands/story-deliver.md over the 16 KB limit (16,643 bytes, byte-identical at my base; M4's, recorded as WR-proof-team-3-F1-1). Breaks: proof_team_3_breaks.json 9 of 9 held; e2e_story_breaks.json 10 of 10 held. Both findings/outcomes JSONs parse as arrays. No target of the line dropped: all named files exist in the worktree and ran.",
+     "foreign_defects": [
+      {
+       "id": "WR-proof-team-3-F1-1",
+       "file": "rewrite/spec/commands/story-deliver.md",
+       "package": "M4",
+       "blocking": true
+      },
+      {
+       "id": "WB-proof-team-3-1",
+       "file": "next/tests/workflows/story_resume.test.mjs",
+       "package": "M4",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the mark refs/widen/proof-team-3/last (3cbe06f9). All 13 files the unit changed are byte-identical on disk to the mark's copies, so the tree has not changed since the mark. I read the whole launch notes, the plan and REVIEW-CHECKLIST.md, and the whole fixer diff 0879ea29..3cbe06f9.\n\nThe five checks:\n(1) tools/build.py --check: 'all generated copies are current', exit 0.\n(2) tools/check.py static: exit 1, 'check: static failed'. Three checks fail and none is this unit's; the unit changed no Python under plugins/, no tools file, no schema and no fixture.\n  - schema_fixtures_exist_and_round_trip: 'valid fixture valid_future-fields.json fails closure-record.schema.json'. Measured: team-delivery-a's early-probe (d58cb51d6) typed delivery.merged_by as an object, and the fixture still holds the string \"jda\". Written to the sources file as WR-proof-team-3-C1-3 for M4.\n  - ruff: '29 finding(s) outside RUFF_KNOWN', all in plugins/vsdd-factory/py. This is the same table as tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, which the notes' red list gives to hub-state's own build.\n  - pytest: '2 failed, 938 passed, 7 skipped, 1 deselected, 1 xfailed'. The two failures are test_known_table_is_current and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, both on the red list ('below hub-deliver'). The lint suite inside it, the sf pin and lp included, otherwise passed.\n  - gen_reference was SKIPPED (not built, D2).\n(3) pytest line, run through the queue (slot 7 at once) with --durations=0: '4 passed in 4.80s'. No target was dropped: both files exist.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 358, pass 356, fail 2'. Both failures are in tests/workflows/story_resume.test.mjs ('missing required property \"hand_items\"'). The builder already recorded this as WB-proof-team-3-1 for M4; the unit changes no .mjs file and no schema.\n(5) rewrite/tools/spec_lint.py: '1 problem(s)', 'commands/story-deliver.md: 16 KB is over the 16 KB limit; split it'. This is the base's one problem named in the notes, already recorded as WR-proof-team-3-F1-1 for M4; this unit's spec pages pass.\n\nRuff:\n- Default rule set on the two new test files: 'All checks passed!'.\n- F821,F822 on the four unit test files: 'All checks passed!'.\n- Default rule set on the two edited test files: clean at the mark and at the base.\n\nBreaks table: run_breaks.py proof-team-3 over next/tests/unit/proof_team_3_breaks.json answered {\"breaks\": 9, \"held\": 9, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.\n\nBreaks in a clone of the mark, made as ORCHESTRATION.md section 3 gives it, each run from its next/ with next/.venv/bin/python -B -m pytest -q -p no:cacheprovider tests/lint/test_proof_team_passage.py (pristine: 2 passed):\n  - B1, the passage-equality check dropped: 1 failed (test_the_passage_is_loud).\n  - B2, the ~~~ fence boundary dropped: 1 failed.\n  - B4, the [team] search dropped: 1 failed.\n  - B3, _fold lowercasing again: 2 passed. No test holds the case-keeping half of the fix (see C1-1).\n  - B5, the l-generator put back: ruff 'E741 Ambiguous variable name: `l`' at line 167.\n\nProbes of lp's _problems on copies of the skill, at the mark and at the built mark 0879ea29:\n  - Part 1 (off clause emptied), part 2 (pinned sentence negated), part 3 (~~~sh block before the fence), an upper-cased pinned sentence, `Team.use`, and prose after the fence: each draws a named problem at the mark, [] at the built mark.\n  - `TEAM.ENABLED` or `Team.Enabled` in step 8: [] at the mark, caught at the built mark. This is a regression from the fix (C1-1).\n  - Fence moved above the passage: [] at both (C1-2).\n\nOther reads:\n  - PASSAGE equals the plan's 3.6 quote and the skill's paragraph word for word, and ANCHOR is step 5's last sentence.\n  - The skill is 8,165 bytes (7,328 at the base); the fix changed no plugin or spec file and left no spec sentence stale.\n  - Rows of 1.4: row 1 holds (lp and p:notice green; leg S is the orchestrating session's). Row R holds except for the case gap of C1-1.\n  - No __pycache__ under next/plugins in the worktree or the clone.\n  - My temp root /tmp/proof-team-3.7Y2csc, clone included, was removed by its exact path.\n\nFiles written: rewrite/findings/outcomes/widen-proof-team-3-confirm.json ([]) and rewrite/findings/sources/extra-widen-proof-team-3-confirm.json (C1-1, C1-2, and C1-3 for M4). Both parse as arrays.",
+     "checked": 3,
+     "confirmed": 3,
+     "still_open": 2
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Both confirmation findings fixed in next/tests/lint/test_proof_team_passage.py plus three new rows in next/tests/unit/proof_team_3_breaks.json (12 of 12 held; the lower unit's e2e_story_breaks.json still 10 of 10 held).\n\nWR-proof-team-3-C1-1: the team.enabled search in _problems no longer rides on _fold \u2014 `if \"team.enabled\" in \" \".join(_lineless(body)).lower():` \u2014 so naming the setting in any case outside the fence's line is caught while _fold stays case-keeping. Two new loud-test copies (Team.use in the anchor passage; TEAM.ENABLED in step 8) and two new break rows (PT3-fold-keeps-case, PT3-team-enabled-upper). Probed: under a lowercase _fold the Team.use copy draws no problem, and under the old fold-mediated search the TEAM.ENABLED copy draws none \u2014 each new assertion fails without its fix.\n\nWR-proof-team-3-C1-2: _step5_region now returns a third member, whether any prose line of step 5's region stands after the first fence's opening line; _problems turns it into \"the first fence after step 5 stands before the end of step 5's prose\" \u2014 plan 3.6's fence-after-the-passage order is held by position. Shipped SKILL.md unchanged and still passes. Swapped copy added to the loud test; break row PT3-fence-above-passage added; the swapped copy draws exactly the new problem.\n\nInterfaces: no plan-section-3 interface changed; _step5_region's return grew from a pair to a triple, but it is a private helper of this unit's own test file (no importer inside the worktree).\n\nMeasurement line (one process, through the queue): 1148 passed, 8 skipped, 1 xfailed, 36 failed \u2014 every one of the 36 is named in the launch notes' red-at-base list (proof-team-2's own scenario tests; test_s18_two_remotes and test_td_delivery by the origin-refusals causes recorded at the pre-flight; test_drive_loop_and_decide_resume red below hub-deliver; test_person_import_runs_and_launcher_form hub-gates' own build; test_every_registered_check red below team-delivery; test_known_table_is_current hub-state's own build; test_a_design_command_passes_while_the_build_runs_alone red below hub-deliver). My own tests (lp 2, p:notice 2, sf pin, sc) passed. No red test is attributed to this round.\n\nForeign defects: F2-1 (M4) the closure-record valid_future-fields fixture still holds the string \"jda\" against the object-typed delivery.merged_by (the confirmation's C1-3, still open here; reproduced in tests/unit/test_schema_fixtures.py, which sits outside the measurement line); F2-2 (M4) the two node tests 'a resumed delivered story whose read-back names no merge claims none' and 'a child whose delivered read-back names no merge ends done with empty fields' in tests/workflows/story_resume.test.mjs fail deterministically on this tree \u2014 and identically on the base's own node measurement (.check/preview-proof-team-2-full/node.txt lines 269-270), so red below me, not mine.\n\nScratch directories of this round were removed by their own printed paths. No real session started; no git command that writes run except the mark.",
+     "mark": "32fb32b3786cd3be525e51ddfb1b9d2df76d8670",
+     "tests_passed": 1148,
+     "tests_failed": 36,
+     "checks": "build --check: 'all generated copies are current' (exit 0). tools/check.py static: FAIL \u2014 its pytest portion 2 failed (test_lint_check_cmd TestRuffExamples::test_known_table_is_current, hub-state's own build; test_lint_xref TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, red below hub-deliver \u2014 both named red at base in the notes), 938 passed, 7 skipped; gen_reference skipped (docs-user-1 not on base), as recorded in the notes. Measurement pytest line (through the queue, one process, --durations=0): 1148 passed, 8 skipped, 1 xfailed, 36 failed, all 36 named in the notes' red-at-base list (details in the summary); no failure belongs to this round. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 356 pass / 2 fail \u2014 the 2 are the F2-2 story_resume tests, red at base identically. spec_lint.py: 1 problem, 'commands/story-deliver.md: 16 KB is over the 16 KB limit' \u2014 the notes' item (11) names exactly 1 spec-lint problem at this cut and the file is byte-identical to the base (no diff), not this unit's file; this unit's spec pages (skills/setup.md, config/team.md) are unchanged by the fix round. run_breaks.py proof-team-3: 12 of 12 held; run_breaks.py on tests/unit/e2e_story_breaks.json (the unit below, after this unit's hunks): 10 of 10 held. Outcomes file rewrite/findings/outcomes/widen-proof-team-3-fix-2.json and extra file rewrite/findings/sources/extra-widen-proof-team-3-fix-2.json both parse as arrays. Mark recorded with unit.sh: 32fb32b3786cd3be525e51ddfb1b9d2df76d8670.",
+     "foreign_defects": [
+      {
+       "id": "WR-proof-team-3-F2-1",
+       "file": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json",
+       "package": "M4",
+       "blocking": true
+      },
+      {
+       "id": "WR-proof-team-3-F2-2",
+       "file": "next/tests/workflows/story_resume.test.mjs",
+       "package": "M4",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Judged tree: the working tree is byte-identical to the last mark refs/widen/proof-team-3/last = 32fb32b3; the round's diff 3cbe06f9..32fb32b3 was read whole. Checks, each run as one call: (1) tools/build.py --check: 'all generated copies are current', exit 0. (2) tools/check.py static: exit 1, '29/30 checks passed (1 failed)'. None of the failures is this unit's; proof-team-3 changes no product Python, no schema and no fixture (git diff --name-status 5289f9d2 32fb32b3). FAIL schema_fixtures_exist_and_round_trip on closure-record/valid_future-fields.json: on the notes' red list (team-delivery's cut), recorded as WR-proof-team-3-C1-3 and F2-1 (M4). FAIL ruff: 29 findings outside RUFF_KNOWN, all in plugins/vsdd-factory/py files this unit does not touch. Lint pytest inside static: 2 failed, 938 passed, 7 skipped, 1 xfailed; the two are test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current (hub-state's own build) and test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (hub-deliver's cut), both on the notes' red list. gen_reference SKIP (D2 not built). (3) pytest tests/team/test_proof_team_passage.py tests/lint/test_proof_team_passage.py: '4 passed in 5.91s'. Both targets exist; none dropped. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 358, pass 356, fail 2, exit 1. The two failures are story_resume.test.mjs 'a resumed delivered story whose read-back names no merge claims none' and 'a child whose delivered read-back names no merge ends done with empty fields' ('failed' !== 'done'). I measured both red at the base 5289f9d2 in my clone (pass 4, fail 2). They are not this unit's: no node file is touched. Already recorded as WR-proof-team-3-F2-2 (M4). (5) spec_lint: exit 1, '1 problem(s)', 'commands/story-deliver.md: 16 KB is over the 16 KB limit'. The notes give this as the base's one problem; already recorded in extra-widen-proof-team-3-fix.json (M4). The unit's spec pages pass. ruff --select F821,F822 over the unit's four test files, and default ruff over the two new files and the two edited ones: 'All checks passed!'. The breaks tool (sanctioned by the notes) over next/tests/unit/proof_team_3_breaks.json gave breaks 12, held 12, not_held 0, control_failed 0, cannot_apply 0, exit 0. Directed breaks in a clone of the mark (ORCHESTRATION.md 3 form: local clone, fetch refs/widen/proof-team-3/last, detach), each run with next/.venv/bin/python -B -m pytest: (a) C1-1 part 2 reverted, the search going back through _fold: test_the_passage_is_loud FAILS. (b) _fold lowercasing: loud test FAILS. (c) late_prose check dropped: loud test FAILS. (d) opened never set: loud test FAILS. (e) SKILL.md step 8 with TEAM.ENABLED or Team.Enabled: test_the_passage_offers_team_use FAILS; the same copy with the fix reverted PASSES, so the fix is what catches it. (f) the Team.use passage: offers test FAILS. (g) fence above the passage: offers test FAILS; with the late_prose check reverted it PASSES. (h) fence put inside the passage paragraph: FAILS. Beside the fix: the only caller of _step5_region is _problems; no key, row or import was dropped; no delete, kill or overwrite; no spec sentence went stale; no file outside section 2. 1.4 re-run: row 1 holds through p:notice and lp, both green; leg S is the orchestrating session's. Row R holds: tests/lint/test_skills_control_files.py, tests/unit/test_skills_control_commands.py and tests/lint/test_proof_team_page.py gave 84 passed, 2 failed. The two failures are sc::test_drive_loop_and_decide_resume (hub-deliver's cut) and sc::test_person_import_runs_and_launcher_form (hub-gates' own build), both on the notes' red list. e2e_story_breaks.json was not re-run: this round touched no hunk file. No __pycache__ under next/plugins. tools/build.py (sixth command) not run: no source changed. Both scratch roots I made were removed by their exact paths. New, written to rewrite/findings/sources/extra-widen-proof-team-3-confirm-2.json: WR-proof-team-3-C2-1. The outside problems above (fixture, node story_resume, story-deliver.md size) were not written again under new ids: they already stand in this unit's sources files as C1-3, F2-1, F2-2 and the fix pass's entry, all owned by M4.",
+     "checked": 2,
+     "confirmed": 2,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-proof-team-3-C2-1",
+    "severity": "minor",
+    "file": "next/tests/lint/test_proof_team_passage.py",
+    "problem": "New and not caused by this round's fix: the built mark 0879ea29 misses it too. Plan 1.4 row R: the lint fails when SU names `team.enabled` outside the one line. lp's search (_problems, line 184: `\"team.enabled\" in \" \".join(_lineless(body)).lower()`) reads only the body below the frontmatter. The `[team]` search and the line count read the whole file. The pin in sf (test_no_repo_hint_no_team_passage_no_rewrite, line 573) reads the whole file but is case-sensitive. So the setting named in another case in the frontmatter escapes both. Measured at 32fb32b3 and at 0879ea29: a SKILL.md whose description reads '... or prepares the import of pre-1.0 state; a person sets `TEAM.ENABLED`.' (or `Team.Enabled`) draws [] from lp, and the pin's assertions hold. The description is text a person reads in the skill listing. Not on the path of ordinary use.",
+    "proposed_fix": "In _problems of next/tests/lint/test_proof_team_passage.py, search the whole file, as the [team] search and the line count already do: `if \"team.enabled\" in text.replace(LINE, \"\").lower():`. Measured in a clone: this catches team.enabled, TEAM.ENABLED and Team.Enabled in the frontmatter, and the shipped file still passes (2 passed). Add a copy to test_the_passage_is_loud: text.replace(\"or prepares the import of pre-1.0 state.\", \"or prepares the import of pre-1.0 state; a person sets `TEAM.ENABLED`.\"), expecting a problem that contains '`team.enabled`'. Add a row PT3-team-enabled-front to next/tests/unit/proof_team_3_breaks.json: file next/plugins/vsdd-factory/skills/setup/SKILL.md; old \"or prepares the import of pre-1.0 state.\" (it stands once); new \"or prepares the import of pre-1.0 state; a person sets `TEAM.ENABLED`.\"; tests [tests/lint/test_proof_team_passage.py::test_the_passage_offers_team_use]. run_breaks.py then answers 13 of 13 held. Under the stop rule this minor goes to M5 as left-for-builder.",
+    "packages": [
+     "M5"
+    ]
+   }
+  ]
+ }
+}
