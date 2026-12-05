@@ -6381,3 +6381,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:21 on 2026-12-05: proof-drivers' third round taken: the blocker of tests reaching the default claude is closed as measured; sealed; the greenfield tree takes it without the laid patch; ORCH-492 numbered and its fourth round launched. Written at 00:21.
 
 - 00:24 on 2026-12-05: the record made whole for a compaction; the third greenfield rehearsal ended NO in its feature phase (a fork reads it); three joins that were free since 22:37 are owed first: hand-commits-1, team-handoff, docs-user-2. Written at 00:24.
+
+- 00:36 on 2026-12-05: e2e-smoke-owed stacked (tenth level); hand-commits-1 joined (suite runs), team-handoff's join stopped in four files (a fork levels its round), docs-user-2 joined and its sync round launched; fix-smoke-identity launched; fix-origin-riders rejoined; fix-plan-delta-base ended with one major open (a fork); the third greenfield rehearsal read: released, then blocked at the feature by ORCH-493; ORCH-493 to ORCH-495 numbered; ORCH-493 ruled by way (A) into fix-tmp-permits. Written at 00:36.

@@ -3534,3 +3534,21 @@ fix-staging-paths  hunk next/tests/unit/test_co_methods_texts.py
 fix-staging-paths  hunk next/tests/unit/test_co_tests_late_a_round.py
 fix-staging-paths  hunk next/tests/unit/test_no_abbrev_cli.py
 fix-staging-paths  hunk next/tests/unit/test_team_sync_breaks.py
+
+# The round fix-smoke-identity (2026-12-05; a new fix unit cut from the stack's top, which holds e2e-smoke-owed): the
+# remainder of ORCH-313 (probe 10 of the real smoke tier: the second leg's form, a check that reads no key the
+# platform does not write, a world that plays both calls through its hook) and the rider e2e-smoke-owed-C2-1. Tests and
+# the test tier only. Other lines of five of these files are held by origin-proof and fix-origin-riders
+# (the holders are named in U/.orch/e2e-smoke-owed-join/README-report.txt; the confirmer tries the three-way).
+fix-smoke-identity  own  rewrite/findings/outcomes/fix-smoke-identity*.json
+fix-smoke-identity  own  next/tests/unit/test_fix_smoke_identity.py
+fix-smoke-identity  hunk next/tests/e2e/smoke/probes/p10_identity.py
+fix-smoke-identity  hunk next/tests/unit/e2e_smoke_world.py
+fix-smoke-identity  hunk next/tests/e2e/smoke/run.py
+fix-smoke-identity  hunk next/tests/e2e/smoke/runner.py
+fix-smoke-identity  hunk next/tests/e2e/probe.py
+fix-smoke-identity  hunk next/tests/unit/test_e2e_smoke_probes.py
+fix-smoke-identity  hunk next/tests/unit/test_e2e_smoke_runner.py
+fix-smoke-identity  hunk next/tests/unit/test_e2e_smoke_scripted.py
+fix-smoke-identity  hunk next/tests/unit/e2e_smoke_breaks.json
+fix-smoke-identity  hunk rewrite/spec/packaging/tests-e2e.md
