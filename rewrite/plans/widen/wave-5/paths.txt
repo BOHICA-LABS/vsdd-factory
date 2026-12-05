@@ -678,3 +678,9 @@ team-records  hunk next/tests/unit/team_claims_breaks.json
 team-records  hunk next/tests/unit/team_sync_breaks.json
 team-records  hunk next/tests/unit/test_ci2_tests_round.py
 team-records  hunk next/tests/unit/ci2_tests_breaks.json
+
+# team-records, its third round widen-team-records-r3 (2026-12-04; U/.orch/team_records_r3.py; the finding of
+# U/.orch/team_records_r2_report_findings.json): one landed test of flags-plan that is red on the joined tree of the team chain
+# because its fake puts two copies of one spec decision at one place, which this unit's D4 answers as a shared newest place:
+# the later copy takes the next place; tests only, every assertion word for word.
+team-records  hunk next/tests/unit/test_flags_plan_fill.py
