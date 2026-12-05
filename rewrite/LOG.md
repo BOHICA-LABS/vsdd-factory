@@ -6759,3 +6759,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The brownfield scout's third end read: ORCH-611 and ORCH-612 numbered; row 56 asks the owner about amendments on a fast route; a fourth resume runs; the whole team rehearsal ended and is read by a fork; proof tree 11 is being cut. Written at 13:25.
 
 - hub-run stacked, the first level of the new stack (12,820 passed, none failed). Written at 13:26.
+
+- The director answered row 56 on the owner's behalf: amendments stay out of fast-route cycles in 1.0. Written at 13:28.
