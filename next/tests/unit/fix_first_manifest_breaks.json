@@ -1,0 +1,222 @@
+[
+  {
+    "id": "ffm-two-keys-in-rest",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "_TOOL_UV_PASS_KEYS = (\n    \"package\",\n    \"managed\",",
+    "new": "_TOOL_UV_PASS_KEYS = (",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_the_first_manifest_of_the_rehearsal_is_read"
+    ],
+    "why": "the two keys of [tool.uv] not passed unread: the first manifest of the greenfield rehearsal opens the merge decision again"
+  },
+  {
+    "id": "ffm-the-whole-table-passes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    kept = {key: value for key, value in tool.items() if key not in _TOOL_PASS_KEYS}",
+    "new": "    kept = {key: value for key, value in tool.items()\n            if key not in (*_TOOL_PASS_KEYS, \"uv\")}",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_dev_dependencies_and_sources_stay_in_the_rest"
+    ],
+    "why": "the whole [tool.uv] table passed: dev-dependencies and sources of a new manifest merge unasked"
+  },
+  {
+    "id": "ffm-another-tool-table-passes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "_TOOL_PASS_KEYS = (\"ruff\", \"pytest\", \"mypy\", \"coverage\")",
+    "new": "_TOOL_PASS_KEYS = (\"ruff\", \"pytest\", \"mypy\", \"coverage\", \"poetry\")",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_tool_poetry_stays_in_the_rest"
+    ],
+    "why": "a key of another tool table passed: tool.poetry leaves the rest and its change reads as no change"
+  },
+  {
+    "id": "ffm-new-entries-not-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "        lacked = {(one.name, one.spec) for one in base_manifest.entries}",
+    "new": "        lacked = {(one.name, one.spec) for one in base_manifest.entries}\n        if not base_text:\n            lacked = {(one.name, one.spec) for one in head_manifest.entries}",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_a_dev_group_is_one_new_entry"
+    ],
+    "why": "the entries of a manifest new at the head not read: a first manifest with a dependency asks nobody"
+  },
+  {
+    "id": "ffm-skeleton-lines-removed",
+    "file": "next/plugins/vsdd-factory/templates/dependencies.toml",
+    "old": "# The tools the toolchain's own commands need (a test runner, a linter, a build backend: whatever\n# toolchain.toml's commands call) have their row here, with the constraint the first manifest\n# will write, or * when the manifest names the tool with no constraint. An empty version approves\n# nothing, and without the row the first delivery asks a person.\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_the_skeleton_and_the_scaffold_method_say_it"
+    ],
+    "why": "the skeleton's rider lines removed: the architect starts the list without the toolchain's own tools"
+  },
+  {
+    "id": "ffm-skeleton-no-constraint-clause",
+    "file": "next/plugins/vsdd-factory/templates/dependencies.toml",
+    "old": "no constraint. An empty version approves",
+    "new": "no constraint",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_the_skeleton_and_the_scaffold_method_say_it"
+    ],
+    "why": "the skeleton's no-constraint clause dropped: the empty-version trap the architect is led into is not spelled (fix-first-manifest-C1-1)"
+  },
+  {
+    "id": "ffm-readme-left-out-of-the-method",
+    "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
+    "old": "`description`, `readme`, `requires-python`",
+    "new": "`description`, `requires-python`",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_the_method_names_the_nine_project_keys"
+    ],
+    "why": "readme dropped from the method's list of the keys that pass unread: the method no longer says exactly what the reader passes (fix-first-manifest-C1-1)"
+  },
+  {
+    "id": "ffm-drop-required-version",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"required-version\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "required-version dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-default-groups",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"default-groups\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "default-groups dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-build-backend",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"build-backend\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "build-backend dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-cache-keys",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"cache-keys\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "cache-keys dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-cache-dir",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"cache-dir\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "cache-dir dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-no-cache",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"no-cache\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "no-cache dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-compile-bytecode",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"compile-bytecode\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "compile-bytecode dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-link-mode",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"link-mode\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "link-mode dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-concurrent-downloads",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"concurrent-downloads\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "concurrent-downloads dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-concurrent-builds",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"concurrent-builds\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "concurrent-builds dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-concurrent-installs",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"concurrent-installs\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "concurrent-installs dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-python-preference",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"python-preference\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "python-preference dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-python-downloads",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"python-downloads\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "python-downloads dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-drop-preview-features",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "    \"preview-features\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_each_measured_harmless_tool_uv_key_passes"
+    ],
+    "why": "preview-features dropped from the pass keys: a first manifest holding it answers the rest of the manifest changed (fix-first-manifest-C1-2)"
+  },
+  {
+    "id": "ffm-the-approved-row-not-honoured",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "        and one.spec in (entry.spec, \"*\")",
+    "new": "        and one.spec == entry.spec",
+    "tests": [
+      "tests/unit/test_fix_first_manifest.py::test_the_approved_row_carries_the_toolchains_test_runner"
+    ],
+    "why": "the approved list's row not honoured: the * that carries the toolchain's test runner approves nothing"
+  }
+]

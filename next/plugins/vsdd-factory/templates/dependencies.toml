@@ -3,3 +3,7 @@
 # One [[dependency]] table a dependency, with exactly ecosystem (of npm, pypi, cargo, go),
 # name and version, strings; version is the constraint as the manifest writes it, or *,
 # which approves any; anything else approves nothing.
+# The tools the toolchain's own commands need (a test runner, a linter, a build backend: whatever
+# toolchain.toml's commands call) have their row here, with the constraint the first manifest
+# will write, or * when the manifest names the tool with no constraint. An empty version approves
+# nothing, and without the row the first delivery asks a person.

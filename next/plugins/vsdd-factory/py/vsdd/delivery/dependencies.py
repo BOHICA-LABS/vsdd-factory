@@ -137,6 +137,38 @@ _CARGO_PASS_KEYS = frozenset({
     "package", "lib", "bin", "test", "bench", "features", "profile", "lints",
 })
 _TOOL_PASS_KEYS = ("ruff", "pytest", "mypy", "coverage")
+#: Of ``[tool.uv]``, the keys that pass unread: each names no dependency, no
+#: source of one, no index, no constraint on a dependency and no resolution
+#: strategy (ORCH-423: a greenfield project's first manifest carries
+#: ``package = false``, and a scaffold's first delivery must not open a merge
+#: decision for it; fix-first-manifest-C1-2 extends the two the leg met, by
+#: uv's settings reference). ``package`` and ``managed`` name no dependency;
+#: ``required-version`` is a constraint on uv itself, as ``requires-python``
+#: is; ``default-groups`` picks among dependency groups whose entries are
+#: read anyway; ``build-backend`` is uv_build's layout table, beside
+#: ``build-system.build-backend``, which passes; the rest are operational
+#: (caches, concurrency, linking, Python management, previews). Every other
+#: key of the table — ``dev-dependencies``, ``sources``, ``index``,
+#: ``constraint-dependencies``, ``resolution``, ``workspace`` and the like —
+#: stays in the rest.
+_TOOL_UV_PASS_KEYS = (
+    "package",
+    "managed",
+    "required-version",
+    "default-groups",
+    "build-backend",
+    "cache-keys",
+    "cache-dir",
+    "no-cache",
+    "compile-bytecode",
+    "link-mode",
+    "concurrent-downloads",
+    "concurrent-builds",
+    "concurrent-installs",
+    "python-preference",
+    "python-downloads",
+    "preview-features",
+)
 
 
 def _pypi_entry(raw) -> Entry | None:
@@ -275,13 +307,23 @@ def _read_pyproject(text: str):
                     return None
                 entries.append(entry)
     tool = document.get("tool") or {}
+    kept = {key: value for key, value in tool.items() if key not in _TOOL_PASS_KEYS}
+    uv = kept.get("uv")
+    if isinstance(uv, dict):
+        # the keys of [tool.uv] that name no dependency pass unread; a table
+        # left empty by them leaves the rest empty (ORCH-423)
+        left = _without(uv, _TOOL_UV_PASS_KEYS)
+        if left:
+            kept["uv"] = left
+        else:
+            del kept["uv"]
     rest = {
         "project": _without(project,
                             ("dependencies", "optional-dependencies",
                              *_PYPROJECT_PASS_KEYS)),
         "dependency-groups": {},
         "build-system": {},
-        "tool": {key: value for key, value in tool.items() if key not in _TOOL_PASS_KEYS},
+        "tool": kept,
     }
     return Manifest(tuple(entries), _rest(rest))
 

@@ -61,7 +61,11 @@ basename has a reader, or a `paths.manifests` glob matches it whole; of the glob
 - `pyproject.toml` (pypi): the strings of `project.dependencies`, `project.optional-dependencies.*`,
   `dependency-groups.*`, `build-system.requires`; in `project`, `name`, `version`, `description`,
   `readme`, `requires-python`, `license`, `authors`, `urls`, `scripts`; `build-system.build-backend`;
-  `tool.ruff`, `tool.pytest`, `tool.mypy`, `tool.coverage` pass unread.
+  `tool.ruff`, `tool.pytest`, `tool.mypy`, `tool.coverage`, and in `tool.uv` `package`, `managed`,
+  `required-version`, `default-groups`, `build-backend`, `cache-keys`, `cache-dir`, `no-cache`,
+  `compile-bytecode`, `link-mode`, `concurrent-downloads`, `concurrent-builds`,
+  `concurrent-installs`, `python-preference`, `python-downloads` and `preview-features`, pass
+  unread; every other key of `tool.uv` stays in the rest.
 - `requirements*.txt` (pypi): each line, a comment dropped (a leading `#`, or ` #` to the end); a
   line that begins `-`, holds `://` or ends `\` means the file is not read.
 - `Cargo.toml` (cargo): the pairs of `dependencies`, `dev-dependencies`, `build-dependencies`,
