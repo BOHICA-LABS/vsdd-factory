@@ -567,7 +567,7 @@ team-delivery  hunk rewrite/spec/tables/script-origin-checks.toml
 team-delivery  hunk rewrite/spec/topics/long-commands.md
 team-delivery  hunk rewrite/spec/topics/worktrees.md
 
-# The round widen-team-delivery-ahead (2026-12-05): eight entries made on the unit as sealed, ahead of its sync. Four
+# The round widen-team-delivery-r1 (2026-12-05): eight entries made on the unit as sealed, ahead of its sync. Four
 # files beyond the unit's lines: hub-run's row of the survey at a hub (one statement: the member's target is read
 # inside the survey's one remote budget: WR-team-delivery-F1-1; hub-run is stacked), two pages whose links the
 # split of the team-delivery tables left behind (WR-team-delivery-C1-2: gate-wave.md is hand-commits' hunk too,
