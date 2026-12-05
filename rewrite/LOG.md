@@ -6813,3 +6813,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-plan-schedule-loop sealed 7423b3f0; its second round launched (ORCH-613 to ORCH-615, ORCH-635), on every proof's path Written at 15:36.
 
 - the owner's two rule changes for the push: hosted Opus writes code when the local server is full; a fork may write small test-only repairs; originals saved; team-delivery sealed b07d25c2; proof tree 12 and two brownfield legs Written at 15:56.
+
+- widen-team-delivery-ahead launched, the first round with a hosted writer, on team-delivery as sealed b07d25c2 Written at 16:00.

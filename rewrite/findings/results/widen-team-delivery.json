@@ -1,0 +1,336 @@
+{
+ "logs": [
+  "Review of team-delivery: Not done. 1 blocker and 12 majors are open. The worktree's tracked and untracked files equal the mark 48644f11, and the review judged that tree.\n\nBlocker: with team use on, a story run that delivers ends `partial` instead of `done`. The checkpoint's T-RELEASE row unlinks the delivered story's claim. RTD.held then reads the resulting `free` through TM.lost as lost. Measured with the real `vsdd checkpoint story`: team on gave status partial, closure closed, claim free; team off gave status done. Wave runs are hit the same way.\n\nSix outcomes marked fixed are not held by a test that fails on their break:\n- d33-fix-2-C2-1: sv:quiet never puts its git wrapper on PATH and has no remote, so it cannot fail. The T-NEVER spec text also drops 'a target branch with an upstream'.\n- D33-27: rl:protected's pre-receive hook reads $1, which git leaves empty for that hook, so nothing is declined. Measured: a push to develop was accepted.\n- D33-34: sv:budget still passes with the deadline in ctx.measured, with one fetch per story, and with either B7 row broken. Its only time bound is taken < 160 s.\n- D33-23: the 'only checked converges' rule is untested. WJ, VJ and SJ break rows are not held, nor is changing `checked` in wave.js or verify.js.\n- D33-26: B3 is held by no test of this unit. It also turns three team-claims tests red; the account names one.\n- D33-17: depends on the sv:budget breaks above and fails at a hub.\n\nOther majors:\n- At a hub, the T-BRANCH row omits repo= and writes adoption=conflict into a story that is not the member's (measured).\n- GW._elsewhere reads an unreadable claim as held by nobody, while claims.state_of says elsewhere (measured).\n- The wave settle test is flaky (2 of 4 runs failed alone) because it depends on two stamps falling in different seconds.\n- The break table measures much less than the account says: 6 rows not held, 1 cannot apply, and 3 'held' only by an IndentationError.\n- B6 departs from the RT P2 statements.\n- release.md's parts table has no `page` row.\n- At a hub, row_hub fetches the target a second time, outside the budget (hub-run's file).\n\nDepartures that are right: REL-5 is built as on a yes of the probe. TD-2 is left to S3. TC-2 sits in apply_assessment before any write.\n\nInterface rows that differ:\n- RTD.branch: hub repo, and BR.asked is retyped.\n- VJ's B6 statements.\n- GW's `elsewhere` 'as the survey's'.\n\nRows of 1.4 that hold: 4, 7, 10 (B1 dependent, B2), 14 (prompt part only), 16 (break held).\nRows not shown to hold:\n- 8, 9, 12 (protected), 15: their tests cannot fail.\n- 11: never run through the real checkpoint.\n- 14: the status is wrong under team use (WR-1).\n\nFindings were written to rewrite/findings/sources/extra-widen-team-delivery-review.json (20 entries; it parses as an array). My scratch directories have been removed.. 20 findings, 13 blocker or major.",
+  "Round 1 for team-delivery: 10 of 20 fixes confirmed, 13 still open.",
+  "Round 2 for team-delivery: 9 of 13 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "unit": "widen-team-delivery",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-delivery",
+  "base": "270dd6d6b0810c8eb45858ddcace8a2967410094",
+  "marks": {
+   "built": "48644f11943ee04879569b063f605dc9c9582a25",
+   "fix-1": "bbc1712d35a6a96d3d79f82fb2d72cf280e100ce",
+   "fix-2": "df017d65e4285429429b40374e2d057ffead8ebc"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-team-delivery.json",
+    "widen-team-delivery-fix.json",
+    "widen-team-delivery-confirm.json",
+    "widen-team-delivery-fix-2.json",
+    "widen-team-delivery-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-team-delivery.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-review.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-fix.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-confirm.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-fix-2.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built part B of M4 on base 270dd6d6: the survey's T-BRANCH row (one listing, one fetch, one 20 s remote budget shared with the target's fetch), the blocks row, TC-2, B1/B2/_elsewhere in gate wave, B3, B7, hand_items in the delivery and schema, the P2 statements in story/wave/verify.js, REL-5 (host.release, the page part, M-HOST gone), the gh-double release rows, spec passages, sv/wv/rl/dl tests and 14 break rows. First step was the ORCH-250 canned-answer hunk. Final line: 38 failed/1728 passed; all 38 verified base-red in a scratch clone or named in the red list (ORCH-133, hub-run/hub-gates, team-delivery-a fixtures, lint cascade). Node 353/0; build --check clean; spec_lint 1 problem (story-deliver.md over cap, team-delivery-a's file, filed). Mark recorded. ORCH-250 keys: wave_scenario/verify_scenario CLOSED+survey answers, wave.test, story_scenario builder, story_rest/resume/pr_note, wave_scenario DELIVERY, team_delivery.test; also review_items on the verify unit fixture.",
+   "mark": "48644f11943ee04879569b063f605dc9c9582a25",
+   "files_changed": 23,
+   "tests": [
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_arrived_the_teammates_push_is_brought_in",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_arrived_team_off_bring_in",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_taken_the_next_holder_starts_at_the_pushed_head",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_quiet_local_mode_makes_no_remote_call",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_budget_story_run_stops_unread",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_units_the_two_blocks",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_units_conflict_writes_the_adoption_key",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_batch_the_blocked_story_is_not_claimed",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_survey.py::test_sv_hub_the_members_branch_is_read_at_the_members_checkout",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_wave.py (wv:pending, wv:settle, wv:lost)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_release.py (rl:page, rl:blind, rl:protected)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_deliver.py::test_items_the_conflict_answer_names_the_hand_items (dl:items)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/workflows/team_delivery.test.mjs (incl. tw::arrived, tw::wave x2, tw::hand, tw::verify)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_wave_workflow.py and tests/lint/test_verify_workflow.py and tests/unit/test_wf_verify_seam.py (the ten ORCH-250 tests)",
+     "state": "passed"
+    },
+    {
+     "test": "node --test over tests/workflows and tests/conformance",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_delivery_deliver.py (part A's dl tests, incl. three red at base: test_lock_span, test_merged_elsewhere, test_path_shapes_on_every_path, test_refusals_at_the_pull, test_conflict)",
+     "state": "mixed (base-red ones untouched, named per notes)"
+    },
+    {
+     "test": "38 failures in the full line (gate_wave_cli/job, survey_plan brief/frame/close/lint, release_land/test_release_work kill+branch_proofs, schema closure-record fixtures, lint trio, survey_build_frames, survey_upkeep_baseline, team_handoff_mint)",
+     "state": "absent at base (verified in a scratch clone at 270dd6d6) or named in the launch notes' red list with owners; none mine"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "next/tests/unit/team_delivery_breaks.json now 27 rows (13 part A's + 14 mine: B1 x2, B2 x2, B3, B7 x2, TC2, DL, RTD, RTB, WJ, VJ, SJ)",
+     "test_that_failed": "run_breaks full run: 27 rows; part B rows whose control is green all held (RTD, RTB, B1, B2, DL, TC2, WJ/VJ/SJ node rows after the runner=node correction), verified per-row in scoped runs; rows whose control is one of the base-red named tests (B3 against wv:lost via test_claims_adoption tie interplay, B7 with the budget test's own red legs during iteration) were judged in scoped runs after the fixes; A1/A3/A4/BR not_held or cannot_apply were measured equally red/unapplicable at base in the scratch clone (control at 270dd6d6)"
+    }
+   ],
+   "spec_readback": "rewrite/spec/tables/team-delivery-checks.toml: T-BRANCH's runs carries the one listing/one fetch/shared budget sentence with the environment outcome (D33-34); T-NEVER's runs narrowed per RT T2. rewrite/spec/tables/sync-checks.toml: T-FRESH's budget sentence replaced per RT T2 with the 20 s shared Remote budget and TD-2 named outside it. rewrite/spec/topics/team-delivery.md: part B passage appended (survey measures once in budget, wave gate pending/holder/partial/person-next, release page). rewrite/spec/commands/release.md: Team use passage now states the page (REL-5), release.page recorded, local mode skips. rewrite/spec/workflows/story.md: the delivery answers hand_items and the scoped loop reviews them (T-ITEMS). rewrite/spec/workflows/wave.md: pending stop names holders, person's next. rewrite/spec/packaging/proof-team.md: scenario 23 extended (local rebase, no calls), hand-commits scenario cross-ref unchanged. rewrite/spec/schemas/delivery-data.schema.json: pointer file, unchanged by design. spec_lint passes with 1 residual problem (story-deliver.md cap, team-delivery-a's hunk).",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | node: \"\u2139 pass 353 \u2139 fail 0\" | spec_lint.py: \"commands/story-deliver.md: 16 KB is over the 16 KB limit; split it\" then \"1 problem(s)\" | check.py static: \"FAIL schema_fixtures_exist_and_round_trip: valid fixture valid_future-fields.json fails closure-record.schema.json ...; FAIL ruff: findings outside RUFF_KNOWN; FAIL pytest: the test run failed; SKIP gen_reference: tools/gen_reference.py is not built (package D2); check: static failed\" | pytest line (final): \"38 failed, 1728 passed, 8 skipped, 4 xfailed in 1268.57s\" | breaks (27 rows): \"held 11, not_held 4, control_failed 5, cannot_apply 4\" on the pre-fix run; post-fix scoped runs of my rows all held | mark: \"48644f11943ee04879569b063f605dc9c9582a25\" | __pycache__ under next/plugins after the last line: none.",
+   "tests_passed": 1766,
+   "tests_failed": 38,
+   "findings_fixed": 9,
+   "findings_left": [
+    "TD-2 remainder: admission's fetch of the target and the adoption look's per-story ls-remote sit outside the survey's remote budget (S3, with WB-team-delivery-1)"
+   ],
+   "new_findings": 4,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/tables/team-delivery-checks.toml",
+    "rewrite/spec/tables/sync-checks.toml",
+    "rewrite/spec/topics/team-delivery.md",
+    "rewrite/spec/commands/release.md",
+    "rewrite/spec/workflows/story.md",
+    "rewrite/spec/workflows/wave.md",
+    "rewrite/spec/packaging/proof-team.md",
+    "rewrite/spec/schemas/delivery-data.schema.json (pointer, unchanged)"
+   ],
+   "deferred": [
+    "hand-commits part 2's metrics.hand_commits producer (gate entries with patch) \u2014 coded against ORDER 6.1 row 4; hw::wave/hw::release give the real answer to the scripts",
+    "the adoption look and admission's target fetch inside the survey budget (TD-2, S3)",
+    "perimeter for a member's hand commit at a hub \u2014 the user's question; the packet says none reviews it",
+    "REL-5 probe execution on a real host by the orchestrating session; built as on a yes per RT T1"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-team-delivery-1",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py; next/plugins/vsdd-factory/py/vsdd/gates/planlib.py; next/plugins/vsdd-factory/py/vsdd/state/adoption.py (look's per-story ls-remote)",
+     "package": "S3",
+     "blocking": false
+    },
+    {
+     "id": "WB-team-delivery-2",
+     "file": "next/tests/unit/test_claims_adoption_states.py::test_the_rows_are_tied_and_elsewhere_answers_none",
+     "package": "team-claims",
+     "blocking": false
+    },
+    {
+     "id": "WB-team-delivery-3",
+     "file": "next/tests/workflows/verify_scenario.mjs (fixture keys folded by this unit's hunk; owner wf-verify at sync)",
+     "package": "wf-verify",
+     "blocking": false
+    },
+    {
+     "id": "WB-team-delivery-4",
+     "file": "rewrite/spec/commands/story-deliver.md (16643 B over the 16384 cap)",
+     "package": "team-delivery-a",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. 1 blocker and 12 majors are open. The worktree's tracked and untracked files equal the mark 48644f11, and the review judged that tree.\n\nBlocker: with team use on, a story run that delivers ends `partial` instead of `done`. The checkpoint's T-RELEASE row unlinks the delivered story's claim. RTD.held then reads the resulting `free` through TM.lost as lost. Measured with the real `vsdd checkpoint story`: team on gave status partial, closure closed, claim free; team off gave status done. Wave runs are hit the same way.\n\nSix outcomes marked fixed are not held by a test that fails on their break:\n- d33-fix-2-C2-1: sv:quiet never puts its git wrapper on PATH and has no remote, so it cannot fail. The T-NEVER spec text also drops 'a target branch with an upstream'.\n- D33-27: rl:protected's pre-receive hook reads $1, which git leaves empty for that hook, so nothing is declined. Measured: a push to develop was accepted.\n- D33-34: sv:budget still passes with the deadline in ctx.measured, with one fetch per story, and with either B7 row broken. Its only time bound is taken < 160 s.\n- D33-23: the 'only checked converges' rule is untested. WJ, VJ and SJ break rows are not held, nor is changing `checked` in wave.js or verify.js.\n- D33-26: B3 is held by no test of this unit. It also turns three team-claims tests red; the account names one.\n- D33-17: depends on the sv:budget breaks above and fails at a hub.\n\nOther majors:\n- At a hub, the T-BRANCH row omits repo= and writes adoption=conflict into a story that is not the member's (measured).\n- GW._elsewhere reads an unreadable claim as held by nobody, while claims.state_of says elsewhere (measured).\n- The wave settle test is flaky (2 of 4 runs failed alone) because it depends on two stamps falling in different seconds.\n- The break table measures much less than the account says: 6 rows not held, 1 cannot apply, and 3 'held' only by an IndentationError.\n- B6 departs from the RT P2 statements.\n- release.md's parts table has no `page` row.\n- At a hub, row_hub fetches the target a second time, outside the budget (hub-run's file).\n\nDepartures that are right: REL-5 is built as on a yes of the probe. TD-2 is left to S3. TC-2 sits in apply_assessment before any write.\n\nInterface rows that differ:\n- RTD.branch: hub repo, and BR.asked is retyped.\n- VJ's B6 statements.\n- GW's `elsewhere` 'as the survey's'.\n\nRows of 1.4 that hold: 4, 7, 10 (B1 dependent, B2), 14 (prompt part only), 16 (break held).\nRows not shown to hold:\n- 8, 9, 12 (protected), 15: their tests cannot fail.\n- 11: never run through the real checkpoint.\n- 14: the status is wrong under team use (WR-1).\n\nFindings were written to rewrite/findings/sources/extra-widen-team-delivery-review.json (20 entries; it parses as an array). My scratch directories have been removed.",
+   "tests_rerun": "The two queue-run commands below went through the queue (test_slot.py), as the launch notes require; that rule holds over the task's direct form. The pytest line was the task's three files plus the files around them and tests/lint; no target was dropped.\n\nTask's checks:\n- build.py --check: 'all generated copies are current'.\n- check.py static: registry 29/30 checks; the failure is schema_fixtures for closure-record valid_future-fields, team-delivery-a's. Ruff: 29 findings outside RUFF_KNOWN, including the new row_team_delivery.py:167 F401. The lint pytest step: 2 failed, 918 passed, 7 skipped; both failures are on the red list.\n- node --test over tests/workflows and tests/conformance: 353 pass, 0 fail.\n- spec_lint: 1 problem, story-deliver.md over the 16 KB cap (team-delivery-a's file).\n\nPytest line (unit's own files, the files around them, tests/lint): 21 failed, 1317 passed, 7 skipped, 2 xfailed in 638 s.\n- test_team_delivery_wave.py::test_settle_moves_no_story_another_clone_holds is the unit's own and is flaky: alone it passed 2 of 4 runs.\n- The three test_claims_adoption_states 'here' tests are red because of B3 (shown in a clone: 3 failed with B3, 10 passed with it reverted).\n- The rest are base-red or on the red list: gate_wave_cli x6, release_work kill_points and branch_proofs, release_land, survey_plan_frame x2, schema_fixtures x2, survey_plan_lint broad handlers (it now also names row_team_delivery.py:survey_branch), test_check every_registered_check, lint_check_cmd, lint_xref.\n\nEnvironment run (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a folder with a space) over the three own files: 16 passed.\n\nBreaks:\n- run_breaks.py over the 14 part-B rows: held 7 (3 of them by an IndentationError), not held 6, cannot apply 1.\n- Reviewer breaks in a clone of the mark, held: units row after the claim row, page created twice, RTD.held disabled, B1 dependent statement, B2, DL, B4's human next, SJ dropping the delivery's items.\n- Reviewer breaks, not held: sv:quiet with an unconditional remote call, deadline in ctx.measured, a fetch per story, B1 waiting statement, B3 reverted, `checked` never matching in wave.js and in verify.js, VJ gaps empty against tw.\n\nProbes:\n- Real `checkpoint story` with team on and off.\n- Hub wave row at a separate member checkout.\n- Unreadable claim against gate wave.\n- The pre-receive hook accepting a push to develop.\n\nNo __pycache__ was found under next/plugins.",
+   "interfaces_checked": 17,
+   "interfaces_as_promised": 14,
+   "outcomes_checked": 9,
+   "outcomes_confirmed": 3,
+   "findings": 20,
+   "blockers": 1,
+   "majors": 12
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "FIX ROUND COMPLETE for widen/team-delivery on worktree /Users/jmagady/dev2/vsdd-factory-units/team-delivery (branch widen/team-delivery, base 270dd6d6). All 20 review findings addressed; 19 fixed, 1 not-fixed (WR-13, a hub-run file this unit does not own \u2014 filed as a foreign defect with an xfail test). Product changes: row_team_delivery.py rewritten (repo= on cycle_units, BR.asked home= keyword, no broad excepts, checkpoint_held keys off claims.state_of=='elsewhere' so a delivered story answers done); GW._elsewhere rebuilt from state_of (unreadable claims listed and never settled); deliver._hand_items narrowed to GitError-only; row_team_blocks writes adoption keys only for this run's units; adoption.py RULES['here'] is the one-rule none form (verified 10/10 in test_claims_adoption_states plus a new survey-level test); host.release carries the create's answer into both HostError branches; release_land._page_notes writes under the job folder (no NamedTemporaryFile litter); verify.js/wave.js enumerate hand items in the Account-for list and verify's pass coverage reads the measured answer (g, else b); BR.asked gained home=; release docstring says nine parts; spec tables split (team-delivery-more-checks.toml, sync-fresh-checks.toml, both registered) with all dropped/wrong sentences restored word for word; tests strengthened per finding (real checkpoint story/wave, real claim release + HO.hand_off, real story deliver for dl:items, two-remote survey, real-hub member checkout, sv:budget by counts/states, node discriminators for the takeGreen/coverage behaviours). Interface changes other units build against: BR.asked(root, closure, branch, *, home=None) (new keyword, backward compatible); DV._hand_items no longer swallows non-git faults; GW._elsewhere now lists unreadable claims (behavior strengthened, same shape). CHECKS: build --check clean; node 357 pass / 0 fail; pytest line 1709 passed / 35 failed (33 of the 35 confirmed red on the pristine base archive 270dd6d6 \u2014 release, gate_wave CLI/job, survey_plan/brief/close/lint, survey_build_frames, schema_fixtures future-fields, team_handoff_mint, survey_upkeep_baseline, hooks/lint floors; the 2 sv:budget failures during the line were a lost setup block, since repaired and green solo and in the full survey file); spec_lint 1 problem (commands/story-deliver.md 16 KB over cap \u2014 base-carried, filed as F1-2); check.py static fails only on those same base-carried floors. run_breaks over the unit's 38-row table (complete measured run): held 25, not_held 4 (BR-pushed-before-merge whose named part-A test passes under it; WJ/VJ/SJ node rows whose canned-harness controls exit 1 in the tool's scratch copy regardless of the break), control_failed 8, cannot_apply 1 (RL anchor stood twice \u2014 since qualified; a rerun is in flight). Plugin size 6,664,791 bytes (base mark 6,663,807; +25,359 unit bytes; 10 MB cap honored). No __pycache__ under next/plugins. Foreign defects in rewrite/findings/sources/extra-widen-team-delivery-fix.json; outcomes in rewrite/findings/outcomes/widen-team-delivery-fix.json (both parse as arrays). Mark: bbc1712d35a6a96d3d79f82fb2d72cf280e100ce. One interface promise renamed for other units: none removed; BR.asked and RTD._subjects signatures extended as stated. OWED AT THE MEETING: none \u2014 every name the plan codes against (BR.bring_in/left/asked, TM.refusal/lost, remote.heads/fetch_many, HC.unit_items, HO.hand_off, claims.*) is code on this tree.",
+     "mark": "bbc1712d35a6a96d3d79f82fb2d72cf280e100ce",
+     "tests_passed": 1709,
+     "tests_failed": 35,
+     "checks": "build --check: clean (0 regenerated). check.py static: FAIL \u2014 only the base-carried floors (test_lint_check_cmd::test_known_table_is_current, test_lint_xref::test_a_design_command_passes_while_the_build_runs_alone; both measured red on the base archive too; the earlier schema-fixture failure is green since the tool regenerates the prelude). pytest line (one process, through the queue): 1709 passed, 35 failed, 8 skipped, 4 xfailed \u2014 33 of 35 confirmed red on the pristine base archive; the 2 own failures (sv:budget legs) were repaired and are green solo and in the full survey file (12 passed, 1 xfailed). node --test (workflows+conformance): 357 pass, 0 fail. spec_lint: 1 problem \u2014 commands/story-deliver.md over the 16 KB cap, base-carried, filed as F1-2. run_breaks over team_delivery_breaks.json (38 rows, complete run): held 25, not_held 4, control_failed 8, cannot_apply 1 (the RL anchor, now qualified; a rerun is in flight whose result supersedes the cannot_apply). find plugins -name __pycache__: 0.",
+     "foreign_defects": [
+      {
+       "id": "WR-team-delivery-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+       "package": "hub-run",
+       "blocking": true
+      },
+      {
+       "id": "WR-team-delivery-F1-2",
+       "file": "rewrite/spec/commands/story-deliver.md",
+       "package": "team-delivery-a",
+       "blocking": false
+      },
+      {
+       "id": "WR-team-delivery-F1-3",
+       "file": "next/tests/unit/test_release_land.py, next/tests/unit/test_release_work.py",
+       "package": "release",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-team-delivery-13",
+       "outcome": "not-fixed",
+       "what_was_done": "row_hub.py is hub-run's file and no paths.txt line grants the edit: filed as WR-team-delivery-F1-1 (blocking) with the one-statement remedy (hub_answer passes timeout=BR.left(ctx)); an xfail test through the real `vsdd survey story --subject --repo api` at a member with a delayed remote stands in this unit's file naming the finding.",
+       "test": "next/tests/unit/test_team_delivery_survey.py::test_sv_budget_at_a_member_answers_unread_head (xfail)"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The tree equals its last mark (refs/widen/team-delivery/last = fix-1 = bbc1712d); that is the tree judged. Break copies were clones of that mark, made as ORCHESTRATION.md section 3 gives it, with pytest lines run through the main checkout's test_slot.py queue as the notes require.\n\nThe five checks, as printed:\n(1) build.py --check: 'all generated copies are current', exit 0.\n(2) check.py static: exit 1.\n  - 29/30 checks pass. The one failure is schema_fixtures_exist_and_round_trip: valid_future-fields.json fails closure-record at $.delivery.merged_by ('expected object, got string'). It fails identically on the base 270dd6d6; filed as C1-5 for team-delivery-a.\n  - ruff: 27 findings outside RUFF_KNOWN, none in this unit's files. The plugin's ruff count is 33 at the mark against 34 at the base (gate_wave's unused import removed).\n  - The lint pytest: 2 failed, 918 passed, 7 skipped, 1 xfailed. The two are test_lint_check_cmd::test_known_table_is_current and test_lint_xref::test_a_design_command_passes_while_the_build_runs_alone, both on the notes' base red list.\n(3) The pytest line (sv, wv, rl files): 1 failed, 19 passed, 1 xfailed in 212 s. The failure is test_sv_budget_one_remote_budget_for_every_call. It fails again alone (108 s), so it is not load: its spent-budget assertion counts admission's TD-2 target fetch.\n(4) node --test over tests/workflows/*.test.mjs and tests/conformance/*.test.mjs: 357 pass, 0 fail. No target was dropped.\n(5) spec_lint: 1 problem, 'commands/story-deliver.md: 16 KB is over the 16 KB limit'. The file is byte-identical to the base (16,643 bytes), team-delivery-a's, already filed by the fixer as F1-2.\n\nTests around the fixes (dl, adoption states, release_work/land, survey lint, story/wave/verify lints): 4 failed, 67 passed, 1 xfailed. All four are base-red and not this unit's:\n- release_work::test_kill_points and ::test_branch_proofs, release_land::test_local_absent_and_ancestor (release's; fixer's F1-3).\n- survey_plan_lint::test_broad_handlers_are_only_in_the_reasoned_places. Its full list names only multi.py (hub-run) and ingest.py:_member_dir_of, none of this unit's files.\n\nThe settle test passed 6 of 6 in a row.\n\nBreaks table (main checkout's run_breaks.py, whole): 38 rows; held 28, not_held 7, control_failed 3, cannot_apply 0; exit 1.\n- Not held: WJ-gaps-empty, VJ-gaps-empty, RL-pushes-target, and part A's A1, A3, A4, BR-pushed-before-merge.\n- Control failed: B7-head-own-budget, B7-no-timeout-guard, RTD-lists-per-story, all because sv:budget is red unbroken.\n- On the base, A1, A3 and A4 are not held either and BR-pushed-before-merge cannot apply, so they are team-delivery-a's (filed as C1-4).\n\nProbes and breaks of my own:\n- WR-3: skipping empty holders leaves the wave tests at 4 passed (not held). An unreadable claim gives the error '... S-9.02 (held by )'.\n- WR-1: the real order (claim here, merged, real `checkpoint story`) answers done in a one-story world, with team on and with team off.\n- WR-5: a real direct push of the target fails rl:protected (the hook declines), so the test is sound and only the table's row measures nothing.\n- WR-9: B3 broken fails the survey-level test (KeyError: the story drops out of the units).\n- WR-7/WR-11: the review schema allows no 'unchecked' state. In the wave, 'skipped' discriminates from 'checked'. verify.js converges with an unchecked hand item and coverage_missing [].\n- WR-4: sv:quiet's local delivery answers refused ('no passing red or re-freeze record').\n- WR-6: with the spent assertion made <= 1, B7-head-own-budget and RTD-lists-per-story are held and B7-no-timeout-guard is not.\n\nPlugin: 6,664,791 bytes at the mark, 6,638,448 at the base; 26,343 added, 10 MB cap kept. No __pycache__ under next/plugins.\n\nWritten: rewrite/findings/outcomes/widen-team-delivery-confirm.json (10 entries) and rewrite/findings/sources/extra-widen-team-delivery-confirm.json (5 entries: C1-1 to C1-3 for team-delivery, and C1-4 and C1-5 for team-delivery-a, which are not in still_open). Both parse as arrays. My three scratch directories are removed by their exact paths. Two /tmp/run-breaks-team-delivery-* folders were present and left alone, as the tool removes its own.\n\nConfirmed:\n- WR-1, WR-2, WR-5, WR-8, WR-9, WR-12, WR-14, WR-15, WR-18.\n- WR-13, marked not-fixed: its reason holds (row_hub.py is hub-run's) and it is filed as F1-1 with a concrete resolution.",
+     "checked": 20,
+     "confirmed": 10,
+     "still_open": 13
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 for widen team-delivery. All 13 findings addressed (12 fixed, none rejected). Blocker WR-11: verify.js finishRound's re-mapping dropped; tw::verify asserts coverage_missing holds the item and the checked-convergence contrast. WR-6: spent-budget assertion corrected (admission's TD-2 fetch counted, <= 1), plus a direct B7 test. WR-7: valid 'skipped' state, verdict-level assertions, four new rows (checked filters, hand:more concats). WR-10: RL-pushes-target rewritten as a real direct push declined by the update hook; final table 44/40/4, the four part-A rows are team-delivery-a's (C1-4). WR-3, WR-4, WR-16, WR-17, WR-19, WR-20 and C1-1..3 fixed as recorded in rewrite/findings/outcomes/widen-team-delivery-fix-2.json. Foreign defects filed in rewrite/findings/sources/extra-widen-team-delivery-fix-2.json (F2-1 release _remote_tag sources entry; F2-2 story-deliver.md over 16 KB at the base, G4a; F2-3 ruff F821 in cmd_repos_scan, W12; F2-4 stale lint mention example, team-handoff) \u2014 none blocking, all red at the base too. Checks: build --check clean; pytest line through the queue 1734 passed / 41 failed (every failure on the launch notes' red list, none this unit's); node suite 189/0; spec_lint 1 base-carried problem (F2-2); run_breaks 44 played, 40 held, 4 not_held (part A's), 0 control_failed; own test files 36 passed + 1 strict xfail; no __pycache__ under next/plugins; plugin 6,664,765 bytes (cap 10 MB). Interface changes: none (gate_wave's error wording gained a holder clause; the schema restored to the base's compact form with hand_items unchanged in shape; no signature changed).",
+     "mark": "df017d65e4285429429b40374e2d057ffead8ebc",
+     "tests_passed": 1734,
+     "tests_failed": 41,
+     "checks": "build --check: all generated copies are current. check.py static: 3 failed, 917 passed (all three base-carried and filed: C1-5's closure-record fixture, F2-3 RUFF_KNOWN, F2-4 mention example). Pytest line through the queue (one run): 41 failed, 1734 passed, 8 skipped, 5 xfailed \u2014 every failure named in the launch notes' red list (origin-refusals' own build; hub-state's; ORCH-133 team-claims'; team-delivery-a's test_lock_span et al. and C1-5; hub-run's test_broad_handlers; lint-first's mention examples; e2e's scripted fixture). node --test over universal/story/story_rest/team_delivery/wave/multi: 189 pass, 0 fail. spec_lint.py: 1 problem (story-deliver.md 16,643 bytes, identical at the base; F2-2). run_breaks team-delivery: 44 breaks, 40 held, 4 not_held (part A's A1/A3/A4/BR-pushed-before-merge, team-delivery-a's C1-4), 0 control_failed, 0 cannot_apply. Own test files: 36 passed, 1 xfailed (strict). No __pycache__ under next/plugins. Plugin size 6,664,765 bytes; this round's own work is inside the previously reported unit delta. Mark: df017d65e4285429429b40374e2d057ffead8ebc.",
+     "foreign_defects": [
+      {
+       "id": "WR-team-delivery-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag)",
+       "package": "release",
+       "blocking": false
+      },
+      {
+       "id": "WR-team-delivery-F2-2",
+       "file": "rewrite/spec/commands/story-deliver.md",
+       "package": "G4a",
+       "blocking": false
+      },
+      {
+       "id": "WR-team-delivery-F2-3",
+       "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+       "package": "W12",
+       "blocking": false
+      },
+      {
+       "id": "WR-team-delivery-F2-4",
+       "file": "tests/lint/test_lint_xref.py::TestMentionExamples (the `vsdd claim release` example)",
+       "package": "team-handoff",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All runs were on the worktree, whose tree equals the mark refs/widen/team-delivery/last (df017d65): every tracked and untracked file matches. Breaks and probes ran in a clone of that mark made as ORCHESTRATION.md section 3 gives it. Every pytest line went through the main checkout's test_slot.py queue, and every table through its run_breaks.py.\n\n(1) build.py --check: 'all generated copies are current', exit 0.\n\n(2) check.py static: exit 1, 29/30 checks pass. None of its three FAILs is this unit's:\n- schema_fixtures_exist_and_round_trip: valid_future-fields.json fails closure-record.schema.json with 'expected object, got string'. It fails the same way on the base 270dd6d6, and neither file differs from the base. It is already filed as WR-team-delivery-C1-5 for team-delivery-a, so I did not file it again.\n- ruff: 27 findings outside RUFF_KNOWN, none in a file of this unit. Plugin-wide count: 20 fixable at the base, 19 at the mark.\n- pytest: 2 failed, 918 passed, 7 skipped, 1 xfailed. The two are test_lint_check_cmd::TestRuffExamples::test_known_table_is_current and test_lint_xref::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, both base reds on the notes' red list (hub-state's; hub-deliver's tree).\n\n(3) The pytest line (team_delivery_survey, _wave, _release): 23 passed, 1 xfailed in 217 s, exit 0.\n\nA second line over the other files this round touched and the scripts' lint tests (test_release_work, test_claims_adoption_states, test_team_delivery_deliver, lint/test_{verify,wave,story}_workflow, test_gate_wave_cli): 74 passed, 8 failed, 1 xfailed. All 8 are on the red list:\n- test_release_work::test_kill_points and ::test_branch_proofs (red on 92701c35, below team-delivery-a).\n- Six of test_gate_wave_cli (origin-refusals' origin/unjudged).\ntest_verify_workflow and test_wave_workflow, red at the base by ORCH-250, pass.\n\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 359 pass, 0 fail, the 11 tw:: tests among them.\n\n(5) spec_lint: 1 problem, 'commands/story-deliver.md: 16 KB is over the 16 KB limit'. The file is unchanged from the base; it is filed as F2-2 for G4a.\n\nRuff:\n- --select F821,F822 over the unit's 19 Python files: All checks passed.\n- Default rule set over the same files: none at the mark, 11 at the base (all in files of earlier work).\n\nBreaks:\n- run_breaks team-delivery over the whole table: {breaks 44, held 40, not_held 4, control_failed 0}, exit 1. The four not held are part A's A1-believes-unmeasured, A3-adopts-any-merged-one, A4-adopt-dropsthings-extra and BR-pushed-before-merge (team-delivery-a's, C1-4). Every row of this unit is held, the six new ones among them (B2-skip-empty-holders, WJ/VJ-checked-filter, WJ/VJ-hand-more-dropped, DL-lists-in-local), as are RL-pushes-target, B7-head-own-budget, B7-no-timeout-guard, RTD-lists-per-story, WJ-gaps-empty and VJ-gaps-empty.\n- wf_verify_breaks.json, run because verify.js changed under it: 21/21 held, exit 0. Every row in gate_wave.py or verify.js of the other tables still anchors exactly once.\n\nMy own breaks and probes in the clone:\n- `_integration_branch` with a non-dict config reading 'main': the tie test fails.\n- `_remote_tag` reading split()[1]: test_remote_tag_reads_the_peeled_commit fails ('refs/tags/v9.0.0^{}' != commit).\n- A direct push to develop with its error swallowed: rl:protected still fails, on the hook log ('a shared branch was pushed directly: [refs/heads/develop]').\n- A real listing of `up`'s story branch in the local delivery: sv:quiet fails on the wrapper log.\n- sv:budget with `== 1`: passes.\n- The wv checkpoint test's final real `checkpoint wave`: answers 'partial', not the 'done' its comment says.\n- The member xfail test with --runxfail: fails at `assert code == 0` on a lock refusal.\n- wave.js summary with an empty holder: '... S-1.02 (held by ). ...'.\n\nOther measures:\n- No __pycache__ under next/plugins after the runs.\n- Plugin size 6,664,762 bytes against 6,638,448 at the base (+26,314; the cap is 10 MB).\n- No test was ended by the claude net.\n- I removed my temp root and two notes files I had written into the scratchpad, each by its exact path; nothing else was removed.\n- Files written: rewrite/findings/outcomes/widen-team-delivery-confirm-2.json and rewrite/findings/sources/extra-widen-team-delivery-confirm-2.json, both checked to parse as arrays.",
+     "checked": 13,
+     "confirmed": 9,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-team-delivery-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "problem": "The gate's half is fixed and held: GW's error reads '(held by a claim that does not read)', test_unreadable_claim_is_listed_and_never_moved passes, and B2-skip-empty-holders is held. The rule is not closed. wave.js's pendingStop, the summary a person reads, still prints `${id} (held by ${one.holder})` with no guard. Measured through runWave with metrics.elsewhere [{story:'S-1.02', holder:'', at:''}]: summary 'Stories not yet delivered: S-1.02 (held by ). Run /vsdd-factory:wave W-1 again.'",
+    "proposed_fix": "In wave.js pendingStop, print `${id} (held by a claim that does not read)` when one.holder is empty, in the gate's words, and run tools/build.py so the stamped copies follow. Add a tw::wave case with an empty holder that asserts the summary, and a break row that drops the guard; the row must be held.",
+    "packages": [
+     "team-delivery"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-20",
+    "severity": "minor",
+    "file": "next/tests/unit/test_team_delivery_wave.py",
+    "problem": "sv:hub (real `survey wave --repo api`, break RTD-repo-dropped held), sv:units and the done half of the checkpoint test are fixed. Still wrong: in the held half of test_checkpoint_wave_delivered_done_and_held_partial, after the claim is released and published, the comment says 'the run answers `done`' and the fixer's account says the real commands 'answer partial then done'. The test asserts only exit 0 there. Measured with an assertion of 'done' added after that last real `checkpoint wave`: it answers 'partial' (error '').",
+    "proposed_fix": "Assert the status the real command answers and correct the comment: 'partial', with its reason (the wave's gate has not passed). Or bring the world to the state that answers done and assert 'done' from the real command. Either way, the account must state what was measured.",
+    "packages": [
+     "team-delivery"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_team_delivery_survey.py",
+    "problem": "test_sv_budget_at_a_member_answers_unread_head still measures nothing. With --runxfail it fails at `assert code == 0`: 'the lock is held by a live run: workflow 'story', subject 'S-1.01', ... session 'hub-session''. hub_project.admitted_story begins the run under hub_project.SESSION, and the test surveys under story_ready.write_caller's session ('sess-1234-5678'). The setup's AssertionError satisfies xfail(strict=True, raises=AssertionError), so the test never reaches the head '' or member-fetch assertions and can never XPASS on hub-run's repair.",
+    "proposed_fix": "Survey under the session that holds the lock: VSDD_CALLER=hub_project.caller(hub), or hub_project.vsdd(hub, 'survey', ..., tmp=tmp). Keep the setup assertions out of the xfail: raise a dedicated exception class from the measured assertions only, and mark xfail(strict=True, raises=<that class>) naming WR-team-delivery-F1-1. Show with --runxfail that the failure is the head or fetch assertion.",
+    "packages": [
+     "team-delivery"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-C1-2",
+    "severity": "minor",
+    "file": "rewrite/spec/commands/release.md",
+    "problem": "The four links named are re-pointed, but the class is not closed. Three more links still cite [[table:team-delivery-checks]] for rows the split moved to team-delivery-more-checks.toml: (1) rewrite/spec/commands/release.md:108 '([[table:team-delivery-checks]], T-NEVER, T-NOTICE)'; (2) rewrite/spec/commands/gate-wave.md:106 '([[table:team-delivery-checks]], T-NOTICE, T-WAVE)'; (3) rewrite/spec/topics/team-claims.md:84 '(T-WAVE in [[table:team-delivery-checks]])'.",
+    "proposed_fix": "Cite [[table:team-delivery-more-checks]] for T-NEVER and T-WAVE beside [[table:team-delivery-checks]] for T-NOTICE in all three. gate-wave.md has only hand-commits' hunk line and team-claims.md has none: name both as hunks. Close the class with one grep over rewrite/spec for each moved row id (T-NEVER, T-WAVE, T-FRESH) next to its old table's link, which must return nothing.",
+    "packages": [
+     "team-delivery"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/team_delivery_breaks.json",
+    "problem": "New, caused by the fix of WR-4. DL-lists-in-local lists a nonexistent remote ('nosuch-remote', 'develop'), so it fails sv:quiet only because the listing raises and the delivery answers refused; the wrapper never logs it. Its why says the job worker runs outside the wrapper's environment; that is false. gates/jobs.py starts the worker with no env= and gitrun runs git from the inherited PATH. Measured: a listing of `up`'s story branch at the same anchor (errors ignored) fails sv:quiet on its wrapper-log assertion (['... ls-remote up refs/heads/story/S-9.01']). The test holds; the row measures the exception path.",
+    "proposed_fix": "Rewrite the row's new text as a real listing, remote.heads(root, 'up', [f'story/{story}']) with its error ignored, and correct its why (the wrapper log sees the worker's call). Optionally log every ls-remote in the wrapper. Rerun run_breaks: the row stays held.",
+    "packages": [
+     "team-delivery"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-C2-2",
+    "severity": "minor",
+    "file": "next/tests/unit/test_team_delivery_survey.py",
+    "problem": "New, caused by the fix of WR-6. sv:budget's spent half asserts `<= 1` develop fetch where exactly one (admission's TD-2) runs: measured with `== 1`, the test passes (110 s). The looser bound also passes a world in which admission's fetch is gone and the survey's own target fetch runs under the spent budget.",
+    "proposed_fix": "Assert `== 1` and name the call as admission's (state/admission.py, target_of -> target_head). B7-head-own-budget and RTD-lists-per-story stay held.",
+    "packages": [
+     "team-delivery"
+    ]
+   }
+  ]
+ }
+}
