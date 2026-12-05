@@ -6833,3 +6833,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - team-delivery's build report taken: closed and sealed b07d25c2; ORCH-650 (one own test red in the hosted shape) Written at 16:28.
 
 - fix-story-kind-words-r3 taken: closed, sealed 756be9c0; two seams numbered (ORCH-651, ORCH-652); the two units' joins run; fix-story-kind-words-4 prepared Written at 16:31.
+
+- widen-proof-green-r6 launched (ORCH-643, ORCH-653); fix-route-blocked-fix-story's report taken: closed and sealed 55488275; ORCH-654 numbered Written at 16:35.
