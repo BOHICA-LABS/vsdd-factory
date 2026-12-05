@@ -6851,3 +6851,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - After the compaction: proof-team-3's build and co-final-product-9 ended and went to forks; the live state given to the director in one table. Written at 17:13.
 
 - The second team rehearsal tree stands (U/rehearse-i, README-41); the whole team rehearsal plays as rehearse-i-team-1. Written at 17:18.
+
+- fix-tmp-permits stacked (tenth level, suite green 17:20); row 65 answered by the director on the owner's behalf: both permits yes with terms, the ceiling stays 0. Written at 17:21.
