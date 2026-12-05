@@ -6313,3 +6313,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21:32 on 2026-12-04: fix-plan-delta-base launched (ORCH-476); the whole suite on the commit that would land is green (11,109 passed), the hosted check on it still plays. Written at 21:32.
 
 - 21:39 on 2026-12-04: fix-flag-contracts taken by a fork: closed, ORCH-465 fixed as read, sealed; its join waits for the landing's push; -C2-2's wording ruled. Written at 21:39.
+
+- 21:40 on 2026-12-04: proof-brown's second round taken (sealed, not closed: one test red under Python 3.11); its third round launched; the judge reads the real ingest leg's record as FAIL, the true reading. Written at 21:40.

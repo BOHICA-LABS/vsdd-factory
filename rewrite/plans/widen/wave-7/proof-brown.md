@@ -86,14 +86,16 @@ def judge(run_dir) -> dict               # never raises
 def main(argv=None) -> int
 ```
 
-`judge` builds one object on every path, in `_report`: `{proof, run, commit, tier, ok, failed, checks}`;
-`checks` is `[Result._asdict()]`, `failed` the names of the counted checks not `ok`.
+`judge` builds one object on every path, in `_report`: `{proof, run, commit, tier, ok, failed, not_shown,
+checks}`; `checks` is `[Result._asdict()]`, `failed` the names of the counted checks not `ok`, `not_shown` the
+sentences of what the run does not show (no demo evidence, no holdout evaluation: ORCH-457; as built by the
+round widen-proof-brown-r2), printed by `main` as `not shown: <sentence>` lines beside the verdict.
 
 | Path | `ok`, exit of `main` | Keys |
 |---|---|---|
-| Every counted check passed | true, 0 | all seven |
-| A check failed, could not measure or raised (`PR.run_checks`: "not measurable") | false, 1 | all seven |
-| `run.json` or `proof.json` absent or no object (`RC.read`'s `OSError` or `ValueError`), `proof` no key of `RUNS` | false; `main` exits 2 with M1 and prints no report | `run` 0, `commit` `""`, `checks` the one result `record` |
+| Every counted check passed | true, 0 | all eight |
+| A check failed, could not measure or raised (`PR.run_checks`: "not measurable") | false, 1 | all eight |
+| `run.json` or `proof.json` absent or no object (`RC.read`'s `OSError` or `ValueError`), `proof` no key of `RUNS` | false; `main` exits 2 with M1 and prints no report | `run` 0, `commit` `""`, `not_shown` `[]`, `checks` the one result `record` |
 | Usage (R1) | 2 | none printed |
 
 `main` prints a line a check, then `PASS` or `FAIL`; with `--json` the object alone. **M1:**
