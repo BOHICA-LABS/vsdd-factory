@@ -728,3 +728,11 @@ hub-run  hunk next/tests/unit/test_hub_gates.py
 # SH.head_of(SH.hub_heads(...)). hub-state holds row_hub.py as its own (stacked), hub-gates holds hubgate.py as its own.
 hub-run  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py
 hub-run  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
+
+# The round widen-hub-gates-r3 (2026-12-05; taken from its journal by the orchestrating session): TWO HUNK LINES OWED, read by
+# `unit.sh scope hub-gates` after the round's second pass. The unit's build gave `gate wave` and `gate sweep` a `--repo`
+# option; the two pages that own the commands' syntax still denied it (widen-hub-gates-r3-C1-1, the first confirmer's minor):
+# the second pass made each page's Syntax line and its sentence follow the command. gate-wave.md is changed by
+# fix-wave-descoped-pending (at work) and hand-commits (built) on other lines; gate-sweep.md by nobody else.
+hub-gates  hunk rewrite/spec/commands/gate-wave.md
+hub-gates  hunk rewrite/spec/commands/gate-sweep.md
