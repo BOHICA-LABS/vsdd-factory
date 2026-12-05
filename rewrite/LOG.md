@@ -6507,3 +6507,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 04:30 fix-packet-sections-r4 ended after two passes; a fork takes it Written at 04:30.
 
 - 04:31 fix-origin-riders-r2 ended after two passes; a fork takes it Written at 04:31.
+
+- 04:35 the hosted shape read early on the eighteen-level top under Python 3.11: six lines green, the hooks leg red by ORCH-499's one test alone Written at 04:35.
+
+- 04:35 fix-harness-grant stacked, the nineteenth level (suite green without one failure, 12,365 passed) Written at 04:35.
