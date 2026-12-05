@@ -6777,3 +6777,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - team-handoff's fifth round launched on the unit as joined (ORCH-621, ORCH-622). Written at 14:03.
 
 - origin-proof stacked, the third level (12,953 passed, none failed); proof-team-3 built. Written at 14:03.
+
+- docs-user-3, the ninth and last link, cut and its build launched; every unit of the chain is cut or built. Written at 14:04.
