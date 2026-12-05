@@ -4294,3 +4294,32 @@ fix-hosted-11  own  rewrite/findings/outcomes/fix-hosted-11*.json
 fix-hosted-11  own  next/tests/unit/test_fix_hosted_11.py
 fix-hosted-11  own  next/tests/unit/fix_hosted_11_breaks.json
 fix-hosted-11  hunk next/tests/unit/test_hub_gates.py
+
+# The round co-final-product-11 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-11  own  rewrite/findings/outcomes/co-final-product-11*.json
+co-final-product-11  own  next/tests/unit/test_co_final_product_11_round.py
+co-final-product-11  own  next/tests/unit/co_final_product_11_breaks.json
+co-final-product-11  hunk next/tests/unit/test_fix_verify_close_subject.py
+co-final-product-11  hunk next/tests/unit/fix_verify_close_subject_breaks.json
+co-final-product-11  hunk next/tests/unit/test_e2e_smoke_runner.py
+co-final-product-11  hunk next/tests/unit/e2e_smoke_world.py
+co-final-product-11  hunk next/tests/e2e/smoke/projects.py
+co-final-product-11  hunk next/tests/e2e/probe.py
+co-final-product-11  hunk next/tests/unit/test_e2e_probe.py
+
+# The round co-final-spec-5 (2026-12-05; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-5  own  rewrite/findings/outcomes/co-final-spec-5*.json
+co-final-spec-5  hunk rewrite/spec/commands/gate-integration.md
+co-final-spec-5  hunk rewrite/spec/topics/platform-proven-7.md
+
+# The round fix-hub-scan-listing (2026-12-05; cut from the stack's top): ORCH-623, tests only: the whole-tree listing of
+# tests/unit/test_skills_control_commands.py::test_hub_scan_stops becomes a helper that leaves git's own
+# transient files out (the maintenance lock that turned a hosted-shape line red by chance) and keeps the
+# project's tree, HEAD and the refs; a test file and a table of breaks of its own. proof-team-3 holds
+# another hunk of the test file (two lines of VALUE_WORDS): measured three-way, no conflict.
+fix-hub-scan-listing  own  rewrite/findings/outcomes/fix-hub-scan-listing*.json
+fix-hub-scan-listing  own  next/tests/unit/test_fix_hub_scan_listing.py
+fix-hub-scan-listing  own  next/tests/unit/fix_hub_scan_listing_breaks.json
+fix-hub-scan-listing  hunk next/tests/unit/test_skills_control_commands.py
