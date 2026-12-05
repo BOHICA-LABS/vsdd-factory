@@ -3334,3 +3334,10 @@ fix-entry-empty-spec  hunk next/tests/unit/fix_first_manifest_breaks.json
 # project gains a run command: ORCH-427). For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-demo-story-paths-report.txt`, ONCE.
 fix-demo-story  hunk next/tests/unit/test_gate_demo.py
 fix-demo-story  hunk next/tests/cross/test_gate_plan__gate_wave.py
+
+# fix-demo-story, the sync round fix-demo-story-r2 (ORCH-475): one landed test outside the unit's lines, red on the unit's
+# joined tree by the unit's own change: tests/unit/test_delivery_checks.py::test_demo_failure_and_unregistered_gate_refuse
+# asserts the demo gate's old sentence for an empty report.md, a check ORCH-422 took away (the gate writes the report itself).
+# No unit holds the file and it has no path line (holders_of.py, 2026-12-04). For
+# `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-demo-story-join/r2-path-line.txt`, ONCE, before the round's generator is run for real.
+fix-demo-story  hunk next/tests/unit/test_delivery_checks.py

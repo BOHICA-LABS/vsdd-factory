@@ -6293,3 +6293,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:50 on 2026-12-04: the brownfield ingest rehearsal ended (stopped in the feature phase, needs a person: a blocked plan decision); a fork reads its evidence. Written at 20:50.
 
 - 20:54 on 2026-12-04: the fresh greenfield leg's tree read ahead dry by a fork: clean on the leg's list; the smoke runner's meeting has a resolver and the hooked tree tool is in place. Written at 20:54.
+
+- 20:56 on 2026-12-04: fix-demo-story-r2 launched (ORCH-475, one landed delivery test asserts the demo gate's old report sentence); the repaired generator of fix-git-write-rows is in place. Written at 20:56.
