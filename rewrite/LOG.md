@@ -6569,3 +6569,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:16 check/4 pushed (hosted run 47518687861; row 49); the hosted shape and the linked-temp parts run early on the twenty-three-level top Written at 06:16.
 
 - 06:19 fix-feature-dead-end ended after two passes; a fork takes it Written at 06:19.
+
+- 06:22 fix-hosted-8-r2 ended after two passes; a fork measures the attribution check before the seal Written at 06:22.
