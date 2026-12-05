@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-harness-grant-C1-1",
+    "origin": "fix-harness-grant, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_harness_grant.py",
+    "problem": "The fix caused this. test_the_method_and_the_pages_name_what_the_chore_may_create builds a path from rewrite/spec (`spec = helpers.NEXT.parent / \"rewrite\" / \"spec\"`, line 206) and reads rules/write-scopes.md, agents/devops.md and tables/lint-checks.toml through it. The launch notes forbid that: a design read goes through design_path. The landed proof tests/unit/test_release_tools_x3.py catches it. Run whole from the worktree on the mark c3bf46e0 it ends `2 failed, 8 passed, 1 skipped, 1 xfailed`: test_the_readers_pass_in_the_layout and test_the_readers_pass_as_after_x8 both fail with `FileNotFoundError: ... x3-tree0/rewrite/spec/rules/write-scopes.md` at tests/hooks/test_fix_harness_grant.py:207. The same file on the base 4570c93e ends `10 passed, 1 skipped, 1 xfailed`. So the whole-suite check of the commit that lands is red on it, and the unit cannot be done ('every check passes in its tree'). The account names tests/lint/test_lint_close_frame.py as its model. That file's read sits in a class attribute, which the walker of tests/unit/release_tools_layout.py does not see, and it fails in the layout too (fix-harness-grant-C1-3). It is not a sanctioned form. On the landing path: it reddens the check every landing passes.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_harness_grant.py::test_the_method_and_the_pages_name_what_the_chore_may_create, keep the method read (helpers.PLUGIN). Read tables/lint-checks.toml through `from tests.design import design_path` and `design_path(\"tables/lint-checks.toml\")`. Drop the two reads of rules/write-scopes.md and agents/devops.md: design_path's manifest tests/design/MANIFEST.toml has no `rules` or `agents` directory, and it is not on the round's lines. Then remove rows B8 and B9 of next/tests/hooks/fix_harness_grant_breaks.json (ruling (j) asks a row only for a page sentence a test reads); the page sentences stay as written. The other form is open only if the orchestrating session grants the line: add `rules` and `agents` to the `dirs` of tests/design/MANIFEST.toml and read both pages by design_path. Measured on a scratch clone of the mark with the first form: tests/unit/test_release_tools_x3.py, tests/lint/test_release_tools_design.py and tests/hooks/test_fix_harness_grant.py in one process gave `31 passed, 1 skipped, 1 xfailed`. Run tests/unit/test_release_tools_x3.py whole and give its last line. Break: put the rewrite/spec path back, and the two reader tests of x3 fail.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-harness-grant-C1-2",
+    "origin": "fix-harness-grant, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_harness_grant.py",
+    "problem": "No test guards the method limit of the new tests grant. In a scratch clone of the mark, `\"tests:create@toolchain\"]` was changed to `\"tests:create\"]` in next/plugins/vsdd-factory/py/vsdd/policy/walls.toml, which lets devops create a test file in every story it builds, the ci chore and a feature story included. Eleven test files were then run: tests/hooks/test_fix_harness_grant.py, test_walls_write_examples.py, test_walls_write_rule.py, test_walls_write_differential.py, test_walls_write_shell.py, tests/lint/test_roster_lint.py, tests/cross/test_session_rules__walls_write.py, test_walls_write__preview.py, test_walls_write__auto_allow.py, tests/hooks/test_agents_architect_walls.py and test_builder_sentence_permits.py. They gave `401 passed, 2 skipped`, none failed. Ruling (d), 'the same create in a chore story of method ci: blocked class_not_granted', is held only for the source create: m2 and test_the_create_stays_blocked_in_a_chore_of_another_method use src/other.rs, and test_the_create_stays_blocked_in_a_story_of_another_kind uses src/new.rs. L-KIND cannot see it, because an unqualified create meets a method-qualified need. The product answers right today: by hand through the real launcher on the mark, a new tests/test_smoke.py in the ci chore exits 2 with write-scopes/class_not_granted. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/hooks/test_fix_harness_grant.py, add a case through the real hook: devops creates tests/test_smoke.py in the chore story of method ci (blocked class_not_granted) and in a feature story (blocked class_not_granted). In next/tests/hooks/cases/write-scopes.toml, add the case m8 (project ci-story, `tool_input.file_path` = `{worktree}/tests/test_smoke.py`, expect block class_not_granted), with no landed case edited. In next/tests/hooks/fix_harness_grant_breaks.json, add a row that changes `\"tests:create@toolchain\"]` to `\"tests:create\"]` and names the new test; it must be held.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-harness-grant-C1-3",
+    "origin": "fix-harness-grant, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_close_frame.py",
+    "problem": "Not this unit's file, and this unit's change did not cause it. TestDesignHome.PAGE is `NEXT.parent / \"rewrite\" / \"spec\" / \"topics\" / \"skill-file.md\"`, a read by a path built from rewrite/spec. The walker of the x3 proof (tests/unit/release_tools_layout.py::readers) does not collect it, because the read is a class attribute: readers() over the worktree's next/ lists no id of test_lint_close_frame.py. Measured in the layout as after X8 that the x3 proof left: `pytest tests/lint/test_lint_close_frame.py::TestDesignHome` gives `2 failed, 1 passed`, with `FileNotFoundError: ... x3-tree0/rewrite/spec/topics/skill-file.md`. After the real cutover these tests fail, and the proof that should catch them does not.",
+    "proposed_resolution": "In tests/lint/test_lint_close_frame.py::TestDesignHome, make PAGE `design_path(\"topics/skill-file.md\")` (from tests.design). In tests/unit/release_tools_layout.py::readers, also collect a module whose class bodies hold the constant `rewrite`, with a planted class-attribute read in test_release_tools_x3.py that must be collected and fail as after X8.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

@@ -57,9 +57,9 @@ required headings. Every path under <plugin>/assets/ (design-system/, demo/, sca
 what = """
 For every story kind in artifacts.toml, the agent of its implement stage (and of its tests stage, where it has one)
 holds, in walls.toml, a write grant for every class the method's output needs: the implementer source and
-manifests; the test-writer tests; devops ci, repo-config, manifests, and for repo-setup new files in source and
-tests; the verifier harness and tests; the technical-writer docs. This is the check that would have caught the
-scaffold story being given to an agent that could write only .github/**."""
+manifests; the test-writer tests; devops ci, repo-config, manifests, and for repo-setup and toolchain new files
+in source and tests; the verifier harness and tests; the technical-writer docs. This is the check that would have
+caught the scaffold story being given to an agent that could write only .github/**."""
 
 [L-POLICY]
 what = """

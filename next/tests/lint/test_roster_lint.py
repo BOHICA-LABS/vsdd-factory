@@ -703,18 +703,26 @@ def roster_problems(roster: dict) -> list[str]:
 # L-KIND (table:lint-checks): for every story kind in artifacts.toml, the agent of its
 # implement stage (and of its tests stage, where it has one) holds, in walls.toml, a write
 # grant for every class the method's output needs: the implementer source and manifests; the
-# test-writer tests; devops ci, repo-config, manifests, and for repo-setup new files in source
-# and tests; the verifier harness and tests; the technical-writer docs. Each need is a
+# test-writer tests; devops ci, repo-config, manifests, and for repo-setup and toolchain new
+# files in source and tests; the verifier harness and tests; the technical-writer docs. Each need is a
 # (path class, method) pair: the method is empty for an unconditional need, and names the
 # method when the class is needed only for stories whose resolved stage method is that one
-# (repo-setup). A need is met by a write entry of the same class whose own @method qualifier,
-# if any, matches. A conditional qualifier (:create new files only, :before-red before the red
-# gate) does not meet an unconditional need; :frozen does, because freezing restricts which
-# tests file, not whether the agent may write the class.
+# (repo-setup, toolchain). A need is met by a write entry of the same class whose own @method
+# qualifier, if any, matches. A conditional qualifier (:create new files only, :before-red
+# before the red gate) does not meet an unconditional need; :frozen does, because freezing
+# restricts which tests file, not whether the agent may write the class.
 METHOD_WRITE_NEEDS: dict[str, set[tuple[str, str]]] = {
     "implementer": {("source", ""), ("manifests", "")},
     "technical-writer": {("docs", "")},
-    "devops": {("ci", ""), ("repo-config", ""), ("manifests", ""), ("source", "repo-setup"), ("tests", "repo-setup")},
+    "devops": {
+        ("ci", ""),
+        ("repo-config", ""),
+        ("manifests", ""),
+        ("source", "repo-setup"),
+        ("tests", "repo-setup"),
+        ("source", "toolchain"),
+        ("tests", "toolchain"),
+    },
     "verifier": {("harness", ""), ("tests", "")},
 }
 TESTS_WRITE_NEEDS = {"test-writer": {("tests", "")}}
@@ -1563,7 +1571,8 @@ write = ["tests:frozen", "manifests", "source:before-red"]
 write = ["source", "manifests"]
 
 ["vsdd-factory:devops"]
-write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup"]
+write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup",
+         "source:create@toolchain", "tests:create@toolchain"]
 """
 
     def test_consistent_kinds_and_walls_pass(self) -> None:
@@ -1578,6 +1587,20 @@ write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:cr
         walls = self.WALLS.replace(', "source:create@repo-setup", "tests:create@repo-setup"', "", 1)
         problems = self.write_policy(self.ARTIFACT, walls)
         self.assertTrue(any("chore" in p and "'source' in a repo-setup story" in p for p in problems), problems)
+
+    def test_toolchain_needs_the_qualified_grants(self) -> None:
+        # ORCH-480: the toolchain need reads the grants the same way; taking
+        # the two @toolchain entries out of devops's row names them.
+        walls = self.WALLS.replace(
+            '"tests:create@repo-setup",\n         "source:create@toolchain", "tests:create@toolchain"]',
+            '"tests:create@repo-setup"]',
+            1,
+        )
+        problems = self.write_policy(self.ARTIFACT, walls)
+        self.assertTrue(
+            any("chore" in p and "'source' in a toolchain story" in p and "'tests' in a toolchain story" in p for p in problems),
+            problems,
+        )
 
     def test_a_conditional_qualifier_does_not_meet_an_unconditional_need(self) -> None:
         # 'source:before-red' is write-before-red only, so it does not satisfy

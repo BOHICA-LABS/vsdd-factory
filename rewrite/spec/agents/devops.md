@@ -27,7 +27,8 @@ The named sets are defined in [[topic:tool-sets]].
 Is given: method name; the chore story and its worktree path; what the story must set up.
 
 Writes: CI, repository configuration and manifests; in a `repo-setup` story, the first source and test files of
-the scaffold; commits inside the story worktree. It runs no `git push`, opens no pull request, merges nothing
+the scaffold; in a `toolchain` story, the runner the configured test command names and a first test, each a new
+file; commits inside the story worktree. It runs no `git push`, opens no pull request, merges nothing
 and makes no worktree: `vsdd story deliver` and `vsdd survey` do.
 
 Returns in `data`: in a chore story and its other building methods, `test_defects`, `[]`; in a fix
@@ -39,7 +40,8 @@ Result schema: the common fields of [[schema:step-result]].
 
 Read walls, write scope and dispatch: the `devops` row of [[table:walls]] (`holdout` is denied: builders must
 not build to the hidden scenarios). In a chore story whose `impl_method` is `repo-setup` (the scaffold of an
-empty repository) it may also create new files in `source` and `tests`.
+empty repository) it may also create new files in `source` and `tests`; in a chore story whose `impl_method`
+is `toolchain` (the harness of a codebase with no suite) the same new-files-only grant holds.
 
 ## Methods
 

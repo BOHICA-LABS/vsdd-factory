@@ -1,0 +1,90 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"source:create@toolchain\", \"tests:create@toolchain\"]",
+    "new": "\"tests:create@toolchain\"]",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_devops_creates_the_runner_in_a_toolchain_chore"],
+    "why": "The source create leaves devops's row, so the harness chore's new runner file is refused class_not_granted and the hook-level case that plays it fails."
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"source:create@toolchain\", \"tests:create@toolchain\"]",
+    "new": "\"source:create@toolchain\"]",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_devops_creates_a_first_test_in_a_toolchain_chore"],
+    "why": "The tests create leaves devops's row, so the first test file of the harness chore is refused class_not_granted and the hook-level case that plays it fails."
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"source:create@toolchain\"",
+    "new": "\"source:create\"",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_the_create_stays_blocked_in_a_chore_of_another_method"],
+    "why": "Without the @toolchain qualifier the grant holds in every story of the kind, so the chore story of method ci is no longer refused and the case that pins the method boundary fails."
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"tests:create@toolchain\"]",
+    "new": "\"tests@toolchain\"]",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_devops_changes_an_existing_test_file_in_a_toolchain_chore"],
+    "why": "Without :create the grant covers existing files too, so a change of an existing test file in the toolchain chore is allowed and the create_only case fails."
+  },
+  {
+    "id": "B5",
+    "file": "next/tests/lint/test_roster_lint.py",
+    "old": "        (\"source\", \"toolchain\"),\n        (\"tests\", \"toolchain\"),\n    },",
+    "new": "    },",
+    "tests": ["tests/lint/test_roster_lint.py::TestKindGrantLint::test_toolchain_needs_the_qualified_grants"],
+    "why": "The toolchain need leaves the L-KIND table, so no missing grant is reported when the two entries leave the fixture row and the test that reads the problem fails."
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"source:create@toolchain\", \"tests:create@toolchain\"]",
+    "new": "]",
+    "tests": ["tests/lint/test_roster_lint.py::TestLiveTree::test_plugin_tree_is_clean"],
+    "why": "The two grants leave the shipped walls row, so L-KIND's lint over the real plugin names the unmet needs of the chore kind and the live-tree check fails."
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+    "old": " Where the configured test command names a runner that does not exist, create it; where the project has no test file, create a first test; each a new file.",
+    "new": "",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_the_method_and_the_pages_name_what_the_chore_may_create"],
+    "why": "Step 3 stops saying what the chore may create, so the sentence the method hangs the grant on is gone and the test that reads it fails."
+  },
+  {
+    "id": "B10",
+    "file": "rewrite/spec/tables/lint-checks.toml",
+    "old": "for repo-setup and toolchain new files\nin source and tests",
+    "new": "for repo-setup new files in source and tests",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_the_method_and_the_pages_name_what_the_chore_may_create"],
+    "why": "The L-KIND sentence stops saying the toolchain need, so the design table no longer states the grant and the test that reads it fails."
+  },
+  {
+    "id": "B11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"tests:create@toolchain\"]",
+    "new": "\"tests:create\"]",
+    "tests": ["tests/hooks/test_fix_harness_grant.py::test_the_tests_create_stays_blocked_in_a_chore_of_another_method"],
+    "why": "The @toolchain qualifier leaves the tests grant, so devops may create test files in every story it builds and the hook-level case that pins the method boundary for the tests class fails."
+  },
+  {
+    "id": "B12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"source:create@repo-setup\", \"tests:create@repo-setup\",",
+    "new": "\"source:create@repo-setup\",",
+    "tests": ["tests/hooks/test_walls_write_grants.py::test_shipped_suffixes_are_read"],
+    "why": "The repo-setup tests create leaves devops's row, so the row no longer holds the four suffixed grants the shipped-suffixes test reads it by and the test fails."
+  },
+  {
+    "id": "B13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"source:create@toolchain\", \"tests:create@toolchain\"]",
+    "new": "\"tests:create@toolchain\"]",
+    "tests": ["tests/hooks/test_walls_write_grants.py::test_shipped_suffixes_are_read"],
+    "why": "The toolchain source create leaves devops's row, so the row no longer holds the four suffixed grants the shipped-suffixes test reads it by and the test fails."
+  }
+]

@@ -33,14 +33,14 @@ def test_shipped_grants_parse():
 def test_shipped_suffixes_are_read():
     """The suffixed grants of the shipped table parse to their parts."""
     devops = _row("vsdd-factory:devops")
-    grants = {grant.cls: grant for grant in paths.write_grants(devops)}
-    source = grants["source"]
-    assert source.create and source.method == "repo-setup" and source.marker == ""
-    tests = grants["tests"]
-    assert tests.create and tests.method == "repo-setup"
+    parts = {}
+    for grant in paths.write_grants(devops):
+        parts.setdefault(grant.cls, []).append((grant.create, grant.marker, grant.method))
+    assert sorted(parts["source"]) == [(True, "", "repo-setup"), (True, "", "toolchain")]
+    assert sorted(parts["tests"]) == [(True, "", "repo-setup"), (True, "", "toolchain")]
     test_writer = _row("vsdd-factory:test-writer")
-    frozen = {grant.cls: grant for grant in paths.write_grants(test_writer)}
-    assert frozen["tests"].marker == "frozen" and not frozen["tests"].create
+    frozen = [g for g in paths.write_grants(test_writer) if g.cls == "tests"]
+    assert [(g.create, g.marker) for g in frozen] == [(False, "frozen")]
     main = _row("main")
     names = {grant.cls for grant in paths.write_grants(main)}
     assert "project" in names

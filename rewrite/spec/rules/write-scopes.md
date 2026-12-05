@@ -112,7 +112,10 @@ Complete list ([[table:walls]]): `:create` (new files only); `:frozen` on `tests
 stage is the one named (`source:create@repo-setup` on the implementer side, `tests:create@repo-setup`
 likewise — for `devops`, whose own stage is the implement stage, both match the story's
 `impl_method`). `source:create@repo-setup` is what lets `devops` create the first source and test files
-of an empty repository in the scaffold chore story, and nowhere else.
+of an empty repository in the scaffold chore story, and nowhere else. `source:create@toolchain` and
+`tests:create@toolchain` are the same shape for the harness chore: in a chore story whose resolved
+implement method is `toolchain` — the codebase with no suite whose test command names a runner —
+`devops` may create that runner and a first test, new files alone.
 
 ## Case table
 
@@ -127,6 +130,10 @@ depends on them. Every case's expected block carries the code of the rule's bloc
 - `devops` creates `tests/e2e/smoke.sh` in the chore story with method `repo-setup` (allowed:
   `tests:create@repo-setup` matches the story's resolved implement method, which is the caller's own
   stage, although a chore has no tests stage of its own).
+- `devops` creates `tools/junit_runner.py` and a first test in a chore story with method
+  `toolchain` (allowed: the harness chore of a codebase with no suite).
+- `devops` changes an existing source file in that chore story (blocked: the `@toolchain` grant
+  carries new files alone).
 - the spike runner writes any file into a story worktree (blocked: the story worktree is neither the
   worktree that holds its working directory nor one its ledger entry records — the `own-worktree`
   definition in [[table:path-classes]]).

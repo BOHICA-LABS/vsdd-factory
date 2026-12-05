@@ -10,7 +10,6 @@ session-rules' to build; the stand-in lives only here)."""
 
 from __future__ import annotations
 
-import json
 import re
 import tomllib
 from pathlib import Path
@@ -78,6 +77,15 @@ def ci_story(tmp_path):
     return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
 
 
+def toolchain_story(tmp_path):
+    """A chore story whose own ``impl_method`` key is ``toolchain``: the
+    devops ``@toolchain`` create grants hold (cases m4 and m5; ORCH-480,
+    the harness chore of a codebase with no suite)."""
+    p = _plain(tmp_path, kind="chore")
+    rule_projects.set_front(p.root, p.story, "impl_method", "toolchain")
+    return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
+
+
 def plain_before_red(tmp_path):
     p = rule_projects.story_project(tmp_path)
     return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
@@ -113,6 +121,7 @@ FIXTURES = {
     "plain-before-red": plain_before_red,
     "repo-setup-story": repo_setup_story,
     "ci-story": ci_story,
+    "toolchain-story": toolchain_story,
     "full": full_story,
     "linked-brief": linked_brief,
     "unmounted": unmounted,

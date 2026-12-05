@@ -13,7 +13,9 @@
 #               "@<method>" only in a story whose resolved method for the caller's own stage
 #               (its impl_method when it is the kind's implement agent, tests_method when it is
 #               the tests agent) is that one - so devops's tests:create@repo-setup matches the
-#               impl_method of the chore story, although a chore has no tests stage
+#               impl_method of the chore story, although a chore has no tests stage; in the
+#               same way devops's @toolchain grants fit a chore story whose method is
+#               toolchain, the harness chore of a codebase with no suite (ORCH-480)
 #   story_only  the caller may write project code only inside a story worktree
 #   dispatch    agent types the caller may start with the Agent tool; "*" means any; absent means none
 #   commands    the git and GitHub command families the caller may run (the command-families
@@ -152,8 +154,12 @@ vsdd = ["read", "story-gate"]                  # gate green ends a docs story
 
 ["vsdd-factory:devops"]
 read_deny = ["holdout", "runs", "cache"]
-write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup"]
-                                               # @repo-setup: only in a chore story whose method is repo-setup (the scaffold)
+write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup",
+         "source:create@toolchain", "tests:create@toolchain"]
+                                               # @repo-setup: only in a chore story whose method is repo-setup (the scaffold);
+                                               # @toolchain: only in a chore story whose method is toolchain, where devops may
+                                               # create new files of source and tests (the harness chore: the runner the test
+                                               # command names and a first test; a change of an existing file stays blocked)
 story_only = true
 dispatch = ["vsdd-factory:spike-runner"]
 commands = ["git-commit", "git-read"]

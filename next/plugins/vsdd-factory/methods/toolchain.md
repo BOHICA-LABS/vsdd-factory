@@ -9,7 +9,7 @@ The story path; the worktree path; the commands the story must make run and repo
 ## Steps
 1. Read the story and the commands it targets.
 2. Run each configured command and note which fails and why.
-3. Write the configuration in files of `paths.repo_config` and `paths.manifests`.
+3. Write the configuration in files of `paths.repo_config` and `paths.manifests`. Where the configured test command names a runner that does not exist, create it; where the project has no test file, create a first test; each a new file.
 4. Run the test command and read the report at the path `commands.test_report` names.
 5. Run the configured build, test, lint and format commands; they pass. Commit.
 A new dependency is named in `summary`.

@@ -495,6 +495,41 @@ set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.
 expect = { outcome = "allow" }
 
 [[scope_case]]
+name = "m4-devops-creates-the-runner-in-a-toolchain-story"
+project = "toolchain-story"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/junit_runner.py" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "m5-devops-creates-a-first-test-in-a-toolchain-story"
+project = "toolchain-story"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/tests/test_smoke.py" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "m6-devops-edits-an-existing-source-file-in-a-toolchain-story"
+project = "toolchain-story"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "prepare" = "{worktree}/src/lib.rs", "tool_input.file_path" = "{worktree}/src/lib.rs" }
+expect = { outcome = "block", code = "create_only" }
+
+[[scope_case]]
+name = "m7-devops-edits-an-existing-test-file-in-a-toolchain-story"
+project = "toolchain-story"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "prepare" = "{worktree}/tests/test_old.py", "tool_input.file_path" = "{worktree}/tests/test_old.py" }
+expect = { outcome = "block", code = "create_only" }
+
+[[scope_case]]
+name = "m8-devops-creates-a-test-file-in-a-chore-story-of-another-method"
+project = "ci-story"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/tests/test_smoke.py" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
 name = "notebook-and-multiedit-follow-the-same-walls"
 project = "plain"
 payload = "PreToolUse/walls-write-notebook.json"
