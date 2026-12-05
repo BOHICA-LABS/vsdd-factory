@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-hosted-8-C1-1",
+  "origin": "fix-hosted-8, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (_MESSAGE_VERBS, _message_blocks)",
+  "problem": "CAUSED BY THE ROUND'S FIX: AN AI CO-AUTHOR TRAILER WRITTEN BY `git rebase --trailer` NOW PASSES IN A FACTORY PROJECT. The round made a rebase with `--trailer` a plain call, which the ruling's pass case needs: VERB_OPTIONS['rebase'] gained `--trailer`. On the base the merge guard refused every such rebase as opaque_git, and that refusal was the only thing that held this command. The attribution check of bash-git reads the message and trailer texts of commit, merge, tag and notes only (_MESSAGE_VERBS), so a rebase's trailer, which git writes into every rebased commit's message, is read by no rule. Its spec page rewrite/spec/rules/bash-git.md blocks 'AI attribution ... in a commit message'. The gap is open where the installed git's rebase has --trailer: the hosted image's git 2.56.1 shows it, git 2.43.0 here does not. Measured through the whole registry as the main session from a story worktree (rule_projects.story_project). At the mark, `git rebase develop --trailer \"Co-authored-by: Claude <noreply@anthropic.com>\"` gives exit 0, and the attached form `--trailer=\"Co-authored-by: Claude <noreply@anthropic.com>\"` gives exit 0. With the base's gitcmd.py both give exit 10, merge-guard/opaque_git. `git commit --allow-empty -m x --trailer \"Co-authored-by: Claude <noreply@anthropic.com>\"` gives exit 10, bash-git/ai_attribution_coauthor, at both. The reader already pairs the value: gitcmd.read gives the rebase free_text (('--trailer', 'Co-authored-by: Claude <noreply@anthropic.com>'),).",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py, read a rebase's `--trailer` values in the attribution check (_message_blocks). Read the trailer alone for rebase: its `-m` is `--merge` and carries no message, and gitcmd's free_text pairs `git rebase -m develop` as ('-m', 'develop'). Then `git rebase develop --trailer \"Co-authored-by: Claude <noreply@anthropic.com>\"` and the attached `--trailer=` form block with bash-git/ai_attribution_coauthor, while `git rebase develop --trailer \"Reviewed-by: a\"` and `git rebase -m develop` pass. Add those four cases beside rules-bash's attribution cases, and a break row that takes rebase out of the verbs read, so the case fails. If the page's sentence needs it, it names `git rebase --trailer`. bash_git.py is rules-bash's file (wave-3 paths.txt) and is not on the lines of fix-hosted-8: the orchestrating session gives it a line, or it goes to a round of H2.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hosted-8-C1-2",
+  "origin": "fix-hosted-8, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/merge-guard.md (the sentence of separate-value options, lines 115 to 120)",
+  "problem": "The round added a send-pack group to the page's one sentence: `send-pack --push-option`, `--remote`. It names two of the four options of VALUE_OPTIONS['send-pack'] (--receive-pack, --exec, --push-option, --remote), so a reader takes the group for the row and misses `--receive-pack` and `--exec`. Before the round the sentence had no send-pack group.",
+  "proposed_resolution": "The group reads `send-pack --receive-pack`, `--exec`, `--push-option`, `--remote`. That adds about 30 bytes; the page stands at 15954 of 16384. rewrite/tools/spec_lint.py must still report 0 problems.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

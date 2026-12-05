@@ -111,7 +111,7 @@ VERB_OPTIONS = {
         "--autostash", "--no-autostash", "--empty", "--keep-empty",
         "--no-keep-empty", "--reapply-cherry-picks", "--no-reapply-cherry-picks",
         "--update-refs", "--no-update-refs", "--no-gpg-sign", "--edit-todo",
-        "--show-current-patch", "-n", "--no-stat", "--no-ff",
+        "--show-current-patch", "-n", "--no-stat", "--no-ff", "--trailer",
         # the control options of a rebase under way (the finding
         # WR-rules-order-C2-2): judged on the branch the rebase state names
         "--continue", "--abort", "--skip", "--quit",
@@ -199,7 +199,7 @@ VERB_OPTIONS = {
         "-t", "--track", "--no-track", "--orphan", "-2", "-3", "--detach",
         "--guess", "--no-guess", "-l", "--recurse-submodules",
         "--no-recurse-submodules", "--pathspec-from-file", "--pathspec-file-nul",
-        "--conflict", "-d",
+        "--conflict", "-d", "-U", "--unified", "--inter-hunk-context",
     }),
     "fetch": frozenset({
         "--all", "--append", "--atomic", "-f", "--force", "--multiple",
@@ -225,6 +225,7 @@ VERB_OPTIONS = {
         "--all", "--force", "-f", "--dry-run", "-n", "-q", "--quiet", "-v",
         "--verbose", "--receive-pack", "--exec", "--ipv4", "--ipv6",
         "--stateless-rpc", "--helper-status", "--thin", "--atomic",
+        "--push-option", "--remote",
     }),
     "filter-branch": frozenset({
         "--env-filter", "--tree-filter", "--index-filter", "--parent-filter",
@@ -238,14 +239,19 @@ VERB_OPTIONS = {
 #: verb that takes a separate value consumes the next word (M3, git 2.50.1):
 #: ``push -o ci.skip`` names a server option, ``checkout -b`` the branch it
 #: creates, ``rebase --onto`` the new base. An attached ``=value`` rides the
-#: option word. ``send-pack`` is read as ``push``.
+#: option word. ``send-pack`` is read as ``push``. The rows hold git 2.56.1's
+#: options too (ORCH-499): push ``--recurse-submodules``, send-pack
+#: ``--push-option`` and ``--remote``, checkout ``-U``/``--unified`` and
+#: ``--inter-hunk-context``, rebase ``--trailer``.
 VALUE_OPTIONS = {
-    "push": ("-o", "--push-option", "--repo", "--receive-pack", "--exec"),
-    "send-pack": ("--receive-pack", "--exec"),
-    "checkout": ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file"),
+    "push": ("-o", "--push-option", "--repo", "--receive-pack", "--exec",
+             "--recurse-submodules"),
+    "send-pack": ("--receive-pack", "--exec", "--push-option", "--remote"),
+    "checkout": ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file",
+                 "-U", "--unified", "--inter-hunk-context"),
     "switch": ("-c", "--create", "-C", "--force-create", "--orphan", "--conflict"),
     "rebase": ("--onto", "-C", "-x", "--exec", "-X", "--strategy-option",
-               "-s", "--strategy", "--whitespace", "--empty"),
+               "-s", "--strategy", "--whitespace", "--empty", "--trailer"),
 }
 
 #: The short letters of a governed verb that change, create, reset or delete

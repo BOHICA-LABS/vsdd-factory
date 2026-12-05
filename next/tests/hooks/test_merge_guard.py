@@ -624,6 +624,9 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
         "git rebase --onto main develop",
         "git rebase develop story/S-9.01",
         "git rebase --onto main develop story/S-9.01",
+        # --trailer's value is consumed and no more (ORCH-499): the rebase
+        # of the current branch stands
+        "git rebase develop --trailer \"Reviewed-by: a\"",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 0, (command, err)
@@ -648,6 +651,9 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
         # consumed like every option of the reader's table
         # (step4-rules-fix-3-C2-6): drop is no branch of the rebase
         "git rebase story/S-9.01 develop --empty drop",
+        # --trailer takes a separate value (ORCH-499, git 2.56.1 shows it):
+        # the trailer's text is no branch of the rebase
+        "git rebase story/S-9.01 develop --trailer \"Reviewed-by: a\"",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
@@ -689,6 +695,91 @@ def test_rebase_rewrites_the_branch_argument(tmp_path):
         code, err = whole_registry(p.root, command, agent_type="",
                                    cwd=p.worktree)
         assert code == 0, (command, err)
+
+
+def test_send_pack_and_checkout_value_options_of_the_hosted_git(tmp_path):
+    """The value options the hosted ubuntu legs' git 2.56.1 shows and the
+    tables lacked (ORCH-499, the round fix-hosted-8): push's
+    ``--recurse-submodules``, send-pack's ``--push-option`` and
+    ``--remote``, checkout's ``-U``/``--unified`` and
+    ``--inter-hunk-context``. Each option's value is consumed and is not
+    taken for a branch, a remote or a ref: on the base the option word is
+    unknown to the verb's table, the call is not plain and blocks as
+    ``opaque_git`` — red first here — where the plain call passes or is
+    refused for the right reason. The value also changes a verdict where
+    the option stood between it and a place of the call's own (the check
+    of the round, fix-hosted-8-2): from the main checkout ``git push
+    --recurse-submodules check origin`` spends ``check`` on the option and
+    leaves the refspec's place empty, which the rule's empty-refspec branch
+    refuses — an empty refspec pushes the branch checked out, the guarded
+    develop — while without the entry ``check`` fills the refspec's place
+    and the call passes; the same hold for send-pack's two, and a checkout
+    whose context size is spent threads no ``3`` for the later commit to
+    be judged on. The fixture test of tests/hooks/test_fix_hosted_8.py
+    holds every row besides."""
+    p = rule_projects.story_project(tmp_path)
+    # A send-pack from the story worktree: the option's value is consumed,
+    # and the refspec left over names the story branch, never a guarded one.
+    for command in (
+        "git send-pack --push-option ci=run origin story/S-9.01",
+        "git send-pack --remote origin story/S-9.01",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+    # From the main checkout, whose integration branch is checked out, the
+    # same calls are refused, and for the right reason: the refspec (or the
+    # bare operand) writes develop.
+    for command in (
+        "git send-pack --push-option x origin develop",
+        "git send-pack --remote origin develop",
+    ):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "push_to_guarded" in err, (command, err)
+    # A checkout of the story worktree in patch mode: the context sizes are
+    # consumed, and no word of the call is taken for a branch.
+    for command in (
+        "git checkout -p --unified 3",
+        "git checkout -p -U 3",
+        "git checkout -p --inter-hunk-context 3",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+    # A -B beside the new options still names the branch it resets: the
+    # option's value is no operand of the verb.
+    for command in (
+        "git checkout -B develop --unified 3",
+        "git checkout -B develop --inter-hunk-context 3",
+    ):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "moves_guarded_branch" in err, (command, err)
+    # And the value is consumed where a place of the call's own waits for
+    # it (the check of the round, fix-hosted-8-2): the emptied refspec of
+    # a push or a send-pack writes the branch checked out, so the main
+    # checkout's call is refused for the guarded develop where the story
+    # worktree's passes, and a checkout that spends its context size
+    # threads no branch, so the later commit is met on develop.
+    for command in (
+        "git push --recurse-submodules check origin",
+        "git send-pack --remote origin ../x.git",
+        "git send-pack --push-option ci=run ../x.git",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "push_to_guarded" in err, (command, err)
+    for command in (
+        "git checkout -p -U 3 && git commit -m x",
+        "git checkout -p --unified 3 && git commit -m x",
+        "git checkout -p --inter-hunk-context 3 && git commit -m x",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "commit_on_guarded" in err, (command, err)
 
 
 def test_rebase_value_options_track_the_installed_git(tmp_path):

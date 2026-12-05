@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-hosted-8-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open, as the fixer reported (outcome not-fixed; bash_git.py is rules-bash's file, package H2, on no fix-hosted-8 line of wave-3 paths.txt, so leaving it was right). Measured again at the mark 5b2e8e94 through the whole registry as the main session (agent_type empty) from the story worktree of rule_projects.story_project, in a scratch clone: `git rebase develop --trailer \"Co-authored-by: Claude <noreply@anthropic.com>\"` exit 0 and its attached `--trailer=` form exit 0; with the base's gitcmd.py (8d872b13) both exit 10 merge-guard/opaque_git. `git commit --allow-empty -m x --trailer \"Co-authored-by: Claude <noreply@anthropic.com>\"` exit 10 bash-git/ai_attribution_coauthor at both. Major, not on the path of ordinary use, so under the stop rule it goes to H2 as left-for-builder with the finding's resolution: bash_git.py::_message_blocks reads a rebase's `--trailer` values and the trailer alone (a rebase's `-m` is `--merge`); the four cases beside rules-bash's attribution cases; a break row that takes rebase out of the verbs read.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py"
+ }
+]

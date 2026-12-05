@@ -113,9 +113,11 @@ guarded like
 them in every project, by letter case too on macOS. In a hub every judged call is blocked
 (`hub_not_built`); under an invalid `factory.toml` one that the fallback names would pass is
 blocked (`config_invalid`). An option of a governed verb that takes a separate value (`push -o`,
-`--push-option`, `--repo`, `--receive-pack`, `--exec`; `checkout -b`, `-B`, `--orphan`,
-`--conflict`, `--pathspec-from-file`; `switch -c`, `--create`, `-C`, `--force-create`, `--orphan`,
-`--conflict`; `rebase --onto`, `-C`, `-x`, `--exec`, `-X`, `--strategy-option`, `-s`, `--strategy`, `--whitespace`, `--empty`)
+`--push-option`, `--repo`, `--receive-pack`, `--exec`, `--recurse-submodules`;
+`send-pack --receive-pack`, `--exec`, `--push-option`, `--remote`; `checkout -b`, `-B`, `--orphan`,
+`--conflict`, `--pathspec-from-file`, `-U`, `--unified`, `--inter-hunk-context`;
+`switch -c`, `--create`, `-C`, `--force-create`, `--orphan`,
+`--conflict`; `rebase --onto`, `-C`, `-x`, `--exec`, `-X`, `--strategy-option`, `-s`, `--strategy`, `--whitespace`, `--empty`, `--trailer`)
 consumes the next word. A segment in no
 factory project blocks when its text carries a reach into one: a `-C`, a `--git-dir` or
 `--work-tree`, a `GIT_DIR`/`GIT_WORK_TREE` spelling, a `cd`, or a far verb. So a builder's

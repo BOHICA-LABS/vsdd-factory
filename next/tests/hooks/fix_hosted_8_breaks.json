@@ -1,0 +1,160 @@
+[
+ {
+  "id": "ORCH-499-rebase-trailer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": ", \"--whitespace\", \"--empty\", \"--trailer\"),",
+  "new": ", \"--whitespace\", \"--empty\"),",
+  "tests": [
+   "tests/hooks/test_fix_hosted_8.py::test_the_saved_help_of_the_newest_git_holds_the_row[rebase]",
+   "tests/hooks/test_merge_guard.py::test_rebase_rewrites_the_branch_argument"
+  ],
+  "why": "without --trailer in the rebase row the trailer's text is read as the branch the rebase rewrites, and a rebase of the guarded develop passes; the fixture test is red with it besides"
+ },
+ {
+  "id": "ORCH-499-push-recurse-submodules",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "\"--exec\",\n             \"--recurse-submodules\"),",
+  "new": "\"--exec\"),",
+  "tests": [
+   "tests/hooks/test_fix_hosted_8.py::test_the_saved_help_of_the_newest_git_holds_the_row[push]",
+   "tests/hooks/test_merge_guard.py::test_send_pack_and_checkout_value_options_of_the_hosted_git"
+  ],
+  "why": "without --recurse-submodules in the push row the value check stands where the refspec is read, the empty-refspec branch of the merge guard never runs, and the main checkout's push passes where the case is refused"
+ },
+ {
+  "id": "ORCH-499-send-pack-push-option",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "(\"--receive-pack\", \"--exec\", \"--push-option\", \"--remote\")",
+  "new": "(\"--receive-pack\", \"--exec\", \"--remote\")",
+  "tests": [
+   "tests/hooks/test_fix_hosted_8.py::test_the_saved_help_of_the_newest_git_holds_the_row[send-pack]",
+   "tests/hooks/test_merge_guard.py::test_send_pack_and_checkout_value_options_of_the_hosted_git"
+  ],
+  "why": "without --push-option in the send-pack row the server option's text stands where the refspec is read, and the main checkout's send-pack passes where the case is refused"
+ },
+ {
+  "id": "ORCH-499-send-pack-remote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "(\"--receive-pack\", \"--exec\", \"--push-option\", \"--remote\")",
+  "new": "(\"--receive-pack\", \"--exec\", \"--push-option\")",
+  "tests": [
+   "tests/hooks/test_fix_hosted_8.py::test_the_saved_help_of_the_newest_git_holds_the_row[send-pack]",
+   "tests/hooks/test_merge_guard.py::test_send_pack_and_checkout_value_options_of_the_hosted_git"
+  ],
+  "why": "without --remote in the send-pack row the remote's name stands where the refspec is read, and the main checkout's send-pack passes where the case is refused"
+ },
+ {
+  "id": "ORCH-499-checkout-unified",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "\"-U\", \"--unified\", \"--inter-hunk-context\"),",
+  "new": "\"-U\", \"--inter-hunk-context\"),",
+  "tests": [
+   "tests/hooks/test_fix_hosted_8.py::test_the_saved_help_of_the_newest_git_holds_the_row[checkout]",
+   "tests/hooks/test_merge_guard.py::test_send_pack_and_checkout_value_options_of_the_hosted_git"
+  ],
+  "why": "without --unified in the checkout row the context line count stands where a branch operand is read, and the checkout case threads the 3 as the branch the later commit meets"
+ },
+ {
+  "id": "ORCH-499-checkout-U",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "\"-U\", \"--unified\", \"--inter-hunk-context\"),",
+  "new": "\"--unified\", \"--inter-hunk-context\"),",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_send_pack_and_checkout_value_options_of_the_hosted_git"
+  ],
+  "why": "without -U in the checkout row the context line count stands where a branch operand is read, and the checkout case threads the 3 as the branch the later commit meets; the fixture's parser reads the short form's value as --unified's, its help line being `-U, --unified <n>`, so the case is the row's only holder"
+ },
+ {
+  "id": "ORCH-499-checkout-inter-hunk-context",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+  "old": "\"--unified\", \"--inter-hunk-context\"),",
+  "new": "\"--unified\"),",
+  "tests": [
+   "tests/hooks/test_fix_hosted_8.py::test_the_saved_help_of_the_newest_git_holds_the_row[checkout]",
+   "tests/hooks/test_merge_guard.py::test_send_pack_and_checkout_value_options_of_the_hosted_git"
+  ],
+  "why": "without --inter-hunk-context in the checkout row the hunk context stands where a branch operand is read, and the checkout case threads the 3 as the branch the later commit meets"
+ },
+ {
+  "id": "fix-hosted-8-C1-1-rebase-trailer-reading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    rebase_trailer = call.verb == \"rebase\"",
+  "new": "    rebase_trailer = False",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebases_trailer_is_judged_by_the_attribution_check[separate]"
+  ],
+  "why": "with the rebase's trailer read no more the attribution check answers nothing for a rebase, and the co-author rebase passes where the refusing case holds exit 10 with ai_attribution_coauthor"
+ },
+ {
+  "id": "fix-hosted-8-C1-1-rebase-message-flag",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    pairs = call.values if rebase_trailer else call.free_text\n    for option, value in pairs:\n        if rebase_trailer and option not in _TRAILER_OPTIONS:\n            continue",
+  "new": "    pairs = call.free_text\n    for option, value in pairs:\n        if option not in _TRAILER_OPTIONS and option not in _MESSAGE_OPTIONS:\n            continue",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_names_no_ai_passes[flag-never-read]"
+  ],
+  "why": "with a rebase's -m read as a message — the pairs reverted to the free-text table and the filter opened to _MESSAGE_OPTIONS, since the value table alone offers no -m pair for a rebase — the co-author text after -m is refused; the passing case flag-never-read (git rebase -m \"Co-authored-by: ...\" must pass, the word after -m being no message for git) is the test that notices"
+ },
+ {
+  "id": "fix-hosted-8-C1-1-rebase-trailer-pairing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    pairs = call.values if rebase_trailer else call.free_text",
+  "new": "    pairs = call.free_text",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebases_trailer_is_judged_by_the_attribution_check[merge-flag-separate]"
+  ],
+  "why": "with the rebase's pairs read from the free-text table again, a --trailer written right after the rebase's -m is eaten as -m's value (the free-text table knows the four verbs' -m, whose value rides the next word) and is read by no rule; the refusing case merge-flag-separate (git rebase -m --trailer \"Co-authored-by: ...\" develop must be refused with ai_attribution_coauthor) is the test that notices"
+ },
+ {
+  "id": "ORCH-540-rebase-trailer-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    found.extend(_rebase_trailer_blocks(call))\n",
+  "new": "",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[reviewed]"
+  ],
+  "why": "with the clause out a rebase that carries --trailer is judged by the attribution check's patterns alone, and the clean trailer's case (Reviewed-by, refused rebase_trailer) passes where it must be refused"
+ },
+ {
+  "id": "ORCH-540-rest-words-back-to-the-pairs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in call.rest):",
+  "new": "    if not any(option in _TRAILER_OPTIONS for option, _value in call.values):",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[interior-newline]",
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[interior-semicolon]"
+  ],
+  "why": "with the clause reading the pairs again, an interior's reader splits a value that begins with a newline or an operator at it, so the option stands last in its segment with no value and no pair: the interior cases pass (exit 0) where they must be refused"
+ },
+ {
+  "id": "ORCH-540-free-text-reading-unheld",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in call.rest):",
+  "new": "    if not any(option in _TRAILER_OPTIONS for option, _value in call.free_text):",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[merge-flag-between]"
+  ],
+  "why": "with the clause reading the free-text table, the four verbs' -m eats the word after it and the free-text pairs name no --trailer: the -m case (the trailer between -m and the upstream) passes where it must be refused, which no earlier test noticed"
+ },
+ {
+  "id": "ORCH-574-cut-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in call.rest):\n        return []",
+  "new": "    rest = list(call.rest)\n    end = rest.index(\"--\") if \"--\" in rest else len(rest)\n    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in rest[:end]):",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[exec-double-dash]",
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[strategy-double-dash]"
+  ],
+  "why": "with the cut at the first -- back, a -- that is a separate-value option's value ends the asked words at its place: git reads -- as --exec's or -X's value and the later --trailer in option position and writes the trailer, so both cases pass (exit 0) where they must be refused"
+ },
+ {
+  "id": "ORCH-574-why-passes-the-verb-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if call.verb != \"rebase\":\n        return []",
+  "new": "    if call.verb != \"rebase\" or call.why:\n        return []",
+  "tests": [
+    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[gpg-sign]"
+  ],
+  "why": "with the verb test letting a call the reader finds not plain by (-S is no option of the rebase row, so why reads options), the clause keeps silent on that call and the gpg-sign case passes where it must be refused: the guard asks the option word of every rebase the reader read, plain or not"
+ }
+]

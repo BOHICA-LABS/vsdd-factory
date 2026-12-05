@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-hosted-8-C2-1",
+  "origin": "fix-hosted-8, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/fix-hosted-8.json (the ORCH-499 entry, its 'Spec:' sentence)",
+  "problem": "A stale record left by the second pass. The fixer of pass 2 rewrote the ORCH-499 entry of fix-hosted-8.json in place, correcting its 'verdict-neutral' sentence and its count of break rows. The same pass widened the page's send-pack group (fix-hosted-8-C1-2). The entry's 'Spec:' sentence was left as it was: it still says the page has 'a send-pack group `--push-option`, `--remote`' and stands at '15954 bytes of the 16384 allowed (was 15835)'. The page now reads `send-pack --receive-pack`, `--exec`, `--push-option`, `--remote` and has 15982 bytes (wc -c). A reader of the ORCH-499 outcome, which is marked fixed, takes the old group and size for the tree's.",
+  "proposed_resolution": "In rewrite/findings/outcomes/fix-hosted-8.json, in the ORCH-499 entry's 'Spec:' sentence, the send-pack group reads `send-pack --receive-pack`, `--exec`, `--push-option`, `--remote` and the size reads 15982 bytes of the 16384 allowed (was 15835), with a note that the check of the round widened the group (fix-hosted-8-C1-2). The file must still parse as a JSON array. No code or test changes.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

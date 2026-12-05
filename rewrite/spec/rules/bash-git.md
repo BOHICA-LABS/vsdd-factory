@@ -31,7 +31,10 @@ Blocked:
   integration or release branch [[rule:merge-guard]]'s).
 - `--no-verify`, `-n` on commit (an `n` before the first of `mFCctSu` in a bundle), `--no-gpg-sign`,
   and `-c core.hooksPath=`.
-- AI attribution (the eleven old patterns) in a commit message or in pull request text. The
+- AI attribution (the eleven old patterns) in a commit message or in pull request text — a rebase's
+  `--trailer` value is read as a commit message's is, the trailer alone, and a rebase that carries
+  `--trailer` at all is refused, at every strength of `attribution`, for git writes a rebase's
+  trailer in forms the check cannot all read. The
   patterns are matched over the text with markdown links flattened and runs of white space
   collapsed, so the platform's own footer line, `Generated with [Claude Code](...)`, is held; the
   value-carrying letters of a bundle (`-am`, `-qm`, `-aF`) are read as `-m` and `-F` are.

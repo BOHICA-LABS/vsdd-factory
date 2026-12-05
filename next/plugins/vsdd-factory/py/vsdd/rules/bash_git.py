@@ -223,6 +223,7 @@ def _git_blocks(ctx, seg, call, attribution: str):
             "git_no_gpg_sign",
             "--no-gpg-sign skips the signature the project checks history with.",
         ))
+    found.extend(_rebase_trailer_blocks(call))
     found.extend(_message_blocks(ctx, seg, call, attribution))
     found.extend(_git_spike_blocks(ctx, seg, call))
     return found
@@ -268,20 +269,72 @@ def _no_verify(call) -> bool:
     return False
 
 
+# --- a rebase that carries a trailer -----------------------------------------------
+
+
+_REBASE_TRAILER_REASON = (
+    "a rebase's --trailer is written by git in forms this check cannot all "
+    "read (a variable, '=' for ':', a trailer key given by configuration)."
+)
+_REBASE_TRAILER_FIX = (
+    "Run the rebase without --trailer; add the trailer with a commit "
+    "(git commit --trailer ...), where the check reads it."
+)
+
+
+def _rebase_trailer_blocks(call):
+    """``rebase_trailer`` for a rebase that carries ``--trailer``, read from
+    the option word and not from the pairs — separate, attached with ``=``,
+    any position, twice, or with no value after it — whatever the configured
+    ``attribution`` strength says, where the base refused every rebase with a
+    trailer (the finding ORCH-540): git writes the trailer in forms the pairs
+    do not hold, and in a substitution's interior the quoted value is split
+    at its blanks, so no spelling of the option is read there. The word, not
+    the pair: in an interior the reader splits a quoted value at a newline
+    and at ``; & | #`` inside it, so a value that begins with one of them
+    ends its segment and leaves ``--trailer`` standing last with no value,
+    where the pairs read nothing. Every word of ``rest`` is asked, the first
+    ``--`` cutting nothing (the finding ORCH-574): a ``--`` written as the
+    value of a separate-value option (``--exec``, ``-x``, ``-X``, ``--onto``)
+    would hide a later ``--trailer`` from the cut, and git itself reads the
+    option's value and then the trailer in option position — while a
+    ``--trailer`` after a real ``--`` is no call git accepts, so the wider
+    question loses nothing: only a pass becomes a refusal. The word
+    stands in every segment the walk gives — a subshell's or a substitution's
+    interior too — so the interiors are refused with it. The second round's
+    reading of a rebase's trailer by the patterns stays beside it
+    (_message_blocks)."""
+    if call.verb != "rebase":
+        return []
+    if not any(word.split("=", 1)[0] in _TRAILER_OPTIONS for word in call.rest):
+        return []
+    return [Block("rebase_trailer", _REBASE_TRAILER_REASON, _REBASE_TRAILER_FIX)]
+
+
 # --- the attribution texts ----------------------------------------------------------
 
 
 def _message_blocks(ctx, seg, call, attribution: str):
     """The attribution check over the texts a commit, merge, tag or note
-    carries (3.2), and ``message_unread`` — the advice at every strength —
-    when a text cannot be read (9.2)."""
+    carries (3.2), and over the ``--trailer`` values of a rebase — the
+    trailer alone: a rebase's ``-m`` is ``--merge`` and is never read as a
+    message, and no file option of a rebase carries one (the finding
+    fix-hosted-8-C1-1) — and ``message_unread``, the advice at every
+    strength, when a text cannot be read (9.2). A rebase's pairs are read
+    from the verb's own value table, where ``--trailer`` is and ``-m`` is
+    not: the free-text table, built for the four verbs' grammars, gives
+    ``-m`` the next word and loses a ``--trailer`` that follows it."""
     if attribution == "off":
         return []
-    if call.verb not in _MESSAGE_VERBS:
+    rebase_trailer = call.verb == "rebase"
+    if not rebase_trailer and call.verb not in _MESSAGE_VERBS:
         return []
     texts: list[str] = []
     unread: list[str] = []
-    for option, value in call.free_text:
+    pairs = call.values if rebase_trailer else call.free_text
+    for option, value in pairs:
+        if rebase_trailer and option not in _TRAILER_OPTIONS:
+            continue
         if option in _MESSAGE_OPTIONS or option in _TRAILER_OPTIONS:
             if not value and seg.inner is not None:
                 # the value rode a read substitution — the here-document
