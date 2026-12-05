@@ -3816,3 +3816,17 @@ fix-story-kind-words  own  next/tests/lint/test_fix_story_kind_words.py
 fix-story-kind-words  own  next/tests/lint/fix_story_kind_words_breaks.json
 fix-story-kind-words  hunk next/plugins/vsdd-factory/methods/story.md
 fix-story-kind-words  hunk next/plugins/vsdd-factory/methods/review-stories.md
+
+# The round fix-create-own-file (2026-12-05; cut from the stack's top): one entry on a rule of the write walls.
+# ORCH-534: a `:create` grant gave its holder one write a file (the rule asked whether the path exists on
+# disk): devops could not correct the test runner it had just created and the harness chore of a bare
+# codebase ended at a decision no choice cures. One clause, by the orchestrating session's ruling: a create
+# grant refuses a path the story's base holds and lets the story's own new file be written again by the row
+# that may create it; fail closed; the state classes untouched. The rule, its page, two case rows; a test
+# file and a table of the round's own. state/story_unit.py (hand-commits) is read, not on these lines.
+fix-create-own-file  own  rewrite/findings/outcomes/fix-create-own-file*.json
+fix-create-own-file  own  next/tests/hooks/test_fix_create_own_file.py
+fix-create-own-file  own  next/tests/hooks/fix_create_own_file_breaks.json
+fix-create-own-file  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+fix-create-own-file  hunk rewrite/spec/rules/write-scopes.md
+fix-create-own-file  hunk next/tests/hooks/cases/write-scopes.toml
