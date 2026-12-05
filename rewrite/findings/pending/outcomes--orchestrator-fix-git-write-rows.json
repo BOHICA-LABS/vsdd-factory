@@ -49,26 +49,26 @@
  },
  {
   "id": "fix-git-write-rows-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). The code holds (an operand of rm, mv or restore that starts with `:` or carries `*`, `?` or `[` gets no permit; a folder for rm); what stood open after the second confirmation: no row breaks each branch of the guard (git-rm-question, git-restore-bracket, git-restore-exclude and two break rows).",
+  "outcome": "fixed",
+  "what_was_done": "The code holds (an operand of rm, mv or restore that starts with `:` or carries `*`, `?` or `[` gets no permit; a folder for rm); what stood open after the second confirmation: no row breaks each branch of the guard (git-rm-question, git-restore-bracket, git-restore-exclude and two break rows). FIXED AND CONFIRMED IN THE LIGHT SECOND ROUND fix-git-write-rows-r2 (its result: rewrite/findings/results/fix-git-write-rows-r2.json; its outcome files are the account).",
   "where": "next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/fix_git_write_rows_breaks.json"
  },
  {
   "id": "fix-git-write-rows-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). CAUSED BY THE FIX: `git restore` of a folder or of the worktree's root (`restore src`, `restore src/..`, `restore '<wt>'`, `restore -W src/..`) and `git mv` of a folder answer allow; measured again by the report-taker on the mark 0929f8c3 through the case table's own row runner. The ruling: rm, mv and restore read files only.",
+  "outcome": "fixed",
+  "what_was_done": "CAUSED BY THE FIX: `git restore` of a folder or of the worktree's root (`restore src`, `restore src/..`, `restore '<wt>'`, `restore -W src/..`) and `git mv` of a folder answer allow; measured again by the report-taker on the mark 0929f8c3 through the case table's own row runner. The ruling: rm, mv and restore read files only. FIXED AND CONFIRMED IN THE LIGHT SECOND ROUND fix-git-write-rows-r2 (its result: rewrite/findings/results/fix-git-write-rows-r2.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "fix-git-write-rows-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). The page's two places differ: the git form says every operand is a literal path for every verb, the code checks it for rm, mv and restore; the core bullet says only inside the worktree.",
+  "outcome": "fixed",
+  "what_was_done": "The page's two places differ: the git form says every operand is a literal path for every verb, the code checks it for rm, mv and restore; the core bullet says only inside the worktree. FIXED AND CONFIRMED IN THE LIGHT SECOND ROUND fix-git-write-rows-r2 (its result: rewrite/findings/results/fix-git-write-rows-r2.json; its outcome files are the account).",
   "where": "rewrite/spec/rules/auto-allow.md"
  },
  {
   "id": "fix-git-write-rows-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S OWN LIGHT SECOND ROUND fix-git-write-rows-r2 by the orchestrating session's ruling of 2026-12-05 (a permit rule does not land wider than its ruling: every operand of rm, mv and restore is a literal path of a file inside the worktree or the call gets no permit; no row that answers allow for an ordinary form may answer none afterwards). CAUSED BY THE FIX: _literal_path raises IndexError on an empty operand, which the tokenizer yields; the answer none came from the swallowed error, not from a rule.",
+  "outcome": "fixed",
+  "what_was_done": "CAUSED BY THE FIX: _literal_path raises IndexError on an empty operand, which the tokenizer yields; the answer none came from the swallowed error, not from a rule. FIXED AND CONFIRMED IN THE LIGHT SECOND ROUND fix-git-write-rows-r2 (its result: rewrite/findings/results/fix-git-write-rows-r2.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
@@ -76,5 +76,35 @@
   "outcome": "left-for-builder",
   "what_was_done": "NOT THIS UNIT'S FILE AND NOT CAUSED BY IT; IT REACHED NO FIXER (it stood in the second confirmer's sources file alone): bash-destructive reads an operand after `--` as an option: `git -C '<wt>' rm -- -r` is blocked as worktree_delete where it removes the one file named `-r`. Minor, off the path of ordinary use. PLACED with the bash rule's reader (the bounded repair ruled on 2026-12-05, which waits for co-final-spec-3): the rider U/.orch/leftovers/rider-fix-git-write-rows-c2-4-rm-dashdash.txt.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "fix-git-write-rows-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The literal-path check reads git's four glob characters, the backslash among them (`restore 'src/l\\ib.rs'` gets no permit); a case row with a fixture file of that name, a break row; fixed in the second pass and confirmed by the second confirmation; measured again by the report-taker through the real launcher: none.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-git-write-rows-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MAJOR, ON THE PATH OF ORDINARY USE, CAUSED BY THE SECOND PASS: the index reading of a `restore` operand that is absent from the disk asks the index alone, so a file that HEAD holds and the index no longer holds gets no permit: after `git rm -q <file>` the forms `restore --staged <file>`, `restore -S -W <file>`, `restore <file>`, and the old name after `git mv`, answer none where the unit as sealed after its first round answered allow (the report-taker's own measure on three trees: U/.check/fix-git-write-rows-r2-report-measure.txt). The reading the confirmer measured: the index overlaid with HEAD's tree (`ls-files --with-tree=HEAD`).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MAJOR BY ITS LABEL, TESTS ONLY, off the path of ordinary use, caused by the second pass: the guards of the index reading that no test fails for (the equality with the one entry; the fault handler; a unit test of the backslash that guards nothing; an unreachable branch).",
+  "where": "next/tests/hooks/test_fix_git_write_rows.py"
+ },
+ {
+  "id": "fix-git-write-rows-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MINOR, THE CLASS NOT CLOSED (its own forms, a folder deleted from the disk and alive in the index, answer none since the second pass): STILL ALLOWED AND NOT NAMED BY THE RULING, measured by the report-taker: a folder HEAD holds where the index holds a file of that name and the disk nothing (`restore -S -W`, `restore --staged`: git writes the folder back whole); an untracked file on the disk where the index holds a folder (`restore`, `-S -W`, `--staged`: git resets the staged files under it); `rm --cached` and `rm -q -f` of a folder that lives only in the index (git refuses both: nothing runs).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "ORCH-550",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S THIRD ROUND fix-git-write-rows-r3 (U/.orch/fix_git_write_rows_r3.py), by the stop rule (a regression on the path of ordinary use that the second pass caused) and by the orchestrating session's ruling that a permit does not land wider than its ruling (files only). MAJOR, off the path of ordinary use, THE REPORT-TAKER'S OWN FINDING: the index reading starts a git process of its own (subprocess.run, 10 s, once an operand), outside the hooks' budget (rewrite/spec/topics/hook-runner.md: a rule may start at most one git subprocess, with a 1.5 s timeout; hooks/gitfs.py::git is the one helper and counts it).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (read)"
  }
 ]

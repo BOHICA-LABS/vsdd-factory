@@ -6603,3 +6603,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-shell-interior-quoting launched (ORCH-541); three forks started: fix-smoke-identity's report, the scout's third play's end, the cut of fix-red-by-removal (ORCH-538) Written at 07:12.
 
 - widen-hub-gates-r2 taken: closed; ORCH-549 numbered (a landed test errors at teardown on the joined tree); hub-gates joined as 0dbc7231 and its third round, tests only, launched Written at 07:14.
+
+- fix-git-write-rows-r2 taken (not closed; ORCH-550 numbered) and its third round launched; co-final-product-6 cut and launched; co-final-product-5 ended, a fork takes it; three early checks started Written at 07:21.

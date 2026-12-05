@@ -3893,3 +3893,21 @@ fix-shell-interior-quoting  own  next/tests/hooks/test_fix_shell_interior_quotin
 fix-shell-interior-quoting  own  next/tests/hooks/fix_shell_interior_quoting_breaks.json
 fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
 fix-shell-interior-quoting  hunk next/tests/hooks/test_rules_order_inner.py
+
+# The round co-final-product-6 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-6  own  rewrite/findings/outcomes/co-final-product-6*.json
+co-final-product-6  own  next/tests/unit/test_co_final_product_6_round.py
+co-final-product-6  own  next/tests/unit/co_final_product_6_breaks.json
+co-final-product-6  hunk next/tests/unit/survey_plan_project.py
+co-final-product-6  hunk next/tests/unit/test_fix_origin_riders.py
+co-final-product-6  hunk next/tests/cross/test_team_sync__origin_refusals.py
+co-final-product-6  hunk next/tests/lint/test_origin_refusals_lock.py
+co-final-product-6  hunk next/tests/unit/test_origin_refusals_run.py
+co-final-product-6  hunk next/tests/lint/test_staging_paths.py
+co-final-product-6  hunk next/tests/lint/staging_paths_breaks.json
+co-final-product-6  hunk next/tests/unit/test_origin_report_cli.py
+co-final-product-6  hunk next/tests/unit/fix_origin_riders_breaks.json
+co-final-product-6  hunk next/tests/lint/test_fix_skill_approval_words.py
+co-final-product-6  hunk next/plugins/vsdd-factory/py/launch.sh
+co-final-product-6  hunk next/tests/unit/test_gate_wave_job.py
