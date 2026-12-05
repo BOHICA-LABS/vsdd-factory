@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-630",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round fix-hosted-11 in one pass and confirmed 1 of 1 (tests only; taken from the journal by the orchestrating session): in the one function test_flag_choice_member_threading the runbook is named CLAUDE.md, the other name of the member view's default docs class, which meets no file the hub fixture seeds by case; no assertion changed. A new test file holds the class: a stand-in that makes a write whose name has a case-fold-equal sibling land in the sibling (the hosted macOS leg's AssertionError: [] reproduced on the base, green after), and a reading of the function's string constants against the seeded names; three break rows held. Green under Python 3.11 and 3.15 (20 passed each); the round's line 1,479 passed. NOT MEASURED HERE: macOS itself: the joined top is read on a check branch before the landing. THE WHOLE SUITE OF THE JOINED TREE b827dc8a39775b8dbb834435e6497d64908c7d76 (fix-hosted-11-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12963, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/test_hub_gates.py::test_flag_choice_member_threading; next/tests/unit/test_fix_hosted_11.py; next/tests/unit/fix_hosted_11_breaks.json"
+ }
+]
