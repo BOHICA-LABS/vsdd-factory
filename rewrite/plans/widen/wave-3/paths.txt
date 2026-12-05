@@ -3707,3 +3707,10 @@ co-final-product-5  own  next/tests/unit/test_co_final_product_5_round.py
 co-final-product-5  own  next/tests/unit/co_final_product_5_breaks.json
 co-final-product-5  hunk next/tests/unit/test_preview_server.py
 co-final-product-5  hunk next/tests/unit/release_tools_breaks.json
+
+# The round fix-hosted-8-r2 (2026-12-05; a light second round on the unit as sealed on its own base; on the push's path): two entries.
+# fix-hosted-8-C1-1: the attribution check of the rule bash-git reads a rebase's --trailer values (the first round made
+# --trailer a plain option of a rebase, and an AI co-author trailer written that way passed every rule); at most one
+# clause of the rule's page. rules-bash alone has changed the two files and is stacked; no round at work holds either.
+fix-hosted-8  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
+fix-hosted-8  hunk rewrite/spec/rules/bash-git.md

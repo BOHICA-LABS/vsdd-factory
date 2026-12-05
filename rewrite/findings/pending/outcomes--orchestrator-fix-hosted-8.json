@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-499",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in two passes and held by the second confirmation. --trailer joined the rebase rows of VERB_OPTIONS and VALUE_OPTIONS; push --recurse-submodules, send-pack --push-option and --remote, checkout -U, --unified and --inter-hunk-context joined both tables, each read against the saved help of git 2.56.1 (five fixture files, byte for byte) by the unit's own test, both directions. The merge guard's test holds the ruled rebase cases and six cases that bite the value entries (the first confirmation found that the first pass's cases bit the option tables alone and that push --recurse-submodules does change a verdict). Seven break rows, every row held, on the unit's tree and on the trial join above fix-staging-paths. The page follows option by option. THE HOSTED LEG hooks UNDER BOTH PYTHONS ON THE JOINED TREE IS THE MEASURE AND IS THE ORCHESTRATING SESSION'S.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (VERB_OPTIONS, VALUE_OPTIONS); next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_fix_hosted_8.py; next/tests/hooks/fix_hosted_8_breaks.json; next/tests/hooks/fixtures/gitcmd/; rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "fix-hosted-8-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and held: the page's send-pack group names the four options of the row (--receive-pack, --exec, --push-option, --remote); the page stands at 15,982 of 16,384 bytes.",
+  "where": "rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "fix-hosted-8-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, MAJOR, CAUSED BY THE ROUND'S FIX; it reached the second fixer, who changed nothing, rightly: the file is rules-bash's and stood on no line of the unit. With --trailer a plain option of a rebase, an AI co-author trailer written by `git rebase <base> --trailer \"Co-authored-by: ...\"` passes every rule in a factory project: the attribution check reads a commit, a merge, a tag and a note only (_MESSAGE_VERBS), and on the base the merge guard refused every such rebase as opaque_git, which was the only thing that held it. Measured by both confirmers and by the report-taker on the sealed tree through the real hook, whole registry: as the main session from a story worktree the separate form, the attached form and a Generated-with trailer exit 0; the implementer is refused every rebase (family_not_granted) and the main session at the root on develop is refused integrate_on_guarded; the same trailer on a commit is refused bash-git/ai_attribution_coauthor for every caller. Off the path of ordinary use by both confirmers (a rebase with --trailer needs a git that has the option: 2.56.1 of the hosted image has it, 2.43.0 of the worker has not). THE REPAIR: _message_blocks reads a rebase's --trailer values, the trailer alone (a rebase's -m is --merge). SEALED, NOT CLOSED, BY THE ORCHESTRATING SESSION'S RULING THAT A WALL OR A PERMIT DOES NOT LAND WIDER THAN ITS RULING: the entry goes to the unit's light second round fix-hosted-8-r2 (U/.orch/fix_hosted_8_r2.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (_MESSAGE_VERBS, _message_blocks)"
+ },
+ {
+  "id": "fix-hosted-8-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, minor, caused by the second pass; it reached no fixer because the run ended there (ORCH-243). The ORCH-499 entry of the unit's outcome record still says that the page has a send-pack group of two options and stands at 15,954 bytes; the same pass widened the group and the page stands at 15,982. A record sentence; no code or test. SEALED, NOT CLOSED, BY THE ORCHESTRATING SESSION'S RULING THAT A WALL OR A PERMIT DOES NOT LAND WIDER THAN ITS RULING: the entry goes to the unit's light second round fix-hosted-8-r2 (U/.orch/fix_hosted_8_r2.py).",
+  "where": "rewrite/findings/outcomes/fix-hosted-8.json (the ORCH-499 entry, its sentence `Spec:`)"
+ }
+]

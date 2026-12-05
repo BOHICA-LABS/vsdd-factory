@@ -1,0 +1,392 @@
+[
+ {
+  "id": "WR-origin-proof-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/runner.py (_one_item); next/tests/e2e/origin/facts.py (measure); next/tests/e2e/origin/player.py (play_fact)"
+ },
+ {
+  "id": "WR-origin-proof-4",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/runner.py (_one_item, session_limits, _exit_of, make_report); next/tests/e2e/origin/legs.py (SESSIONS_PER_TRY)"
+ },
+ {
+  "id": "WR-origin-proof-11",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/unit/test_origin_proof_driver.py (od::stored, od::tier_leg, od::differential)"
+ },
+ {
+  "id": "WR-origin-proof-15",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin_driver.py (every_session)"
+ },
+ {
+  "id": "WR-origin-proof-18",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin_driver.py; next/tests/e2e/origin/{facts,legs,player,sessions,runner}.py; next/tests/unit/origin_proof_world.py; the unit's test files"
+ },
+ {
+  "id": "WR-origin-proof-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/sessions.py (run_interactive)"
+ },
+ {
+  "id": "WR-origin-proof-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/legs.py (_report); next/tests/e2e/origin/player.py (_no_refused, _refused_count, _ending_of)"
+ },
+ {
+  "id": "WR-origin-proof-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/runner.py (main, make_report)"
+ },
+ {
+  "id": "WR-origin-proof-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/unit/test_origin_proof_runner.py"
+ },
+ {
+  "id": "WR-origin-proof-C1-7",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/unit/test_origin_proof_driver.py (test_stored_verdict_of_an_interrupted_session)"
+ },
+ {
+  "id": "WR-origin-proof-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/runner.py (refusal_problems); next/tests/unit/test_origin_proof_runner.py (test_refusals_exit_2_and_make_nothing)"
+ },
+ {
+  "id": "WR-origin-proof-8",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/runner.py (tested); next/tests/unit/test_origin_proof_runner.py; rewrite/spec/packaging/proof-script-origin.md (last section)"
+ },
+ {
+  "id": "WR-origin-proof-9",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/unit/test_origin_proof_runner.py (test_tested_on_a_tree_the_probe_wrote)"
+ },
+ {
+  "id": "WR-origin-proof-10",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "rewrite/findings/outcomes/widen-origin-proof.json; next/tests/unit/test_origin_proof_driver.py (test_each_path_of_the_table)"
+ },
+ {
+  "id": "WR-origin-proof-12",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin/legs.py (line 23, NO_SESSION_PERSISTENCE)"
+ },
+ {
+  "id": "WR-origin-proof-16",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "rewrite/findings/sources/extra-widen-origin-proof.json"
+ },
+ {
+  "id": "WR-origin-proof-17",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/lint/test_origin_proof_workflow.py (test_line, test_origin_matrix_is_the_built_legs_with_no_if)"
+ },
+ {
+  "id": "WR-origin-proof-19",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/origin_driver.py (after, _entry_verdict)"
+ },
+ {
+  "id": "WR-origin-proof-20",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/e2e/smoke/runner.py (EVERY_SESSION)"
+ },
+ {
+  "id": "WR-origin-proof-21",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE UNIT'S BUILD RUN (run wf_e00a4405-4fd: a build, a review, two fix passes, two confirmations; the placements of its report of 2026-12-04, 15:34: twenty of the unit's thirty-one own entries).",
+  "where": "next/tests/unit/test_origin_proof_legs.py (test_leg9_before_a_screen_no_row_names); next/tests/unit/origin_proof_world.py (probe_tree, _saved_copy)"
+ },
+ {
+  "id": "WB-origin-proof-1",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the doctor's row hooks.selftest: TestDoctorRow green on the joined tree (origin-refusals as landed stands below): outcome row 'rejected: not this unit's, gone where origin-refusals' rounds stand'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the origin row standing above step-results, near line 328, and the SELFTEST_CASES row step-results/run_not_live near line 570)"
+ },
+ {
+  "id": "WR-origin-proof-F2-1",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same meeting: the unit's expected-failure test of it passes unexpectedly: the mark comes off in r2 (ORCH-425).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the step-results selftest case) at the meeting with the origin caller-marker rule of next/plugins/vsdd-factory/py/vsdd/state/steps.py"
+ },
+ {
+  "id": "WB-origin-proof-2",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): ORCH-292, ORCH-219 of e2e-smoke's third round: test_paths and test_each green on the joined tree.",
+  "where": "next/tests/e2e/smoke/probes/p07_prompts.py (checks no_prompt_extended and spike_closed)"
+ },
+ {
+  "id": "WR-origin-proof-F1-2",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same.",
+  "where": "next/tests/e2e/smoke/probes/p07_prompts.py (checks no_prompt_extended and spike_closed; e2e-smoke's file) -- observed through tests/unit/test_e2e_smoke_runner.py::test_paths"
+ },
+ {
+  "id": "WR-origin-proof-F2-4",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same.",
+  "where": "next/tests/e2e/smoke/probes/p05_workflow.py and p07_prompts.py (their pass worlds), read by next/tests/unit/test_e2e_smoke_probes.py::test_each and next/tests/unit/test_e2e_smoke_runner.py::test_paths"
+ },
+ {
+  "id": "WR-origin-proof-C1-8",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_paths; next/tests/e2e/smoke/probes (prompts)"
+ },
+ {
+  "id": "WB-origin-proof-3",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): ORCH-218: tests/unit/test_e2e_smoke_runner.py whole 26 passed on the joined tree, test_interrupt no longer ends pytest.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt (line 516: os.kill(os.getpid(), signal.SIGTERM))"
+ },
+ {
+  "id": "WR-origin-proof-F1-1",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt (e2e-smoke's file; this unit holds the EVERY_SESSION hunk only)"
+ },
+ {
+  "id": "WR-origin-proof-F2-3",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt"
+ },
+ {
+  "id": "WR-origin-proof-C1-9",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): the same.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt"
+ },
+ {
+  "id": "WR-origin-proof-F2-2",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): tests/unit/test_wf_spike_discover_replay.py green on the joined tree.",
+  "where": "next/tests/unit/test_wf_spike_discover_replay.py (five tests)"
+ },
+ {
+  "id": "WR-origin-proof-C1-6",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S, AND GONE WHERE THE OWNER'S ROUNDS STAND BELOW IT (read at the build run's report on the tree joined above origin-report): ruff's default set over next/tests/e2e/smoke/runner.py: all checks passed on the joined tree.",
+  "where": "next/tests/e2e/smoke/runner.py"
+ },
+ {
+  "id": "D36-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE LEDGER'S ROW, MADE BUT FOR A REMAINDER (the build run's report): remainder: OP-2 (the default leg) and the proofs' drivers calling the fold around each session (proof-drivers).",
+  "where": ""
+ },
+ {
+  "id": "D36-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE LEDGER'S ROW, MADE BUT FOR A REMAINDER (the build run's report): remainder: the genuine run on Linux of the conformance facts is the orchestrating session's real run after r2 (C facts with --claude U/.orch/claude_guarded.sh).",
+  "where": ""
+ },
+ {
+  "id": "D36-20",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE LEDGER'S ROW, MADE BUT FOR A REMAINDER (the build run's report): remainder: part 7, the value of TESTED_THROUGH, set by a light round after the nine legs have passed on a real run; release-tools' parts 2 and 4.",
+  "where": ""
+ },
+ {
+  "id": "PR7-2",
+  "outcome": "fixed",
+  "what_was_done": "THE LEDGER'S ROW, this unit's part: made in the build run.",
+  "where": ""
+ },
+ {
+  "id": "OP-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: spec-round (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "OP-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: spec-round (the page is the unit's own hunk: see the rider) (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "OP-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: spec-round, and docs-user for docs/ci.md (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "OP-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: close-out (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "OP-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: close-out (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "OP-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: close-out (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "OP-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT AT THE BUILD RUN'S REPORT, not on the path of ordinary use: close-out (backlog: name it) (the riders U/.orch/leftovers/rider-origin-proof-other-owners.txt and rider-origin-proof-o-install-values.txt).",
+  "where": "see the rider U/.orch/leftovers/rider-origin-proof-other-owners.txt"
+ },
+ {
+  "id": "ORCH-425",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "U/origin-proof (the unit's join above origin-report on the line as it stands on 2026-12-04): next/tests/cross/test_origin_proof__release_tools.py::test_shape; next/tests/unit/test_origin_proof_legs.py::test_the_late_launch_leg; next/tests/unit/test_origin_proof_runner.py::test_the_shipped_hooks_selftest_agrees (its expected-failure mark); next/tests/unit/test_e2e_smoke_probes.py::test_shipped_only with next/tests/e2e/origin/facts.py; next/tests/unit/test_origin_proof_driver.py::test_stored_verdict_of_an_interrupted_session; rewrite/plans/widen/wave-5/paths.txt (the line of the cross test)"
+ },
+ {
+  "id": "ORCH-379",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/cross/test_origin_proof__release_tools.py (release-tools' own file by its path line: yours as ONE HUNK, the tail of test_shape; fix-staging-paths holds another hunk of the file, its head)"
+ },
+ {
+  "id": "ORCH-370",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin_driver.py (::after, ::judge, ::_entry_verdict); next/tests/e2e/probe.py (your hunk in run_attempt, where `after` is called); next/tests/unit/test_origin_proof_driver.py; next/tests/unit/origin_proof_breaks.json"
+ },
+ {
+  "id": "ORCH-356",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/unit/test_origin_proof_legs.py (_late_read_present, test_the_late_launch_leg); next/tests/e2e/origin/legs.py (the leg `late`); next/tests/e2e/origin/player.py; next/tests/unit/origin_proof_breaks.json"
+ },
+ {
+  "id": "WR-origin-proof-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "GIVEN TO THE SECOND ROUND (task wpckc41ud, two passes) AND STILL OPEN AFTER ITS SECOND CONFIRMATION, not on the path: a gap of the test, the code is right: Parts (1) and (4) hold, and part (2)'s code holds: under the instant prompt with a 3 s delay `C probe interactive` exits 0 on both tries, and the nine legs passed 8 of 8 side by side.\n\nWhat is still open is a test gap: neither guard of the launch check is held on its own.\n- With the count clause dropped (`if len(lines) <= baseline['launches']: return False`), the unit test, the instant-prompt test and the nine-legs test stay green (3 passed).\n- With the mtime clause dropped (`return closed and written` -> `return closed`), the first two stay green (2 passed).\n- The unit test's first case fails both guards at once, so each masks the other. Only PL-DONE-BASELINE-DROPPED, which drops both, fail AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3 (U/.orch/origin_proof_r3.py).",
+  "where": "next/tests/unit/test_origin_proof_legs.py (test_the_interactive_done_check_waits_for_its_baseline); next/tests/unit/origin_proof_breaks.json; next/tests/e2e/origin/sessions.py (_done_check)"
+ },
+ {
+  "id": "WR-origin-proof-3",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin/runner.py (refusal_problems, main)"
+ },
+ {
+  "id": "WR-origin-proof-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "GIVEN TO THE SECOND ROUND (task wpckc41ud, two passes) AND STILL OPEN AFTER ITS SECOND CONFIRMATION, ON THE PATH OF THE PROOF'S OWN REAL RUN: Part (4) is not fixed. Parts (2), (3) and (5) hold.\n- What holds: the watch keys on the first words (PF-KILLED-EXACT-TEXT held), and the row has two sessions (PF-KILLED-ONE-SESSION held).\n- What does not: the second stage never waits for a step of its own session. _slow_step_logged reads the whole ofacts.log. The log still holds the first session's slow-step PreToolUse, so the second session's watch fires at its first poll.\n- Measured on W, in a clone of the mark: `C facts killed --within 30` exits 0. found reads '... of attempt-2 was ended mid-step by SIGKILL'. session_walls are [0.548, 0.149]. ofacts.log holds one PostToolUse Workflow and one PreToolUse Bash (agent ki1) and nothing else, s AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3 (U/.orch/origin_proof_r3.py).",
+  "where": "next/tests/e2e/origin/facts.py (_kill_watch, _slow_step_logged); next/tests/conformance/test_origin_proof_facts.py (test_killed_fact_names_both_stages_through_the_command)"
+ },
+ {
+  "id": "WR-origin-proof-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "GIVEN TO THE SECOND ROUND (task wpckc41ud, two passes) AND STILL OPEN AFTER ITS SECOND CONFIRMATION, ON THE PATH OF THE PROOF'S OWN REAL RUN: step_identity is fixed: its prompt names ofacts:named, its ACTS launch wf_si, and breaking the prompt fails the test.\n\nallow_rewrite is not fixed.\n- Its prompt carries no question: 'launch /vsdd-factory:spike and let the agent vsdd-factory:clerk take one step whose vsdd call the gate may allow and rewrite'.\n- spike.js reads parseArgs(args, 'question', ...). A launch with no question gets its usage M1 ('Give one question: /vsdd-factory:spike <question>; ...') and starts no clerk step.\n- So a real session that does what the prompt asks logs no step payload, and the fact is not measurable.\n- The proposed fix named '/vsdd-factory:spike <Q>', as records_off's prompt has it. No test asks for the q AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3 (U/.orch/origin_proof_r3.py).",
+  "where": "next/tests/conformance/origin-facts.toml (allow_rewrite); next/tests/conformance/test_origin_proof_facts.py (test_each_rows_prompt_names_its_act_and_plugin)"
+ },
+ {
+  "id": "WR-origin-proof-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin/player.py (changed_copy_watch, _edit_plugin_copy)"
+ },
+ {
+  "id": "WR-origin-proof-6",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin/player.py (_checks, _odriver_stored, _survey_refused, _ending_of); next/tests/e2e/origin/legs.py (Session.expects)"
+ },
+ {
+  "id": "WR-origin-proof-13",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin/player.py (_world_env); next/tests/e2e/origin/sessions.py (_entry, run_background, run_interactive); next/tests/e2e/origin/runner.py (make_report)"
+ },
+ {
+  "id": "WR-origin-proof-14",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin/legs.py (_spike_acts' `-C {project}`); next/tests/unit/origin_proof_world.py (_step_act); next/tests/e2e/origin/player.py (_run_record); next/tests/e2e/origin/sessions.py (_records)"
+ },
+ {
+  "id": "WR-origin-proof-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/e2e/origin/player.py (_checks, leg 'late'); next/tests/unit/origin_proof_world.py (_launch_act's delay); next/tests/unit/test_origin_proof_runner.py::test_the_late_leg_is_played_and_writes_a_report"
+ },
+ {
+  "id": "WR-origin-proof-22",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": ".cache/ at the worktree root (git: `!! .cache/`)"
+ },
+ {
+  "id": "WR-origin-proof-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE SECOND ROUND widen-origin-proof-r2 (task wpckc41ud, run wf_f799a192-ef9, two passes: five of its fifteen entries held at the first confirmation, nine of the twelve given to the second pass at the second; the marks widen-origin-proof-r2-1 542abade and -2 de670cde).",
+  "where": "next/tests/unit/origin_proof_world.py (_records_off)"
+ },
+ {
+  "id": "widen-origin-proof-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE SECOND ROUND'S FIRST CONFIRMATION (caused by that round's own fix), GIVEN TO ITS SECOND PASS, FIXED AND CONFIRMED BY ITS SECOND CONFIRMATION.",
+  "where": "next/tests/e2e/origin/facts.py (_judge_allow_rewrite)"
+ },
+ {
+  "id": "widen-origin-proof-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE SECOND ROUND'S FIRST CONFIRMATION (caused by that round's own fix), GIVEN TO ITS SECOND PASS, FIXED AND CONFIRMED BY ITS SECOND CONFIRMATION.",
+  "where": "next/tests/e2e/origin_driver.py (_is_api_error)"
+ },
+ {
+  "id": "widen-origin-proof-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "WRITTEN BY THE SECOND ROUND'S SECOND CONFIRMATION (caused by that round's own fix), ON THE PATH OF THE PROOF'S OWN REAL RUN: New problem, caused by the fix of WR-origin-proof-7 (4).\n- With killed's sessions = 2, measure's F10 branch (`if index > 0: extra = (*extra, '--resume', previous)`) now gives the killed row's second session a --resume of the first.\n- The killed first session has no session id, so the argv ends '--resume', ''. Seen in attempt-2/command.json of `C facts killed` on W; both attempts in run.json read session_id ''.\n- On a real claude the second session is then a resume of the killed one, or an argv with an empty id. It is never the fresh session the second stage means.\n- _judge_killed looks for a surviving run record only in world['folder'], the first logged session's folder. A second session wit AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3.",
+  "where": "next/tests/e2e/origin/facts.py (measure, the `index > 0` branch; _judge_killed); next/tests/conformance/origin-facts.toml (killed)"
+ },
+ {
+  "id": "widen-origin-proof-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "WRITTEN BY THE SECOND ROUND'S SECOND CONFIRMATION (caused by that round's own fix), not on the path: New problem, caused by the fix of WR-origin-proof-2 (2).\n- _launch_lines_now answers [] on any exception (`except Exception: return []`). No test reaches that branch.\n- vsdd.hooks.launches.read raises LaunchesUnreadable('malformed') for a torn or unreadable record. Taken at the baseline, that reads as 0 launch lines. The count guard then passes on the earlier line's launch line, and only the mtime clause is left.\n- If the product fails to import, every launch line waits out its limit with no word of why.\n- Not on the path. AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3.",
+  "where": "next/tests/e2e/origin/sessions.py (_launch_lines_now)"
+ },
+ {
+  "id": "widen-origin-proof-r2-confirm-X1",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S (written by a confirmer of the second round; it reached no fixer, rightly): next/tests/cross/test_team_sync__flags_plan.py::test_x2_one_object_both_keys_under_the_budget is red on the unit's base bd0c8e0e without the unit (origin-report's join with flags-plan as it stood there); ON THE STACK'S TOP IT IS GREEN (the report-taker's trial line on the laid tree, 2026-12-05): gone where the later rounds of origin-report and flags-plan stand.",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py::test_x2_one_object_both_keys_under_the_budget"
+ },
+ {
+  "id": "widen-origin-proof-r2-C2-3",
+  "outcome": "rejected",
+  "what_was_done": "NOT THIS UNIT'S (written by a confirmer of the second round; it reached no fixer, rightly): next/tests/cross/test_team_sync__flags_plan.py::test_x2_one_object_both_keys_under_the_budget is red on the unit's base bd0c8e0e without the unit (origin-report's join with flags-plan as it stood there); ON THE STACK'S TOP IT IS GREEN (the report-taker's trial line on the laid tree, 2026-12-05): gone where the later rounds of origin-report and flags-plan stand.",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py::test_x2_one_object_both_keys_under_the_budget"
+ },
+ {
+  "id": "widen-origin-proof-r2-confirm-X2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S FILE (written by the second round's first confirmer; it reached no fixer): the folder .cache at a tree's root is written back by e2e-smoke's landed test file tests/unit/test_e2e_smoke_runner.py alone (uv's cache and the plugin's pycache; measured by two confirmers): THE RIDER U/.orch/leftovers/rider-origin-proof-wr-22-cache-is-e2e-smoke.txt, for the close-out's last test pass.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py (e2e-smoke's file)"
+ }
+]
