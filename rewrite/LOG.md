@@ -6681,3 +6681,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-hosted-8's fourth-round mark stands and equals the candidate under check; a fork takes its report beside the confirmation; fix-story-kind-words-r3 prepared ahead Written at 10:44.
 
 - rehearse-x-brown-bare-1 ended NO at its ci readiness chore (the config's ci class holds no globs); a fork reads it Written at 10:47.
+
+- co-final-product-4 taken: closed, sealed; the double dash's reach numbered ORCH-584 and ruled in (row 48, k); its join waits for the landing Written at 10:48.

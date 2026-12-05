@@ -65,6 +65,50 @@
     }
    }
   ],
-  "stopped_before_round": 2
+  "stopped_before_round": 2,
+  "record_files": {
+   "outcomes": [
+    "fix-packet-py311.json",
+    "fix-packet-py311-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-fix-packet-py311-confirm.json"
+   ]
+  },
+  "marks": {
+   "fix-packet-py311-1": "a29fc2c3f14daf7c391cc19dc54cf692ccc61822"
+  },
+  "still_open": [
+   {
+    "id": "fix-packet-py311-C1-1",
+    "severity": "minor",
+    "file": "next/tests/lint/test_fix_packet_py311.py",
+    "problem": "Not caused by the product hunk; a gap in the guard ORCH-558's fix wrote, and not on the path of ordinary use. The reader fields_needing_312 does not read a replacement field nested in a format specification as a field of its own. It checks for a backslash only in the outer field's expression (which ends at the first ':' or '!' at depth 1), and it does not count how deeply specifications nest. So it says nothing about three samples that Python 3.11.17 refuses and 3.12.15, 3.14.10 and 3.15.0rc3 compile. (1) `y = f\"{1:{'\\n'}}\"` and `x = 1` / `y = f\"{x:{f'\\t'}}\"`: 3.11 says 'f-string expression part cannot include a backslash'; the reader answers []. (2) `y = f\"{1:{2:{3}}}\"`: 3.11 says 'f-string: expressions nested too deeply'; the reader answers []. Measured with my differential: 74 samples (the table's 33 and 41 of mine), 71 agree and these 3 disagree under all three newer Pythons. No file of the tree has either shape today, and a hosted 3.11 leg's compile test would name them.",
+    "proposed_fix": "In fields_needing_312, make a '{' OP met at depth 1 after expr_end is set (inside the specification) open a nested field with an expression span of its own, ending at its own first ':' or '!' at its depth, and apply the backslash rule to that span. Also count specification nesting, and name 'nested too deeply' when a field nested in a specification holds a specification with a field of its own. Add the three samples to SAMPLES with the whys 'a backslash', 'a backslash' and 'nested too deeply'; under 3.11 the same test then holds that 3.11 refuses them. Add a break row to fix_packet_py311_breaks.json that takes the nested-field backslash check out: test_the_readers_samples_against_the_compilers must fail on the new sample.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "fix-packet-py311-C1-2",
+    "severity": "major",
+    "file": "next/tests/lint/test_fix_packet_py311.py",
+    "problem": "Not caused by the product hunk; it is in the guard ORCH-558's fix wrote, and it is not on the path of ordinary use. The guard passes when its walk reads nothing. python_files() walks (NEXT / branch).rglob for BRANCHES, and rglob over a missing folder yields nothing without an error. No test holds by name that the walk is not empty, which the round's notes require. Measured in a clone of the mark: with BRANCHES set to ('plugin', 'tool', 'test') and the base's two lines of row_ingest_packet.py put back, the file answered '5 passed in 0.33s'. The checklist counts a check that passes when it cannot measure as major.",
+    "proposed_fix": "In next/tests/lint/test_fix_packet_py311.py, make python_files() (or each of the three walk tests) assert that every folder of BRANCHES exists under NEXT, and that the walk holds plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py and tests/lint/test_fix_packet_py311.py by name. Assert no count. Add a break row that misnames one branch: the compile, floor-parse and field tests must fail under both Pythons.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "fix-packet-py311-C1-3",
+    "severity": "minor",
+    "file": "next/tests/lint/test_fix_packet_py311.py",
+    "problem": "The guard adds about 10 seconds to the lint tier, more than the 'few seconds' the notes allow. Measured on the mark: under 3.14.10 the compile test took 4.13 s, the floor-parse test 4.13 s and the field test 2.26 s ('5 passed in 10.89s'); under 3.11.17 they took 2.70 s, 3.64 s and 2.68 s ('5 passed in 9.30s'). Each test reads and parses all 1,234 files (19.5 MB) by itself, and under 3.11 the field test compiles them all a second time.",
+    "proposed_fix": "Read each file once, in a module-level cache the tests share. Do one pass for both of the first two tests: ast.parse(source, feature_version=FLOOR), then compile(tree, path, 'exec', dont_inherit=True), with compile(source) kept only for a file whose floor parse fails. Under a tokenizer without f-string tokens, make the field test reuse the cached compile verdict. Record the measured time in the docstring (no timing assertion). If the three readings cannot come under the bound, the orchestrating session rules on the bound.",
+    "packages": [
+     "K3a"
+    ]
+   }
+  ]
  }
 }
