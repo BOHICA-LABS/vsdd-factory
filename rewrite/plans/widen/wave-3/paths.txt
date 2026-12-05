@@ -3691,3 +3691,19 @@ fix-gate-guard-depth  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
 fix-gate-guard-depth  hunk rewrite/spec/rules/gate-guard.md
 fix-gate-guard-depth  hunk next/tests/hooks/test_gate_guard_bash.py
 fix-gate-guard-depth  hunk next/tests/hooks/cases/gate-guard.toml
+
+# The round co-final-product-4 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-4  own  rewrite/findings/outcomes/co-final-product-4*.json
+co-final-product-4  own  next/tests/hooks/test_co_final_product_4_bash.py
+co-final-product-4  own  next/tests/hooks/co_final_product_4_bash_breaks.json
+co-final-product-4  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+co-final-product-4  hunk rewrite/spec/rules/bash-destructive.md
+
+# The round co-final-product-5 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-5  own  rewrite/findings/outcomes/co-final-product-5*.json
+co-final-product-5  own  next/tests/unit/test_co_final_product_5_round.py
+co-final-product-5  own  next/tests/unit/co_final_product_5_breaks.json
+co-final-product-5  hunk next/tests/unit/test_preview_server.py
+co-final-product-5  hunk next/tests/unit/release_tools_breaks.json
