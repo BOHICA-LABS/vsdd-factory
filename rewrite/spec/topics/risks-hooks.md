@@ -52,3 +52,12 @@ design (the sources line above).
 11. **Scope pressure.** `artifacts.toml` could regrow the old validator family one check at a time.
     Mitigation: a check is added only for a stored fact that cannot be derived, and each kind has a
     size cap so the table itself stays small.
+12. **A `cd` before a background `&` is read as a move.** The command after it is placed at the cd's
+    target while the shell runs it where it stands, so the merge guard can pass a commit made in a
+    checkout on a guarded branch (`cd /tmp & git commit -m x`, a single `&` typed where `&&`
+    belongs). The reader's other unplaced forms — a `pushd -n`, a tilde after `HOME` is set,
+    `git -C ~` — are answered unknown, and refused.
+13. **A repository whose refs are kept in the reftable format is not supported in 1.0.** Its `HEAD`
+    holds a placeholder (`ref: refs/heads/.invalid`) the branch reader does not read, so the merge
+    guard refuses every commit as on a guarded branch, and the remedy it names
+    (`git switch <branch>`) does not help there.

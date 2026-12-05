@@ -34,6 +34,14 @@ claims, routed only to the `product-owner`. A universal harness test asserts tha
 an agent that is denied `holdout` contains text from a walled finding. A policy test asserts that no
 record outside the holdout class and `runs` contains a scenario path or a quote from one.
 
+A limit of 1.0 on the walls: a finding whose location lies in the holdout wall and holds a further
+`.factory/` segment inside it — `.factory/holdout/<...>/.factory/<...>` or
+`holdout/<...>/.factory/<...>` — is placed by the workflows' scripts otherwise than by the tool's
+own wall predicate: `walled()` and the spec workflow's `placeOf` cut such a path at its last
+`.factory/` segment and the feature workflow's `placeOf` at its first, so the feature workflow holds
+the first form and shows the second, while the tool's predicate holds both; every ordinary holdout
+path is held.
+
 ## A walled spike
 
 Decision D40, answer 11 ([[doc:decisions-later-2]]): built in wave 3 of the widening. When a spike is

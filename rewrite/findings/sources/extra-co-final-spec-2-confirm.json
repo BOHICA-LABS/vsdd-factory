@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-spec-2-C1-1",
+    "origin": "co-final-spec-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md",
+    "problem": "Caused by this round's fix of WV-3. The new limit sentence says 'the `hotfix` and `bugfix` routes included, whose own paragraph asks baseline and one adversarial pass'. That is true of hotfix alone. The bugfix paragraph of the same page (the 'Fix rounds and required checks' section) asks baseline, one adversarial pass over the delta, scenarios for the regression subset, security when the module is critical or high, and formal for the affected properties. The gate's own table agrees: gates/gate_release.py ROUTES gives hotfix reviews () and bugfix reviews ('security', 'scenarios'). The limit itself holds as measured: _finish draws _rotation whenever the round passed (gate_release.py:575-576), _covered_by_scores counts only steps whose workflow is 'wave' (gate_wave.py:1357), and verify.js runs every batch whenever adversarial is due (verify.js:4561, 4765-4773).",
+    "proposed_resolution": "In rewrite/spec/workflows/verify.md, replace 'the `hotfix` and `bugfix` routes included, whose own paragraph asks baseline and one adversarial pass' with 'the `hotfix` route included, whose own paragraph asks no scenarios, and the `bugfix` route, whose paragraph asks the regression subset alone'. The page is 9,098 bytes, so there is room. No test: this is a spec round (ORCH-397). It is held by the spec lint (0 problems) and by a reading of the route paragraph and of gate_release.py ROUTES.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-2-C1-2",
+    "origin": "co-final-spec-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/sync.md",
+    "problem": "Caused by this round's fix of ORCH-277. The new sentence ('When the one git call that reads the tree fails, the check answers as for a tree clean of local paths and the step goes on, at the arrival and at the push alike: a path under `local/` is then not refused') is true, but it does not say that the path then stays. The sentence just before it ('the mount takes nothing of it until a commit on the remote has removed the path') does not hold after such a failure. Measured on the mark b4fe455 in a scratch clone, with the fixtures of tests/unit/test_fix_sync_local_arrive.py (_team_of_one; a third clone pushes local/x) and vsdd.state.sync.git wrapped to raise GitError('ls-tree failed', 128, ...) once for the call that holds ls-tree: the sync answered synced; .factory/local/x exists in the mount, and the mount tracks local/x. The next sync, with git whole, answered synced too, because nothing arrives any more (base == listed at sync.py:927-929).",
+    "proposed_resolution": "In rewrite/spec/commands/sync.md step 4, end the limit sentence with what lasts and what the person does: '... a path under `local/` is then taken, or pushed, and it stays: a later sync does not see it arrive again, and the person removes it with a commit and syncs'. Read the remedy against tests/unit/test_fix_sync_local_arrive.py::test_a_removal_made_in_the_mount_publishes_through_the_sync before writing it. The page is 9,506 bytes. No test: this is a spec round.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-2-C1-3",
+    "origin": "co-final-spec-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-2.json",
+    "problem": "The round tells the fixer to record each id 'as fixed, its what_was_done beginning NAMED AS A LIMIT OF 1.0 ON <file>: with the sentence'. Six of the ten records put placement words between the file and the colon: JR-1 (', beside the sentence of JR-3:'), WR-wf-feature-C1-3, ORCH-277, WB-team-sync-1, ORCH-63 and widen-rules-order-r5-C1-3. Two more begin with the right prefix but put a description before the sentence: WV-4 ('the standing sentence ... reworded') and co-spec-late-C2-2 ('the sentence false of the code ...'). A collector that keys on the prefix to build the list of the limits of 1.0, which the user sees before cutover, misses six of the ten.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-spec-2.json, make every what_was_done begin exactly 'NAMED AS A LIMIT OF 1.0 ON <file>: ' followed by the sentence as it stands on the page, in quotes, and put the placement and the evidence after it. Check: a python3 -B one-liner over the file asserts that each entry matches ^NAMED AS A LIMIT OF 1\\.0 ON rewrite/spec/\\S+\\.md: ' and that the quoted text appears verbatim in the named page.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-2-C1-4",
+    "origin": "co-final-spec-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/sync-checks.toml",
+    "problem": "This is not this round's file, and this round did not cause the problem. The round named the narrower judgement of T-INCOMING as a limit on commands/sync.md: of each record that arrived under `cycles/`, only that it parses. The T-INCOMING row's `reads` cell in tables/sync-checks.toml still says the check reads the files that differ 'against the registry, its schema and its cap, as a flush checks a local change'. That is the cell WB-team-sync-1 was entered about, and the spec now contradicts itself. The code is state/sync.py::_judge_arrived (sync.py:1173-1194): it reads names under cycles/ only and runs git show plus json.loads; its docstring also still says 'parse, schema and cap'. The table is 16,380 bytes of its 16,384, which is why the round did not touch it.",
+    "proposed_resolution": "In rewrite/spec/tables/sync-checks.toml [T-INCOMING] reads, replace 'against the registry, its schema and its cap, as a flush checks a local change' with 'each record under `cycles/` for its parse alone ([[command:sync]])', which is shorter and so fits under the cap. In the same pass, make the docstring of state/sync.py::_judge_arrived say parse only. Check with python3 -B rewrite/tools/spec_lint.py (0 problems) and tools/build.py --check.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

@@ -24,6 +24,14 @@ product, and from a tool call it stops nothing and answers the negative, naming 
 a tool call wherever its marker can be read or not — pruned, looked for under another `-C` root, already
 read ([[topic:caller-identity]]) — so it never takes the stop-everything branch, terminal or not.
 
+A stop that runs while a start of the same subject begins can remove the record, and the log, that the
+start has just written; the start writes the record whole again with its next write, and what can be
+lost for good is the log: a product launched before the removal writes its output to the removed
+file, whether its start then succeeds or fails. A start killed between launching its product and
+writing the product's process id leaves a product the tool did not record: no `vsdd env stop` stops
+it, the next start waits and refuses, naming the lock file as held by a process the tool did not
+record, and the person stops that process by hand.
+
 ## Who may call it
 
 "`demo-recorder`, `ui-reviewer`, `holdout-evaluator`, `clerk`."

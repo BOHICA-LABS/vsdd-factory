@@ -1,0 +1,62 @@
+[
+  {
+    "id": "JR-3",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/commands/env-stop.md: 'A stop that runs while a start of the same subject begins can remove the record, and the log, that the start has just written; the start writes the record whole again with its next write, and what can be lost for good is the log: a product launched before the removal writes its output to the removed file, whether its start then succeeds or fails.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/gates/jobs.py:1485-1486 (a stop deletes the key of a lock it reads as free, no settle lock taken), jobs.py:1546-1560 (_delete_key unlinks the .json, .log and .result.json), gates/env.py:545-555 (the log is opened before Popen, so the launched product writes to the file the removal takes), env.py:556-564 (the start's second whole write of the record with the pid, the heal named in its comment), env.py:567 (written whole again at running) and env.py:565-576 (on a ready start _watch appends only when readiness is missed, so nothing writes the path again). Placement: its own paragraph in the page's 'What it does' section; the clause after 'what can be lost for good is the log' was widened this round at the independent check's reading, which measured the log of a succeeding start lost for good too.",
+    "where": "rewrite/spec/commands/env-stop.md (section 'What it does')"
+  },
+  {
+    "id": "JR-1",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/commands/env-stop.md: 'A start killed between launching its product and writing the product's process id leaves a product the tool did not record: no `vsdd env stop` stops it, the next start waits and refuses, naming the lock file as held by a process the tool did not record, and the person stops that process by hand.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/gates/env.py:546-564 (Popen launches the product before record.update({'pid': ...}) and the whole-record write follow it) and env.py:750-754 (the refusal after the wait: 'the product lock stays held: <lock> is held by a process the tool did not record'); the wait and refusal on the start page are another unit's (hub-gates) and were not touched. Placement: the next sentence of the same paragraph in the page's 'What it does' section, beside the sentence of JR-3.",
+    "where": "rewrite/spec/commands/env-stop.md (section 'What it does')"
+  },
+  {
+    "id": "WV-3",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/workflows/verify.md: 'In 1.0 every passed round of the release gate, on every route on which a review is due, evaluates the whole rotation sample again — the `hotfix` route included, whose own paragraph asks no scenarios, and the `bugfix` route, whose paragraph asks the regression subset alone: it costs evaluator runs, and a scenario below its threshold can hold such a route; nothing wrong is passed.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py:575-576 (the rotation is drawn whenever the round passed, whatever the route), gates/gate_wave.py:1356-1357 (_covered_by_scores keeps only wave steps, so no verify round is ever covered) and next/plugins/vsdd-factory/workflows/verify.js:4765-4772 (every holdout batch runs its review step per round); the routes' clause follows the page's own route paragraph - `hotfix`, baseline and one adversarial pass, and `bugfix`, scenarios for the regression subset - which gate_release.py ROUTES agrees with (hotfix reviews (); bugfix reviews ('security', 'scenarios')), and was narrowed this round at the independent check's reading, which held that the pair as written was true of hotfix alone. Placement: at the end of the page's 'scenarios' section.",
+    "where": "rewrite/spec/workflows/verify.md (section 'scenarios')"
+  },
+  {
+    "id": "WV-4",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/workflows/verify.md: 'In 1.0 verify runs one adversarial review a round, of the whole tree in full scope, never one a subsystem.' Sentence read from the tree: next/plugins/vsdd-factory/workflows/verify.js:4712 (one review-system step pushed a round) and the absence of any consumer of config.frame.subsystems under next/plugins/vsdd-factory/py/vsdd (grep finds only unrelated 'subsystems' frontmatter keys). Placement: the page's 'adversarial' section, where the standing sentence 'One a subsystem waits for the survey to name them.' was reworded into this limit and nothing was added.",
+    "where": "rewrite/spec/workflows/verify.md (section 'adversarial')"
+  },
+  {
+    "id": "co-spec-late-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/topics/importer.md: 'The size check does not test a waived file at all: a path listed under `[caps] waived` passes whatever its size, so a waived file can also be written larger, and `vsdd status` counts them.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/state/artifacts.py:971-998 (_cap_problem returns [] for a path matching caps.waived before the size/old-size test) and rules/artifacts.py:141-142 (old_size is passed and unused for a waived path). No product line: the code stands as measured. Placement: the page's 'Files over their cap' section, where the quoted sentence replaced the sentence false of the code, 'A waived file can be made smaller but not larger'; the page was 16,202 bytes of the 16,384 cap before and 16,310 after.",
+    "where": "rewrite/spec/topics/importer.md (section 'Files over their cap')"
+  },
+  {
+    "id": "WR-wf-feature-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/topics/walled-findings.md: 'A limit of 1.0 on the walls: a finding whose location lies in the holdout wall and holds a further `.factory/` segment inside it — `.factory/holdout/<...>/.factory/<...>` or `holdout/<...>/.factory/<...>` — is placed by the workflows' scripts otherwise than by the tool's own wall predicate: `walled()` and the spec workflow's `placeOf` cut such a path at its last `.factory/` segment and the feature workflow's `placeOf` at its first, so the feature workflow holds the first form and shows the second, while the tool's predicate holds both; every ordinary holdout path is held.' Sentence read from the tree: next/plugins/vsdd-factory/workflows/spec.js:4437-4441 (placeOf cuts at the last '/.factory/'), workflows/feature.js:4441 (placeOf reads the first '.factory' segment), next/workflow-lib/prelude.js:4225-4236 (the stamped walled() cuts at the last too, so the nested path reads not walled in every workflow) and py/vsdd/state/steps.py:123-131 (_under_holdout keeps the whole path and answers True). Measured again this round on both forms: node tests/workflows/spec_scenario.mjs wall answers shown true for holdout/x/.factory/specs/architecture/A-1.md and for the nested .factory/holdout/x/.factory/specs/architecture/A-1.md, feature_scenario.mjs answers shown true for the first form and false for the second, and steps.under_holdout answers True for both and for the ordinary holdout paths. Placement: the paragraph after the harness-test paragraph, before 'A walled spike'; the class was widened this round at the independent check's reading, which measured the one-segment state-directory form shown by the feature workflow too.",
+    "where": "rewrite/spec/topics/walled-findings.md (body, before 'A walled spike')"
+  },
+  {
+    "id": "ORCH-277",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/commands/sync.md: 'When the one git call that reads the tree fails, the check answers as for a tree clean of local paths and the step goes on, at the arrival and at the push alike: a path under `local/` is then taken, or pushed, and it stays: a later sync does not see it arrive again, and the person removes it with a commit and syncs.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/state/sync.py:1150-1157 (_travelled_paths answers '' when its one ls-tree call raises GitError) and its two callers, sync.py:749 (the push half) and sync.py:928 (the arrival), which read '' as a tree clean of local paths. The clause at the sentence's end is held by test_a_removal_made_in_the_mount_publishes_through_the_sync (next/tests/unit/test_fix_sync_local_arrive.py): after the failure let the path arrive, a later sync answers `synced` because nothing arrives any more, and a commit in the mount that removes the path publishes the removal. Placement: step 4 of 'What it does', at the page's words on T-LOCAL; the staying clause was added at the sentence's end this round at the independent check's reading, which held that the sentence did not say the path then stays. No product line: letting the GitError rise is a later round's, as the entry's fix says for M1.",
+    "where": "rewrite/spec/commands/sync.md (step 4 of 'What it does')"
+  },
+  {
+    "id": "WB-team-sync-1",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/commands/sync.md: 'Of each record that arrived under `cycles/` that check judges only that it parses: it reads no schema, no cap and no artifact registry, and no record outside `cycles/`.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/state/sync.py:1173-1194 (_judge_arrived lists the arrived names under cycles/, reads each with git show and calls json.loads; its docstring says 'parse, schema and cap' and the body holds the parse alone). Placement: step 4 of 'What it does', at the page's words on T-INCOMING.",
+    "where": "rewrite/spec/commands/sync.md (step 4 of 'What it does')"
+  },
+  {
+    "id": "ORCH-63",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/topics/risks-hooks.md: 'A `cd` before a background `&` is read as a move. The command after it is placed at the cd's target while the shell runs it where it stands, so the merge guard can pass a commit made in a checkout on a guarded branch (`cd /tmp & git commit -m x`, a single `&` typed where `&&` belongs).' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/hooks/shell.py:962-970 (only a following '|' cancels a cd's hop, so a '&' joiner leaves it standing), shell.py:1175-1176 (pushd/popd answer '') and shell.py:1530-1540 (a tilde answers ''); measured through the tree's own reader in a scratch dir: parse('cd /tmp & git commit -m x') places the git segment at /tmp, while pushd -n and the tilde forms place the git segment at ''. No product line: the ruled repair (a hop of None before '&') is another unit's, and rules/merge-guard.md is not this round's file. Placement: item 12 of the page's list of limits.",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 12)"
+  },
+  {
+    "id": "widen-rules-order-r5-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "NAMED AS A LIMIT OF 1.0 ON rewrite/spec/topics/risks-hooks.md: 'A repository whose refs are kept in the reftable format is not supported in 1.0. Its `HEAD` holds a placeholder (`ref: refs/heads/.invalid`) the branch reader does not read, so the merge guard refuses every commit as on a guarded branch, and the remedy it names (`git switch <branch>`) does not help there.' Sentence read from the tree: next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py:697-698 (the one reader refuses the reftable stub's refs/heads/.invalid among the names it answers), rules/merge_guard.py:494-526 (an unreadable head is None, judged as a guarded one) and merge_guard.py:958-973 with :103-108 (the verdict carries the note and the person remedy 'Set the branch again with `git switch <branch>`'); measured in a scratch dir: head_name on a HEAD holding 'ref: refs/heads/.invalid' answers None on this tree, the same HEAD in the files form answers ('branch', 'develop'). This machine's git 2.43 cannot create a reftable repository, so the reader-level stub was measured in its place. Placement: item 13 of the page's list of limits, beside item 12.",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 13)"
+  }
+]

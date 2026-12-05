@@ -1,0 +1,14 @@
+[
+  {
+    "id": "JR-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence on rewrite/spec/commands/env-stop.md names the race and is right that the record is healed, but its last clause, 'what can be lost for good is the log of a start that fails', says less than the code. Measured on the mark b4fe455 in a scratch clone (env._watch wrapped so that jobs._delete_key(store, key), the stopper's unlink, runs after the product was launched and wrote a line to its log): the start answered ok true, exit 0; the record stood again (the running write, gates/env.py:567); the log at its path held only '# readiness not measured: curl was not found on PATH', and the product's own line was gone. The product writes to the removed file (env.py:545-555 opens the log before Popen), and on a ready start nothing writes the path again (env.py:565-576; _watch appends only when readiness is missed). So the log of a start that succeeds can be lost for good too. Not on the path of ordinary use (two callers on one subject key at one moment).",
+    "where": "rewrite/spec/commands/env-stop.md"
+  },
+  {
+    "id": "WR-wf-feature-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence on rewrite/spec/topics/walled-findings.md names the class as 'a location path [that] holds a second `.factory/` segment', which is narrower than what was measured. For the path holdout/x/.factory/specs/architecture/A-1.md (one `.factory/` segment, in the state-directory form that the page itself names as walled: 'any finding located under `holdout/`'), vsdd.state.steps.under_holdout answers True, node tests/workflows/spec_scenario.mjs wall answers shown true, node tests/workflows/feature_scenario.mjs wall answers shown true, and the stamped walled() of feature.js answers false. So for this form the feature workflow's placeOf, the reading at the first segment, also shows the walled finding, where the sentence implies it holds it. The nested form .factory/holdout/.factory/specs/architecture/A-1.md measures as the sentence says (spec: shown true; feature: shown false; walled(): false; under_holdout: True), and the ordinary paths .factory/holdout/HS-001.md, holdout/HS-001.md and /abs/p/.factory/holdout/HS-001.md are held by both workflows. Not on the path of ordinary use.",
+    "where": "rewrite/spec/topics/walled-findings.md"
+  }
+]

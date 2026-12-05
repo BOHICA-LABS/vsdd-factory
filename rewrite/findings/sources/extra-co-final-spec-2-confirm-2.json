@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-2-C2-1",
+    "origin": "co-final-spec-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-2-2.json",
+    "problem": "Caused by this round's fixer. In rewrite/findings/outcomes/co-final-spec-2-2.json, the outcomes of co-final-spec-2-C1-1 and co-final-spec-2-C1-2 begin with the limit prefix 'NAMED AS A LIMIT OF 1.0 ON <file>:'. Neither id is a limit of 1.0: each is a confirmation finding about the wording of a limit sentence that WV-3 and ORCH-277 already carry, and co-final-spec-2.json now quotes the corrected sentences under WV-3 and ORCH-277. Measured with a python3 -B reading of both outcome files: a collector keyed on the prefix, taking the latest outcome per id, gets 12 entries for this unit in place of the 10 limits; the WV-3 sentence ('In 1.0 every passed round of the release gate ...') appears twice, under WV-3 and co-final-spec-2-C1-1, and the ORCH-277 sentence ('When the one git call that reads the tree fails ...') appears twice, under ORCH-277 and co-final-spec-2-C1-2. The list of limits that the user sees before cutover would then carry two duplicates under ids that are not limits.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-spec-2-2.json, rewrite the what_was_done of co-final-spec-2-C1-1 and co-final-spec-2-C1-2 so that neither begins with 'NAMED AS A LIMIT OF 1.0 ON'. For example: 'The limit sentence of WV-3 on rewrite/spec/workflows/verify.md was corrected; it now reads ...' and 'The limit sentence of ORCH-277 on rewrite/spec/commands/sync.md was ended with ...'. Keep the evidence. Check with a python3 -B one-liner over every co-final-spec-2*.json outcome file: the ids whose latest what_was_done matches ^NAMED AS A LIMIT OF 1\\.0 ON are exactly the ten ids of the round's launch file. No test (records only).",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

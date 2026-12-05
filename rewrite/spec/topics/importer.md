@@ -174,8 +174,9 @@ planner measures the converted text, which may be larger or smaller than the old
 size; the check, with the file's own path waived, does not test the cap. A
 waived path holding `*` or `?` waives what its glob spells: both readers of `caps.waived` compile each
 entry as a glob. That is a limit of 1.0 until they match a waived entry as the path it is, through
-`globs.literal_glob`, which is built and has no caller yet (WR-importer-F2-1). A
-waived file can be made smaller but not larger, and `vsdd status` counts them. Bringing one under the cap is
+`globs.literal_glob`, which is built and has no caller yet (WR-importer-F2-1). The size check does
+not test a waived file at all: a path listed under `[caps] waived` passes whatever its size, so a
+waived file can also be written larger, and `vsdd status` counts them. Bringing one under the cap is
 ordinary work for the owning agent: `/vsdd-factory:author conform <path>` for a file that is not locked (a
 draft story, research, analysis), and the next amendment run for a file in the specification set, which the
 imported `spec` decision locks. A frozen file (an accepted decision record, a done story) stays waived. The

@@ -57,7 +57,8 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 
 - Step and agent: `review-adversary-l1-p<k>`, adversary (reviewer). Method `review-system`. One
   review a round: of the whole tree in full scope, of the delta otherwise (the delta's diff patch is
-  `diff_patch` of the round's gate result). One a subsystem waits for the survey to name them.
+  `diff_patch` of the round's gate result). In 1.0 verify runs one adversarial review a round, of
+  the whole tree in full scope, never one a subsystem.
 - Runs: when the survey's `frame.required` holds `adversarial`, every passed round.
 - Blocking when: the convergence rule, with `system` findings in reach.
 
@@ -78,6 +79,11 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 - Blocking when: the thresholds in [[topic:convergence]] and [[topic:holdout-findings]]; a claim on a
   scenario finding the next passed round does not raise again is resolved by the measurement
   ([[topic:verdicts]]).
+
+In 1.0 every passed round of the release gate, on every route on which a review is due, evaluates
+the whole rotation sample again — the `hotfix` route included, whose own paragraph asks no scenarios,
+and the `bugfix` route, whose paragraph asks the regression subset alone: it costs evaluator runs,
+and a scenario below its threshold can hold such a route; nothing wrong is passed.
 
 ### ui review
 
