@@ -6717,3 +6717,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-8 cut and launched (thirteen entries, six majors; twenty path lines of wave 3) Written at 11:47.
 
 - fix-decompose-story-cuts-r3 launched (ORCH-586's part (c)) Written at 11:48.
+
+- co-final-product-4 stacked, the second level of the new stack (suite green 11:50: 12,735 passed) Written at 11:51.
