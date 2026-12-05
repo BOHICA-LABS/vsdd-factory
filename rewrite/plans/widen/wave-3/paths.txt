@@ -3608,3 +3608,38 @@ fix-feature-dead-end  hunk rewrite/spec/commands/cycle-close.md
 fix-feature-dead-end  hunk rewrite/spec/topics/cycles.md
 fix-feature-dead-end  hunk rewrite/spec/artifacts/change-request.md
 fix-feature-dead-end  hunk rewrite/spec/workflows/feature.md
+
+# The round fix-skill-approval-words (2026-12-05; cut from the stack's top): one entry, on the greenfield proof's path.
+# ORCH-507, its part (1): the sentence on approval of the brief, review and defer skills read as an order to ask the
+# person (a real leg stopped in its first phase): the three sentences say who asks, step 8 of the brief says that
+# the person's word is the word for the product-owner pass and the checkpoint, the pinned constants of the
+# skills-authoring support file and the lint's one break follow; a test file and a table of the round's own.
+# team-mint (sealed) holds other lines of the review skill and of the support file.
+fix-skill-approval-words  own  rewrite/findings/outcomes/fix-skill-approval-words*.json
+fix-skill-approval-words  own  next/tests/lint/test_fix_skill_approval_words.py
+fix-skill-approval-words  own  next/tests/lint/fix_skill_approval_words_breaks.json
+fix-skill-approval-words  hunk next/plugins/vsdd-factory/skills/brief/SKILL.md
+fix-skill-approval-words  hunk next/plugins/vsdd-factory/skills/review/SKILL.md
+fix-skill-approval-words  hunk next/plugins/vsdd-factory/skills/defer/SKILL.md
+fix-skill-approval-words  hunk next/tests/unit/test_skills_authoring_support.py
+fix-skill-approval-words  hunk next/tests/lint/test_skills_authoring_files.py
+
+# The round fix-plan-owner (2026-12-05; a new fix unit cut from the stack's top, which holds fix-plan-delta-base
+# and hand-commits-1): ORCH-482, a major: the plan script sent every failed measure to the story-writer, also a
+# finding whose owner is the product-owner (P-SCEN:uncovered: a wave with no hidden scenario), so the plan
+# could not be repaired. The script's body sends a finding to its owner and says at the cap what stood;
+# the gate's sentence of P-SCEN, the method's When line, the step table's plan rows and two pages follow;
+# node cases on the script's stand-ins, a Python test file and a table of breaks of its own. No schema and
+# no generated block of a workflow script changes (U/.orch/fix-plan-owner-join/README-ahead.txt).
+fix-plan-owner  own  rewrite/findings/outcomes/fix-plan-owner*.json
+fix-plan-owner  own  next/tests/unit/test_fix_plan_owner.py
+fix-plan-owner  own  next/tests/workflows/plan_owner.test.mjs
+fix-plan-owner  own  next/tests/unit/fix_plan_owner_breaks.json
+fix-plan-owner  hunk next/plugins/vsdd-factory/workflows/plan.js
+fix-plan-owner  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-plan-owner  hunk next/plugins/vsdd-factory/methods/holdout-scenarios.md
+fix-plan-owner  hunk rewrite/spec/commands/gate-plan.md
+fix-plan-owner  hunk rewrite/spec/workflows/plan.md
+fix-plan-owner  hunk rewrite/spec/tables/step-methods.toml
+fix-plan-owner  hunk next/tests/workflows/plan.test.mjs
+fix-plan-owner  hunk next/tests/workflows/plan_scenario.mjs
