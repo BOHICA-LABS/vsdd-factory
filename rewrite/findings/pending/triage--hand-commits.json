@@ -1,0 +1,58 @@
+[
+ {
+  "id": "WR-hand-commits-9",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "WR-hand-commits-C1-1",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "WR-hand-commits-C1-4",
+  "unit": "team-handoff"
+ },
+ {
+  "id": "WR-hand-commits-C1-5",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-hand-commits-C2-1",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "WR-hand-commits-C2-2",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "WR-hand-commits-F2-1",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WR-hand-commits-F2-2",
+  "unit": "team-handoff"
+ },
+ {
+  "id": "WB-hand-commits-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-hand-commits-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "D33-17",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "D33-34",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "D33-27",
+  "unit": "close-out"
+ },
+ {
+  "id": "D33-5",
+  "unit": "team-delivery"
+ }
+]

@@ -533,3 +533,9 @@ team-delivery-a  hunk next/tests/workflows/toys/toy-verdict.js
 team-delivery-a  hunk next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json
 team-delivery-a  hunk next/tests/unit/fixtures/schemas/delivery-data/invalid_unknown-state.expect.txt
 team-delivery-a  hunk next/tests/unit/test_delivery_pr_findings.py
+
+# hand-commits (part 2), owed at the report of its build (2026-12-05): the two fix passes changed three places of
+# hand-commits-1's library, each asked by the review: the keyword git_at of listing, entry and _write_patch (a hub
+# member's own repository: WR-hand-commits-5), the keyword subject of refused (WR-hand-commits-C1-1), the public
+# names EDGES and at_hub (WR-hand-commits-8; HC._at_hub is gone: the meeting WR-hand-commits-C2-1).
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/handcommits.py

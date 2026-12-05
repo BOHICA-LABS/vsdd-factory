@@ -1,0 +1,345 @@
+{
+ "logs": [
+  "Review of hand-commits: NOT DONE: one blocker and five majors. The blocker, WR-hand-commits-1: H1 calls `_hand(root, run, cycle, subject, part, branch, head)` with seven arguments, and `def _hand(root, run, cycle, subject, branch, head)` takes six. So at the mark 691befa1 (the tree equals it), every `vsdd gate wave` call past path C fails with `internal error: TypeError: _hand() takes 6 positional arguments but 7 were given`, exit 2. This happens in every project, team use on or off. Effects: all 7 wave tests of hg fail; 12 base-green tests regress (test_gate_wave_fix x7, test_gate_wave_cli x5; base 7 failed, mark 19 failed over the same six files); 4 of this unit's 16 break rows are control_failed; D33-23 parts 1, 2 and 5 are not fixed. The builder's account (every hg test passed, 38 base reds only) is not true of this tree. With the parameter added in a scratch clone, all 24 unit tests pass, also under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and a spaced, symlinked TMPDIR, and the 4 rows hold. The majors: WR-2, the release gate's H2 has no test (dropping its refusal and its entries leaves the release tests green). WR-3, a noted refusal is never withdrawn: after the remedy the same run's gate measures and passes, but its checkpoint still answers blocked.W-01 (the control answers partial). WR-4, the T6 line is appended after an already capped list, so it is lost at the cap and `and 5 more` becomes `and 2 more`. WR-5, at a hub member the listing runs git in the hub's repository. It answers `off` (a teammate's commit is not listed), or `unmeasured` once the hub's branch has an upstream, and the hub's wave verdict then never converges. WR-6, D33-17, D33-34, D33-27 and D33-5 are marked fixed though ORDER gives the unit only their readers, D33-5 is M2's with ORCH-133 open, and D33-23 is not fixed at the mark. Four minors: ruff findings in the new test files; a near-copy of `_hand` in both gates with imports of another module's underscore names; texts that misstate the code; tests and breaks short of plan 7. What holds: every changed path is on the unit's lines of paths.txt; nothing was read or written under the main checkout beyond the sanctioned files; H3, H4, H5 and H9 are built as planned; the hi tests, hg::green and hg::changelog pass, as do the two cross tests and the 5 hw tests. Rows of 1.4 that hold: 4, 6 and 7; rows 2, 3 and the No row fail (WR-1, and WR-2 for the release half). Departures reported and right: H2 in `_measure_one` by ruling (16); the 9.2 KB size; the non-empty hand_start in release_real. The `_hand_stamp` import is right as one home but is an underscore import (WR-8). Static check: the same three FAILs as on a clone of the base (schema_fixtures valid_future-fields, ruff 29 outside RUFF_KNOWN, 2 lint tests). The builder named only the pytest part. The builder's WB-hand-commits-1 (GW._ancestor's broad except under a shallow clone) is real: 1.4's shallow row holds only for a clone that still holds the base. Findings are in rewrite/findings/sources/extra-widen-hand-commits-review.json.. 10 findings, 6 blocker or major.",
+  "Round 1 for hand-commits: 5 of 10 fixes confirmed, 8 still open.",
+  "Round 2 for hand-commits: 6 of 8 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-hand-commits",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/hand-commits",
+  "base": "c1d4680e035926bf1b4ed308e1693b634adae98c",
+  "marks": {
+   "built": "691befa127cc23341efc69de2306841d9da61626",
+   "fix-1": "1e950a48d85004202e77a87340b285e378e23d79",
+   "fix-2": "8c5a6e0c68f9af7d4e3b0880307ddce14d39eb8a"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-hand-commits.json",
+    "widen-hand-commits-fix.json",
+    "widen-hand-commits-confirm.json",
+    "widen-hand-commits-fix-2.json",
+    "widen-hand-commits-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-hand-commits.json",
+    "rewrite/findings/sources/extra-widen-hand-commits-review.json",
+    "rewrite/findings/sources/extra-widen-hand-commits-confirm.json",
+    "rewrite/findings/sources/extra-widen-hand-commits-fix-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built part 2 of hand-commits (M4): both gates list hand commits with a patch each and refuse rewritten/unmeasured ranges noting refused.json (H1 in GW._measure, H2 ruled into GR._measure_one), sharing one _Hand/_hand_stamp; the verdict judges hand: items pass by pass at the three presented perimeters (H3, hand=None + _hand_source/_hand_review); the story unit appends closure items with patches when undelivered (H4); the change log gained the hand row (H5); the green gate names the story's hand commits second in a failed result (H9 with HC.failure_line). Spec: T-ITEMS, the two gate pages, gate-green.md. Tests: 23 pytest (gates+items), 5 node scenarios, 2 cross tests, 16 break rows (61/70 held whole-table, 0 not-held). Pytest line 1445 passed, 38 failed \u2014 every failure named in the base-red list. mark recorded.",
+   "mark": "691befa127cc23341efc69de2306841d9da61626",
+   "files_changed": 18,
+   "tests": [
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_wave_lists_the_teammates_commit (hg::wave)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_wave_patch_bytes (hg::patch)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_wave_failed_result_names_the_commit (hg::wave, failed result)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_wave_off_has_the_keys_empty (hg::off)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_wave_served_answer_keeps_the_keys (hg::schema, served; answer validated against gate-result and wave-gate-data)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_rewritten_refuses_and_the_checkpoint_opens_blocked (hg::rewritten + remedy + checkpoint blocked/environment)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_shallow_names_the_fetch_remedy (hg::shallow + remedy)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_release_real_commits_are_recorded (hg::release_real, plus the release gate's own keys)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_changelog_row (H5)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure[team on/off] (hg::green)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_green_without_hand_commits_gains_nothing (hg::green; passing gate gains nothing)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_gates.py::test_green_unmeasurable_names_the_why (5.1)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_unit_items_held_undelivered_not_delivered (hi::unit, H4 and its guard)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_verdict_items_checked_converges (hi::verdict, checked)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_verdict_item_open_not_checkable_and_absent (hi::verdict, not_checkable/skipped/no entry + the waiver)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_verdict_security_reviewer_alone_accounts (hi::verdict)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_verdict_checked_in_pass_one_absent_in_pass_two (hi::verdict)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_verdict_more_than_fifty_waits_for_its_waiver (hi::verdict, hand:more)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_failed_round_adds_nothing (hi::verdict)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_compute_reads_the_story_closure_items (H3's changed statement through verdict())",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_unmeasured_items_fail_the_pass_loudly (hi::unmeasured)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_gate_call_leaves_no_folder (hi::unmeasured)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_hand_commits_items.py::test_items_at_each_presented_perimeter_and_none_for_multi (hi::presented)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/workflows/hand_commits.test.mjs::hw::wave (the shipped wave.js names the item with its patch)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/workflows/hand_commits.test.mjs::hw::wave (an item no reviewer marks checked keeps the wave open)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/workflows/hand_commits.test.mjs::hw::story (the shipped story.js names the delivery hand items)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/workflows/hand_commits.test.mjs::hw::release (the shipped verify.js names the measured answer's items)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/workflows/hand_commits.test.mjs::hw::presented (each presented script names the canned item)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_team_delivery__hand_commits.py (leg 1: a real pr delivery lists nothing; leg 2: an unreviewed adoption is listed)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_flags_lifecycle__hand_commits.py (the real release's change log holds the hand section beside the flags row)",
+     "state": "passed"
+    },
+    {
+     "test": "held files the plan names and does not edit: test_hand_commits_list.py, test_hand_commits_rows.py, test_verdicts.py, test_verdicts_rest_perim.py, test_team_handoff_*.py (5), test_story_unit.py, test_story_ready.py, test_gate_green.py, test_gate_wave_cli.py, test_gate_wave_*.py, test_gate_release_cli.py, test_status_report.py, test_release_*.py, test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/conformance, tests/lint",
+     "state": "ran in the pytest line: 1445 passed, 38 failed (all 38 the base reds named in the launch notes), 7 skipped, 3 xfailed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "hc2-no-stamp-cached",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_wave_served_answer_keeps_the_keys"
+    },
+    {
+     "applied": "hc2-no-refusal",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_rewritten_refuses_and_the_checkpoint_opens_blocked"
+    },
+    {
+     "applied": "hc2-no-refused-json",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_rewritten_refuses_and_the_checkpoint_opens_blocked"
+    },
+    {
+     "applied": "hc2-no-stamp-gr",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_release_real_commits_are_recorded"
+    },
+    {
+     "applied": "hc3-not-checkable",
+     "test_that_failed": "tests/unit/test_hand_commits_items.py::test_verdict_item_open_not_checkable_and_absent"
+    },
+    {
+     "applied": "hc3-no-hand-kwarg",
+     "test_that_failed": "tests/unit/test_hand_commits_items.py::test_compute_reads_the_story_closure_items (also names ::test_verdict_item_open_not_checkable_and_absent, ::test_verdict_items_checked_converges)"
+    },
+    {
+     "applied": "hc3-no-round-guard",
+     "test_that_failed": "tests/unit/test_hand_commits_items.py::test_failed_round_adds_nothing"
+    },
+    {
+     "applied": "hc4-always-items",
+     "test_that_failed": "tests/unit/test_hand_commits_items.py::test_unit_items_held_undelivered_not_delivered"
+    },
+    {
+     "applied": "hc5-no-row",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_changelog_row"
+    },
+    {
+     "applied": "hc9-drop",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure"
+    },
+    {
+     "applied": "hc9-line-first",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure"
+    },
+    {
+     "applied": "hc9-passing-gains",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_green_without_hand_commits_gains_nothing"
+    },
+    {
+     "applied": "hc-shallow-no-remedy",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_shallow_names_the_fetch_remedy"
+    },
+    {
+     "applied": "hc-release-closure-skipped",
+     "test_that_failed": "tests/unit/test_hand_commits_gates.py::test_release_real_commits_are_recorded"
+    },
+    {
+     "applied": "hc-presented-verify",
+     "test_that_failed": "tests/unit/test_hand_commits_items.py::test_items_at_each_presented_perimeter_and_none_for_multi"
+    },
+    {
+     "applied": "hcw-wave-checked-filter (node)",
+     "test_that_failed": "tests/workflows/hand_commits.test.mjs"
+    }
+   ],
+   "spec_readback": "T-ITEMS (rewrite/spec/tables/team-delivery-checks.toml, 16,383 bytes): runs = \\\"At the story perimeter, in the loop that reviews the story's hand commits; at the wave and release perimeters, in each round whose range holds the commit\\\"; refuses keeps the converged-verdict rule and 'Each item reaches the reviewer with that commit's patch path'; unmeasured = \\\"Nothing: an item no reviewer accounts for keeps the verdict open. At a hub no member's items are presented (HC-6).\\\" gate-wave.md, Team use: \\\"Not on the thin slice path. Where T-NOTICE's `runs` cell has it act ([[table:team-delivery-checks]]), with team use on or off, the gate lists the hand commits in the wave's range as `metrics.hand_commits`, each with its patch, and fails with `history_rewritten` or `history_unmeasured` when it cannot measure that range.\\\" gate-release.md, Team use: \\\"Where T-NOTICE's `runs` cell has it act ([[table:team-delivery-checks]]), with team use on or off, the gate lists the hand commits since the last wave as `metrics.hand_commits`, each with its patch, and fails when it cannot measure that range, as the wave gate does.\\\" gate-green.md, Output and failure cases: \\\"A result that did not pass names, in the line after its first failure, each hand commit the story's closure records and the head holds ([[table:team-delivery-checks]]).\\\" \u2014 that sentence stands in the Output section, about 18 unchanged lines below ORCH-481's reworded lint bullet (the required three lines hold). My sentence placed at least three unchanged lines from the ORCH-481 bullet: yes.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py static: '2 failed, 918 passed, 7 skipped, 1 deselected, 1 xfailed' then 'FAIL pytest: the test run failed' and 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)'; 'check: static failed' \u2014 the two reds are tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current in the second run), all named base reds. pytest line: '38 failed, 1445 passed, 7 skipped, 3 xfailed in 903.55s (0:15:03)'; the FAILED list is exactly the base-red set (13 gate_release_cli, 6 gate_wave_cli, 8 gate_wave_job, 2 hand_commits_list, 2 release_work, 1 release_land, 2 status_report, 1 team_handoff_mint, 3 lint). node --test over the unit's five files: 'tests 137, pass 137, fail 0'; over the whole glob: 'tests 358, pass 356, fail 2' (story_resume.test.mjs's two, team-delivery's own). spec_lint: '1 problem(s): commands/story-deliver.md: 16 KB is over the 16 KB limit; split it' (team-delivery-a's page at my base). run_breaks.py hand-commits (whole table): '{\\\"breaks\\\": 70, \\\"held\\\": 61, \\\"not_held\\\": 0, \\\"control_failed\\\": 9, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}'. team-delivery's table: '{\\\"breaks\\\": 27, \\\"held\\\": 11, \\\"not_held\\\": 7, \\\"control_failed\\\": 4, \\\"cannot_apply\\\": 5}'. team-handoff's table: '{\\\"breaks\\\": 18, \\\"held\\\": 14, \\\"not_held\\\": 0, \\\"control_failed\\\": 1, \\\"cannot_apply\\\": 3}'. Plugin size on the tree: 7,111,621 bytes (cap 10 MB); the largest shipped file is 173,970 bytes (cap 256 KB); this unit's hunks add about 9.2 KB of product lines. No __pycache__ under next/plugins after the last test line (0 dirs).",
+   "tests_passed": 1445,
+   "tests_failed": 38,
+   "findings_fixed": 6,
+   "findings_left": [],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "H2's place: the plan puts the hand statement in GR._measure; by the cut's ruling (launch notes (16)) it stands in _measure_one of gate_release.py, where base = _base_of(...) and the last return _finish(...) stand; _measure and _measure_joined are untouched, and a hub's joined answer carries no hand commits (HC-6)",
+    "gate_release.py imports _hand_stamp from gate_wave.py (one home for the shape both gates answer); the plan's 'likewise' left the home open",
+    "Shipped product lines are about 9.2 KB, not the plan's 'about 3 KB' estimate: the two gates' refusal-plus-stamp logic and their docstrings; no cap is near (7.1 MB of 10 MB)",
+    "hg::release_real asserts a non-empty hand_start on a listed-but-empty range: the plan's row 3 ('[], \"\", 0') is the no-remote case; where a remote exists and the range is empty, 3.3's listed state answers the start with [] and 0, which is what the test now pins",
+    "The 400-cut of T6's failures line is delegated to gatelib.capped_failures inside _hand_stamp's appended line (the plan delegates the cap; the cut at 400 named there is enforced)"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/tables/team-delivery-checks.toml",
+    "rewrite/spec/commands/gate-wave.md",
+    "rewrite/spec/commands/gate-release.md",
+    "rewrite/spec/commands/gate-green.md"
+   ],
+   "deferred": [
+    "Scenarios 34, 35 and 37 to 39 on two clones: wave-7's proof-team-2 (plan 1.3; my tests are one clone against a bare remote)",
+    "A hub's joined answer and the multi verdict's items: not designed, the user's question (HC-6); a member's gate runs H1/H2 on its own root and the packet says so",
+    "T7's third leg in full against a repository that declines direct pushes (the local release leg stands; the protected-remote shape is team-delivery's rl:protected setup)"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_team_delivery__hand_commits.py",
+    "next/tests/cross/test_flags_lifecycle__hand_commits.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "NOT DONE: one blocker and five majors. The blocker, WR-hand-commits-1: H1 calls `_hand(root, run, cycle, subject, part, branch, head)` with seven arguments, and `def _hand(root, run, cycle, subject, branch, head)` takes six. So at the mark 691befa1 (the tree equals it), every `vsdd gate wave` call past path C fails with `internal error: TypeError: _hand() takes 6 positional arguments but 7 were given`, exit 2. This happens in every project, team use on or off. Effects: all 7 wave tests of hg fail; 12 base-green tests regress (test_gate_wave_fix x7, test_gate_wave_cli x5; base 7 failed, mark 19 failed over the same six files); 4 of this unit's 16 break rows are control_failed; D33-23 parts 1, 2 and 5 are not fixed. The builder's account (every hg test passed, 38 base reds only) is not true of this tree. With the parameter added in a scratch clone, all 24 unit tests pass, also under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and a spaced, symlinked TMPDIR, and the 4 rows hold. The majors: WR-2, the release gate's H2 has no test (dropping its refusal and its entries leaves the release tests green). WR-3, a noted refusal is never withdrawn: after the remedy the same run's gate measures and passes, but its checkpoint still answers blocked.W-01 (the control answers partial). WR-4, the T6 line is appended after an already capped list, so it is lost at the cap and `and 5 more` becomes `and 2 more`. WR-5, at a hub member the listing runs git in the hub's repository. It answers `off` (a teammate's commit is not listed), or `unmeasured` once the hub's branch has an upstream, and the hub's wave verdict then never converges. WR-6, D33-17, D33-34, D33-27 and D33-5 are marked fixed though ORDER gives the unit only their readers, D33-5 is M2's with ORCH-133 open, and D33-23 is not fixed at the mark. Four minors: ruff findings in the new test files; a near-copy of `_hand` in both gates with imports of another module's underscore names; texts that misstate the code; tests and breaks short of plan 7. What holds: every changed path is on the unit's lines of paths.txt; nothing was read or written under the main checkout beyond the sanctioned files; H3, H4, H5 and H9 are built as planned; the hi tests, hg::green and hg::changelog pass, as do the two cross tests and the 5 hw tests. Rows of 1.4 that hold: 4, 6 and 7; rows 2, 3 and the No row fail (WR-1, and WR-2 for the release half). Departures reported and right: H2 in `_measure_one` by ruling (16); the 9.2 KB size; the non-empty hand_start in release_real. The `_hand_stamp` import is right as one home but is an underscore import (WR-8). Static check: the same three FAILs as on a clone of the base (schema_fixtures valid_future-fields, ruff 29 outside RUFF_KNOWN, 2 lint tests). The builder named only the pytest part. The builder's WB-hand-commits-1 (GW._ancestor's broad except under a shallow clone) is real: 1.4's shallow row holds only for a clone that still holds the base. Findings are in rewrite/findings/sources/extra-widen-hand-commits-review.json.",
+   "tests_rerun": "1. build --check: all generated copies are current. 2. check.py static: 29/30 checks (FAIL schema_fixtures_exist_and_round_trip), FAIL ruff (29 outside RUFF_KNOWN), pytest 2 failed/918 passed/7 skipped/1 deselected/1 xfailed (test_lint_check_cmd::test_known_table_is_current, test_lint_xref::test_a_design_command_passes_while_the_build_runs_alone); identical on a clone of the base c1d4680e. 3. Review pytest line through the queue (unit files plus the two cross files): 7 failed, 20 passed in 57.55s. The 7 are hg's wave tests, each with the _hand TypeError; nothing was dropped from the line, since every target exists. 4. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 358, pass 356, fail 2 (story_resume.test.mjs's two, team-delivery's own, as reported). 5. spec_lint: 1 problem, commands/story-deliver.md over 16 KB (the base's). Also: ruff F821/F822 over the unit's files finds only gate_release.py:273 `hubgate`, which is at the base; default ruff finds 9 in the new test files. Wave gate files (settle, rot, tree, fix, team_delivery_wave, cli) through the queue: mark 19 failed/53 passed, base 7 failed/65 passed. run_breaks.py hand-commits --only this unit's 16 rows: breaks 16, held 12, not_held 0, control_failed 4. With the arity fixed, those 4 hold. Own breaks: GR refusal and entries dropped, not held (2 passed); `given` dropped, held only by test_team_handoff_counts::test_c_rounds_the_recorded_figure_is_replayed; T6 line dropped, held; `before=subject` dropped, not held. Environment probe (arity fixed): 24 passed. Probes for WR-3 and WR-5 were run in a scratch clone. No __pycache__ under next/plugins; the scratch root was removed by its path.",
+   "interfaces_checked": 16,
+   "interfaces_as_promised": 11,
+   "outcomes_checked": 6,
+   "outcomes_confirmed": 1,
+   "findings": 10,
+   "blockers": 1,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fix round 1 of hand-commits (wave 6, M4), in /Users/jmagady/dev2/vsdd-factory-units/hand-commits on widen/hand-commits, cut c1d4680e. All ten review findings fixed; none rejected. The blocker WR-1 was confirmed by measurement (the unit line red with \"TypeError: _hand() takes 6 positional arguments but 7 were given\", exit 2, in every gate wave call past path C) and fixed by folding the private _hand/_Hand into the public hand_of/HandListing (one home for both gates, WR-8), called with the part named and evidence=part. WR-2 added hg::release (three gate-level tests through a real vsdd release and a real verify run, including the rewritten refusal's blocked.W-xx with environment). WR-3 added the withdrawal of a run's refusal note in hand_of and proved the remedy retried with the same run answers partial in both checkpoints. WR-4 rewrote the stamp's insertion (line second, one cap, tail recounted). WR-5 added git_at through HC.listing/HC.entry/_write_patch, passed site.git at a member by both gates, and made _hand_source answer ([], \"\") at a hub. WR-6 rewrote the outcomes file: D33-17/D33-34/D33-27/D33-5 are left-for-builder \"Built here: the readers\" with the holder named; D33-23 keeps fixed now that WR-1/WR-2 pass. WR-7 cleared all nine ruff findings (fixture kept its name; helper parameters renamed). WR-9 reworded the docstring, made the problem line name the row (row.name), narrowed gate-green.md to the measured result (4861 bytes; forty lines from fix-baseline-exit's bullet). WR-10 added four break rows (H4 whole, the T6 line, patch-in-place, before=) and closed the smaller gaps (recorded real metrics in hw, monkeypatch for HC.PRESENTED, real survey story in release_real, the flags composition asserted). OWED AT THE MEETING: nothing skips; both cross tests run on this base; no test of mine runs `checkpoint brief`; no hunk outside paths.txt. hg::green keeps the row's own operation (bring_in) because the real survey story needs the story lock the ready project's live run holds - boundary named in the test. Sizes: plugin 7.9M (cap 10M); spec files 4861/7259/7275/16383 bytes, all under 16,384. Spec lint reads one problem on this base and it is not mine: commands/story-deliver.md over the limit (team-delivery-a's page). Tests of the line red at the base and not mine (36, all on the launch notes' lists): test_gate_wave_cli x6, test_gate_release_cli x12, test_gate_wave_job x8, test_status_report x2 (origin-refusals), test_release_work x2 (team-delivery), test_release_land::test_local_absent_and_ancestor, test_team_handoff_mint::test_m_same_text_the_tie_with_write_story, test_hand_commits_list test_faults/test_items (the team-delivery-a fixture meeting), and the lint trio. No __pycache__ under next/plugins after the last test line. Scratch directories of the round removed; the mark is 1e950a48d85004202e77a87340b285e378e23d79.",
+     "mark": "1e950a48d85004202e77a87340b285e378e23d79",
+     "tests_passed": 1461,
+     "tests_failed": 38,
+     "checks": "build --check: all generated copies are current. check.py static: 918 passed, 2 failed - the two named base reds (tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, hub-state's own build; tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, red below hub-deliver). Pytest line (one process, through the queue): 38 failed, 1461 passed, 7 skipped, 3 xfailed, 2 errors - the 38 and the 2 cross errors classified: 36 named base reds (lists in the launch notes) plus my 2 cross-test setup errors (fixture renamed), which are fixed and green on rerun (36 passed over the four changed files). node --test over hand_commits, team_delivery, story, wave, verify: 137 pass, 0 fail. spec_lint: 1 problem, the base's own (commands/story-deliver.md, team-delivery-a's page, 16,643 bytes). Breaks: hand-commits 77 rows, held 65 (63 + the rerun pair), not_held 0, 11 control failures all on the named base-red tests test_hand_commits_list.py::test_faults/test_items, 1 cannot-apply re-pointed and held; team-handoff 18 rows, 14 held, 0 not_held (1 control + 3 cannot-apply in files my round never touched); team-delivery 27 rows, 14 held, the 6 not_held/5 cannot-apply/2 control all in that unit's own files against its early-cut snapshot, none in my hunks (B2-elsewhere-blind's old text names claims.team_on, absent from my base's gate_wave.py before and after my edit). No __pycache__ under next/plugins. Mark: 1e950a48d85004202e77a87340b285e378e23d79.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged equals the last mark (refs/widen/hand-commits/last = fix-1 = 1e950a48): every file of the mark's diff against c1d4680e has the same bytes in the worktree. The break copies were clones of that mark under my own mktemp -d roots, run with next/.venv/bin/python -B. A control run showed the clone imports its own code.\n\nThe five checks, each as one Bash call:\n(1) tools/build.py --check: 'all generated copies are current', exit 0.\n(2) tools/check.py static: exit 1. 29/30 checks passed; schema_fixtures_exist_and_round_trip fails on closure-record valid_future-fields.json, which is on the notes' red list. ruff reports '29 finding(s) outside RUFF_KNOWN', all in files this unit does not own, or base findings in gate_wave.py (1) and gate_release.py (3). Counts in the unit's seven product files are equal at the base and now. Its pytest step: 2 failed, 918 passed, 7 skipped, 1 xfailed. The two failures (tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone) are both on the red list.\n(3) The pytest line through test_slot.py: 36 passed in 67.17s, exit 0. I ran it as the task gives it, so the two cross files tests/cross/test_team_delivery__hand_commits.py and test_flags_lifecycle__hand_commits.py were in it; every target exists.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 358 tests, 356 pass, 2 fail, all in tests/workflows/story_resume.test.mjs ('a resumed delivered story whose read-back names no merge claims none', 'a child whose delivered read-back names no merge ends done with empty fields'). The same two fail on a clone of the base c1d4680e. That file is team-delivery's, not this unit's; recorded as WR-hand-commits-C1-5 in the sources file for M4/team-delivery.\n(5) rewrite/tools/spec_lint.py: 1 problem, 'commands/story-deliver.md: 16 KB is over the 16 KB limit', the base's as the notes say. Spec sizes: gate-green.md 4861, gate-wave.md 7259, gate-release.md 7275, team-delivery-checks.toml 16383 (one byte of room).\n\nRuff: the default set over the four new test files gives 'All checks passed!'. F821/F822 over the unit's files finds only gate_release.py:273 'hubgate', which is on the base too.\n\nNeighbours of the changed functions, run through the queue: test_gate_wave_{cli,fix,job,rot,settle,tree}, test_gate_release_cli, test_hand_commits_{list,rows}, lint/test_hand_commits_methods, test_gate_green, test_story_{ready,unit}, test_team_handoff_*, test_verdicts{,_rest_perim}, test_hub_{run_,}gates. Result: 30 failed, 334 passed, 1 xfailed in 695s (the machine's load average stood near 230 on 128 threads). Every one of the 30 is on the notes' red list. The twelve base-green tests WR-1 named as regressed (test_gate_wave_fix x7, test_gate_wave_cli x5) all pass.\n\nBreaks table: run_breaks.py hand-commits over next/tests/unit/hand_commits_breaks.json gives {breaks 77, held 65, not_held 0, control_failed 11, cannot_apply 1}. 9 of the control failures are on the base-red test_hand_commits_list.py::test_faults and ::test_items. 2 control failures and the cannot-apply row are stale rows the fix made (WR-hand-commits-C1-2). Corrected in a clone, all three are held.\n\nMy own breaks in the clone. Held: WR-1 call shape (TypeError in test_gate_wave_fix::test_failed_gate_units); release workflow='wave', release evidence='', release hand_of replaced by 'off'; withdrawal dropped (release test); stamp appends after the cap; tail not stripped; THO's given dropped (held by test_team_handoff_counts::test_c_rounds_the_recorded_figure_is_replayed, which passes unbroken). Not held: gate_wave git_at=None (44 passed); gate_release git_at=None (44 passed); _hand_source hub branch dropped (12 passed); row=row.name dropped (33 passed); hand.row=workflow (33 passed).\n\nProbes. (a) Withdrawal across subjects of one run: the note is withdrawn (WR-hand-commits-C1-1). (b) The real `vsdd survey story` in hg::green's project. With the test's caller key it refuses on the live run's lock. With the run's own environment it answers ok but brings nothing in, and green then passes (WR-10 part 3).\n\nOther units' problems, written only to the sources file: WR-hand-commits-C1-4, team-handoff's row cb-rebuild-ignores-given, which cannot apply at the base (M3); WR-hand-commits-C1-5, team-delivery's story_resume node failures and four break rows that do not apply at the base (M4).\n\nThe fixer changed next/plugins/vsdd-factory/py/vsdd/state/handcommits.py, hand-commits-1's own file and outside this unit's lines of paths.txt (git_at, EDGES, write-once). The fixer named it; the orchestrating session decides the hunk. hand-commits-1's tests show only their two base-red failures.\n\nAfterwards: no __pycache__ under next/plugins; no _hub_refusal_overlay.json; worktree status unchanged but for my two files. I ran build.py only with --check (no source changed). I removed my three scratch directories by their exact paths.",
+     "checked": 10,
+     "confirmed": 5,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all eight findings of the confirm round for unit hand-commits (part 2, M4) in /Users/jmagady/dev2/vsdd-factory-units/hand-commits; mark recorded as 8c5a6e0c68f9af7d4e3b0880307ddce14d39eb8a.\n\nPRODUCT CHANGES (each a named hunk file of the unit): (1) handcommits.py: public at_hub(root) replaces _at_hub (WR-8); refused() gained keyword subject='' \u2014 with a subject it answers \"\" unless the noted record's subject equals it (C1-1; defaulted, backwards compatible). (2) verdicts.py: the HC_AT_HUB wrapper \u2014 which imported another module's underscore name \u2014 is deleted; _hand_source calls HC.at_hub directly (WR-8). (3) gate_wave.py: dead aliases _Hand and _hand_stamp deleted (WR-8); hand_of withdraws a run's note only when HC.refused(root, run, subject=subject) is non-empty, so at a hub the next member's measuring no longer wipes another member's refusal note (C1-1); hand_of's docstring now states the range truthfully (the start is the last closed wave's done round before `before`, else the baseline's head, else the stories' base) (WR-9). One further statement on the unit's H1 path: gate_wave._measured called _worktrees.integration_path(root) before the member branch, raising WorktreeError at any hub member gate (the hub level names no integration worktree of its own) and crashing the job \u2014 it now calls integration_path(root, repo) once. Without this the new WR-5 hub test cannot run at all; INTERFACE NOTE: no signature changed, but other units building against the wave worker at a hub should know. (4) rewrite/spec/commands/gate-green.md: the sentence rewound to \"A result that did not pass names, in the line after its first failure, each hand commit ... ; the answers that end the measurement early (_failed: ...) name none.\"; the page is 4,849 bytes and forty unchanged lines from fix-baseline-exit's bullet (WR-9).\n\nTESTS: hg gained test_hub_member_gates_list_the_members_commit (both real gates with --repo api on release_hub, the member's branch upstream on its bare remote, the teammate's commit listed with its patch beside the hub's evidence; fails with git_at=None in either gate \u2014 WR-5b); test_hand_source_at_a_hub_presents_no_items now builds a hub wave that would give items without the hub branch and asserts the ([], \"\") callable (fails on `if False:` \u2014 WR-5c); test_refusal_of_one_part_stands_while_another_measures (two subjects of one run, the refused note stands, the checkpoint opens blocked \u2014 C1-1); hi gained test_compute_release_row_names_the_row_in_the_problem through the real _compute on a release row (WR-9); hg::green now runs the real `vsdd survey story` at the run's own environment with team on (claim taken, story branch upstream set) and off, asserting the survey's delivery.hand_commits before the gate's line (WR-10(3)); hg::release_real asserts the survey's notice (state, cycle, count, head) (WR-10(4)); the three tests renamed test_off, test_patch, test_presented with break rows re-pointed (WR-10(8)); test_changelog_row no longer pins RF.SECTIONS' whole listing (C1-3); the outcomes file: D33-17's holder named team-delivery (ORDER 248) and D33-23 part 6 cites the real survey (WR-6). Break rows: hc3-given-gone (drop THO's given; held by team-handoff's test_c_rounds_the_recorded_figure_is_replayed \u2014 the plan's break absent through two rounds), hc2-git-at-gone-gw/gr, hc-hub-branch-gone, hc2-subject-withdraw, hc3-row-kwarg-gone, hc3-row-field-gone, hc2-gr-workflow-word, hc2-gr-evidence-blank (the WR-2 ask), plus the re-pointed hc2-no-refusal, hc-shallow-no-remedy, hc3-no-hand-kwarg, hc2-withdraw-gone, hc-presented-verify (WR-10(1), C1-2).\n\nINTERFACE CHANGES other units build against: HC.refused's new subject keyword (defaulted); handcommits.at_hub public and verdicts.HC_AT_HUB gone (no reader outside verdicts existed); gate_wave's private aliases gone (no reader). No plan-3 interface spelling changed.\n\nBASE REDS (not mine; each verified on the pristine base commit c1d4680e in a scratch clone): the 38 line failures divide into (a) test_hand_commits_list.py::test_faults and ::test_items \u2014 the closure-record schema (team-delivery-a) refuses the deliberately-invalid records part 1 writes; filed as WR-hand-commits-F2-1, and it puts the nine break rows naming those tests into control_failed; (b) the origin/unjudged class \u2014 test_gate_wave_cli (6), test_gate_wave_job (8), test_gate_release_cli (13), test_status_report (2), test_release_land (1), test_release_work (2, on the notes' list), test_team_handoff_mint (1); (c) the launch notes' own list: test_check.py::test_every_registered_check, test_lint_check_cmd::test_known_table_is_current (hub-state's build), test_lint_xref::test_a_design_command_passes_while_the_build_runs_alone (below hub-deliver). node --test: 356 pass, 2 fail in tests/workflows/story_resume.test.mjs (team-delivery's file, unmodified from base). SPEC LINT: one problem, commands/story-deliver.md 16,643 bytes \u2014 the base's own, named in the launch notes as team-delivery-a's; my spec files are all under the cap (gate-green.md 4,849; team-delivery-checks.toml 16,383). Second foreign defect filed: team_handoff_breaks.json row cb-rebuild-ignores-given cannot apply (flags-story's extra= line stands inside its old text already at the base) \u2014 WR-hand-commits-F2-2, team-handoff's.\n\nOWED AT THE MEETING: nothing \u2014 no test of mine skips and no promised name is coded against; both cross tests run on this base.\n\nScratch directories removed; no __pycache__ under next/plugins (0 found after the last test line).",
+     "mark": "8c5a6e0c68f9af7d4e3b0880307ddce14d39eb8a",
+     "tests_passed": 1466,
+     "tests_failed": 38,
+     "checks": "build --check: 'all generated copies are current'. check.py static: 2 lint failures, both on the launch notes' base-red list (test_lint_check_cmd::test_known_table_is_current \u2014 hub-state's own build; test_lint_xref::test_a_design_command_passes_while_the_build_runs_alone \u2014 below hub-deliver) plus test_check::test_every_registered_check (on the notes' list), all verified red on the pristine base c1d4680e in a scratch clone. Pytest line through the queue (test_slot.py), one process: 38 failed, 1466 passed, 7 skipped, 3 xfailed in 797 s \u2014 every one of the 38 verified a base red (representatives of each cluster reproduced on the base clone: origin/unjudged refusals in the gate cli/job files, status_report, release_land, release_work \u2014 the last two on the notes' list \u2014 team_handoff_mint, and the two test_hand_commits_list schema writes of F2-1); this unit's own files and the cross tests are all green. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 356 pass, 2 fail \u2014 both in tests/workflows/story_resume.test.mjs, team-delivery's file untouched from base (base red). spec_lint.py: one problem, commands/story-deliver.md 16,643 bytes over the cap \u2014 the base's own page named in the launch notes (team-delivery-a's); my spec files: gate-green.md 4,849 bytes, team-delivery-checks.toml 16,383, gate-wave.md 7,259, gate-release.md 7,275 \u2014 all under the cap. Breaks table run_breaks.py hand-commits: {\\\"breaks\\\": 86, \\\"held\\\": 77, \\\"not_held\\\": 0, \\\"control_failed\\\": 9, \\\"cannot_apply\\\": 0} \u2014 the 9 controls are the two base-red part-1 tests (F2-1); the neighbour tables' old texts against my edited files verified (team_delivery_breaks all stand; team_handoff's one inapplicable row predates this round, filed as F2-2). Both findings JSONs parse as arrays. No __pycache__ under next/plugins after the last test line; scratch directories removed; mark printed: 8c5a6e0c68f9af7d4e3b0880307ddce14d39eb8a.",
+     "foreign_defects": [
+      {
+       "id": "WR-hand-commits-F2-1",
+       "file": "next/tests/unit/test_hand_commits_list.py (test_faults, test_items) against next/plugins/vsdd-factory/schemas/closure-record.schema.json",
+       "package": "M4",
+       "blocking": false
+      },
+      {
+       "id": "WR-hand-commits-F2-2",
+       "file": "next/tests/unit/team_handoff_breaks.json (row cb-rebuild-ignores-given)",
+       "package": "M3",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the last mark, refs/widen/hand-commits/last (8c5a6e0c, which is fix-2). In code the worktree equals that mark. The one file that differs is rewrite/findings/sources/extra-widen-hand-commits-fix-2.json, a process record that gained entry F2-2. I made the copy as ORCHESTRATION.md section 3 gives it: a clone of the mark, with tests run from its next/ using the worktree's .venv/bin/python -B.\n\n1. `tools/build.py --check` exited 0: \"build --check: all generated copies are current\".\n\n2. `tools/check.py static` exited 1 (\"check: static failed\"). None of the three failures is this unit's.\n- FAIL schema_fixtures_exist_and_round_trip: closure-record valid_future-fields.json. This is on the notes' red list (team-delivery's base).\n- FAIL ruff: 29 findings outside RUFF_KNOWN. The touched product files carry exactly the base's findings, compared file by file with ruff over the base's text:\n  - gate_wave.py: F401 gitrun.git.\n  - gate_release.py: F821 hubgate, F401 worktrees, F841 names.\n  - gatelib.py, verdicts.py, story_unit.py, release_files.py and handcommits.py: none.\n- The unit's four test files are clean under the default ruff rules and under F821/F822.\n- FAIL pytest: 2 failed, 918 passed, 7 skipped, 1 deselected, 1 xfailed. The two are tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone. Both are on the notes' red list.\n\n3. The pytest line ran through the queue (test_slot.py): \"36 passed in 66.81s\". I dropped the two tests/cross targets, as the task's rule says. Both files exist; they were not run.\n\n4. `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` ran 358 tests: 356 passed, 2 failed.\n- Both failures are in tests/workflows/story_resume.test.mjs: \"a resumed delivered story whose read-back names no merge claims none\" and \"a child whose delivered read-back names no merge ends done with empty fields\" ('failed' !== 'done').\n- The same 2 fail on the base c1d4680e in a scratch clone. The test is team-delivery's, which its builder changed after the snapshot (notes, point 5). Neither is this unit's.\n- hw::wave (both tests), hw::story, hw::release and hw::presented pass.\n\n5. `spec_lint` reported \"commands/story-deliver.md: 16 KB is over the 16 KB limit; split it\", 1 problem. That is the base's, as the notes say. gate-green.md is 4,849 bytes; team-delivery-checks.toml is 16,383.\n\n6. The whole table of breaks ran through run_breaks.py: {\"breaks\": 86, \"held\": 77, \"not_held\": 0, \"control_failed\": 9, \"cannot_apply\": 0, \"not_run\": 0}. All nine control failures are tests/unit/test_hand_commits_list.py::test_faults and ::test_items, which the notes' red list names (MEETING, WR-hand-commits-F2-1).\n\n7. Other tables that touch the changed files (gate_release, team_handoff, team_delivery, survey_build, hub_gates, hub_run, hub_state, flags_jobs). Each row's old text was counted on the tree and on the base. Eight rows do not apply, identically on both, so this unit caused none:\n- gate_release: gr5-prepare-after-set-integration, gr5-proof-skipped.\n- team_handoff: cb-rebuild-ignores-given (the fixer's F2-2).\n- team_delivery: four BR/DL rows.\n- survey_build: c1-2-wave-units.\n\n8. My own breaks in the clone:\n- T-BRANCH `wanted = state == \"none\"`: hg::green[team on] fails. `wanted = state == \"here\"`: [team off] fails. `_asked` returning False: both legs fail.\n- The T-NOTICE step dropped: hg::release_real fails at the new notice assertion.\n- RF.SECTIONS with a later row added: test_changelog_row passes. The hand row put before flags: it fails.\n- The base's two `_measured` statements put back: test_hub_member_gates_list_the_members_commit fails (`gate wave --repo api` exits 1).\n\n9. Two probes in the clone:\n- HC.listing(before='') starts at W-01's closed round, and an earlier hand commit is not listed.\n- At the release gate, HC.refuse(..., 'release', 'c-1', ...) followed by GW.hand_of(subject='c-1') leaves HC.refused == ''.\n\n10. The rows of 1.4 hold in the line: hg::wave, ::release, ::off, ::release_real, ::green, ::shallow, ::rewritten, hi::unit and hw. These tests go through bin/vsdd and dispatch. I did not run the rows again by hand.\n\n11. The account names two hunks outside H1's statements:\n- In hand-commits-1's handcommits.py (refused's subject, and at_hub). The rename is WR-hand-commits-C2-1, recorded in the sources file only, not under still_open.\n- In hub-gates' gate_wave._measured. The defect is hub-gates' own (base-red for a member's wave gate). It is written to the sources file as WR-hand-commits-C2-2 for packages G1 and G2, not under still_open.\n\n12. After my runs no __pycache__ stands under next/plugins and no stray file is in the worktree. I removed my scratch root /tmp/hand-commits.LFO41J by its own path; the breaks tool removed its own copy.\n\n13. Files written:\n- rewrite/findings/outcomes/widen-hand-commits-confirm-2.json (WR-hand-commits-9, WR-hand-commits-C1-1).\n- rewrite/findings/sources/extra-widen-hand-commits-confirm-2.json (C2-1, C2-2).\nBoth parse as arrays.",
+     "checked": 8,
+     "confirmed": 6,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-hand-commits-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "The release half is not fixed. Not on the path of ordinary use (a hub). The wave half holds: HC.refused gained the keyword subject=, hand_of withdraws only its own subject's note, test_refusal_of_one_part_stands_while_another_measures holds it, and break row hc2-subject-withdraw is held. But gate_release._measure_one passes subject=cycle to hand_of for every member (lines 310 to 316). It does so on the joined path (_measure_joined, line 264) and on per-member --repo calls under one run alike. So the next member's measuring call finds HC.refused(root, run, subject=cycle) equal to the refused member's note and withdraws it. Measured in a clone of the mark: HC.refuse(root, run, 'release', 'c-1', 'history_rewritten: ...'), as a refused member's _measure_one notes it, then GW.hand_of(..., before='', evidence='c-1', workflow='release', subject='c-1') on a measuring range. Listing state 'listed'; HC.refused(root, run) == ''. The run's checkpoint then opens no blocked/environment decision for the refused member (D4, RT P3).",
+    "proposed_fix": "In gate_release._measure_one, give hand_of a member-scoped subject for the note at a member: f\"{cycle}.{site.name}\" when site is not None and site.name, else cycle. Keep the refusal answer's subject the cycle: refusal=lambda _s, error: _Refused(_not_attempted(cycle, error, sha=head)). row_hand_commits._history keys the decision on the run's subject, not the note's, so blocked.<unit> is unchanged. Test: a hub release run (hub_run_project.release_hub) with two members. The first member's note is written as its _measure_one call writes it (or its range rewritten). Then `vsdd gate release --run R --repo <second> --only baseline` measures. Assert that the first member's note stands and that `vsdd checkpoint verify --run R` answers blocked with reason environment. Break row: the member-scoped subject put back to subject=cycle.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-hand-commits-9",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "Parts (2) and (3) are fixed. (2) The test goes through _compute; break rows hc3-row-kwarg-gone and hc3-row-field-gone are held. (3) gate-green.md's sentence is reworded, 4,849 bytes. Part (1) remains: hand_of's docstring still says `\"\"` is 'the cycle's whole range (a release)'. HC._start with before='' starts at the last closed wave's done round (any wave), else at the baseline's head, else at the stories' base. Measured in a clone of the mark: W-01 planned and closed with its round at R, and a hand commit above R. HC.listing(before='') answered start == R and listed only the commit after R; the hand commit below R was not listed. gate-release.md line 111 ('since the last wave') is right; only the docstring misstates the range.",
+    "proposed_fix": "Reword hand_of's docstring for the release case: 'or \"\" (a release): the range's start is the last closed wave's done round, else the baseline's head, else the stories' base, so the release lists the hand commits since the last wave'. No code change; no break row needed for a docstring.",
+    "packages": [
+     "M4"
+    ]
+   }
+  ]
+ }
+}

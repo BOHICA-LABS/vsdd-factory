@@ -6803,3 +6803,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-spec-4 stacked (7d45fc84, suite 12,960 passed), the fifth level Written at 15:08.
 
 - the cutover's proof B2 on the pushed head d2626eba: the seven known reds green in both promoted layouts, ORCH-603's test the only red, nothing new Written at 15:08.
+
+- hand-commits closed and sealed 8e995bcd (ORCH-639 for team-delivery-a's sync round); the hung leg rehearse-y-green-1 stopped (ORCH-640); the queue at 33.6 s Written at 15:19.
