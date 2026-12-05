@@ -104,7 +104,8 @@ runs = "At green on added lines and the head; in the three jobs on the whole tre
 reads = "`flags.read_patterns`, `flags.bypass_patterns`, the definition entries, the records, the stories and their closure records"
 refuses = """
 At green, for the story a record names as its owner: no added line reads the flag, or no definition entry at
-the head has its key. In the three jobs: a live flag that nothing in the tree reads, through the interface
+the head has its key. A story whose `flag_change` is `withdraw` is exempt both demands: the withdrawal's duty
+is to delete every read of the key and the entry with it. In the three jobs: a live flag that nothing in the tree reads, through the interface
 or, for an inherited flag, around it. In a hub the tree is
 one repository's, and the flags expected there are those whose record names that repository in `repo` and
 those that a delivered story of that repository names."""

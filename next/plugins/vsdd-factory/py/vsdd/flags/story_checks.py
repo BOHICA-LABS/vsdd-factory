@@ -1419,10 +1419,16 @@ class Gate:
     def _used_clause(self, all_records, head_entries, read_items, added_places) -> list[str]:
         """u1 and u2 for the story a record names as the flag's owner:
         an added line reads the flag, and a definition entry at the head
-        has its key."""
+        has its key. The clause stands down for a withdrawal
+        (``flag_change: withdraw``): the withdrawal's duty is to delete
+        every read of the key and the entry with it, so a finished
+        withdrawal is refused the very silence its diligence earned
+        (WR-flags-duties-b-F2-3)."""
         key = self.scope.key
         record = all_records.get(key)
         if not self.scope.owner or record is None:
+            return []
+        if self.scope.change == "withdraw":
             return []
         lines: list[str] = []
         added_reads = [

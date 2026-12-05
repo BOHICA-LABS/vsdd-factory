@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WB-flags-duties-b-1",
+    "origin": "widening flags-duties-b, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/feature_scenario.mjs, next/tests/workflows/maintain_scenario.mjs (their canned story units and survey answers)",
+    "problem": "The canned story units of the feature and maintain scenario modules predate flags-story's required review_items key: every fs scenario of this unit that takes them (enable, removalAuto) must pass them through its own withReviewItems wrapper, and the modules' own SCENARIOS (32 node tests of feature.test.mjs and maintain.test.mjs) are red on this base for exactly that reason. This unit adds no wrapper but its own: the modules' own repair belongs to their owners at the sync of flags-story.",
+    "proposed_resolution": "feature_scenario.mjs's and maintain_scenario.mjs's canned units carry review_items: [] (or their builders default to it), as flags-story's schema requires; the 32 red node tests of the two modules then pass.",
+    "packages": ["W6", "W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-duties-b-2",
+    "origin": "widening flags-duties-b, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (F-USED's used clause, plan widen/wave-3/flags-story.md)",
+    "problem": "At a story whose flag_change is withdraw, the green gate's F-USED clause answers 'F-USED: no added line reads <key>' although the withdrawal's duty deletes every read of the key (the flag-duties table's implementer row and F-DEFINITION both demand the reads' deletion, and F-STATES names no failing test and the regression test reads nothing). The measured world (rl) reaches the withdrawal's green only with a leftover read to satisfy F-USED, which the duties forbid: the two clauses cannot both be satisfied by the letter of the Duties table.",
+    "proposed_resolution": "F-USED's used clause exempts a story whose frontmatter carries flag_change: withdraw (as the red gate's _withdraw path already does), or the duties table names what the withdrawal's added lines read.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  }
+]

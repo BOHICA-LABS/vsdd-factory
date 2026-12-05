@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-flags-duties-b-F2-1",
+    "origin": "widening flags-duties-b, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._withdraw, lines 1029-1055) and next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_red, the flags.red early return)",
+    "problem": "WR-flags-duties-b-1's product half, still standing: a withdrawal's passing red record (story_checks.py 1045-1053) carries no frozen key, and the early return of gatelib._red hands it to the evidence store before flags.stamp, so the store refuses it (refreeze_incomplete) and the answer's metrics carry no flags. Measured on a clone of this round's mark: red answers exit 1 with refreeze_incomplete; with the frozen key stood in alone the answer is exit 0, passed true, metrics.flags {} (WR-flags-duties-b-C1-3's half). This unit's twins measure both states: test_rl_withdraw_red_passes (strict xfail) asserts the kept record's withdraw and metrics.flags.withdraw, and test_rl_withdraw pins only its own F-STATES line any more.",
+    "proposed_resolution": "F2: give Gate._withdraw's passing record the head's frozen set (or [] when no tests file is added) with tests and criteria, and route the early withdraw answer through flags.stamp so metrics.flags is the evidence with withdraw true. The proof of 2026-12-04 stands both in on a clone and the unit's twins XPASS (strict) while the passing legs hold. Break: the frozen key dropped from the record.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-b-F2-2",
+    "origin": "widening flags-duties-b, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_judge_of, lines 1478-1501)",
+    "problem": "WR-flags-duties-b-2's product half, still standing: _flag_judge_of's closure returns list(verdict.new) and drops verdict.rerun, so an on-run failure that the baseline record holds (the case exists and passes at the base) is judged rerun and passes in silence. The unit's test_rl_moved_fon_with_baseline (strict xfail, written this round with a real body: a baseline part of mode ids, the base passing, the judge of the real closure) measures it: today the judge keeps nothing.",
+    "proposed_resolution": "F2: when verdict.rerun is not empty, run the on-suite once more (the gate's own suite runner, the override of the F-ON run) and judge again with the second run, keeping new plus the reruns that fail again; a rerun that passes second is flaky. The proof of 2026-12-04 stands this in on a clone and the twin XPASSes (strict) while the passing legs hold. Break: the judge returns verdict.new alone.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-b-F2-3",
+    "origin": "widening flags-duties-b, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_used_clause, lines 1259-1266)",
+    "problem": "WB-flags-duties-b-2, carried unchanged: F-USED's no-added-read demand (a green answer's 'F-USED: no added line reads <key>' when the tree holds no keyed read) contradicts a withdrawal's duty to delete every read, so a finished withdrawal is refused the very line its diligence earns. The unit's test_rl_withdraw_deletes_the_last_read (strict xfail, written this round: a withdrawal whose diff deletes the read, the setting test and the entry) measures it: today F-USED fires on the finished withdrawal.",
+    "proposed_resolution": "F2: exempt flag_change: withdraw from F-USED's no-added-read demand (or have the duties table name what a withdrawal's added lines read). The proof of 2026-12-04 stands the exemption in on a clone and the twin XPASSes (strict). Break: the exemption removed. Keep this id, not the confirm round's WR-flags-duties-b-F1-3, as the one home of the defect.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-b-F3-1",
+    "origin": "widening flags-duties-b, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_open_removals, lines 378-409; the checkpoint's empty-cycle path)",
+    "problem": "WR-flags-duties-b-8's product half, still standing: a maintain run between cycles (run begun with cycle=\"\") reaches open_unit_decision(root, cycle=ctx.cycle, ...) with an empty cycle, and the decision's path segment is built from it: the checkpoint answers 'the maintain checkpoint could not finish: path segment must not be empty'. The unit's test_rl_checkpoint_without_cycle (strict xfail) measures it on the real checkpoint.",
+    "proposed_resolution": "F3: when the run holds no cycle, _open_removals opens nothing (or files the decision under the maintenance cycle), so the checkpoint's empty-cycle path never builds a path from ''; a fault of one row goes to ctx.errors. The proof of 2026-12-04 stands the guard in on a clone and the twin XPASSes (strict). Break: the branch removed.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  }
+]

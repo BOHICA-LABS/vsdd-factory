@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-flags-duties-b-F1-1",
+    "origin": "widening flags-duties-b, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.red's s1 and the 'no new tests' answer), against rewrite/spec/tables/flag-duties.toml (the test-writer's removal row)",
+    "problem": "A removal story's red gate can never pass. F-STATES's s1 demands a new test in the on, off and default states whenever the story is not a withdrawal, and the gate answers 'no new tests' when the head report holds none. The duties' removal row deletes the off, default and old tests ('with flag_change: remove the tests that go are the flag's off, default and old tests') and asks for a regression test that carries no state token, so a removal story has no state tests by the duties' own letter, and its red is refused whatever it does. Measured on this tree (flags_duties_project.make_removal_world, removal='auto'): the cleanup story S-0.01 (kind fix, flag_change: remove, review_items flag-removed:removeme) answered 'gate red --story S-0.01' exit 1 with error 'no new tests' and the three s1 lines 'F-STATES: no new test in the state on/off/default'. The consequence stops plan widen/wave-6/flags-duties-b.md 3.4's removal rows at their last cell: green requires a passing red record of the same subject ('no red record'), so 'green pass ... flag-removed:<key>' is unreachable. Held here as the expected failure test_rl_removal_cleanup_green_passes; the duties' withdrawal row is exempted by s10, the removal row is not.",
+    "proposed_resolution": "F2: exempt a story whose flag_change is remove (and arguably every change-bearing story that the duties' rows strip the states from) from s1's three-state demand, as s10 exempts the withdrawal, and let a red with no new tests stand when the story's duty is a removal. Test: through bin/vsdd on the removal world, red then green on the cleanup story asserting exit 0 and metrics.flags.review_items holding flag-removed:<key>; break: the exemption removed. flags-duties-b's test_rl_removal_cleanup_green_passes is the expected-failure twin and turns green when this lands.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-b-F1-2",
+    "origin": "widening flags-duties-b, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (_serve's unit row, 'row[\"fixes\"] = fkey') against next/plugins/vsdd-factory/schemas/story-unit.schema.json (the fixes property) and the S_SURVEY schemas embedded in the shipped workflows' story.js and maintain.js",
+    "problem": "The real 'story new-fix' answer's unit carries `fixes` as a string (row[\"fixes\"] = fkey in newfix.py, measured: 'fixes': 'code:.factory/stories/flags/removeme.md:sweep/flags.remove-due'), while the story-unit schema -- and the copies of it embedded as S_UNIT in the shipped story.js and maintain.js -- type `fixes` as an array of strings ('For a fix story: the keys of the findings it answers'). A maintain run that relays the real answer validates it against S_SURVEY and the relay refuses it: measured through the scenario harness, the answer laid over the shipped maintain script stops it with 'result of  · new-fix.units[0].fixes: expected an array' (test_flags_duties_real.py::test_rl_removal_auto asserts the stop; test_rl_removal_auto_replay_schema is its expected-failure twin). The canned answer the maintain script's own tests run on cannot be reproduced by the real command, so D3's two halves disagree on this key.",
+    "proposed_resolution": "G4b: emit `fixes` as the array the schema demands -- in newfix.py's _serve, row[\"fixes\"] = [fkey] (and every consumer that reads the string form adjusted: the duty's `source` line story-side keeps its own text). Test: the answer of a real 'story new-fix --maintain' validates against schemas/survey.schema.json; break: the row's fixes back to the bare string. flags-duties-b's test_rl_removal_auto_replay_schema is the expected-failure twin: when the answer rides the overlay, the shipped script delivers one child, done.",
+    "packages": ["G4b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-b-F1-3",
+    "origin": "widening flags-duties-b, fixer round 1 (carrying the builder's WB-flags-duties-b-2 beside the review's)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._used_clause)",
+    "problem": "F-USED's used clause answers 'F-USED: no added line reads <key>' when the story's added lines read the key nowhere, while a withdrawal's duty deletes every read of the key: at a withdrawal whose reads are all deleted, the two requirements cannot both be satisfied by the letter of the duties table (the builder's WB-flags-duties-b-2, refiled with this round's papers). The measured worlds of this unit reach the withdrawal's green only with a leftover read, which the duties forbid; the standalone owner story's clause and the withdrawal's duty disagree on the same clause.",
+    "proposed_resolution": "F2: exempt a story whose frontmatter carries flag_change: withdraw (as the red gate's _withdraw path already exempts the state clauses) from F-USED's no-added-read demand, or have the duties table name what a withdrawal's added lines must read. Test through bin/vsdd: a withdrawal whose diff deletes the last read answers green without the F-USED line; break: the exemption removed.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  }
+]

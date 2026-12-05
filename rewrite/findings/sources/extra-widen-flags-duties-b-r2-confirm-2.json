@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-flags-duties-b-r2-C2-1",
+    "origin": "widen-flags-duties-b-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_duties_breaks.json",
+    "problem": "Caused by this pass's fix: the table of breaks was rewritten whole. git diff 8d5bda40 a776221f changes 1351 lines of the file. All 71 rows that stood before this pass, flags-duties-a's part A rows among them, changed from part A's layout to json indent 1. Up to 8d5bda40 the file kept part A's layout: 2316d6029..8d5bda40 has 150 insertions and 1 deletion. The content is unchanged: parsed, the ids keep their order, only fd-b-close-canned's content changed, and 13 rows were appended. paths.txt gives this unit only a hunk of the file ('flags-duties-b  hunk'). Part C, flags-duties, holds another hunk ('flags-duties  hunk'). The fixer's account says the rows were appended 'in part A's layout'. A join with part C's appended rows will conflict over the whole file.",
+    "proposed_resolution": "Write the table back in part A's layout. Keep the 71 earlier rows byte for byte as at 8d5bda40, with only fd-b-close-canned's lines edited in place. Append the 13 new rows (fd-b-cleanup-fixes-array through fd-b-baseline-record-absent) in the same layout before the closing bracket. Check: git diff 8d5bda40 -- next/tests/unit/flags_duties_breaks.json shows only fd-b-close-canned's lines and the appended rows, and the parsed table equals the current one.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-duties-b-r2-C2-2",
+    "origin": "widen-flags-duties-b-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_duties_real.py",
+    "problem": "Two tests carry stale comments. In test_rl_removal_auto (lines 866-868 and 875-878) and test_rl_removal_human (lines 784-786), the comments still say flags-lifecycle's cleanup writes the unit's fixes as one string, with the array to come 'once F3 sets it'. The landed cleanup writes the array (lifecycle.py row[\"fixes\"] = [fkey]; row fd-b-cleanup-fixes-array). The lines this pass added at 872-874 compare that array element by element, so the comment that follows them now says the opposite. The asserts `str(finding[\"key\"]) in str(units[0][\"fixes\"])` (lines 787 and 869) still accept the string form.",
+    "proposed_resolution": "In test_rl_removal_auto and test_rl_removal_human, delete the sentences about the string and F3, and assert units[0][\"fixes\"] == [finding[\"key\"]]. Measure that the row fd-b-cleanup-fixes-array then also fails test_rl_removal_human.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  }
+]

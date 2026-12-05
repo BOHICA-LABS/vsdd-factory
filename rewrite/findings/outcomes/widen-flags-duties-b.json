@@ -1,0 +1,8 @@
+[
+  {
+    "id": "d31-fix-2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Built this unit's part of the finding, the scenario of the moved test through the unchanged prompt: fs::moved runs the shipped story.js on canned answers (implement blocked with data.test_defects, the test-defects step whose prompt carries the report word for word, implement-2, the flag item checked, done), and rl's measured halves pin the real tool's own lines (rl::enable_pending's F-ON refusal names the pending test and the remedy 'give it its own name back and re-freeze'; rl::withdraw's F-STATES line 'the moved test ... of the base report has not come back', cleared by typing the remedy). The holder of the finding's other part is flags-story (d31-fix-2-C1-2's owner, per wave-6 ORDER.md section 5).",
+    "where": "next/tests/workflows/flag.test.mjs (fs::moved and its not_checkable overlay), next/tests/workflows/flag_scenario.mjs (the moved scenario), next/tests/unit/test_flags_duties_real.py (test_rl_enable_pending, test_rl_withdraw), with the breaks fd-b-test-defects-off, fd-b-flagitems-out and fd-b-pending-line-off of next/tests/unit/flags_duties_breaks.json"
+  }
+]

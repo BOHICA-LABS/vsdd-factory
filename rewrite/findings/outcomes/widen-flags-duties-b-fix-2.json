@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-flags-duties-b-1",
+    "outcome": "fixed",
+    "what_was_done": "This unit's part of the blocker is settled and the routing corrected. The passing leg test_rl_withdraw no longer pins flags-story's defect: after the F-STATES remedy it asserts only this unit's line (no F-STATES line, no 'has not come back'), so it holds whatever the record's acceptance is. The twin test_rl_withdraw_red_passes is a strict xfail whose reason names WR-flags-duties-b-1 and C1-3 together, and its body now measures both halves of the fixed state: the withdrawal's red answering exit 0 and passed, the kept evidence record carrying withdraw true (read through the store's own evidence_read, where flags-story keeps the promise today), and metrics.flags.withdraw true. flags_duties_project's make_story_world and the F-STATES break row fd-b-withdraw-states-always unchanged. Proof: with F2's fix stood in on a clone (the frozen key defaulted and the early answer routed through flags.stamp in gatelib._red), the twin XPASSes — strict, so the XPASS is a failure, the shape C1-1 asks. The product half is refiled as WR-flags-duties-b-F2-1 in the extra-findings file for F2.",
+    "where": "next/tests/unit/test_flags_duties_real.py (test_rl_withdraw, test_rl_withdraw_red_passes); rewrite/findings/sources/extra-widen-flags-duties-b-fix-2.json (WR-flags-duties-b-F2-1)"
+  },
+  {
+    "id": "WR-flags-duties-b-2",
+    "outcome": "fixed",
+    "what_was_done": "The twin test_rl_moved_fon_with_baseline has a real body now (its xfail is strict): against the real judge of gatelib._flag_judge_of it builds a baseline part of mode ids (vsdd.gates.baseline.Part with the digest of tests.test_bill.TestBill::test_bill), a base report whose case passes, and asserts the judge keeps the on-run failure — judge_tests's verdict.new with second=[the identity] and _flag_judge_of's closure keeping it when the second run fails again. It fails today exactly as the review measured (the judge drops verdict.rerun and keeps nothing). Proof: with F2's fix stood in on a clone (the judge rerunning the on-run once for verdict.rerun and judging again), the twin XPASSes while the passing legs hold. The product half is refiled as WR-flags-duties-b-F2-2 for F2.",
+    "where": "next/tests/unit/test_flags_duties_real.py (test_rl_moved_fon_with_baseline); rewrite/findings/sources/extra-widen-flags-duties-b-fix-2.json (WR-flags-duties-b-F2-2)"
+  },
+  {
+    "id": "WR-flags-duties-b-3",
+    "outcome": "fixed",
+    "what_was_done": "The three missing break rows are appended to part A's table, each measured held by run_breaks over the whole table (65 of 65 held, exit 0): fd-b-definition-line-reworded (F-DEFINITION's enable line reworded in story_checks.py; test_rl_enable fails), fd-b-removal-decision-off (lifecycle.py's _open_removals loop 'for row in due(...)' becomes 'for row in []: '; test_rl_removal_human fails with the merge.flag decision never opened), fd-b-removal-read-left-off (story_checks.py's _removal_static read clause becomes 'if item.key == key and change != \"remove\":'; test_rl_removal_human fails, the read left is never refused).",
+    "where": "next/tests/unit/flags_duties_breaks.json (three rows); measured by rewrite/tools/run_breaks.py flags-duties-b"
+  },
+  {
+    "id": "WR-flags-duties-b-4",
+    "outcome": "fixed",
+    "what_was_done": "The tie is one rule now: every FLAG_SCENARIOS entry names its toolJson — the canned answers that are the real tool's own JSON (moved [], required [schedules], approval [], enable [routes], enablePending [], removalHuman [fixes], removalAuto [fixes], withdraw []) — and fs::names enforces the rule: Array.isArray(row.toolJson) and every name a key of the scenario. The rl tests run each named answer's command through bin/vsdd and lay the real answer over the scenario with dump <name> <file>: rl::enable now runs 'feature route --run' in a real feature world (module map written, the trivial route derived), asserts the canned route answer equals the tool's route and readiness key for key, and replays the real answer as the scenario's routes ending done; rl::moved's replay asserts json.dumps(fon[0])[1:-1] in _step(replay, 'test-defects')['prompt'] — step-scoped, never json.dumps of the whole run. Break rows added: fd-b-enable-route-canned (the canned readiness need changed to one the tool never prints; test_rl_enable fails) and fd-b-defects-reason-out (the defects' JSON out of story.js's test-defects prompt; test_rl_moved fails).",
+    "where": "next/tests/workflows/flag_scenario.mjs (toolJson on every entry), next/tests/workflows/flag.test.mjs (fs::names's rule), next/tests/unit/test_flags_duties_real.py (test_rl_enable, test_rl_moved), next/tests/unit/flags_duties_breaks.json (two rows)"
+  },
+  {
+    "id": "WR-flags-duties-b-8",
+    "outcome": "fixed",
+    "what_was_done": "The fault is measured to its line and the twin upgraded: test_rl_checkpoint_without_cycle is a strict xfail whose body runs the real 'checkpoint maintain' on the cycleless maintain run of the removal world — today exit 1 with 'the maintain checkpoint could not finish: path segment must not be empty: '\\''' — and asserts exit 0. The trace: checkpoint_run sets ctx.cycle from the run record ('' between cycles) and the frame's stages step builds cycles//maintain from it; story new-fix --maintain stamps the run with the maintenance cycle, which is why only the pre-new-fix checkpoint crashes. The twin's reason and the refiled finding name F3 with this shape. Proof: with the frame's own fallback stood in on a clone (a run's empty cycle answers the standing cycle, as the maintain frame's survey_request already answers), the twin passes; the removal twins still pass. The product half is refiled as WR-flags-duties-b-F3-1 for F3 with the corrected surface.",
+    "where": "next/tests/unit/test_flags_duties_real.py (test_rl_checkpoint_without_cycle); rewrite/findings/sources/extra-widen-flags-duties-b-fix-2.json (WR-flags-duties-b-F3-1)"
+  },
+  {
+    "id": "WB-flags-duties-b-2",
+    "outcome": "fixed",
+    "what_was_done": "Kept under this id (WR-flags-duties-b-F1-3 is dropped): a strict-xfail twin test_rl_withdraw_deletes_the_last_read added beside rl::withdraw — a withdrawal whose diff deletes the read, the setting test and the definitions entry (the whole duty), asserting the green answer carries no F-USED line. Today it xfails with the F-USED line present; proof on a clone with F2's exemption stood in (_used_clause skipping the demand for flag_change: withdraw) it XPASSes. Reverted on this tree: the product stays flags-story's, refiled as WR-flags-duties-b-F2-3.",
+    "where": "next/tests/unit/test_flags_duties_real.py (test_rl_withdraw_deletes_the_last_read); rewrite/findings/sources/extra-widen-flags-duties-b-fix-2.json (WR-flags-duties-b-F2-3)"
+  },
+  {
+    "id": "WR-flags-duties-b-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "All six parts. (1) make_removal_world's definitions are _removal_defs(key) — the key under removal alone, the jobs world's checkout_v2 entry out; the remedy writes REMOVAL_DEFS_GONE, and rl::removal_human asserts the exact remaining failure list after the remedy (['no red record']). (2) the withdrawal twin asserts the kept record's withdraw now and metrics.flags.withdraw, per part (2)'s reading, C1-3 being unsettled on this tree. (3) the passing legs pin this unit's lines only: test_rl_withdraw's remedy leg asserts the F-STATES line gone (no refreeze_incomplete pin, which is WR-1's state and sits in the twin); test_rl_removal_human and test_rl_removal_auto assert the finding key in str(units[0]['fixes']) whatever its shape; the schema-stop assertion moved wholly into the twin. test_rl_removal_auto's replay leg feeds the real answer back and asserts only that the replay is error-free. (4) written (WR-2 above). (5) strict=True on every twin, each reason naming its finding and owner. (6) the twin's reason and the comment name F3 and lifecycle.py's cleanup() (the string set at lifecycle.py:536), not G4b. Proof: each owner's proposed fix stood in on a clone of the worktree; the four twins of the settled owners XPASS — failures under strict — and the nine passing legs still pass.",
+    "where": "next/tests/unit/flags_duties_project.py (make_removal_world, _removal_defs, REMOVAL_DEFS_GONE); next/tests/unit/test_flags_duties_real.py (the six twins and the passing legs); proof of 2026-12-04 in the fix-2 round's scratch clone"
+  }
+]

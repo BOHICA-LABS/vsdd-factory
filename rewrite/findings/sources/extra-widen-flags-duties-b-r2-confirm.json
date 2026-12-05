@@ -1,0 +1,18 @@
+[
+ {"id": "widen-flags-duties-b-r2-C1-1",
+  "origin": "widen-flags-duties-b-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_flags_duties_real.py (test_rl_moved_fon_with_baseline)",
+  "problem": "The rewritten baseline twin does not hold that the baseline record took part. Measured on a clone of the mark 8d5bda40: with `BL.create(root, \"ingest\", head=head)` and `record[\"baseline\"] = \"ingest\"` deleted (no record) the twin passes (1 passed), and with no record and the gate's second on-run off as well it still passes, because without a record every on-run failure stands (gatelib._flag_judge_of) and the F-ON line is the same, its suffix included (story_checks.py: ' (the base report holds it)' reads the base report's ids, not the record). Today fd-b-fon-rerun-off is held only because the record happens to be read; a change that stops the green gate reading the cycle's record (gatelib._baseline_prepare) turns the twin into a copy of rl::moved's F-ON half without failing it. The finding's own proposed break ('the baseline record not written') is not held.",
+  "proposed_resolution": "F4, test_rl_moved_fon_with_baseline: add a leg that only the record can pass. In the same world add a test that fails its first on-run and passes its second (it writes a marker file under the tree on its first run and passes when the file exists); with the record, green does not hold it (the judge's rerun marks it flaky) while test_bill's F-ON line stays; without the record, green refuses it. Break row: BL.create removed from the twin (the record not written), held by the twin; fd-b-fon-rerun-off stays.",
+  "packages": ["F4"],
+  "on_slice_path": false},
+ {"id": "widen-flags-duties-b-r2-C1-2",
+  "origin": "widen-flags-duties-b-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/flags_duties_breaks.json",
+  "problem": "Three twins that lost their marks this round stand in the table of breaks with no row, so the table no longer measures the lines they guard (ruling 2: a twin repaired on this tree 'stays as a plain test with its break rows'; WR-flags-duties-b-8's entry names its break, 'the cycle back to'''). No row names test_rl_removal_auto_replay_schema, test_rl_removal_cleanup_green_passes or test_rl_checkpoint_without_cycle, and no row breaks the removal world's release (ORCH-289 part 1). Measured on a clone of 8d5bda40, each break fails its test: lifecycle.py `row[\"fixes\"] = [fkey]` -> `row[\"fixes\"] = fkey`: test_rl_removal_auto_replay_schema fails ('result of · new-fix.units[0].fixes: expected an array'); story_checks.py `behind = self.scope.change == \"\"` (above the s1 comment) -> `behind = self.scope.change in (\"\", \"remove\")`: test_rl_removal_cleanup_green_passes fails at red ('F-STATES: no new test in the state on/off/default'); flags_duties_project.py `subject=\"\", session=MAINTAIN_SESSION, cycle=STANDING)` -> `cycle=\"\")`: test_rl_checkpoint_without_cycle fails ('path segment must not be empty'); tree_checks.py `and story_released(root, str(entry.id)):` -> `and False:`: test_rl_removal_auto fails building the world ('the flag removeme is not due', the sweep answering remove-not-on).",
+  "proposed_resolution": "F4: append four rows in part A's layout to next/tests/unit/flags_duties_breaks.json with exactly the four old/new pairs above, each naming the test it fails (runner pytest), and run the table: every row held, no control failure.",
+  "packages": ["F4"],
+  "on_slice_path": false}
+]

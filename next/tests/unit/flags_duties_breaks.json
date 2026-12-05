@@ -1,315 +1,891 @@
 [
-  {"id": "fd-a-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _no_section_clause(table, methods)          # (a)",
-   "new": "problems += []                                          # (a) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_a_missing_section_is_named"],
-   "why": "Clause (a) a no-op: the missing section of a duty's method is no longer named."},
-  {"id": "fd-b-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _placement_clause(table, methods)           # (b)",
-   "new": "problems += []                                          # (b) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_a_section_on_demo_is_named"],
-   "why": "Clause (b) a no-op: a section in a method no row names passes."},
-  {"id": "fd-c-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _agent_clause(table, agents)                # (c)",
-   "new": "problems += []                                          # (c) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_c_agent_does_not_list_is_named"],
-   "why": "Clause (c) a no-op: an agent that lists none of its row's methods passes."},
-  {"id": "fd-d-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _table_clause(table)                        # (d)",
-   "new": "problems += []                                          # (d) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_d_empty_table_is_named"],
-   "why": "Clause (d) a no-op: the lint passes on an empty table."},
-  {"id": "fd-e-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _opener_clause(table, methods)              # (e)",
-   "new": "problems += []                                          # (e) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_e_opener_is_named"],
-   "why": "Clause (e) a no-op: a section whose first sentence is no opener passes."},
-  {"id": "fd-f-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _span_clause(table, methods)                # (f)",
-   "new": "problems += []                                          # (f) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_f_dropped_span_is_named"],
-   "why": "Clause (f) a no-op: a duty span in no section of its row passes."},
-  {"id": "fd-g-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _s3_clause(design, methods, _test_writer_methods(table))  # (g)",
-   "new": "problems += []                                                        # (g) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_g_moved_topic_lead_is_named"],
-   "why": "Clause (g) a no-op: a bold lead out of architecture passes."},
-  {"id": "fd-h-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _not_on_clause(methods)                     # (h)",
-   "new": "problems += []                                          # (h) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_h_dropped_not_on_is_named"],
-   "why": "Clause (h) a no-op: the sections lose name-no-flag and pass."},
-  {"id": "fd-i-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "problems += _length_clause(methods)                     # (i)",
-   "new": "problems += []                                          # (i) neutered",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_i_overlong_section_is_named"],
-   "why": "Clause (i) a no-op: a section over its lines passes."},
-  {"id": "fd-b-unnamed-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if mine and name not in named:\n            problems.append(\n                f\"methods/{name}.md: (b): the file carries a section and no duty names it\")",
-   "new": "        if False and name not in named:\n            problems.append(\n                f\"methods/{name}.md: (b): the file carries a section and no duty names it\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_a_section_on_demo_is_named"],
-   "why": "D31-5's part 2 alone neutered: a section in a method no row names is no longer named, and its own loudness test fails."},
-  {"id": "fd-b-two-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if len(mine) > 1:\n            problems.append(f\"methods/{name}.md: (b): two {HEADING} sections in one file\")",
-   "new": "        if len(mine) > 2:\n            problems.append(f\"methods/{name}.md: (b): two {HEADING} sections in one file\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_two_sections_are_named"],
-   "why": "Two sections in one file pass, and the sub-clause's own loudness test fails."},
-  {"id": "fd-b-window-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            if steps < 0 or do_not < 0 or not (steps < start < do_not):\n                problems.append(\n                    f\"methods/{name}.md: (b): the section stands outside ## Steps to ## Do not\")",
-   "new": "            if False:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section stands outside ## Steps to ## Do not\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_outside_the_window_is_named"],
-   "why": "A section outside ## Steps to ## Do not passes, and the sub-clause's own loudness test fails."},
-  {"id": "fd-b-follower-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            if follower not in allowed:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
-   "new": "            if False:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_not_directly_before_is_named"],
-   "why": "A section with a heading between it and ## Do not passes, and the sub-clause's own loudness test fails."},
-  {"id": "fd-e-executed-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            if name in executed:\n                if not any(span in first for span in (\"`flag`\", \"`flag-\", \"`not-a-flag`\")):",
-   "new": "            if False:\n                if not any(span in first for span in (\"`flag`\", \"`flag-\", \"`not-a-flag`\")):",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_e_executed_opener_lacks_the_key_is_named"],
-   "why": "The six executed methods' opener condition alone neutered: an opener that names neither the flag key nor an item passes."},
-  {"id": "fd-h-kind-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if \"`blocked`, kind `other`\" not in body:",
-   "new": "        if False:",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_h_blocked_kind_is_named"],
-   "why": "The blocked-kind sub-clause alone neutered: a section that keeps name-no-flag but loses the kind passes."},
-  {"id": "fd-fw-carrier-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if not carriers:\n            problems.append(f\"S4: no section reads {span}\")",
-   "new": "        if False:\n            problems.append(f\"S4: no section reads {span}\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestFactWays::test_a_fact_without_a_carrier_is_named"],
-   "why": "S4's carrier guard alone neutered: a fact no section reads passes."},
-  {"id": "fd-fw-home-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        for name in carriers:\n            if name not in homes:",
-   "new": "        for name in carriers:\n            if False:",
-   "tests": ["tests/lint/test_flag_duties.py::TestFactWays::test_a_span_outside_its_homes_is_named"],
-   "why": "S4's home check alone neutered: a fact's span standing outside its homes passes."},
-  {"id": "fd-fw-names-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    for named_span, homes in NAME_HOMES.items():",
-   "new": "    for named_span, homes in {}.items():",
-   "tests": ["tests/lint/test_flag_duties.py::TestFactWays::test_a_fact_name_outside_its_homes_is_named",
-             "tests/lint/test_flag_duties.py::TestComputedRules::test_s4_names_a_second_way"],
-   "why": "S4's forbidden ways (WR-flags-duties-a-2 item 7) alone neutered: a second way to the state passes."},
-  {"id": "fd-g-states-empty-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    if not tokens:\n        problems.append(\n            \"(g): the flag-story table's F-STATES.reads yields no state token\")",
-   "new": "    if False:\n        problems.append(\n            \"(g): the flag-story table's F-STATES.reads yields no state token\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestGuardReads::test_states_read_emptied_is_named"],
-   "why": "WR-flags-duties-a-4: an emptied F-STATES.reads turns S3 off in silence, and its guard's test fails."},
-  {"id": "fd-g-items-empty-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    if not item_names:\n        problems.append(\n            \"(g): the flag-story table's F-ITEMS.refuses yields no item name\")",
-   "new": "    if False:\n        problems.append(\n            \"(g): the flag-story table's F-ITEMS.refuses yields no item name\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestGuardReads::test_items_refuses_emptied_is_named"],
-   "why": "WR-flags-duties-a-4: an emptied F-ITEMS.refuses turns S3 off in silence, and its guard's test fails."},
-  {"id": "fd-g-leads-empty-neutered",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    if not leads:\n        problems.append(\n            \"(g): the topic flag-system-choice yields no bold lead of the record\")",
-   "new": "    if False:\n        problems.append(\n            \"(g): the topic flag-system-choice yields no bold lead of the record\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestGuardReads::test_topic_lead_emptied_is_named"],
-   "why": "WR-flags-duties-a-4: a topic with no bold lead turns S3 off in silence, and its guard's test fails."},
-  {"id": "fd-g-checked-rule-one-home",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    for home in ITEM_HOMES:",
-   "new": "    for home in ():",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_g_checked_rule_both_homes",
-             "tests/lint/test_flag_duties.py::TestItems::test_not_checkable_out_of_review_story_diff_is_named"],
-   "why": "WR-flags-duties-a-2 item 5: the checked/not_checkable rule unchecked, and the two tests that hold it fail."},
-  {"id": "fd-g-leads-whole-file",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        architect_text = \"\\n\".join(\n            part for _s, _a, _l, part in sections_of(methods.get(\"architecture\", \"\")))",
-   "new": "        architect_text = methods.get(\"architecture\", \"\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_g_leads_in_architectures_section"],
-   "why": "WR-flags-duties-a-2 item 6: the bold leads are searched anywhere in architecture.md again, and the section-scoped test fails."},
-  {"id": "fd-i-counts-heading",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            length = len(_trimmed(body))",
-   "new": "            length = after - start",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_i_counts_the_body_lines"],
-   "why": "WR-flags-duties-a-2 item 1: the heading is counted again, and the hand-worked example fails."},
-  {"id": "fd-eight-bound-dropped",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    return 8 if name in _tight_bounds() else LINE_CAP",
-   "new": "    return LINE_CAP",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_the_eight_line_bound"],
-   "why": "WR-flags-duties-a-2 item 2: the 8-line bound of the builders' and support methods is never measured again."},
-  {"id": "fd-d-repeat-silent",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            if name in seen:",
-   "new": "            if name in seen and seen[name] != agent:",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_d_names_a_repeat_same_agent"],
-   "why": "WR-flags-duties-a-2 item 3: a repeat under the same agent, or twice in one row, passes again."},
-  {"id": "fd-e-first-line",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    text = \" \".join(lines)",
-   "new": "    text = lines[0] if lines else \"\"",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_e_reads_the_first_sentence"],
-   "why": "WR-flags-duties-a-2 item 4: the first line, not the first sentence, is read again."},
-  {"id": "fd-shape-raising",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    return _wellformed_rows(table)",
-   "new": "    return list(table.get(\"duty\", []) if isinstance(table, dict) else [])",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_malformed_shapes_are_named_not_raised"],
-   "why": "WR-flags-duties-a-2 item 8: a [duty] table or an array duty raises again, and the malformed-shapes test fails."},
-  {"id": "fd-commits-follower-everywhere",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            allowed = (\"Do not\", \"Commits made by hand\") if name == \"review-story-diff\" else (\"Do not\",)\n            if follower not in allowed:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
-   "new": "            allowed = (\"Do not\", \"Commits made by hand\")\n            if follower not in allowed:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_the_commits_follower_only_in_review_story_diff"],
-   "why": "WR-flags-duties-a-2 item 9: ## Commits made by hand is accepted as the follower in every method again."},
-  {"id": "fd-tdd-heading-renamed",
-   "file": "next/plugins/vsdd-factory/methods/tdd.md",
-   "old": "## Feature flags\n\nOnly when the story names `flag`",
-   "new": "## Flags\n\nOnly when the story names `flag`",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"],
-   "why": "A heading that is not the line is no section: live L-FLAG names the method (clause a, 5.4)."},
-  {"id": "fd-demo-section-added",
-   "file": "next/plugins/vsdd-factory/methods/demo.md",
-   "old": "\n## Do not\n",
-   "new": "\n## Feature flags\n\nOnly when a demo shows the product.\n\n## Do not\n",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"],
-   "why": "A section added to a method no row names is the fault clause (b) names."},
-  {"id": "fd-span-searched-nowhere",
-   "file": "next/plugins/vsdd-factory/methods/ingest-deepen.md",
-   "old": "Say `none found` when that is the answer.",
-   "new": "Say none found when that is the answer.",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"],
-   "why": "The duty's span stands in no section of the row any more, searched over every method: the fault clause (f) names."},
-  {"id": "fd-opener-out-of-tdd",
-   "file": "next/plugins/vsdd-factory/methods/tdd.md",
-   "old": "Only when the story names `flag`",
-   "new": "When the story names `flag`",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"],
-   "why": "S1's opener out of one of the six executed methods is the fault clause (e) names."},
-  {"id": "fd-template-out-of-story",
-   "file": "next/plugins/vsdd-factory/methods/story.md",
-   "old": "writes its record from `templates/flag.md`, at the vsdd path of `<key>`",
-   "new": "writes its record, at the vsdd path of `<key>`",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
-             "tests/lint/test_flag_duties.py::TestCarry::test_templates_out_of_story_is_named"],
-   "why": "WR-flags-duties-a-1: the record's template out of the story section is the carry fault clause (f) names."},
-  {"id": "fd-uitests-tokens-out",
-   "file": "next/plugins/vsdd-factory/methods/ui-tests.md",
-   "old": "A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`",
-   "new": "A test is in a state when its name holds the token of the state",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
-             "tests/lint/test_flag_duties.py::TestCarry::test_missing_carry_is_named"],
-   "why": "WR-flags-duties-a-1: the state tokens' spelling out of a test-writer method is the carry fault clause (f) names."},
-  {"id": "fd-decompose-status-out",
-   "file": "next/plugins/vsdd-factory/methods/decompose.md",
-   "old": "`flags.state` and `flags.require` of `vsdd -C <project dir> status --json`",
-   "new": "the project's flag state",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"],
-   "why": "WR-flags-duties-a-1: the S4 way to the state out of decompose is the carry fault clause (f) names."},
-  {"id": "fd-author-row-out",
-   "file": "next/plugins/vsdd-factory/skills/author/SKILL.md",
-   "old": "| `flag` | `story-writer` | `story` (`methods/story.md`) |\n",
-   "new": "",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_author_row",
-             "tests/lint/test_skills_authoring_files.py::test_tables"],
-   "why": "The `flag` row out of the author type table: the row and the constant differ."},
-  {"id": "fd-step4-reverted",
-   "file": "next/plugins/vsdd-factory/skills/author/SKILL.md",
-   "old": "4. `flag`: the task names the flag's key and what changes in its record. Turning a flag on, or removing one, is a change request: /vsdd-factory:feature <the change>.",
-   "new": "4. The type `flag` is not here: say author has no type flag in this version.",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_author_row",
-             "tests/lint/test_skills_authoring_files.py::test_texts"],
-   "why": "Step 4 back to the old refusal: M3's sentence is out of the shipped file, and the skill and the support constant differ."},
-  {"id": "fd-items-not-checkable-out",
-   "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
-   "old": "only `checked` accounts for one; `not_checkable` leaves it open",
-   "new": "only `checked` accounts for one; not checkable leaves it open",
-   "tests": ["tests/lint/test_flag_duties.py::TestItems::test_items_accounted_and_open",
-             "tests/lint/test_flag_duties.py::TestItems::test_not_checkable_out_of_review_story_diff_is_named"],
-   "why": "D31-8's `not_checkable` out of the reviewer's section: the accounted-and-open guard and the S3 guard are named."},
-  {"id": "fd-refusal-fence-off",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    if any(_FENCE_LINE.match(line) for line in lines):",
-   "new": "    if False and any(_FENCE_LINE.match(line) for line in lines):",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_a_fence_is_named",
-             "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5: a code fence in a duty's method passes, and its loudness test and the differential (whose walk still refuses) fail."},
-  {"id": "fd-refusal-comment-off",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    if any(\"<!--\" in line for line in lines):",
-   "new": "    if False and any(\"<!--\" in line for line in lines):",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_an_html_comment_is_named",
-             "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5: an HTML comment in a duty's method passes unseen, and its loudness test and the differential fail."},
-  {"id": "fd-refusal-indent-off",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    if any(_INDENTED_HEAD.match(line) for line in lines):",
-   "new": "    if False and any(_INDENTED_HEAD.match(line) for line in lines):",
-   "tests": ["tests/lint/test_flag_duties.py::TestLoudness::test_b_an_indented_heading_is_named",
-             "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5: an indented ## heading passes unseen, and its loudness test and the differential fail."},
-  {"id": "fd-walk-refusal-fence-off",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if _WALK_FENCE.match(line):\n            refused.add(\"fence\")",
-   "new": "        if False:\n            refused.add(\"fence\")",
-   "tests": ["tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5: the walk's own refusal of a fence off; only the disagreement of the two readers names it."},
-  {"id": "fd-sections-run-to-end",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            while walk < len(lines) and not _is_heading(lines[walk]):",
-   "new": "            while walk < len(lines):",
-   "tests": ["tests/lint/test_flag_duties.py::TestComputedRules::test_i_counts_the_body_lines",
-             "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5 item 2: a section no next heading ends runs over ## Do not, and the length rule and the differential fail."},
-  {"id": "fd-walk-head-any-indent",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "            if _WALK_HEAD.match(line)]\n        mine = [(start, line) for start, line in heads if line == HEADING]",
-   "new": "            if re.match(r\"^ {0,3}## \", line)]\n        mine = [(start, line) for start, line in heads if line.strip() == HEADING]",
-   "tests": ["tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5 item 3: the walk reads an indented heading, and the section it again, while the first reader does not, and the differential names it."},
-  {"id": "fd-first-start-any-indent",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if lines[at] == HEADING:",
-   "new": "        if lines[at].strip() == HEADING:",
-   "tests": ["tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5 item 3: the first reader takes an indented ## Feature flags for the section again while the walk does not, and the differential names it."},
-  {"id": "fd-start-off",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "        if lines[at] == HEADING:",
-   "new": "        if False:",
-   "tests": ["tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
-             "tests/lint/test_flag_duties.py::TestComputedRules::test_i_counts_the_body_lines",
-             "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "The whole line is no section any more: no method carries one, and the live, length and differential tests fail."},
-  {"id": "fd-walk-cap-flat",
-   "file": "next/tests/lint/test_flag_duties.py",
-   "old": "    return EIGHT_CAP if name in _walk_tight_bounds() else LINE_CAP",
-   "new": "    return EIGHT_CAP",
-   "tests": ["tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"],
-   "why": "WR-flags-duties-a-5 item 3: the walk's own line bound collapsed to 8; on a 9-to-12-line section the walk faults what the first reader passes, and the differential names it."},
-  {"id": "fd-docs-sentence-recased",
-   "file": "next/plugins/vsdd-factory/methods/docs.md",
-   "old": "Project commands run as `cd <worktree> && ...`; a write refused with `Operation not permitted` means",
-   "new": "Project commands run as `cd <worktree> && ...`. A write refused with `Operation not permitted` means",
-   "tests": ["tests/lint/test_agent_files.py::TestShippedAgentAndMethodFiles::test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order"],
-   "why": "WR-flags-duties-a-C1-1 (f): docs.md's sandbox sentence untied from the one before it and written as its own sentence again ('. A write refused', the first fix pass's recase; the builder's first form was '. a write refused'). A docs.md that does not carry the pinned text of M2_SANDBOX_SENTENCE fails the per-method pin, which names docs.md."},
-  {"id": "fd-tdd-decision-phrase-out",
-   "file": "next/plugins/vsdd-factory/methods/tdd.md",
-   "old": " the test double is the one the decision record names,",
-   "new": "",
-   "tests": ["tests/lint/test_flag_duties.py::TestCarry::test_live_carries"],
-   "why": "ORCH-153: the corrected clause's phrase about the decision record taken out of tdd.md's section; the carry table holds it under (f) for the three implementer methods, and the live carry test fails naming tdd."}
+ {
+  "id": "fd-a-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _no_section_clause(table, methods)          # (a)",
+  "new": "problems += []                                          # (a) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_a_missing_section_is_named"
+  ],
+  "why": "Clause (a) a no-op: the missing section of a duty's method is no longer named."
+ },
+ {
+  "id": "fd-b-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _placement_clause(table, methods)           # (b)",
+  "new": "problems += []                                          # (b) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_a_section_on_demo_is_named"
+  ],
+  "why": "Clause (b) a no-op: a section in a method no row names passes."
+ },
+ {
+  "id": "fd-c-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _agent_clause(table, agents)                # (c)",
+  "new": "problems += []                                          # (c) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_c_agent_does_not_list_is_named"
+  ],
+  "why": "Clause (c) a no-op: an agent that lists none of its row's methods passes."
+ },
+ {
+  "id": "fd-d-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _table_clause(table)                        # (d)",
+  "new": "problems += []                                          # (d) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_d_empty_table_is_named"
+  ],
+  "why": "Clause (d) a no-op: the lint passes on an empty table."
+ },
+ {
+  "id": "fd-e-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _opener_clause(table, methods)              # (e)",
+  "new": "problems += []                                          # (e) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_e_opener_is_named"
+  ],
+  "why": "Clause (e) a no-op: a section whose first sentence is no opener passes."
+ },
+ {
+  "id": "fd-f-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _span_clause(table, methods)                # (f)",
+  "new": "problems += []                                          # (f) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_f_dropped_span_is_named"
+  ],
+  "why": "Clause (f) a no-op: a duty span in no section of its row passes."
+ },
+ {
+  "id": "fd-g-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _s3_clause(design, methods, _test_writer_methods(table))  # (g)",
+  "new": "problems += []                                                        # (g) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_g_moved_topic_lead_is_named"
+  ],
+  "why": "Clause (g) a no-op: a bold lead out of architecture passes."
+ },
+ {
+  "id": "fd-h-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _not_on_clause(methods)                     # (h)",
+  "new": "problems += []                                          # (h) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_h_dropped_not_on_is_named"
+  ],
+  "why": "Clause (h) a no-op: the sections lose name-no-flag and pass."
+ },
+ {
+  "id": "fd-i-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "problems += _length_clause(methods)                     # (i)",
+  "new": "problems += []                                          # (i) neutered",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_i_overlong_section_is_named"
+  ],
+  "why": "Clause (i) a no-op: a section over its lines passes."
+ },
+ {
+  "id": "fd-b-unnamed-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if mine and name not in named:\n            problems.append(\n                f\"methods/{name}.md: (b): the file carries a section and no duty names it\")",
+  "new": "        if False and name not in named:\n            problems.append(\n                f\"methods/{name}.md: (b): the file carries a section and no duty names it\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_a_section_on_demo_is_named"
+  ],
+  "why": "D31-5's part 2 alone neutered: a section in a method no row names is no longer named, and its own loudness test fails."
+ },
+ {
+  "id": "fd-b-two-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if len(mine) > 1:\n            problems.append(f\"methods/{name}.md: (b): two {HEADING} sections in one file\")",
+  "new": "        if len(mine) > 2:\n            problems.append(f\"methods/{name}.md: (b): two {HEADING} sections in one file\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_two_sections_are_named"
+  ],
+  "why": "Two sections in one file pass, and the sub-clause's own loudness test fails."
+ },
+ {
+  "id": "fd-b-window-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            if steps < 0 or do_not < 0 or not (steps < start < do_not):\n                problems.append(\n                    f\"methods/{name}.md: (b): the section stands outside ## Steps to ## Do not\")",
+  "new": "            if False:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section stands outside ## Steps to ## Do not\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_outside_the_window_is_named"
+  ],
+  "why": "A section outside ## Steps to ## Do not passes, and the sub-clause's own loudness test fails."
+ },
+ {
+  "id": "fd-b-follower-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            if follower not in allowed:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
+  "new": "            if False:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_not_directly_before_is_named"
+  ],
+  "why": "A section with a heading between it and ## Do not passes, and the sub-clause's own loudness test fails."
+ },
+ {
+  "id": "fd-e-executed-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            if name in executed:\n                if not any(span in first for span in (\"`flag`\", \"`flag-\", \"`not-a-flag`\")):",
+  "new": "            if False:\n                if not any(span in first for span in (\"`flag`\", \"`flag-\", \"`not-a-flag`\")):",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_e_executed_opener_lacks_the_key_is_named"
+  ],
+  "why": "The six executed methods' opener condition alone neutered: an opener that names neither the flag key nor an item passes."
+ },
+ {
+  "id": "fd-h-kind-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if \"`blocked`, kind `other`\" not in body:",
+  "new": "        if False:",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_h_blocked_kind_is_named"
+  ],
+  "why": "The blocked-kind sub-clause alone neutered: a section that keeps name-no-flag but loses the kind passes."
+ },
+ {
+  "id": "fd-fw-carrier-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if not carriers:\n            problems.append(f\"S4: no section reads {span}\")",
+  "new": "        if False:\n            problems.append(f\"S4: no section reads {span}\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFactWays::test_a_fact_without_a_carrier_is_named"
+  ],
+  "why": "S4's carrier guard alone neutered: a fact no section reads passes."
+ },
+ {
+  "id": "fd-fw-home-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        for name in carriers:\n            if name not in homes:",
+  "new": "        for name in carriers:\n            if False:",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFactWays::test_a_span_outside_its_homes_is_named"
+  ],
+  "why": "S4's home check alone neutered: a fact's span standing outside its homes passes."
+ },
+ {
+  "id": "fd-fw-names-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    for named_span, homes in NAME_HOMES.items():",
+  "new": "    for named_span, homes in {}.items():",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFactWays::test_a_fact_name_outside_its_homes_is_named",
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_s4_names_a_second_way"
+  ],
+  "why": "S4's forbidden ways (WR-flags-duties-a-2 item 7) alone neutered: a second way to the state passes."
+ },
+ {
+  "id": "fd-g-states-empty-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    if not tokens:\n        problems.append(\n            \"(g): the flag-story table's F-STATES.reads yields no state token\")",
+  "new": "    if False:\n        problems.append(\n            \"(g): the flag-story table's F-STATES.reads yields no state token\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestGuardReads::test_states_read_emptied_is_named"
+  ],
+  "why": "WR-flags-duties-a-4: an emptied F-STATES.reads turns S3 off in silence, and its guard's test fails."
+ },
+ {
+  "id": "fd-g-items-empty-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    if not item_names:\n        problems.append(\n            \"(g): the flag-story table's F-ITEMS.refuses yields no item name\")",
+  "new": "    if False:\n        problems.append(\n            \"(g): the flag-story table's F-ITEMS.refuses yields no item name\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestGuardReads::test_items_refuses_emptied_is_named"
+  ],
+  "why": "WR-flags-duties-a-4: an emptied F-ITEMS.refuses turns S3 off in silence, and its guard's test fails."
+ },
+ {
+  "id": "fd-g-leads-empty-neutered",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    if not leads:\n        problems.append(\n            \"(g): the topic flag-system-choice yields no bold lead of the record\")",
+  "new": "    if False:\n        problems.append(\n            \"(g): the topic flag-system-choice yields no bold lead of the record\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestGuardReads::test_topic_lead_emptied_is_named"
+  ],
+  "why": "WR-flags-duties-a-4: a topic with no bold lead turns S3 off in silence, and its guard's test fails."
+ },
+ {
+  "id": "fd-g-checked-rule-one-home",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    for home in ITEM_HOMES:",
+  "new": "    for home in ():",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_g_checked_rule_both_homes",
+   "tests/lint/test_flag_duties.py::TestItems::test_not_checkable_out_of_review_story_diff_is_named"
+  ],
+  "why": "WR-flags-duties-a-2 item 5: the checked/not_checkable rule unchecked, and the two tests that hold it fail."
+ },
+ {
+  "id": "fd-g-leads-whole-file",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        architect_text = \"\\n\".join(\n            part for _s, _a, _l, part in sections_of(methods.get(\"architecture\", \"\")))",
+  "new": "        architect_text = methods.get(\"architecture\", \"\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_g_leads_in_architectures_section"
+  ],
+  "why": "WR-flags-duties-a-2 item 6: the bold leads are searched anywhere in architecture.md again, and the section-scoped test fails."
+ },
+ {
+  "id": "fd-i-counts-heading",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            length = len(_trimmed(body))",
+  "new": "            length = after - start",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_i_counts_the_body_lines"
+  ],
+  "why": "WR-flags-duties-a-2 item 1: the heading is counted again, and the hand-worked example fails."
+ },
+ {
+  "id": "fd-eight-bound-dropped",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    return 8 if name in _tight_bounds() else LINE_CAP",
+  "new": "    return LINE_CAP",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_the_eight_line_bound"
+  ],
+  "why": "WR-flags-duties-a-2 item 2: the 8-line bound of the builders' and support methods is never measured again."
+ },
+ {
+  "id": "fd-d-repeat-silent",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            if name in seen:",
+  "new": "            if name in seen and seen[name] != agent:",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_d_names_a_repeat_same_agent"
+  ],
+  "why": "WR-flags-duties-a-2 item 3: a repeat under the same agent, or twice in one row, passes again."
+ },
+ {
+  "id": "fd-e-first-line",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    text = \" \".join(lines)",
+  "new": "    text = lines[0] if lines else \"\"",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_e_reads_the_first_sentence"
+  ],
+  "why": "WR-flags-duties-a-2 item 4: the first line, not the first sentence, is read again."
+ },
+ {
+  "id": "fd-shape-raising",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    return _wellformed_rows(table)",
+  "new": "    return list(table.get(\"duty\", []) if isinstance(table, dict) else [])",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_malformed_shapes_are_named_not_raised"
+  ],
+  "why": "WR-flags-duties-a-2 item 8: a [duty] table or an array duty raises again, and the malformed-shapes test fails."
+ },
+ {
+  "id": "fd-commits-follower-everywhere",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            allowed = (\"Do not\", \"Commits made by hand\") if name == \"review-story-diff\" else (\"Do not\",)\n            if follower not in allowed:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
+  "new": "            allowed = (\"Do not\", \"Commits made by hand\")\n            if follower not in allowed:\n                problems.append(\n                    f\"methods/{name}.md: (b): the section is not directly before ## Do not\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_the_commits_follower_only_in_review_story_diff"
+  ],
+  "why": "WR-flags-duties-a-2 item 9: ## Commits made by hand is accepted as the follower in every method again."
+ },
+ {
+  "id": "fd-tdd-heading-renamed",
+  "file": "next/plugins/vsdd-factory/methods/tdd.md",
+  "old": "## Feature flags\n\nOnly when the story names `flag`",
+  "new": "## Flags\n\nOnly when the story names `flag`",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+  ],
+  "why": "A heading that is not the line is no section: live L-FLAG names the method (clause a, 5.4)."
+ },
+ {
+  "id": "fd-demo-section-added",
+  "file": "next/plugins/vsdd-factory/methods/demo.md",
+  "old": "\n## Do not\n",
+  "new": "\n## Feature flags\n\nOnly when a demo shows the product.\n\n## Do not\n",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+  ],
+  "why": "A section added to a method no row names is the fault clause (b) names."
+ },
+ {
+  "id": "fd-span-searched-nowhere",
+  "file": "next/plugins/vsdd-factory/methods/ingest-deepen.md",
+  "old": "Say `none found` when that is the answer.",
+  "new": "Say none found when that is the answer.",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+  ],
+  "why": "The duty's span stands in no section of the row any more, searched over every method: the fault clause (f) names."
+ },
+ {
+  "id": "fd-opener-out-of-tdd",
+  "file": "next/plugins/vsdd-factory/methods/tdd.md",
+  "old": "Only when the story names `flag`",
+  "new": "When the story names `flag`",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+  ],
+  "why": "S1's opener out of one of the six executed methods is the fault clause (e) names."
+ },
+ {
+  "id": "fd-template-out-of-story",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "writes its record from `templates/flag.md`, at the vsdd path of `<key>`",
+  "new": "writes its record, at the vsdd path of `<key>`",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
+   "tests/lint/test_flag_duties.py::TestCarry::test_templates_out_of_story_is_named"
+  ],
+  "why": "WR-flags-duties-a-1: the record's template out of the story section is the carry fault clause (f) names."
+ },
+ {
+  "id": "fd-uitests-tokens-out",
+  "file": "next/plugins/vsdd-factory/methods/ui-tests.md",
+  "old": "A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`",
+  "new": "A test is in a state when its name holds the token of the state",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
+   "tests/lint/test_flag_duties.py::TestCarry::test_missing_carry_is_named"
+  ],
+  "why": "WR-flags-duties-a-1: the state tokens' spelling out of a test-writer method is the carry fault clause (f) names."
+ },
+ {
+  "id": "fd-decompose-status-out",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "`flags.state` and `flags.require` of `vsdd -C <project dir> status --json`",
+  "new": "the project's flag state",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+  ],
+  "why": "WR-flags-duties-a-1: the S4 way to the state out of decompose is the carry fault clause (f) names."
+ },
+ {
+  "id": "fd-author-row-out",
+  "file": "next/plugins/vsdd-factory/skills/author/SKILL.md",
+  "old": "| `flag` | `story-writer` | `story` (`methods/story.md`) |\n",
+  "new": "",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_author_row",
+   "tests/lint/test_skills_authoring_files.py::test_tables"
+  ],
+  "why": "The `flag` row out of the author type table: the row and the constant differ."
+ },
+ {
+  "id": "fd-step4-reverted",
+  "file": "next/plugins/vsdd-factory/skills/author/SKILL.md",
+  "old": "4. `flag`: the task names the flag's key and what changes in its record. Turning a flag on, or removing one, is a change request: /vsdd-factory:feature <the change>.",
+  "new": "4. The type `flag` is not here: say author has no type flag in this version.",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_author_row",
+   "tests/lint/test_skills_authoring_files.py::test_texts"
+  ],
+  "why": "Step 4 back to the old refusal: M3's sentence is out of the shipped file, and the skill and the support constant differ."
+ },
+ {
+  "id": "fd-items-not-checkable-out",
+  "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+  "old": "only `checked` accounts for one; `not_checkable` leaves it open",
+  "new": "only `checked` accounts for one; not checkable leaves it open",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestItems::test_items_accounted_and_open",
+   "tests/lint/test_flag_duties.py::TestItems::test_not_checkable_out_of_review_story_diff_is_named"
+  ],
+  "why": "D31-8's `not_checkable` out of the reviewer's section: the accounted-and-open guard and the S3 guard are named."
+ },
+ {
+  "id": "fd-refusal-fence-off",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    if any(_FENCE_LINE.match(line) for line in lines):",
+  "new": "    if False and any(_FENCE_LINE.match(line) for line in lines):",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_a_fence_is_named",
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5: a code fence in a duty's method passes, and its loudness test and the differential (whose walk still refuses) fail."
+ },
+ {
+  "id": "fd-refusal-comment-off",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    if any(\"<!--\" in line for line in lines):",
+  "new": "    if False and any(\"<!--\" in line for line in lines):",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_an_html_comment_is_named",
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5: an HTML comment in a duty's method passes unseen, and its loudness test and the differential fail."
+ },
+ {
+  "id": "fd-refusal-indent-off",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    if any(_INDENTED_HEAD.match(line) for line in lines):",
+  "new": "    if False and any(_INDENTED_HEAD.match(line) for line in lines):",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestLoudness::test_b_an_indented_heading_is_named",
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5: an indented ## heading passes unseen, and its loudness test and the differential fail."
+ },
+ {
+  "id": "fd-walk-refusal-fence-off",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if _WALK_FENCE.match(line):\n            refused.add(\"fence\")",
+  "new": "        if False:\n            refused.add(\"fence\")",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5: the walk's own refusal of a fence off; only the disagreement of the two readers names it."
+ },
+ {
+  "id": "fd-sections-run-to-end",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            while walk < len(lines) and not _is_heading(lines[walk]):",
+  "new": "            while walk < len(lines):",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_i_counts_the_body_lines",
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5 item 2: a section no next heading ends runs over ## Do not, and the length rule and the differential fail."
+ },
+ {
+  "id": "fd-walk-head-any-indent",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "            if _WALK_HEAD.match(line)]\n        mine = [(start, line) for start, line in heads if line == HEADING]",
+  "new": "            if re.match(r\"^ {0,3}## \", line)]\n        mine = [(start, line) for start, line in heads if line.strip() == HEADING]",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5 item 3: the walk reads an indented heading, and the section it again, while the first reader does not, and the differential names it."
+ },
+ {
+  "id": "fd-first-start-any-indent",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if lines[at] == HEADING:",
+  "new": "        if lines[at].strip() == HEADING:",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5 item 3: the first reader takes an indented ## Feature flags for the section again while the walk does not, and the differential names it."
+ },
+ {
+  "id": "fd-start-off",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "        if lines[at] == HEADING:",
+  "new": "        if False:",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
+   "tests/lint/test_flag_duties.py::TestComputedRules::test_i_counts_the_body_lines",
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "The whole line is no section any more: no method carries one, and the live, length and differential tests fail."
+ },
+ {
+  "id": "fd-walk-cap-flat",
+  "file": "next/tests/lint/test_flag_duties.py",
+  "old": "    return EIGHT_CAP if name in _walk_tight_bounds() else LINE_CAP",
+  "new": "    return EIGHT_CAP",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+  ],
+  "why": "WR-flags-duties-a-5 item 3: the walk's own line bound collapsed to 8; on a 9-to-12-line section the walk faults what the first reader passes, and the differential names it."
+ },
+ {
+  "id": "fd-docs-sentence-recased",
+  "file": "next/plugins/vsdd-factory/methods/docs.md",
+  "old": "Project commands run as `cd <worktree> && ...`; a write refused with `Operation not permitted` means",
+  "new": "Project commands run as `cd <worktree> && ...`. A write refused with `Operation not permitted` means",
+  "tests": [
+   "tests/lint/test_agent_files.py::TestShippedAgentAndMethodFiles::test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order"
+  ],
+  "why": "WR-flags-duties-a-C1-1 (f): docs.md's sandbox sentence untied from the one before it and written as its own sentence again ('. A write refused', the first fix pass's recase; the builder's first form was '. a write refused'). A docs.md that does not carry the pinned text of M2_SANDBOX_SENTENCE fails the per-method pin, which names docs.md."
+ },
+ {
+  "id": "fd-tdd-decision-phrase-out",
+  "file": "next/plugins/vsdd-factory/methods/tdd.md",
+  "old": " the test double is the one the decision record names,",
+  "new": "",
+  "tests": [
+   "tests/lint/test_flag_duties.py::TestCarry::test_live_carries"
+  ],
+  "why": "ORCH-153: the corrected clause's phrase about the decision record taken out of tdd.md's section; the carry table holds it under (f) for the three implementer methods, and the live carry test fails naming tdd."
+ },
+ {
+  "id": "fd-b-test-defects-off",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "    if (u.red_gate && r.status === 'blocked' && defects.length) {\n      // Only the test-writer may change a frozen test. It corrects the wrong ones and re-freezes,\n      // once; then the implement stage runs once more with the test-writer's word (path 4).\n      const t = await gated('test-writer', 'test-defects', sid,",
+  "new": "    if (false && u.red_gate && r.status === 'blocked' && defects.length) {  // fd-b: the branch is off\n      // Only the test-writer may change a frozen test. It corrects the wrong ones and re-freezes,\n      // once; then the implement stage runs once more with the test-writer's word (path 4).\n      const t = await gated('test-writer', 'test-defects-never', sid,",
+  "tests": [
+   "tests/workflows/flag.test.mjs"
+  ],
+  "runner": "node",
+  "why": "fs::moved asserts the test-defects step and the second implement pass the implement stage's report opens; with the branch off the run ends blocked at implement and the path is gone."
+ },
+ {
+  "id": "fd-b-flagitems-out",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "Account for each of: ${items.concat(flagItems).join(', ') || 'nothing'}. ",
+  "new": "Account for each of: ${items.join(', ') || 'nothing'}. ",
+  "tests": [
+   "tests/workflows/flag.test.mjs"
+  ],
+  "runner": "node",
+  "why": "fs::moved asserts the review prompt accounts for the unit's flag item flag-off:checkout_v2; with flagItems out of the prompt the item is never asked."
+ },
+ {
+  "id": "fd-b-pending-line-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if self.scope.change == \"enable\":\n            for identity, case in cases.items():\n                found = tokens(identity, k)\n                if found.moved == \"pending\":",
+  "new": "        if False:\n            for identity, case in cases.items():\n                found = tokens(identity, k)\n                if found.moved == \"pending\":",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_enable_pending"
+  ],
+  "runner": "pytest",
+  "why": "rl::enablePending asserts the F-ON line that names the pending test when the story turns the flag on; with the clause off the refusal is never printed."
+ },
+ {
+  "id": "fd-b-required-canned-line",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "          failures: ['S-1.01 must ship behind a flag (flags.require is high-risk): name one in flag, or give flag_exempt: <reason>'],",
+  "new": "          failures: ['S-1.01 must ship behind a flag (flags.require is high-risk): AND A LINE THE TOOL NEVER PRINTS'],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_required"
+  ],
+  "runner": "pytest",
+  "why": "D3's tie: rl asserts the real tool prints the canned line word for word; a canned line the tool does not print is caught by rl::required, which dumps the prompt and compares."
+ },
+ {
+  "id": "fd-b-d4-enable-stop-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if change == \"enable\" and str(front.get(\"kind\", \"\")) != \"feature\":",
+  "new": "        if False and change == \"enable\" and str(front.get(\"kind\", \"\")) != \"feature\":  # fd-b: the stop is off",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_kinds"
+  ],
+  "runner": "pytest",
+  "why": "Row R: rl::kinds asserts the plan gate stops a flag turned on by a story that is no feature (D4's enable sentence); with the stop off the refusal is never printed."
+ },
+ {
+  "id": "fd-b-d4-remove-stop-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if change in (\"remove\", \"withdraw\") and str(front.get(\"kind\", \"\")) != \"fix\":",
+  "new": "        if False and change in (\"remove\", \"withdraw\") and str(front.get(\"kind\", \"\")) != \"fix\":  # fd-b: the stop is off",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_kinds"
+  ],
+  "runner": "pytest",
+  "why": "Row R: rl::kinds asserts the plan gate stops a flag removed by a story that is no fix (D4's remove sentence); with the stop off the refusal is never printed."
+ },
+ {
+  "id": "fd-b-moved-metric-flat",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "            \"moved\": _cap(moved),",
+  "new": "            \"moved\": [],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_moved"
+  ],
+  "runner": "pytest",
+  "why": "rl::moved asserts the green gate's metrics.flags.moved names the test that travelled under __flag_old_; with the metric flat the travel is invisible. Brought level with the landed story_checks.py (the flags-story rounds changed _cap to one argument and evidence() to evidence/_base ids); the same break, the line as it reads now."
+ },
+ {
+  "id": "fd-b-withdraw-states-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        was handed and the evidence, so the gate's stored record is whole.\"\"\"\n        failures: list[str] = []\n        if head_cases:",
+  "new": "        was handed and the evidence, so the gate's stored record is whole.\"\"\"\n        failures: list[str] = [\"F-STATES: the withdrawal always fails\"]  # fd-b\n        if head_cases:",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_withdraw"
+  ],
+  "runner": "pytest",
+  "why": "rl::withdraw asserts the F-STATES line gone once the moved test is back under its own name; a clause that always fails keeps the line there and the remedy leg notices. Brought level with the landed story_checks.py (the flags-story rounds rewrote _withdraw's record and its docstring); the same break, the line as it reads now."
+ },
+ {
+  "id": "fd-b-other-writer-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "    from ..flags import lifecycle\n\n    return lifecycle.cleanup(root, cycle=cycle, run=run_id, finding=finding,\n                             repo=repo)",
+  "new": "    from ..flags import lifecycle\n\n    del lifecycle\n    return None  # fd-b: the lifecycle's cleanup answers nothing",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto"
+  ],
+  "runner": "pytest",
+  "why": "rl::removalAuto asserts the cleanup unit written at once with flag_change: remove; with the lifecycle's cleanup out of the new-fix path the generic writer serves the finding and the flags keys are gone."
+ },
+ {
+  "id": "fd-b-m4-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "       \"vsdd decide merge.{unit} approve, then /vsdd-factory:maintain\")",
+  "new": "       \"vsdd decide merge.{unit} approve, then /vsdd-factory:maintain!\")",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "rl::removalHuman asserts new-fix's exact M4 line, remedy words included; a changed word is noticed."
+ },
+ {
+  "id": "fd-b-definition-line-reworded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "                                \"still serves the default, and the story turns the flag on\"",
+  "new": "                                \"still serves the default although the story turns the flag on\"",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_enable"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-3 (a): rl::enable asserts F-DEFINITION's enable line word for word; the line reworded, the refusal the test names is never printed."
+ },
+ {
+  "id": "fd-b-removal-decision-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    for row in due(root, getattr(ctx, \"run_id\", \"\")):",
+  "new": "    for row in []:",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-3 (b): the checkpoint's removal decision is what _open_removals opens over the due rows; with the loop empty no merge.flag- decision is opened and the human removal's measured leg is gone."
+ },
+ {
+  "id": "fd-b-removal-read-left-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "            if item.key == key:\n                lines.append(f\"F-DEFINITION: {item.path}:{item.line} still reads {key}\")",
+  "new": "            if item.key == key and change != \"remove\":\n                lines.append(f\"F-DEFINITION: {item.path}:{item.line} still reads {key}\")",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-3 (c): the read-left refusal is what _removal_static names for a removal; switched off for the removal stories, the cleanup story's green never names the read left. Brought level with the landed story_checks.py (the flags-story rounds simplified the landed clause to `if item.key == key:`); the same break, the line as it reads now."
+ },
+ {
+  "id": "fd-b-enable-route-canned",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "        readiness: [need('story', 'feature', '')],",
+  "new": "        readiness: [need('story', 'chore', 'a-method-the-tool-never-names')],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_enable"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the enable scenario's route answer is the real route command's JSON; a readiness need the tool never prints is caught by rl::enable, which ties the canned answer to the real one key for key."
+ },
+ {
+  "id": "fd-b-defects-reason-out",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "        `${where} The implementer reports these frozen tests as wrong: ${JSON.stringify(defects)}. ` +",
+  "new": "        `${where} The implementer reports these frozen tests as wrong: THE REASON IS NOT REPORTED. ` +",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_moved"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the F-ON refusal rides the test-defects prompt as the reason's text; with the defects' JSON out of the prompt the prompt half of rl::moved's replay tie is gone."
+ },
+ {
+  "id": "fd-b-used-clause-stands-down",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if self.scope.change == \"withdraw\":\n            return []\n        lines: list[str] = []",
+  "new": "        lines: list[str] = []",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_withdraw_deletes_the_last_read"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-F2-3: the withdrawal's exemption out of F-USED's clause again, the finished withdrawal is refused the no-added-read line and the no-definition-entry line its duty to delete every read and the entry earns, and the twin's green leg notices."
+ },
+ {
+  "id": "fd-b-withdraw-record-flat",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "            \"withdraw\": True,",
+  "new": "            \"withdraw\": False,  # fd-b",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_withdraw_red_passes"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-1's landing held: the plain twin holds the red record's withdraw stamp and metrics.flags.withdraw; with the stamp flat the kept record carries no withdrawal and the twin fails."
+ },
+ {
+  "id": "fd-b-fon-rerun-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        cases_second, _code = gate._suite_run(dict(gate._override))",
+  "new": "        cases_second, _code = ({}, 0)  # fd-b: the on-suite's second run is off",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_moved_fon_with_baseline"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-2 / F2-2: the rerun class is kept by the second on-run through the gate's override; with the second run off the rerun falls to flaky, the F-ON line the baseline record holds passes in silence, and the twin's green leg notices."
+ },
+ {
+  "id": "fd-b-marker-shared",
+  "file": "next/tests/unit/flags_duties_project.py",
+  "old": "    agent_type = _AGENT_OF_KEY.get(env.get(\"VSDD_CALLER\", \"\"))\n    if agent_type:",
+  "new": "    agent_type = None  # fd-b: one marker serves every call again\n    if agent_type:",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_enable_pending",
+   "tests/unit/test_flags_duties_real.py::test_rl_enable",
+   "tests/unit/test_flags_duties_real.py::test_rl_moved"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-407: on the landed fence a caller marker serves one call; with the per-call marker off the shared environment's second bin/vsdd call is told [origin/unjudged] and answers exit 2 where the gate's word was asserted."
+ },
+ {
+  "id": "fd-b-close-canned",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "        decisions: [{ id: 'merge.flag-checkout-v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "new": "        decisions: [{ id: 'merge.flag-checkout-v2@C-1', kind: 'merge', summary: 'a summary the checkpoint never prints' }],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: removalHuman's close is the relay of the dictated checkpoint maintain, and rl::removal_human replays the real checkpoint answer as the close and asserts its decision's summary; a canned summary the tool never prints is caught by the replay. Brought level with the module's line (the id's @cycle form was taken off in the third round); the same break, the line as it reads now."
+ },
+ {
+  "id": "fd-b-ties-key-dropped",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "    toolJson: toolJsonOf(['fixes', 'close']),",
+  "new": "    toolJson: toolJsonOf(['fixes']),",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_tool_json_declares_the_ties"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the module's toolJson and the rl TIES table are held equal and the declared keys are held against the scenarios' relays; a declared tie dropped is caught by the Python test."
+ },
+ {
+  "id": "fd-b-cleanup-fixes-array",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "row[\"fixes\"] = [fkey]  # an array of the key: the story-unit schema's cell",
+  "new": "row[\"fixes\"] = fkey  # fd-b: the string again",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto_replay_schema"
+  ],
+  "runner": "pytest",
+  "why": "widen-flags-duties-b-r2-C1-2: the cleanup row's array is what the story-unit schema reads; the string back, the real new-fix answer replayed as the overlay trips the schema ('result of · new-fix.units[0].fixes: expected an array') and the twin fails."
+ },
+ {
+  "id": "fd-b-green-s1-behind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        behind = self.scope.change == \"\"\n        # s1: a state with no new test — a story behind a flag only; an",
+  "new": "        behind = self.scope.change in (\"\", \"remove\")\n        # s1: a state with no new test — a story behind a flag only; an",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_cleanup_green_passes"
+  ],
+  "runner": "pytest",
+  "why": "widen-flags-duties-b-r2-C1-2: the removal story brought under s1 again, the cleanup story's red is refused the states demand ('F-STATES: no new test in the state ...') before its green, and the twin fails at red."
+ },
+ {
+  "id": "fd-b-removal-world-cycle",
+  "file": "next/tests/unit/flags_duties_project.py",
+  "old": "                      subject=\"\", session=MAINTAIN_SESSION, cycle=STANDING)",
+  "new": "                      subject=\"\", session=MAINTAIN_SESSION, cycle=\"\")",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_checkpoint_without_cycle"
+  ],
+  "runner": "pytest",
+  "why": "widen-flags-duties-b-r2-C1-2: the world back in the empty cycle of WR-flags-duties-b-8's premise, the maintain run cannot be begun ('path segment must not be empty') and the twin fails while it builds its world."
+ },
+ {
+  "id": "fd-b-sweep-released-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+  "old": "                and story_released(root, str(entry.id)):",
+  "new": "                and False:",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto"
+  ],
+  "runner": "pytest",
+  "why": "widen-flags-duties-b-r2-C1-2 (ORCH-289 part 1): the release clause of the on reading off, the measured sweep reads the enabling story as delivered only and answers remove-not-on, the world's due finding never measures ('the flag removeme is not due') and the twin fails while it builds its world."
+ },
+ {
+  "id": "fd-b-pending-world-renamed",
+  "file": "next/tests/unit/test_flags_duties_real.py",
+  "old": "        \"def test_bill_always(self):\", \"def test_delay__flag_pending_checkout_v2(self):\")",
+  "new": "        \"def test_bill_always(self):\", \"def test_wait__flag_pending_checkout_v2(self):\")",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_enable_pending"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the canned implement summary and the canned run's summary are held to carry the pending test the real green refusal names; the world's test renamed, the canned answers name a test the world never had and the tie fails."
+ },
+ {
+  "id": "fd-b-withdraw-unit-canned",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        review_items: ['flag-removed:checkout_v2'] }),",
+  "new": "      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',\n                        review_items: ['flag-removed:checkout_v2', 'an item the survey never prints'] }),",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_withdraw"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the canned survey unit's review items are held equal to the real green answer's metrics.flags.review_items; a list the tool does not measure is caught by the tie."
+ },
+ {
+  "id": "fd-b-oweds-story-unit-out",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "    owed: { unit: 'survey-build' },\n    scenario: {\n      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',",
+  "new": "    scenario: {\n      unit: storyUnit({ kind: 'fix', tests_method: 'regression-test', impl_method: 'fix-findings',",
+  "tests": [
+   "tests/workflows/flag.test.mjs"
+  ],
+  "runner": "node",
+  "why": "WR-flags-duties-b-4: the relays are derived from each run's own clerk calls against RELAY_KEYS; the withdraw scenario carries the survey's unit answer and, the owed declaration gone, fs::names fails naming the undeclared relay unit."
+ },
+ {
+  "id": "fd-b-oweds-feature-units-out",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "    owed: { units: 'survey-build' },",
+  "new": "",
+  "tests": [
+   "tests/workflows/flag.test.mjs"
+  ],
+  "runner": "node",
+  "why": "WR-flags-duties-b-4: the same derivation on the feature script: the enable scenario carries the survey's units answer and, the owed declaration gone, fs::names fails naming the undeclared relay units."
+ },
+ {
+  "id": "fd-b-enp-close-word",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "      close: CLOSED('blocked'),",
+  "new": "      close: CLOSED('partial'),",
+  "tests": [
+   "tests/workflows/flag.test.mjs"
+  ],
+  "runner": "node",
+  "why": "WR-flags-duties-b-4: enablePending's close is the relay of the dictated checkpoint story, owed to survey-build, and its word is the word the run returns (D1); fs::enablePending holds the word the brief's scenario ends with, and the changed word fails it."
+ },
+ {
+  "id": "fd-b-removalauto-unit-keys",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "      fixes: [maintainNewfix({ units: [maintainUnit('S-9.01', {\n        review_items: ['flag-removed:checkout_v2'],\n        fixes: [REMOVAL_FINDING_KEY],\n        criticality: 'medium',\n      })] })],",
+  "new": "      fixes: [maintainNewfix({ units: [maintainUnit('S-9.01', {\n        review_items: ['flag-removed:checkout_v2'],\n        fixes: ['a finding key the tool never prints'],\n        criticality: 'low',\n      })] })],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the canned cleanup unit is the real one with the key and stems respelled — kind, criticality, review items and the fixes array compared key for key; an alien finding key or a criticality the tool does not write is caught by rl::removal_auto."
+ },
+ {
+  "id": "fd-b-removalhuman-decision-id",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "        decisions: [{ id: 'merge.flag-checkout-v2', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "new": "        decisions: [{ id: 'merge.flag-an-id-the-checkpoint-never-prints@nowhere', kind: 'merge', summary: 'remove flag checkout_v2: is it on for everyone?' }],",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the canned close's decision id is the real checkpoint's id with the stem respelled ('merge.flag-checkout-v2', no @cycle); an id the checkpoint never prints is caught by the tie."
+ },
+ {
+  "id": "fd-b-m4-finding-key",
+  "file": "next/tests/workflows/flag_scenario.mjs",
+  "old": "const M4_REMOVAL = `finding ${REMOVAL_FINDING_KEY}:`",
+  "new": "const M4_REMOVAL = `finding a-finding-key-the-tool-never-prints:`",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_human"
+  ],
+  "runner": "pytest",
+  "why": "WR-flags-duties-b-4: the canned new-fix error is the real M4 line with the finding key respelled; a key the tool never measures is caught by the whole-line tie."
+ },
+ {
+  "id": "fd-b-baseline-record-absent",
+  "file": "next/tests/unit/test_flags_duties_real.py",
+  "old": "    BL.create(root, \"ingest\", head=head)\n    record = _cycles.cycle_read(root, \"c-1\") or {}\n    record[\"baseline\"] = \"ingest\"\n    _write_record(_cycle_dir(root, \"c-1\") / \"cycle.json\", record,\n                  cap=None, schema=\"cycle-record\")",
+  "new": "    # fd-b: no baseline record, and the cycle names none",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_moved_fon_with_baseline"
+  ],
+  "runner": "pytest",
+  "why": "widen-flags-duties-b-r2-C1-1: the twin's flaky leg is only the record's to pass; the record and the cycle's naming of it gone, every on-run failure stands (gatelib._flag_judge_of), the test that fails its first on-run is refused beside test_bill and the twin fails."
+ }
 ]

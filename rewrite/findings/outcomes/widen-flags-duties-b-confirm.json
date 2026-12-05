@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-flags-duties-b-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Still stands in flags-story's file, which this unit may not edit: Gate._withdraw's record (story_checks.py 1045-1053) carries tests and criteria but no frozen key, and the evidence store refuses the passing record. This unit's part is delivered: test_rl_withdraw types the remedy and test_rl_withdraw_red_passes is the expected failure. The twin cannot pass even after the review's proposed fix. With frozen: [] stood in on a clone of the mark, red answers exit 0, passed true, failures [], but metrics.flags is {}. The withdraw early return in gatelib._red (line 794) never reaches flags.stamp (line 836), so the twin still fails on metrics.flags.withdraw (filed as WR-flags-duties-b-C1-3). With the same stand-in, test_rl_withdraw fails 'assert 0 == 1' (WR-flags-duties-b-C1-1). F2 settles both: the frozen key, and the stamp on the withdraw path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py"
+  },
+  {
+    "id": "WR-flags-duties-b-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Still stands in flags-story's file: gatelib._flag_judge_of (1478-1501) returns (verdict.new, verdict.flaky, note) and drops verdict.rerun. This unit's part is built: test_rl_moved measures the F-ON refusal without a baseline record, the rename, the re-freeze's metrics.flags.moved and the green pass, and the break fd-b-moved-metric-flat is held. But the baseline half, test_rl_moved_fon_with_baseline, is an xfail whose body is one unconditional pytest.skip. When F2 settles the judge, nothing runs (WR-flags-duties-b-C1-1 part 4).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+  },
+  {
+    "id": "WR-flags-duties-b-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The measured column is built and holds (the pytest line: 9 passed, 2 skipped, 4 xfailed; 60 of 60 breaks held). The review asked for a break row for each leg, and three legs have none in flags_duties_breaks.json. Each of these breaks, made on a clone of the mark, fails its test, but no sync re-runs them: (a) F-DEFINITION's 'still serves the default, and the story turns the flag on' reworded: test_rl_enable fails; (b) lifecycle._open_removals iterating over [] in place of due(...): test_rl_removal_human fails, 'done' == 'needs_human'; (c) story_checks._removal_static's read clause given 'and change != \"remove\"': test_rl_removal_human fails at the read-left assertion. The remedy leg of rl::withdraw and the baseline half of rl::moved are WR-flags-duties-b-C1-1.",
+    "where": "next/tests/unit/flags_duties_breaks.json"
+  },
+  {
+    "id": "WR-flags-duties-b-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The tie is built for required, removalHuman and removalAuto, and parts (1) to (4) of the finding are done. Two more cases of the class were measured on a clone of the mark. (a) enable's canned route answer is the tool's JSON (the prompt dictates 'feature route --run'), but no rl test runs that command or feeds the answer back. With the canned answer changed to need('story', 'chore', 'a-method-the-tool-never-names'), flag.test.mjs passes 13 of 13 and test_rl_enable passes. (b) rl::moved's replay assertion 'fon[0] in json.dumps(replay)' (test_flags_duties_real.py:372) also matches the implement call's own result, which is the overlay. With the reason dropped from story.js's test-defects prompt, test_rl_moved passes and only fs::moved fails.",
+    "where": "next/tests/unit/test_flags_duties_real.py"
+  },
+  {
+    "id": "WR-flags-duties-b-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Still stands in flags-lifecycle's file. Measured on a clone of the mark with --runxfail: test_rl_checkpoint_without_cycle answers exit 1, 'the maintain checkpoint could not finish: path segment must not be empty'. This unit's part (the expected failure naming F3) is delivered. F3 settles it in lifecycle.py (_open_removals, and the checkpoint's empty-cycle path).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
+  },
+  {
+    "id": "WB-flags-duties-b-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Carried unchanged: F-USED's demand against a withdrawal's read-deleting duty is flags-story's to settle in story_checks.py. The fixer's WR-flags-duties-b-F1-3 is the same defect under a second id, so keep one of the two.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py"
+  }
+]
