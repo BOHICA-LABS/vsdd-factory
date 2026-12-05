@@ -6329,3 +6329,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:08 on 2026-12-04: fix-flag-contracts stacked as the first level of the new stack (suite 11,118 passed, none failed); fix-demo-story is being joined above it. Written at 22:08.
 
 - 22:13 on 2026-12-04: fix-entry-empty-spec closed clean in one pass and fix-packet-sections-r3 ended after two; forks take both. Written at 22:13.
+
+- 22:16 on 2026-12-04: rules-bash's eighth round and team-records' third closed (ORCH-442 and ORCH-473 fixed and confirmed); both sealed by me; their joins start by themselves as each level below reads green. Written at 22:16.
