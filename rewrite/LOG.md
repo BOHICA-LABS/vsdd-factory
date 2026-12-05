@@ -6545,3 +6545,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:22 the resumed greenfield rehearsal ended NO in the first story's review loop: a test finding went to the implementer, whom the walls refuse; a fork reads it and cuts the repair Written at 05:22.
 
 - 05:26 fix-story-method-names (ORCH-526) and fix-red-gate-skip (ORCH-528) launched; ORCH-527 not cut in its narrow form: it would widen the plan gate Written at 05:26.
+
+- 05:26 team-delivery-a's build run ended (the chain's fourth unit); a fork takes it Written at 05:26.
+
+- 05:29 proof-drivers' fifth round closed, the unit sealed; its sixth round launched (ORCH-521 part 1, ORCH-513); the plan's row green amended Written at 05:29.
