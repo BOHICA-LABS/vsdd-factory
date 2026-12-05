@@ -6311,3 +6311,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21:31 on 2026-12-04: hub-gates' first round taken by a fork: sealed, not joined; four entries ride its sync round, which waits for the team three on the stack; one new red under hub-deliver goes to its report-taker. Written at 21:31.
 
 - 21:32 on 2026-12-04: fix-plan-delta-base launched (ORCH-476); the whole suite on the commit that would land is green (11,109 passed), the hosted check on it still plays. Written at 21:32.
+
+- 21:39 on 2026-12-04: fix-flag-contracts taken by a fork: closed, ORCH-465 fixed as read, sealed; its join waits for the landing's push; -C2-2's wording ruled. Written at 21:39.
