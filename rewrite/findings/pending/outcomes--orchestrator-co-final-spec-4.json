@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-604",
+  "outcome": "fixed",
+  "what_was_done": "The page packaging/ci.md cites its decision (`decisions.md#D26` in the front matter): `sections.py coverage` answers the clean summary with exit 0 where it printed one unknown source with exit 1; the spec lint stays at 0. Confirmed 1 of 1 by the round's confirmer; taken from the journal by the orchestrating session. THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "rewrite/spec/packaging/ci.md"
+ },
+ {
+  "id": "co-final-spec-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Named as a limit of 1.0 on the page (the orchestrating session's ruling, way A; hooks/reads.py untouched): a string the parse enters is read as segments whose argument words are not brace-expanded, so a read whose path is given by a brace list passes where the plain word is refused; measured through the real hook for the implementer and the main session and written with the measured form. Confirmed. THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "ORCH-491",
+  "outcome": "fixed",
+  "what_was_done": "The session's tool list has its page: packaging/tests-e2e.md names the seven tools as next/tests/e2e/probe.py::SESSION_TOOLS holds them and the rule in one sentence; topics/platform-proven-9.md records the dated reading as a reading and no numbered item; packaging/plugin-release.md has the list read again at every move of the tested-through version. Confirmed. The comment in probe.py and a lint that holds the page equal to the constant are left (co-final-spec-4-C1-2). THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "rewrite/spec/packaging/tests-e2e.md; rewrite/spec/topics/platform-proven-9.md; rewrite/spec/packaging/plugin-release.md"
+ },
+ {
+  "id": "ORCH-322",
+  "outcome": "fixed",
+  "what_was_done": "The cutover's two pages say what the rehearsal showed: row X3 reads `git diff --stat -M -B`, which should show renames and deletions only (with -B the files whose path both trees share show as renames from next/); the deletions rows keep semgrep.yml unchanged until X6 and name the root .gitignore beside .semgrep.yml and LICENSE; X3 is made in a fresh clone; X7 is run where the projects are. The protected section is unchanged character for character. Confirmed after the second pass repaired the first's sentence on a third kind of entry (co-final-spec-4-C1-1). THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "rewrite/spec/packaging/cutover-steps.md; rewrite/spec/packaging/cutover-deletions.md"
+ },
+ {
+  "id": "WB-export-2",
+  "outcome": "fixed",
+  "what_was_done": "The doctor page's one stale clause rewritten from the checks' own code: Docker is needed by the observability stack alone; Node by the npx servers, the export engines and the preview server. Confirmed. THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "rewrite/spec/commands/doctor.md"
+ },
+ {
+  "id": "co-final-spec-4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the fix of ORCH-322 part (1): fixed in the second pass, words only, and confirmed by the second confirmer: row X3 and the prose under the table say renames and deletions only, as the rehearsal's record and the checklist do. THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "rewrite/spec/packaging/cutover-steps.md"
+ },
+ {
+  "id": "co-final-spec-4-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's second minor, left by design: a spec round changes no file under next/. The comment above SESSION_TOOLS in next/tests/e2e/probe.py still says no page carries the list, and no lint holds the page's names equal to the constant. For the close-out's next test round on that file (co-final-product-11 holds the probe now). Rider: U/.orch/leftovers/rider-co-final-spec-4-c1-2-the-session-tools-comment-and-lint.txt. THE WHOLE SUITE OF THE JOINED TREE 7d45fc8462b0691725d8845991312ec289fbae7e (co-final-spec-4-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12960, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/e2e/probe.py (the comment above SESSION_TOOLS); a new next/tests/lint/test_session_tools_page.py"
+ }
+]
