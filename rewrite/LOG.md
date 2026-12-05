@@ -6465,3 +6465,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:14 on 2026-12-05: the director's ask answered: the worker is at its limit on the disk by my measure; one lean check started (the hosted shape under the floor Python on the fifteen-level top); a watcher reports the two marks the proof's leg waits for. Written at 03:14.
 
 - 03:15 on 2026-12-05: fix-delta-module-map launched (ORCH-510). Written at 03:15.
+
+- 03:19 on 2026-12-05: the tree of the proof's own greenfield leg tried dry on the fifteen-level top: no conflict; it is built and the leg started when two marks stand. Written at 03:19.
