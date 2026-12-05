@@ -6217,3 +6217,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:28 on 2026-12-04: the gauge said too slow again: the brownfield bare leg stopped; no real leg plays; a fork reads both brownfield legs' denials. Written at 18:28.
 
 - 18:30 on 2026-12-04: widen-flags-lifecycle-r2 ended after two passes; a fork takes its report. Written at 18:30.
+
+- 18:31 on 2026-12-04: the owner told of the model server's queue and asked one question (row 41: may Anthropic serve the chain's remaining builders, on Sonnet); row 37 gains the hosted check's two whole plays. Written at 18:31.
