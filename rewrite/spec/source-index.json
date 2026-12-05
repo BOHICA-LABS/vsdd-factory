@@ -233,7 +233,8 @@
   "topics/caller-identity.md",
   "topics/command-conventions.md",
   "topics/gates.md",
-  "topics/long-commands.md"
+  "topics/long-commands.md",
+  "topics/survey-at-a-hub.md"
  ],
  "BLUEPRINT.md#4.10": [
   "rules/step-results.md",
@@ -961,6 +962,7 @@
   "topics/command-conventions.md",
   "topics/gates.md",
   "topics/long-commands.md",
+  "topics/survey-at-a-hub.md",
   "topics/worktrees.md"
  ],
  "state.md#2.17": [
