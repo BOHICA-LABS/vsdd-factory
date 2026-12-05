@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-422",
+    "outcome": "not-fixed",
+    "what_was_done": "The gate part holds (the confirmer's measure): gate demo writes report.md itself, one line a criterion in the story's order (by hand: 'AC-1: script AC-1.sh, transcript AC-1.txt', 'AC-2: screenshot AC-2.png'), replaces a hand-left report of 300,000 and of 1,600,000 bytes and judges the story cap on its own 69 bytes, fails with 'no criterion has one script and a transcript' and writes 'no evidence recorded' when no script stands, and writes no report for demo: false; the table's rows FD6 to FD9 hold. Still wrong, part (b) and the spec page: (1) methods/demo.md step 4 is unchanged and still tells the recorder 'A criterion the product cannot show is reported in `report.md`, not faked.', which contradicts the new step 3 and the ruling ('step 4's sentence on report.md follows'); the account says steps 3-4 were rewritten, but the diff against c579b2eb changes step 3 alone. The shipped method still leads the demo-recorder to Write report.md, the Write the platform refuses (ORCH-422 (a)). (2) rewrite/spec/commands/gate-demo.md's '## Writes' section still names only 'Evidence `demo.<sha12>.json`; the criterion-to-test table when no recording is required', not the report.md the gate now writes for a demo story.",
+    "where": "next/plugins/vsdd-factory/methods/demo.md (step 4); rewrite/spec/commands/gate-demo.md (## Writes)"
+  }
+]

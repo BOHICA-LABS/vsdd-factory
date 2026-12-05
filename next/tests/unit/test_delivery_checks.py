@@ -340,7 +340,13 @@ def test_demo_failure_and_unregistered_gate_refuse(tmp_path, monkeypatch):
     (directory / "report.md").write_text("", encoding="utf-8")
     out = _work(ns)
     assert out["state"] == "refused"
-    assert "the demo report.md is empty or missing" in out["error"]
+    # ORCH-422: the gate writes report.md itself before it judges; the empty report is replaced
+    assert out["error"] == (
+        f"the demo gate did not pass at {ns.head[:12]}:"
+        " no criterion has one script and a transcript"
+    ), out["error"]
+    gate_report = (directory / "report.md").read_text(encoding="utf-8")
+    assert gate_report == "AC-1: no evidence recorded\n", gate_report
 
     from vsdd.state import gate_evidence
 

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ORCH-422",
+    "outcome": "fixed",
+    "what_was_done": "Part (b), which the independent check found open, is done. methods/demo.md step 4 now reads 'Cap each file at the `[demo-evidence]` row of the artifact table; never write `report.md`: the gate writes it.' — step 3 keeps the criteria_missing rule, the Inputs sentence is untouched word for word, and no line of the method names `report.md` without saying the gate writes it, so the demo-recorder is no longer led to the Write the platform refuses. rewrite/spec/commands/gate-demo.md '## Writes' now names 'and, for a story with `demo` true, `report.md` in the evidence directory, one line a criterion' beside the evidence record and the criterion-to-test table. Test: test_fix_demo_story.py::test_method_leaves_the_report_to_the_gate asserts that the only line stating the rule (step 3) names `report.md` and says the gate writes it and that no line naming `report.md` omits that; its break row FD14 (the old step 4 put back) is held.",
+    "where": "next/plugins/vsdd-factory/methods/demo.md (step 4); rewrite/spec/commands/gate-demo.md (## Writes); test next/tests/unit/test_fix_demo_story.py::test_method_leaves_the_report_to_the_gate; break next/tests/unit/fix_demo_story_breaks.json FD14"
+  },
+  {
+    "id": "fix-demo-story-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_gate_demo.py::test_recording_checked's dropped-report leg is replaced, not deleted or loosened, per the confirmer's word: it now drops report.md, runs the gate, and asserts code 0, passed true, and report.md holding exactly ['AC-1: script AC-1.sh, transcript AC-1.txt', 'AC-2: no evidence recorded']. The script and transcript legs keep their unchanged assertion code2 == 1 and passed false. No other assertion of the file was touched. The file is a test of gates/gate_demo.py, which is on the unit's lines; the hunk of the test file itself that the orchestrating session was to add to the unit's lines before this round is not yet on them (the wave-3 paths.txt grants no line for it) — the change was made on the finding's explicit direction and the orchestrating session owes the paths.txt line.",
+    "where": "next/tests/unit/test_gate_demo.py::test_recording_checked (green in the round's line: 353 passed, 1 skipped; red on the base before the fix — the leg the round inherited)"
+  },
+  {
+    "id": "fix-demo-story-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Step 3 of the product-owner's method is back word for word from c579b2eb — 'A scenario of a retired contract: `status: retired`. On a fix pass, `note` holds scenario ids and clause numbers only.' — between steps 2 and 4, and step 2's sentence on a project whose `[commands] run` is empty is kept. Test: test_fix_demo_story.py::test_holdout_scenarios_steps_are_numbered_without_a_gap asserts the Steps list reads 1 to 4 with no gap and that the line stands; its break row FD15 (the line deleted) is held.",
+    "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md (step 3); test next/tests/unit/test_fix_demo_story.py::test_holdout_scenarios_steps_are_numbered_without_a_gap; break next/tests/unit/fix_demo_story_breaks.json FD15"
+  },
+  {
+    "id": "fix-demo-story-C1-8",
+    "outcome": "fixed",
+    "what_was_done": "One line added after wave_project.make in tests/cross/test_gate_plan__gate_wave.py::test_wave_scenarios_are_the_active_ones: wave_project.set_keys(ns.root, \"commands\", run=\"true\"). The assertion is unchanged; gate_project.make_project (44 files use it) is untouched. The test passes: the fixture now measures a product that starts, the class the schedule fix closed in the product. The same paths.txt note as fix-demo-story-C1-1 applies: the promised hunk line for this test file is not yet on the unit's lines; the orchestrating session owes it.",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py::test_wave_scenarios_are_the_active_ones (green in the round's line)"
+  },
+  {
+    "id": "fix-demo-story-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Three tests in the round's own file, each measured red by its break. (1) OWN1, the unreadable configuration: test_unreadable_configuration_answers_false corrupts the three-scenario project's factory.toml, proves the load raises ConfigError, and asserts schedule.nothing_to_start(root) is False and wave_scenarios(root, 'c-1', 'W-01') == ['HS-001'] — break FD18 (return True in the except) held. (2) OWN2, the screenshot in the report: test_screenshot_named_in_the_report gives AC-2 only AC-2.png and asserts the report's lines ['AC-1: script AC-1.sh, transcript AC-1.txt', 'AC-2: screenshot AC-2.png'] — break FD19 (('.png', 'screenshot') dropped from _REPORT_PARTS) held. (3) OWN3, the report written before it is judged: test_a_hand_left_report_does_not_break_the_story_cap leaves a report.md of 1,600,000 bytes beside AC-1.sh and AC-1.txt, asserts the gate passes and report.md is the tool's one line — break FD20 (_write_report moved after _recording_checks) held.",
+    "where": "next/tests/unit/test_fix_demo_story.py (the three tests); breaks next/tests/unit/fix_demo_story_breaks.json FD18, FD19, FD20"
+  },
+  {
+    "id": "fix-demo-story-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "_write_report catches OSError around write_via_tmp and answers 'the demo report.md could not be written: <reason>', which _demo adds to the recording failures — a directory named report.md (or a read-only evidence directory) now answers a recorded failure (exit 1, passed false) where before the gate crashed with an internal error. Test: test_fix_demo_story.py::test_a_directory_named_report_md_is_a_recorded_failure asserts exit 1, passed false, and exactly one failure naming report.md and 'could not be written'; its break row FD16 (the handler removed) is held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py (_write_report, the call in _demo); test next/tests/unit/test_fix_demo_story.py::test_a_directory_named_report_md_is_a_recorded_failure; break next/tests/unit/fix_demo_story_breaks.json FD16"
+  },
+  {
+    "id": "fix-demo-story-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "_p_demo tests `story['meta'].get('demo') is True` and leaves a non-boolean to P-VALID: `demo: \"false\"` (and 'true', 1) no longer draws P-DEMO's untrue 'is `demo: true`' sentence beside P-VALID's. Test: test_fix_demo_story.py::test_demo_non_boolean_left_to_p_valid writes `demo: \"false\"` with run empty and asserts no P-DEMO finding, the P-VALID 'demo must be true or false, got \\'false\\'' finding present, and the gate failing on it; its break row FD17 (truthiness back) is held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_demo); test next/tests/unit/test_fix_demo_story.py::test_demo_non_boolean_left_to_p_valid; break next/tests/unit/fix_demo_story_breaks.json FD17"
+  },
+  {
+    "id": "fix-demo-story-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/commands/gate-plan.md: the P-DEMO clause moved directly after P-TEXT's — the order PLAN_CHECKS registers — and its clause now ends '; both scopes, so the fast-route `--story` measure refuses it too', matching P-CITE's wording. P-READY stays after P-DEMO as the registered order has it. spec_lint answers 0 problems.",
+    "where": "rewrite/spec/commands/gate-plan.md (the PLAN_CHECKS list); checked by python3 -B rewrite/tools/spec_lint.py"
+  }
+]

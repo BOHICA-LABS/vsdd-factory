@@ -1,0 +1,203 @@
+[
+ {
+  "id": "FD1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    (\"P-DEMO\", (\"both\",), _p_demo),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_demo_true_without_run_command_is_a_plan_finding"
+  ],
+  "why": "the check not registered: the demo story with nothing to start is planned again (ORCH-421 case 1)"
+ },
+ {
+  "id": "FD2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if not nothing_to_start(ctx[\"root\"]):\n        return []\n    findings: list[dict] = []\n    for story in ctx[\"stories\"]:\n",
+  "new": "    findings: list[dict] = []\n    for story in ctx[\"stories\"]:\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_demo_true_with_run_command_is_not_touched"
+  ],
+  "why": "the run command not read: the finding fires where commands.run stands (ORCH-421 case 2)"
+ },
+ {
+  "id": "FD3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if story[\"meta\"].get(\"demo\") is True:\n",
+  "new": "        if not story[\"meta\"].get(\"demo\"):\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_demo_false_without_run_command_passes_as_before"
+  ],
+  "why": "demo: false taken for true: the passing project is found (ORCH-421 case 3)"
+ },
+ {
+  "id": "FD4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    for story in ctx[\"stories\"]:\n        if story[\"meta\"].get(\"demo\") is True:\n",
+  "new": "    for story in ctx[\"stories\"][:1]:\n        if story[\"meta\"].get(\"demo\") is True:\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_two_demo_stories_two_findings"
+  ],
+  "why": "one finding for all stories: the second demo story is never named (ORCH-421 case 4)"
+ },
+ {
+  "id": "FD5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    (\"P-DEMO\", (\"both\",), _p_demo),",
+  "new": "    (\"P-DEMO\", (\"plan\",), _p_demo),",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_fast_route_story_measure_names_the_demo_finding"
+  ],
+  "why": "the story scope left out: the fast route's --story measure does not name the demo story (ORCH-421 case 5)"
+ },
+ {
+  "id": "FD6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "    report_failure = _write_report(\n        Path(demo_dir(root, spec[\"cycle\"], story)), criteria_of_story)\n",
+  "new": "    report_failure = None  # the report not written (break FD6)\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_gate_demo_writes_the_report_itself"
+  ],
+  "why": "the report not written: the gate passes but leaves no report.md (ORCH-422 first case)"
+ },
+ {
+  "id": "FD7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "    report_failure = _write_report(\n        Path(demo_dir(root, spec[\"cycle\"], story)), criteria_of_story)\n    failures = _recording_checks(root, spec, criteria_of_story)\n",
+  "new": "    report_failure = None\n    failures = _recording_checks(root, spec, criteria_of_story)\n    if not Path(demo_dir(root, spec[\"cycle\"], story), \"report.md\").is_file():\n        failures.append(\"the demo report.md is empty or missing\")\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_gate_demo_writes_the_report_itself"
+  ],
+  "why": "the old check put back: the gate demands a report no agent may write and fails (ORCH-422 first case)"
+ },
+ {
+  "id": "FD8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "    for criterion in criteria_of_story:\n        named = [f\"{label} {criterion}{suffix}\"\n",
+  "new": "    for criterion in criteria_of_story[:-1]:\n        named = [f\"{label} {criterion}{suffix}\"\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_gate_demo_writes_the_report_itself"
+  ],
+  "why": "a criterion left out of the report: the report's one line a criterion is short (ORCH-422 line count)"
+ },
+ {
+  "id": "FD9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "    if not meta.get(\"demo\"):\n        return _table_record(root, spec, green, criteria_of_story, metrics)\n",
+  "new": "    if not meta.get(\"demo\"):\n        Path(demo_dir(root, spec[\"cycle\"], story)).mkdir(parents=True, exist_ok=True)\n        _write_report(Path(demo_dir(root, spec[\"cycle\"], story)), criteria_of_story)\n        return _table_record(root, spec, green, criteria_of_story, metrics)\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_table_mode_writes_no_report"
+  ],
+  "why": "the report written for demo: false: the table mode leaves a file it must not (ORCH-422 last case)"
+ },
+ {
+  "id": "FD10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+  "old": "    return not str(config.command(\"run\") or \"\")\n",
+  "new": "    return False\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_nothing_to_start_empties_the_assignment"
+  ],
+  "why": "the predicate always false: the assignment is never emptied and the reason never recorded (ORCH-427 empty assignment)"
+ },
+ {
+  "id": "FD11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+  "old": "    return not str(config.command(\"run\") or \"\")\n",
+  "new": "    return True\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_run_command_without_scenarios_still_asks_the_owner",
+   "tests/unit/test_fix_demo_story.py::test_scenarios_with_a_run_command_answer_as_before"
+  ],
+  "why": "the predicate always true: a product that starts is treated as nothing to start (ORCH-427 last case)"
+ },
+ {
+  "id": "FD12",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+  "old": "        counts[\"reason\"] = \"nothing to start\"\n",
+  "new": "        pass\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_nothing_to_start_empties_the_assignment"
+  ],
+  "why": "the reason not recorded: the schedule's counts carry no reason beside them (ORCH-427 its case)"
+ },
+ {
+  "id": "FD13",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if nothing_to_start(ctx[\"root\"]):\n        # the recorded reason \"nothing to start\" (ORCH-427, way A): the\n        # assignment answers no scenario for any wave, and no wave is\n        # `uncovered` where the product has nothing to start\n        return []\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_nothing_to_start_empties_the_assignment"
+  ],
+  "why": "P-SCEN not following the reason: waves of a nothing-to-start project are named uncovered (ORCH-427 its case)"
+ },
+ {
+  "id": "FD14",
+  "file": "next/plugins/vsdd-factory/methods/demo.md",
+  "old": "4. Cap each file at the `[demo-evidence]` row of the artifact table; never write `report.md`: the gate writes it.\n",
+  "new": "4. A criterion the product cannot show is reported in `report.md`, not faked. Cap each file at the `[demo-evidence]` row of the artifact table.\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_method_leaves_the_report_to_the_gate"
+  ],
+  "why": "the old step 4 put back: the method sends the recorder to report.md, the Write the platform refuses (ORCH-422 b)"
+ },
+ {
+  "id": "FD15",
+  "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+  "old": "3. A scenario of a retired contract: `status: retired`. On a fix pass, `note` holds scenario ids and clause numbers only.\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_holdout_scenarios_steps_are_numbered_without_a_gap"
+  ],
+  "why": "the line deleted: the steps read 1, 2, 4 and the retired-contract rule is gone (fix-demo-story-C1-2)"
+ },
+ {
+  "id": "FD16",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "    try:\n        write_via_tmp(directory / \"report.md\",\n                      (\"\\n\".join(lines) + \"\\n\").encode(\"utf-8\"))\n    except OSError as exc:\n        return f\"the demo report.md could not be written: {exc}\"\n    return None\n",
+  "new": "    write_via_tmp(directory / \"report.md\",\n                  (\"\\n\".join(lines) + \"\\n\").encode(\"utf-8\"))\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_a_directory_named_report_md_is_a_recorded_failure"
+  ],
+  "why": "the handler removed: a directory named report.md crashes the gate with an internal error (fix-demo-story-C1-4)"
+ },
+ {
+  "id": "FD17",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if story[\"meta\"].get(\"demo\") is True:\n",
+  "new": "        if story[\"meta\"].get(\"demo\"):\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_demo_non_boolean_left_to_p_valid"
+  ],
+  "why": "truthiness back: `demo: \"false\"` draws P-DEMO's untrue sentence beside P-VALID's (fix-demo-story-C1-5)"
+ },
+ {
+  "id": "FD18",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+  "old": "    except (ConfigError, OSError):\n        return False\n",
+  "new": "    except (ConfigError, OSError):\n        return True\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_unreadable_configuration_answers_false"
+  ],
+  "why": "an unreadable configuration answers true: a fault hides the wave's scenarios (fix-demo-story-C1-3 OWN1)"
+ },
+ {
+  "id": "FD19",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "_REPORT_PARTS = ((\".sh\", \"script\"), (\".tape\", \"script\"),\n                 (\".spec.ts\", \"script\"), (\".txt\", \"transcript\"),\n                 (\".png\", \"screenshot\"))",
+  "new": "_REPORT_PARTS = ((\".sh\", \"script\"), (\".tape\", \"script\"),\n                 (\".spec.ts\", \"script\"), (\".txt\", \"transcript\"))",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_screenshot_named_in_the_report"
+  ],
+  "why": "the screenshot dropped from the report's parts: an AC's png line reads no evidence recorded (fix-demo-story-C1-3 OWN2)"
+ },
+ {
+  "id": "FD20",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+  "old": "    report_failure = _write_report(\n        Path(demo_dir(root, spec[\"cycle\"], story)), criteria_of_story)\n    failures = _recording_checks(root, spec, criteria_of_story)\n",
+  "new": "    failures = _recording_checks(root, spec, criteria_of_story)\n    report_failure = None\n",
+  "tests": [
+   "tests/unit/test_fix_demo_story.py::test_a_hand_left_report_does_not_break_the_story_cap"
+  ],
+  "why": "the report written after it is judged: a hand-left report's bytes break the story cap (fix-demo-story-C1-3 OWN3)"
+ }
+]

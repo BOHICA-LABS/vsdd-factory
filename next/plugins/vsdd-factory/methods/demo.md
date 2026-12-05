@@ -9,8 +9,8 @@ The story path; the worktree path; the criteria to show; the evidence directory,
 ## Steps
 1. Start the product: `vsdd -C <project dir> env start --subject <story> --json`, as the whole command of its own Bash call, gives the `url`. `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names.
 2. Per user-visible criterion: write the script `AC-<k>.sh`, `.tape` or `.spec.ts` into the evidence directory; run it as `cd <worktree> && ...`, output captured in the temporary directory (a Bash write into `.factory/` is blocked); write that output, unchanged, as `AC-<k>.txt`; a screen that is the evidence becomes `AC-<k>.png` through the browser tool's `filename` argument — a route not yet proven in this environment, so if the file does not land in the evidence directory, report the criterion in `criteria_missing` with that reason instead of faking it. A terminal script may start from `assets/demo/AC.tape` and a browser script from `assets/demo/AC.spec.ts`, in the plugin directory (the parent of this file's `methods` folder): Read it, fill every placeholder, and Write your copy into the evidence directory.
-3. Write `report.md`: per criterion, the files and the result.
-4. A criterion the product cannot show is reported in `report.md`, not faked. Cap each file at the `[demo-evidence]` row of the artifact table.
+3. The gate writes `report.md` itself from the files in the evidence directory, one line a criterion. A criterion the product cannot show is named in `criteria_missing` with its reason and is not faked.
+4. Cap each file at the `[demo-evidence]` row of the artifact table; never write `report.md`: the gate writes it.
 
 ## Do not
 - Write outside the evidence directory and the temporary directory (enforced).

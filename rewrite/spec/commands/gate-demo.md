@@ -32,7 +32,9 @@ The gate is direct: it never runs detached and never returns a pending answer.
 - Story `demo` false: for a kind with a red gate a red record must exist, and each test in its `criteria`
   map must be passed in the latest green report. A criterion with no test is listed in `metrics.uncovered`
   and in the table, and does not fail.
-- Story `demo` true: `report.md` is not empty; at least one criterion has one script (`.sh`, `.tape`,
+- Story `demo` true: the tool writes `report.md` itself into the evidence directory, from the files
+  that stand there, one line a criterion, and replaces a report an agent or a person left; at least
+  one criterion has one script (`.sh`, `.tape`,
   `.spec.ts`) and a transcript `AC-<k>.txt`; every file names a criterion; every file is within the
   `[[demo-evidence]]` row's caps (script 8,000; transcript 20,000; screenshot 300,000; 1,500,000 per
   story). The evidence directory is `.factory/demo/<cycle>/<story>/`.
@@ -43,7 +45,8 @@ The gate is direct: it never runs detached and never returns a pending answer.
 
 ## Writes
 
-"Evidence `demo.<sha12>.json`; the criterion-to-test table when no recording is required"
+"Evidence `demo.<sha12>.json`; the criterion-to-test table when no recording is required,
+and, for a story with `demo` true, `report.md` in the evidence directory, one line a criterion"
 ([[record:evidence]]).
 
 ## Output and failure cases

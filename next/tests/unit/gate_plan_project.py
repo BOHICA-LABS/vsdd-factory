@@ -132,7 +132,7 @@ def project(tmp_path, *, baseline: bool = False) -> Path:
     citing it, and a product directory whose path has a space and an accent."""
     root = make_project(tmp_path)
     set_keys(root, "delivery", mode="local")
-    set_keys(root, "commands", test="true", test_report="junit:build/junit.xml")
+    set_keys(root, "commands", test="true", run="true", test_report="junit:build/junit.xml")
     open_cycle(root, "c-1")
     spec_file(root, SUBSYSTEM_REL, SUBSYSTEM)
     spec_file(root, DOMAIN_REL, DOMAIN)

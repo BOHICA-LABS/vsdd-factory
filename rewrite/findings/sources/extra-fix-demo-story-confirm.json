@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fix-demo-story-C1-1",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_demo.py",
+    "problem": "CAUSED BY THIS ROUND'S ORCH-422 FIX. tests/unit/test_gate_demo.py::test_recording_checked is red in the round's own pytest line (1 failed, 345 passed, 1 skipped in 269.47s, through the queue): its 'each missing part fails' loop drops report.md (the ('report.md', 'report') leg, line 63) and asserts at line 75 that the gate fails; the gate now writes report.md itself and passes: 'AssertionError: (\"report.md\", []) assert (0 == 1)'. The file is not on the unit's lines in wave-3/paths.txt, so the fixer left it for the confirmer's word, as rule (3) of the notes directs. The unit cannot land while its line is red.",
+    "proposed_resolution": "The confirmer's word: the product change is right (ORCH-422's ruling removes the check 'the demo report.md is empty or missing'), so the leg changes, and is replaced, not deleted or loosened. For the dropped report.md the gate answers code 0 and passed true, and report.md stands with exactly the lines ['AC-1: script AC-1.sh, transcript AC-1.txt', 'AC-2: no evidence recorded'] (the story states AC-1 and AC-2 after _set_demo_true; the incomplete recording holds AC-1's files only). The script and transcript legs keep code2 == 1. The orchestrating session first puts next/tests/unit/test_gate_demo.py on the unit's lines (one hunk: the loop of test_recording_checked). Break: put the old check back in gate_demo._demo (row FD7 of the table): the replaced leg fails.",
+    "packages": ["G2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-demo-story-C1-2",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+    "problem": "CAUSED BY THIS ROUND'S ORCH-427 FIX. While adding its sentence to step 2, the fix deleted step 3 of the product-owner's method. The hunk of git diff c579b2eb removes the lines of steps 2 and 3 and adds step 2 back alone, so 'A scenario of a retired contract: `status: retired`. On a fix pass, `note` holds scenario ids and clause numbers only.' is gone and the steps now read 1, 2, 4. The shipped method no longer tells the product-owner to retire the scenario of a retired contract, nor to keep a fix pass's `note` to scenario ids and clause numbers, the rule that keeps hidden-scenario text out of the note. No test or lint caught it: tests/lint/test_lint_method.py and test_method_command_spelling.py passed in the line.",
+    "proposed_resolution": "Put step 3 back, word for word as on c579b2eb, between steps 2 and 4, and keep step 2's new sentence. Test in next/tests/unit/test_fix_demo_story.py: read methods/holdout-scenarios.md and hold that its '## Steps' list is numbered 1 to 4 with no gap and that the line '3. A scenario of a retired contract: `status: retired`. On a fix pass, `note` holds scenario ids and clause numbers only.' stands. Break row: the line deleted again.",
+    "packages": ["A2a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-demo-story-C1-3",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_demo_story.py",
+    "problem": "Three parts of this round's rulings have no test that fails on their break. The confirmer ran each break in a clone of the mark. (1) The unreadable-configuration answer of schedule.nothing_to_start (ORCH-427 (a): 'an unreadable configuration answers false, so that nothing is hidden by a fault'). With 'return False' changed to 'return True' in its except clause, the round's line plus tests/unit/test_gate_release*.py gives 431 passed and 1 skipped; only the already-red test_recording_checked fails. By hand, a factory.toml that does not parse answers nothing_to_start False and wave_scenarios ['HS-001']: right, but unguarded. (2) The screenshot in the report (ORCH-422 (a): 'naming its script, its transcript and its screenshot when they stand'). Dropping ('.png', 'screenshot') from gate_demo._REPORT_PARTS fails nothing in test_fix_demo_story.py. (3) The report written before it is judged (ORCH-422 (a): a report left is replaced, and the report's bytes count in the story total). Moving the _write_report call after _recording_checks fails nothing in test_fix_demo_story.py; under that break a hand-left report.md of 1,600,000 bytes fails the story cap, where the fix passes it (measured by hand: the gate passes and report.md is 69 bytes). Breaks (2) and (3) fail only test_gate_demo.py::test_recording_checked, at its already-red line 75. Not on the path of ordinary use.",
+    "proposed_resolution": "Three tests in next/tests/unit/test_fix_demo_story.py and three rows in next/tests/unit/fix_demo_story_breaks.json. (1) The three-scenario project with a factory.toml that does not parse: schedule.nothing_to_start(root) is False and schedule.wave_scenarios(root, 'c-1', 'W-01') == ['HS-001']. Break: the except clause answers True. (2) A demo story whose AC-1 has a script and a transcript and whose AC-2 (added as test_gate_demo._set_demo_true adds it) has only AC-2.png: report.md's second line is 'AC-2: screenshot AC-2.png'. Break: the screenshot pair removed from _REPORT_PARTS. (3) A hand-left report.md of 1,600,000 bytes beside AC-1.sh and AC-1.txt: the gate passes and report.md is the tool's one line. Break: the write moved after _recording_checks.",
+    "packages": ["G2", "G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-demo-story-C1-8",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py",
+    "problem": "CAUSED BY THIS ROUND'S ORCH-427 FIX. Outside the round's measured line, the fix turns tests/cross/test_gate_plan__gate_wave.py::test_wave_scenarios_are_the_active_ones red: 'assert [] == [\"HS-001\", \"HS-002\"]' at line 174. Measured: red in the confirmer's beside-the-fix set (1 failed, 737 passed, 5 skipped) and red again alone (1 failed, 3 passed); on c579b2eb's product code in a clone of the mark the file passes (4 passed). The test's project is tests/unit/wave_project.make, built on gate_project.make_project, which sets [commands] test and no run. So schedule.nothing_to_start answers True and wave_scenarios answers none: the same class as the three tests the fork found red for the shared plan project, which the fixer covered by gate_plan_project.py's one line but not in this second fixture. The full check of the landing commit runs this test.",
+    "proposed_resolution": "Keep the test measuring a product that starts, as gate_plan_project.py's line does. In test_wave_scenarios_are_the_active_ones, after wave_project.make, add one line, wave_project.set_keys(ns.root, \"commands\", run=\"true\"), so that its assertion stands unchanged. The orchestrating session first puts that one hunk of next/tests/cross/test_gate_plan__gate_wave.py on the unit's lines. Do not set it in gate_project.make_project, which 44 test files use. Check: the file passes whole, and the round's FD10 row (the predicate always false) still holds.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-demo-story-C1-4",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+    "problem": "CAUSED BY THIS ROUND'S ORCH-422 FIX. A fault of the report's write rises out of the gate as an internal error. With a directory named report.md in the evidence directory (beside AC-1.sh and AC-1.txt), `vsdd gate demo` answers exit 2, ok false: 'internal error: IsADirectoryError: [Errno 21] Is a directory: <project>/.factory/local/tmp/.report.md.<pid>.<x>.tmp -> <project>/.factory/demo/c-1/S-9.01/report.md'. On the base the same directory gave the measured failure 'the demo report.md is empty or missing' (exit 1). _write_report calls write_via_tmp with no handler, so any OSError of the write, a read-only evidence directory alike, is a crash and not a measurement.",
+    "proposed_resolution": "In gate_demo._write_report, catch OSError around write_via_tmp and return a failure line 'the demo report.md could not be written: <reason>', which _demo adds to the failures of _recording_checks (exit 1, passed false). Test: the directory case gives exit 1, passed false, and one failure naming report.md. Break: the handler removed.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-demo-story-C1-5",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "P-DEMO judges the key by truthiness (`story['meta'].get('demo')`), so a value the loader reads as a string or a number gets a second finding beside P-VALID's own refusal. Measured through the CLI with run empty: `demo: \"false\"`, `demo: \"true\"` and `demo: 1` each get P-VALID's 'demo must be true or false, got ...' and also P-DEMO's sentence 'S-1.01 is `demo: true` and the project has nothing to start: ...', which is untrue for \"false\". The unquoted spellings the loader refuses (`True`, `TRUE`, `yes`) leave the story unreadable and P-DEMO silent, as they should.",
+    "proposed_resolution": "In gate_plan._p_demo test `story['meta'].get('demo') is True`, and leave a non-boolean value to P-VALID alone. Test: `demo: \"false\"` with run empty gives the P-VALID finding and no P-DEMO finding. Break: back to truthiness.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-demo-story-C1-6",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-plan.md",
+    "problem": "The page's list 'The checks, in `vsdd.gates.gate_plan.PLAN_CHECKS`:' kept the registered order on the base. The fix put P-DEMO after P-READY, while PLAN_CHECKS registers it after P-TEXT (the ruling (c): 'names the check in its list after P-TEXT'). Its clause also does not say that it runs in both scopes, as P-CITE's clause does, although the fast route's --story measure refuses it (case 5, measured).",
+    "proposed_resolution": "Move the P-DEMO clause to directly after P-TEXT's, and add 'both scopes, so the fast-route `--story` measure refuses it too'.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-demo-story-C1-7",
+    "origin": "fix-demo-story, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "problem": "NOT THIS UNIT'S FILE: the ruling (g) of ORCH-427 left it, and the fixer named it in its outcome record only. For a project with nothing to start ([commands] run empty), the maintain survey's scenario-freshness sweep (_due_scenario_freshness, through _active_scenarios at line 105) still reads the catalogue's active holdout scenarios on its own and gives batches. The sweep's re-run half runs the holdout-eval method (methods/holdout-eval.md line 4), which starts the product, and env start answers 'commands.run is empty: set it in factory.toml'. So the maintain workflow meets the blocked holdout batch that ORCH-427 removes from the wave gate and verify. Read from the code; not run.",
+    "proposed_resolution": "In row_maintain._due_scenario_freshness, answer the reason 'nothing to start' when vsdd.gates.schedule.nothing_to_start(root) holds (the one predicate, never a second spelling), before reading the active scenarios. Test: an active scenario with `commands.run` empty: the row answers 'nothing to start' and no batches; with a run command, the batches as before. Break: the predicate not read.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  }
+]

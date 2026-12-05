@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ..policy import load as load_policy
 from ..state.gate_evidence import evidence, evidence_dir, evidence_read, evidence_write
-from ..state.store import StoreRefused, root_of
+from ..state.store import StoreRefused, root_of, write_via_tmp
 from ..state.story_unit import demo_dir, kind_has_red_gate, story_kind
 from .gatelib import (
     Refused,
@@ -45,6 +45,12 @@ def _caps() -> tuple[int, int, int, int]:
 SCRIPT_CAP, TRANSCRIPT_CAP, SCREENSHOT_CAP, STORY_CAP = _caps()
 
 _SCRIPT_SUFFIXES = (".sh", ".tape", ".spec.ts")
+
+#: The file kinds the report names a criterion by (ORCH-422): a script of
+#: one of the suffixes, its transcript, its screenshot.
+_REPORT_PARTS = ((".sh", "script"), (".tape", "script"),
+                 (".spec.ts", "script"), (".txt", "transcript"),
+                 (".png", "screenshot"))
 
 _AC_NAME_RE = re.compile(r"AC-(\d+)")
 _STORY_HEADING_RE = re.compile(r"^(AC-\d+)\b")
@@ -118,7 +124,11 @@ def _demo(root, spec: dict):
         return _table_record(root, spec, green, criteria_of_story, metrics)
     metrics["mode"] = "recorded"
     metrics["recorded"] = True
+    report_failure = _write_report(
+        Path(demo_dir(root, spec["cycle"], story)), criteria_of_story)
     failures = _recording_checks(root, spec, criteria_of_story)
+    if report_failure:
+        failures.append(report_failure)
     if failures:
         raise _failed(failures, metrics)
     record = {
@@ -129,6 +139,33 @@ def _demo(root, spec: dict):
         "patch_id": _patch_of(spec),
     }
     return record, metrics, ["# demo evidence recorded"], []
+
+
+def _write_report(directory: Path, criteria_of_story: list[str]) -> str | None:
+    """The tool writes ``report.md`` itself (ORCH-422): one line a criterion
+    of the story, in the story's order, naming its script, its transcript
+    and its screenshot when they stand, or ``no evidence recorded``. A
+    report an agent or a person left is replaced — the platform refuses a
+    workflow agent's Write of a file named report.md, so the gate never asks
+    for one. Written through the tool's own writer of state files, never
+    the shell. Answers the failure string when the write cannot be made
+    (an unreadable or read-only evidence directory, a directory standing
+    where the report belongs), else ``None``."""
+    if not directory.is_dir() or not criteria_of_story:
+        return None
+    lines = []
+    for criterion in criteria_of_story:
+        named = [f"{label} {criterion}{suffix}"
+                 for suffix, label in _REPORT_PARTS
+                 if (directory / f"{criterion}{suffix}").is_file()]
+        lines.append(f"{criterion}: "
+                     + (", ".join(named) if named else "no evidence recorded"))
+    try:
+        write_via_tmp(directory / "report.md",
+                      ("\n".join(lines) + "\n").encode("utf-8"))
+    except OSError as exc:
+        return f"the demo report.md could not be written: {exc}"
+    return None
 
 
 def _story_criteria(root, story: str) -> list[str]:
@@ -225,17 +262,16 @@ def _green_cases(root, spec: dict, green: dict) -> dict:
 
 
 def _recording_checks(root, spec: dict, criteria_of_story: list[str]) -> list[str]:
-    """The recorded-demo checks (D14): ``report.md`` not empty; at least one
-    criterion of the story with one script and a transcript; every
-    ``AC-<k>`` file names a criterion of the story, and every screenshot is
-    an ``AC-<k>.png`` of one; sizes within the row's caps."""
+    """The recorded-demo checks (D14, with ORCH-422's report now the tool's
+    own write): at least one criterion of the story with one script and a
+    transcript; every ``AC-<k>`` file names a criterion of the story, and
+    every screenshot is an ``AC-<k>.png`` of one; sizes within the row's
+    caps, the report's bytes counted in the story's total."""
     directory = Path(demo_dir(root, spec["cycle"], spec["story"]))
     failures: list[str] = []
     if not directory.is_dir():
         return [f"the demo evidence directory is missing: {directory}"]
     report = directory / "report.md"
-    if not report.is_file() or report.stat().st_size == 0:
-        failures.append("the demo report.md is empty or missing")
     names = sorted(one.name for one in directory.iterdir() if one.is_file() and one.name != "report.md")
     known = set(criteria_of_story)
     criteria: dict[str, dict] = {}

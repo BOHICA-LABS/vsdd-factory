@@ -181,6 +181,7 @@ def test_wave_scenarios_are_the_active_ones(tmp_path):
         pytest.skip("gate-plan is not on this stack yet")
 
     ns = wave_project.make(tmp_path, [STORY], name="scenarios")
+    wave_project.set_keys(ns.root, "commands", run="true")
     ids = ["HS-001", "HS-002"]
     wave_project.scenarios(ns, ids)
     got = schedule.wave_scenarios(ns.root, ns.cycle, ns.wave)

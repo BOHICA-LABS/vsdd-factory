@@ -208,6 +208,24 @@ def _wave_fixed(root, cycle: str, wave: str) -> bool:
 # The scenarios (D13)
 
 
+def nothing_to_start(root) -> bool:
+    """The ``nothing to start`` predicate (ORCH-427, way A for 1.0): the
+    project's ``[commands] run`` is empty — a library, a product nothing
+    starts — read through the loader; an unreadable configuration answers
+    false, so that nothing is hidden by a fault. One home: the scenario
+    reader, the assignment and the stored counts read it here, and the plan
+    gate's P-DEMO and P-SCEN read the same predicate, never a second
+    spelling."""
+    from ..config import ConfigError, load
+    from ..state.store import root_of
+
+    try:
+        config = load(Path(root_of(root)) / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        return False
+    return not str(config.command("run") or "")
+
+
 def _scenarios(root) -> dict[str, set[str]]:
     """The ``active`` scenarios and the contracts each cites: the holdout
     files' own frontmatter, one home."""
@@ -219,6 +237,11 @@ def _scenarios(root) -> dict[str, set[str]]:
     globs = [glob_regex(str(one))
              for one in (load_policy("classes").get("holdout", {}).get("globs", []) or [])]
     out: dict[str, set[str]] = {}
+    if nothing_to_start(root):
+        # the reason ``nothing to start`` (ORCH-427): a product with nothing
+        # to start has no evaluated scenario — the assignment, the stored
+        # counts and the wave gate's sample answer none
+        return out
     base = root / ".factory"
     if not base.is_dir():
         return out
@@ -311,12 +334,15 @@ def _first_wave_building(order: list[str], built_by_wave: dict, contracts: set[s
     return None
 
 
-def scenario_counts(root, waves: dict, stories) -> dict[str, int]:
+def scenario_counts(root, waves: dict, stories) -> dict:
     """The counts the results carry, never an id (D13): ``{wave: count}``
-    plus ``unassigned``."""
+    plus ``unassigned`` — and, where the project has nothing to start
+    (ORCH-427), the reason ``nothing to start`` beside them."""
     assigned, unassigned = scenario_assignment(root, waves, stories)
     counts = {wave: len(ids) for wave, ids in assigned.items()}
     counts["unassigned"] = len(unassigned)
+    if nothing_to_start(root):
+        counts["reason"] = "nothing to start"
     return counts
 
 

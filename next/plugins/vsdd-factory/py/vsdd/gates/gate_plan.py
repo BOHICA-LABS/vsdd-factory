@@ -321,6 +321,30 @@ def _p_size(ctx) -> list[dict]:
     return findings
 
 
+def _p_demo(ctx) -> list[dict]:
+    """A demo story needs a product that starts (ORCH-421): a story of the
+    cycle whose frontmatter says ``demo: true``, in a project whose
+    ``[commands] run`` is empty — the plan's survey having applied an
+    approved toolchain file before this gate runs — is a finding for the
+    story-writer, so it is repaired in the plan's own fix step and not after
+    the story is built. One predicate with P-SCEN's reason
+    (``schedule.nothing_to_start``), never two spellings."""
+    from .schedule import nothing_to_start
+
+    if not nothing_to_start(ctx["root"]):
+        return []
+    findings: list[dict] = []
+    for story in ctx["stories"]:
+        if story["meta"].get("demo") is True:
+            findings.append(PL.finding(
+                story["rel"], "P-DEMO:nothing_to_start",
+                f"{story['id']} is `demo: true` and the project has nothing to "
+                "start: write `demo: false`, so the criteria are shown by their "
+                "tests, or have `commands.run` set first",
+                PL.owner_of("stories"), category="traceability"))
+    return findings
+
+
 def _p_text(ctx) -> list[dict]:
     from ..state.artifacts import ArtifactError, load_artifact
 
@@ -499,10 +523,17 @@ def _p_waves(ctx) -> list[dict]:
 
 
 def _p_scen(ctx) -> list[dict]:
+    from .schedule import nothing_to_start
+
     waves = ctx["waves"]
     if not waves:
         return []
     assigned = ctx["scenario_assigned"]
+    if nothing_to_start(ctx["root"]):
+        # the recorded reason "nothing to start" (ORCH-427, way A): the
+        # assignment answers no scenario for any wave, and no wave is
+        # `uncovered` where the product has nothing to start
+        return []
     findings: list[dict] = []
     for wave in sorted(waves):
         if assigned.get(wave):
@@ -596,6 +627,7 @@ PLAN_CHECKS: tuple = (
     ("P-GRAPH", ("plan",), _p_graph),
     ("P-SIZE", ("both",), _p_size),
     ("P-TEXT", ("both",), _p_text),
+    ("P-DEMO", ("both",), _p_demo),
     ("P-READY", ("plan",), _p_ready),
     ("P-ROUTE", ("story", "fast"), _p_route),
     ("P-ORDER", ("story", "fast"), _p_order),

@@ -33,7 +33,11 @@ neither in the cycle nor done), P-SIZE
 the `story` method's step 3 calls the plan gate's size; no configuration key holds it, D8), P-TEXT
 (no placeholder text: a body line equal to a
 non-heading line of the story skeleton, an `### AC-N` with nothing under it, an empty title, D7),
-P-READY (a readiness lack with no chore story in E-0 meeting it, D9), P-ROUTE and P-ORDER (one
+P-DEMO (a story marked `demo: true` in a project whose `commands.run` is empty — the approved
+toolchain file the plan's survey applied included — is a finding for the story-writer: write
+`demo: false` or have `commands.run` set first, ORCH-421; both scopes, so the fast-route
+`--story` measure refuses it too), P-READY (a readiness lack with no chore story in E-0 meeting
+it, D9), P-ROUTE and P-ORDER (one
 story on a fast route: a `fix` or `chore` kind on `bugfix` and `hotfix`, the story's cycle the
 run's, the cycle's `repo-setup` and `toolchain` chores delivered first), P-WAVES and P-SCEN (the
 stored waves are current, D11, and every wave has scenarios or a reason, D13). On a fast route it

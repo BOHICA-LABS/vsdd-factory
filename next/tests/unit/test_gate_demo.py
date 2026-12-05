@@ -58,9 +58,24 @@ def test_recording_checked(tmp_path):
     record = Path(result["evidence"])
     assert record.is_file()
 
+    # a dropped report is the gate's own write now (ORCH-422): the gate
+    # writes it from the files that stand and passes
+    root2, run2, env2, _g = demo_ready(tmp_path / "x-report", name="report")
+    _set_demo_true(root2)
+    directory = Path(root2) / ".factory" / "demo" / "c-1" / STORY
+    _recording(directory, complete=False)
+    (directory / "report.md").unlink()
+    code2, result2, _e = run_gate(
+        root2, "gate", "demo", "--story", STORY, "--run", run2, env=env2
+    )
+    assert code2 == 0 and result2["passed"] is True, result2["failures"]
+    assert (directory / "report.md").read_text(encoding="utf-8").splitlines() == [
+        "AC-1: script AC-1.sh, transcript AC-1.txt",
+        "AC-2: no evidence recorded",
+    ]
+
     # each missing part fails
     for dropped, label in (
-        ("report.md", "report"),
         ("AC-1.sh", "script"),
         ("AC-1.txt", "transcript"),
     ):
