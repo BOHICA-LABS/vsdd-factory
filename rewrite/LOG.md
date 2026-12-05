@@ -6627,3 +6627,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-story-kind-words-r2 launched: the frame pins out and the root of the scaffold story's dead end on the story and review methods Written at 08:25.
 
 - fix-packet-py311 launched (ORCH-558: two lines and a lint; no other file of the class anywhere) Written at 08:26.
+
+- fix-joined-tool-line stacked, the twenty-ninth level; fix-story-owner-sentence launched (ORCH-545 layer 2a, ORCH-563); fix-gate-guard-depth sealed 998c82e6, not closed: seven false refusals, its third round waits for the reader's round Written at 08:32.

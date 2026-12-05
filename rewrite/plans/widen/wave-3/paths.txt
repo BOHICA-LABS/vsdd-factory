@@ -3974,3 +3974,26 @@ fix-packet-py311  own  rewrite/findings/outcomes/fix-packet-py311*.json
 fix-packet-py311  own  next/tests/lint/test_fix_packet_py311.py
 fix-packet-py311  own  next/tests/lint/fix_packet_py311_breaks.json
 fix-packet-py311  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py
+
+# The round fix-story-owner-sentence (2026-12-05; a new fix unit cut from the stack's top): ORCH-545, layer (2), part (a), by the
+# orchestrating session's ruling: the story script's review task of a kind with no red gate named the kind's
+# implement agent as the owner of every finding, 'whatever its category', so a finding whose fix is a file
+# that agent may not write (a README asked of devops) reached a fixer the write hook refuses: three real
+# greenfield legs died of it at their scaffold story. One line of the script's body (the task names, for
+# such a finding, the agent that writes the file and the scope integration: the story defers it), the one
+# landed assertion that pinned the old sentence, one sentence of the story page; a node file, a Python file
+# and a table of its own. D10 stands: a blocked fix step is read as before. No wall, no grant, no schema, no
+# generated block (U/.orch/fix-story-owner-sentence-join/README.txt).
+# ORCH-563, its script part: the wave script told its adversary a deferred finding's key alone, so the owner
+# was lost on the way and the wave's fix story fell to an agent the hook refuses too: two hunks of wave.js (a
+# block above the items block, one entry of the shared context; the items line and the adversary's task line
+# untouched: team-delivery, not yet stacked, appends to that line) and one sentence of the wave page.
+fix-story-owner-sentence  own  rewrite/findings/outcomes/fix-story-owner-sentence*.json
+fix-story-owner-sentence  own  next/tests/workflows/story_owner_sentence.test.mjs
+fix-story-owner-sentence  own  next/tests/unit/test_fix_story_owner_sentence.py
+fix-story-owner-sentence  own  next/tests/unit/fix_story_owner_sentence_breaks.json
+fix-story-owner-sentence  hunk next/plugins/vsdd-factory/workflows/story.js
+fix-story-owner-sentence  hunk next/tests/workflows/story.test.mjs
+fix-story-owner-sentence  hunk rewrite/spec/workflows/story.md
+fix-story-owner-sentence  hunk next/plugins/vsdd-factory/workflows/wave.js
+fix-story-owner-sentence  hunk rewrite/spec/workflows/wave.md
