@@ -576,3 +576,10 @@ team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py
 team-delivery  hunk rewrite/spec/commands/gate-wave.md
 team-delivery  hunk rewrite/spec/topics/team-claims.md
 team-delivery  hunk rewrite/spec/workflows/verify.md
+
+# hand-commits, for its round of entries ahead widen-hand-commits-r1 (2026-12-05; the fork that cut the rounds ahead): ORCH-626's
+# writer is switched on by the story run's own survey alone: ONE LINE of state/surveys/story.py (the call of build in units, line 159).
+# team-mint holds the file by a hunk (settle_hold, lines 323 to 340): the nineteen lines around the call are byte for byte the same on
+# hand-commits, team-mint, team-delivery, team-delivery-a and the stack's top, and a stand-in of the line laid three-way over
+# team-mint's file stops nowhere.
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py

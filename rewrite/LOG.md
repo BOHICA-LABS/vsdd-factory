@@ -6823,3 +6823,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - a fork's probe wrote into two finished legs' folders through plain copies (repaired; legs read-only from now; the rule in take_report.txt); rehearse-x-green-1 read (ORCH-645) and resumed for its feature phase Written at 16:07.
 
 - fix-hosted-11 stacked (b827dc8a, suite 12,963 passed), the sixth level Written at 16:16.
+
+- widen-team-delivery-a-r2 and widen-hand-commits-r1 launched with hosted writers, ahead of the units' joins; ORCH-626's way (A) is in the second Written at 16:19.
