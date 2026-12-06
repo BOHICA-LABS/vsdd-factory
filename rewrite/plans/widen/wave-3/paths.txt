@@ -4553,3 +4553,21 @@ fix-session-link-attribution  own  next/tests/hooks/fix_session_link_attribution
 fix-session-link-attribution  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
 fix-session-link-attribution  hunk rewrite/spec/rules/bash-git.md
 fix-session-link-attribution  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py
+
+# The round fix-worktree-by-place (2026-12-05; cut from the stack's top; ON THE LANDING'S PATH): one entry, a blocker.
+# ORCH-704: a forged linked-worktree pointer (a file .git naming a story's git folder) turns any folder into a
+# story worktree of the project; fix-tmp-permits lets a builder write one under the temporary directory, a
+# test-writer writes one in its own worktree on the trunk, and the permit rule then lets reads and commits
+# through there. A worktree of the project is found by its place and git's two pointer files in the project's
+# own git directory; the permit's worktree finder follows git's discovery; no .git scratch file.
+# Hunks: vsdd/project.py, named function bodies of rules/auto_allow.py (fix-git-write-rows holds other
+# functions of it: measured, no conflict), two topic pages, and the fixtures of landed tests that make a
+# worktree by hand without git's back pointer.
+fix-worktree-by-place  own  rewrite/findings/outcomes/fix-worktree-by-place*.json
+fix-worktree-by-place  own  next/tests/hooks/test_fix_worktree_by_place.py
+fix-worktree-by-place  own  next/tests/hooks/fix_worktree_by_place_breaks.json
+fix-worktree-by-place  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+fix-worktree-by-place  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+fix-worktree-by-place  hunk rewrite/spec/topics/tool-call-approval.md
+fix-worktree-by-place  hunk rewrite/spec/topics/rule-model.md
+fix-worktree-by-place  hunk next/tests/unit/test_project.py
