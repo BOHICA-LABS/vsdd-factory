@@ -19,15 +19,15 @@
  },
  {
   "id": "fix-fast-route-child-stories-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "NOT TAKEN AS MADE. The entry asked the orchestrating session to rule between (a) the spare and the rows for every frame and (b) the spare for the feature and verify frames alone; the second fixer made (a) as if ruled. Measured by the fork against the base: under (a) a wave's checkpoint answers needs_human where the base answers blocked, a later runless wave run opens no blocked.<wave>, THE WAVE SURVEY STOPS FOR ONE STORY'S OPEN MERGE (C2-1) and the maintain run lists the story's merge beside the batch (C2-2). The round's bound was 'a story, a wave and a maintain run and a standard-route feature run answer as on your base (their landed tests unedited and green)'. RULED BY THE ORCHESTRATING SESSION AFTER THE REPORT: WAY (b), the round's own bound: a route's and a survey's change never lands wider than its ruling; the spare and the rows serve the feature and the verify frames only; the wave and the maintain frames answer as on the base. The second round (fix-fast-route-child-stories-r2) makes it.",
-  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed"
+  "outcome": "fixed",
+  "what_was_done": "WAY (b), AS RULED, MADE IN THE SECOND ROUND AND MEASURED: the spare of the frame's stuck rule and the two rows serve the feature frame of a fast route and the verify frame alone (outcome.CHILD_STORY_FRAMES; the frame tuples of child_merges_hold and child_merges_wait). The report's play (r2-play.sh, r2-compare.py, exit 0): the standard route's and the wave's worlds line for line as on the base (23 lines); the fork's own worlds (a standard-route run whose story waits and is merged, a wave of two that both wait, a wave with a child's entry in its second run, a maintain run of two waiting fixes) read on the last mark as on the base, line for line, where the sealed first round differed in three of them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py; next/tests/unit/test_fix_fast_route_child_stories.py::test_a_wave_answers_as_on_the_base, ::test_the_maintains_waiting_fix_answers_the_batch_alone"
  },
  {
   "id": "fix-fast-route-child-stories-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Parts (1) and (4) confirmed. Open, as the second confirmer measured by breaks in a clone: the verify half of the one-stop rule has no test, the refused read of waiting_child is reached by none, five held breaks are not rows of the table, one docstring says what its test does not assert. The crossing into steps._row_fields is the close-out's (a public reader in team-delivery's file).",
-  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed; the crossing: rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+  "outcome": "fixed",
+  "what_was_done": "Fixed over the round's two passes and confirmed in the second: the verify one-stop test, the vanished-record test of the stop's walk, the refused read of child_merges_wait as a row, the five held breaks as rows, the docstring, and the changelog line of a child whose closure reads as the real legs left it (a pin: gates/release_files.py is byte for byte the base's). The crossing into steps._row_fields stays the close-out's: part (4) of the rider U/.orch/leftovers/rider-fix-fast-route-child-stories-r2-two-left-by-the-second-confirmation.txt.",
+  "where": "next/tests/unit/test_fix_fast_route_child_stories.py; next/tests/unit/fix_fast_route_child_stories_breaks.json; the crossing: rewrite/plans/widen/ORDER.md (wave 6, close-out)"
  },
  {
   "id": "fix-fast-route-child-stories-C1-4",
@@ -43,32 +43,56 @@
  },
  {
   "id": "fix-fast-route-child-stories-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "MEASURED AGAIN BY THE FORK, a major on the path of ordinary use, caused by the second pass. A wave of two stories whose first waits on its merge: on the base the second wave survey exits 0 and opens a run with both; on the mark it exits 1 'S-9.01 waits on decision merge.S-9.01' while `vsdd status` names the wave as next: the route and the survey disagree and the second story is never built. A later wave (the first closed, the merge still open): base exit 0 with its story, mark exit 1. Against workflows/wave.md, 'Waves and open decisions'.",
-  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_merges_hold"
+  "outcome": "fixed",
+  "what_was_done": "Fixed by way (b) and measured: a wave of two whose first story waits: the second wave survey exits 0 and admits both, as on the base; a later wave with an earlier merge open surveys as on the base (worlds W10, W11, W12 of the play and the fork's Q2, Q3: equal to the base).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_merges_hold; next/tests/unit/test_fix_fast_route_child_stories.py::test_a_wave_answers_as_on_the_base"
  },
  {
   "id": "fix-fast-route-child-stories-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "MEASURED AGAIN BY THE FORK, a major on the path of ordinary use, caused by the second pass. The base's next/tests/unit/test_wf_maintain_batch.py, unedited, run against the mark's product: 1 failed, 11 passed (test_mb_states_none_and_open: ['merge.maintain', 'merge.S-9.01'] where the design says one decision a run). The fixer changed that landed assertion in a file outside the unit's lines (unit.sh scope: OUTSIDE next/tests/unit/test_wf_maintain_batch.py; no path line is given for it): the file goes back byte for byte.",
-  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_merges_wait; next/tests/unit/test_wf_maintain_batch.py restored from the base"
+  "outcome": "fixed",
+  "what_was_done": "Fixed by way (b) and measured: next/tests/unit/test_wf_maintain_batch.py equals its base byte for byte (git diff c669c294: nothing), is red on the sealed first round (test_mb_states_none_and_open: ['merge.maintain', 'merge.S-9.01']) and green on the last mark; the fork's maintain world (two waiting fixes, one merged outside) reads as on the base.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_merges_wait; next/tests/unit/test_wf_maintain_batch.py (no line of the unit's: equal to the base)"
  },
  {
   "id": "fix-fast-route-child-stories-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "No test reaches the half 'or a closed one' of _child_waits' clause (the second confirmer's break in a clone): a test or the half removed.",
-  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_waits"
+  "outcome": "fixed",
+  "what_was_done": "Fixed: test_a_closed_child_that_is_not_descoped_is_no_waiter and its row; held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_waits; next/tests/unit/test_fix_fast_route_child_stories.py"
  },
  {
   "id": "ORCH-665",
-  "outcome": "left-for-builder",
-  "what_was_done": "The report's own finding, measured on the second mark: the run that was spared while a child waited is counted once the wait ends, so the run that merges the child after the person's approval answers blocked with blocked.feature in place of done when the waiting run added no stage of the frame's (W13 of the play; W14, with a new stage, answers done). ORCH-600's test 'a second child's review passes are progress' reached no fixer.",
-  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::assess, the progress line"
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE RULED CLAUSE AND MEASURED: count = min(count, _child_streak(...)) under the count statement of outcome.assess, on the feature and the verify frames alone; nothing inside failed_runs changed. Every one of the 20 keys of the play that moved from the sealed first round is this ruling's (the run in which a child gained a stage entry is not counted, nor any run before it; the streak counts from the next run): W6, W8, W13, P1, P3, P4, P7, P8. THE BOUND, played by the fork with the clock stood in for: three children merged in runs 2, 4 and 6 beside a fourth that gains nothing: no blocked.feature through run 7, blocked.feature at run 8 (two runs after the last child's entry); the verify frame the same (entries in runs 2 and 4, blocked.verify at run 6); on the base both open at run 2. A child's entries are one a stage a story, so the stop is postponed, never lost.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::assess, ::_child_streak, CHILD_STORY_FRAMES; next/tests/unit/test_fix_fast_route_child_stories.py (six tests with the clock stood in for)"
  },
  {
   "id": "ORCH-666",
   "outcome": "left-for-builder",
   "what_was_done": "The report's own finding, a minor: a delivery left at awaiting_merge after its approval spares every later run without a bound, in the story's landed rule and in the frame's mirror of it (W5 of the play: five rounds partial with nothing to decide). Not wider than ruled.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::_decision and next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_waits"
+ },
+ {
+  "id": "fix-fast-route-child-stories-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's own (three conditions of the changed lines without a failing test): three tests with the clock stood in for and their rows, confirmed in the second pass; the table of breaks, run by the fork on the unit as it stands: 24 of 24 held.",
+  "where": "next/tests/unit/test_fix_fast_route_child_stories.py; next/tests/unit/fix_fast_route_child_stories_breaks.json"
+ },
+ {
+  "id": "fix-fast-route-child-stories-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's, a major NOT on the path of ordinary use, tests only: _child_streak read with the oldest run's stories alone turns no test (the row pins the newest run alone). The product answers right on the last mark. It reached no fixer: the rider U/.orch/leftovers/rider-fix-fast-route-child-stories-r2-two-left-by-the-second-confirmation.txt.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): next/tests/unit/test_fix_fast_route_child_stories.py and the unit's table of breaks"
+ },
+ {
+  "id": "fix-fast-route-child-stories-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's, a minor, tests only: child_merges_wait's refused read with `return` in place of `continue` turns no test. The same rider.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): next/tests/unit/test_fix_fast_route_child_stories.py and the unit's table of breaks"
+ },
+ {
+  "id": "ORCH-779",
+  "outcome": "fixed",
+  "what_was_done": "The report's own finding, found at the trial lay over the stack's top 35cd0690: the landed row survey_build_breaks.json::orch-43-checkpoint-row anchors the row story_less_merges with the tuple's closing bracket, and the unit's first round put two rows and a comment between them, so on the tree that holds both the row's old text stands 0 times and the lint of break rows is red (1 failed). RE-ANCHORED IN THE UNIT BEFORE ITS SEAL, the row's old and new alone (the same break: the row taken out of ROWS), confirmed independently: the lint 4 passed on the lay, the row held.",
+  "where": "next/tests/unit/survey_build_breaks.json::orch-43-checkpoint-row (one hunk line of the unit's)"
  }
 ]

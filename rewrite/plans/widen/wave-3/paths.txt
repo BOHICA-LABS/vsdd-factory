@@ -4894,3 +4894,45 @@ fix-red-gate-packet-words  own  next/tests/unit/fix_red_gate_packet_words_breaks
 fix-red-gate-packet-words  own  next/plugins/vsdd-factory/py/vsdd/gates/delivered.py
 fix-red-gate-packet-words  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 fix-red-gate-packet-words  hunk rewrite/spec/commands/gate-red.md
+
+# The round fix-release-decision-ref-r2 (2026-12-05; on the unit as sealed): ORCH-744 parts (1) and (2). The release
+# decision's summary follows the verdict and its packet lists what blocks; the two pages are brought level. The
+# unit's five lines of this wave carry the round; ONE more: a hunk in the verify workflow's page, section Ends
+# (team-delivery holds another hunk of that page, its lines 50 and 51).
+fix-release-decision-ref  hunk rewrite/spec/workflows/verify.md
+
+# The round fix-fast-route-story-contracts (2026-12-06; cut from the stack's top above fix-plan-schedule-loop, on row 82's answer,
+# the form by modules): one entry on landed code, ORCH-763: on a fast route every contract the change's own
+# story lists belongs to a module the stored change analysis names (one finding P-ROUTE:module a contract
+# outside; a warning and no refusal where no module map can be read or no module carries the contract's
+# subsystem, said in the gate's metrics and in the run's notes at the close). Eight hunk lines: the plan
+# gate, the module reader's row, the fast route's close in workflows/feature.js, one line of the node
+# harness, one sentence of methods/story.md and of three pages; no schema, no check id, no judge.
+fix-fast-route-story-contracts  own  rewrite/findings/outcomes/fix-fast-route-story-contracts*.json
+fix-fast-route-story-contracts  own  next/tests/unit/test_fix_fast_route_story_contracts.py
+fix-fast-route-story-contracts  own  next/tests/unit/fix_fast_route_story_contracts_breaks.json
+fix-fast-route-story-contracts  own  next/tests/workflows/fast_route_story_contracts.test.mjs
+fix-fast-route-story-contracts  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-fast-route-story-contracts  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py
+fix-fast-route-story-contracts  hunk next/plugins/vsdd-factory/workflows/feature.js
+fix-fast-route-story-contracts  hunk next/tests/workflows/feature_scenario.mjs
+fix-fast-route-story-contracts  hunk next/plugins/vsdd-factory/methods/story.md
+fix-fast-route-story-contracts  hunk rewrite/spec/commands/gate-plan.md
+fix-fast-route-story-contracts  hunk rewrite/spec/commands/feature-route.md
+fix-fast-route-story-contracts  hunk rewrite/spec/workflows/feature.md
+
+# The round fix-holdout-git-wall (2026-12-05; cut from the top of its minute): one entry, a blocker of the holdout wall,
+# a wall. ORCH-697, row 72 (B): for a caller walled from the holdout the read walls refuse a git call that
+# names a revision other than a HEAD form, widens to every branch, reads objects by id or brings another
+# history in. Three lines and a function of the wall, a new grammar module, the wall's page (no larger), a
+# new section of the walls' topic page; a new test file, its case table, its breaks. No permit changes.
+fix-holdout-git-wall  own  rewrite/findings/outcomes/fix-holdout-git-wall*.json
+fix-holdout-git-wall  own  next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py
+fix-holdout-git-wall  own  next/tests/hooks/test_fix_holdout_git_wall.py
+fix-holdout-git-wall  own  next/tests/hooks/fix_holdout_git_wall_cases.json
+fix-holdout-git-wall  own  next/tests/hooks/fix_holdout_git_wall_breaks.json
+fix-holdout-git-wall  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-holdout-git-wall  hunk rewrite/spec/rules/read-walls.md
+fix-holdout-git-wall  hunk rewrite/spec/topics/information-walls.md
+fix-holdout-git-wall  hunk next/tests/hooks/cases/ordinary-commands.toml
+fix-holdout-git-wall  hunk next/tests/hooks/test_merge_guard.py

@@ -1,13 +1,5 @@
 [
  {
-  "id": "fix-fast-route-child-stories-C1-2",
-  "unit": "fix-fast-route-child-stories"
- },
- {
-  "id": "fix-fast-route-child-stories-C1-3",
-  "unit": "fix-fast-route-child-stories"
- },
- {
   "id": "fix-fast-route-child-stories-C1-4",
   "unit": "close-out"
  },
@@ -16,23 +8,15 @@
   "unit": "close-out"
  },
  {
-  "id": "fix-fast-route-child-stories-C2-1",
-  "unit": "fix-fast-route-child-stories"
- },
- {
-  "id": "fix-fast-route-child-stories-C2-2",
-  "unit": "fix-fast-route-child-stories"
- },
- {
-  "id": "fix-fast-route-child-stories-C2-3",
-  "unit": "fix-fast-route-child-stories"
- },
- {
-  "id": "ORCH-665",
-  "unit": "fix-fast-route-child-stories"
- },
- {
   "id": "ORCH-666",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-fast-route-child-stories-r2-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-fast-route-child-stories-r2-C2-2",
   "unit": "close-out"
  }
 ]
