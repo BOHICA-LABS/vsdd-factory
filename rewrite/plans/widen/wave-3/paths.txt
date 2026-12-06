@@ -5528,3 +5528,14 @@ fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
 fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/hooks/caller.py
 fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
 fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+
+# The round fix-holdout-git-wall-r3 (2026-12-06), THE THIRD ROUND OF THE HOLDOUT'S GIT WALL, on the unit as it stands: 4 line(s)
+# more for the unit's key. (R14): two landed test files the wall turns red and the round brings level (the read walls'
+# corpus test reads the corpus's own [[corpus_block]] rows; three rebase texts of test_fix_hosted_8.py), held by no
+# other unit (U/.orch/sweeps/holders_of.py at 08:11 on 2026-12-06: no worktree changes them, no path line).
+# FHGW_R3_PAGE=own-page ((R10)'s second way, ruled at the launch): the section 'The git wall' moves whole to a page of
+# its own, registered in a registry file of the round, as co-final-product-40's split of the importer's page was.
+fix-holdout-git-wall  hunk next/tests/hooks/test_walls_read_corpus.py
+fix-holdout-git-wall  hunk next/tests/hooks/test_fix_hosted_8.py
+fix-holdout-git-wall  own  rewrite/spec/topics/git-wall.md
+fix-holdout-git-wall  own  rewrite/spec/registry.d/fix-holdout-git-wall.toml
