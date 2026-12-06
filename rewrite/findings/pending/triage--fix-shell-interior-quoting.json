@@ -8,7 +8,15 @@
   "unit": "fix-shell-interior-quoting"
  },
  {
-  "id": "fix-shell-interior-quoting-C2-1",
+  "id": "fix-shell-interior-quoting-r2-C1-1",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "fix-shell-interior-quoting-r2-C1-2",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "fix-shell-interior-quoting-r2-C2-1",
   "unit": "fix-shell-interior-quoting"
  },
  {

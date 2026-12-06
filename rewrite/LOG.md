@@ -6976,3 +6976,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-harness-lack-r2 launched; five finished suite temp roots removed, the disk at 1,080 GiB at the peak Written at 22:19.
 
 - fix-method-riders taken, its tests-only repair in independent confirmation; ORCH-748 and ORCH-749 numbered; macOS unit-4 green on check/8 Written at 22:23.
+
+- fix-worktree-by-place joined as sealed (b8ec953c) by my overruling, ORCH-750 to a round of its own; the landing's checks run on the commit that lands; fix-shell-interior-quoting-r2 not closed, row 77 asked Written at 22:28.
