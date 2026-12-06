@@ -5832,3 +5832,43 @@ co-final-product-69  hunk rewrite/spec/topics/status-report.md
 
 # The tests-only repair at the report of co-final-product-55 (2026-12-06): the landed differential's second reader (next/tests/unit/test_flags_jobs_b.py::_regex_headed) is brought level with the walker, as WB-catalogue-1's own text owes; no round held the file (U/.orch/sweeps/holders_of.py, read at the report).
 co-final-product-55  hunk next/tests/unit/test_flags_jobs_b.py
+
+# The round co-final-product-91 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-91  own  rewrite/findings/outcomes/co-final-product-91*.json
+co-final-product-91  own  next/tests/unit/test_co_final_product_91_round.py
+co-final-product-91  own  next/tests/unit/co_final_product_91_breaks.json
+co-final-product-91  hunk next/plugins/vsdd-factory/methods/security-review.md
+co-final-product-91  hunk next/tests/unit/test_co_final_product_14_round.py
+co-final-product-91  hunk next/tests/unit/co_final_product_14_breaks.json
+co-final-product-91  hunk next/tests/unit/test_co_late_plugin_texts_methods.py
+co-final-product-91  hunk next/tests/unit/co_late_plugin_texts_breaks.json
+
+# The round co-final-product-92 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-92  own  rewrite/findings/outcomes/co-final-product-92*.json
+co-final-product-92  own  next/tests/unit/test_co_final_product_92_round.py
+co-final-product-92  own  next/tests/unit/co_final_product_92_breaks.json
+co-final-product-92  hunk next/tests/unit/test_packet_sections_architecture.py
+co-final-product-92  hunk next/tests/unit/co_final_product_21_breaks.json
+
+# The round co-final-product-93 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-93  own  rewrite/findings/outcomes/co-final-product-93*.json
+co-final-product-93  own  next/tests/unit/test_co_final_product_93_round.py
+co-final-product-93  own  next/tests/unit/co_final_product_93_breaks.json
+co-final-product-93  hunk next/tests/hooks/test_fix_unanchored_severe_finding.py
+co-final-product-93  hunk next/tests/hooks/fix_unanchored_severe_finding_breaks.json
+co-final-product-93  hunk rewrite/spec/rules/step-results.md
+
+# The round co-final-spec-6 (2026-12-06; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-6  own  rewrite/findings/outcomes/co-final-spec-6*.json
+co-final-spec-6  own  rewrite/spec/topics/platform-proven-8.md
+co-final-spec-6  hunk rewrite/spec/topics/caller-identity.md
+co-final-spec-6  hunk rewrite/spec/topics/importer.md
+co-final-spec-6  hunk rewrite/spec/topics/importer-caps.md
+co-final-spec-6  hunk rewrite/spec/topics/platform-proven-7.md
+co-final-spec-6  hunk rewrite/spec/tables/decision-kinds.toml
+co-final-spec-6  hunk rewrite/spec/workflows/plan.md
+co-final-spec-6  hunk rewrite/spec/records/closure.md
