@@ -1,6 +1,22 @@
 [
  {
-  "id": "ORCH-616",
+  "id": "ORCH-746",
+  "unit": "fix-shell-variable-targets"
+ },
+ {
+  "id": "fix-shell-variable-targets-r2-C1-1",
+  "unit": "fix-shell-variable-targets"
+ },
+ {
+  "id": "fix-shell-variable-targets-r2-C2-1",
+  "unit": "fix-shell-variable-targets"
+ },
+ {
+  "id": "fix-shell-variable-targets-r2-C1-2",
+  "unit": "fix-shell-variable-targets"
+ },
+ {
+  "id": "fix-shell-variable-targets-r2-C2-2",
   "unit": "fix-shell-variable-targets"
  },
  {
@@ -8,15 +24,11 @@
   "unit": "fix-shell-variable-targets"
  },
  {
-  "id": "fix-shell-variable-targets-C1-3",
-  "unit": "fix-shell-variable-targets"
- },
- {
   "id": "fix-shell-variable-targets-C2-1",
   "unit": "fix-shell-interior-quoting"
  },
  {
-  "id": "ORCH-746",
+  "id": "ORCH-819",
   "unit": "fix-shell-variable-targets"
  }
 ]
