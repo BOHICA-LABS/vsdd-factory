@@ -1,0 +1,14 @@
+[
+  {
+    "id": "HR-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The named limit is written and, played through the real `vsdd gate integration` in a scratch clone of the mark (a hub of api and web, a suite that fails inside web alone), holds: exit 1, ok true, passed false, one finding (key integration:integration:command, location .worktrees/_integration, owner devops, repro the command, no member key), metrics {command, cwd .worktrees/_integration, members [api, web], seconds} with no repos, test_output the log's path; multi.js:4801 ends partial with M6 and opens no fix story. STILL WRONG: line 45's clause '`gate release`'s joined answer alone holds `metrics.repos`' says more than the code. `gate ingest`'s joined answer at a hub holds it too: gate_ingest.py:102 calls hubgate.joined, whose return at hubgate.py:177 is {'repos': rows}; gate_release.py:281 joins through the same function; rewrite/spec/commands/gate-ingest.md:21 says so. The fixer's outcome record also gives the page as 2,682 bytes, but wc -c is 2,741.",
+    "where": "rewrite/spec/commands/gate-integration.md"
+  },
+  {
+    "id": "ORCH-493",
+    "outcome": "not-fixed",
+    "what_was_done": "Item 85's new bullet (line 52) matches the two summaries and the command files on version 2.1.337, no allowed tools, sandbox off, the session's and a general-purpose subagent's allowed Write under /tmp, the allowed Write to a sibling of the project, and the control's one denial with the hook answering nothing. The page is 16,383 bytes and the auto-allow claim holds. STILL WRONG: the bullet overrides the page's 'Each item, unless it says otherwise' defaults only for version, tools and sandbox, so it reads as measured on macOS 26.5.2 (Darwin 25.5.0, arm64) with --effort low. The legs ran on the Linux worker (folders and probe root on claude-01, Linux 6.8.0 x86_64, 2026-12-05 06:50Z), and their command files give --effort medium. The header's 'Not probed: Linux' now contradicts the item. Its 'Not shown: a step's call' also leaves out a subagent's Write outside the project: the agent leg wrote under /tmp only.",
+    "where": "rewrite/spec/topics/platform-proven-7.md"
+  }
+]

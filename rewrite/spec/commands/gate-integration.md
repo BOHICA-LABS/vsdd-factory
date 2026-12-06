@@ -41,7 +41,11 @@ status --fix`, the directory the entry's `path` names),
 exit 1. A run whose record names a `repository`: M3, `gate integration measures every member: run
 /vsdd-factory:multi without repo`, exit 1 — each nothing written. The job runs: the pending
 object, 0; the suite's exit status holds: `true, true, 0`; else one finding (`integration`, owner
-`devops`, `repro` the command) and `test_output`, the path of the log.
+`devops`, `repro` the command) and `test_output`, the path of the log. The suite is one, run over
+the members' trees at the parent, and its failure names no member — unlike the joined answers of
+`gate release` and `gate ingest`, which hold `metrics.repos` — so the finding grounds no fix story
+and no review unit in a member's tree, and placing the fix from the log is a person's work: a named
+limit of 1.0.
 
 ## What the tests hold
 

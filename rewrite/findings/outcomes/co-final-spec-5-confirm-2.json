@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-493",
+    "outcome": "not-fixed",
+    "what_was_done": "Two of the three parts are now right. Item 85's bullet (lines 52-56) says 'Measured on Linux x86_64 at 2.1.337' and its Not shown ends 'a step's call; a subagent's outside the project'. Both hold: the two summary.txt files were created on this Linux x86_64 machine at 2026-12-05 00:50 and 00:51 CST (stat), the installed claude is 2.1.337, and the agent leg wrote under /tmp only. The third part is still wrong. The page's defaults (line 13, '--model sonnet --effort low', under 'Each item, unless it says otherwise') still make the bullet read as run at --effort low. All five command files (the four in -005001 and tmp-control in -005126) give '--effort medium'. So the outcome 'fixed' is not true for that part. The fixer said there was 1 byte of headroom. That is only partly true: this round wrote the bullet's four continuation lines with a two-space indent (8 bytes). Round 1's form of the bullet and the page's other wrapped lines (13-14, 166-167) use lazy continuation. Even with those 8 bytes, ', effort medium' (+15) leaves the page 6 bytes over the 16,384 cap. Fitting it needs the orchestrating session's ruling, and the same byte budget is owed to co-final-spec-5-C1-1. Not on the path of ordinary use.",
+    "where": "rewrite/spec/topics/platform-proven-7.md"
+  },
+  {
+    "id": "co-final-spec-5-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (2) are restored, and line 15 now matches the base word for word, bold markers aside. The 66 '-  ' dashes are collapsed, so no line starts '-  ' and none did at the base. Parts (3) and (4) are still open, although the outcome says 'fixed'. (3) Item 93, line 122, still reads 'the prober's `af0`, `af1` and `afp`' without 'free-form'. (4) Item 85 still has no pointer to platform-proven-5 item 70, where a step's Write outside the project was shown with bare names in --allowedTools. A word-level diff against 55b74781 with -w shows both cuts beside the round-1 synonym economies. The record co-final-spec-5-2.json also contradicts itself: it says 'three restored and one priced' while listing both the item-70 pointer and 'free-form' as not restored. Its byte ledger (+71, -66, -7, landing at 16,383) leaves out the 8 bytes this round spent on the bullet's continuation indent. The reason the fixer gives (the cap) holds in substance. Without cutting a fact there are 9 bytes to find (1 headroom and 8 of indent). Restoring 'free-form ' (+10), ' (with allowed tools, item 70)' (+30) and ORCH-493's ', effort medium' (+15) needs 55, so the page is 46 bytes short. Not on the path of ordinary use.",
+    "where": "rewrite/spec/topics/platform-proven-7.md"
+  },
+  {
+    "id": "co-final-spec-5-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The fixer was right to leave it: this round's lines in wave-3/paths.txt are the two spec pages and the outcome records, and the round changes no test. It is still stale on the tree. grep 'unmeasured' finds it at lines 22-23, 28, 311-312, 329-330 and 345 of the file. The reword the fixer proposes for all five spots fits only the two Write spots (22-23, 311-312). Lines 28, 329-330 and 345 are about the Read and the `cat` of the scratch file under the temporary directory. Item 85 measured a Write only, so 'it refused the Write' would be wrong there. Owner: fix-builder-sentence, package A2a. Left for the builder.",
+    "where": "next/tests/hooks/test_builder_sentence_permits.py"
+  }
+]

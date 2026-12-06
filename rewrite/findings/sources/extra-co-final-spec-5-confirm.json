@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-5-C1-1",
+    "origin": "co-final-spec-5, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven-7.md",
+    "problem": "Caused by the fix (ORCH-493's byte work). Four of the word economies change what the page says about its evidence, against the round's ruling (3) ('tightening words of the page that state no measured fact'). (1) Line 9: 'reran the legs of items 84, 86, 89 and 99 and short legs for items 85, 88, 93 and 98'. The base's 'ran' is cut, so the check's own new short legs read as reruns. (2) Line 15, Evidence: 'group's `COMMANDS.md`, `RESULTS.md`, and `CHECK.md`, holding wherever they differ'. CHECK.md is one file at rewrite/spike/probes-round-9/CHECK.md, not a group's, and the base's rule that CHECK.md holds wherever the groups' files differ is blurred. (3) Item 93 (line 119): 'free-form' is cut from 'the prober's free-form af0, af1 and afp'. That word is the condition that sets those legs apart from the dictated-message legs that 'decide nothing'. (4) Item 85: '(a step's ran: item 70)' is cut, the pointer to where a step's Write outside the project was shown (platform-proven-5 item 70, with --allowedTools). Meanwhile all 66 bullets of the page begin '-  ' with a second space: 66 bytes spent on nothing while words were cut.",
+    "proposed_resolution": "In rewrite/spec/topics/platform-proven-7.md, collapse every '-  ' at a line start to '- ' (66 bytes freed, no word changed). Then restore: (1) 'and ran short legs' (+4 bytes); (2) 'its group's `COMMANDS.md` and `RESULTS.md`; and `CHECK.md`, which holds wherever they differ' (+11); (3) 'free-form' (+10); (4) a short pointer such as '(a step's, allowed: item 70)' in item 85's Not shown (about +20). This budget is shared with ORCH-493's platform clause (about 17 bytes); give priority to the Linux clause, then (2), (1) and (3). Check: python3 -B rewrite/tools/spec_lint.py 0 problems, wc -c at or under 16,384, and a word-level diff against 55b74781 (bold markers and whitespace aside) that shows only item 85's new bullet.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-5-C1-2",
+    "origin": "co-final-spec-5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_builder_sentence_permits.py",
+    "problem": "Made stale by the fix's sentence. The module docstring (lines 20-27) and the docstrings of test_a_write_under_the_temporary_directory_is_not_blocked (lines 309-312) and test_the_read_back_of_a_scratch_file_is_not_blocked (lines 326-330) call the platform's own decision on a Write under the temporary directory 'the unmeasured leg of platform-proven-7 item 85'. Item 85 now records it as measured: with no hook answer the platform refused the session's Write under /tmp (one denial; probe hook-allow-outside-project-20261205-005126). This spec round may change no test, so the file is left.",
+    "proposed_resolution": "The owner of the file (fix-builder-sentence, package A2a; fix-tmp-permits holds a hunk of it) rewords the three docstrings to name the measured leg: 'the platform's own permission decides: with no hook answer it refused the Write (platform-proven-7 item 85, measured 2026-12-05)'. This is comments only, no assertion changes. Check: tests/hooks/test_builder_sentence_permits.py passes unchanged in its assertions.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  }
+]
