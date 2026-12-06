@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-47-C1-1",
+    "origin": "co-final-product-47, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (_write_patch, and listing/_listing_of, which call it)",
+    "problem": "The same crash class as WB-flags-core-7, in the hand-commit patch writer. This unit did not cause it, and it is not in this unit's files; the fixer named it and I measured it. handcommits._write_patch reads the commit's diff with gitrun.git, which decodes as text with surrogateescape. It then writes (head_lines + '\\n' + diff + '\\n').encode('utf-8'), which is strict. A commit whose diff adds a file that is not UTF-8 makes it raise UnicodeEncodeError. Measured from a clone of refs/widen/co-final-product-47/last with next/.venv/bin/python -B, in a scratch repository whose HEAD adds latin.txt holding the bytes 'caf\\xe9 cr\\xe8me\\n': handcommits._write_patch(root, HEAD, 'S-1.01') -> UnicodeEncodeError 'utf-8' codec can't encode character '\\udce9' in position 235: surrogates not allowed. UnicodeEncodeError is a ValueError, and _listing_of catches only (GitError, OSError, StoreError) around its _write_patch loop. So a listing with evidence that meets such a hand commit raises, where its 5.1 row says it should answer unmeasured with the reason.",
+    "proposed_resolution": "In handcommits._write_patch, read the diff with gitrun.git_bytes(root, 'diff', '--no-color', '--no-ext-diff', parent, commit), or the diff-tree --root form for a commit with no parent. Write head_lines.encode('utf-8', 'surrogateescape') + b'\\n' + diff_bytes, keeping the file's present trailing-newline form for a UTF-8 commit. Add a test in the hand-commits unit's test file: a hand commit that adds a Latin-1 file is listed with evidence, and hand.<12>.patch holds git's bytes undecoded. Add a break row that restores the text read and the .encode('utf-8'); that test then fails with UnicodeEncodeError.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

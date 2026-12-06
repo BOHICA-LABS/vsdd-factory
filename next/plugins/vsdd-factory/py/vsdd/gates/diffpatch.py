@@ -20,9 +20,20 @@ __all__ = ["write_patch"]
 def write_patch(project, subject: str, base: str, head: str, *, tree, since: str = "") -> str:
     """Write ``git diff --no-color --no-ext-diff <since or base> <head>`` of
     ``tree`` into the subject's evidence directory, by rename, and return the
-    absolute path. An empty diff is an empty file; :class:`GitError` for an
-    unknown commit. Two writers at once never collide: the temporary file is
-    the store's, unique per writer, and the rename is atomic."""
+    absolute path. The diff is read through :func:`gitrun.git_bytes` once. A
+    diff that decodes as UTF-8 is written exactly as the base's writer wrote
+    it (WB-flags-core-7): the text reader's own rule applied to the decoded
+    text — every ``\\r\\n`` and every lone ``\\r`` a ``\\n``, then one final
+    newline off — encoded as UTF-8, so the file is byte for byte
+    ``gitrun.git(...).encode("utf-8")`` and a ``\\r`` git gave does not stay
+    a ``\\r`` byte here: the departure from git's bytes (a text read of the
+    file gives the same text either way). A diff that does not decode as
+    UTF-8 (a Latin-1 legacy source, a cp1252 fixture) still passes green
+    instead of dying in the writer: where the base's writer crashed, git's
+    bytes are kept, with one final newline off. An empty diff is an empty
+    file; :class:`GitError` for an unknown commit. Two writers at once never
+    collide: the temporary file is the store's, unique per writer, and the
+    rename is atomic."""
     from ..state import gitrun
     from ..state.store import write_via_tmp
 
@@ -32,6 +43,22 @@ def write_patch(project, subject: str, base: str, head: str, *, tree, since: str
     directory = evidence_dir(project, subject)
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"diff.{stem}"
-    diff = gitrun.git(tree, "diff", "--no-color", "--no-ext-diff", start, head)
-    write_via_tmp(target, diff.encode("utf-8"))
+    raw = gitrun.git_bytes(tree, "diff", "--no-color", "--no-ext-diff", start, head)
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        # Not UTF-8 (a Latin-1 legacy source, a cp1252 fixture): the base's
+        # writer crashed here, so git's bytes are kept, with gitrun.git's
+        # trailing-newline rule applied to them (one final newline off).
+        diff = raw[:-1] if raw.endswith(b"\n") else raw
+    else:
+        # The base's writer (WB-flags-core-7): the text reader's own rule,
+        # applied to the decoded text — every \r\n and every lone \r a \n,
+        # then one final newline off — so the UTF-8 world is byte for byte
+        # gitrun.git(...).encode("utf-8"), the base's file.
+        diff = text.replace("\r\n", "\n").replace("\r", "\n")
+        if diff.endswith("\n"):
+            diff = diff[:-1]
+        diff = diff.encode("utf-8")
+    write_via_tmp(target, diff)
     return str(target if target.is_absolute() else os.path.abspath(target))

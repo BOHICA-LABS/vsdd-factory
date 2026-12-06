@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-flags-core-7",
+    "outcome": "fixed",
+    "what_was_done": "gates/diffpatch.py::write_patch now reads the diff with gitrun.git_bytes and writes those bytes unchanged through write_via_tmp (before: gitrun.git text with surrogateescape, then diff.encode('utf-8'), which raised UnicodeEncodeError 'utf-8' codec can't encode character '\\udce9' in position 127: surrogates not allowed on a story whose diff adds latin.txt with the bytes of 'caf\\xe9 cr\\xe8me' - measured on the base before the change, and green after it with the file byte for byte git's). Measured again on the base: for a UTF-8 diff the old path wrote the same bytes minus git's final newline (gitrun.git strips it), so the new file is git's bytes exactly where the landed tests' worlds (sharpen diff, empty diff, name diff.<sha12>.patch, --since range name, atomic rename by write_via_tmp) hold as before. Readers of the patch file checked (the rider's bound): no product code reads the file back - workflows' S_GATE declares diff_patch a string path 'given to the next reviewer'; hubgate joins its own git diffs; review prepare and the packet builders pass the path string on - so no strict decoder meets the new bytes; state/gitrun.py and gates/gatelib.py untouched, per the rider's bound; handcommits._write_patch shares the text pattern but is not on this round's lines and is left for its owner.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py::write_patch; tests in next/tests/unit/test_co_final_product_47_round.py (three, green with the fix, red under the break row wb-flags-core-7-text-read-back of next/tests/unit/co_final_product_47_breaks.json, held by run_breaks: 1 break, 1 held)"
+  }
+]
