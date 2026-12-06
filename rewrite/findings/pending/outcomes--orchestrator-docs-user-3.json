@@ -1,0 +1,146 @@
+[
+ {
+  "id": "D33-30",
+  "outcome": "fixed",
+  "what_was_done": "PART 3, BY THE BUILDER (mark 672d44a7): next/docs/team.md written from rewrite/spec/config/team.md and rewrite/spec/topics/team-use.md, with the one text fence `vsdd config set team.enabled true` under 'Turning it on'; next/tools/gen_reference.py's one statement WITHHELD = () and next/docs/reference/configuration-keys.md built again (the section [team]); the link line of getting-started.md, the map line of the README, the bullet of rewrite/spec/packaging/documentation.md. READ BY THE REPORT-TAKER AGAINST THE PRODUCT: the line, the needs and the sync's messages were played through the real command on the stack's top and on team-delivery as sealed (U/.check/docs-user-3-report-measure/); the sentences on the setup's offer, on delivery, on a story branch's hand commits and on who closes the wave are true only on a tree that holds the chain's units. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/docs/team.md; next/tools/gen_reference.py; next/docs/reference/configuration-keys.md; next/docs/getting-started.md; next/README.md; rewrite/spec/packaging/documentation.md"
+ },
+ {
+  "id": "WB-docs-user-3-1",
+  "outcome": "fixed",
+  "what_was_done": "THE BUILDER'S FOREIGN DEFECT (docs-user-1's control test_a_made_migration_page_is_outside_the_r2_rules ended on an empty token set over every page, written in the withheld regime, so it failed unbroken on a turned tree and three rows of docs_user_1_breaks.json went unjudged): FIXED BY THE FIRST FIX PASS THROUGH THE HUNK THE REVIEW ASKED FOR UNDER WR-docs-user-3-1 (the last clause alone: the team page is taken out of the list before the comparison) AND CONFIRMED; no outcome file names the builder's id, this row stands in its place. The expected-failure test the builder added is gone (WR-docs-user-3-5). Part 1's table over this unit's tree: read from U/.check/docs-user-3-widen-docs-user-3-breaks-docs-user-1-table.txt. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_pages.py; next/tests/unit/docs_user_1_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-3-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 4c631286) AND CONFIRMED AT THE FIRST CONFIRMATION (checked seven, confirmed six: this entry among them). The hunk in docs-user-1's control test, the last clause alone (the path line `docs-user-3 hunk next/tests/lint/test_docs_user_pages.py` of wave 7 is added at the report); B22 still breaks the test. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_pages.py"
+ },
+ {
+  "id": "WR-docs-user-3-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 4c631286) AND CONFIRMED AT THE FIRST CONFIRMATION (checked seven, confirmed six: this entry among them). The team page's judgement takes the proof's file and the token pages as inputs and is judged by R3's one pure function; the link line is judged inside its section; made states and the breaks B11, B07 and B12. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py; next/tests/unit/docs_user_3_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-3-3",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 4c631286) AND CONFIRMED AT THE FIRST CONFIRMATION (checked seven, confirmed six: this entry among them). The cross test's decision is one pure function answering skip, fail or pass; a missing fence on either side fails once the proof's file stands; the skip is the file alone (B10). THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/cross/test_proof_team__docs_user.py; next/tests/unit/docs_user_3_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-3-4",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 4c631286) AND CONFIRMED AT THE FIRST CONFIRMATION (checked seven, confirmed six: this entry among them). Two sentences of the page rewritten and read back (the paragraph after the fence; the first paragraph of Claims). THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/docs/team.md"
+ },
+ {
+  "id": "WR-docs-user-3-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 4c631286) AND CONFIRMED AT THE FIRST CONFIRMATION (checked seven, confirmed six: this entry among them). The expected-failure test and the second copy of the team tokens removed; one definition stands (dp's). THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py"
+ },
+ {
+  "id": "WR-docs-user-3-7",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FIRST FIX PASS (mark 4c631286) AND CONFIRMED AT THE FIRST CONFIRMATION (checked seven, confirmed six: this entry among them). The private link helper of the shipped lint is named as owed at the meeting with lint-close; no second copy of it stands. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py"
+ },
+ {
+  "id": "WR-docs-user-3-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE FIRST FIXER SO THAT THE HUNK IS READABLE WHERE IT WAS MADE; it is no open defect: the change it records is the fix of WR-docs-user-3-1 and WB-docs-user-3-1, confirmed. The one thing it asked of the orchestrating session, the path line `docs-user-3  hunk  next/tests/lint/test_docs_user_pages.py` of wave 7, is in U/.orch/docs-user-3-join/paths-owed-at-the-report.txt (add_paths.py 7, once). THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_pages.py; rewrite/plans/widen/wave-7/paths.txt"
+ },
+ {
+  "id": "WR-docs-user-3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE FIRST CONFIRMER (minor: a second home of the link reading that no test reached), FIXED BY THE SECOND PASS (mark f33c5de4: the branch on SL.link_targets is gone; the switch stays named as owed at the meeting with lint-close) AND CONFIRMED AT THE SECOND CONFIRMATION. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py"
+ },
+ {
+  "id": "WR-docs-user-3-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SYNC ROUND AT ITS JOIN (the unit holds the file and is stacked last of its chain; the close-out's rounds run on trees that do not hold it): MINOR, NOT FIXED AFTER TWO PASSES BY THE SECOND CONFIRMATION, tests only, the page right: the lint's rule that no other code block stands under 'Turning it on' does not see three container forms (a blockquote led by spaces that holds an indented block; a list item, bulleted or numbered, that opens with one): one container grammar for the prefix, three made states, a break, and the docstring's 'closed twice over' corrected. The page as it stands holds none of the forms. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py; next/tests/unit/docs_user_3_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SYNC ROUND AT ITS JOIN (the unit holds the file and is stacked last of its chain; the close-out's rounds run on trees that do not hold it): MAJOR BY THE CHECKLIST, TESTS ONLY, NOT ON THE PATH OF ORDINARY USE (by the stop rule no round of its own), caused by the fix of WR-docs-user-3-6: no part of the new residue rule has a test that fails when that part alone is broken (only B14, which removes all four, fails one): one made state a part that only that part catches, each naming its part in the message, and four break rows. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py; next/tests/unit/docs_user_3_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SYNC ROUND AT ITS JOIN (the unit holds the file and is stacked last of its chain; the close-out's rounds run on trees that do not hold it): MINOR, tests only, caused by the fix of WR-docs-user-3-6: 'an indented code line' has two definitions that differ, and the one in the fence reader is read by no judgement: one predicate with one home, or the unread answer dropped; a break. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/tests/lint/test_docs_user_team.py; next/tests/cross/test_proof_team__docs_user.py"
+ },
+ {
+  "id": "WR-docs-user-3-C1-B1",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of WB-proof-team-2-2; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by the owner of story.js's delivered read-back (hand-commits). It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-C2-B2",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of WB-proof-team-2-2; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by the owner of story.js's delivered read-back (hand-commits). It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-F2-4",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of WB-proof-team-2-2; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by the owner of story.js's delivered read-back (hand-commits). It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-C1-B2",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of WB-proof-team-2-1 and the red list of the launch notes; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by the owner of closure-record.schema.json; the RUFF_KNOWN table at hub-state's replay; the two lint tests at docs-contrib's sync and below hub-deliver. It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-C2-B1",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of WB-proof-team-2-1 and the red list of the launch notes; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by the owner of closure-record.schema.json; the RUFF_KNOWN table at hub-state's replay; the two lint tests at docs-contrib's sync and below hub-deliver. It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-F2-1",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of WB-proof-team-2-1; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by the owner of closure-record.schema.json. It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-F2-2",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of the red list of the launch notes (hub-state's own build); it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by hub-state's replay. It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-F2-3",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of the red list of the launch notes; it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by docs-contrib at its sync; the level below hub-deliver. It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "WR-docs-user-3-C2-B3",
+  "outcome": "rejected",
+  "what_was_done": "A BASE RED SEEN AGAIN, NOT THIS UNIT'S AND NO NEW ENTRY: a duplicate of the spec lint's one problem on the base (commands/story-deliver.md over 16 KB); it stands on the early base de16a098 before and after this unit's work, in no file of the unit; held by team-delivery-a, whose page it is. It is read again on the joined tree at the unit's join: a red that stands there is the join's finding, not this row's. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "no file of docs-user-3"
+ },
+ {
+  "id": "ORCH-714",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SYNC ROUND AT ITS JOIN (the unit holds the file and is stacked last of its chain; the close-out's rounds run on trees that do not hold it): THE REPORT-TAKER'S READING OF THE PAGE AGAINST THE PRODUCT (minor; nothing a person acts on wrongly): (a) the first paragraph says that with team use off 'nothing on this page runs', and the page's own last section says of hand commits that it 'holds with team use on and with team use off' (the head of tables/team-checks.toml lists what acts while off); (b) 'every other clone joins by itself at its next push': played, a clone mounted before the team formed joins at its next sync, with nothing to push (`vsdd sync`), and a clone that mounts afterwards joins at the mount; config/team.md has the same word; (c) the list of needs follows the ruling on the switch's refusal for state.push; (d) once the answer on row 68 is built, a story with nothing to change is delivered with no pull request and the delivery sentence takes its qualifier; (e) the hand-commit sentence is unqualified, and a child story's hand commit is named only once ORCH-626's second round stands, with two limits that stay named. THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/docs/team.md; rewrite/spec/config/team.md"
+ },
+ {
+  "id": "ORCH-713",
+  "outcome": "left-for-builder",
+  "what_was_done": "MET BY THE REPORT-TAKER ON THE WAY, NOT THIS UNIT'S (major, off the path of ordinary use: state.push is true by default): T-SWITCH's first refusal, 'turning on while state.push is false', is not built: played through the real command on the stack's top and on team-delivery as sealed, the switch goes through (`team_sync: done the sync ended synced`, the clone record `switched`) and the state branch is pushed with `[state] push = false` beside `[team] enabled = true`. LEFT FOR THE UNIT THAT HOLDS THE FILE (fix-claims-sync-holder, a hunk line on state/claims_sync.py; its next round, or a round above it once it is stacked), WITH A RULING OWED: the refusal with its test and break row, or the row's clause struck with its reason (then the spec round). THE BUILD RUN OF docs-user-3 (run wf_cf522c84-40f; the report taken by a fork on 2026-12-05 from 20:02; U/.orch/docs-user-3-join/README-report.txt): the review raised seven, the first confirmation held six, the second held one more, and the unit is closed by the stop rule; its table of breaks 14 of 14, played by the report-taker before the seal; THE UNIT IS NOT STACKED BEFORE THE TEAM PROOF'S REAL next/tests/team/PASSED STANDS ON THE STACK (its own lint test fails without the file, by design).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::switch_refusal; rewrite/spec/tables/work-claim-checks.toml (T-SWITCH)"
+ }
+]

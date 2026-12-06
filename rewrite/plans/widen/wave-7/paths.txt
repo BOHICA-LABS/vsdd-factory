@@ -199,3 +199,9 @@ proof-team-1  hunk  rewrite/spec/packaging/build-plan.md
 # ("if gp::withheld reads the module's constant where it must take a parameter, that one line is a hunk named in the
 # return"): it does read the constant, so the hunk is owed and so is its line.
 docs-user-3  hunk  next/tests/unit/test_gen_reference_pages.py
+
+# docs-user-3 (wave 7, D2 part 3), a line owed at the report of its build (2026-12-05): the first fix pass made the hunk the
+# review asked for under WR-docs-user-3-1 in docs-user-1's control test (the last clause of
+# TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules: the team page is taken out of the list before the
+# comparison, since on a turned tree docs/team.md holds the token by design); docs-user-1 is landed and nobody else holds the file.
+docs-user-3  hunk  next/tests/lint/test_docs_user_pages.py

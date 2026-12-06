@@ -1,0 +1,297 @@
+{
+ "logs": [
+  "Review of docs-user-3: Not done. The team page, the turned constant, the link and map lines and the DS bullet are built as promised, but this unit's page turns a part-1 control red and three of its own guards fall short of the plan. I judged the mark 672d44a7 (refs/widen/docs-user-3/last). The worktree equals it byte for byte, and the only file I added is rewrite/findings/sources/extra-widen-docs-user-3-review.json.\n\nPaths: every changed path has a line in wave-7/paths.txt. That includes the generated configuration-keys page (the '*  any  next/docs/reference/*.md' line) and the hunk in test_gen_reference_pages.py added at pre-flight. Nothing ignored is read by the tests. No sign of reads or writes under the main checkout beyond the sanctioned files. No __pycache__ under next/plugins.\n\nChecks, run by me:\n- build.py --check: current.\n- check.py static: 4 failed, 1027 passed, 9 skipped, 1 deselected, 2 xfailed, the same numbers as the builder. Three of the four are on the notes' red list. The fourth, test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules, is this unit's: it passes with docs/team.md removed (WR-docs-user-3-1). The static output also prints 'FAIL schema_fixtures_exist_and_round_trip' and 'FAIL ruff: findings outside RUFF_KNOWN'. The builder did not report them, but both are base reds tied to tests on the red list, and no ruff finding falls in tools/.\n- ruff F821/F822 and the default rule set over the unit's four Python files: clean.\n- node: 356 pass, 2 fail, the same two story_resume tests the builder named. The unit touches no workflow script.\n- spec_lint: 1 problem (commands/story-deliver.md over 16 KB), the same as at base and not this unit's file.\n- run_breaks over docs_user_3_breaks.json: 10 of 10 held.\n- run_breaks over docs_user_1_breaks.json: 55 held and 1 control failed, B22 only. The builder's account of 53 held and three control failures (B16, B22, B50) is wrong: B16 and B50 name other tests and hold.\n\nOrdinary use (plan 1.4):\n- Row 1 holds: the page is reached from getting-started and from the map, and its fence equals the setup skill's.\n- Row 2 holds: '## [team]' with both keys, defaults as in team-config-keys.toml, and gen_reference --check exits 0.\n- Row R holds only for the exact spelling of a toml block (WR-docs-user-3-6).\n\nInterfaces, plan 3.7 and the seam of section 4: 10 checked, 10 as promised. The headings are in order; the commands named are registered (including decide, claim take, claim release, sync, config set, status); who and where, the needs, and joining at the next push are on the page; there is one text fence with one line and no toml block; WITHHELD is (); the map line stands; tokens stand only in the team page and the keys page; and the seam's skip names proof-team 3.6 and turns on TP alone.\n\nOutcomes: 1 checked (D33-30 fixed), 1 confirmed. B03 and B04 hold, and with TP removed part 1's lint fails.\n\nDepartures and owed items to pass on:\n- WB-docs-user-3-1's proposed route cannot happen, because docs-user-1 is sealed and never syncs onto this unit. The owed hunk on next/tests/lint/test_docs_user_pages.py needs a paths.txt line from the orchestrating session.\n- The private call SL._relative_link_problems is owed at the meeting with lint-close 3.1.\n\nFindings: 3 major (WR-docs-user-3-1, -2 and -3) and 4 minor (WR-docs-user-3-4 to -7). Two of the majors are on the path of ordinary use, WR-docs-user-3-1 and WR-docs-user-3-2, so they keep the unit open for the fix round.. 7 findings, 3 blocker or major.",
+  "Round 1 for docs-user-3: 6 of 7 fixes confirmed, 2 still open.",
+  "Round 2 for docs-user-3: 1 of 2 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-docs-user-3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/docs-user-3",
+  "base": "de16a0985d80d92908d4f67242608c98aff1e7c9",
+  "marks": {
+   "built": "672d44a732f0243e383b46c5f1e291e7cf3bf4a7",
+   "fix-1": "4c631286cfcead33e898abd6bf92d61842b4cf66",
+   "fix-2": "f33c5de46b3686d52f9646c316646661982daeed"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-docs-user-3.json",
+    "widen-docs-user-3-fix.json",
+    "widen-docs-user-3-confirm.json",
+    "widen-docs-user-3-fix-2.json",
+    "widen-docs-user-3-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-docs-user-3.json",
+    "rewrite/findings/sources/extra-widen-docs-user-3-review.json",
+    "rewrite/findings/sources/extra-widen-docs-user-3-fix.json",
+    "rewrite/findings/sources/extra-widen-docs-user-3-confirm.json",
+    "rewrite/findings/sources/extra-widen-docs-user-3-fix-2.json",
+    "rewrite/findings/sources/extra-widen-docs-user-3-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the team page unit (D2 part 3) on base de16a098: next/docs/team.md written from SP/config/team.md and SP/topics/team-use.md with the mandated one-line text fence under \"Turning it on\"; gen_reference.py's one statement WITHHELD = () with configuration-keys.md regenerated (## [team] section shown); the getting-started link line and the README map line; DS's bullet (R9 b); dt::team_page, the cross test with the passage, and a 10-row breaks table; B34 of docs_user_1_breaks.json flipped; the owed hunk in gp::withheld (test_gen_reference_pages.py). D33-30 part 3 recorded. One foreign defect found and documented (WB-docs-user-3-1, docs-user-1's made-migration control pins an empty token set; expected-failure test added; not edited, no hunk line). Red at base beyond the notes' list: only that control. Node failures in story_resume.test.mjs verified pre-existing at HEAD in a scratch clone. No shipped bytes added; plugin 6,713,252 bytes. TP stands as a stand-in; the passage holds; nothing owed at the meeting beyond that.",
+   "mark": "672d44a732f0243e383b46c5f1e291e7cf3bf4a7",
+   "files_changed": 13,
+   "tests": [
+    {
+     "test": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_the_turned_state_on_the_tree (dt::team_page)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_each_clause_fails_when_undone",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_unreadable_pages_fail_loud",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_WB_doc_user_3_1_the_made_migration_control_on_a_turned_tree",
+     "state": "passed (unittest.expectedFailure, naming WB-docs-user-3-1)"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestTeamWithheld::test_the_five_rows_on_made_states (dp, unedited)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestTeamWithheld::test_a_token_in_a_hand_written_page_is_a_half_state (dp, unedited)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestTeamWithheld::test_the_tree (dp, unedited: the turned state holds)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_team__docs_user.py::test_the_two_fences_agree (xt; runs on this base, TP present, both fences equal)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_team__docs_user.py::test_a_missing_fence_on_either_side_fails",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_team__docs_user.py::test_unmeasured_states_name_the_path_and_what_was_sought",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_team__docs_user.py::test_the_skip_condition_is_TP_alone",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_pages.py::TestRefusals::test_withheld (gp::withheld, with the owed hunk)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py (dr::current and the command tests)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_every_vsdd_mention_is_a_registered_command (dp::mentions)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_every_reference_resolves (dp::references)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_links_resolve_when_the_reader_stands (dp::links)",
+     "state": "skipped (SL.link_targets absent; lint-close is not on this base, the plan's sanctioned skip)"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestSet::test_the_pages_due (dp::set; team.md allowed)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_story_ready.py, tests/unit/test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/lint (whole line)",
+     "state": "passed (line total: 1146 passed, 9 skipped, 2 xfailed, 5 failed as reported)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B01-turning-link-line-gone (next/docs/getting-started.md link line removed)",
+     "test_that_failed": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_the_turned_state_on_the_tree"
+    },
+    {
+     "applied": "B02-map-line-gone (next/README.md map line removed)",
+     "test_that_failed": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_the_turned_state_on_the_tree"
+    },
+    {
+     "applied": "B03-fence-line-changed (next/docs/team.md fence line 'on')",
+     "test_that_failed": "dt::test_the_turned_state_on_the_tree and xt::test_the_two_fences_agree"
+    },
+    {
+     "applied": "B04-toml-block-added (next/docs/team.md toml block under Turning it on)",
+     "test_that_failed": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_the_turned_state_on_the_tree"
+    },
+    {
+     "applied": "B05-dead-link-added (next/docs/team.md dead relative link)",
+     "test_that_failed": "tests/lint/test_docs_user_team.py::TestTheTurnedState::test_the_turned_state_on_the_tree"
+    },
+    {
+     "applied": "B06-withheld-constant-restored (gen_reference.py WITHHELD = (\"team\",) again)",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestTeamWithheld::test_the_tree (half state) and dt's tree test"
+    },
+    {
+     "applied": "B07-token-spilled (team.enabled token appended to next/docs/configuration.md)",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestTeamWithheld::test_the_tree"
+    },
+    {
+     "applied": "B08-keys-filter-dead (gen_reference.py WITHHELD filter dead)",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestRefusals::test_withheld"
+    },
+    {
+     "applied": "B09-xt-comparison-dropped (xt comparison muted)",
+     "test_that_failed": "tests/cross/test_proof_team__docs_user.py::test_a_missing_fence_on_either_side_fails"
+    },
+    {
+     "applied": "B10-xt-skip-widened (xt skip returns a reason on a healthy tree)",
+     "test_that_failed": "tests/cross/test_proof_team__docs_user.py::test_the_skip_condition_is_TP_alone"
+    },
+    {
+     "applied": "docs_user_1_breaks.json over my tree after my hunks: 53 of 56 held, 3 control-failed (B16, B22, B50 -- their control is WB-docs-user-3-1's test), 0 not_held",
+     "test_that_failed": "(their named tests, judged unbroken-first by the tool)"
+    }
+   ],
+   "spec_readback": "rewrite/spec/packaging/documentation.md gains the bullet of RESOLUTIONS-docs R9 (b), verbatim: \"docs/team.md -- for a team. Turning team use on, what is shared and what belongs to one clone, claims and handing work over. Written when the team proof has passed ([[packaging:proof-team]], [[config:team]]).\" -- placed between docs/troubleshooting.md and docs/migrating-from-rc.md. The page read back against SP/config/team.md and SP/topics/team-use.md: under \"## Turning it on\", a person turns team use on, on the clone that has the project, in their own terminal there; it is on for the whole project or not at all, every other clone joins at its next push; the needs are delivery.mode pr, delivery.ci required, a remote on a host the factory serves, a full clone and no hub, and the sync that follows says which is missing; then one text fence holding the one line `vsdd config set team.enabled true` and no toml block -- the form of proof-team 3.6, tied to the setup skill's passage by the cross test; followed by /vsdd-factory:status --fix, which syncs. \"What is shared and what is one clone's\" carries config/team.md's two-column division (shared on the state branch; .factory/local/, the clone's git configuration, the person's identity, credentials) and team.min_plugin; \"Claims\" carries one-holder-per-unit, the holder's name/email/label, T-FRESH's refusal and the by-hand `vsdd claim take <scope>` / `vsdd claim release <scope>`; \"Handing work over\" carries the hand-off from the last checkpoint, decisions settled on any clone, pr delivery on GitHub, hand commits noticed and never rewritten, and vsdd sync. Commands named only where SL.command_names_registered() holds them (config set, claim take, claim release, sync, status); every lint reader measures the page clean (counts, staging, mentions, dead words, versions).",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static tail: \"FAILED tests/lint/test_docs_contrib_files.py::TestTheTable::test_the_table_is_an_array_whose_entries_hold / FAILED tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules / FAILED tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current / FAILED tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone / 4 failed, 1027 passed, 9 skipped, 1 deselected, 2 xfailed in 85.54s (0:01:25) / FAIL pytest: the test run failed / check: static failed\" | pytest line tail: \"5 failed, 1146 passed, 9 skipped, 2 xfailed in 152.61s (0:02:32)\" with FAILED tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, FAILED tests/lint/test_docs_contrib_files.py::TestTheTable::test_the_table_is_an_array_whose_entries_hold, FAILED tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules, FAILED tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, FAILED tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone | node: \"exit=1; pass 356; fail 2\" (the two story_resume tests named above; identical at HEAD in a scratch clone) | spec_lint: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 37 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow / commands/story-deliver.md: 16 KB is over the 16 KB limit; split it / 1 problem(s)\" (the one problem stands on the base too; its file is not mine) | run_breaks (mine): {\"breaks\": 10, \"held\": 10, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} | run_breaks (docs-user-1's table over my tree): {\"breaks\": 56, \"held\": 53, \"not_held\": 0, \"control_failed\": 3, \"cannot_apply\": 0, \"not_run\": 0}",
+   "tests_passed": 1146,
+   "tests_failed": 5,
+   "findings_fixed": 1,
+   "findings_left": [],
+   "new_findings": 1,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/documentation.md"
+   ],
+   "deferred": [],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-docs-user-3-1",
+     "file": "next/tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules",
+     "package": "D2",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_proof_team__docs_user.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. The team page, the turned constant, the link and map lines and the DS bullet are built as promised, but this unit's page turns a part-1 control red and three of its own guards fall short of the plan. I judged the mark 672d44a7 (refs/widen/docs-user-3/last). The worktree equals it byte for byte, and the only file I added is rewrite/findings/sources/extra-widen-docs-user-3-review.json.\n\nPaths: every changed path has a line in wave-7/paths.txt. That includes the generated configuration-keys page (the '*  any  next/docs/reference/*.md' line) and the hunk in test_gen_reference_pages.py added at pre-flight. Nothing ignored is read by the tests. No sign of reads or writes under the main checkout beyond the sanctioned files. No __pycache__ under next/plugins.\n\nChecks, run by me:\n- build.py --check: current.\n- check.py static: 4 failed, 1027 passed, 9 skipped, 1 deselected, 2 xfailed, the same numbers as the builder. Three of the four are on the notes' red list. The fourth, test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules, is this unit's: it passes with docs/team.md removed (WR-docs-user-3-1). The static output also prints 'FAIL schema_fixtures_exist_and_round_trip' and 'FAIL ruff: findings outside RUFF_KNOWN'. The builder did not report them, but both are base reds tied to tests on the red list, and no ruff finding falls in tools/.\n- ruff F821/F822 and the default rule set over the unit's four Python files: clean.\n- node: 356 pass, 2 fail, the same two story_resume tests the builder named. The unit touches no workflow script.\n- spec_lint: 1 problem (commands/story-deliver.md over 16 KB), the same as at base and not this unit's file.\n- run_breaks over docs_user_3_breaks.json: 10 of 10 held.\n- run_breaks over docs_user_1_breaks.json: 55 held and 1 control failed, B22 only. The builder's account of 53 held and three control failures (B16, B22, B50) is wrong: B16 and B50 name other tests and hold.\n\nOrdinary use (plan 1.4):\n- Row 1 holds: the page is reached from getting-started and from the map, and its fence equals the setup skill's.\n- Row 2 holds: '## [team]' with both keys, defaults as in team-config-keys.toml, and gen_reference --check exits 0.\n- Row R holds only for the exact spelling of a toml block (WR-docs-user-3-6).\n\nInterfaces, plan 3.7 and the seam of section 4: 10 checked, 10 as promised. The headings are in order; the commands named are registered (including decide, claim take, claim release, sync, config set, status); who and where, the needs, and joining at the next push are on the page; there is one text fence with one line and no toml block; WITHHELD is (); the map line stands; tokens stand only in the team page and the keys page; and the seam's skip names proof-team 3.6 and turns on TP alone.\n\nOutcomes: 1 checked (D33-30 fixed), 1 confirmed. B03 and B04 hold, and with TP removed part 1's lint fails.\n\nDepartures and owed items to pass on:\n- WB-docs-user-3-1's proposed route cannot happen, because docs-user-1 is sealed and never syncs onto this unit. The owed hunk on next/tests/lint/test_docs_user_pages.py needs a paths.txt line from the orchestrating session.\n- The private call SL._relative_link_problems is owed at the meeting with lint-close 3.1.\n\nFindings: 3 major (WR-docs-user-3-1, -2 and -3) and 4 minor (WR-docs-user-3-4 to -7). Two of the majors are on the path of ordinary use, WR-docs-user-3-1 and WR-docs-user-3-2, so they keep the unit open for the fix round.",
+   "tests_rerun": "build.py --check: current. check.py static: 4 failed, 1027 passed, 9 skipped, 1 deselected, 2 xfailed (also prints FAIL schema_fixtures_exist_and_round_trip and FAIL ruff, both base). pytest tests/lint/test_docs_user_team.py tests/unit/test_gen_reference_pages.py tests/unit/test_gen_reference_cmd.py tests/cross/test_proof_team__docs_user.py: 73 passed, 1 xfailed; no target was dropped. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: exit 1, 356 pass, 2 fail (story_resume.test.mjs, the same as the builder's). spec_lint: 1 problem (commands/story-deliver.md, base). ruff F821/F822 and default rules over the unit's files: clean. run_breaks over docs_user_3_breaks.json: 10 of 10 held. run_breaks over docs_user_1_breaks.json: 56 breaks, 55 held, 1 control failed (B22). Environment run (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, non-English LC_ALL, standard input closed, TMPDIR a symlink to a folder with a space): the unit's tests gave 7 passed, 1 xfailed, and dp gave only the known control failure. My own breaks in a clone of the mark:\n- TP removed: every dt test passes; only dp::test_the_tree fails.\n- A token added to configuration.md: dt passes.\n- The link line moved out of 'Set up a project': dt passes.\n- The plan's skip-widening break in xt's test body: everything passes on a healthy tree, and a missing fence then skips.\n- The builder's proposed fix applied to dp: dp passes, B22's break fails it again, and dt's expected-failure test still reports XFAIL.\n- Five toml-block spellings other than exact ```toml: dt reports no problem for any of them.",
+   "interfaces_checked": 10,
+   "interfaces_as_promised": 10,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 7,
+   "blockers": 0,
+   "majors": 3
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All seven review findings for docs-user-3 are fixed in /Users/jmagady/dev2/vsdd-factory-units/docs-user-3. Outcome file: rewrite/findings/outcomes/widen-docs-user-3-fix.json (naming the WR-docs-user-3-1 hunk with its old and new text); extra defects file: rewrite/findings/sources/extra-widen-docs-user-3-fix.json; both parse as arrays. (1) The hunk to docs-user-1's next/tests/lint/test_docs_user_pages.py::test_a_made_migration_page_is_outside_the_r2_rules changes only the last clause to tolerate docs/team.md on the turned tree; the test passes on the tree, B22 still breaks it, and run_breaks over next/tests/unit/docs_user_1_breaks.json gives control_failed 0 (56 held of 56). The paths.txt line for that hunk remains for the orchestrating session to add, as the finding gives it. (2) dt's _team_page_problems now takes tp and token_pages, judged by R3's one pure function (dp's _team_state_problems, dp loaded by path, no hunk to dp needed for it); the link line is judged inside _section(getting_started, Set up a project); docstring corrected; new made-state tests and breaks B11 (tp clause removed), B07 additionally naming dt's tree test, B12 (link line moved). Interface changes to declare, in this unit's own test surfaces: the dt helper's signature gained keyword inputs tp and token_pages, and xt's _problems was replaced by _verdict (finding 3). (3) xt's decision moved into pure _verdict(tp_present, skill_text, page_text) answering skip/fail/pass; tests dispatch only on it; _verdict(True, no-fence, page) answers fail on both sides; B10 replaced with the plan's break (the skip widened to a missing fence); absent and unclosed fences have distinct messages, each naming the path, what was sought and proof-team 3.6; the mismatch message names 3.6. (4) Both team.md sentences rewritten and read back in the outcome (leg S re-read named for sentence 1). (5) The XFAIL test and dt's TEAM_TOKENS removed; dp's _TEAM_TOKENS is the one definition. (6) One fence reader for the unit (dt's _fences: marker/info/body blocks, indented code lines, unclosed flag), shared by xt by path-load; under Turning it on exactly one code block is allowed (the backtick text fence with the one line), any other fenced block and any indented block refused; _section returns a problem naming heading and path when the heading is absent; made-state tests for the five spellings plus the heading-absent case; break B13 narrows the rule back to info == toml and fails the spelling test. (7) The private SL._relative_link_problems call is named OWED AT THE MEETING with lint-close 3.1; the clause prefers the public SL.link_targets once it stands (getattr), and B05 held through it. RED ON THE LINE AND NOT MINE, each on the launch notes' base red list: tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check (closure-record schema fixture; red at the team-delivery cut), tests/lint/test_docs_contrib_files.py::TestTheTable (docs-contrib), tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current (hub-state), tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (red at the hub-deliver cut). Node: 2 of 358 fail, both in tests/workflows/story_resume.test.mjs (a delivered story's read-back missing hand_items) -- nothing my diff touches (no docs/ read, no plugin or node test file changed); the node suite was red at the base measurement; owner is the delivery/workflow side, named for that package. Spec lint: the same 1 problem the notes record at the cut (commands/story-deliver.md over 16 KB), a commands file, not worsened by this unit. Sizes: plugin 6,713,252 bytes (cap 10 MiB); this unit ships docs/team.md (4,366 bytes) and two lines in getting-started.md; no __pycache__ under next/plugins after the runs. OWED AT THE MEETING: dt's link clause stands in for lint-close 3.1's public SL.link_targets (auto-switches when it stands, or the clause may be dropped because dp::links then reads docs/team.md); the paths.txt hunk line for next/tests/lint/test_docs_user_pages.py owed from finding 1; next/tests/team/PASSED on this base is the orchestrating session's stand-in and was not touched. Scratch directories removed by their own paths; no git write performed anywhere.",
+     "mark": "4c631286cfcead33e898abd6bf92d61842b4cf66",
+     "tests_passed": 1152,
+     "tests_failed": 4,
+     "checks": "tools/build.py --check: all generated copies are current. tools/check.py static: 1033 passed, 9 skipped, 1 deselected, 1 xfailed, 3 failed -- tests/lint/test_docs_contrib_files.py::TestTheTable, tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, tests/lint/test_lint_xref.py::TestMentionExamples, each on the launch notes' red-at-base list; this unit's control test is clear of the failures. Pytest line (queue, one process): 1152 passed, 9 skipped, 1 xfailed, 4 failed -- the three above plus tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check (closure-record schema fixture, on the base red list). node --test: 356 passed, 2 failed, both in tests/workflows/story_resume.test.mjs (delivered-story read-back missing hand_items), outside this unit's diffs and red at the base measurement. spec_lint.py: the same 1 problem recorded at the cut (commands/story-deliver.md over 16 KB), not this unit's file. Breaks: docs_user_3_breaks.json 13 held of 13, control_failed 0; docs_user_1_breaks.json run from this tree 56 held of 56, control_failed 0. No __pycache__ under next/plugins. Plugin 6,713,252 bytes (cap 10 MiB); this unit ships docs/team.md (4,366 bytes) and two lines in getting-started.md. Mark command printed 4c631286cfcead33e898abd6bf92d61842b4cf66.",
+     "foreign_defects": [
+      {
+       "id": "WR-docs-user-3-F1-1",
+       "file": "next/tests/lint/test_docs_user_pages.py",
+       "package": "D2",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of refs/widen/docs-user-3/last (4c631286). The worktree has the same files as that mark: I compared every file of the diff from the base de16a098 to the mark. Breaks were made in a clone of that mark under my own mktemp -d root, which I removed at the end.\n\nWhat the checks printed:\n- build.py --check: 'all generated copies are current', exit 0.\n- spec_lint: 1 problem, exit 1. It is 'commands/story-deliver.md: 16 KB is over the 16 KB limit', the base's known problem (notes, Fifth (11)). It is not in this unit's files.\n- node --test over workflows and conformance: 358 tests, 356 pass, 2 fail. Both are in tests/workflows/story_resume.test.mjs: 'a resumed delivered story whose read-back names no merge claims none' (missing required property \"hand_items\") and 'a child whose delivered read-back names no merge ends done with empty fields' ('failed' !== 'done'). This unit changed no workflow script and no node test. Same defect as WB-proof-team-2-2 (owners e2e-story and hand-commits). Written to the sources file as WR-docs-user-3-C1-B1.\n- check.py static: exit 1. Inside it, pytest gave 3 failed, 1033 passed, 9 skipped, 1 xfailed (the xfail is test_lint_xref's WR-gate-guard-F2-1, not this unit's). The three failures are all on the notes' red list:\n  - test_docs_contrib_files::TestTheTable::test_the_table_is_an_array_whose_entries_hold (docs-contrib, a meeting)\n  - test_lint_check_cmd::TestRuffExamples::test_known_table_is_current (hub-state)\n  - test_lint_xref::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (below hub-deliver)\n- Also inside check.py static: FAIL schema_fixtures_exist_and_round_trip (valid_future-fields.json against closure-record.schema.json, same as WB-proof-team-2-1) and FAIL ruff (29 findings outside RUFF_KNOWN, all in plugins/vsdd-factory/py, none in a file of this unit). Recorded as WR-docs-user-3-C1-B2. Part 1's control test_a_made_migration_page_is_outside_the_r2_rules now passes, so the static red that WR-1 named is gone.\n- ruff over the unit's files (F821,F822, then the default rule set; files: dt, xt, test_docs_user_pages.py, gen_reference.py, test_gen_reference_pages.py): 'All checks passed!' both times.\n- The pytest line, run through the queue (test_slot.py): 78 passed in 68 s, nothing skipped. It names tests/cross/test_proof_team__docs_user.py as the task's line gives it; on this tree PASSED (a stand-in) stands, so xt runs and does not skip. No target was dropped.\n- run_breaks docs-user-3 over docs_user_3_breaks.json: 13 breaks, 13 held, control_failed 0.\n- run_breaks over docs_user_1_breaks.json: 56 breaks, 56 held, control_failed 0 (B22 and B34 held).\n- No __pycache__ under next/plugins, in the worktree or in the clone.\n\nEach finding, with breaks I made in the clone:\n- WR-1, fixed. The control passes. _EXCLUDED = () fails it ('_pages excludes the migration page'). A team.enabled token added to docs/configuration.md also fails it ('no page but the team page...'). The hunk is in next/tests/lint/test_docs_user_pages.py, which still has no line in wave-7/paths.txt. The finding gives that line to the orchestrating session, not the fixer.\n- WR-2, fixed. With PASSED removed, dt's tree test fails ('team use is named before the team proof has passed') while xt skips. B07 applied with dt alone fails dt ('docs/configuration.md names team use'). The link line moved to the page's end fails ('does not stand at the end of Set up a project'). B11 fails test_the_proof_not_passed_fails_never_skips. The docstring matches the code. Nothing was dropped: the 'a half state' case is kept, and 'the link line' became the two cases 'moved' and 'gone'.\n- WR-3, fixed. With PASSED present, removing the page's fence makes test_the_two_fences_agree fail and not skip ('no text fence stands here ... proof-team 3.6'). Removing the skill's step-5 fence fails it too. B10 fails two xt tests. The absent-fence and unclosed-fence messages differ, and the mismatch message names proof-team 3.6.\n- WR-4, fixed. Both sentences read back against records/clone.md (.factory/local/clone.json never leaves the clone), config/team.md and topics/team-claims.md (T-SWITCH), and commands/claim-take.md ('Takes over a work claim another clone holds').\n- WR-5, fixed. There is no TEAM_TOKENS, expectedFailure or WB test left in dt. Part 1's B22 is the measurement.\n- WR-6, the parts are fixed but the class is not closed: see still_open.\n- WR-7, fixed as the finding asks: the debt is named and B05 fails the tree test. The new else-branch it added is WR-docs-user-3-C1-1.\n\nRows of 1.4: rows 1, 2 and R hold. configuration-keys.md holds '## [team]' with team.enabled and team.min_plugin, WITHHELD = (), README.md line 36 holds the map's line, and getting-started.md lines 82-83 hold the link line.\n\nThe scratch clone was clean after every break; its file was put back each time.",
+     "checked": 7,
+     "confirmed": 6,
+     "still_open": 2
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 of docs-user-3, in /Users/jmagady/dev2/vsdd-factory-units/docs-user-3, is complete; mark f33c5de46b3686d52f9646c316646661982daeed. I read the launch file (notes field, whole), the plan (main checkout), paths.txt and the prior rounds' records; the worktree held the builder's and fix-1's work, and the confirm had ruled WR-docs-user-3-6 not-fixed and added WR-docs-user-3-C1-1.\n\nWR-docs-user-3-6 (fixed): the fence-class is now closed by a rule over the section's text, not a list of forms. In next/tests/lint/test_docs_user_team.py: _without_the_one_text_fence removes the three lines of the one ```text fence from '## Turning it on', wherever the trio stands; _code_residue_problems then reads every remaining line, case-insensitively: a run of three backticks or tildes anywhere in the line (so '>'-prefixed and list-prefixed fences count), no '<pre'/'<code' HTML block, and no team token (DP._TEAM_TOKENS, one home); an indented code line is refused after leading blockquote markers (> with optional space, repeated) are stripped. The 'Turning it on' clause of _team_page_problems calls the rule after its _fences judgement. Made-state test test_container_code_blocks_under_turning_it_on_are_refused inserts seven blocks beside the fence: the blockquoted toml fence, the same with no space after '>', the blockquoted indented block and the HTML <pre><code> block (the four the confirm measured as unseen) plus the three comparators (toml fence in a list item, four-backtick fence, second text fence holding toml). Measured: rule alone gives control 0, each of the seven blocks problems, and 0 on docs/team.md as it stands; the tree test stays green. Breaks: B13 rewritten (narrowing removes the residue call from the clause, so the spelling test fails through _fences alone) and new B14-container-read-lost (rule narrowed back to the start-of-line core.startswith reading; the container test fails on it). run_breaks docs-user-3: 14 of 14 held, control_failed 0.\n\nWR-docs-user-3-C1-1 (fixed), first option: the else-branch keyed on getattr(SL, 'link_targets', None) is removed; dt's link clause calls the shipped lint's private SL._relative_link_problems alone, so the exists()-loop is not a second copy beside dp::links, and the switch to SL.link_targets at the lint-close 3.1 meeting stays named under OWED AT THE MEETING (module docstring and clause comment). I chose removal over the patching test because shipped_lint.py defines no link_targets on this tree, so a patched-in reader would exercise a state no real run holds. Guard kept: B05-dead-link-added still fails test_the_turned_state_on_the_tree through the remaining reader (held in the table run). Before removal I measured the branch agreeing with the finder (reports B05's dead link, nothing on the page as it stands), so no lived behaviour was dropped.\n\nOWED AT THE MEETING: (1) dt switches to SL.link_targets when lint-close 3.1 lands (dp::links' counterpart; today SL._relative_link_problems stands in). (2) next/tests/team/PASSED on this tree is the orchestrating session's stand-in (early cut of proof-team-3): dt reads tp through it and xt turns on it; the unit does not land before the real file stands. (3) The gen_reference-pages hunk line in next/tests/unit/test_gen_reference_pages.py (TestRefusals::test_withheld) was made by an earlier round and stands. Recorded: D33-30 part 3 remains recorded in widen-docs-user-3.json (builder); fix-2 changes no ledger outcome beyond the two findings.\n\nInterface changes to declare: none beyond the two findings' scope (test-file internals _fences callers and the link clause; no product code, no plan-section-3 interface moved). docs_user_1_breaks.json's 56 breaks all still hold on this tree after my hunks (run through run_breaks docs-user-3, exit 0). Bytes: shipped plugin 8,028 KB (cap 10 MB), no file over 256 KB, and this round adds no shipped bytes. No foreign file edited. Scratch directories removed; no __pycache__ under next/plugins; no process left running.",
+     "mark": "f33c5de46b3686d52f9646c316646661982daeed",
+     "tests_passed": 1197,
+     "tests_failed": 6,
+     "checks": "build --check: \"build --check: all generated copies are current\". tools/check.py static: exit 1, all foreign and on record \u2014 schema_fixtures_exist_and_round_trip (valid_future-fields.json fails closure-record.schema.json; surfaced also by tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, reproduced alone, stable), ruff 29 findings outside RUFF_KNOWN (all in plugins/vsdd-factory/py, none mine), 3, then 4 lint tests in the pytest line; test_counts otherwise green. Pytest line (8 named targets, queue, one process): 4 failed, 1153 passed, 9 skipped, 1 xfailed \u2014 failures: test_every_registered_check (F2-1's schema fixture) and the three launch-notes reds test_docs_contrib_files::TestTheTable, test_lint_xref::TestMentionExamples, test_lint_check_cmd::TestRuffExamples (F2-3); each failure reproduces alone, none in this unit's files; no unexplained red. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 358 tests, 356 pass, 2 fail (story_resume vs story.js, F2-4). Spec lint: 1 problem \u2014 commands/story-deliver.md over the 16 KB limit, a file of a unit below this one, as the launch notes state at item 11. Both record files parse as arrays.",
+     "foreign_defects": [
+      {
+       "id": "WR-docs-user-3-F2-1",
+       "file": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json against next/plugins/vsdd-factory/schemas/closure-record.schema.json",
+       "package": "team-delivery, hand-commits",
+       "blocking": false
+      },
+      {
+       "id": "WR-docs-user-3-F2-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/gates/*.py and .../state/*.py (ruff findings outside RUFF_KNOWN)",
+       "package": "hub-state",
+       "blocking": false
+      },
+      {
+       "id": "WR-docs-user-3-F2-3",
+       "file": "next/tests/lint/test_docs_contrib_files.py, next/tests/lint/test_lint_xref.py, next/tests/lint/test_lint_check_cmd.py",
+       "package": "docs-contrib, hub-deliver, hub-state",
+       "blocking": false
+      },
+      {
+       "id": "WR-docs-user-3-F2-4",
+       "file": "next/tests/workflows/story_resume.test.mjs against next/plugins/vsdd-factory/workflows/story.js",
+       "package": "e2e-story, hand-commits",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged is the last mark, refs/widen/docs-user-3/last = f33c5de4. The worktree's tracked files have no diff against it, and its four untracked unit files are byte-identical to the mark. I did not run tools/build.py because I changed none of its sources. (1) build.py --check: 'all generated copies are current', exit 0. (2) check.py static: exit 1. FAIL schema_fixtures_exist_and_round_trip: 'valid fixture valid_future-fields.json fails closure-record.schema.json'. FAIL ruff: '29 finding(s) outside RUFF_KNOWN', all in plugins/vsdd-factory/py and none in a file of this unit. Its pytest step gave 3 failed, 1034 passed, 9 skipped, 1 xfailed: test_docs_contrib_files.py::TestTheTable::test_the_table_is_an_array_whose_entries_hold, test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current and test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone. Every other check passed. (3) The pytest line, through the queue (slot 9 at 0 s): 79 passed, exit 0. Every target exists, so none was dropped. It includes the cross test the task's line names, although the generic sentence says tests/cross stays out. (4) node --test: 358 tests, 356 pass, 2 fail, both in tests/workflows/story_resume.test.mjs. One is 'a resumed delivered story whose read-back names no merge claims none' (missing required property \"hand_items\"); the other is 'a child whose delivered read-back names no merge ends done with empty fields' ('failed' !== 'done'). The unit has no diff against the base under tests/workflows, tests/conformance or the workflows folder. (5) spec_lint: '1 problem(s)', namely 'commands/story-deliver.md: 16 KB is over the 16 KB limit', the same count the notes give for the base. The checklist's ruff lines over the unit's files (F821,F822, and the default rule set over dt and xt): 'All checks passed!'. Breaks, through run_breaks.py: docs_user_3_breaks.json gave {breaks 14, held 14, not_held 0, control_failed 0, cannot_apply 0, not_run 0}; part 1's docs_user_1_breaks.json, run from this tree's copy, gave {breaks 56, held 56, ...}. For the break copy I followed ORCHESTRATION.md section 3: a --local clone of the worktree, with the mark fetched and checked out detached at f33c5de4, inside my own mktemp root. In it the control was 9 passed, and every break was undone after its run. WR-docs-user-3-C1-1 is confirmed fixed. The else-branch is gone, and dt holds no second copy of dp::links' loop ('://', the exists() check and link_targets now appear only in comments). With the one remaining reader (SL._relative_link_problems) dropped, test_each_clause_fails_when_undone fails on 'a dead link', and B05 held. WR-docs-user-3-6 is fixed for every case it measured. Control gives 0. The two blockquoted fences give 3 each, the blockquoted indented block 3 and the HTML pre/code block 1; the three comparators give 4 each; B14 held. The class is still open: three container forms with a TOML line outside the listed tokens give 0 problems. Those are a blockquote led by spaces, '  >     team = { enabled = true }'; a bullet list item opening with indented code, '-     team = ...'; and the same in an ordered list, '1.     team = ...'. I judged these by the CommonMark rules, because no Markdown renderer is installed. A widened prefix grammar, tried in the clone only, closes all three and keeps dt and xt at 13 passed. A new defect comes with the fix (WR-docs-user-3-C2-1). Each of the four parts of _code_residue_problems can be broken alone and dt stays at 9 passed. Against a block that only that part catches, the counts go from 2, 1, 1 and 1 problems to 0. Also new (C2-2): two definitions of an indented code line, one of them read by no judgement. Rows of 1.4, read directly: the map line is README.md:36. The pointer at the end of 'Set up a project' is getting-started.md:83. configuration-keys.md holds '## [team]' with team.enabled and team.min_plugin. WITHHELD = (), TP is present, and the fence after step 5 of the setup skill equals the page's ('vsdd config set team.enabled true'). dt and xt also pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a folder with a space: 13 passed. No __pycache__ stands under next/plugins. Problems that are not this unit's are written, with their owners, to rewrite/findings/sources/extra-widen-docs-user-3-confirm-2.json: C2-B1 (the closure-record fixture, team-delivery/hand-commits; RUFF_KNOWN, hub-state; the three lint tests, docs-contrib/hub-deliver/hub-state), C2-B2 (story_resume.test.mjs, e2e-story/hand-commits) and C2-B3 (commands/story-deliver.md, G4a). I wrote rewrite/findings/outcomes/widen-docs-user-3-confirm-2.json (WR-docs-user-3-6, not-fixed) and that sources file; both parse as arrays. I removed my temp root by its exact path; no process of mine is left running. By the stop rule nothing open is a blocker or a major on the path of ordinary use: WR-6 and C2-2 are minor, and C2-1 is major but off the path. All three go to D2 as left-for-builder.",
+     "checked": 2,
+     "confirmed": 1,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-docs-user-3-6",
+    "severity": "minor",
+    "file": "next/tests/lint/test_docs_user_team.py",
+    "problem": "Class not closed, the third time on the same mechanism, though every case the finding measured is fixed. In a clone of the mark, each block was put before the text fence under '## Turning it on' and _team_page_problems was called with withheld_empty=True, tp=True, token_pages=ALLOWED_TOKEN_PAGES. Control gives 0. The four measured blocks are now refused: 3, 3, 3 and 1 problems. The comparators give 4 each. Three blocks still give 0: (1) '  >     team = { enabled = true }', a blockquote led by two spaces (CommonMark allows 0 to 3 before '>') that holds an indented code block; (2) '-     team = { enabled = true }', a list item that opens with an indented code block; (3) '1.     team = { enabled = true }', the same in an ordered list. Each is a toml code block inside a container under 'Turning it on', which plan 1.4 row R refuses and the module docstring says is refused. The cause: _BLOCKQUOTE_MARKERS = r'^(?:>\\s?)+' strips a '>' only when it is the line's first character and strips no list marker, and the token reading knows only '[team]', 'team.enabled' and 'team.min_plugin'. No renderer is installed here; (1) to (3) are judged by the CommonMark block-quote and list-item rules. Not on the path of ordinary use: the page as it stands holds none of them.",
+    "proposed_fix": "Make the prefix stripped before the indentation is judged one container grammar: _BLOCKQUOTE_MARKERS = re.compile(r'^(?: {0,3}(?:>[ \\t]?|[-*+] |\\d{1,9}[.)] ))+'), renamed _CONTAINER_MARKERS. I measured it in a clone: control 0, blocks (1), (2) and (3) give 1 problem each, and dt with xt stays at 13 passed. Add (1), (2) and (3) as made states of test_container_code_blocks_under_turning_it_on_are_refused. They hold no listed token, so only the prefix grammar catches them. Add a break that restores r'^(?:>\\s?)+' and fails the space-led blockquote case. Then correct the module docstring and the clause comment, which now claim the class is 'closed twice over'.",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-3-C2-1",
+    "severity": "major",
+    "file": "next/tests/lint/test_docs_user_team.py",
+    "problem": "Caused by the fix of WR-docs-user-3-6. No part of the new residue rule has a test that fails when that part alone is broken; only B14, which removes all four parts at once, fails a test. In a clone of the mark I broke each part alone, and tests/lint/test_docs_user_team.py stayed at 9 passed: (a) 'if \"```\" in line or \"~~~\" in line:' made 'if False:'; (b) the '<pre'/'<code' elif made 'elif False:'; (c) the DP._TEAM_TOKENS elif made 'elif False:'; (d) 'cleaned = _BLOCKQUOTE_MARKERS.sub(\"\", raw)' made 'cleaned = raw'. The cause: every made block of the container test holds '[team]', so two parts catch it at once. Measured with a block that only one part catches, part intact against part broken: (a) '> ```toml / > team = { enabled = true } / > ```' 2 problems against 0; (b) '<pre><code>team = { enabled = true }</code></pre>' 1 against 0; (c) '> [team] / > enabled = true' 1 against 0; (d) '>     team = { enabled = true }' 1 against 0. A regression of any one part goes unseen. Major by the checklist ('no test that fails for a guard or a part of a finding'), and off the path of ordinary use.",
+    "proposed_fix": "In TestTheTurnedState::test_container_code_blocks_under_turning_it_on_are_refused, add one made state per part that only that part catches: the four blocks above, plus (1) to (3) of WR-docs-user-3-6 once its grammar stands. Assert that each gives a problem whose message names its part: 'fenced code block', 'HTML code block', 'team token', 'indented code block'. Add four breaks to next/tests/unit/docs_user_3_breaks.json, one per part, each as written above and each naming that test. Keep B14. run_breaks.py docs-user-3 must report every break held.",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-3-C2-2",
+    "severity": "minor",
+    "file": "next/tests/lint/test_docs_user_team.py",
+    "problem": "Caused by the fix of WR-docs-user-3-6. 'An indented code line' now has two definitions that differ, and one of them is read by no judgement. _fences (lines 94-123) still computes its indented answer: four spaces or a tab, outside a fence. But the 'Turning it on' clause discards it ('blocks, _, unclosed = _fences(turning_on)', line 241), and xt binds it in _first_text_fence (tests/cross/test_proof_team__docs_user.py line 55) and never reads it; only test_the_one_fence_reader asserts it. _code_residue_problems (lines 175-176) holds a second definition, judged after the blockquote markers are stripped, so '>     [team]' is indented by one definition and not by the other. _fences' docstring still says 'One grammar, one reader'.",
+    "proposed_fix": "Give the predicate one home, _indented_code(line): strip the container markers (the grammar of WR-docs-user-3-6), then test for four spaces or a tab. _fences and _code_residue_problems both call it. Or drop the indented answer from _fences, and update the unpacking in the clause of _team_page_problems, in xt's _first_text_fence and in test_the_one_fence_reader. Add a break that takes the container strip out of the one predicate and fails the container test.",
+    "packages": [
+     "D2"
+    ]
+   }
+  ]
+ }
+}
