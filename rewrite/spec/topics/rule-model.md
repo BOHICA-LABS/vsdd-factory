@@ -48,7 +48,7 @@ The individual declarations are in each rule file: [[rule:gate-guard]], [[rule:s
 | `prompt_command`, `prompt_args` | On `UserPromptExpansion`: the payload's `command_name` and `command_args`, the typed command; `""` when absent or no string. |
 | `where` | The call's effective directory, defined below. A `Bash` command has one per segment. |
 | `story` | The story whose branch is checked out in the worktree that contains `where`, if any; `story_at(dir)` answers for one segment's directory, `branch_at(dir)` reads that directory's branch. |
-| `in_spike` | True when the caller's row is the spike row, or the worktree that contains `where` is a spike (`spike_at(dir)`, by `vsdd.project.detect`: worktree name or `spike/*` branch). |
+| `in_spike` | True when the caller's row is the spike row, or the worktree that contains `where` is a spike (`spike_at(dir)`, by `vsdd.project.detect`: worktree name or `spike/*` branch of a real linked worktree of the project, ORCH-704). |
 | `log(type, severity="info", **fields)` | Adds an event to the session project's event log, adding `agent_type`, `agent_id`, `event`, `tool` and `ms` (the call's age in milliseconds). A field the caller names wins over the automatic one. Write errors are swallowed: the event log cannot take a call down with it. |
 | `main_session_wall` | `[hooks] main_session_wall` of the governing project; `True` with no project or an invalid configuration. |
 | `blocked` | A `Block` already stands among the call's outcomes; the runner keeps it current before each rule. |

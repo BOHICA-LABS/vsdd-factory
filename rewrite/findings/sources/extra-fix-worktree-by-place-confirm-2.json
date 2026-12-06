@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-worktree-by-place-C2-1",
+    "origin": "fix-worktree-by-place, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_project_git_dir",
+    "problem": "CAUSED BY THE FIX OF fix-worktree-by-place-C1-1. No test reaches the branch `if not data: return None` of _project_git_dir, under which an empty G/commondir names no common directory. Break, made in a clone of the last mark c141f4f9: `return None` -> `return gitdir`. tests/hooks/test_fix_worktree_by_place.py and tests/unit/test_project.py still gave 392 passed, 0 failed. The branch does decide something. Measured in process on c141f4f9 with a world made by git: the root R is itself a linked worktree (M/.worktrees/S-1.01, holding its own .factory/factory.toml); G = M/.git/worktrees/S-1.01, with commondir emptied; R/sub/.git names G/worktrees/w, whose HEAD is story/S-1.09 and whose gitdir names R/sub/.git back. With the branch, detect(R/sub) names no worktree. With the branch broken, it names ('story', 'S-1.09'). Not on the path of ordinary use: the world needs files written inside the main checkout's git directory, and git itself stops over an empty commondir (`fatal: failed to read .../commondir`, measured with git 2.43).",
+    "proposed_resolution": "Add a test to next/tests/hooks/test_fix_worktree_by_place.py. Build the world with git: `git worktree add` of a story worktree that holds its own .factory/factory.toml, which makes it the root. Then empty its git folder's commondir, and add a folder G/worktrees/w whose gitdir names <root>/sub/.git back, with <root>/sub/.git naming it. Assert that detect(<root>/sub) names no story and that Ctx.story_at(<root>/sub) answers None. Break: the empty branch's `return None` -> `return gitdir` turns the test red. Keep the branch as it is: it is the reading faithful to git, since git stops over an empty commondir.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

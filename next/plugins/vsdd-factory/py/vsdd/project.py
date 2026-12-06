@@ -26,7 +26,16 @@ Resolution rules the designs fix:
 - a spike is recognised two ways (hooks.md ``in_spike``): the worktree name
   starts with ``spike-`` or the branch is on ``spike/*`` — which is what makes
   a quick spike in a platform worktree (``.claude/worktrees/<id>``) a spike,
-  since :func:`detect` reads the branch of the worktree that contains the path.
+  since :func:`detect` reads the branch of the worktree that contains the path,
+- a branch classes a place only at a real linked worktree of the project:
+  at or below its resolved root, its pointer naming a folder of the project's
+  own git directory that names it back (ORCH-704) — a forged pointer, under
+  the temporary directory or in a folder of the project, is no worktree.
+  Where the path and the root as spelled name no worktree because their
+  spellings part — the pointer's own spelling against the caller's, a linked
+  temporary folder between them — :func:`detect` asks the place once more
+  with both sides resolved (ORCH-766): a place is a worktree's by where it
+  is, not by how it is spelled.
 """
 
 from __future__ import annotations
@@ -414,21 +423,148 @@ def _branch_home(path: Path) -> Path | None:
         current = parent
 
 
+def _project_git_dir(root: Path) -> Path | None:
+    """THE PROJECT'S OWN git directory, resolved: git's own common directory
+    of the checkout at the resolved ``root`` — its ``.git`` folder; or, where
+    the root's ``.git`` is a file naming ``G``, the common directory of
+    ``G``, as git itself takes it: the target of ``G/commondir``, joined to
+    ``G`` when relative, where that file stands, and ``G`` itself where it
+    does not. A linked worktree's git folder carries ``commondir`` = ``../..``,
+    so a root that is itself a linked worktree (a ``.factory/factory.toml``
+    committed into the code branch makes each worktree its project's root)
+    answers ``<main>/.git`` of ``<main>/.git/worktrees/<name>``; a submodule's
+    ``.git/modules/<name>`` and a directory made by ``git init
+    --separate-git-dir`` carry none and are their project's own
+    (fix-worktree-by-place-C1-1). ``commondir`` is read as git reads it: the
+    bytes, the trailing newlines and carriage returns trimmed; an empty file,
+    over which git stops, names none. ``None`` when the root holds no
+    ``.git``. The pointer is read by :func:`~hooks.gitfs.pointer_dir`, the
+    one pointer half :func:`read_branch` reads through. Raises what the reads
+    raise: the one caller, :func:`_real_linked_worktree`, catches."""
+    # The import is delayed because hooks.gitfs imports this module.
+    from .hooks.gitfs import pointer_dir
+
+    entry = root / ".git"
+    if os.path.isdir(entry):
+        return Path(os.path.realpath(entry))
+    if not os.path.isfile(entry):
+        return None
+    pointed = pointer_dir(root)
+    if pointed is None:
+        return None
+    gitdir = Path(os.path.realpath(pointed))
+    common = gitdir / "commondir"
+    if not os.path.lexists(common):
+        return gitdir
+    data = common.read_bytes()
+    if not data:
+        return None
+    named = Path(os.fsdecode(data.rstrip(b"\r\n")))
+    return Path(os.path.realpath(named if named.is_absolute() else gitdir / named))
+
+
+def _real_linked_worktree(home: Path, root: Path) -> bool:
+    """Whether ``home``, a folder holding a ``.git`` file, is A REAL LINKED
+    WORKTREE OF THE PROJECT at ``root`` (the finding ORCH-704): the resolved
+    folder lies AT or below the resolved root (at: a root that is itself a
+    linked worktree) and not under its state directory; its ``.git`` is a
+    file ``gitdir: G``; ``G`` is a folder of the ``worktrees`` of THE
+    PROJECT'S OWN git directory (:func:`_project_git_dir`); and the text of
+    ``G/gitdir`` names that ``.git`` back. A folder that only holds a pointer
+    is no worktree of the project — wherever it stands, and whatever git
+    folder it names: a back pointer alone is not enough, for a git folder of
+    a forger's own making carries one, and neither is a git folder that
+    merely stands below the root, for a builder may write one in its own
+    worktree.
+
+    Read at the level the module's other readers read: the pointer by
+    :func:`~hooks.gitfs.pointer_dir` — the bytes, in the form git writes —
+    so the git folder judged here is the very one :func:`read_branch` reads
+    ``HEAD`` from; the back pointer as bytes, its trailing white space
+    trimmed as git's own reader of that file trims it, joined to ``G`` when
+    relative (git >= 2.48's ``worktree.useRelativePaths``); places compared
+    resolved, the ``.git`` entry itself as named, so a ``.git`` that is a
+    link to a real worktree's pointer names no worktree. Never raises: a
+    file that cannot be read, or a path that names none (a NUL among its
+    bytes), is no worktree."""
+    # The import is delayed because hooks.gitfs imports this module.
+    from .hooks.gitfs import pointer_dir
+
+    try:
+        base = Path(os.path.realpath(root))
+        place = Path(os.path.realpath(home))
+        if place != base and base not in place.parents:
+            return False
+        state = base / FACTORY_DIR
+        if place == state or state in place.parents:
+            return False
+        entry = place / ".git"
+        if not os.path.isfile(entry):
+            return False
+        pointed = pointer_dir(place)
+        if pointed is None:
+            return False
+        gitdir = Path(os.path.realpath(pointed))
+        own = _project_git_dir(base)
+        if own is None or gitdir.parent != own / "worktrees" or not os.path.isdir(gitdir):
+            return False
+        back = Path(os.fsdecode((gitdir / "gitdir").read_bytes().rstrip(b" \t\n\v\f\r")))
+        if not back.is_absolute():
+            back = gitdir / back
+        return Path(os.path.realpath(back)) == entry
+    except (OSError, ValueError):
+        return False
+
+
 def detect(path: Path | str) -> Project | None:
     """Resolve the governing project for ``path`` in one call.
 
     Walks up from the path to the nearest initialised state directory
-    (hooks.md ``Ctx.project``); classifies the containing worktree, and reads
-    the branch of the worktree that contains the path, so a spike is
-    recognised from its branch (``spike/*``) even outside ``.worktrees/`` —
-    in a platform worktree (``.claude/worktrees/<id>``) too.
+    (hooks.md ``Ctx.project``); classifies the containing worktree by its
+    place, and reads the branch of the linked worktree that contains the
+    path, so a spike is recognised from its branch (``spike/*``) even outside
+    ``.worktrees/`` — in a platform worktree (``.claude/worktrees/<id>``)
+    too. The branch, and the story id a branch gives a place, rest only on a
+    REAL linked worktree of the project (:func:`_real_linked_worktree`): a
+    folder that only holds a pointer is no worktree, its branch is not read,
+    and neither is the branch of a real worktree above it in its place
+    (ORCH-704).
+
+    The place is a matter of where the worktree IS, not how either side is
+    spelled: where the path and the root as spelled name no worktree — the
+    root answering in the spelling the worktree's own pointer holds when the
+    project is made under a linked temporary folder (macOS's ``/var``
+    against ``/private/var``) while the caller's path spells the place
+    resolved — the question is asked once more with both sides resolved
+    (ORCH-766). A resolving that fails (an ``OSError``, a ``ValueError``: a
+    NUL among the bytes) names none and never raises. The worktree's path is
+    then the resolved one. Who reads :attr:`Project.worktree.path`:
+    ``rules/auto_allow.py`` ``_worktree_holding`` resolves it;
+    ``hooks/model.py`` reads its kind and id (``Ctx.story_at``,
+    ``Ctx.spike_at``) and ``_HookProject.build`` hands the worktree on to
+    ``ctx.project.worktree``, whose path no rule reads today;
+    ``hooks/paths.py`` and ``rules/read_walls.py`` never read this answer —
+    each asks :func:`containing_worktree` itself and resolves that answer.
     """
     root = find_project_root(path)
     if root is None:
         return None
     worktree = containing_worktree(path, root=root)
+    if worktree is None:
+        # ORCH-766: the same question with both sides resolved — a root named
+        # in the spelling the worktree's own pointer holds (through a linked
+        # temporary folder) against a path spelled resolved, or the other way
+        # round. A resolving that fails (an OSError, a ValueError: a NUL
+        # among the bytes) names none and never raises.
+        try:
+            worktree = containing_worktree(
+                os.path.realpath(path), root=os.path.realpath(root))
+        except (OSError, ValueError):
+            worktree = None
     branch = None
     branch_home = _branch_home(Path(os.path.abspath(path)))
+    if branch_home is not None and not _real_linked_worktree(branch_home, root):
+        branch_home = None
     if branch_home is not None:
         branch = read_branch(branch_home)
     story_pattern, spike_pattern = _branch_patterns(root)

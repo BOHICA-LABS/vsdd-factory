@@ -771,6 +771,20 @@ def _edit(ctx, level: int) -> bool:
     target = ctx.target
     if literal is None or target is None:
         return False
+    # a `.git` is never an edit permit's target (ORCH-704): the literal, its
+    # resolved form or the call's own spelling resolved (`..` taken against
+    # a link) holding a part named `.git`, compared without regard to case,
+    # answers no decision before any fact is read
+    field = {"NotebookEdit": "notebook_path"}.get(ctx.tool, "file_path")
+    typed = ctx.tool_input.get(field)
+    spellings = [str(literal), str(target)]
+    try:
+        if isinstance(typed, str) and typed:
+            spellings += [typed, os.path.realpath(os.path.join(ctx.cwd or "", typed))]
+    except ValueError:
+        return False
+    if any(part.casefold() == ".git" for spelling in spellings for part in Path(spelling).parts):
+        return False
     if _scratch_file(ctx):
         return True
     if _architect_delta_create(ctx):
@@ -807,6 +821,29 @@ def _scratch_file(ctx) -> bool:
     if "git-commit" not in families and "*" not in families:
         return False
     if not _tmp_forms(ctx):
+        return False
+    # a `.git` is never a builder's scratch file (ORCH-704): the literal, its
+    # resolved form or any form `_tmp_forms` reads holding a part named
+    # `.git`, compared without regard to case, permits nothing; the context
+    # is read only as `_tmp_forms` reads it
+    from ..hooks import paths
+
+    field = {"NotebookEdit": "notebook_path"}.get(ctx.tool, "file_path")
+    value = ctx.tool_input.get(field)
+    raw = value if isinstance(value, str) and value else None
+    try:
+        forms = paths.forms_of(
+            ctx.target_literal,
+            ctx.project,
+            where=ctx.cwd,
+            plugin_root=ctx.env.get("CLAUDE_PLUGIN_ROOT", "") or "",
+            raw=raw,
+        )
+        spellings = [str(ctx.target_literal), os.path.realpath(str(ctx.target_literal))]
+    except (OSError, ValueError):
+        return False
+    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])
+    if any(part.casefold() == ".git" for spelling in spellings for part in Path(spelling).parts):
         return False
     return _in_no_project(ctx)
 
@@ -1050,7 +1087,12 @@ def _contained_fact(ctx, path: Path, resolve: bool = True) -> bool:
 
 def _worktree_holding(ctx, project, where=None) -> Path | None:
     """The story or spike worktree of ``project`` that holds ``where`` — the
-    call's ``where``, or a segment's own (D4) — or ``None``."""
+    call's ``where``, or a segment's own (D4) — or ``None``. It is the
+    worktree git itself would discover from the place (ORCH-704): the
+    nearest ancestor of the resolved ``where`` that holds a ``.git`` entry,
+    a file or a folder, is that worktree's root, so a ``.git`` between the
+    place and the worktree's root — a nested repository, a forged pointer —
+    answers ``None``."""
     from .. import project as _project
 
     where = where or ctx.where
@@ -1063,7 +1105,16 @@ def _worktree_holding(ctx, project, where=None) -> Path | None:
         return None
     if os.path.realpath(detected.root) != os.path.realpath(project.root):
         return None
-    return Path(os.path.realpath(detected.worktree.path))
+    found = Path(os.path.realpath(detected.worktree.path))
+    try:
+        walked = Path(os.path.realpath(where))
+    except (OSError, ValueError):
+        return None
+    while not os.path.lexists(walked / ".git"):
+        if walked.parent == walked:
+            return None
+        walked = walked.parent
+    return found if walked == found else None
 
 
 def _inside(root: Path, path: Path) -> bool:

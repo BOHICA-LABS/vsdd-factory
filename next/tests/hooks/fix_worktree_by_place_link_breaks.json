@@ -1,0 +1,76 @@
+[
+ {
+  "id": "fwbp-r2-resolved-question",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        try:\n            worktree = containing_worktree(\n                os.path.realpath(path), root=os.path.realpath(root))\n        except (OSError, ValueError):\n            worktree = None\n",
+  "new": "        worktree = None\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b1_the_shipped_cases_block_with_the_tempfolder_a_link",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b1_selftest_passes_and_the_doctor_reads_ok_under_a_link",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b2_the_hand_made_worktree_is_named_by_its_place_under_a_link",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b3_a_real_detached_worktree_is_named_by_its_place_under_a_link"
+  ],
+  "why": "the resolved question taken out of detect: with the temp folder reached through a link the shipped tests-first case answers write-scopes/story_only (wrong_block), the selftest and the doctor read red, and no story is named by its place however the call is spelled (ORCH-766)"
+ },
+ {
+  "id": "fwbp-r2-one-side-the-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "                os.path.realpath(path), root=os.path.realpath(root))\n",
+  "new": "                os.path.realpath(path), root=root)\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b1_the_shipped_cases_block_with_the_tempfolder_a_link",
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b2_the_hand_made_worktree_is_named_by_its_place_under_a_link"
+  ],
+  "why": "one side alone resolved, the path's: a root left in the spelling the worktree's own pointer holds still names no place for a path spelled resolved, so the shipped tests-first case and the hand-made worktree read red by the link again"
+ },
+ {
+  "id": "fwbp-r2-one-side-the-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "                os.path.realpath(path), root=os.path.realpath(root))\n",
+  "new": "                path, root=os.path.realpath(root))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_b3_a_real_detached_worktree_is_named_by_its_place_under_a_link"
+  ],
+  "why": "one side alone resolved, the root's: a real worktree whose pointers git wrote resolved names no place from a path spelled through the link, and its detached HEAD names no story either"
+ },
+ {
+  "id": "fwbp-r2-never-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        except (OSError, ValueError):\n            worktree = None\n",
+  "new": "        except (OSError, ValueError):\n            raise\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_a_failing_resolution_names_none_and_never_raises"
+  ],
+  "why": "a resolution that fails must name none and never raise: with the fault let out, detect raises where it answered before (a NUL among the bytes is the honest one)"
+ },
+ {
+  "id": "fwbp-r2-as-spelled-answer-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if worktree is None:\n        # ORCH-766",
+  "new": "    if True:\n        # ORCH-766",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_g4_with_a_plain_folder_the_as_spelled_answer_stands"
+  ],
+  "why": "the resolved question asked always, the as-spelled answer replaced even where it named the place: with a plain temp folder a link inside the story worktree to the detached neighbour makes detect name S-1.02 and the implementer's git add and commit at the link answer allow, where the mark answers S-1.01 and no permit (the round's bound 'with a plain folder nothing moves' rests on this condition)"
+ },
+ {
+  "id": "fwbp-r2-anchor-at-the-resolved-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "                os.path.realpath(path), root=os.path.realpath(root))\n",
+  "new": "                os.path.realpath(path))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_g5_a_place_outside_the_resolved_root_names_no_worktree"
+  ],
+  "why": "the second question of the place without its anchor at the resolved root's own .worktrees: a link from the project's docs to another project's story worktree outside the root makes the stranger a story of the project, plain and under a link, where the mark names none (ruling (d))"
+ },
+ {
+  "id": "fwbp-r2-oserror-names-none-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        except (OSError, ValueError):\n            worktree = None\n",
+  "new": "        except ValueError:\n            worktree = None\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place_link.py::test_a_failing_resolution_names_none_and_never_raises"
+  ],
+  "why": "the OSError half of the never-raises contract unpinned: with ValueError alone caught, a resolution that fails with an OSError (a link that vanished on the way) raises out of detect where it must name none (the OSError case of the raiser test)"
+ }
+]

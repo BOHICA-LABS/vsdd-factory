@@ -30,6 +30,12 @@ template and asset files, and a single `vsdd` call the caller's row grants), and
 scope. What each scope approves (`off`, `core`, `extended`) is the scope table in
 [[rule:auto-allow]].
 
+A worktree of the project is a linked worktree at or below its resolved root whose pointer names a
+folder of the project's own git directory (git's common directory of the checkout at that root, a
+submodule's and a separate one included) that names it back, and a permit takes the worktree git
+itself would discover from the call's place, so a `.git` between them gives none (ORCH-704). A path
+with a part named `.git`, in any case, is never a builder's scratch file nor an edit permit's target.
+
 A marked `vsdd` call the main session runs in a prompting mode asks the person, and the reason the
 question carries says what is asked: that this `vsdd` command — named by the words the dispatcher
 registers it under, `vsdd -C` and its like skipped — waits for the approval when the main session

@@ -1,0 +1,252 @@
+[
+ {
+  "id": "fwbp-c1-own-git-dir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        if own is None or gitdir.parent != own / \"worktrees\" or not os.path.isdir(gitdir):\n",
+  "new": "        if gitdir.parent.name != \"worktrees\" or not os.path.isdir(gitdir):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b6_the_story_of_the_forged_place_is_the_worktrees_own"
+  ],
+  "why": "a git folder of the forger's own making, which carries a back pointer of its own, is taken for a worktree of the project when its place is not asked to be one of the project's own git directory: detect names the other story at the forged folder"
+ },
+ {
+  "id": "fwbp-c1-back-pointer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        return Path(os.path.realpath(back)) == entry\n",
+  "new": "        return True\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b3_the_story_of_a_path_there_is_the_places",
+   "tests/hooks/test_fix_worktree_by_place.py::test_b4_a_write_there_is_refused_as_the_main_checkouts"
+  ],
+  "why": "without git's back pointer a forged pointer naming a real story's git folder is that story's worktree: the sub-folder of the caller's worktree takes the other story's id and a write in the main checkout is judged a story's"
+ },
+ {
+  "id": "fwbp-c1-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        if place != base and base not in place.parents:\n            return False\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b5_a_real_worktree_outside_the_root_or_under_the_state_directory_is_none"
+  ],
+  "why": "a linked worktree outside the project's resolved root is no place of a worktree of the project: without the place a spike branch there makes it a spike"
+ },
+ {
+  "id": "fwbp-c1-state-dir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        if place == state or state in place.parents:\n            return False\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b5_a_real_worktree_outside_the_root_or_under_the_state_directory_is_none"
+  ],
+  "why": "a linked worktree under the state directory is no worktree of the project: without the limb a story branch there gives it a story"
+ },
+ {
+  "id": "fwbp-c1-detect-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if branch_home is not None and not _real_linked_worktree(branch_home, root):\n        branch_home = None\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b2_a_pointer_under_the_temporary_directory_gives_no_permit",
+   "tests/hooks/test_fix_worktree_by_place.py::test_b3_the_story_of_a_path_there_is_the_places",
+   "tests/hooks/test_fix_worktree_by_place.py::test_b6_the_story_of_the_forged_place_is_the_worktrees_own"
+  ],
+  "why": "detect classes a place by the branch of any pointer again: the forged folder under the temporary directory is a story worktree of the project and gets the read form, git and the configured command"
+ },
+ {
+  "id": "fwbp-c1-root-linked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    return Path(os.path.realpath(named if named.is_absolute() else gitdir / named))\n",
+  "new": "    return gitdir\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_g5_a_worktree_holding_its_own_factory_toml_is_its_branchs",
+   "tests/hooks/test_rules_bash_destructive.py::test_spike_exemption"
+  ],
+  "why": "where the root is itself a linked worktree the project's own git directory is git's common directory of the git folder its pointer names, through that folder's commondir (../..): a reader that does not follow commondir loses every such worktree's branch"
+ },
+ {
+  "id": "fwbp-c1-root-dir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if os.path.isdir(entry):\n        return Path(os.path.realpath(entry))\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_g2_a_platform_worktree_is_still_classed_by_its_branch",
+   "tests/unit/test_project.py::TestDetectThroughTheBranch::test_spike_branch_in_a_platform_worktree"
+  ],
+  "why": "the project's own git directory of a main checkout is its .git folder: without it no platform worktree is a spike or a story by its branch"
+ },
+ {
+  "id": "fwbp-c2-walk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    return found if walked == found else None\n",
+  "new": "    return found\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b6_the_second_forge_gives_no_git_and_no_read",
+   "tests/hooks/test_fix_worktree_by_place.py::test_b3_a_pointer_in_the_own_worktree_naming_another_story_gives_no_git",
+   "tests/hooks/test_fix_worktree_by_place.py::test_the_ruled_narrowing_a_nested_repository_answers_no_decision"
+  ],
+  "why": "the permit takes the worktree git itself would discover: without the walk a forged folder inside a real worktree is that worktree's place and git follows the pointer"
+ },
+ {
+  "id": "fwbp-c2-file-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    while not os.path.lexists(walked / \".git\"):\n",
+  "new": "    while not os.path.isfile(walked / \".git\"):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_the_ruled_narrowing_a_nested_repository_answers_no_decision"
+  ],
+  "why": "a .git FOLDER between the place and the worktree's root is git's place too: a walk that sees files alone permits git and the read form inside a nested repository"
+ },
+ {
+  "id": "fwbp-c3-scratch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    return _in_no_project(ctx)\n",
+  "new": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n    return _in_no_project(ctx)\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c3_a_dot_git_part_is_never_a_scratch_file"
+  ],
+  "why": "a path with a part named .git is a builder's scratch file again"
+ },
+ {
+  "id": "fwbp-c3-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n",
+  "new": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n    if any(part == \".git\" for spelling in spellings for part in Path(spelling).parts):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c3_a_dot_git_part_is_never_a_scratch_file"
+  ],
+  "why": "the scratch fact compares the part with regard to case: .GIT, the same entry where the file system folds case, is a scratch file"
+ },
+ {
+  "id": "fwbp-c3-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n",
+  "new": "    spellings = spellings[:1]\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c3_a_dot_git_part_is_never_a_scratch_file"
+  ],
+  "why": "the scratch fact reads the literal alone: a link under the temporary directory into a folder named .git is a scratch file"
+ },
+ {
+  "id": "fwbp-c4-edit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
+  "new": "    if _scratch_file(ctx):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit"
+  ],
+  "why": "the edit permit answers allow for a test-writer's Write of a .git entry in a classed folder of its own worktree again (the probe's rows A01, B01)"
+ },
+ {
+  "id": "fwbp-c4-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
+  "new": "    if any(part == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit"
+  ],
+  "why": "the edit permit's part is compared with regard to case: a Write of tests/fc/.GIT is permitted"
+ },
+ {
+  "id": "fwbp-guard-edit-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
+  "new": "    if any(part.casefold().startswith(\".git\") for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_g4_the_test_writers_own_tests_stay_permitted"
+  ],
+  "why": "the guard: a .gitignore is no .git, and an edit permit that refuses every part beginning .git narrows the test-writer's own tests"
+ },
+ {
+  "id": "fwbp-guard-scratch-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n",
+  "new": "    spellings += [str(form.path) for form in forms] + ([raw] if raw else [])\n    if any(part.casefold().startswith(\".git\") for spelling in spellings for part in Path(spelling).parts):\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_g4_a_builders_ordinary_scratch_file_is_still_permitted",
+   "tests/hooks/test_fix_worktree_by_place.py::test_c3_a_dot_git_part_is_never_a_scratch_file"
+  ],
+  "why": "the guard: a builder's .gitignore under the temporary directory stays a scratch file"
+ },
+ {
+  "id": "fwbp-guard-worktree-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    return found if walked == found else None\n",
+  "new": "    return None\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_g1_g2_real_worktrees_and_the_main_checkout_answer_as_before",
+   "tests/hooks/test_fix_worktree_by_place.py::test_g3_a_hub_members_story_worktree_answers_as_before"
+  ],
+  "why": "the guard: a real story worktree, a spike's, a platform worktree and a hub member's still get the read form and git"
+ },
+ {
+  "id": "fwbp-c1-1-no-commondir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if not os.path.lexists(common):\n        return gitdir\n",
+  "new": "    if not os.path.lexists(common):\n        return None\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_1_the_projects_own_git_directory_is_gits_common_directory",
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_1_from_inside_the_platform_worktree_the_calls_answer_as_on_the_base"
+  ],
+  "why": "a project whose own .git is a file naming a git directory with no commondir (a submodule's, one made by git init --separate-git-dir) is that directory's: answering none there makes no platform worktree of it a spike or a story, and git, a read and the configured command from inside one get no permit (fix-worktree-by-place-C1-1)"
+ },
+ {
+  "id": "fwbp-c1-1-commondir-against-g",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    return Path(os.path.realpath(named if named.is_absolute() else gitdir / named))\n",
+  "new": "    return Path(os.path.realpath(named if named.is_absolute() else root / named))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_g5_a_worktree_holding_its_own_factory_toml_is_its_branchs"
+  ],
+  "why": "a relative commondir is joined to the git folder that holds it, as git joins it: joined to the root it names no git directory, and a worktree that is its project's root loses its branch"
+ },
+ {
+  "id": "fwbp-c1-2-edit-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    spellings = [str(literal), str(target)]\n    try:\n        if isinstance(typed, str) and typed:\n            spellings += [typed, os.path.realpath(os.path.join(ctx.cwd or \"\", typed))]\n",
+  "new": "    spellings = [str(literal)]\n    try:\n        if isinstance(typed, str) and typed:\n            spellings += [typed]\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_2_the_edit_permit_refuses_a_dot_git_only_a_resolved_form_holds"
+  ],
+  "why": "the edit permit reads the literal and the raw spelling alone: a Write through a link to a pointer yet to be made, or to the worktree's own pointer, is permitted (fix-worktree-by-place-C1-2, part 1)"
+ },
+ {
+  "id": "fwbp-c1-2-edit-target",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    spellings = [str(literal), str(target)]\n",
+  "new": "    spellings = [str(literal)]\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_2_the_edit_permit_refuses_a_dot_git_only_a_resolved_form_holds"
+  ],
+  "why": "without the resolved target a `..` the target's form takes lexically before a link to a pointer yet to be made is read on the call's physical spelling alone, which names no .git, and is permitted"
+ },
+ {
+  "id": "fwbp-c1-2-edit-physical",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "            spellings += [typed, os.path.realpath(os.path.join(ctx.cwd or \"\", typed))]\n",
+  "new": "            spellings += [typed]\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_2_the_edit_permit_refuses_a_dot_git_only_a_resolved_form_holds"
+  ],
+  "why": "without the call's spelling resolved, a `..` taken against a link into a nested repository's git folder writes into that folder under the edit permit"
+ },
+ {
+  "id": "fwbp-c1-2-entry-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        return Path(os.path.realpath(back)) == entry\n",
+  "new": "        return Path(os.path.realpath(back)) == Path(os.path.realpath(entry))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_2_a_dot_git_link_to_another_storys_pointer_names_no_worktree"
+  ],
+  "why": "the .git entry compared resolved: a .git that is a link to another story's real pointer passes git's back pointer, and the sub-folder takes the other story's id (fix-worktree-by-place-C1-2, part 2)"
+ },
+ {
+  "id": "fwbp-c1-2-never-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    except (OSError, ValueError):\n        return False\n",
+  "new": "    except ZeroDivisionError:\n        return False\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_2_a_worktree_whose_back_pointer_cannot_be_read_is_named_by_its_place"
+  ],
+  "why": "the reader raises over a back pointer that cannot be read (moved away, or a folder): detect raises and the hook answers a Write with a traceback (fix-worktree-by-place-C1-2, part 3)"
+ }
+]

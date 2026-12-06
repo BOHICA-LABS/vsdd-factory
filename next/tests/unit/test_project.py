@@ -19,19 +19,25 @@ from vsdd.project import (
 
 
 def _point_branch(worktree: Path, branch: str) -> None:
-    """Fake a linked worktree: a .git pointer to a gitdir holding one HEAD."""
-    gitdir = worktree / ".explicit-gitdir"
+    """Fake a linked worktree as git makes one (ORCH-704): a .git pointer to
+    a folder of the ``worktrees`` of the project's own git directory, which
+    holds one HEAD and names the pointer back."""
+    root = next(p for p in worktree.parents if (p / ".factory").is_dir())
+    gitdir = root / ".git" / "worktrees" / worktree.name
     gitdir.mkdir(parents=True, exist_ok=True)
     (gitdir / "HEAD").write_text(f"ref: refs/heads/{branch}\n", encoding="utf-8")
+    (gitdir / "gitdir").write_text(f"{worktree / '.git'}\n", encoding="utf-8")
     (worktree / ".git").write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
 
 
 def _fake_platform_worktree(repo: Path, worktree: Path, branch: str) -> None:
-    """Fake a platform worktree: a .git pointer into the repo's gitdir tree."""
+    """Fake a platform worktree: a .git pointer into the repo's gitdir tree,
+    whose folder names the pointer back, as git makes it (ORCH-704)."""
     gitdir = repo / ".git" / "worktrees" / worktree.name
     gitdir.mkdir(parents=True, exist_ok=True)
     (gitdir / "HEAD").write_text(f"ref: refs/heads/{branch}\n", encoding="utf-8")
     worktree.mkdir(parents=True, exist_ok=True)
+    (gitdir / "gitdir").write_text(f"{worktree / '.git'}\n", encoding="utf-8")
     (worktree / ".git").write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
 
 
