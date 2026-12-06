@@ -5641,3 +5641,9 @@ co-final-product-74  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
 co-final-product-74  hunk next/tests/unit/test_fix_blocked_step_opens.py
 co-final-product-74  hunk next/tests/unit/fix_blocked_step_opens_breaks.json
 co-final-product-74  hunk rewrite/spec/topics/human-stops.md
+
+# co-final-product-52, THREE LINES MORE (2026-12-06 10:05, written by the fork that took the round's report; owed only if the orchestrating session takes the pages: the round's second pass changed one passage of each to say the narrowed route, its answer to the first confirmer's co-final-product-52-C1-3; the ruling of 05:38 named a page among the stops of way (a), and the scope tool names the three as OUTSIDE on the sealed commit).
+# Holders (U/.orch/sweeps/holders_of.py at 10:05): each file is changed in the worktree of co-final-product-52 alone; no path line of a unit that stands or is to be cut names one of them.
+co-final-product-52  hunk rewrite/spec/artifacts/spike-ledger-entry.md
+co-final-product-52  hunk rewrite/spec/commands/spike-open.md
+co-final-product-52  hunk rewrite/spec/topics/spikes.md
