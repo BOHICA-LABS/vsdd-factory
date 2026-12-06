@@ -5654,3 +5654,8 @@ co-final-product-63  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.p
 co-final-product-63  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
 co-final-product-63  hunk rewrite/spec/commands/checkpoint.md
 co-final-product-63  hunk rewrite/spec/workflows/ingest.md
+
+# fix-push-rewind, ONE LINE OWED NOW AND ONE MORE IF THE FURTHER PASS IS RULED WITH THE SOLO WITNESS (written at 10:53 on 2026-12-06 by the fork that took the round's report). The first: the round changed two strings of the landed cross test (the refusal's sentence that WB-team-core-2 replaced; fix-push-rewind-C1-3; the unit tool's scope names the file OUTSIDE). The second: the one sentence of the design that says where a clone with no record keeps the head it last judged (the further pass's (W8), if (W1) is ruled as proposed).
+# Holders (U/.orch/sweeps/holders_of.py at 10:52): the cross test is changed in this unit's worktree alone; rewrite/spec/topics/state-commits.md by nobody; no path line of a unit that stands or is to be cut names either.
+fix-push-rewind  hunk next/tests/cross/test_init_detect__records_locks.py
+fix-push-rewind  hunk rewrite/spec/topics/state-commits.md
