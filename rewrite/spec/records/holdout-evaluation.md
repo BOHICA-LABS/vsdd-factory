@@ -22,3 +22,8 @@ The writer is the checkpoint row `evaluation` of `vsdd.state.surveys.row_units`:
 `evaluations.evaluation_write` for each story of the run and, in a wave run, the wave's subject,
 once per content (the row keeps no path — `evaluation_write` stores the record file itself, the
 newest when the content stands — and a refusal is the answer's error, the close standing).
+The file is named by the unit's key, as [[table:identifiers]] and [[table:work-claim-scopes]] name it
+(`holdout/evaluations/<cycle>/story.S-1.01-1.json` for a story, `wave.W-01-1.json` for a wave, so a story's
+evaluation is under its story's claim and a wave's under the cycle's), and a file an earlier version wrote under
+the bare subject (`S-1.01-1.json`) is left where it stands, neither read as the newest nor counted, until the
+cycle's close removes the folder.

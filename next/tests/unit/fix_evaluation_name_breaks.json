@@ -1,0 +1,45 @@
+[
+  {
+    "id": "fevn-stem-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+    "old": "    stem = (f\"{safe_segment(workflow)}.{safe_segment(subject)}\" if subject\n            else safe_segment(workflow))",
+    "new": "    stem = safe_segment(subject) if subject else safe_segment(workflow)",
+    "tests": [
+      "tests/unit/test_fix_evaluation_name.py::test_a_storys_evaluation_is_written_and_published_while_b_holds_the_cycle",
+      "tests/unit/test_fix_evaluation_name.py::test_after_a_takeover_the_old_holders_write_is_refused",
+      "tests/unit/test_fix_evaluation_name.py::test_after_a_takeover_the_old_holders_file_is_set_aside"
+    ],
+    "why": "ORCH-782: the stem put back names a story's evaluation by the bare id, under the cycle's claim: A's write while B holds the cycle is refused, and after a take-over A's write passes and is published."
+  },
+  {
+    "id": "fevn-wave-prefix-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+    "old": "    stem = (f\"{safe_segment(workflow)}.{safe_segment(subject)}\" if subject\n            else safe_segment(workflow))",
+    "new": "    stem = (f\"{safe_segment(workflow)}.{safe_segment(subject)}\" if subject and workflow != \"wave\"\n            else safe_segment(subject or workflow))",
+    "tests": [
+      "tests/unit/test_fix_evaluation_name.py::test_a_waves_evaluation_stays_under_the_cycles_claim"
+    ],
+    "why": "ORCH-782: a wave's evaluation is named by its unit's key, wave.<id>-<n>.json, not by the bare wave id."
+  },
+  {
+    "id": "fevn-newest-old-stem",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+    "old": "    newest = _newest_of(directory, stem)",
+    "new": "    newest = _newest_of(directory, safe_segment(subject) if subject else safe_segment(workflow))",
+    "tests": [
+      "tests/unit/test_fix_evaluation_name.py::test_write_once_and_the_numbering_hold_under_the_new_name",
+      "tests/unit/test_fix_evaluation_name.py::test_a_file_of_the_old_name_is_left_where_it_stands"
+    ],
+    "why": "ORCH-782: _newest_of left on the old stem loses the write-once rule under the new name (the same content is written again) and reads a file of the old name as the newest."
+  },
+  {
+    "id": "fevn-next-number-old-stem",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+    "old": "        number = _next_number(directory, stem)\n        path = directory / f\"{stem}-{number}.json\"\n        write_record(",
+    "new": "        number = _next_number(directory, safe_segment(subject) if subject else safe_segment(workflow))\n        path = directory / f\"{stem}-{number}.json\"\n        write_record(",
+    "tests": [
+      "tests/unit/test_fix_evaluation_name.py::test_a_file_of_the_old_name_is_left_where_it_stands"
+    ],
+    "why": "ORCH-782: the number under the lock counts files of the new name alone; counted on the old stem, a file of the bare name standing moves the first new file off number 1."
+  }
+]

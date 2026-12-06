@@ -172,7 +172,7 @@ allocation = "vsdd review prepare <lens> returns the next free report path"
 [[identifier]]
 artifact = "Holdout evaluation"
 pattern = "holdout/evaluations/<cycle>/<unit>-<n>.json"
-example = ""
+example = "holdout/evaluations/1.0/story.S-1.01-1.json"
 allocation = "The checkpoint numbers evaluations. A pipeline review has no file and no identifier: it is a step record"
 
 [[identifier]]

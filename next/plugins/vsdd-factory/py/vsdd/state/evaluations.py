@@ -3,7 +3,9 @@ topics/walled-findings.md; plan widen wave-2 verdicts-rest.md 3.4).
 
 ``.factory/holdout/evaluations/<cycle>/<unit>-<n>.json``, inside the holdout
 wall, holds the run's holdout scores and the full form of every walled
-finding; only code writes it (``vsdd checkpoint`` calls
+finding; ``<unit>`` is the unit's key (``story.S-1.01``, ``wave.W-01``), so a
+story's file lies under its story's claim and a wave's under the cycle's.
+Only code writes it (``vsdd checkpoint`` calls
 :func:`evaluation_write`). Write-once: a name that exists is never written
 again, and a file whose content is already the newest one of its stem is not
 rewritten. The cap is the ``[holdout-evaluation]`` row's ``max_bytes`` of the
@@ -83,7 +85,12 @@ def evaluation_write(
     if name is None:
         raise StoreRefused("bad_perimeter", f"no perimeter serves the workflow {workflow!r}")
     row = PERIMETERS[name]
-    stem = safe_segment(subject) if subject else safe_segment(workflow)
+    # The unit's key names the file (ORCH-782): ``story.<id>``, ``wave.<id>``,
+    # as the claims' scope table and the identifiers table name it; a unit
+    # with no subject keeps the workflow's name. A file an earlier version
+    # wrote under the bare subject is not of this stem: left, never counted.
+    stem = (f"{safe_segment(workflow)}.{safe_segment(subject)}" if subject
+            else safe_segment(workflow))
     safe_cycle = safe_segment(cycle)
 
     scores_values: list = []

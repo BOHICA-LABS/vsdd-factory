@@ -71,7 +71,7 @@ def test_paths(tmp_path):
     assert answer["written"] is True
     assert answer["walled"] == ["holdout/HS-001.md#3: two readings"]
     assert answer["scores"] == 0
-    path = root / ".factory" / "holdout" / "evaluations" / "c-1" / f"{SUBJECT}-1.json"
+    path = root / ".factory" / "holdout" / "evaluations" / "c-1" / f"story.{SUBJECT}-1.json"
     assert answer["path"] == str(path)
     content = json.loads(path.read_text(encoding="utf-8"))
     assert content["commit"] == "abc" and content["seed"] == ""
@@ -101,7 +101,7 @@ def test_paths(tmp_path):
         root, cycle="c-1", workflow="story", subject=SUBJECT, run=run, commit="abc", seed=""
     )
     assert third["written"] is True
-    assert third["path"].endswith(f"{SUBJECT}-2.json")
+    assert third["path"].endswith(f"story.{SUBJECT}-2.json")
 
 
 def test_nothing_to_write(tmp_path):
@@ -145,7 +145,7 @@ def test_scores_joined(tmp_path):
     )
     assert answer["scores"] == 2 and answer["walled"] == []
     content = json.loads(
-        (root / ".factory" / "holdout" / "evaluations" / "c-1" / "W-01-1.json").read_text(
+        (root / ".factory" / "holdout" / "evaluations" / "c-1" / "wave.W-01-1.json").read_text(
             encoding="utf-8"
         )
     )
@@ -205,7 +205,7 @@ def test_refusals(tmp_path):
     assert exc.value.code == "over_cap"
     # Nothing was written: the next free number there would have been 1.
     assert not (
-        root / ".factory" / "holdout" / "evaluations" / "c-1" / f"{SUBJECT}-1.json"
+        root / ".factory" / "holdout" / "evaluations" / "c-1" / f"story.{SUBJECT}-1.json"
     ).exists()
 
 
@@ -218,7 +218,7 @@ def test_no_overwrite(tmp_path):
         root, cycle="c-1", workflow="story", subject=SUBJECT, run=run, commit="abc"
     )
     assert first["written"] is True
-    path_one = root / ".factory" / "holdout" / "evaluations" / "c-1" / f"{SUBJECT}-1.json"
+    path_one = root / ".factory" / "holdout" / "evaluations" / "c-1" / f"story.{SUBJECT}-1.json"
     bytes_one = path_one.read_bytes()
 
     support.store_pass(
@@ -237,7 +237,7 @@ def test_no_overwrite(tmp_path):
         root, cycle="c-1", workflow="story", subject=SUBJECT, run=run, commit="abc"
     )
     assert second["written"] is True
-    assert second["path"].endswith(f"{SUBJECT}-2.json")
+    assert second["path"].endswith(f"story.{SUBJECT}-2.json")
     assert path_one.read_bytes() == bytes_one
 
 
@@ -363,7 +363,7 @@ def test_scores_owner(tmp_path):
     assert answer["written"] is True
     assert answer["scores"] == 1
     content = json.loads(
-        (root / ".factory" / "holdout" / "evaluations" / "c-1" / "W-01-1.json").read_text(
+        (root / ".factory" / "holdout" / "evaluations" / "c-1" / "wave.W-01-1.json").read_text(
             encoding="utf-8"
         )
     )
@@ -387,5 +387,5 @@ def test_cap_table_failure_raises(tmp_path, monkeypatch):
         )
     # Nothing was written under the default cap either.
     assert not (
-        root / ".factory" / "holdout" / "evaluations" / "c-1" / f"{SUBJECT}-1.json"
+        root / ".factory" / "holdout" / "evaluations" / "c-1" / f"story.{SUBJECT}-1.json"
     ).exists()
