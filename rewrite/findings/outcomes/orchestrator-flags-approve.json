@@ -1,0 +1,158 @@
+[
+ {
+  "id": "D31-4",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the review did not confirm part (1), the decline rule, at the build; the first fix pass built it as WR-flags-approve-1 and the first confirmation held it): F-APPROVE entered in `vsdd decide`. H1: the KINDS spec approve cell carries [flags=<source>] (keys gains flags: _OPTIONAL, values as built) and the merge reject cell carries [until=<yyyy-mm-dd>]; the row vsdd.flags.lifecycle:settle_check stands between the markers of DEC.SETTLE_CHECKS, so LC.settle_check judges every settle through the store, after the not_built check and before anything is written. The table's rows: decision-kinds.toml's spec row carries the extended approve line and the flags note, the merge row the extended opened_when clause, the reject [until=<yyyy-mm-dd>] line and the removal note (D31-4 parts 1 to 3), tied to the cells by the landed test_kinds_match_the_shipped_table, which passes unedited. Part 4 (the removal decision's writer) was flags-lifecycle's and is confirmed on the base by fa::removal. The cleanup story's id: LC._write_cleanup's first statement is the cal THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "rewrite/plans/widen/wave-5/flags-approve.md"
+ },
+ {
+  "id": "WB-flags-approve-1",
+  "outcome": "fixed",
+  "what_was_done": "the builder's own hunk beyond its path line's comment, READ AND ACCEPTED AT THE REPORT: _flags_table returns None for an absent toolchain file (no file is no proposal; the row refuses only where the file says enabled = true) and still raises _Unreadable for a file that stands and cannot be read or parsed; the review found it right by the spec and guarded (a break of it failed fa::removal). AT THE JOIN flags-lifecycle's own second fix pass holds the same correction in its own words: that unit's text stands and this unit's copy goes (the join's entry). The hunk line of flags/lifecycle.py covers it; its comment is brought level by the report's path lines (U/.orch/flags-approve-paths-report.txt). THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_flags_table, the stage-1 code of flags-lifecycle)"
+ },
+ {
+  "id": "WR-flags-approve-1",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): approve_refusal settles a decline only where conf.source == 'existing' (`if given == \"decline\" and conf.source == \"existing\"`); on any other source the answer is flags_needed with M1, whose text names no decline there. fa::paths asserts the two refusal rows on named (decline with words and wordless) and holds the settled decline on an existing-source toolchain; fa::refused carries the new row 'decline with words on named -> exit 1, flags_needed, record open' and expects flags_needed for the wordless decline. ft::typed's decline row expects flags_needed on named and the typed path gained the two settled rows it lacked: a decline with words on existing (note carried) and a plain approve with nothing to confirm. flags-lifecycle's ap::paths and the cross test test_fill_after_decline moved onto a toolchain whose source is existing (both files are hunks this round: their reviews run on trees c AT THE JOIN flags-lifecycle's own second fix pass built the same rule through its helper _refusal (a decline is taken on the `existing` source alone): that unit's text and its own rows in its cross test and its ap test stand, and the unit's copies of them go; the unit's own rows (fa::paths, fa::refused, ft::typed) and its breaks stay. THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (approve_refusal, the decline branch); next/tests/unit/test_flags_approve_decide.py (test_paths); next/tests/hooks/test_flags_approve_typed.py (test_typed); rewrite/spec/tables/decision-kinds.toml (row spec, note)"
+ },
+ {
+  "id": "WR-flags-approve-3",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): The leg now judges the project root: test_confirm calls _fill_leg(tmp_path, root) and _fill_leg runs PC.fill(root) and reads root/.factory/factory.toml, where FL.project lays the project (the parent tmp_path was the only fault; the declined half already used its own root). The skip no longer catches any ImportError: it fires only while importlib.util.find_spec('vsdd.flags.plan_checks') is None or the module has no fill - a real module that fails its own import now fails the leg instead of skipping it. Measured with a temporary stand-in plan_checks.py, removed after the probe: a fill honouring the approved values passes the leg (1 passed); the old wrong-root body put back fails with FileNotFoundError .../test_confirm0/.factory/factory.toml, the check's measurement reproduced; a do-nothing fill fails at the 'enabled is True' assertion (1 failed). Without the stand-in the leg skips again, n MEASURED AT THE REPORT ON THE JOINED TREE: the leg still SKIPS where flags-plan stands, because it asks `plan_checks` for `fill` and flags-plan's real fill is vsdd.flags.fill.fill: the join's entry has it call the real function with no skip. THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "next/tests/unit/test_flags_approve_decide.py (test_confirm)"
+ },
+ {
+  "id": "WR-flags-approve-4",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): fm::lost: the pair is flushed before the patch, the patched push answers unknown only for the commit that adds one story file, MT.mint is spied, and the test asserts the first mint's unpushed state with its commit and the recorded request == MT.request_digest of values {source, flag, cycle}, then recovered with the same id and one story on the remote. fm::two_clones: A runs through `vsdd story new-fix --maintain` (spawned, not in process), the pair's product cycles close and a maintenance cycle stands open so the command joins it (its own cycle-opening claim push no longer races the mints), the pre-receive hook holds the FIRST push - B's, whose sync and next_id ran before A started - and A's whole command lands before B is released; B's lease then fails, its second round renders and lands: two ids, each file once on the remote, and the round-two correction (WR-flags-approve-C1-3) asserts THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "next/tests/unit/test_flags_approve_mint.py (test_lost, test_two_clones, test_refused)"
+ },
+ {
+  "id": "WR-flags-approve-5",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): The stage-1 statements are back inside _write_cleanup below the mint's branches, with no second function; the two writers take the record path from one helper, _mint_rel, whose path_for lookup and ArtifactError text are the one of each (WR-5 part 3). The break fm-admit-after-refused-mint was reworded to the new shape (the raise becomes `pass`, so a refused mint falls through to the stage-1 statements) and held. Part 2 (WB-flags-approve-1, _flags_table reading an absent toolchain file as no table) stays as the builder reported it in extra-widen-flags-approve.json: right by the spec, guarded by fa::removal, an extra hunk for the orchestrating session to accept - unchanged this round. THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_write_cleanup, the new _write_cleanup_mount, _flags_table)"
+ },
+ {
+  "id": "WR-flags-approve-6",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): Both places now say which day 'today' is. The F-APPROVE row's refuses cell: 'naming a day after today, where `today` is the UTC date the refusal message prints'. TOP's Removal passage, in the human bullet: '`today` there is the UTC date the refusal message prints, so a person west of UTC who types the day by their own clock in the evening retypes the day that message names.' The judgement itself is unchanged (the store's now, UTC) and the message names the day it judged. THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "rewrite/spec/tables/flag-checks.toml (F-APPROVE) and rewrite/spec/topics/flag-lifecycle.md (Removal); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (settle_check: today = now[:10])"
+ },
+ {
+  "id": "WR-flags-approve-7",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): The mint test file takes pytestmark = pytest.mark.usefixtures('pc_standin') and the decide file decorates its five users with @pytest.mark.usefixtures('pc_standin'); no test parameter redefines the imported fixture, and test_confirm drops it altogether (WR-3). The mint file's unused FL import is gone; pytest is used by pytestmark. `ruff check` on the three files: All checks passed! THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "next/tests/unit/test_flags_approve_decide.py; next/tests/unit/test_flags_approve_mint.py"
+ },
+ {
+  "id": "WR-flags-approve-8",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the first confirmation held 7 of 8, the second 4 of 4): The builder outcome's test-path sentence in rewrite/findings/outcomes/widen-flags-approve.json is corrected: it now names the three fa tests that run in process (broken, unpublished_not_ready, removal), records that fa::confirm's last leg was skipped at the builder's run and over-reported as passed, and describes the leg as it now stands. The typed path gained the two settled rows (decline with words on existing; plain approve). The helper module flags_lifecycle_project.py's docstring says stage 2 and the reduction. THE UNIT IS CLOSED BY THE STOP RULE and sealed as a822b9b8a5b1e75e8aa0579f40ec0704485931ee on 73070762 (breaks on its own tree: {\"breaks\": 12, \"held\": 12, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}). ITS SECOND ROUND RAN IN THE STOPPED REPLAY onto co-final-spec-5, which the round's report finished as 596f9220ad4e3197d4bcbd7eea39565d9b6cf748 on 41ef8c5d (one signed commit). JOINED as fbab01822f08955c2aa512e37593fe5dd41c903b.",
+  "where": "rewrite/findings/outcomes/widen-flags-approve.json; next/tests/unit/test_flags_approve_decide.py; next/tests/hooks/test_flags_approve_typed.py; next/tests/unit/flags_lifecycle_project.py"
+ },
+ {
+  "id": "WR-flags-approve-2",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-flags-approve-r2: its own outcome file is the account.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (push_commit's verdict branch `if listed_now == (listed or \"\")`)"
+ },
+ {
+  "id": "WR-flags-approve-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the second pass and confirmed: ft::typed carries the two refusal rows the review's other half owed. While the toolchain's source is named, a decline with words ('spec approve flags=decline -- the team declines') is a new row of the refusals table: exit 10, decisions/flags_needed, the block naming `spec approve flags=named`. On the existing-source toolchain with a fresh spec decision, a wordless decline is refused before the settled decline runs on the same still-open decision: exit 10, decisions/note_required, the block naming `spec approve flags=decline -- <why>`, record open. ft::typed joined fa-decline-any-source's tests, and the new break fa-note-required-wordless-decline (a wordless decline on an existing source sett",
+  "where": "next/tests/hooks/test_flags_approve_typed.py (test_typed)"
+ },
+ {
+  "id": "WR-flags-approve-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the second pass and confirmed: TOP's Removal passage, in the human bullet: 'retypes the day that message names' replaced by 'types a day after the day that message names' - the message names today, and typing that day again is refused again (measured through bin/vsdd at the cut; fa::until holds the behaviour: today refused until_needed, a day after settled). rewrite/tools/spec_lint.py clean.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md (the human bullet of the Removal passage)"
+ },
+ {
+  "id": "WR-flags-approve-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the second pass and confirmed: The three texts corrected and the claim asserted. (1) The builder outcome no longer says FL's test files pass unedited: it names the two hunks the fix of WR-1 made, test_flags_lifecycle_ap.py::test_paths and the cross test test_flags_plan__flags_lifecycle.py::test_fill_after_decline, each moved onto a toolchain whose source is existing. (2) The fix outcome of WR-4 no longer leaves 'exactly A's id claimed' unasserted: it points at the assertion this round adds. (3) fm::two_clones holds len(rendered) == 2 and ident_a == rendered[0] - B rendered twice, its first render the id A's command took - and both docstrings (the module's and the test's) now say the pre-receive hook holds B's first push u",
+  "where": "rewrite/findings/outcomes/widen-flags-approve.json; rewrite/findings/outcomes/widen-flags-approve-fix.json (WR-flags-approve-4); next/tests/unit/test_flags_approve_mint.py (module docstring, test_two_clones)"
+ },
+ {
+  "id": "WR-flags-approve-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "NOT THIS UNIT'S (ruff F822: `__all__` of flags-lifecycle's test helper named `make_project`, which the module did not bind, at the unit's base, flags-lifecycle AS BUILT); it reached no fixer and needs none (ORCH-243's check): MEASURED AT THE UNIT'S REPORT ON THE JOINED TREE, where flags-lifecycle stands as sealed: `ruff check --select F821,F822` over the file prints nothing; that unit's own passes repaired it.",
+  "where": "next/tests/unit/flags_lifecycle_project.py"
+ },
+ {
+  "id": "WR-flags-approve-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-flags-approve-r2: its own outcome file is the account.",
+  "where": "next/tests/unit/flags_approve_breaks.json (the entry fa-decline-any-source, its why)"
+ },
+ {
+  "id": "ORCH-332",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-flags-approve-r2: its own outcome file is the account.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (four regions); next/tests/cross/test_flags_plan__flags_lifecycle.py (one region); next/tests/unit/test_flags_lifecycle_ap.py (one region); next/tests/unit/flags_lifecycle_project.py (one region); next/tests/unit/test_flags_approve_decide.py (line 24, the fixture's import; line 78, `_listed`; `_pair` and `_tree`; test_confirm's last leg); next/tests/unit/test_flags_approve_mint.py (line 22, the fixture's import; `_ready_pair`); next/tests/unit/flags_approve_breaks.json (the rows whose `old` is a line the join replaces)"
+ },
+ {
+  "id": "ORCH-333",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-flags-approve-r2: its own outcome file is the account.",
+  "where": "next/tests/unit/test_cycles_toolchain.py (the fixture `_TOOLCHAIN` and `_approve_spec`, line 54); next/tests/unit/flags_plan_project.py (the approval of its project, line 150); next/tests/unit/test_flags_jobs_m.py (the reject of the held removal, line 236; the stand-in of the lifecycle module, line 305); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (SETTLE_CHECKS); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (settle_check, confirmation)"
+ },
+ {
+  "id": "ORCH-334",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT A DEFECT OF THE PRODUCT: the orchestrating session's own tools and the common lines of its workflow scripts (the worktree itself is repaired: the branch names the sealed commit): A FIXER RAN `git fetch` AND `git checkout --detach FETCH_HEAD` IN THE UNIT'S WORKTREE INSTEAD OF ITS SCRATCH COPY, AND THE UNIT WAS SEALED ON A DETACHED HEAD. At 03:39:58 on 2026-12-04 the first fixer of flags-approve, meaning to make a scratch clone for a break of flags-lifecycle's table, ran `cd <the worktree> && git clone ... \"$SCRATCH/copy\" && head=$(git rev-parse HEAD) && git fetch -q <the worktree> \"$head\" && git checkout -q --detach FETCH_HEAD && git diff --binary HEAD > /tmp/dbgwl.diff && git apply ...` with no `-C \"$SCRATCH/copy\"` on the fetch, the checkout and the apply; it ran the c",
+  "where": "U/flags-approve (the worktree's HEAD); rewrite/workflows/widen-build-unit.js and widen-fix-open.js (the common lines every fixer and confirmer reads); U/.orch/take_report.txt (the report-taker's steps before a seal)"
+ },
+ {
+  "id": "ORCH-408",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-flags-approve-r2 and confirmed (part b of the round, `--part-b ORCH-408`): the story world's spec approval carries the value through the door (tests/unit/flags_plan_project.py::approve), so flags-duties-b's test_rl_required and test_rl_kinds pass as landed, and rl::approval runs in place of its skip as test_rl_approval_confirms_the_flag_system (the refusal without the value, the settled remedy; its third leg, 'the next survey: on', and the canned half's tie in tests/workflows/flag_scenario.mjs came with the second pass, -r2-C1-3). The unit's own outcome files are the account.",
+  "where": "next/tests/unit/test_flags_duties_real.py; next/tests/unit/flags_plan_project.py"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "written by the round's first confirmation (a guard an earlier pass confirmed was lost by the round's own fix of ORCH-333: flags-plan's break f2-state-off-the-table was not held), fixed in the second pass and confirmed: test_f2_state_follows_the_loader approves with no deciding value through the door again and pins the arrangement with one new assert; flags_plan_breaks.json 77 of 77 held on the unit's tree.",
+  "where": "next/tests/unit/test_flags_plan_fill.py"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "written by the round's first confirmation (ORCH-408's third leg and the canned half's tie were not measured), fixed in the second pass and confirmed: rl::approval drives a real spec run through the product's doors and reads the flags state on at the next survey; the scenario `approval`'s close is the real tool's JSON, tied key for key; one new row of the unit's table, fa-fill-enabled-undecided, held.",
+  "where": "next/tests/unit/test_flags_duties_real.py; next/tests/workflows/flag_scenario.mjs"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "no code change was owed: five files the round changed lay outside the unit's lines (flags_lifecycle_breaks.json, test_flags_duties_real.py, test_flags_plan_choice.py, test_flags_plan_fill.py, tests/workflows/flag_scenario.mjs; every assert line of the test files intact). The orchestrating session added the five hunk lines to wave-5 paths.txt with add_paths.py from U/.orch/flags-approve-join/paths-owed-r2-report.txt before the join.",
+  "where": "rewrite/plans/widen/wave-5/paths.txt"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the first confirmation wrote it; the second pass was given four other entries). NOT THIS UNIT'S and older than it: flags-lifecycle's row wl-rm-drop-flush-lock is not held at the unit's base 41ef8c5d either (test_busy cannot tell whether the pick and the open happen under flush.lock). Minor, tests only, off the path of ordinary use; THE SAME ROW AS widen-hub-deliver-r1-C2-8: one repair closes both. Left for the close-out's product round once flags-approve and hub-deliver stand on the stack: U/.orch/flags-approve-join/for-leftovers/rider-widen-flags-approve-r2-two-left-in-flags-lifecycles-tests.txt (moved to U/.orch/leftovers/ by the orchestrating session).",
+  "where": "next/tests/unit/flags_lifecycle_breaks.json; next/tests/unit/test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "widen-flags-approve-r2-confirm-2-lifecycle-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (written by the round's last pass). A major by label that owes a test and a row of breaks and no product line: no test fails when the stage-1 mint's write is moved outside its lock. THE PRODUCT'S LINE IS RIGHT on the unit's tree and on the trial lay over the stack's top (the id, the render, the check, the refusal of an existing path and the write stand inside one locked(root)); the gap is flags-lifecycle's, the same at the unit's base, and the window needs two overlapping minters on one mount with team use off: off the path of ordinary use. Left for the close-out's product round once flags-approve and hub-deliver stand on the stack: U/.orch/flags-approve-join/for-leftovers/rider-widen-flags-approve-r2-two-left-in-flags-lifecycles-tests.txt (moved to U/.orch/leftovers/ by the orchestrating session).",
+  "where": "next/tests/unit/test_flags_lifecycle_rm.py; next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_write_cleanup"
+ },
+ {
+  "id": "ORCH-796",
+  "outcome": "fixed",
+  "what_was_done": "found by the report's lay of the unit over the stack's top (the landed test test_forty_open_findings_fit_the_packet read the spec decision's command line word for word and turned red by F-APPROVE's planned key) and REPAIRED AFTER THE SYNC ONTO THE TOP, tests only, by U/.orch/flags-approve-join/r2-report/repairs_after_the_sync.py: the assertion names the line with `[flags=<value>]` in its place, nothing loosened, and the unit's table holds one row more, fa-spec-approve-line-without-flags; confirmed independently before the seal. A meeting with fix-spec-severity-reading's hunk of the same file (other lines; measured to apply over the repair).",
+  "where": "next/tests/unit/test_fix_spec_close_packet.py; next/tests/unit/flags_approve_breaks.json"
+ },
+ {
+  "id": "ORCH-797",
+  "outcome": "left-for-builder",
+  "what_was_done": "a sentence, no behaviour: rewrite/spec/topics/human-stops.md lists the `spec` approval without `[flags=<source>]` (the table, the code, the packet and the flag pages say it); the page lay outside the unit's lines and fix-blocked-step-opens holds it. Left for the round that next writes that page or the close-out's spec round.",
+  "where": "rewrite/spec/topics/human-stops.md"
+ }
+]

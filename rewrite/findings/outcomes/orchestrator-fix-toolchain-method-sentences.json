@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-674",
+  "outcome": "fixed",
+  "what_was_done": "The method methods/toolchain.md carries the committing methods' command sentence and git sentence once each, spliced byte for byte from their one home (tests/lint/test_method_command_spelling.py) between 'naming the Bash sandbox and git's line.' and 'Use paths as given.', and the builders' bullet as the last bullet of '## Do not'; its row of next/tests/lint/method_command_spelling_owed.json is retired (the four sibling rows stand, lint-close's). The walker of tests/lint/test_agents_support_files.py reads the git sentence's own teaching span from the sentence's home and passes a method's git span over only when it IS that span, compared whole. The break row mcs-owed-row-on-a-carrier is pointed at the lint's own code. No product code, hook, permit, gate or spec page: one method's words and tests (read: under next/plugins the diff holds methods/toolchain.md alone). Read by the report-taker: the walker's bound holds on the last mark over both methods trees; eighteen spans of the report-taker's own are named as on the base (the teaching span alone is spared); through the real hook runner 202 cells of the taught and the warned forms answer byte for byte as on the base. THE WHOLE SUITE OF THE JOINED TREE 936ad1939a2659231851c0fe66742dc965ea76c8 (fix-toolchain-method-sentences-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14531, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/toolchain.md; next/tests/lint/test_agents_support_files.py; next/tests/lint/method_command_spelling_owed.json; next/tests/lint/fix_method_command_spelling_breaks.json; next/tests/lint/test_fix_toolchain_method_sentences.py; next/tests/lint/fix_toolchain_method_sentences_breaks.json"
+ },
+ {
+  "id": "co-final-product-13-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The two toolchain pins of co-final-product-13's round file are one test that holds whichever state stands (owed: holder lint-close and neither sentence; retired: each sentence once and the bullet last); the table's two sentence rows are anchored on text the tree keeps and name that test; the row cfp13-toolchain-owed-row-dropped is taken out (its break can no longer be applied once the row is retired) and its guard stands in the round's own table as ftms-toolchain-row-back-on-the-owed-list (held). The table whole: 7 of 7 held. THE WHOLE SUITE OF THE JOINED TREE 936ad1939a2659231851c0fe66742dc965ea76c8 (fix-toolchain-method-sentences-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14531, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_13_round.py; next/tests/unit/co_final_product_13_breaks.json"
+ },
+ {
+  "id": "fix-toolchain-method-sentences-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Both shared tables of breaks stand in the base's text byte for byte but for the ruled lines (the spelling table: three lines of one row; co-final-product-13's: the toolchain rows alone); the wholesale re-indentation of the first pass is undone. Confirmed by the second confirmation. THE WHOLE SUITE OF THE JOINED TREE 936ad1939a2659231851c0fe66742dc965ea76c8 (fix-toolchain-method-sentences-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14531, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/fix_method_command_spelling_breaks.json; next/tests/unit/co_final_product_13_breaks.json"
+ },
+ {
+  "id": "fix-toolchain-method-sentences-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "No test and no row of the round pins the owed state that lint-close exists to end: the four sibling rows are held by name in the whichever-state form, the holder assertion over the whole list is dropped, and ftms-toolchain-row-back-on-the-owed-list is pointed at the reader's code. Confirmed by the second confirmation (lint-close's ruled step played with one and with all four rows retired: green). THE WHOLE SUITE OF THE JOINED TREE 936ad1939a2659231851c0fe66742dc965ea76c8 (fix-toolchain-method-sentences-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14531, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_toolchain_method_sentences.py; next/tests/lint/fix_toolchain_method_sentences_breaks.json; next/tests/unit/co_final_product_13_breaks.json"
+ },
+ {
+  "id": "fix-toolchain-method-sentences-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Five fixtures and the row ftms-comparison-widened-to-a-prefix hold the walker's whole comparison against a prefix and a blank-normalised comparison. Confirmed by the second confirmation; the report-taker's eighteen spans agree. THE WHOLE SUITE OF THE JOINED TREE 936ad1939a2659231851c0fe66742dc965ea76c8 (fix-toolchain-method-sentences-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14531, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_toolchain_method_sentences.py; next/tests/lint/fix_toolchain_method_sentences_breaks.json"
+ }
+]

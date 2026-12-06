@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-782",
+  "outcome": "fixed",
+  "what_was_done": "The writer follows the tables (the orchestrating session's ruling FEVN_WAY=name): state/evaluations.py::evaluation_write names a unit's holdout evaluation by the unit's key, `story.<id>-<n>.json` and `wave.<id>-<n>.json`, each part through safe_segment; a unit with no subject keeps the workflow's name; _newest_of and _next_number take the same stem, so write-once and the numbering hold; a file an earlier version wrote under the bare id is left, neither read as the newest nor counted. state/claims.py, the scope table, row_units.py and the guard are not edited. One pass, confirmed 1 of 1. MEASURED BY THE REPORT-TAKER: the write-path guard's 80 cells and the sync's 684 cells byte-equal on the base 925ac88a, on the mark and on the unit laid over the stack's top (compare_cells.py --bound same: moved 0, breaches 0); THROUGH THE REAL SURVEY, CHECKPOINT AND SYNC on a story-ready pair with B holding the cycle: on the base A's checkpoint answers exit 1 'the evaluation of S-9.01 could not be written: ... belongs to cycle, held by ...' and nothing is written; on the unit it answers exit 0, story.S-9.01-1.json is written and the remote holds it after A's sync; E1 and E2 through the shipped launcher's sync as ruled (E1 published, E2 set aside with claim_lost); a solo project's readers (the registry's kind of the file, `vsdd list holdout-evaluation`, validate, status, doctor, the surveys, the wave and release gates, the checkpoints) answer the same on both trees but for the file's name; no reader of the product names an evaluation file but the writer. THE WHOLE SUITE OF THE JOINED TREE f0009f0ef08d600e185815cd9703f50b7b583322 (fix-evaluation-name-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14496, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py; next/tests/unit/test_fix_evaluation_name.py (7 tests); next/tests/unit/fix_evaluation_name_breaks.json (4 rows, 4 held); next/tests/unit/test_verdicts_rest_eval.py (eight pinned names moved, no assertion weakened); rewrite/spec/records/holdout-evaluation.md; rewrite/spec/tables/identifiers.toml"
+ },
+ {
+  "id": "fix-claims-sync-holder-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The same matter as ORCH-782 (this entry of fix-claims-sync-holder's first confirmer was numbered ORCH-782 and given to the round fix-evaluation-name): fixed there by the way that renames the file; see ORCH-782's row. Its part 'also read on the way' (a numberless name read as a story `S`) is a finding of its own with its own number. THE WHOLE SUITE OF THE JOINED TREE f0009f0ef08d600e185815cd9703f50b7b583322 (fix-evaluation-name-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14496, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py; next/tests/unit/test_fix_evaluation_name.py"
+ },
+ {
+  "id": "ORCH-800",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS ROUND'S (state/claims.py and the scope table were not to be edited): the claims tables read `holdout/evaluations/<cycle>/story.S-1.01.json`, a name with no number that no writer makes, as the file of a story `S` (measured on the unit's mark: covering answers the story scope, matched_story answers 'S'); minor, off the path of ordinary use and of the team proof. The rider: U/.orch/leftovers/rider-orch-NNN-a-numberless-evaluation-name-is-read-as-the-story-s.txt. THE WHOLE SUITE OF THE JOINED TREE f0009f0ef08d600e185815cd9703f50b7b583322 (fix-evaluation-name-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14496, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; rewrite/spec/tables/work-claim-scopes.toml"
+ }
+]
