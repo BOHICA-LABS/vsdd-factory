@@ -50,5 +50,21 @@
  {
   "id": "widen-proof-green-r5-C2-1",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-proof-green-r6-F1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-proof-green-r6-F1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-706",
+  "unit": "proof-green"
+ },
+ {
+  "id": "ORCH-707",
+  "unit": "proof-green"
  }
 ]

@@ -6922,3 +6922,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-hand-commits-r2 launched ahead (ORCH-626 for a story that runs as a child; task wssarbjq5) Written at 19:58.
 
 - check/7: macOS unit-4 green at 20:02; fix-hub-scan-listing stacked (twenty-one levels; suite 13,653 passed) Written at 20:03.
+
+- proof-green's sixth round taken: sealed b0f93854a7e9c2123e3a7ce2e46d9519e8d45ed2; one false pass found (ORCH-706): a seventh round before the join Written at 20:05.
