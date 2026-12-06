@@ -15,6 +15,7 @@ copied under ``platform/`` and the captured hook payloads.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -69,6 +70,12 @@ class Attempt:
     kill: str = ""  # the story-tier kill that ended the session, "" otherwise
     watch_error: str = ""  # the fault of a watch that raised (WR-e2e-story-C1-4)
     journal: list = field(default_factory=list)  # platform journal lines (PR7-1)
+    #: The folder the platform records were read from
+    #: (co-final-product-11-C1-1): the run directory's ``platform/`` when
+    #: the attempt holds one or the copy made it, else the session folder
+    #: the read-only collection read them from. ``None`` means the run
+    #: directory's own.
+    platform_dir: Path | None = None
 
     @property
     def num_turns(self) -> int:
@@ -80,7 +87,10 @@ class Attempt:
 
     @property
     def platform(self) -> Path:
-        return self.directory / "platform"
+        """The folder the platform records were read from
+        (co-final-product-11-C1-1): the run directory's ``platform/`` by
+        default, the session folder in the read-only collection."""
+        return self.platform_dir or (self.directory / "platform")
 
 
 @dataclass
@@ -420,23 +430,64 @@ def _captured_agent_starts(capture: Path) -> int:
     return len(ids)
 
 
-def collect(run_dir: Path) -> Evidence:
-    """The evidence of a run directory, without starting anything."""
+def collect(run_dir: Path, copy: bool = True) -> Evidence:
+    """The evidence of a run directory, without starting anything.
+
+    With ``copy`` (the default) the platform records of an attempt that
+    holds no ``platform/`` folder are copied into it from the session
+    folder its ``command.json`` names, as every caller has always read
+    them. With ``copy=False`` the folder is read where it lies and nothing
+    is written into the run directory: the judges' read-only collection
+    (widen-proof-green-r2-C1-3)."""
     run_dir = Path(run_dir)
-    record = _run_record(run_dir)
+    record = _run_record_quiet(run_dir)
+    entries = _attempt_entries(record)
     evidence = Evidence(
         run_dir=run_dir,
         project=run_dir / "project",
         plugin=run_dir / "plugin",
-        tier=str(record.get("tier", "")),
-        agent_budget=int(record.get("agent_budget") or 12),
+        tier=str(record.get("tier", "")) if isinstance(record, dict) else "",
+        agent_budget=_number(record.get("agent_budget") if isinstance(record, dict) else None, 12),
     )
     for attempt_dir in _attempt_dirs(run_dir):
         killed = any(
-            a.get("n") == _n_of(attempt_dir) and a.get("killed") for a in record.get("attempts", [])
+            a.get("n") == _n_of(attempt_dir) and a.get("killed") for a in entries
         )
-        evidence.attempts.append(_attempt_from_dir(run_dir, attempt_dir, killed=killed))
+        evidence.attempts.append(
+            _attempt_from_dir(run_dir, attempt_dir, killed=killed, copy=copy)
+        )
     return evidence
+
+
+def _number(value, default):
+    """One number reader that never raises (WR-proof-green-F2-1, -C2-3):
+    the value as a finite number, the default for everything else -- a
+    value of a wrong type, a text that is no number, an object, Infinity
+    or NaN, a JSON integer past float's range. TypeError, ValueError and
+    OverflowError are answered, never raised; the rare integer keeps its
+    own width."""
+    try:
+        if isinstance(value, int) and not isinstance(value, bool):
+            number = float(value)
+            if not math.isfinite(number):
+                return default
+            return value
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return number if math.isfinite(number) else default
+
+
+def _attempt_entries(record) -> list:
+    """run.json's attempt entries, the objects among them (WR-proof-green-F2-1):
+    a record that is no object holds no entries, and an entry that is no
+    object is passed over, never asked for its keys."""
+    if not isinstance(record, dict):
+        return []
+    attempts = record.get("attempts")
+    if not isinstance(attempts, list):
+        return []
+    return [entry for entry in attempts if isinstance(entry, dict)]
 
 
 # --------------------------------------------------------------------------
@@ -684,9 +735,16 @@ def check_caps(evidence: Evidence) -> Result:
     """Lean: validate finds nothing, every record is within its cap, every
     event line within the event log's line cap; a state file no cap claims
     is listed."""
-    code, _out, err = _run_vsdd(evidence.project, "validate", "--json")
+    code, out, err = _run_vsdd(evidence.project, "validate", "--json")
     if code != 0:
-        return Result("caps", "lean", False, f"vsdd validate refused: {err or 'exit %d' % code}")
+        # With --json the problems are on the standard output (ORCH-456);
+        # what cannot be read from it answers on the standard error or the
+        # exit code, as before. The verdict is the refusal either way.
+        found = _validate_found(out)
+        return Result(
+            "caps", "lean", False,
+            f"vsdd validate refused: {found or err or 'exit %d' % code}",
+        )
     over = _over_cap_records(evidence)
     if over:
         return Result("caps", "lean", False, "; ".join(over[:5]))
@@ -702,6 +760,28 @@ def check_caps(evidence: Evidence) -> Result:
     unclaimed = _files_no_cap_claims(evidence)
     note = f"; files no cap claims: {unclaimed}" if unclaimed else ""
     return Result("caps", "lean", True, "within every cap" + note)
+
+
+def _validate_found(out: str) -> str:
+    """What validate found, read from the object its ``--json`` printed
+    (ORCH-456): the first problem's code, path and message, and the count
+    of the rest. Empty when the output is no such object -- then the row
+    answers on the command's standard error or exit code, as before."""
+    try:
+        parsed = json.loads(out or "")
+    except ValueError:
+        return ""
+    problems = parsed.get("problems") if isinstance(parsed, dict) else None
+    if not isinstance(problems, list) or not problems:
+        return ""
+    first = problems[0] if isinstance(problems[0], dict) else {}
+    sentence = " ".join(
+        str(first[key]) for key in ("code", "path", "message") if first.get(key)
+    )
+    rest = len(problems) - 1
+    if rest > 0:
+        sentence = f"{sentence} (+{rest} more)" if sentence else f"(+{rest} more)"
+    return sentence
 
 
 def check_holdout_wall(evidence: Evidence) -> Result:
@@ -1168,14 +1248,21 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
 # Internals
 
 
-def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool) -> Attempt:
+def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
+                      copy: bool = True) -> Attempt:
     result = None
     raw = _read_quiet(attempt_dir / RESULT)
     if raw:
         try:
             result = json.loads(raw)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
+            # unparsable (JSONDecodeError), or too deep to parse at all
+            # (a result.json nested far past the interpreter's recursion
+            # limit: WR-proof-green-C2-3)
             result = None
+    if not isinstance(result, dict):
+        # a result.json that is no object is no result (WR-proof-green-F2-1)
+        result = None
     session_id = _session_id_of(attempt_dir, result)
     entry = _attempt_entry(run_dir, attempt_dir)
     attempt = Attempt(
@@ -1185,21 +1272,35 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool) -> Atte
         exit_code=entry.get("exit_code"),
         killed=killed,
         session_id=session_id,
-        seconds=float(entry.get("seconds") or 0.0),
-        cost_usd=float(entry.get("cost_usd") or 0.0),
+        seconds=_number(entry.get("seconds"), 0.0),
+        cost_usd=_number(entry.get("cost_usd"), 0.0),
     )
     home = _claude_home(run_dir, attempt_dir)
-    platform = attempt_dir / "platform"
+    platform = attempt.platform
+    sources = [platform]
     if not platform.exists() and home is not None:
-        _copy_platform(home, session_id, platform)
-    if platform.exists():
-        attempt.records = _records_of(platform)
-        for path in sorted((platform / "subagents").rglob("agent-*.jsonl")):
+        folders = _session_folders(home, session_id)
+        if folders:
+            if copy:
+                _copy_platform(home, session_id, platform)
+            else:
+                # read-only: the records are read where they lie (the judges'
+                # collection writes nothing into the run directory,
+                # widen-proof-green-r2-C1-3)
+                platform = folders[0]
+                attempt.platform_dir = platform
+                # every folder the session id names is read, in order, as the
+                # copy merges them, and the first answers the attempt's
+                # platform (co-final-product-11-C1-1)
+                sources = folders
+    for source in sources:
+        attempt.records.extend(_records_of(source))
+        for path in sorted((source / "subagents").rglob("agent-*.jsonl")):
             agent_id = path.stem.removeprefix("agent-")
             attempt.transcripts[agent_id] = _transcript_of(path)
         # The journals of the platform's workflow folders (PR7-1): what a
         # killed session was doing when it ended.
-        for path in sorted((platform / "subagents" / "workflows").glob(
+        for path in sorted((source / "subagents" / "workflows").glob(
                 "*/journal.jsonl")):
             attempt.journal.extend(_transcript_of(path))
     attempt.kill = str(entry.get("kill") or "")
@@ -1209,10 +1310,9 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool) -> Atte
         for path in sorted(capture.rglob("*.json")):
             if path.name == "_meta.json":
                 continue
-            try:
-                attempt.payloads.append(json.loads(_read_quiet(path)))
-            except ValueError:  # unparsable, or cut inside a character (C2-1)
-                pass
+            parsed = _json_quiet(path)
+            if isinstance(parsed, dict):
+                attempt.payloads.append(parsed)
     return attempt
 
 
@@ -1228,75 +1328,99 @@ def _session_id_of(attempt_dir: Path, result: dict | None) -> str:
     except OSError:
         return ""
     for path in paths:
-        try:
-            payload = json.loads(_read_quiet(path))
-        except ValueError:  # unparsable, or cut inside a character (C2-1)
-            continue
+        payload = _json_quiet(path)
         if isinstance(payload, dict) and payload.get("session_id"):
             return str(payload["session_id"])
     return ""
 
 
 def _attempt_entry(run_dir: Path, attempt_dir: Path) -> dict:
-    """The attempt's entry in run.json: exit code, seconds, cost."""
-    for entry in _run_record(run_dir).get("attempts", []):
+    """The attempt's entry in run.json: exit code, seconds, cost. An entry
+    that is no object is no entry (WR-proof-green-F2-1)."""
+    for entry in _attempt_entries(_run_record(run_dir)):
         if entry.get("n") == _n_of(attempt_dir):
             return entry
     return {}
 
 
 def _records_of(platform: Path) -> list[dict]:
-    """The platform run records; a truncated or unparsable one is kept
-    readable (S6R-first-run-21) rather than raised over."""
+    """The platform run records; a truncated, unparsable or too-deep one is
+    kept readable (S6R-first-run-21) as the unparsable marker, rather than
+    raised over (co-final-product-11-C1-2)."""
     records = []
     for path in sorted((platform / "workflows").glob("wf_*.json")):
         if not path.is_file():
             continue
-        try:
-            records.append(json.loads(_read_quiet(path)))
-        except json.JSONDecodeError:
+        record = _json_quiet(path)
+        if isinstance(record, dict):
+            records.append(record)
+        else:
             records.append({"record": str(path), "error": "unparsable"})
     return records
 
 
 def _transcript_of(path: Path) -> list[dict]:
-    """The transcript's records; a truncated last line is tolerated."""
+    """The transcript's records; a truncated last line is tolerated, and a
+    line too deep to parse at all is skipped
+    (co-final-product-11-C1-2)."""
     lines = []
     for line in _read_quiet(path).splitlines():
         if not line:
             continue
-        try:
-            lines.append(json.loads(line))
-        except json.JSONDecodeError:
-            continue
+        parsed = _json_text_quiet(line)
+        if parsed is not None:
+            lines.append(parsed)
     return lines
 
 
 def _claude_home(run_dir: Path, attempt_dir: Path):
     """The claude home the attempt ran with, recorded in its command.json
     (S6R-first-run-1): ``--claude-home``, or the home the caller's own
-    environment carried. ``None`` when nothing recorded one."""
-    recorded = _read_quiet(attempt_dir / "command.json")
-    if recorded:
-        try:
-            home = (json.loads(recorded) or {}).get("claude_home", "")
-        except json.JSONDecodeError:
-            home = ""
-        if home:
-            return Path(home)
+    environment carried. A command.json that is unreadable, unparsable or
+    too deep to parse at all, an entry that is no object, or a
+    ``claude_home`` that is no non-empty string, is no recorded home
+    (co-final-product-11-C1-2)."""
+    recorded = _json_quiet(attempt_dir / "command.json")
+    home = recorded.get("claude_home", "") if isinstance(recorded, dict) else ""
+    if isinstance(home, str) and home:
+        return Path(home)
     return _home_of_environ()
 
 
 def _copy_platform(home: Path, session_id: str, platform: Path) -> None:
-    """The session folder of ``<claude home>/projects/*/<session id>/`` (item
-    55), copied to ``attempt-n/platform/``; no naming rule is needed. The
-    folder's contents -- ``workflows/``, ``subagents/`` -- land in
-    ``platform/`` itself."""
-    if not session_id:
-        return
-    for folder in Path(home).glob("projects/*/" + session_id):
-        if folder.is_dir():
-            shutil.copytree(folder, platform, dirs_exist_ok=True)
+    """The session folder of ``<claude home>/projects/<project>/<session
+    id>/`` (item 55), copied to ``attempt-n/platform/``. The folder's
+    contents -- ``workflows/``, ``subagents/`` -- land in ``platform/``
+    itself."""
+    for folder in _session_folders(home, session_id):
+        shutil.copytree(folder, platform, dirs_exist_ok=True)
+
+
+def _session_folders(home: Path, session_id: str) -> list[Path]:
+    """The folders of ``<claude home>/projects/<project>/`` whose name IS the
+    session id (ORCH-488), never trusted to an order. The id is a folder
+    NAME, compared by equality with the names of every project's folder:
+    never a pattern, so an id of ``*``, ``?*``, ``[a-z]*`` or ``../x``
+    matches no folder at all, where a glob copied every project's sessions
+    into the attempt."""
+    if not session_id or "/" in session_id or "\\" in session_id:
+        return []
+    projects = Path(home) / "projects"
+    try:
+        owned = sorted(projects.iterdir())
+    except OSError:
+        return []
+    folders = []
+    for project in owned:
+        if not project.is_dir():
+            continue
+        try:
+            named = sorted(project.iterdir())
+        except OSError:
+            continue
+        folders.extend(folder for folder in named
+                       if folder.name == session_id and folder.is_dir())
+    return folders
 
 
 def _plugin_copy(run_dir: Path, opts: dict) -> Path:
@@ -1521,8 +1645,22 @@ def _run_record(run_dir: Path) -> dict:
     path = run_dir / "run.json"
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
+    return _empty_record(run_dir)
+
+
+def _empty_record(run_dir: Path) -> dict:
+    """The record a run directory without a run.json reads as."""
     return {"tier": _tier_of_arg(run_dir), "budget_usd": 0, "claude_version": "",
             "attempts": [], "cost_usd": 0.0, "warnings": []}
+
+
+def _run_record_quiet(run_dir: Path) -> dict:
+    """run.json as the collection reads it (co-final-product-11-C1-2): a
+    run.json that is unreadable, unparsable or too deep to parse at all
+    reads as the empty record, where the driver's own read-modify-write
+    keeps :func:`_run_record`'s loud read."""
+    record = _json_quiet(Path(run_dir) / "run.json")
+    return record if isinstance(record, dict) else _empty_record(run_dir)
 
 
 def _attempt_dirs(run_dir: Path) -> list[Path]:
@@ -1552,6 +1690,25 @@ def _read_quiet(path: Path) -> str:
     # instead of raising UnicodeDecodeError out of collect()
     # (S6R-first-run-21).
     return data.decode("utf-8", errors="replace")
+
+
+def _json_text_quiet(text: str):
+    """The one quiet parse (co-final-product-11-C1-2): the parsed value, or
+    ``None`` when the text is unparsable (ValueError) or too deep to parse
+    at all (RecursionError, a document nested far past the interpreter's
+    recursion limit)."""
+    try:
+        return json.loads(text)
+    except (ValueError, RecursionError):
+        return None
+
+
+def _json_quiet(path: Path):
+    """The document at ``path`` parsed through the one quiet parse
+    (:func:`_json_text_quiet`), or ``None`` when it cannot be read
+    (OSError) as well: each caller checks the shape it needs
+    (co-final-product-11-C1-2)."""
+    return _json_text_quiet(_read_quiet(path))
 
 
 def _stderr(attempt: Attempt) -> str:
@@ -1715,8 +1872,11 @@ def refused_step_refusals(attempt: Attempt) -> list[dict]:
 def _meta_agent_type(attempt: Attempt, agent_id: str) -> str:
     """The agent's type from the ``agent-<id>.meta.json`` beside the agent's
     transcript, when the run record's progress names none (ORCH-316): an
-    empty word when no meta file is there or none names a type."""
-    for path in sorted((attempt.directory / "platform" / "subagents")
+    empty word when no meta file is there or none names a type. Read from
+    the folder the platform records were read from
+    (co-final-product-11-C1-1): a read-only collection reads no ``platform/``
+    folder into the attempt."""
+    for path in sorted((attempt.platform / "subagents")
                        .rglob(f"agent-{agent_id}.meta.json")):
         try:
             meta = json.loads(path.read_text(encoding="utf-8"))

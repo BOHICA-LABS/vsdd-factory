@@ -290,6 +290,16 @@ def test_story_tree_answers(tmp_path):
         assert verdicts._story_tree(root, bad) is None, bad
     assert verdicts._story_tree(root, STORY) is None, STORY
 
+    base = subprocess.run(["git", "-C", str(root), "rev-parse", "develop"],
+                          check=True, capture_output=True, text=True).stdout
+    subprocess.run(["git", "-C", str(root), "worktree", "add", "-b",
+                    f"story/{STORY}", str(root / ".worktrees" / STORY),
+                    base.strip()],
+                   check=True, capture_output=True, text=True)
+    tree = verdicts._story_tree(root, STORY)
+    assert tree == root / ".worktrees" / STORY, tree
+    assert (tree / ".git").exists(), tree
+
 
 def test_an_unsafe_id_answers_as_on_the_base(tmp_path):
     """An id that is no story id, past the round: ``covering`` answers
@@ -304,16 +314,6 @@ def test_an_unsafe_id_answers_as_on_the_base(tmp_path):
     assert verdicts.covering(root, "../x") is None
     with pytest.raises(StoreRefused):
         evidence(root, "review", "../x")
-
-    base = subprocess.run(["git", "-C", str(root), "rev-parse", "develop"],
-                          check=True, capture_output=True, text=True).stdout
-    subprocess.run(["git", "-C", str(root), "worktree", "add", "-b",
-                    f"story/{STORY}", str(root / ".worktrees" / STORY),
-                    base.strip()],
-                   check=True, capture_output=True, text=True)
-    tree = verdicts._story_tree(root, STORY)
-    assert tree == root / ".worktrees" / STORY, tree
-    assert (tree / ".git").exists(), tree
 
 
 def test_the_shipped_launcher_closes_with_one_counted_record(tmp_path):

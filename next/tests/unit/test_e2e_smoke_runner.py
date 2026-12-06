@@ -138,6 +138,10 @@ def smoke_environment(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
+    # The caches a started command writes follow HOME and XDG_CACHE_HOME
+    # (WR-origin-proof-22): both stand in the test's own tree, so a command
+    # the tests start never lays a uv cache or a bytecode cache beside it.
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
     monkeypatch.setenv("LC_ALL", "C")
     monkeypatch.delenv("VSDD_TEST_TIER", raising=False)
@@ -188,6 +192,15 @@ def run_tier(
     from tests.e2e.smoke import runner as runner_module
     from tests.e2e.smoke import run as run_module
 
+    # WR-origin-proof-22: the discovery of a tier imports every shipped
+    # probe, and a probe's module may start a command whose environment
+    # names HOME = <its working directory's parent>. The working directory
+    # is the test's own folder, so that HOME is the test's own too, and no
+    # command lays a cache beside the tree. What each started command was
+    # given, the guard test below asserts.
+    probe_cwd = tmp_path / "tier-cwd"
+    probe_cwd.mkdir(exist_ok=True)
+    monkeypatch.chdir(probe_cwd)
     monkeypatch.setattr(runner_module, "PROBES_DIR", probes_dir)
     arguments = [
         *[str(one) for one in probes],
@@ -204,6 +217,153 @@ def run_tier(
 
 def read_json(path: Path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def start_tier_child(tmp_path: Path, script: Path) -> subprocess.Popen:
+    """The tier's child process, as every child-starting test starts it
+    (rn::interrupt): the working directory is the test's own folder, never
+    the tree's ``next/`` -- the shipped probes' import-time calls derive a
+    HOME from the working directory's parent (p06_tool builds its WORLD
+    from a ``vsdd --version`` taken at the import), and a child at
+    ``next/`` lays a uv cache at the tree's root (WR-origin-proof-22). The
+    child scripts put ``next/`` on ``sys.path`` themselves."""
+    cwd = tmp_path / "tier-cwd"
+    cwd.mkdir(exist_ok=True)
+    return subprocess.Popen(
+        [sys.executable, "-B", str(script)],
+        cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        env={**os.environ, "HOME": str(tmp_path / "home"),
+             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
+    )
+
+
+def test_the_tier_starts_every_command_under_the_tests_temp_home(
+        smoke_env, tmp_path, monkeypatch):
+    """WR-origin-proof-22's guard: every command a smoke tier starts from
+    this process -- the shipped probes' import-time plugin calls, made
+    while the tier discovers them, among them -- is started with HOME and
+    XDG_CACHE_HOME under the test's own temp folder, never with the tree's
+    root or the caller's own home. The audit hook sees this process's own
+    starts only, never a child's or a grandchild's, so the stand-in ``sh``
+    and ``uv`` first on the PATH log what each descendant was given: the
+    guard also runs the child test_interrupt_shared_rows starts, with the
+    shipped probes, and reads the log. The hook cannot be removed; a flag
+    gates it off after the run. The tree's root is other runs' ground as
+    well, so no test watches it for folders."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    homes_log = tmp_path / "descendant-homes.log"
+    real_uv = shutil.which("uv")
+    assert real_uv, "the guard needs the machine's own uv to stand in for"
+
+    def stand_in(target: str) -> str:
+        return (
+            "#!/bin/sh\n"
+            "printf 'home=%s\\nxdg=%s\\n' \"${HOME-}\" \"${XDG_CACHE_HOME-}\""
+            f" >> {json.dumps(str(homes_log))}\n"
+            f"exec {json.dumps(target)} \"$@\"\n"
+        )
+
+    sh_double = bin_dir / "sh"
+    sh_double.write_text(stand_in("/bin/sh"), encoding="utf-8")
+    sh_double.chmod(0o755)
+    uv_double = bin_dir / "uv"
+    uv_double.write_text(stand_in(real_uv), encoding="utf-8")
+    uv_double.chmod(0o755)
+    monkeypatch.setenv(
+        "PATH", str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
+
+    seen = []
+    measuring = [True]
+
+    def hook(event, args):
+        if not measuring[0] or event != "subprocess.Popen":
+            return
+        env = args[3] if len(args) > 3 and isinstance(args[3], dict) else dict(os.environ)
+        seen.append((str(args[0]) if args else "", env))
+
+    sys.addaudithook(hook)
+    try:
+        code, _tier = run_tier(tmp_path, monkeypatch, runner.PROBES_DIR,
+                               probes=("inert",), tier_dir=tmp_path / "tier-home")
+        assert code == 0
+        # The same child test_interrupt_shared_rows starts, under the
+        # stand-ins: a tier of the shipped probes whose discovery imports
+        # every one of them.
+        tier = tmp_path / "tier-shared-guard"
+        child = tmp_path / "shared-guard-child.py"
+        child.write_text(
+            "import sys\n"
+            f"sys.path.insert(0, {str(NEXT / 'plugins' / 'vsdd-factory' / 'py')!r})\n"
+            f"sys.path.insert(0, {str(NEXT)!r})\n"
+            "from tests.e2e.smoke import runner, run\n"
+            f"runner.PROBES_DIR = {str(runner.PROBES_DIR)!r}\n"
+            "sys.exit(run.main([\n"
+            "    'identity', '--dir', %r, '--jobs', '2',\n"
+            "    '--plugin', %r, '--claude', %r, '--claude-home', %r,\n"
+            "]))\n" % (str(tier), str(REPO_PLUGIN), str(world_claude(tmp_path)),
+                       str(tmp_path / "claude")),
+            encoding="utf-8",
+        )
+        process = start_tier_child(tmp_path, child)
+        try:
+            pid_file = tier / "p10_identity.1" / "first" / "attempt-2" / "pid"
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline and not pid_file.is_file():
+                if process.poll() is not None:
+                    break
+                time.sleep(0.25)
+        finally:
+            # The interrupt, as the interrupt test gives it: the driver ends
+            # its group and answers 130. The descendants have logged by the
+            # discovery, before any session ran.
+            process.send_signal(signal.SIGTERM)
+            process.wait(timeout=120)
+    finally:
+        measuring[0] = False  # the hook cannot be removed, only gated
+    assert seen, "the audit hook saw no started command: nothing is measured"
+    started = [one for one in seen if one[0]]
+
+    def under_the_test(home):
+        home = Path(str(home))
+        return home == tmp_path or tmp_path in home.parents
+
+    with_explicit_home = [env for _exe, env in started if "HOME" in env]
+    assert with_explicit_home, (
+        "no started command was given an explicit HOME: the guard measures nothing"
+    )
+    strangers = [
+        (exe[:120], env.get("HOME") if "HOME" in env else "<no HOME>")
+        for exe, env in started
+        if "HOME" not in env or not under_the_test(env["HOME"])
+    ]
+    assert not strangers, strangers[:4]
+    strangers_cache = [
+        (exe[:120], env.get("XDG_CACHE_HOME"))
+        for exe, env in started
+        if env.get("XDG_CACHE_HOME") and not under_the_test(env["XDG_CACHE_HOME"])
+    ]
+    assert not strangers_cache, strangers_cache[:4]
+
+    # What the descendants of the started child were given, logged by the
+    # stand-ins: every HOME under the test's own folder, and a started
+    # environment without a HOME is a failure of its own name.
+    logged = {}
+    if homes_log.exists():
+        for line in homes_log.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.partition("=")
+            logged.setdefault(key, []).append(value)
+    homes = logged.get("home", [])
+    assert homes, "the stand-ins logged no descendant start: nothing is measured"
+    homeless = [one for one in homes if not one]
+    assert not homeless, (
+        f"a descendant was started with no HOME in its environment: {homeless[:2]}")
+    strangers_descendants = [one for one in homes if not under_the_test(one)]
+    assert not strangers_descendants, strangers_descendants[:4]
+    strangers_cache_d = [
+        one for one in logged.get("xdg", []) if one and not under_the_test(one)
+    ]
+    assert not strangers_cache_d, strangers_cache_d[:4]
 
 
 # --------------------------------------------------------------------------
@@ -904,13 +1064,7 @@ def test_interrupt(smoke_env, tmp_path, monkeypatch):
                    str(tmp_path / "claude")),
         encoding="utf-8",
     )
-    process = subprocess.Popen(
-        [sys.executable, "-B", str(child)],
-        cwd=str(NEXT),
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        env={**os.environ, "HOME": str(tmp_path / "home"),
-             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
-    )
+    process = start_tier_child(tmp_path, child)
     # The leg's session, live: the driver's pid file of the first attempt.
     pid_file = tier / "p90_shaped.1" / "one" / "attempt-1" / "pid"
     deadline = time.monotonic() + 120
@@ -958,12 +1112,7 @@ def test_resume(smoke_env, tmp_path, monkeypatch, capsys):
                    str(tmp_path / "claude")),
         encoding="utf-8",
     )
-    process = subprocess.Popen(
-        [sys.executable, "-B", str(child)],
-        cwd=str(NEXT), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        env={**os.environ, "HOME": str(tmp_path / "home"),
-             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
-    )
+    process = start_tier_child(tmp_path, child)
     pid_file = tier / "p90_shaped.2" / "one" / "attempt-1" / "pid"
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline and not pid_file.is_file():
@@ -1123,12 +1272,7 @@ def test_resume_cost_after_interrupt(smoke_env, tmp_path, monkeypatch):
                    str(tmp_path / "claude")),
         encoding="utf-8",
     )
-    process = subprocess.Popen(
-        [sys.executable, "-B", str(child)],
-        cwd=str(NEXT), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        env={**os.environ, "HOME": str(tmp_path / "home"),
-             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
-    )
+    process = start_tier_child(tmp_path, child)
     pid_file = tier / "p90_shaped.1" / "one" / "attempt-1" / "pid"
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline and not pid_file.is_file():
@@ -1190,12 +1334,7 @@ def test_interrupt_shared_rows(smoke_env, tmp_path, monkeypatch):
                    str(tmp_path / "claude")),
         encoding="utf-8",
     )
-    process = subprocess.Popen(
-        [sys.executable, "-B", str(child)],
-        cwd=str(NEXT), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        env={**os.environ, "HOME": str(tmp_path / "home"),
-             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
-    )
+    process = start_tier_child(tmp_path, child)
     # Live while both legs' children run: the second's pid file is written
     # at its spawn, before its session records anything.
     pid_file = tier / "p10_identity.1" / "first" / "attempt-2" / "pid"
@@ -1237,12 +1376,7 @@ def test_resume_killed_first_try_still_gets_two(smoke_env, tmp_path, monkeypatch
                    str(tmp_path / "claude")),
         encoding="utf-8",
     )
-    process = subprocess.Popen(
-        [sys.executable, "-B", str(child)],
-        cwd=str(NEXT), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        env={**os.environ, "HOME": str(tmp_path / "home"),
-             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
-    )
+    process = start_tier_child(tmp_path, child)
     pid_file = tier / "p90_shaped.1" / "one" / "attempt-1" / "pid"
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline and not pid_file.is_file():

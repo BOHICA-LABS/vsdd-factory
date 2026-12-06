@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 from tests.e2e.fixtures.load import load
-from tests.e2e.probe import collect, diagnose, run_checks
+from tests.e2e.probe import Evidence, collect, diagnose, run_checks
 from tests.e2e.probes.story import ALLOWED_TOOLS, PROBE
 
 NEXT = Path(__file__).resolve().parents[2]
@@ -1862,6 +1862,427 @@ def test_truncated_transcript_and_record_read_on(template, tmp_path):
     assert _session_id_of(run.dir / "attempt-1", None) == "sess-cut"
 
 
+def _seed_uncollectable(tmp_path, *, run_record: str, result_body: str):
+    """One hand-built run directory: run.json the given record text, one
+    attempt whose result.json holds the given body. The attempt's
+    command.json names a scratch home of this test's own -- never the
+    caller's -- and the home keeps no session folder, so the attempt reads
+    as one with no platform records and nothing is copied anywhere."""
+    from tests.e2e.probe import collect
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir(exist_ok=True)
+    (run_dir / "run.json").write_text(run_record, encoding="utf-8")
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(exist_ok=True)
+    home = tmp_path / "claude-home"
+    home.mkdir(exist_ok=True)
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": ["claude", "-p", "/vsdd-factory:story S-1.01"],
+        "cwd": str(tmp_path),
+        "claude_home": str(home),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (attempt / "result.json").write_text(result_body, encoding="utf-8")
+    return collect(run_dir)
+
+
+def test_collect_reads_a_wrong_agent_budget_as_the_default(tmp_path):
+    """WR-proof-green-F2-1 and -C2-3: agent_budget that is no number, is
+    Infinity, or lies past float's range reads as the default of twelve,
+    and collect raises nothing."""
+    for budget in ('"x"', "Infinity", "1e999"):
+        evidence = _seed_uncollectable(
+            tmp_path,
+            run_record='{"tier": "cheap", "agent_budget": %s, "attempts": []}' % budget,
+            result_body=json.dumps(BASE_RESULT),
+        )
+        assert evidence.agent_budget == 12, budget
+        assert evidence.attempts[0].seconds == 0.0, budget
+
+
+def test_collect_skips_an_attempt_entry_that_is_no_object(tmp_path):
+    """WR-proof-green-F2-1: an entry of run.json's attempts that is no
+    object is passed over, never asked for its keys; the object entries
+    among them keep their word."""
+    from tests.e2e.probe import collect
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run.json").write_text(json.dumps({
+        "tier": "cheap",
+        "attempts": [3, "x", None, {"n": 1, "seconds": 3.5, "killed": True,
+                                    "exit_code": 7}],
+    }), encoding="utf-8")
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir()
+    home = tmp_path / "claude-home"
+    home.mkdir()
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(tmp_path), "claude_home": str(home),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (attempt / "result.json").write_text(json.dumps(BASE_RESULT), encoding="utf-8")
+    evidence = collect(run_dir)
+    last = evidence.attempts[0]
+    assert last.killed is True, last
+    assert last.seconds == 3.5, last
+    assert last.exit_code == 7, last
+
+
+def test_collect_reads_unreadable_seconds_and_cost_as_zero(tmp_path):
+    """WR-proof-green-F2-1 and -C2-3: an attempt entry's seconds and
+    cost_usd that are no number, or a JSON integer past float's range, read
+    as zero, and collect raises nothing."""
+    evidence = _seed_uncollectable(
+        tmp_path,
+        run_record='{"tier": "cheap", "attempts": [{"n": 1, "seconds": "later", '
+                   '"cost_usd": %s}]}' % ("1" + "0" * 400,),
+        result_body=json.dumps(BASE_RESULT),
+    )
+    last = evidence.attempts[0]
+    assert last.seconds == 0.0, last
+    assert last.cost_usd == 0.0, last
+
+
+def test_collect_reads_a_non_object_result_as_no_result(tmp_path):
+    """WR-proof-green-F2-1: a result.json that parses to a JSON array is no
+    result -- the attempt reads with None, no session id and no turns --
+    and collect raises nothing."""
+    evidence = _seed_uncollectable(
+        tmp_path,
+        run_record='{"tier": "cheap", "attempts": []}',
+        result_body='["the session id is no object here"]',
+    )
+    last = evidence.attempts[0]
+    assert last.result is None, last
+    assert last.session_id == "", last
+    assert last.num_turns == 0, last
+
+
+def test_collect_reads_a_deeply_nested_result_as_no_result(tmp_path):
+    """WR-proof-green-C2-3: a result.json nested 200000 arrays deep parses
+    past any recursion limit -- RecursionError is caught around the parse,
+    the result is None and collect raises nothing."""
+    evidence = _seed_uncollectable(
+        tmp_path,
+        run_record='{"tier": "cheap", "attempts": []}',
+        result_body="[" * 200000 + "]" * 200000,
+    )
+    assert evidence.attempts[0].result is None
+
+
+def test_collect_without_copy_reads_the_session_folder_in_place(tmp_path):
+    """widen-proof-green-r2-C1-3: collecting a run whose attempt holds no
+    platform/ folder with copy=False reads the session folder where it lies
+    and leaves the run directory's file list unchanged; the default still
+    copies the folder into the attempt, as every caller has always read it."""
+    from tests.e2e.probe import collect
+
+    run_dir = tmp_path / "run"
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(parents=True)
+    home = tmp_path / "claude-home"
+    folder = home / "projects" / "slug" / "sess-ro"
+    (folder / "workflows").mkdir(parents=True)
+    (folder / "workflows" / "wf_1.json").write_text(
+        json.dumps({"workflow": "spike", "status": "done"}), encoding="utf-8"
+    )
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(tmp_path), "claude_home": str(home),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (attempt / "result.json").write_text(json.dumps({
+        "session_id": "sess-ro", "num_turns": 1, "total_cost_usd": 0.5,
+        "subtype": "success", "is_error": False,
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(
+        json.dumps({"tier": "cheap", "attempts": []}), encoding="utf-8"
+    )
+
+    def listing():
+        return sorted(str(one.relative_to(run_dir)) for one in run_dir.rglob("*"))
+
+    before = listing()
+    evidence = collect(run_dir, copy=False)
+    assert evidence.last.records == [{"workflow": "spike", "status": "done"}]
+    assert listing() == before, "the read-only collection wrote into the run"
+
+    copied = collect(run_dir)
+    assert (attempt / "platform" / "workflows" / "wf_1.json").is_file()
+    assert copied.last.records == evidence.last.records
+
+
+def test_the_session_id_matches_folder_names_not_a_pattern(tmp_path):
+    """ORCH-488: the session id is a folder NAME, compared by equality with
+    the names of ``<home>/projects/<project>/``: the ids ``*``, ``?*``,
+    ``[a-z]*`` and ``../x`` match nothing and the attempt reads as one with
+    no platform records, and a literal id matches its one folder."""
+    from tests.e2e.probe import collect
+
+    home = tmp_path / "claude-home"
+    alpha = home / "projects" / "alpha" / "sess-one"
+    beta = home / "projects" / "beta" / "sess-two"
+    for folder, workflow in ((alpha, "alpha"), (beta, "beta")):
+        (folder / "workflows").mkdir(parents=True)
+        (folder / "workflows" / f"wf_{workflow}.json").write_text(
+            json.dumps({"workflow": workflow}), encoding="utf-8"
+        )
+    run_dir = tmp_path / "run"
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(parents=True)
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(tmp_path), "claude_home": str(home),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(
+        json.dumps({"tier": "cheap", "attempts": []}), encoding="utf-8"
+    )
+
+    for given in ("*", "?*", "[a-z]*", "../x"):
+        (attempt / "result.json").write_text(
+            json.dumps({"session_id": given}), encoding="utf-8"
+        )
+        evidence = collect(run_dir)
+        assert not (attempt / "platform").exists(), given
+        assert evidence.last.records == [], given
+        readonly = collect(run_dir, copy=False)
+        assert readonly.last.records == [], given
+
+    (attempt / "result.json").write_text(
+        json.dumps({"session_id": "sess-one"}), encoding="utf-8"
+    )
+    evidence = collect(run_dir)
+    assert evidence.last.records == [{"workflow": "alpha"}], evidence.last.records
+    assert (attempt / "platform" / "workflows" / "wf_alpha.json").is_file()
+
+
+def _seed_with_command_json(tmp_path, monkeypatch, command_body: str,
+                            result_body: str = None) -> Path:
+    """One hand-built run directory whose command.json holds the given text
+    verbatim. The callers' fallback home is a scratch folder of the test's
+    own -- never the person's -- and the result names a session id no home
+    keeps, so the attempt reads as one with no platform records."""
+    run_dir = tmp_path / "run"
+    run_dir.mkdir(exist_ok=True)
+    (run_dir / "run.json").write_text(
+        json.dumps({"tier": "cheap", "attempts": []}), encoding="utf-8")
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(exist_ok=True)
+    (attempt / "command.json").write_text(command_body, encoding="utf-8")
+    (attempt / "result.json").write_text(
+        result_body if result_body is not None else
+        json.dumps({"session_id": "sess-nowhere", "num_turns": 1}),
+        encoding="utf-8")
+    fallback = tmp_path / "fallback-home"
+    fallback.mkdir(exist_ok=True)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(fallback))
+    return run_dir
+
+
+def test_collect_returns_on_an_unparsable_run_json(tmp_path):
+    """co-final-product-11-C1-2, case 1: a run.json that does not parse
+    reads as the empty record -- collect returns, no attempts."""
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run.json").write_text('{"attempts": [', encoding="utf-8")
+    evidence = collect(run_dir)
+    assert evidence.attempts == [], evidence
+
+
+def test_collect_returns_on_a_too_deep_run_json(tmp_path):
+    """co-final-product-11-C1-2, case 2: a run.json nested 200000 arrays
+    deep parses past any recursion limit -- collect returns, no attempts."""
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run.json").write_text("[" * 200000 + "]" * 200000,
+                                      encoding="utf-8")
+    evidence = collect(run_dir)
+    assert evidence.attempts == [], evidence
+
+
+def test_collect_returns_on_a_command_json_that_is_no_object(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2, case 3: a command.json that parses to a
+    JSON array is no recorded home -- the caller's fallback answers and
+    collect raises nothing."""
+    run_dir = _seed_with_command_json(tmp_path, monkeypatch, '["x"]')
+    evidence = collect(run_dir)
+    assert len(evidence.attempts) == 1
+    assert evidence.last.records == []
+
+
+def test_collect_returns_on_a_too_deep_command_json(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2, case 4: a command.json nested 200000
+    arrays deep parses past any recursion limit -- no recorded home, and
+    collect raises nothing."""
+    run_dir = _seed_with_command_json(tmp_path, monkeypatch,
+                                      "[" * 200000 + "]" * 200000)
+    evidence = collect(run_dir)
+    assert len(evidence.attempts) == 1
+    assert evidence.last.records == []
+
+
+def test_collect_returns_on_a_command_json_whose_home_is_no_string(
+        tmp_path, monkeypatch):
+    """co-final-product-11-C1-2, case 5: a claude_home that is a number is
+    no recorded home -- the caller's fallback answers and collect raises
+    nothing."""
+    run_dir = _seed_with_command_json(tmp_path, monkeypatch,
+                                      '{"claude_home": 5}')
+    evidence = collect(run_dir)
+    assert len(evidence.attempts) == 1
+    assert evidence.last.records == []
+
+
+def test_collect_returns_on_a_deep_payload_in_the_session_id_scan(
+        tmp_path, monkeypatch):
+    """co-final-product-11-C1-2, case 6: a hook payload nested 200000
+    arrays deep, read while the session id is taken from the capture, is
+    passed over -- collect raises nothing (result.json carries no session
+    id, so the capture is scanned)."""
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(tmp_path)}),
+        result_body=json.dumps({"num_turns": 1}))
+    capture = run_dir / "attempt-1" / "hooks"
+    capture.mkdir()
+    (capture / "p1.json").write_text("[" * 200000 + "]" * 200000,
+                                     encoding="utf-8")
+    evidence = collect(run_dir)
+    assert len(evidence.attempts) == 1
+    assert evidence.last.payloads == []
+
+
+def test_collect_returns_on_a_deep_payload_record(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2, case 6: a hook payload nested 200000
+    arrays deep, read into the attempt's payloads, is passed over -- collect
+    raises nothing."""
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(tmp_path)}))
+    capture = run_dir / "attempt-1" / "hooks"
+    capture.mkdir()
+    (capture / "p1.json").write_text("[" * 200000 + "]" * 200000,
+                                     encoding="utf-8")
+    evidence = collect(run_dir)
+    assert len(evidence.attempts) == 1
+    assert evidence.last.payloads == []
+
+
+def test_collect_returns_on_a_too_deep_run_record(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2, case 7: a platform run record nested
+    200000 arrays deep reads as the unparsable marker -- collect returns."""
+    from tests.e2e.probe import refused_step_refusals
+
+    home = tmp_path / "claude-home"
+    folder = home / "projects" / "slug" / "sess-deep"
+    (folder / "workflows").mkdir(parents=True)
+    (folder / "workflows" / "wf_1.json").write_text(
+        "[" * 200000 + "]" * 200000, encoding="utf-8")
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(home)}),
+        result_body=json.dumps({"session_id": "sess-deep", "num_turns": 1}))
+    evidence = collect(run_dir)
+    assert len(evidence.attempts) == 1
+    # The default collection copies the session folder into the attempt and
+    # reads the copy: the marker names the record there.
+    assert evidence.last.records == [
+        {"record": str(run_dir / "attempt-1" / "platform" / "workflows" / "wf_1.json"),
+         "error": "unparsable"}
+    ], evidence.last.records
+    assert refused_step_refusals(evidence.last) == []
+
+
+def test_collect_returns_on_a_too_deep_transcript_line(tmp_path, monkeypatch):
+    """co-final-product-11-C1-2: a transcript line nested 200000 arrays
+    deep is skipped, the readable records around it are kept, and collect
+    raises nothing."""
+    home = tmp_path / "claude-home"
+    folder = home / "projects" / "slug" / "sess-deep-t"
+    (folder / "subagents").mkdir(parents=True)
+    (folder / "subagents" / "agent-A.jsonl").write_text(
+        json.dumps({"type": "assistant", "message": {"content": []}}) + "\n"
+        + "[" * 200000 + "]" * 200000 + "\n"
+        + json.dumps({"type": "user", "message": {"content": []}}) + "\n",
+        encoding="utf-8")
+    run_dir = _seed_with_command_json(
+        tmp_path, monkeypatch, json.dumps({"claude_home": str(home)}),
+        result_body=json.dumps({"session_id": "sess-deep-t", "num_turns": 1}))
+    evidence = collect(run_dir)
+    lines = evidence.last.transcripts["A"]
+    assert [one["type"] for one in lines] == ["assistant", "user"], lines
+
+
+def test_collect_without_copy_reads_the_same_records_as_the_copy(
+        tmp_path, monkeypatch):
+    """co-final-product-11-C1-1: the read-only collection reads what the
+    copying one reads -- the same records, transcripts and refusal agents,
+    with the agent's type from the meta file beside its transcript -- over
+    a session id that names a folder under two projects, and writes nothing
+    into the run directory."""
+    from tests.e2e.probe import collect as collect_probe
+    from tests.e2e.probe import refused_step_refusals
+
+    home = tmp_path / "claude-home"
+    alpha = home / "projects" / "alpha" / "sess-ro"
+    beta = home / "projects" / "beta" / "sess-ro"
+    (alpha / "workflows").mkdir(parents=True)
+    (alpha / "subagents").mkdir()
+    (beta / "workflows").mkdir(parents=True)
+    (alpha / "workflows" / "wf_1.json").write_text(
+        json.dumps({"workflow": "spike", "status": "done"}), encoding="utf-8")
+    (beta / "workflows" / "wf_2.json").write_text(
+        json.dumps({"workflow": "story", "status": "done"}), encoding="utf-8")
+    (alpha / "subagents" / "agent-A.jsonl").write_text(
+        json.dumps({"type": "assistant",
+                    "message": {"content": [{"type": "tool_use", "id": "tu-1",
+                                             "name": "Bash",
+                                             "input": {"command": "ls"}}]}}) + "\n"
+        + json.dumps({"type": "user",
+                      "message": {"content": [{"is_error": True,
+                                               "tool_use_id": "tu-1",
+                                               "content": "refused"}]},
+                      "permissionDecision": {"decision": "reject",
+                                             "source": "manual"}}) + "\n",
+        encoding="utf-8")
+    (alpha / "subagents" / "agent-A.meta.json").write_text(
+        json.dumps({"agentType": "vsdd-factory:builder"}), encoding="utf-8")
+
+    run_dir = tmp_path / "run"
+    attempt = run_dir / "attempt-1"
+    attempt.mkdir(parents=True)
+    (attempt / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(tmp_path), "claude_home": str(home),
+        "removed_env": [],
+    }), encoding="utf-8")
+    (attempt / "result.json").write_text(json.dumps({
+        "session_id": "sess-ro", "num_turns": 1, "total_cost_usd": 0.5,
+        "subtype": "success", "is_error": False,
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(
+        json.dumps({"tier": "cheap", "attempts": []}), encoding="utf-8")
+
+    def listing():
+        return sorted(str(one.relative_to(run_dir)) for one in run_dir.rglob("*"))
+
+    before = listing()
+    readonly = collect_probe(run_dir, copy=False)
+    assert listing() == before, "the read-only collection wrote into the run"
+    assert readonly.last.records == [
+        {"workflow": "spike", "status": "done"},
+        {"workflow": "story", "status": "done"},
+    ], readonly.last.records
+    assert "A" in readonly.last.transcripts
+    assert readonly.last.platform == alpha
+
+    copied_run = tmp_path / "run-copy"
+    shutil.copytree(run_dir, copied_run)
+    copied = collect_probe(copied_run)
+    assert copied.last.records == readonly.last.records
+    assert sorted(copied.last.transcripts) == sorted(readonly.last.transcripts)
+    assert refused_step_refusals(copied.last) == refused_step_refusals(readonly.last)
+    assert [one["agent"] for one in refused_step_refusals(readonly.last)] == [
+        "vsdd-factory:builder"]
+
+
 def test_run_record_and_report_carry_the_measured_fields(template, tmp_path):
     """After a driver run with the stand-in, run.json holds the claude
     version the stand-in printed -- the seed is empty, so a recorded value
@@ -1906,6 +2327,49 @@ def test_evidence_cap_holds_json_only(tmp_path):
     evidence_dir.mkdir(parents=True, exist_ok=True)
     (evidence_dir / "record.json").write_text("x" * 9_000, encoding="utf-8")
     _one_broken(collect(fat_json), "caps", "the cap is")
+
+
+def test_the_caps_row_names_what_validate_found(tmp_path, monkeypatch):
+    """ORCH-456: the caps row names the first problem's code, path and
+    message and the count of the rest, read from the object ``vsdd validate
+    --json`` printed on its standard output; an output that is no such
+    object answers on the command's standard error or its exit code, as
+    before. The verdict is the refusal either way."""
+    from tests.e2e import probe
+    from tests.e2e.probe import check_caps
+
+    evidence = Evidence(run_dir=tmp_path, project=tmp_path / "project",
+                        plugin=tmp_path / "plugin", tier="cheap")
+    problems = [
+        {"path": ".factory/specs/note.md", "code": "artifact_frozen",
+         "message": "the specification changed after spec@_standing approved it, "
+                    "and the change is committed", "severity": "error"},
+        {"path": ".factory/plans/go.md", "code": "dangling_reference",
+         "message": "no such story: S-9", "severity": "error"},
+        {"path": ".factory/plans/stop.md", "code": "dangling_reference",
+         "message": "no such story: S-8", "severity": "error"},
+    ]
+
+    def canned(code, out, err=""):
+        monkeypatch.setattr(probe, "_run_vsdd", lambda *a, **kw: (code, out, err))
+        return check_caps(evidence)
+
+    failed = canned(1, json.dumps({"ok": False, "checked": 5, "problems": problems,
+                                   "warnings": []}))
+    assert failed.ok is False and failed.group == "lean"
+    assert failed.text == (
+        "vsdd validate refused: artifact_frozen .factory/specs/note.md "
+        "the specification changed after spec@_standing approved it, and the "
+        "change is committed (+2 more)"
+    ), failed.text
+
+    noisy = canned(1, "not the object validate printed", "the command's own word")
+    assert noisy.ok is False and noisy.group == "lean"
+    assert noisy.text == "vsdd validate refused: the command's own word", noisy.text
+
+    silent = canned(1, json.dumps({"ok": False, "checked": 5, "problems": []}))
+    assert silent.ok is False and silent.group == "lean"
+    assert silent.text == "vsdd validate refused: exit 1", silent.text
 
 
 def test_fake_claude_refuses_the_real_home(tmp_path):

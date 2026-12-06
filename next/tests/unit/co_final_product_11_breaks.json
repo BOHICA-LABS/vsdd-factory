@@ -1,0 +1,176 @@
+[
+ {
+  "id": "probe-number-reader-raises",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    except (TypeError, ValueError, OverflowError):\n        return default",
+  "new": "    except (TypeError, ValueError, OverflowError):\n        raise",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_reads_a_wrong_agent_budget_as_the_default",
+   "tests/unit/test_e2e_probe.py::test_collect_reads_unreadable_seconds_and_cost_as_zero"
+  ],
+  "why": "the one number reader that never raises (WR-proof-green-F2-1, -C2-3) raises again on a value of a wrong type or past float's range, and collect raises with it"
+ },
+ {
+  "id": "probe-entries-keep-strangers",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    return [entry for entry in attempts if isinstance(entry, dict)]",
+  "new": "    return list(attempts)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_skips_an_attempt_entry_that_is_no_object"
+  ],
+  "why": "an entry of run.json's attempts that is no object reaches the key reads again, and collect raises AttributeError where the skip was the guard (WR-proof-green-F2-1)"
+ },
+ {
+  "id": "probe-non-object-result-passes-through",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    if not isinstance(result, dict):\n        # a result.json that is no object is no result (WR-proof-green-F2-1)\n        result = None",
+  "new": "    if not isinstance(result, dict):\n        result = result or {}",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_reads_a_non_object_result_as_no_result"
+  ],
+  "why": "a result.json that parses to a JSON array is no longer answered as no result, and _session_id_of's key read on it raises AttributeError again (WR-proof-green-F2-1)"
+ },
+ {
+  "id": "probe-recursion-unccaught",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        except (ValueError, RecursionError):",
+  "new": "        except ValueError:",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_reads_a_deeply_nested_result_as_no_result"
+  ],
+  "why": "RecursionError escapes the result.json parse again: a result nested 200000 arrays deep raises out of collect (WR-proof-green-C2-3)"
+ },
+ {
+  "id": "probe-session-id-glob-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        folders.extend(folder for folder in named\n                       if folder.name == session_id and folder.is_dir())",
+  "new": "        folders.extend(folder for folder in projects.glob('*/*/' + session_id)\n                       if folder.is_dir())",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_the_session_id_matches_folder_names_not_a_pattern"
+  ],
+  "why": "the session id is interpolated into a glob again: `*`, `?*` and `[a-z]*` match every project's sessions and the attempt reads records that are not its run's (ORCH-488)"
+ },
+ {
+  "id": "probe-readonly-collect-copies",
+  "file": "next/tests/e2e/probe.py",
+  "old": "                sources = folders",
+  "new": "                shutil.copytree(folders[0], platform, dirs_exist_ok=True)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_without_copy_reads_the_session_folder_in_place"
+  ],
+  "why": "the read-only collection copies the session folder into the run directory again, and the run directory's file list changes under the judge (widen-proof-green-r2-C1-3)"
+ },
+ {
+  "id": "smoke-tier-home-back-at-the-tree",
+  "file": "next/tests/unit/test_e2e_smoke_runner.py",
+  "old": "    probe_cwd = tmp_path / \"tier-cwd\"\n    probe_cwd.mkdir(exist_ok=True)\n    monkeypatch.chdir(probe_cwd)",
+  "new": "    probe_cwd = tmp_path / \"tier-cwd\"",
+  "tests": [
+   "tests/unit/test_e2e_smoke_runner.py::test_the_tier_starts_every_command_under_the_tests_temp_home"
+  ],
+  "why": "the tier runs from the tree's own working directory again: the shipped probes' import-time plugin calls are given HOME = <the tree's root>, and the guard sees a command started outside the test's temp folder (WR-origin-proof-22)"
+ },
+ {
+  "id": "smoke-tier-child-cwd-back-at-next",
+  "file": "next/tests/unit/test_e2e_smoke_runner.py",
+  "old": "        cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.PIPE,",
+  "new": "        cwd=str(NEXT), stdout=subprocess.PIPE, stderr=subprocess.PIPE,",
+  "tests": [
+   "tests/unit/test_e2e_smoke_runner.py::test_the_tier_starts_every_command_under_the_tests_temp_home"
+  ],
+  "why": "the tier's child starts from the tree's next/ again: the shipped probes' import-time calls are given HOME = <the working directory's parent> = the tree's root, and the guard's stand-ins log it (WR-origin-proof-22)"
+ },
+ {
+  "id": "caps-sentence-from-stderr-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "f\"vsdd validate refused: {found or err or 'exit %d' % code}\"",
+  "new": "f\"vsdd validate refused: {err or 'exit %d' % code}\"",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_the_caps_row_names_what_validate_found"
+  ],
+  "why": "the caps row answers on the standard error alone again: what validate found on its standard output is not named (ORCH-456)"
+ },
+ {
+  "id": "caps-rest-count-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    rest = len(problems) - 1",
+  "new": "    rest = 0",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_the_caps_row_names_what_validate_found"
+  ],
+  "why": "the count of the problems after the first reads zero again, and the row carries no '(+N more)' (ORCH-456)"
+ },
+ {
+  "id": "probe-meta-agent-type-directory-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    for path in sorted((attempt.platform / \"subagents\")\n                       .rglob(f\"agent-{agent_id}.meta.json\")):",
+  "new": "    for path in sorted((attempt.directory / \"platform\" / \"subagents\")\n                       .rglob(f\"agent-{agent_id}.meta.json\")):",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_without_copy_reads_the_same_records_as_the_copy"
+  ],
+  "why": "the agent's type is read from the run directory's platform/ again, a folder the read-only collection never makes, where the records were read from the session folder (co-final-product-11-C1-1)"
+ },
+ {
+  "id": "collect-run-json-quiet-back",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    record = _run_record_quiet(run_dir)",
+  "new": "    record = _run_record(run_dir)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_an_unparsable_run_json",
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_too_deep_run_json"
+  ],
+  "why": "the collection reads run.json loudly again: a run.json that does not parse, or parses too deep, raises out of collect (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "claude-home-loud-command-json",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    recorded = _json_quiet(attempt_dir / \"command.json\")\n    home = recorded.get(\"claude_home\", \"\") if isinstance(recorded, dict) else \"\"\n    if isinstance(home, str) and home:\n        return Path(home)",
+  "new": "    recorded = json.loads(_read_quiet(attempt_dir / \"command.json\"))\n    home = (recorded or {}).get(\"claude_home\", \"\")\n    if home:\n        return Path(home)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_command_json_that_is_no_object",
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_too_deep_command_json",
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_command_json_whose_home_is_no_string"
+  ],
+  "why": "the recorded command.json is parsed loudly and taken unchecked again: a command.json that is no object, or a claude_home that is no string, raises out of collect (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "session-id-payload-parse-loud",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        payload = _json_quiet(path)",
+  "new": "        payload = json.loads(_read_quiet(path))",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_deep_payload_in_the_session_id_scan"
+  ],
+  "why": "the capture's payload is parsed loudly in the session-id scan again: a payload nested too deep raises out of collect (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "payload-loop-parse-loud",
+  "file": "next/tests/e2e/probe.py",
+  "old": "            parsed = _json_quiet(path)",
+  "new": "            parsed = json.loads(_read_quiet(path))",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_deep_payload_record"
+  ],
+  "why": "the capture's payload is parsed loudly on its way into the attempt again: a payload nested too deep raises out of collect (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "records-parse-loud",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        record = _json_quiet(path)",
+  "new": "        record = json.loads(_read_quiet(path))",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_too_deep_run_record"
+  ],
+  "why": "the platform run record is parsed loudly again: a record nested too deep raises out of collect instead of reading as the unparsable marker (co-final-product-11-C1-2)"
+ },
+ {
+  "id": "transcript-parse-loud",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        parsed = _json_text_quiet(line)",
+  "new": "        parsed = json.loads(line)",
+  "tests": [
+   "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_too_deep_transcript_line"
+  ],
+  "why": "the transcript's line is parsed loudly again: a line nested too deep raises out of collect instead of being skipped (co-final-product-11-C1-2)"
+ }
+]

@@ -654,6 +654,7 @@ def test_step_agent_type_from_the_meta_file(tmp_path):
 
     attempt = _attempt(None, _STEP_TRANSCRIPT)
     attempt.directory = tmp_path
+    attempt.platform = tmp_path / "platform"
     attempt.transcripts = {"clerk-1": _STEP_TRANSCRIPT}
     meta = (tmp_path / "platform" / "subagents" / "workflows" / "wf")
     meta.mkdir(parents=True)

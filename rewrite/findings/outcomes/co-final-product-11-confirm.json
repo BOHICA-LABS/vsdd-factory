@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-origin-proof-22",
+  "outcome": "not-fixed",
+  "what_was_done": "The finding's own reproduction still reproduces at the mark 8bbd9d1f. In a scratch clone of the mark with <clone>/.cache absent, tests/unit/test_e2e_smoke_runner.py run alone through the queue (39 passed) wrote <clone>/.cache (uv/ and vsdd-factory/pycache, 1.8M; at the base the same run wrote it in its first second). By test, each run alone: test_resume_cost_after_interrupt writes nothing; test_interrupt_shared_rows writes <clone>/.cache. That test starts a child with cwd=str(NEXT) and runner.PROBES_DIR set to the SHIPPED probes; the child's discovery imports p06_tool, whose module-level WORLD runs _version_line(Path('.').resolve()) with HOME = <cwd>.parent = the tree's root. The repair (chdir in run_tier, XDG_CACHE_HOME in smoke_environment) reaches only in-process tiers, and the guard test's audit hook sees only this process's own Popen calls, never a child's, so the guard passes while the writer still writes. The worktree's own ignored .cache/ was born at 17:02:15, after the fixed test file's last write (16:35:39). Beside it: sys.addaudithook cannot be removed, so the guard's hook copies the environment of every later Popen of the whole pytest process into its list; and env['HOME'] raises KeyError for a started command given an environment without HOME.",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py (test_interrupt_shared_rows and the other tests that start a child with cwd=str(NEXT); test_the_tier_starts_every_command_under_the_tests_temp_home)"
+ },
+ {
+  "id": "ORCH-456",
+  "outcome": "not-fixed",
+  "what_was_done": "Code and test hold. Played against the real vsdd validate --json on a scratch copy of the story-ready fixture with two dangling contracts: at the base the row reads 'vsdd validate refused: exit 1'; at the mark it reads 'vsdd validate refused: dangling_reference .factory/stories/E-1/S-1.01.md contracts: BC-9.99.001 does not exist (...) (+1 more)'. The verdict is (caps, lean, False) on both, and the clean project gives (caps, lean, True) on both. My breaks of the sentence (found dropped) and of the count (rest = 0) each turn test_the_caps_row_names_what_validate_found red. Still missing: the entry's own text requires a row of breaks for the changed product line, and next/tests/unit/co_final_product_11_breaks.json holds no row for check_caps.",
+  "where": "next/tests/unit/co_final_product_11_breaks.json (no row for next/tests/e2e/probe.py::check_caps)"
+ }
+]
