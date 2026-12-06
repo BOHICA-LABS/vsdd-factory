@@ -4780,3 +4780,7 @@ fix-hosted-14  hunk next/tests/unit/test_fix_hub_scan_listing.py
 # call lists the recursive deletes of both readings. No other line of that file (the stack changed its pipe levels since
 # the unit's base; ::_steps, ::_measure, ::_recursive_blocks and ::_find_blocks are byte for byte the stack's top's).
 fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+
+# co-final-product-11: the one-line repair of a landed test after its sync onto the stack (the report of 2026-12-05): the stand-in attempt of
+# test_step_agent_type_from_the_meta_file names its platform folder; the file is co-final-product-7's (stacked) and fix-origin-riders' (to be cut).
+co-final-product-11  hunk next/tests/unit/test_e2e_smoke_probes.py
