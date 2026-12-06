@@ -4571,3 +4571,15 @@ fix-worktree-by-place  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.p
 fix-worktree-by-place  hunk rewrite/spec/topics/tool-call-approval.md
 fix-worktree-by-place  hunk rewrite/spec/topics/rule-model.md
 fix-worktree-by-place  hunk next/tests/unit/test_project.py
+
+# The round fix-wave-frame-fix-stories (2026-12-05; cut from the stack's top): one entry on landed code, the survey half of
+# part (2) of ORCH-597: the wave survey's frame hands config.frame.fix_stories, the open stories a run of
+# this wave admitted, each with the decision it waits on; team-delivery's wave.js reads the key.
+# Three hunk lines: state/surveys/wave.py (frame_config and one private function), the landed test that
+# pins the frame's keys, and topics/waves.md (one sentence); no script, no schema, no survey.md.
+fix-wave-frame-fix-stories  own  rewrite/findings/outcomes/fix-wave-frame-fix-stories*.json
+fix-wave-frame-fix-stories  own  next/tests/unit/test_fix_wave_frame_fix_stories.py
+fix-wave-frame-fix-stories  own  next/tests/unit/fix_wave_frame_fix_stories_breaks.json
+fix-wave-frame-fix-stories  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py
+fix-wave-frame-fix-stories  hunk next/tests/unit/test_survey_build_frames.py
+fix-wave-frame-fix-stories  hunk rewrite/spec/topics/waves.md
