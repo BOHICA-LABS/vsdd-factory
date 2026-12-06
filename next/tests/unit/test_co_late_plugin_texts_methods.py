@@ -173,6 +173,11 @@ class TestFinishClosingCommandRiders(unittest.TestCase):
             with self.subTest(method=name):
                 self._riders_hold(name)
 
+    def test_architecture_carries_both_riders(self):
+        """The last method that was owed (ORCH-324): named, so that its opener
+        reworded is met here and the walk cannot lose it in silence."""
+        self._riders_hold("architecture")
+
     def test_recover_contracts_carries_both_riders(self):
         self._riders_hold("recover-contracts")
 

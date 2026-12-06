@@ -10,9 +10,10 @@ ORCH-601: (1) the grounding check's reason names the line where a quote
 stands outside the cited window -- a reviewer that cited the diff patch's
 own line numbers was refused with a reason untrue to its reader, who had
 copied the quote from the file -- while the finding stays ungrounded either
-way; (2) the four review methods whose task hands a diff patch
-(review-story-diff, review-diff, review-system, review-wave) close with the
-line that says whose lines are meant: the file's own, never the patch's.
+way; (2) the five review methods whose task hands a diff patch
+(review-story-diff, review-diff, review-system, review-wave,
+security-review) close with the line that says whose lines are meant: the
+file's own, never the patch's.
 
 ORCH-833: the reason names the quote's first AND last line -- for a quote
 that runs more than the window's three lines past the cited end, the first
@@ -49,17 +50,17 @@ STEP1_TOPOLOGY_IN_BODY = (
 )
 STEP1_FRONTMATTER_KEY_FORM = "the topology recommended — one string, `topology: single` or `topology: split`."
 
-# ORCH-601 (2): the closing line of the four review methods whose task hands
+# ORCH-601 (2): the closing line of the five review methods whose task hands
 # a diff patch, and the patch-ambiguous form it replaces. The reviewers
 # handed no patch (review-specs, review-stories, review-extraction,
 # review-scenarios, ui-review) keep the older line. Security-review is handed
 # the diff patch too (methods/security-review.md, Inputs: 'the diff patch and
 # the commit range'; the story workflow's 'Review the diff patch ${patch}'
-# task) and is left off this round's lines by ruling (4), not handed none: it
-# is owed the line by A6a (co-final-product-14-C1-4).
+# task) and takes the same closing line as the four
+# (co-final-product-14-C1-4).
 FILE_OWN_LINES = "a location with the file's own line numbers (never the patch's) and a quote copied from the file"
 PATCH_LINES = "a location with lines and a quote copied from the file"
-DIFF_PATCH_METHODS = ("review-story-diff", "review-diff", "review-system", "review-wave")
+DIFF_PATCH_METHODS = ("review-story-diff", "review-diff", "review-system", "review-wave", "security-review")
 
 _DIFF_PATCH_FILES = {
     name: tree_path(f"next/plugins/vsdd-factory/methods/{name}.md") for name in DIFF_PATCH_METHODS
@@ -76,7 +77,7 @@ class TestArchitectureOverviewTopology(unittest.TestCase):
 
 
 class TestDiffPatchReviewerLocationLines(unittest.TestCase):
-    """ORCH-601 (2): the four diff-patch methods say whose lines are meant."""
+    """ORCH-601 (2): the diff-patch methods of DIFF_PATCH_METHODS say whose lines are meant."""
 
     def test_diff_patch_methods_say_whose_lines(self):
         for name, path in _DIFF_PATCH_FILES.items():
@@ -154,10 +155,10 @@ class TestGroundingReasonNamesTheQuoteLine(unittest.TestCase):
 
 
 def _form_feed_tree() -> tuple[Path, Path]:
-    """A reviewed tree whose ``ff.c`` carries nine lone form-feed lines
-    among its first 29 (the check-found shape: every third line is one), so
-    the quote's line by ``str.splitlines`` -- the window's own count --
-    differs from its line by ``split("\\n")``."""
+    """A reviewed tree whose ``ff.c`` carries 29 text lines with a lone
+    form-feed line after every third (nine in all), so the quote stands at
+    ``split("\\n")`` line 39 and at ``str.splitlines`` line 48, the
+    window's own count."""
     base = Path(tempfile.mkdtemp(prefix="co-final-product-14-folded."))
     tree = base / "tree"
     f = tree / "ff.c"
@@ -180,12 +181,13 @@ class TestFoldedLinesUseTheWindowsSplit(unittest.TestCase):
     line also at \\x0b, \\x0c, \\x1c-\\x1e, \\x85, \\u2028 and \\u2029;
     ``_folded_with_lines`` counted them with ``split("\\n")``, so on a file
     with lone form-feed lines the reason named a line the window did not
-    hold and contradicted itself. Measured on base b2e87baa: nine lone form
-    feeds among 29 lines put the quote at split line 30 but splitlines line
-    39; the old code answered 'the quote stands at line 30', and the same
-    finding cited at 30 answered the same reason again. The folded text is
-    untouched by the change (every splitlines boundary is whitespace to
-    ``str.split``), and no verdict changes.
+    hold and contradicted itself. Measured on the round's first pass (mark
+    co-final-product-14-1; base b2e87baa itself answered 'quote not found
+    in ff.c'): nine lone form feeds among 29 lines put the quote at split
+    line 30 but splitlines line 39; the old code answered 'the quote stands
+    at line 30', and the same finding cited at 30 answered the same reason
+    again. The folded text is untouched by the change (every splitlines
+    boundary is whitespace to ``str.split``), and no verdict changes.
     """
 
     def test_reason_names_the_windows_line_number(self):
@@ -469,6 +471,75 @@ class TestAFaultOfTheStampIsNamed(unittest.TestCase):
         finally:
             _rm(base)
 
+    def test_a_file_gone_at_the_read_or_the_stat_refuses_with_the_fault(self):
+        """ORCH-920 (2): a cited file gone at the read, and gone between the
+        read and the stat, refuses the finding with the fault's own reason --
+        never the empty text that grounds it by accident."""
+        tree, base = _fold_cache_tree()
+        try:
+            finding = {"category": "code", "location": {
+                "path": "one.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            grounding._FOLD_CACHE.clear()
+            # Gone at the read: the file stands at the is-file test and is
+            # gone when the read opens it.
+            with mock.patch.object(Path, "read_text", side_effect=FileNotFoundError("vanished")):
+                self.assertEqual(
+                    ground(finding, tree=tree, project_root=tree),
+                    "file cannot be read: one.txt",
+                )
+            # Gone at the stat: the file vanishes between the read and the
+            # stamp, and the fault reaches ground's catch-all.
+            real_read = Path.read_text
+
+            def read_then_vanish(self, *a, **kw):
+                text = real_read(self, *a, **kw)
+                self.unlink()
+                return text
+
+            grounding._FOLD_CACHE.clear()
+            with mock.patch.object(Path, "read_text", read_then_vanish):
+                self.assertEqual(
+                    ground(finding, tree=tree, project_root=tree),
+                    "location cannot be checked: FileNotFoundError",
+                )
+        finally:
+            _rm(base)
+
+    def test_a_fault_raised_inside_the_stamp_itself_reaches_the_refusal(self):
+        """ORCH-920 (3): a fault of the cited file's stat, raised inside
+        ``_stat_stamp`` itself and not through a mock of it, reaches the
+        refusal."""
+        tree, base = _fold_cache_tree()
+        try:
+            real_read = Path.read_text
+            read = {"done": False}
+
+            def read_once(self, *a, **kw):
+                text = real_read(self, *a, **kw)
+                read["done"] = True
+                return text
+
+            real_stat = Path.stat
+
+            def stat_fails_after_the_read(self, *a, **kw):
+                if read["done"]:
+                    raise OSError("stamp fault")
+                return real_stat(self, *a, **kw)
+
+            finding = {"category": "code", "location": {
+                "path": "one.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            grounding._FOLD_CACHE.clear()
+            with mock.patch.object(Path, "read_text", read_once), \
+                    mock.patch.object(Path, "stat", stat_fails_after_the_read):
+                self.assertEqual(
+                    ground(finding, tree=tree, project_root=tree),
+                    "location cannot be checked: OSError",
+                )
+        finally:
+            _rm(base)
+
 
 def _exact_sized_tree() -> tuple[Path, Path]:
     """A reviewed tree holding ``under.txt`` (one byte under the whole-file
@@ -484,6 +555,22 @@ def _exact_sized_tree() -> tuple[Path, Path]:
     for name, size in (("under.txt", cap - 1), ("exact.txt", cap), ("over.txt", cap + 1)):
         count, rest = divmod(size - len(needle), len(unit))
         (tree / name).write_text("z" * rest + unit * count + needle, encoding="utf-8")
+    return tree, base
+
+
+def _bytes_vs_chars_tree() -> tuple[Path, Path]:
+    """A reviewed tree holding ``wide.txt`` and ``tight.txt``, twins of 199
+    filler lines of 3,000 letters each with their ``needle here`` at the
+    last line (200). ``wide.txt``'s letters are two bytes apiece in UTF-8:
+    over a megabyte of bytes and under a megabyte of characters.
+    ``tight.txt``'s are one byte apiece: under the ceiling in bytes."""
+    base = Path(tempfile.mkdtemp(prefix="co-final-product-91-bytes."))
+    tree = base / "tree"
+    tree.mkdir(parents=True)
+    wide = ["ф" * 3000 for _ in range(199)] + ["needle here"]
+    tight = ["z" * 3000 for _ in range(199)] + ["needle here"]
+    (tree / "wide.txt").write_text("\n".join(wide) + "\n", encoding="utf-8")
+    (tree / "tight.txt").write_text("\n".join(tight) + "\n", encoding="utf-8")
     return tree, base
 
 
@@ -524,6 +611,37 @@ class TestTheWholeFileSearchStopsAtAMegabyte(unittest.TestCase):
             self.assertEqual(
                 ground(over, tree=tree, project_root=tree),
                 "quote not found in over.txt",
+            )
+        finally:
+            _rm(base)
+
+    def test_the_ceiling_counts_bytes_not_characters(self):
+        """ORCH-920 (1): the ceiling is the cited file's size in bytes.
+
+        ``wide.txt`` is over 1,048,576 bytes and under 1,048,576 characters
+        (measured on the tree this test builds: 1,194,211 bytes, 597,211
+        characters, on 2026-12-06), so the whole-file search is not made
+        and the reason is the base's; its one-byte twin ``tight.txt`` is
+        under the ceiling in bytes and the search names the line."""
+        tree, base = _bytes_vs_chars_tree()
+        try:
+            self.assertGreater((tree / "wide.txt").stat().st_size, 1_048_576, "wide.txt is over the ceiling in bytes")
+            self.assertLessEqual(len((tree / "wide.txt").read_text(encoding="utf-8")), 1_048_576, "wide.txt is under the ceiling in characters")
+            finding = {"category": "code", "location": {
+                "path": "wide.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            self.assertEqual(
+                ground(finding, tree=tree, project_root=tree),
+                "quote not found in wide.txt",
+            )
+            # The twin under the ceiling in bytes is searched whole, and the
+            # reason names the line the quote stands on.
+            finding["location"]["path"] = "tight.txt"
+            n = len((tree / "tight.txt").read_text(encoding="utf-8").splitlines())
+            self.assertLessEqual((tree / "tight.txt").stat().st_size, 1_048_576, "tight.txt is under the ceiling in bytes")
+            self.assertEqual(
+                ground(finding, tree=tree, project_root=tree),
+                f"the quote stands at line {n} of tight.txt, not at the lines cited",
             )
         finally:
             _rm(base)

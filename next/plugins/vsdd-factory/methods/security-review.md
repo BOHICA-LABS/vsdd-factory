@@ -27,7 +27,7 @@ Only when the story cites a contract in `flags.contracts`: account for the item 
 - Decide pass or fail, fix, or write a file.
 
 ## Finish
-Before returning: each finding carries its key, its `owner`, a location with lines and a quote copied from the file, its severity and its category (`security`, the CWE id first in `title`), and every item to account for has its `coverage` entry. `reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit. No closing command: a reviewer runs no gate and writes no file.
+Before returning: each finding carries its key, its `owner`, a location with the file's own line numbers (never the patch's) and a quote copied from the file, its severity and its category (`security`, the CWE id first in `title`), and every item to account for has its `coverage` entry. `reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit. No closing command: a reviewer runs no gate and writes no file.
 
 ## Result
 `step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason. When the step's schema is sweep data (a maintenance sweep): `data` holds `sweep`, the sweep's name from the task, `findings`, and `fixable`, the keys of the findings a mechanical change fixes.

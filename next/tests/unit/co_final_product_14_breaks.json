@@ -168,5 +168,45 @@
       "tests/unit/test_co_final_product_14_round.py::TestAFaultOfTheStampIsNamed::test_a_fault_of_the_stamp_refuses_and_is_named"
     ],
     "why": "ORCH-834: a fault while the cited file's size and mtime are read answers the empty reason, and a finding whose quote is not at the lines cited is grounded by accident."
+  },
+  {
+    "id": "c1-4-security-review-location-lines",
+    "file": "next/plugins/vsdd-factory/methods/security-review.md",
+    "old": "a location with the file's own line numbers (never the patch's) and a quote copied from the file",
+    "new": "a location with lines and a quote copied from the file",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines"
+    ],
+    "why": "co-final-product-14-C1-4: the security reviewer's closing line stops saying whose lines are meant, and the guard fails for the fifth diff-patch method."
+  },
+  {
+    "id": "orch920-ceiling-counts-characters",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        size, stamp = _stat_stamp(resolved)\n        if size > _WHOLE_FILE_SEARCH_CAP:\n            return f\"quote not found in {path}\"",
+    "new": "        size, stamp = _stat_stamp(resolved)\n        if len(text) > _WHOLE_FILE_SEARCH_CAP:\n            return f\"quote not found in {path}\"",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestTheWholeFileSearchStopsAtAMegabyte::test_the_ceiling_counts_bytes_not_characters"
+    ],
+    "why": "ORCH-920: the ceiling is counted in characters in place of bytes, and a cited file over a megabyte of bytes and under it of characters (a text of two-byte letters) is searched whole."
+  },
+  {
+    "id": "orch920-vanished-at-the-read-grounds-by-accident",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    except OSError:\n        # An unreadable file is not a grounded one: the catch-all below must\n        # not answer \"\" for it (S4R-rules-20).\n        return f\"file cannot be read: {path}\"",
+    "new": "    except FileNotFoundError:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestAFaultOfTheStampIsNamed::test_a_file_gone_at_the_read_or_the_stat_refuses_with_the_fault"
+    ],
+    "why": "ORCH-920: the read's fault is narrowed to a vanished file and answered with the empty text, and a cited file gone at the read grounds a finding by accident."
+  },
+  {
+    "id": "orch920-stamp-fault-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    st = resolved.stat()\n    return st.st_size, st.st_mtime_ns",
+    "new": "    try:\n        st = resolved.stat()\n    except OSError:\n        return (0, 0)\n    return st.st_size, st.st_mtime_ns",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestAFaultOfTheStampIsNamed::test_a_fault_raised_inside_the_stamp_itself_reaches_the_refusal"
+    ],
+    "why": "ORCH-920: a fault raised inside _stat_stamp itself is swallowed, and the refusal the round ruled is answered by a search that finds the quote instead."
   }
 ]

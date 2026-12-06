@@ -142,6 +142,16 @@
     "why": "ORCH-130, co-final-product-14: the Finish's two rider sentences go from architecture.md, the walk fails for it, and the emptied owed list no longer holds it. (Carries the two owed-machinery tests' naming since the row orch130-architecture-opener-reworded left the table with the emptied list, as the first piece's rows did.)"
   },
   {
+    "id": "orch130-architecture-opener-reworded",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of",
+    "new": "A fix pass closes with `gate spec --only <part>`. The output of",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_architecture_carries_both_riders"
+    ],
+    "why": "ORCH-130, co-final-product-14-C2-1: the closing command's opener is reworded out of the walk's two forms, the walk no longer finds the method, and the method's named guard fails. (Back after the row of this id left the table with the emptied owed list; it now names the method's own guard test.)"
+  },
+  {
     "id": "orch130-domain-spec-validate-rider",
     "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
     "old": "The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command.",

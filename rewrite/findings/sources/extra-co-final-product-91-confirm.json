@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-91-C1-1",
+    "origin": "co-final-product-91, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_14_round.py (TestDiffPatchReviewerLocationLines's docstring, line 80)",
+    "problem": "Caused by the fix of co-final-product-14-C1-4. The fix put 'security-review' into DIFF_PATCH_METHODS (line 63) and rewrote the module docstring (lines 13-16: 'the five review methods whose task hands a diff patch') and the comment above FILE_OWN_LINES (lines 53-60), but the guard's own class docstring still reads 'ORCH-601 (2): the four diff-patch methods say whose lines are meant.' while the guard now walks five methods. Only the words mislead: the guard's assertions are right (measured in a scratch clone of the mark 6b4386dc: it fails under the row c1-4-security-review-location-lines, under the parenthesis '(never the patch's)' dropped from security-review.md, and under the old phrase put back beside the new one).",
+    "proposed_resolution": "Docstring only, no assertion touched: in next/tests/unit/test_co_final_product_14_round.py, TestDiffPatchReviewerLocationLines's docstring (line 80), replace 'the four diff-patch methods say whose lines are meant' with 'the diff-patch methods of DIFF_PATCH_METHODS say whose lines are meant' (a later addition to the tuple then leaves it true). No break row: no product line changes; the guard stays held by the rows orch601-*-location-lines and c1-4-security-review-location-lines of next/tests/unit/co_final_product_14_breaks.json.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

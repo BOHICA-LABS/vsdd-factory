@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-91-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Docstring only, no assertion touched. In next/tests/unit/test_co_final_product_14_round.py the class docstring of TestDiffPatchReviewerLocationLines (line 80) read 'ORCH-601 (2): the four diff-patch methods say whose lines are meant.' and now reads 'ORCH-601 (2): the diff-patch methods of DIFF_PATCH_METHODS say whose lines are meant.' -- the finding's words exactly, so a later addition to DIFF_PATCH_METHODS leaves the sentence true (the guard walks _DIFF_PATCH_FILES, built from DIFF_PATCH_METHODS, which holds five methods since 'security-review' joined it). No other line of the file moved; no break row added (no product line changes; the finding rules none needed), and the guard stays held by the rows orch601-review-story-diff-location-lines, orch601-review-diff-location-lines, orch601-review-system-location-lines, orch601-review-wave-location-lines and c1-4-security-review-location-lines of next/tests/unit/co_final_product_14_breaks.json, each anchored on a methods/*.md product file, so the docstring change leaves every row able to apply (checked before editing; the old phrase stood nowhere else under next/tests/). The guard TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines is green on the tree. Measured after the fix: ruff --no-cache clean (default rules and --select F821,F822) on the file; the round's pytest line tests/unit/test_co_final_product_14_round.py tests/unit/test_co_late_plugin_texts_methods.py tests/lint through the queue: 1697 passed, 13 skipped in 345.20s.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py::TestDiffPatchReviewerLocationLines class docstring (line 80)"
+ }
+]
