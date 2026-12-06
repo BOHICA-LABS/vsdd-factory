@@ -4701,3 +4701,9 @@ fix-frame-descope-pr  hunk rewrite/spec/commands/cycle-close.md
 # The round co-final-product-13, its second pass (2026-12-05): the break row mcs-owed-row-on-a-carrier of the spelling lint's table
 # was anchored again on the owed list's last row as the unit leaves it (the first confirmer's entry co-final-product-13-C1-1 gave the hunk).
 co-final-product-13  hunk next/tests/lint/fix_method_command_spelling_breaks.json
+
+# fix-spec-close-packet, its third mark (2026-12-05, the report-taker's tests-only repair): the round's second
+# pass took close_review's fallback for a context without a frame out, and hub-run's landed remedy test hands
+# the close a stand-in context: the stand-in carries the frame of the flow it plays. One hunk of a stacked
+# unit's test file.
+fix-spec-close-packet  hunk next/tests/unit/test_hub_run_repos.py

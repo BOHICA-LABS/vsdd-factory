@@ -6980,3 +6980,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-worktree-by-place joined as sealed (b8ec953c) by my overruling, ORCH-750 to a round of its own; the landing's checks run on the commit that lands; fix-shell-interior-quoting-r2 not closed, row 77 asked Written at 22:28.
 
 - README-51 written, ORCH-751 to ORCH-753 numbered; co-final-product-13 closed and sealed; the twin leg released and stopped in its feature phase; co-final-product-12 ended and went to a fork Written at 22:31.
+
+- row 77 answered (B)(i); fix-spec-close-packet taken, its repair mark in independent confirmation; ORCH-754 to ORCH-756 numbered Written at 22:33.
