@@ -11,7 +11,18 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 08:50 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 07:58 below it): THE FIRST
+Where things stood at 11:51 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 08:50 below it): THE FIRST
+OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 11:51 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
+in brackets directly before the bracket that names 11:51. In short: the trunk is pushed at `8682c0ce` (10:00, row 98: thirty-two levels landed at
+09:46, the hosted run green in 28 jobs); the stack list holds nine levels on the pushed trunk, the top team-delivery-a, the chain's fourth link;
+the chain's fifth link (team-delivery) and fix-spec-severity-reading stand above it in stopped replays with their sync rounds at work; about
+forty-four rounds are at work on the local writer, nineteen of them close-out rounds cut today; seven forks take reports or prepare a round and two
+independent reviewers confirm tests-only repairs (co-final-product-68 and -62) before their seals; nineteen units are held back by my rulings until
+a further round's report, each with its ruling file in its join folder. Findings are numbered to ORCH-918 (next free ORCH-919); the next row is 99.
+Row 91 is answered by the director on the owner's behalf: a chain round goes to the hosted writer only if the local server stands at about 25 or
+more without it at its cut. No proof is passed.
+
+Where things stood at 08:50 on 2026-12-06 (an older statement; the one above wins over it; it wins over the one of 07:58 below it): THE FIRST
 OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 08:50 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
 in brackets directly before the bracket that names 08:50. In short: the trunk is pushed at `5e6320e5` (07:44, row 97); the stack list holds thirty
 levels on the pushed trunk; two more units are joined above and green, and THE NEXT LANDING'S LONG CHECKS RUN on that candidate of thirty-two levels
