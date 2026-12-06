@@ -1,0 +1,29 @@
+[
+  {
+    "id": "cfp30-stream-question-one-level-walk-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "        world.append((segment, depth))\n        if segment.inner:\n            _enter_segments(segment.inner, depth + 1, world)",
+    "new": "        world.append((segment, depth))\n        if False:  # the one-level walk back: the parse tree entered not at all\n            _enter_segments(segment.inner, depth + 1, world)",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_stream_names_read_their_descriptor_redirects",
+      "tests/unit/test_co_final_product_30_round.py::test_a_here_document_body_walks",
+      "tests/unit/test_co_final_product_30_round.py::test_a_shell_string_deeper_than_one_level_walks",
+      "tests/unit/test_co_final_product_30_round.py::test_a_here_document_inside_a_shell_string_walks",
+      "tests/unit/test_co_final_product_30_round.py::test_a_subshell_interior_walks",
+      "tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks"
+    ],
+    "why": "the stream question walks the shell string one level again and the parse tree's deeper segments and here-document bodies leave its world: the here-document, deep-string and subshell rows pass where they must block (finding widen-agents-reviewers-r5-C1-1)"
+  },
+  {
+    "id": "cfp30-stream-walk-capped-at-depth-two",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "        if segment.inner:\n            _enter_segments(segment.inner, depth + 1, world)",
+    "new": "        if segment.inner and depth < 2:\n            _enter_segments(segment.inner, depth + 1, world)",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_stream_names_read_their_descriptor_redirects",
+      "tests/unit/test_co_final_product_30_round.py::test_a_shell_string_deeper_than_one_level_walks",
+      "tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks"
+    ],
+    "why": "the walk caps at the second level and the three-level spelling leaves the world: its rows (stderr and fd/0) pass where they must block, the deeper-than-one-level assertion answers () for the third level and the world-walk invariant drops the tree's fourth level (finding widen-agents-reviewers-r5-C1-1: the three-level sibling had no test)"
+  }
+]

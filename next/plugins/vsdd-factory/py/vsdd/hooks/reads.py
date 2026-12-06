@@ -252,24 +252,45 @@ def _call_world(call: tuple[Segment, ...] | None) -> list[tuple[Segment, int]]:
     sees, each with its depth: the line's own — an ``exec`` segment's among
     them, a segment with no program of its own (a compound command's closer,
     which carries the redirects written after ``done``, ``fi``, ``esac`` or a
-    subshell's ``)``) among them — and the segments of every shell string it
-    enters, one level; an opaque string is entered not at all, and its
-    segments are in no world."""
+    subshell's ``)``) among them — and what each runs inside itself at every
+    depth the parse read, the walk of ``rules/read_walls.py::_walked``: a
+    shell string's segments, a subshell's interior and the body of a
+    here-document fed to a shell, so a stream name reads the redirect of
+    every segment a direct read of it is judged beside (finding
+    widen-agents-reviewers-r5-C1-1, the close-out's rider). A segment the
+    parse gave no interior to keeps its shell string entered one level, as
+    the walk read it before the rider; a string the parse could not enter
+    yields no segments and adds none."""
     world: list[tuple[Segment, int]] = []
-    for segment in call or ():
-        world.append((segment, 0))
-        if not segment.program:
-            continue
-        if os.path.basename(segment.program) not in HEREDOC_SHELL_READERS:
-            continue
-        string = shell_command_string(segment.args)
-        if not string:
-            continue
-        inner = parse(string, segment.where)
-        if inner.opaque:
-            continue
-        world.extend((nested, 1) for nested in inner.segments)
+    _enter_segments(tuple(call or ()), 0, world)
     return world
+
+
+def _enter_segments(
+    segments: tuple[Segment, ...], depth: int, world: list[tuple[Segment, int]]
+) -> None:
+    """One :func:`_call_world` walk, depth first along the parse's own tree:
+    a segment, then what it runs inside itself, each inner level at the depth
+    it sits at (finding widen-agents-reviewers-r5-C1-1)."""
+    for segment in segments:
+        world.append((segment, depth))
+        if segment.inner:
+            _enter_segments(segment.inner, depth + 1, world)
+        elif (
+            depth == 0
+            and segment.program
+            and os.path.basename(segment.program) in HEREDOC_SHELL_READERS
+        ):
+            # a segment the parse gave no interior to — a caller's own, built
+            # by hand, among them — has its shell string entered one level,
+            # as the walk read it before the close-out's rider
+            string = shell_command_string(segment.args)
+            if not string:
+                continue
+            inner = parse(string, segment.where)
+            if inner.opaque:
+                continue
+            _enter_segments(inner.segments, depth + 1, world)
 
 
 def stream_redirect_targets(
@@ -280,15 +301,15 @@ def stream_redirect_targets(
     widen-agents-reviewers-r5-C1-1): a stream name at any position the
     reader reads — a word, an input redirect's target, the value of an
     assignment, of ``x=value`` and of ``--name=value``, a ``file:`` address —
-    in any segment of the call, with or without a program, at either depth,
-    makes every path any redirect of the command opens a read target: the
-    world of :func:`_call_world`, every operator that opens a path, whatever
-    its descriptor. A duplication opens no path and adds nothing; with no
-    path-opening redirect in the command the stream name stays exempt, as
-    :func:`_collect_text` exempts it. Asked once for the whole command, not
-    per segment: a stream name reads the redirects of every segment, whichever
-    of them spells the name. ``()`` on any internal fault — a reader must
-    never take the rule down."""
+    in any segment of the call, with or without a program, at every depth
+    the parse read, makes every path any redirect of the command opens a
+    read target: the world of :func:`_call_world`, every operator that opens
+    a path, whatever its descriptor. A duplication opens no path and adds
+    nothing; with no path-opening redirect in the command the stream name
+    stays exempt, as :func:`_collect_text` exempts it. Asked once for the
+    whole command, not per segment: a stream name reads the redirects of
+    every segment, whichever of them spells the name. ``()`` on any internal
+    fault — a reader must never take the rule down."""
     try:
         return tuple(_whole_call_stream_targets(call, home))
     except Exception:

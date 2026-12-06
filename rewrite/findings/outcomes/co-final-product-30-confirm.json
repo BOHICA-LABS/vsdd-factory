@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-agents-reviewers-r5-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product repair holds: hooks/reads.py::_call_world/_enter_segments walk segment.inner at every depth, and through the real hook as vsdd-factory:holdout-evaluator (read-walls row and full registry, S=/etc/hosts) the skeptic's two spellings, the bash, /dev/fd/0, unquoted and <<- here-documents, an outer redirect on the here-document's opener, two and three levels of -c strings, a here-document inside a -c string, a subshell interior and a $(...) span block class_denied at the mark and pass at the base d1413e4a and under the round's break row; their direct twins block at both; the /dev/null and allowed-read here-documents stay allowed; the here-string and exec-at-depth forms pass, as do their direct twins (the parse leaves the here-string unread and marks an exec-bearing string opaque, the page's stated limit), so the fixer's reason for those holds. Still wrong, one part of the rider's WHAT IS OWED (3): the 'three levels' sibling has no row. A cap of my own, `if segment.inner and depth < 2:` in _enter_segments, leaves the round's file, test_stream_names_read_their_descriptor_redirects and the world-walk test green while sh -c \"sh -c \\\"sh -c 'cat /dev/stderr 2>>/etc/hosts'\\\"\" passes again (exit 0, row and registry) beside its direct twin's class_denied. The outcome's 'rows ... for every measured spelling' is therefore not true of the three-level spelling.",
+    "where": "next/tests/hooks/test_walls_read_rule.py::test_stream_names_read_their_descriptor_redirects; next/tests/unit/test_co_final_product_30_round.py; next/tests/unit/co_final_product_30_breaks.json"
+  }
+]

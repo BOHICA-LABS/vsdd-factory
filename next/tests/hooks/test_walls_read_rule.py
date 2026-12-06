@@ -3518,11 +3518,16 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
     asked once for the whole command, not per segment — on a compound
     command's closer after `done`, `fi`, `esac` or a subshell's `)`, a
     segment with no program of its own, whose redirects no single segment's
-    words ride beside — while the `> /dev/null` and `2>/dev/null` forms,
+    words ride beside — and the close-out's rider: in the body of a
+    here-document fed to a shell, in a shell string deeper than one level and
+    in a subshell's interior, at every depth the direct read is judged at,
+    while the `> /dev/null` and `2>/dev/null` forms,
     `/dev/null` beside a redirect of its own, a duplication beside no
     path-opening redirect, and the corpus rows the exemption serves still
-    pass (break: the whole-command stream question not asked, which leaves
-    the closer rows allowed)."""
+    pass (break: the whole-command stream question not asked, or the walk of
+    the parse tree put back to the shell string alone at one level, which
+    leaves the closer rows and the here-document, deep-string and subshell
+    rows allowed)."""
     project = make(tmp_path)
     s = "/etc/hosts"
     (project / ".reference").mkdir(exist_ok=True)
@@ -3570,6 +3575,21 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
         "case x in x) cat;; esac 2>>" + s + " < /dev/stderr",
         "(cat) 2>>" + s + " < /dev/stderr",
         "(grep -c x) 2>>" + s + " < /dev/fd/2",
+        # the walk the stream question shares with the wall (the close-out's
+        # rider on the finding): the body of a here-document fed to a shell,
+        # a shell string deeper than one level and a subshell's interior are
+        # in the world, wherever a direct read of the same path is judged
+        "sh <<'EOF'\ncat /dev/stderr 2>> " + s + "\nEOF",
+        "bash <<'EOF'\ncat /dev/fd/2 2>> " + s + "\nEOF",
+        "sh <<'EOF'\ncat /dev/fd/0 0>> " + s + "\nEOF",
+        "sh -c \"sh -c 'cat /dev/stderr 2>> " + s + "'\"",
+        "sh -c 'sh -c \"cat /dev/stdin 0>> " + s + "\"'",
+        "sh -c \"sh <<'EOF'\ncat /dev/stderr 2>> " + s + "\nEOF\"",
+        # the three-level spelling the last check found unheld: a -c string
+        # in a -c string in a -c string, beside stderr and beside fd/0
+        "sh -c \"sh -c \\\"sh -c 'cat /dev/stderr 2>> " + s + "'\\\"\"",
+        "sh -c \"sh -c \\\"sh -c 'cat /dev/fd/0 0>> " + s + "'\\\"\"",
+        "(cat /dev/stderr) 2>> " + s,
     ):
         blocks(
             project,
@@ -3592,6 +3612,16 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
         "case x in x) cat;; esac 2>>" + s + " < /dev/stderr",
         "(cat) 2>>" + s + " < /dev/stderr",
         "(grep -c x) 2>>" + s + " < /dev/fd/2",
+        # the walk, judged with the full registry too
+        "sh <<'EOF'\ncat /dev/stderr 2>> " + s + "\nEOF",
+        "bash <<'EOF'\ncat /dev/fd/2 2>> " + s + "\nEOF",
+        "sh -c \"sh -c 'cat /dev/stderr 2>> " + s + "'\"",
+        "sh -c 'sh -c \"cat /dev/stdin 0>> " + s + "\"'",
+        "sh -c \"sh <<'EOF'\ncat /dev/stderr 2>> " + s + "\nEOF\"",
+        # the three-level spellings, judged with the full registry too
+        "sh -c \"sh -c \\\"sh -c 'cat /dev/stderr 2>> " + s + "'\\\"\"",
+        "sh -c \"sh -c \\\"sh -c 'cat /dev/fd/0 0>> " + s + "'\\\"\"",
+        "(cat /dev/stderr) 2>> " + s,
     ):
         err = blocks(
             project,
@@ -3607,6 +3637,11 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
         "cat /dev/null > " + s,
         "cat .reference/doc.md > /dev/null",
         "grep -c item < /dev/null 2>/dev/null",
+        # the walk is no widening of its own: a stream name inside a
+        # here-document beside a redirect to /dev/null, and an allowed read
+        # inside one, stay allowed
+        "sh <<'EOF'\ncat /dev/stderr 2>>/dev/null\nEOF",
+        "sh <<'EOF'\ncat .reference/doc.md\nEOF",
     ):
         allowed(
             project,
