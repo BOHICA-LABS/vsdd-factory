@@ -60,15 +60,7 @@
   "unit": "close-out"
  },
  {
-  "id": "widen-proof-green-r7-C1-2",
-  "unit": "proof-green"
- },
- {
-  "id": "widen-proof-green-r7-C1-1",
-  "unit": "proof-green"
- },
- {
-  "id": "widen-proof-green-r7-C2-1",
+  "id": "ORCH-768",
   "unit": "proof-green"
  }
 ]

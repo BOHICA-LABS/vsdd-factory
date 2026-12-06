@@ -11367,5 +11367,17 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::_no_honest_red_facts (the first round's walk: any failed `red` entry of the final record that holds a mark)",
   "problem": "THE RED-GATE STOP OPENS AT THE FIRST RUN, WITH THE SUMMARY 'no honest red: a second run cannot cure it', WHERE THE FINAL RECORD'S LAST RED ENTRY PASSED. The unit's own, from its first round (the same on the sealed unit 665b9c29 and on the last mark; not on the base, which has no such row). MEASURED with two real results of `vsdd gate red` stored in one final record of a step that returned blocked, kind conflict (world c3 of the report-taker's play): first a failed entry ['fewer than half of the non-exempt new tests are red (0 of 2)', 'no red test'], then a PASSED entry (new 3, red 3): the checkpoint answers status blocked, next human, and opens blocked.<story> with that summary. The record's last measure is an honest red. The second pass of this round (C1-1) made the packet say none of the plain words there (it holds the descope sentence alone), which is right; the row itself still fires. Off the path of ordinary use: agents/test-writer.md puts the finish command's one red result into `gates`; a record holds a second red entry only where an agent reports more than it is asked to (the leg's record p03 did, with two failed ones).",
   "proposed_resolution": "FOR THE ORCHESTRATING SESSION'S RULING, with fix-blocked-step-opens-r2-C2-1's proposal (the record's LAST red entry alone decides): where the final record's last `red` entry passed, the row does not fire and the stop keeps the base's course (partial, then the stuck rule). One case through the real survey and checkpoint, one break row. The report-taker leans to it: the summary's own words are untrue of that record."
+ },
+ {
+  "id": "ORCH-887",
+  "origin": "the report of co-final-product-64 (task w4zar8orl, run wf_a180536c-0e7), taken by a fork of the orchestrating session on 2026-12-06; the two plays named under problem.",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "CO2"
+  ],
+  "where": "next/tests/workflows/origin_report.test.mjs::tmp (the line `SCRATCH_DIRS.add(dir)`) and next/tests/unit/origin_report_breaks.json (no row takes that line out)",
+  "problem": "The leak watch of the origin report's node tests judges only the folders that tmp() recorded (co-final-product-64). The line that records them is guarded by no test: with `SCRATCH_DIRS.add(dir)` taken out of tmp() the file passes 15 of 15, and with that line and one refused case's clean-up both taken out the file is still green and one folder origin-report-oc-* is LEFT in the temporary folder: the watch then watches nothing and a leak passes unseen. The round's row B45 (one case's clean-up dropped) holds only while the record line stands. Measured by the report's fork on an export of the last mark 1ecbe630e4e0b2b81bdd771f66e17e06a951fdae under a private TMPDIR (U/.check/co-final-product-64-report/record-dropped.txt and record-and-cleanup-dropped.txt). The round's first confirmer saw the same and noted it without filing (its own break (c)). Caused by the round; tests only; not on the path of ordinary use.",
+  "proposed_resolution": "Tests only, in the same two files: one test that makes a folder through tmp(), leaves it standing, asserts that watchScratchDirs() throws and names that path, and asserts the watch removed it; one break row that takes `SCRATCH_DIRS.add(dir)` out of tmp() and turns that test red. No product line."
  }
 ]
