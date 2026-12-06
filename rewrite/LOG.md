@@ -6928,3 +6928,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-47 written; ORCH-708 to ORCH-711 numbered; fix-hub-flag-scan taken: closed, synced, two break rows to anchor again; ORCH-527 by way (A) in preparation Written at 20:17.
 
 - rows 69 and 71 answered by the director on the owner's behalf; ORCH-712 numbered (approve on a capped specification needs a note); fix-git-write-rows-r4 ended, a fork takes it Written at 20:19.
+
+- ORCH-697: a platform probe shows a narrower permit closes nothing (log, show, diff, grep of another branch run unasked); row 72 asked: a wall, not a permit Written at 20:24.
