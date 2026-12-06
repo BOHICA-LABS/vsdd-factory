@@ -1,0 +1,13 @@
+[
+ {
+  "id": "cfp21-repo-arm-emptiness-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "old": "                isinstance(entry.get(table), dict) and entry.get(table)\n                for table in (\"commands\", \"paths\")",
+  "new": "                isinstance(entry.get(table), dict)\n                for table in (\"commands\", \"paths\")",
+  "tests": [
+   "tests/unit/test_packet_sections_architecture.py::test_states_command_or_path_judges_keys_not_tables"
+  ],
+  "runner": "pytest",
+  "why": "fix-packet-sections-r4-C2-1, case (1), judged on the base's behaviour (round co-final-product-21, rulings (4) and (5)): the [[repo]] arm's emptiness guard dropped, an entry whose every [repo.paths] and [repo.commands] table is empty makes the arm answer again — the file judged whole and reported toolchain_green_refused — and the absent-case row repo_entry_with_empty_tables of the class test is red. An entry without the tables at all (repo_entry_without_tables) stays absent under the break: its entry.get(table) is None, which the isinstance test already refuses, so it is not the case this row decides."
+ }
+]
