@@ -4999,3 +4999,24 @@ fix-blocked-step-opens  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
 # the red-gate stop of a child story opens blocked.<frame> at the first run: one reader's call in the frames'
 # outcome (nobody held the file at 02:24 on 2026-12-06; fix-fast-route-child-stories is landed).
 fix-blocked-step-opens  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
+
+# The round fix-hub-wave-close (2026-12-06; cut from the stack's top on USER row 89): two entries on landed code, at a
+# hub: ORCH-791: a member's wave closes at a hub (the wave frame's close reads its member from the
+# subject at the checkpoint); ORCH-792: a gate job's own tree and the benchmark reference's base tree
+# name the member. Four hunk lines (state/surveys/wave.py: close_rule and _integration_head;
+# gates/treejob.py and gates/checks/perf.py: one call each; tests/unit/survey_build_breaks.json: the
+# anchor of the landed row c1-2-wave-head). No gatelib.py, no units.py, no worktrees.py (riders).
+fix-hub-wave-close  own  rewrite/findings/outcomes/fix-hub-wave-close*.json
+fix-hub-wave-close  own  next/tests/unit/test_fix_hub_wave_close.py
+fix-hub-wave-close  own  next/tests/unit/fix_hub_wave_close_breaks.json
+fix-hub-wave-close  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py
+fix-hub-wave-close  hunk next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
+fix-hub-wave-close  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py
+fix-hub-wave-close  hunk next/tests/unit/survey_build_breaks.json
+
+# The second round of fix-descoped-contract-readers (2026-12-06; on the unit as sealed, before its join), where it takes
+# ORCH-761: the change log's story lister gives a closure that carries `descoped` no line: ONE CONDITION of
+# gates/release_files.py::stories, placed before the condition on state and position. hub-deliver (it rewrites the
+# function's head and adds a condition after the state condition) and hand-commits (one SectionRow line elsewhere) hold
+# hunk lines of the same file: the three-way against each sealed file was measured with no mark by the report's fork.
+fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_files.py
