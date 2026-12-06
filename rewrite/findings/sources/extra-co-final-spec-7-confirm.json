@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-7-C1-1",
+    "origin": "co-final-spec-7, confirmation",
+    "severity": "minor",
+    "where": "rewrite/tools/spec_lint.py (line 197, the size rule under MAX_BYTES = 16 * 1024 at line 27)",
+    "problem": "NOT THIS UNIT'S: met on the way, not caused by this round. The size rule's message rounds the page's size down to whole KB, so a page over the cap is reported as being at it: in a scratch clone of the mark a10ddef1, rewrite/spec/tables/routes.toml padded to 17,254 bytes gave 'tables/routes.toml: 16 KB is over the 16 KB limit; split it' (1 problem). Any page from 16,385 to 17,407 bytes reads '16 KB is over the 16 KB limit', which is the very case that spec rounds at the cap meet (routes.toml stands at 11,514; other pages have sat a few bytes under 16,384). The rule itself is right and its remedy works; only the figure misleads.",
+    "proposed_resolution": "In rewrite/tools/spec_lint.py line 197, give the bytes rather than the rounded KB: f\"{len(text.encode('utf-8'))} bytes is over the {MAX_BYTES} byte limit; split it\". Check: pad a page to 16,385 bytes in a scratch clone and see that the message names 16385 and 16384. No product line and no test of next/.",
+    "packages": ["process"],
+    "on_slice_path": false
+  }
+]
