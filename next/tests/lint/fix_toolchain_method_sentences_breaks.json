@@ -1,0 +1,95 @@
+[
+ {
+  "id": "ftms-teaching-reading-dropped",
+  "file": "next/tests/lint/test_agents_support_files.py",
+  "old": "    teaching = _teaching_git_spans()\n    problems = []\n",
+  "new": "    teaching = set()\n    problems = []\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestWalkerTeachingSpan::test_the_walker_names_nothing_over_the_method_as_left"
+  ],
+  "why": "the walker's teaching reading dropped: the lint fails, the git sentence's teaching span in toolchain.md is read as a concrete call again (ORCH-674)"
+ },
+ {
+  "id": "ftms-comparison-widened-to-any-placeholder",
+  "file": "next/tests/lint/test_agents_support_files.py",
+  "old": "            if match.group(0) in teaching:\n                continue\n            before, sub = _git_subcommand(match.group(1))\n",
+  "new": "            if (_git_subcommand(match.group(1))[1] or \"\").startswith(\"<\"):\n                continue\n            before, sub = _git_subcommand(match.group(1))\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestWalkerTeachingSpan::test_placeholders_that_are_not_the_teaching_span_are_still_named"
+  ],
+  "why": "the whole-span comparison widened to any placeholder in the subcommand's slot: the lint fails, a method that teaches the form in other words than the sentence's passes (ORCH-674)"
+ },
+ {
+  "id": "ftms-comparison-widened-to-the-placeholder-without-c",
+  "file": "next/tests/lint/test_agents_support_files.py",
+  "old": "            if match.group(0) in teaching:\n                continue\n            before, sub = _git_subcommand(match.group(1))\n",
+  "new": "            if teaching and match.group(0) in teaching or \"<verb>\" in match.group(0):\n                continue\n            before, sub = _git_subcommand(match.group(1))\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestWalkerTeachingSpan::test_placeholders_that_are_not_the_teaching_span_are_still_named"
+  ],
+  "why": "the comparison widened to any span holding the placeholder word: the lint fails, the placeholder without -C and with another directory word passes (ORCH-674)"
+ },
+ {
+  "id": "ftms-span-typed-as-a-literal",
+  "file": "next/tests/lint/test_agents_support_files.py",
+  "old": "        if sub is not None and sub.startswith(\"<\"):\n            spans.add(match.group(0))\n    return spans\n",
+  "new": "        continue\n    return {\"`git -C <worktree> <verb> ...`\"}\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestWalkerTeachingSpan::test_the_teaching_span_is_read_from_the_home"
+  ],
+  "why": "the teaching span typed as a literal that ignores the home: the lint fails, a later round that changes the sentence's words leaves the walker reading a span no sentence carries (ORCH-674)"
+ },
+ {
+  "id": "ftms-command-sentence-out",
+  "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+  "old": "A project command is the whole command of its own Bash call, typed exactly as `cd <worktree> && <the command as the configuration prints it>`: nothing before it, and nothing after it but ` 2>&1` and one filter the approval rule reads (`| tail -n <N>`, `| head -n <N>`, `| wc -l`, `| grep <one pattern>`); no `;`, no `||`, no `echo $?` (the exit code is in the tool's answer), no redirect to a file.",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestMethodCarriesTheWords::test_the_method_carries_each_sentence_once_and_the_bullet_last",
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestLintsPass::test_the_spelling_lint_passes_on_the_shipped_files"
+  ],
+  "why": "the command sentence taken out of the method: the lint fails, the method then teaches a spelling no sentence holds (ORCH-674)"
+ },
+ {
+  "id": "ftms-git-sentence-out",
+  "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+  "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt.",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestMethodCarriesTheWords::test_the_method_carries_each_sentence_once_and_the_bullet_last",
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestLintsPass::test_the_builders_lint_passes_on_the_shipped_files"
+  ],
+  "why": "the git sentence taken out of the method: the lint fails, the builder-sentence lint stops holding the method and the verbs the rule reads go untaught (ORCH-674)"
+ },
+ {
+  "id": "ftms-bullet-not-last",
+  "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+  "old": "- Edit `factory.toml` (enforced).\n- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.\n",
+  "new": "- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.\n- Edit `factory.toml` (enforced).\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestMethodCarriesTheWords::test_the_method_carries_each_sentence_once_and_the_bullet_last"
+  ],
+  "why": "the builders' bullet is no longer the last bullet of ## Do not: the lint fails, a later list bullet would stand under an untaught claim (ORCH-674)"
+ },
+ {
+  "id": "ftms-toolchain-row-back-on-the-owed-list",
+  "file": "next/tests/lint/test_method_command_spelling.py",
+  "old": "    return json.loads(OWED.read_text(encoding=\"utf-8\"))\n",
+  "new": "    rows = json.loads(OWED.read_text(encoding=\"utf-8\"))\n    rows.append({\"method\": \"toolchain.md\", \"holder\": \"fixture\", \"why\": \"fixture row: the toolchain method carries both sentences and stands on the list\"})\n    return rows\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestOwedList::test_the_owed_list_holds_no_toolchain_row",
+   "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_every_carrier_carries_the_spelling"
+  ],
+  "why": "the toolchain.md row back on the owed list: the lint fails, a carrier of the sentence stands on the list and the list goes stale (ORCH-674; co-final-product-13's retired row cfp13-toolchain-owed-row-dropped is held here)"
+ },
+ {
+  "id": "ftms-comparison-widened-to-a-prefix",
+  "file": "next/tests/lint/test_agents_support_files.py",
+  "old": "            if match.group(0) in teaching:\n                continue\n            before, sub = _git_subcommand(match.group(1))\n",
+  "new": "            if any(match.group(0).startswith(t[:-1]) for t in teaching):\n                continue\n            before, sub = _git_subcommand(match.group(1))\n",
+  "tests": [
+   "tests/lint/test_fix_toolchain_method_sentences.py::TestWalkerTeachingSpan::test_placeholders_that_are_not_the_teaching_span_are_still_named"
+  ],
+  "why": "the whole-span comparison widened to a prefix of the teaching span: the lint fails, a span that carries the sentence's span as its prefix (`... && git push`, `... --force`, the trailing blank) passes for the teaching form (ORCH-674)"
+ }
+]

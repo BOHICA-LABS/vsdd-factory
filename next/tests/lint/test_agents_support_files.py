@@ -111,6 +111,11 @@ DATA_FIELD_FALLBACK = {"sweep-data": ("sweep", "findings", "fixable")}
 #: (WR-agents-support-3). No second list of git's options lives here.
 GIT_FORM = "a git form auto-allow does not approve (git [-C <dir>] <sub>)"
 
+#: The git sentence's one home (tests/lint/test_method_command_spelling.py,
+#: whose ``GIT_SENTENCE`` the reader below reads): the teaching span comes
+#: from there, compared whole, and is typed nowhere in this file.
+SPELLING_HOME = NEXT / "tests" / "lint" / "test_method_command_spelling.py"
+
 
 def _git_subcommand(span_body: str) -> tuple[list, str | None]:
     """The words standing before the subcommand, and the subcommand, of a git
@@ -127,6 +132,22 @@ def _git_subcommand(span_body: str) -> tuple[list, str | None]:
     return before, (words[index] if index < len(words) else None)
 
 
+def _teaching_git_spans() -> set:
+    """The git sentence's own teaching span(s), read from the sentence's one
+    home: the sentence's spans whose subcommand slot holds a placeholder --
+    today exactly one, the span of ``git -C <worktree>`` whose verb slot
+    holds the placeholder. A method's git span is spared only when it IS
+    that span, compared whole: the placeholder verb is the spelling the
+    sentence teaches, not a call to name (ORCH-674)."""
+    home = _load_module("spelling_home_of_the_agents_walker", SPELLING_HOME)
+    spans: set = set()
+    for match in TestCommands.GIT_SPAN_RE.finditer(home.GIT_SENTENCE):
+        _, sub = _git_subcommand(match.group(1))
+        if sub is not None and sub.startswith("<"):
+            spans.add(match.group(0))
+    return spans
+
+
 def _git_family_problems(texts: dict) -> list:
     """WR-agents-support-3 (b): each ``git `` span is read the form
     rules/auto-allow.md gives, and the subcommand is mapped through
@@ -138,11 +159,14 @@ def _git_family_problems(texts: dict) -> list:
     is called a subcommand (widen-agents-support-r3-C1-1)."""
     from vsdd.rules.auto_allow import FAMILY
 
+    teaching = _teaching_git_spans()
     problems = []
     for name, text in texts.items():
         agent = name if name in AF.AGENT_METHODS else OWNER_OF[name][0]
         granted = set(WALLS[f"vsdd-factory:{agent}"].get("commands", []))
         for match in TestCommands.GIT_SPAN_RE.finditer(text):
+            if match.group(0) in teaching:
+                continue
             before, sub = _git_subcommand(match.group(1))
             if before or sub is None or sub not in FAMILY:
                 if before:

@@ -12,13 +12,14 @@
   {
     "id": "cfp13-toolchain-git-sentence-carried-while-owed",
     "file": "next/plugins/vsdd-factory/methods/toolchain.md",
-    "old": "naming the Bash sandbox and git's line. Use paths as given.",
-    "new": "naming the Bash sandbox and git's line. Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt. Use paths as given.",
+    "old": "Project commands run as `cd <worktree> && ...`. Git writes:",
+    "new": "Project commands run as `cd <worktree> && ...`. Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt. Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt. Git writes:",
     "tests": [
-      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_method_carries_neither_sentence",
-      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_the_owed_row_is_live"
+      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_pin_holds_whichever_state_stands",
+      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_the_owed_row_is_live",
+      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_every_carrier_carries_the_spelling"
     ],
-    "why": "the git sentence carried by the owed toolchain method: the lint fails, a row of the owed list and the sentence cannot stand together, and the walker reads the teaching span as a call (ORCH-674)"
+    "why": "the git sentence carried by the method beyond its once: the pin fails in whichever state stands, the count of the sentence is a promise (ORCH-674)"
   },
   {
     "id": "cfp13-toolchain-command-sentence-carried-while-owed",
@@ -26,21 +27,10 @@
     "old": "Project commands run as `cd <worktree> && ...`. Git writes:",
     "new": "Project commands run as `cd <worktree> && ...`. A project command is the whole command of its own Bash call, typed exactly as `cd <worktree> && <the command as the configuration prints it>`: nothing before it, and nothing after it but ` 2>&1` and one filter the approval rule reads (`| tail -n <N>`, `| head -n <N>`, `| wc -l`, `| grep <one pattern>`); no `;`, no `||`, no `echo $?` (the exit code is in the tool's answer), no redirect to a file. Git writes:",
     "tests": [
-      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_method_carries_neither_sentence",
+      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_pin_holds_whichever_state_stands",
       "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_every_carrier_carries_the_spelling"
     ],
-    "why": "the command sentence carried by the owed toolchain method: the lint fails, the row is stale while the sentence stands (ORCH-674)"
-  },
-  {
-    "id": "cfp13-toolchain-owed-row-dropped",
-    "file": "next/tests/lint/method_command_spelling_owed.json",
-    "old": "    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  },\n  {\n    \"method\": \"toolchain.md\",\n    \"holder\": \"lint-close\",\n    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  }\n]",
-    "new": "    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  }\n]",
-    "tests": [
-      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_owed_row_names_its_holder",
-      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_every_carrier_carries_the_spelling"
-    ],
-    "why": "the toolchain row dropped from the owed list while the method carries no sentence: the lint fails, the method then stands in neither set (ORCH-674)"
+    "why": "the command sentence carried by the method beyond its once: the pin fails in whichever state stands, the count of the sentence is a promise (ORCH-674)"
   },
   {
     "id": "cfp13-design-system-search-order-back",

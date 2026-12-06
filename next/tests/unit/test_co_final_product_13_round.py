@@ -9,20 +9,15 @@ ORCH-638  the status report's ``unclassed_files`` problem leaves the files
           person added is still listed. Measured before the fix (scratch
           project, commit 71a383bc, 2026-12-05): the problem named
           ``CHANGELOG.md`` beside the person's file.
-ORCH-674  methods/toolchain.md carries neither the committing methods'
-          command sentence nor their git sentence, and its row on
-          tests/lint/method_command_spelling_owed.json stands again with
-          holder ``lint-close`` and ci.md's walker reason. Measured (this
-          tree, 2026-12-05): with the sentences in, the byte-for-byte text
-          turns two landed lints red — the walker
-          tests/lint/test_agents_support_files.py::TestCommands reads the
-          git sentence's teaching span ``git -C <worktree> <verb> ...`` as a
-          concrete call (the subcommand ``<verb>`` is no key of
-          vsdd.rules.auto_allow.FAMILY), a STOP for that wording until its
-          holder teaches the walker the teaching form, and
-          tests/lint/test_builder_sentence.py demands the builders' bullet
-          of every carrier. The method waits owed with its four siblings;
-          the sentences are imported from the lint's module, their one home
+ORCH-674  methods/toolchain.md owes the committing methods' command
+          sentence and git sentence until the round
+          fix-toolchain-method-sentences splices both in, byte for byte
+          from their one home, adds the builders' bullet and retires the
+          row on tests/lint/method_command_spelling_owed.json. Whichever
+          state stands, one pin holds it: owed, the row's holder is
+          ``lint-close`` and the method carries neither sentence; retired,
+          the method carries each sentence once and the bullet last. The
+          sentences are imported from the lint's module, their one home
           in code.
 ORCH-675  methods/design-system.md names every file of the shipped
           ``assets/design-system/`` by its relative path — the step's
@@ -128,27 +123,38 @@ def test_a_persons_file_is_still_listed(tmp_path):
     assert "CHANGELOG.md" not in text and "VERSION" not in text, text
 
 
-# --- ORCH-674: the toolchain method waits owed with its siblings -----------
+# --- ORCH-674: whichever toolchain state stands, the pins hold -------------
+#
+# The round fix-toolchain-method-sentences retires the owed row and splices
+# both sentences in, so one test holds either state: while a toolchain.md
+# row stands on the owed list its holder is lint-close and the method
+# carries neither sentence; with no row the method carries the command
+# sentence, the git sentence and the builders' bullet.
 
 
-def test_the_toolchain_method_carries_neither_sentence():
-    """With the byte-for-byte sentence in, the walker of
-    tests/lint/test_agents_support_files.py (a landed pin, off this round's
-    lines) reads the teaching span as a concrete call and the builder-sentence
-    lint demands the bullet: the method goes back owed until its holder lands
-    both."""
+def test_the_toolchain_pin_holds_whichever_state_stands():
+    """Owed: holder lint-close, no sentence carried. Retired: both
+    sentences once each and the bullet as the last bullet of `## Do not`
+    (the constants imported, their one home in code)."""
+    from tests.lint.test_builder_sentence import BULLET, do_not_bullets
+
     text = (METHODS / "toolchain.md").read_text(encoding="utf-8")
     assert MARKER in text, "the carrier clause moved: this test anchors on it"
     assert "Git writes:" in text
-    assert text.count(COMMAND_SENTENCE) == 0, text
-    assert text.count(GIT_SENTENCE) == 0, text
-
-
-def test_the_toolchain_owed_row_names_its_holder():
     rows = json.loads(OWED.read_text(encoding="utf-8"))
-    row = next(row for row in rows if row["method"] == "toolchain.md")
-    assert row["holder"] == "lint-close", row
-    assert "walker" in row["why"], row
+    row = next((row for row in rows if row["method"] == "toolchain.md"), None)
+    if row is not None:
+        assert row["holder"] == "lint-close", row
+        assert "walker" in row["why"], row
+        assert text.count(COMMAND_SENTENCE) == 0, text
+        assert text.count(GIT_SENTENCE) == 0, text
+        return
+    assert text.count(COMMAND_SENTENCE) == 1, text
+    assert text.count(GIT_SENTENCE) == 1, text
+    bullets = do_not_bullets(text)
+    assert bullets and bullets[-1] == BULLET, bullets
+    lines = text.splitlines()
+    assert lines[lines.index(BULLET) - 1].startswith("- "), lines
 
 
 # --- ORCH-675: the design-system method names its assets -------------------
