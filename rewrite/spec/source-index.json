@@ -10,6 +10,7 @@
   "commands/render-diagram.md",
   "decisions.md",
   "rules/bash-git.md",
+  "topics/importer-caps.md",
   "topics/importer.md",
   "topics/rule-tuning.md",
   "topics/tool-call-approval.md"
@@ -312,6 +313,7 @@
   "artifacts/dependencies.md",
   "topics/computed-status.md",
   "topics/cycles.md",
+  "topics/importer-caps.md",
   "topics/importer.md",
   "topics/multi-repo-state.md",
   "topics/spec-lock.md",
@@ -906,6 +908,7 @@
  "state.md#2.15": [
   "commands/import.md",
   "commands/refs.md",
+  "topics/importer-caps.md",
   "topics/importer.md"
  ],
  "state.md#2.16": [
