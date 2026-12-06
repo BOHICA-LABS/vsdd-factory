@@ -1,0 +1,380 @@
+{
+ "logs": [
+  "Review of lint-close: Works, with one fix round needed. Every check passes on the mark a9d7eb51 (the working tree equals the mark). All 8 interfaces of section 3 are as promised. The five rows of 1.4 hold: U1, U5, U6 and R2 were run or probed directly, R3 by its tests and the shipped scan (47, []). All of the unit's breaks held (110/110 lint_close, 22/22 co_preview_lint), and so did the breaks applied by hand. Of the 19 outcome entries, 18 are confirmed. widen-skills-authoring-r4-C1-2 was wrongly left for K2: parts (a) and (c) can be built on this base, and only (b) waits on a ruling. That is WR-lint-close-1, major, off the path of ordinary use. Nine minor findings are left. No blocker, and no major on the path of ordinary use. The four hunks outside the unit's lines were reported by the builder, and their reasons hold. No sign of reading or writing in the main checkout.. 10 findings, 1 blocker or major.",
+  "Round 1 for lint-close: 8 of 10 fixes confirmed, 2 still open.",
+  "Round 2 for lint-close: 1 of 2 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-lint-close",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/lint-close",
+  "base": "29a6b6569ba2416682ba47facdb5f034e4a89d2e",
+  "marks": {
+   "built": "a9d7eb518525309b9b36180b31939fd6fd715bed",
+   "fix-1": "13e297ff87045859bb34cea74f5b312cd0b85b00",
+   "fix-2": "86ab0a831f26e790bb7ee0c1961012e3c9a0e53c"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-lint-close.json",
+    "widen-lint-close-fix.json",
+    "widen-lint-close-confirm.json",
+    "widen-lint-close-fix-2.json",
+    "widen-lint-close-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-lint-close.json",
+    "rewrite/findings/sources/extra-widen-lint-close-review.json",
+    "rewrite/findings/sources/extra-widen-lint-close-fix.json",
+    "rewrite/findings/sources/extra-widen-lint-close-fix-2.json",
+    "rewrite/findings/sources/extra-widen-lint-close-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built B6's close. COMPLETE is on, the roster skip is gone and every checks.toml open cell is empty. The agent units' rows now live in AF's four tables, and the six agent lints read them as views with no mock.patch; tools_expected replaces the copy. Also built: the methods.toml findings column with is_reviewer by heading alone, RT-F3/F7/F8, events::live with no exemption, ci::collect and shape_problems, D17 in the preview lint, and co-skills-lint-C1-1. Every check is green, and every break of my table and the preview table holds. Two rows of other units' tables (B32, rt-x3-xfail-marker-off) can no longer apply by design: findings WB-lint-close-1 and -2. Four hunks fall outside my lines (named in departures). Mark a9d7eb51.",
+   "mark": "a9d7eb518525309b9b36180b31939fd6fd715bed",
+   "files_changed": 31,
+   "tests": [
+    {
+     "test": "T13 tests/lint/test_lint_close_ci.py::test_collect (+ TestCollectProblems x7, test_a_module_with_no_test_is_collected, test_a_pattern_that_matches_nothing_cannot_measure)",
+     "state": "passed"
+    },
+    {
+     "test": "T13 tests/lint/test_ci_workflow.py::test_shape_slips",
+     "state": "passed"
+    },
+    {
+     "test": "T18 tests/lint/test_lint_close_done.py::test_live",
+     "state": "passed"
+    },
+    {
+     "test": "T18 tests/lint/test_lint_close_done.py::TestOpenCells (7)",
+     "state": "passed"
+    },
+    {
+     "test": "T18 tests/lint/test_lint_close_done.py::test_tag",
+     "state": "passed"
+    },
+    {
+     "test": "RT-F8 tests/lint/test_lint_close_done.py::TestSpecMarkdown (6)",
+     "state": "passed"
+    },
+    {
+     "test": "T19 tests/lint/test_lint_close_agents.py rows, views, tools_order, quoted_kept, findings, severity (11)",
+     "state": "passed"
+    },
+    {
+     "test": "T20 tests/lint/test_lint_close_events.py::TestLive::test_live, ::test_live_reads_the_gates_emit_site",
+     "state": "passed"
+    },
+    {
+     "test": "T21 tests/lint/test_lint_close_done.py::test_ruff",
+     "state": "passed"
+    },
+    {
+     "test": "T22 tests/unit/test_release_tools_x3.py::test_after_prepare_no_check_fails_but_what_the_machine_owes (renamed from test_after_prepare_the_one_failure_is_the_manifest_pin)",
+     "state": "passed"
+    },
+    {
+     "test": "T22 tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted (xfail removed)",
+     "state": "passed"
+    },
+    {
+     "test": "T23 tests/lint/test_preview_catch_lint.py::test_method_shorthand_is_read, ::test_heads_read_definitions_only, ::test_closed_set, ::test_no_word_tail_second_definition, try case of ::test_return_in_a_block_head_is_the_answer",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_lint_close_halves.py::TestSchemaHalves::test_the_live_registration_reads_the_switch (re-pointed)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_roster_lint.py::TestRosterMembership::test_nothing_in_the_roster_is_absent_from_disk (skip deleted)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_co_skills_lint_round.py::test_taskfound_quote_is_the_tables, ::test_refusal_branch_is_refused_by_its_rule_alone[taskfound-head]",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "lc-T13-leg-path-dropped (ci.yml unit-5 pattern to test_[t-z])",
+     "test_that_failed": "tests/lint/test_lint_close_ci.py::test_collect"
+    },
+    {
+     "applied": "lc-T13-shape-skipped",
+     "test_that_failed": "tests/lint/test_ci_workflow.py::test_shape_slips"
+    },
+    {
+     "applied": "lc-T13-no-call-unnamed",
+     "test_that_failed": "test_lint_close_ci.py::TestCollectProblems::test_a_file_in_no_call_is_named"
+    },
+    {
+     "applied": "lc-T13-items-not-modules",
+     "test_that_failed": "test_lint_close_ci.py::test_a_module_with_no_test_is_collected"
+    },
+    {
+     "applied": "lc-T18-switch-off (COMPLETE = False)",
+     "test_that_failed": "test_lint_close_done.py::test_live"
+    },
+    {
+     "applied": "lc-T18-roster-name-off-disk",
+     "test_that_failed": "test_lint_close_done.py::test_live; test_roster_lint.py::...::test_nothing_in_the_roster_is_absent_from_disk"
+    },
+    {
+     "applied": "lc-T18-ldoc-exempt-by-id",
+     "test_that_failed": "TestOpenCells::test_the_clause_with_the_generator_present_fails"
+    },
+    {
+     "applied": "lc-T18-tag-prefix-dropped",
+     "test_that_failed": "test_lint_close_done.py::test_tag"
+    },
+    {
+     "applied": "lc-T19-row-out-of-af",
+     "test_that_failed": "TestRows::test_rows"
+    },
+    {
+     "applied": "lc-T19-tier-restored",
+     "test_that_failed": "TestSeverity::test_is_reviewer_by_the_heading_alone; test_build.py::...::test_a_reviewer_is_stamped_by_its_heading_off_the_reviewer_model"
+    },
+    {
+     "applied": "lc-T19-patch-planted",
+     "test_that_failed": "TestViews::test_no_lint_patches_an_af_table"
+    },
+    {
+     "applied": "lc-T19-findings-row-dropped",
+     "test_that_failed": "TestFindings::test_findings"
+    },
+    {
+     "applied": "lc-T19-severity-unread",
+     "test_that_failed": "TestFindings::test_an_owner_without_the_heading_is_named"
+    },
+    {
+     "applied": "lc-T20-commit-made-removed",
+     "test_that_failed": "TestLive::test_live"
+    },
+    {
+     "applied": "lc-T20-exemption-passed",
+     "test_that_failed": "TestLive::test_live"
+    },
+    {
+     "applied": "lc-T21-unused-import (tools/build.py)",
+     "test_that_failed": "test_lint_close_done.py::test_ruff"
+    },
+    {
+     "applied": "lc-T22-pin-restored, lc-T22-launcher-pin-restored",
+     "test_that_failed": "test_release_tools_x3.py::test_after_prepare_no_check_fails_but_what_the_machine_owes"
+    },
+    {
+     "applied": "lc-T22-read-put-back, lc-T22-absent-spec-silent",
+     "test_that_failed": "test_spec_checks_fail_loudly_when_planted; TestSpecMarkdown::test_no_spec_and_no_copy_cannot_measure"
+    },
+    {
+     "applied": "lc-halves-switch-pinned-off",
+     "test_that_failed": "test_lint_close_halves.py::...::test_the_live_registration_reads_the_switch"
+    },
+    {
+     "applied": "lc-skills-taskfound-head, lc-skills-table-quote-widgets",
+     "test_that_failed": "test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[taskfound-head]; ::test_taskfound_quote_is_the_tables"
+    },
+    {
+     "applied": "lc-T23-method-head-out",
+     "test_that_failed": "test_preview_catch_lint.py::test_method_shorthand_is_read"
+    },
+    {
+     "applied": "lc-T23-property-head-out, -method-any-call, -bound-any-expression, -ternary-read, -member-widened, -member-objects-dropped",
+     "test_that_failed": "test_preview_catch_lint.py::test_heads_read_definitions_only"
+    },
+    {
+     "applied": "lc-T23-try-out",
+     "test_that_failed": "test_return_in_a_block_head_is_the_answer"
+    },
+    {
+     "applied": "lc-T23-set-emptied",
+     "test_that_failed": "test_every_catch_names_its_codes"
+    },
+    {
+     "applied": "lc-T23-set-unread",
+     "test_that_failed": "test_closed_set"
+    },
+    {
+     "applied": "lc-T23-word-tail-again",
+     "test_that_failed": "test_no_word_tail_second_definition"
+    }
+   ],
+   "spec_readback": "lint-checks.toml [L-MAN] gains: \"Its version is <x.y.z> and, where CHANGELOG.md has a version heading, the newest of them, so a release pull request passes.\" [L-ROSTER] now reads only: \"The agents, skills and workflows on disk are exactly those in tests/lint/roster.toml: none missing, none extra.\" (the second sentence went). [L-DOC] ends: \"If plugin.json's version has no tag `vsdd-factory--v<version>` yet, the changelog has a heading for it.\" (\"-- with COMPLETE\" went). In tests-lint.md the COMPLETE sentence became: \"Where each check lives is `tests/lint/checks.toml`, and no half of a check waits: every `open` cell of that table is empty, and every check holds both ways, a name, command, schema or row a unit adds on one side only failing at its sync; nothing waits for the generated reference pages either...\". methods.toml gains a header paragraph on `findings = true` (WB-prelude-4) and that column on 12 methods: docs-drift, pattern-sweep, review-diff, review-extraction, review-scenarios, review-specs, review-stories, review-story-diff, review-system, review-wave, security-review, ui-review. spec_lint: 0 problem(s).",
+   "check_output": "build --check: all generated copies are current | check.py static: 30/30 checks passed; check: static passed (exit 0; no SKIP line: tools/gen_reference.py stands) | pytest line (final): 3 failed, 5936 passed, 30 skipped in 2881.50s (0:48:01); FAILED tests/lint/test_build.py::TestAgentStamping::test_a_reviewer_is_stamped_by_tier_off_the_reviewer_model, ::test_a_rostered_reviewer_gets_both_regions, ::test_the_stamped_regions_carry_their_sources_byte_for_byte; fixed after, then test_build.py: 21 passed in 17.36s, and tests/lint whole passed inside check.py static | node: \u2139 tests 629 \u2139 pass 629 \u2139 fail 0 | spec_lint: 0 problem(s) | records: both parse as arrays; every path they name exists | no __pycache__ under next/plugins | plugin size 8,217,150 bytes; bytes added by this unit: 0 (no shipped file changed)",
+   "tests_passed": 5936,
+   "tests_failed": 3,
+   "findings_fixed": 16,
+   "findings_left": [
+    "WB-ci-2: left-for-builder, part 4 for CO2 (lint-close's RT-F8 remainder built)",
+    "widen-skills-authoring-r4-C1-2: left-for-builder for K2 (needs methods/review-specs.md heads and a ruling)",
+    "widen-skills-authoring-r5-C1-2: left-for-builder for K2 (the open list of l7, the change of approach)"
+   ],
+   "new_findings": 6,
+   "departures_from_plan": [
+    "Read on my tree against the plan: _store's `stored =` binding was already gone, so step_results.py is untouched. RUFF_KNOWN was already {}. BARE_CLOSED came from refs/kept/fix-preview-r2-2. The ci.yml check names are the 28 the notes list (unchanged).",
+    "RT-F7 needed a fix the notes' places in check.py do not name: three lines of launcher_modes_on_a_live_project (its `vsdd 1.0.0` pin), alongside CHANGELOG_HEADING_RE and newest_released_version above plugin_manifest (WB-lint-close-4). Every region I changed in check.py: COMPLETE (lines 61-66), above and in plugin_manifest, the launcher's --version expects, spec_markdown above spec_literals_are_the_generated_set, and the two readers' loops. In lint-checks.toml: the L-MAN, L-ROSTER and L-DOC rows. In test_release_tools_x3.py: only the two named tests.",
+    "Four hunks outside my lines (WB-lint-close-5). tests/lint/test_prelude_build.py and tests/lint/test_build.py: their tier-pinning tests now expect the heading-only rule (WB-prelude-4). tests/lint/test_skills_authoring_files.py and tests/unit/test_co_skills_lint_round.py: co-skills-lint-C1-1, as ruled in my notes.",
+    "Two rows of the T22 tests follow fix-x3-shell-lint-C1-2: they assert failures == _tool_absent(), not []. The after-prepare test was renamed. test_spec_checks_fail_loudly_when_planted now removes the page it plants, which the readers now read.",
+    "In D11, TEN = list(SIBLING), and SIBLING stays the builders' own table. The analysis lint's DATA_FIELDS stays its own field table, since it maps methods to fields, not schemas. The product lint's writing-method rows were also moved into AF.METHOD_DATA.",
+    "D17: cases whose every call is in the closed set were added to two of co-preview-lint's tests, and rows CB2, CB4 and CB5 follow their changed lines. Without that, the closed set made CB1, CB2, CB4, CB7 and CB8 unheld."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/tables/lint-checks.toml",
+    "rewrite/spec/tables/methods.toml",
+    "rewrite/spec/packaging/tests-lint.md"
+   ],
+   "deferred": [
+    "WB-lint-close-3: the module docstring of test_release_tools_x3.py still names the two pins. The notes allow only the two tests in that file; it is fixed at the sync above co-final-product-8.",
+    "WB-lint-close-6: packaging/build-step.md's severity row (B4a's page, off my lines).",
+    "The real story run is not owed for a dropped binding: _store's `stored =` binding was already gone at base, so step_results.py is untouched.",
+    "OWED AT THE MEETING: none. No test of mine skips waiting for a unit, and my code holds no name that only a plan gave; everything it reads is code on the base."
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-lint-close-1",
+     "file": "next/tests/unit/release_tools_breaks.json",
+     "package": "R1",
+     "blocking": false
+    },
+    {
+     "id": "WB-lint-close-2",
+     "file": "next/tests/unit/docs_user_1_breaks.json",
+     "package": "D2",
+     "blocking": false
+    },
+    {
+     "id": "WB-lint-close-3",
+     "file": "next/tests/unit/test_release_tools_x3.py",
+     "package": "R1",
+     "blocking": false
+    },
+    {
+     "id": "WB-lint-close-6",
+     "file": "rewrite/spec/packaging/build-step.md",
+     "package": "B4a",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Works, with one fix round needed. Every check passes on the mark a9d7eb51 (the working tree equals the mark). All 8 interfaces of section 3 are as promised. The five rows of 1.4 hold: U1, U5, U6 and R2 were run or probed directly, R3 by its tests and the shipped scan (47, []). All of the unit's breaks held (110/110 lint_close, 22/22 co_preview_lint), and so did the breaks applied by hand. Of the 19 outcome entries, 18 are confirmed. widen-skills-authoring-r4-C1-2 was wrongly left for K2: parts (a) and (c) can be built on this base, and only (b) waits on a ruling. That is WR-lint-close-1, major, off the path of ordinary use. Nine minor findings are left. No blocker, and no major on the path of ordinary use. The four hunks outside the unit's lines were reported by the builder, and their reasons hold. No sign of reading or writing in the main checkout.",
+   "tests_rerun": "build.py --check: all generated copies are current (exit 0).\ncheck.py static: 30/30 checks passed, check: static passed (exit 0, no SKIP line).\nReview pytest line, through the queue, 29 files in one process (the three named files, every changed tests/lint file, test_lint_close_order/tree/xref, test_check, test_docs_user_reference, tests/unit test_release_tools_x3, test_co_skills_lint_round, test_co_preview_lint_1, test_observe_event_types, test_policy, test_catalogue_templates): 729 passed, 2 skipped in 310s. The two skips are test_release_tools_x3.py:137 'not a hosted Linux leg' and test_ci_workflow.py:1605 'set CI_LIVE_VALIDATE=1'.\nnode --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 629 pass, 0 fail.\nspec_lint: 0 problem(s).\nAlso tests/unit/test_fix_plan_owner.py (another reader of methods.toml): 11 passed.\nruff F821,F822 over the unit's files: clean. Default ruff: 3 E731 in test_agent_files.py, the same 3 as at the base, so none added.\nBreaks: run_breaks lint_close_breaks.json 110/110 held; co_preview_lint_breaks.json 22/22; co_skills_lint 18/18; team_claims 2/2; docs_user_1 3 held, B32 cannot apply; release_tools 1 held, rt-x3-xfail-marker-off cannot apply. The last two cannot-apply rows are as the builder reported in WB-lint-close-1 and -2.\nBreaks by hand in a clone of refs/widen/lint-close/last, each held: quoted_kept glob narrowed; tools_expected sorted; the x3 assert put back to == [] with shellcheck hidden by bwrap; the schema registration forced to True.\nEnvironment run: the unit's 5 own files under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, stdin closed, and TMPDIR a symlink to a directory with a space: 70 passed. No non-English locale is installed on this machine, so LC_ALL=de_DE.UTF-8 fell back to C.\nNo __pycache__ under next/plugins. Scratch directory removed.",
+   "interfaces_checked": 8,
+   "interfaces_as_promised": 8,
+   "outcomes_checked": 19,
+   "outcomes_confirmed": 18,
+   "findings": 10,
+   "blockers": 0,
+   "majors": 1
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "I fixed nine of the ten findings. WR-lint-close-10 is left to the orchestrating session, because it asks for four lines in paths.txt, which a fixer may not write. Every check is green. The mark of this round is 13e297ff.\n\nWhat changed, by finding:\n- **WR-lint-close-1:** `_head_known` now matches heads against the `## Inputs` fragments joined by ' ; ', not the whole section. `ctx.flat` had no other reader and is gone from `_Ctx`. On the tree, method_dispatch_problems stays [] and the case 'the required substitute' is now refused. I measured a stricter one-fragment match and did not use it: it made the existing declared-nohead case impossible to refuse by one rule alone. `test_checks_are_loud` gains the reviewer's two cases (review-specs + 'the required substitute'; architecture + 'the architecture directory'). The confirmer's CONF2 break now holds. Part (b) of r4-C1-2 is left for close-out after the ruling on story's two heads.\n- **WR-lint-close-2:** the patch guard now walks the syntax tree (`af_patch_problems`). It names patch in every spelling, patch imported by name, and monkeypatch setattr/setitem/delattr/delitem of an AF table, with one fixture per form. The builder's break planted a comment, which a syntax reader ignores, so it now plants the measured multi-line call.\n- **WR-lint-close-3:** `shape_problems` reports a root that is not a mapping, a missing `jobs`, and a key with no value. Its signature is unchanged, but it now answers for these three shapes (plan 3.4 promises it). `test_shape_slips` adds None at every node, replaces the root, and drops `jobs`.\n- **WR-lint-close-4:** a bare call of the closed set is judged against `_closed_set`. A name leaves the set when the app binds it in a form the heads do not read: a bound member, `.bind`, a factory result, an alias, a declaration with no value, a destructuring pattern, a parameter, or an import (unless it is unaliased from the app's own module). Member calls are still judged as before, which keeps co-preview-lint's honest `store.done` case passing. All seven of the reviewer's cases are now flagged, and the shipped scan is still (47, []).\n  - Running co-preview-lint's table whole first showed its row CB8 not held: its two aliased cases are now also caught by the new rule. I added the case only the named-import branch catches, and CB8 holds again.\n- **WR-lint-close-5:** L-METHOD and L-XREF are restated without the switch. COMPLETE no longer appears under rewrite/spec. I reflowed one following sentence of L-XREF to stay within the line limit; its words are unchanged.\n- **WR-lint-close-6:** L-DOC's cell may be '' or GEN_CLAUSE while the generator is absent, and only '' once it exists. The test is renamed `..._passes`.\n- **WR-lint-close-7:** the break row now breaks the code in tools/check.py: `schema_name_problems(shipped, True)`.\n- **WR-lint-close-8:**\n  - `plugin_manifest` loads tools/release.py by path and uses its `VERSION_RE` and `_newest_released`. check.py's own heading pattern is gone. shipped_lint keeps L-DOC's heading form, as at the base.\n  - New tests cover the '## 1.0.1 - date' case for both callers, including a scratch-tree run of `plugin_manifest`.\n  - `severity_problems` asks build.py's `_has_severity_heading`.\n  - TestFindings loads check.py itself.\n- **WR-lint-close-9:** the refusal now ends 'or strike its row from tables/event-types.toml'.\n\nFiles outside the unit's lines: the only one I touched is next/tests/lint/test_skills_authoring_files.py, inside the hunk it already had (WR-lint-close-10). I put the two new skills breaks in the unit's own table, next/tests/lint/lint_close_breaks.json, not in next/tests/unit/co_skills_lint_breaks.json, which has no line for this unit. In tools/check.py I edited only the region above `plugin_manifest` and inside it. Nothing new was imported at the top of the file; release.py is loaded by path in a helper there. In lint-checks.toml I changed only L-METHOD and L-XREF.\n\nTwo minor findings for R1, in rewrite/findings/sources/extra-widen-lint-close-fix.json:\n- WR-lint-close-F1-1: check.py now depends on release.py's `_newest_released`, which is a private name.\n- WR-lint-close-F1-2: release.py reads '## x.y.z - text' as a version heading, but L-DOC refuses that form.\n\nThree ruff E731 findings in test_agent_files.py are present at the base too; tests/lint is outside ruff's registered scope.\n\nFiles written: rewrite/findings/outcomes/widen-lint-close-fix.json and rewrite/findings/sources/extra-widen-lint-close-fix.json; both parse as arrays.",
+     "mark": "13e297ff87045859bb34cea74f5b312cd0b85b00",
+     "tests_passed": 5947,
+     "tests_failed": 0,
+     "checks": "- build.py --check: 'build --check: all generated copies are current', exit 0. No build source changed, so build.py itself was not run.\n- check.py static: '30/30 checks passed', 'check: static passed', exit 0, no SKIP line.\n- pytest line (through test_slot.py, one process): '5947 passed, 30 skipped in 2123.61s (0:35:23)', exit 0. No target was dropped: every one names a file on the tree.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 629, pass 629, fail 0, exit 0.\n- spec_lint.py: '0 problem(s)', exit 0.\n- Breaks:\n  - lint_close_breaks.json whole: 123 breaks, 123 held.\n  - co_preview_lint_breaks.json whole: 28 of 28 held, after one first run where CB8 was not held (repaired).\n  - co_skills_lint_breaks.json whole: 18 of 18 held.\n  - Rows of other tables on the files changed this round, all held: fix_harness_grant 1, fix_job_limits 2, ci_legs 12, co_check_bound 5, co_load_tests 3, docs_user_1 3, fix_x3_shell_lint 2, origin_refusals 1, team_claims 1.\n- No __pycache__ under next/plugins after the last test line.\n- Only my own temp root /tmp/lint-close-fix.Ac9Ae8 was removed. No process of mine is left running.",
+     "foreign_defects": [
+      {
+       "id": "WR-lint-close-F1-1",
+       "file": "next/tools/release.py",
+       "package": "R1",
+       "blocking": false
+      },
+      {
+       "id": "WR-lint-close-F1-2",
+       "file": "next/tools/release.py",
+       "package": "R1",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-lint-close-10",
+       "outcome": "not-fixed",
+       "what_was_done": "The fix is four hunk lines in rewrite/plans/widen/wave-6/paths.txt, which a fixer may not write; left to the orchestrating session (re-read during this round: still absent). Files and reasons: next/tests/lint/test_build.py and next/tests/lint/test_prelude_build.py (D12 tier-pin tests); next/tests/lint/test_skills_authoring_files.py and next/tests/unit/test_co_skills_lint_round.py (co-skills-lint-C1-1). This round changed test_skills_authoring_files.py again inside that hunk (WR-lint-close-1) and no other file outside the lines.",
+       "test": "none: a record change for the orchestrating session"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "Before judging, I read the launch notes (widen-lint-close.json, the whole notes field), REVIEW-CHECKLIST.md, the plan wave-6/lint-close.md, the unit's lines of wave-6/paths.txt, and the whole fix diff a9d7eb51..13e297ff. The worktree equals the mark refs/widen/lint-close/last (13e297ff): the tracked diff is empty and the 8 untracked files are byte-identical to the mark. So the tree judged is the mark's tree.\n\nChecks, each run as one call:\n(1) tools/build.py --check: \"build --check: all generated copies are current\".\n(2) tools/check.py static: exit 0, \"30/30 checks passed\", \"check: static passed\". No SKIP line, because gen_reference.py is a file on this base.\n(3) pytest tests/lint/test_lint_close_done.py tests/lint/test_lint_close_agents.py tests/lint/test_lint_close_ci.py: 45 passed in 29.63s.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 629, pass 629, fail 0.\n(5) rewrite/tools/spec_lint.py: 0 problem(s). grep COMPLETE over rewrite/spec finds nothing.\n\nLint suite: I also ran tests/lint whole with tests/unit/test_co_skills_lint_round.py and tests/unit/test_release_tools_x3.py in one process, through the queue: 1532 passed, 13 skipped in 629.17s. No target was dropped.\n\nRuff over the files this round changed: F821,F822 \"All checks passed!\". The default set gives 3 x E731 in tests/lint/test_agent_files.py (BOTH, and normalize twice). The same three stand at the base 29a6b656 and at the built mark, so none was added.\n\nBreaks, with rewrite/tools/run_breaks.py:\n- next/tests/lint/lint_close_breaks.json: 123 of 123 held.\n- next/tests/unit/co_preview_lint_breaks.json: 28 of 28 held.\n- next/tests/unit/co_skills_lint_breaks.json: 18 of 18 held (run because test_skills_authoring_files.py changed again).\n\nOwn breaks and probes, in a clone of the mark under my own mktemp -d:\n- Finding 1: I restored _head_known's old whole-section reading (ctx.flat exactly as at the built mark). test_checks_are_loud then fails at the new case l7-head-procedure. On the tree, review-specs' fragments hold 'the contracts of the unit', method_dispatch_problems(PLUGIN) == [], and _head_known(review-specs, 'the required substitute') is False.\n- Finding 2: a multi-line mock.patch.dict of af.METHOD_DATA planted in test_agents_builders.py is named at its line.\n- Finding 3: 161 slips beyond the live document's nodes, each given to general_problems (root keys on/permissions/concurrency/name/env/defaults; job keys needs/if/runs-on/services/container/...; step keys run/uses/with/...; appended steps; int keys; empty jobs). None raised.\n- Finding 4: all seven reviewer cases are flagged, and the shipped scan is (47, []). Four further rebinding forms still pass (see still_open).\n\nBeside the fix:\n- tools/release.py loads by path without side effects.\n- A crash inside a check is reported by check.py as a failure.\n- ctx.flat and CHANGELOG_HEADING_RE have no other reader.\n- shipped_lint's _CHANGELOG_HEADING_RE is restored word for word as at the base.\n- L-PY is untouched. check.py's change stays inside the builder's own region at plugin_manifest.\n- No spec sentence was made stale (plugin-manifest.md and plugin-release.md read).\n\nRows of 1.4:\n- U1: check.py static, green.\n- U5: ci::collect, in test_lint_close_ci.py, passed.\n- U6: test_after_prepare_no_check_fails_but_what_the_machine_owes, in test_release_tools_x3.py, passed.\n- R2: done::live, events::live and done::ruff passed.\n- R3: T23 in test_preview_catch_lint.py passed. The member-call honest cases are the plan's own D17 (3), not a finding.\n\nNo __pycache__ under next/plugins after my runs (0 found).\n\nRecords of the fixer, read and left as they stand:\n- widen-skills-authoring-r4-C1-2: parts (a) and (c) are built and guarded. Part (b) is recorded not-fixed for close-out after the ruling on story's two heads; that is what WR-lint-close-1 asked.\n- WR-lint-close-F1-1 and F1-2 in rewrite/findings/sources/extra-widen-lint-close-fix.json: release.py's private _newest_released, and its heading forms beside L-DOC's. They are R1's, on no line of lint-close.\n\nNothing red met in another unit's file. I wrote only rewrite/findings/outcomes/widen-lint-close-confirm.json (it parses as an array). I added no new id, so I wrote no sources file. My own temp root (/tmp/lint-close.rqChiu) is removed.",
+     "checked": 10,
+     "confirmed": 8,
+     "still_open": 2
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "I fixed WR-lint-close-4 by changing the approach to deny by default, as the finding proposed. WR-lint-close-10 is still not-fixed, because its fix is four lines in paths.txt, which a fixer may not write. I also found one more defect and recorded it.\n\nWR-lint-close-4 (next/tests/lint/test_preview_catch_lint.py):\n- The old list of binding forms (_binds_unread and its helpers) is gone. _closed_set now judges every occurrence of each bare name of BARE_CLOSED under one rule.\n- An occurrence is allowed in only three places: a call `name(`; a definition the heads read; or an unaliased named import from a module of the app that defines it. A definition counts only outside every parameter list and destructuring pattern, and only if its value is an arrow, or an object literal or function expression whose closing brace ends the expression. An import counts only if its relative path resolves to a scanned module that defines the name.\n- Any other occurrence takes the name out of the set. So does a member `x.name` that is assigned anything but such a definition, or is a loop or pattern target, because a property of the global object binds the bare name.\n- Besides the finding's four cases, this flags eleven more forms that passed under the first round's code, among them:\n  - a default value in a parameter list or a pattern;\n  - `{...}.f` and other tails after a literal's brace;\n  - a function expression that is called, or `.bind.call(fs.readFileSync, fs)`;\n  - a rest element;\n  - `globalThis.done = fs.readFileSync`;\n  - an import from a module outside the app.\n- Limit, stated in the docstring: a name spelled only inside a string (a computed key, `Object.defineProperty`) is masked and not read.\n- On the shipped app, all 20 bare occurrences are allowed forms, `_closed_set(shipped) == BARE_CLOSED`, and the scan stays (47, []).\n- Interface note: `_closed_set` now takes (path, source, mask) triples instead of (source, mask) pairs. It is not in section 3 of the plan, and every name section 4 reads keeps its signature.\n\nTests and breaks for WR-lint-close-4:\n- CLOSED_NAME_BINDINGS now holds 22 cases, all flagged. The honest cases pass: two definitions, plus a global property holding an arrow. A new IMPORTED_FROM table checks that an import passes only from the module that defines the name.\n- On the first round's code, test_closed_set fails at the finding's case (1): AssertionError ('a logical assignment', []).\n- In co_preview_lint_breaks.json I rewrote the five lc-WR4-* rows for the new code and added nine lc-WR4F2-* rows. One of them is the break the finding asked for: `done &&=` counted as allowed beside the call. run_breaks over that table: 37 breaks, 37 held, CB1 to CB11 included. tests/unit/test_co_preview_lint_1.py (the table's soundness test) passes: 2 passed.\n\nWR-lint-close-10: I read paths.txt again. It still has no lint-close line for test_build.py, test_prelude_build.py, test_skills_authoring_files.py or test_co_skills_lint_round.py. The four lines and their reasons are in the outcome file for the orchestrating session. This round changed none of those files.\n\nNew defect, WR-lint-close-F2-1 (minor, package K3a, not blocking): a member call of the closed set still passes a bare catch when its object literal holds an fs function by reference and calls none, e.g. `const store = { done: fs.readFileSync }` or a getter returning `fs.readFileSync`. Both give (1, []) on this tree and on the base 29a6b656. I did not fix it because the fix changes the toucher line that row CB4 of co-preview-lint's breaks table pins. A strict xfail test naming the id shows it: test_member_call_reaching_an_fs_reference_is_flagged.\n\nFiles changed this round: next/tests/lint/test_preview_catch_lint.py and next/tests/unit/co_preview_lint_breaks.json (both lint-close hunk lines), plus rewrite/findings/outcomes/widen-lint-close-fix-2.json and rewrite/findings/sources/extra-widen-lint-close-fix-2.json. Both findings files parse as JSON arrays. None of the three files lint-close owns was changed this round. Nothing under next/plugins changed: the plugin is 8,217,150 bytes and this round adds 0 bytes to it.\n\nNot re-run: the 123-row table next/tests/lint/lint_close_breaks.json. None of its rows breaks or names a test in the two files this round changed. No pytest target was dropped from the line, no `__pycache__` was left under next/plugins, and my four scratch directories are removed. Nothing is owed at the meeting from this round.",
+     "mark": "86ab0a831f26e790bb7ee0c1961012e3c9a0e53c",
+     "tests_passed": 5947,
+     "tests_failed": 0,
+     "checks": "build.py --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed', 'check: static passed'. pytest line (one process, through test_slot, all targets present, none dropped): '5947 passed, 30 skipped, 1 xfailed in 2702.11s (0:45:02)', exit 0; the xfail is the new strict test_member_call_reaching_an_fs_reference_is_flagged (WR-lint-close-F2-1). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 629, pass 629, fail 0. spec_lint.py: '0 problem(s)'. Also run: tests/lint/test_preview_catch_lint.py alone, 27 passed, 1 xfailed; tests/unit/test_co_preview_lint_1.py, 2 passed; run_breaks.py over next/tests/unit/co_preview_lint_breaks.json, {\"breaks\": 37, \"held\": 37, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Not re-run: next/tests/lint/lint_close_breaks.json (none of its rows breaks or names a test in a file this round changed). build.py itself not run: none of its sources changed. No __pycache__ under next/plugins after the last test line. Mark: 86ab0a831f26e790bb7ee0c1961012e3c9a0e53c.",
+     "foreign_defects": [
+      {
+       "id": "WR-lint-close-F2-1",
+       "file": "next/tests/lint/test_preview_catch_lint.py",
+       "package": "K3a",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-lint-close-10",
+       "outcome": "not-fixed",
+       "what_was_done": "The fix is four lint-close hunk lines in rewrite/plans/widen/wave-6/paths.txt of the main checkout, which a fixer may not write. Re-read in this round: still missing for next/tests/lint/test_build.py, next/tests/lint/test_prelude_build.py, next/tests/lint/test_skills_authoring_files.py and next/tests/unit/test_co_skills_lint_round.py (the only line for test_skills_authoring_files.py is flags-duties-a's, line 394). Reasons recorded for the orchestrating session. This round changed none of the four files and nothing outside lint-close's lines.",
+       "test": "none: a record change; no code to test"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I read the tree at the mark refs/widen/lint-close/last (86ab0a83): every file in the worktree matches the mark. All five required checks passed when I ran them, one at a time:\n- `build.py --check`: \"all generated copies are current\", exit 0.\n- `check.py static`: 30/30 checks passed, exit 0, with no SKIP line.\n- pytest over test_lint_close_done.py, test_lint_close_agents.py and test_lint_close_ci.py, through the queue: 45 passed in 31.65s, exit 0.\n- `node --test` over tests/workflows and tests/conformance: 629 tests, 629 passed, 0 failed.\n- `spec_lint.py`: 0 problems, exit 0.\n\nNo target was dropped and nothing failed under load. I changed no source, so I did not run `build.py`.\n\nFor the findings I also ran:\n- tests/lint/test_preview_catch_lint.py: 27 passed, 1 xfailed. The xfail is the fixer's strict mark for WR-lint-close-F2-1.\n- That file together with tests/unit/test_co_preview_lint_1.py: 29 passed, 1 xfailed.\n- `run_breaks.py` over next/tests/unit/co_preview_lint_breaks.json: 37 of 37 held.\n- `run_breaks.py` over the unit's own table, next/tests/lint/lint_close_breaks.json: 123 of 123 held.\n- ruff with `--select F821,F822`, and its default rule set, over the changed lint file: all checks passed.\n- No `__pycache__` was found under next/plugins.\n\nWR-lint-close-4 is fixed:\n- The reviewer's four cases answered (1, []) on the first round's code (13e297ff) and on the base (29a6b656). At the mark each is flagged, and so are `(done) = fs.readFileSync`, `globalThis . done = fs.readFileSync`, `globalThis.done ??= fs.readFileSync`, `Object.assign(globalThis, { done: fs.readFileSync })` and an export alias.\n- Under Node each of these really reads a file and the bare catch swallows the fault.\n- In a clone of the mark I laid this round's tests over the first round's code: test_closed_set fails with AssertionError ('a logical assignment', []).\n- My own break, where an assignment-operator occurrence counts as lawful, also fails test_closed_set.\n- The shipped app keeps the whole closed set, and its scan is (47, []).\n- `_closed_set` now takes (path, source, mask) triples. Its only caller is `_offenders`, which was updated with it; no other file imports these names. The fixer reported this departure.\n- No spec page describes the preview lint, so the fix left no spec sentence stale.\n\nWR-lint-close-10 is not fixed. paths.txt in the main checkout still has no lint-close line for the four files. Only the orchestrating session can write that file.\n\nI added two new problems, written to rewrite/findings/sources/extra-widen-lint-close-confirm-2.json:\n- **WR-lint-close-C2-1** (caused by the fix): five guards and two allow branches of the new rule can each be removed with every test still green.\n- **WR-lint-close-C2-2** (not caused by the fix; present at the base): the toucher reading judges a body only by the names it calls, so six getter or alias definitions still let a bare closed name read a file. Reading every name a body references keeps the shipped scan at (47, []) and flags all eight cases, the six plus F2-1's two. It takes in WR-lint-close-F2-1.\n\nNeither problem is on the path of ordinary use.\n\nFiles written: rewrite/findings/outcomes/widen-lint-close-confirm-2.json and rewrite/findings/sources/extra-widen-lint-close-confirm-2.json. Both parse as JSON arrays. I removed every scratch directory I made, each by its own path. I stopped no process: my one background run ended by itself.",
+     "checked": 2,
+     "confirmed": 1,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-lint-close-10",
+    "severity": "minor",
+    "file": "rewrite/plans/widen/wave-6/paths.txt (main checkout)",
+    "problem": "Read again at this confirmation: lint-close's 26 lines (111 to 155 and 493) name none of next/tests/lint/test_build.py, next/tests/lint/test_prelude_build.py, next/tests/lint/test_skills_authoring_files.py and next/tests/unit/test_co_skills_lint_round.py. The only line for test_skills_authoring_files.py is flags-duties-a's (line 394). All four still differ from the base. This round wrote only lines 145 and 146 (test_preview_catch_lint.py and co_preview_lint_breaks.json) and its findings files. A fixer may not write paths.txt.",
+    "proposed_fix": "The orchestrating session adds four lint-close hunk lines, each with its reason. test_build.py and test_prelude_build.py: D12's tier-pin tests of is_reviewer. test_skills_authoring_files.py and test_co_skills_lint_round.py: co-skills-lint-C1-1 as the notes rule it, and widen-skills-authoring-r4-C1-2 parts (a) and (c) through WR-lint-close-1. No code change.",
+    "packages": [
+     "B6"
+    ]
+   },
+   {
+    "id": "WR-lint-close-C2-1",
+    "severity": "major",
+    "file": "next/tests/lint/test_preview_catch_lint.py (_parameter_spans, PATTERN_END/_pattern_spans, _member_lawful, _ends_expression, _defined_at; CLOSED_NAME_BINDINGS, CLOSED_NAME_DEFINITIONS); next/tests/unit/co_preview_lint_breaks.json",
+    "problem": "Caused by the fix of WR-lint-close-4. Five guards of the new rule have no test that fails without them. Each break was applied alone in a clone of the mark 86ab0a83; the file stayed at 27 passed, 1 xfailed, and no row of the breaks table names any of them. Each guard flags its input at the mark, and with the guard removed the input passes. The inputs start with \"import fs from 'node:fs';\" and end with _beside_done's read unless a full source is given.\n(B1) PATTERN_END without its '(?:of|in)' alternative. Head: 'let done = (q) => q;\\nfor ([done = (q) => q] of [[fs.readFileSync]]) break;\\n'. Under Node this reads the file.\n(B2) _member_lawful without its pattern check. Head: '[globalThis.done] = [fs.readFileSync];\\n'. Under Node this reads the file.\n(B4) _parameter_spans without its arrow branch. Source: 'export const read = (p, done = (q) => q) => { try { JSON.parse(p); done(p); } catch { return null; } };' plus 'export const call = (x) => read(x, fs.readFileSync);'.\n(B5) Without its method-shorthand branch. Source: 'export const api = { read(p, done = (q) => q) { <same try/catch> } };' plus a caller that passes fs.readFileSync.\n(B9) Without the FUNCTION_PARAMETERS loop. Source: 'export const read = function (p, done = (q) => q) { <same try/catch> };' plus a caller.\nThe tests' one parameter case, a function declaration, is covered by two spans at once, so neither is tested alone.\nTwo allow branches are also reached by no honest case: (B3) the newline-then-word ending of _ends_expression, and (B6) the object-literal and function-expression branch of _defined_at. Each can be replaced by 'return False' with the file still green. 'const done = function (fields) { return fields; };' passes at the mark and is flagged under B6. The same without the semicolon is flagged under B3 and B6.\nNot on the path of ordinary use: the shipped scan is (47, []). It is major by the checklist's rule 'no test that fails for a guard'.",
+    "proposed_fix": "Add the five inputs as flagged cases that test_closed_set reads. The three parameter cases need their own sources, because _beside_done writes only a function declaration. Add the two honest function expressions (one ended by ';', one by a newline and a word) to CLOSED_NAME_DEFINITIONS as passed cases. Add one row per guard (B1, B2, B4, B5, B9, B3, B6) to next/tests/unit/co_preview_lint_breaks.json, each naming tests/lint/test_preview_catch_lint.py::test_closed_set, and make run_breaks hold them all. Remove any branch that no case needs.",
+    "packages": [
+     "B6"
+    ]
+   },
+   {
+    "id": "WR-lint-close-C2-2",
+    "severity": "minor",
+    "file": "next/tests/lint/test_preview_catch_lint.py (_file_touchers; _closed_set; MEMBER_REFERENCE_SOURCES)",
+    "problem": "Open list for the preview lint's bare-catch rule. It takes in WR-lint-close-F2-1. The fix did not cause it: it is present at the base 29a6b656, at 13e297ff and at the mark. The toucher reading judges a definition's body only by the names it calls. So a closed bare name that is defined lawfully (a getter, a method, a function or an arrow) is no toucher when its body returns an fs function or calls one through a local alias. Each case is \"import fs from 'node:fs';\" + head + a read with 'JSON.parse(p); done(p);' in a bare catch. Each answers (1, []), and under Node each reads the file: read('1') answers null with no file and undefined with one.\n(1) 'Object.assign(globalThis, { get done() { return fs.readFileSync; } });'\n(2) 'Object.assign(globalThis, { done(q) { const r = fs.readFileSync; return r(q); } });'\n(3) 'function done(q) { const r = fs.readFileSync; return r(q); }'\n(4) 'const done = (q) => { const r = fs.readFileSync; return r(q); };'\n(5) 'class G { static get done() { return fs.readFileSync; } }' plus 'Object.setPrototypeOf(globalThis, G);'\n(6) 'const o = { get done() { return fs.readFileSync; } };' plus 'Object.assign(globalThis, o);'\n(7) and (8) are F2-1's two cases, store.done(p) with the object holding the fs function as a property or a getter.\nThis contradicts the fixer's statement that the bare name is closed. There is also a stated limit, case (9): \"globalThis['done'] = fs.readFileSync;\" passes because strings are masked.\nNot on the path of ordinary use: each input is written to get round the rule, and the shipped scan is (47, []).",
+    "proposed_fix": "Change of approach for the plan's 5.4 ('the error is toward flagging'). In _file_touchers, pass _touches_files every name the body references (every whole dotted identifier of the masked body, KEYWORDS excepted) in place of _calls(text). I measured this one change in a scratch copy: the shipped scan stays (47, []), cases (1) to (8) are flagged, and the honest arrow and function still pass. Move row CB4 of co_preview_lint_breaks.json with the change. Add cases (1) to (6) to CLOSED_NAME_BINDINGS, flagged. Take the strict xfail off MEMBER_REFERENCE_SOURCES. Add a break that restores _calls(text) in _file_touchers; it must fail test_closed_set. For case (9), there are two ways. Either deny by default: any occurrence of globalThis or global other than a dotted member read, or any call of Object.assign, Object.defineProperty, Object.setPrototypeOf, Reflect.set or Reflect.defineProperty, takes every bare name out of the set (the scanned .mjs app holds none of these today). Or write the limit into the spec page that owns the preview lint.",
+    "packages": [
+     "B6"
+    ]
+   }
+  ]
+ }
+}
