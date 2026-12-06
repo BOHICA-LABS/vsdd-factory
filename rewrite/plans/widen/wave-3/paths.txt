@@ -4707,3 +4707,18 @@ co-final-product-13  hunk next/tests/lint/fix_method_command_spelling_breaks.jso
 # the close a stand-in context: the stand-in carries the frame of the flow it plays. One hunk of a stacked
 # unit's test file.
 fix-spec-close-packet  hunk next/tests/unit/test_hub_run_repos.py
+
+# The round fix-descoped-contract-readers (2026-12-05; cut from the stack's top on row 75's answer): one entry on landed code,
+# ORCH-726: after a person descopes the only story of a contract the coverage view lists the story apart and
+# the contract as descoped with its story, the release gate's traceability names it without failing and
+# a row of the release packet names it. Four hunk lines (state/catalogue.py, state/cmd_coverage.py,
+# gates/checks/traceability.py, commands/coverage.md) and an own row file; no gate_plan.py (its part waits
+# for two rounds at work in the cover check), no gate_release.py.
+fix-descoped-contract-readers  own  rewrite/findings/outcomes/fix-descoped-contract-readers*.json
+fix-descoped-contract-readers  own  next/tests/unit/test_fix_descoped_contract_readers.py
+fix-descoped-contract-readers  own  next/tests/unit/fix_descoped_contract_readers_breaks.json
+fix-descoped-contract-readers  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py
+fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
+fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py
+fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py
+fix-descoped-contract-readers  hunk rewrite/spec/commands/coverage.md

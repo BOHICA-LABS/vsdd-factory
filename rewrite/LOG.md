@@ -6984,3 +6984,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - row 77 answered (B)(i); fix-spec-close-packet taken, its repair mark in independent confirmation; ORCH-754 to ORCH-756 numbered Written at 22:33.
 
 - fix-worktree-by-place stacked, twenty-eight levels (14,253 passed); the landing's long checks and the case-folding suite run on b8ec953c Written at 22:39.
+
+- check/8's hosted run ended with one macOS job red, told in row 76; fix-hosted-14 cut for its repair; fix-descoped-contract-readers launched; the first greenfield leg released and stopped on a spec gap in its feature phase Written at 22:46.
