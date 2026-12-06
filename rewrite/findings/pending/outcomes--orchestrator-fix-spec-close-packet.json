@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-686",
+  "outcome": "fixed",
+  "what_was_done": "The round fix-spec-close-packet (cut from fix-hosted-12 a7f1ae20, two passes, taken by a fork on 2026-12-05): the close of a specification, an ingest and a plan prints the tool's own verdict of the unit's review and the closure stores it. state/surveys/packet.py gains close_review (each loop of the frame read through verdicts.verdict at the subject its records carry, the unit's own with the decision unit's waivers; a head line a loop; each open finding as position, key, severity and title; a walled finding as its walled key and severity with the wall's line; the summary names the cap and counts the blocking findings of every capped loop) and store_review_verdict (the closure's verdict = verdicts.summary, written when the checkpoint closed the unit and a counted pass stands); spec.py, ingest.py and plan.py call both; two pages gain the sentence; one landed assertion follows the ingest's declared empty line. MEASURED BY THE FORK ON SCRATCH CLONES OF THE BASE AND OF THE SECOND MARK 9f1af892, 36 worlds, the survey, the checkpoint, the status and the person's settle through the real bin/vsdd with a scratch HOME (U/.check/fix-spec-close-packet-report-measure/): in every world every key of the checkpoint's answer but the decision's summary, every exit code, the choices, the settle's answer and the status but the decision's question are equal to the base's; what differs is the packet's first line, its review section and the closure's verdict key; a hold (no counted pass; two passes short of the cap), a reference ingest, a blocked step's packet and finding.plan's packet are byte-equal after levelling; a walled finding's key, title and path stand in clear on no surface (the checkpoint's answer, the packet, the decision record, the closure, the status of an implementer and of a test-writer); a fault of the read is loud (exit 1, ok false), the decision still opens and no finding is printed; after the person's revise the next run's survey hands the same rounds_used as on the base. NOT CURED AND NOT THIS ROUND'S: the feature frame's close (ORCH-755, played), a failed scenario loop that closes (ORCH-754, played), approve on a capped specification (row 71, ORCH-712: nothing of it is built here and nothing blocks it). THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py, spec.py, ingest.py, plan.py; next/tests/unit/test_fix_spec_close_packet.py and its table of 25 breaks; next/tests/unit/test_packet_sections_units.py (one assertion); rewrite/spec/workflows/spec.md, ingest.md"
+ },
+ {
+  "id": "fix-spec-close-packet-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: the packet reads both loops of the specification's review (REVIEW_LOOPS: the unit's own and the scenario loop at the subject scenarios), each in a head line of its own, the scenario loop's findings masked by its own walled set; confirmed by the second confirmer and played by the fork (worlds s08, s09, s13: the scenario loop at its cap prints two walled lines and the summary counts them). THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::REVIEW_LOOPS, ::review_loops, ::close_review"
+ },
+ {
+  "id": "fix-spec-close-packet-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: a close that holds writes no verdict into its open closure (the guard on ctx.closed); played by the fork (world s07: two passes short of the cap: exit 1, partial, no decision, the closure open with no verdict, equal to the base). THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::store_review_verdict"
+ },
+ {
+  "id": "fix-spec-close-packet-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: close_review's frame parameter and its fallback for a context without a frame are gone, the non-dict branch is gone, the else summary is tested, the wall's line is one constant with a tie test. THE FIRST OF THESE TURNED A LANDED TEST OF hub-run RED (ORCH-756), repaired by the report's fork in the third mark. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::close_review, ::WALL_LINE"
+ },
+ {
+  "id": "ORCH-756",
+  "outcome": "fixed",
+  "what_was_done": "Found at the fork's trial lay over the stack's top: tests/unit/test_hub_run_repos.py::test_remedies passes on the base a7f1ae20 and on the first mark af769676 and fails on the second mark 9f1af892 (AttributeError: the stand-in context has no frame). Repaired by the fork, tests only, as the unit's third mark: the stand-in context of _play_flow carries the frame of the flow it plays; break row FSCP-25 takes it out and turns the test red. One path line added for it (fix-spec-close-packet hunk next/tests/unit/test_hub_run_repos.py). Its independent confirmation on the mark ac267f641f7a2e8841db4857fcd01d99854e7c99 is the orchestrating session's, before the seal: strike this sentence or say who confirmed it when it is done. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/unit/test_hub_run_repos.py::_play_flow; next/tests/unit/fix_spec_close_packet_breaks.json (FSCP-25)"
+ },
+ {
+  "id": "fix-spec-close-packet-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by both passes: state/verdicts.py is hand-commits' file. The closure stores its verdict without the decision unit's waivers (world s05: both findings waived by the person, the packet says ready to approve and converged, the closure stores outcome blocked, waived 0). READ BY THE FORK: nothing that gates reads the stored outcome or waived count of these closures today: verdicts.rounds_used reads the count of rounds alone, the release survey hands the counts to the retrospective's task as facts, and the debt report misses the waiver as it did on the base. Minor, not on the path. Rider: U/.orch/leftovers/rider-fix-spec-close-packet-c1-3-the-closures-verdict-is-stored-without-the-decision-units-waivers.txt. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::summary, ::_closure_form; next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::store_review_verdict"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left open by the second confirmation as major on the path; REGRADED BY THE FORK'S MEASURE (worlds s10, s11): the summary that names the unsettled loop and drops the cap is reached only where the scenario loop ended neither converged nor at its cap, that is in a run the script ended as failed or blocked and that the checkpoint closes all the same (ORCH-754, older than this round); the review section below the summary is whole (the cap's line, both findings, the scenario loop's line and its walled finding), and on the base the same world said ready to approve. It rides with that finding's round, where the unsettled loop holds the close: rider U/.orch/leftovers/rider-orch-<n>-a-specification-closes-while-its-scenario-loop-ended-failed.txt. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::close_review (the summary); rewrite/spec/workflows/spec.md, the review stage"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, not on the path: a return of store_review_verdict that no caller and no test reaches. Rider: U/.orch/leftovers/rider-fix-spec-close-packet-c2-2-and-c2-4-an-unreached-return-and-the-wall-lines-second-home.txt. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::store_review_verdict"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the second confirmer wrote it to its sources file alone: the files are not the round's and the round moved no rule of what closes). Numbered by the orchestrating session as ORCH-754 and played by the fork on the base and the mark with the same answer (worlds s10, s11, s12): a specification unit closes and its spec decision opens while the scenario loop ended failed, also under --outcome failed. Major, older than this round, a gate: a round of its own by the orchestrating session's ruling; rider U/.orch/leftovers/rider-orch-<n>-a-specification-closes-while-its-scenario-loop-ended-failed.txt. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::close_rule; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_stages_row"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (its file is not the round's). Minor: the wall's line has a second home as a literal in state/cmd_review.py; a tie test holds the two level (break FSCP-24). Rider: U/.orch/leftovers/rider-fix-spec-close-packet-c2-2-and-c2-4-an-unreached-return-and-the-wall-lines-second-home.txt. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py::_render_findings"
+ },
+ {
+  "id": "ORCH-754",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met on the way (the second confirmer's fix-spec-close-packet-C2-3) and played by the report's fork: a specification unit closes while its scenario loop ended failed. Not this round's by its bound; a round of its own on a gate by the orchestrating session's ruling, fix-spec-close-packet-C2-1 riding. Rider in U/.orch/leftovers/. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::close_rule; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_stages_row"
+ },
+ {
+  "id": "ORCH-755",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met on the way (seen by the preparing fork, measured on two legs' stores, named by the fixer as left) and PLAYED by the report's fork on the base and the mark with the same answer (world f01): a feature cycle on the standard route whose review stopped at its cap with two high findings closes as ready to approve, its packet saying that no open finding stands against the feature, its closure storing no verdict. Not this round's (state/surveys/feature.py is co-final-product-8's; _verdict_review was left as ruled). Rider in U/.orch/leftovers/. THE WHOLE SUITE OF THE JOINED TREE 81c9bfb215e0c6757f1ce0170c482f71c3a36228 (fix-spec-close-packet-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_verdict_review"
+ }
+]

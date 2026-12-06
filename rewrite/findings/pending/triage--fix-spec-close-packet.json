@@ -1,0 +1,30 @@
+[
+ {
+  "id": "fix-spec-close-packet-C1-3",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-754",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-755",
+  "unit": "co-final-product-8"
+ }
+]

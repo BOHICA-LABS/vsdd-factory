@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-638",
+  "outcome": "fixed",
+  "what_was_done": "The status problem unclassed_files leaves out the files the factory itself writes at a release: in state/status_checks.py::_check_unclassed the names of gates/release_files.py::release_files(config), normalised as posix paths, are taken out of the list; a person's file is still named. Played by the report-taker through the real bin/vsdd in seven worlds on the base, the last mark, the stack's top and the lay: a released empty project names nothing (the base named CHANGELOG.md and VERSION); a person's notes/tally.md is named alone; the same where the release's files are configured elsewhere or spelled with a leading ./; a person's file of the same name in another folder is still named; a project with no release answers byte for byte as the base; every other key of the status answer equals the base's in every world. THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py; next/tests/unit/test_co_final_product_13_round.py; next/tests/unit/co_final_product_13_breaks.json"
+ },
+ {
+  "id": "ORCH-675",
+  "outcome": "fixed",
+  "what_was_done": "Step 1 of methods/design-system.md orders no search of the plugin's folder any more and names every file of assets/design-system/ by its relative path (23 named, 23 in the folder on the lay over the stack's top), each a Read of the named path and a Write of it; the keep clause and the copy clause stand word for word. The round's test holds the step's paths equal to the folder both ways and bars Glob, Grep, ls and find from the step. THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/design-system.md; next/tests/unit/test_co_final_product_13_round.py"
+ },
+ {
+  "id": "ORCH-674",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED. The first pass put the command sentence and the git sentence into methods/toolchain.md and took its row off the owed list; the byte-for-byte git sentence turned two landed lints red (the walker of tests/lint/test_agents_support_files.py reads the teaching span `git -C <worktree> <verb> ...` as a concrete call; the builders' bullet is asked of every carrier). The second pass took the finding's way (b) without a word of the orchestrating session: both sentences out again (toolchain.md is byte for byte its base), the row back on the owed list as its last row with the holder lint-close and ci.md's walker reason. What is left: teach the walker the teaching form, splice both sentences and the builders' bullet into toolchain.md, retire the row, bring this unit's pins of the owed state level: U/.orch/leftovers/rider-orch-674-part-2-the-toolchain-method-still-owes-the-two-sentences.txt. The sighting of rehearse-z-green-1 puts the method's missing command sentence on the greenfield proof's path (one prompt in the wave of the harness chore). THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/lint/method_command_spelling_owed.json (the toolchain.md row: holder lint-close); next/plugins/vsdd-factory/methods/toolchain.md (unchanged)"
+ },
+ {
+  "id": "co-final-product-13-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The break row mcs-owed-row-on-a-carrier of the spelling lint's table was anchored again on the owed list's last row as the unit leaves it (the toolchain.md row with its new holder and reason): only that row's old and new changed, its sense word for word. Both lints that count a row's old are green on the last mark and on the lay; the breaks tool holds that table 8 of 8. THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/lint/fix_method_command_spelling_breaks.json"
+ },
+ {
+  "id": "co-final-product-13-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The round's test for ORCH-675 holds the method's named paths equal to the folder both ways and bars Grep and the listing commands beside Glob; two break rows added, each held. THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_13_round.py; next/tests/unit/co_final_product_13_breaks.json"
+ },
+ {
+  "id": "co-final-product-13-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (minor, off the path of ordinary use; another unit's file): after a release `vsdd doctor --json` still warns on the factory's own files, so status and doctor disagree; the repair gives the rule one home in state/detection.py (fix-property-method-commands holds a hunk line of it). Rider: U/.orch/leftovers/rider-co-final-product-13-c1-3-the-doctor-still-names-the-releases-own-files.txt. THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py::check_fields"
+ },
+ {
+  "id": "co-final-product-13-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (minor; the second confirmation's): the round's two toolchain tests and three of its break rows pin the owed state that the row's holder exists to end; with the holder's step applied the confirmer measured 3 failed, 29 passed. It rides with ORCH-674's remainder in the same rider: the round that retires the row holds hunk lines of this unit's test file and table. THE WHOLE SUITE OF THE JOINED TREE 971631224507e24b49a6a211ccdd1037f57396a0 (co-final-product-13-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13978, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_13_round.py; next/tests/unit/co_final_product_13_breaks.json"
+ }
+]

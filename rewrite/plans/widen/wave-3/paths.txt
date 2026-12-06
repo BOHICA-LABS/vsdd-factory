@@ -4789,3 +4789,66 @@ co-final-product-11  hunk next/tests/unit/test_e2e_smoke_probes.py
 # sealed unit): one row of fix-plan-delta-base's table of breaks, which quotes a span of commands/gate-plan.md the round changed, is
 # anchored again (its old and new only): U/.orch/fix-plan-schedule-loop-join/README-r2-report.txt.
 fix-plan-schedule-loop  hunk next/tests/unit/fix_plan_delta_base_breaks.json
+
+# The round fix-spec-severity-reading (2026-12-05; cut above fix-spec-close-packet): two entries on landed code THAT MOVE A
+# BAR, row 74 as answered. ORCH-738: the reading of high, medium and low at a specification in
+# methods/review-specs.md (the stamped severity table unchanged) and the packet's naming of the advisory
+# findings left open in the domain files. ORCH-737 part (2): at the perimeter spec a claim not resolved
+# whose key is raised again is open as rated now; a rating that falls needs the reviewer's sentence; the
+# packet names it with both ratings. Hunks: converge() of the prelude and its stamped copies (twelve
+# scripts, three toys), its mirror replay(), the method's steps 3 and 4, close_review, three pages, one
+# landed packet test where it pins a section whole; six new conformance cases.
+fix-spec-severity-reading  own  rewrite/findings/outcomes/fix-spec-severity-reading*.json
+fix-spec-severity-reading  own  next/tests/unit/test_fix_spec_severity_reading.py
+fix-spec-severity-reading  own  next/tests/unit/fix_spec_severity_reading_breaks.json
+fix-spec-severity-reading  own  next/tests/conformance/cases/l22-*.json
+fix-spec-severity-reading  own  next/tests/conformance/cases/l23-*.json
+fix-spec-severity-reading  own  next/tests/conformance/cases/l24-*.json
+fix-spec-severity-reading  own  next/tests/conformance/cases/l25-*.json
+fix-spec-severity-reading  own  next/tests/conformance/cases/l26-*.json
+fix-spec-severity-reading  own  next/tests/conformance/cases/l27-*.json
+fix-spec-severity-reading  hunk next/workflow-lib/prelude.js
+fix-spec-severity-reading  hunk next/plugins/vsdd-factory/workflows/*.js
+fix-spec-severity-reading  hunk next/tests/workflows/toys/*.js
+fix-spec-severity-reading  hunk next/plugins/vsdd-factory/py/vsdd/state/convergence.py
+fix-spec-severity-reading  hunk next/plugins/vsdd-factory/methods/review-specs.md
+fix-spec-severity-reading  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+fix-spec-severity-reading  hunk rewrite/spec/topics/prelude-converge.md
+fix-spec-severity-reading  hunk rewrite/spec/topics/convergence.md
+fix-spec-severity-reading  hunk rewrite/spec/workflows/spec.md
+fix-spec-severity-reading  hunk next/tests/unit/test_fix_spec_close_packet.py
+
+# fix-persons-word, its second pass (2026-12-05; the first confirmer's C1-1): one clause of the survey page names the
+# second source of config.guidance (the reason of the unit's own settled not-a-gap, ORCH-634, ORCH-636). The round's
+# ruling (d) said "no other page"; the second pass wrote the page, and the orchestrating session accepts it by adding
+# this line. No unit in flight changes the page (holders_of.py, read at 23:42 on 2026-12-05: fix-spec-assessments, landed).
+fix-persons-word  hunk rewrite/spec/commands/survey.md
+
+# The round fix-toolchain-method-sentences (2026-12-05; cut from the stack's top above co-final-product-13): ORCH-674 with co-final-product-13-C2-1 riding.
+# The walker of tests/lint/test_agents_support_files.py reads the git sentence's own teaching span as no call
+# (lint-close holds a hunk line of that file: its head comment and SUPPORT_METHODS; the hunks lie apart);
+# methods/toolchain.md gains the command sentence, the git sentence and the builders' bullet; its row leaves
+# the owed list; one row of the spelling lint's table is pointed at the lint's code (fix-git-write-rows
+# holds two other rows of it); co-final-product-13's two toolchain tests and three toolchain break rows are brought
+# level. No product code, no hook, no permit, no gate, no spec page.
+fix-toolchain-method-sentences  own  rewrite/findings/outcomes/fix-toolchain-method-sentences*.json
+fix-toolchain-method-sentences  own  next/tests/lint/test_fix_toolchain_method_sentences.py
+fix-toolchain-method-sentences  own  next/tests/lint/fix_toolchain_method_sentences_breaks.json
+fix-toolchain-method-sentences  hunk next/tests/lint/test_agents_support_files.py
+fix-toolchain-method-sentences  hunk next/plugins/vsdd-factory/methods/toolchain.md
+fix-toolchain-method-sentences  hunk next/tests/lint/method_command_spelling_owed.json
+fix-toolchain-method-sentences  hunk next/tests/lint/fix_method_command_spelling_breaks.json
+fix-toolchain-method-sentences  hunk next/tests/unit/test_co_final_product_13_round.py
+fix-toolchain-method-sentences  hunk next/tests/unit/co_final_product_13_breaks.json
+
+# The round fix-feature-close-packet (2026-12-05; cut from the stack's top above fix-spec-close-packet): one entry on landed
+# code, ORCH-755, the twin of ORCH-686 at the feature frame: the standard route's close prints the tool's
+# verdict of both review loops as the specification's does, and the feature closure stores it. Hunk lines:
+# two new functions of state/surveys/feature.py (beside co-final-product-8's and hand-commits' lines),
+# one row of packet.py's REVIEW_LOOPS, one sentence of the page.
+fix-feature-close-packet  own  rewrite/findings/outcomes/fix-feature-close-packet*.json
+fix-feature-close-packet  own  next/tests/unit/test_fix_feature_close_packet.py
+fix-feature-close-packet  own  next/tests/unit/fix_feature_close_packet_breaks.json
+fix-feature-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+fix-feature-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+fix-feature-close-packet  hunk rewrite/spec/workflows/feature.md
