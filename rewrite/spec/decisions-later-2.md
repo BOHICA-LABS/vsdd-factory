@@ -49,6 +49,12 @@ changes" records what the other answer would have changed. A file that comes fro
   platform items are open for want of one. The sixteen others are built as their units planned them; a
   different answer to one of them later is a change to that unit's code and to the file that owns the
   fact.
+- **Amended, 2026-12-06 (answer 2).** The clause on the catch-all in row 2 was built on 2026-12-05 as
+  yours to overturn, and on 2026-12-06 it was allowed by an answer given on your behalf, which you can
+  overrule: the toolchain application may replace init's catch-all — the class `source` alone, the value
+  `["**"]` exactly; every other set value stays as answer 2 says, and a toolchain file that names no source
+  leaves the catch-all. The planned line a person approves says that it replaces the catch-all. To keep
+  the catch-all on purpose, write it as a value of your own: `source = ["**/*"]`.
 
 ### D40
 

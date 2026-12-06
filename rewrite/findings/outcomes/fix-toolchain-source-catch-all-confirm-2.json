@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-toolchain-source-catch-all-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again on the mark 1259b9f2 and found as before. The fixer was right not to change it: spec.py is not on this unit's lines, and ruling (2) forbids editing it. An ingest at a hub (tests/unit/hub_project.py::make_hub), with a recovered file that names a [[repo]] member api's tests = [\"t/**\"], gives a packet that holds '- [paths] tests = ['tests/**']' (the top level) and '- [paths] tests = ['t/**']' (api). Nothing names the member. The same is true on the base for the spec frame. It is minor and not on the path of ordinary use. It goes to the owner of next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py (survey-plan, package S3) as left-for-builder. The fix: for a planned row that carries 'repo', spec.py::_planned_line names the member, e.g. '[[repo]] api: [paths] tests = ['t/**']'. The ingest row imports that form, so the one change serves both frames. The test: an ingest at a hub whose recovered file names a member's tests, with the member named on that line in both the ingest packet and the spec packet. The break: drop the member's name.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py"
+  }
+]

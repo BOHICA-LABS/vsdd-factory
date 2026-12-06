@@ -51,7 +51,11 @@ Read from the toolchain file are `[commands]` — the keys of the project config
 flags-core and is skipped; any other key is refused. Unset in `factory.toml` means: absent or `""` for a
 command, absent or `[]` for a path class, and for an `env` key absent — an env value the person set to
 `""` is a set value and is never overwritten, and a `[paths]` value detection filled is set, never
-overridden. The placement follows the file's grammar: the value replaces an unset line's value; a key
+overridden — but for the class `source` alone the value `["**"]` exactly, the catch-all `vsdd init` writes
+when it finds no source folder, counts as unset: the toolchain's line replaces it in place and its planned
+line says so (D39, answer 2, as amended); a toolchain file that names no `[paths].source` leaves it, and a
+person keeps it on purpose by writing it as a value of their own, `source = ["**/*"]`. The placement follows
+the file's grammar: the value replaces an unset line's value; a key
 with no line goes after the region's last non-blank line; a missing table is appended. The result is
 measured before it is written: the new text parses, equals the old parse with exactly the planned keys
 set, passes the project loader and keeps every other old line in order; a measurement that fails writes

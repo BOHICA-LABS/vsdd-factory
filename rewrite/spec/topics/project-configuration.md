@@ -23,7 +23,11 @@ the next briefing:
    `[commands]` or `[paths]` keys are still unset: it fills them from the toolchain file the `spec` decision
    approved. A detected path class is set, never overridden — but the catch-all `source = ["**"]` that
    `vsdd init` writes when it finds no source folder is no detected value: for the class `source` alone it
-   counts as unset, and the toolchain's line replaces it in place (D39, answer 2).
+   counts as unset, and the toolchain's line replaces it in place (D39, answer 2, as amended). To keep every
+   file in the class `source` on purpose, write the value as your own, `source = ["**/*"]`: a set value is
+   never replaced; a toolchain file that names no `[paths].source` leaves the catch-all too. At a hub the
+   exception is the top level's alone: a member's `[[repo]]` entry keeps its catch-all until a person names
+   its folders.
 
 Otherwise code only reads it, because the standard library can read TOML and cannot write it back with
 comments intact. Every other machine-written file is JSON. Unknown keys and wrong types are errors that the

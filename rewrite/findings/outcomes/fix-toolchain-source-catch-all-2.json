@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-toolchain-source-catch-all-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_the_pages_say_how_to_keep_the_catch_all the read of decisions-later-2.md and all its asserts are deleted: a root page of rewrite/spec travels in no directory MANIFEST.toml lists, so design_path may not serve it and fill.py copies none of it at X8. The reads of artifacts/toolchain.md and topics/project-configuration.md stay, as do their two break rows (ftsc-toolchain-page-sentence-out, ftsc-configuration-page-sentence-out). The row ftsc-d39-amendment-out is deleted from next/tests/unit/fix_toolchain_source_catch_all_breaks.json. Nothing is added to MANIFEST.toml. D39's dated amendment item (2026-12-06, answered on the owner's behalf) is checked by reading the page, not by a test of next/; the page itself keeps the item and rewrite/spec/decisions-later-2.md is unchanged in this round. Both docstrings now say so.",
+    "where": "next/tests/unit/test_fix_toolchain_source_catch_all.py::test_the_pages_say_how_to_keep_the_catch_all; next/tests/unit/fix_toolchain_source_catch_all_breaks.json"
+  },
+  {
+    "id": "fix-toolchain-source-catch-all-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Part (1): a new test, test_the_ingest_paths_line_is_clipped_and_scrubbed, built on _ingest_world (extended to take a callable body so the file can name the project's own path). Case one: a recovered file whose [paths].source holds the project's absolute path reads root-relative in the packet line — '- [paths] source = [tally/**] (replaces the catch-all init wrote)' — the machine path out of the tracked text. Case two: a 150-glob source list whose planned line is 2,005 bytes unwritten is cut by the 1,200-byte cap of state/packets.py _LINE_BYTES, ends the ellipsis ' …' and stays within the budget. A new break row ftsc-sanitizer-out-of-the-paths-line replaces f\"- {_clip_bytes(_scrub(_planned_line(row), project))}\" with f\"- {_planned_line(row)}\"; the new test is red on it (both cases) and the breaks tool holds the row. Part (2): the first of the offered choices — the try/except around planned_lines is removed from recovered_toolchain, since planned_lines answers a StoreError itself (_plan catches it) as refused with no lines, so the except branch was dead code and the commands' lines stand alone in exactly the worlds they did; the hunk's comment says so. Every packet keeps its bytes, which the compare tool's bound confirms.",
+    "where": "next/tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_paths_line_is_clipped_and_scrubbed; next/tests/unit/fix_toolchain_source_catch_all_breaks.json::ftsc-sanitizer-out-of-the-paths-line; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::recovered_toolchain"
+  },
+  {
+    "id": "fix-toolchain-source-catch-all-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for the owner of next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py (survey-plan, package S3): that file is not on this unit's lines (the lines of fix-toolchain-source-catch-all in rewrite/plans/widen/wave-3/paths.txt name row_ingest_packet.py, the three spec pages, this unit's test file and its table), and ruling (2) of the round forbids editing it here. What its owner must do: for a planned row that carries 'repo', spec.py::_planned_line names the member on the line, e.g. '[[repo]] api: [paths] tests = [t/**]', the same form in the spec frame's packet and in the ingest frame's (row_ingest_packet.py prints the spec frame's import, so the one change serves both). Test to add: an ingest at a hub (tests/unit/hub_project.py::make_hub) whose recovered file names a member's tests names the member on that line in both the ingest packet and the spec packet; break row: the member's name dropped. Measured here: the ingest packet at a hub holds '- [paths] tests = [t/**]' and '- [paths] tests = [tests/**]' with nothing to say which is the member's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::_planned_line (owner: survey-plan, package S3); recorded in this file"
+  }
+]

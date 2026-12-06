@@ -1,0 +1,115 @@
+[
+  {
+    "id": "ftsc-sanitizer-out-of-the-paths-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        f\"- {_clip_bytes(_scrub(_planned_line(row), project))}\"",
+    "new": "        f\"- {_planned_line(row)}\"",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_paths_line_is_clipped_and_scrubbed"
+    ],
+    "runner": "pytest",
+    "why": "C1-2: the planned [paths] line passes through the same clip and scrub as the row's other lines; without them a source value holding the project's absolute path prints the machine path into the tracked packet and a 150-glob list prints a 2,005-byte line, which the clip-and-scrub test red-flags on both cases."
+  },
+  {
+    "id": "ftsc-ingest-paths-block-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    lines += [\n        f\"- {_clip_bytes(_scrub(_planned_line(row), project))}\"\n        for row in (planned.get(\"lines\") or [])\n        if row.get(\"table\") == \"paths\"\n    ]\n    return lines",
+    "new": "    return lines",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_packet_prints_the_planned_paths_lines",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_row_for_a_file_that_names_only_source"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-440 term (ii): with the planned [paths] block out of the ingest row the packet no longer shows the person who approves a recovered baseline the lines the approval will write, which both ingest tests pin."
+  },
+  {
+    "id": "ftsc-note-out-of-the-frames-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    note = str(row.get(\"note\", \"\") or \"\")\n    return f\"{line} ({note})\" if note else line",
+    "new": "    return line",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_whole_way_through_the_real_commands",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_packet_prints_the_planned_paths_lines"
+    ],
+    "runner": "pytest",
+    "why": "The plan's note in round brackets is how the packet says that the line replaces the catch-all; a frame's line without the note is the silent replacement the ruling forbids, and both packet tests name the noted line."
+  },
+  {
+    "id": "ftsc-held-loosened-to-membership",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
+    "new": "        elif key == \"source\" and \"**\" in held and list(value) != [\"**\"]:",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_cells_of_the_clause"
+    ],
+    "runner": "pytest",
+    "why": "A person's list that holds the catch-all among other globs ([\"**\", \"docs/**\"]) is a set value, not the catch-all; loosening the equality replaces it, and the cell red-flags the widened clause."
+  },
+  {
+    "id": "ftsc-key-guard-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
+    "new": "        elif held == [\"**\"] and list(value) != [\"**\"]:",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_cells_of_the_clause"
+    ],
+    "runner": "pytest",
+    "why": "The clause is the class source alone; with the key guard dropped a catch-all in docs or tests is replaced, which the docs and tests cells red-flag."
+  },
+  {
+    "id": "ftsc-clause-branch-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
+    "new": "        elif False:  # the clause's branch broken out",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_whole_way_through_the_real_commands",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_hook_judges_by_the_configuration_alone"
+    ],
+    "runner": "pytest",
+    "why": "With the branch gone the catch-all stands forever: the plan plans no source row and the wall keeps refusing every word after the application, which the whole way and the hook's after-cases red-flag."
+  },
+  {
+    "id": "ftsc-exactness-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
+    "new": "        elif key == \"source\" and held == [\"**\"]:",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_cells_of_the_clause"
+    ],
+    "runner": "pytest",
+    "why": "The value equal replaces nothing, or every plan would rewrite the same bytes and never read current; dropping the exactness plans the file's own catch-all, which the cell red-flags."
+  },
+  {
+    "id": "ftsc-toolchain-page-sentence-out",
+    "file": "rewrite/spec/artifacts/toolchain.md",
+    "old": "overridden — but for the class `source` alone the value `[\"**\"]` exactly, the catch-all `vsdd init` writes\nwhen it finds no source folder, counts as unset: the toolchain's line replaces it in place and its planned\nline says so (D39, answer 2, as amended); a toolchain file that names no `[paths].source` leaves it, and a\nperson keeps it on purpose by writing it as a value of their own, `source = [\"**/*\"]`. The placement follows",
+    "new": "overridden. The placement follows",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_pages_say_how_to_keep_the_catch_all"
+    ],
+    "runner": "pytest",
+    "why": "The artifact page must state the exception where D39's answer 2 stands and give the keeper spelling; with the sentence out the page test is red."
+  },
+  {
+    "id": "ftsc-configuration-page-sentence-out",
+    "file": "rewrite/spec/topics/project-configuration.md",
+    "old": "   counts as unset, and the toolchain's line replaces it in place (D39, answer 2, as amended). To keep every\n   file in the class `source` on purpose, write the value as your own, `source = [\"**/*\"]`: a set value is\n   never replaced; a toolchain file that names no `[paths].source` leaves the catch-all too. At a hub the\n   exception is the top level's alone: a member's `[[repo]]` entry keeps its catch-all until a person names\n   its folders.",
+    "new": "   counts as unset, and the toolchain's line replaces it in place (D39, answer 2).",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_pages_say_how_to_keep_the_catch_all"
+    ],
+    "runner": "pytest",
+    "why": "The configuration page carries the keeper spelling and the hub's named limit; with the sentences out the page test is red."
+  },
+  {
+    "id": "ftsc-hub-member-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            if isinstance(value, list) and value and not list(paths.get(key) or []):",
+    "new": "            if isinstance(value, list) and value and (not list(paths.get(key) or []) or (key == \"source\" and list(paths.get(key) or []) == [\"**\"])):",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_a_hub_member_keeps_its_catch_all"
+    ],
+    "runner": "pytest",
+    "why": "The clause is the top level's alone and no wider; widening it to a [[repo]] entry replaces a member's catch-all, which the hub pin red-flags."
+  }
+]

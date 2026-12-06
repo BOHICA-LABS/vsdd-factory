@@ -216,12 +216,28 @@ def recovered_toolchain(root, cycle, detail) -> list:
         # noun is the recovered toolchain, and the helper names the file.
         sentence = refused_at_application('recovered toolchain', project, answer['error'])
         return [f"- {sentence}"]
-    if state != "ok" or not answer.get("commands"):
-        return []
-    return [
-        f"- {_clip_bytes(_scrub(f'{key} = {value}', project))}"
-        for key, value in answer["commands"]
+    lines = []
+    if state == "ok":
+        lines = [
+            f"- {_clip_bytes(_scrub(f'{key} = {value}', project))}"
+            for key, value in answer.get("commands") or []
+        ]
+    # ORCH-440: after the [commands] lines, each [paths] line the approval
+    # will write, through the plan's one reader and in the spec frame's own
+    # form, the plan's note with them — the catch-all's replacement is read
+    # by the person who approves the recovered baseline. The reader answers
+    # a store it cannot read with "refused" and no lines of its own, so the
+    # commands' lines stand alone there; no try of this row's is needed.
+    from ..toolchain import planned_lines
+    from .spec import _planned_line
+
+    planned = planned_lines(project)
+    lines += [
+        f"- {_clip_bytes(_scrub(_planned_line(row), project))}"
+        for row in (planned.get("lines") or [])
+        if row.get("table") == "paths"
     ]
+    return lines
 
 
 from . import Row  # noqa: E402
