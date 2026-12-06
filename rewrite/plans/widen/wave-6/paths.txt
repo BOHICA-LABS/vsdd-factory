@@ -595,3 +595,8 @@ hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
 hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py
 hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
 hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
+
+# team-delivery-a, for its sync round widen-team-delivery-a-r1 (2026-12-05; the fork that took the build run's report):
+# the join's finding moves the table T-BRANCH out of rewrite/spec/tables/team-delivery-checks.toml, which passes the
+# 16,384-byte limit on the joined tree, into a file of its own beside it. Nobody holds the new file.
+team-delivery-a  own  rewrite/spec/tables/team-branch-checks.toml

@@ -786,3 +786,21 @@ hub-deliver  hunk next/tests/unit/flags_jobs_breaks.json
 hub-deliver  hunk next/tests/unit/hub_state_breaks.json
 hub-deliver  hunk next/tests/lint/test_breaks_rows_stand.py
 hub-deliver  hunk next/tests/unit/test_co_final_product_13_round.py
+
+# flags-approve, the report of its second round widen-flags-approve-r2 (2026-12-06): the five files the round changed outside the unit's lines
+# (widen-flags-approve-r2-C1-2; measured with `unit.sh scope` on the trial lay over the stack's top). It takes the place of paths-owed-part-b.txt
+# (its line for flags_duties_project.py is not owed: the round changed no line of that file). For: python3 -B U/.orch/add_paths.py 5 <this file>
+# ORCH-332: one row of flags-lifecycle's table, wl-next-id-outside-the-lock, anchored again on the joined _write_cleanup (old and new only)
+flags-approve  hunk next/tests/unit/flags_lifecycle_breaks.json
+# ORCH-408: rl::approval runs in place of its skip (test_rl_approval_confirms_the_flag_system), flags-duties-b's file
+flags-approve  hunk next/tests/unit/test_flags_duties_real.py
+# ORCH-333: the arrangements of flags-plan's tests name the source they propose and the decision record; no assert line changed
+flags-approve  hunk next/tests/unit/test_flags_plan_choice.py
+# ORCH-333 and widen-flags-approve-r2-C1-1: the same in the fill tests; test_f2 approves with no deciding value again and pins it with one new assert
+flags-approve  hunk next/tests/unit/test_flags_plan_fill.py
+# ORCH-408 and widen-flags-approve-r2-C1-3: the scenario `approval`'s close is the real tool's JSON (owed -> toolJson), tied key for key by rl::approval
+flags-approve  hunk next/tests/workflows/flag_scenario.mjs
+# the report's one repair after the sync onto the stack's top (U/.orch/flags-approve-join/r2-report/repairs_after_the_sync.py): the landed test of
+# the specification's close reads the spec decision's command line word for word; F-APPROVE's key stands in it (one assert line). A MEETING:
+# fix-spec-severity-reading holds a hunk of the same file (its lines 74 to 140; this line is 552; measured: its change applies over the repaired file)
+flags-approve  hunk next/tests/unit/test_fix_spec_close_packet.py

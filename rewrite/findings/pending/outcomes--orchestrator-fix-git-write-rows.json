@@ -164,49 +164,85 @@
  {
   "id": "fix-git-write-rows-r4-C1-3",
   "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND, if the orchestrating session launches it (the unit is not closed by the report's two findings), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-six-left-by-the-second-confirmation.txt; by the stop rule alone it rides the close-out (off the path of ordinary use). MINOR NOW: parts (1) and (2) are fixed and confirmed (ONE reading a command: two renames of one command keep their permit with one git process; measured again by the report-taker); part (3) is left: the fixtures' story worktrees became repositories git reads by a new helper of tests/hooks/test_auto_allow_rows.py, called from tests/hooks/test_method_command_spelling_permits.py too, without the ruling the notes ask for; no row changed its expectation.",
+  "what_was_done": "LEFT TO THE CLOSE-OUT'S LAST PASS by the stop rule (not on the path of ordinary use), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-three-left-for-the-close-out.txt (the fifth round took three of the six and left these by the orchestrating session's ruling). MINOR NOW: parts (1) and (2) are fixed and confirmed (ONE reading a command: two renames of one command keep their permit with one git process; measured again by the report-taker); part (3) is left: the fixtures' story worktrees became repositories git reads by a new helper of tests/hooks/test_auto_allow_rows.py, called from tests/hooks/test_method_command_spelling_permits.py too, without the ruling the notes ask for; no row changed its expectation.",
   "where": "next/tests/hooks/test_auto_allow_rows.py; next/tests/hooks/test_method_command_spelling_permits.py"
  },
  {
   "id": "fix-git-write-rows-r4-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND, if the orchestrating session launches it (the unit is not closed by the report's two findings), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-six-left-by-the-second-confirmation.txt; by the stop rule alone it rides the close-out (off the path of ordinary use). MAJOR BY ITS LABEL, TESTS ONLY, caused by the second pass, off the path of ordinary use: no test fails for the relative half of _minus_c_agrees; the guard stands and answers no decision as built (measured again: the keys dotdot-C-rel-*).",
+  "outcome": "fixed",
+  "what_was_done": "The relative half of _minus_c_agrees has its test and its break row (fwtr-minus-c-relative-dotdot-agrees). FIXED AND CONFIRMED IN THE FIFTH ROUND fix-git-write-rows-r5 (its result: rewrite/findings/results/fix-git-write-rows-r5.json; its outcome files are the account).",
   "where": "next/tests/hooks/test_fix_git_write_rows.py; next/tests/hooks/fix_git_write_rows_breaks.json"
  },
  {
   "id": "fix-git-write-rows-r4-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND, if the orchestrating session launches it (the unit is not closed by the report's two findings), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-six-left-by-the-second-confirmation.txt; by the stop rule alone it rides the close-out (off the path of ordinary use). MAJOR, caused by the second pass, off the path of ordinary use: the one reading per command fails open if the booking and the judging ever part (a staged or free name the booking missed passes unread) and no test holds their parity. NO FORM PASSES AS BUILT: the report-taker tried ten commands of two and three calls (the keys book-*): each answers no decision on the last mark and on the lay.",
+  "outcome": "fixed",
+  "what_was_done": "The one reading per command fails closed: a staged or free name the booking missed answers no decision; a parity test and a break row hold it. FIXED AND CONFIRMED IN THE FIFTH ROUND fix-git-write-rows-r5 (its result: rewrite/findings/results/fix-git-write-rows-r5.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "fix-git-write-rows-r4-C2-3",
   "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND, if the orchestrating session launches it (the unit is not closed by the report's two findings), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-six-left-by-the-second-confirmation.txt; by the stop rule alone it rides the close-out (off the path of ordinary use). MAJOR BY ITS LABEL, off the path of ordinary use, A COST AND NO BREACH: one reading a worktree, so a command that needs the reading in two worktrees answers no decision where the third round's seal answered allow (three forms; measured again: the keys two-worktrees-*): an allow that became the prompt, which the round's bound permits.",
+  "what_was_done": "LEFT TO THE CLOSE-OUT'S LAST PASS by the stop rule (not on the path of ordinary use), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-three-left-for-the-close-out.txt (the fifth round took three of the six and left these by the orchestrating session's ruling). MAJOR BY ITS LABEL, off the path of ordinary use, A COST AND NO BREACH: one reading a worktree, so a command that needs the reading in two worktrees answers no decision where the third round's seal answered allow (three forms; measured again: the keys two-worktrees-*): an allow that became the prompt, which the round's bound permits.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "fix-git-write-rows-r4-C2-4",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND, if the orchestrating session launches it (the unit is not closed by the report's two findings), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-six-left-by-the-second-confirmation.txt; by the stop rule alone it rides the close-out (off the path of ordinary use). MINOR: two sentences of the git form's paragraph are untrue after the second pass shortened them (a rename's new name passes only when nobody holds it; git refuses neither a linked-folder operand nor such a -C folder); the page stands at 15,343 bytes on the unit and 16,328 of 16,384 on the lay over the stack's top.",
+  "outcome": "fixed",
+  "what_was_done": "The page's two untrue sentences are corrected (a rename's new name nobody holds; no \"git refusing\"). FIXED AND CONFIRMED IN THE FIFTH ROUND fix-git-write-rows-r5 (its result: rewrite/findings/results/fix-git-write-rows-r5.json; its outcome files are the account). The class the correction opened on the same paragraph is fix-git-write-rows-r5-C1-4's row.",
   "where": "rewrite/spec/rules/auto-allow.md"
  },
  {
   "id": "fix-git-write-rows-r4-C2-5",
   "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND, if the orchestrating session launches it (the unit is not closed by the report's two findings), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-six-left-by-the-second-confirmation.txt; by the stop rule alone it rides the close-out (off the path of ordinary use). MINOR: _one_index_entries is called by the tests alone and its parent loop is a second copy; _literal_path's docstring still names it as the reading.",
+  "what_was_done": "LEFT TO THE CLOSE-OUT'S LAST PASS by the stop rule (not on the path of ordinary use), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r4-three-left-for-the-close-out.txt (the fifth round took three of the six and left these by the orchestrating session's ruling). MINOR: _one_index_entries is called by the tests alone and its parent loop is a second copy; _literal_path's docstring still names it as the reading.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "ORCH-720",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND BY THE RULE THAT A GUARD DOES NOT LAND WIDER THAN ITS RULING: THE UNIT IS NOT CLOSED WHILE IT STANDS. BLOCKER BY THE REPORT-TAKER'S GRADE (the harm of ORCH-704 by another door), THE FOURTH REPORT-TAKER'S OWN FINDING: the mv row permits a rename onto a name `.git` (`mv -f <file> .git`, `mv <file> <folder>/.git`: allow in 8 of 8 cells on the last mark and on the lay, no decision on the stack's top) and git 2.43.0 carries it out on the disk with exit 0 and the line \"error: invalid path\": run in throwaway repositories, a tracked text file renamed onto the worktree's own pointer re-points the story worktree at another story's git directory, and `add -A` with `commit` there, both permitted, also with fix-worktree-by-place's first mark, moved the other story's branch. The measure: U/.check/fix-git-write-rows-r4-report-measure/OWN-FORMS.txt, the second and third tables.",
+  "outcome": "fixed",
+  "what_was_done": "BLOCKER, FIXED AND CONFIRMED IN THE FIFTH ROUND: no git write row gives a permit where an operand, in any of its three readings (as typed, with a pathspec's magic set aside; normalized; resolved), or the folder the call runs in holds a part named `.git`, case-folded; in the judging and in the booking. MEASURED AGAIN BY THE REPORT-TAKER through the runner and the real launcher, core and extended, both callers, the round's start against the last mark: the six dotgit-* keys and the eight plant-* keys move from allow to no decision and nothing else moves; of twenty-two forms of its own that hold the part none answers allow (U/.check/fix-git-write-rows-r5-report/OWN-FORMS.txt, a01 to a22); the throwaway-repository test passes in the hosted shape under Python 3.11 and 3.15. FIXED AND CONFIRMED IN THE FIFTH ROUND fix-git-write-rows-r5 (its result: rewrite/findings/results/fix-git-write-rows-r5.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
  },
  {
   "id": "ORCH-721",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE UNIT'S FIFTH ROUND BY THE RULE THAT A GUARD DOES NOT LAND WIDER THAN ITS RULING. MAJOR, off the path of ordinary use (it needs a tracked link to a folder outside the worktree that is absent from the disk), THE FOURTH REPORT-TAKER'S OWN FINDING: a command of two calls whose first call restores that link and whose second call writes through it gets a permit (a rename's destination through the link: the file leaves the worktree; a -C through the link with mv, add -A or commit: git runs in the link's target, the main checkout among the targets): eight forms, allow in 8 of 8 cells on the third round's seal, the last mark and the lay, no decision on the stack's top. The measure: U/.check/fix-git-write-rows-r4-report-measure/OWN-FORMS.txt, the keys seq-*.",
+  "outcome": "fixed",
+  "what_was_done": "MAJOR, FIXED AND CONFIRMED IN THE FIFTH ROUND as ruled, way (B1), both clauses: (i) a rename's new name passes only when no parent of it answers as an entry of the reading; (ii) the folder a git call runs in (a -C folder, a leading cd) stands on the disk as a real directory, for every row: THE ONE CELL OF THE BASE THAT NARROWS, a -C folder absent from the disk, answers no decision where it answered allow (git fails there). MEASURED AGAIN: the eight seq-* keys, the two mv-dest-* keys and the three seq-C-absent-* keys move from allow to no decision; nothing moves to allow. WHAT IT DOES NOT CLOSE, AND NEVER DID ON THE BASE: a call whose -C folder is a link that STANDS on the disk and leads out of the worktree (fix-git-write-rows-r5-C2-1: its own row). FIXED AND CONFIRMED IN THE FIFTH ROUND fix-git-write-rows-r5 (its result: rewrite/findings/results/fix-git-write-rows-r5.json; its outcome files are the account).",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r5-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major of the fifth round (the static check red by an unused variable in _book_literal_calls; the booking did not mirror the judging's folder clause), fixed in its second pass and confirmed: the static check reads 30 of 30 with ruff clean on the last mark and on the lay over the stack's top (the report-taker's run).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r5-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major of the fifth round, tests only (four parts of the clauses of ORCH-720 and ORCH-721 with no test that fails on their break), fixed in its second pass (six rows) and confirmed; the table of breaks reads 55 of 55 held on the unit and on the lay (the report-taker's runs): THE TESTS THAT GUARD THE CLAUSES OF THE BLOCKER STAND IN THE SEALED UNIT.",
+  "where": "next/tests/hooks/test_fix_git_write_rows.py; next/tests/hooks/fix_git_write_rows_breaks.json"
+ },
+ {
+  "id": "fix-git-write-rows-r5-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor of the fifth round (git's short pathspec magic with several signature characters and a closing colon), fixed in its second pass and confirmed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r5-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT TO THE CLOSE-OUT'S LAST PASS by the stop rule (not on the path of ordinary use), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r5-two-left-for-the-close-out.txt. MINOR IN THE SOURCES FILE, MAJOR BY THE SECOND CONFIRMER'S LABEL (marked fixed and its part (2) is not), off the path of ordinary use, THE PAGE ONLY: parts (1), (3) and (4) are fixed; the sentence on the host tool's read commands is garbled, three base statements of the git form's paragraph are dropped or reworded (the row's commands holding the family or `*`; the subcommand and options of the git table; the core bullet's operands clause), and the `.git` sentence names the -C folder alone where the code also refuses a leading cd's folder. The page stands at 15,335 bytes on the unit and 16,320 of 16,384 on the lay.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "fix-git-write-rows-r5-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "HELD BY THE UNIT fix-worktree-by-place, WHICH IS NOT STACKED YET: MEASURED BY THE REPORT-TAKER on this unit laid over the stack's top with fix-worktree-by-place and its second round under it (a worktree is found by its place and by git's two pointer files), and again with fix-worktree-own-pointer beside it: EVERY SUCH CALL ANSWERS NO DECISION there (the keys l01 to l09 and l12 of the report's own probe; on the lay with both units: runner and launcher, core and extended, both callers), a link that stays inside the worktree keeps its permit, and every ordinary form keeps its allow. NOTHING IS OWED IN THIS UNIT; if that unit does not land in 1.0 this becomes a repair of its own, and while this unit is stacked without it the cell stands as on the trunk. MAJOR, NOT CAUSED BY THE ROUND AND NOT BY THE UNIT'S ROWS (the base 99da6fec answers the same), off the path of ordinary use (it needs a link that stands in the worktree and leads out of it): A WRITE ROW GIVES A PERMIT FOR A CALL THAT RUNS OUTSIDE THE WORKTREE when its -C folder or its leading cd is such a link: the rule never asks where the folder the call runs in really lies. MEASURED BY THE REPORT-TAKER on the base, the round's start, the last mark and the lay, allow in 8 of 8 cells on each: `git -C <wt>/<link to the main checkout> add -A` (and after a leading cd); `git -C <wt>/<link to another story's worktree> add -A` AND `commit -m x` (the launcher too: merge-guard stops the commit at the main checkout only); `git -C <wt>/<link to a folder outside the project> add -A`. rm, mv and restore through such a folder answer no decision on every tree. WHAT THE UNIT ADDS: `restore <a tracked link that is absent from the disk>` is permitted (the ruling's own: a tracked link reads as itself), so the state is reached by a permitted call where the base asked. PLAYED WITH GIT ITSELF in a throwaway repository: add -A and commit through a link to another story's worktree exit 0 and move that story's branch. The measure: U/.check/fix-git-write-rows-r5-report/OWN-FORMS.txt, the keys l01 to l14.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+ },
+ {
+  "id": "fix-git-write-rows-r5-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT TO THE CLOSE-OUT'S LAST PASS by the stop rule (not on the path of ordinary use), by the rider U/.orch/leftovers/rider-fix-git-write-rows-r5-two-left-for-the-close-out.txt. MINOR, caused by the second pass, no decision changes: the booking mirrors the judging's folder clauses only in part (each `.git` half taken out alone fails no test; the on-disk clause is not mirrored) and the reading is then asked for a name of a call the judging refuses.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/hooks/test_fix_git_write_rows.py; next/tests/hooks/fix_git_write_rows_breaks.json"
  }
 ]

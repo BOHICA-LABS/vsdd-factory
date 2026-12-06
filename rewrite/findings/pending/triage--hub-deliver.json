@@ -1,17 +1,5 @@
 [
  {
-  "id": "ORCH-505",
-  "unit": "hub-deliver"
- },
- {
-  "id": "WR-hub-deliver-13",
-  "unit": "hub-deliver"
- },
- {
-  "id": "WR-hub-deliver-8",
-  "unit": "hub-deliver"
- },
- {
   "id": "WR-hub-deliver-12",
   "unit": "close-out"
  },
@@ -20,28 +8,8 @@
   "unit": "close-out"
  },
  {
-  "id": "WR-hub-deliver-C2-1",
-  "unit": "hub-deliver"
- },
- {
-  "id": "WR-hub-deliver-C2-2",
-  "unit": "hub-deliver"
- },
- {
-  "id": "WR-hub-deliver-C2-3",
-  "unit": "hub-deliver"
- },
- {
   "id": "WR-hub-deliver-C2-4",
   "unit": "close-out"
- },
- {
-  "id": "WR-hub-deliver-F1-1",
-  "unit": "hub-deliver"
- },
- {
-  "id": "WR-hub-deliver-F1-2",
-  "unit": "hub-deliver"
  },
  {
   "id": "WB-hub-deliver-1",
@@ -60,7 +28,43 @@
   "unit": "spec-round"
  },
  {
-  "id": "WB-hub-deliver-5",
-  "unit": "hub-deliver"
+  "id": "widen-hub-deliver-r1-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-5",
+  "unit": "spec-round"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-7",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-8",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-9",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-786",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-787",
+  "unit": "close-out"
  }
 ]
