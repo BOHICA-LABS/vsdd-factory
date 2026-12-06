@@ -6903,3 +6903,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-session-hand taken: closed, sealed 547a4224672067da0e55587fa6131d6e5b8ff077; joining above fix-hosted-12; ORCH-692 to ORCH-694 numbered Written at 19:19.
 
 - team-delivery-a's round ahead taken: closed, sealed 84c97879b6da6483321ccd45c24f36b35e6558b1; ORCH-695 numbered Written at 19:22.
+
+- fix-commit-trailer-spellings' second round taken: closed, sealed 7d025ee89b5480c2aac4cf20124e2fa64648a913; joining; row 62's round prepared (ORCH-696) Written at 19:25.

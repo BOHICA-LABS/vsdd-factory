@@ -2,21 +2,5 @@
  {
   "id": "fix-commit-trailer-spellings-C1-1",
   "unit": "close-out"
- },
- {
-  "id": "fix-commit-trailer-spellings-C2-1",
-  "unit": "fix-commit-trailer-spellings"
- },
- {
-  "id": "fix-commit-trailer-spellings-C2-2",
-  "unit": "fix-commit-trailer-spellings"
- },
- {
-  "id": "fix-commit-trailer-spellings-C2-3",
-  "unit": "fix-commit-trailer-spellings"
- },
- {
-  "id": "ORCH-641",
-  "unit": "fix-commit-trailer-spellings"
  }
 ]
