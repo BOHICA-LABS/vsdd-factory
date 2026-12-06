@@ -1,0 +1,56 @@
+[
+ {
+  "id": "co-final-product-20-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Words of a design page alone. The permit's clause now ends at the program ('is the plugin's own `bin/vsdd`.'; the phrase about a form the rewrite or the methods print is gone: nothing prints it), and the sentence on any other file named `vsdd` says that it earns no permit and no marker rewrite, that the walls still judge it as the tool, and that a tool-only caller is refused it. Read against hooks/caller.py (is_tool_program, _is_plugin_tool, _path_prefix) and played by the report's fork through the hook runner with the whole shipped registry on a lay over the landed trunk: 70 cells, five callers: a planted `./vsdd status` answers exit 0 with no decision and no rewrite; its person-only and walled subcommands are refused with the real tool's own codes (gate-guard/person_only, read-walls/reveal_denied, gate-guard/not_granted); the clerk and a planner are refused every planted call (gate-guard/tool_only); the bare word and the plugin's own bin/vsdd get the permit and the marker rewrite. Taken by a fork of the orchestrating session from the run's journal and played on a lay over the landed trunk (two passes; the first confirmer held 4 of 5, the second 2 of 3). THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/caller-identity.md ('What a plain `vsdd` call is', the paragraph of ORCH-701)"
+ },
+ {
+  "id": "co-final-product-40-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "One sentence back on the importer's page ('The import does not use a model, so it is deterministic and has a `--dry-run` that writes only the report.'), shortened by the phrase the page already says at its lines 79 to 80 (the synthetic fixtures in the shapes of the eight real layouts); the caps page ends on the frozen file. Read against state/cmd_import.py (--dry-run: plan and report, write only the report) and the importer's modules (no process and no model call). The four break rows of co_final_product_40_breaks.json still stand once each on the lay. THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/importer.md (the close of its first section) and rewrite/spec/topics/importer-caps.md (its last sentence)"
+ },
+ {
+  "id": "co-final-spec-5-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Parts (3) and (4): `free-form` stands again before `af0`, `af1` and `afp` in item 93, and item 85's Not shown points to item 70 again ('a step's ran: item 70'), both as the measured base 55b74781 reads; parts (1) and (2) stood on the base. The 34 bytes put the page over its cap, so by the rider's ruling its last item, item 99, moved whole: 1,725 bytes, byte for byte (compared by the report's fork), to a page of its own. THE HOME DIFFERS FROM THE RIDER'S WORD: platform-proven-8.md holds round 10's items and cannot take it (15,475 + 1,725 bytes), platform-proven-9 exists, so the item stands on the new page platform-proven-10.md, registered in the round's own registry file; item 99's index row on page 7 names the new page; page 7 stands at 14,722 bytes. Two path lines were owed for the two new files and are added by the orchestrating session at the seal. One of seven links to the item followed; the other six ride co-final-spec-6-C1-1. THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/platform-proven-7.md (items 85 and 93, the index row of item 99), rewrite/spec/topics/platform-proven-10.md (new), rewrite/spec/topics/platform-proven-8.md (one link), rewrite/spec/registry.d/co-final-spec-6.toml (new)"
+ },
+ {
+  "id": "ORCH-637",
+  "outcome": "fixed",
+  "what_was_done": "The page half alone: the gloss of `stuck` reads 'the unit failed in two runs, or a story's step stopped at the red gate with no honest red'. Read against state/unit_outcome.py on the landed trunk: blocked.<story> with the reason stuck is opened through _no_honest_red_facts and through the count of failed runs reaching limits.failed_runs_before_stuck (2 by default). tests/unit/test_state_decisions.py passes on the lay; no line of the table is over 400 characters. THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/tables/decision-kinds.toml (the row of kind `blocked`, opened_when)"
+ },
+ {
+  "id": "ORCH-686",
+  "outcome": "fixed",
+  "what_was_done": "The page half of the repair: plan.md says that a plan review blocked at its cap does not close (the close holds and opens `finding.plan`), that the decision's packet prints the tool's verdict of the review in one line when it converged, and that the plan unit's closure stores the verdict; closure.md says which closures store `verdict` and which closes store none, with the waiver caveat of fix-spec-close-packet-C1-3. Read against state/unit_outcome.py::verdict_closes, state/surveys/row_stages.py, plan.py (close_detail, checkpoint_closure) and packet.py (close_review, store_review_verdict) on the landed trunk; verdicts.summary still takes no waivers_from on the trunk and in every worktree (121 read). The line's nouns agree with their counts in the product ('1 pass, 1 round used'); the page gives the form with <n>. THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/workflows/plan.md (the review's gate and the close) and rewrite/spec/records/closure.md (one bullet)"
+ },
+ {
+  "id": "co-final-spec-6-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, made in the second pass and held by the second confirmer: the bullet names the feature unit's closure among those that store `verdict` and a feature on a fast route among the closes that store none. Read against state/surveys/feature.py (checkpoint_closure returns before the store where decision_kind is empty: trivial, bugfix, hotfix) and the four callers of store_review_verdict (spec.py, ingest.py, plan.py, feature.py). THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/records/closure.md (the same bullet)"
+ },
+ {
+  "id": "co-final-spec-6-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry on the move of item 99 (minor, caused by the fix, off the path of ordinary use). Part (b) is made and held (the index row of item 99 names the new page). Part (a), the two files outside the round's lines, is closed by two path lines the orchestrating session adds at the seal. Parts (c) and (3) stand on pages the round does not hold: six links still send item 99 to platform-proven-7, where the index row sends the reader on (one step more, nothing false; each link costs one byte, and platform-proven-3.md stands at 16,382 of 16,384), the registry's summary of page 7 still lists the item's subject, and (found by the report's fork) the list of pages in rewrite/spec/platform.md says page 7 holds items 84 to 99 and does not name the new page. To the close-out's next spec pass with the rider rider-co-final-spec-6-c1-1-six-pointers-still-send-item-99-to-its-old-page.txt (workflows/story.md is team-delivery's until that unit is stacked). THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "six links of rewrite/spec (topics/risks-packaging.md, topics/platform-proven.md, topics/platform-proven-3.md, packaging/packaging-assumptions.md, packaging/e2e-story-tier.md, workflows/story.md), the list of pages in rewrite/spec/platform.md (lines 13 to 16) and rewrite/spec/registry.d/probes.toml (the summary of topic.platform-proven-7)"
+ },
+ {
+  "id": "co-final-spec-6-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met on the way by the first confirmer, not caused by this unit (minor, package H1, product code a spec round does not touch): the docstring of the permit law still says 'the form `<plugin>/bin/vsdd` the methods print'; no method prints it. The report's fork found the same phrase in a test's comment and in a break row's why (no row's anchor holds it). No behaviour. To a product round cut after fix-shell-interior-quoting, which holds hooks/caller.py, is stacked: the rider rider-co-final-spec-6-c1-3-the-permit-laws-docstring-says-the-methods-print.txt. THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py::_is_plugin_tool (its docstring), a comment of next/tests/hooks/test_caller.py and the why of one row of next/tests/hooks/orch_701_breaks.json"
+ },
+ {
+  "id": "ORCH-493",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT AN ENTRY OF THIS ROUND, AND FOUND BY THE REPORT'S FORK TO HAVE REACHED NO FIXER: the owner record of co-final-spec-5 left its third part to the close-out's next spec round with the rider rider-co-final-spec-5-open-entries.txt; this round took that rider but was given co-final-spec-5-C1-1 alone, so the rider's point (1) was made by nobody. The bullet names no effort and so reads as run at the page's default (--effort low); the five command files of its two probes each carry --model sonnet --effort medium. To the close-out's next spec pass with the rider rider-orch-493-part-3-item-85-says-the-effort-its-probes-ran-at.txt; with this unit stacked the page has room (14,722 bytes). THE WHOLE SUITE OF THE JOINED TREE 88d681d6c5e77900ecebc4e3f17714f967a072b7 (co-final-spec-6-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/platform-proven-7.md (item 85, the third bullet)"
+ }
+]

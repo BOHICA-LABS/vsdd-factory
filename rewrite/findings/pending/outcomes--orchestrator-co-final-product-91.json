@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-14-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "One phrase of a method: the security review's closing line asks for a location with the file's own line numbers (never the patch's), word for word as its four sister methods do; the method joined the guard's list of diff-patch methods; a break row that puts the old phrase back, held. No other word of the method moved. Taken from the journal by the orchestrating session (two passes; every entry confirmed; nothing open; the confirmer's one entry of the first pass was fixed in the second). THE WHOLE SUITE OF THE JOINED TREE 22ee9ac59ffd5f11bb9bbf35fea64f73c55f1f1c (co-final-product-91-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/security-review.md (the Finish sentence); next/tests/unit/test_co_final_product_14_round.py; next/tests/unit/co_final_product_14_breaks.json"
+ },
+ {
+  "id": "co-final-product-14-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Comments and one guard: the form-feed fixture's docstring gives the measured line counts and the attribution names the mark it was measured on; the architecture method's opener is guarded by a named test with its break row. No assertion touched. Taken from the journal by the orchestrating session (two passes; every entry confirmed; nothing open; the confirmer's one entry of the first pass was fixed in the second). THE WHOLE SUITE OF THE JOINED TREE 22ee9ac59ffd5f11bb9bbf35fea64f73c55f1f1c (co-final-product-91-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py (two docstrings); next/tests/unit/test_co_late_plugin_texts_methods.py (test_architecture_carries_both_riders); next/tests/unit/co_late_plugin_texts_breaks.json"
+ },
+ {
+  "id": "ORCH-920",
+  "outcome": "fixed",
+  "what_was_done": "Tests and break rows only, grounding.py untouched: the ceiling counts bytes, not characters; a file gone at the read or at the stat refuses with its fault; a fault raised inside the stamp itself reaches the refusal; each test red under its row; the table 21 of 21 held. Taken from the journal by the orchestrating session (two passes; every entry confirmed; nothing open; the confirmer's one entry of the first pass was fixed in the second). THE WHOLE SUITE OF THE JOINED TREE 22ee9ac59ffd5f11bb9bbf35fea64f73c55f1f1c (co-final-product-91-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py (three tests); next/tests/unit/co_final_product_14_breaks.json (three rows)"
+ },
+ {
+  "id": "co-final-product-91-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A docstring that still said four methods says five; no assertion touched. Taken from the journal by the orchestrating session (two passes; every entry confirmed; nothing open; the confirmer's one entry of the first pass was fixed in the second). THE WHOLE SUITE OF THE JOINED TREE 22ee9ac59ffd5f11bb9bbf35fea64f73c55f1f1c (co-final-product-91-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py (a class docstring)"
+ }
+]

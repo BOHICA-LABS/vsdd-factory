@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-918",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, no product line: a table two deep that holds no key is a row of the grid, exercised at the top and in a [[repo]] entry; the break that counts any non-empty sub-table as a key turns exactly its four parameters; the row's old text stands once in state/toolchain.py; the table held whole. Taken from the journal by the orchestrating session (two passes; every entry confirmed; nothing open; the confirmer's one entry of the first pass was fixed in the second). THE WHOLE SUITE OF THE JOINED TREE 175c1100a3495f3417e77ee97bf6cfebca3fddcd (co-final-product-92-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_packet_sections_architecture.py (GRID row sub_table_two_deep_no_key); next/tests/unit/co_final_product_21_breaks.json (row cfp92-helper-counts-non-empty-sub-table)"
+ },
+ {
+  "id": "co-final-product-92-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the confirmer's own break (the helper's recursion stopped after one level, so a key two deep is not counted) passed every test; a grid row whose table two deep holds a value, and a break row for that reading, close it; no assertion weakened. Taken from the journal by the orchestrating session (two passes; every entry confirmed; nothing open; the confirmer's one entry of the first pass was fixed in the second). THE WHOLE SUITE OF THE JOINED TREE 175c1100a3495f3417e77ee97bf6cfebca3fddcd (co-final-product-92-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15885, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_packet_sections_architecture.py (GRID row sub_table_two_deep_holding_a_value); next/tests/unit/co_final_product_21_breaks.json"
+ }
+]
