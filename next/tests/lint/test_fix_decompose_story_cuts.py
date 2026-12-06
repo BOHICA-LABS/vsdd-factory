@@ -6,7 +6,7 @@ its tests stage), so the outline cuts a contract into no story of tests
 alone and no story whose only work is the export or the wiring of
 behaviour another story of the outline delivers: that work rides in the
 story that delivers the behaviour; a contract is given to more than one
-story only where each delivers clauses of it the others do not, and each
+story only where each delivers a part of it the others do not, and each
 title says which; a bug is one ``fix`` story. Round 2 (the confirmation's
 C1-1) scopes the definition to stories with a red gate and takes the
 documentation out of the refusal: a docs story whose only work documents
@@ -85,9 +85,14 @@ CARRIERS = (
     "another story of the outline delivers",
     "that work rides in the story that delivers the behaviour",
     "a contract is given to more than one story only where each delivers "
-    "clauses of it the others do not",
+    "a part of it the others do not",
     "each title says which",
     "a bug is one `fix` story",
+    "a contract that holds for several functions goes to each function's "
+    "story and to no story of its own after them",
+    "stories that write the same module declare an order between them by "
+    "`depends_on` unless their dependencies already place them in "
+    "different waves",
 )
 
 #: Words a prohibition on the step-3 line must not name. The line could be
@@ -157,7 +162,8 @@ def test_step_still_names_clone_and_port_kinds():
 #: story named where it stands, and the refusal of documentation the spec
 #: does not ask for.
 STEP_TWO_CARRIERS = (
-    "the readiness chores in `E-0`.",
+    "the readiness chores in `E-0`, each alone in a wave before every "
+    "other story: no story owes a declared dependency on one.",
     "A readiness chore is what the task names, built by `devops`",
     "and carries no documentation",
     "beside the runbook's story of the Feature flags paragraph",

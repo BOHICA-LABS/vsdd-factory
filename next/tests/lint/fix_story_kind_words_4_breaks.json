@@ -1,0 +1,193 @@
+[
+ {
+  "id": "B-r4-step1-scaffold-written-out-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "A scaffold chore's method is the kind's own, `repo-setup`: the key is left empty, and `repo-setup` written out says the same.",
+  "new": "A scaffold chore's method is the kind's own: the key is left empty.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_scaffolds_method_is_the_kind_rows_and_the_readiness_table"
+  ],
+  "why": "the written-out spelling dropped from step 1 leaves the writer handed the gate's key-free title without the word that both forms say the same (ORCH-652); the holder and the method-word tie must fail"
+ },
+ {
+  "id": "B-r4-step1-order-tail-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "Stories that write the same module declare an order between them by `depends_on` unless their dependencies already place them in different waves; no story owes a declared dependency on a readiness chore, which stands alone in a wave before every other story.",
+  "new": "Stories that write the same module declare an order between them by `depends_on` unless their dependencies already place them in different waves.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_order_rule_matches_the_shipped_scheduler"
+  ],
+  "why": "the readiness chore's alone-in-a-wave rule cut from the writer's sentence leaves the writer declaring dependencies on chores the scheduler already orders (ORCH-613); the holder and the order tie must fail"
+ },
+ {
+  "id": "B-r4-step2-remark-allowed-back",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "is headed `### AC-<N>` alone: the parenthesis holds contract ids and nothing else, never a remark",
+  "new": "is headed `### AC-<N>` alone: the parenthesis holds contract ids and nothing else",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_bare_heading_form_is_said_alike_by_the_two_units"
+  ],
+  "why": "without its never-a-remark word the form lets the leg's remark back into the parenthesis, where the reader cuts it into false contract ids (ORCH-635); the holder and the bare-form tie must fail"
+ },
+ {
+  "id": "B-r4-step2-chore-list-unconditioned",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "a chore's criteria are what its builder sets up by the chore's method (the scaffold's, by methods/repo-setup.md: the layout, the manifests where `paths.manifests` names a manifest, the first source and test file, the CI, the repository configuration).",
+  "new": "a chore's criteria are what its builder sets up by the chore's method (the scaffold's, by methods/repo-setup.md: the layout, the manifests, the first source and test file, the CI, the repository configuration).",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_manifests_key_is_the_shipped_class"
+  ],
+  "why": "the manifests asked unconditionally of the scaffold asks for a file no `paths` class holds where the classes name none, the class of ORCH-586; the holder and the key tie must fail"
+ },
+ {
+  "id": "B-r4-step2-commands-manifest-arm-unconditioned",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "and a scaffold chore asks for the layout, the manifest's keys where `paths.manifests` names a manifest, and an import the test command runs.",
+  "new": "and a scaffold chore asks for the layout, the manifest's keys, and an import the test command runs.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_manifests_key_is_the_shipped_class"
+  ],
+  "why": "the commands sentence's manifest arm unconditioned is the sealed second round's words that filled the greenfield legs' scaffolds with packaging metadata (ORCH-586); the holder and the key tie must fail"
+ },
+ {
+  "id": "B-r4-step3-headed-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "each criterion headed and within its kind's stages and the configured commands, as step 2 says;",
+  "new": "each criterion within its kind's stages and the configured commands, as step 2 says;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole"
+  ],
+  "why": "the writer's own check no longer names the heading, so a story that lists a contract and heads no criterion passes the writer's eye and meets the first schedule measure unfound (ORCH-615); the holder must fail"
+ },
+ {
+  "id": "B-r4-step3-scaffold-none-back",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "(the kind's own for the scaffold, empty or `repo-setup`, `toolchain` for the harness, `ci` for the CI);",
+  "new": "(none for the scaffold, which the kind's own method builds, `toolchain` for the harness, `ci` for the CI);",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_scaffolds_method_is_the_kind_rows_and_the_readiness_table"
+  ],
+  "why": "the check's parenthesis back to none-for-the-scaffold holds a scaffold story with the key written out against the method, the false blocking finding of ORCH-652; the holder and the method-word tie must fail"
+ },
+ {
+  "id": "B-r4-fast-route-no-gap-kept",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "Where the change analysis names no contract the story's `contracts` is `[]` and its criteria are headed `### AC-<N>` alone: that is no gap; `blocked`, kind `spec_gap`, is for a change that needs behaviour a contract must state.",
+  "new": "Where the change analysis names no contract the story's `contracts` is `[]` and its criteria are headed `### AC-<N>` alone: a gap; `blocked`, kind `spec_gap`, is for a change that needs behaviour a contract must state.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole"
+  ],
+  "why": "the bare form read as a gap sends the fast route's writer to spec_gap, the false stop that ended the greenfield proof's first play (ORCH-635); the holder must fail"
+ },
+ {
+  "id": "B-r4-review-inputs-waves-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "the items to account for; the claims to verify; the waves as scheduled, where the task gives them. Use paths as given.",
+  "new": "the items to account for; the claims to verify. Use paths as given.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole"
+  ],
+  "why": "the inputs name no waves again, and the reviewer of the order clause is left without the layout only the schedule's answer holds (ORCH-613); the holder must fail"
+ },
+ {
+  "id": "B-r4-review-bare-form-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "(one headed `### AC-<N>` alone traces to none: no finding where the story lists no contract), ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_bare_heading_form_is_said_alike_by_the_two_units"
+  ],
+  "why": "the reviewer's bare-form parenthesis out of step 2 leaves a strict reviewer raising the traced-to-no-contract finding on every no-contract story the product admits (ORCH-635); the holder and the bare-form tie must fail"
+ },
+ {
+  "id": "B-r4-review-scaffold-none-back",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "its `impl_method` the lack's method: the kind's own for the scaffold (empty, or `repo-setup` written out), `toolchain` for the harness, `ci` for the CI,",
+  "new": "its `impl_method` the lack's method: none for the scaffold, `toolchain` for the harness, `ci` for the CI,",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_scaffolds_method_is_the_kind_rows_and_the_readiness_table"
+  ],
+  "why": "the reviewer's parenthesis back to none-for-the-scaffold reads every real scaffold story's written-out key against its method (five of eleven real legs carry it) and loses the review a pass (ORCH-652); the holder and the method-word tie must fail"
+ },
+ {
+  "id": "B-r4-review-wave-counting-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "two stories of one wave that write the same files with no order declared between them, counted wave by wave: for each wave of two or more stories one `coverage` entry, its `item` the wave's id, its `note` the files the stories share or the key of the finding (a readiness chore stands alone in a wave before every other story and no story is admitted before it is delivered: no story owes a declared dependency on one);",
+  "new": "two stories of one wave that write the same files with no order declared between them;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_order_rule_matches_the_shipped_scheduler"
+  ],
+  "why": "the order clause uncounted and without the schedule's rule is the clause that stopped the greenfield leg at the cap of the plan's review, one false finding a pass (ORCH-613); the holder and the order tie must fail"
+ },
+ {
+  "id": "B-r4-decomp2-alone-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "the readiness chores in `E-0`, each alone in a wave before every other story: no story owes a declared dependency on one.",
+  "new": "the readiness chores in `E-0`.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_order_rule_matches_the_shipped_scheduler"
+  ],
+  "why": "the outline's step 2 without the schedule's rule leaves the outline and the writer and the reviewer free to chain the chores, the dependency the layout makes false (ORCH-613); the holder and the order tie must fail"
+ },
+ {
+  "id": "B-r4-cross-function-clause-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which: a contract that holds for several functions goes to each function's story and to no story of its own after them;",
+  "new": "a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_cross_function_rule_is_said_by_three_methods"
+  ],
+  "why": "the outline free to cut a contract of several functions into one later story of its own stands the story method's clause against the outline's cut, the writer between them (ORCH-651); the holder and the three-method tie must fail"
+ },
+ {
+  "id": "B-r4-decomp3-order-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "stories that write the same module declare an order between them by `depends_on` unless their dependencies already place them in different waves; ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole"
+  ],
+  "why": "the outline's order sentence out of step 3 leaves the outline's stories ordered by nothing it says, against the writer's and the reviewer's words (ORCH-613); the holder must fail"
+ },
+ {
+  "id": "B-r4-finish-passed-false-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "On `passed: false` fix what `failures` names, check again, and run it again, twice at most; return the last output.",
+  "new": "Return the last output.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole"
+  ],
+  "why": "the Finish line without its cure-before-returning sentence tells the writer a failing closing gate is no work of its own, the stop the two proof legs reached (ORCH-615); the holder must fail"
+ },
+ {
+  "id": "B-r4-planlib-readiness-harness-renamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "\"harness\": \"toolchain\"",
+  "new": "\"harness\": \"tooling\"",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole"
+  ],
+  "why": "the method's words for the harness's and the CI's method are tied to planlib.READINESS, not retyped, so a rename in the table leaves the two ROUND_CLAUSES rows saying what the method does not until the sentences follow (fix-story-kind-words-4-C1-1); the holder must fail"
+ },
+ {
+  "id": "B-r4-criteria-blank-pieces-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "tuple(token.strip() for token in paren.split(\",\") if token.strip())",
+  "new": "tuple(token.strip() for token in paren.split(\",\") if token.strip() and \" \" not in token)",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_bare_form_against_the_criterion_reader"
+  ],
+  "why": "a reader that drops the pieces holding a blank takes the leg's remark and the id-beside-remark drafts to answers the play no longer gives, so the method's form is tied to this shipped reader and not to a copy of it (fix-story-kind-words-4-C1-1); the holder must fail"
+ }
+]

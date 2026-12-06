@@ -307,7 +307,8 @@ COMMANDS_SENTENCE_WHOLE = (
     "(`commands` of `vsdd -C <project dir> config --json`): where `build` "
     "is empty no criterion says the product builds, installs or is "
     "published, and a scaffold chore asks for the layout, the manifest's "
-    "keys and an import the test command runs."
+    "keys where `paths.manifests` names a manifest, and an import the test "
+    "command runs."
 )
 READINESS_HEAD = (
     "A readiness chore's criteria say what the tool does on the tree as "
@@ -339,8 +340,8 @@ DEMO_SENTENCE_WHOLE = (
     "their tests."
 )
 STAGES_CHECK_CLAUSE = (
-    "each criterion within its kind's stages and the configured commands, "
-    "as step 2 says"
+    "each criterion headed and within its kind's stages and the configured "
+    "commands, as step 2 says"
 )
 ONE_FIX_STORY_CLAUSE = (
     "a bug is one `fix` story with a regression-test criterion, never a "
@@ -431,14 +432,18 @@ def test_step2_chore_criteria_are_the_setup_items_of_repo_setup():
     """(4) The five things the stages sentence calls a chore's criteria
     are the list of methods/repo-setup.md's When line, read out of that
     method, in its order -- never retyped here. The list is read from the
-    parentheses that tie it to the chore's method (C1-1)."""
+    parentheses that tie it to the chore's method, after the scaffold's
+    possessive (C1-1; the fourth round names the scaffold's list): an
+    item's `where ...` qualifier is read past, its head noun compared."""
     folded = _folded(STORY_MD, STORY_STEP2)
     match = re.search(
-        r"by the chore's method \(methods/repo-setup\.md: (.*?)\)\.", folded
+        r"by the chore's method \(the scaffold's, by methods/repo-setup\.md:"
+        r" (.*?)\)\.",
+        folded,
     )
     assert match, folded
     wrote = [
-        re.sub(r"^the ", "", item.strip()).lower()
+        re.sub(r"^the ", "", item.strip()).lower().split(" where")[0]
         for item in match.group(1).split(",")
     ]
     when = _line(REPO_SETUP_MD, REPO_WHEN)
@@ -451,10 +456,14 @@ def test_step2_chore_criteria_are_the_setup_items_of_repo_setup():
 
 def test_step2_chore_list_ties_to_the_chores_method():
     """(4b) The chore's list stands beside the name of the method whose
-    When line the list is read from (C1-1: an observability or toolchain
+    When line the list is read from, after the scaffold's possessive the
+    fourth round put before it (C1-1: an observability or toolchain
     chore's criteria are its own method's, not this list)."""
     folded = _folded(STORY_MD, STORY_STEP2)
-    match = re.search(r"sets up by the chore's method \(([^():]+): ", folded)
+    match = re.search(
+        r"sets up by the chore's method \(the scaffold's, by ([^():]+): ",
+        folded,
+    )
     assert match, folded
     named = match.group(1)
     assert named == "methods/" + REPO_SETUP_MD.name, (named, REPO_SETUP_MD)
@@ -649,16 +658,16 @@ R3_COVERAGE_SPAN = (
 )
 R3_KIND_SENTENCE_WHOLE = (
     "that kind is `chore`: one story of `E-0` a lack, its `impl_method` the "
-    "lack's method (none for the scaffold, which the kind's own method "
-    "builds, `toolchain` for the harness, `ci` for the CI);"
+    "lack's method (the kind's own for the scaffold, empty or `repo-setup`, "
+    "`toolchain` for the harness, `ci` for the CI);"
 )
 R3_REVIEW_PAREN_WHOLE = (
     "(the kind `chore`, one story of `E-0` a lack, its `impl_method` the "
-    "lack's method: none for the scaffold, `toolchain` for the harness, "
-    "`ci` for the CI, and `harness` is the verifier's kind, never the test "
-    "harness's: a readiness story of another kind, one whose method is not "
-    "its lack's, or one chore that stands for two lacks, is a blocking "
-    "finding, `owner` `story-writer`)"
+    "lack's method: the kind's own for the scaffold (empty, or `repo-setup` "
+    "written out), `toolchain` for the harness, `ci` for the CI, and "
+    "`harness` is the verifier's kind, never the test harness's: a readiness "
+    "story of another kind, one whose method is not its lack's, or one chore "
+    "that stands for two lacks, is a blocking finding, `owner` `story-writer`)"
 )
 
 
@@ -707,14 +716,18 @@ def test_r3_coverage_entry_names_the_schemas_properties():
     """ORCH-568 (2): the review line's accounting names `coverage`, `item`
     and `note`, and `item` and `note` are properties of the coverage entry
     of the shipped review-data schema, read from that schema -- so a
-    contract's entry is shaped as the entries the script already counts."""
+    contract's entry is shaped as the entries the script already counts.
+    The fourth round's wave accounting stands beside the contract's, so
+    each of the three words stands twice: once in the contract's
+    accounting, once in the wave's."""
     line = _folded(REVIEW_MD, REVIEW_STEP3)
     for word in ("coverage", "item", "note"):
-        assert line.count(f"`{word}`") == 1, (word, line)
+        assert line.count(f"`{word}`") == 2, (word, line)
     schema = json.loads(COVERAGE_SCHEMA.read_text(encoding="utf-8"))
     entry = schema["properties"]["coverage"]["items"]["properties"]
     assert "item" in entry, sorted(entry)
     assert "note" in entry, sorted(entry)
+    assert entry["item"]["type"] == "string", entry["item"]
 
 
 def test_r3_new_sentences_stand_once_and_the_old_head_is_gone():
@@ -764,9 +777,12 @@ def test_r3_the_lacks_methods_are_planlibs_readiness():
     vsdd.gates.planlib.READINESS's, read from the module -- the harness and
     the CI by their method's word in backticks -- both directions: a lack
     added to a copy of the table, or a method changed, turns this red until
-    the lines follow. The scaffold's ``none`` is held as
-    READINESS['scaffold'] being the implement method of the kind the lines
-    name, read from the shipped [[story-kind]] rows."""
+    the lines follow. The scaffold's method is the chore kind's own, held
+    as READINESS['scaffold'] being the implement method of the kind the
+    lines name, read from the shipped [[story-kind]] rows; the fourth round
+    says so on both lines as ``the kind's own for the scaffold``, the key
+    left empty or the method's word written out, the word read from
+    ``planlib.READINESS`` (ORCH-652)."""
     story3 = _folded(STORY_MD, STORY_STEP3)
     review2 = _folded(REVIEW_MD, REVIEW_STEP2)
     chore_method = _kinds()["chore"]["implement_method"]
@@ -774,7 +790,8 @@ def test_r3_the_lacks_methods_are_planlibs_readiness():
         if lack == "scaffold":
             assert chore_method == method, (chore_method, method)
             for zone, name in ((story3, "story"), (review2, "review")):
-                assert f"none for the {lack}" in zone, (name, zone)
+                assert f"the kind's own for the {lack}" in zone, (name, zone)
+                assert f"`{method}`" in zone, (name, method, zone)
         else:
             for zone, name in ((story3, "story"), (review2, "review")):
                 assert re.search(
@@ -815,6 +832,14 @@ def test_r3_the_readiness_kind_is_the_row_whose_agent_lists_the_methods():
     harness_kind, agent_word = harness.group(1), harness.group(2)
     assert harness_kind in rows, (harness_kind, sorted(rows))
     assert harness_kind != kind_id, (harness_kind, kind_id)
+    # fix-story-kind-words-r3-C2-1 (2): pass 1's direct assertion, back with
+    # no literal -- the harness row's implement agent is another row's, not
+    # the readiness kind's (a two-file break that makes the chore row's
+    # agent the harness row's and lists the lack's methods on its step-1
+    # line must turn this red).
+    assert rows[harness_kind]["implement_agent"] != agent, (
+        harness_kind, rows[harness_kind]["implement_agent"], kind_id, agent,
+    )
     assert agent_word == rows[harness_kind]["implement_agent"], (
         agent_word, rows[harness_kind]["implement_agent"],
     )
@@ -851,11 +876,20 @@ def test_r3_criteria_name_files_of_a_paths_class():
     """ORCH-586 (a), (b): the story's check holds each file a criterion
     names in a `paths` class, and the review's step 2 holds a criterion
     that asks for a file no `paths` class holds as a blocking finding
-    beside the two it already had."""
+    beside the two it already had. The clause's key is read, never retyped
+    (fix-story-kind-words-r3-C2-1 (1)): the word the parenthesis names is
+    the manifests class's ``from_config`` of the shipped classes table,
+    through the loader, so a rename of the key in the table turns this
+    red until the clause follows."""
     story3 = _folded(STORY_MD, STORY_STEP3)
     review2 = _folded(REVIEW_MD, REVIEW_STEP2)
     assert story3.count(R3_PATHS_CLASS_CLAUSE) == 1, story3
     assert review2.count(R3_REVIEW_PATHS_SHAPE) == 1, review2
+    match = re.search(r"no manifest where `([a-z_.]+)` is empty", story3)
+    assert match, story3
+    named = match.group(1)
+    shipped = policy.load("classes")["manifests"]["from_config"]
+    assert named == shipped, (named, shipped)
 
 
 # ---- the unit's table of clauses (fix-story-kind-words-r3-C1-1) -------------
@@ -873,8 +907,9 @@ UNIT_CLAUSES = (
         "documentation (a README, any file of `paths.docs`) is a `docs` "
         "story's, tests of the product's behaviour are a `feature`, `fix` or "
         "`port` story's, and a chore's criteria are what its builder sets up "
-        "by the chore's method (methods/repo-setup.md: the layout, the "
-        "manifests, the first source and test file, the CI, the repository "
+        "by the chore's method (the scaffold's, by methods/repo-setup.md: "
+        "the layout, the manifests where `paths.manifests` names a manifest, "
+        "the first source and test file, the CI, the repository "
         "configuration).",
     ),
     (STORY_STEP2, COMMANDS_SENTENCE_WHOLE),
@@ -938,8 +973,13 @@ UNIT_CLAUSES = (
     (REVIEW_STEP3, R3_COVERAGE_SPAN),
     (
         REVIEW_STEP3,
-        "two stories of a wave writing the same files with no order declared "
-        "between them;",
+        "two stories of one wave that write the same files with no order "
+        "declared between them, counted wave by wave: for each wave of two "
+        "or more stories one `coverage` entry, its `item` the wave's id, its "
+        "`note` the files the stories share or the key of the finding (a "
+        "readiness chore stands alone in a wave before every other story and "
+        "no story is admitted before it is delivered: no story owes a "
+        "declared dependency on one);",
     ),
     (REVIEW_STEP3, ACROSS_CLAUSE + ACROSS_TAIL),
 )

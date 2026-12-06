@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-story-kind-words-4-C1-1",
+  "origin": "fix-story-kind-words-4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_story_kind_words_4.py",
+  "problem": "CLASS NOT CLOSED (the class of fix-story-kind-words-r3-C2-1 (1): a product fact retyped in the lint instead of read), CAUSED BY THIS PASS, in the new lint the round's ruling (4) bound to 'every word that names a product fact is READ from the product (the classes table, the kind rows, planlib.READINESS, the schedule), never retyped'. (1) Two ROUND_CLAUSES rows spell planlib.READINESS's values as literals: the story.md step-3 row \"(the kind's own for the scaffold, empty or `{SCAFFOLD_METHOD}`, `toolchain` for the harness, `ci` for the CI);\" and the review-stories.md step-2 row \"... `toolchain` for the harness, `ci` for the CI,\" (the scaffold's word is read, the harness's and the CI's are retyped). Measured in a scratch clone of the mark ee42ffb17: planlib.READINESS's harness renamed 'toolchain' -> 'tooling' in gates/planlib.py alone leaves tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole at 15 passed (the older lint's test_r3_the_lacks_methods_are_planlibs_readiness is red under it, so the fact is guarded; the new rows do not follow it, and a rename carried into the methods would turn the new rows falsely red). (2) The bare form played through state/artifacts.py::criteria is retyped (BARE_BODY '### AC-1'), not derived from the method's `### AC-<N>` that the step-2 row holds, so the tie of the method's form to the reader is two separate literals and not one assertion.",
+  "proposed_resolution": "In next/tests/lint/test_fix_story_kind_words_4.py: build the two rows with planlib.READINESS['harness'] and planlib.READINESS['ci'] as SCAFFOLD_METHOD is built (read once at module level), and build BARE_BODY's heading from the step-2 line: re.search(r\"is headed `(### AC-<N>)` alone\", story2) with <N> replaced by 1, asserting that the reader gives it no identifier. Break rows in fix_story_kind_words_4_breaks.json: planlib.py READINESS harness renamed (names test_every_round4_sentence_stands_whole: red once the rows read it); story.md step 2's bare form turned to `### AC-<N> (none)` in the step-2 line alone is already red by ROUND_CLAUSES, so the reader row is test_the_bare_form_against_the_criterion_reader under a reader break (the confirmer's M3: pieces with a blank dropped by the reader, red today). No method word changes.",
+  "packages": ["A2b"],
+  "on_slice_path": false
+ }
+]

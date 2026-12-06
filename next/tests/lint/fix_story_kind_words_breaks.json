@@ -2,7 +2,7 @@
  {
   "id": "B-old-step3",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "3. Check: each clause of each contract the story lists (its `Behavior`, `Postconditions`, `Invariants`, `Edge cases` and `Test vectors`) stands in a criterion of this story, or a criterion of this story names the story that carries it (a readiness chore names it); a clause that holds for several functions stands in each function's own story; each criterion within its kind's stages and the configured commands, as step 2 says; each file a criterion names held by a `paths` class of the configuration (no manifest where `paths.manifests` is empty); no placeholder; no file-and-line citation; a bug is one `fix` story with a regression-test criterion, never a story of the code and a story of its tests; no story holds only tests of what a story it depends on delivers: an invariant found untested goes into the story that delivers it; the kind is the work's, not the shape of the code: a criterion of the product's behaviour that a test decides makes a `feature` story (`fix` for a bug, `port` for a translation from a reference implementation), and these are the kinds with a tests stage; `facade` is only a fake of an external service the product calls, built from a recording the story names by its path — a module that gathers or re-exports the product's own functions is no facade; `docs`, `chore` and `harness` are the other kinds with no tests stage; a readiness chore keeps its own kind however its criteria cite contracts; that kind is `chore`: one story of `E-0` a lack, its `impl_method` the lack's method (none for the scaffold, which the kind's own method builds, `toolchain` for the harness, `ci` for the CI); `harness` is the verifier's kind (proofs, fuzz targets, benchmarks), never the test harness's; over the plan gate's size, split, or name it in `summary`.",
+  "old": "3. Check: each clause of each contract the story lists (its `Behavior`, `Postconditions`, `Invariants`, `Edge cases` and `Test vectors`) stands in a criterion of this story, or a criterion of this story names the story that carries it (a readiness chore names it); a clause that holds for several functions stands in each function's own story; each criterion headed and within its kind's stages and the configured commands, as step 2 says; each file a criterion names held by a `paths` class of the configuration (no manifest where `paths.manifests` is empty); no placeholder; no file-and-line citation; a bug is one `fix` story with a regression-test criterion, never a story of the code and a story of its tests; no story holds only tests of what a story it depends on delivers: an invariant found untested goes into the story that delivers it; the kind is the work's, not the shape of the code: a criterion of the product's behaviour that a test decides makes a `feature` story (`fix` for a bug, `port` for a translation from a reference implementation), and these are the kinds with a tests stage; `facade` is only a fake of an external service the product calls, built from a recording the story names by its path — a module that gathers or re-exports the product's own functions is no facade; `docs`, `chore` and `harness` are the other kinds with no tests stage; a readiness chore keeps its own kind however its criteria cite contracts; that kind is `chore`: one story of `E-0` a lack, its `impl_method` the lack's method (the kind's own for the scaffold, empty or `repo-setup`, `toolchain` for the harness, `ci` for the CI); `harness` is the verifier's kind (proofs, fuzz targets, benchmarks), never the test harness's; over the plan gate's size, split, or name it in `summary`.",
   "new": "3. Check: each contract in a criterion; no placeholder; no file-and-line citation; a bug is a `fix` story with a regression-test criterion; over the plan gate's size, split, or name it in `summary`.",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_step3_kinds_match_the_shipped_rows",
@@ -13,7 +13,7 @@
  {
   "id": "B-old-step2",
   "file": "next/plugins/vsdd-factory/methods/review-stories.md",
-  "old": "2. Per story: each acceptance criterion decidable by a test and traced to a contract clause, and read against the stages of the story's kind and the project's configured commands: a criterion that asks for a file no stage of the kind writes (documentation outside a `docs` story; tests of the product's behaviour in a kind with no tests stage), or that no configured command decides (a build or an installation where `[commands] build` is empty), or that asks for a file no `paths` class holds, is a blocking finding, `owner` `story-writer`; the story's kind fits its work: a story whose criteria a test of the product's behaviour decides has a kind with a tests stage (`feature`, `fix`, `port`), a readiness chore keeps its own kind however its criteria cite contracts (the kind `chore`, one story of `E-0` a lack, its `impl_method` the lack's method: none for the scaffold, `toolchain` for the harness, `ci` for the CI, and `harness` is the verifier's kind, never the test harness's: a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`), a `facade` story names the external service it fakes and the path of its recording, and a kind that does not fit is a blocking finding, `owner` `story-writer`; one story's size; dependencies declared, no cycle among them.",
+  "old": "2. Per story: each acceptance criterion decidable by a test and traced to a contract clause (one headed `### AC-<N>` alone traces to none: no finding where the story lists no contract), and read against the stages of the story's kind and the project's configured commands: a criterion that asks for a file no stage of the kind writes (documentation outside a `docs` story; tests of the product's behaviour in a kind with no tests stage), or that no configured command decides (a build or an installation where `[commands] build` is empty), or that asks for a file no `paths` class holds, is a blocking finding, `owner` `story-writer`; the story's kind fits its work: a story whose criteria a test of the product's behaviour decides has a kind with a tests stage (`feature`, `fix`, `port`), a readiness chore keeps its own kind however its criteria cite contracts (the kind `chore`, one story of `E-0` a lack, its `impl_method` the lack's method: the kind's own for the scaffold (empty, or `repo-setup` written out), `toolchain` for the harness, `ci` for the CI, and `harness` is the verifier's kind, never the test harness's: a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`), a `facade` story names the external service it fakes and the path of its recording, and a kind that does not fit is a blocking finding, `owner` `story-writer`; one story's size; dependencies declared, no cycle among them.",
   "new": "2. Per story: each acceptance criterion decidable by a test and traced to a contract clause; the story's kind fits its work; one story's size; dependencies declared, no cycle among them.",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_review_step2_says_what_fits_means"
@@ -73,7 +73,7 @@
  {
   "id": "B-r2-stages-clause-dropped",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "A criterion asks only for what a stage of the story's kind writes: documentation (a README, any file of `paths.docs`) is a `docs` story's, tests of the product's behaviour are a `feature`, `fix` or `port` story's, and a chore's criteria are what its builder sets up by the chore's method (methods/repo-setup.md: the layout, the manifests, the first source and test file, the CI, the repository configuration). ",
+  "old": "A criterion asks only for what a stage of the story's kind writes: documentation (a README, any file of `paths.docs`) is a `docs` story's, tests of the product's behaviour are a `feature`, `fix` or `port` story's, and a chore's criteria are what its builder sets up by the chore's method (the scaffold's, by methods/repo-setup.md: the layout, the manifests where `paths.manifests` names a manifest, the first source and test file, the CI, the repository configuration). ",
   "new": "",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_step2_documentation_kind_is_the_writer_of_docs",
@@ -95,8 +95,8 @@
  {
   "id": "B-r2-chore-list-short",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": ", the manifests, the first source and test file, the CI,",
-  "new": ", the manifests, the CI,",
+  "old": ", the manifests where `paths.manifests` names a manifest, the first source and test file, the CI,",
+  "new": ", the manifests where `paths.manifests` names a manifest, the CI,",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_step2_chore_criteria_are_the_setup_items_of_repo_setup"
   ],
@@ -115,7 +115,7 @@
  {
   "id": "B-r2-commands-clause-dropped",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "It asks for no result no configured command measures (`commands` of `vsdd -C <project dir> config --json`): where `build` is empty no criterion says the product builds, installs or is published, and a scaffold chore asks for the layout, the manifest's keys and an import the test command runs. ",
+  "old": "It asks for no result no configured command measures (`commands` of `vsdd -C <project dir> config --json`): where `build` is empty no criterion says the product builds, installs or is published, and a scaffold chore asks for the layout, the manifest's keys where `paths.manifests` names a manifest, and an import the test command runs. ",
   "new": "",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_step2_commands_sentence_names_a_shipped_command_key",
@@ -166,7 +166,7 @@
  {
   "id": "B-r2-scaffold-asks-dropped",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": ", and a scaffold chore asks for the layout, the manifest's keys and an import the test command runs.",
+  "old": ", and a scaffold chore asks for the layout, the manifest's keys where `paths.manifests` names a manifest, and an import the test command runs.",
   "new": ".",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once"
@@ -187,7 +187,7 @@
  {
   "id": "B-r2-chore-method-unnamed",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": " by the chore's method (methods/repo-setup.md",
+  "old": " by the chore's method (the scaffold's, by methods/repo-setup.md",
   "new": "",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_step2_chore_list_ties_to_the_chores_method",
@@ -301,7 +301,7 @@
  {
   "id": "B-r3-readiness-kind-dropped",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "that kind is `chore`: one story of `E-0` a lack, its `impl_method` the lack's method (none for the scaffold, which the kind's own method builds, `toolchain` for the harness, `ci` for the CI); ",
+  "old": "that kind is `chore`: one story of `E-0` a lack, its `impl_method` the lack's method (the kind's own for the scaffold, empty or `repo-setup`, `toolchain` for the harness, `ci` for the CI); ",
   "new": "",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_r3_the_lacks_methods_are_planlibs_readiness",
@@ -333,7 +333,7 @@
  {
   "id": "B-r3-review-readiness-dropped",
   "file": "next/plugins/vsdd-factory/methods/review-stories.md",
-  "old": " (the kind `chore`, one story of `E-0` a lack, its `impl_method` the lack's method: none for the scaffold, `toolchain` for the harness, `ci` for the CI, and `harness` is the verifier's kind, never the test harness's: a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`)",
+  "old": " (the kind `chore`, one story of `E-0` a lack, its `impl_method` the lack's method: the kind's own for the scaffold (empty, or `repo-setup` written out), `toolchain` for the harness, `ci` for the CI, and `harness` is the verifier's kind, never the test harness's: a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`)",
   "new": "",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_r3_the_lacks_methods_are_planlibs_readiness",
@@ -388,8 +388,8 @@
  {
   "id": "B-r3-2-lack-method-untied",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "one story of `E-0` a lack, its `impl_method` the lack's method (none",
-  "new": "one story of `E-0` a lack (none",
+  "old": "one story of `E-0` a lack, its `impl_method` the lack's method (the kind's own for the scaffold",
+  "new": "one story of `E-0` a lack (the kind's own for the scaffold",
   "tests": [
    "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
    "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
@@ -522,5 +522,16 @@
    "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
   ],
   "why": "the chore's alternative cut from the carrier clause leaves a readiness chore carrying a contract's behaviour clauses and no longer matches the span held whole, so the sentence and clause tests fail (r3-C1-2)"
+ },
+ {
+  "id": "B-r4-classes-manifests-key-renamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/policy/classes.toml",
+  "old": "from_config = \"paths.manifests\"",
+  "new": "from_config = \"paths.build_manifests\"",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_criteria_name_files_of_a_paths_class",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_manifests_key_is_the_shipped_class"
+  ],
+  "why": "the manifests class's key renamed in the shipped table, the `paths.manifests` the methods' sentences name is no key of the table: the key is read from the table, never retyped, so the key-reading tests fail (fix-story-kind-words-r3-C2-1)"
  }
 ]

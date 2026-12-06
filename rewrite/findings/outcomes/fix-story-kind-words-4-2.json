@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-615",
+  "outcome": "fixed",
+  "what_was_done": "The missing part of the round's ruling is built: a sixteenth ROUND_CLAUSES row in test_fix_story_kind_words_4.py holds story.md's Finish-line sentence 'On `passed: false` fix what `failures` names, check again, and run it again, twice at most; return the last output.' whole, exactly once on its line, keyed by the new STORY_FINISH marker 'Check: `vsdd -C <project dir> validate' added to MARKER_LINES for story.md; the row joins both parametrised holders (test_every_round4_sentence_stands_whole, test_round4_sentences_are_held_by_every_word) without further edits. New break row B-r4-finish-passed-false-dropped in fix_story_kind_words_4_breaks.json replaces the sentence with 'Return the last output.' and names test_every_round4_sentence_stands_whole; the breaks tool over the whole table holds every row (18/18, controls green). No method word changes: the sentence stands in story.md's Finish line untouched.",
+  "where": "next/tests/lint/test_fix_story_kind_words_4.py (STORY_FINISH marker, MARKER_LINES, the sixteenth ROUND_CLAUSES row), next/tests/lint/fix_story_kind_words_4_breaks.json (B-r4-finish-passed-false-dropped)"
+ },
+ {
+  "id": "fix-story-kind-words-4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "(1) The story.md step-3 row and the review-stories.md step-2 row no longer spell the readiness methods: HARNESS_METHOD = planlib.READINESS['harness'] and CI_METHOD = planlib.READINESS['ci'] are read once at module level beside SCAFFOLD_METHOD, and both rows are built with them, so the sentences follow the product. New break row B-r4-planlib-readiness-harness-renamed (planlib.py's '\"harness\": \"toolchain\"' -> '\"harness\": \"tooling\"') naming test_every_round4_sentence_stands_whole is held. (2) The bare heading played through the reader is no longer the retyped '### AC-1': test_the_bare_form_against_the_criterion_reader derives it from the step-2 line by re.search(r\"is headed `(### AC-<N>)` alone\", story2) with <N> replaced by 1, builds the body from it, and asserts artifacts.criteria answers (\"AC-1\", ()) for it -- no identifier, one assertion tying the method's form to the shipped reader. New break row B-r4-criteria-blank-pieces-dropped (a reader mutant in state/artifacts.py::criteria that drops the pieces holding a blank) naming that test is held. The breaks tool holds the whole table (18/18). No method word changes.",
+  "where": "next/tests/lint/test_fix_story_kind_words_4.py (HARNESS_METHOD, CI_METHOD; the two templated rows; test_the_bare_form_against_the_criterion_reader), next/tests/lint/fix_story_kind_words_4_breaks.json (B-r4-planlib-readiness-harness-renamed, B-r4-criteria-blank-pieces-dropped)"
+ }
+]
