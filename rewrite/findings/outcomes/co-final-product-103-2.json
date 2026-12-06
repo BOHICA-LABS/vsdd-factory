@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-103-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Measured first on the base: the section header above the take-back's tests in next/tests/unit/test_state_decisions.py (lines 679-681) stood byte for byte as on commit 789aca55 (git show), still reading 'the list names only settlements a stored record holds.', while its own section carries test_unreadable_record_keeps_its_listing (line 898) and the first pass's test_unwritten_settlement_unreadable_keeps_its_listing (line 1262), both playing a list that names a settlement no stored record holds (the open record stands, its read fails, the id stays listed) - the ruled direction of the take-back. The check's literal grep 'names only settlements' answers nothing on one line because the sentence breaks across the two comment lines; both halves were greped separately and the only other 'names only' hits (state/mount.py 19, test_release_cmd.py 96) are unrelated sentences. Fix, exactly as the finding proposes: the header comment now reads 'the list names no settlement the store answers it does not hold (a record that cannot be read keeps its listing).' Comment only: no product line moves, no test added or changed, and no break row owed - verified no row of any next/tests/unit/*_breaks.json anchors on the moved text, and the module still parses. The grep over next/plugins, next/tests and rewrite/spec now answers nothing for either half of the old sentence.",
+  "where": "next/tests/unit/test_state_decisions.py, section header lines 679-682 above the take-back's tests; test: none owed, tests/unit/test_state_decisions.py green as it stands (whole pytest line: 1735 passed, 13 skipped)"
+ }
+]

@@ -801,11 +801,12 @@ def settle_decision(
     that is not a spike name) — the two writes follow it (WR-team-records-11).
     The read-modify-write holds ``flush.lock``
     (decision D1). A settlement whose record write is refused or faults
-    takes its id back out of the list under the same lock, unless the list
-    held it before the settle, or the store already holds the settlement
-    or cannot be read (ORCH-572, widen-team-handoff-r4-C1-2;
-    co-final-product-48-C2-1): the
-    list names only settlements a stored record holds, and a kill between
+    takes its id back out of the list under the same lock; the id stays
+    listed only where the store already holds the settlement or cannot be
+    read (ORCH-572, widen-team-handoff-r4-C1-2;
+    co-final-product-48-C2-1): the list names no settlement the store
+    answers it does not hold (a record that cannot be read keeps its
+    listing, and the sweep and the next sync decide), and a kill between
     the two writes stays the sweep's to take out (5.2). ``settled_by``
     defaults to ``session`` with a session id, else ``terminal``.
     ``person`` and ``clone`` name who settled and
@@ -941,10 +942,13 @@ def settle_decision(
             except BaseException:
                 # ORCH-572, widen-team-handoff-r4-C1-2: a refused or faulted
                 # record write takes the settlement's id back out of the
-                # list under the same lock, so the list names only
-                # settlements a stored record holds; an id the list carried
-                # before this settle stays. The take-back is decided by what
-                # the store holds, not by the exception's class
+                # list under the same lock, so the list names no settlement
+                # the store answers it does not hold (a record that cannot
+                # be read keeps its listing, and the sweep and the next sync
+                # decide). The ``unpublished`` refusal at the head of this
+                # function lets no listed id reach this line today, so
+                # ``not listed_before`` is a guard only. The take-back is
+                # decided by what the store holds, not by the exception's class
                 # (co-final-product-48-C1-1): the hook's deadline and a
                 # KeyboardInterrupt land at the next bytecode and can land
                 # after os.replace has put the settled record in place —

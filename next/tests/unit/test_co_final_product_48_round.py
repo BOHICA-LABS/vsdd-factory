@@ -30,6 +30,7 @@ def test_breaks_table_applies_to_the_product_line():
         "co48-absent-record-takes-its-id-back-out",
         "co48-any-read-failure-keeps-its-listing",
         "co48-stamp-mismatch-takes-its-id-back-out",
+        "co48-status-mismatch-takes-its-id-back-out",
     ]
     for row in rows:
         rel = row["file"]

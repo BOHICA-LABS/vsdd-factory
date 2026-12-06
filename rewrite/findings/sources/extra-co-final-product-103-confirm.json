@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-103-C1-1",
+    "origin": "co-final-product-103, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_state_decisions.py (the section header of the take-back's tests, lines 679-681)",
+    "problem": "The class of co-final-product-48-r2-C2-2 (a sentence that says more than the take-back does) is not closed in one place. The fix was not the cause: the header is on the base 789aca55. The fix brought settle_decision's docstring, the except-block comment and rewrite/spec/rules/decisions.md level. But the section header above the take-back's tests in next/tests/unit/test_state_decisions.py still reads '# --- the refused settlement's take-back of its unpublished id (ORCH-572, / # --- widen-team-handoff-r4-C1-2, one repair): the list names only / # --- settlements a stored record holds.' Its own section contradicts it: test_unreadable_record_keeps_its_listing, and now the fixer's test_unwritten_settlement_unreadable_keeps_its_listing (line 1262), which stands under this header, play a list that names a settlement no stored record holds (the open record stands, its read fails, the id stays listed). Measured: grep -rn 'names only settlements\\|stored record holds' next/plugins next/tests rewrite/spec answers only next/tests/unit/test_state_decisions.py:681. A comment in a test file; it is off the path of ordinary use and nothing is lost.",
+    "proposed_resolution": "In next/tests/unit/test_state_decisions.py, section header lines 680-681, replace 'the list names only settlements a stored record holds.' with 'the list names no settlement the store answers it does not hold (a record that cannot be read keeps its listing).' This is a comment only: no product line moves, and no test or break row is owed. No table of breaks anchors on that file (measured). Check: the grep above then answers nothing, and tests/unit/test_state_decisions.py stays green.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]
