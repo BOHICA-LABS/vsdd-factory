@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-767",
+  "outcome": "fixed",
+  "what_was_done": "Every git call that gates/repos.py makes for a member (the question that names the member's own .git, the head's read, the first commit) carries GIT_CEILING_DIRECTORIES naming the hub's resolved root through gitrun.git's env, and the read is held by identity as well (`rev-parse --absolute-git-dir` must name the member's own .git), so git's search never climbs out of a member into the hub's repository. The head's read answers a commit, no commit (exit 1 with nothing on standard error) or a refusal; a failed read is never 'no commit'; one read decides the commit and the identity is asked where a commit is owed. By the ruling FHSR_FOLDER=refuse a .git directory git does not read as a repository is refused, untouched, exit 1, one sentence naming both remedies, before anything is made and again at the making. No lock; gitrun.py untouched. READ BY THE REPORT-TAKER through the real command on the base, the last mark and a lay over the stack's top: 14 ordinary worlds byte-equal to the base; 10 refusing worlds exit 1 with the hub's HEAD, refs, index, config, exclude file, objects and factory.toml and the refused folder equal before and after (on the base 7 of them appended the folder and 3 wrote the split's commit into the hub's repository); a spy: every git call in a member's folder carries the hub's root as ceiling; the landed racing test 200 plays on the mark and 200 on the lay, none red. THE WHOLE SUITE OF THE JOINED TREE 9484c1a2143156740bd2d0d65d0f3ede25878164 (fix-hub-split-race-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14573, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py (::_validate_free, ::_make_member, ::_member_ceiling, ::_not_a_repository, ::_head_commit); rewrite/spec/commands/repos-split.md; next/tests/unit/test_fix_hub_split_race.py; next/tests/unit/fix_hub_split_race_breaks.json"
+ },
+ {
+  "id": "fix-hub-split-race-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmation's entry (major, tests only): the read after the init that decides the commit had no test that fails without it; the second pass added test_the_read_after_init_decides_the_commit and the row fhsr-read-after-init; confirmed by the second confirmation; the row is held on the unit as sealed. THE WHOLE SUITE OF THE JOINED TREE 9484c1a2143156740bd2d0d65d0f3ede25878164 (fix-hub-split-race-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14573, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_hub_split_race.py::test_the_read_after_init_decides_the_commit; next/tests/unit/fix_hub_split_race_breaks.json::fhsr-read-after-init"
+ },
+ {
+  "id": "fix-hub-split-race-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmation's minor: test_one_read_never_a_none_subscripted was green on the base; the second pass picks the faked read by its caller, so the test is red on the base and green on the unit; confirmed by the second confirmation. THE WHOLE SUITE OF THE JOINED TREE 9484c1a2143156740bd2d0d65d0f3ede25878164 (fix-hub-split-race-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14573, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_hub_split_race.py::test_one_read_never_a_none_subscripted"
+ },
+ {
+  "id": "fix-hub-split-race-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmation's minor: a hub root that holds ':' leaves the ceiling's list in pieces and git's search climbs again; the second pass holds the read by identity as well (`rev-parse --absolute-git-dir` under the same ceiling must name the member's own .git), with test_a_colon_root_world_c, test_a_colon_root_world_d and the row fhsr-colon-identity; confirmed by the second confirmation; the report-taker's worlds R7 and R8 (a root with a colon, the hub's head born and unborn) refuse and leave the hub untouched. THE WHOLE SUITE OF THE JOINED TREE 9484c1a2143156740bd2d0d65d0f3ede25878164 (fix-hub-split-race-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14573, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_head_commit; next/tests/unit/test_fix_hub_split_race.py; next/tests/unit/fix_hub_split_race_breaks.json::fhsr-colon-identity"
+ },
+ {
+  "id": "fix-hub-split-race-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second confirmation's entry (major by the checklist's rule, tests only, off the path of ordinary use; it reached no fixer): the refusal after a failed `rev-parse --absolute-git-dir` had no test that fails without it. REPAIRED BY THE REPORT-TAKER, tests only, by the fork procedure (the mark fix-hub-split-race-3; the orchestrating session's independent confirmation stands before the seal): test_a_failed_locate_is_no_no_commit and the row fhsr-locate-failure-none; with the refusal replaced by `return None` in a scratch clone the unit's tests answered 34 passed before the repair and 1 failed, 34 passed after it; the table holds 9 of 9. THE WHOLE SUITE OF THE JOINED TREE 9484c1a2143156740bd2d0d65d0f3ede25878164 (fix-hub-split-race-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14573, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_hub_split_race.py::test_a_failed_locate_is_no_no_commit; next/tests/unit/fix_hub_split_race_breaks.json::fhsr-locate-failure-none"
+ },
+ {
+  "id": "fix-hub-split-race-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmation's minor, given to no fixer: the identity check compares spellings, not folders; an ordinary member could be refused where git and pathlib spell one folder differently (a case-insensitive macOS volume with the root typed in another case: not measured, this worker is Linux; measured only through a stand-in). A product line: not a fork's repair. It rides the rider rider-fix-hub-split-race-c2-2-the-identity-check-compares-folders-and-two-link-worlds.txt with the report's two findings on the same statement. THE WHOLE SUITE OF THE JOINED TREE 9484c1a2143156740bd2d0d65d0f3ede25878164 (fix-hub-split-race-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14573, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_head_commit (the comparison of `located` with the member's .git)"
+ }
+]
