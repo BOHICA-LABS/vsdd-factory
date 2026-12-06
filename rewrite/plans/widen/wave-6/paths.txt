@@ -583,3 +583,15 @@ team-delivery  hunk rewrite/spec/workflows/verify.md
 # hand-commits, team-mint, team-delivery, team-delivery-a and the stack's top, and a stand-in of the line laid three-way over
 # team-mint's file stops nowhere.
 hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
+
+# hand-commits, for its second round of entries ahead widen-hand-commits-r2 (2026-12-05; the fork that took the report of
+# widen-hand-commits-r1): ORCH-626's open part: the survey of the run that runs the story writes, the parent's as the story's
+# own. ONE STATEMENT EACH: state/surveys/units.py::admit_units (between admit and settle, the admitted story alone),
+# state/surveys/feature.py::units (build's keyword at the one statement) and state/surveys/maintain.py::units (the same).
+# units.py and maintain.py are held by no unit that stands or is to be cut (holders_of.py at 19:20 and at 19:50); feature.py is
+# a hunk file of co-final-product-8, whose change stands sixty lines below the statement (its hunks begin at lines 751 and 782
+# of its tree; the statement is at 692 on the stack's top): the statements stand in equal context on the unit's base and on
+# the stack's top (four lines each side for units.py and maintain.py; twelve before and three after for feature.py).
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
