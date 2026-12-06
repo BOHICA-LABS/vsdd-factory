@@ -5613,3 +5613,31 @@ co-final-product-38  hunk rewrite/spec/tables/routes.toml
 # co-final-product-53, ONE LINE MORE (2026-12-06 09:32, written by the fork that takes the round's report; added only if the orchestrating session accepts the re-anchor): the round's change to step 8's placement sentence of methods/architecture.md moved the text that rows B1 and B4 of the landed table of fix-method-paths are anchored on, and the fixer anchored both rows again (the lint tests/lint/test_breaks_rows_stand.py is red without it). `unit.sh scope` names the file OUTSIDE until this line stands.
 # Holders (U/.orch/sweeps/holders_of.py at 09:30): the file is changed in the worktree of co-final-product-53 alone; no path line of a unit that stands or is to be cut names it (its owner fix-method-paths is landed).
 co-final-product-53  hunk next/tests/unit/fix_method_paths_breaks.json
+
+# The round co-final-product-42 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-42  own  rewrite/findings/outcomes/co-final-product-42*.json
+co-final-product-42  own  next/tests/unit/test_co_final_product_42_round.py
+co-final-product-42  own  next/tests/unit/co_final_product_42_breaks.json
+co-final-product-42  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+co-final-product-42  hunk next/tests/hooks/test_walls_read_rule.py
+co-final-product-42  hunk next/tests/unit/test_co_final_product_30_round.py
+
+# The round co-final-product-73 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-73  own  rewrite/findings/outcomes/co-final-product-73*.json
+co-final-product-73  own  next/tests/unit/test_co_final_product_73_round.py
+co-final-product-73  own  next/tests/unit/co_final_product_73_breaks.json
+co-final-product-73  hunk next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py
+co-final-product-73  hunk next/plugins/vsdd-factory/py/vsdd/flags/scanner.py
+
+# The round co-final-product-74 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-74  own  rewrite/findings/outcomes/co-final-product-74*.json
+co-final-product-74  own  next/tests/unit/test_co_final_product_74_round.py
+co-final-product-74  own  next/tests/unit/co_final_product_74_breaks.json
+co-final-product-74  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
+co-final-product-74  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+co-final-product-74  hunk next/tests/unit/test_fix_blocked_step_opens.py
+co-final-product-74  hunk next/tests/unit/fix_blocked_step_opens_breaks.json
+co-final-product-74  hunk rewrite/spec/topics/human-stops.md

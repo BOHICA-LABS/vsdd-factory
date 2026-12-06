@@ -1,0 +1,44 @@
+[
+ {
+  "id": "fix-spike-increment-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Two passes of co-final-product-37, one hunk of hooks/admissions.py::runner_entry: the runner's entry is still vsdd.state.spike_entry's when its agent is the caller (the base's arm: a single runner's every answer is the base's), and else the newest OPEN NAMED entry that holds a dict sessions line of the caller, whatever the call's cwd. A named runner whose attach was superseded is measured again: its first finish is refused spike-bounds/finish_unrecorded once (the base passed it unmeasured), its guarded `vsdd spike record --increment` is admitted (the base refused it no_open_entry) and the real command records it; the recorded increment then passes its finish. MEASURED BY THE REPORT-TAKER on scratch trees of the base f0009f0e and of the mark 28ac2b41 (U/.check/co-final-product-37-report/): 3,168 cells (nine worlds, both permit scopes, three cwds, 22 calls a caller) through the hook's real entry with the full registry: every cell of a caller that is an entry's agent or holds no line on an open named entry is equal (but one sentence whose word order follows the hash seed, not this unit's: ORCH-NNN2); the superseded runner's cells move as the page's table gives an open entry: record and other from no_open_entry to passed (156 cells) or to time_box_over where its box is over, its first finish from passed to finish_unrecorded, and past its box the opening command and the method read to time_box_over (36 cells); against the same runner while it was the entry's last agent the superseded runner is equal in 120 cells, narrower in 12 (writes into the named worktree from outside it) and wider in 0. The overlap's three steps through the shipped launcher and the real bin/vsdd say the same at the root and at the isolation cwd. THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (runner_entry); next/tests/unit/test_co_final_product_37_round.py; next/tests/unit/co_final_product_37_breaks.json (agent-only-entry, worktree-only-lookup)"
+ },
+ {
+  "id": "co-final-product-37-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: the bound 'nothing that was refused passes' has a test that fails without it: test_a_runners_calls_without_a_session_line_stay_refused (a spike runner the ledger holds no line for is refused no_open_entry for a guarded ls and a guarded record --increment, at the named worktree, at the root and, since the report's repair, at the isolation cwd) with the break row unowned-session-line (held). THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_37_round.py (test_a_runners_calls_without_a_session_line_stay_refused); next/tests/unit/co_final_product_37_breaks.json (unowned-session-line)"
+ },
+ {
+  "id": "co-final-product-37-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The last confirmer's entry, which reached no fixer (major by its label; tests only; off the path of ordinary use): no test failed with `open_only=True` taken out of runner_entry's second arm. A tests-only repair by the report's fork (U/.orch/speed-push-20261205/fork_small_test_repair.txt), confirmed independently before the seal: test_a_superseded_runner_of_a_closed_entry_stays_refused (the entry closed through the real `vsdd spike close --name`; the superseded runner's guarded ls and record --increment refused no_open_entry at the root and at the isolation cwd, as on the base) with the break row closed-entry-kept (held; measured first: not held by the round's tests as they stood). The product answered right before the repair (the report's probe, world superseded-closed: every cell equal to the base). THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_37_round.py (test_a_superseded_runner_of_a_closed_entry_stays_refused); next/tests/unit/co_final_product_37_breaks.json (closed-entry-kept)"
+ },
+ {
+  "id": "co-final-product-37-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The last confirmer's entry, which reached no fixer (minor; tests only): the bound test made the isolation cwd and never played it. The report's tests-only repair plays it (`for cwd in (root / WORKTREE, root, isolation)`); the break row unowned-session-line still fails the test. THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_37_round.py (test_a_runners_calls_without_a_session_line_stay_refused)"
+ },
+ {
+  "id": "co-final-product-37-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the last confirmer's; minor; the base's own; off the path of ordinary use). ITS PART (2) IS PINNED by the report's tests-only repair (test_a_runner_superseded_on_two_entries_is_measured_on_the_newest; the break row newest-first-dropped, held). ITS PARTS (1) AND (3) ARE PRODUCT LINES AND ARE LEFT BY THE STOP RULE: (1) the base arm wins whenever the caller is the agent of any entry, recorded or not, so a runner superseded on a newer named entry is measured on its own older entry (the same on the base); (3) a runner that is no entry's agent reads the ledger twice a call. The rider: U/.orch/leftovers/rider-co-final-product-37-c2-2-a-runner-superseded-on-a-newer-entry-is-measured-on-its-older-one.txt. THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (runner_entry)"
+ },
+ {
+  "id": "ORCH-857",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-37 (minor; not caused by the round; off the path of ordinary use): the write wall's own-worktree class still reads the entry's last agent alone, so a superseded named runner, which the spike bounds measure again since this round, is refused write-scopes/class_not_granted for a write into its named spike's worktree from a cwd outside it (12 cells narrower than the same runner as the entry's agent, 0 wider). It asks a ruling first (the class reads the sessions line too, or the page says the last agent alone). The rider: U/.orch/leftovers/rider-co-final-product-37-c2-2-a-runner-superseded-on-a-newer-entry-is-measured-on-its-older-one.txt. THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (the spike row's own-worktree reading); rewrite/spec/rules/spike-bounds.md, Containment"
+ },
+ {
+  "id": "ORCH-858",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-37 (minor; words only; not this round's file; the same on its base and its mark): the remedy sentence of bash-git/family_not_granted lists thirteen verbs in the order of a frozenset, so the sentence changes from process to process; no verdict changes. The rider: U/.orch/leftovers/rider-orch-858-the-bash-git-remedys-verb-list-changes-its-order-from-process-to-process.txt. THE WHOLE SUITE OF THE JOINED TREE 147348c96bc25940793f84f28a1e78cf9c8af316 (co-final-product-37-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15350, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_family_fix; next/plugins/vsdd-factory/py/vsdd/hooks/families.py (WHOLE_READ_VERBS)"
+ }
+]
