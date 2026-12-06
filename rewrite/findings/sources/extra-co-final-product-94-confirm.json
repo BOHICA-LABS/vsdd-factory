@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-94-C1-1",
+    "origin": "co-final-product-94, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_red_gate_packet_words.py",
+    "problem": "Caused by the fix of ORCH-922. The comment the fix put above the new assertions of test_the_page_says_the_reads_rule_and_the_limits (line 1057) says '# the named limit H4 (ORCH-922, way (B)): ...', but the orchestrating session's ruling for ORCH-922 names this limit H7 of the list ('WAY (B), A NAMED LIMIT OF 1.0 (H7 of the list)'). H4 is the label of the limit the landed comment ten lines above already names (line 1047, '# the named limit H4 (riding the round): the project's own ignore list reads too'). So two different limits are labelled H4 in the one test, and a reader who follows the label to the list of named limits finds the wrong one. Comment only; no assertion and no product line is touched.",
+    "proposed_resolution": "In next/tests/unit/test_fix_red_gate_packet_words.py::test_the_page_says_the_reads_rule_and_the_limits change the comment at line 1057 from 'the named limit H4 (ORCH-922, way (B))' to 'the named limit H7 (ORCH-922, way (B))'. Nothing else moves; no break row anchors on the comment (grep of next/tests/**/*_breaks.json for 'named limit H4' finds none).",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-94-C1-2",
+    "origin": "co-final-product-94, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_red_gate_packet_words.py",
+    "problem": "Class not closed (the class of ORCH-928's last remark: a test double names git by its full path). Not caused by the fix: the fix moved the one double the remark named, _CHILD_LOGGER, to the git shutil.which finds on the PATH; five doubles of the same file still end in `exec /usr/bin/git \"$@\"`: _BLAME_DOUBLE (line 739), _BLAME_LOGGER (line 795), _MERGE_BASE_FAULT (line 879), _BLAME_EMPTY (line 937) and _READER_DOUBLE (line 1085), which serve test_a_blame_that_fails_is_said_not_raised, test_a_blame_that_times_out_is_said_not_raised, test_where_nothing_is_taken_out_the_reader_starts_no_git_child, test_a_faulting_merge_base_is_said, test_a_blame_that_names_no_commit_is_said and the twelve cases of test_a_faulting_read_is_said_never_a_fact. On a machine whose git is not /usr/bin/git (a Linux with git only under /usr/local/bin or a nix profile) each of those doubles fails with 'not found' and the tests are red for a reason that is not theirs; on this machine and on the hosted runners /usr/bin/git exists and they pass.",
+    "proposed_resolution": "One home for the git a double hands on: in next/tests/unit/test_fix_red_gate_packet_words.py a helper `_double(body)` (or a module-level `_GIT = shutil.which(\"git\")`, resolved at import, before any test puts a double on the PATH) that every double of the file is formatted with, `exec {git} \"$@\"` in place of `exec /usr/bin/git \"$@\"` in the five templates (their other `{...}` fields already go through .format, so the literal braces of _BLAME_LOGGER's `${BLAME_LOG:?}` are doubled as _CHILD_LOGGER's are). No assertion moves. Test: the file whole stays green; break: a row in next/tests/unit/fix_red_gate_packet_words_breaks.json is not apt (test-only change); instead a test that greps the file's own text for '/usr/bin/git' and asserts it absent holds the class.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import pytest
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +32,11 @@ from tests.design import design_path
 from tests.unit import gate_project, story_ready
 from tests.unit._repo import set_keys
 from tests.unit.gate_project import IMPLEMENTER, SAMPLE, STORY, TEST_WRITER, run_gate
+
+# the one git every double of this file execs for the reads it does not
+# fault: resolved from the PATH at import, before any test puts a double on
+# it (co-final-product-94-C1-2)
+_GIT = shutil.which("git")
 
 # --------------------------------------------------------------------------
 # The sentence the round writes; the bracket's grammar.
@@ -735,7 +741,7 @@ def test_a_crlf_file_and_a_file_without_its_final_newline(tmp_path):
 # What the reader cannot read, it says; the gate's verdict never moves.
 
 
-_BLAME_DOUBLE = '#!/bin/sh\nif [ "$1" = blame ]; then\n  echo "blame broke" >&2\n  exit {code}\nfi\nexec /usr/bin/git "$@"\n'
+_BLAME_DOUBLE = '#!/bin/sh\nif [ "$1" = blame ]; then\n  echo "blame broke" >&2\n  exit {code}\nfi\nexec {git} "$@"\n'
 
 
 def _run_red_with_blame_double(root, run, tmp_path, monkeypatch, code):
@@ -749,7 +755,7 @@ def _run_red_with_blame_double(root, run, tmp_path, monkeypatch, code):
     bindir = Path(tmp_path) / "bin"
     bindir.mkdir(exist_ok=True)
     script = bindir / "git"
-    script.write_text(_BLAME_DOUBLE.format(code=code), encoding="utf-8")
+    script.write_text(_BLAME_DOUBLE.format(code=code, git=_GIT), encoding="utf-8")
     script.chmod(0o755)
     monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
     return _run_red(root, run)
@@ -791,7 +797,7 @@ def test_a_blame_that_times_out_is_said_not_raised(tmp_path, monkeypatch):
 
 
 _BLAME_LOGGER = ('#!/bin/sh\nif [ "$1" = blame ]; then\n'
-                 '  echo blame >> "${BLAME_LOG:?}"\nfi\nexec /usr/bin/git "$@"\n')
+                 '  echo blame >> "${{BLAME_LOG:?}}"\nfi\nexec {git} "$@"\n')
 
 
 def test_where_nothing_is_taken_out_the_reader_starts_no_git_child(tmp_path, monkeypatch):
@@ -809,7 +815,7 @@ def test_where_nothing_is_taken_out_the_reader_starts_no_git_child(tmp_path, mon
     bindir = Path(tmp_path) / "bin"
     bindir.mkdir(exist_ok=True)
     script = bindir / "git"
-    script.write_text(_BLAME_LOGGER, encoding="utf-8")
+    script.write_text(_BLAME_LOGGER.format(git=_GIT), encoding="utf-8")
     script.chmod(0o755)
     log = Path(tmp_path) / "blame.log"
     monkeypatch.setenv("BLAME_LOG", str(log))
@@ -875,7 +881,7 @@ def test_a_deeply_nested_closure_is_said(tmp_path):
 _MERGE_BASE_FAULT = ('#!/bin/sh\n'
                      'if [ "$1" = merge-base ] && [ "$3" = "{writer}" ]; then\n'
                      '  echo "merge-base broke" >&2\n  exit 128\nfi\n'
-                     "exec /usr/bin/git \"$@\"\n")
+                     'exec {git} "$@"\n')
 
 
 def test_a_faulting_merge_base_is_said(tmp_path, monkeypatch):
@@ -898,7 +904,7 @@ def test_a_faulting_merge_base_is_said(tmp_path, monkeypatch):
     # is the written commit): the gate's own merge-base descent reads go to
     # the real git, so the verdict under the fault is still the reader's to
     # answer for
-    script.write_text(_MERGE_BASE_FAULT.format(writer=made["x"]), encoding="utf-8")
+    script.write_text(_MERGE_BASE_FAULT.format(writer=made["x"], git=_GIT), encoding="utf-8")
     script.chmod(0o755)
     monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
     code, result, err = _run_red(root, run)
@@ -933,7 +939,7 @@ def test_a_global_ignore_revs_file_does_not_reach_the_blame(tmp_path, monkeypatc
     _assert_metrics(result)
 
 
-_BLAME_EMPTY = '#!/bin/sh\nif [ "$1" = blame ]; then\n  exit 0\nfi\nexec /usr/bin/git "$@"\n'
+_BLAME_EMPTY = '#!/bin/sh\nif [ "$1" = blame ]; then\n  exit 0\nfi\nexec {git} "$@"\n'
 
 
 def test_a_blame_that_names_no_commit_is_said(tmp_path, monkeypatch):
@@ -952,7 +958,7 @@ def test_a_blame_that_names_no_commit_is_said(tmp_path, monkeypatch):
     bindir = Path(tmp_path) / "bin"
     bindir.mkdir(exist_ok=True)
     script = bindir / "git"
-    script.write_text(_BLAME_EMPTY, encoding="utf-8")
+    script.write_text(_BLAME_EMPTY.format(git=_GIT), encoding="utf-8")
     script.chmod(0o755)
     monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
     # a blame that exits 0 and says nothing: the bracket says what it could
@@ -1053,6 +1059,13 @@ def test_the_page_says_the_reads_rule_and_the_limits():
             "`the gate could not read which commit wrote them`") in text
     assert ("a fault of a read about one commit as "
             "`its delivery record could not be read`") in text
+    # the named limit H7 (ORCH-922, way (B)): a history cut by a person's
+    # replace ref or grafts file is read as git shows it, so the commit at
+    # the cut may be named
+    assert ("A history a person cut with a replace ref or with a grafts file "
+            "is read as git shows it") in text
+    assert ("the line may name the commit at the cut as the writer, and its "
+            "story as the delivery") in text
 
 
 # --------------------------------------------------------------------------
@@ -1074,7 +1087,7 @@ _READER_DOUBLES = {
 
 _READER_DOUBLE = ('#!/bin/sh\nif {condition}; then\n'
                   '  echo "git double: {read} broke" >&2\n  exit {code}\nfi\n'
-                  'exec /usr/bin/git "$@"\n')
+                  'exec {git} "$@"\n')
 
 
 @pytest.mark.parametrize(
@@ -1106,7 +1119,7 @@ def test_a_faulting_read_is_said_never_a_fact(tmp_path, monkeypatch, read, code)
     bindir.mkdir(exist_ok=True)
     script = bindir / "git"
     script.write_text(_READER_DOUBLE.format(
-        read=read, code=code,
+        read=read, code=code, git=_GIT,
         condition=_READER_DOUBLES[read].format(merged=made["m"], written=made["x"],
                                                parent=made["parent"])),
         encoding="utf-8")
@@ -1227,7 +1240,10 @@ def test_the_same_history_in_a_full_clone_still_names_the_writer(tmp_path):
     _assert_metrics(result)
 
 
-_CHILD_LOGGER = '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "${CHILD_LOG:?}"\nexec /usr/bin/git "$@"\n'
+# the double execs the git the PATH holds -- resolved by the test before the
+# double is put on the PATH (ORCH-928) -- never a git named by its full path
+_CHILD_LOGGER = ('#!/bin/sh\nprintf \'%s\\n\' "$*" >> "${{CHILD_LOG:?}}"\n'
+                 'exec {git} "$@"\n')
 
 
 def test_a_shallow_file_that_cannot_be_read_is_said(tmp_path, monkeypatch):
@@ -1253,6 +1269,98 @@ def test_a_shallow_file_that_cannot_be_read_is_said(tmp_path, monkeypatch):
     # an OSError of the file read is raised out of _cuts and said by the
     # caller: the bracket answers could-not-read whole, never a writer
     assert delivered.wrote(tree, tree, "HEAD", "tally/stats.py", [1]) == COULD_NOT_READ
+
+
+_SHALLOW_PLAY = ('#!/bin/sh\n'
+                 'if [ "$1" = rev-parse ] && [ "$2" = --path-format=absolute ]; then\n'
+                 '    printf {answer}\n'
+                 '    exit 0\n'
+                 'fi\n'
+                 'exec {git} "$@"\n')
+
+
+def _play_shallow_answer(tmp_path, monkeypatch, answer, git):
+    """A git on the PATH that answers the reader's one shallowness read with
+    ``answer`` (a printf format and its arguments, so the crafted answer
+    reaches the reader as real git's would) and hands every other read to
+    the real ``git``."""
+    import os
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    script = bindir / "git"
+    script.write_text(_SHALLOW_PLAY.format(answer=answer, git=git), encoding="utf-8")
+    script.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
+
+
+def test_a_false_answer_with_an_empty_path_line_is_said(tmp_path, monkeypatch):
+    """The shallowness read answers `false` and no path at all (ORCH-928):
+    that is not the read's own no -- `false` and a path is -- so the answer
+    faults in _cuts and the bracket answers could-not-read whole; no cut,
+    no writer and no story is named. Measured on the base
+    (co-final-product-94, 2026-12-06): the read's GitError, said whole."""
+    from vsdd.gates import delivered
+
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _git(tree, "init", "-q", "-b", "develop")
+    _commit(tree, "S-4.01: median", writes=[("tally/stats.py", MEDIAN)])
+    _play_shallow_answer(tmp_path, monkeypatch, "'false\\n\\n'", shutil.which("git"))
+    written = delivered.wrote(tree, tree, "HEAD", "tally/stats.py", [1])
+    assert written == COULD_NOT_READ, written
+
+
+def test_a_false_answer_whose_path_names_no_file_reads_no_cut(tmp_path, monkeypatch):
+    """The shallowness read answers `false` and a path that names no file
+    (ORCH-928): the read's own no is taken without the file, so no cut is
+    named and the writer is read as the full clone's. Measured on the base
+    (co-final-product-94, 2026-12-06): the file is never read, and the
+    writer is named without a story."""
+    from vsdd.gates import delivered
+
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _git(tree, "init", "-q", "-b", "develop")
+    head = _commit(tree, "S-4.01: median", writes=[("tally/stats.py", MEDIAN)])
+    missing = Path(tmp_path) / "no-such-shallow"
+    assert not missing.exists()
+    answer = f"'false\\n%s\\n' '{missing}'"
+    _play_shallow_answer(tmp_path, monkeypatch, answer, shutil.which("git"))
+    written = delivered.wrote(tree, tree, "HEAD", "tally/stats.py", [1])
+    assert written == (f" (written by {head[:12]}, a commit no story's "
+                       "delivery record holds)"), written
+    assert "history is cut" not in written, written
+
+
+def test_a_false_answer_with_an_empty_second_line_faults(tmp_path, monkeypatch):
+    """The shallowness read answers `false` and an empty second line
+    (ORCH-928: the raw answer is 'false\\n\\n\\n', and gitrun.git strips one
+    trailing newline, so the reader sees `false` and an empty second line).
+    The empty second line names no path, so the false branch's own guard
+    (`and lines[1]`) holds the answer off and it faults in _cuts: the
+    bracket answers could-not-read whole; no cut, no writer and no story is
+    named. Measured on the base (co-final-product-94, 2026-12-06): the
+    read's GitError, said whole."""
+    from vsdd.gates import delivered
+
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _git(tree, "init", "-q", "-b", "develop")
+    _commit(tree, "S-4.01: median", writes=[("tally/stats.py", MEDIAN)])
+    _play_shallow_answer(tmp_path, monkeypatch, "'false\\n\\n\\n'", shutil.which("git"))
+    written = delivered.wrote(tree, tree, "HEAD", "tally/stats.py", [1])
+    assert written == COULD_NOT_READ, written
+
+
+def test_no_double_names_git_by_its_full_path():
+    """Every git double of this file execs the git the module resolved from
+    the PATH (_GIT, co-final-product-94-C1-2): no double hands on a git
+    named by its full path, so the doubles hold on a machine whose git
+    lives elsewhere. The needle is built from two pieces, or this file's
+    own text would carry it and the test would fail."""
+    mine = Path(__file__).read_text(encoding="utf-8")
+    assert ("/" + "usr/bin/git") not in mine
 
 
 def _verb(call):
@@ -1293,7 +1401,7 @@ def test_the_shallow_read_is_one_rev_parse_child(tmp_path, monkeypatch, cut):
     bindir = tmp_path / "bin"
     bindir.mkdir()
     script = bindir / "git"
-    script.write_text(_CHILD_LOGGER, encoding="utf-8")
+    script.write_text(_CHILD_LOGGER.format(git=_GIT), encoding="utf-8")
     script.chmod(0o755)
     log = tmp_path / "children.log"
     monkeypatch.setenv("CHILD_LOG", str(log))

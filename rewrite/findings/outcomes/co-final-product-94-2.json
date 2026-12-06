@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-928",
+    "outcome": "fixed",
+    "what_was_done": "The last open part, the guard `and lines[1]` of the false branch of gates/delivered.py::_cuts, is now held by a test: test_a_false_answer_with_an_empty_second_line_faults in next/tests/unit/test_fix_red_gate_packet_words.py plays _play_shallow_answer(tmp_path, monkeypatch, \"'false\\n\\n\\n'\", shutil.which(\"git\")) on the same one-commit tree as its landed sibling -- gitrun.git strips one trailing newline, so the reader sees `false` and an empty second line -- and pins delivered.wrote(tree, tree, \"HEAD\", \"tally/stats.py\", [1]) == COULD_NOT_READ; the docstring says the reader sees `false` and an empty second line. Measured both ways: whole file 55 passed on the mark; under the break the row's listed test alone fails. One row added to next/tests/unit/fix_red_gate_packet_words_breaks.json, fgpw-false-with-empty-second-line-accepted: file next/plugins/vsdd-factory/py/vsdd/gates/delivered.py, old `    if len(lines) == 2 and lines[0] == \"false\" and lines[1]:\\n` (stands exactly once), new `    if len(lines) == 2 and lines[0] == \"false\":\\n`, tests: the new case. Table run whole with the breaks tool from the main checkout: {\"breaks\": 23, \"held\": 23, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} -- the 20 rows landed on the base, the two of the last round and this one, every one held. No product line moved and no landed assertion changed: the two parts the confirm already credited (the path-that-names-no-file test with its row, the raw 'false\\n\\n' test with fgpw-empty-path-line-accepted, the child logger on shutil.which) stand as they were.",
+    "where": "next/tests/unit/test_fix_red_gate_packet_words.py::test_a_false_answer_with_an_empty_second_line_faults (test); next/tests/unit/fix_red_gate_packet_words_breaks.json row fgpw-false-with-empty-second-line-accepted (break)"
+  },
+  {
+    "id": "co-final-product-94-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The comment above the ORCH-922 assertions of test_the_page_says_the_reads_rule_and_the_limits now reads '# the named limit H7 (ORCH-922, way (B)): a history cut by a person's replace ref or grafts file is read as git shows it, so the commit at the cut may be named' -- H7, the label the ruling gives that limit, in place of H4, which stays the label of the landed comment ten lines above (the project's own ignore list). Comment only: no assertion, no product line and no other sentence moved; a grep of next/tests/**/*_breaks.json for 'named limit H4' finds no row anchored on it.",
+    "where": "next/tests/unit/test_fix_red_gate_packet_words.py, comment in test_the_page_says_the_reads_rule_and_the_limits (comment only)"
+  },
+  {
+    "id": "co-final-product-94-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The class is closed: one home for the git a double hands on, a module-level `_GIT = shutil.which(\"git\")` resolved at import, before any test puts a double on the PATH. All five remaining templates now end in `exec {git} \"$@\"` in place of the hard-coded full path: _BLAME_DOUBLE, _BLAME_LOGGER (whose literal `${BLAME_LOG:?}` braces are doubled, as _CHILD_LOGGER's already were), _MERGE_BASE_FAULT, _BLAME_EMPTY and _READER_DOUBLE; every call site formats its template with git=_GIT (_BLAME_EMPTY and _BLAME_LOGGER gained the .format call, the other three pass git=_GIT beside their existing fields), and the _CHILD_LOGGER call site is unified onto _GIT in place of a second shutil.which call. No assertion moved. The class is held by a new test, test_no_double_names_git_by_its_full_path, which reads the file's own text and asserts the full-path git spelling absent (its needle is built from two pieces, or the test's own source would carry it); the whole file's doubles serve on a machine whose git is not /usr/bin/git. Verified on the mark: 55 passed, and a count of the contiguous spelling in the file reads 0.",
+    "where": "next/tests/unit/test_fix_red_gate_packet_words.py (_GIT, the five templates and their call sites; test_no_double_names_git_by_its_full_path)"
+  }
+]

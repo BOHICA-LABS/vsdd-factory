@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-928",
+    "outcome": "not-fixed",
+    "what_was_done": "Three of the four parts stand: the test of `false` with a path that names no file (held by the confirmer's own break that reads the named file in the false branch: red, could-not-read), the test of git's raw answer 'false\\n\\n' (which gitrun.git's one stripped newline hands to _cuts as ['false']) with its row fgpw-empty-path-line-accepted (held), and the child logger exec-ing shutil.which('git'). Still open: the guard `and lines[1]` of the false branch, delivered.py::_cuts line 76, is held by no test. Measured in a clone of the mark a46f9515: the break `if len(lines) == 2 and lines[0] == \"false\" and lines[1]:` -> `if len(lines) == 2 and lines[0] == \"false\":` (the fixer's own first row, which it measured NOT HELD and swapped for another mutation) leaves tests/unit/test_fix_red_gate_packet_words.py whole green: 53 passed. A play of 'false\\n\\n\\n' through _play_shallow_answer reaches it (the reader sees ['false', '']): on the mark it answers ' (the gate could not read which commit wrote them)'; under the break ' (written by <12>, a commit no story's delivery record holds)'.",
+    "where": "next/tests/unit/test_fix_red_gate_packet_words.py (against next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_cuts line 76); next/tests/unit/fix_red_gate_packet_words_breaks.json"
+  }
+]

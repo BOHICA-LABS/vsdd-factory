@@ -225,5 +225,38 @@
     ],
     "runner": "pytest",
     "why": "the shallowness read split into two rev-parse children again (the shallowness first, the file's path only where it says true): in a full clone one child still, in a shallow clone two; the read is one child a place (co-final-product-60-C1-1, part 4)"
+  },
+  {
+    "id": "fgpw-replace-ref-limit-off-the-page",
+    "file": "rewrite/spec/commands/gate-red.md",
+    "old": "and no story is named. A\n  history a person cut with a replace ref or with a grafts file is read as git shows it: the line\n  may name the commit at the cut as the writer, and its story as the delivery. No step searches the\n  history",
+    "new": "and no story is named. No step searches the\n  history",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_the_page_says_the_reads_rule_and_the_limits"
+    ],
+    "runner": "pytest",
+    "why": "the replace ref's and the grafts file's limit taken off the page (ORCH-922, way (B)): the named limit of 1.0 is then unsaid, and the sentence of the shallow clone stands as the page's only word on a cut history"
+  },
+  {
+    "id": "fgpw-empty-path-line-accepted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    if len(lines) != 2 or lines[0] != \"true\" or not lines[1]:\n",
+    "new": "    if lines[0] == \"false\":\n        return set()\n    if len(lines) != 2 or lines[0] != \"true\" or not lines[1]:\n",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_false_answer_with_an_empty_path_line_is_said"
+    ],
+    "runner": "pytest",
+    "why": "the answer `false` accepted with an empty path line (ORCH-928): the reader states the read's own no where the read named no shallow file at all, and the line names a writer and a story that an unseen cut may falsify"
+  },
+  {
+    "id": "fgpw-false-with-empty-second-line-accepted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    if len(lines) == 2 and lines[0] == \"false\" and lines[1]:\n",
+    "new": "    if len(lines) == 2 and lines[0] == \"false\":\n",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_false_answer_with_an_empty_second_line_faults"
+    ],
+    "runner": "pytest",
+    "why": "the guard that holds an empty second line off the read's own no is dropped (ORCH-928): a raw answer 'false\\n\\n\\n' -- the reader sees `false` and an empty second line -- is then taken as no cut, and the line names a writer and a story that an unseen cut may falsify"
   }
 ]
