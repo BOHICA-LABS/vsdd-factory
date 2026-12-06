@@ -64,6 +64,21 @@ _TRAILER_OPTIONS = ("--trailer",)
 #: and its kin, and ``git notes add`` (the finding WR-rules-bash-17).
 _MESSAGE_VERBS = ("commit", "merge", "tag", "notes")
 
+#: The verbs whose ``--trailer`` values the check reads as git reads a
+#: trailer (the finding ORCH-542): split at the value's first ``:`` or ``=``,
+#: the blanks around the separator dropped, the token's case folded. A
+#: rebase's trailer is refused whole above it, and ``git notes`` takes no
+#: trailer option.
+_TRAILER_JUDGED_VERBS = ("commit", "merge", "tag")
+
+#: The literal keys of the eleven patterns: a ``--trailer`` token of these
+#: answers as the colon form answers, with the same codes. Another token —
+#: an alias of the configuration, or a prefix of a configured key, given by
+#: ``-c``, by ``GIT_CONFIG_*`` or by a stored file the rule does not read —
+#: is judged by its value (ORCH-542), and so is a value with no token at all
+#: before its separator (the finding fix-commit-trailer-spellings-C1-1).
+_TRAILER_KEYS = ("co-authored-by", "generated-with", "generated-by")
+
 _MAX_FILE_BYTES = 65536
 
 SELFTEST_CASES = (
@@ -323,7 +338,10 @@ def _message_blocks(ctx, seg, call, attribution: str):
     strength, when a text cannot be read (9.2). A rebase's pairs are read
     from the verb's own value table, where ``--trailer`` is and ``-m`` is
     not: the free-text table, built for the four verbs' grammars, gives
-    ``-m`` the next word and loses a ``--trailer`` that follows it."""
+    ``-m`` the next word and loses a ``--trailer`` that follows it.
+
+    A commit's, merge's or tag's ``--trailer`` value is read as git reads it,
+    by token and value beside the whole-text reading (the finding ORCH-542)."""
     if attribution == "off":
         return []
     rebase_trailer = call.verb == "rebase"
@@ -331,6 +349,7 @@ def _message_blocks(ctx, seg, call, attribution: str):
         return []
     texts: list[str] = []
     unread: list[str] = []
+    trailers: list[str] = []
     pairs = call.values if rebase_trailer else call.free_text
     for option, value in pairs:
         if rebase_trailer and option not in _TRAILER_OPTIONS:
@@ -348,6 +367,8 @@ def _message_blocks(ctx, seg, call, attribution: str):
                     unread.append("the -m value is a variable")
                 continue
             texts.append(value)
+            if option in _TRAILER_OPTIONS and call.verb in _TRAILER_JUDGED_VERBS:
+                trailers.append(value)
         elif option in _FILE_OPTIONS:
             text, why = _file_text(ctx, seg, value, call)
             if why:
@@ -355,7 +376,8 @@ def _message_blocks(ctx, seg, call, attribution: str):
                     unread.append(why)
             elif text is not None:
                 texts.append(text)
-    return _scan_texts(texts, unread, attribution)
+    return _scan_texts(texts, unread, attribution) + _scan_trailers(
+        trailers, attribution)
 
 
 def _one_variable(value: str) -> bool:
@@ -471,6 +493,109 @@ def _attribution_pattern(text: str):
                 )
             at = lowered.find(phrase, at + 1)
     return None
+
+
+# --- a --trailer value read as git reads it (ORCH-542) ------------------------------
+
+
+def _scan_trailers(trailers, attribution: str):
+    """The verdicts of a commit's, merge's or tag's ``--trailer`` values, at
+    the strength the attribution check answers at: git writes the value as
+    ``Key: value`` whatever separator was typed, so the value is split as git
+    splits it and the token answers (ORCH-542)."""
+    found = []
+    for value in trailers:
+        hit = _trailer_hit(value)
+        if hit is None:
+            continue
+        code, reason = hit
+        if attribution == "advise":
+            found.append(Advise(code, reason))
+        else:
+            found.append(Block(code, reason, _FIX_ATTRIBUTION))
+    return found
+
+
+def _trailer_hit(value: str):
+    """The ``(code, reason)`` of one ``--trailer`` value, read as git reads
+    it, or ``None``. A token that is a literal key of the patterns answers as
+    the colon form answers, with the same codes. The value under any other
+    token — an alias of the configuration, or a prefix of a configured key,
+    given by ``-c``, by ``GIT_CONFIG_*`` or by a stored file the rule does
+    not read — is read as the colon form reads a ``Co-authored-by:`` value,
+    no more and no less (the finding ORCH-641): it names an AI exactly when
+    it begins with a name of the patterns, ending before a character that is
+    no letter or digit, and the rule answers with its own code then; a
+    phrase or a held address in the value is the whole-text reading's, with
+    its own code. A value with no key before the separator, or no separator
+    at all, is searched whole, fail closed, for git writes a trailer there
+    too and its separators may come from configuration the rule does not
+    read (the finding fix-commit-trailer-spellings-C1-1). A value that names
+    a person passes."""
+    token, tail = _split_trailer(value)
+    if token in _TRAILER_KEYS:
+        if token == "co-authored-by":
+            canonical = f"{token}: {tail}"
+        else:
+            canonical = f"{token.replace('-', ' ')} {tail}"
+        return _attribution_pattern(canonical)
+    if token:
+        detail = (
+            "the trailer key cannot be resolved here, so its value was "
+            f"read in its place, and it names an AI ({tail})."
+        )
+        hit = _attribution_pattern(f"co-authored-by: {tail}")
+        if hit is not None and hit[0] == "ai_attribution_coauthor":
+            return ("ai_attribution_trailer", detail)
+        return None
+    detail = (
+        "the value carries no key before ':' or '=', so it was judged "
+        f"whole, and it names an AI ({value.strip()})."
+    )
+    if _names_the_ai(value):
+        return ("ai_attribution_trailer", detail)
+    return None
+
+
+def _split_trailer(value: str):
+    """The ``(token, tail)`` of a ``--trailer`` value: split at its first
+    ``:`` or ``=``, the blanks around the separator dropped, the token's
+    case folded. An empty token — no separator stands, or only blanks before
+    the first one — is ``("", tail)``: git writes a trailer there too (its
+    separator may be a character of the configuration, which this rule does
+    not read, and it accepts an empty key), so the caller judges the whole
+    value (the finding fix-commit-trailer-spellings-C1-1)."""
+    at = -1
+    for index, ch in enumerate(value):
+        if ch == ":" or ch == "=":
+            at = index
+            break
+    if at < 0:
+        return "", value
+    return value[:at].strip().lower(), value[at + 1:].strip()
+
+
+def _names_the_ai(value: str) -> bool:
+    """Whether a keyless trailer value names what the patterns name: an AI's
+    name as a word of the display part — the text before the first ``<`` —
+    held where it begins (at the display part's start, after a blank, or
+    after a character that is neither letter, digit nor hyphen, for a hyphen
+    is joined into a person's name: Jean-Claude) and ends before a character
+    that is no letter or digit. A value that names a person does not (the
+    finding fix-commit-trailer-spellings-C1-2)."""
+    display = value.partition("<")[0]
+    lowered = _normalized(display).lower()
+    for name in _COAUTHOR_NAMES:
+        at = lowered.find(name)
+        while at != -1:
+            end = at + len(name)
+            before = lowered[at - 1:at]
+            following = lowered[end:end + 1]
+            began = not before or (not before.isalnum() and before != "-")
+            if began and not following.isalnum():
+                return True
+            at = lowered.find(name, at + 1)
+    return False
 
 
 # --- the spike refs ----------------------------------------------------------------

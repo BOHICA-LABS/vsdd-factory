@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-commit-trailer-spellings-C2-1",
+  "origin": "fix-commit-trailer-spellings, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "problem": "Dead branch beside the fix (named in C1-2's text, kept by its fix). The last line of _names_the_ai, 'return any(address in lowered for address in _HELD_ADDRESSES)', can never return True: every held address ('noreply@anthropic.com', 'noreply@openai.com') holds 'anthropic' or 'openai' after '@' and before '.', and the names loop above it already returns True for such a word of the display part. Measured: with that line made 'return False' in a clone of the unit's last mark, tests/hooks/test_fix_commit_trailer_spellings.py gives 44 passed; _names_the_ai('noreply@anthropic.comx') and the other held-address spellings answer True from the loop. The checklist's rule: a branch that no test reaches is tested or removed, and this one cannot be reached. Not caused by the fix (the branch was dead at 9ef358ca too); off the path of ordinary use.",
+  "proposed_resolution": "Remove the held-address line and _HELD_ADDRESSES from bash_git.py (_names_the_ai ends with 'return False'), and drop the held addresses from _names_the_ai's docstring; a held address keeps its own code through _scan_texts. Test in test_fix_commit_trailer_spellings.py: --trailer \"co: Someone noreply@openai.com\" stays refused, with ai_attribution_trailer and ai_attribution_email in the verdict; break: 'return False' as the first line of _names_the_ai turns the trailer code red.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C2-2",
+  "origin": "fix-commit-trailer-spellings, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_commit_trailer_spellings_breaks.json",
+  "problem": "Caused by the fix: the round's records say more than the code does. (1) The break row ORCH-542-whole-value-search names tests/hooks/test_fix_commit_trailer_spellings.py::test_a_persons_value_under_an_unresolved_token_passes[hyphenated-person-main], and the fixer's outcome says the break 'turns the person rows red'; applied alone in a clone of the last mark it turns only persons-anthropic-address-main and -implementer red (2 failed, 42 passed): the hyphenated rows are held by the word start, not by the display part. (2) No break row guards the word start: 'began = True' turns the hyphenated-person rows red, and 'began = not before or before == \" \"' turns the configured-separator rows red, and neither is recorded. (3) The docstring of test_a_persons_value_under_an_unresolved_token_passes says a word 'begins at the display part's start or after a blank'; the code also begins one after any character that is neither letter, digit nor hyphen (needed for 'Co-authored-by#Claude'). (4) rewrite/spec/rules/bash-git.md still says only 'a value that names an AI is refused': the fact C1-2 settled (an AI's name as a word of the text before the first '<', a hyphen joining a person's name, nothing searched inside the address) is in the code alone. Off the path of ordinary use.",
+  "proposed_resolution": "In fix_commit_trailer_spellings_breaks.json, list under ORCH-542-whole-value-search only the persons-anthropic-address rows, and add a row ORCH-542-no-word-start (old '            began = not before or (not before.isalnum() and before != \"-\")', new '            began = True', tests the two hyphenated-person rows). Correct the test's docstring to the code's word start. Add to the trailer sentence of rewrite/spec/rules/bash-git.md that a value names an AI when a name of the patterns is a word of its text before the first '<' (begun at its start, after a blank or after a character that is no letter, digit or hyphen), so an address or a hyphenated person's name does not.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C2-3",
+  "origin": "fix-commit-trailer-spellings, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "problem": "Open list for H2: the value reading of a --trailer under a token the check cannot resolve (_names_the_ai), an open surface. Measured through sh py/launch.sh hook gate in a story project, main session from the story worktree and implementer alike: --trailer \"Refs: https://docs.anthropic.com/en/api\" exit 2 ai_attribution_trailer (a reference, no attribution: the name is a word of a host name); --trailer \"Claude-Session: https://claude.ai/code/session_x\" exit 2 ai_attribution_trailer (the same line as -m text passes); --trailer \"Fixes: #12 (Gemini parser)\" exit 2 ai_attribution_trailer; --trailer \"Reviewed-by: Claude Shannon <cs@example.com>\" exit 2 ai_attribution_trailer (a person named Claude, as the colon form refuses); --trailer \"co: <claude@anthropic.com>\" exit 0 (as the colon form answers; exit 2 at 9ef358ca, changed by C1-2's fix as it asked). All but the last answer as at 9ef358ca: not caused by this round's fix. Off the path of ordinary use.",
+  "proposed_resolution": "In _names_the_ai, drop the words of a URL or a host name (a run of non-blanks holding '://', or a dotted host such as docs.anthropic.com) from the display part before the names are searched, so a reference trailer answers as its -m form does; whether a session link to claude.ai counts as AI attribution is settled by one sentence in rewrite/spec/rules/bash-git.md, and the code follows it. Tests in test_fix_commit_trailer_spellings.py: the Refs row passes, 'Reviewed-by: the Claude model <x@example.com>' stays refused; break: the URL words kept turns the Refs row red.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

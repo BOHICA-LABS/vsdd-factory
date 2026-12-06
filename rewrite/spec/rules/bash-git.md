@@ -34,7 +34,18 @@ Blocked:
 - AI attribution (the eleven old patterns) in a commit message or in pull request text — a rebase's
   `--trailer` value is read as a commit message's is, the trailer alone, and a rebase that carries
   `--trailer` at all is refused, at every strength of `attribution`, for git writes a rebase's
-  trailer in forms the check cannot all read. The
+  trailer in forms the check cannot all read. A commit's, merge's or tag's own `--trailer` value is
+  read as git reads it — split at its first `:` or `=`, the blanks around the separator dropped, the
+  key's case folded — so a key of the patterns in any spelling answers as the colon form does, and a
+  key the check cannot resolve (an alias, a prefix of a configured key) has its value read as the
+  colon form reads a `Co-authored-by:` value, no more and no less — it names an AI when the value
+  begins with a name of the patterns, ending before a character that is no letter or digit — while a
+  value with no key before its first `:` or `=` (only blanks before the separator, or none at all —
+  git writes a trailer there too, and its separator may come from configuration the check does not
+  read) is searched whole: an AI's name as a word of the text before the first `<`, begun at its
+  start, after a blank, or after a character that is no letter, digit or hyphen, so an address or a
+  hyphenated person's name does not name one; a value that names an AI is refused, fail closed, under
+  the `ai_attribution_trailer` code. The
   patterns are matched over the text with markdown links flattened and runs of white space
   collapsed, so the platform's own footer line, `Generated with [Claude Code](...)`, is held; the
   value-carrying letters of a bundle (`-am`, `-qm`, `-aF`) are read as `-m` and `-F` are.

@@ -1,0 +1,79 @@
+[
+ {
+  "id": "ORCH-542-colon-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        if ch == \":\" or ch == \"=\":",
+  "new": "        if ch == \":\":",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_resolved_key_in_gits_other_spellings_is_refused[equals-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_resolved_key_in_gits_other_spellings_is_refused[equals-vsdd-factory:implementer]"
+  ],
+  "why": "a splitter that splits at ':' alone again reads no token out of the '=' spelling, and the '=' spelling of the co-author line passes where the round refuses it"
+ },
+ {
+  "id": "ORCH-542-keeps-the-blanks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    return value[:at].strip().lower(), value[at + 1:]",
+  "new": "    return value[:at].lower(), value[at + 1:]",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_resolved_key_in_gits_other_spellings_is_refused[spaced-colon-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_resolved_key_in_gits_other_spellings_is_refused[spaced-equals-main]"
+  ],
+  "why": "a splitter that keeps the blanks around the separator leaves a trailing blank in the token, the spaced spellings fall to the unresolved-token reading, and the rows assert the colon form's own code"
+ },
+ {
+  "id": "ORCH-542-unresolved-value-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _attribution_pattern(f\"co-authored-by: {tail}\")",
+  "new": "        hit = None",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_an_unresolved_token_is_judged_by_its_value",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_an_ai_named_in_the_display_part_stays_refused"
+  ],
+  "why": "without the colon form's co-author reading a value under an unresolved token is never refused, and the alias spelling of the co-author line passes where the round refuses it fail closed (ORCH-641)"
+ },
+ {
+  "id": "ORCH-542-empty-token-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    if _names_the_ai(value):",
+  "new": "    if not token:\n        return None\n    if _names_the_ai(value):",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[configured-separator-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[value-alone-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[blank-key-main]"
+  ],
+  "why": "putting back the early return for an empty token lets a value with no key before its first ':' or '=' pass unjudged, and the three rows of the round's second finding pass where it refuses them (fix-commit-trailer-spellings-C1-1)"
+ },
+ {
+  "id": "ORCH-542-word-search-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "        hit = _attribution_pattern(f\"co-authored-by: {tail}\")\n        if hit is not None and hit[0] == \"ai_attribution_coauthor\":\n            return (\"ai_attribution_trailer\", detail)\n        return None",
+  "new": "        if _names_the_ai(tail):\n            return (\"ai_attribution_trailer\", detail)\n        return None",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_reference_or_person_value_under_an_unresolved_token_passes"
+  ],
+  "why": "the word search of the first return puts a name looked for anywhere in the value back under an unresolved token, and the reference and person rows are refused again where ORCH-641 lets them pass"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C2-1-names-unreachable",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "    display = value.partition(\"<\")[0]\n    lowered = _normalized(display).lower()",
+  "new": "    return False\n    display = value.partition(\"<\")[0]\n    lowered = _normalized(display).lower()",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[configured-separator-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[value-alone-main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_with_no_key_is_judged_whole[blank-key-main]"
+  ],
+  "why": "the word search is all that answers for a value with no key: a _names_the_ai that answers False unheard lets the keyless rows pass where the round refuses them (fix-commit-trailer-spellings-C2-1)"
+ },
+ {
+  "id": "ORCH-542-no-word-start",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "old": "            began = not before or (not before.isalnum() and before != \"-\")",
+  "new": "            began = True",
+  "tests": [
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_keyless_hyphenated_person_passes"
+  ],
+  "why": "a name held at any position of the display part finds the AI inside a hyphenated person's name, and the keyless hyphenated person is refused where the round lets her pass (fix-commit-trailer-spellings-C2-2)"
+ }
+]
