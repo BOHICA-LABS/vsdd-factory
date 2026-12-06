@@ -326,11 +326,15 @@ def _cut_member_entry(hub, name) -> None:
 def test_checkpoint_of_a_member_the_configuration_lost(tmp_path, monkeypatch):
     """ORCH-791 ruling (c), the departure recorded in the outcome: where
     the run's subject names a member the configuration no longer holds, the
-    checkpoint answers the true sentence, ``--repo api is no [[repo]]``
-    ``entry`` — the base's words said the call named no member while the
-    run's own did. Held in both shapes: the member alone, and with another
-    member's story of the wave open beside it (where the base answered
-    ``partial`` and closed nothing)."""
+    checkpoint answers the true sentence — and ORCH-851's words name the
+    run's subject and the member and say what to do, ``the member api of
+    this run's subject W-01.api is no [[repo]] entry of the hub's
+    factory.toml: put its entry back, or end the run`` (the departure's
+    words had named ``--repo api``, an option the call never typed; the
+    base's words said the call named no member while the run's own did).
+    Held in both shapes: the member alone, and with another member's story
+    of the wave open beside it (where the base answered ``partial`` and
+    closed nothing)."""
     for label, members in (("alone", ("api",)), ("beside", ("api", "web"))):
         hub, _stories = _wave_world(tmp_path / label, members=members)
         run, _head = _prepared(hub, tmp_path / label, monkeypatch,
@@ -340,8 +344,10 @@ def test_checkpoint_of_a_member_the_configuration_lost(tmp_path, monkeypatch):
                                            "W-01.api")
         assert code == 1, (label, data, err)
         assert data["ok"] is False, (label, data)
-        expected = ("the wave checkpoint could not finish:"
-                    " --repo api is no [[repo]] entry")
+        expected = ("the wave checkpoint could not finish: the member api"
+                    " of this run's subject W-01.api is no [[repo]] entry"
+                    " of the hub's factory.toml: put its entry back, or"
+                    " end the run")
         assert expected in str(data.get("error")), (label, data)
         assert "the integration worktree of a hub names a member" \
             not in str(data.get("error")), (label, data)

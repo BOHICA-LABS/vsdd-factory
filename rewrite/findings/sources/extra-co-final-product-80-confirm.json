@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-80-C1-1",
+  "origin": "co-final-product-80, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py::_integration_head (the bare `raise` of the new `except worktrees.WorktreeError` clause)",
+  "problem": "THE FIX OF ORCH-851 ADDED A BRANCH THAT NO TEST REACHES. _integration_head now catches every WorktreeError of worktrees.integration_path and re-raises it unchanged unless _lost_member_words rewords it; the re-raise is what keeps every other refusal (the hub's own 'the integration worktree of a hub names a member: integration_path takes the member's repo', code `hub`) as it stood. Measured in a scratch clone of refs/widen/co-final-product-80/last (9b4c4688): with the bare `raise` replaced by `return \"\"` (every other refusal swallowed and the close rule answering not-closed in its place), tests/unit/test_co_final_product_80_round.py and tests/unit/test_fix_hub_wave_close.py pass whole (15 passed), and so do tests/unit/test_survey_build_frames.py, test_hub_state_frames.py, test_hub_state_route.py, test_hub_run_gates.py and test_fix_hub_head.py (110 passed). The round's unit test holds only that _lost_member_words answers None for the hub sentence, not that _integration_head lets it through. Nothing is wrong in the code today; a later edit of the clause would swallow a refusal unseen.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_80_round.py add one test: monkeypatch vsdd.state.worktrees.integration_path to raise WorktreeError(\"hub\", \"the integration worktree of a hub names a member: integration_path takes the member's repo\") and assert that vsdd.state.surveys.wave._integration_head(tmp_path, \"\") raises a WorktreeError whose code is \"hub\" and whose message is that sentence unchanged (and the same for _member_of_subject(\"W-01\")). Add its row to next/tests/unit/co_final_product_80_breaks.json: old \"            raise worktrees.WorktreeError(\\\"git\\\", words) from exc\\n        raise\\n\", new \"            raise worktrees.WorktreeError(\\\"git\\\", words) from exc\\n        return \\\"\\\"\\n\"; the new test fails under it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-80-C1-2",
+  "origin": "co-final-product-80, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::run_findings (read by _close_detail; printed by state/surveys/packet.py under 'What is decided')",
+  "problem": "THE DOUBLED LINE '- topology: single' OF THE INGEST LEG'S spec PACKET (the second part of ORCH-709, which the round was to trace and to repair only if its cause stood in flags/lifecycle.py) IS NOT IN THIS UNIT'S FILES AND STAYS AS IT WAS. The fixer's trace (with its play on the base 5ab7e497: two architecture step records, an attempt and its retry, each carrying data.recommended = ['topology: single']) names run_findings, and the code agrees: run_findings concatenates data.recommended (and data.feasibility.issues) over every record steps_list returns, with no supersession of an attempt by its retry and no dedup, and packet.py prints the list as it stands. The confirmer read the code and did not replay the ingest leg. Not caused by this unit's change; recorded so the part ORCH-709 named has an owner once ORCH-709 is closed.",
+  "proposed_resolution": "In steps.py::run_findings take, for each step, the data of its latest record only (an attempt its retry superseded contributes nothing), keeping the order of first appearance; or, if the step records cannot tell a retry, drop repeated items keeping order. Test in the owner's test file: a run with two architecture step records each carrying data.recommended = ['topology: single'] answers ['topology: single'] once, and two different steps' distinct items both stand; break row: the sum over every record restored, the test fails.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ }
+]

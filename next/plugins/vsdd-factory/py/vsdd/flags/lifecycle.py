@@ -1159,7 +1159,10 @@ def packet_spec(root, cycle: str, detail: dict) -> list[str]:
     """The ``spec`` packet's flag lines (D10, RR L3): the system and its
     record, the proposal's counts, the overrides, and the line that says
     whether this approval needs ``flags=``. With no ``[flags]`` table the
-    row prints nothing."""
+    row prints nothing; a table that holds ``detected = false`` and names
+    no source prints the no-system sentence alone (ORCH-709: the packet of
+    every ingested project without a flag system said nothing else in
+    words whose values were all empty)."""
     if str(detail.get("_kind", "")) != "spec":
         return []
     record = {"accepted": [str(a) for a in (detail.get("accepted") or [])]}
@@ -1174,9 +1177,15 @@ def packet_spec(root, cycle: str, detail: dict) -> list[str]:
     decision = str(table.get("decision", "") or "")
     standard = str(table.get("standard", "") or "")
     removal = str(table.get("removal", "") or "")
-    lines = [f"- the flag system: source {source}, standard {standard}, "
-             f"removal answered by {removal}"]
-    lines.append(f"- the record {decision}{_record_title(root, decision)}")
+    detected = table.get("detected") is True
+    lines: list[str] = []
+    if source or detected:
+        # ORCH-709: an ingested project without a flag system holds
+        # ``[flags]`` with ``detected = false`` alone — the system's line
+        # and the record's line print only where a system stands.
+        lines.append(f"- the flag system: source {source}, standard {standard}, "
+                     f"removal answered by {removal}")
+        lines.append(f"- the record {decision}{_record_title(root, decision)}")
     declined = str(table.get("declined", "") or "")
     if declined:
         lines.append(f"- the proposal was declined: {declined}")

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "cfp80-709-blank-flag-lines-print-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    detected = table.get(\"detected\") is True\n    lines: list[str] = []\n    if source or detected:\n        # ORCH-709: an ingested project without a flag system holds\n        # ``[flags]`` with ``detected = false`` alone — the system's line\n        # and the record's line print only where a system stands.\n        lines.append(f\"- the flag system: source {source}, standard {standard}, \"\n                     f\"removal answered by {removal}\")\n        lines.append(f\"- the record {decision}{_record_title(root, decision)}\")",
+  "new": "    detected = table.get(\"detected\") is True\n    lines: list[str] = []\n    lines.append(f\"- the flag system: source {source}, standard {standard}, \"\n                 f\"removal answered by {removal}\")\n    lines.append(f\"- the record {decision}{_record_title(root, decision)}\")",
+  "tests": [
+   "tests/unit/test_co_final_product_80_round.py::test_spec_packet_of_a_project_without_a_flag_system"
+  ],
+  "why": "ORCH-709: the system's line and the record's line printed unconditionally — the packet of a toolchain file holding `[flags] detected = false` alone answers the two broken sentences again beside the no-system sentence"
+ },
+ {
+  "id": "cfp80-851-lost-member-words-revert",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        words = _lost_member_words(str(exc), repo,\n                                   str(getattr(repo, \"subject\", \"\") or \"\"))",
+  "new": "        words = None",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_checkpoint_of_a_member_the_configuration_lost"
+  ],
+  "why": "ORCH-851: the wave checkpoint's words for a member the configuration lost revert to the library's `--repo` sentence, an option the call never typed, and the sentence no longer names the run's subject or what to do"
+ },
+ {
+  "id": "cfp80-c1-1-other-refusals-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "            raise worktrees.WorktreeError(\"git\", words) from exc\n        raise\n",
+  "new": "            raise worktrees.WorktreeError(\"git\", words) from exc\n        return \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_80_round.py::test_integration_head_reraises_other_refusals"
+  ],
+  "why": "confirmation C1-1: the clause's bare `raise` is gone — every WorktreeError that is not the lost member's (the hub's own `hub` refusal among them) is swallowed and _integration_head answers the empty head instead of refusing"
+ }
+]

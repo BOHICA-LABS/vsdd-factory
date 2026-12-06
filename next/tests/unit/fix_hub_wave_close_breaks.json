@@ -2,7 +2,7 @@
  {
   "id": "fhwc-1",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
-  "old": "        repo = split_subject(str(ctx.subject or \"\"))[1]",
+  "old": "        repo = _member_of_subject(str(ctx.subject or \"\"))",
   "new": "        repo = \"\"",
   "tests": [
    "tests/unit/test_fix_hub_wave_close.py::test_member_wave_closes_after_passed_round_and_verdict"
@@ -62,8 +62,8 @@
  {
   "id": "fhwc-7",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
-  "old": "    tree = worktrees.integration_path(root, repo)",
-  "new": "    tree = worktrees.integration_path(root)",
+  "old": "        tree = worktrees.integration_path(root, repo)",
+  "new": "        tree = worktrees.integration_path(root)",
   "tests": [
    "tests/unit/test_fix_hub_wave_close.py::test_checkpoint_of_a_member_the_configuration_lost"
   ],

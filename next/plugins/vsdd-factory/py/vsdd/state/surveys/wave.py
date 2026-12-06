@@ -136,7 +136,6 @@ def close_rule(ctx) -> bool:
     the integration head; the verdict converged there (3.2). At a hub the
     run's member's stories only (hub-state 3.6)."""
     from .. import verdicts
-    from ...hub import split_subject
     from ...gates.gate_wave import review_rounds
     from .units import cycle_units
     from . import held
@@ -146,7 +145,7 @@ def close_rule(ctx) -> bool:
     repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
     if not repo:
         # the checkpoint sets no site: a member's wave names it in its subject
-        repo = split_subject(str(ctx.subject or ""))[1]
+        repo = _member_of_subject(str(ctx.subject or ""))
     if cycle_units(ctx.root, ctx.cycle, "wave", ctx.subject, repo=repo):
         return False
     rounds = review_rounds(ctx.root, ctx.subject)
@@ -182,17 +181,57 @@ def checkpoint_closure(ctx) -> None:
         evidence_drop(ctx.root, ctx.subject)
 
 
+class _Member(str):
+    """The member of the run's subject, carrying the subject whole
+    (ORCH-851): the lost member's refusal names the subject whose member
+    it was. A member a survey's site set is a plain string and rode no
+    subject."""
+
+    subject: str
+
+
+def _member_of_subject(subject: str) -> _Member:
+    from ...hub import split_subject
+
+    member = _Member(split_subject(subject)[1])
+    member.subject = subject
+    return member
+
+
 def _integration_head(root, repo: str = "") -> str:
+    """The integration worktree's head, the member's at a hub. The refusal
+    of a member the configuration lost is reworded here (ORCH-851): the
+    sentence names the run's subject and the member and says what to do,
+    not ``--repo`` — an option this call never typed, the member having
+    come from the run's subject."""
     from .. import worktrees
     from ..gitrun import GitError
 
-    tree = worktrees.integration_path(root, repo)
+    try:
+        tree = worktrees.integration_path(root, repo)
+    except worktrees.WorktreeError as exc:
+        words = _lost_member_words(str(exc), repo,
+                                   str(getattr(repo, "subject", "") or ""))
+        if words is not None:
+            raise worktrees.WorktreeError("git", words) from exc
+        raise
     if not (tree / ".git").exists():
         return ""
     try:
         return worktrees.head(tree)
     except (worktrees.WorktreeError, GitError, OSError):
         return ""
+
+
+def _lost_member_words(words: str, repo: str, subject: str) -> str | None:
+    """ORCH-851's sentence where ``words`` is the library's refusal of a
+    member the configuration no longer holds; ``None`` leaves every other
+    refusal as it stood."""
+    if not repo or "is no [[repo]] entry" not in words:
+        return None
+    whose = f"of this run's subject {subject}" if subject else "of this run"
+    return (f"the member {repo} {whose} is no [[repo]] entry of the "
+            "hub's factory.toml: put its entry back, or end the run")
 
 
 def _preconditions(ctx) -> None:
