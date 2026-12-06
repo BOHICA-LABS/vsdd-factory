@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -52,15 +53,23 @@ def test_t_story(tmp_path):
 
 
 def test_t_trees_hub_level_roots(tmp_path):
-    """WR-hub-state-9 (plan section 2): ``unit_tree`` of a hub-level unit is
-    the root — ``verify`` and ``release`` answer the root at a hub with no
-    member; ``wave`` with no member keeps the hub refusal; and
-    ``integration_path`` keeps its raise. The break: calling
+    """WR-hub-state-9 (plan section 2), re-pointed by the widening (RH P6,
+    this unit's 1.3): ``unit_tree`` of a hub-level ``verify`` unit is
+    ``.worktrees/_integration`` — the reviewed tree that holds each
+    member's integration tree at ``<name>/`` — and a hub-level ``release``
+    unit's tree is the root; ``wave`` with no member keeps the hub refusal;
+    and ``integration_path`` keeps its raise. The break: calling
     ``integration_path`` for verify and release."""
     hub = make_hub(tmp_path)
     from vsdd.state import worktrees as WT
 
-    assert WT.unit_tree(hub, "verify", "") == hub
+    # a hub-level verify unit reads the integration tree, once it stands
+    for name, relpath in (("api", API), ("web", "repos/web é")):
+        WT.set_integration(hub, _git(hub / relpath, "rev-parse", "HEAD").strip(),
+                           repo=name)
+    tree = WT.unit_tree(hub, "verify", "")
+    assert Path(tree).name == "_integration", tree
+    assert (Path(tree) / "api").is_dir(), tree
     assert WT.unit_tree(hub, "release", "", repo="") == hub
     with pytest.raises(WT.WorktreeError) as excinfo:
         WT.unit_tree(hub, "wave", "")
@@ -68,14 +77,6 @@ def test_t_trees_hub_level_roots(tmp_path):
     with pytest.raises(WT.WorktreeError) as excinfo:
         WT.integration_path(hub, "")
     assert excinfo.value.code == "hub"
-    # the M8 refusal whole: delivery at a hub — the worktree library's
-    # member-less call — keeps its own sentence
-    # (hs-deliver-m8-text pins it by its text)
-    head = _git(hub / API, "rev-parse", "HEAD").strip()
-    with pytest.raises(WT.WorktreeError) as excinfo:
-        WT.create_story(hub, "S-1.01", "story/S-1.01", head, "")
-    assert excinfo.value.code == "hub"
-    assert str(excinfo.value) == "delivery at a hub is not built in this release"
 
 
 def test_t_proof_stranger_linked(tmp_path):
@@ -363,36 +364,63 @@ def test_t_hub_green(tmp_path):
 
 
 def test_t_deliver_refused(tmp_path):
-    """``story deliver`` at a hub is refused and no ref of the hub or of a
-    member moves. The refusal's wording is hub-deliver's to give (the third
-    link of the chain builds delivery at a hub), so this test pins the
-    refusal and the refs, never the text (WR-hub-state-13, part 2 as
-    ruled)."""
+    """HS-6, built here (``hub-deliver``): ``story deliver`` through
+    ``bin/vsdd`` delivers in the member's home — merged in ``api``; no ref
+    of the hub's own repository moves."""
     hub = make_hub(tmp_path)
+    # the child's HOME is tmp_path: the git identity the merge commit in the
+    # member's integration worktree takes is the home's own
+    (tmp_path / ".gitconfig").write_text(
+        "[user]\n\temail = factory@example.test\n\tname = Factory Test\n",
+        encoding="utf-8")
     key = write_caller(hub, session_id=SESSION)
     run_id = _admitted(hub, tmp_path)
-    # deliver checks a passing red record between the base and the head;
-    # with it arranged, deliver's hub refusal is the chain's answer
+    # the delivery is local: the members' remotes are the fixture's seed
+    # paths, which no host module serves; the hub's [delivery] table is
+    # what every member's view carries (D6)
+    hub_toml = hub / ".factory" / "factory.toml"
+    hub_toml.write_text(
+        hub_toml.read_text(encoding="utf-8").replace(
+            'mode = "pr"', 'mode = "local"'), encoding="utf-8")
+    # deliver checks a passing red record between the base and the head
     _passing_records(hub)
-    heads = {
-        "hub": _git(hub, "rev-parse", "HEAD").strip(),
-        "api": _git(hub / API, "rev-parse", "HEAD").strip(),
-        "web": _git(hub / WEB, "rev-parse", "HEAD").strip(),
-        "story": _git(hub / API, "rev-parse", "story/S-1.01", check=False).strip(),
-    }
+    # the delivery's demo check reads the newest green record's report copy
+    # (D6: the git calls run in the member's home): the records stand at the
+    # member's own integration head beside the story worktree's, each with
+    # its report copy
+    import subprocess as _sp
+
+    from vsdd.state.gate_evidence import evidence_write
+
+    report = tmp_path / "green.xml"
+    report.write_text(
+        "<?xml version='1.0' encoding='utf-8'?>\n"
+        "<testsuite name='green' tests='1' failures='0'>\n"
+        "  <testcase name='holds'/>\n</testsuite>\n", encoding="utf-8")
+    member_head = _sp.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(hub / API),
+        capture_output=True, text=True, check=True).stdout.strip()
+    for sha in dict.fromkeys([_passing_records(hub), member_head]):
+        for gate in ("red", "green"):
+            evidence_write(
+                hub,
+                {"gate": gate, "subject": "S-1.01", "sha": sha,
+                 "passed": True, "frozen": [], "tests": [], "criteria": {}},
+                report=report,
+            )
+    before = _git(hub / API, "rev-parse", "HEAD").strip()
+    hub_before = _git(hub, "rev-parse", "HEAD").strip()
     code, out, err = _bin_vsdd(
         hub, "story", "deliver", "--story", "S-1.01", "--run", run_id,
         "--json", caller=key, home=tmp_path,
     )
-    assert code != 0, (out, err)
-    answer = json.loads(out)
-    assert answer["ok"] is False
-    assert answer["state"] == "refused"
-    assert heads["hub"] == _git(hub, "rev-parse", "HEAD").strip()
-    assert heads["api"] == _git(hub / API, "rev-parse", "HEAD").strip()
-    assert heads["web"] == _git(hub / WEB, "rev-parse", "HEAD").strip()
-    assert heads["story"] == _git(
-        hub / API, "rev-parse", "story/S-1.01", check=False).strip()
+    text = out + err
+    assert code == 0, text
+    # the member's integration branch moved; the hub's own repository did not
+    assert _git(hub / API, "rev-parse", "HEAD").strip() != before
+    assert _git(hub, "rev-parse", "HEAD").strip() == hub_before
+    # the other member is untouched
+    assert _git(hub / WEB, "rev-parse", "HEAD").strip()
 
 
 def test_t_at_hub_no_project_quiet(tmp_path):

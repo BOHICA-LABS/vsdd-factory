@@ -1,0 +1,63 @@
+[
+  {
+    "id": "WB-hub-deliver-1",
+    "origin": "widening hub-deliver, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md (HR-1)",
+    "problem": "HR-1 (W7): the sentence of workflows/verify.md on M11 at a hub meets no gate answer once RESOLUTIONS-hub.md P5 is built — the joined release answer of GH.joined_release carries WV-7's keys and no metrics.repos, and the M11 sentence as the page words it describes a per-repo key the answer no longer holds.",
+    "proposed_resolution": "Reword the one M11 sentence of rewrite/spec/workflows/verify.md (the paragraph 'At a hub', after the finding list) to name WV-7's joined answer: the member's line stands in `failures` as '<name>: <its line>', `metrics.repos` is absent, and the reviewed tree is .worktrees/_integration. Tested by tests/cross/test_wf_verify__hub_deliver.py::test_verify_reviews_the_joined_release_answer, which first runs when wf-verify lands.",
+    "packages": [
+      "W7"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hub-deliver-2",
+    "origin": "widening hub-deliver, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md, rewrite/spec/commands/story-new-fix.md (HR-4)",
+    "problem": "HR-4 (G4a, G4b): commands/story-{deliver,new-fix}.md say nothing of delivery at a hub — the member's home (D6), the story's repo resolving it, and new-fix's _repo_of (the run's repository, else the finding path's first segment; M11) are built but the two command pages have no At a hub passage.",
+    "proposed_resolution": "Add one 'At a hub' passage to rewrite/spec/commands/story-deliver.md and one to rewrite/spec/commands/story-new-fix.md: the story's repo frontmatter resolves the site (deliver.home_of), every git call runs at repos/<name>, the state stays at the hub; for new-fix, newfix._repo_of (the run's repository, else the finding path's first segment) and the M11 line 'finding <key>: names no member repository: a person decides'. Tested by tests/unit/test_hub_deliver_story.py::test_local_delivery_takes_the_member_site and ::test_newfix_repo_of_names_the_member.",
+    "packages": [
+      "G4a",
+      "G4b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hub-deliver-3",
+    "origin": "widening hub-deliver, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md, rewrite/spec/commands/checkpoint.md (HR-5)",
+    "problem": "HR-5 (S3): commands/{survey,checkpoint}.md carry no sentence for RESOLUTIONS-hub.md P2's staleness of a release decision at a hub (measured by the one hub head) nor P7's close of the multi frame; the behaviour is built here and in hub-run, but the two pages still word the single project's rule alone.",
+    "proposed_resolution": "One sentence each: rewrite/spec/commands/survey.md's release precondition names the hub head (`SH.head_of(SH.hub_heads(...))`) as `release@<c>`'s digest at a hub, and rewrite/spec/commands/checkpoint.md names the close of the multi frame beside the release frame's. Behaviour tested by tests/unit/test_hub_deliver_release.py::test_the_approval_holds_p2_3s_cases and the decay of decisions._stale at a hub.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hub-deliver-4",
+    "origin": "widening hub-deliver, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/worktrees.md (HR-7)",
+    "problem": "HR-7 (S1): topics/worktrees.md carries no sentence for RESOLUTIONS-hub.md P6 — the hub-level verify unit's reviewed tree is .worktrees/_integration, which holds each member's integration tree at <name>/, so a finding grounds under the member's prefix.",
+    "proposed_resolution": "Add P6's sentence to rewrite/spec/topics/worktrees.md beside hub-state's worktree facts: the hub-level verify unit's reviewed tree is .worktrees/_integration, which holds each member's integration tree at <name>/, so a finding grounds under the member's prefix. Tested by tests/unit/test_hub_deliver_flags.py::test_grounded_and_integration_first and tests/cross/test_wf_verify__hub_deliver.py::test_the_reviewed_tree_is_the_integration_directory.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hub-deliver-5",
+    "origin": "widening hub-deliver, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py, rewrite/spec/commands/release.md (HR-8)",
+    "problem": "HR-8 (S3): the hotfix cycle at a hub is refused when release runs, but the opening (the base's M5 answered and the request queued, so no hotfix cycle is built that vsdd release then refuses) is not built — a hotfix cycle can still be opened at a hub and will only meet the refusal at release.",
+    "proposed_resolution": "The hotfix opening at a hub answers the base's M5 and queues the request: a named hunk of the route's hotfix branch (state/route.py, the hotfix branch's hub refusal), with the refusal tests tests/unit/test_hub_deliver_release.py::test_a_hotfix_cycle_at_a_hub_is_refused and tests/unit/test_release_cmd.py::test_refusals already pinning the release-side line. Recorded as the plan's 1.3 limit in commands/release.md until that hunk lands.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": true
+  }
+]

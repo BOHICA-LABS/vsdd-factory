@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-hub-deliver-r1-C1-1",
+    "origin": "widen-hub-deliver-r1, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_site, _land_pr)",
+    "problem": "Caused by this round's one-home-form change (WR-hub-deliver-8). _land_pr sets root = rel.git (the member's directory) and passes home=_site(rel, root). _site then calls SH.site(<member directory>, rel.repo), which reads <member>/.factory/factory.toml as if the member were the hub. A member has no such file: ConfigError (HubError 'not_hub' when it has one). The trial's settlement passed home=rel.git and did not crash. Measured on a scratch hub: release_hub, each member's origin a bare repository, an origin at the hub root, delivery mode pr, ci none. vsdd release --run R answers exit 1 'api: part target crashed: ConfigError(\"cannot read .../hub/repos/api/.factory/factory.toml: [Errno 2] No such file or directory ...\")', state merge_back. Directly, release_land._site(rel, rel.git) raises the same ConfigError. Every pr-mode release at a hub that reaches the landing crashes there: plan 1.4 row 2, pr.",
+    "proposed_resolution": "In _land_pr build the site from the hub root: home=_site(rel, rel.root), or call SH.site(rel.root, rel.repo) inside _site. Test: a pr-mode release at a hub with bare remotes for the members and a host stand-in that reaches _land_pr. It asserts no 'crashed' in the error and the remote name read in the member. Break: _site(rel, rel.git) put back.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-hub-deliver-r1-C1-2",
+    "origin": "widen-hub-deliver-r1, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (next_step, the HR-8 block)",
+    "problem": "Caused by the fix of WB-hub-deliver-5. The walk's hub refusal matches a cycle whose kind is hotfix OR whose route is hotfix. The release command refuses at a hub only for kind hotfix (gates/release.py, the hub work: `kind == \"hotfix\"`). vsdd feature route gives a feature cycle route 'hotfix' for a critical bug fix with no contract change (gates/feature_route.py ROUTE_ROWS). Measured on a scratch hub (release_hub, cycle c-1 kind product, its route set to 'hotfix'): vsdd status --json answers next {kind: human, reason: 'a hotfix cycle at a hub is not built in this release'}, while vsdd release --run R for the same cycle answers exit 0, published, 'api-0.0.1 web-0.0.1'. With route 'bugfix' the walk answers the release workflow. So a fast-routed critical fix at a hub is wedged at the walk, though the release would release it, and every other cycle of the hub is held behind it.",
+    "proposed_resolution": "The walk refuses on the release command's predicate alone: kind == 'hotfix' (drop the `or route == \"hotfix\"` clause). Test: a hub cycle of kind product with route hotfix: vsdd status's next is not the refusal. Break: the route clause put back.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-hub-deliver-r1-C1-3",
+    "origin": "widen-hub-deliver-r1, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/release_breaks.json",
+    "problem": "Caused by this round and not in its account or its outcome file. release's table of breaks has no line of the unit in wave-5/paths.txt. It was rewritten whole: re-indented from one space to two, 806 changed lines against 3bde1727 where `git diff --ignore-all-space` shows 26. Five rows' old texts were brought level (begun-reads-the-computed-status, move-rb-on-older-line, skip-a-part-by-stored-flag, top-level-version-not-the-last-parts, changelog-symlink-check-dropped), and their 'why' texts were replaced, which drops the rule citations (plan D2, D6, D1, 3.4/5.2, WR-release-18). The table holds 40 of 40 on the tree. The whole-file re-indent makes a region beside any other unit's hunk of the file.",
+    "proposed_resolution": "Write the file back in its one-space indentation (json.dump indent=1), so the diff against c1476a51 is the five rows' old texts alone. Keep each row's original 'why', with a 'Leveled: ...' clause added. Name the five rows in the return. Add a hunk line for the unit in paths.txt (the orchestrating session's) or hand the rows to release's sync.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-deliver-r1-C1-4",
+    "origin": "widen-hub-deliver-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py; next/tests/cross/test_flags_jobs__hub_gates.py",
+    "problem": "Caused by this round. (1) In wf-release's landed test, `assert dumped[\"result\"][\"status\"] == \"blocked\"` was weakened to `!= \"done\"`. Measured, the script answers 'partial' there, with summary 'web: publish command 1 failed (exit 1): ...; then run /vsdd-factory:release again'. The notes allow no weakened assertion. (2) In test_flags_jobs__hub_gates.py the comment above the real gates still says 'each fails \"cannot measure: in a hub\"' while the three re-pointed assertions now say `not in`. The comment above the hub-level leg reads 'the root s own configuration' (an apostrophe lost).",
+    "proposed_resolution": "(1) assert dumped['result']['status'] == 'partial'. (2) Reword the comment to FJ-7 (with repo= the member is measured), and restore \"root's\".",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

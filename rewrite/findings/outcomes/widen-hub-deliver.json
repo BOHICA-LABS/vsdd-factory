@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P3REQ-05",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: WV-7's keys (hub-state holds the finding). E4's part 9 remains: the release perimeter's reviews inside multi are verify.js's to review and are owed by wf-verify at its landing; left-for-builder until then.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::joined_release; tests/unit/test_hub_deliver_flags.py::test_the_joined_release_answer; tests/unit/test_hub_gates.py::test_joined_release"
+  },
+  {
+    "id": "FJ-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "left-for-builder: the flag rows' member routing stands in the code, but the confirming tests were open at the confirm of the first fix round (WR-hub-deliver-6, -12, -17). The fix round widen-hub-deliver-fix-2 claims the repairs: the real-checkpoint test of the rows' run-record fallback, the F-USED and F-REMOVE member-filter tests and the narrowed guard of _hub_requires_repo stand in its tree; the claim awaits the confirmer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (measure, last, removal, on); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_members, items, due, open_removals, packet_release, pull_sections, cleanup); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py; tests/unit/test_hub_deliver_flags.py"
+  },
+  {
+    "id": "WV-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "left-for-builder: the joined release answer stands, but its 'verify.js reviews it unedited' rested on a cross test that could not run (WR-hub-deliver-13), and the answer's tests were open (WR-hub-deliver-12, -15). The fix round widen-hub-deliver-fix-2 claims the repairs: tests/cross/test_wf_verify__hub_deliver.py reaches tests/workflows/verify_scenario.mjs by node and skips only while that file is absent, naming wf-verify and WV-7, and the reviewed-tree leg sets each member's integration tree; the claim awaits the confirmer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::joined_release; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::unit_tree; tests/unit/test_hub_deliver_flags.py::test_grounded_and_integration_first; tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "HS-6",
+    "outcome": "left-for-builder",
+    "what_was_done": "left-for-builder: the pr delivery of a member's story raised TypeError at the hub (WR-hub-deliver-C1-1) and the tests of the hub's own rows were open (WR-hub-deliver-5, -7, -8, -12). The fix round widen-hub-deliver-fix-2 claims the repairs: the member keyword corrected, deliver.work run at a hub in local and pr mode on the host double, the approval's carried case, the hub kill and the member-without-delivered-story tests stand in its tree; the claim awaits the confirmer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/{deliver,local,pr,remote,governed,checks,newfix}.py; next/plugins/vsdd-factory/py/vsdd/gates/{release,release_land,cmd_release,release_files}.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_stale; tests/unit/test_hub_deliver_story.py; tests/unit/test_hub_deliver_release.py; tests/unit/test_release_cmd.py::test_refusals"
+  }
+]

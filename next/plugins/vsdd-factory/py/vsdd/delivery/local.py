@@ -344,7 +344,7 @@ NO_CHANGES_MARKS = ("nothing to commit", "no changes added")
 # --------------------------------------------------------- the branch move ---
 
 
-def move_branch(ctx, branch: str, old: str, new: str) -> tuple[str, str]:
+def move_branch(ctx, branch: str, old: str, new: str, *, home=None) -> tuple[str, str]:
     """Steps 2 to 4 of the local mode (commands/story-deliver.md; D6, VSA-10).
 
     The target branch moves from the head that was read and from no other.
@@ -352,13 +352,14 @@ def move_branch(ctx, branch: str, old: str, new: str) -> tuple[str, str]:
     --ff-only <new>`` there through the hooks' path; otherwise it is the one
     ``git update-ref refs/heads/<branch> <new> <old>``, whose ``<old>``
     argument is the only guard — it moves nothing but a branch sitting at
-    ``old`` (S4R-delivery-9). Returns ``("moved", "")``;
+    ``old`` (S4R-delivery-9). ``home`` is the directory the git calls run at
+    (D6: ``None`` is the project root, as today). Returns ``("moved", "")``;
     ``("stale", <head now>)`` when the branch is not at ``old``, nothing
     changed; or ``("dirty", <the checkout_dirty error>)`` when git refused
     the fast-forward and the branch still sits at ``old``. G6 calls it.
     """
-    root = Path(ctx.root)
-    holder = _worktree_holding(root, branch)
+    root = Path(home) if home is not None else Path(ctx.root)
+    holder = _worktree_holding(root, branch, home=root)
     if holder is None:
         # S4R-delivery-9: the update-ref's last argument is the guard itself
         # — it moves nothing but a branch sitting at ``old``. There is no
@@ -390,10 +391,12 @@ def _branch_head(root, branch: str) -> str:
         return ""
 
 
-def _worktree_holding(root: Path, branch: str) -> Path | None:
-    """The worktree that has ``branch`` checked out, or ``None``."""
+def _worktree_holding(root: Path, branch: str, *, home=None) -> Path | None:
+    """The worktree that has ``branch`` checked out, or ``None``. ``home``
+    is the directory the git call runs at (D6: ``None`` is ``root``)."""
     try:
-        raw = gitrun.git(root, "worktree", "list", "--porcelain")
+        raw = gitrun.git(home if home is not None else root,
+                         "worktree", "list", "--porcelain")
     except gitrun.GitError:
         return None
     path: Path | None = None
@@ -433,21 +436,26 @@ def drop_intent(root, story: str) -> None:
         pass
 
 
-def carries_trailer(root, commit: str, story: str) -> bool:
-    """Whether ``commit``'s message carries the story's trailer line."""
+def carries_trailer(root, commit: str, story: str, *, home=None) -> bool:
+    """Whether ``commit``'s message carries the story's trailer line.
+    ``home`` is the directory the git call runs at (D6: ``None`` is the
+    project root, as today)."""
     try:
-        body = gitrun.git(root, "show", "-s", "--format=%B", commit)
+        body = gitrun.git(home if home is not None else root,
+                          "show", "-s", "--format=%B", commit)
     except gitrun.GitError:
         return False
     return f"{TRAILER}: {story}" in body.splitlines()
 
 
-def trailer_commit(root, base: str, branch: str, story: str) -> str:
+def trailer_commit(root, base: str, branch: str, story: str, *, home=None) -> str:
     """D5's second route: the newest commit of ``<base>..<branch>`` whose
-    trailer names ``story``; empty when there is none."""
+    trailer names ``story``; empty when there is none. ``home`` is the
+    directory the git call runs at (D6: ``None`` is the project root)."""
     span = f"{base}..{branch}" if base else branch
     try:
-        commits = gitrun.git(root, "rev-list", span).splitlines()
+        commits = gitrun.git(home if home is not None else root,
+                             "rev-list", span).splitlines()
     except gitrun.GitError:
         return ""
     for commit in commits:

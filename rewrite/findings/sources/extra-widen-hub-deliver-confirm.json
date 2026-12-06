@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-hub-deliver-C1-1",
+    "origin": "widening hub-deliver, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run (lines 208-210); next/plugins/vsdd-factory/py/vsdd/delivery/pr.py::deliver (lines 47-48)",
+    "problem": "Caused by the fix round. deliver._after_run passes `**{\"home\": home.git, \"repo\": home.name}` to pr.deliver, but pr.deliver's new parameter is `member`, not `repo`. Every pr-mode delivery of a member's story at a hub raises `TypeError: deliver() got an unexpected keyword argument 'repo'`, and nothing catches it in _deliver or _guarded. pr is the members' delivery mode in hub_run_project.make. Measured on a clone of the mark: a story of api with api's view `delivery = { mode = \"pr\" }`, rows 1 to 3 stood in, deliver.work raised the TypeError (pr.deliver keywords: home, repo, retrying); the same happened on make's default configuration. No test reaches the call: with the keyword corrected to `member`, test_hub_deliver_story.py still passes, 11 passed.",
+    "proposed_resolution": "In deliver._after_run, pass `member=home.name`, or rename pr.deliver's parameter to `repo` throughout the pr chain. Add a test that runs a pr-mode delivery of a story of api at a hub through deliver.work, on the host double, and asserts no TypeError and that the pr rows read api's home (remote, fetch, push at repos/api). Add the break `member=` back to `repo=` to hub_deliver_breaks.json.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  }
+]

@@ -77,6 +77,18 @@ def next_step(root, _hub: bool = True) -> dict:
         return SH.route(root, config, lambda: next_step(root, _hub=False))
     from .surveys.routes import before_rows
 
+    # HR-8 (RESOLUTIONS-hub.md 4.6, the plan's 1.3): the hotfix branch's hub
+    # refusal. A hotfix cycle at a hub is not built in this release: the walk
+    # answers the refusal line the release command spells, the request that
+    # would open one stays queued (the base's M5 answered), and no wave,
+    # verify or release run is served for the cycle at the hub. The kind
+    # alone refuses (widen-hub-deliver-r1-C1-2): a feature cycle whose route
+    # is hotfix — the critical-bug-fix fast route — walks, as the release
+    # command releases it.
+    if layout == "hub":
+        for one in _cycles(root):
+            if str(one.get("kind", "") or "") == "hotfix":
+                return _human("a hotfix cycle at a hub is not built in this release")
     answer = before_rows(root, config)
     if answer is not None:
         return answer

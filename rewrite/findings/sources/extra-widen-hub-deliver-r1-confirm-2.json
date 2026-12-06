@@ -1,0 +1,92 @@
+[
+ {
+  "id": "widen-hub-deliver-r1-C2-1",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_merge_into)",
+  "problem": "Class not closed: rule (b) of the join, 'every git call of a release reads rel.git', is broken a third time on the same mechanism (seam (4) of the notes, then ORCH-505, now this). The merge form of the local landing, `_merge_into`, makes the merge commit in the member's integration tree and then calls `local.move_branch(rel.ctx, branch, head, merged)` with no home, so the move runs at ctx.root, the hub's own repository. There the update-ref fails, the move answers stale, `_BranchMoved` is raised and the loop of MOVE_ATTEMPTS ends with 'keeps moving'. Measured in a scratch clone of refs/widen/hub-deliver/last (release_hub; a Rel of member api; the work branch release-0.1.0 at R, a child of api's main; one diverging commit on api's main): `release_land.land(rel, 'main', title='t')` answers Landing(state='refused', error='main keeps moving; then run /vsdd-factory:release again'). With the home on that call, the same probe answers landed, and api's main gets 'Merge release 0.1.0 into main'. The merge form is reached by merge_back when the member's integration branch moved during the release, and by the landing when a member's target moved between a failed call and the next one (plan 1.4 row 2, 'again after a member failed'). No test of the unit reaches the merge form at a member. The fast-forward move at line 109 and the pr leg already pass the home.",
+  "proposed_resolution": "release_land._merge_into: `local.move_branch(rel.ctx, branch, head, merged, **({\"home\": rel.git} if rel.repo else {}))`. The keyword rides only with a member, ORCH-443's rule, so the landed stand-ins of test_release_land.py keep their shape. Change of approach for the class: one property on Rel (for example `rel.home_kw`, answering {'home': rel.git} with a member and {} without) used by every delivery-helper call in gates/release*.py (local.move_branch, remote.fetch, remote.push, remote.address). Add a test that lands at a member in each form (create, fast-forward, merge, pr) where the hub root holds no branch of the target's name: tests/unit/test_hub_deliver_release.py, a release whose member's integration branch moved after the release commit, so that merge_back merges; assert published and the merge commit in the member. Break row: the call without the home.",
+  "packages": ["G7"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-2",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_hub_deliver_release.py (test_a_pr_hub_release_lands_through_the_members_remote)",
+  "problem": "The new pr-mode hub test seeds the gh double with api's bare repository alone (`control.seed(state_dir, bares['api'])`), and the double ignores the repository it is asked about. So web's landing reads api's merged pull request. Measured with the test's own setup plus printouts: the double holds one pull, #1 (release-0.1.0 into main, merged ad47a83, a commit of api's repository). web's closure records landed [{'branch': 'main', 'commit': 'ad47a830...', 'pr': '.../pull/1'}], a commit that web's repository does not hold. web's remote main stays at 2841d60 ('S-2.01: the delivered work'), and its release commit 420941d never reaches it. The test asserts state published for both members and measures api's main alone, so for web it passes on a false landing. With a real host the product is right, because host.find asks per repository.",
+  "proposed_resolution": "In the test, deliver by pr at api alone: set api's [[repo]] entry to mode pr and leave web's local, or seed a double per member if the double learns to key pulls by --repo. Then assert, for each member, that its closure's landed commit resolves in that member's repository and that its release commit is an ancestor of the member's remote main (`git merge-base --is-ancestor`).",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-3",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_deliver_rows, _sequence, _updated)",
+  "problem": "WR-hub-deliver-8's class is still open one link up. The member reaches the kept rebase as a second keyword, `member`, carried beside the site `home` through pr.deliver -> _deliver_rows -> _sequence -> _updated -> _rebase_kept(repo=member). The new test calls `_updated` directly, so only the last link is guarded. Measured in a scratch clone: with `member=member` dropped at `_sequence`'s call of `_updated` (`home=home, member=member)` -> `home=home)`), tests/unit/test_hub_deliver_story.py, test_delivery_pr_update.py and test_delivery_pr_flow.py read 66 passed. Without the member, the kept rebase at a hub opens its detached worktree with repo='' (WorktreeError 'delivery at a hub is not built in this release').",
+  "proposed_resolution": "One home form: read the member from the site where it is used (`repo=home.name if home is not None else ''` at `_rebase_kept`'s call) and drop the `member` keyword from pr.deliver, _deliver_rows, _sequence and _updated, so there is no second form to drop. Otherwise add a test through pr.deliver's update row at a member (the double's mergeable pinned 'conflicting', control.pin_next), spying worktrees.detached for repo='api', with a break row on `_sequence`'s call line.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-4",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_hub_layout)",
+  "problem": "The WB-hub-deliver-5 fix adds `_hub_layout(root)`, a second definition of the layout predicate. It loads .factory/factory.toml and compares config.data['project']['layout'] with 'hub', while `vsdd.hub.is_hub(config)` is the predicate's home (state/hub.py and gates/env.py import it). It agrees today.",
+  "proposed_resolution": "In survey_request, test `is_hub(shared.config_of(ctx.root))` (from ...hub import is_hub), keeping None or a load fault as not a hub, and remove `_hub_layout`. Keep the break row hd-hotfix-opening-built-at-a-hub on the new line.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-5",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/survey.md (D6); rewrite/spec/topics/survey-at-a-hub.md",
+  "problem": "The pages that own the hotfix opening still state it without exception. survey.md D6 says 'Beside an open cycle of another kind, `--severity critical` opens the hotfix cycle', and topics/cycles.md lines 40-41 say the same. Neither survey-at-a-hub.md nor hotfix-cycle.md names the hub limit. Since WB-hub-deliver-5, at a hub the request stays queued and the survey stops with 'a hotfix cycle at a hub is not built in this release: <CR> is queued: /vsdd-factory:feature <CR>'. Only commands/release.md says so.",
+  "proposed_resolution": "Add one sentence to topics/survey-at-a-hub.md, the survey's hub page: at a hub a `--severity critical` request beside an open cycle stays queued and the survey stops with that line (HR-8, [[command:release]]). Add a pointer clause after D6's opening sentence in commands/survey.md. Measure both pages with wc -c (16,384 bytes at most) and run spec_lint.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-6",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-5/paths.txt (main checkout): next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py, next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py, next/tests/unit/release_breaks.json",
+  "problem": "Three files the unit changes have no hub-deliver line in wave-5/paths.txt: state/surveys/feature.py (this round, WB-hub-deliver-5, whose proposed fix said it needs a paths line; the account does not report that it is missing), gates/gate_ingest.py (ORCH-606's handler, an earlier round) and tests/unit/release_breaks.json (widen-hub-deliver-r1-C1-3, five leveled rows). Each change is the fix its finding asked for.",
+  "proposed_resolution": "No change by a fixer. The orchestrating session adds `hub-deliver  hunk` lines for the three files, or hands the release_breaks.json rows to release's sync, before the landing.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-7",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/release_breaks.json (row skip-a-part-by-stored-flag)",
+  "problem": "The row's added 'Leveled' clause says 'the detached publish worktree takes rel_R(rel) and the run's key on this tree'. The row actually anchors part_tag, whose text changed from `root = rel.root` to `root = rel.git`, and the anchor now takes the def line and the docstring. The clause describes another part.",
+  "proposed_resolution": "Replace the clause with: 'Leveled: part_tag's git calls read rel.git on this tree (the member's home), and the anchor takes the def line so that it stands once.' Keep the original why and the one-space indentation.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-8",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/flags_lifecycle_breaks.json (row wl-rm-drop-flush-lock); next/tests/unit/test_flags_lifecycle_rm.py::test_busy",
+  "problem": "Not this unit's. The row is not held on the stack's top itself. Measured in a scratch clone at c1476a51 with the row's own text applied (flush.lock dropped around the due loop of _open_removals): tests/unit/test_flags_lifecycle_rm.py::test_busy reads 1 passed. On the joined tree the leveled row is not held either (run_breaks: 63 breaks, 62 held, 1 not held). open_unit_decision's own flush refuses while flush.lock is held, and the same busy line reaches ctx.errors, so the outer lock's remaining duty (5.3's read under the lock) has no single-threaded observable in that test.",
+  "proposed_resolution": "flags-lifecycle's owner: give test_busy an observable of the outer lock (for example a stand-in open_unit_decision that does not flush, or two processes where one holds flush.lock across the read and the write), or re-point the row at a line that test_busy does guard.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-deliver-r1-C2-9",
+  "origin": "widen-hub-deliver-r1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_story_unit.py:337",
+  "problem": "Not this unit's. `ruff check --select E9,F821,F811,F823 plugins tests` (the seams' select of the notes) reports one error on the joined tree and the same one at c1476a51: F811, a redefinition of the unused `pytest` from line 6 at tests/unit/test_story_unit.py:337 (an `import pytest` inside the test).",
+  "proposed_resolution": "Drop the inner `import pytest` at line 337, since the module imports it at line 6.",
+  "packages": ["B6"],
+  "on_slice_path": false
+ }
+]

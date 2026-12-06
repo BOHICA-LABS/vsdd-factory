@@ -13,7 +13,7 @@
  {
   "id": "wl-h3-branch-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
-  "old": "            other = _other_writer(root, cycle, run_id, finding)  # H3 (D7)\n            if other is not None:\n                served_keys.add(key)\n                units.extend(other[0])\n                lines.extend(other[1])\n                continue\n",
+  "old": "            other = _other_writer(root, cycle, run_id, finding, repo=member)  # H3 (D7)\n            if other is not None:\n                served_keys.add(key)\n                units.extend(other[0])\n                lines.extend(other[1])\n                continue\n",
   "new": "",
   "tests": [
    "tests/unit/test_flags_lifecycle_rm.py::test_story_and_tie",
@@ -186,7 +186,7 @@
  {
   "id": "wl-rm-open-while-one-open",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "            record = decision_of(root, key)\n            if record is not None and _still_waiting(record, today):\n                continue",
+  "old": "        record = decision_of(root, key)\n        if record is not None and _still_waiting(record, today):\n            continue",
   "new": "",
   "tests": [
    "tests/unit/test_flags_lifecycle_rm.py::test_human"
@@ -226,8 +226,8 @@
  {
   "id": "wl-rm-skip-due",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "    due_keys = {row[\"key\"] for row in due(root, run)}\n    if key not in due_keys:",
-  "new": "    due_keys = {row[\"key\"] for row in due(root, run)}\n    if key not in due_keys and False:",
+  "old": "    due_keys = {row[\"key\"] for row in due(root, run, repo=repo)}\n    if key not in due_keys:",
+  "new": "    due_keys = {row[\"key\"] for row in due(root, run, repo=repo)}\n    if key not in due_keys and False:",
   "tests": [
    "tests/unit/test_flags_lifecycle_rm.py::test_unmeasured_due"
   ],
@@ -266,8 +266,8 @@
  {
   "id": "wl-pr-flag-step-for-a-removal",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "    elif record is not None and not removes:\n        runbook = str(ST.value(data, \"runbook\") or \"the runbook\")",
-  "new": "    elif record is not None:\n        runbook = str(ST.value(data, \"runbook\") or \"the runbook\")",
+  "old": "    elif record is not None and not removes:",
+  "new": "    elif record is not None:",
   "tests": [
    "tests/unit/test_flags_lifecycle_pr.py::test_forms"
   ],
@@ -467,8 +467,8 @@
  {
   "id": "wl-rm-drop-flush-lock",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "    with locked(root, \"flush.lock\", 3):\n        for row in due(root, getattr(ctx, \"run_id\", \"\")):",
-  "new": "    if True:\n        for row in due(root, getattr(ctx, \"run_id\", \"\")):",
+  "old": "    with locked(root, \"flush.lock\", 3):\n        for repo in _members(root, config, site):\n            opened.extend(_open_removals_member(root, ctx, config, today, repo))",
+  "new": "    if True:\n        for repo in _members(root, config, site):\n            opened.extend(_open_removals_member(root, ctx, config, today, repo))",
   "tests": [
    "tests/unit/test_flags_lifecycle_rm.py::test_busy"
   ],
@@ -477,8 +477,8 @@
  {
   "id": "wl-cycle-replaceable-if-false",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "            if not _cycle_replaceable(root, ctx.cycle, f\"merge.{unit}\", today):\n                continue  # 5.3: the cycle's own record is not a passed one",
-  "new": "            if False:\n                continue  # 5.3: the cycle's own record is not a passed one",
+  "old": "        if not _cycle_replaceable(root, ctx.cycle, f\"merge.{unit}\", today):\n            continue  # 5.3: the cycle's own record is not a passed one",
+  "new": "        if False:\n            continue  # 5.3: the cycle's own record is not a passed one",
   "tests": [
    "tests/unit/test_flags_lifecycle_rm.py::test_cycle_own_empty_until"
   ],

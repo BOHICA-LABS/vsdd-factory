@@ -1,0 +1,232 @@
+[
+  {
+    "id": "WR-hub-deliver-1",
+    "origin": "widening hub-deliver, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files), next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_built_rows, _conflict_state)",
+    "problem": "Story delivery in pr mode crashes when a merge is in progress, in a single project as well as at a hub. Two conventions for home are mixed. deliver.py passes pr.deliver home=home.git, a Path. pr.py passes that Path on to deliver_mod.conflict_files(..., home=home). deliver._conflict_files then evaluates home.git (line 640), and a Path has no .git. This also happens in a single project, because deliver.home_of answers a Site there, never None (see WR-hub-deliver-2). Measured: tests/unit/test_delivery_pr_update.py::test_conflict is green at a570a42a and red at 9a7d25ee with \"AttributeError: 'PosixPath' object has no attribute 'git'\" (deliver.py:640). A direct probe, deliver.conflict_files(hub, spec, reviewed, head, merge_base=reviewed, home=Path(member.git)), raises the same error. The builder repaired the same mix in _stale_output and not here.",
+    "proposed_resolution": "Give home one form across the delivery package (D/): either the Site everywhere, or the git directory everywhere. deliver._conflict_files and deliver.conflict_files then take what pr.py passes. The simplest fix: _conflict_files reads git_at = getattr(home, 'git', home) if home is not None else root, and the pr callers keep passing the Path. Test: test_delivery_pr_update.py::test_conflict green again, unchanged. Add a hub case to tests/unit/test_hub_deliver_story.py: deliver.conflict_files with a member Path lists the member's files. Break: home.git restored makes the hub case fail.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-2",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (work, home_of, _after_run, _under_lock), local.py, pr.py, remote.py, governed.py, checks.py; next/tests/unit/test_delivery_cmd.py",
+    "problem": "Plan section 2 (D6) gives each git-running function of the delivery package a home=None parameter, None meaning the root as today. It also says the landed tests of the delivery package, unchanged, keep every single-project row of the base standing. The build breaks both. deliver.home_of answers site(root, '') in a single project, so home is never None. Every call therefore passes new keywords to functions that landed tests replace with stand-ins: home= to remote.push, remote.fetch, local.move_branch and _cleanup, and repo= to worktrees.set_integration. It also reads home.config in place of the call's ctx.config. Measured: 11 landed tests are green at a570a42a and red at 9a7d25ee, each run again alone in a scratch clone of the mark:\n(1) test_delivery_local.py::test_branch_moved_between_read_and_move_merges_again (TypeError: person_commits() got an unexpected keyword argument 'home');\n(2) test_delivery_local.py::test_target_moved_while_checked_out_nowhere_merges_again;\n(3) test_delivery_local.py::test_branch_that_keeps_moving_refuses;\n(4) test_delivery_local.py::test_set_integration_not_permitted_is_recorded (an unexpected keyword 'repo');\n(5) test_delivery_local.py::test_two_kills_still_emit_the_branch;\n(6) test_delivery_pr_update.py::test_repair_descendant_after_failed_rebase_build;\n(7) test_delivery_pr_update.py::test_update_push_states;\n(8) test_delivery_pr_update.py::test_arrived_push_state_answers_p13b;\n(9) to (11) test_delivery_governed_pr.py::test_hotfix_push_creates_the_branch_once, ::test_hotfix_left_alone_when_present and ::test_hotfix_refused_then_person_pushes.\nThe builder's test set held none of these files. Its one outside-paths hunk, adding home=None to the off_schema stand-in in tests/unit/test_delivery_cmd.py, is the same symptom. That file is outside the unit's lines in paths.txt.",
+    "proposed_resolution": "Keep the single project's calls as they were at the base. In deliver.work, set home to None when home_of answers a site with an empty name, so the single project and the hub level are unchanged. At each changed call site, pass the new keyword only for a member, for example kw = {'home': git_at} if home is not None else {}; the same goes for repo= to worktrees. The function signatures keep their keyword defaults. Then revert the test_delivery_cmd.py hunk. Tests: the 11 listed tests green, unedited. Run tests/unit/test_delivery_*.py whole in the fixer's line. Break: passing home= unconditionally at move_branch's call makes test_delivery_local.py::test_branch_that_keeps_moving_refuses fail.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-3",
+    "origin": "widening hub-deliver, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (part_commit)",
+    "problem": "part_commit's published guard changed from closure = rel.closure to closure = rel.release. The closure is the top level, which only part_published writes. rel.release is the release object, or release.repos.<name>, which part_commit itself fills first with _release_fields(approved, version, tag, ...). After that first write, every later call returns Step.ok() without making the commit. part_release_branch then answers 'the release commit is not known; run the release again', and every repeat answers the same: a dead end. This holds in a single project and at a hub. Measured: tests/unit/test_release_work.py::test_kill_points (at the gap 'approved'), ::test_branch_proofs and tests/unit/test_release_land.py::test_local_absent_and_ancestor are green at a570a42a and red at 9a7d25ee. Hub probe: with release.repos.api holding part_commit's first write, `vsdd release --run R --wait 120 --json` answers exit 1 with {\"ok\": false, \"error\": \"api: the release commit is not known; run the release again\", \"state\": \"commit\"}. The same follows from any part_commit failure after that write, for example a commit hook. So row 2's 'again after a member failed' cannot finish.",
+    "proposed_resolution": "In part_commit, test what marks a release published. In a single project that is the closure's top level, rel.closure, as at the base. At a hub it is the member's done, rel.release.get('done'), never the version and tag that part_commit itself writes. Tests: the three landed tests green, unedited. Add r::partial's kill case to tests/unit/test_hub_deliver_release.py: raise at release._point 'approved' for api, run again, published. Break: rel.release restored makes both fail.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-4",
+    "origin": "widening hub-deliver, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measure_joined)",
+    "problem": "The unit's own statement in the gate release command's hub path, joined = hubgate.joined_release(sites, results, GI.head(root, config)), names hubgate. Nothing in _measure_joined imports hubgate, and the module has no global of that name. Ruff reports 'F821 Undefined name hubgate' at gate_release.py:272; the check list's step 3 makes an undefined name a finding. Measured: a probe calls GR._measure_joined(hub, run, [site(hub,'api'), site(hub,'web')], ...) with GI.owed giving '' and _measure_one standing in. It raises \"NameError: name 'hubgate' is not defined\" (gate_release.py:272). So `gate release` under a hub-level verify, with more than one member, never produces the joined release answer of 3.4 / WV-7 (row 4). The unit's tests call GH.joined_release directly and never this path. The base had the same undefined name in the statement this unit replaced.",
+    "proposed_resolution": "Add from . import hubgate inside _measure_joined, as _measure does. Add a test through the gate's hub path, in tests/unit/test_hub_deliver_flags.py or a new f::joined_gate: GR._measure_joined over two member sites with _measure_one standing in, which asserts WV-7's keys, no metrics.repos and the <name>/ prefixes. Add a second test with GI.owed not empty that asserts the not-attempted M12 answer. Break: drop the import, and the test fails with NameError. Also run ruff --select F821 over the unit's files in the check line.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-5",
+    "origin": "widening hub-deliver, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (due, _cleanup, _open_removals_member); next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (_repo_of)",
+    "problem": "Row 1's `new-fix --maintain` for a due flag of web never serves its cleanup story, and at a hub open_removals opens no question. (1) LC.due(project, run, repo=web) keeps only findings whose location.path is web or starts with 'web/'. A remove-due finding's path is the flag record's path at the hub root (TC._form_remove, path=row['rel'], RC.rel_of('checkout-v3') = '.factory/stories/flags/checkout-v3.md'). Measured: with the run's sweep holding that finding, LC.due(hub, run) gives ['checkout-v3'] and LC.due(hub, run, repo='web') gives []. So _cleanup answers 'no measured sweep of this run found flag <key> due' for every member, and _open_removals_member opens nothing. (2) In a hub-level run, newfix._repo_of reads the first segment of that path, '.factory', which names no member. Measured: it answers None, so _serve answers M11 before _other_writer is reached. d::cleanup_repo calls LC._write_cleanup directly and bypasses _serve, cleanup, _cleanup and due, so it cannot fail on any of this.",
+    "proposed_resolution": "Choose the member of a remove-due finding by its flag record: the record's repo, else its enabling story's member, through TC._member_record. Do not choose it by a path prefix. In LC.due, keep a row when _member_record(root, record, repo) holds. In newfix._repo_of, answer that member for a finding whose spec_ref begins with remove-due, before reading the path. Test d::cleanup_repo through the real path: a hub where web has a due temporary flag and a run whose sweep data holds the F-REMOVE finding. newfix._serve with that finding must serve a story whose file holds 'kind: fix\\nrepo: web' and that admission takes. Break: the path-prefix filter restored makes it fail.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-6",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py (_items, _removals); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_members)",
+    "problem": "Plan 3.5 and RH P10 serve the run's member, read from ctx.site, in a run that names one. A checkpoint never sets ctx.site. run_checkpoint (state/surveys/__init__.py:394) builds Ctx with site=None. The only writer, row_hub._built, runs from hub_usage, a 'survey' row (row_hub.py ROWS: Row('survey', 'usage', 'hub_usage', ...)). The two rows are checkpoint rows, so they always pass site=None, and at a hub _members answers every member in every checkpoint. `checkpoint story` for a story of api, or `checkpoint maintain` of a run of web, serves api's and web's flag items alike. Plan 7's 'none in a run of web' fails, and topics/flag-lifecycle.md's 'the run's member where the run names one' is not what the code does. f::rows_hub drives the row with a stand-in ctx whose site is set, so it cannot see this.",
+    "proposed_resolution": "In _items and _removals, when ctx.site is None, read the run's member from the run record's repository: runs.run_require(ctx.root, ctx.run_id)['repository'], which the survey writes from ctx.site.name (steps.py:194). Build the Site through SH.site(root, name) when the name is not empty; else pass None, the hub level. Test f::rows_hub through the real `vsdd checkpoint maintain --run <a run of web>` on a hub where api has a live temporary flag and web none: no item is written; a run of api writes it. Break: pass getattr(ctx, 'site', None) alone again, and the web case fails.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-7",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_member_approval)",
+    "problem": "P2.2 (c) is built otherwise in two parts. (1) The 'carried' approval is unreachable. When a member's approved commit is not set, the code first requires decision_status to be 'approved' and head_of(hub_heads) to equal the digest, and only then looks at release.heads. Once api's release lands (part_target moves api's integration branch in local mode), web, not yet begun, is refused. Measured probe: after approval(repo='api') wrote release.heads, a commit on api, then approval(repo='web') gives Approval(ok=False, error='release@c-1 is stale: run /vsdd-factory:verify'), where P2.3's second case says 'web goes on though decision_status reads stale'. (2) The 'fresh' approval never rewrites release.heads once it is set, and requires stored == current. Measured: release.heads written, web's branch moved, a new decision approved at the new hub head: approval(repo='web') still answers 'stale'. That is P2.3's fourth case ('after a new verify and approval: web released from the new head'). The remedy the refusal names, re-verifying, can then never succeed, so web cannot be released in that cycle. r::approval holds only the third case. The kill-after-api, revise and not-cloned cases are not tested.",
+    "proposed_resolution": "Build _member_approval as P2.2 orders it. (b) The member's approved commit is set: begun. (c) The decision is stored approved and either fresh, meaning heads = SH.hub_heads(...) with SH.head_of(heads) equal to the digest: A is heads[m], and release.heads is written as heads where it differs, whatever it held. Or it is carried: release.heads is set and m's integration head is still release.heads[m], so A is that commit; this needs no fresh decision_status. (d) Else M-APPROVE stale. Tests r::approval for every case of P2.3, by hand: fresh; a kill after api landed, then again; web moved with no new approval; a new verify and approval; revise; web not cloned. Breaks: drop the carried branch, and the kill case fails; keep stored heads in fresh, and the re-approval case fails.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (review_state, line 265; the rebase covering at line 502), deliver.py (_conflict_files line 647; _under_lock's call of _conflict_from_merge), pr.py (_rebase_kept), governed.py (close_pull), pr.py (_run_build)",
+    "problem": "Some statements on the story path that RH T1 names still run git, or read configuration, at the project root, the hub's own repository, which holds no member commit (F3). Numbered parts:\n(1) checks.review_state: is_ancestor(root, reviewed, head). Measured at a hub: with a converged verdict at HEAD~1 of api and the head at HEAD, it answers kind 'none' with \"the reviewed commit 5efcd5d3b661 is not in the story's history\" where D3 gives 'stale'. An ordinary delivery after a commit made since the review is refused wrongly.\n(2) checks.py:502, is_ancestor(root, to, head) in the kept-rebase covering check.\n(3) deliver._conflict_files: changed_between(root, merge_base, old).\n(4) _under_lock calls _conflict_from_merge(...) with no home. Measured: _conflict_files(hub, spec, reviewed, head) gives [] where home=member gives ['later.txt'], so a local conflict at a hub lists no files.\n(5) pr._rebase_kept calls worktrees.detached(root, head, ..., repo=repo), but no caller passes repo, so the detached tree is added in the hub's repository at a member commit.\n(6) governed.close_pull loads the root's configuration and calls branch_remote(root, base); T1 names 'the configuration read of close_pull'.\n(7) pr._run_build reads ctx.config, the hub's build command.",
+    "proposed_resolution": "Pass home, the member's git directory, to each of these statements, and repo= to worktrees.detached from _rebase_kept's callers (home.name). close_pull and _run_build take the site's configuration (SH.unit_site(root, 'story', story).config). Tests in tests/unit/test_hub_deliver_story.py: (1) review_state at a hub answers 'stale' for a converged verdict at an ancestor; (4) the conflict answer of a local delivery at a hub lists the member's files. Breaks: root restored in either statement makes its test fail.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-9",
+    "origin": "widening hub-deliver, review",
+    "severity": "blocker",
+    "where": "next/tests/unit/hub_run_project.py (release_hub, _release_run)",
+    "problem": "Plan 3.2 ('To wf-release') and RH P11 promise release_hub(tmp_path, *, broken='') -> (root, cycle). The built function returns (hub, run_id), and it opens a hub-level release run itself through locks.run_begin (_release_run). wf-release's cross test, tests/cross/test_hub_deliver__wf_release.py (landed on the trunk at 6a60fe08, not on this base), unpacks `root, cycle = hp.release_hub(tmp_path, broken=broken)`. It runs the real `survey release` and reads published(root, cycle). At the join it receives a run id for the cycle and is red. The builder did not report this departure. (This is the orchestrating session's trial-ahead item 1, confirmed by reading lines 211-367 of the file.)",
+    "proposed_resolution": "release_hub returns (root, cycle) and opens no run. The unit's own tests open their run beside it: through the real `survey release`, or through a helper of their own, release_run(root, cycle), that calls the existing _release_run. A test pins the pair: root, cycle = release_hub(tmp_path); cycle == 'c-1' and closure_read(root, cycle, 'story', 'S-1.01') holds merged_sha. Break: return the run id, and the pin fails.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-10",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_form_used)",
+    "problem": "The hunk changed flags-jobs' guard `if bypassed.problems: raise CheckFault('F-USED', bypassed.problems)` to `if found.problems:`. found.problems was already raised two lines above, so the new test is dead, and a bypass scan that cannot read lets F-USED pass silently. This is a check that passes when it cannot measure, in a single project too, and the builder did not report the change. Measured in a scratch clone of the mark: SCK.bypasses stands in with problems=['lib/bypass.py cannot be read'], and TC.measure over F.tree(...)'s wave scope answers failures without that line. With the base's line restored, the same probe reports it.",
+    "proposed_resolution": "Restore `if bypassed.problems:`. Add a test in tests/unit/test_flags_jobs_r.py or the unit's flags file: SCK.bypasses standing in with a problem makes F-USED fail with that line. Break: found.problems again, and the test fails.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-11",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_work_hub); rewrite/spec/commands/release.md",
+    "problem": "The single project's _work refuses before anything is written when the release runs in pr mode and release.github_release is true, its default: 'release.github_release is true and no release page can be published yet: ...'. commands/release.md states this as the Limit. _work_hub measures this refusal for no member, so a member whose view delivers by pr and leaves github_release true is released with no page and no refusal. RH P4 asks that REL 5.1's refusals before a part be measured for every member, and the spec's 'Every member's refusals are answered before any part is written' does not hold.",
+    "proposed_resolution": "In _work_hub's refusal loop, for each member_rels[name] with runs_pr, read the member view's release.github_release and answer f'{name}: ' plus the single project's text, nothing written. Test r::hub_pr's refusal: a member view with mode pr and github_release true answers ok false, the member named, nothing written. Break: drop the check, and the test fails.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-12",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_deliver_story.py, test_hub_deliver_release.py, test_hub_deliver_flags.py, hub_deliver_breaks.json",
+    "problem": "Rows and breaks of plan section 7 are missing, and several guards have no test that fails. Measured by applying each break in a scratch clone of the mark and running the unit's three test files and the landed files named:\n(1) repo= dropped from _other_writer's call in newfix._serve (a break the plan names): no test fails.\n(2) HubError taken out of lifecycle._admission_faults (a break the plan names): no test fails.\n(3) hub_members releasing every member, whether or not it has a delivered story (a break the plan names; the fixture has no member without a story): no test fails.\n(4) the F-USED member filter dropped from tree_checks._form_used (FJ-7): no test fails.\n(5) the member's runbook dropped from F-RUNBOOK, ST.value(data, 'runbook') with no repo: no test fails.\n(6) the member filter dropped from _removal_rows: no test fails.\nTests named in section 7 that do not exist: d::pr, d::no_git_at_hub and d::remedies; r::hub_pr (pr mode at a hub, the summed limit); f::head_tie, which the launch notes ordered written for P1's string and left red under OWED, not left out; r::approval's P2.3 cases; f::per_repo's 'a flag of api read only in web'; f::grounded's step_results grounding (api/<file> grounds, repos/api/<file> does not); and f::integration_first's run of the gate and of M12's remedy as typed. The breaks table has no entry for the hunks in deliver.py, local.py, pr.py, remote.py, governed.py, checks.py, gate_release.py, release_land.py, cmd_release.py or release_files.py, though plan 7 asks for at least one per hunk of section 2.",
+    "proposed_resolution": "Write the missing tests of plan 7 as it names them, through bin/vsdd on hub_run_project where a row says so. Write f::head_tie red under OWED, naming ORCH-207 and ORCH-208. Add a hub fixture with a member that has no delivered story. Add the six breaks above to hub_deliver_breaks.json, each with the test that now fails, and one break per hunk of section 2. run_breaks.py hub-deliver then exits 0.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-deliver-13",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py",
+    "problem": "The cross test can never run its two scenario tests. It imports `from tests.workflows import verify_scenario`, a Python module that no unit builds; wf-verify's scenario is the node program tests/workflows/verify_scenario.mjs. The third test, test_the_reviewed_tree_is_the_integration_directory, has no skip guard and is red. Measured in a scratch clone of the mark: '1 failed, 2 skipped'; the failure is 'WorktreeError: the integration worktree is not there: .../hub/.worktrees/_integration', because release_hub sets no integration tree. This is the orchestrating session's trial-ahead item 3. The outcome of WV-7 rests on this test ('verify.js reviews it unedited').",
+    "proposed_resolution": "Reach the scenario by node, as tests/cross/test_hub_state__wf_verify.py does: SCENARIO = tests/workflows/verify_scenario.mjs, subprocess `node <SCENARIO> dump <answers file> <dump file>`, skipped only while the .mjs file is absent, the reason naming wf-verify and WV-7. Feed the joined release answer of 3.4 to verify.js's usable() through the dump. In the reviewed-tree test, set both members' integration trees (WT.set_integration(hub, head, repo=name)) before asserting.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-14",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py (wf-release's, on the trunk at 6a60fe08, not on this base)",
+    "problem": "The orchestrating session's trial-ahead item 2, recorded as a red the join turns on. The landed cross test's helper _vsdd writes a caller marker and runs bin/vsdd by subprocess with the inherited environment, passing no VSDD_CALLER. On a tree that holds the trunk, `survey release --json` answers exit 1 with 'hooks_alive: no caller marker ...; shipped_script: [origin/unjudged]'; with VSDD_CALLER set it passes both rows. Once release_hub stands (WR-hub-deliver-9), the test runs for the first time at hub-deliver's join and is red there. The file is wf-release's and outside this unit's lines; it is not edited here.",
+    "proposed_resolution": "In wf-release's round at the join, _vsdd passes the marker's key as VSDD_CALLER, as tests/unit/hub_run_project.vsdd does. The test then runs through the real `survey release` and `vsdd release --run <id> --wait 120 --json`. The blocked-status assertion is repaired at the join as ORCH-242 says.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-15",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-hub-deliver.json",
+    "problem": "Every entry marked fixed claims more than the tree holds. (1) P3REQ-05 is a finding of many parts; E4's part 9 remains, and hub-state and hub-gates recorded it as left-for-builder with 'Built here: ...'. The plan's section 6 gives its outcome as the text 'Built here: WV-7's keys', not fixed. (2) FJ-7: the run-member form of 3.5 is never reached (WR-hub-deliver-6), LC.due drops every member's due flag (WR-hub-deliver-5), and its F-USED, runbook and removal filters have no test (WR-hub-deliver-12). (3) WV-7: the joined answer is never produced through gate release (WR-hub-deliver-4), and its cross test cannot run (WR-hub-deliver-13). (4) HS-6: the pr conflict crash (WR-hub-deliver-1), T1's statements still at the root (WR-hub-deliver-8), the approval at a hub (WR-hub-deliver-7), the release dead end (WR-hub-deliver-3) and the cleanup path (WR-hub-deliver-5). Of 4 entries checked, 0 are confirmed.",
+    "proposed_resolution": "Make P3REQ-05 left-for-builder, with what_was_done 'Built here: WV-7's keys' and the remainder 'E4: part 9'. Keep FJ-7, WV-7 and HS-6 fixed only once the findings named above are closed and a confirmer has applied each entry's breaks. Until then mark them left-for-builder, each naming its open parts.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-16",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/tests/unit/hub_run_project.py (release_hub); next/tests/unit/test_hub_deliver_release.py",
+    "problem": "The hub release tests pass only where a global git configuration gives an identity. Under the check list's environment (GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1, a non-English LC_ALL, standard input closed, TMPDIR a symlink to a directory with a space), r::hub and r::partial fail with \"api: the release commit was refused: fatal: unable to auto-detect email address\". The member repositories have no local identity: hub_project gives it per command with -c only. REL's own tests (test_release_work.py::test_the_real_checkpoint_closes, test_release_cmd.py::test_launcher) pass in the same environment. With GIT_CONFIG_NOSYSTEM=1 alone, the six tests pass.",
+    "proposed_resolution": "release_hub writes user.email and user.name into each member's local configuration (git -C <member> config user.email factory@example.test, and user.name), as REL's fixture does. Test: run the unit's release tests with GIT_CONFIG_GLOBAL=/dev/null in a test of their own, or note it in the line. Break: drop the local identity, and the run under that environment fails.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-17",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_member_record, _hub_requires_repo), flags/lifecycle.py (_story_of_repo), delivery/newfix.py (_repo_of), gates/release.py (hub_members, _member_approval), gates/cmd_release.py (_hub_pr_members), state/decisions.py (_release_hub_head), gates/gate_release.py (_owed_sha)",
+    "problem": "Plan 5.1 says 'No broad except is added'. The unit adds 12 broad excepts (except Exception or except (HubError, Exception)), and some of them make a failure silent. Numbered parts:\n(1) _member_record and _story_of_repo answer False for a flag record whose enabling story names no member or cannot be read. Such a record is dropped from every member's F-USED, F-REMOVE and items and is never measured anywhere, with no line: a check that passes when it cannot measure.\n(2) newfix._repo_of treats a hub configuration that does not load as a single project ('') and serves a fix story with no repo line.\n(3) release.hub_members answers [] for a configuration fault, which shows as 'no member has a delivered story in this cycle'.\n(4) _member_approval answers 'stale: run /vsdd-factory:verify' for a store refusal or a busy store of its release.heads write.\n(5) cmd_release._hub_pr_members answers [] on any fault, so the limit drops to gate_minutes.\n(6) decisions._release_hub_head takes a single project's statements when is_hub raises.\n(7) _owed_sha and _hub_requires_repo also swallow broadly.",
+    "proposed_resolution": "Catch exactly the classes each place can meet: HubError, ArtifactError, ConfigError, OSError, StoreRefused, StoreBusy, GitError. Answer a record of no member as a 'not measured' line of the hub-level check, not as no member's record. Answer a configuration fault as its own refusal. Tests: a flag record whose story names no member gives a line in TC.measure's failures at a hub; a hub with a corrupt factory.toml answers the configuration's refusal from `vsdd release`. Breaks: the broad except restored makes each test fail.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-18",
+    "origin": "widening hub-deliver, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py (_limit_of, _hub_pr_members, _open_cycle); rewrite/spec/commands/release.md",
+    "problem": "A computed rule gives another answer than its sentence. RH P4 and the unit's own spec sentence say each member whose view delivers by pr adds its delivery.ci_wait_minutes twice. _limit_of reads ci = _ci_of(config) once, from the hub's configuration, for every member. Worked by hand: limits.gate_minutes 60, hub ci_wait_minutes 30, api's view pr with ci_wait_minutes 10, web local. The sentence gives 60 + 2x10 = 80 minutes; the code gives 60 + 2x30 = 120. The members are also read from the first open cycle (_open_cycle), not the run's cycle. The spec's own words, 'the single project's summed over the members', read as N times the single project's limit, while the code adds gate_minutes once. No test measures the limit; plan 7's break 'one member's limit' is not in the table.",
+    "proposed_resolution": "Read each member's ci from SH.site(root, name).config, and the members from the run's cycle (pass the run record's cycle into _limit_of). Make the spec sentence say: 'limits.gate_minutes once, and for each member whose view delivers by pr, twice that view's delivery.ci_wait_minutes'. Test r::hub_pr's limit with the worked example: 80 minutes, read from the job's limit. Break: the hub's ci, and the test fails.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-19",
+    "origin": "widening hub-deliver, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/release.md ('At a hub'), rewrite/spec/topics/flag-lifecycle.md ('At a hub')",
+    "problem": "The spec read-back finds sentences the code does not do. release.md: (1) 'the next call goes on at the first part not done' (WR-hub-deliver-3, WR-hub-deliver-7); (2) 'Every member's refusals are answered before any part is written' (WR-hub-deliver-11); (3) 'whose done is written by its last part alone': both part_published and _work_hub's _mark_done write done; (4) P2.2's limit sentence ('once a member's branch has moved the decision reads stale ... the next approval finds the members done and goes on with the rest') is missing. flag-lifecycle.md: (5) the typo '`(\"\" )`'; (6) 'the run's member where the run names one' (WR-hub-deliver-6); (7) 'items, due, open_removals, packet_release, pull_sections, debt and cleanup loop over it': due and cleanup take one repo and do not loop over _members; (8) 'a member that is not cloned answers as its refusal line' for cleanup is unreachable while WR-hub-deliver-5 stands.",
+    "proposed_resolution": "Once the code findings are fixed, reword each sentence to what the code does: one writer of done (drop _mark_done, or make it the one), P2.2's limit sentence added, '(\"\",)', and due and cleanup as taking the member. Run rewrite/tools/spec_lint.py.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-20",
+    "origin": "widening hub-deliver, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-hub-deliver.json (WB-hub-deliver-1 to -5)",
+    "problem": "The builder's five records carry the right substance (HR-1, HR-4, HR-5, HR-7, HR-8 as RH T7 words them), but each names G7 as the package that must settle it. RH T7 and the registry give other packages: HR-1, workflows/verify.md, is W7; HR-4, commands/story-deliver.md and story-new-fix.md, is G4a and G4b; HR-5, commands/survey.md and checkpoint.md, is S3; HR-7, topics/worktrees.md, is S3 in rewrite/spec/registry.toml (T7 says S1); HR-8, the route's hotfix opening, is S3. Resolutions such as 'at the next docs pass' name neither the sentence nor the test the stop rule requires.",
+    "proposed_resolution": "Set packages to W7, ['G4a','G4b'], S3, S3 and S3 respectively. Give each resolution the file, the sentence to write (RH T7's text) and, for HR-8, the function (the route's hotfix branch at a hub answering the base's M5) with its test and break.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-21",
+    "origin": "widening hub-deliver, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_work_hub), next/tests/unit/test_release_cmd.py (test_refusals hunk)",
+    "problem": "At a hub, a cycle whose members hold no delivered story answers 'no member has a delivered story in this cycle', which names no remedy; E11 requires every refusal a command prints to name one, and a test to run it. The hunk in test_release_cmd.py comments that this answer is 'M11's line'. M11 is new-fix's 'finding <key>: names no member repository: a person decides'. The comment misleads.",
+    "proposed_resolution": "Give the refusal a remedy, for example '...: deliver a story of a member (/vsdd-factory:deliver) and run /vsdd-factory:release again'. Correct the test's comment, and have the test run the remedy.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-22",
+    "origin": "widening hub-deliver, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_member_view, _members), gates/hubgate.py, next/tests/unit/hub_run_project.py (_materialize_member_views), the unit's test files",
+    "problem": "Code beyond what the plan asks, and new ruff findings against the base. (1) _member_view returns its argument unchanged: an indirection with no effect. (2) _members assigns data and never uses it (F841). (3) New F401s: hubgate.py '..state.gitrun' in joined_release, lifecycle.py '.tree_checks' and '..state.worktrees', test_hub_deliver_story.py 'vsdd.state.hub.unit_site', 'vsdd.state.artifacts.load_artifact' and 'vsdd.gates.fixstories'. (4) _materialize_member_views writes a .factory/factory.toml into each member checkout, which a real hub has no use for. Measured: with it replaced by a no-op, `vsdd release` at the hub publishes all the same. It leaves untracked files in the members' trees and makes the fixture unlike RH P11's hub. (5) test_member_missing_serves_the_huberror_line replaces nf._repo_of by plain assignment, not monkeypatch.",
+    "proposed_resolution": "Drop _member_view and the unused names. Drop _materialize_member_views, keeping only what RH P11 describes: the [[repo]] entry's override carries broken's publish. Use monkeypatch.setattr in the test. Run ruff check --no-cache over the unit's files until it adds nothing against a570a42a.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-23",
+    "origin": "widening hub-deliver, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_delivery_governed_deps.py, next/tests/unit/test_delivery_governed_need.py",
+    "problem": "Two reds that the launch notes do not name are red at the base and not this unit's. Measured at a570a42a in a scratch clone: test_delivery_governed_deps.py::test_approved_the_rows_and_the_decisions (dependencies.matches holds for Entry('pypi','older','==1.0')) and test_delivery_governed_need.py::test_worked_the_hand_table ('merged' == 'awaiting_merge'). The builder named the second as origin-refusals' and did not name the first.",
+    "proposed_resolution": "The orchestrating session places both in the red list of this base with their owners (G4b's governed delivery; the builder reads the second as origin-refusals', ORCH-172's kind) and measures them on the unit's replay.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  }
+]

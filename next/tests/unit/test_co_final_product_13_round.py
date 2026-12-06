@@ -89,7 +89,7 @@ def _released_project(tmp_path):
     config = load(factory / "factory.toml")
     touched = _write_release_files(
         SimpleNamespace(config=config, version="1.2.3", day="2026-12-05",
-                        root=root, cycle="c1"),
+                        root=root, cycle="c1", repo=""),
         root,
     )
     assert sorted(touched) == ["CHANGELOG.md", "VERSION"]

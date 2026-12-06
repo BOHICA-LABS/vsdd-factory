@@ -543,12 +543,13 @@ def test_hub(tmp_path, pc_standin):
     outcome = TC.measure(t.scope)
     line = next((f for f in outcome.failures if "in a hub" in f), "")
     assert line, outcome.failures
-    # the second form: repo set, the root's own file single
+    # the second form: repo set, the member is measured (FJ-7, built here):
+    # the findings are the tree's own, never the hub refusal
     t2 = F.tree(tmp_path / "repo")
     setattr(t2.scope, "repo", "api")
     outcome = TC.measure(t2.scope)
-    line = next((f for f in outcome.failures if "in a hub" in f), "")
-    assert line, outcome.failures
+    assert not any("in a hub" in f for f in outcome.failures), outcome.failures
+    assert outcome.failures, outcome.failures
     # the third form: a hub-saying `config` view, a single root file
     t3 = F.tree(tmp_path / "view")
 

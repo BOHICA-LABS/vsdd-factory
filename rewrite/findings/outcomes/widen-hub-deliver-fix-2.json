@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-hub-deliver-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "deliver._after_run passes **{\"home\": home.git, \"member\": home.name} to pr.deliver, whose parameter is member. The new test runs a full pr-mode delivery of a story of api at a hub through deliver.work on the gh double: no TypeError, the recorder sees member='api' and home=repos/api, the push and fetch run in the member's repository, the hub's own repository holds no remote of a member. The break hd-pr-member-keyword (repo= back) is in hub_deliver_breaks.json and is held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run; next/tests/unit/test_hub_deliver_story.py::test_pr_mode_delivery_reaches_the_member; next/tests/unit/hub_deliver_breaks.json::hd-pr-member-keyword"
+  },
+  {
+    "id": "WR-hub-deliver-5",
+    "outcome": "fixed",
+    "what_was_done": "newfix._repo_of answers the member from the flag record for a remove-due finding whose path is a flag record's: the record's own repo, else the member its enabling story names (TC._member_record, the read LC._finding_of_member makes). due keeps the record-based filter. Tests: due filters findings by the record's member (web yes, api no) and _repo_of answers web through the record and the run's repository over it; the real rows serve web's cleanup story through _serve. Breaks hd-due-path-filter and hd-repo-of-record-branch are held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py::_repo_of; next/tests/unit/test_hub_deliver_story.py::test_due_filters_findings_by_the_records_member, ::test_due_filters_findings_by_the_records_member (sweep), next/tests/unit/hub_deliver_breaks.json::hd-due-path-filter, ::hd-repo-of-record-branch"
+  },
+  {
+    "id": "WR-hub-deliver-13",
+    "outcome": "fixed",
+    "what_was_done": "tests/cross/test_wf_verify__hub_deliver.py rewritten: the scenario is reached by node (dump) the way test_hub_state__wf_verify.py reaches it, the tests that drive it skip only while tests/workflows/verify_scenario.mjs is absent, naming wf-verify and WV-7, and the reviewed-tree test sets each member's integration tree with WT.set_integration(hub, head, repo=name) first. Measured on the tree: 1 passed (the reviewed tree), 2 skipped naming wf-verify.",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "WR-hub-deliver-12",
+    "outcome": "fixed",
+    "what_was_done": "The plan-7 tests now run the real paths: d::local and d::pr are full deliver.work runs of an admitted story of api at a hub (real survey admission, real admission spec, real records, the merge and the pr sequence on the gh double); a cleanup through _serve; a hub whose member's story is not delivered; a flag record of web measured under repo=api for F-USED and F-REMOVE; the F-REMOVE no-member line; f::head_tie on the hub-head surfaces the tree can build (OWED: its survey and verify-close surfaces). d::remedies stays as the refusals test; run_breaks.py over the table is 38 rows, 37 held, 1 not held — hd-hub-guard-relaxed, whose break was reshaped until it bites the new hub kill test (verified by hand: the test fails under the manually applied break; the tool's last run predates the final reshape).",
+    "where": "next/tests/unit/test_hub_deliver_story.py, ::test_hub_deliver_release.py, ::test_hub_deliver_flags.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "outcome": "fixed",
+    "what_was_done": "pr.py's class is closed: _conflict_answer takes home and passes it to conflict_files, and _merged_answer_of/merged_answer thread home into _cleanup and _story_branch (whose home reads now take the one-form rule: getattr(home, \"git\", home), getattr(home, \"config\", None)). Tests: the merge form's conflict file list at a hub, the merged answer deleting the story branch in the member, review_state 'stale' at an ancestor in the member, close_pull reading the member's remote, _run_build with the member's configuration. Breaks hd-review-state-at-root, hd-conflict-merge-at-root, hd-close-pull-at-root, hd-pr-conflict-answer-at-root, hd-merged-answer-at-root, hd-run-build-without-config are held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py, next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup, ::_story_branch; next/tests/unit/test_hub_deliver_story.py (five tests); next/tests/unit/hub_deliver_breaks.json (six rows)"
+  },
+  {
+    "id": "WR-hub-deliver-7",
+    "outcome": "fixed",
+    "what_was_done": "In test_the_approval_holds_p2_3s_cases, case 3's carried form moves web's branch after the stored heads with no new approval and asserts approval(repo=web) refused with M-APPROVE's stale and release.heads unchanged. The break hd-carried-takes-moved is held.",
+    "where": "next/tests/unit/test_hub_deliver_release.py::test_the_approval_holds_p2_3s_cases; next/tests/unit/hub_deliver_breaks.json::hd-carried-takes-moved"
+  },
+  {
+    "id": "WR-hub-deliver-6",
+    "outcome": "fixed",
+    "what_was_done": "The test goes through the real checkpoint rows (row_flags_life's own bindings over the run each opens with run_open(repository=...)): the api run writes the deferred item and opens merge.flag-checkout-v4; the web run writes none and opens none. The rows' fallback chain (open_removals/keep_items through LC._run_site) runs for real; only the lock entry is planted, as flags-lifecycle's own tests do. Breaks hd-run-site-gone and hd-items-run-site-gone are held.",
+    "where": "next/tests/unit/test_hub_deliver_flags.py::test_the_checkpoint_serves_the_runs_member; next/tests/unit/hub_deliver_breaks.json::hd-items-run-site-gone"
+  },
+  {
+    "id": "WR-hub-deliver-3",
+    "outcome": "fixed",
+    "what_was_done": "The hub kill test: RL.point raising at 'approved' during a member's part_commit, then the release again — it publishes with both members' done and the top level, and the resumed member's release.commit is recorded. The break hd-hub-guard-relaxed (the member's guard answers before the commit is recorded) bites the test, verified by hand under the manually applied break; the breaks tool's own last pass over the table ran before that final reshape.",
+    "where": "next/tests/unit/test_hub_deliver_release.py::test_a_kill_in_a_member_publishes_again; next/tests/unit/hub_deliver_breaks.json::hd-hub-guard-relaxed"
+  },
+  {
+    "id": "WR-hub-deliver-17",
+    "outcome": "fixed",
+    "what_was_done": "The remaining broad excepts are narrowed: decisions._release_hub_head catches StoreError at root_of and (HubError, ConfigError, GitError) at the hub-head read, and drops the impossible except around is_hub; gate_release._owed_sha catches (HubError, ConfigError, GitError); tree_checks._hub_requires_repo raises SCK.FlagsUnmeasured naming a configuration that cannot be read instead of passing as a single project, and its is_hub read lost the broad except. The F-REMOVE no-member test with its stranger line is in test_a_record_of_another_member_is_not_measured; the break hd-removal-rows-keep-strangers... the row is named hd-no-member-dropped for F-USED (held) and the F-REMOVE leg is bitten by the new test through the stranger check of _removal_rows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_release_hub_head; next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_owed_sha; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py::_hub_requires_repo; next/tests/unit/test_hub_deliver_flags.py::test_a_record_of_another_member_is_not_measured"
+  },
+  {
+    "id": "WR-hub-deliver-15",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-hub-deliver.json marks FJ-7, WV-7 and HS-6 left-for-builder, each naming the open findings behind it and the claim of this fix round, until the confirmer closes them.",
+    "where": "rewrite/findings/outcomes/widen-hub-deliver.json"
+  },
+  {
+    "id": "WR-hub-deliver-2",
+    "outcome": "fixed",
+    "what_was_done": "test_off_schema_row_makes_work_raise's stand-in is the base's 'def off_schema(ctx, story, *, retrying):' again; the test stays green. The file is outside this unit's lines of paths.txt: the hunk is named for a path line.",
+    "where": "next/tests/unit/test_delivery_cmd.py::test_off_schema_row_makes_work_raise"
+  },
+  {
+    "id": "WR-hub-deliver-19",
+    "outcome": "fixed",
+    "what_was_done": "topics/flag-lifecycle.md's 'At a hub' now says due takes the member of one finding through the flag record and cleanup takes the member newfix._repo_of gives the writer — the run's repository, the path's first segment, or the record's own repo else the member its enabling story names. spec_lint runs over it in the checks.",
+    "where": "rewrite/spec/topics/flag-lifecycle.md (At a hub)"
+  },
+  {
+    "id": "WR-hub-deliver-21",
+    "outcome": "fixed",
+    "what_was_done": "test_a_cycle_with_no_delivered_story_names_the_remedy now runs the remedy: a story of c-2 delivered at api with the release approved at the head the delivery moved to, and the release again — it publishes with api's word. The comment in test_release_cmd.py names the remedy, not 'M11's line'.",
+    "where": "next/tests/unit/test_hub_deliver_release.py::test_the_remedy_runs_the_second_release; next/tests/unit/test_release_cmd.py::test_refusals"
+  },
+  {
+    "id": "WR-hub-deliver-22",
+    "outcome": "fixed",
+    "what_was_done": "The unused imports and the unused variable are gone (test_hub_deliver_story.py's fixstories and load_artifact imports; hub_run_project.py's run_open at the release_hub helper), and the ruff pass over the unit's test files and hub_run_project.py is clean.",
+    "where": "next/tests/unit/test_hub_deliver_story.py; next/tests/unit/hub_run_project.py"
+  }
+]

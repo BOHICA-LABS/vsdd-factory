@@ -224,7 +224,7 @@ def green_record(root, story: str, head: str):
 # ---------------------------------------------------------------- the match (D3) ---
 
 
-def review_state(root, story: str, spec: dict) -> dict:
+def review_state(root, story: str, spec: dict, *, home=None) -> dict:
     """The verdict match (D3). Returns one of:
 
     - ``{"kind": "covered", "sha": <the commit the verdict stands at>,
@@ -232,7 +232,10 @@ def review_state(root, story: str, spec: dict) -> dict:
     - ``{"kind": "stale", "sha": <the reviewed commit>}`` — a converged
       verdict at an ancestor of the head that is not the head;
     - ``{"kind": "none", "refusal": <the row-9 refusal>}``.
-    """
+
+    ``home`` is the directory the ancestry test runs at (D6: ``None`` is
+    the project root) — the member's repository at a hub, where the story's
+    commits live (WR-hub-deliver-8)."""
     from ..state import verdicts
     from ..state.cycles import closure_find
 
@@ -262,7 +265,7 @@ def review_state(root, story: str, spec: dict) -> dict:
     if reviewed and reviewed != head:
         from ..state.worktrees import is_ancestor
 
-        if is_ancestor(root, reviewed, head):
+        if is_ancestor(home if home is not None else root, reviewed, head):
             return {"kind": "stale", "sha": reviewed}
         # The reviewed commit is not the head and no ancestor of it: the
         # history was rewritten under the verdict.
@@ -311,33 +314,39 @@ def demo_holds(root, story: str, run: str, head: str):
 # ------------------------------------------------------------------ row 12 ---
 
 
-def target_exists(root, target_branch: str):
-    """Row 12: the target branch exists."""
+def target_exists(root, target_branch: str, *, home=None):
+    """Row 12: the target branch exists. ``home`` is the directory the git
+    call runs at (D6: ``None`` is the project root, as today)."""
     from ..state.worktrees import branch_exists
 
-    if not branch_exists(root, target_branch):
+    if not branch_exists(home if home is not None else root, target_branch):
         return target_missing_refusal(target_branch)
     return None
 
 
-def merge_base_of(root, target_branch: str, head: str) -> str:
+def merge_base_of(root, target_branch: str, head: str, *, home=None) -> str:
     """The merge-base of the target branch and the head, for the story's
-    changed-file list; empty when git cannot say."""
+    changed-file list; empty when git cannot say. ``home`` is the directory
+    the git call runs at (D6: ``None`` is the project root)."""
     from ..state import gitrun
 
     try:
-        return gitrun.git(root, "merge-base", f"refs/heads/{target_branch}", head).strip()
+        return gitrun.git(home if home is not None else root,
+                          "merge-base", f"refs/heads/{target_branch}", head).strip()
     except gitrun.GitError:
         return ""
 
 
-def merge_base_of_commits(root, one: str, other: str) -> str:
+def merge_base_of_commits(root, one: str, other: str, *, home=None) -> str:
     """The merge-base of two commits, by id — no branch is read (D1: in ``pr``
-    mode the local target branch is never read); empty when git cannot say."""
+    mode the local target branch is never read); empty when git cannot say.
+    ``home`` is the directory the git call runs at (D6: ``None`` is the
+    project root)."""
     from ..state import gitrun
 
     try:
-        return gitrun.git(root, "merge-base", one, other).strip()
+        return gitrun.git(home if home is not None else root,
+                          "merge-base", one, other).strip()
     except gitrun.GitError:
         return ""
 
@@ -477,11 +486,12 @@ def target_unfetched_refusal(url: str, merged: str, target: str, cause) -> dict:
     )
 
 
-def review_state_pr(root, story: str, spec: dict) -> dict:
+def review_state_pr(root, story: str, spec: dict, *, home=None) -> dict:
     """Row 9 in ``pr`` mode (D8, VSA-01): where :func:`review_state` finds
     nothing and the closure's ``rebased.to`` is the head or its ancestor, the
-    verdict about ``rebased.from`` stands for it."""
-    review = review_state(root, story, spec)
+    verdict about ``rebased.from`` stands for it. ``home`` is the directory
+    the ancestry is read at (D6: ``None`` is the project root)."""
+    review = review_state(root, story, spec, home=home)
     if review["kind"] != "none":
         return review
     from ..state.cycles import closure_find
@@ -493,7 +503,8 @@ def review_state_pr(root, story: str, spec: dict) -> dict:
     to = str(rebased.get("to", ""))
     frm = str(rebased.get("from", ""))
     head = str(spec["head"])
-    if not to or not frm or not (to == head or is_ancestor(root, to, head)):
+    if not to or not frm or not (to == head or is_ancestor(
+            home if home is not None else root, to, head)):
         return review
     covered = covering(root, story, head=frm)
     if covered is not None:

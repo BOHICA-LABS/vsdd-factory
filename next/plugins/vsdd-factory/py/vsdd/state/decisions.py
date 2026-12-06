@@ -537,6 +537,36 @@ def _not_open_message(id: str, record: dict) -> str:
     return f"{base}. {facts}"
 
 
+def _release_hub_head(project) -> str | None:
+    """The hub head of a release decision's project (RESOLUTIONS-hub.md P2):
+    ``SH.head_of(SH.hub_heads(...))``, or ``None`` when the project is no
+    hub or its configuration does not load — the caller takes today's
+    statements then. A member whose head cannot be measured raises
+    ``HubError``/``GitError``: answered as the empty head, which is every
+    digest's other — the decision reads stale, never approved."""
+    from ..hub import HubError, is_hub
+    from ..config import ConfigError, load
+    from ..state.gitrun import GitError
+    from .store import StoreError, root_of
+
+    try:
+        root = root_of(project)
+    except StoreError:
+        return None
+    try:
+        config = load(Path(root) / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        return None  # a configuration that does not load: today's statements
+    if not is_hub(config):
+        return None
+    try:
+        from .hub import head_of, hub_heads
+
+        return head_of(hub_heads(root, config))
+    except (HubError, ConfigError, GitError):  # RH P2.1, P1: exactly these
+        return ""  # a member that is not measured: stale, never approved
+
+
 def _stale(project, record: dict) -> bool:
     """Whether what the decision approves has changed since it was opened.
 
@@ -550,6 +580,13 @@ def _stale(project, record: dict) -> bool:
     Every other kind digests exactly the files it stored.
     """
     if record.get("kind") == "release":
+        # RESOLUTIONS-hub.md P2, first statement: at a hub the decision is
+        # measured by the one hub head over every member — the digest the
+        # verify close wrote. A configuration that does not load, and a
+        # single project, take the statements below unchanged.
+        hub_head = _release_hub_head(project)
+        if hub_head is not None:
+            return hub_head != str(record.get("digest", "") or "")
         ref = record.get("ref", "")
         if not ref:
             return True

@@ -157,6 +157,35 @@ def test_joined():
     assert doubled["failures"] == ["web: x"], doubled
 
 
+def test_joined_release(tmp_path):
+    """g::joined's release case (WV-7, ``hub-deliver`` 3.4): the joined
+    answer carries WV-7's keys and no ``metrics.repos``; a finding's
+    ``location.path`` and its key's path field gain ``<name>/``."""
+    from types import SimpleNamespace
+
+    home = SimpleNamespace(git=tmp_path)  # the diff cannot run: "" is fine
+    good = {"ok": True, "passed": True, "sha": "a", "failures": [], "repo": "api",
+            "base": "base-a",
+            "metrics": {"required": ["unit"], "needs": {"unit": True},
+                        "repos": ["api"]},
+            "findings": [{"key": "H:src/x.py:0.5:1", "category": "H",
+                          "location": {"path": "src/x.py"}}]}
+    other = {"ok": True, "passed": True, "sha": "b", "failures": [], "repo": "web",
+             "base": "base-b",
+             "metrics": {"required": ["unit", "lint"],
+                         "needs": {"lint": True}, "repos": ["web"]},
+             "findings": []}
+    one = hubgate.joined_release([home, home], [good, other], "head-1")
+    assert one["sha"] == "head-1" and one["passed"] is True
+    metrics = one["metrics"]
+    assert "repos" not in metrics, metrics
+    assert metrics["required"] == ["unit", "lint"]
+    assert metrics["needs"] == {"unit": True, "lint": True}
+    made = one["findings"][0]
+    assert made["location"]["path"] == "api/src/x.py"
+    assert made["key"] == "H:api/src/x.py:0.5:1"
+
+
 # -- g::story ----------------------------------------------------------------
 
 def test_story(tmp_path):
@@ -1052,11 +1081,15 @@ def test_release(tmp_path):
     every = hubgate.hub_head(hub)
     assert result["sha"] == every
     assert result["sha"] != _member_head(hub, "api")
-    assert [row["repo"] for row in result["metrics"]["repos"]] == ["api", "web"]
+    # P5: the joined release answer keeps no per-member rows; both members
+    # are measured, each under unit_subject's name (the reads below)
+    assert result["metrics"]["required"], result["metrics"]
+    assert result["metrics"]["base"], result["metrics"]
     assert result["evidence"], "the joined answer names its evidence"
     # the members' records stand under unit_subject's names, the hub's own
     # does not
     assert evidence_read(hub, "c-1.api", "release", _member_head(hub, "api")) is not None
+    assert evidence_read(hub, "c-1.web", "release", _member_head(hub, "web")) is not None
     assert evidence_read(hub, "c-1", "release", every) is None
     # no member's failure line appears twice (the widening's WR-hub-gates-4)
     assert len(result["failures"]) == len(set(result["failures"]))

@@ -92,12 +92,12 @@
   {
     "id": "hg-10",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
-    "old": "    return SH.head([SH.site(root, name) for name in names(config)])",
-    "new": "    return SH.head([SH.site(root, name) for name in names(config)[:1]])",
+    "old": "    return SH.head_of(SH.hub_heads(root, config))",
+    "new": "    return SH.head_of(dict(list(SH.hub_heads(root, config).items())[:1]))",
     "tests": [
       "tests/cross/test_gate_release__hub_gates.py::test_release_joined_and_head_over_every_member"
     ],
-    "why": "the joined answer's sha is the hub head over every member (P1)"
+    "why": "the gates' hub head reads the first member alone, so a member's moved head stops moving the joined answer's sha. Leveled with the tree's text: hub_heads' one reading (ORCH-458) after the sync round's one-home-form"
   },
   {
     "id": "hg-11",
@@ -346,22 +346,22 @@
   {
     "id": "hg-35",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
-    "old": "    joined[\"evidence\"] = next((str(one.get(\"evidence\") or \"\") for one in results\n                               if one.get(\"evidence\")), \"\")",
-    "new": "    joined[\"evidence\"] = gatelib.record_path(root, cycle, GATE, str(joined[\"sha\"]))",
+    "old": "        joined[\"evidence\"] = next((str(one.get(\"evidence\") or \"\")\n                                   for one in results if one.get(\"evidence\")), \"\")",
+    "new": "        joined[\"evidence\"] = \"\"",
     "tests": [
       "tests/unit/test_hub_gates.py::test_release"
     ],
-    "why": "the joined evidence names a record that stands — the first member's — until hub-deliver writes the joined record (the widening's WR-hub-gates-C1-5)"
+    "why": "the joined evidence names no record that stands, and the review reads no evidence. Leveled with the tree's text: the first member's record stands inside the ORCH-606 handler's else arm of _measure_joined after the sync round"
   },
   {
     "id": "hg-36",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
-    "old": "    try:\n        if str(getattr(scope, \"repo\", \"\") or \"\"):\n            return \"in a hub\"",
-    "new": "    try:\n        if str(getattr(scope, \"repo\", \"\") or \"\"):\n            return \"\"\n",
+    "old": "        if repo:\n            return \"\"  # FJ-7: with the member named, the member is measured",
+    "new": "        if repo:\n            return \"in a hub\"",
     "tests": [
       "tests/cross/test_flags_jobs__hub_gates.py::test_the_three_gates_flags_row_fails_in_a_hub"
     ],
-    "why": "the flags row fails 'cannot measure: in a hub' on a per-member run: silenced, it passes at a hub (the plan's break; FJ-7's seam)"
+    "why": "the member is refused again for the hub despite repo=: the flags check no longer measures a member (FJ-7). Leveled with the tree's text of the canonical predicate"
   },
   {
     "id": "hg-37",

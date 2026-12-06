@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import tomllib
 from dataclasses import dataclass
+from pathlib import Path
 
 __all__: list[str] = []
 
@@ -270,9 +271,11 @@ def _one_line(title: str) -> str:
     return cleaned[:_TITLE_CUT]
 
 
-def stories(root, cycle: str) -> list[str]:
+def stories(root, cycle: str, *, repo: str = "") -> list[str]:
     """One line a delivered story of the cycle (5.4 (2)): ``- <title> (<id>)``.
-    A story whose title cannot be read contributes its id alone."""
+    A story whose title cannot be read contributes its id alone. At a hub
+    (``repo``, RESOLUTIONS-hub.md P9) the delivered stories whose ``repo``
+    frontmatter is the member alone."""
     from ..delivery.deliver import title as story_title
     from ..state.cycles import closures_list
 
@@ -286,6 +289,8 @@ def stories(root, cycle: str) -> list[str]:
         if str(closure.get("state", "") or "") != "closed" and \
                 str(closure.get("position", "") or "") != "delivered":
             continue
+        if repo and not _story_of(root, story, repo):
+            continue
         try:
             head = f"- {_one_line(story_title(root, story))} ({story})"
         except Exception:  # noqa: BLE001 - a title that cannot be read is no stop
@@ -294,12 +299,31 @@ def stories(root, cycle: str) -> list[str]:
     return lines
 
 
-def section_lines(root, cycle: str) -> list[str]:
+def _story_of(root, story: str, repo: str) -> bool:
+    """Whether the story's ``repo`` frontmatter names the member (P9)."""
+    from ..frontmatter import split as split_frontmatter
+    from ..state.artifacts import path_for
+
+    hit = path_for(story)
+    if hit is None:
+        return False
+    try:
+        front, _body = split_frontmatter(
+            (Path(root) / hit[1]).read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return False
+    return str(front.get("repo", "") or "") == repo
+
+
+def section_lines(root, cycle: str, *, repo: str = "") -> list[str]:
     """Every configured section's lines, in table order (the ``commit``
     part's reader). A row is the promised ``("<name>", "<module>:<function>")``
     tuple (plan 3.5), or a :class:`SectionRow` — both are read
-    (WR-release-9). A line-maker that cannot be imported is a
-    :class:`ReleaseError` — the change log is never written short."""
+    (WR-release-9). Rows take the member's ``repo`` at a hub and are called
+    as today in a single project (RESOLUTIONS-hub.md P9); a row that does
+    not take the keyword fails the member's part loudly. A line-maker that
+    cannot be imported is a :class:`ReleaseError` — the change log is never
+    written short."""
     import importlib
 
     lines: list[str] = []
@@ -317,5 +341,14 @@ def section_lines(root, cycle: str) -> list[str]:
             raise ReleaseError(
                 f"the change log's {name} section cannot be read: {exc}"
             ) from exc
-        lines.extend(fn(root, cycle))
+        if repo:
+            try:
+                made = fn(root, cycle, repo=repo)
+            except TypeError as exc:
+                # P9: a row that does not take the keyword fails the member's
+                # part at a hub — loud, never a short change log
+                raise ReleaseError(f"part changelog crashed: {exc}") from exc
+            lines.extend(made)
+        else:
+            lines.extend(fn(root, cycle))
     return lines

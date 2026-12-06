@@ -182,7 +182,7 @@
  {
   "id": "hs-unit-tree-hub-root",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
-  "old": "        if not member and workflow in (\"verify\", \"release\") and _at_hub(root):",
+  "old": "        if not member and workflow == \"release\" and _at_hub(root):",
   "new": "        if False:",
   "tests": [
    "tests/unit/test_hub_state_trees.py::test_t_trees_hub_level_roots"
@@ -502,7 +502,7 @@
  {
   "id": "hs-deliver-work-internal",
   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
-  "old": "    result = _guarded(ctx, story, retrying=False)",
+  "old": "    result = _guarded(ctx, story, retrying=False, **kw)",
   "new": "    raise RuntimeError(\"boom at the hub\")",
   "tests": [
    "tests/unit/test_hub_state_trees.py::test_t_deliver_refused"

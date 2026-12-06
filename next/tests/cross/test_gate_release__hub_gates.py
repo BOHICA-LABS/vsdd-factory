@@ -74,7 +74,11 @@ def test_release_joined_single_member(tmp_path):
     assert result["ok"] is True, result
     assert result["sha"] == hubgate.hub_head(hub)
     assert result["sha"] != head
-    assert [row["repo"] for row in result["metrics"]["repos"]] == ["api"]
+    # P5: no per-member rows; the one member with a story is the one
+    # measured, under unit_subject's name
+    assert result["metrics"]["required"], result["metrics"]
+    assert evidence_read(hub, "c-1.api", "release", head) is not None
+    assert evidence_read(hub, "c-1.web", "release", "") is None
     # the member's record is the part's, under unit_subject's name
     assert evidence_read(hub, "c-1.api", "release", head) is not None
 

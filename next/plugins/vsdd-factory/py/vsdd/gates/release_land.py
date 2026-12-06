@@ -60,7 +60,7 @@ def _land_local(rel, branch: str, *, create: bool) -> Landing:
 
     for _attempt in range(release_mod.MOVE_ATTEMPTS):
         try:
-            return _land_local_once(rel, branch, _head_of(branch, rel.root),
+            return _land_local_once(rel, branch, _head_of(branch, rel.git),
                                     create=create)
         except _BranchMoved:
             continue
@@ -74,7 +74,8 @@ def _land_local_once(rel, branch: str, head: str, *, create: bool) -> Landing:
     from ..state.store import git as git_run
     from . import gatelib
 
-    root = rel.root
+    root = rel.git
+    repo = getattr(rel, "repo", "")
     release_commit = _release_commit(rel)
     if not release_commit:
         return Landing("refused", error="the release commit is not known; "
@@ -85,8 +86,8 @@ def _land_local_once(rel, branch: str, head: str, *, create: bool) -> Landing:
     wait = local.lock_wait(rel.ctx)
     # the tree the home sets is the branch's own head when there is one (the
     # merge of R is made in it); the home is the landing's one hold (9.4)
-    with gatelib.integration_under_lock(root, head or release_commit,
-                                        wait=wait) as (tree, refused):
+    with gatelib.integration_under_lock(rel.root, head or release_commit,
+                                        wait=wait, repo=repo) as (tree, refused):
         if refused:
             return Landing("refused", error=_with_again(refused))
         head_now = _head_of(branch, root)
@@ -100,10 +101,13 @@ def _land_local_once(rel, branch: str, head: str, *, create: bool) -> Landing:
                 return Landing("landed", commit=head)
             from ..state.worktrees import is_ancestor
 
-            if is_ancestor(rel.root, head, release_commit):
-                # a fast-forward from the head that was read, under the lock
+            if is_ancestor(rel.git, head, release_commit):
+                # a fast-forward from the head that was read, under the lock;
+                # the member's keyword rides only with a member (ORCH-443's
+                # rule: the landed stand-ins keep their shape without one)
+                _home = {"home": rel.git} if rel.repo else {}
                 state, value = local.move_branch(rel.ctx, branch, head,
-                                                 release_commit)
+                                                 release_commit, **_home)
                 if state == "moved":
                     _point("moved")
                     _record(rel, branch, release_commit)
@@ -137,7 +141,7 @@ def _point(name: str) -> None:
 def _in_branch(rel, commit: str, head: str) -> bool:
     from ..state.worktrees import is_ancestor
 
-    return commit == head or is_ancestor(rel.root, commit, head)
+    return commit == head or is_ancestor(rel.git, commit, head)
 
 
 def _merge_into(rel, tree, branch: str, head: str) -> Landing:
@@ -221,20 +225,34 @@ def _release_commit(rel) -> str:
 # --------------------------------------------------------------------- pr ---
 
 
+def _site(rel, root):
+    """The member's site for the delivery helpers that read one (the one
+    home form, WR-hub-deliver-8): the run's member's site at a hub, ``None``
+    — the root — in a single project."""
+    from ..state.hub import site as _sh_site
+
+    return _sh_site(root, rel.repo) if rel.repo else None
+
+
 def _land_pr(rel, branch: str, title: str) -> Landing:
     from ..delivery import host, local, pr as pr_mod, remote
 
-    root = rel.root
+    root = rel.git
     release_commit = _release_commit(rel)
     if not release_commit:
         return Landing("refused", error="the release commit is not known; "
                                         "run the release again")
-    remote_name = pr_mod.chosen_remote_name(root, branch)
+    remote_name = pr_mod.chosen_remote_name(
+        root, branch,
+        # the site is built from the hub's root (widen-hub-deliver-r1-C1-1):
+        # _site reads the hub's configuration and hands the helper the
+        # member's directory; the member's own .factory is no hub's
+        home=_site(rel, rel.root))
     if not remote_name:
         return Landing("refused", error=_with_again(
             "no remote serves the branch: set an upstream or a [[repo]] remote"))
     try:
-        address = remote.address(root, remote_name)
+        address = remote.address(root, remote_name, home=rel.git)
     except remote.RemoteError as exc:
         return Landing("refused", error=_with_again(exc.message))
     repo = host.serves(address)
@@ -253,7 +271,8 @@ def _land_pr(rel, branch: str, title: str) -> Landing:
     if head != release_commit:
         try:
             state, detail = remote.push(rel.ctx, root, remote_name, work_branch,
-                                        release_commit)
+                                        release_commit,
+                                        **({"home": rel.git} if rel.repo else {}))
         except remote.RemoteError as exc:
             return Landing("refused", error=_with_again(exc.message))
         if state != remote.ACCEPTED:

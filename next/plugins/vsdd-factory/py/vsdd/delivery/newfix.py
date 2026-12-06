@@ -250,6 +250,7 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
                    if closure.get("admitted_by") == run_id)
 
     at_limit = False
+    run_record = _run_record(root, run_id)
     for row in _kind_rows():
         kind = str(row.get("id", ""))
         group = [one for one in ordered if kind_of(one) == kind]
@@ -262,7 +263,12 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
                 lines.append(f"finding {key}: the fix stories of the run "
                              "are at maintain.fixes_per_run")
                 continue
-            other = _other_writer(root, cycle, run_id, finding)  # H3 (D7)
+            member = _repo_of(root, run_record, finding)
+            if member is None:  # M11: the finding stays blocking
+                lines.append(f"finding {key}: names no member repository: "
+                             "a person decides")
+                continue
+            other = _other_writer(root, cycle, run_id, finding, repo=member)  # H3 (D7)
             if other is not None:
                 served_keys.add(key)
                 units.extend(other[0])
@@ -273,6 +279,7 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
                     root, cycle=cycle, run=run_id, origin=origin,
                     groups={key: [finding]},
                     criticality=str(finding.get("severity", "")), kind=kind,
+                    repo=member,
                 )
             except StoreRefused as exc:
                 lines.append(str(exc))
@@ -309,6 +316,67 @@ def _other_writer(root, cycle: str, run_id: str, finding: dict, repo: str = ""):
 
     return lifecycle.cleanup(root, cycle=cycle, run=run_id, finding=finding,
                              repo=repo)
+
+
+def _run_record(root, run_id: str) -> dict:
+    """The run record, ``{}`` when the store refuses it: the member reader
+    of :func:`_repo_of` never raises for it."""
+    from ..state.runs import run_require
+    from ..state.store import StoreRefused
+
+    try:
+        return run_require(root, run_id) or {}
+    except StoreRefused:
+        return {}
+
+
+def _repo_of(root, record: dict, finding: dict) -> str | None:
+    """The member a fix story is served for (3.1): ``""`` in a single
+    project; the run's ``repository``; in a hub-level run the member the
+    first segment of the finding's ``location.path`` names — a
+    ``remove-due`` finding whose path is a flag record's takes it from the
+    record (WR-hub-deliver-5). ``None``: not
+    served (M11) — the finding stays blocking, the line naming it. A member
+    that is named but not cloned is a ``HubError`` the writer's catcher
+    answers with its text (``fixstories._one``, ``LC.cleanup``)."""
+    from ..hub import is_hub, member_entry
+    from ..config import load
+    from ..state.store import root_of
+
+    record = record or {}
+    # a configuration fault is no answer of its own here: it raises, and
+    # the run's fault line names it (WR-hub-deliver-17: no broad except)
+    config = load(Path(root_of(root)) / ".factory" / "factory.toml")
+    if not is_hub(config):
+        return ""
+    named = str(record.get("repository", "") or "")
+    if named:
+        return named
+    path = str((finding.get("location") or {}).get("path", "") or "")
+    first = path.split("/", 1)[0] if path else ""
+    if first and member_entry(config, first) is not None:
+        return first
+    if str(finding.get("spec_ref", "")).startswith("remove-due") and path:
+        # the path is the flag record's at the hub root: the member the
+        # record names, through its own repo or its enabling story —
+        # ``LC._finding_of_member``'s read (WR-hub-deliver-5)
+        from ..flags import story_checks as SCK
+        from ..flags import tree_checks as TC
+        from ..hub import names as hub_names
+        from ..state.artifacts import key_of_stem
+        from ..state.store import StoreCorrupt
+
+        key = key_of_stem(Path(path).stem)
+        if key is not None:
+            try:
+                flag_record = SCK.records(root_of(root)).get(key)
+            except (StoreCorrupt, OSError, ValueError):
+                flag_record = None
+            if flag_record:
+                for name in hub_names(config):
+                    if TC._member_record(root_of(root), dict(flag_record), name):
+                        return name
+    return None
 
 
 def _admitted_sources(root, cycle: str, run_id: str) -> set:

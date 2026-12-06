@@ -97,7 +97,11 @@ class Approval:
 @dataclass(frozen=True)
 class Rel:
     """What every part sees: the job context, the configuration, the run
-    record and the header's names (the cycle, the run id, the session)."""
+    record and the header's names (the cycle, the run id, the session). At
+    a hub ``repo`` is the member's name, ``git_dir`` its directory: the
+    git calls run there (D6) and the closure object is
+    ``release.repos.<name>`` (RESOLUTIONS-hub.md P3), while the records
+    stay at the hub root."""
 
     ctx: object
     config: object
@@ -105,10 +109,17 @@ class Rel:
     cycle: str = ""
     run_id: str = ""
     session: str = ""
+    repo: str = ""
+    git_dir: object = None
 
     @property
     def root(self) -> Path:
         return root_of(self.ctx.root)
+
+    @property
+    def git(self) -> Path:
+        """The directory the release's git calls run at (D6)."""
+        return Path(self.git_dir) if self.git_dir is not None else Path(self.root)
 
     @property
     def kind(self) -> str:
@@ -170,11 +181,17 @@ class Rel:
 
     @property
     def release(self) -> dict:
-        return dict(self.closure.get("release") or {})
+        """The closure object this release writes (P3): the top level in a
+        single project, ``release.repos.<name>`` at a hub."""
+        release = dict(self.closure.get("release") or {})
+        if not self.repo:
+            return release
+        return dict((release.get("repos") or {}).get(self.repo) or {})
 
     @property
     def _approval_obj(self):
-        return self._memo("approval", lambda: approval(self.root, self.cycle))
+        return self._memo("approval", lambda: approval(self.root, self.cycle,
+                                                       repo=self.repo))
 
     @property
     def begun_and_started(self) -> bool:
@@ -207,7 +224,8 @@ class Rel:
         if recorded:
             return recorded
         return self._memo("version", lambda: version_of(
-            self.root, self.config, self.cycle_record, self.A))
+            self.root, self.config, self.cycle_record, self.A,
+            repo=self.repo, home=self.git))
 
     @property
     def tag(self) -> str:
@@ -303,7 +321,7 @@ def _approve_error(status: str, cycle: str, at_target: bool) -> str:
 # ------------------------------------------------------------- the approval ---
 
 
-def approval(root, cycle: str) -> Approval:
+def approval(root, cycle: str, *, repo: str = "") -> Approval:
     """The release decision's answer (D2). Published: the answer at once.
     Begun and started (``release.approved`` set, and a commit of its own on
     disk): the decision's stored ``approved`` is enough, and the release
@@ -311,14 +329,23 @@ def approval(root, cycle: str) -> Approval:
     approval yet, and not begun: the decision reads ``approved`` and the
     target's head is its digest, which becomes the approved commit — a
     begun release that made nothing takes the fresh approval's digest
-    (WR-release-4)."""
+    (WR-release-4). At a hub (``repo``, RESOLUTIONS-hub.md P2): the
+    member's approved commit comes from the heads read with the digest,
+    written once as ``release.heads``; a member whose branch moved since,
+    and a hub head the digest does not name, are M-APPROVE's ``stale``,
+    nothing written."""
     from ..state.cycles import closure_read
     from ..state.decisions import decision_status
 
     closure = closure_read(root, cycle, "release", "") or {}
     release = dict(closure.get("release") or {})
     if closure.get("version") and closure.get("tag"):
+        if repo:
+            member = dict((release.get("repos") or {}).get(repo) or {})
+            return Approval(True, str(member.get("approved", "") or ""), True, "")
         return Approval(True, str(release.get("commit", "") or ""), True, "")
+    if repo:
+        return _member_approval(root, cycle, repo, release)
     approved = str(release.get("approved", "") or "")
     if approved and _release_started(root, release):
         record = _decision_read(root, f"release@{cycle}")
@@ -350,6 +377,65 @@ def _release_started(root, release: dict) -> bool:
     return bool(version) and bool(_branch_head(root, f"release-{version}"))
 
 
+def _member_approval(root, cycle: str, repo: str, release: dict) -> Approval:
+    """P2.2 (b) to (d): a member's approved commit. ``release.repos.<m>.
+    approved`` set, the decision's stored ``approved`` is enough (a member's
+    ``begun``); otherwise the decision stored ``approved`` is either
+    ``fresh`` — ``SH.head_of(SH.hub_heads(...))`` is the digest, so ``A`` is
+    the member's head and ``release.heads`` is written where it differs — or
+    ``carried`` — ``release.heads`` is set and the member's integration head
+    is still ``release.heads[m]`` — else refused with M-APPROVE's ``stale``,
+    nothing written."""
+    from ..hub import HubError
+    from ..state import hub as SH
+    from ..state.cycles import closure_update
+
+    member = dict((release.get("repos") or {}).get(repo) or {})
+    approved = str(member.get("approved", "") or "")
+    if approved:
+        record = _decision_read(root, f"release@{cycle}")
+        if str(record.get("status", "") or "") == "approved":
+            return Approval(True, approved, True, "")
+        return Approval(False, "", True, _approve_error("not approved", cycle, True))
+    # the stored status of the decision, not ``decision_status``'s measured
+    # one: the carried form of (c) holds exactly when the members' heads
+    # are where the approval's own read left them, whatever a member's
+    # later move did to the measured staleness (WR-hub-deliver-7)
+    record = _decision_read(root, f"release@{cycle}")
+    status = str(record.get("status", "") or "")
+    if status != "approved":
+        return Approval(False, "", False, _approve_error(status, cycle, True))
+    digest = str(record.get("digest", "") or "")
+    stored_heads = dict(release.get("heads") or {})
+    commit = ""
+    try:
+        heads = SH.hub_heads(root)
+        if digest and SH.head_of(heads) == digest:
+            # fresh (P2.2 c): A is the member's head now, and release.heads
+            # is written as the heads of this one read where they differ —
+            # a member that moved is carried to the new head by a new
+            # approval, never refused forever
+            commit = str(heads.get(repo, "") or "")
+            if release.get("heads") != heads:
+                def mutate(record_, _heads=heads):
+                    release_ = record_.setdefault("release", {})
+                    release_["heads"] = dict(_heads)
+
+                closure_update(root, cycle, "release", "", mutate)
+        elif stored_heads:
+            # carried (P2.2 c): the decision's own approval is behind (a
+            # member moved), and this member's integration head is still
+            # the one the approval's read stored
+            current = str(heads.get(repo, "") or "")
+            if current and stored_heads.get(repo, "") == current:
+                commit = current
+    except (HubError, gitrun.GitError):  # a member not measured: stale
+        return Approval(False, "", False, _approve_error("stale", cycle, False))
+    if not commit:
+        return Approval(False, "", False, _approve_error("stale", cycle, False))
+    return Approval(True, commit, False, "")
+
+
 def _target_at(root, cycle: str, digest: str) -> tuple[bool, str]:
     """Whether the target branch stands at ``digest``; when it cannot be
     measured at all, the worktree error's own text travels (WR-release-14),
@@ -378,7 +464,8 @@ def _target_head(root, ref: str) -> str:
 # ----------------------------------------------------------------- version ---
 
 
-def version_of(root, config, cycle: dict, approved: str) -> str:
+def version_of(root, config, cycle: dict, approved: str, *, repo: str = "",
+               home=None) -> str:
     """The version of the release (D4). A hotfix: its id's. Else the base
     raised by the route — ``standard`` raises the second number (or the only
     one), later numbers 0; ``trivial``, ``bugfix``, ``hotfix`` and no route
@@ -386,7 +473,10 @@ def version_of(root, config, cycle: dict, approved: str) -> str:
     :func:`released`; with none, what the first version file holds at the
     approved commit, else ``0.0.0``. A first release (no baseline, none
     released) whose file holds a version above ``0.0.0`` takes it as it
-    stands. A change of this rule changes this function alone."""
+    stands. At a hub the released versions are the member's own
+    (``release.repos.<name>.done.version`` of each closed cycle), and the
+    version file is read in the member's repository. A change of this rule
+    changes this function alone."""
     record = cycle or {}
     if str(record.get("kind", "") or "") == "hotfix":
         from ..state import worktrees
@@ -409,8 +499,8 @@ def version_of(root, config, cycle: dict, approved: str) -> str:
     else:
         raise _files.ReleaseError(f"the route {route!r} releases no version of its "
                                   "own; run /vsdd-factory:verify")
-    closed = released(root)
-    file_version = _file_version(root, config, approved)
+    closed = released(root, repo=repo)
+    file_version = _file_version(root, config, approved, home=home)
     baseline_named = bool(str(record.get("baseline", "") or ""))
     if not closed and not baseline_named and file_version and file_version != "0.0.0":
         _check_groups(file_version)
@@ -437,11 +527,13 @@ def _check_groups(version: str) -> list[int]:
     return [int(one) for one in str(version).split(".")]
 
 
-def released(root) -> list[tuple[str, str]]:
+def released(root, *, repo: str = "") -> list[tuple[str, str]]:
     """The version and id of each closed cycle that has one, highest first;
     versions compare as tuples of their numbers, the stored spelling with
-    the tag's ``v`` read the same (as ``hotfix_version`` reads it)."""
-    from ..state.cycles import cycle_read, cycles_dir
+    the tag's ``v`` read the same (as ``hotfix_version`` reads it). At a hub
+    (``repo``) the versions are the member's own: the ``done.version`` of
+    ``release.repos.<name>`` in each closed cycle's release closure."""
+    from ..state.cycles import cycle_read, cycles_dir, closure_read
 
     found: list[tuple[tuple[int, ...], str, str]] = []
     directory = cycles_dir(root)
@@ -453,7 +545,14 @@ def released(root) -> list[tuple[str, str]]:
         record = cycle_read(root, entry.name) or {}
         if not record.get("closed"):
             continue
-        version = str(record.get("version", "") or "")
+        version = ""
+        if repo:
+            release = (closure_read(root, entry.name, "release", "") or {}).get(
+                "release") or {}
+            version = str(((release.get("repos") or {}).get(repo) or {}).get(
+                "done", {}).get("version", "") or "")
+        else:
+            version = str(record.get("version", "") or "")
         if not version:
             continue
         key = _key_of(version)
@@ -464,7 +563,7 @@ def released(root) -> list[tuple[str, str]]:
     return [(version, cycle_id) for _key, version, cycle_id in found]
 
 
-def _file_version(root, config, approved: str) -> str:
+def _file_version(root, config, approved: str, *, home=None) -> str:
     """What the first version file holds at the approved commit; ``""``
     when none is configured or it cannot be read there."""
     try:
@@ -477,7 +576,8 @@ def _file_version(root, config, approved: str) -> str:
     if not path:
         return ""
     try:
-        text = gitrun.git(root, "show", f"{approved}:{path}")
+        text = gitrun.git(home if home is not None else root,
+                          "show", f"{approved}:{path}")
     except gitrun.GitError:
         return ""
     entry = {"path": path, "key": str(dict(entries[0]).get("key", "") or "")}
@@ -496,10 +596,18 @@ def _update(rel: Rel, mutate) -> None:
     closure_update(rel.root, rel.cycle, "release", "", mutate)
 
 
+def _obj_of(record: dict, repo: str) -> dict:
+    """The closure object a write targets (P3): the ``release`` table, or
+    the member's ``release.repos.<name>`` at a hub."""
+    release = record.setdefault("release", {})
+    if not repo:
+        return release
+    return release.setdefault("repos", {}).setdefault(repo, {})
+
+
 def _release_field(rel: Rel, key: str, value) -> None:
     def mutate(record: dict) -> None:
-        release = record.setdefault("release", {})
-        release[key] = value
+        _obj_of(record, rel.repo)[key] = value
 
     _update(rel, mutate)
 
@@ -507,11 +615,11 @@ def _release_field(rel: Rel, key: str, value) -> None:
 def _note(rel: Rel, line: str) -> None:
     """Append one line to ``release.notes``, once."""
     def mutate(record: dict, _line=line) -> None:
-        release = record.setdefault("release", {})
-        notes = list(release.get("notes") or ())
+        obj = _obj_of(record, rel.repo)
+        notes = list(obj.get("notes") or ())
         if _line not in notes:
             notes.append(_line)
-        release["notes"] = notes
+        obj["notes"] = notes
 
     _update(rel, mutate)
 
@@ -519,13 +627,13 @@ def _note(rel: Rel, line: str) -> None:
 def _landed_append(rel: Rel, branch: str, commit: str, pr: str = "") -> None:
     """Append one landing to ``release.landed``, once (5.2)."""
     def mutate(record: dict) -> None:
-        release = record.setdefault("release", {})
-        landed = list(release.get("landed") or [])
+        obj = _obj_of(record, rel.repo)
+        landed = list(obj.get("landed") or [])
         if any(one.get("branch") == branch and one.get("commit") == commit
                for one in landed):
             return
         landed.append({"branch": branch, "commit": commit, "pr": pr})
-        release["landed"] = landed
+        obj["landed"] = landed
 
     _update(rel, mutate)
 
@@ -586,6 +694,8 @@ def _work(rel: Rel) -> dict:
     from .jobs import JobTimeout
 
     run_require(rel.root, rel.run_id)  # run_unknown, run_ended: the store's codes
+    if _is_hub(rel):
+        return _work_hub(rel)
     approved = approval(rel.root, rel.cycle)
     if not approved.ok:
         return result("", ok=False, error=approved.error)
@@ -646,6 +756,206 @@ def _part_error(name: str, message: str) -> str:
     if message.endswith(marker):
         return f"part {name}: {message[:-len(marker)]}{marker}"
     return f"part {name}: {message}"
+
+
+HUB_HOTFIX_LINE = "a hotfix cycle at a hub is not built in this release"
+
+
+def _is_hub(rel: Rel) -> bool:
+    """Whether the release runs at a hub (P4): the project layout."""
+    data = getattr(rel.config, "data", rel.config)
+    if not isinstance(data, dict):
+        return False
+    project = data.get("project")
+    return isinstance(project, dict) and project.get("layout", "") == "hub"
+
+
+def hub_members(root, cycle: str) -> list[str]:
+    """The members a hub release releases (P4): those with a delivered story
+    in the cycle, in the order the stories' ``depends_on`` gives — a member
+    enters at its first story, after the members its stories depend on."""
+    from ..hub import is_hub, names
+    from ..state.artifacts import ArtifactError, load_artifact
+    from ..state.cycles import closures_list
+    from ..config import ConfigError, load
+    from ..state.store import root_of
+    from . import planlib as PL
+
+    try:
+        config = load(Path(root_of(root)) / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        # a configuration that does not load is no hub; the caller's own
+        # configuration fault answers loud elsewhere (5.1: no broad except)
+        return []
+    if not is_hub(config):
+        return []
+    known = set(names(config))
+    order: list[str] = []
+    deps: dict[str, list[str]] = {}
+    for closure in closures_list(root_of(root), cycle):
+        if str(closure.get("workflow", "")) != "story" or not _delivered(closure):
+            continue
+        story = str(closure.get("subject", "") or "")
+        if not story:
+            continue
+        try:
+            meta = load_artifact(root_of(root), story).frontmatter
+        except (ArtifactError, OSError, ValueError):
+            continue
+        name = str(meta.get("repo", "") or "")
+        if name not in known or name in deps:
+            continue
+        deps[name] = []
+        for dep in PL.depend_ids(dict(meta)):
+            deps[name].append(str(dep))
+        order.append(name)
+    # the members in dependency order: a member whose stories are depended on
+    # by none still follows the members its own stories depend on
+    placed: list[str] = []
+    remaining = list(order)
+    story_members: dict[str, str] = {}
+    for name in order:
+        story_members[name] = name
+    while remaining:
+        progressed = False
+        for name in list(remaining):
+            waiting = [story_members.get(dep, dep) for dep in deps.get(name, [])]
+            if all(dep in placed or dep not in order for dep in waiting):
+                placed.append(name)
+                remaining.remove(name)
+                progressed = True
+        if not progressed:  # a dependency cycle: the file order stands
+            placed.extend(remaining)
+            break
+    return placed
+
+
+def _delivered(closure: dict) -> bool:
+    """Whether a closure record says the story was delivered (3.4's rule)."""
+    if (closure.get("delivery") or {}).get("merged_sha"):
+        return True
+    return (str(closure.get("state", "")) == "closed"
+            or str(closure.get("position", "")) == "delivered")
+
+
+def _hub_words(members_done: list[tuple[str, str, str]]) -> tuple[str, str]:
+    """The top-level words (P3): ``<name>-<value>`` of the released members
+    in release order, joined by one space. ``(version, tag)``."""
+    version = " ".join(f"{name}-{version}" for name, version, _tag in members_done)
+    tag = " ".join(f"{name}-{tag}" for name, _version, tag in members_done)
+    return version, tag
+
+
+def _work_hub(rel: Rel) -> dict:
+    """The release at a hub (P4, RESOLUTIONS-hub.md P2 to P4): ``RL.PARTS``
+    once a member with a delivered story, in dependency order, its closure
+    object ``release.repos.<name>``, its own git and configuration; the top
+    level written once, after the last member's ``done``."""
+    from dataclasses import replace as _replace
+    from ..state import hub as SH
+    from ..state.store import StoreBusy, StoreRefused
+
+    members = hub_members(rel.root, rel.cycle)
+    if str((rel.cycle_record or {}).get("kind", "") or "") == "hotfix":
+        # the limit of commands/release.md: a hotfix cycle at a hub is not
+        # built in this release (RH P4) — honest before the members' count
+        return result("", ok=False, error=HUB_HOTFIX_LINE)
+    if not members:
+        # M11's answer names its remedy (WR-hub-deliver-21): the finding
+        # stays blocking until a story of the cycle is delivered
+        return result("", ok=False,
+                      error="no member has a delivered story in this cycle: "
+                            "deliver a story of the cycle at a member, then "
+                            "run /vsdd-factory:release again")
+    member_rels: dict[str, Rel] = {}
+    for name in members:
+        site = SH.site(rel.root, name)
+        member_rels[name] = _replace(rel, repo=site.name, git_dir=str(site.git),
+                                     config=site.config, _cache={})
+    # before the first member: the refusals before a part, every member (P4)
+    for name in members:
+        approved = approval(rel.root, rel.cycle, repo=name)
+        if not approved.ok:
+            return result("", ok=False, error=f"{name}: {approved.error}")
+        mrel = member_rels[name]
+        if mrel.runs_pr:
+            # the single project's refusal of pr mode, per member whose view
+            # delivers by pr (WR-hub-deliver-11, RH P4): no page, no release
+            try:
+                wants_page = bool(mrel.config.get("release", "github_release"))
+            except (AttributeError, KeyError, TypeError):
+                wants_page = True
+            if wants_page:
+                return result("", ok=False, error=(
+                    f"{name}: release.github_release is true and no release page "
+                    "can be published yet: run vsdd config set "
+                    "release.github_release false, then /vsdd-factory:release again"))
+        try:
+            _preflight(mrel)
+        except _files.ReleaseFileError as exc:
+            return result("", ok=False, error=f"{name}: {exc.message}")
+        except _files.ReleaseError as exc:
+            return result("", ok=False, error=f"{name}: {exc.message}")
+    done: list[tuple[str, str, str]] = []
+    for name in members:
+        mrel = member_rels[name]
+        state_last = ""
+        for part_name, work_str in PARTS:
+            fn = _resolve(work_str)
+            try:
+                step = fn(mrel)
+            except _files.ReleaseFileError as exc:
+                return _hub_failed(done, state_last,
+                                   f"{name}: {exc.message}; then run "
+                                   "/vsdd-factory:release again")
+            except _files.ReleaseError as exc:
+                return _hub_failed(done, state_last, f"{name}: {exc.message}")
+            except (StoreRefused, StoreBusy) as exc:
+                code = getattr(exc, "code", "") or "busy"
+                return _hub_failed(done, state_last,
+                                   f"{name}: the store refused ({code}): {exc}")
+            except Exception as exc:  # noqa: BLE001 - one broad except (5.1)
+                _traceback(rel.ctx, exc)
+                return _hub_failed(done, state_last,
+                                   f"{name}: part {part_name} crashed: {exc!r}")
+            if step.done:
+                state_last = part_name
+                continue
+            if step.wait:
+                return _hub_failed(done, state_last,
+                                   f"{name}: {step.error or 'the release waits'}",
+                                   awaiting=True)
+            if step.error:
+                return _hub_failed(done, state_last, f"{name}: {step.error}")
+            state_last = part_name
+        # the member's done: {version, tag}, written by its last part alone
+        # (P3, WR-hub-deliver-19: one writer) — read here for the top level
+        member_obj = mrel.release
+        done_version = str((member_obj.get("done") or {}).get("version", "")
+                           or member_obj.get("version", "") or "")
+        done_tag = str((member_obj.get("done") or {}).get("tag", "")
+                       or member_obj.get("tag", "") or "")
+        done.append((name, done_version, done_tag))
+    # all done: the top level, in one write after the last member's done (P3)
+    version, tag = _hub_words(done)
+
+    def mutate(record: dict, _version=version, _tag=tag) -> None:
+        record.setdefault("release", {}).update({"version": _version, "tag": _tag})
+        record["version"] = _version  # the closure's top level, what the close reads
+        record["tag"] = _tag
+
+    _update(rel, mutate)
+    point("published_keys")
+    return result("published", ok=True, version=version, tag=tag)
+
+
+def _hub_failed(done: list, state_last: str, error: str, *, awaiting: bool = False) -> dict:
+    """A member's failure ends the call (P4): ``ok`` false, its line, the
+    state its last part done, the top level absent — the words are the done
+    members' alone."""
+    state = "awaiting_merge" if awaiting else state_last
+    version, tag = _hub_words(done)
+    return result(state, ok=False, error=error, version=version, tag=tag)
 
 
 def _traceback(rel: Rel, exc: Exception) -> None:
@@ -752,7 +1062,7 @@ def _write_release_files(rel: Rel, tree: Path) -> list[str]:
     if log_path:
         path = _tree_path(tree, log_path)
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        lines = _files.section_lines(rel.root, rel.cycle)
+        lines = _files.section_lines(rel.root, rel.cycle, repo=rel.repo)
         new = _files.changelog(text, rel.version, rel.day, lines)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new, encoding="utf-8")
@@ -789,10 +1099,16 @@ def part_commit(rel: Rel) -> Step:
     and named by ``release.commit`` last (5.2's order)."""
     config = rel.config
     tag = rel.tag  # refused before anything is written when the format is bad
-    closure = rel.closure
-    if closure.get("version") and closure.get("tag"):
+    # published is the last part's write, not this part's own first write
+    # (5.2, WR-hub-deliver-3): the top level in a single project, the
+    # member's done at a hub — either only exists once every part passed.
+    if rel.repo:
+        done = dict(rel.release.get("done") or {})
+        if done.get("version") and done.get("tag"):
+            return Step.ok()  # published: the member's done stands
+    elif rel.closure.get("version") and rel.closure.get("tag"):
         return Step.ok()  # published: the commit is the closure's own record
-    root = rel.root
+    root = rel.git
     work_ref = f"refs/heads/{rel.branch_work}"
     found = ""
     try:
@@ -825,13 +1141,16 @@ def part_commit(rel: Rel) -> Step:
     point("committed")
     from ..state.store import git
 
-    git(root, "update-ref", work_ref, commit, "", timeout=_left(rel))
+    git(rel.git, "update-ref", work_ref, commit, "", timeout=_left(rel))
     point("branched")
     if rel.runs_pr:
         from ..delivery import remote as _remote
 
         remote_name = _remote_name(rel, rel.branch_work)
-        state, detail = _remote.push(rel.ctx, root, remote_name, rel.branch_work, commit)
+        # the member's keyword rides only with a member (ORCH-443's rule)
+        state, detail = _remote.push(
+            rel.ctx, root, remote_name, rel.branch_work, commit,
+            **({"home": rel.git} if rel.repo else {}))
         if state != _remote.ACCEPTED:
             return Step(error=_remote_refusal(state, detail))
     point("pushed")
@@ -866,9 +1185,9 @@ def _preflight(rel: Rel) -> None:
         entry = dict(raw)
         path = str(entry.get("path", "") or "")
         _check_relative(path)
-        _check_no_symlink_at(rel.root, rel.A, path)
+        _check_no_symlink_at(rel.git, rel.A, path)
         try:
-            text = gitrun.git(rel.root, "show", f"{rel.A}:{path}")
+            text = gitrun.git(rel.git, "show", f"{rel.A}:{path}")
         except gitrun.GitError as exc:
             raise _files.ReleaseFileError(
                 path, f"is not readable at the approved commit: {exc}") from None
@@ -878,7 +1197,7 @@ def _preflight(rel: Rel) -> None:
             raise _files.ReleaseFileError("release.publish", "holds an empty command")
     log_path = str(rel.config.get("release", "changelog") or "")
     if log_path:
-        _check_no_symlink_at(rel.root, rel.A, log_path)
+        _check_no_symlink_at(rel.git, rel.A, log_path)
     rel.tag  # the format's own refusal
 
 
@@ -912,8 +1231,7 @@ def _check_no_symlink_at(root, at: str, path: str) -> None:
 
 def _release_fields(rel: Rel, fields: dict) -> None:
     def mutate(record: dict) -> None:
-        release = record.setdefault("release", {})
-        release.update(fields)
+        _obj_of(record, rel.repo).update(fields)
 
     _update(rel, mutate)
 
@@ -922,7 +1240,10 @@ def _make_commit(rel: Rel, root: Path) -> str:
     from ..delivery.local import hook_git
     from ..state import worktrees
 
-    with worktrees.detached(root, rel.A, f"release-{rel.ctx.key}") as tree:
+    # the tree lives under the project's own .worktrees (D17); the git is
+    # the member's at a hub (D6): detached resolves it from ``repo``
+    with worktrees.detached(rel.root, rel.A, f"release-{rel.ctx.key}",
+                            repo=rel.repo) as tree:
         touched = _write_release_files(rel, tree)
         code, line = hook_git(rel.ctx, tree, "add", "--", *touched)
         if code != 0:
@@ -939,7 +1260,7 @@ def _make_commit(rel: Rel, root: Path) -> str:
                 "then run /vsdd-factory:release again"
             )
         commit = gitrun.git(tree, "rev-parse", "HEAD").strip()
-    if not _commit_ok(root, rel.A, commit, rel.config, rel.version):
+    if not _commit_ok(rel.git, rel.A, commit, rel.config, rel.version):
         # a commit hook changed another file (5.1): W is not made
         raise _files.ReleaseError(
             f"{rel.branch_work} holds commits this release did not make: the commit "
@@ -963,18 +1284,18 @@ def part_release_branch(rel: Rel) -> Step:
     branch = rel.branch_release
     from ..state.worktrees import is_ancestor, target_of
 
-    target_branch, _head = target_of(rel.root, rel.config, rel.cycle_record)
+    target_branch, _head = target_of(rel.git, rel.config, rel.cycle_record)
     head = branch_head(rel, branch)
     release_commit = rel_R(rel)
     if not release_commit:
         return Step(error="the release commit is not known; run the release again")
-    if rel.hotfix and head and not is_ancestor(rel.root, head, release_commit):
+    if rel.hotfix and head and not is_ancestor(rel.git, head, release_commit):
         _note(rel, f"the release branch {branch} is no ancestor of the release "
                    f"{rel.version}: it is left")
         return Step.ok()
     if branch == target_branch:
         return Step.ok()  # the shared branch is moved by part_target (D5)
-    if head and (head == release_commit or is_ancestor(rel.root, release_commit, head)):
+    if head and (head == release_commit or is_ancestor(rel.git, release_commit, head)):
         return Step.ok()
     landing = land(rel, branch, title=f"Release {rel.version} into {branch}",
                    create=True)
@@ -983,7 +1304,7 @@ def part_release_branch(rel: Rel) -> Step:
 
 def rel_R(rel: Rel) -> str:
     """The release commit: the branch ``W`` names, else ``release.commit``."""
-    found = _branch_head(rel.root, rel.branch_work)
+    found = _branch_head(rel.git, rel.branch_work)
     if found:
         return found
     return str(rel.release.get("commit", "") or "")
@@ -1003,14 +1324,17 @@ def branch_head(rel: Rel, branch: str) -> str:
     local branch's stale position. A branch the remote does not hold
     measures as absent."""
     if not rel.runs_pr:
-        return _branch_head(rel.root, branch)
+        return _branch_head(rel.git, branch)
     remote_name = _remote_name(rel, branch)
     if not remote_name:
         return ""
     try:
         from ..delivery import remote as _remote
 
-        return _remote.fetch(rel.ctx, remote_name, branch)
+        # the fetch runs in the member's home, only with a member
+        # (ORCH-505; the keyword rides only with a member, ORCH-443's rule)
+        return _remote.fetch(rel.ctx, remote_name, branch,
+                             **({"home": rel.git} if rel.repo else {}))
     except Exception:  # noqa: BLE001 - a branch absent on the remote is absent
         return ""
 
@@ -1027,7 +1351,7 @@ def _landing_step(rel: Rel, branch: str, landing) -> Step:
 def part_tag(rel: Rel) -> Step:
     """The tag (D9): annotated at the release commit; pushed in ``pr``
     mode; never moved (5.3)."""
-    root = rel.root
+    root = rel.git
     tag_ref = f"refs/tags/{rel.tag}"
     here = ""
     try:
@@ -1112,7 +1436,8 @@ def part_publish(rel: Rel) -> Step:
     from ..state import worktrees
 
     root = rel.root
-    with worktrees.detached(root, rel_R(rel), f"publish-{rel.ctx.key}") as tree:
+    with worktrees.detached(root, rel_R(rel), f"publish-{rel.ctx.key}",
+                            repo=rel.repo) as tree:
         done = set(recorded)
         for number, command in enumerate(commands, 1):
             if command in done:
@@ -1129,10 +1454,10 @@ def part_publish(rel: Rel) -> Step:
             point("publish_ran")
 
             def mutate(record, _place=command, _text=text):
-                release = record.setdefault("release", {})
-                published = [list(one) for one in (release.get("published") or ())]
+                obj = _obj_of(record, rel.repo)
+                published = [list(one) for one in (obj.get("published") or ())]
                 published.append([_place, _text])
-                release["published"] = published
+                obj["published"] = published
 
             _update(rel, mutate)
             point("publish_recorded")
@@ -1157,14 +1482,14 @@ def part_baseline(rel: Rel) -> Step:
 
     record = None
     try:
-        record = bl.read(rel.root, "release")
+        record = bl.read(rel.root, "release", repo=rel.repo)
     except bl.BaselineError as exc:
         return Step(error=f"the release baseline cannot be read: {exc}"
                           "; then run /vsdd-factory:release again")
     release_commit = rel_R(rel)
     if record is not None and record.head == release_commit:
         return Step.ok()
-    higher = [(version, cid) for version, cid in released(rel.root)
+    higher = [(version, cid) for version, cid in released(rel.root, repo=rel.repo)
               if _key_of(version) > _key_of(rel.version)]
     if higher:
         tag = record.release_tag if record is not None else ""
@@ -1177,7 +1502,7 @@ def part_baseline(rel: Rel) -> Step:
     contracts = [entry.id for entry in catalogue_entries(rel.root, "contract")]
     try:
         bl.create(rel.root, "release", head=release_commit, release_tag=rel.tag,
-                  contracts=contracts, replace=True)
+                  contracts=contracts, replace=True, repo=rel.repo)
     except StoreRefused as exc:
         return Step(error=f"the baseline record was refused: {exc.code}: {exc}"
                           "; then run /vsdd-factory:release again")
@@ -1206,7 +1531,7 @@ def part_merge_back(rel: Rel) -> Step:
     head = branch_head(rel, branch)
     from ..state.worktrees import is_ancestor
 
-    if head and (head == rel_R(rel) or is_ancestor(rel.root, rel_R(rel), head)):
+    if head and (head == rel_R(rel) or is_ancestor(rel.git, rel_R(rel), head)):
         if str(rel.release.get("merge_back", "") or "") != "landed":
             _release_field(rel, "merge_back", "landed")
         return Step.ok()
@@ -1254,28 +1579,37 @@ def part_target(rel: Rel) -> Step:
     the decision, so every part that can fail comes first."""
     from ..state.worktrees import is_ancestor, target_of
 
-    branch, _head = target_of(rel.root, rel.config, rel.cycle_record)
+    branch, _head = target_of(rel.git, rel.config, rel.cycle_record)
     head = branch_head(rel, branch)
     release_commit = rel_R(rel)
     if not release_commit:
         return Step(error="the release commit is not known; run the release again")
-    if head and (head == release_commit or is_ancestor(rel.root, release_commit, head)):
+    if head and (head == release_commit or is_ancestor(rel.git, release_commit, head)):
         return Step.ok()
     landing = land(rel, branch, title=f"Release {rel.version} into {branch}")
     return _landing_step(rel, branch, landing)
 
 
 def part_published(rel: Rel) -> Step:
-    """The close (5.3): the closure's top-level ``version`` and ``tag``,
-    then the tool's own branch is removed from the checkout, when the target
-    holds the release. The removal is measured on every call of the part
-    (5.2: a kill between the keys' write and the removal leaves ``W``, and
-    the next run removes it), so the keys do not skip it."""
-    closure = rel.closure
-    if not (closure.get("version") and closure.get("tag")):
+    '''The close (5.3): the release object's ``version`` and ``tag`` — the
+    member's ``done`` at a hub, the top level in a single project — then the
+    tool's own branch is removed from the checkout, when the target holds
+    the release. The removal is measured on every call of the part (5.2: a
+    kill between the keys' write and the removal leaves ``W``, and the next
+    run removes it), so the keys do not skip it.'''
+    if rel.repo:
+        done = dict(rel.release.get("done") or {})
+        written = bool(done.get("version") and done.get("tag"))
+    else:
+        written = bool(rel.closure.get("version") and rel.closure.get("tag"))
+    if not written:
         def mutate(record, _version=rel.version, _tag=rel.tag):
-            record["version"] = _version
-            record["tag"] = _tag
+            obj = _obj_of(record, rel.repo)
+            obj.update({"version": _version, "tag": _tag,
+                        "done": {"version": _version, "tag": _tag}})
+            if not rel.repo:  # the closure's top level, what the close reads (P3)
+                record["version"] = _version
+                record["tag"] = _tag
 
         _update(rel, mutate)
         point("published_keys")
@@ -1283,11 +1617,11 @@ def part_published(rel: Rel) -> Step:
     branch, _head = _target_of_safe(rel)
     target_head = branch_head(rel, branch) if branch else ""
     release_commit = rel_R(rel)
-    if target_head and is_ancestor(rel.root, release_commit, target_head):
+    if target_head and is_ancestor(rel.git, release_commit, target_head):
         from ..state.store import StoreRefused, git
 
         try:
-            git(rel.root, "update-ref", "-d", f"refs/heads/{rel.branch_work}",
+            git(rel.git, "update-ref", "-d", f"refs/heads/{rel.branch_work}",
                 release_commit, timeout=_left(rel))
             point("work_dropped")
         except (gitrun.GitError, StoreRefused):
@@ -1299,7 +1633,7 @@ def _target_of_safe(rel: Rel):
     from ..state.worktrees import target_of
 
     try:
-        return target_of(rel.root, rel.config, rel.cycle_record)
+        return target_of(rel.git, rel.config, rel.cycle_record)
     except Exception:  # noqa: BLE001 - the close does not hinge on the target
         return "", ""
 
@@ -1319,7 +1653,16 @@ def land(rel: Rel, branch: str, *, title: str, create: bool = False):
 def _remote_name(rel: Rel, branch: str) -> str:
     from ..delivery.pr import chosen_remote_name
 
-    return chosen_remote_name(rel.root, branch)
+    if rel.repo:
+        # the remote of a member's branch is read in the member (ORCH-505):
+        # the site is built from the hub's root, and the helper's git read
+        # runs at the site's member directory
+        from ..state import hub as SH
+
+        home = SH.site(rel.root, rel.repo)
+    else:
+        home = None
+    return chosen_remote_name(rel.root, branch, home=home)
 
 
 # the release_files module, imported late so the module's own names stand first

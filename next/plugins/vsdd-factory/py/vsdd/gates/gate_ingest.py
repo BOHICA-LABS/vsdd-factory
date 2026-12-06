@@ -96,9 +96,21 @@ def _joined(root, results: list) -> dict:
     owed and lacked (the widening's WR-hub-gates-4) — and the coverage keys
     beside ``metrics.repos``, so ``ingest.js``'s coverage step reads the
     join as it reads one member's."""
+    from ..config import ConfigError
+    from ..hub import HubError
+    from ..state.gitrun import GitError
     from . import hubgate
 
-    head = hubgate.hub_head(root)
+    try:
+        head = hubgate.hub_head(root)
+    except (HubError, ConfigError, GitError) as exc:
+        # the hub head cannot be read (ORCH-606): the joined answer carries
+        # the fault as its own line, every member's result kept, no evidence
+        # record and no relay at a head nobody read
+        joined = hubgate.joined_head_fault(hubgate.joined(results, ""), exc)
+        joined["gate"] = "ingest"
+        joined["subject"] = "ingest"
+        return joined
     joined = hubgate.joined(results, head)
     joined["gate"] = "ingest"
     joined["subject"] = "ingest"

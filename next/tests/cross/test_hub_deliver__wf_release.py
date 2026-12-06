@@ -43,12 +43,16 @@ def _providers():
 
 
 def _vsdd(root, *args):
+    import os
+
     from tests.unit.story_ready import write_caller
 
-    write_caller(root)
+    # the caller marker and its key, passed as VSDD_CALLER (WR-hub-deliver-F1-1),
+    # as tests/cross/test_hub_state__wf_verify.py's helper does
+    env = dict(os.environ, VSDD_CALLER=write_caller(root))
     proc = subprocess.run(
         [str(NEXT / "plugins" / "vsdd-factory" / "bin" / "vsdd"), "-C", str(root), *args],
-        capture_output=True, text=True, timeout=600,
+        capture_output=True, text=True, timeout=600, env=env,
     )
     return proc.returncode, proc.stdout
 
@@ -118,22 +122,27 @@ def test_release_at_a_hub(broken, tmp_path):
         assert published(root, cycle) == ("", "")
 
         # P11, broken: the real close of the failed run, laid over clean
-        # beside the other two answers: the run reads blocked, the member's
-        # line in the summary.
+        # beside the other two answers: the run does not read done — the
+        # close of an unreleased cycle answers `partial` (the frame's word,
+        # the member's line in its error) — and the member's line stands in
+        # the run's summary.
         code_c, out_c = _vsdd(root, "checkpoint", "release", "--run", answer["run_id"], "--json")
         closed = json.loads(out_c)
-        assert closed["status"] == "blocked", closed
+        assert closed["status"] == "partial", closed
+        assert "not released" in closed["error"], closed
         dumped = _given_to_the_script(tmp_path, "broken", answer, released, close=[closed])
         assert dumped["error"] is None, dumped["error"]
-        assert dumped["result"]["status"] == "blocked"
+        assert dumped["result"]["status"] == "partial", dumped["result"]
         assert "web:" in dumped["result"]["summary"]
 
-        # A second real survey's answer, given to the script with its own
-        # real close, never ends done.
+        # A second real survey's answer never ends done: the partial release
+        # moved the member's head, so the approval reads stale and the survey
+        # refuses naming verify (P2, M-APPROVE, "a survey names verify");
+        # laid over clean it ends blocked, whatever close stands beside it.
         code3, out3 = _vsdd(root, "survey", "release", "--json")
-        assert code3 == 0, out3
         second = json.loads(out3)
-        code_c2, out_c2 = _vsdd(root, "checkpoint", "release", "--run", second["run_id"], "--json")
-        closed2 = json.loads(out_c2)
-        again = _given_to_the_script(tmp_path, "again", second, released, close=[closed2])
-        assert again["result"]["status"] != "done"
+        assert second["ok"] is False, second
+        assert "stale" in second["error"], second
+        again = _given_to_the_script(tmp_path, "again", second, released)
+        assert again["result"]["status"] == "blocked", again["result"]
+        assert "stale" in again["result"]["summary"], again["result"]["summary"]

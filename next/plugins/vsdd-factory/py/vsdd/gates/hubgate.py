@@ -178,6 +178,114 @@ def joined(results: list, head: str) -> dict:
     }
 
 
+def joined_head_fault(joined: dict, fault: Exception) -> dict:
+    """The joined answer dressed when the hub head cannot be read
+    (ORCH-606): every member's result kept, the fault's text — it names the
+    member — among the failures, ``passed`` false (the gate never lands
+    wider), ``sha`` empty; at a head nobody read no evidence record stands.
+    ``joined`` is the join the caller made over the members' results at
+    ``""``."""
+    joined["ok"] = False
+    joined["passed"] = False
+    joined["error"] = str(fault)
+    joined["failures"] = [*(joined.get("failures") or ()), str(fault)]
+    joined["evidence"] = ""
+    return joined
+
+
+def joined_release(sites: list, results: list, head: str) -> dict:
+    """The joined release answer (WV-7, RESOLUTIONS-hub.md P5): the joined
+    answer without ``metrics.repos``, and with ``metrics.required`` (the
+    union in the first member's order), ``metrics.needs`` (true where a
+    member's is), ``metrics.holdout_batches`` and ``metrics.holdout`` (the
+    first member's that has a batch), ``metrics.base`` (SHA-1 of the sorted
+    ``<name> <base>`` lines) and ``diff_patch`` — one text of each member's
+    ``git diff --src-prefix=a/<name>/ --dst-prefix=b/<name>/ <base> <sha>``
+    run in its directory, ``""`` when one cannot be made. Every finding's
+    ``location.path`` gains ``<name>/`` and its key the same in its path
+    field: ``<category>:<name>/<path>:<clause>``. ``results[i]`` is
+    ``sites[i]``'s measurement."""
+    import hashlib
+
+    answer = joined(results, head)
+    if answer.get("state") == "pending":
+        # a member whose measurement still runs: its answer is the join
+        # whole, retry included (the widening's WR-hub-gates-C1-3)
+        return answer
+    metrics = answer["metrics"]
+    metrics.pop("repos", None)
+    required: list[str] = []
+    needs: dict = {}
+    findings: list[dict] = []
+    bases: list[str] = []
+    diffs: list[str] = []
+    holdout: dict = {}
+    batches: list = []
+    for site, one in zip(sites, results):
+        name = str(one.get("repo", "") or getattr(site, "name", ""))
+        own_metrics = dict(one.get("metrics") or {})
+        for key in (own_metrics.get("required") or ()):
+            if key not in required:
+                required.append(str(key))
+        for key, value in (own_metrics.get("needs") or {}).items():
+            needs[key] = bool(needs.get(key)) or bool(value)
+        if not batches and (own_metrics.get("holdout_batches") or ()):
+            batches = list(own_metrics.get("holdout_batches") or ())
+            holdout = dict(own_metrics.get("holdout") or {})
+        bases.append(f"{name} {str(one.get('base', '') or '')}")
+        for made in one.get("findings") or ():
+            findings.append(_member_finding(made, name))
+    # the diffs last, so one member's unreadable diff costs the patch, never
+    # the union of the members' metrics
+    for site, one in zip(sites, results):
+        name = str(one.get("repo", "") or getattr(site, "name", ""))
+        text = _member_diff(site, one, name)
+        if text is None:
+            diffs = []
+            break
+        diffs.append(text)
+    metrics["required"] = required
+    metrics["needs"] = needs
+    metrics["holdout_batches"] = batches
+    metrics["holdout"] = holdout
+    metrics["base"] = hashlib.sha1(
+        "\n".join(sorted(bases)).encode("utf-8")).hexdigest()
+    answer["findings"] = findings
+    answer["diff_patch"] = "".join(diffs) if results else ""
+    return answer
+
+
+def _member_finding(made: dict, name: str) -> dict:
+    """One member's finding with ``<name>/`` before its path (P5): in the
+    location and in the key's path field."""
+    out = dict(made)
+    where = dict(made.get("location") or {})
+    path = str(where.get("path", "") or "")
+    where["path"] = f"{name}/{path}" if path else path
+    out["location"] = where
+    key = str(made.get("key", "") or "")
+    head, sep, rest = key.partition(":")
+    if sep:
+        out["key"] = f"{head}:{name}/{rest}"
+    return out
+
+
+def _member_diff(site, one: dict, name: str) -> str | None:
+    """The member's diff with the member's prefixes (P5), run in its
+    directory; ``None`` when it cannot be made."""
+    from ..state import gitrun
+
+    base = str(one.get("base", "") or "")
+    sha = str(one.get("sha", "") or "")
+    if not base or not sha:
+        return None
+    try:
+        return gitrun.git(site.git, "diff", f"--src-prefix=a/{name}/",
+                          f"--dst-prefix=b/{name}/", base, sha)
+    except gitrun.GitError:
+        return None
+
+
 def repo_refusal(command: str, root) -> str:
     """The ``repo_needed`` text of a gate (M3's form, wave-5 ORDER.md 9.5):
     it names the command that was run and the members."""

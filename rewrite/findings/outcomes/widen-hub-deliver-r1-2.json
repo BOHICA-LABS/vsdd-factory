@@ -1,0 +1,62 @@
+[
+  {
+    "id": "widen-hub-deliver-r1-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "release_land._land_pr builds the site from the hub root: home=_site(rel, rel.root), i.e. SH.site(rel.root, rel.repo), with the member's directory still the root the remote read runs at. The chosen site's git directory is the member's, so the remote name is read in the member and no .factory of a member is read as a hub's. Test: test_a_pr_hub_release_lands_through_the_members_remote drives a pr-mode release at the release_hub hub, each member re-pointed at a bare remote over a github address (origin alone, so the branch's remote is unambiguous), the gh double seeded, no remote at the hub root; it asserts the release ends published with no 'crashed' in the answer, the push and the landing's remote read in the member, and the target's remote-tracking ref at the member. Break row hd-pr-landing-site-of-the-hub-root (home=_site(rel, rel.git) put back) held: the release answers 'api: part target crashed: ConfigError'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_land_pr); next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "ORCH-505",
+    "outcome": "fixed",
+    "what_was_done": "Rule (b) holds on the pr path now. _remote_name reads the branch's remote with home=SH.site(rel.root, rel.repo) when rel.repo is set — the remote of the release's work branch, the release branch and the tag part is chosen in the member; with no member, the bare read at rel.root stands. branch_head's pr fetch passes home=rel.git only with a member (ORCH-443's rule; the hub-level site stays at the ctx root). Tests: test_a_pr_hub_release_lands_through_the_members_remote (no remote at the hub root, the push of W and the landing's remote read past the old 'fatal: no path specified' refusal, the release published) and test_branch_head_fetches_the_members_target (the bare's target advanced after the setup; branch_head at the member's rel fetches in the member and answers the bare's head). Break rows held: hd-remote-name-at-the-hub (the bare chosen_remote_name call — the push carries an empty remote name) and hd-branch-head-fetch-at-the-hub (the fetch without home — the member's target head measures absent).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_name, branch_head); next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "widen-hub-deliver-r1-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "next_step's hub refusal matches the kind alone: the `or route == \"hotfix\"` clause is dropped, the release command's predicate, and the comment says so. Test: test_a_product_cycle_routed_hotfix_walks_at_a_hub sets cycle c-1 (kind product) route hotfix at the release_hub hub and asserts `vsdd status`'s next reason does not carry the refusal line. Break row hd-route-hotfix-wedged (the route clause put back) held. release.md's hub sentence gained the clause 'a cycle of another kind whose route is `hotfix` walks and releases as any cycle of its kind does'; spec_lint 0 problems.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (next_step); next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_deliver_breaks.json; rewrite/spec/commands/release.md"
+  },
+  {
+    "id": "WB-hub-deliver-5",
+    "outcome": "fixed",
+    "what_was_done": "The M5 branch of survey_request at a hub queues the request instead of calling _hotfix_intent: _hub_layout(ctx.root) (the layout key read the way the walk's hub branch reads it) gates the branch; at a hub the request is _queued and the Stop names 'a hotfix cycle at a hub is not built in this release' with the queued config — no hotfix cycle is built that the release command then refuses. The release.md sentence states the opening as built, which it now is. Test: test_the_hotfix_opening_at_a_hub_queues_the_request runs `vsdd survey feature --severity critical` at the hub with the open cycle c-1 and a released version 1.2.0 (a closed hotfix-class cycle c-0, whose clash check the open product cycle passes); it asserts exit 1, the Stop line, no hotfix cycle opened and the request queued under the answered frame's queued id. Break row hd-hotfix-opening-built-at-a-hub (_hub_layout gated off) held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_request, _hub_layout); next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "outcome": "fixed",
+    "what_was_done": "Part (1), the last open piece: test_updated_rebases_kept_in_the_member reaches the kept rebase through pr._updated at the member — the pull read conflicting, the fetch and the post-rebase push stood in, worktrees.detached spied — and asserts the detach opens with repo='api', the answer is None and the closure's rebased row records from/onto with built True. The break row hd-rebase-kept-member-dropped (which bit the test file's own call) is replaced by hd-rebase-kept-call-member-dropped on pr.py's call line in _updated (repo=member dropped); the row's test fails under it. Part (2), the one home form, was held and stays: hd-merged-answer-directory-form held in the table run.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated's call line, unchanged in text — the row now names the product call); next/tests/unit/test_hub_deliver_story.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-13",
+    "outcome": "fixed",
+    "what_was_done": "test_verify_reviews_the_joined_release_answer feeds the joined answer as both gate answers: _joined_answer builds each member's result over a real delta (base HEAD~1, sha HEAD, passed true, so joined_release's diff_patch is the member's real patch) with the member's finding in its own spelling (key code:src/x.py:0.5:1, path src/x.py) — the api/ prefix is the join's. Assertions: dump error None, no 'unusable' and no 'answered for a hub' in the summary, no 'named no diff patch' in the summary (the break of the emptied diff_patch answers it), a reviewer call whose reviewed_sha is answer['sha'], and the kept finding's path exactly api/src/x.py. The hand-built _gate_answer path and the circular grounding are gone (the helper deleted). test_usable_passes_the_join also asserts the reviewer's reviewed_sha is the joined answer's own head. The file reads 4 passed, and the emptied diff_patch measurably turns the summary to 'The release gate named no diff patch'.",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "ORCH-606",
+    "outcome": "fixed",
+    "what_was_done": "The joined ingest answer's fault handler is reached: test_the_joined_ingest_answers_a_members_branch_gone deletes web's integration branch at the release_hub hub, opens an ingest run, and runs `vsdd gate ingest --run` over every member. Asserted: exit 1, state joined, ok and passed false, the member named among the failures, the answer's evidence empty, and no relay record written at the empty head (the standing relays are the members' own, at their heads). Break row hd-joined-ingest-head-raises (the bare hubgate.hub_head call put back, the fault path dead) held: the gate raises GitError out of measure and the command answers exit 2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_joined, unchanged in this pass — the test and row added); next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "widen-hub-deliver-r1-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "release_breaks.json is written back with one-space indentation (json.dump indent=1): the diff against c1476a51 is the five rows alone, 14 changed lines each side. The five leveled rows — begun-reads-the-computed-status, move-rb-on-older-line, skip-a-part-by-stored-flag, top-level-version-not-the-last-parts, changelog-symlink-check-dropped — keep their original why texts with a 'Leveled:' clause each (the stored-status read in two places; the ancestry read rel.git; the detached publish worktree's rel_R(rel) and run key; the words' mutate writing the release object; the symlink check at rel.git). The table runs whole on this tree: 40 rows, 40 held, 0 cannot apply. A hunk line for the unit in wave-5/paths.txt, or handing the five rows to release's sync, stays for the orchestrating session.",
+    "where": "next/tests/unit/release_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The six rows of flags_lifecycle_breaks.json are level with the tree's text and the table runs whole on this tree: 63 rows, 62 held, 0 cannot apply, 1 not held. Leveled: wl-h3-branch-dropped (the anchor carries repo=member in newfix.py), wl-rm-skip-due (due(root, run, repo=repo)), wl-rm-open-while-one-open (the readiness read now in _open_removals_member, 8-space anchor), wl-pr-flag-step-for-a-removal (the elif line alone; the runbook read moved to _member_runbook), wl-rm-drop-flush-lock (the members loop under flush.lock) and wl-cycle-replaceable-if-false (the refusing branch in _open_removals_member). Not held: wl-rm-drop-flush-lock — with the acquire dropped, test_busy still passes, because the store's own write path answers the busy: open_unit_decision's flush refuses while flush.lock is held, the fault rises to the same ctx.errors line, and no question opens; the outer acquire's remaining duty (5.3's read under the lock) has no single-threaded observable in the suite. Measured by hand with the break emulated: opens 0, the busy error, then the question opens free. The row and its test are flags-lifecycle's own; its owner decides whether the row moves to the store's covering lock or grows an interleaving test.",
+    "where": "next/tests/unit/flags_lifecycle_breaks.json"
+  },
+  {
+    "id": "widen-hub-deliver-r1-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "(1) The broken leg's close in test_hub_deliver__wf_release.py asserts dumped['result']['status'] == 'partial' (the script's measured answer). (2) In test_flags_jobs__hub_gates.py the comment above the real gates now reads 'the member is measured (FJ-7), the hub refusal names no failure of theirs' beside the `not in` assertions, and 'the root s own configuration' is 'the root's own configuration' again. Both files are in the round's pytest line, green.",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py; next/tests/cross/test_flags_jobs__hub_gates.py"
+  }
+]

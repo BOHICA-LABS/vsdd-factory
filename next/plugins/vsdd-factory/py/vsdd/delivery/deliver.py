@@ -55,15 +55,39 @@ _AGAIN = object()
 AGAIN = _AGAIN
 
 
+def home_of(root, story):
+    """The site of the story's member (3.1): ``SH.unit_site``'s answer when
+    the story names a member, else ``None`` — the root, as today (D6,
+    WR-hub-deliver-2: the hub level is the single project's form). A
+    :class:`HubError` is the refusal answer with its text (M2, M4, M6), so
+    the caller answers ``refused`` and nothing runs: test the answer with
+    :func:`isinstance` of ``dict``."""
+    from ..hub import HubError
+
+    try:
+        from ..state.hub import unit_site
+
+        site = unit_site(root, "story", story)
+    except HubError as exc:
+        return checks.refused(str(exc))
+    return site if site.name else None
+
+
 def work(ctx) -> dict:
     """The whole delivery of ``ctx.args["story"]`` in local mode."""
     story = str(ctx.args.get("story", ""))
-    result = _guarded(ctx, story, retrying=False)
+    home = home_of(ctx.root, story)
+    if isinstance(home, dict):  # a HubError's refusal: nothing ran
+        return {**EMPTY, **home, "run": str(ctx.args.get("run", ""))}
+    # the member's keywords ride only with a member (D6): without one the
+    # call is word for word the single project's (WR-hub-deliver-2)
+    kw = {"home": home} if home is not None else {}
+    result = _guarded(ctx, story, retrying=False, **kw)
     if result is _AGAIN:
-        result = _guarded(ctx, story, retrying=True)
+        result = _guarded(ctx, story, retrying=True, **kw)
     result = {**EMPTY, **result}
     result["run"] = str(ctx.args.get("run", ""))
-    if not result.get("pr") and _ran_in_pr_mode(ctx):
+    if not result.get("pr") and _ran_in_pr_mode(ctx, home):
         # 3.1 (r3-C1-2), as one rule in one place: a call that ran in ``pr``
         # mode carries the link — the closure's, read at the exit. Local mode
         # takes no link, so a mode switch after a pull request was opened
@@ -74,12 +98,13 @@ def work(ctx) -> dict:
     return result
 
 
-def _ran_in_pr_mode(ctx) -> bool:
-    """Whether the call ran in ``pr`` mode (r3-C2-1): the configured
-    ``delivery.mode``, read through the call's configuration. A
-    configuration that cannot be read leaves ``pr`` as it is."""
+def _ran_in_pr_mode(ctx, home=None) -> bool:
+    """Whether the call ran in ``pr`` mode (r3-C2-1): the site's
+    ``delivery.mode`` — the member's view at a hub. A configuration that
+    cannot be read leaves ``pr`` as it is."""
     try:
-        config = ctx.config if ctx.config is not None else _config_of(Path(ctx.root))
+        config = home.config if home is not None else (
+            ctx.config if ctx.config is not None else _config_of(Path(ctx.root)))
         return checks.delivery_mode(config) == "pr"
     except (OSError, ValueError, KeyError, TypeError):
         return False
@@ -107,11 +132,11 @@ def _checked(ctx, result: dict) -> None:
         )
 
 
-def _guarded(ctx, story: str, *, retrying: bool) -> dict:
+def _guarded(ctx, story: str, *, retrying: bool, home=None) -> dict:
     from ..state.worktrees import WorktreeError
 
     try:
-        return _deliver(ctx, story, retrying=retrying)
+        return _deliver(ctx, story, retrying=retrying, home=home)
     except WorktreeError as exc:
         # D7, ORDER.md rule 7: a git write the sandbox or git refused is
         # answered refused, with the cause, and nothing is undone. Before
@@ -119,7 +144,7 @@ def _guarded(ctx, story: str, *, retrying: bool) -> dict:
         return checks.refused(exc.message)
 
 
-def _deliver(ctx, story: str, *, retrying: bool = False) -> dict:
+def _deliver(ctx, story: str, *, retrying: bool = False, home=None) -> dict:
     from ..state.worktrees import WorktreeError
 
     root = Path(ctx.root)
@@ -135,12 +160,12 @@ def _deliver(ctx, story: str, *, retrying: bool = False) -> dict:
     # Rows 1 and 2 passed: every outcome from here on is recorded in the
     # closure (3.4, S4R-delivery-8) — a WorktreeError included.
     try:
-        return _after_run(ctx, root, story, run, retrying)
+        return _after_run(ctx, root, story, run, home=home, retrying=retrying)
     except WorktreeError as exc:
         return _remembered(root, story, run, checks.refused(exc.message), log=ctx.log)
 
 
-def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
+def _after_run(ctx, root, story: str, run: str, *, home=None, retrying: bool = False) -> dict:
     delivery = _closure_delivery(root, story)
     if delivery.get("merged_sha"):
         # D2: the story is delivered; only the cleanup, the event and the
@@ -152,15 +177,16 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
         branch = str((intent or {}).get("branch", "")) or str(delivery.get("branch", ""))
         return _cleaned(ctx, root, story, str(delivery.get("merged_sha", "")),
                         str(delivery.get("head", "")), branch=branch,
-                        url=str(delivery.get("pr", "")))
+                        url=str(delivery.get("pr", "")), home=home)
 
     from ..config import load
 
-    config = ctx.config if ctx.config is not None else load(Path(root) / ".factory" / "factory.toml")
+    config = home.config if home is not None else (
+        ctx.config if ctx.config is not None else load(Path(root) / ".factory" / "factory.toml"))
 
     intent = local.read_intent(root, story)
     if intent and intent.get("story") == story:
-        adopted = _adopt(ctx, root, story, run, intent)
+        adopted = _adopt(ctx, root, story, run, intent, home=home)
         if adopted is not None:
             return adopted
         local.drop_intent(root, story)
@@ -179,7 +205,9 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
     if checks.delivery_mode(config) == "pr":                          # row 4's pr side
         from . import pr
 
-        return pr.deliver(ctx, root, story, run, spec, config, retrying=retrying)
+        return pr.deliver(ctx, root, story, run, spec, config, retrying=retrying,
+                          **({"home": home, "member": home.name}
+                             if home is not None else {}))
     refusal = checks.mode(config)                                     # row 4
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
@@ -193,15 +221,20 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
     target_branch = spec["target"]
 
     # Row 9 is computed here because the conflict answer of D2 needs it, but
-    # its refusal is returned after rows 6 to 8 (S4R-delivery-3).
-    review = checks.review_state(root, story, spec)
+    # its refusal is returned after rows 6 to 8 (S4R-delivery-3). The
+    # ancestry is read in the member's home (WR-hub-deliver-8), where its
+    # commits live.
+    review = checks.review_state(
+        root, story, spec,
+        **({"home": home.git} if home is not None else {}))
 
     if _merge_head_set(tree):
         # D2, D10: a repair step that died is simply run again — the conflict
         # is answered again before the dirty row would complain about the
         # markers the merge in progress itself wrote. The merged-in commit is
         # MERGE_HEAD's: D10's old, not the branch's head now.
-        return _conflict_again(root, story, run, spec, review, tree, _merge_head_commit(tree))
+        return _conflict_again(root, story, run, spec, review, tree,
+                               _merge_head_commit(tree), home=home)
 
     dirty = checks.clean_worktree(tree, config)                      # row 6
     if dirty:
@@ -221,7 +254,9 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
         return _remembered(root, story, run, review["refusal"], log=ctx.log)
     if review["kind"] == "stale":
         return _remembered(
-            root, story, run, _stale_output(root, story, review["sha"], head, base, tree),
+            root, story, run,
+            _stale_output(root, story, review["sha"], head, base, tree,
+                          home=home.git if home is not None else None),
             log=ctx.log,
         )
 
@@ -233,27 +268,32 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
 
     need = governed.measure(root, config, story=story, cycle=spec["cycle"], tree=tree,
                             base=base, head=head,
-                            against=f"refs/heads/{target_branch}", target=target_branch)
+                            against=f"refs/heads/{target_branch}", target=target_branch,
+                            **({"home": home.git} if home is not None else {}))
     if need.refusal is not None:                                      # rows 11a, 11b, 12
         return _remembered(root, story, run, need.refusal, log=ctx.log)
     if need.waits:                                                    # row 11
         return _remembered(root, story, run, governed.waiting(need, head=head), log=ctx.log,
                            extra=governed.record(need, head=head))
-    refusal = checks.target_exists(root, target_branch)               # row 12
+    refusal = checks.target_exists(root, target_branch,                # row 12
+                                    **({"home": home.git} if home is not None else {}))
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
 
     return _under_lock(ctx, root, story, run, spec, config, strategy_name,
-                       review, retrying)
+                       review, retrying, home=home)
 
 
 # ------------------------------------------------------ the merge under the lock ---
 
 
-def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retrying: bool) -> dict:
+def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retrying: bool,
+                home=None) -> dict:
     from ..state import gitrun, worktrees
     from ..state.store import StoreBusy, locked
 
+    git_at = home.git if home is not None else root
+    repo = home.name if home is not None else ""
     target_branch, tree, head = spec["target"], Path(spec["worktree"]), spec["head"]
     base, cycle = spec["base"], spec["cycle"]
     title = _title(root, story)
@@ -261,13 +301,13 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
     try:
         with locked(root, local.LOCK, wait=wait):
             for _attempt in range(1, TARGET_ATTEMPTS + 1):
-                old = _target_head(root, target_branch)
+                old = _target_head(git_at, target_branch)
                 if old is None:
                     return _remembered(
                         root, story, run, checks.target_missing_refusal(target_branch),
                         log=ctx.log,
                     )
-                integration = worktrees.integration_path(root)
+                integration = worktrees.integration_path(root, repo=repo)
                 if (integration / ".git").exists():
                     # WB-gate-wave-6: the worktree is the tool's own — proved
                     # by the gate-wave predicate before anything resets it;
@@ -275,7 +315,7 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                     # refused with the gate's remedy line, never reset.
                     from ..gates.gate_wave import integration_is_ours
 
-                    own, what = integration_is_ours(root)
+                    own, what = integration_is_ours(root, repo=repo)
                     if not own:
                         return _remembered(
                             root, story, run,
@@ -289,14 +329,15 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                         gitrun.git(integration, "reset", "--hard")
                     except gitrun.GitError:
                         pass
-                integration = worktrees.set_integration(root, old)
+                integration = worktrees.set_integration(
+                    root, old, **({"repo": repo} if repo else {}))
                 code, line = local.merge_story(ctx, integration, strategy_name, head)
                 if code != 0:
                     if local.unmerged(integration):
                         return _remembered(
                             root, story, run,
                             _conflict_from_merge(ctx, root, story, spec, review,
-                                                 integration, old, title),
+                                                 integration, old, title, home=home),
                         )
                     return _remembered(root, story, run, _merge_refusal(ctx, line, integration),
                                        log=ctx.log)
@@ -310,17 +351,20 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                         # the branch is not moved — it already holds the
                         # commit, and moving it back would drop what came
                         # after. Nothing to adopt is row 13's second text.
-                        found = local.trailer_commit(root, base, target_branch, story)
+                        found = local.trailer_commit(
+                            root, base, target_branch, story,
+                            **({"home": git_at} if home is not None else {}))
                         if not found:
                             return _remembered(
                                 root, story, run,
                                 checks.no_changes_refusal(story, target_branch), log=ctx.log,
                             )
-                        target_now = _target_head(root, target_branch)
-                        if target_now is None or not worktrees.is_ancestor(root, found, target_now):
+                        target_now = _target_head(git_at, target_branch)
+                        if target_now is None or not worktrees.is_ancestor(git_at, found, target_now):
                             continue  # the branch moved as we looked: read it again (D11)
                         return _merged_answer(ctx, root, story, run, cycle, tree, base,
-                                              target_branch, found, head, moved_point=True)
+                                              target_branch, found, head, moved_point=True,
+                                              home=home)
                     return _remembered(root, story, run, _merge_refusal(ctx, line, integration),
                                        log=ctx.log)
                 new = gitrun.git(integration, "rev-parse", "HEAD")
@@ -349,11 +393,14 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                     if retrying:
                         return _remembered(
                             root, story, run,
-                            checks.story_moved_refusal(_story_branch(root, story)), log=ctx.log,
+                            checks.story_moved_refusal(
+                                _story_branch(root, story, home=home)), log=ctx.log,
                         )
                     return _AGAIN
 
-                status, value = local.move_branch(ctx, target_branch, old, new)
+                status, value = local.move_branch(
+                    ctx, target_branch, old, new,
+                    **({"home": git_at} if home is not None else {}))
                 if status == "stale":
                     continue  # D11: back to reading the target, five times at most
                 if status == "dirty":
@@ -368,7 +415,8 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                     )
                 local._point("moved")
                 return _merged_answer(ctx, root, story, run, cycle, tree, base,
-                                      target_branch, new, head_now, moved_point=False)
+                                      target_branch, new, head_now, moved_point=False,
+                                      home=home)
             return _remembered(
                 root, story, run,
                 checks.target_moved_refusal(target_branch, TARGET_ATTEMPTS), log=ctx.log,
@@ -379,7 +427,8 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
 
 
 def _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new, head_now,
-                   *, moved_point: bool, pr: str = "", patch_id: str = "") -> dict:
+                   *, moved_point: bool, pr: str = "", patch_id: str = "",
+                   home=None) -> dict:
     """The target holds the merge commit: record it, then the event, the
     flush and the cleanup. A record that fails keeps the intent and answers
     refused with its cause (S4R-delivery-2); the next call adopts the intent
@@ -401,7 +450,8 @@ def _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new,
     # the resumption's own event, which then carries the branch (S4R-delivery-15a).
     local.drop_intent(root, story)
     local._point("recorded")
-    note = _cleanup(ctx, root, story, head_now)
+    note = _cleanup(ctx, root, story, head_now,
+                    **{"home": home} if home is not None else {})
     _refresh_detail(root, story, note, log=ctx.log)
     return {"ok": True, "state": checks.MERGED, "merged_sha": new,
             "reviewed_sha": head_now, "detail": note, "pr": pr}
@@ -515,10 +565,13 @@ def _log_line(log, text: str) -> None:
 # ----------------------------------------------------------- output shapes ---
 
 
-def _stale_output(root, story, reviewed, head, base, tree) -> dict:
+def _stale_output(root, story, reviewed, head, base, tree, home=None) -> dict:
     from ..gates.diffpatch import write_patch
     from ..state.verdicts import changed_files as changed_between
 
+    # ``home`` is the directory the git calls run at (D6): the site's git
+    # dir, which every caller passes as a plain path
+    git_at = home if home is not None else root
     return {
         "ok": True,
         "state": checks.REVIEW_STALE,
@@ -527,16 +580,17 @@ def _stale_output(root, story, reviewed, head, base, tree) -> dict:
             "run the review again over the range"
         ),
         "reviewed_sha": reviewed,
-        "changed_files": changed_between(root, reviewed, head) or [],
+        "changed_files": changed_between(git_at, reviewed, head) or [],
         "diff_patch": write_patch(root, story, base, head, tree=tree, since=reviewed),
     }
 
 
-def _conflict_again(root, story, run, spec, review, tree, merged_in: str) -> dict:
+def _conflict_again(root, story, run, spec, review, tree, merged_in: str,
+                    home=None) -> dict:
     """The conflict answer while a merge is already in progress (D2, D10).
     ``merged_in`` is the commit the waiting merge brought in — D10's old."""
     reviewed = review.get("sha", "") if review["kind"] != "none" else ""
-    files = _conflict_files(root, spec, reviewed, merged_in)
+    files = _conflict_files(root, spec, reviewed, merged_in, home=home)
     return {
         "ok": True,
         "state": checks.CONFLICT,
@@ -550,7 +604,8 @@ def _conflict_again(root, story, run, spec, review, tree, merged_in: str) -> dic
     }
 
 
-def _conflict_from_merge(ctx, root, story, spec, review, integration, old, title) -> dict:
+def _conflict_from_merge(ctx, root, story, spec, review, integration, old, title,
+                         home=None) -> dict:
     """D10: the integration worktree is reset to ``old``; the integration
     branch's head is brought into the story branch, where the conflicts stay
     as markers with the merge in progress for the repair step."""
@@ -568,7 +623,7 @@ def _conflict_from_merge(ctx, root, story, spec, review, integration, old, title
     # The conflict's files are those of the merge the tool made and threw
     # away: the ranges against ``old``, the head the integration was reset
     # to — never the branch's head now (S4R-delivery-15b).
-    files = _conflict_files(root, spec, reviewed, old)
+    files = _conflict_files(root, spec, reviewed, old, home=home)
     if in_progress:
         detail = (
             f"the merge is in progress in {local.relative(root, tree)}: resolve these "
@@ -586,21 +641,28 @@ def _conflict_from_merge(ctx, root, story, spec, review, integration, old, title
     }
 
 
-def _conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "") -> list[str]:
+def _conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "",
+                    home=None) -> list[str]:
     """The files of the conflict (D10): the story's change joined with what
     the target brings in — G3's ``changed_files`` for both ranges, against
     ``old``, the head the integration worktree was reset to. ``merge_base``
     is the commit the ranges start from; ``pr`` mode passes the one it took
-    by commit id, local mode reads the target's branch (S4 D10)."""
+    by commit id, local mode reads the target's branch (S4 D10). ``home`` is
+    the directory the git calls run at (D6: ``None`` is the project root)."""
     from ..state.verdicts import changed_files as changed_between
 
+    # one home form across the package (WR-hub-deliver-1): ``home`` is the
+    # site, whose ``git`` directory the calls run at; ``None`` is the root
+    git_at = home.git if home is not None else root
     files: list[str] = []
     if reviewed:
-        files.extend(changed_between(root, reviewed, spec["head"]) or [])
+        files.extend(changed_between(git_at, reviewed, spec["head"]) or [])
     if not merge_base:
-        merge_base = checks.merge_base_of(root, spec["target"], spec["head"])
+        merge_base = checks.merge_base_of(root, spec["target"], spec["head"], home=git_at)
     if merge_base and old:
-        files.extend(changed_between(root, merge_base, old) or [])
+        # the member's history lives in its own repository (D6): the second
+        # range is read in the same home as the first (WR-hub-deliver-8)
+        files.extend(changed_between(git_at, merge_base, old) or [])
     seen: set[str] = set()
     out = []
     for name in files:
@@ -613,19 +675,22 @@ def _conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "") -
 # ------------------------------------------------------- resumption and adoption ---
 
 
-def _adopt(ctx, root, story, run, intent: dict) -> dict | None:
+def _adopt(ctx, root, story, run, intent: dict, home=None) -> dict | None:
     """D5: an intent whose commit sits on the target and carries the trailer
     is adopted with no second merge; anything else is dropped."""
     from ..state.worktrees import is_ancestor
 
+    git_at = home.git if home is not None else root
     new = str(intent.get("new", ""))
     branch = str(intent.get("branch", ""))
     if not new or not branch:
         return None
-    target_now = _target_head(root, branch)
-    if target_now is None or not is_ancestor(root, new, target_now):
+    target_now = _target_head(git_at, branch)
+    if target_now is None or not is_ancestor(git_at, new, target_now):
         return None
-    if not local.carries_trailer(root, new, story):
+    if not local.carries_trailer(
+            root, new, story,
+            **({"home": git_at} if home is not None else {})):
         return None
     head = str(intent.get("head", ""))
     cycle = _cycle_of(root, story) or ""
@@ -642,19 +707,22 @@ def _adopt(ctx, root, story, run, intent: dict) -> dict | None:
     # a kill before the event leaves it for the next resumption, whose event
     # then carries the branch.
     local.drop_intent(root, story)
-    note = _cleanup(ctx, root, story, head)
+    note = _cleanup(ctx, root, story, head,
+                    **{"home": home} if home is not None else {})
     _refresh_detail(root, story, note, log=ctx.log)
     return {"ok": True, "state": checks.MERGED, "merged_sha": new,
             "reviewed_sha": head, "detail": note}
 
 
-def _cleaned(ctx, root, story, new, head, branch: str = "", url: str = "") -> dict:
+def _cleaned(ctx, root, story, new, head, branch: str = "", url: str = "",
+             home=None) -> dict:
     """The resumption answer: the record stands, the cleanup and the event
     finish here. A kill between the merged record and the event lost
     ``pr.merged`` for good; the event log is consulted and the event emitted
     when it is missing (S4R-delivery-15a). The intent, whose branch the
     event may still need, is dropped only after the event (S4R-delivery-C1-2)."""
-    note = _cleanup(ctx, root, story, head)
+    note = _cleanup(ctx, root, story, head,
+                    **{"home": home} if home is not None else {})
     _refresh_detail(root, story, note, log=ctx.log)
     _events_and_flush(ctx, root, story, branch, new, url=url)
     local.drop_intent(root, story)
@@ -662,7 +730,7 @@ def _cleaned(ctx, root, story, new, head, branch: str = "", url: str = "") -> di
             "reviewed_sha": head, "detail": note, "pr": url}
 
 
-def _cleanup(ctx, root, story, head: str) -> str:
+def _cleanup(ctx, root, story, head: str, home=None) -> str:
     """D12: stop the product, remove the worktree, delete the branch only
     while it is still at the delivered commit (a squashed branch is unmerged
     to git, and no merged check is asked). A removal that fails leaves
@@ -671,6 +739,9 @@ def _cleanup(ctx, root, story, head: str) -> str:
     from ..state import gitrun
     from ..state.worktrees import remove_story
 
+    # one home form across the package (WR-hub-deliver-1): ``home`` is the
+    # site, whose ``git`` directory the calls run at; ``None`` is the root
+    git_at = home.git if home is not None else root
     notes: list[str] = []
     try:
         jobs.stop_products(root, subject=story)
@@ -680,10 +751,10 @@ def _cleanup(ctx, root, story, head: str) -> str:
         remove_story(root, story)
     except Exception as exc:  # noqa: BLE001
         notes.append(f"the worktree could not be removed: {exc}")
-    branch = _story_branch(root, story)
+    branch = _story_branch(root, story, home=home)
     if branch and head:
         try:
-            gitrun.git(root, "update-ref", "-d", f"refs/heads/{branch}", head)
+            gitrun.git(git_at, "update-ref", "-d", f"refs/heads/{branch}", head)
         except gitrun.GitError:
             pass  # the branch moved or is gone: it is kept, ``merged`` stands
     return "; ".join(notes)
@@ -821,12 +892,17 @@ def _target_head(root, branch: str) -> str | None:
         return None
 
 
-def _story_branch(root, story: str) -> str:
+def _story_branch(root, story: str, home=None) -> str:
     from ..config import load
     from ..state.worktrees import branch_name
 
     try:
-        return branch_name(load(Path(root) / ".factory" / "factory.toml"), story)
+        # one home form across the package: the site's own configuration,
+        # read from the site (WR-hub-deliver-8); ``None`` is the project's
+        config = home.config if home is not None else None
+        if config is None:
+            config = load(Path(root) / ".factory" / "factory.toml")
+        return branch_name(config, story)
     except Exception:  # noqa: BLE001 - the design default
         return f"story/{story}"
 
@@ -848,16 +924,19 @@ def record(root, story, run, result: dict, log=None, extra: dict | None = None) 
     return _remembered(root, story, run, result, log=log, extra=extra)
 
 
-def stale_output(root, story, reviewed, head, base, tree) -> dict:
+def stale_output(root, story, reviewed, head, base, tree, home=None) -> dict:
     """The ``review_stale`` output (3.1)."""
-    return _stale_output(root, story, reviewed, head, base, tree)
+    return _stale_output(root, story, reviewed, head, base, tree, home=home)
 
 
 def merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new, head_now,
-                  *, moved_point: bool, pr: str = "", patch_id: str = "") -> dict:
-    """The merged answer: the record, the event, the flush and the cleanup."""
+                  *, moved_point: bool, pr: str = "", patch_id: str = "",
+                  home=None) -> dict:
+    """The merged answer: the record, the event, the flush and the cleanup.
+    ``home`` is the directory the cleanup's git calls run at (D6)."""
     return _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new,
-                          head_now, moved_point=moved_point, pr=pr, patch_id=patch_id)
+                          head_now, moved_point=moved_point, pr=pr, patch_id=patch_id,
+                          home=home)
 
 
 def title(root, story: str) -> str:
@@ -865,9 +944,10 @@ def title(root, story: str) -> str:
     return _title(root, story)
 
 
-def conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "") -> list:
+def conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "",
+                   home=None) -> list:
     """The files of the conflict (D10), against ``old`` and ``merge_base``."""
-    return _conflict_files(root, spec, reviewed, old, merge_base=merge_base)
+    return _conflict_files(root, spec, reviewed, old, merge_base=merge_base, home=home)
 
 
 def story_patch_id(tree, base: str, head: str) -> str:

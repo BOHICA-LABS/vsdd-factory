@@ -236,6 +236,19 @@ def _tag_format(root) -> str:
         return str(default)
 
 
+def _hub_layout(root) -> bool:
+    """True when the project's layout is the hub's (WB-hub-deliver-5): the
+    same read of the layout key the walk's hub branch makes."""
+    from ...config import ConfigError, load
+
+    try:
+        config = load(Path(root) / ".factory" / "factory.toml")
+        layout = config.data["project"]["layout"]
+    except (ConfigError, OSError, KeyError, TypeError):
+        return False
+    return str(layout) == "hub"
+
+
 def _hotfix_intent(ctx, ident: str) -> None:
     """The hotfix opening's intent (3.1): the cycle id ``hotfix-<v>`` is
     reserved from the newest released version, the baseline is its tag, and
@@ -311,6 +324,16 @@ def survey_request(ctx) -> None:
             # M5, built (3.1): a critical request beside an open cycle of
             # another kind opens the hotfix cycle; the writes follow the
             # standing order (5.2), the branch is write 4 of survey_begin.
+            # At a hub no hotfix cycle is built (WB-hub-deliver-5, HR-8): the
+            # request stays queued and the Stop names the limit, the line the
+            # walk and the release command answer for the cycle.
+            if _hub_layout(ctx.root):
+                _queued(ctx, ident)
+                raise Stop(
+                    f"a hotfix cycle at a hub is not built in this release: "
+                    f"{ident} is queued: /vsdd-factory:feature {ident}",
+                    fields={"config": _queued_config(ctx, ident)},
+                )
             _hotfix_intent(ctx, ident)
             return
         _queued(ctx, ident)

@@ -1,6 +1,8 @@
-"""FJ-7's seam (wave-4 ORDER.md 6.1 row 5): at a hub, the flags row of the
-three gates fails ``cannot measure: in a hub`` and none passes; the row
-tests ``scope.repo`` and never decides from ``scope.config``."""
+"""FJ-7's seam (wave-4 ORDER.md 6.1 row 5), as ``hub-deliver`` built it: at
+a hub the flags row measures the member ``scope.repo`` names — its own
+failures, never ``in a hub`` — and the hub-level row (no ``repo``) still
+refuses. The row tests ``scope.repo`` and never decides from
+``scope.config``."""
 
 from __future__ import annotations
 
@@ -41,14 +43,16 @@ def test_the_three_gates_flags_row_fails_in_a_hub(tmp_path):
     for gate in ("wave", "release", "sweep"):
         outcome = tree_checks.measure(_scope(hub, gate, sites[0]))
         joined = " ".join(outcome.failures)
-        assert "in a hub" in joined, (gate, outcome.failures)
+        # the member is measured: its own findings, never the hub refusal
+        assert "in a hub" not in joined, (gate, outcome.failures)
+        assert joined, (gate, outcome.failures)  # the runbook is missing
     # a hub-level site, no repo: the root's own configuration says hub
     hub_level = SH.site(hub, "")
     assert hub_level.name == ""
     outcome = tree_checks.measure(_scope(hub, "wave", hub_level))
     assert "in a hub" in " ".join(outcome.failures)
-    # the real gates at a hub with --repo api and [flags] on: each fails
-    # "cannot measure: in a hub" (the widening's WR-hub-gates-10)
+    # the real gates at a hub with --repo api and [flags] on: the member is
+    # measured (FJ-7), the hub refusal names no failure of theirs
     import subprocess
 
     from tests.unit.hub_project import admitted_story
@@ -106,13 +110,14 @@ def test_the_three_gates_flags_row_fails_in_a_hub(tmp_path):
                        lambda r, h=member_head: r.setdefault("delivery", {}).update(
                            merged_sha=h))
     wave_out = gate_wave.measure(hub2, "W-01", gates_run, repo="api", wait=180)
-    assert "cannot measure: in a hub" in " ".join(wave_out.get("failures") or []), wave_out
+    # FJ-7: with repo= the member is measured, not refused for the hub
+    assert "cannot measure: in a hub" not in " ".join(wave_out.get("failures") or []), wave_out
     release_out = gate_release.measure(hub2, "", gates_run, repo="api", wait=180)
-    assert "cannot measure: in a hub" in " ".join(release_out.get("failures") or []), release_out
+    assert "cannot measure: in a hub" not in " ".join(release_out.get("failures") or []), release_out
     sweep_run = locks.run_begin(
         hub2, scope=SH.scopes(hub2, hub2_site)[0], workflow="maintain", subject="",
         session=SESSION, cycle="c-1", repository="", stories=[],
         parent=gates_run,
     )["run"]["id"]
     sweep_out = gate_sweep.measure(hub2, "", sweep_run, repo="api", wait=180)
-    assert "cannot measure: in a hub" in " ".join(sweep_out.get("failures") or []), sweep_out
+    assert "cannot measure: in a hub" not in " ".join(sweep_out.get("failures") or []), sweep_out

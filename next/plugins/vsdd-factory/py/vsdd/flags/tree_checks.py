@@ -189,21 +189,24 @@ class _Scans:
         if self._reads is None:
             from . import story_checks as SCK
 
-            self._reads = SCK.reads(self._scope.tree, self._scope.config)
+            self._reads = SCK.reads(self._scope.tree, self._scope.config,
+                                    repo=_repo_of(self._scope))
         return self._reads
 
     def bypasses(self):
         if self._bypasses is None:
             from . import story_checks as SCK
 
-            self._bypasses = SCK.bypasses(self._scope.tree, self._scope.config)
+            self._bypasses = SCK.bypasses(self._scope.tree, self._scope.config,
+                                          repo=_repo_of(self._scope))
         return self._bypasses
 
     def entries(self):
         if self._entries is None:
             from . import story_checks as SCK
 
-            self._entries = SCK.entries(self._scope.tree, self._scope.config)
+            self._entries = SCK.entries(self._scope.tree, self._scope.config,
+                                        _repo_of(self._scope))
         return self._entries
 
     def source_files(self) -> list:
@@ -384,6 +387,20 @@ def _form_used(scope, config, tree, ev, scans) -> list:
     if bypassed.problems:
         raise CheckFault("F-USED", bypassed.problems)
     known = scans.records()
+    repo = _repo_of(scope)
+    if repo:
+        # F-USED expects the records whose ``repo`` is the member and those
+        # a delivered story of it names (FJ-7); a record that names no
+        # member at all is one line, never a silent drop (WR-hub-deliver-17)
+        stranger = [key for key, record in known.items()
+                    if not _member_record(scope.root, record, repo)
+                    and _no_member(scope.root, record)]
+        known = {key: record for key, record in known.items()
+                 if _member_record(scope.root, record, repo)}
+        if stranger:
+            raise CheckFault(
+                "F-USED", [f"flag {key}: names no member: not measured"
+                           for key in sorted(stranger)])
     for key, record in sorted(known.items()):
         if _inherited_unknown(record):
             ev["unknown"] = _append(ev["unknown"], key)
@@ -533,7 +550,7 @@ def _form_runbook(scope, config, tree, ev, scans, *, check: str = "flags") -> li
     if missing:
         raise CheckFault("F-RUNBOOK", missing)
     data = _flags_data(config)
-    relative = _runbook_value(data)
+    relative = _runbook_value(data, _repo_of(scope))
     if not isinstance(relative, str) or not relative \
             or relative.startswith("/") \
             or ".." in PurePosixPath(relative).parts \
@@ -565,11 +582,12 @@ def _form_runbook(scope, config, tree, ev, scans, *, check: str = "flags") -> li
     return findings
 
 
-def _runbook_value(data):
-    """The runbook key's value, ``None`` when the key holds nothing."""
+def _runbook_value(data, repo: str = ""):
+    """The runbook key's value, ``None`` when the key holds nothing; the
+    member's own at a hub (``repo``)."""
     from . import settings as ST
 
-    return ST.value(data, "runbook")
+    return ST.value(data, "runbook", repo)
 
 
 def _runbook_finding(scope, check: str, code: str, path: str, *, title: str,
@@ -742,6 +760,17 @@ def _removal_rows(scope, *, today: str = "", scans=None) -> list[dict]:
         known = scans.records() if scans is not None else SCK.records(root)
     except StoreCorrupt as exc:
         raise CheckFault("F-REMOVE", [f"the records cannot be read: {exc}"])
+    member = _repo_of(scope)
+    if member:
+        stranger = [key for key, record in known.items()
+                    if not _member_record(root, record, member)
+                    and _no_member(root, record)]
+        if stranger:
+            raise CheckFault(
+                "F-REMOVE", [f"flag {key}: names no member: not measured"
+                             for key in sorted(stranger)])
+        known = {key: record for key, record in known.items()
+                 if _member_record(root, record, member)}
     rows: list[dict] = []
     for key, record in sorted(known.items()):
         if str(record.get("status", "")) == "dropped":
@@ -970,7 +999,7 @@ def _captured_value(scope, key: str, scans=None) -> str | None:
     from . import story_checks as SCK
 
     parsed = scans.entries() if scans is not None else SCK.entries(
-        scope.tree, scope.config)
+        scope.tree, scope.config, _repo_of(scope))
     if parsed.problems:
         raise CheckFault("F-REMOVE", parsed.problems)
     for entry in reversed(parsed.by_key.get(key, [])):
@@ -981,6 +1010,73 @@ def _captured_value(scope, key: str, scans=None) -> str | None:
 
 # --------------------------------------------------------------------------
 # The forms table, the evidence and the Measured / Outcome (3.1 to 3.4)
+
+
+def _repo_of(scope) -> str:
+    """The member a scope measures (FJ-7): ``scope.repo``, ``""`` at the
+    hub level and in a single project."""
+    return str(getattr(scope, "repo", "") or "")
+
+
+def _member_record(root, record: dict, repo: str) -> bool:
+    """Whether the record is the member's (FJ-7): its ``repo`` names the
+    member, or its enabling story is a story of the member."""
+    if str(record.get("repo", "")) == repo:
+        return True
+    story = str(record.get("story", "") or "")
+    if not story:
+        return False
+    from ..config import ConfigError
+    from ..hub import HubError
+    from ..state.artifacts import ArtifactError
+    from ..state.hub import unit_site
+
+    try:
+        return unit_site(root, "story", story).name == repo
+    except (HubError, ArtifactError, ConfigError, OSError, ValueError):
+        return False
+
+
+def _no_member(root, record: dict) -> bool:
+    """Whether the record names no member at all (WR-hub-deliver-17): no
+    ``repo`` of its own and an enabling story that resolves to no member.
+    Such a record is named, never silently dropped."""
+    if str(record.get("repo", "")):
+        return False
+    story = str(record.get("story", "") or "")
+    if not story:
+        return True
+    from ..config import ConfigError
+    from ..hub import HubError
+    from ..state.artifacts import ArtifactError
+    from ..state.hub import unit_site
+
+    try:
+        return not unit_site(root, "story", story).name
+    except (HubError, ArtifactError, ConfigError, OSError, ValueError):
+        return True  # a story that cannot be read names no member either
+
+
+def _hub_requires_repo(project, repo: str) -> None:
+    """FJ-7: at a hub a reader called with no member raises
+    :class:`SCK.FlagsUnmeasured`; a configuration that cannot be read is
+    named, never passed as a single project (WR-hub-deliver-17)."""
+    if repo:
+        return
+    from ..config import ConfigError, load
+    from ..hub import is_hub
+    from ..state.store import root_of
+    from . import story_checks as SCK
+
+    root = root_of(project)
+    try:
+        config = load(Path(root) / ".factory" / "factory.toml")
+    except (ConfigError, OSError) as exc:
+        raise SCK.FlagsUnmeasured(
+            f"the flags check cannot read the configuration: {exc}") from exc
+    if is_hub(config):
+        raise SCK.FlagsUnmeasured(
+            "in a hub the flags check measures one member: pass repo=<name>")
 
 
 #: The forms table (3.1): ``(id, gates, fn)``, the one table ``measure``
@@ -1270,8 +1366,9 @@ def _hub_line(scope) -> str:
     ``hub``. A configuration that cannot be loaded is named in the answer,
     as 5.1's row three."""
     try:
-        if str(getattr(scope, "repo", "") or ""):
-            return "in a hub"
+        repo = str(getattr(scope, "repo", "") or "")
+        if repo:
+            return ""  # FJ-7: with the member named, the member is measured
         from ..config import ConfigError, load
 
         try:
@@ -1356,9 +1453,16 @@ def _remember(root, scope, ev: dict, passed: bool) -> str:
         write_record,
     )
 
+    repo = str(getattr(scope, "repo", "") or "")
+    subject = str(getattr(scope, "subject", ""))
+    if repo:
+        # FJ-7: the member's evidence is kept under the member's own name
+        from ..hub import unit_subject
+
+        subject = unit_subject(str(getattr(scope, "gate", "")), repo)
     entry = {
         "gate": str(getattr(scope, "gate", "")),
-        "subject": str(getattr(scope, "subject", "")),
+        "subject": subject,
         "sha": str(getattr(scope, "head", "") or ""),
         "at": now(),
         "passed": bool(passed),
@@ -1503,15 +1607,20 @@ RUNBOOK = TJ.Check(
 # The readers (3.5)
 
 
-def last(project, gate: str = "") -> dict | None:
+def last(project, gate: str = "", *, repo: str = "") -> dict | None:
     """``MEM``'s entry for the gate, else the newest — the newest by the
     order the entries were written, a re-measured entry at the end
-    (WR-flags-jobs-10); ``None`` with none. ``StoreCorrupt`` for a file
-    that is not ``{schema: 1, checks: {…}}``. The entry is the promised
-    ``{gate, subject, sha, at, passed, flags}`` and no key of the file's
-    own."""
+    (WR-flags-jobs-10); ``None`` with none. With ``repo`` (FJ-7) the
+    member's own entries are read: the entry named
+    ``VH.unit_subject(gate, repo)``, else the newest whose subject ends with
+    the member. At a hub with no member: ``SCK.FlagsUnmeasured``.
+    ``StoreCorrupt`` for a file that is not ``{schema: 1, checks: {…}}``.
+    The entry is the promised ``{gate, subject, sha, at, passed, flags}``
+    and no key of the file's own."""
+    from ..hub import unit_subject
     from ..state.store import StoreCorrupt, read_record
 
+    _hub_requires_repo(project, repo)
     path = mem_path(project)
     if not path.is_file():
         return None
@@ -1522,6 +1631,15 @@ def last(project, gate: str = "") -> dict | None:
     entries = [dict(one) for one in record["checks"].values()]
     if not entries:
         return None
+    if repo:
+        named = [one for one in entries
+                 if one.get("subject") == unit_subject(gate, repo)]
+        if not named:
+            named = [one for one in entries
+                     if str(one.get("subject", "")).endswith(f".{repo}")]
+        entries = named
+        if not entries:
+            return None
     if gate:
         for one in reversed(entries):
             if one.get("gate") == gate:
@@ -1573,16 +1691,18 @@ def closure_read_quiet(project, cycle: str, workflow: str, subject: str):
         return None
 
 
-def on(project, key: str, *, entries=None) -> tuple[bool, bool]:
+def on(project, key: str, *, entries=None, repo: str = "") -> tuple[bool, bool]:
     """D7 as a reader: whether the flag ``key`` is on, and whether the
     answer is measured. Reads the definition entries when ``entries`` is
-    not given. Raises the promised classes: ``StoreCorrupt``,
+    not given — the member's own at a hub (FJ-7). At a hub with no member:
+    ``SCK.FlagsUnmeasured``. Raises the promised classes: ``StoreCorrupt``,
     ``ArtifactError``, ``SCK.FlagsUnmeasured`` — a fault of the
     configuration or the tree is a :class:`SCK.FlagsUnmeasured` at this
     boundary, never the raw ``ConfigError`` (WR-flags-jobs-10)."""
     from ..state.store import StoreCorrupt, root_of
     from . import story_checks as SCK
 
+    _hub_requires_repo(project, repo)
     root = root_of(project)
     try:
         record = SCK.records(root).get(key)
@@ -1607,14 +1727,15 @@ def on(project, key: str, *, entries=None) -> tuple[bool, bool]:
         from ..state import worktrees
 
         try:
-            tree = worktrees.integration_path(root)
+            tree = worktrees.integration_path(root, repo=repo)
         except OSError:
             tree = root  # only its own documented class, never any fault
         except worktrees.WorktreeError as exc:
             raise SCK.FlagsUnmeasured(
                 f"the entries of {key} cannot be read: {exc}") from exc
         try:
-            parsed = SCK.entries(tree, load(root / ".factory" / "factory.toml"))
+            parsed = SCK.entries(tree, load(root / ".factory" / "factory.toml"),
+                                 repo)
         except _reader_classes() as exc:
             raise SCK.FlagsUnmeasured(
                 f"the entries of {key} cannot be read: {exc}") from exc
@@ -1638,16 +1759,19 @@ def _reader_classes() -> tuple:
     return (ConfigError, OSError, StoreCorrupt)
 
 
-def removal(project, config, tree, *, today: str = "") -> list[dict]:
+def removal(project, config, tree, *, today: str = "", repo: str = "") -> list[dict]:
     """One row per live, temporary, non-permanent flag: ``key``, ``rel``,
-    ``state``, ``met``, ``on``, ``measured``. Raises the promised classes
-    (``StoreCorrupt``, ``ArtifactError``, ``SCK.FlagsUnmeasured``): a fault
-    of the removal's inputs leaves as a :class:`SCK.FlagsUnmeasured`, never
-    as this module's own ``CheckFault`` (WR-flags-jobs-10)."""
+    ``state``, ``met``, ``on``, ``measured``. At a hub (``repo``, FJ-7) the
+    member's records and definitions are read; with no member there,
+    ``SCK.FlagsUnmeasured``. Raises the promised classes (``StoreCorrupt``,
+    ``ArtifactError``, ``SCK.FlagsUnmeasured``): a fault of the removal's
+    inputs leaves as a :class:`SCK.FlagsUnmeasured`, never as this module's
+    own ``CheckFault`` (WR-flags-jobs-10)."""
 
     class _Scope:
         pass
 
+    _hub_requires_repo(project, repo)
     scope = _Scope()
     scope.root = project
     scope.tree = tree
@@ -1655,6 +1779,7 @@ def removal(project, config, tree, *, today: str = "") -> list[dict]:
     scope.gate = "sweep"
     scope.head = ""
     scope.base = ""
+    scope.repo = repo
     try:
         return _removal_rows(scope, today=today)
     except CheckFault as exc:

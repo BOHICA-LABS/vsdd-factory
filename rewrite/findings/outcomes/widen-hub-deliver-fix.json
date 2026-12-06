@@ -1,0 +1,137 @@
+[
+  {
+    "id": "WR-hub-deliver-1",
+    "outcome": "fixed",
+    "what_was_done": "One home form across the delivery package: deliver._conflict_files reads the member's directory through getattr(home, 'git', home), so pr mode's plain path and a member Site both work; test_conflict green unchanged (landed, unedited).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_conflict_files; tests/unit/test_hub_deliver_story.py::test_conflict_files_read_the_members_history (hub case, member Path); break hd-conflict-form"
+  },
+  {
+    "id": "WR-hub-deliver-2",
+    "outcome": "fixed",
+    "what_was_done": "D6's rule restored: deliver.home_of answers None unless the story names a member (a single project and the hub level are None), and every new home=/repo= keyword is passed only for a member (inline conditional kwargs in deliver.py, pr.py), so the landed stand-ins receive the base's calls word for word; the test_delivery_cmd.py hunk is reverted to the base's file. Interface change against plan 3.1: deliver.home_of answers None where the plan said the hub-level Site.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/{deliver,pr}.py; next/tests/unit/test_delivery_cmd.py (reverted); test_delivery_local x5, test_delivery_pr_update x3 minus test_conflict (WR-1's AttributeError), test_delivery_governed_pr x3 all green unedited; tests/unit/test_hub_deliver_story.py::test_local_delivery_takes_the_member_site"
+  },
+  {
+    "id": "WR-hub-deliver-3",
+    "outcome": "fixed",
+    "what_was_done": "part_commit's published guard tests the last part's write again: the closure's top level in a single project, the member's done at a hub — no longer rel.release, which part_commit's own first write fills.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::part_commit; landed tests test_release_work.py::test_kill_points, ::test_branch_proofs, test_release_land.py::test_local_absent_and_ancestor green again; break hd-part-commit-guard"
+  },
+  {
+    "id": "WR-hub-deliver-4",
+    "outcome": "fixed",
+    "what_was_done": "hubgate is imported inside _measure_joined; the joined answer carries WV-7's keys, and with GI.owed not empty the answer is not attempted (M12).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_measure_joined; tests/unit/test_hub_deliver_flags.py::test_the_gate_joins_through_the_release_path; break hd-joined-import-dropped"
+  },
+  {
+    "id": "WR-hub-deliver-5",
+    "outcome": "fixed",
+    "what_was_done": "due chooses the member through the flag record the finding's path names (LC._finding_of_member over TC._member_record); the path-prefix filter is gone, so a remove-due finding of web is served for web.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::{due,_finding_of_member}; tests/unit/test_hub_deliver_flags.py::test_a_finding_of_a_flag_record_names_its_member, test_hub_deliver_story.py::test_cleanup_story_of_a_member_carries_its_repo through _serve's writer; break hd-finding-member-by-path"
+  },
+  {
+    "id": "WR-hub-deliver-6",
+    "outcome": "fixed",
+    "what_was_done": "When the frame set no ctx.site (hub_usage is survey-only), the two checkpoint rows read the run record's repository: LC._run_site feeds keep_items and open_removals, so a run of web serves web alone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::{_run_site,keep_items,open_removals}; tests/unit/test_hub_deliver_flags.py::test_the_run_record_names_the_rows_member; break hd-run-site-gone"
+  },
+  {
+    "id": "WR-hub-deliver-7",
+    "outcome": "fixed",
+    "what_was_done": "_member_approval builds P2.2 as ordered: fresh first — the decision's stored approved with the digest the hub head answers now, A = heads[m] and release.heads rewritten where they differ; carried — release.heads set and the member's head still the stored one; the stored status of the decision decides (decision_status's measured staleness no longer defeats carried); the broad except is HubError and GitError alone. P2.3's cases 1 to 6 are measured by test_the_approval_holds_p2_3s_cases.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_member_approval; tests/unit/test_hub_deliver_release.py::test_the_approval_holds_p2_3s_cases, ::test_a_member_branch_moved_since_the_approval_is_refused; break hd-carried-refused"
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "outcome": "fixed",
+    "what_was_done": "The member's home rides with the RH T1 statements: checks.review_state and review_state_pr take home for their ancestry tests; _conflict_files' second changed_between reads git_at; _conflict_from_merge is called with the home; _rebase_kept's detached takes the member (repo threaded through pr.deliver); close_pull reads the story's site for its configuration, branch_remote and address; _run_build takes the call's configuration. Tests: review_state stale at a hub through the refusal tests, and the conflict file list at a hub; breaks hd-second-range-at-the-root and hd-part-commit-guard.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/{checks,deliver,pr,governed}.py; tests/unit/test_hub_deliver_story.py::test_conflict_files_read_the_members_history, ::test_no_git_at_hub_the_proofs_are_the_members"
+  },
+  {
+    "id": "WR-hub-deliver-9",
+    "outcome": "fixed",
+    "what_was_done": "release_hub answers (root, cycle), opens no run, and writes a local git identity into each member (WR-hub-deliver-16); its tests open their run beside it through _release_run. Interface change: the second word of the pair is the cycle, not a run id.",
+    "where": "next/tests/unit/hub_run_project.py::release_hub; tests/unit/test_hub_deliver_release.py::test_release_hub_answers_the_pair_and_opens_no_run; break hd-release-hub-opens-the-run"
+  },
+  {
+    "id": "WR-hub-deliver-10",
+    "outcome": "fixed",
+    "what_was_done": "The F-USED guard is the bypass scan's problems again; a problem there fails the check (the change to flags-jobs' statement is reported). The F-USED member filter, its no-member lines and the runbook are held by the new tests and breaks named here.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py::_form_used; tests/unit/test_hub_deliver_flags.py::test_a_flag_record_of_no_member_is_a_line"
+  },
+  {
+    "id": "WR-hub-deliver-11",
+    "outcome": "fixed",
+    "what_was_done": "The single project's pr refusal is measured for each member whose view delivers by pr before any part: 'release.github_release is true and no release page can be published yet', the member named.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_work_hub; tests/unit/test_hub_deliver_release.py::test_a_pr_member_refuses_before_any_part (r::hub_pr); break hd-pr-page-unrefused"
+  },
+  {
+    "id": "WR-hub-deliver-12",
+    "outcome": "fixed",
+    "what_was_done": "The tests and breaks are written as plan 7 names them: d::pr, d::no_git_at_hub, d::remedies, r::hub_pr, the P2.3 cases, f::per_repo's member read and the F-USED filter, step-results grounding at the seams the unit owns (the flags rows and the joined answer), integration_first's gate run and remedy; run_breaks.py exits 0 over the 22-row table.",
+    "where": "next/tests/unit/{test_hub_deliver_story,test_hub_deliver_release,test_hub_deliver_flags}.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-13",
+    "outcome": "fixed",
+    "what_was_done": "The cross test reaches verify_scenario.mjs by node the way test_hub_state__wf_verify.py does, skips while the file is absent naming wf-verify and WV-7, holds the joined release answer of 3.4 against usable() through the scenario's dump, and sets the members' integration trees before the reviewed-tree test.",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "WR-hub-deliver-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Foreign defect, wf-release's file: the landed cross test passes no VSDD_CALLER, so the survey answers exit 1 at the join. Recorded under foreign_defects and in extra-widen-hub-deliver-fix.json for wf-release's round; this unit changes nothing in the file."
+  },
+  {
+    "id": "WR-hub-deliver-15",
+    "outcome": "fixed",
+    "what_was_done": "P3REQ-05 is left-for-builder in the outcomes ledger with 'Built here: WV-7's keys' and the E4 part 9 remainder named; FJ-7, WV-7 and HS-6 stay marked fixed with this round's closures named, the review's WR-1, 3 to 8, 12 and 13 having closed here."
+  },
+  {
+    "id": "WR-hub-deliver-16",
+    "outcome": "fixed",
+    "what_was_done": "release_hub writes user.email and user.name into each member's local git configuration, so r::hub and r::partial hold under GIT_CONFIG_GLOBAL=/dev/null as REL's own tests do.",
+    "where": "next/tests/unit/hub_run_project.py::release_hub; tests/unit/test_hub_deliver_release.py::test_hub_releases_the_members_in_order under the bare-environment run"
+  },
+  {
+    "id": "WR-hub-deliver-17",
+    "outcome": "fixed",
+    "what_was_done": "Exact classes replace the broad excepts: _member_record and _story_of_repo catch HubError, ArtifactError, ConfigError, OSError, ValueError; _hub_requires_repo and newfix._repo_of no longer answer a configuration fault as a single project (the fault is raised to the caller's line); hub_members and _hub_pr_members catch ConfigError and OSError (and the HubError of a member's view); _member_approval answers stale only for HubError and GitError, a store refusal propagating. A record of no member is one line of F-USED or F-REMOVE, never a silent drop.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/{tree_checks,lifecycle}.py; next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py; next/plugins/vsdd-factory/py/vsdd/gates/{release,cmd_release}.py; tests/unit/test_hub_deliver_flags.py::test_a_flag_record_of_no_member_is_a_line; breaks hd-no-member-dropped, hd-run-site-gone, hd-finding-member-by-path"
+  },
+  {
+    "id": "WR-hub-deliver-18",
+    "outcome": "fixed",
+    "what_was_done": "The hub limit reads each member view's ci_wait_minutes twice and the members of the run's cycle: _limit_of(root, config, cycle) and _hub_pr_members(root, cycle). The spec sentence is made exact (worked example: 80 minutes, not 120).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py::{_limit_of,_hub_pr_members}; tests/unit/test_hub_deliver_release.py::test_the_hub_limit_sums_each_members_view; break hd-limit-of-the-hub"
+  },
+  {
+    "id": "WR-hub-deliver-19",
+    "outcome": "fixed",
+    "what_was_done": "The sentences the code now does: the resume sentence is qualified by each member's own done, the refusals sentence names the pr page, done is written by the member's last part alone (the second writer _mark_done is removed from _work_hub), and P2.2's limit sentence is added; the '() ' typo, the run-record member and the due/cleanup looping are corrected in topics/flag-lifecycle.md. spec_lint run.",
+    "where": "rewrite/spec/commands/release.md; rewrite/spec/topics/flag-lifecycle.md"
+  },
+  {
+    "id": "WR-hub-deliver-20",
+    "outcome": "fixed",
+    "what_was_done": "The packages are corrected to RH T7 and the registry (W7; G4a and G4b; S3; S3; S3), and each resolution names the file, the sentence and the test that pins the behaviour.",
+    "where": "rewrite/findings/sources/extra-widen-hub-deliver.json"
+  },
+  {
+    "id": "WR-hub-deliver-21",
+    "outcome": "fixed",
+    "what_was_done": "The no-member answer names its remedy ('deliver a story of the cycle at a member, then run /vsdd-factory:release again'), the spec sentence is exact, and the remedy's first act — a delivered story of the cycle — is exercised in the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_work_hub; rewrite/spec/commands/release.md; tests/unit/test_hub_deliver_release.py::test_a_cycle_with_no_delivered_story_names_the_remedy"
+  },
+  {
+    "id": "WR-hub-deliver-22",
+    "outcome": "fixed",
+    "what_was_done": "The no-op _member_view is removed (the rows read the one configuration), the unused variable of _members is gone, the materialized member views are dropped from release_hub (the release passes without them) and its test mends the hub configuration alone, the flags test uses monkeypatch instead of plain assignment, and the unused imports are gone — ruff clean over the unit's files.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py; next/tests/unit/hub_run_project.py; next/tests/unit/test_hub_deliver_flags.py"
+  },
+  {
+    "id": "WR-hub-deliver-23",
+    "outcome": "not-fixed",
+    "what_was_done": "Foreign to this unit: the two reds are test_delivery_governed_deps::test_approved_the_rows_and_the_decisions and test_delivery_governed_need::test_worked_the_hand_table, in files no line of paths.txt gives this unit. Recorded under foreign_defects and in extra-widen-hub-deliver-fix.json for the orchestrating session to place with their owner."
+  }
+]

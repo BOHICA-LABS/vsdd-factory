@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-hub-deliver-C2-1",
+    "origin": "widening hub-deliver, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/delivery_fixtures.py::job_context",
+    "problem": "Caused by the fix round, and not in its account. The round changed job_context, a fixture of another unit outside this unit's lines of paths.txt (no hub-deliver line names delivery_fixtures.py; the file was unchanged at the base and at fix-1). It added **kwargs to the signature and args=kwargs.get(\"args\") or {...}. Any misspelled keyword passed to job_context, in every test that calls it, is now dropped without a word. Only test_hub_deliver_release.py::test_a_kill_in_a_member_publishes_again uses the new keyword (args=...).",
+    "proposed_resolution": "Revert the hunk. In test_a_kill_in_a_member_publishes_again, set ctx.args after job_context, as that test's first call already does. If a keyword is really needed, make it an explicit args: dict | None = None and name the hunk in the return, so that the orchestrating session decides its path line. Check: git diff a570a42a -- next/tests/unit/delivery_fixtures.py is empty.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-C2-2",
+    "origin": "widening hub-deliver, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/hub_run_project.py (the import list; run_id_of)",
+    "problem": "Caused by the fix round. The account names it, but it reaches beyond the unit's hunk. The unit's line for this hub-run file is 'release_hub appended'. Yet the round removed two of hub-run's own lines: the import 'vsdd as _hub_vsdd' from hub_project, and 'from vsdd.state.runs import run_open' in run_id_of. Both are F401 findings of hub-run's base, not this unit's; WR-hub-deliver-22 asked only for the unit's own F401 in _release_run. The removals make a region beside hub-run's at the sync.",
+    "proposed_resolution": "Restore the two lines as the base has them, and keep only the removal in _release_run. Check that ruff check --no-cache over the file adds no finding against the base (git show a570a42a:next/tests/unit/hub_run_project.py).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-C2-3",
+    "origin": "widening hub-deliver, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_lifecycle_breaks.json (wl-h3-branch-dropped, wl-rm-skip-due); next/tests/unit/hub_deliver_breaks.json",
+    "problem": "Two of flags-lifecycle's breaks cannot apply on this tree: run_breaks.py over the tree's copy of flags_lifecycle_breaks.json gives 17 held and 2 cannot apply. wl-h3-branch-dropped's old text is _serve's '_other_writer(root, cycle, run_id, finding)  # H3 (D7)' block, and wl-rm-skip-due's is _cleanup's 'due(root, run)'; this unit's planned hunks added repo= to both statements. The guards themselves still hold: applied by hand with the new text on a clone of the mark, test_flags_lifecycle_rm.py::test_human and ::test_unmeasured_due each fail. The fix round did not cause this; it dates from the build, and no pass recorded it (E5: after a hunk in a unit's file below, every break of its table still holds).",
+    "proposed_resolution": "Add the two breaks to hub_deliver_breaks.json with the tree's text: the _serve block with 'repo=member' removed, naming tests/unit/test_flags_lifecycle_rm.py::test_human; and 'if key not in due_keys:' after 'due(root, run, repo=repo)' turned into 'if key not in due_keys and False:', naming ::test_unmeasured_due. Name the two stale entries of flags_lifecycle_breaks.json in the return; that table is outside the unit's lines, and the orchestrating session updates it at flags-lifecycle's sync.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-C2-4",
+    "origin": "widening hub-deliver, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py::_repo_of (the remove-due branch); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_finding_of_member",
+    "problem": "Caused by the fix round. It is a second definition that agrees today. _repo_of's new record branch re-implements LC._finding_of_member's read: key_of_stem of the path's stem, the record by key, TC._member_record. It also imports flags.tree_checks._member_record, an underscore name of another package. The two readers catch different classes: LC._record catches Exception, _repo_of catches (StoreCorrupt, OSError, ValueError). So the member due() keeps and the member _repo_of serves can part on a record that raises otherwise.",
+    "proposed_resolution": "Make one public reader in LC, e.g. LC.member_of_finding(root, path) -> str | None over VH.names. due's filter and _repo_of's remove-due branch both call it, and neither imports TC._member_record. test_due_filters_findings_by_the_records_member holds both, unchanged. Break: the shared reader answers \"\".",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

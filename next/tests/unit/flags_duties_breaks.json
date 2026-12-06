@@ -636,7 +636,7 @@
  {
   "id": "fd-b-removal-decision-off",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "    for row in due(root, getattr(ctx, \"run_id\", \"\")):",
+  "old": "    for row in due(root, getattr(ctx, \"run_id\", \"\"), repo=repo):",
   "new": "    for row in []:",
   "tests": [
    "tests/unit/test_flags_duties_real.py::test_rl_removal_human"

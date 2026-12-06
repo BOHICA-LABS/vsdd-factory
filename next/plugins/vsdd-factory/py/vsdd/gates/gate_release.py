@@ -261,11 +261,20 @@ def _measure(root, run: str, *, wait, retry, only, session_id, repo="") -> dict:
 def _measure_joined(root, run: str, sites: list, *, wait, retry, only, session_id) -> dict:
     """One run over every member with one joined answer (the plan's 3.1):
     each member's single measurement in ``GH.sites``' order, one after
-    another (5.2), then :func:`hubgate.joined` over their results at
-    ``SH.head``'s hub head — one statement, which ``hub-deliver`` replaces
-    whole with ``GH.joined_release``."""
+    another (5.2), then :func:`hubgate.joined_release` over their results at
+    ``GI.head``'s hub head (RESOLUTIONS-hub.md P5). Before the first member
+    is measured, ``GI.owed``: its text, when not empty, is the gate's
+    not-attempted answer, with ``--only baseline`` too."""
+    from . import gate_integration as GI
     from . import hubgate
+    from ..config import ConfigError
+    from ..hub import HubError
+    from ..state.gitrun import GitError
 
+    config = _configuration(root)
+    owed = GI.owed(root, config)
+    if owed:
+        return _not_attempted("", owed, sha=_owed_sha(root, config))
     results = []
     for site in sites:
         try:
@@ -278,19 +287,41 @@ def _measure_joined(root, run: str, sites: list, *, wait, retry, only, session_i
         answer = dict(answer)
         answer["repo"] = site.name
         results.append(answer)
-    joined = hubgate.joined(results, hubgate.hub_head(root))
+    try:
+        head = GI.head(root, config)
+    except (HubError, ConfigError, GitError) as exc:
+        # the hub head cannot be read (a member's integration branch gone,
+        # ORCH-606): the joined answer carries the fault as its own line,
+        # every member's result kept, never a raise and never a pass
+        joined = hubgate.joined_head_fault(
+            hubgate.joined_release(sites, results, ""), exc)
+    else:
+        joined = hubgate.joined_release(sites, results, head)
+        # the joined evidence names a record that stands: the first member's,
+        # at the member's own head — until hub-deliver's GH.joined_release
+        # writes the joined record at the hub head, a path named here and
+        # written by nobody (the widening's WR-hub-gates-C1-5)
+        joined["evidence"] = next((str(one.get("evidence") or "")
+                                   for one in results if one.get("evidence")), "")
     joined["gate"] = "release"
     cycle = _cycle_of(root, run)
     joined["subject"] = cycle
-    # the joined evidence names a record that stands: the first member's, at
-    # the member's own head — until hub-deliver's GH.joined_release writes
-    # the joined record at the hub head, a path named here and written by
-    # nobody (the widening's WR-hub-gates-C1-5)
-    joined["evidence"] = next((str(one.get("evidence") or "") for one in results
-                               if one.get("evidence")), "")
     joined.setdefault("error", "")
     joined.setdefault("state", "")
     return joined
+
+
+def _owed_sha(root, config) -> str:
+    """The head M12's answer is carried at, empty when it cannot be read."""
+    from ..config import ConfigError
+    from ..hub import HubError
+    from ..state.gitrun import GitError
+    from . import gate_integration as GI
+
+    try:
+        return GI.head(root, config)
+    except (HubError, ConfigError, GitError):  # GI.head's own leave (RH P5)
+        return ""
 
 
 def _measure_one(root, run: str, *, wait, retry, only, session_id, repo="") -> dict:

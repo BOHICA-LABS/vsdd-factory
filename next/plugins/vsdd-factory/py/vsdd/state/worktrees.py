@@ -661,10 +661,26 @@ def unit_tree(root, workflow: str, subject: str, repo: str = "") -> Path:
         return tree
     if workflow in ("wave", "verify", "release"):
         member = repo or split_subject(subject)[1]
-        if not member and workflow in ("verify", "release") and _at_hub(root):
-            # plan section 2: a hub-level unit's tree is the root — verify
-            # and release run once at the hub (WR-hub-state-9). ``wave``
-            # names no member: the hub refusal stands (integration_path's).
+        if not member and workflow == "verify":
+            # RESOLUTIONS-hub.md P6: the hub-level verify unit's reviewed
+            # tree is ``.worktrees/_integration`` itself, which holds each
+            # member's integration tree at ``<name>/`` — a finding citing
+            # ``<name>/<path>`` grounds in the member's tree under it. A
+            # single project keeps the integration worktree, as built.
+            from ..project import classify_worktree
+
+            tree = root_of(root) / classify_worktree("_integration").path
+            if _at_hub(root_of(root)):
+                if not tree.is_dir():
+                    raise WorktreeError(
+                        "missing",
+                        f"the integration worktree is not there: {tree}",
+                    )
+                return tree
+        if not member and workflow == "release" and _at_hub(root):
+            # plan section 2: a hub-level release unit's tree is the root —
+            # release runs once at the hub (WR-hub-state-9). ``wave`` names
+            # no member: the hub refusal stands (integration_path's).
             return root_of(root)
         tree = integration_path(root, member)
         if not (tree / ".git").exists():

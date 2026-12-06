@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-hub-deliver-F1-1",
+    "origin": "widening hub-deliver, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py (wf-release's; trunk 6a60fe08)",
+    "problem": "wf-release's landed cross test passes no caller key: its helper _vsdd runs bin/vsdd by subprocess with the inherited environment, so `survey release --json` answers exit 1 with 'hooks_alive: no caller marker ...; shipped_script: [origin/unjudged]'. It is red at hub-deliver's join; the file is outside this unit's lines.",
+    "proposed_resolution": "wf-release's _vsdd writes the caller marker and passes its returned key as VSDD_CALLER in the environment, as tests/cross/test_hub_state__wf_verify.py's _vsdd does, in the round of the join.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-deliver-F1-2",
+    "origin": "widening hub-deliver, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_governed_deps.py, next/tests/unit/test_delivery_governed_need.py",
+    "problem": "Two reds at a570a42a the launch notes do not name and this unit does not own: test_delivery_governed_deps::test_approved_the_rows_and_the_decisions and test_delivery_governed_need::test_worked_the_hand_table. Both fail inside the governed-deps fixtures of another unit's work.",
+    "proposed_resolution": "The orchestrating session places both in the base's red list with their owning unit; the fixer of this unit changes nothing in either file.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ORCH-505",
+    "outcome": "fixed",
+    "what_was_done": "The stopped replay of the unit onto c1476a516 settled: all 53 conflict regions (13 files) resolved by the rule of each file - the stack's structure stands in flags/lifecycle.py and flags/tree_checks.py (the lock, _kept/_kept_locked, the narrowed fault classes, the _Scans object, the FlagsUnmeasured boundary) and the unit's member rides in it (repo=/site=, the _members loop, the F-USED/F-REMOVE member filters); gates/release.py, release_land.py, cmd_release.py and release_files.py keep the stack's structure with every git call of a release reading the member's home rel.git; state/worktrees.py::unit_tree keeps both blocks (verify: .worktrees/_integration, release: the root); test files settled with the stack's new legs and the unit's re-pointed assertions (FJ-7, HS-6). The marker-free seams settled per the trial: row_flags_life.py one definition of _items/_removals each, the import inside, site= passed; the scans object carries the member; items called without run; the WorktreeError import moved into _debt_member; rel.git at the stack's new call sites; home= rides only with a member (ORCH-443's rule, so the release_land stand-ins keep their shape); the unit's tests level with _form_used's scans argument, removal's FlagsUnmeasured and the maintain frame. Landed legs re-pointed: hub-gates' test_release and test_release_joined_single_member to WV-7's joined answer (no metrics.repos; the members pinned by the subject-named evidence records), the member legs of test_flags_jobs__hub_gates.py and of hub_gates_breaks.json's pins to FJ-7's member measurement, hub-state's test_t_trees_hub_level_roots' verify leg to P6's .worktrees/_integration. The full measured line ends 0 failed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/{flags/lifecycle.py,flags/tree_checks.py,gates/{release.py,release_land.py,cmd_release.py,release_files.py,gate_release.py},state/{worktrees.py,surveys/row_flags_life.py}}; tests: test_hub_deliver_{story,release,flags}.py, test_hub_state_trees.py, test_hub_gates.py, test_flags_jobs_r.py, test_release_cmd.py, hub_run_project.py, cross/{test_flags_jobs__hub_gates.py,test_gate_release__hub_gates.py}"
+  },
+  {
+    "id": "WR-hub-deliver-13",
+    "outcome": "fixed",
+    "what_was_done": "The cross test's answers now stand in run order: a 'survey verify' answer first (the scenario's surveyAnswer shape: run_id, config.frame.required), then the 'gate release' answers shaped as gate_release._measure_joined prints them (gate='release' and subject='c-1' set, no metrics.repos), then the close's. _joined_answer feeds the joined_release object through the gate/subject additions the hub path makes. The tests assert the review is reached: no 'unusable' and no 'answered for a hub' in the summary, a vsdd-factory:adversary reviewer call whose reviewed_sha is the joined answer's head, the gate relay's findings grounding under api/. The differential added: the same answer with metrics.repos added ends with 'The release gate answered for a hub' in the summary and not done. 4 passed.",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "WR-hub-deliver-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "wf-release's landed cross test helper _vsdd writes the caller marker and passes its returned key as VSDD_CALLER in the environment, as tests/cross/test_hub_state__wf_verify.py's helper does; the survey and checkpoint calls now answer. With the flow reachable, two later legs surfaced the built behavior and were re-pointed: the failed run's real close answers 'partial' (the frame's word for an unreleased cycle, its error 'cycle c-1 is not released'), and the second survey answers the staleness refusal (the partial release moved the member's head, release@c-1 reads stale, M-APPROVE) which the script relays as blocked - both named here for the reviewer.",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py"
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "outcome": "fixed",
+    "what_was_done": "One home form in the delivery package. pr.deliver takes the site (home=site; member is site.name) and threads it; deliver._after_run passes home=home/member=home.name. The dual reads are gone: deliver._cleanup and deliver._conflict_files read home.git, deliver._story_branch reads home.config. pr.py's directory-level reads converted (branch_remote, chosen_remote_name, _tool_rebase, _push_row, _push_answer, _updated, _brought_up_to_date, _rebase_kept, remote.fetch/push/remote_head/address, checks.review_state_pr, governed.measure, checks.merge_base_of_commits) via the new _git_at helper; site-level pass-throughs (merged_answer, conflict_files, stale_output, _conflict_state) keep the site. Tests: test_pr_merged_answer_deletes_the_members_branch_pattern (a member whose view overrides [branches].story=feat/{id} has feat/<id> deleted in the member by a pr-mode merged answer - it fails where the directory form reads the hub's configuration), test_kept_rebase_reads_the_members_history (the kept rebase runs with repo=member, its detached worktree in the member and its ancestry read in the member, spied on worktrees.detached). Three break rows added (repo= dropped, git_at = root, the directory form to merged_answer) and two stale rows (hd-conflict-form, hd-pr-member-keyword) brought level with the tree's text. Signatures/answers changed: pr.deliver's home parameter (site, not directory); deliver._after_run's dispatch kwargs.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/{pr.py,deliver.py}; next/tests/unit/test_hub_deliver_story.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The **kwargs hunk of delivery_fixtures.py is reverted: git diff a570a42a -- next/tests/unit/delivery_fixtures.py is empty. The one test that used the keyword, test_a_kill_in_a_member_publishes_again, sets ctx.args after job_context, as its first call already does.",
+    "where": "next/tests/unit/delivery_fixtures.py; next/tests/unit/test_hub_deliver_release.py"
+  },
+  {
+    "id": "WR-hub-deliver-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Verified, nothing to change: the worktree's hub_run_project.py stands against the stack's copy (HEAD) additions only - hub-run's two lines (_hub_vsdt import, run_open in run_id_of) were removed by hub-run's own landed round (they are F401 findings of hub-run's base), so no region beside hub-run's stands at this sync; the unit's only own removal stays in _release_run (locks.run_begin, no run_open import). ruff over the file adds no finding.",
+    "where": "next/tests/unit/hub_run_project.py"
+  },
+  {
+    "id": "WR-hub-deliver-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The two stale entries of next/tests/unit/flags_lifecycle_breaks.json (wl-h3-branch-dropped, wl-rm-skip-due) are named here for the orchestrating session, which updates that table at flags-lifecycle's sync - their old texts predate the member arguments this unit's hunks added. Both breaks join hub_deliver_breaks.json with the tree's text: hd-newfix-h3-branch-dropped (the _serve block's repo=member removed from the _other_writer call, naming test_serve_passes_the_member_to_both_writers, which fails under it) and hd-rm-skip-due-tree ('if key not in due_keys:' after 'due(root, run, repo=repo)' turned into 'and False', naming test_unmeasured_due, held). flags-lifecycle's test_human passes under the H3 drop on this tree, so the row names the seam test instead, said here for the reviewer.",
+    "where": "next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WB-hub-deliver-5",
+    "outcome": "fixed",
+    "what_was_done": "The hotfix branch's hub refusal in state/route.py: at a hub (layout hub), a cycle whose kind or route is hotfix answers the human line 'a hotfix cycle at a hub is not built in this release' - the release command's own line - before before_rows serves any workflow for it, so no wave, verify or release run is drove for a hotfix cycle at the hub and the request that would open one stays queued. The feature-survey's own opening refusal (state/surveys/feature.py, the M5 branch) is outside this round's lines of paths.txt and is recorded in commands/release.md as the plan's 1.3 limit beside the walk's refusal. Test through the real status command: test_the_survey_refuses_a_hotfix_cycle_at_a_hub (the walk's next answer is the refusal line with a hand-opened hotfix cycle beside the open cycle), held by the break row hd-hotfix-hub-refusal-dropped. The release-side refusals stay pinned (test_a_hotfix_cycle_at_a_hub_is_refused, test_release_cmd.py::test_refusals). Spec sentence extended in commands/release.md (10,181 bytes, under the 16,384 limit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py; next/tests/unit/test_hub_deliver_release.py; rewrite/spec/commands/release.md; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "ORCH-606",
+    "outcome": "fixed",
+    "what_was_done": "The gates' hub head fault is answered as the joined answer's own line, never a raise. hubgate.joined_head_fault dresses the join at the empty head: ok and passed false, the fault's text - it names the member - among the failures and as the error, sha empty, no evidence record. gate_release._measure_joined reads GI.head inside a handler for HubError, ConfigError and GitError and answers the dressed join with every member's result kept (gate release, subject the cycle); gate_ingest._joined the same for its hub_head read, returning with no relay and no evidence record at a head nobody read; the standing's head is answered by standing()'s own never-raising handler (ok false, the member named). The leg of the unit's tests: test_a_members_branch_gone_answers_joined_not_a_raise deletes the member's integration branch after delivery and answers through the real command - exit 1, state joined, passed false, web named, sha and evidence empty. Break row hd-joined-head-raises puts the bare call back (raise) and is held. hubgate.hub_head itself stands as hub-run's round left it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{hubgate.py,gate_release.py,gate_ingest.py}; next/tests/unit/test_hub_deliver_release.py; next/tests/unit/hub_deliver_breaks.json"
+  }
+]

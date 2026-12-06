@@ -45,7 +45,7 @@ KNOWN_STALE: dict[str, set[str]] = {
     # held by flags-duties: U/.orch/co-final-product-2-join/rider-co-final-product-2-flags-duties-row-template-out-of-story.txt
     "flags_duties_breaks.json": {"fd-template-out-of-story"},
     # held by co-final-product-9 and hub-deliver; the one rider: U/.orch/co-final-product-9-join/rider-orch-647-stale-rows.txt
-    "hub_gates_breaks.json": {"hg-10"},
+    "hub_gates_breaks.json": set(),
 }
 
 

@@ -135,13 +135,21 @@ def test_refusals(tmp_path):
     from vsdd.gates.jobs import list_jobs
 
     assert list_jobs(ns.root) == [], list_jobs(ns.root)
-    # a hub layout
+    # a hub layout is no longer refused (HS-6, built here): a cycle whose
+    # members hold no delivered story answers the remedy of M11's finding:
+    # the story delivered at a member, then the release again
     from ._repo import set_keys
 
     set_keys(ns.root, "project", layout="hub")
     code, out, err = _vsdd(ns.root, "release", "--run", ns.run, "--json")
     assert code == 1, (out, err)
-    assert "hub" in json.loads(out)["error"]
+    answer = json.loads(out)
+    assert not answer["ok"] and "member" in answer["error"], answer
+    # ``--repo`` is no option of release (a member cycle is not built in
+    # this release): a usage error, exit 2, the whole word alone
+    code, out, err = _vsdd(ns.root, "release", "--run", ns.run,
+                           "--repo", "api", "--json")
+    assert code == 2 and "repo" in err, (out, err)
 
 
 def test_paths(tmp_path):

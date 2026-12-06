@@ -22,13 +22,13 @@ from . import Row
 def _items(ctx) -> None:
     from ...flags import lifecycle
 
-    lifecycle.keep_items(ctx)
+    lifecycle.keep_items(ctx, site=getattr(ctx, "site", None))
 
 
 def _removals(ctx) -> None:
     from ...flags import lifecycle
 
-    lifecycle.open_removals(ctx)
+    lifecycle.open_removals(ctx, site=getattr(ctx, "site", None))
 
 
 def _spec(root, cycle, detail) -> list[str]:

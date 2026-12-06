@@ -393,8 +393,8 @@
   {
     "id": "on-raw-config-error",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
-    "old": "        try:\n            parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"))\n        except _reader_classes() as exc:\n            raise SCK.FlagsUnmeasured(\n                f\"the entries of {key} cannot be read: {exc}\") from exc\n",
-    "new": "        parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"))\n",
+    "old": "        try:\n            parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"),\n                                 repo)\n        except _reader_classes() as exc:\n            raise SCK.FlagsUnmeasured(\n                f\"the entries of {key} cannot be read: {exc}\") from exc\n",
+    "new": "        parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"),\n                             repo)\n",
     "tests": [
       "tests/unit/test_flags_jobs_m.py::test_on_examples"
     ],

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-hub-deliver-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The file now reaches tests/workflows/verify_scenario.mjs by node and skips while it is absent (on the mark: 1 passed, 2 skipped naming wf-verify and WV-7; the reviewed-tree test sets each member's integration tree and passes). The two scenario tests still cannot hold the promise. Measured with the trunk's scenario (commit 6a60fe08, read from the shared object store into a scratch clone): their answers file holds only a 'gate release' answer; the dump form gives a call whose command no answer names the first unused answer, so the script's first call, 'vsdd survey verify --cycle c-1 --wait 540 --json', receives the gate answer and the dump's error is 'result of  · survey: missing required property \"run_id\"'. The joined answer, the same answer with empty metrics and {ok: false} give that same dump: verify.js's usable() is never reached, so at the meeting both tests fail whatever the answer holds. Besides, _joined_answer feeds the bare GH.joined_release object, which has no 'gate' or 'subject' key; gate_release._measure_joined adds gate='release' and subject, and usable() refuses an answer whose gate is not 'release' (M4: the answer names no release gate).",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "WR-hub-deliver-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed: d::local (a break of local.move_branch at the root fails test_local_delivery_of_a_member_merges_in_the_member), d::pr, the cleanup's HubError, the member without a delivered story, _serve's repo to both writers, the F-REMOVE member filter and stranger list (each break fails a test), f::head_tie on the reachable surfaces. Still wrong: (1) the F-USED member filter in TC._form_used fails no test: replacing the filtered 'known' by dict(known) leaves test_hub_deliver_flags.py and test_flags_jobs_r.py green (23 passed), because test_a_record_of_another_member_is_not_measured's web record (story '', not inherited) is not live and _form_used skips it either way; (2) the table still lacks the F-USED and _removal_rows filter breaks the finding asked for, and any break of local.py's hunk; (3) d::remedies (test_refusals_name_their_remedy) still runs no remedy: it writes S-2.01 and never calls home_of again.",
+    "where": "next/tests/unit/test_hub_deliver_flags.py; next/tests/unit/test_hub_deliver_story.py; next/tests/unit/hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed: review_state, _conflict_from_merge, close_pull, _run_build, the pr conflict answer and the merged answer each have a test that its break fails. Still wrong: (1) _rebase_kept has no test: dropping repo=member at its call in _updated, or reading its ancestry at the root (git_at = root), leaves test_hub_deliver_story.py green (21 passed each); (2) class not closed: the package carries two home forms, the Site from deliver and the bare directory from pr, and a reader of the member's configuration loses it where the directory is passed. Probe on a clone of the mark, api's view with branches = { story = \"feat/{id}\" }: deliver._story_branch(hub, 'S-1.01', home=<site>) and admission's branch_name(site.config) answer feat/S-1.01, but with home=<site.git>, the form pr's _merged_answer_of and _adopted pass, it answers story/S-1.01 from the hub's configuration. After a pr merge the cleanup's update-ref -d then names a branch that does not exist, and the member's story branch is kept.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_rebase_kept, _merged_answer_of, _adopted); next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_story_branch, _cleanup)"
+  },
+  {
+    "id": "WR-hub-deliver-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed: the excepts are narrowed as asked (decisions._release_hub_head: StoreError at root_of, (HubError, ConfigError, GitError) at the hub head, none around is_hub; gate_release._owed_sha: (HubError, ConfigError, GitError); tree_checks._hub_requires_repo raises SCK.FlagsUnmeasured on a configuration it cannot read); the F-REMOVE no-member line has a test that its break fails. Still wrong: none of the three new handler paths has a test. (1) _hub_requires_repo's raise turned back into 'return' leaves test_hub_deliver_flags.py and test_flags_jobs_r.py green (23 passed). (2) _release_hub_head's unmeasured head 'return \"\"' turned into 'return None' (5.1's row: the hub head not measured, a member not cloned or git failing, makes _stale true) leaves test_hub_deliver_release.py green (13 passed). (3) _owed_sha's fallback turned into 'BROKEN' leaves the flags and hub-gates tests green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py::_hub_requires_repo; next/plugins/vsdd-factory/py/vsdd/state/decisions.py::_release_hub_head; next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_owed_sha"
+  }
+]

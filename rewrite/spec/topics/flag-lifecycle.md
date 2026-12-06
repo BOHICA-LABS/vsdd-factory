@@ -116,6 +116,26 @@ their removal condition, with the flag's key, whether it is on and the state of 
 the not-measured lines the cycle's gates reported stand between them, and the rows are derived from the
 project's records, never copied from the closure records ([[command:report-debt]]).
 
+### At a hub
+
+At a hub every flag row is the single project's row over one member at a time; one private reader of
+the members, `LC._members`, names them: `("",)` in a single project, the run record's `repository`
+when the run names one and the frame gave no site, every member of the configuration in a hub-level
+run. `items`, `open_removals`, `packet_release`, `pull_sections` and `debt` loop over it and pass
+`repo=<member>` to every reader of `tree_checks`, `story_checks` and the settings; `due` takes the
+member of one finding, chosen through the flag record the finding's path names, and `cleanup` takes
+the member `newfix._repo_of` gives the writer: the run's `repository`, the finding path's first
+segment, or — for a `remove-due` finding whose path is a flag record's — the record's own `repo`,
+else the member its enabling story names.
+The settings are the root's own configuration read with the member; a member whose flags cannot be
+measured is one line of `problems` and of `ctx.errors` — a hub as such is never "not measured". The
+release packet holds, for each
+member, the line `<name>:` and its rows over the member's own integration worktree; `pull_sections`
+reads the story's member's settings and its runbook, not the hub's; a `debt` row carries `repo` at a
+hub; `cleanup` takes the member, and a member that is not cloned answers as its refusal line, never a
+traceback. The `flags` gates measure the member `scope.repo` names — its settings, its evidence, its
+own runbook — and a reader called with no member at a hub refuses with `FlagsUnmeasured`.
+
 ## Reads the code already had
 
 After an ingest the code may read flags around the interface. They are counted, never ignored: the

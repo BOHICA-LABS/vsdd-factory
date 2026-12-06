@@ -113,3 +113,32 @@ Limit: the host's release page is not built. `release.github_release` is read in
 under its default `true` the command refuses before anything is written: `release.github_release is
 true and no release page can be published yet: run vsdd config set release.github_release false, then
 /vsdd-factory:release again`. The page itself is `team-delivery`'s (REL-5).
+
+## At a hub
+
+At a hub the command releases every member with a delivered story in the cycle, in dependency order,
+as one job; each member's release is the single project's, run in the member's home with the hub's
+approval (decision D6). The approval binds the one hub head, `SH.head_of(SH.hub_heads(...))`, which
+the `verify` close wrote as `release@<c>`'s digest; a member's approved commit comes from the heads
+read with the digest (`release.heads`), and a member whose branch has moved since reads `stale`
+(M-APPROVE). Every member's refusals are answered before any part is written — the approval, each
+member's version files and tag format, and, for a member whose view delivers by `pr` with
+`release.github_release` true, the release-page refusal. Each member's parts run to its own closure
+object `release.repos.<name>`, whose `done` is written by that member's last part alone; the
+closure's top-level `version` and `tag` — the members' words, `<name>-<version>` and `<name>-<tag>`
+joined by single spaces — are written in one write after the last member. The job's run-time limit is
+`limits.gate_minutes` plus, for each member whose view delivers by `pr`, that member's own
+`delivery.ci_wait_minutes` twice. Once a member's branch has moved and no new approval stands, the
+decision reads `stale`, as it does in a single project, and a survey names `verify`; the next
+approval finds the members done and goes on with the rest. A failing member ends the call `ok` false
+with `error` `<name>: <its line>`, the members already done keeping their words and the top level
+absent; the next call goes on at the first part not done, each member measured by its own `done`.
+With no member a delivered story, the answer names the remedy: deliver a story of the cycle at a
+member, then run /vsdd-factory:release again. A hotfix cycle at a hub is not built in this release (it
+answers `a hotfix cycle at a hub is not built in this release`), the walk refuses it before any
+workflow is served for the cycle at the hub — a cycle of another kind whose route is `hotfix` walks
+and releases as any cycle of its kind does — and the hotfix opening at a hub answers the base's M5
+and queues the request, so no hotfix cycle is built that the command then refuses (HR-8), and
+`--repo` is no option here. The
+change log of a member carries the delivered stories whose `repo` is that member
+([[topic:flag-lifecycle]]); the flags rows of the change log are made per member in the same pass.

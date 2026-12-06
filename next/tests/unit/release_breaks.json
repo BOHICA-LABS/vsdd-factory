@@ -22,12 +22,12 @@
  {
   "id": "begun-reads-the-computed-status",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "        if str(record.get(\"status\", \"\") or \"\") == \"approved\":",
-  "new": "        if decision_status(root, f\"release@{cycle}\") == \"approved\":",
+  "old": "    if approved and _release_started(root, release):\n        record = _decision_read(root, f\"release@{cycle}\")\n        if str(record.get(\"status\", \"\") or \"\") == \"approved\":",
+  "new": "    if approved and _release_started(root, release):\n        record = _decision_read(root, f\"release@{cycle}\")\n        if decision_status(root, f\"release@{cycle}\") == \"approved\":",
   "tests": [
    "tests/unit/test_release_work.py::test_approval_begun_reads_the_stored_status"
   ],
-  "why": "Begun, the release goes on from the recorded commit although its own commits make the decision read stale; the computed status would stop it (plan D2)."
+  "why": "Begun, the release goes on from the recorded commit although its own commits make the decision read stale; the computed status would stop it (plan D2). Leveled with the tree's text: the stored-status read now stands in two places (the member's and the single project's), the row anchors the single project's."
  },
  {
   "id": "changelog-insert-unanchored",
@@ -92,12 +92,12 @@
  {
   "id": "move-rb-on-older-line",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "    if rel.hotfix and head and not is_ancestor(rel.root, head, release_commit):",
-  "new": "    if False and rel.hotfix and head and not is_ancestor(rel.root, head, release_commit):",
+  "old": "    if rel.hotfix and head and not is_ancestor(rel.git, head, release_commit):",
+  "new": "    if False and rel.hotfix and head and not is_ancestor(rel.git, head, release_commit):",
   "tests": [
    "tests/unit/test_release_work.py::test_hotfix_older_line_leaves_the_record"
   ],
-  "why": "A hotfix of an older line leaves the release branch, with a note (D6): a part that moves it destroys the older line's head."
+  "why": "A hotfix of an older line leaves the release branch, with a note (D6): a part that moves it destroys the older line's head. Leveled: the ancestry read is rel.git on this tree (the member's home, the sync round's one-home-form)."
  },
  {
   "id": "older-line-replaces-the-record",
@@ -182,12 +182,12 @@
  {
   "id": "skip-a-part-by-stored-flag",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "    root = rel.root\n    tag_ref = f\"refs/tags/{rel.tag}\"",
-  "new": "    if str(rel.release.get(\"tag\", \"\") or \"\"):\n        return Step.ok()\n    root = rel.root\n    tag_ref = f\"refs/tags/{rel.tag}\"",
+  "old": "def part_tag(rel: Rel) -> Step:\n    \"\"\"The tag (D9): annotated at the release commit; pushed in ``pr``\n    mode; never moved (5.3).\"\"\"\n    root = rel.git\n    tag_ref = f\"refs/tags/{rel.tag}\"",
+  "new": "def part_tag(rel: Rel) -> Step:\n    \"\"\"The tag (D9): annotated at the release commit; pushed in ``pr``\n    mode; never moved (5.3).\"\"\"\n    if str(rel.release.get(\"tag\", \"\") or \"\"):\n        return Step.ok()\n    root = rel.git\n    tag_ref = f\"refs/tags/{rel.tag}\"",
   "tests": [
    "tests/unit/test_release_work.py::test_measured_never_remembered"
   ],
-  "why": "The parts are measured from git, never remembered (D1): a part that trusts the closure's stored flag leaves the tag removed, and the next call answers published without it."
+  "why": "The parts are measured from git, never remembered (D1): a part that trusts the closure's stored flag leaves the tag removed, and the next call answers published without it. Leveled with the tree's text: the detached publish worktree takes rel_R(rel) and the run's key on this tree."
  },
  {
   "id": "sources-row-dropped",
@@ -222,12 +222,12 @@
  {
   "id": "top-level-version-not-the-last-parts",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "        def mutate(record, _version=rel.version, _tag=rel.tag):\n            record[\"version\"] = _version\n            record[\"tag\"] = _tag",
+  "old": "        def mutate(record, _version=rel.version, _tag=rel.tag):\n            obj = _obj_of(record, rel.repo)\n            obj.update({\"version\": _version, \"tag\": _tag,\n                        \"done\": {\"version\": _version, \"tag\": _tag}})\n            if not rel.repo:  # the closure's top level, what the close reads (P3)\n                record[\"version\"] = _version\n                record[\"tag\"] = _tag",
   "new": "        def mutate(record, _version=rel.version, _tag=rel.tag):\n            pass",
   "tests": [
    "tests/unit/test_release_cmd.py::test_launcher"
   ],
-  "why": "The top-level version and tag are written by the last part alone, on which the release checkpoint closes the cycle; a part that skips it leaves the close versionless (plan 3.4, 5.2)."
+  "why": "The top-level version and tag are written by the last part alone, on which the release checkpoint closes the cycle; a part that skips it leaves the close versionless (plan 3.4, 5.2). Leveled with the tree's text: the words' mutate() on this tree writes the release object and, for a single project, the closure's top level."
  },
  {
   "id": "version-splice-unchecked",
@@ -363,12 +363,12 @@
  {
   "id": "changelog-symlink-check-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "    if log_path:\n        _check_no_symlink_at(rel.root, rel.A, log_path)",
+  "old": "    if log_path:\n        _check_no_symlink_at(rel.git, rel.A, log_path)",
   "new": "    if log_path:\n        pass",
   "tests": [
    "tests/unit/test_release_work.py::test_paths_through_a_symbolic_link_are_refused"
   ],
-  "why": "The change log's path is read at the approved commit before any write (WR-release-18): without it the refusal waits for the detached tree, after release.approved is written."
+  "why": "The change log's path is read at the approved commit before any write (WR-release-18): without it the refusal waits for the detached tree, after release.approved is written. Leveled: the check reads rel.git on this tree (the member's home, the sync round's one-home-form)."
  },
  {
   "id": "tree-path-symlink-check-dropped",

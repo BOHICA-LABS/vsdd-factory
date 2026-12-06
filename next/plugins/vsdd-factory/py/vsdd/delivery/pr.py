@@ -47,13 +47,16 @@ def _sleep(seconds: float) -> None:
 
 
 def deliver(ctx, root, story: str, run: str, spec: dict, config,
-            retrying: bool = False) -> dict:
+            retrying: bool = False, home=None, member: str = "") -> dict:
     """The ``pr`` sequence (3.2): the rows in order, the first failing row
     answered. Every outcome after row 3 is recorded (3.4). ``retrying`` is
     the work function's second pass (S4 D4): a head moved under the lock is
-    answered from the rows once more and refused on a second move."""
+    answered from the rows once more and refused on a second move. ``home``
+    is the directory the git calls run at (D6: ``None`` is the project
+    root); the records stay at the project root."""
     seen: dict = {}     # the link the call last read from the host (3.1)
-    answer = _deliver_rows(ctx, root, story, run, spec, config, retrying, seen)
+    answer = _deliver_rows(ctx, root, story, run, spec, config, retrying, seen,
+                           home=home, member=member)
     if isinstance(answer, dict) and not answer.get("pr"):
         # 3.1 as one rule in one place (WR-delivery-pr-17): every answer
         # whose ``pr`` is empty takes the link — the one this call read from
@@ -64,16 +67,18 @@ def deliver(ctx, root, story: str, run: str, spec: dict, config,
 
 
 def _deliver_rows(ctx, root, story: str, run: str, spec: dict, config,
-                  retrying: bool, seen: dict) -> dict:
+                  retrying: bool, seen: dict, home=None, member: str = "") -> dict:
     branch = _story_branch(root, config, story)
 
-    chosen = _branch_remote(root, story, run, target_of(spec))       # P4a, P4b
+    chosen = _branch_remote(root, story, run, target_of(spec), home=home)  # P4a, P4b
     if chosen is not None:
         return chosen
-    remote_name = chosen_remote_name(root, target_of(spec))
+    remote_name = chosen_remote_name(root, target_of(spec), home=home)
 
     try:
-        addr = remote.address(root, remote_name)
+        addr = remote.address(
+            root, remote_name,
+            **({"home": _git_at(root, home)} if home is not None else {}))
     except remote.RemoteError as exc:
         return _remembered(root, story, run, checks.refused(exc.message), log=ctx.log)
     repo = host.serves(addr)
@@ -89,14 +94,15 @@ def _deliver_rows(ctx, root, story: str, run: str, spec: dict, config,
     if not isinstance(strategy_name, str):
         return _remembered(root, story, run, strategy_name, log=ctx.log)
 
-    built = _built_rows(ctx, root, story, run, spec, config, remote_name)
+    built = _built_rows(ctx, root, story, run, spec, config, remote_name, home=home)
     if built is not None:
         return built
 
     runner = host.job_run(ctx)
     try:
         answer = _sequence(ctx, root, story, run, spec, config, branch,
-                           remote_name, repo, runner, strategy_name, seen)
+                           remote_name, repo, runner, strategy_name, seen, home=home,
+                           member=member)
     except host.HostError as exc:                               # P12, pr unknown yet
         return _remembered(root, story, run, checks.refused(exc.message), log=ctx.log)
     if answer is not _MOVED:
@@ -116,7 +122,7 @@ def target_of(spec: dict) -> str:
 
 
 def _sequence(ctx, root, story, run, spec, config, branch, remote_name, repo, runner,
-              strategy_name, seen: dict) -> dict:
+              strategy_name, seen: dict, home=None, member: str = "") -> dict:
     """The rows after the host is in hand; every host answer outside the
     tables leaves as ``HostError`` and is answered refused above (P12) — with
     the pull request's link once one is known (3.1)."""
@@ -129,11 +135,13 @@ def _sequence(ctx, root, story, run, spec, config, branch, remote_name, repo, ru
     # D8's order (5.2, WR-delivery-pr-C1-2): the build a kept rebase owes
     # runs before anything is pushed, so the lease push always follows a
     # passing build.
-    owed = _owed_build(ctx, root, story, run, spec, _known_pr(root, story))
+    owed = _owed_build(ctx, root, story, run, spec, _known_pr(root, story),
+                       config=config)
     if owed is not None:
         return owed
 
-    pushed = _pushed(ctx, root, story, run, spec, remote_name, branch, tree)  # P13a to P13d
+    pushed = _pushed(ctx, root, story, run, spec, remote_name, branch, tree,
+                     home=home)  # P13a to P13d
     if isinstance(pushed, dict):
         return pushed
 
@@ -146,11 +154,12 @@ def _sequence(ctx, root, story, run, spec, config, branch, remote_name, repo, ru
     try:
         for _round in range(FORM_ATTEMPTS):                         # D7, D8, D5
             updated = _updated(ctx, root, story, run, spec, config, runner, repo,
-                               branch, target, tree, head, base, number, link)
+                               branch, target, tree, head, base, number, link,
+                               home=home, member=member)
             if updated is not None:
                 return updated
             waited = _ci_wait(ctx, root, story, run, config, runner, repo, number, link,
-                              remote_name, target, tree, head)
+                              remote_name, target, tree, head, home=home)
             if waited is None:
                 break
             if waited == UPDATE:
@@ -159,7 +168,7 @@ def _sequence(ctx, root, story, run, spec, config, branch, remote_name, repo, ru
 
         return _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
                                   remote_name, target, tree, head, base, number, link,
-                                  branch, strategy_name, seen)
+                                  branch, strategy_name, seen, home=home, member=member)
     except host.HostError as exc:                                   # P12, pr known
         return _remembered(root, story, run, checks.refused(exc.message), log=ctx.log)
 
@@ -167,7 +176,7 @@ def _sequence(ctx, root, story, run, spec, config, branch, remote_name, repo, ru
 # ----------------------------------------------------- P4a, P4b: the remote ---
 
 
-def _branch_remote(root, story: str, run: str, target: str):
+def _branch_remote(root, story: str, run: str, target: str, *, home=None):
     """D10: the remote of the target branch, through the team module's
     ``branch_remote`` (promise P10). Not on the stack: P4b."""
     from ..state import gitrun
@@ -181,7 +190,7 @@ def _branch_remote(root, story: str, run: str, target: str):
             checks.refused(f"the remote of {target} cannot be read"), log=None,
         )
     try:
-        choice = branch_remote(root, target)
+        choice = branch_remote(home.git if home is not None else root, target)
     except (gitrun.GitError, StoreRefused) as exc:                  # P4b
         return _remembered(
             root, story, run,
@@ -198,7 +207,7 @@ def _branch_remote(root, story: str, run: str, target: str):
     return None
 
 
-def chosen_remote_name(root, target: str) -> str:
+def chosen_remote_name(root, target: str, *, home=None) -> str:
     """The remote ``branch_remote`` chose; empty when it cannot be read."""
     from ..state import gitrun
     from ..state.store import StoreRefused
@@ -208,7 +217,8 @@ def chosen_remote_name(root, target: str) -> str:
     except ImportError:  # P10 is not on the stack
         return ""
     try:
-        return str(getattr(branch_remote(root, target), "remote", "") or "")
+        git_at = home.git if home is not None else root
+        return str(getattr(branch_remote(git_at, target), "remote", "") or "")
     except (gitrun.GitError, StoreRefused):  # the refusal above has answered
         return ""
 
@@ -216,7 +226,8 @@ def chosen_remote_name(root, target: str) -> str:
 # --------------------------------------------------------- the built rows 6-11 ---
 
 
-def _built_rows(ctx, root, story, run, spec, config, remote_name: str) -> dict | None:
+def _built_rows(ctx, root, story, run, spec, config, remote_name: str,
+                home=None) -> dict | None:
     """The built rows in the built order (3.2): a merge in progress is
     answered ``conflict`` again (S4 D2), then the worktree clean (6), the red
     record (7), the green record (8), the verdict match (9, through
@@ -227,12 +238,12 @@ def _built_rows(ctx, root, story, run, spec, config, remote_name: str) -> dict |
     head, base = str(spec["head"]), str(spec["base"])
 
     if local.merge_in_progress(tree):                    # S4 D2, before row 6
-        merge_base = _anchor_merge_base(ctx, root, story, spec, remote_name)
+        merge_base = _anchor_merge_base(ctx, root, story, spec, remote_name, home=home)
         return _remembered(
             root, story, run,
             _conflict_state(root, story, spec, deliver_mod.merge_head_commit(tree),
                             _covered_sha(root, story, spec), _known_pr(root, story),
-                            merge_base),
+                            merge_base, home=home),
             log=ctx.log,
         )
 
@@ -247,11 +258,13 @@ def _built_rows(ctx, root, story, run, spec, config, remote_name: str) -> dict |
     _green_row, refusal = checks.green_record(root, story, head)    # row 8
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
-    review = checks.review_state_pr(root, story, spec)              # row 9
+    review = checks.review_state_pr(root, story, spec, home=_git_at(root, home))
     if review["kind"] == "none":
         return _remembered(root, story, run, review["refusal"], log=ctx.log)
     if review["kind"] == "stale":
-        stale = deliver_mod.stale_output(root, story, review["sha"], head, base, tree)
+        stale = deliver_mod.stale_output(
+            root, story, review["sha"], head, base, tree,
+            **({"home": _git_at(root, home)} if home is not None else {}))
         return _remembered(root, story, run, stale, log=ctx.log)    # pr: the rule (3.1)
     _demo_row, refusal = checks.demo_holds(root, story, run, head)  # row 10
     if refusal is not None:
@@ -269,16 +282,18 @@ def _built_rows(ctx, root, story, run, spec, config, remote_name: str) -> dict |
     # N, the fetched target by commit id — or the recorded base when the
     # fetch fails — never ``refs/heads/<target>`` (D1). Only a refusal is
     # answered here; a wait is answered at the merge, under D6's lock (h2).
-    anchor = _anchor_merge_base(ctx, root, story, spec, remote_name)
+    anchor = _anchor_merge_base(ctx, root, story, spec, remote_name, home=home)
     need = governed.measure(root, config, story=story, cycle=str(spec["cycle"]),
                             tree=tree, base=str(spec["base"]), head=head,
-                            against=anchor, target=target)
+                            against=anchor, target=target,
+                            home=_git_at(root, home))
     if need.refusal is not None:                                    # 11a, 11b, row 12
         return _remembered(root, story, run, need.refusal, log=ctx.log)
     return None
 
 
-def _anchor_merge_base(ctx, root, story: str, spec: dict, remote_name: str) -> str:
+def _anchor_merge_base(ctx, root, story: str, spec: dict, remote_name: str,
+                       home=None) -> str:
     """The merge base of the head with the fetched target, by commit id (D1):
     the anchor is the fetched head, or the recorded base when the fetch
     fails; empty when there is no anchor to measure from."""
@@ -286,14 +301,17 @@ def _anchor_merge_base(ctx, root, story: str, spec: dict, remote_name: str) -> s
     anchor = ""
     if ctx is not None:
         try:
-            anchor = remote.fetch(ctx, remote_name, target_of(spec))
+            anchor = remote.fetch(
+                ctx, remote_name, target_of(spec),
+                **({"home": _git_at(root, home)} if home is not None else {}))
         except remote.RemoteError:
             anchor = ""
     if not anchor:
         anchor = str(_closure_delivery(root, story).get("base", "") or "")
     if not anchor or not head:
         return ""
-    return checks.merge_base_of_commits(root, anchor, head)
+    return checks.merge_base_of_commits(root, anchor, head,
+                                        home=_git_at(root, home))
 
 
 def _covered_sha(root, story: str, spec: dict) -> str:
@@ -310,14 +328,15 @@ def _known_pr(root, story: str) -> str:
 
 
 def _conflict_state(root, story: str, spec: dict, merged_in: str, reviewed: str,
-                    link: str, merge_base: str) -> dict:
+                    link: str, merge_base: str, *, home=None) -> dict:
     """The ``conflict`` answer of the merge form (S4 3.2, with ``pr``): the
     files of the merge the tool made, against ``merged_in`` and the merge
     base taken by commit id (D1)."""
     from . import deliver as deliver_mod
 
     files = deliver_mod.conflict_files(root, spec, reviewed, merged_in,
-                                       merge_base=merge_base)
+                                       merge_base=merge_base,
+                                       **({"home": home} if home is not None else {}))
     tree = Path(spec["worktree"])
     return {
         "ok": True,
@@ -336,7 +355,7 @@ def _conflict_state(root, story: str, spec: dict, merged_in: str, reviewed: str,
 # ------------------------------------------------------------ the push (3.3) ---
 
 
-def _tool_rebase(root, story: str, pushed: str, head: str) -> bool:
+def _tool_rebase(root, story: str, pushed: str, head: str, *, home=None) -> bool:
     """Whether ``head`` stands on the tool's own kept rebase (3.3, D8):
     ``rebased.from`` is the pushed head ``P`` and ``rebased.to`` is the head
     or an ancestor of it — the rebase's head itself, or a repair commit made
@@ -350,32 +369,35 @@ def _tool_rebase(root, story: str, pushed: str, head: str) -> bool:
     if str(rebased.get("from", "")) != pushed:
         return False
     to = str(rebased.get("to", ""))
-    return bool(to) and (to == head or is_ancestor(root, to, head))
+    return bool(to) and (to == head or is_ancestor(
+        home.git if home is not None else root, to, head))
 
 
-def _push_row(root, story, pushed: str, head: str) -> tuple:
+def _push_row(root, story, pushed: str, head: str, *, home=None) -> tuple:
     """The row of the push table (3.3) for ``L`` the head and ``P`` the pushed
     head: ``none``, ``plain``, ``lease`` or ``P13d``."""
     from ..state.worktrees import is_ancestor
 
     if head == pushed:
         return "none", ""
-    if not pushed or is_ancestor(root, pushed, head):
+    if not pushed or is_ancestor(home.git if home is not None else root,
+                                 pushed, head):
         return "plain", ""
-    if _tool_rebase(root, story, pushed, head):
+    if _tool_rebase(root, story, pushed, head, home=home):
         # the rebase's head, or a repair commit upon it (WR-delivery-pr-C2-1):
         # the tool's own rebase is finished, not rewritten by the fourth row
         return "lease", pushed
     return "P13d", ""
 
 
-def _pushed(ctx, root, story, run, spec, remote_name: str, branch: str, tree):
+def _pushed(ctx, root, story, run, spec, remote_name: str, branch: str, tree,
+            home=None):
     """The push, by the table (3.3). Answers a refusal dict, or the push's
     ``(state, detail)``. An accepted push records ``pushed = L``."""
     head = str(spec["head"])
     try:
         pushed = str(_closure_delivery(root, story).get("pushed", "") or "")
-        row, lease = _push_row(root, story, pushed, head)
+        row, lease = _push_row(root, story, pushed, head, home=home)
         if row == "P13d":                                           # P13d
             return _remembered(
                 root, story, run,
@@ -384,17 +406,20 @@ def _pushed(ctx, root, story, run, spec, remote_name: str, branch: str, tree):
         if row == "none":
             return remote.ACCEPTED, head
         local.point("pushed")
-        state, detail = remote.push(ctx, tree, remote_name, branch, head,
-                                    pushed=pushed, lease=lease)
-        return _push_answer(ctx, root, story, run, branch, remote_name, head, pushed,
-                            state, detail, log=ctx.log)
+        state, detail = remote.push(
+            ctx, tree, remote_name, branch, head, pushed=pushed, lease=lease,
+            **({"home": _git_at(root, home)} if home is not None else {}))
+        return _push_answer(
+            ctx, root, story, run, branch, remote_name, head, pushed,
+            state, detail, log=ctx.log,
+            **({"home": home} if home is not None else {}))
     except remote.RemoteError as exc:                               # P13c
         return _remembered(root, story, run,
                            checks.push_unknown_refusal(branch, exc.message), log=ctx.log)
 
 
 def _push_answer(ctx, root, story, run, branch: str, remote_name: str, head: str,
-                 pushed: str, state: str, detail: str, log=None):
+                 pushed: str, state: str, detail: str, log=None, home=None):
     """The one mapping of the push states to P13a, P13b and P13c (3.3, 5.1),
     shared by every push of the sequence. An accepted push records
     ``pushed = L`` — a failed record refuses (5.1). Answers ``None`` when the
@@ -413,15 +438,19 @@ def _push_answer(ctx, root, story, run, branch: str, remote_name: str, head: str
         return _remembered(root, story, run,
                            checks.push_not_taken_refusal(branch, detail), log=log)
     if state == remote.ARRIVED:                                     # P13b
-        fetched = remote.remote_head(Path(ctx.root), remote_name, branch)
-        commits = _arrived_commits(Path(ctx.root), head, fetched)
+        git_at = Path(home.git) if home is not None else Path(ctx.root)
+        fetched = remote.remote_head(
+            ctx.root, remote_name, branch,
+            **({"home": _git_at(Path(ctx.root), home)}
+               if home is not None else {}))
+        commits = _arrived_commits(git_at, head, fetched)
         return _remembered(root, story, run,
                            checks.commits_arrived_refusal(branch, commits), log=log)
     return _remembered(root, story, run,                            # P13c
                        checks.push_unknown_refusal(branch, detail), log=log)
 
 
-def _arrived_commits(root, head: str, fetched: str) -> list:
+def _arrived_commits(root, head: str, fetched: str, *, home=None) -> list:
     """The remote's commits the pushed head lacks (F13's list, P13b)."""
     from ..state import gitrun
 
@@ -497,13 +526,16 @@ def _opened(ctx, root, story, run, cycle, runner, repo, branch: str, target: str
     return made.number, made.url
 
 
-def _adopted(ctx, root, story, run, cycle, target: str, tree, head: str, pull) -> dict:
+def _adopted(ctx, root, story, run, cycle, target: str, tree, head: str, pull,
+             home=None) -> dict:
     """A pull request the host merged at the reviewed head: fetched, recorded
     (5.2), the merged answer."""
     from . import deliver as deliver_mod
 
     try:
-        remote.fetch(ctx, _remote_of(Path(root), target), target)
+        remote.fetch(ctx, _remote_of(Path(root), target, home=home), target,
+                     **({"home": _git_at(root, home)}
+                        if home is not None else {}))
     except remote.RemoteError as exc:                               # P20
         return _remembered(
             root, story, run,
@@ -516,12 +548,12 @@ def _adopted(ctx, root, story, run, cycle, target: str, tree, head: str, pull) -
         ctx, root_path, story, run, cycle, tree, _recorded_base(root_path, story),
         target, pull.merged, head, moved_point=False, pr=pull.url,
         patch_id=patch_id,
-    )
+        **({"home": home} if home is not None else {}))
 
 
 def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo, remote_name,
                        target, tree, head, base, number, link, branch, strategy_name,
-                       seen: dict) -> dict:
+                       seen: dict, home=None, member: str = "") -> dict:
     """Under the lock from the last read of the pull request to the merged
     record (D6): the merge at the reviewed head, the fetch of the target and
     the record. Under the lock the worktree's tip is the head the rows passed
@@ -539,7 +571,7 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
     # recorded base only when the fetch fails (WR-delivery-governed-17); the
     # anchor is read before the lock.
     recorded_base_of_anchor = _recorded_base(root, story)
-    anchor = _anchor_merge_base(ctx, root, story, spec, remote_name) \
+    anchor = _anchor_merge_base(ctx, root, story, spec, remote_name, home=home) \
         or recorded_base_of_anchor
 
     try:
@@ -553,7 +585,7 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
             _delivery_update(root, story, {"pr": pull.url}, log=ctx.log)
             if pull.state == "merged":
                 return _adopted(ctx, root, story, run, cycle, target, tree,
-                                merge_head, pull)
+                                merge_head, pull, home=home)
             if pull.state != "open":                                # P15 at this head
                 return _remembered(root, story, run,
                                    checks.closed_unmerged_refusal(pull.url, merge_head),
@@ -563,9 +595,10 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
             # needs a person, is answered here and never merged (3.2). The
             # wait is recorded with its keys and answered.
             recorded = _recorded_base(root, story)
-            need = governed.measure(root, config, story=story, cycle=cycle, tree=tree,
-                                    base=recorded, head=merge_head, against=anchor,
-                                    target=target)
+            need = governed.measure(
+                root, config, story=story, cycle=cycle, tree=tree,
+                base=recorded, head=merge_head, against=anchor, target=target,
+                **({"home": _git_at(root, home)} if home is not None else {}))
             if need.refusal is not None:
                 return _remembered(root, story, run, need.refusal, log=ctx.log)
             if need.waits:
@@ -592,7 +625,9 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
                                    checks.host_accepted_refusal(pull.url), log=ctx.log)
             new = str(merged_pull.merged or "")
             try:
-                remote.fetch(ctx, remote_name, target)
+                remote.fetch(ctx, remote_name, target,
+                             **({"home": _git_at(root, home)}
+                                 if home is not None else {}))
             except remote.RemoteError as exc:                       # P20
                 return _remembered(
                     root, story, run,
@@ -603,7 +638,8 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
             recorded_base = _recorded_base(Path(root), story)
             patch_id = _story_patch_id_of(tree, recorded_base, merge_head)
             return _merged_answer_of(ctx, root, story, run, cycle, tree, recorded_base,
-                                     target, new, merge_head, pull.url, patch_id)
+                                     target, new, merge_head, pull.url, patch_id,
+                                     home=home)
     except StoreBusy:
         return _remembered(root, story, run,
                            checks.lock_refusal(local.lock_seconds(wait)), log=ctx.log)
@@ -613,7 +649,7 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
 
 
 def _ci_wait(ctx, root, story, run, config, runner, repo, number, link, remote_name,
-             target, tree, head: str):
+             target, tree, head: str, home=None):
     """Poll the checks every :data:`CI_POLL` until ``ci_wait_minutes`` (D5).
     A failure is ``ci_failed``; ``none`` is answered only at the deadline
     (P17a), a pending one at it too (P17b), mergeability unknown at it P18.
@@ -638,8 +674,9 @@ def _ci_wait(ctx, root, story, run, config, runner, repo, number, link, remote_n
         pull = host.read(runner, repo, number)
         if found.state == "pass" and pull.mergeable == "conflicting":
             try:
-                if tree is not None and _brought_up_to_date(ctx, root, story, remote_name,
-                                                            target, tree):
+                if tree is not None and _brought_up_to_date(
+                        ctx, root, story, remote_name, target, tree,
+                        home=home):
                     return None
             except remote.RemoteError as exc:                       # P13c
                 return _remembered(
@@ -666,15 +703,18 @@ def _ci_wait(ctx, root, story, run, config, runner, repo, number, link, remote_n
         _sleep(min(CI_POLL, max(end - _clock(), 0.0)))
 
 
-def _brought_up_to_date(ctx, root, story: str, remote_name: str, target: str, tree) -> bool:
+def _brought_up_to_date(ctx, root, story: str, remote_name: str, target: str, tree,
+                        home=None) -> bool:
     """Whether the story worktree already contains the target's fetched head
     (D8: the branch has been brought up to date). A kept rebase whose record
     is still missing finishes it (5.2). A failing fetch raises."""
     from ..state.worktrees import is_ancestor
 
-    fetched = remote.fetch(ctx, remote_name, target)
+    fetched = remote.fetch(ctx, remote_name, target,
+                           **({"home": home.git} if home is not None else {}))
     head = _head_of(tree)
-    if not head or not is_ancestor(root, fetched, head):
+    if not head or not is_ancestor(home.git if home is not None else root,
+                                   fetched, head):
         return False
     _finish_rebase_record(Path(root), story, None)
     return True
@@ -736,7 +776,7 @@ def _ci_minutes(config) -> int:
 
 
 def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
-             tree, head, base, number, link):
+             tree, head, base, number, link, home=None, member: str = ""):
     """The branch is brought up to date only when ``mergeable`` is
     ``conflicting`` (D7, D8). Answers the ``conflict`` dict of the merge
     form, a refusal, or ``None`` when no update is needed, the worktree
@@ -748,12 +788,14 @@ def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
     if pull.mergeable != "conflicting":
         return None
     try:
-        fetched = remote.fetch(ctx, _remote_of(Path(root), target), target)  # N
+        fetched = remote.fetch(
+            ctx, _remote_of(Path(root), target, home=home), target,
+            **({"home": _git_at(root, home)} if home is not None else {}))  # N
     except remote.RemoteError as exc:                               # P13c
         return _remembered(root, story, run,
                            checks.push_unknown_refusal(branch, exc.message), log=ctx.log)
     head = _head_of(tree) or head
-    if head and is_ancestor(root, fetched, head):
+    if head and is_ancestor(home.git if home is not None else root, fetched, head):
         # Already up to date. 5.2's resumption: a kill between the reset
         # and the record leaves ``rebased.to`` at the head with the base
         # not yet moved — the record happens now.
@@ -762,7 +804,7 @@ def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
     closure = _closure_delivery(root, story)
     pushed = str(closure.get("pushed", "") or "")
     kept = _rebase_kept(ctx, root, story, spec, config, tree, base, head, fetched,
-                        pushed)
+                        pushed, home=home, repo=member)
     if kept is not None:                                        # the rebase form
         rebased, h_prime = kept
         rebased = {**rebased, "built": False}   # the build is owed (WR-C1-2)
@@ -784,7 +826,7 @@ def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
                 log=ctx.log,
             )
         _record_rebase_base(root, story, spec, fetched)
-        built = _run_build(ctx, Path(spec["worktree"]))
+        built = _run_build(ctx, Path(spec["worktree"]), config=config)
         if built:                                               # a failure is ci_failed
             return _remembered(
                 root, story, run,
@@ -795,7 +837,8 @@ def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
         _delivery_update(root, story, {"rebased": {**rebased, "built": True}},
                          log=ctx.log)
         refused_answer = _update_push(ctx, root, story, run, branch, target,
-                                      Path(spec["worktree"]), h_prime, pushed, pushed)
+                                      Path(spec["worktree"]), h_prime, pushed, pushed,
+                                      home=home)
         return refused_answer                                   # None, or the refusal
     # the merge form: the target's head merged into the story branch
     in_progress, tail, error = local.merge_in(ctx, Path(spec["worktree"]), fetched,
@@ -804,7 +847,8 @@ def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
         return _remembered(root, story, run, checks.refused(error), log=ctx.log)
     moved = _head_of(Path(spec["worktree"]))
     refused_answer = _update_push(ctx, root, story, run, branch, target,
-                                  Path(spec["worktree"]), moved, pushed, "")
+                                  Path(spec["worktree"]), moved, pushed, "",
+                                  home=home)
     if refused_answer is not None:
         return refused_answer
     reviewed = _covered_sha(root, story, spec)
@@ -812,11 +856,13 @@ def _updated(ctx, root, story, run, spec, config, runner, repo, branch, target,
     # against the merge commit itself the target's range would be empty
     answer = _conflict_answer(root, story, spec, fetched, in_progress, tail,
                               reviewed, link,
-                              checks.merge_base_of_commits(root, fetched, head))
+                              checks.merge_base_of_commits(
+                                  root, fetched, head, home=_git_at(root, home)),
+                              home=home)
     return _remembered(root, story, run, answer, log=ctx.log)   # S4 D10, recorded
 
 
-def _owed_build(ctx, root, story, run, spec, link: str):
+def _owed_build(ctx, root, story, run, spec, link: str, config=None):
     """D8's build, owed while the head stands on the tool's own kept rebase
     and the build has not passed (5.2, WR-C1-2; r3-C1-1): the rebase's head
     itself after a kill at ``reset`` or ``based``, and a repair commit upon
@@ -832,7 +878,7 @@ def _owed_build(ctx, root, story, run, spec, link: str):
     pushed = str(delivery.get("pushed", "") or "")
     if not head or not _tool_rebase(root, story, pushed, head):
         return None
-    built = _run_build(ctx, tree)
+    built = _run_build(ctx, tree, config=config)
     if built:
         return _remembered(
             root, story, run,
@@ -846,29 +892,36 @@ def _owed_build(ctx, root, story, run, spec, link: str):
 
 
 def _update_push(ctx, root, story, run, branch: str, target: str, tree,
-                 head: str, pushed: str, lease: str):
+                 head: str, pushed: str, lease: str, home=None):
     """The push of either update form (3.3), through the one mapping of the
     push states (5.1). Answers ``None`` when accepted, else the refusal."""
-    remote_name = _remote_of(Path(root), target)
+    remote_name = _remote_of(Path(root), target, home=home)
     try:
-        state, detail = remote.push(ctx, tree, remote_name, branch, head,
-                                    pushed=pushed, lease=lease)
+        state, detail = remote.push(
+            ctx, tree, remote_name, branch, head, pushed=pushed, lease=lease,
+            **({"home": _git_at(ctx.root, home)} if home is not None else {}))
     except remote.RemoteError as exc:                               # P13c
         return _remembered(root, story, run,
                            checks.push_unknown_refusal(branch, exc.message),
                            log=getattr(ctx, "log", None))
     local.point("leased")
     return _push_answer(ctx, root, story, run, branch, remote_name, head, pushed,
-                        state, detail, log=getattr(ctx, "log", None))
+                        state, detail, log=getattr(ctx, "log", None), home=home)
 
 
 def _conflict_answer(root, story: str, spec: dict, old: str, in_progress: bool,
-                     tail: str, reviewed: str, link: str, merge_base: str) -> dict:
+                     tail: str, reviewed: str, link: str, merge_base: str,
+                     home=None) -> dict:
     """The ``conflict`` answer of the merge form (D10, S4 D10): the files of
-    the merge the tool made, with the verdict's head and the link (3.1)."""
+    the merge the tool made, with the verdict's head and the link (3.1).
+    ``home`` is the directory the git calls run at (D6: ``None`` is the
+    project root) — both ranges are read where the history lives
+    (WR-hub-deliver-8)."""
     from . import deliver as deliver_mod
 
-    files = deliver_mod.conflict_files(root, spec, reviewed, old, merge_base=merge_base)
+    files = deliver_mod.conflict_files(
+        root, spec, reviewed, old, merge_base=merge_base,
+        **({"home": home} if home is not None else {}))
     tree = Path(spec["worktree"])
     if in_progress:
         detail = (
@@ -895,7 +948,7 @@ def _conflict_answer(root, story: str, spec: dict, old: str, in_progress: bool,
 
 
 def _rebase_kept(ctx, root, story, spec, config, tree, base: str, head: str, fetched: str,
-                 pushed: str):
+                 pushed: str, *, home=None, repo: str = ""):
     """The rebase form of D8, tried when the closure holds no ``hand_commits``,
     ``B..P`` no merge commit and ``L == P``. Answers ``(rebased, H')`` when
     kept, else ``None``. Nothing is written here."""
@@ -906,31 +959,32 @@ def _rebase_kept(ctx, root, story, spec, config, tree, base: str, head: str, fet
         return None
     if head != pushed:
         return None
+    git_at = home.git if home is not None else root
     try:
-        merges = gitrun.git(root, "rev-list", "--merges", f"{base}..{head}").strip()
+        merges = gitrun.git(git_at, "rev-list", "--merges", f"{base}..{head}").strip()
         if merges:
             return None
     except gitrun.GitError:
         return None
     frozen = _frozen_files(root, story)
-    with worktrees.detached(root, head, f"rebase-{story}") as tmp:
+    with worktrees.detached(root, head, f"rebase-{story}", repo=repo) as tmp:
         try:
             gitrun.git(tmp, "rebase", "--onto", fetched, base)
         except gitrun.GitError:
             gitrun.git(tmp, "rebase", "--abort", check=False)
             return None
         h_prime = worktrees.head(tmp)
-        before = gitrun.git(root, "rev-list", f"{base}..{head}").splitlines()
-        after = gitrun.git(root, "rev-list", f"{fetched}..{h_prime}").splitlines()
+        before = gitrun.git(git_at, "rev-list", f"{base}..{head}").splitlines()
+        after = gitrun.git(git_at, "rev-list", f"{fetched}..{h_prime}").splitlines()
         if len(before) != len(after):
             return None
         for old, new in zip(before, after):
             if _patch_id_of(tmp, old) != _patch_id_of(tmp, new):
                 return None
         for rel in frozen:
-            if gitrun.git(root, "rev-parse", "-q", "--verify", f"{head}:{rel}",
+            if gitrun.git(git_at, "rev-parse", "-q", "--verify", f"{head}:{rel}",
                           check=False).strip() != gitrun.git(
-                root, "rev-parse", "-q", "--verify", f"{h_prime}:{rel}", check=False).strip():
+                git_at, "rev-parse", "-q", "--verify", f"{h_prime}:{rel}", check=False).strip():
                 return None
         return {"from": head, "to": h_prime, "base": base, "onto": fetched}, h_prime
 
@@ -994,13 +1048,16 @@ def _record_rebase_base(root, story: str, spec, fetched: str) -> None:
     local.point("based")
 
 
-def _run_build(ctx, tree) -> str:
+def _run_build(ctx, tree, config=None) -> str:
     """The configured build after a kept rebase (D8); answers its last line
     when it fails, ``""`` otherwise. The job's own limit is not the build's
-    failure: it reaches the job layer (5.1)."""
+    failure: it reaches the job layer (5.1). ``config`` is the call's own —
+    the member's view at a hub (WR-hub-deliver-8); ``None`` reads the
+    call context's, as the base did."""
     from ..gates.jobs import JobTimeout
 
-    config = ctx.config if ctx.config is not None else _config_of(ctx.root)
+    config = config if config is not None else (
+        ctx.config if ctx.config is not None else _config_of(ctx.root))
     try:
         command = str(config.get("commands", "build") or "")
     except (AttributeError, KeyError, TypeError):
@@ -1044,12 +1101,16 @@ def _story_patch_id_of(tree, base: str, head: str) -> str:
 
 
 def _merged_answer_of(ctx, root, story, run, cycle, tree, base, target, new, head,
-                      link: str, patch_id: str) -> dict:
+                      link: str, patch_id: str, home=None) -> dict:
+    """The merged answer through the module's own (D6): ``home`` is the
+    directory the git calls run at — the cleanup deletes the story branch
+    and reads its name where the member's history lives
+    (WR-hub-deliver-8)."""
     from . import deliver as deliver_mod
 
     return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,
                                      new, head, moved_point=False, pr=link,
-                                     patch_id=patch_id)
+                                     patch_id=patch_id, home=home)
 
 
 def _config_of(root):
@@ -1064,8 +1125,14 @@ def _story_branch(root, config, story: str) -> str:
     return branch_name(config, story)
 
 
-def _remote_of(root, target: str) -> str:
-    return chosen_remote_name(root, target)
+def _remote_of(root, target: str, *, home=None) -> str:
+    return chosen_remote_name(root, target, home=home)
+
+
+def _git_at(root, home) -> str:
+    """The directory the git calls run at (one home form, WR-hub-deliver-8):
+    the site's ``git`` directory, or the root when no site is given."""
+    return home.git if home is not None else root
 
 
 def _recorded_base(root, story: str) -> str:

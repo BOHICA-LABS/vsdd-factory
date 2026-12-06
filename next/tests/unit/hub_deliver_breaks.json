@@ -1,0 +1,517 @@
+[
+ {
+  "id": "hd-fix-story-loses-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "                    criticality=str(finding.get(\"severity\", \"\")), kind=kind,\n                    repo=member,",
+  "new": "                    criticality=str(finding.get(\"severity\", \"\")), kind=kind,\n                    repo=\"\",",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_newfix_serves_a_fix_story_of_the_member"
+  ],
+  "why": "the fix story of a member names no member: admission at a hub refuses it (the plan's Break column of d::newfix, 'repo not passed')"
+ },
+ {
+  "id": "hd-cleanup-story-loses-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    text = _cleanup_text(ident, cycle, key, finding, repo)",
+  "new": "    text = _cleanup_text(ident, cycle, key, finding, \"\")",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_cleanup_story_of_a_member_carries_its_repo"
+  ],
+  "why": "the cleanup story of a due flag of a member carries no repo line (the plan's Break column of d::cleanup_repo)"
+ },
+ {
+  "id": "hd-members-reader-single",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    return tuple(str(one) for one in hub_names(config))",
+  "new": "    return (\"\",)",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_member_reader_of_the_rows"
+  ],
+  "why": "the members reader answers the single project's member at a hub: the rows are called with no member and raise FlagsUnmeasured (the plan's Break column of f::rows_hub, 'the rows called with no member')"
+ },
+ {
+  "id": "hd-packet-one-block",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            lines.append(f\"### Feature flags \u2014 {repo}:\")",
+  "new": "            lines.append(\"### Feature flags\")",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_release_packet_carries_each_member"
+  ],
+  "why": "one block for the whole hub, no member's <name>: line (the plan's Break column of f::packet_members, 'one block for the hub')"
+ },
+ {
+  "id": "hd-runbook-of-the-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        return str(flags_value(config.data[\"flags\"], \"runbook\", member) or \"\")",
+  "new": "        return str(flags_value(config.data[\"flags\"], \"runbook\") or \"\")",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_pull_request_of_a_member_names_its_runbook"
+  ],
+  "why": "the pull request names the hub's settings for a member (the plan's Break column of f::per_repo, 'the hub's settings for a member')"
+ },
+ {
+  "id": "hd-readers-take-any-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+  "old": "    if repo:\n        return\n    from ..config import ConfigError, load",
+  "new": "    if True:\n        return\n    from ..config import ConfigError, load",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_readers_raise_without_a_member_at_a_hub"
+  ],
+  "why": "a reader of TC answers at a hub with no member instead of raising FlagsUnmeasured (the plan's Break column of f::per_repo, 'the rows called with no member')"
+ },
+ {
+  "id": "hd-stale-by-the-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        hub_head = _release_hub_head(project)",
+  "new": "        hub_head = None",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_hub_releases_the_members_in_order"
+  ],
+  "why": "the release decision at a hub is measured by the member's ref, never by the one hub head: the approval reads stale and every hub release is refused (RESOLUTIONS-hub.md P2; the plan's Break column of r::approval)"
+ },
+ {
+  "id": "hd-keep-metrics-repos",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    metrics.pop(\"repos\", None)",
+  "new": "    pass",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_joined_release_answer",
+   "tests/unit/test_hub_gates.py::test_joined_release"
+  ],
+  "why": "the joined release answer keeps metrics.repos, which verify.js does not read (the plan's Break column of f::joined, 'keep metrics.repos')"
+ },
+ {
+  "id": "hd-finding-without-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    where[\"path\"] = f\"{name}/{path}\" if path else path",
+  "new": "    where[\"path\"] = path",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_joined_release_answer",
+   "tests/unit/test_hub_gates.py::test_joined_release"
+  ],
+  "why": "a finding's path loses the <name>/ prefix and grounds in the hub (the plan's Break column of f::joined, '<name>/ before the category')"
+ },
+ {
+  "id": "hd-verify-tree-of-one-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "        if not member and workflow == \"verify\":",
+  "new": "        if False and not member and workflow == \"verify\":",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_grounded_and_integration_first"
+  ],
+  "why": "the hub-level verify unit's reviewed tree is one member's integration worktree instead of the integration directory (RESOLUTIONS-hub.md P6; the plan's Break column, 'the root as the tree')"
+ },
+ {
+  "id": "hd-single-publish-at-object-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    def mutate(record: dict, _version=version, _tag=tag) -> None:\n        record.setdefault(\"release\", {}).update({\"version\": _version, \"tag\": _tag})\n        record[\"version\"] = _version  # the closure's top level, what the close reads\n        record[\"tag\"] = _tag",
+  "new": "    def mutate(record: dict, _version=version, _tag=tag) -> None:\n        if False:  # BROKEN: the top level is never written\n            record[\"version\"] = _version\n            record[\"tag\"] = _tag",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_hub_releases_the_members_in_order"
+  ],
+  "why": "the closure's top-level version and tag are not written, and the release checkpoint never closes the cycle (the plan's 5.2, 'the top level last'). Brought level with the tree's text: the stack's release rounds moved the write into the hub words' mutate()"
+ },
+ {
+  "id": "hd-hotfix-cycle-released",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if str((rel.cycle_record or {}).get(\"kind\", \"\") or \"\") == \"hotfix\":\n        # the limit of commands/release.md: a hotfix cycle at a hub is not\n        # built in this release (RH P4) \u2014 honest before the members' count\n        return result(\"\", ok=False, error=HUB_HOTFIX_LINE)",
+  "new": "    if False:\n        # BROKEN: a hotfix cycle at a hub is released\n        return result(\"\", ok=False, error=HUB_HOTFIX_LINE)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_hotfix_cycle_at_a_hub_is_refused"
+  ],
+  "why": "a hotfix cycle at a hub is released, though the release is not built for it (the plan's 1.3, HR-8; the Break column of r::refused)"
+ },
+ {
+  "id": "hd-second-range-at-the-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "        files.extend(changed_between(git_at, merge_base, old) or [])",
+  "new": "        files.extend(changed_between(root, merge_base, old) or [])",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_conflict_files_read_the_members_history"
+  ],
+  "why": "the conflict file list's second range is read at the hub root, where no member commit exists: a local conflict at a hub lists no files (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-part-commit-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    elif rel.closure.get(\"version\") and rel.closure.get(\"tag\"):\n        return Step.ok()  # published: the commit is the closure's own record",
+  "new": "    elif rel.release.get(\"version\") and rel.release.get(\"tag\"):\n        return Step.ok()  # BROKEN: the first write of this very part",
+  "tests": [
+   "tests/unit/test_release_work.py::test_kill_points",
+   "tests/unit/test_release_work.py::test_branch_proofs",
+   "tests/unit/test_release_land.py::test_local_absent_and_ancestor"
+  ],
+  "why": "part_commit's published guard reads the object its own first write fills: after a kill past it, every call answers the release commit is not known (WR-hub-deliver-3)"
+ },
+ {
+  "id": "hd-joined-import-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    from . import gate_integration as GI\n    from . import hubgate\n",
+  "new": "    from . import gate_integration as GI\n",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_gate_joins_through_the_release_path"
+  ],
+  "why": "the joined release answer is measured through a name the module never binds: NameError at the hub path (WR-hub-deliver-4)"
+ },
+ {
+  "id": "hd-carried-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        elif stored_heads:",
+  "new": "        elif False:",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_the_approval_holds_p2_3s_cases"
+  ],
+  "why": "the carried form of P2.2 (c) is unreachable: a member whose head is where the approval left it is refused stale (WR-hub-deliver-7)"
+ },
+ {
+  "id": "hd-pr-page-unrefused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "                wants_page = bool(mrel.config.get(\"release\", \"github_release\"))",
+  "new": "                wants_page = False",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_pr_member_refuses_before_any_part"
+  ],
+  "why": "a pr member is released with no page and no refusal, against RH P4 (WR-hub-deliver-11)"
+ },
+ {
+  "id": "hd-release-hub-opens-the-run",
+  "file": "next/tests/unit/hub_run_project.py",
+  "old": "    if broken:\n        _break_member_publish(hub, broken)\n    return hub, cycle",
+  "new": "    if broken:\n        _break_member_publish(hub, broken)\n    return hub, _release_run(hub, cycle)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_release_hub_answers_the_pair_and_opens_no_run"
+  ],
+  "why": "release_hub answers the wrong pair and opens the run itself, against the plan's 3.2 and P11 (WR-hub-deliver-9)"
+ },
+ {
+  "id": "hd-limit-of-the-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+  "old": "                minutes += _ci_of(view) * 2  # the member's own CI wait, twice",
+  "new": "                minutes += _ci_of(config) * 2  # BROKEN: the hub's own wait",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_the_hub_limit_sums_each_members_view"
+  ],
+  "why": "the hub limit uses the hub's ci_wait_minutes for every member and the first open cycle's members, not each view's and the run's cycle (WR-hub-deliver-18)"
+ },
+ {
+  "id": "hd-no-member-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+  "old": "                    if not _member_record(scope.root, record, repo)\n                    and _no_member(scope.root, record)]",
+  "new": "                    if False\n                    and False]",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_a_flag_record_of_no_member_is_a_line"
+  ],
+  "why": "a record of no member is dropped silently: no line appears and F-USED passes (WR-hub-deliver-17)"
+ },
+ {
+  "id": "hd-run-site-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if not run_id:\n        return None",
+  "new": "    if True:\n        return None",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_checkpoint_serves_the_runs_member"
+  ],
+  "why": "the flag rows never read the run record's member, so the run-member form of 3.5 is dead: a run of web is served api's question too (WR-hub-deliver-6)"
+ },
+ {
+  "id": "hd-finding-member-by-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    return TC._member_record(root_of(root), dict(record), repo)",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_a_finding_of_a_flag_record_names_its_member"
+  ],
+  "why": "the member of a remove-due finding is chosen by the path prefix the record never carries: due answers empty for a due flag of web (WR-hub-deliver-5)"
+ },
+ {
+  "id": "hd-conflict-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    git_at = home.git if home is not None else root\n    files: list[str] = []",
+  "new": "    git_at = home.root if home is not None else root\n    files: list[str] = []",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_conflict_files_read_the_members_history",
+   "tests/unit/test_delivery_pr_update.py::test_conflict"
+  ],
+  "why": "one home form across the delivery package (WR-hub-deliver-1, -8): _conflict_files reads the site's git directory; a read of anything else refuses or crashes where the member's history is wanted. Brought level with the tree's text after the dual read went (the sync round); the row could not apply at the trial's text"
+ },
+ {
+  "id": "hd-pr-member-keyword",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "                          **({\"home\": home, \"member\": home.name}",
+  "new": "                          **({\"home\": home, \"repo\": home.name}",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_pr_mode_delivery_reaches_the_member"
+  ],
+  "why": "the pr call of a member's story names a keyword pr.deliver takes not: TypeError out of the work function (WR-hub-deliver-C1-1). Brought level with the tree's text after the one-home-form fix threaded the site (the sync round)"
+ },
+ {
+  "id": "hd-due-path-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            if repo and not _finding_of_member(project, path, repo):",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_due_filters_findings_by_the_records_member"
+  ],
+  "why": "due lists a remove-due finding for every member the record does not name (WR-hub-deliver-5)"
+ },
+ {
+  "id": "hd-repo-of-record-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "    if str(finding.get(\"spec_ref\", \"\")).startswith(\"remove-due\") and path:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_due_filters_findings_by_the_records_member"
+  ],
+  "why": "_repo_of answers None for a remove-due finding whose path is a flag record's: no cleanup story is served (WR-hub-deliver-5)"
+ },
+ {
+  "id": "hd-other-writer-loses-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "            other = _other_writer(root, cycle, run_id, finding, repo=member)  # H3 (D7)",
+  "new": "            other = _other_writer(root, cycle, run_id, finding, repo=\"\")  # H3 (D7)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_serve_passes_the_member_to_both_writers"
+  ],
+  "why": "the cleanup writer serves the finding for no member: a story of no repo line (WR-hub-deliver-12)"
+ },
+ {
+  "id": "hd-admission-faults-lose-huberror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    return (AdmissionError, WorktreeError, HubError)",
+  "new": "    return (AdmissionError, WorktreeError)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_cleanup_answers_a_huberror_not_a_crash"
+  ],
+  "why": "a HubError of admission crashes the cleanup writer instead of the finding's line (WR-hub-deliver-12)"
+ },
+ {
+  "id": "hd-members-without-stories-released",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        if str(closure.get(\"workflow\", \"\")) != \"story\" or not _delivered(closure):",
+  "new": "        if str(closure.get(\"workflow\", \"\")) != \"story\":",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_member_without_a_delivered_story_is_not_released"
+  ],
+  "why": "a member whose story is not delivered is released (WR-hub-deliver-12)"
+ },
+ {
+  "id": "hd-carried-takes-moved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "            if current and stored_heads.get(repo, \"\") == current:",
+  "new": "            if current:",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_the_approval_holds_p2_3s_cases"
+  ],
+  "why": "the carried form takes a member whose branch moved after the release began (WR-hub-deliver-7)"
+ },
+ {
+  "id": "hd-hub-guard-relaxed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    # member's done at a hub \u2014 either only exists once every part passed.\n    if rel.repo:\n        done = dict(rel.release.get(\"done\") or {})",
+  "new": "    # member's done at a hub \u2014 either only exists once every part passed.\n    if rel.repo and not rel.release.get(\"commit\"):\n        return Step.ok()  # BROKEN: the guard answers without the commit",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_kill_in_a_member_publishes_again"
+  ],
+  "why": "the member's published guard answers before the release commit is recorded: a killed member's release does not resume (WR-hub-deliver-3)"
+ },
+ {
+  "id": "hd-review-state-at-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+  "old": "        if is_ancestor(home if home is not None else root, reviewed, head):",
+  "new": "        if is_ancestor(root, reviewed, head):",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_review_state_is_stale_at_an_ancestor_in_the_member"
+  ],
+  "why": "the row-9 ancestry is read at the hub root, where no member commit exists (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-conflict-merge-at-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    files = _conflict_files(root, spec, reviewed, old, home=home)",
+  "new": "    files = _conflict_files(root, spec, reviewed, old)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_conflict_from_merge_lists_the_members_files"
+  ],
+  "why": "the local conflict file list is read at the hub root and lists nothing (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-close-pull-at-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "        choice = branch_remote(git_at, base)",
+  "new": "        choice = branch_remote(root, base)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_close_pull_reads_the_members_remote"
+  ],
+  "why": "the descoped story's pull request is read through the hub's own repository (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-pr-conflict-answer-at-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    files = deliver_mod.conflict_files(\n        root, spec, reviewed, old, merge_base=merge_base,\n        **({\"home\": home} if home is not None else {}))",
+  "new": "    files = deliver_mod.conflict_files(\n        root, spec, reviewed, old, merge_base=merge_base)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_the_pr_merge_forms_read_the_member"
+  ],
+  "why": "the merge form's conflict answer lists its ranges at the hub root (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-merged-answer-at-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,\n                                     new, head, moved_point=False, pr=link,\n                                     patch_id=patch_id, home=home)",
+  "new": "    return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,\n                                     new, head, moved_point=False, pr=link,\n                                     patch_id=patch_id)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_the_pr_merge_forms_read_the_member"
+  ],
+  "why": "the merged answer's cleanup runs at the hub root: the story branch is kept in the member (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-run-build-without-config",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "def _run_build(ctx, tree, config=None) -> str:",
+  "new": "def _run_build(ctx, tree) -> str:",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_run_build_takes_the_members_configuration"
+  ],
+  "why": "the build a kept rebase owes runs with the hub's configuration, not the member's own (WR-hub-deliver-8)"
+ },
+ {
+  "id": "hd-items-run-site-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        effective = (getattr(ctx, \"site\", None)\n                     or _run_site(ctx.root, str(getattr(ctx, \"run_id\", \"\") or \"\")))",
+  "new": "        effective = getattr(ctx, \"site\", None)",
+  "tests": [
+   "tests/unit/test_hub_deliver_flags.py::test_the_checkpoint_serves_the_runs_member"
+  ],
+  "why": "the items row never reads the run record's member: every member is served in a run that names one (WR-hub-deliver-6)"
+ },
+ {
+  "id": "hd-joined-head-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        joined = hubgate.joined_head_fault(\n            hubgate.joined_release(sites, results, \"\"), exc)",
+  "new": "        raise",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_members_branch_gone_answers_joined_not_a_raise"
+  ],
+  "why": "ORCH-606: the bare head read stands again, so the joined gate raises GitError out of measure where a member's integration branch is gone; the command exits 2 with an internal error instead of the joined refusal at exit 1"
+ },
+ {
+  "id": "hd-hotfix-hub-refusal-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "    if layout == \"hub\":\n        for one in _cycles(root):\n            if str(one.get(\"kind\", \"\") or \"\") == \"hotfix\":\n                return _human(\"a hotfix cycle at a hub is not built in this release\")",
+  "new": "    if False:\n        for one in _cycles(root):\n            if str(one.get(\"kind\", \"\") or \"\") == \"hotfix\":\n                return _human(\"a hotfix cycle at a hub is not built in this release\")",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_the_survey_refuses_a_hotfix_cycle_at_a_hub"
+  ],
+  "why": "WB-hub-deliver-5 (HR-8): the walk's hotfix branch serves the cycle again at a hub, so the survey's next answer is no longer the hub refusal line"
+ },
+ {
+  "id": "hd-rebase-kept-ancestry-at-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    git_at = home.git if home is not None else root\n    try:\n        merges = gitrun.git(git_at, \"rev-list\", \"--merges\", f\"{base}..{head}\").strip()",
+  "new": "    git_at = root\n    try:\n        merges = gitrun.git(git_at, \"rev-list\", \"--merges\", f\"{base}..{head}\").strip()",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_kept_rebase_reads_the_members_history"
+  ],
+  "why": "WR-hub-deliver-8: the kept rebase's ancestry is read at the hub root, where the member's commits are unknown, and the git fault answers None instead of the kept form"
+ },
+ {
+  "id": "hd-merged-answer-directory-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "        patch_id=patch_id, home=home)",
+  "new": "        patch_id=patch_id, home=home.git if home is not None else None)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_pr_merged_answer_deletes_the_members_branch_pattern"
+  ],
+  "why": "WR-hub-deliver-8: the merged answer takes the directory form, so the cleanup reads the hub's configuration and names story/<id> for a member whose view overrides [branches].story \u2014 the member's feat/<id> branch is kept"
+ },
+ {
+  "id": "hd-newfix-h3-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "            other = _other_writer(root, cycle, run_id, finding, repo=member)  # H3 (D7)\n            if other is not None:\n                served_keys.add(key)\n                units.extend(other[0])\n                lines.extend(other[1])\n                continue\n",
+  "new": "            other = _other_writer(root, cycle, run_id, finding)  # H3 (D7)\n            if other is not None:\n                served_keys.add(key)\n                units.extend(other[0])\n                lines.extend(other[1])\n                continue\n",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_serve_passes_the_member_to_both_writers"
+  ],
+  "why": "flags-lifecycle's wl-h3-branch-dropped cannot apply on this tree (its old text predates the member argument this unit's hunks added); the break is replicated with the tree's text: H3's branch drops the member, the cleanup story of a member is served with no repo, and the seam test fails"
+ },
+ {
+  "id": "hd-rm-skip-due-tree",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    due_keys = {row[\"key\"] for row in due(root, run, repo=repo)}\n    if key not in due_keys:",
+  "new": "    due_keys = {row[\"key\"] for row in due(root, run, repo=repo)}\n    if key not in due_keys and False:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_unmeasured_due"
+  ],
+  "why": "flags-lifecycle's wl-rm-skip-due cannot apply on this tree (the tree's sweep reads repo=repo, which this unit's hunks added); the break is replicated with the tree's text: the run's own sweep no longer gates the story, so the R3 test fails"
+ },
+ {
+  "id": "hd-pr-landing-site-of-the-hub-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "home=_site(rel, rel.root))",
+  "new": "home=_site(rel, rel.git))",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_pr_hub_release_lands_through_the_members_remote"
+  ],
+  "why": "widen-hub-deliver-r1-C1-1: the landing's site is built from the member's directory as if it were the hub, and SH.site reads the member's .factory as the hub's configuration - ConfigError (or HubError not_hub) out of part target, the pr leg crashed"
+ },
+ {
+  "id": "hd-remote-name-at-the-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    return chosen_remote_name(rel.root, branch, home=home)",
+  "new": "    return chosen_remote_name(rel.root, branch)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_pr_hub_release_lands_through_the_members_remote"
+  ],
+  "why": "ORCH-505: the release branch's remote is chosen in the hub's own repository, where no remote stands - the name is empty and the work branch is pushed to no remote ('fatal: no path specified'), the pr leg refused"
+ },
+ {
+  "id": "hd-branch-head-fetch-at-the-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        return _remote.fetch(rel.ctx, remote_name, branch,\n                             **({\"home\": rel.git} if rel.repo else {}))",
+  "new": "        return _remote.fetch(rel.ctx, remote_name, branch)",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_branch_head_fetches_the_members_target"
+  ],
+  "why": "ORCH-505: the landing branch's fetch runs at the hub, where no remote stands, so the member's target head is never read - the target's remote-tracking ref is not the member's own"
+ },
+ {
+  "id": "hd-route-hotfix-wedged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "            if str(one.get(\"kind\", \"\") or \"\") == \"hotfix\":",
+  "new": "            if (str(one.get(\"kind\", \"\") or \"\") == \"hotfix\"\n                    or str(one.get(\"route\", \"standard\")) == \"hotfix\"):",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_a_product_cycle_routed_hotfix_walks_at_a_hub"
+  ],
+  "why": "widen-hub-deliver-r1-C1-2: the walk refuses a feature cycle whose route is hotfix, though the release command releases it - the fast-routed critical fix wedges the hub's walk"
+ },
+ {
+  "id": "hd-hotfix-opening-built-at-a-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "            if _hub_layout(ctx.root):",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_the_hotfix_opening_at_a_hub_queues_the_request"
+  ],
+  "why": "WB-hub-deliver-5: the M5 opening at a hub runs _hotfix_intent again and builds the hotfix cycle the release command then refuses, where the built opening queues the request"
+ },
+ {
+  "id": "hd-joined-ingest-head-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+  "old": "    try:\n        head = hubgate.hub_head(root)\n    except (HubError, ConfigError, GitError) as exc:",
+  "new": "    head = hubgate.hub_head(root)\n    if False:",
+  "tests": [
+   "tests/unit/test_hub_deliver_release.py::test_the_joined_ingest_answers_a_members_branch_gone"
+  ],
+  "why": "ORCH-606: the bare head read stands again in the joined ingest answer, so the gate raises GitError out of measure where a member's integration branch is gone, exit 2 with an internal error instead of the joined answer at exit 1"
+ },
+ {
+  "id": "hd-rebase-kept-call-member-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "                        pushed, home=home, repo=member)",
+  "new": "                        pushed, home=home)",
+  "tests": [
+   "tests/unit/test_hub_deliver_story.py::test_updated_rebases_kept_in_the_member"
+  ],
+  "why": "WR-hub-deliver-8: the kept rebase's call in _updated loses the member, and the detached worktree of the rebase opens at the hub with no member - WorktreeError, the form is not kept"
+ }
+]

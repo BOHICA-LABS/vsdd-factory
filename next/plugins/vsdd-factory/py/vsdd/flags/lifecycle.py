@@ -367,10 +367,29 @@ def cleanup_ready(project, key: str) -> bool:
     return bool(record) and record.get("status") == "approved"
 
 
-def due(project, run: str) -> list[dict]:
+def _members(root, config, site=None) -> tuple:
+    """The members the flag rows serve (3.5, ORDER.md 9.3): ``("",)`` in a
+    single project; ``(site.name,)`` in a run that names a member; every
+    name of ``VH.names(config)`` in a hub-level run. Every caller loops over
+    it and passes ``repo=<member>`` to each ``TC``, ``SCK`` and ``ST.value``
+    call it makes."""
+    from ..hub import is_hub, names as hub_names
+
+    if site is not None:
+        name = getattr(site, "name", "") or ""
+        return (name,)
+    if not is_hub(config):
+        return ("",)
+    return tuple(str(one) for one in hub_names(config))
+
+
+def due(project, run: str, *, repo: str = "") -> list[dict]:
     """The run's own measured sweep (D6): one row ``{key, rel, finding}`` a
     ``remove-due`` finding of ``GS.sweep_data(root, run)`` whose path is a
-    flag record's. Raises what ``sweep_data`` raises."""
+    flag record's. At a hub the member named by ``repo`` (3.5,
+    WR-hub-deliver-5): the member is chosen through the flag record the
+    finding's path names — the path is the record's at the hub root, not
+    the member's. Raises what ``sweep_data`` raises."""
     from ..gates.gate_sweep import sweep_data
     from ..state.artifacts import key_of_stem
     from ..state.store import root_of
@@ -386,6 +405,8 @@ def due(project, run: str) -> list[dict]:
             if not str(finding.get("spec_ref", "")).startswith("remove-due"):
                 continue
             path = str((finding.get("location") or {}).get("path", "") or "")
+            if repo and not _finding_of_member(project, path, repo):
+                continue
             key = key_of_stem(Path(path).stem)
             if key is None or key in seen:
                 continue
@@ -394,7 +415,44 @@ def due(project, run: str) -> list[dict]:
     return rows
 
 
-def open_removals(ctx) -> None:
+def _finding_of_member(root, path: str, repo: str) -> bool:
+    """Whether a remove-due finding is the member's (3.5,
+    WR-hub-deliver-5): the member is chosen through the flag record the
+    finding's path names — the path is the record's at the hub root — or,
+    when no record stands, through the story the record named."""
+    from ..state.artifacts import key_of_stem
+    from ..state.store import root_of
+    from . import tree_checks as TC
+
+    key = key_of_stem(Path(path).stem)
+    if key is None:
+        return False
+    record = _record(root_of(root), key)
+    if record is None:
+        return False
+    return TC._member_record(root_of(root), dict(record), repo)
+
+
+def _run_site(root, run_id: str):
+    """The run's member as the rows' site (3.5, WR-hub-deliver-6): the run
+    record's ``repository``, read when the frame gave no site — the
+    survey-only row ``hub_usage`` never sets ``ctx.site``. ``None`` names
+    no member."""
+    if not run_id:
+        return None
+    from types import SimpleNamespace
+    from ..state.runs import run_require
+    from ..state.store import StoreRefused
+
+    try:
+        record = run_require(root, run_id) or {}
+    except StoreRefused:
+        return None
+    name = str(record.get("repository", "") or "")
+    return SimpleNamespace(name=name) if name else None
+
+
+def open_removals(ctx, *, site=None) -> None:
     """The checkpoint row ``flag_removals`` (after ``decide``): a ``maintain``
     run that a lock entry names, flags on and ``removal = "human"``, opens
     the ``merge.flag-<stem>`` decision of each due flag whose picked
@@ -402,7 +460,9 @@ def open_removals(ctx) -> None:
     (TOP, "Removal"). Raises nothing: a fault of the rows is a line of
     ``ctx.errors``."""
     try:
-        opened = _open_removals(ctx.root, ctx)
+        effective = site or getattr(ctx, "site", None) \
+            or _run_site(ctx.root, str(getattr(ctx, "run_id", "") or ""))
+        opened = _open_removals(ctx.root, ctx, site=effective)
     except _faults() as exc:  # 5.1: the row never raises, the close stands
         if _serious(exc):
             raise
@@ -412,7 +472,7 @@ def open_removals(ctx) -> None:
         ctx.opened.append(row)
 
 
-def _open_removals(root, ctx) -> list[dict]:
+def _open_removals(root, ctx, *, site=None) -> list[dict]:
     from .settings import state as flags_state, value as flags_value
     from ..config import load
     from ..state.store import locked, now
@@ -432,23 +492,32 @@ def _open_removals(root, ctx) -> list[dict]:
     # 5.2: the row reads, decides and writes under flush.lock; 5.3: the one
     # read that may replace a record is this read, under the lock.
     with locked(root, "flush.lock", 3):
-        for row in due(root, getattr(ctx, "run_id", "")):
-            key = row["key"]
-            unit = unit_of(key)
-            if unit is None:
-                continue  # D4: no decision id, no question
-            record = decision_of(root, key)
-            if record is not None and _still_waiting(record, today):
-                continue
-            if not _cycle_replaceable(root, ctx.cycle, f"merge.{unit}", today):
-                continue  # 5.3: the cycle's own record is not a passed one
-            from ..state.surveys.packet import open_unit_decision
+        for repo in _members(root, config, site):
+            opened.extend(_open_removals_member(root, ctx, config, today, repo))
+    return opened
 
-            opened.append(open_unit_decision(
-                root, cycle=ctx.cycle, kind="merge", unit=unit,
-                detail=_removal_detail(root, key, record, today),
-                run=getattr(ctx, "run_id", ""),
-            ))
+
+def _open_removals_member(root, ctx, config, today: str, repo: str) -> list[dict]:
+    """The removal questions of one member's due flags (3.5); the caller
+    holds flush.lock (5.2)."""
+    opened: list[dict] = []
+    for row in due(root, getattr(ctx, "run_id", ""), repo=repo):
+        key = row["key"]
+        unit = unit_of(key)
+        if unit is None:
+            continue  # D4: no decision id, no question
+        record = decision_of(root, key)
+        if record is not None and _still_waiting(record, today):
+            continue
+        if not _cycle_replaceable(root, ctx.cycle, f"merge.{unit}", today):
+            continue  # 5.3: the cycle's own record is not a passed one
+        from ..state.surveys.packet import open_unit_decision
+
+        opened.append(open_unit_decision(
+            root, cycle=ctx.cycle, kind="merge", unit=unit,
+            detail=_removal_detail(root, key, record, today),
+            run=getattr(ctx, "run_id", ""),
+        ))
     return opened
 
 
@@ -615,10 +684,11 @@ def cleanup(root, *, cycle: str, run: str, finding: dict, repo: str = ""):
 
 
 def _admission_faults() -> tuple:
+    from ..hub import HubError
     from ..state.admission import AdmissionError
     from ..state.worktrees import WorktreeError
 
-    return (AdmissionError, WorktreeError)
+    return (AdmissionError, WorktreeError, HubError)
 
 
 def _cleanup(root, *, cycle: str, run: str, finding: dict, repo: str):
@@ -640,7 +710,7 @@ def _cleanup(root, *, cycle: str, run: str, finding: dict, repo: str):
                                      f"cannot be read: {exc}"])
     if record is None:
         return None
-    due_keys = {row["key"] for row in due(root, run)}
+    due_keys = {row["key"] for row in due(root, run, repo=repo)}
     if key not in due_keys:
         return _served(finding, [], [f"finding {fkey}: no measured sweep of "
                                      f"this run found flag {key} due"])
@@ -784,7 +854,7 @@ def _kept(written: list, retired: list, problems: list) -> dict:
     return {"written": written, "retired": retired, "problems": problems}
 
 
-def keep_items(ctx) -> None:
+def keep_items(ctx, *, site=None) -> None:
     """The checkpoint row ``flag_items`` (after ``closure``): the register of
     deferred items brought in line with the live temporary flags (3.4).
     Nothing while no lock entry names the run. Raises nothing: a fault of
@@ -793,7 +863,9 @@ def keep_items(ctx) -> None:
         if not _run_is_locked(ctx.root, getattr(ctx, "run_id", "")):
             return
         config = _config_of(ctx.root)
-        answer = items(ctx.root, config)
+        effective = (getattr(ctx, "site", None)
+                     or _run_site(ctx.root, str(getattr(ctx, "run_id", "") or "")))
+        answer = items(ctx.root, config, site=effective)
     except _faults() as exc:
         if _serious(exc):
             raise
@@ -802,13 +874,14 @@ def keep_items(ctx) -> None:
     ctx.errors.extend(answer.get("problems", []))
 
 
-def items(root, config) -> dict:
+def items(root, config, *, site=None) -> dict:
     """The register's flag items (3.4): ``written``, the deferred item of
     each live temporary flag that has none; ``retired``, the item of every
     flag removed, dropped or made permanent; ``problems``, the rows of 5.1.
-    Nothing while flags are not on. Read, decide and write under
-    ``flush.lock`` (5.2); the lock's gate is the row's, and a busy register
-    is a line of ``problems``."""
+    Nothing while flags are not on. At a hub every member is served in turn
+    (3.5): a member that cannot be measured is one line of ``problems``.
+    Read, decide and write under ``flush.lock`` (5.2); the lock's gate is
+    the row's, and a busy register is a line of ``problems``."""
     from .settings import state as flags_state
     from ..state.store import StoreBusy, locked, root_of
 
@@ -817,13 +890,28 @@ def items(root, config) -> dict:
         return _kept([], [], [])
     try:
         with locked(root, "flush.lock", 3):
-            return _kept_locked(root, config)
+            written: list[str] = []
+            retired: list[str] = []
+            problems: list[str] = []
+            for repo in _members(root, config, site):
+                try:
+                    part = _kept_locked(root, config, repo=repo)
+                except _faults() as exc:
+                    if _serious(exc):
+                        raise
+                    who = f"member {repo}: " if repo else ""
+                    problems.append(f"{who}the flag items cannot be read: {exc}")
+                    continue
+                written.extend(part["written"])
+                retired.extend(part["retired"])
+                problems.extend(part["problems"])
+            return _kept(written, retired, problems)
     except StoreBusy as exc:
         return _kept([], [], [f"the flag items could not be written: "
                               f"the register is busy: {exc}"])
 
 
-def _kept_locked(root, config) -> dict:
+def _kept_locked(root, config, *, repo: str = "") -> dict:
     from . import records as RC
     from . import story_checks as SCK
     from .settings import value as flags_value
@@ -838,6 +926,10 @@ def _kept_locked(root, config) -> dict:
     except _faults() as exc:
         problems.append(f"the flag records cannot be read: {exc}")
         return _kept(written, retired, problems)
+    if repo:
+        known = {key: record for key, record in known.items()
+                 if str(record.get("repo", "")) == repo
+                 or _story_of_repo(root, record, repo)}
     removal = str(flags_value(config.data["flags"], "removal")
                   or "human")
     ours: dict[str, tuple[str, dict, str]] = {}
@@ -873,6 +965,22 @@ def _kept_locked(root, config) -> dict:
             continue
         written.append(rel)
     return _kept(written, retired, problems)
+
+
+def _story_of_repo(root, record: dict, repo: str) -> bool:
+    """Whether the record's enabling story is a story of the member (3.5)."""
+    from ..config import ConfigError
+    from ..hub import HubError
+    from ..state.artifacts import ArtifactError
+    from ..state.hub import unit_site
+
+    story = str(record.get("story", "") or "")
+    if not story:
+        return False
+    try:
+        return unit_site(root, "story", story).name == repo
+    except (HubError, ArtifactError, ConfigError, OSError, ValueError):
+        return False
 
 
 def _item_wanted(root, key: str, record: dict, problems: list) -> bool:
@@ -1124,27 +1232,46 @@ def packet_release(root, cycle: str, detail: dict) -> list[str]:
     """The ``release`` packet's section "### Feature flags" (D8):
     ``RELEASE_ROWS``, nine ``(name, fn)`` in TOP's order, one loop,
     ``ITEM_ROWS`` lines each, then "(and <n> more)"; ``requested`` the
-    state's one line; off nothing."""
+    state's one line; off nothing. At a hub each member's rows stand under
+    its ``<name>:`` line, read over the member's own integration worktree
+    (3.5); a member that cannot be measured gives its line — the hub as
+    such is no longer "not measured"."""
     if str(detail.get("_kind", "")) != "release":
         return []
-    try:
-        view = _release_view(root, cycle)
-    except _faults() as exc:
-        return ["### Feature flags", f"- not measured: {exc}"]
-    if view["state"] == "off":
-        return []
-    lines = ["### Feature flags"]
-    if view["state"] == "requested":
-        lines.append(f"- {view['not_on']}")
-        return lines
-    for _name, fn in RELEASE_ROWS:
+    config = _config_of(root)
+    lines: list[str] = []
+    for repo in _members(root, config):
         try:
-            rows = fn(view)
+            view = _release_view(root, cycle, repo=repo)
         except _faults() as exc:
-            rows = [f"not measured: {exc}"]
-        lines.extend(f"- {row}" for row in rows[:ITEM_ROWS])
-        if len(rows) > ITEM_ROWS:
-            lines.append(f"- (and {len(rows) - ITEM_ROWS} more)")
+            if _serious(exc):
+                raise
+            member_lines = [f"not measured: {exc}"]
+        else:
+            if view["state"] == "off":
+                continue
+            if view["state"] == "requested":
+                member_lines = [view["not_on"]]
+            else:
+                member_lines = []
+                for _name, fn in RELEASE_ROWS:
+                    try:
+                        rows = fn(view)
+                    except _faults() as exc:
+                        if _serious(exc):
+                            raise
+                        rows = [f"not measured: {exc}"]
+                    member_lines.extend(rows[:ITEM_ROWS])
+                    if len(rows) > ITEM_ROWS:
+                        member_lines.append(f"(and {len(rows) - ITEM_ROWS} more)")
+        if repo:
+            lines.append(f"### Feature flags — {repo}:")
+            lines.extend(f"- {row}" for row in member_lines)
+        else:
+            lines.append("### Feature flags")
+            lines.extend(f"- {row}" for row in member_lines)
+    if len(_members(root, config)) > 1:
+        lines.insert(0, "### Feature flags")
     return lines
 
 
@@ -1160,10 +1287,11 @@ def _not_there_yet(tree) -> str:
             f"({tree}): the next sweep or wave gate makes it")
 
 
-def _release_view(root, cycle: str) -> dict:
+def _release_view(root, cycle: str, *, repo: str = "") -> dict:
     """Everything one section reads, read once (D8): the flags state, the
     cycle's delivered stories, the removal rows over the integration
-    worktree, and the last ``release`` check, then ``wave``."""
+    worktree, and the last ``release`` check, then ``wave``. At a hub the
+    member's own tree and record (3.5)."""
     from . import settings as ST, tree_checks as TC
     from ..state import worktrees
     from ..state.cycles import closures_list
@@ -1188,22 +1316,24 @@ def _release_view(root, cycle: str) -> dict:
     if state != "on":
         return view
     try:
-        tree = worktrees.integration_path(root)
+        tree = worktrees.integration_path(root, repo=repo)
     except (WorktreeError, *_faults()) as exc:
         tree = None
+        who = f"{repo}: " if repo else ""
         view["unmeasured"].append(
-            f"not measured: the integration worktree cannot be read: {exc}")
+            f"not measured: {who}the integration worktree cannot be read: {exc}")
     not_there = _not_there_yet(tree)
     if not_there:
         view["unmeasured"].append(not_there)
     elif tree is not None:
         try:
-            view["removal"] = TC.removal(root, data, tree)
+            view["removal"] = TC.removal(root, data, tree, repo=repo)
         except _removal_faults() as exc:
-            view["unmeasured"].append(f"not measured: {exc}")
+            who = f"{repo}: " if repo else ""
+            view["unmeasured"].append(f"not measured: {who}{exc}")
     for gate in ("release", "wave"):
         try:
-            view["record"] = TC.last(root, gate)
+            view["record"] = TC.last(root, gate, repo=repo)
         except _faults() as exc:
             view["record"] = None
             view["unmeasured"].append(
@@ -1484,15 +1614,16 @@ def _story_rel(root, subject: str) -> str:
 def debt(root) -> list[dict]:
     """The ``flags`` rows of ``vsdd report debt`` (3.5): the figures of the
     last check, the live temporary flags past their removal condition and
-    the unmeasured lines. ``[]`` unless flags are on."""
-    from . import settings as ST, tree_checks as TC
-    from ..state import worktrees
+    the unmeasured lines. ``[]`` unless flags are on. At a hub every
+    member's rows are read over the member's own tree, a ``repo`` beside
+    each past-removal row (3.5)."""
+    from . import settings as ST
     from ..state.store import root_of
-    from ..state.worktrees import WorktreeError
 
     root = root_of(root)
     try:
-        data = _config_of(root).data["flags"]
+        config = _config_of(root)
+        data = config.data["flags"]
         if ST.state(data) != "on":
             return []
     except _faults() as exc:
@@ -1502,10 +1633,22 @@ def debt(root) -> list[dict]:
                  "why": f"not measured: the flags configuration cannot be "
                         f"read: {exc}"}]
     rows: list[dict] = []
+    for repo in _members(root, config):
+        rows.extend(_debt_member(root, data, repo))
+    return rows
+
+
+def _debt_member(root, data, repo: str) -> list[dict]:
+    """One member's debt rows (3.5); the hub level in a single project."""
+    from . import tree_checks as TC
+    from ..state import worktrees
+    from ..state.worktrees import WorktreeError
+
+    rows: list[dict] = []
     record = None
     for gate in ("release", "wave", "sweep"):
         try:
-            record = TC.last(root, gate)
+            record = TC.last(root, gate, repo=repo)
         except _faults() as exc:
             record = None
             rows.append({"what": "not-measured",
@@ -1526,17 +1669,18 @@ def debt(root) -> list[dict]:
         for line in (ev.get("unmeasured") or []):
             rows.append({"what": "not-measured", "why": str(line)})
     try:
-        tree = worktrees.integration_path(root)
+        tree = worktrees.integration_path(root, repo=repo)
     except (WorktreeError, *_faults()) as exc:
         tree = None
+        who = f"{repo}: " if repo else ""
         rows.append({"what": "not-measured",
-                     "why": f"not measured: {exc}"})
+                     "why": f"not measured: {who}{exc}"})
     not_there = _not_there_yet(tree)
     if not_there:
         rows.append({"what": "not-measured", "why": not_there})
     elif tree is not None:
         try:
-            for row in TC.removal(root, data, tree):
+            for row in TC.removal(root, data, tree, repo=repo):
                 if not row["met"]:
                     continue
                 decision = decision_of(root, row["key"])
@@ -1545,9 +1689,11 @@ def debt(root) -> list[dict]:
                     "flag": row["key"],
                     "on": bool(row["on"]),
                     "decision": str((decision or {}).get("status", "none")),
+                    "repo": repo,
                 })
         except _removal_faults() as exc:
-            rows.append({"what": "not-measured", "why": f"not measured: {exc}"})
+            who = f"{repo}: " if repo else ""
+            rows.append({"what": "not-measured", "why": f"not measured: {who}{exc}"})
     return rows
 
 
@@ -1597,6 +1743,7 @@ def _pull_sections(root, story: str) -> list[str]:
                 "Revert the commit this pull request merges as."]
     front = artifact.frontmatter
     key = str(front.get("flag", "") or "")
+    member = str(front.get("repo", "") or "")
     record_fault = None
     record = None
     if key:
@@ -1618,7 +1765,8 @@ def _pull_sections(root, story: str) -> list[str]:
         lines.append(f"- not measured: the flags configuration cannot be "
                      f"read: {data_fault}")
     elif record is not None and not removes:
-        runbook = str(ST.value(data, "runbook") or "the runbook")
+        runbook = str(_member_runbook(root, member)
+                      or ST.value(data, "runbook") or "the runbook")
         seconds = ST.value(data, "kill_switch_seconds")
         lines.append(
             f"Turn the flag {key} off as {runbook} describes "
@@ -1658,6 +1806,19 @@ def _pull_sections(root, story: str) -> list[str]:
     return lines
 
 
+def _member_runbook(root, member: str) -> str:
+    """The member's ``flags.runbook`` setting (3.5): the story's repo
+    governs the read, not the hub's. Empty with no member, or where none is
+    set."""
+    if not member:
+        return ""
+    from .settings import value as flags_value
+
+    try:
+        config = _config_of(root)
+        return str(flags_value(config.data["flags"], "runbook", member) or "")
+    except _faults():
+        return ""
 def _flag_row(root, story: str, key: str, record: dict, front: dict) -> str:
     """One Feature flags row (D9, TOP): the key, what it controls, its
     default, the three states' passing counts, the moved tests and the on

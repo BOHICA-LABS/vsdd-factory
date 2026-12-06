@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-hub-deliver-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The product part holds: home_of answers None outside a member and the member's keywords ride only with a member (breaks of the move_branch and set_integration call sites made test_delivery_local's stand-ins fail with TypeError). The second part was not done though the account says so: next/tests/unit/test_delivery_cmd.py, outside the unit's lines of paths.txt, still carries the hunk `def off_schema(ctx, story, *, retrying, home=None):` (git diff a570a42a..93e623a3); with the base's form `def off_schema(ctx, story, *, retrying):` the test passes on the mark (measured in a clone), so the hunk is not needed and must be reverted.",
+    "where": "next/tests/unit/test_delivery_cmd.py::test_off_schema_row_makes_work_raise"
+  },
+  {
+    "id": "WR-hub-deliver-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The single project's guard is back on the closure's top level (hd-part-commit-guard held; the three landed tests green). The hub half is untested: the break `done.get(...)` -> `rel.release.get(\"version\") and rel.release.get(\"tag\")` in part_commit's `if rel.repo:` branch leaves tests/unit/test_hub_deliver_release.py green (10 passed). The hub kill case at point 'approved' the finding asked for was not written.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::part_commit; next/tests/unit/test_hub_deliver_release.py"
+  },
+  {
+    "id": "WR-hub-deliver-5",
+    "outcome": "not-fixed",
+    "what_was_done": "due now chooses the member through the flag record (LC._finding_of_member), but newfix._repo_of was not changed for remove-due findings: probe on the mark, a hub-level run (no repository) and a remove-due finding at .factory/stories/flags/checkout-v4.md whose record's story is web's: _finding_of_member(web) True, newfix._repo_of None (M11: 'names no member repository'), so _serve never reaches LC.cleanup and new-fix --maintain at the hub level serves no cleanup story of web. No test goes through due or _serve: the break restoring due's path filter leaves test_hub_deliver_flags.py and test_hub_deliver_story.py green (22 passed); test_cleanup_story_of_a_member_carries_its_repo calls LC._write_cleanup directly.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py::_repo_of; next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::due"
+  },
+  {
+    "id": "WR-hub-deliver-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The rows read the run record's repository through LC._run_site, but the test is again a stand-in ctx: test_the_run_record_names_the_rows_member replaces LC.open_removals by plain assignment with a spy that recomputes the fallback itself, so dropping the fallback from open_removals or from keep_items leaves test_hub_deliver_flags.py green (11 passed each). No test goes through the real checkpoint of a web run and of an api run, as the finding asked.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::open_removals, ::keep_items; next/tests/unit/test_hub_deliver_flags.py::test_the_run_record_names_the_rows_member"
+  },
+  {
+    "id": "WR-hub-deliver-7",
+    "outcome": "not-fixed",
+    "what_was_done": "_member_approval builds fresh and carried as P2.2 orders them (read), and P2.3's cases 1, 2, 4, 5 and 6 are tested. Case 3 in its carried form is not: the break `if current and stored_heads.get(repo, \"\") == current:` -> `if current:` (carried takes a member that moved after the release began) leaves test_hub_deliver_release.py green (10 passed); test_a_member_branch_moved_since_the_approval_is_refused reaches only the not-begun state, where release.heads is empty.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_member_approval; next/tests/unit/test_hub_deliver_release.py::test_the_approval_holds_p2_3s_cases"
+  },
+  {
+    "id": "WR-hub-deliver-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The named statements now take the member (read; a local probe at a hub lists the conflict files one.txt, two.txt). Five of the seven parts have no test: each break leaves test_hub_deliver_story.py green: review_state's ancestry at the root, _conflict_from_merge called without home, close_pull's branch_remote at the root, _run_build without config, _rebase_kept without repo. Class not closed in pr.py: _conflict_answer calls deliver.conflict_files with no home (both ranges at the hub root), and merged_answer/_merged_answer_of reach deliver._cleanup with no home (the story branch deleted and _story_branch read at the hub root).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py, deliver.py, governed.py, pr.py (_conflict_answer, _adopted, _merged_answer_of)"
+  },
+  {
+    "id": "WR-hub-deliver-12",
+    "outcome": "not-fixed",
+    "what_was_done": "run_breaks.py over the table exits 0 (23 held), but five of the reviewer's six breaks still fail no test (measured in a clone of the mark): repo= dropped from _serve's _other_writer call; HubError out of LC._admission_faults; hub_members releasing a member whose story is not delivered; the F-USED member filter in _form_used; the _removal_rows member filter (with test_flags_jobs_r.py too). Only the member runbook break is held. d::local, d::pr, d::no_git_at_hub are seam checks (home_of, chosen_remote_name, carries_trailer): no test runs story deliver at a hub, so the TypeError of pr mode (WR-hub-deliver-C1-1) went unseen; d::remedies runs no remedy; f::head_tie does not exist.",
+    "where": "next/tests/unit/test_hub_deliver_story.py, test_hub_deliver_release.py, test_hub_deliver_flags.py, hub_deliver_breaks.json"
+  },
+  {
+    "id": "WR-hub-deliver-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Not changed at all: git diff 9a7d25ee 93e623a3 does not touch next/tests/cross/test_wf_verify__hub_deliver.py. It still imports the Python module tests.workflows.verify_scenario; run on a clone of the mark: 1 failed, 2 skipped, test_the_reviewed_tree_is_the_integration_directory failing with WorktreeError 'the integration worktree is not there'.",
+    "where": "next/tests/cross/test_wf_verify__hub_deliver.py"
+  },
+  {
+    "id": "WR-hub-deliver-15",
+    "outcome": "not-fixed",
+    "what_was_done": "P3REQ-05 is left-for-builder with 'Built here: WV-7's keys' and E4's part 9 named, as asked. FJ-7, WV-7 and HS-6 stay 'fixed' although WR-hub-deliver-5, -6, -7, -8, -12 and -13 stand and HS-6's pr delivery at a hub raises TypeError (WR-hub-deliver-C1-1); WV-7's 'verify.js reviews it unedited' rests on the cross test that still cannot run.",
+    "where": "rewrite/findings/outcomes/widen-hub-deliver.json"
+  },
+  {
+    "id": "WR-hub-deliver-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The named excepts are narrowed, and a record of no member is a line of F-USED (hd-no-member-dropped held). Five broad excepts the unit adds remain: state/decisions.py's hub-head reader (three `except Exception`, around root_of, is_hub and hub_heads), gates/gate_release.py::_owed_sha, flags/tree_checks.py::_hub_requires_repo (around is_hub). _hub_requires_repo still answers a configuration fault as a single project (`except (ConfigError, OSError): return`), though the account says otherwise. F-REMOVE's no-member line has no test: the break dropping its stranger list leaves test_hub_deliver_flags.py green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_owed_sha; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py::_hub_requires_repo, ::_removal_rows"
+  },
+  {
+    "id": "WR-hub-deliver-19",
+    "outcome": "not-fixed",
+    "what_was_done": "release.md's sentences now say what the code does. topics/flag-lifecycle.md says '`due` and `cleanup` take the member of one finding, chosen through the flag record the finding's path names'; cleanup takes the repo _serve gives it from newfix._repo_of (the run's repository or the path's first segment), which answers None for such a finding in a hub-level run (WR-hub-deliver-5). The sentence is stale until that is fixed.",
+    "where": "rewrite/spec/topics/flag-lifecycle.md (At a hub)"
+  },
+  {
+    "id": "WR-hub-deliver-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The answer now names the remedy, and removing it fails test_a_cycle_with_no_delivered_story_names_the_remedy. The test does not run the remedy, although its docstring and the account say it does: it opens c-2, runs release once and asserts the text; no story is delivered and release is not run again. The comment in next/tests/unit/test_release_cmd.py's hunk still calls the answer M11's line.",
+    "where": "next/tests/unit/test_hub_deliver_release.py::test_a_cycle_with_no_delivered_story_names_the_remedy; next/tests/unit/test_release_cmd.py::test_refusals"
+  },
+  {
+    "id": "WR-hub-deliver-22",
+    "outcome": "not-fixed",
+    "what_was_done": "_member_view, the unused variable of _members and the materialized views are gone, and test_member_missing_serves_the_huberror_line uses monkeypatch. ruff (default rules) still finds 5 problems in the unit's own test files: test_hub_deliver_story.py F401 x3 (lines 120, 200, 252), test_hub_deliver_release.py:285 F401 `_release_run`, test_hub_deliver_flags.py:412 F841 `monkey_row` (both new this round). hub_run_project.py adds an F401 `run_open` at line 334 against the base. The new test test_the_run_record_names_the_rows_member replaces LC.open_removals by plain assignment.",
+    "where": "next/tests/unit/test_hub_deliver_*.py; next/tests/unit/hub_run_project.py::_release_run"
+  }
+]

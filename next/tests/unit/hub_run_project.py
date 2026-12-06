@@ -47,6 +47,12 @@ def git_identity(monkeypatch):
     monkeypatch.setenv("GIT_CONFIG_KEY_1", "user.email")
     monkeypatch.setenv("GIT_CONFIG_VALUE_1", "factory@example.test")
 
+#: The identity the fixtures commit with (``hub_project.IDENTITY``), written
+#: into each member's local configuration by ``release_hub``
+#: (WR-hub-deliver-16).
+IDENTITY_EMAIL = "factory@example.test"
+IDENTITY_NAME = "Factory Test"
+
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -327,3 +333,123 @@ def _commit_specs(hub: Path) -> None:
                    cwd=str(hub), check=True, capture_output=True, text=True)
     subprocess.run(["git", *IDENTITY[1], "commit", "-qm", "the hub's specs"],
                    cwd=str(hub), check=False, capture_output=True, text=True)
+
+
+def release_hub(tmp_path, *, broken: str = "") -> tuple[Path, str]:
+    """The hub of ``api`` and ``web``, a delivered story each — ``web``'s
+    depending on ``api``'s — and ``release@<cycle>`` approved at the hub
+    head (RESOLUTIONS-hub.md P11). ``broken="web"`` gives ``web``'s view a
+    ``release.publish`` command that exits 1. Answers ``(root, cycle)`` and
+    opens no run: the caller opens its own (RESOLUTIONS-hub.md P11,
+    WR-hub-deliver-9)."""
+    hub = make(tmp_path)
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.hub import head_of, hub_heads, site
+
+    _configure_release_world(hub)
+    cycle = "c-1"
+    for number, name in ((1, "api"), (2, "web")):
+        story = f"S-{number}.01"
+        member = site(hub, name)
+        # a local git identity of the member's own: the release commits in
+        # the member's repositories under a bare global configuration
+        # (WR-hub-deliver-16)
+        _git(member.git, "config", "user.email", IDENTITY_EMAIL)
+        _git(member.git, "config", "user.name", IDENTITY_NAME)
+        _git(member.git, "checkout", "-qB", member.branch)
+        target = member.git / "delivered.txt"
+        target.write_text(f"the delivered work of {story}\n", encoding="utf-8")
+        _git(member.git, "add", "delivered.txt")
+        _git(member.git, "commit", "-qm", f"{story}: the delivered work")
+        head = _git(member.git, "rev-parse", "HEAD").stdout.strip()
+        _write_story_file(hub, story, name, cycle)
+        def mutate(record, _head=head):
+            delivery = record.setdefault("delivery", {})
+            delivery.update({"state": "merged", "merged_sha": _head,
+                             "head": _head})
+            record["state"] = "closed"
+
+        closure_update(hub, cycle, "story", story, mutate)
+    digest_input = head_of(hub_heads(hub))
+    decision_open(hub, cycle=cycle, kind="release", packet="release",
+                  ref=f"refs/heads/{site(hub, 'api').branch}", digest=digest_input,
+                  reason="the hub release")
+    settle_decision(hub, "release", "approve", {}, "release the hub", SESSION)
+    if broken:
+        _break_member_publish(hub, broken)
+    return hub, cycle
+
+
+def _configure_release_world(hub: Path) -> None:
+    """The release world of P11: the members deliver local — no pull
+    request of a release branch, no CI wait — and no release page is
+    asked for. The members' views carry their own ``delivery`` table; the
+    hub's ``[release]`` stands for every member that does not override it."""
+    config = hub / ".factory" / "factory.toml"
+    text = config.read_text(encoding="utf-8")
+    text = text.replace("github_release = true", "github_release = false")
+    text = text.replace('delivery = {ci = "none", mode = "pr"}',
+                        'delivery = {ci = "none", mode = "local"}')
+    config.write_text(text, encoding="utf-8")
+
+
+def _write_story_file(hub: Path, story: str, name: str, cycle: str) -> None:
+    """The story file of one delivered story: its ``repo`` frontmatter names
+    the member the closure's work was merged into."""
+    from vsdd.state.artifacts import path_for
+
+    hit = path_for(story)
+    assert hit is not None, story
+    rel = hub / hit[1]
+    rel.parent.mkdir(parents=True, exist_ok=True)
+    rel.write_text("\n".join([
+        "---",
+        f"id: {story}",
+        'title: "The delivered story"',
+        "status: draft",
+        f"cycle: {cycle}",
+        "kind: feature",
+        f"repo: {name}",
+        "priority: P1",
+        "criticality: medium",
+        "contracts: []",
+        f'source: "wb-{story}"',
+        "---",
+        "",
+        "## Acceptance criteria",
+        "",
+        "- holds.",
+        "",
+    ]), encoding="utf-8")
+
+
+def _break_member_publish(hub: Path, name: str) -> None:
+    """The member's [[repo]] entry gains a ``release.publish`` command that
+    exits 1 — the member's view carries the release table whole."""
+    config = hub / ".factory" / "factory.toml"
+    lines = config.read_text(encoding="utf-8").splitlines(keepends=True)
+    out: list[str] = []
+    in_entry = False
+    for line in lines:
+        if line.startswith("[[repo]]"):
+            in_entry = False
+        if line.strip() == f'name = "{name}"':
+            in_entry = True
+        out.append(line)
+        if in_entry and line.strip().startswith("path ="):
+            out.append('release = { publish = ["false"] }\n')
+            in_entry = False
+    config.write_text("".join(out), encoding="utf-8")
+
+
+def _release_run(hub: Path, cycle: str) -> str:
+    """A fresh hub-level ``release`` run record, opened for real."""
+    from vsdd.state import locks
+    from vsdd.state.hub import scopes, site
+
+    begun = locks.run_begin(
+        hub, scope=scopes(hub, site(hub, ""))[0], workflow="release",
+        subject="", session=SESSION, cycle=cycle,
+    )
+    return str(begun["run"]["id"])

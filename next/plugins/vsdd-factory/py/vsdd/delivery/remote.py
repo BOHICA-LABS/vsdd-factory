@@ -29,28 +29,32 @@ class RemoteError(Exception):
         self.message = message
 
 
-def address(root, remote: str) -> str:
+def address(root, remote: str, *, home=None) -> str:
     """The configured address of ``remote`` (D3): what the person configured,
-    with no ``insteadOf`` rewriting applied."""
+    with no ``insteadOf`` rewriting applied. ``home`` is the directory the
+    git call runs at (D6: ``None`` is the project root, as today)."""
     try:
-        return gitrun.git(root, "config", "--get", f"remote.{remote}.url").strip()
+        return gitrun.git(home if home is not None else root,
+                          "config", "--get", f"remote.{remote}.url").strip()
     except gitrun.GitError as exc:
         raise RemoteError(f"the remote {remote} has no address: {exc}") from exc
 
 
-def remote_head(root, remote: str, branch: str) -> str:
+def remote_head(root, remote: str, branch: str, *, home=None) -> str:
     """The head of the remote-tracking ref; empty when none is fetched."""
     try:
-        return gitrun.git(root, "rev-parse", f"refs/remotes/{remote}/{branch}").strip()
+        return gitrun.git(home if home is not None else root,
+                          "rev-parse", f"refs/remotes/{remote}/{branch}").strip()
     except gitrun.GitError:
         return ""
 
 
-def fetch(ctx, remote: str, branch: str) -> str:
+def fetch(ctx, remote: str, branch: str, *, home=None) -> str:
     """Fetch one branch to its remote-tracking ref and answer its head
     (F15): the ``+`` refspec form, so a rewound branch arrives too. Writes no
-    other ref. Raises :class:`RemoteError` when the fetch fails."""
-    root = Path(ctx.root)
+    other ref. Raises :class:`RemoteError` when the fetch fails. ``home`` is
+    the directory the git calls run at (D6: ``None`` is the project root)."""
+    root = Path(home) if home is not None else Path(ctx.root)
     refspec = f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
     try:
         gitrun.git(root, "fetch", remote, refspec)
@@ -59,19 +63,20 @@ def fetch(ctx, remote: str, branch: str) -> str:
         raise RemoteError(f"the fetch of {branch} from {remote} failed: {exc}") from exc
 
 
-def _has_upstream(root, branch: str) -> bool:
+def _has_upstream(root, branch: str, *, home=None) -> bool:
     try:
         return bool(
-            gitrun.git(root, "for-each-ref", "--format=%(upstream)",
+            gitrun.git(home if home is not None else root,
+                       "for-each-ref", "--format=%(upstream)",
                        f"refs/heads/{branch}").strip()
         )
     except gitrun.GitError:
         return False
 
 
-def _push_argv(root, remote: str, branch: str, *, lease: str) -> list:
+def _push_argv(root, remote: str, branch: str, *, lease: str, home=None) -> list:
     argv = ["push"]
-    if not _has_upstream(root, branch):
+    if not _has_upstream(root, branch, home=home):
         argv.append("-u")  # F4: the first push sets the upstream to its own name
     argv += [remote, f"refs/heads/{branch}:refs/heads/{branch}"]
     if lease:
@@ -79,15 +84,16 @@ def _push_argv(root, remote: str, branch: str, *, lease: str) -> list:
     return argv
 
 
-def _judged(ctx, remote: str, branch: str, head: str, pushed: str, line: str):
+def _judged(ctx, remote: str, branch: str, head: str, pushed: str, line: str,
+            *, home=None):
     """The judgement of a push that did not report success (3.3, F3, F17):
     the fetch fails, ``unknown``; the fetched head contains ``L``, accepted;
     it equals ``P``, ``not_taken``; else commits arrived, ``arrived``."""
     try:
-        fetched = fetch(ctx, remote, branch)
+        fetched = fetch(ctx, remote, branch, home=home)
     except RemoteError:
         return UNKNOWN, line
-    root = Path(ctx.root)
+    root = Path(home) if home is not None else Path(ctx.root)
     if fetched == head:
         return ACCEPTED, ""
     from ..state.worktrees import is_ancestor
@@ -99,20 +105,22 @@ def _judged(ctx, remote: str, branch: str, head: str, pushed: str, line: str):
     return ARRIVED, line
 
 
-def push(ctx, tree, remote: str, branch: str, head: str, *, pushed: str = "", lease: str = ""
-         ) -> tuple:
+def push(ctx, tree, remote: str, branch: str, head: str, *, pushed: str = "", lease: str = "",
+         home=None) -> tuple:
     """Push the story branch (3.3) and judge the result. ``tree`` is the
     working tree the call runs in; ``pushed``, the head the remote last took
     from this clone; ``lease``, the head the remote must still be at (F12).
-    Answers ``(state, detail)``: ``accepted`` with the head, or one of
-    ``not_taken``, ``arrived``, ``unknown`` with git's line."""
-    root = Path(ctx.root)
-    argv = _push_argv(root, remote, branch, lease=lease)
+    ``home`` is the directory the branch-reading git calls run at (D6:
+    ``None`` is the project root). Answers ``(state, detail)``:
+    ``accepted`` with the head, or one of ``not_taken``, ``arrived``,
+    ``unknown`` with git's line."""
+    root = Path(home) if home is not None else Path(ctx.root)
+    argv = _push_argv(root, remote, branch, lease=lease, home=home)
     try:
         gitrun.git(tree, *argv)
         return ACCEPTED, head
     except gitrun.GitError as exc:
         lines = [one.strip() for one in exc.stderr.splitlines() if one.strip()]
         line = lines[-1] if lines else str(exc)
-        state, detail = _judged(ctx, remote, branch, head, pushed, line)
+        state, detail = _judged(ctx, remote, branch, head, pushed, line, home=home)
         return state, detail

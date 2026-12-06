@@ -42,13 +42,24 @@ def _limit_of(root, config, cycle: str) -> int:
     """``limits.gate_minutes`` plus, in ``pr`` mode, the CI wait for each
     landing the run's cycle has (3.1: two; a hotfix three). The kind is the
     run cycle's own, never the first open cycle's (WR-release-10). The
-    defaults are the configuration loader's own (WR-release-15)."""
+    defaults are the configuration loader's own (WR-release-15). At a hub
+    (P4) the limit is summed over the members released: each member whose
+    view delivers by ``pr`` adds that view's ``ci_wait_minutes`` twice, of
+    the run's cycle (WR-hub-deliver-18)."""
     from .release import _default
-
     try:
         minutes = int(config.get("limits", "gate_minutes"))
     except (AttributeError, KeyError, TypeError, ValueError):
         minutes = int(_default("limits", "gate_minutes"))
+    try:
+        data = getattr(config, "data", config)
+        if isinstance(data, dict) and (data.get("project") or {}).get(
+                "layout", "") == "hub":
+            for name, view in _hub_pr_members(root, cycle):
+                minutes += _ci_of(view) * 2  # the member's own CI wait, twice
+            return minutes * 60
+    except (AttributeError, KeyError, TypeError, ValueError):
+        pass
     mode = str(_default("delivery", "mode"))
     landings = 2
     try:
@@ -63,6 +74,37 @@ def _limit_of(root, config, cycle: str) -> int:
         landings = 3 if _cycle_kind(root, cycle) == "hotfix" else 2
         minutes += ci * landings
     return minutes * 60
+
+
+def _ci_of(config) -> int:
+    try:
+        return int(config.get("delivery", "ci_wait_minutes"))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return 30
+
+
+def _hub_pr_members(root, cycle: str) -> list:
+    """The members the run's cycle releases whose view delivers by ``pr``
+    (P4): each answers with its own view, whose ``ci_wait_minutes`` the
+    limit reads. A configuration fault is no hub: the empty list."""
+    from ..config import ConfigError
+    from ..hub import HubError
+
+    try:
+        from ..state import hub as SH
+        from .release import hub_members
+
+        out = []
+        for name in hub_members(root, cycle):
+            try:
+                view = SH.site(root, name).config
+                if str(view.get("delivery", "mode") or "pr") == "pr":
+                    out.append((name, view))
+            except (HubError, ConfigError, OSError):
+                continue
+        return out
+    except (ConfigError, OSError):
+        return []
 
 
 def _cycle_kind(root, cycle: str) -> str:
@@ -99,9 +141,6 @@ def _run(inv, args) -> Reply:
     cycle = str(record.get("cycle", "") or "")
     if not cycle or cycle_read(root, cycle) is None:
         return _refused_result(f"the run's cycle {cycle!r} has no cycle record")
-    if str(config.get("project", "layout") or "single") == "hub":
-        return _refused_result("the project layout is a hub: its release is not "
-                               "built yet")
     marker = _marker_of(inv)
     session_id = _session_of(marker, inv)
     from ..schema import validate

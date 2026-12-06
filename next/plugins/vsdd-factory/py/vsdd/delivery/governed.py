@@ -49,26 +49,29 @@ class Need(NamedTuple):
         return bool(self.kinds)
 
 
-def measure(root, config, *, story, cycle, tree, base, head, against, target) -> Need:
+def measure(root, config, *, story, cycle, tree, base, head, against, target,
+            home=None) -> Need:
     """The need of one delivery (D3), in order: the target ref resolves, else
     row 12's text; the file list, else 11a; ``merge.<story>`` stored
     ``rejected``, 11b; the needs, in the built order. An approval of this
     patch — ``merge.<story>`` stored ``approved`` whose ``digest`` is the
-    story's patch id now, no empty digest — answers every need (D2)."""
+    story's patch id now, no empty digest — answers every need (D2).
+    ``home`` is the directory the git calls run at (D6: ``None`` is the
+    project root, as today); the records stay at the project root."""
     from ..state import gitrun
     from ..state.gate_evidence import patch_id as patch_of
     from ..state.store import StoreRefused
     from ..state.verdicts import changed_files as changed_between
 
-    root = Path(root)
+    git_at = Path(home) if home is not None else Path(root)
     try:
-        resolved = gitrun.git(root, "rev-parse", "--verify", "--quiet", str(against))
+        resolved = gitrun.git(git_at, "rev-parse", "--verify", "--quiet", str(against))
     except gitrun.GitError:
         return _refused(_target_refusal(config, target))
-    merge_base, base_why = _merge_base(root, resolved, head)
+    merge_base, base_why = _merge_base(git_at, resolved, head)
     if not merge_base:
-        return _refused(_unlisted(root, story, target, resolved, head, base_why))
-    files = changed_between(root, merge_base, head)
+        return _refused(_unlisted(git_at, story, target, resolved, head, base_why))
+    files = changed_between(git_at, merge_base, head)
     if files is None:
         return _refused(_unlisted(root, story, target, resolved, head, ""))
 
@@ -324,7 +327,17 @@ def close_pull(root, cycle, story: str) -> dict:
 
     root = Path(root)
     try:
-        config = load(root / ".factory" / "factory.toml")
+        # the member's configuration and the member's remotes (D6,
+        # WR-hub-deliver-8): the pull request lives in the member's checkout
+        from .deliver import home_of
+
+        site = home_of(root, story)
+        if isinstance(site, dict):  # a HubError's refusal: named as the fault
+            return _failed(str(site.get("error", "") or "the member cannot be read"))
+        if site is not None:
+            config, git_at = site.config, site.git
+        else:
+            config, git_at = load(root / ".factory" / "factory.toml"), root
         if checks.delivery_mode(config) != "pr":
             # promise 3.3: local mode holds no pull request to close
             return {"ok": True, "state": "none", "pr": "", "error": ""}
@@ -338,12 +351,12 @@ def close_pull(root, cycle, story: str) -> dict:
         base = str(delivery.get("branch", ""))
         if not base:
             return _kept(f"{story} records no target branch")
-        choice = branch_remote(root, base)
+        choice = branch_remote(git_at, base)
         if not choice.ok:                                               # P8
             return _failed(str(getattr(choice, "message", "") or
                                f"the remote of {base} cannot be read"))
         name = str(choice.remote or "")
-        repo = host.serves(remote.address(root, name))
+        repo = host.serves(remote.address(git_at, name))
         if repo is None:
             return _failed(f"the remote {name} is not served")
         pull = _open_pull(host.plain_run(root), repo, branch, base, story)
