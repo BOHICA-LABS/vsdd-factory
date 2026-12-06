@@ -6954,3 +6954,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-story-kind-words-4 stacked (twenty-three levels; suite 13,698 passed); fix-red-by-removal-r2 taken: closed, sealed, joining; ORCH-727, ORCH-728 numbered Written at 21:14.
 
 - fix-wave-prompt-words taken: closed, sealed, joining; fix-plan-cover-claim launched (ORCH-527, way (a); task wgnc28goq); the bare leg ended at blocked.verify; fix-shell-variable-targets ended Written at 21:19.
+
+- the record made whole for a compaction: the state at 21:21 in twelve points; the warm-up refreshed Written at 21:22.
