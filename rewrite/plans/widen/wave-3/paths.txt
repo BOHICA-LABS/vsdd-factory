@@ -5974,3 +5974,15 @@ co-final-product-101  hunk next/tests/unit/test_co_final_product_44_round.py
 co-final-product-101  hunk next/tests/unit/co_final_product_44_breaks.json
 co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/state/preconditions.py
 co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+
+# co-final-product-73, TWO LINES MORE in wave 3 for its further pass co-final-product-73-r2 (written at 14:19 on 2026-12-06 by the fork of the orchestrating session that made the pass's generator; OWED BY POINT (4) OF THE ORCHESTRATING SESSION'S RULING U/.orch/co-final-product-73-join/ruling-r2.txt, way (A) of (Z1): the scanner takes a change of kind, and a test of the scanner's two landed test files that pins `AMR` or the absence of such an entry is brought to the ruled answer, named old and new; no assertion that stands is weakened).
+# Holders (U/.orch/sweeps/holders_of.py at the writing): next/tests/unit/test_flags_core_scanner.py: nobody (no worktree changes it, no path line of a unit that stands or is to be cut); next/tests/unit/test_co_final_product_46_round.py: co-final-product-46 alone (its own line; stacked, the first level of the stack).
+co-final-product-73  hunk next/tests/unit/test_flags_core_scanner.py
+co-final-product-73  hunk next/tests/unit/test_co_final_product_46_round.py
+
+# The round co-final-product-102 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-102  own  rewrite/findings/outcomes/co-final-product-102*.json
+co-final-product-102  own  next/tests/unit/test_co_final_product_102_round.py
+co-final-product-102  own  next/tests/unit/co_final_product_102_breaks.json
+co-final-product-102  hunk next/plugins/vsdd-factory/py/vsdd/globs.py
