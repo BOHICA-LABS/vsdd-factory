@@ -6182,3 +6182,7 @@ co-final-product-119  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_swee
 co-final-product-119  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py
 co-final-product-119  hunk next/tests/unit/test_gate_sweep_cli.py
 co-final-product-119  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py
+
+# co-final-product-98, TWO LINES MORE in wave 3, written at 17:16 on 2026-12-06 by the fork of the orchestrating session that took the round's report: the round's second pass wrote the member rule into the two pages that state it (the first confirmer's entry co-final-product-98-C1-2): four lines of rewrite/spec/commands/init.md and three of rewrite/spec/commands/repos-scan.md. `unit.sh scope co-final-product-98` names these two files and no other. Holders (U/.orch/sweeps/holders_of.py at 17:05): this unit's worktree alone; no path line of any unit names either page.
+co-final-product-98  hunk rewrite/spec/commands/init.md
+co-final-product-98  hunk rewrite/spec/commands/repos-scan.md
