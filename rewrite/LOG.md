@@ -6966,3 +6966,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-worktree-by-place ended and went to a fork; the stack at twenty-six levels; row 75 answered; fix-unanchored-severe-finding launched; fix-harness-lack not closed, way (A) ruled; two guard rounds ended and went to forks Written at 21:50.
 
 - co-final-product-10 stacked, twenty-seven levels; check/8 pushed as 35cd0690 (row 76), hosted run 47605359568; the landing's long checks run early on that top; fix-method-riders ended and went to a fork Written at 21:53.
+
+- README-50 written; ORCH-744 and ORCH-745 numbered and ruled; the scout leg of the release under pull-request delivery started (task bur19vdij) Written at 21:58.
+
+- fix-shell-variable-targets taken: not closed, ORCH-746 numbered, way (A) ruled, its next round in preparation Written at 22:00.

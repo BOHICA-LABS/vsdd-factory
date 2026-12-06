@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-616",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE CORE IS FIXED AND CONFIRMED TWICE, THE ENTRY IS NOT CLOSED. hooks/writes.py gains thread_names: a $NAME or ${NAME} in a write-target word is read as the literal an earlier segment of the same command, at the same shell level, assigned; hooks/model.py threads the parse at its one cache point; one paragraph of the tests-first page. Measured by the report-taker through the shipped launcher on the base ee09e0a6, the stack's top deefee5e and the last mark c2218d4a for three callers: the preparing fork's sixteen named rows move from passed to refused and none from refused to passed; of 381 cells of the report's own rows 160 move to refused, none to passed; every named write whose plain form the base refuses is refused with the plain form's codes (mv, install, tee, dd, sed -i, redirects, a here-document, ln, rsync, truncate, touch, rm, cp -t, the declare family, composed and chained values); on 7,985 recorded Bash commands of the finished legs one answer moves, the leg's own command of the sighting, a true refusal. OPEN BY THE SECOND CONFIRMATION (major): (1) a for header behind then, else, do or time keeps the literal an earlier assignment gave the loop's name: a loop over project files is newly refused where the name held a state literal earlier in the same command (the report's rows B09c and B09d; the confirmer reads it on the path of ordinary use; the launch's bound says no ordinary command newly refused); (2) a function's body is ended at the first closing brace; (3) a shell interpreter's own substitution spans get its prefix. The entry for its next round with the ruling it waits for: U/.orch/fix-shell-variable-targets-join/entry-r2-the-values-a-name-may-hold.txt. Read on the commit 588b63e2fe9bc7cba8b7f7d8b4472ca3951c9de5 (widen/fix-shell-variable-targets); the measure: U/.check/fix-shell-variable-targets-report-measure/MEASURE.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/hooks/model.py; rewrite/spec/rules/tests-first.md; next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_rows.json; next/tests/hooks/fix_shell_variable_targets_breaks.json"
+ },
+ {
+  "id": "fix-shell-variable-targets-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass: the reading as typed is united with the reading through the names, typed first, so a name whose value is an option word drops no target the base read; a fault in the command string's threading returns the unthreaded parse. Confirmed by the second confirmer (`T=-t; mv $T /tmp <an installed gate file>` keeps the base's three codes on the mark) and by the report-taker's rows (no cell from refused to passed). Read on the commit 588b63e2fe9bc7cba8b7f7d8b4472ca3951c9de5 (widen/fix-shell-variable-targets); the measure: U/.check/fix-shell-variable-targets-report-measure/MEASURE.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_targets, _read, _shell_command_targets); next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json"
+ },
+ {
+  "id": "fix-shell-variable-targets-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, THE OPEN LIST OF THE READER'S NAMES, measured again and replaced by the second confirmer: a later statement of a compound body and a case arm are learned; a brace group that is a pipeline element is learned behind the pipe; eval keeps an earlier literal; a call of a defined function inside a subshell does not wipe; two branches have no test. Closed by the second pass: the group's first statement, ||, printf -v, the array value, declare -n, declare -i, the while loop in a pipeline, a call of a defined function, source. The unit's next round takes what the ruling on a name's value names (U/.orch/fix-shell-variable-targets-join/entry-r2-the-values-a-name-may-hold.txt, point 2). Read on the commit 588b63e2fe9bc7cba8b7f7d8b4472ca3951c9de5 (widen/fix-shell-variable-targets); the measure: U/.check/fix-shell-variable-targets-report-measure/MEASURE.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_thread_level, _learn, _taken_names); next/tests/hooks/test_fix_shell_variable_targets.py"
+ },
+ {
+  "id": "fix-shell-variable-targets-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, THE BASE'S OWN, NOT CAUSED BY THE ROUND, AND IT REACHED NO FIXER (the first confirmer met it while measuring C1-1; the second pass was given three entries, this one not among them): `mv -t <dir> <sources>` (and --target-directory) reads only the copies in <dir>, never mv's sources, which the move removes: `mv -t /tmp <an installed gate file>` answers exit 0 on the base and on the mark. In the unit's own file: an entry of its next round (the one cell of the base that tightens), or the close-out's last product pass if the orchestrating session rules so. Read on the commit 588b63e2fe9bc7cba8b7f7d8b4472ca3951c9de5 (widen/fix-shell-variable-targets); the measure: U/.check/fix-shell-variable-targets-report-measure/MEASURE.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_copy_like)"
+ },
+ {
+  "id": "fix-shell-variable-targets-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "MINOR, ANOTHER UNIT'S FILE, REACHED NO FIXER: the parse drops a background marker that stands before a newline, so the write reader cannot see that the assignment ran in a subshell. Measured again by the report-taker: `X=<an installed gate file>; X=/tmp/ok &`, a newline, `cp /tmp/x \"$X\"` answers exit 0 on the base, the top, the mark and a lay that holds fix-shell-interior-quoting's newest mark beside the unit. Its rider: U/.orch/leftovers/rider-fix-shell-variable-targets-c2-1-the-parse-drops-a-background-marker-before-a-newline.txt. Read on the commit 588b63e2fe9bc7cba8b7f7d8b4472ca3951c9de5 (widen/fix-shell-variable-targets); the measure: U/.check/fix-shell-variable-targets-report-measure/MEASURE.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "ORCH-746",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE REPORT'S FINDING, NUMBERED (major, off the path of ordinary use, never weaker than the base): the reader drops a walled literal that is still in force when an assignment that did not run gives the name a passing value or makes it unknown (`X=<walled>; false && X=/tmp/ok; cp x \"$X\"`; behind a nested group of a function never called; a later statement of an if-false body; a case arm that does not match; `true || X=/tmp/ok`; a group in a pipeline; a while-false body; a walled literal given in an if-true body): each answers exit 0 on base and mark while bash holds the walled value and the plain form answers exit 2. The ruling it waits for (the values a name may hold, or unknown where unsure) and the entry: U/.orch/fix-shell-variable-targets-join/entry-r2-the-values-a-name-may-hold.txt. Read on the commit 588b63e2fe9bc7cba8b7f7d8b4472ca3951c9de5 (widen/fix-shell-variable-targets); the measure: U/.check/fix-shell-variable-targets-report-measure/MEASURE.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_thread_level, _learn, _function_body)"
+ }
+]
