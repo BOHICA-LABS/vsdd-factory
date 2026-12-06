@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-frame-descope-pr-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The confirmation found the part a fixer of this unit could do done: the sentence is named word for word in rewrite/findings/outcomes/fix-frame-descope-pr-r2-2.json. The page itself is unchanged and still untrue. rewrite/spec/topics/human-stops.md line 60 reads '`reject`: the next survey closes the pull request and the story is descoped.' git diff ee09e0a6..22e387a4 shows no change to the page. On the mark 22e387a4, with team use on and the story's claim held by another clone, a rejected merge.<story> reaches state/surveys/units.py::descope. That function answers kept with claims.m_held before close_pull is asked: the call count of the host does not change, the pull request reads OPEN, and the closure is not descoped. test_the_row_units_descope_keeps_a_story_held_elsewhere shows this, and it passed in the measured line of 2292 tests. The page is not on the unit's lines, so the clause is the orchestrating session's to rule. It is a minor finding and not on the path of ordinary use, so it does not need another round.",
+  "where": "rewrite/spec/topics/human-stops.md"
+ }
+]

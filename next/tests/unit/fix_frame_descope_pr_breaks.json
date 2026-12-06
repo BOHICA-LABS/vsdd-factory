@@ -1,0 +1,121 @@
+[
+ {
+  "id": "orch-619-third-reading-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    if record.get(\"status\") == \"rejected\":\n        return True\n    return _frame_descoped(root, cycle)\n",
+  "new": "    if record.get(\"status\") == \"rejected\":\n        return True\n    return False\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_legs_shape_one_survey_takes_the_undelivered_story_out"
+  ],
+  "why": "the base's predicate stands again: the frame's rejected decision counts for nothing, so the leg's shape stops at the survey with 'holds no rejected decision' and no worktree is taken out"
+ },
+ {
+  "id": "orch-619-route-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return False\n",
+  "new": "    if False:\n        return False\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cells_a_b_c_e_f_g_keep_the_bases_answers"
+  ],
+  "why": "every route counts, so the standard-route cell's story is taken out and its pull request closed, though the base kept it: the guard of the destructive act became wider than the ruling"
+ },
+ {
+  "id": "orch-619-kind-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return False\n",
+  "new": "    if record is None:\n        return False\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cell_b_a_product_cycle",
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions"
+  ],
+  "why": "a product cycle's rejected blocked.feature would close its story's pull request, which the base kept: the kind condition of cycles._descoped_feature's head is load-bearing"
+ },
+ {
+  "id": "orch-619-stored-status-loosened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    return str(frame.get(\"status\", \"\")) == \"rejected\"\n",
+  "new": "    return str(frame.get(\"status\", \"\")) != \"open\"\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cells_a_b_c_e_f_g_keep_the_bases_answers"
+  ],
+  "why": "any settled frame decision (a retry approved, not a descope) would close the story's pull request: only the stored rejected decision is the person's descope"
+ },
+ {
+  "id": "orch-619-store-refused-read-as-rejected",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    try:\n        frame = decision_read(root, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return False\n",
+  "new": "    try:\n        frame = decision_read(root, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return True\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cells_a_b_c_e_f_g_keep_the_bases_answers"
+  ],
+  "why": "a cycle with no blocked.feature decision at all (cell A) would read as descoped and its pull request be closed: a refusal of the store reads as no such decision, never as rejected"
+ },
+ {
+  "id": "orch-619-the-cycle-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    record = cycle_read(root, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return False\n    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return False\n",
+  "new": "    if False:\n        return False\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cell_b_a_product_cycle",
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions"
+  ],
+  "why": "with the cycle's own record unread the frame decision counts for every cycle of the project: the tie over the (kind, route, status) worlds and the product-cycle cell both answer otherwise"
+ },
+ {
+  "id": "orch-619-kind-feature-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+  "old": "    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return False\n",
+  "new": "    if record is None or str(record.get(\"kind\", \"\")) != \"feature\":\n        return False\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_hotfix_cycle_takes_the_undelivered_story_out",
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions",
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_units_reaches_the_descope_exactly_there"
+  ],
+  "why": "the predicate asked kind feature again: the hotfix cycle a critical request opens (surveys/feature.py::survey_begin) stops the feature survey at every run with 'holds no rejected decision' and the ties answer otherwise; a product cycle stays outside, so cell B does not move"
+ },
+ {
+  "id": "orch-729-claim-read-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "    # ORCH-729: nothing of a story another clone holds is touched by a\n    # descope. The claim is read first among the proofs, before the\n    # worktree and before the host is asked: held elsewhere, the story is\n    # kept with the claim's own refusal (M-HELD) and its ways on.\n    from .. import claims as _claims\n\n    if _claims.state_of(root, cycle, story) == \"elsewhere\":\n        held = _claims.read(root, cycle, f\"story.{story}\") or {}\n        return {\"state\": \"kept\",\n                \"error\": _claims.m_held(f\"story.{story}\", cycle, held)}\n\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_teams_descope_keeps_a_story_held_elsewhere"
+  ],
+  "why": "the claim's read is out of descope: the frame's descope of a story another clone holds closes its pull request again (the sealed commit's three calls of the host) and dies in the store's claim guard, so the survey's error is not the claim's own refusal"
+ },
+ {
+  "id": "orch-729-claim-read-after-the-host",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "    # ORCH-729: nothing of a story another clone holds is touched by a\n    # descope. The claim is read first among the proofs, before the\n    # worktree and before the host is asked: held elsewhere, the story is\n    # kept with the claim's own refusal (M-HELD) and its ways on.\n    from .. import claims as _claims\n\n    if _claims.state_of(root, cycle, story) == \"elsewhere\":\n        held = _claims.read(root, cycle, f\"story.{story}\") or {}\n        return {\"state\": \"kept\",\n                \"error\": _claims.m_held(f\"story.{story}\", cycle, held)}\n\n    tree = worktrees.story_path(root, story)\n    if (tree / \".git\").exists():\n        from ... import project\n\n        branch = worktrees.branch_name(config, story)\n        if project.main_checkout(tree) != root or project.read_branch(tree) != branch:\n            return {\n                \"state\": \"kept\",\n                \"error\": (f\"the worktree at {tree} is not the story's work \"\n                          f\"on {branch}: nothing is touched\"),\n            }\n\n    from ...delivery.governed import close_pull\n\n    closed = close_pull(root, cycle, story)\n",
+  "new": "    tree = worktrees.story_path(root, story)\n    if (tree / \".git\").exists():\n        from ... import project\n\n        branch = worktrees.branch_name(config, story)\n        if project.main_checkout(tree) != root or project.read_branch(tree) != branch:\n            return {\n                \"state\": \"kept\",\n                \"error\": (f\"the worktree at {tree} is not the story's work \"\n                          f\"on {branch}: nothing is touched\"),\n            }\n\n    from ...delivery.governed import close_pull\n\n    closed = close_pull(root, cycle, story)\n    # ORCH-729: nothing of a story another clone holds is touched by a\n    # descope. The claim is read first among the proofs, before the\n    # worktree and before the host is asked: held elsewhere, the story is\n    # kept with the claim's own refusal (M-HELD) and its ways on.\n    from .. import claims as _claims\n\n    if _claims.state_of(root, cycle, story) == \"elsewhere\":\n        held = _claims.read(root, cycle, f\"story.{story}\") or {}\n        return {\"state\": \"kept\",\n                \"error\": _claims.m_held(f\"story.{story}\", cycle, held)}\n\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_teams_descope_keeps_a_story_held_elsewhere"
+  ],
+  "why": "the claim's read stands after the call of close_pull: the held story's pull request is closed (one pr close in the double's log) before the refusal is answered, and the case counts no call of the host at all"
+ },
+ {
+  "id": "c1-3-kind-feature-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n",
+  "new": "    if record is None or str(record.get(\"kind\", \"\")) != \"feature\":\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_descoped_hotfix_cycle_closes_with_no_release_pr",
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_descoped_hotfix_cycle_closes_with_no_release_pr_trivial",
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_descoped_hotfix_cycle_closes_with_no_release_pr_bugfix",
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_descoped_hotfix_cycle_closes_with_no_release_pr_unrouted",
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_descoped_hotfix_cycle_closes_with_no_release_local",
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions"
+  ],
+  "why": "the close's kind condition reads feature alone: the descoped hotfix cycle cannot be closed ('closing an open cycle needs the released version') and the tie of the helper and the cycles head disagrees on every hotfix world"
+ },
+ {
+  "id": "orch-729-page-clause-dropped",
+  "file": "rewrite/spec/topics/governed-delivery.md",
+  "old": "With team use on, a story another clone holds is not descoped and the host is not asked; the\nanswer is the claim's own refusal ([[topic:team-claims]]).",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_page_states_the_predicates_frame_case"
+  ],
+  "why": "the page no longer states that a story another clone holds is not descoped and the host is not asked: the page case that reads the clause is red"
+ }
+]

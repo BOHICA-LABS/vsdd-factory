@@ -72,7 +72,7 @@
   {
     "id": "ORCH-504-cycle-close-page-sentence-reverted",
     "file": "rewrite/spec/commands/cycle-close.md",
-    "old": "`drop`; or — ORCH-504 — a feature cycle whose route is a fast one\nor not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),\nwhose every story closure is descoped and none of whose stories is merged: the cycle's whole work was\ndescoped out of it, so it closes with no version too. The close does not itself take the stories out —\nthe survey does — so a close typed between the person's `descope` and the next feature survey still\nasks for the version. The computed status is never read here: it would turn",
+    "old": "`drop`; or — ORCH-504 — a cycle of the feature workflow, kind\n`feature` or `hotfix`, whose route is a fast one\nor not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),\nwhose every story closure is descoped and none of whose stories is merged: the cycle's whole work was\ndescoped out of it, so it closes with no version too. The close does not itself take the stories out —\nthe survey does — so a close typed between the person's `descope` and the next feature survey still\nasks for the version. The computed status is never read here: it would turn",
     "new": "`drop`. The computed status is never read here: it would turn",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
@@ -82,7 +82,7 @@
   {
     "id": "ORCH-504-cycles-page-sentence-reverted",
     "file": "rewrite/spec/topics/cycles.md",
-    "old": "When the person descopes the change out of a fast-route feature cycle — the frame's `blocked.feature`\ndecision stored `rejected` — the feature survey closes the cycle itself when no story is left that is\nneither merged nor descoped and none is merged, with no version: the close fields carry an empty\n`version`, and the request the record names reads `dropped`, not `done` (a request that was not\ndelivered; ORCH-504).\n\n",
+    "old": "When the person descopes the change out of a fast-route cycle of the feature workflow, kind\n`feature` or `hotfix` — the frame's `blocked.feature`\ndecision stored `rejected` — the feature survey closes the cycle itself when no story is left that is\nneither merged nor descoped and none is merged, with no version: the close fields carry an empty\n`version`, and the request the record names reads `dropped`, not `done` (a request that was not\ndelivered; ORCH-504).\n\n",
     "new": "",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"

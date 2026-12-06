@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-frame-descope-pr-r2-T1",
+  "origin": "the fork of the orchestrating session that took the report of the round fix-frame-descope-pr-r2 (task wi040wqvt) on 2026-12-06: the unit laid over the stack's top with hub-deliver joined (8ad6865224d48d0d16490c889e6a545465484540), the lint of break rows run alone",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "W6"
+  ],
+  "where": "next/tests/unit/fix_feature_dead_end_breaks.json::ORCH-504-cycle-close-page-sentence-reverted and ::ORCH-504-cycles-page-sentence-reverted (the landed table of fix-feature-dead-end); rewrite/spec/commands/cycle-close.md and rewrite/spec/topics/cycles.md as this round changed them; next/tests/lint/test_breaks_rows_stand.py (on the stack since 18:03 on 2026-12-05, not on the unit's base)",
+  "problem": "THE ROUND'S TWO PAGE CLAUSES (ruling R5: 'a cycle of the feature workflow, kind `feature` or `hotfix`' in cycle-close.md and cycles.md) MOVED THE TEXT TWO LANDED BREAK ROWS ANCHOR ON, AND NO PASS RE-ANCHORED THEM. On the last mark 22e387a4 the breaks tool answers CANNOT APPLY for both rows (the old text stands 0 times in its page); laid over the stack's top the lint of break rows fails: '1 failed, 3 passed', naming exactly these two rows. Tests only: the pages and the product are as ruled; the landed test the rows name (test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule) is green. Neither pass could see it: the lint is not on the unit's base, and the round's line does not play another unit's table. A red on a level that is to be stacked: the join's whole suite would stop on it.",
+  "proposed_resolution": "Re-anchor the two rows by their `old` alone, on the page sentences as the round wrote them (the row's new, why and tests unchanged; no row deleted); then the table whole (11 of 11 held) and the lint of break rows on a lay over the top (4 passed). One path line is owed: fix-frame-descope-pr hunk next/tests/unit/fix_feature_dead_end_breaks.json."
+ }
+]

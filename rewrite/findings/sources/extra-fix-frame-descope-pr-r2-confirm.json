@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-frame-descope-pr-r2-C1-1",
+    "origin": "fix-frame-descope-pr-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_frame_descope_pr.py",
+    "problem": "THE RULED PER-ROUTE CASES OF THE DESCOPED HOTFIX CYCLE'S CLOSE ARE NOT IN THE TREE, THOUGH THE OUTCOME SAYS THEY ARE. The ruling for fix-frame-descope-pr-C1-3 asked for the routes trivial, bugfix and none written, once each, in one of the modes. The fixer's outcome (rewrite/findings/outcomes/fix-frame-descope-pr-r2.json) says 'the routes trivial, bugfix and none written once each in pull-request mode'. The file has one survey-level hotfix close in pull-request mode: test_a_descoped_hotfix_cycle_closes_with_no_release_pr(tmp_path, monkeypatch, route=\"hotfix\"). Its `route` default is never varied, and grep finds no other caller or parametrize. The local case also uses route hotfix. The only per-route coverage is the tie test: cycle_dropped on a cycle with no story, at the level of the function. The standing test_the_tie_units_reaches_the_descope_exactly_there got a new comment ('the survey stops after the descope, in the dead end's own sentence, on the kind feature and on the kind hotfix alike'), but its assertion still accepts 'could not be closed'. So no case of the tree proves, through the survey, that the hotfix close on routes trivial, bugfix and none written ends in the dead end's sentence. The bound's measure does show it (N kind hotfix x 4 routes, moved as ruled), but the measure is not a test of the tree. The fix itself holds: the measure and the tie agree on every route.",
+    "proposed_resolution": "Left for the builder (W6). In next/tests/unit/test_fix_frame_descope_pr.py, add one case per route (trivial, bugfix, none written: thin tests that call the pull-request case's body with route set, or a loop over the three). Each asserts the dead end's own sentence ('descoped: the feature was taken out of cycle' and 'the cycle is closed with no release'), the record closed with version '', the request dropped, and exactly one `pr close` read back CLOSED. Break: row c1-3-kind-feature-alone also turns the three red (add them to its tests). Also correct the comment above the standing assertion of test_the_tie_units_reaches_the_descope_exactly_there, which may not be tightened under the round's ruling, so it says what is asserted. Or correct the outcome's account.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-frame-descope-pr-r2-C1-2",
+    "origin": "fix-frame-descope-pr-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/human-stops.md",
+    "problem": "THIS ROUND MAKES A SENTENCE OF A PAGE THAT IS NOT ITS OWN UNTRUE, AND THE RETURN DOES NOT NAME IT. Ruling (R5) asks that such a sentence be given word for word. rewrite/spec/topics/human-stops.md line 60, on the merge decision, says: '`reject`: the next survey closes the pull request and the story is descoped.' After this round, with team use on and the story's claim held by another clone, a rejected merge.<story> does NOT close the pull request: surveys/units.py::descope answers kept with M-HELD before close_pull is asked. Confirmed by the round's own case test_the_row_units_descope_keeps_a_story_held_elsewhere and by my world w1/w4 lines: no call of the host. On the sealed commit the first half of the sentence still held: the pull request was closed and the guard then refused. The fixer's return names no sentence of human-stops.md, workflows/feature.md or team-claims.md. I read workflows/feature.md line 151 ('takes the cycle's undelivered stories out by the story rule') and it stays true.",
+    "proposed_resolution": "The next fixer of this unit names the sentence word for word in its return (the page is not on its lines). The orchestrating session rules a clause for rewrite/spec/topics/human-stops.md line 60, e.g. '... closes the pull request and the story is descoped; with team use on, a story another clone holds is kept with the claim's own refusal and its pull request is not touched ([[topic:team-claims]])'. A page case that reads it through design_path, with a break row for the clause.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]

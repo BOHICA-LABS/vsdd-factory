@@ -364,8 +364,9 @@ def cycle_dropped(project, cycle: str) -> bool:
     ``drop`` — the cycle was never released, so the close records no
     version (WR-survey-plan-18). The one home of the rule: ``cycle_close``
     and ``cycle close`` ask it here, never a copy
-    (widen-survey-plan-r3-C1-2). One clause more (ORCH-504): a feature
-    cycle whose route is a fast one or not yet written, whose
+    (widen-survey-plan-r3-C1-2). One clause more (ORCH-504): a cycle of
+    the feature workflow, kind ``feature`` or ``hotfix``, whose route is
+    a fast one or not yet written, whose
     ``blocked.feature`` decision is stored ``rejected`` — the person's
     ``descope`` — whose every story closure is descoped and none of whose
     stories is merged — was descoped out of the cycle: it closes with no
@@ -386,8 +387,9 @@ def cycle_dropped(project, cycle: str) -> bool:
 
 
 def _descoped_feature(project, cycle: str) -> bool:
-    """ORCH-504's clause of :func:`cycle_dropped`: a feature cycle whose
-    route is a fast one or not yet written, whose ``blocked.feature``
+    """ORCH-504's clause of :func:`cycle_dropped`: a cycle of the feature
+    workflow, kind ``feature`` or ``hotfix``, whose route is a fast one or
+    not yet written, whose ``blocked.feature``
     decision is stored ``rejected`` (read as the close reads the release's,
     D6), whose every story closure is descoped — none left that is neither
     merged nor descoped — and none of whose stories is merged: the cycle's
@@ -401,7 +403,8 @@ def _descoped_feature(project, cycle: str) -> bool:
     from .store import StoreRefused
 
     record = cycle_read(project, cycle)
-    if record is None or str(record.get("kind", "")) != "feature":
+    # the kinds surveys/feature.py::survey_begin opens
+    if record is None or str(record.get("kind", "")) not in ("feature", "hotfix"):
         return False
     if str(record.get("route", "") or "") not in ("", "trivial", "bugfix", "hotfix"):
         return False

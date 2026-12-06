@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-frame-descope-pr-r2-T1",
+  "outcome": "fixed",
+  "what_was_done": "A small tests-only repair by the report's fork (the owner's word of 2026-12-05; U/.orch/speed-push-20261205/fork_small_test_repair.txt), marked and NOT sealed: it waits for an independent confirmation. In next/tests/unit/fix_feature_dead_end_breaks.json the `old` of two rows is re-anchored on the page sentences this round wrote: ORCH-504-cycle-close-page-sentence-reverted ('a feature cycle whose route is a fast one' -> 'a cycle of the feature workflow, kind\\n`feature` or `hotfix`, whose route is a fast one') and ORCH-504-cycles-page-sentence-reverted ('out of a fast-route feature cycle' -> 'out of a fast-route cycle of the feature workflow, kind\\n`feature` or `hotfix`'). Two lines of one file; each row's new, why and tests are unchanged; no row deleted; no assertion touched. RED FIRST: on the last mark 22e387a4 the breaks tool answers CANNOT APPLY for both rows ({'breaks': 2, 'held': 0, 'cannot_apply': 2}); on the lay over hub-deliver as joined the lint of break rows reads '1 failed, 3 passed' naming the two rows. AFTER: each new old stands exactly once in its page; the table whole {'breaks': 11, 'held': 11, 'not_held': 0, 'control_failed': 0, 'cannot_apply': 0, 'not_run': 0}; the lint of break rows on a lay with the repair '4 passed'. The logs: U/.orch/fix-frame-descope-pr-join/r2-report/.",
+  "where": "next/tests/unit/fix_feature_dead_end_breaks.json (two rows' old); tests/lint/test_breaks_rows_stand.py on the lay; tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule (the rows' witness)"
+ }
+]

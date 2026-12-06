@@ -406,7 +406,11 @@ def _rejected(root, cycle: str, story: str) -> bool:
     cycle stored ``rejected`` — the unit decisions of
     :func:`story_unit.unit_decisions` (whose ``blocking`` names the one the
     closure names, else the first ``open`` or ``rejected``), and
-    ``merge.<story>`` beside them."""
+    ``merge.<story>`` beside them. Beside these (ORCH-619), the frame's own
+    descope counts: the rejected ``blocked.feature`` of a cycle of the
+    feature workflow — kind ``feature`` or ``hotfix`` — on a fast route, or
+    with no route written — :func:`_frame_descoped` — the person's
+    ``descope`` taking the cycle's undelivered stories out."""
     from ..state.decisions import decision_read
     from ..state.story_unit import unit_decisions
     from ..state.store import StoreRefused
@@ -417,8 +421,35 @@ def _rejected(root, cycle: str, story: str) -> bool:
     try:
         record = decision_read(root, f"merge.{story}@{cycle}")
     except StoreRefused:
+        record = {}
+    if record.get("status") == "rejected":
+        return True
+    return _frame_descoped(root, cycle)
+
+
+def _frame_descoped(root, cycle: str) -> bool:
+    """ORCH-619's third reading of the predicate: the frame's own
+    ``descope`` — the cycle's record is of kind ``feature`` or ``hotfix``,
+    its route one of the fast routes or never written, and its
+    ``blocked.feature`` decision is stored ``rejected`` (D6: the stored
+    record, never the computed status; a refusal of the store reads as no
+    such decision). The three conditions of
+    :func:`state.cycles._descoped_feature`'s head, written out here."""
+    from ..state.cycles import cycle_read
+    from ..state.decisions import decision_read
+    from ..state.store import StoreRefused
+
+    record = cycle_read(root, cycle)
+    # the kinds surveys/feature.py::survey_begin opens
+    if record is None or str(record.get("kind", "")) not in ("feature", "hotfix"):
         return False
-    return record.get("status") == "rejected"
+    if str(record.get("route", "") or "") not in ("", "trivial", "bugfix", "hotfix"):
+        return False
+    try:
+        frame = decision_read(root, f"blocked.feature@{cycle}")
+    except StoreRefused:
+        return False
+    return str(frame.get("status", "")) == "rejected"
 
 
 def _kept(reason: str) -> dict:

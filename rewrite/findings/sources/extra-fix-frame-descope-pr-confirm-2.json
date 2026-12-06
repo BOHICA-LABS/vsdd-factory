@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-frame-descope-pr-C2-1",
+  "origin": "fix-frame-descope-pr, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py::_descope_and_close_call_sites (case (vii), test_the_callers_of_close_pull_and_descope_are_only_these)",
+  "problem": "Class not closed: the class of fix-frame-descope-pr-C1-2. Case (vii) promises that 'a new caller turns this case red', but its walk still misses some ways of writing a caller. The C1-2 fix covers the two parts that finding named, and both are confirmed by breaks: the attribute form `governed.close_pull(...)`, and a call in a nested def credited to that def. The walk still counts a call only inside a def (`owner is not None`) and only by the name it is called with. MEASURED on the mark 9e303620, with the case's own walk over a synthetic package in a scratch clone: (1) a module-level lambda, `CLOSERS = {'pr': lambda r, c, s: governed.close_pull(r, c, s)}`; (2) a lambda in a class body, `class K: shut = staticmethod(lambda r, c, s: governed.close_pull(r, c, s))`; (3) an import under another name inside a def, `from ..delivery.governed import close_pull as shut` and then `return shut(root, c, s)`. The walk answered {'close_pull': set(), 'descope': set()} for all three. The base's walk missed all three too (it looked only inside defs, and only at plain names), so the fix did not cause this. Not on the path of ordinary use: it is a test-only guard for review.",
+  "proposed_resolution": "In _descope_and_close_call_sites: (a) a call outside any def is credited to '<module>', or to the enclosing class's name, instead of being dropped; (b) per file, collect the local names bound by an ast.ImportFrom alias whose .name is close_pull or descope (asname or name), and count a call of such a local name as a call of the original name. The caller sets the case asserts for the plugin stay as they are. Test: the case's synthetic package gains the three spellings (a module-level lambda, a class-body lambda, an aliased import), and each is seen with its owner. Break: taking out (a), or taking out (b), turns the synthetic assertion red.",
+  "packages": ["W6"],
+  "on_slice_path": false
+ }
+]

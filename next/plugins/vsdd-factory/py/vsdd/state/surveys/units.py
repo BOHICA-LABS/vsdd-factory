@@ -240,6 +240,17 @@ def descope(root, cycle: str, story: str, decision, *, config) -> dict:
         ident = f"{decision.get('kind', '')}.{story}"
     qual = ident if "@" in ident else f"{ident}@{cycle}"
 
+    # ORCH-729: nothing of a story another clone holds is touched by a
+    # descope. The claim is read first among the proofs, before the
+    # worktree and before the host is asked: held elsewhere, the story is
+    # kept with the claim's own refusal (M-HELD) and its ways on.
+    from .. import claims as _claims
+
+    if _claims.state_of(root, cycle, story) == "elsewhere":
+        held = _claims.read(root, cycle, f"story.{story}") or {}
+        return {"state": "kept",
+                "error": _claims.m_held(f"story.{story}", cycle, held)}
+
     tree = worktrees.story_path(root, story)
     if (tree / ".git").exists():
         from ... import project

@@ -63,7 +63,8 @@ cycle unfinished.
 
 Closing reads the STORED status of the release decision (decision D6): the command closes a cycle whose
 `release@<cycle>` decision is stored `approved`, or — decision D39 — a never-released cycle whose
-`brief` or `spec` decision was settled `drop`; or — ORCH-504 — a feature cycle whose route is a fast one
+`brief` or `spec` decision was settled `drop`; or — ORCH-504 — a cycle of the feature workflow, kind
+`feature` or `hotfix`, whose route is a fast one
 or not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),
 whose every story closure is descoped and none of whose stories is merged: the cycle's whole work was
 descoped out of it, so it closes with no version too. The close does not itself take the stories out —

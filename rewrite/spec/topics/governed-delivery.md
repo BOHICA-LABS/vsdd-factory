@@ -112,8 +112,13 @@ answers G-T: `<target> is not on <remote>: a person pushes it once (git push <re
 run the story again`. The close of a descoped story's pull request is `governed.close_pull`
 ([[command:story-deliver]]): `closed`, `none`, `already` with `ok` true; `kept`, `failed` with
 `ok` false. A pull request is closed only when the closure holds no `merged_sha`, a decision
-`<kind>.<story>` of the cycle is stored `rejected`, and the pull request is
+`<kind>.<story>` of the cycle is stored `rejected` — or a cycle of the feature workflow (kind
+`feature` or `hotfix`) on a fast route, or with no route written, whose frame decision
+`blocked.feature` is stored `rejected`: the person's `descope` ([[workflow:feature]]), which
+takes the cycle's undelivered stories out — and the pull request is
 open at the story's branch and base with the story's trailer line in its body.
+With team use on, a story another clone holds is not descoped and the host is not asked; the
+answer is the claim's own refusal ([[topic:team-claims]]).
 
 ## The governed merge
 
