@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-750",
+  "outcome": "fixed",
+  "what_was_done": "The permit's worktree finder rules/auto_allow.py::_worktree_holding answers a worktree only where its own .git entry is the one of its place, asked through the one test project.py::_real_linked_worktree holds (the pointer read as git opens it, physically, through the one form reader hooks/gitfs.py::gitfile_target; its git directory a folder of the worktrees of a git directory of the project, at a hub a member's that the configuration names; the back pointer naming the entry as named). THE CLAUSE (d) IS RULED AND PINNED (the ruling (T6) of 07:54 on 2026-12-06): a repository of its own made by git init at a story's place gets no permit: test_a_plain_repository_at_a_story_place_gets_no_permit, both scopes, under the row fwop-own-permit-condition. Measured by the report-taker of the second round on the base b8ec953c and the last mark d97bc0b8, plain and through a link, at core and extended (60 plays and 4 probes): the bound's tool exits 0 in both spellings (26 harm rows and the probe's 28 cells: none allows; every legitimate, plant and state row as on the base); the earlier round's play unmoved; cell by cell 3,110 answers a spelling: 787 (plain) and 637 (link) change, every one from allow to no decision, none gains an allow, no block or prompt becomes no decision; the final tree's answers equal the first report's kept answers of the mark in every cell. A real linked worktree of the project at its story place keeps its permit (36 of 36 write cells); a plain repository there, a slot that is a link to a forged folder, a real worktree of another repository there and an own pointer into a git folder outside the project get none (36 of 36 each). The breaks: 11 of 11 and the earlier unit's 24 of 24 held. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_worktree_holding; next/plugins/vsdd-factory/py/vsdd/project.py::_real_linked_worktree, ::_hub_member_git_dirs; rewrite/spec/topics/tool-call-approval.md"
+ },
+ {
+  "id": "ORCH-705",
+  "outcome": "left-for-builder",
+  "what_was_done": "Half done and held: the landed helper tests/hooks/runner_helpers.py::_linked_worktree writes the back pointer git writes (one line; the break row fwop-own-helper-back-pointer held). The other half, HEAD written as `ref: refs/heads/<branch>`, is not this unit's by its ruling (c3) and stays for the close-out's last test pass (its rider stands in the leftovers: rider-orch-705-the-hooks-test-helper-makes-a-worktree-git-would-not.txt). The record duty (T4) of the second round is done: the unit's record fix-worktree-own-pointer-2.json says left-for-builder and the second round's records hold no row of it. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/runner_helpers.py::_linked_worktree"
+ },
+ {
+  "id": "fix-worktree-by-place-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A test reaches project.py::_project_git_dir's empty-commondir branch (test_c2_1_an_empty_commondir_names_no_git_directory) with its break row fwop-own-empty-commondir, held. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_own_pointer.py"
+ },
+ {
+  "id": "fix-worktree-own-pointer-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The case-folding cell folds the worktree's own entry and reaches the one test (the second pass); its order on a folding disk is fix-worktree-own-pointer-C2-1's. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_own_pointer.py::test_case_folded_entry_is_seen_and_judged"
+ },
+ {
+  "id": "fix-worktree-own-pointer-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "project.py::_hub_member_git_dirs catches RuntimeError beside HubError around hub.member_dir (a member whose path is a symlink loop under Python 3.11 and 3.12 names no directory, the others count); two cells and the break row fwop-own-member-runtime-error. THE SAME PASS ALSO PUT TWO CATCHES INTO ::path_class, WHICH IS fix-worktree-own-pointer-C2-2. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_hub_member_git_dirs"
+ },
+ {
+  "id": "fix-worktree-own-pointer-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The one sentence of rewrite/spec/topics/tool-call-approval.md says one thing of a hub (a git directory of the project: its own and each member repository's that the configuration names). THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/tool-call-approval.md"
+ },
+ {
+  "id": "fix-worktree-own-pointer-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ONLY, BY THE FIRST REPORT-TAKER'S REPLAYABLE REPAIR (U/.orch/fix-worktree-own-pointer-join/repairs_by_the_report_taker.py; the mark 4ef030e2), CONFIRMED BY BOTH CONFIRMERS OF THE SECOND ROUND (the ruling (T5)): the case-folding cell unlinks the worktree's own entry before it writes `.GIT`, and asserts the precondition `not lexists(.git)` only where its own folder is case-sensitive (probed in the cell); both finder assertions stand. The confirmer put the old order back under the emulation: the cell fails and the log names its folded write. The round's case-folding emulation over the three files on a lay over the stack's top: 546 passed, no folded write logged. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_own_pointer.py::test_case_folded_entry_is_seen_and_judged"
+ },
+ {
+  "id": "fix-worktree-own-pointer-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (T2) of the second round: hub.py::repo_of_tree skips an entry whose member_dir raises RuntimeError exactly as it skips one that raises HubError (one catch widened, no other line of hub.py), and the two catches the first round put into project.py::path_class are taken back: the function is byte-equal to the base's (extracted and compared by the report-taker). Tests: the loop member standing first, with the real link and with member_dir raising, both scopes: path_class answers source for the member's file and the story worktree's, and the holdout-evaluator's Read and cat are blocked class_denied; two break rows (the catch narrowed back; the hub's-own-view fallback put back), held; hub-state's row hs-repo-tree-skip anchored again on the widened catch (fix-worktree-own-pointer-r2-C1-1). PLAYED BY THE REPORT-TAKER in eight worlds of an unusable member on the base and the final tree under Python 3.11.17, 3.12.15 and 3.14.10 (720 cells a tree): every cell of a member's source, of a story worktree's source and of the hub's own source that the base refused or raised for is refused on the final tree; a link to nowhere, a folder of mode 000, a file and a link out of the hub move no cell. WHAT (T2) ALSO MAKES, SAID SO THAT NOBODY IS SURPRISED: under Python 3.11 and 3.12 alone, in a hub whose configuration names a looping member, a file of NO class is no longer blocked by the base's rule error and gets no decision, which is the base's own answer under 3.13 and later (18 of the cells; U/.orch/fix-worktree-own-pointer-join/r3/). THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hub.py::repo_of_tree; next/plugins/vsdd-factory/py/vsdd/project.py::path_class; next/tests/hooks/test_fix_worktree_own_pointer.py::test_loop_member_before_the_member_still_classes"
+ },
+ {
+  "id": "fix-worktree-own-pointer-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (T3): hooks/gitfs.py exposes the one form reader as gitfile_target, the first name kept as its alias (tests/hooks/test_git_forms_roundtrip.py reads it), and project.py::_real_linked_worktree imports the public name; no behaviour moves (every answer of the plays equals the first round's mark); the break row fwop-own-physical-reading anchored again, its old alone, held. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py::gitfile_target; next/plugins/vsdd-factory/py/vsdd/project.py::_real_linked_worktree"
+ },
+ {
+  "id": "fix-worktree-by-place-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer of fix-worktree-by-place-r2 named this unit as the holder: a worktree SLOT that is a link to a forged folder whose .git names another story's git directory. This unit's finder answers no worktree there (measured through the shipped launcher on the mark, plain and under a linked temp root, at both scopes: no permit for the implementer, the test-writer and the main session; the base answers allow and git itself moves the other story's branch). TESTS ONLY, BY THE REPORT-TAKER'S REPLAYABLE REPAIR: the cell test_a_slot_that_is_a_link_to_a_forged_folder_gets_no_permit (four cells) and the break row fwop-own-slot-link, held. CONFIRMED BY BOTH CONFIRMERS OF THE SECOND ROUND (the ruling (T5)): the row's break and a break of the confirmer's own (the place trusted by its story name) each turn the four cells red. Played again by the second report-taker on the final tree: no permit, 36 of 36 write cells for each of the two slot shapes, plain and through a link. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_own_pointer.py::test_a_slot_that_is_a_link_to_a_forged_folder_gets_no_permit; next/tests/hooks/fix_worktree_own_pointer_breaks.json"
+ },
+ {
+  "id": "fix-worktree-own-pointer-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The widened catch of hub.py::repo_of_tree moved the anchor of hub-state's row hs-repo-tree-skip; the fixer anchored it again (its old alone; new, why and tests untouched) in a table off the unit's lines. Kept as it stands: without it the lint of break rows is red, with it the row is held (1 of 1) and no row of any table stands 0 times or twice on the unit's tree or on a lay over the stack's top. The path line `fix-worktree-own-pointer  hunk next/tests/unit/hub_state_breaks.json` is added by the orchestrating session before the seal. THE WHOLE SUITE OF THE JOINED TREE 4618f5d6c14d57ebec86ef5e42ad29c92b8202e7 (fix-worktree-own-pointer-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16436, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/hub_state_breaks.json (the row hs-repo-tree-skip)"
+ }
+]

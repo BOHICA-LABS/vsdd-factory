@@ -6049,3 +6049,19 @@ co-final-product-107  hunk next/tests/hooks/test_walls_read_rule.py
 
 # co-final-product-70, ONE LINE MORE in wave 3 (written at 16:02 on 2026-12-06 by the fork of the orchestrating session that took the round's report): the round's second pass wrote the token cut's limit into the page beside 'A story names its contracts' (five lines of rewrite/spec/topics/artifact-rules.md, 6,777 to 7,207 bytes; the proposed resolution (b) of the confirmer's entry co-final-product-70-C1-1). `unit.sh scope co-final-product-70` names that file alone. Holders (U/.orch/sweeps/holders_of.py at 15:49): this unit's worktree alone; no path line of any unit names the page.
 co-final-product-70  hunk rewrite/spec/topics/artifact-rules.md
+
+# co-final-product-78, ONE LINE MORE in wave 3 for its further pass (ruling-r2.txt, (G3): co-final-product-78-C1-4 is taken into the pass).
+co-final-product-78  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+
+# The round co-final-product-56 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-56  own  rewrite/findings/outcomes/co-final-product-56*.json
+co-final-product-56  own  next/tests/unit/test_co_final_product_56_round.py
+co-final-product-56  own  next/tests/unit/co_final_product_56_breaks.json
+co-final-product-56  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+co-final-product-56  hunk next/tests/hooks/test_co_final_product_4_bash.py
+co-final-product-56  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
+co-final-product-56  hunk rewrite/spec/rules/bash-destructive.md
+
+# fix-git-write-rows, ONE LINE MORE after its sync onto the stack's top, written at 16:37 on 2026-12-06 by the orchestrating session: the report's repairs after the sync (r5-report/repairs_after_the_sync.py) re-anchor one row of fix-wave-prompt-words' landed table by its old and new alone (ORCH-975).
+fix-git-write-rows  hunk next/tests/lint/fix_wave_prompt_words_breaks.json

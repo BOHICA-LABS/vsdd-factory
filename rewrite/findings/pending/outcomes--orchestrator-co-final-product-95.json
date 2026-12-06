@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-929",
+  "outcome": "fixed",
+  "what_was_done": "Words of a docstring and of a page, with their pin: the corner of the early return says both fates of a line an appending writer adds between the late read and the payload write: torn, its first bytes overwritten by the payload's end, or, where it is no longer than those bytes (26 at most), overwritten whole. The pin test keeps its assertions and gains two; row JLT-12 anchored again by its old alone; the syntax tree of jobs.py with docstrings masked is the base's at the first pass's mark; the page 3,339 to 3,412 bytes. Measured by the report's taker on the final tree: in 918 corner cells of a grid of 24,120 cuts the bytes overwritten are 26 at most, and a line of 1 byte or of 26 bytes with 26 overwritten is gone whole. The first pass's fixer returned this account truly and then a second, stray one that is not about the unit; the tree at the first mark is exactly what the true return describes (README-report.txt point 2). THE WHOLE SUITE OF THE JOINED TREE 4b3f6845edf437bd87d6ce750c710f8e9838cdf9 (co-final-product-95-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::cut_log (the docstring's corner clause); rewrite/spec/records/job.md; next/tests/unit/test_fix_job_log_tail.py::test_the_docstring_names_the_corner_of_the_early_return; next/tests/unit/fix_job_log_tail_breaks.json (row JLT-12)"
+ },
+ {
+  "id": "co-final-product-95-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "One product line: the header's count is read off the end the tail read met (the handle's position after that read) and no longer off the stat taken at the seek, so bytes an appending writer adds between the two are not counted as kept twice: the count is never negative and the corner's 26 bytes hold. Measured by the report's taker, base 163bb96f against the final tree, 24,120 cuts in process (13,080 of them cut): with NO writer every cell is byte for byte the base's (2,412 cells, 0 differ: the return, the header, the file); with a writer the final tree's count is the bytes before the kept tail in every cell (0 wrong; the base is wrong in all 5,232 cells where a byte lands before the tail read, negative in 1,165), and every file equals the docstring's own order of events. Through the real `vsdd status --fix` on a scratch project the two trees cut three logs to the same bytes. Breaks 13 of 13; four of five breaks of the line by hand turn a test. THE WHOLE SUITE OF THE JOINED TREE 4b3f6845edf437bd87d6ce750c710f8e9838cdf9 (co-final-product-95-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::cut_log (the count line); next/tests/unit/test_fix_job_log_tail.py::test_the_count_names_bytes_before_the_kept_tail_when_a_writer_adds; next/tests/unit/fix_job_log_tail_breaks.json (row JLT-13)"
+ },
+ {
+  "id": "ORCH-968",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left to the close-out's tests pass (minor, tests only, the product right): a count read off a fresh stat at the count line turns no test; the rider names the one test and the one row (U/.orch/leftovers once placed). THE WHOLE SUITE OF THE JOINED TREE 4b3f6845edf437bd87d6ce750c710f8e9838cdf9 (co-final-product-95-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_job_log_tail.py; next/tests/unit/fix_job_log_tail_breaks.json"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-816",
+  "outcome": "fixed",
+  "what_was_done": "Two passes. The plain answer of `vsdd sync` gains one line a set-aside entry of that sync: the path, the reason in words (`held by <clone>`, `a decision settled first`, `changed on both sides`, with `a removal` where the kept copy holds no bytes) and where the kept copy lies; the status problem sync_aside names the first three paths beside the whole count (the base said five where seven stood) and its fix line says what clears an entry: the retention, then `vsdd status --fix`; under another clone's claim, that a copy restored by hand is set aside again and `vsdd claim take` is the way back (the first pass's advice of a hand restore was measured false by its confirmer and taken out). THE REPORT'S PLAY (a fork of the orchestrating session; twenty-five worlds through the shipped launcher on real pairs of clones, base 5ab7e497 against the last mark f23ccbfe, each in the plain and the --json form): the `vsdd sync --json` answer is equal in every world of this entry; what is published, set aside, kept and restored is equal in every world (the remote's tree, both mounts, both clone records, the aside folders); every remedy the mark prints was typed and does what it says (`vsdd status --fix` past the retention removes the kept copy and drops the entry; `vsdd claim take` at a terminal, then the restore and the sync, publishes the restored copy; a restore alone is set aside again). `vsdd status --json` carries the same problem, so its `text` and `fix` values move with the words (no program reads them). Left with riders: an emptied file is told as a removal (ORCH-964); a set-aside path is printed as it stands, a line feed in it included (ORCH-965). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py (::_reply, ::_aside_lines, ::_aside_words, ::_kept_is_empty); next/plugins/vsdd-factory/py/vsdd/state/status_team.py (::_aside_problem); rewrite/spec/commands/sync.md; next/tests/unit/test_co_final_product_79_round.py; next/tests/unit/co_final_product_79_breaks.json"
+ },
+ {
+  "id": "ORCH-873",
+  "outcome": "fixed",
+  "what_was_done": "Where the combine refuses a merge that git itself makes without a conflict, the diverged answer carries the first conflict's reason (for factory.toml: that the two sides' edits merge into a file that does not load, with the loader's own reason) and the remedy says what follows the git merge: repair the file named, commit, then vsdd sync. THE REPORT'S PLAY: a plain merge conflict's answer and remedy are byte for byte the base's in both forms; in the two worlds where the merged factory.toml does not load the answer's `error` and `remedy` hold the ruled words in both forms (the --json answer's two values move with them, and the clone record's stored error); state, exit code and every tree are the base's; nothing is pushed. The remedy typed: the git merge exits 0, a sync straight after answers failed and names the line and column, the file repaired and committed, the next sync answers synced and the other clone's sync too. Where a plain conflict stands first in path order the answer is the base's and the configuration's fault is told at the next sync (the first conflict's reason, as ruled). No shipped path reaches the record arm: every path whose merged text must parse is of a code class and is set aside first (39 path shapes read). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (::_conflict_words, ::_recombined_load_problem, ::_aside_repair_path, ::remedy, the diverged answer of ::_local); rewrite/spec/commands/sync.md (the row `diverged`); next/tests/unit/test_team_sync_combine.py; next/tests/unit/team_sync_breaks.json"
+ },
+ {
+  "id": "co-final-product-79-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests and rows only, in the second pass: the three fallback arms of _recombined_load_problem are reached and their words pinned, a break row each; confirmed by the second confirmer (4 rows held, a break of its own beside each). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_team_sync_combine.py (::test_the_conflict_words_name_a_record_and_spare_a_plain_conflict, ::test_the_loader_reason_falls_back_to_unmeasured_on_each_dead_arm); next/tests/unit/team_sync_breaks.json (three rows)"
+ },
+ {
+  "id": "co-final-product-79-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second confirmer's entry reached no fixer. A tests-only repair by the fork that took the report (the fork procedure of 2026-12-05), marked and confirmed independently before the seal: the problem's count of every entry, its three paths and the claim clause's two sides are held by two tests through the store's own writer, and three break rows turn them (red first: without the repair the three breaks pass 61 tests of four files). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_79_round.py (two tests at the file's end); next/tests/unit/co_final_product_79_breaks.json (three rows appended)"
+ },
+ {
+  "id": "co-final-product-79-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's file and not caused by it: after this clone takes a lost claim back the status still says the claim is held by another clone, beside its own `Yours:` line. Reproduced by the report's taker through the shipped launcher (the play's world w16). Its rider: rider-co-final-product-79-c2-2-a-claim-taken-back-is-still-told-as-held-by-another-clone.txt (state/status_claims.py is held by nobody at the report). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py (::problems, the claim_lost row read from the flush row's `lost`)"
+ },
+ {
+  "id": "ORCH-964",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's finding (minor, the unit's own making, words): a file this clone emptied is told as `a removal`, because the word is decided by the kept copy holding no bytes. Its rider: rider-orch-NNN1-a-file-this-clone-emptied-is-told-as-a-removal.txt (its files are free once this unit is stacked). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py (::_kept_is_empty, ::_aside_words); rewrite/spec/commands/sync.md"
+ },
+ {
+  "id": "ORCH-965",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's finding (minor, off the path of ordinary use): a set-aside path that holds a line feed puts a line of its own into the status and its head; the unit added one carrier (the sync_aside problem now names paths), the base has two (sync_diverged, survey_build_corrupt). Its rider: rider-orch-NNN2-a-path-with-a-line-feed-forges-a-line-of-the-status.txt (one round on the status's rendering after co-final-product-96, with the riders of ORCH-942, ORCH-943 and ORCH-925). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (::_aside_problem), state/cmd_sync.py (::_aside_lines), and where a problem becomes a line: state/cmd_status.py, state/status_report.py"
+ },
+ {
+  "id": "ORCH-966",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's finding (major by its class, the base's own, off the path of ordinary use): a path whose name holds a line feed is covered by no claim wherever the cover spells `**`, so the sync publishes it under another clone's claim (measured on a real pair: the remote holds the file). Its rider: rider-orch-NNN3-a-path-with-a-line-feed-is-covered-by-no-claim.txt (state/claims.py is co-final-product-61's until that unit is stacked or dropped). THE WHOLE SUITE OF THE JOINED TREE c6893a34543b26bba3d36ea0b04554145bbd7720 (co-final-product-79-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16446, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (::_compile)"
+ }
+]
