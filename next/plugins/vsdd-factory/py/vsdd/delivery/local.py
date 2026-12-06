@@ -356,7 +356,10 @@ def move_branch(ctx, branch: str, old: str, new: str, *, home=None) -> tuple[str
     (D6: ``None`` is the project root, as today). Returns ``("moved", "")``;
     ``("stale", <head now>)`` when the branch is not at ``old``, nothing
     changed; or ``("dirty", <the checkout_dirty error>)`` when git refused
-    the fast-forward and the branch still sits at ``old``. G6 calls it.
+    the fast-forward and the branch still sits at ``old`` — the story's
+    line when the context carries a story, the page's M-DIRTY text with the
+    branch in <b> (commands/release.md) when it does not: the release's
+    landing. G6 calls it.
     """
     root = Path(home) if home is not None else Path(ctx.root)
     holder = _worktree_holding(root, branch, home=root)
@@ -381,7 +384,17 @@ def move_branch(ctx, branch: str, old: str, new: str, *, home=None) -> tuple[str
         # D7: a git write of delivery the sandbox refused is named as such; the
         # caller answers refused, and nothing has moved.
         return "dirty", sandbox_refusal(ctx, line, holder)
-    return "dirty", checkout_message(root, ctx.args.get("story", ""), holder)
+    story = ctx.args.get("story", "")
+    if story:
+        return "dirty", checkout_message(root, story, holder)
+    # REL-3: the release's landing (gates/release_land.py) holds no story, and
+    # its _with_again appends the release's own remedy. Its answer is the page's
+    # M-DIRTY text (commands/release.md) with the branch in <b>, never the
+    # story's line with an empty story.
+    return "dirty", (
+        f"the checkout that holds {branch} has changes the release would "
+        f"overwrite: commit or stash them"
+    )
 
 
 def _branch_head(root, branch: str) -> str:

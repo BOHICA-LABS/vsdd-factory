@@ -1,0 +1,12 @@
+[
+  {
+    "id": "rel-3-release-dirty-is-m-dirty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "    story = ctx.args.get(\"story\", \"\")\n    if story:\n        return \"dirty\", checkout_message(root, story, holder)\n    # REL-3: the release's landing (gates/release_land.py) holds no story, and\n    # its _with_again appends the release's own remedy. Its answer is the page's\n    # M-DIRTY text (commands/release.md) with the branch in <b>, never the\n    # story's line with an empty story.\n    return \"dirty\", (\n        f\"the checkout that holds {branch} has changes the release would \"\n        f\"overwrite: commit or stash them\"\n    )",
+    "new": "    return \"dirty\", checkout_message(root, ctx.args.get(\"story\", \"\"), holder)",
+    "tests": [
+      "tests/unit/test_co_final_product_45_round.py::test_release_landing_dirty_answer_is_m_dirty"
+    ],
+    "why": "REL-3 back: with the discriminator gone, move_branch answers the release's call (whose context holds no story) with the story's line and an empty story name ('the merge of  would overwrite ... then run the story again'), and the page's M-DIRTY text (commands/release.md) is never built; the round's release-call test through the real move_branch notices."
+  }
+]
