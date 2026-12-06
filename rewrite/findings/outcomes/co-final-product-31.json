@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-agents-reviewers-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "As the rider holds it (pages only, nothing is built): one place in next/docs/concepts.md, beside 'Holdout scenarios', says in the page's own voice that the read walls judge a shell command by the words it types, not by the file the shell finally opens; that a word that climbs with '..' out of a symbolic link, or a brace word, is judged as typed and can reach a file the agent's wall denies; and that the walls guard against a careless read and are not a sandbox. Every clause was played through the real hook first (py/launch.sh hook gate, vsdd-factory:holdout-evaluator, cwd the project root, base d1413e4a): Bash 'cat docs/lnk2/../x.txt' exit 0 with the outside file printed, its direct 'cat' exit 2 read-walls/class_denied (outside), and the Read tool on the same path exit 2 class_denied; the code read beside it is _collect_text's single os.path.abspath form (py/vsdd/hooks/reads.py) against the Read branch's two forms (py/vsdd/rules/read_walls.py, paths.physical_form). The code fix the confirmation proposed (judge a Bash word at its physical form) is not built here: the rider owes pages only in 1.0. The design page rewrite/spec/topics/information-walls.md, whose bullet narrows the limit to 'a caller denied holdout' where it holds for any denied class, is another unit's file at this hour (fix-holdout-git-wall) and was left alone.",
+  "where": "next/docs/concepts.md (## Holdout scenarios, the paragraph added); test next/tests/unit/test_co_final_product_31_round.py; break next/tests/unit/co_final_product_31_breaks.json"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Same rider, same one place: the paragraph added beside 'Holdout scenarios' in next/docs/concepts.md covers this entry's parts (2) and (3) for the class — a '..' climb out of a symbolic link and a brace word are judged as typed and can reach a file the agent's wall denies. Measured on the base d1413e4a through the real hook as vsdd-factory:holdout-evaluator: 'cat {x,src/lib.rs}' exit 0 with src/lib.rs printed, 'cat src/lib.rs' exit 2 read-walls/class_denied (source), 'cat docs/lnk2/../x.txt' exit 0 and the Read tool on the same path exit 2 class_denied. Part (1), the /dev/urandom over-refusal, owes nothing in 1.0 by the rider and was not built. The information-walls.md design page (the widened bullet) belongs to fix-holdout-git-wall and was left alone.",
+  "where": "next/docs/concepts.md (## Holdout scenarios, the paragraph added); test next/tests/unit/test_co_final_product_31_round.py; break next/tests/unit/co_final_product_31_breaks.json"
+ }
+]

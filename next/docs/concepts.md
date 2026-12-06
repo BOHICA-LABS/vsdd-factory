@@ -49,6 +49,12 @@ the waves have run, the holdout scenarios are demonstrated against what
 landed, which measures whether the specification said what it meant — the
 stories could only satisfy what it wrote down.
 
+The read walls judge a shell command by the words it types, not by the file
+the shell finally opens. A word that climbs with `..` out of a symbolic link,
+or a brace word such as `{a,b}`, is judged as typed, so it can reach a file
+the agent's wall denies. The walls guard against a careless read; they are not
+a sandbox.
+
 ## Spikes
 
 A question that blocks work but cannot be answered by reading is opened as a

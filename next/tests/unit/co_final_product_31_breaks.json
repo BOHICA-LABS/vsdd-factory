@@ -1,0 +1,12 @@
+[
+ {
+  "id": "B1",
+  "file": "next/docs/concepts.md",
+  "old": "The read walls judge a shell command by the words it types, not by the file\nthe shell finally opens. A word that climbs with `..` out of a symbolic link,\nor a brace word such as `{a,b}`, is judged as typed, so it can reach a file\nthe agent's wall denies. The walls guard against a careless read; they are not\na sandbox.",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_31_round.py::TestTheWallsLimitSaidToAUser::test_holdout_scenarios_says_what_the_walls_judge"
+  ],
+  "why": "Without the paragraph the page says nothing of the walls' judged-as-typed limit, and the clause test does not find its sentences beside 'Holdout scenarios'."
+ }
+]
