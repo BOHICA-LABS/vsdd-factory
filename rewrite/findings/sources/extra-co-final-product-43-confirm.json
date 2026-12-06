@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-43-C1-1",
+  "origin": "co-final-product-43, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "problem": "Caused by the ORCH-197 part 3 fix. Under a LIVE run lock, state/status_checks.py::_validate_fix gives validate_failed the fix 'a run of spec is unfinished: its files are checked when it ends; type /vsdd-factory:spec again to continue it' with no condition. In ORCH-197's own case (a session died inside the run, and its lock stays live until stale_at, 20 minutes by default), typing the workflow again from a new session is refused until stale_at. Measured on the mark facb0172: the status JSON of a story-ready project with a lock held by sess-live (stale_at 2026-12-06T15:03:56Z) has next.reason 'a run lock is held by a live run: wait until 2026-12-06T15:03:56Z; a run that stopped in this session continues when its command is typed again; once the lock is stale, /vsdd-factory:spec typed again takes it over; to free it by hand: vsdd lock release --force'. On the same screen, validate_failed's fix says to type /vsdd-factory:spec again now. locks.run_begin(root, scope=lock_scope(root), workflow='spec', subject='c-1', session='sess-new-after-death', cycle='c-1') then answers {'ok': False, 'holder': {... 'session': 'sess-live' ...}, 'stale_at': '2026-12-06T15:03:56Z'}. Under a stale lock the sentence is right: run_begin takes the lock over.",
+  "proposed_resolution": "In state/status_checks.py::_validate_fix, word the live-lock case the way route.py::_live_lock_answer does, using the row's own stale_at. For a live row: 'a run of <workflow> is unfinished: its files are checked when it ends; it continues when /vsdd-factory:<workflow> is typed again in its own session, or in any session after <stale_at>'. Keep the stale-row sentence and the no-lock base line byte for byte. Test: in next/tests/unit/test_co_final_product_43_round.py::test_validate_failed_names_the_run_under_a_live_lock, assert the live fix holds the row's stale_at. Break row: put the unconditional sentence back for the live row.",
+  "packages": ["S2b", "K1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-43-C1-2",
+  "origin": "co-final-product-43, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "problem": "Caused by the ORCH-197 part 3 fix: no test reaches one of its branches. state/status_checks.py::_validate_fix lets a live lock row win over a stale one ('Of several rows a live one wins ... then the first stale row'). Every test of the round has a single lock row. Break measured in a clone of the mark facb0172: with 'live = next((row for row in rows if not row.get(\"stale\")), None)' replaced by 'live = None', tests/unit/test_co_final_product_43_round.py and tests/unit/test_co_final_product_16_round.py give 11 passed. Several rows stand when a project has several lock scopes, such as one per worktree.",
+  "proposed_resolution": "Add a test to next/tests/unit/test_co_final_product_43_round.py with two lock scopes: a stale row of one workflow listed first and a live row of another workflow second. Assert that the validate_failed fix names the live row's workflow. Add a break row to next/tests/unit/co_final_product_43_breaks.json: old '    live = next((row for row in rows if not row.get(\"stale\")), None)', new '    live = None'. If the preference is not wanted, remove it and its docstring sentence.",
+  "packages": ["S2b", "K1"],
+  "on_slice_path": false
+ }
+]

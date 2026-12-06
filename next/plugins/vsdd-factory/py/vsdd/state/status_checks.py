@@ -122,9 +122,24 @@ def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
     rels = changed_paths(root)
     if not rels:
         return []
-    problems = check_paths(root, rels, config=getattr(config, "data", config))
+    cfg = getattr(config, "data", config)
+    problems = check_paths(root, rels, config=cfg)
     if not problems:
         return []
+    # ORCH-898: one ground of the flush's own refusal is the reading
+    # ``commits._flush_locked`` also makes — ``check_paths`` over the same
+    # changed files, without the references. Where that answer carries an
+    # ``error`` every locking survey stops at its opening flush — the run's
+    # command cannot continue the run — so the base line, the remedy that
+    # works, stands, lock or no lock. A dangling reference alone never
+    # answers here. The flush refuses for further grounds this reading does
+    # not answer (a record validator, an unclaimed record file, a local
+    # path under team use); the one home for that whole judgement is the
+    # flush's, and this reading claims only what it asks.
+    refused = any(
+        item.severity == "error"
+        for item in check_paths(root, rels, config=cfg, references=False)
+    )
     # One line per problem, as `vsdd validate` prints it (never the dataclass's
     # repr), and the count is of the distinct files (co-final-product-8-r2-O1):
     # two problems on one file are one file to fix.
@@ -134,9 +149,72 @@ def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
             "validate_failed",
             f"{len({item.rel for item in problems})} changed file(s) fail their "
             f"checks: {detail}",
-            "vsdd validate names each one; fix or waive the files, then flush",
+            _VALIDATE_FIX_BASE if refused else _validate_fix(obj),
         )
     ]
+
+
+#: The fix with no run lock standing (ORCH-197 part 3: the base line, byte
+#: for byte, whenever no lock row names a run).
+_VALIDATE_FIX_BASE = "vsdd validate names each one; fix or waive the files, then flush"
+
+
+def _validate_fix(obj) -> str:
+    """The fix ``validate_failed`` carries (ORCH-197, part 3): while the run
+    lock names a run — a live one, or a dead one the lock still holds — the
+    changed files are that run's own unfinished work; its flush checks them
+    when it ends, so the fix names the run and how to continue it, never
+    'fix or waive'. A live row's sentence carries the row's own ``stale_at``
+    (C1-1): from another session the command typed now is refused until
+    then, and ``route._live_lock_answer`` words the same wait; a live row
+    whose stamp cannot be read never goes stale, and its sentence promises
+    no takeover — it names the hand release (C2-1); a stale row's sentence
+    keeps ``type ... again to continue it`` — taking the lock over is what
+    typing does once the row is stale. Of several rows a live one wins —
+    the first, the row the report's ``running`` names
+    (fix-upkeep-riders-C1-2) — then the first stale row. Only a row whose
+    workflow is the workflow of a survey frame that takes the lock counts
+    (read from ``vsdd.state.surveys.FRAMES``, the frame's ``lock``); a row
+    of any other workflow is passed over, as a row with no workflow is.
+    With no row left the base line stands byte for byte and no problem is
+    added or dropped. The base line also stands, lock or no lock, wherever
+    the caller's ``check_paths`` with ``references=False`` (ORCH-898) — one
+    ground of the flush's own refusal — answers an error, and this function
+    is asked only when that reading holds no error."""
+    from .store import parse_time
+    from .surveys import FRAMES
+
+    locking = {name for name, frame in FRAMES.items() if frame.lock}
+    rows = [
+        row for row in (obj.get("locks") or []) if str(row.get("workflow", "")) in locking
+    ]
+    live = next((row for row in rows if not row.get("stale")), None)
+    row = live if live is not None else (rows[0] if rows else None)
+    if row is None:
+        return _VALIDATE_FIX_BASE
+    workflow = str(row.get("workflow", ""))
+    if live is None:
+        return (
+            f"a run of {workflow} is unfinished: its files are checked when it "
+            f"ends; type /vsdd-factory:{workflow} again to continue it"
+        )
+    # the row's own stamp, computed by the report (locks._stale_at); one
+    # that cannot be read means the lock never goes stale
+    # (locks.lock_is_stale answers False for an unreadable holder), so the
+    # sentence promises no takeover and names the hand release (C2-1)
+    tail = str(row.get("stale_at", "") or "")
+    if parse_time(tail) <= 0.0:
+        return (
+            f"a run of {workflow} is unfinished: its files are checked when it "
+            f"ends; it continues when /vsdd-factory:{workflow} is typed again "
+            f"in its own session; the lock's stamp cannot be read, so it does "
+            f"not go stale: to free it by hand: vsdd lock release --force"
+        )
+    return (
+        f"a run of {workflow} is unfinished: its files are checked when it "
+        f"ends; it continues when /vsdd-factory:{workflow} is typed again "
+        f"in its own session, or in any session after {tail}"
+    )
 
 
 def _check_uncommitted(root, obj, inv) -> list[dict]:  # noqa: ARG001

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-43-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The sentence is fixed and is tested: a live row whose stamp is '' or 'not-a-time' reads the (U2) sentence word for word, and break row cfp43-unreadable-stamp-promises-a-takeover holds. A plain truth test in place of parse_time also fails test_a_live_row_whose_stamp_cannot_be_read_promises_no_takeover on 'not-a-time'. One part of the ruled fix is missing. The entry asks: 'Under (U1) such a row with the hard-failing fixture reads the base line: say so in a test.' No test pairs an unreadable stamp with _mutated_story_project. The only test with unreadable stamps uses _touched_story_project (test_co_final_product_43_round.py lines 375-397), and the hard fixture's base-line tests use stamped locks only. The behaviour is right today: world w10B-live-unreadable-stamp-0 of the bound reads the base line. But no test says so, so the outcome 'fixed' is not true in this part.",
+  "where": "next/tests/unit/test_co_final_product_43_round.py"
+ }
+]
