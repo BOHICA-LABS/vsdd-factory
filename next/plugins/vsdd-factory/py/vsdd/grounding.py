@@ -90,8 +90,36 @@ def _ground(finding, *, tree: Path, project_root: Path) -> str:
         return ""
     haystack = _normalise("\n".join(window))
     if _normalise(quote) not in haystack:
+        # The quote may still stand in the cited file, at the lines the
+        # diff patch's own numbering put into the finding (ORCH-601): the
+        # reason names the first line it is found at, so the author can
+        # cite the file's own lines. A finding stays ungrounded until its
+        # lines are right; only the reason's words change.
+        whole, where = _folded_with_lines(text)
+        at = whole.find(_normalise(quote))
+        if at >= 0:
+            return f"the quote stands at line {where[at]} of {path}, not at the lines cited"
         return f"quote not found in {path}"
     return ""
+
+
+def _folded_with_lines(text: str) -> tuple[str, list[int]]:
+    """The normalised text (``_normalise``) and, per kept character, the
+    1-based source line it was folded from, so a match in the folded text
+    can name the line it starts on (ORCH-601). Lines are counted as
+    ``_ground``'s window counts them, with ``str.splitlines``, so on a file
+    whose lines break also at ``\\x0b``, ``\\x0c`` and friends the named
+    line is the window's (co-final-product-14-C1-1)."""
+    chars: list[str] = []
+    lines: list[int] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        for word in line.split():
+            if chars:
+                chars.append(" ")
+                lines.append(number)
+            chars.append(word)
+            lines.extend([number] * len(word))
+    return "".join(chars), lines
 
 
 def _first_segments(path: str) -> str:

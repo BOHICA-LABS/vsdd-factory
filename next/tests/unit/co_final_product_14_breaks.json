@@ -1,0 +1,72 @@
+[
+  {
+    "id": "orch466-architecture-step1-frontmatter-key-form",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "the topology recommended — written in the body of overview.md, a line under a heading of its own, and returned as the one string `topology: single` or `topology: split` in `data.recommended`; the frontmatter holds `title` alone.",
+    "new": "the topology recommended — one string, `topology: single` or `topology: split`.",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestArchitectureOverviewTopology::test_step1_sends_the_topology_into_the_body"
+    ],
+    "why": "ORCH-466: step 1 names the form that reads as a frontmatter key again, and the guard fails."
+  },
+  {
+    "id": "orch601-grounding-reason-names-the-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        whole, where = _folded_with_lines(text)\n        at = whole.find(_normalise(quote))\n        if at >= 0:\n            return f\"the quote stands at line {where[at]} of {path}, not at the lines cited\"\n        return f\"quote not found in {path}\"",
+    "new": "        return f\"quote not found in {path}\"",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestGroundingReasonNamesTheQuoteLine::test_quote_found_outside_the_window_names_its_line"
+    ],
+    "why": "ORCH-601: the reason stops naming the line the quote stands on, and the guard fails."
+  },
+  {
+    "id": "orch601-review-story-diff-location-lines",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "a location with the file's own line numbers (never the patch's) and a quote copied from the file",
+    "new": "a location with lines and a quote copied from the file",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines"
+    ],
+    "why": "ORCH-601: the closing line stops saying whose lines are meant, and the guard fails for the method."
+  },
+  {
+    "id": "orch601-review-diff-location-lines",
+    "file": "next/plugins/vsdd-factory/methods/review-diff.md",
+    "old": "a location with the file's own line numbers (never the patch's) and a quote copied from the file",
+    "new": "a location with lines and a quote copied from the file",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines"
+    ],
+    "why": "ORCH-601: the closing line stops saying whose lines are meant, and the guard fails for the method."
+  },
+  {
+    "id": "orch601-review-system-location-lines",
+    "file": "next/plugins/vsdd-factory/methods/review-system.md",
+    "old": "a location with the file's own line numbers (never the patch's) and a quote copied from the file",
+    "new": "a location with lines and a quote copied from the file",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines"
+    ],
+    "why": "ORCH-601: the closing line stops saying whose lines are meant, and the guard fails for the method."
+  },
+  {
+    "id": "orch601-review-wave-location-lines",
+    "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+    "old": "a location with the file's own line numbers (never the patch's) and a quote copied from the file",
+    "new": "a location with lines and a quote copied from the file",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines"
+    ],
+    "why": "ORCH-601: the closing line stops saying whose lines are meant, and the guard fails for the method."
+  },
+  {
+    "id": "c1-1-folded-lines-count-back-to-split-newline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    for number, line in enumerate(text.splitlines(), 1):",
+    "new": "    for number, line in enumerate(text.split(\"\\n\"), 1):",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestFoldedLinesUseTheWindowsSplit::test_reason_names_the_windows_line_number"
+    ],
+    "why": "co-final-product-14-C1-1: the fold's line table goes back to counting with split(\"\\n\") while the window counts with splitlines, so on a file with lone form-feed lines the reason names a line the window does not hold, and the guard fails."
+  }
+]

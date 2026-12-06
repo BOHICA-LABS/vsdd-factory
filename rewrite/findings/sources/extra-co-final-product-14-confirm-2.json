@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-14-C2-1",
+    "origin": "co-final-product-14, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_14_round.py (_form_feed_tree's docstring, lines 143-146; TestFoldedLinesUseTheWindowsSplit's docstring, lines 169-172)",
+    "problem": "Caused by the fix of co-final-product-14-C1-1. The two docstrings the fix added describe a shape and a measurement that are not this fixture's and not the base's. (1) _form_feed_tree says the file 'carries nine lone form-feed lines among its first 29 (the check-found shape: every third line is one)'. The fixture writes 29 text lines and puts a lone form feed after every third one: 38 lines before the quote, form feeds at lines 4, 8, 12, 16 and so on (every fourth line). The quote stands at split('\\n') line 39 and splitlines line 48, not at 30 and 39. Measured with python3 -B over the fixture's own loop: 'lines before quote 38 ff positions [4, 8, 12, 16] split-n line 39 splitlines line 48'. The break run in a clone of the last mark printed the 48. (2) The class docstring says 'Measured on base b2e87baa: ... the old code answered 'the quote stands at line 30''. On base b2e87baa the finding's own file (29 lines, every third a lone form feed, the quote at grep -n line 30) answers 'quote not found in ff.c' for cites 1 and 30. The answer 'line 30' was given by the round's first pass, mark co-final-product-14-1 (983ed89c). The test's assertions are right: the break of C1-1 fails them, and run_breaks holds 7 of 7. Only the words mislead.",
+    "proposed_resolution": "Comments only, no assertion touched. In _form_feed_tree's docstring, write: 'carries 29 text lines with a lone form-feed line after every third (nine in all), so the quote stands at split(\"\\n\") line 39 and at str.splitlines line 48, the window's own count'. In the class docstring, replace 'Measured on base b2e87baa:' with 'Measured on the round's first pass (mark co-final-product-14-1; base b2e87baa itself answered 'quote not found in ff.c'):'. No break row: no product line changes.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

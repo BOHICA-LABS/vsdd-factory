@@ -60,9 +60,12 @@ def test_ground_reasons(tmp_path):
                   tree=tree, project_root=project_root) == (
         "lines 1-1 are outside src/empty.txt (0 lines)"
     )
-    # Quote not found: the range widened by three lines misses line 6.
+    # Quote standing elsewhere in the cited file: the widened range misses
+    # it, and the reason names the line the quote stands on (ORCH-601).
     assert ground(finding(path="src/main.rs", line_start=2, line_end=2, quote="pub fn far"),
-                  tree=tree, project_root=project_root) == "quote not found in src/main.rs"
+                  tree=tree, project_root=project_root) == (
+        "the quote stands at line 6 of src/main.rs, not at the lines cited"
+    )
     # And the whole file, with no line given at all.
     assert ground(finding(path="src/main.rs", quote="no such text"),
                   tree=tree, project_root=project_root) == "quote not found in src/main.rs"
@@ -77,9 +80,11 @@ def test_three_line_window(tmp_path):
     assert ground(finding(path="src/main.rs", line_start=4, line_end=4, quote="pub fn far"),
                   tree=tree, project_root=project_root) == ""
     # Line 1 with a quote from line 6 is refused: the window is three lines,
-    # not the file.
+    # not the file, and the reason names the line the quote stands on.
     assert ground(finding(path="src/main.rs", line_start=1, line_end=1, quote="pub fn far"),
-                  tree=tree, project_root=project_root) == "quote not found in src/main.rs"
+                  tree=tree, project_root=project_root) == (
+        "the quote stands at line 6 of src/main.rs, not at the lines cited"
+    )
     # A single-bound finding seeks its window too.
     assert ground(finding(path="src/main.rs", line_start=6, quote="    4"),
                   tree=tree, project_root=project_root) == ""

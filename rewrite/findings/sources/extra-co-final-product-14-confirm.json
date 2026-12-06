@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-14-C1-1",
+    "origin": "co-final-product-14, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py (_folded_with_lines, called from _ground)",
+    "problem": "Caused by the fix of ORCH-601 (1). The new reason counts lines with text.split(\"\\n\"), but the window the check grounds in counts them with text.splitlines(), which also breaks at \\x0b, \\x0c (form feed), \\x1c-\\x1e, \\x85, \\u2028 and \\u2029. On a file that holds such characters before the quote, the line the reason names is not the line the check accepts, and a reviewer that cites the named line is refused again with the same reason. Measured on the worktree (python -B, a scratch file ff.c of 29 lines in which every third line is a lone form feed, then 'needle here' at grep -n line 30, splitlines line 39): cite 1 -> 'the quote stands at line 30 of ff.c, not at the lines cited'; cite 30 -> 'the quote stands at line 30 of ff.c, not at the lines cited' (the reason contradicts itself); cite 39 -> '' (grounded). On base b2e87baa the first two answers are 'quote not found in ff.c'. The verdicts are the same on base and new (a differential over 20,000 random findings: the grounded answer is the same in every case). Only the reason's words are wrong, and only for such files.",
+    "proposed_resolution": "In grounding.py::_folded_with_lines, number the lines with the split the window uses: `for number, line in enumerate(text.splitlines(), 1):`. The folded text stays equal to _normalise(text), because every splitlines boundary is whitespace to str.split. The line named is then the line the check grounds, and no verdict changes. Test in tests/unit/test_co_final_product_14_round.py: a file with four or more lone form-feed lines before the quote; the reason names line n, and the same finding cited at n answers ''. Break row in co_final_product_14_breaks.json: back to `text.split(\"\\n\")`. Separate, and left for H1 after 1.0 because it changes verdicts: the window itself counts by splitlines and not by the file's own lines (grep -n, the Read tool), so on such a file a reviewer that follows the methods' new line is refused.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-14-C1-2",
+    "origin": "co-final-product-14, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_grounding.py",
+    "problem": "Caused by the fix of ORCH-601 (1). The round changed a file that is not on its lines in rewrite/plans/widen/wave-3/paths.txt: lines 5026-5036 name eleven paths, and test_grounding.py is not one of them (no line of that file names it). The account reports the change. The change itself is needed and is not a weakening. On the new code the base's test_grounding.py fails exactly two assertions, test_ground_reasons and test_three_line_window ('2 failed, 6 passed': both expect 'quote not found in src/main.rs' for a quote that stands at line 6). The new assertions are still exact equalities, the answer is ungrounded in both, and the entry says the old reason is untrue in exactly that case.",
+    "proposed_resolution": "The fixer changes nothing for this. Before the seal, the orchestrating session adds the line `co-final-product-14  hunk next/tests/unit/test_grounding.py` to rewrite/plans/widen/wave-3/paths.txt, and the change stands as written. If the line is refused, the reason change of ORCH-601 (1) cannot land, because the landed pin is red without it.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-14-C1-3",
+    "origin": "co-final-product-14, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_14_round.py (lines 38-41) and rewrite/findings/outcomes/co-final-product-14.json (ORCH-601's what_was_done)",
+    "problem": "Both texts say that security-review is among the reviewers 'handed no patch'. That is untrue. methods/security-review.md line 7 lists 'the diff patch and the commit range' among its inputs, and workflows/story.js line 4839 sends the security-reviewer the same 'Review the diff patch ${patch} (range ...)' task as the adversary. Ruling (4) leaves security-review.md off this round's lines, so the reason it keeps the older closing line is the ruling, not the absence of a patch.",
+    "proposed_resolution": "Correct the comment above FILE_OWN_LINES in test_co_final_product_14_round.py to say that review-specs, review-stories, review-extraction, review-scenarios and ui-review are handed no patch, and that security-review is handed the diff patch but is left off this round's lines by ruling (4) and owed the line elsewhere (co-final-product-14-C1-4). Make the same correction in the ORCH-601 entry of rewrite/findings/outcomes/co-final-product-14.json. No product file changes.",
+    "packages": ["A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-14-C1-4",
+    "origin": "co-final-product-14, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/security-review.md (## Finish, line 30)",
+    "problem": "This round did not cause it, and the file is not on its lines (ruling (4) names four methods). It is the rest of ORCH-601 (2): a reviewer whose task hands a diff patch still closes with the patch-ambiguous line. security-review.md line 30 reads 'each finding carries its key, its `owner`, a location with lines and a quote copied from the file'. Its Inputs (line 7) are 'the diff patch and the commit range', and workflows/story.js line 4839 dispatches the security-reviewer lens on critical, high and security stories with 'Review the diff patch ${patch}'. Citing that patch's line numbers is the measured path to a refusal and to findings stored grounded: false. In leg rehearse-x-brown-bare-1 the security reviewer happened to cite the file's lines.",
+    "proposed_resolution": "In the Finish of methods/security-review.md, replace 'a location with lines and a quote copied from the file' with 'a location with the file's own line numbers (never the patch's) and a quote copied from the file'. The package that owns the reviewers' files does this, as do the rounds that hold the file (wave-3/paths.txt: fix-when-step-names, and team-mint on other lines). Add 'security-review' to DIFF_PATCH_METHODS in tests/unit/test_co_final_product_14_round.py, or to the owning unit's own lint, with one break row that puts the old line back. The guard TestDiffPatchReviewerLocationLines::test_diff_patch_methods_say_whose_lines must fail under it.",
+    "packages": ["A6a"],
+    "on_slice_path": true
+  }
+]

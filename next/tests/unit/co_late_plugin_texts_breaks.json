@@ -130,14 +130,16 @@
     "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
   },
   {
-    "id": "orch130-architecture-owed-gained",
+    "id": "orch130-architecture-riders",
     "file": "next/plugins/vsdd-factory/methods/architecture.md",
-    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
-    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
     "tests": [
-      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandOwed::test_owed_methods_still_owe"
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_the_walk_reads_every_method",
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandOwed::test_owed_methods_still_owe",
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandOwed::test_owed_rows_name_methods_with_a_closing_command"
     ],
-    "why": "ORCH-130: when a still-owed method gains the riders the owed row must fail, so the list is emptied."
+    "why": "ORCH-130, co-final-product-14: the Finish's two rider sentences go from architecture.md, the walk fails for it, and the emptied owed list no longer holds it. (Carries the two owed-machinery tests' naming since the row orch130-architecture-opener-reworded left the table with the emptied list, as the first piece's rows did.)"
   },
   {
     "id": "orch130-domain-spec-validate-rider",
@@ -254,14 +256,15 @@
     "why": "wf-verify-r3-C1-3: the old range-only sentence is back, and the guard fails."
   },
   {
-    "id": "wfverify-review-story-diff-owed-gained",
+    "id": "wfverify-review-story-diff-old-range-sentence",
     "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
-    "old": "`reviewed_sha` is the second commit of the range in the task.",
-    "new": "`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.",
+    "old": "`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.",
+    "new": "`reviewed_sha` is the second commit of the range in the task.",
     "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestReviewerReviewedSha::test_range_naming_reviewers_state_the_task_named_commit",
       "tests/unit/test_co_late_plugin_texts_methods.py::TestReviewerReviewedSha::test_range_owed_methods_still_owe"
     ],
-    "why": "wf-verify-r3-C1-3: when a still-owed reviewer gains the sentence the owed row must fail, so the list is emptied."
+    "why": "wf-verify-r3-C1-3, co-final-product-14: the old range-only sentence is back, and the guard over the ten range-naming reviewers fails."
   },
   {
     "id": "orch130-breaks-table-duplicate-id",
@@ -276,12 +279,12 @@
   {
     "id": "orch130-breaks-table-old-not-in-file",
     "file": "next/tests/unit/co_late_plugin_texts_breaks.json",
-    "old": "    \"old\": \"`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.\",",
-    "new": "    \"old\": \"the reviewed_sha sentence no reviewer method holds\",",
+    "old": "    \"file\": \"next/plugins/vsdd-factory/methods/security-review.md\",\n    \"old\": \"`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.\",",
+    "new": "    \"file\": \"next/plugins/vsdd-factory/methods/security-review.md\",\n    \"old\": \"the reviewed_sha sentence no reviewer method holds\",",
     "tests": [
       "tests/unit/test_co_late_plugin_texts_methods.py::TestBreaksTable::test_each_old_stands_exactly_once"
     ],
-    "why": "a row's old ceases to stand in its file, and the table test fails."
+    "why": "a row's old ceases to stand in its file, and the table test fails. (Re-anchored by co-final-product-14 to the security-review row's two-line span: the one-line anchor ceased to be unique when review-story-diff took the sentence and its row began carrying the same old.)"
   },
   {
     "id": "orch130-clone-assessment-validate-rider",
@@ -342,16 +345,6 @@
       "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_the_walk_reads_every_method"
     ],
     "why": "the run-only-when sentence goes from the Finish, and the walk fails for the method."
-  },
-  {
-    "id": "orch130-architecture-opener-reworded",
-    "file": "next/plugins/vsdd-factory/methods/architecture.md",
-    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing",
-    "new": "A fix pass closes with `gate spec --only <part>`. You commit nothing",
-    "tests": [
-      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandOwed::test_owed_rows_name_methods_with_a_closing_command"
-    ],
-    "why": "the owed method's opener is reworded so its Finish names no closing command, and the owed-row test fails, naming the holder to fix or drop the row."
   },
   {
     "id": "orch130-breaks-table-test-id-replaced",

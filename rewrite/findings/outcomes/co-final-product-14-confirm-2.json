@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-14-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured by the confirmer on 2026-12-06: the fixer rightly changed nothing, and the change to next/tests/unit/test_grounding.py stands as written (8 passed in the worktree through the queue, and 14 passed with the round's own file in a clone of refs/widen/co-final-product-14/last; exact equalities, the answer still ungrounded). But the step the finding hands to the orchestrating session has not been made. grep -n test_grounding over /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-*/paths.txt finds nothing (exit 1), and the lines of co-final-product-14 are still wave-3/paths.txt 5026-5036, eleven paths without it. git diff --name-only b2e87baa lists next/tests/unit/test_grounding.py, so the file stays off the unit's lines until the line `co-final-product-14  hunk next/tests/unit/test_grounding.py` is added before the seal. No fixer action is owed.",
+    "where": "rewrite/plans/widen/wave-3/paths.txt (the orchestrating session's); the standing change is next/tests/unit/test_grounding.py"
+  }
+]

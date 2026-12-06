@@ -48,15 +48,13 @@ CLOSING_OPENERS = (
 # break row alongside it.
 Owed = namedtuple("Owed", "holder break_row")
 
-# The one method of the eighteen that still owes the two rider sentences,
-# held by a round in flight: it writes them, empties this list. Measured at
-# base 7adbeb59 on 2026-12-04: seventeen of the eighteen carry both riders,
-# verification-assessment held elsewhere, this one owed.
-CLOSING_OWED = {
-    # architecture.md: the round fix-packet-sections (fix-spec-assessments
-    # landed on 2026-12-04 and wrote no rider)
-    "architecture": Owed("fix-packet-sections", "orch130-architecture-owed-gained"),
-}
+# The methods still owed the two rider sentences, each held by a round in
+# flight: it writes them, empties the list. Emptied on base b2e87baa by
+# co-final-product-14 (ORCH-324: the last owed method, architecture.md, took
+# both riders on 2026-12-06, and the row orch130-architecture-owed-gained
+# left the table of breaks with it); a method owing the sentences again
+# takes a row here.
+CLOSING_OWED = {}
 
 # ORCH-190: step 7 of the brief skill holds the sentence on a dispatch whose
 # outcome the session does not know.
@@ -94,13 +92,14 @@ REVIEWER_METHODS_WITH_A_RANGE = (
     "security-review",
     "review-scenarios",
 )
-# The one reviewer method that still owes the sentence, held by the unit that
+# The reviewer methods still owed the sentence, each held by the unit that
 # owns the reviewers' files (its methods ride with tests/lint/
-# test_agents_reviewers_files.py): it writes it, empties this list.
-REVIEWED_SHA_OWED = {
-    # review-story-diff.md: the reviewers' unit (A6a's family)
-    "review-story-diff": Owed("agents-reviewers (A6a)", "wfverify-review-story-diff-owed-gained"),
-}
+# test_agents_reviewers_files.py): it writes it, empties this list. Emptied
+# on base b2e87baa by co-final-product-14 (co-late-plugin-texts-C1-2: the
+# last owed method, review-story-diff.md, took review-system's sentence, and
+# the row wfverify-review-story-diff-owed-gained was replaced in the table
+# of breaks); a method owing the sentence again takes a row here.
+REVIEWED_SHA_OWED = {}
 
 
 def _method(name: str) -> str:
