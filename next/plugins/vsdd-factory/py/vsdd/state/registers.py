@@ -732,6 +732,10 @@ def register_ideas(project, candidates: list[dict], *, config, wait: float = 3.0
     candidates = list(candidates)
     for candidate in candidates:
         _check_candidate(candidate)  # every candidate before the lock (D4)
+    from .minting import on as _mint_on
+
+    if _mint_on(root):
+        return _register_minted(root, candidates, config=config, wait=wait)
     try:
         with locked(root, "flush.lock", wait):
             index = {}
@@ -799,6 +803,131 @@ def register_ideas(project, candidates: list[dict], *, config, wait: float = 3.0
             )
     except StoreBusy:
         return _idea_result(code="busy", error=_BUSY_ERROR)
+
+
+def _register_minted(root, candidates: list[dict], *, config, wait: float = 3.0) -> dict:
+    """``register_ideas`` on a team clone (T-MINT; plan widen/wave-5/
+    team-mint.md 3.2): the candidates are planned under ``flush.lock`` as
+    today — the index, the duplicates, the cool-down, ``check_text`` of
+    each planned text — then minted one idea after another in candidate
+    order, one file a mint (plan D2). A candidate another clone registered
+    meanwhile is found by its title's key; its row is ``duplicate`` or
+    ``cooldown``. A mint that fails ends the call with the rows so far,
+    code ``not_minted`` with M-MINT; the command again finds those as
+    duplicates and registers the rest."""
+    from . import mint_sites as ms
+    from .artifacts import check_text
+    from .store import StoreBusy
+
+    rows: list = [None] * len(candidates)
+    try:
+        with locked(root, "flush.lock", wait):
+            index = {}
+            for row in ideas(root):
+                index.setdefault(_idea_key(row["title"]), row)
+            base = Path(root) / ".factory" / "ideas"
+            number = _next_idea_number(base)
+            planned = []
+            for position, candidate in enumerate(candidates):
+                title = str(candidate["title"]).strip()
+                key = _idea_key(title)
+                hit = index.get(key)
+                if hit is not None:
+                    rows[position] = {
+                        "title": title,
+                        "id": hit["id"],
+                        "status": hit["status"],
+                        "outcome": "cooldown" if hit["status"] in COOLDOWN else "duplicate",
+                        "path": hit["path"],
+                    }
+                    continue
+                ident = f"ID-{number:03d}"
+                number += 1
+                rel = f".factory/ideas/{ident}.md"
+                index[key] = {"id": ident, "status": "proposed", "path": rel}
+                planned.append((position, ident, title, candidate["score"],
+                                candidate["summary"]))
+            problems = []
+            for _position, ident, title, score, summary in planned:
+                rel = f".factory/ideas/{ident}.md"
+                text = _idea_text(ident, title, "proposed", score, None, summary)
+                problems.extend(
+                    problem
+                    for problem in check_text(rel, text, config=config)
+                    if problem.severity == "error"
+                )
+            if problems:
+                problem_rows = _as_dicts(problems)
+                return _idea_result(code="artifact_invalid", problems=problem_rows,
+                                    error=_first_problem(problem_rows))
+    except StoreBusy:
+        # as with team use off: a busy lock is the command's code busy, exit 1,
+        # never an internal error (WR-team-mint-5)
+        return _idea_result(code="busy", error=_BUSY_ERROR)
+    for position, _ident, title, score, summary in planned:
+        values = {
+            "title": title,
+            "score": f"{float(score):.2f}",
+            "summary": str(summary).strip(),
+        }
+
+        def render(ident: str, *, _title=title, _score=score, _summary=summary):
+            # The path is derived from the id the mint took in the fetched
+            # tree — never from the number planned before the sync (finding
+            # WR-team-mint-1) — and the title is asked again on the fetched
+            # register under flush.lock: a candidate another clone registered
+            # meanwhile makes this mint needless (plan 3.1; T-MINT).
+            with locked(root, "flush.lock", wait):
+                for row in ideas(root):
+                    if _idea_key(row["title"]) == _idea_key(_title):
+                        raise StoreRefused(
+                            "exists", f"{row['path']} already holds this idea's title"
+                        )
+                text = _idea_text(ident, _title, "proposed", _score, None, _summary)
+            return f".factory/ideas/{ident}.md", text.encode("utf-8")
+
+        def found(_title=title, _position=position):
+            with locked(root, "flush.lock", wait):
+                for row in ideas(root):
+                    if _idea_key(row["title"]) == _idea_key(_title):
+                        rows[_position] = {
+                            "title": _title,
+                            "id": row["id"],
+                            "status": row["status"],
+                            "outcome": "cooldown" if row["status"] in COOLDOWN
+                            else "duplicate",
+                            "path": row["path"],
+                        }
+                        return row["id"], row["path"]
+            return None
+
+        result = ms.through(root, "idea", "", values, render, found=found)
+        if not result["ok"]:
+            return _idea_result(
+                code="not_minted",
+                ideas=[one for one in rows if one is not None],
+                registered=sum(1 for one in rows
+                               if one is not None and one.get("outcome") == "registered"),
+                error=ms.line(result),
+            )
+        if result["state"] == "found":
+            continue  # found() wrote the row
+        rows[position] = {
+            "title": title,
+            "id": result["id"],
+            "status": "proposed",
+            "outcome": "registered",
+            "path": result["path"],
+        }
+    return _idea_result(
+        ideas=[one for one in rows if one is not None],
+        registered=sum(1 for one in rows
+                       if one is not None and one.get("outcome") == "registered"),
+        duplicates=sum(1 for one in rows
+                       if one is not None and one.get("outcome") == "duplicate"),
+        cooldown=sum(1 for one in rows
+                     if one is not None and one.get("outcome") == "cooldown"),
+    )
 
 
 def _rewritten_idea(root, row: dict, status: str, settled: _dt.date) -> str:

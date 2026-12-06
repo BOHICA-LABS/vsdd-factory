@@ -967,7 +967,10 @@ def _check_text(entry: dict, config) -> None:
         )
 
 
-def _write_entry(root: Path, entry: dict, config) -> dict:
+def _entry_bytes(entry: dict, config) -> bytes:
+    """The entry's file bytes: the statements :func:`_write_entry` runs
+    before its write, unchanged, shared with the minted path's render
+    (T-MINT)."""
     if entry_walled(entry) and not entry.get("question"):
         # A sealed entry written back would erase the question and the answer
         # of a walled spike (decision D3): refused, the file's bytes unchanged.
@@ -975,9 +978,13 @@ def _write_entry(root: Path, entry: dict, config) -> dict:
             "corrupt", f"{entry.get('path', '')}: a sealed walled entry is never written"
         )
     _check_text(entry, config)
+    return render_entry(entry).encode("utf-8")
+
+
+def _write_entry(root: Path, entry: dict, config) -> dict:
     path = root / entry["path"]
     try:
-        write_via_tmp(path, render_entry(entry).encode("utf-8"))
+        write_via_tmp(path, _entry_bytes(entry, config))
     except OSError as exc:
         # a place that cannot be written — a directory at mode 555, say — is
         # the ledger's reading failing, named, not an internal error
@@ -1230,6 +1237,8 @@ def spike_open(
     write the entry (decisions D4 to D15). Returns the reply's data or raises
     :class:`SpikeRefused`; :class:`StoreBusy`, :class:`StoreCorrupt` and a
     ``WorktreeError`` of ``create_spike`` pass through as mapped."""
+    from .minting import on as _mint_on
+
     stamped = now or now_stamp()
     root = root_of(project)
     if name:
@@ -1301,25 +1310,22 @@ def spike_open(
 
     with locked(project, "flush.lock"):
         entries = _entries(project)
+        outcome, target = _open_row(entries, question=question, asker=asker,
+                                    name=name, agent=marker.get("agent_id", ""))
         if name:
-            existing = [e for e in entries if e["name"] == name]
-            current = existing[-1] if existing else None
-            outcome = _TRANSITIONS[(_named_row(current), "open_name")]
             if outcome == "attach":
-                return _attach(project, current, marker, stamped, config)
+                return _attach(project, target, marker, stamped, config)
             # The pre-check refuses before the entry: an absent worktree with
             # no creator, an occupied directory, a branch that does not match.
             _named_worktree(project, root, config, name, commit, create=False,
                             remedy=remedy)
             worktree = worktree_rel(name)
         else:
-            state, candidate = _quick_row(entries, question, asker, marker)
-            outcome = _TRANSITIONS[(state, "open")]
             # The row's candidate is the answer: the same agent's open entry
             # is the same entry, and no second search re-decides behind it
             # (5.2; finding widen-registers-spikes-r3-C1-1).
             if outcome == "reopen":
-                return _success("opened", candidate, candidate["id"], None)
+                return _success("opened", target, target["id"], None)
             if outcome == "cached_or_create":
                 cached = _cached_finding(
                     project, question, asker, asker_deny, every_reads=every_reads
@@ -1337,40 +1343,221 @@ def spike_open(
         _apply_limits(project, entrance, config, entries, run_id, stamped,
                       named_create=bool(name))
 
-        identifier = _next_id(project)
-        entry = _blank_entry(_entry_rel(identifier, any_reads))
-        entry["id"] = identifier
-        entry.update(
-            {
-                "question": question,
-                "asker": asker,
-                "asker_type": established,
-                # The runner's row joined with the asker's (decision D6).
-                "read_deny": list(dict.fromkeys(
-                    [*(_asker_deny(config, "vsdd-factory:spike-runner")), *asker_deny]
-                )),
-                "agent": marker.get("agent_id", ""),
-                "run": run_id,
-                "ref": commit,
-                "opened": stamped,
-                "minutes": int(config.get("spikes", "minutes")),
-                "worktree": worktree,
-                "branch": branch,
-                "name": name,
-                "question_hash": question_hash(question),
-                "sessions": [
-                    {"at": stamped, "run": run_id, "agent": marker.get("agent_id", "")}
-                ],
-            }
-        )
-        entry["path"] = _entry_rel(entry["id"], any_reads)
-        _write_entry(root, entry, config)
+        # T-MINT: every value the entry takes, kept for either path — the
+        # minted one, outside this lock, and the local one under it.
+        fields = {
+            "question": question,
+            "asker": asker,
+            "established": established,
+            "asker_type_given": asker_type,
+            "asker_deny": asker_deny,
+            "agent": marker.get("agent_id", ""),
+            "run_id": run_id,
+            "ref": commit,
+            "ref_given": ref,
+            "stamped": stamped,
+            "worktree": worktree,
+            "branch": branch,
+            "name": name,
+            "entrance": entrance,
+            "any_reads": any_reads,
+        }
+        minted_path = _mint_on(root)
+        if not minted_path:
+            entry = _take_entry(project, root, config, fields)
+    if minted_path:
+        minted = _open_minted(project, root, config, fields)
+        if minted.get("state") == "cached":
+            # the fetched ledger answers the question outright (D6); the
+            # quick path is the only one that caches, so no named worktree
+            # follows
+            return minted
+        if minted.get("state") == "attached":
+            # The attach's own reply answers (WR-team-mint-2): the state
+            # team use off answers on a tree that holds the same ledger.
+            # The worktree is made at the entry's ref and the two files
+            # take the entry's question, as the team-off attach ensures
+            # before the lock — then the reply is returned as it stands.
+            # The raw entry feeds both: a walled entry's reply is the
+            # sealed outside view, whose question is blanked
+            # (widen-team-mint-r2-C1-1); the read is the preview's own,
+            # outside the lock.
+            entry = _read_entry(project, minted["ledger_id"])
+            worktree_path = _named_worktree(project, root, config, name,
+                                            entry["ref"], create=True,
+                                            remedy=None)
+            _ensure_spike_files(worktree_path, entry["question"])
+            return minted
+        entry = minted
     if name:
         # The entry is on disk; now the branch's worktree and the two files.
         worktree_path = _named_worktree(project, root, config, name, commit,
                                         create=True, remedy=remedy, repo=repo)
         _ensure_spike_files(worktree_path, question)
     return _success("opened", entry, entry["id"], None)
+
+
+def _take_entry(project, root: Path, config, fields: dict) -> dict:
+    """The local entry write (T-MINT): the statements ``spike_open`` runs
+    under its lock, unchanged, at the place they stood."""
+    identifier = _next_id(project)
+    entry = _build_entry(fields, identifier, config)
+    _write_entry(root, entry, config)
+    return entry
+
+
+def _open_minted(project, root: Path, config, fields: dict) -> dict:
+    """The ledger entry minted inside a sync (T-MINT; plan widen/wave-5/
+    team-mint.md 3.2). The render decides again on the fetched ledger with
+    the row ``spike_open``'s locked block asked — :func:`_open_row`, the
+    one home of that decision, quick and named alike: the same agent's
+    same question, and the named spike whose open entry stands, are found
+    here, not answered with a second entry beside them (the kill after an
+    accepted push; WR-team-mint-2), and the quick row never answers a
+    named open (WR-team-mint-C1-1). The limits are applied again, the
+    other clone's entry counted. The reads take ``flush.lock`` (plan 3.1;
+    finding WR-team-mint-2), inside the mint's ``sync.lock``: the order
+    the lock rule states. Refuses ``not_minted`` with M-MINT."""
+    from . import mint_sites as ms
+
+    limit_refused: list = []
+
+    def render(ident: str):
+        # The mint holds sync.lock; the reads take flush.lock inside it.
+        with locked(project, "flush.lock"):
+            outcome, target = _open_row(_entries(root),
+                                        question=fields["question"],
+                                        asker=fields["asker"],
+                                        name=fields["name"],
+                                        agent=fields["agent"])
+            if outcome not in ("create", "cached_or_create", "name_create"):
+                # the mint is needless on the fetched ledger: the row the
+                # table names stands already — this agent's own open entry,
+                # or the named spike's, whose session line the attach adds
+                # once the mint is done
+                needless = (f"{target['path']} is the named spike's open "
+                            "entry already" if fields["name"] else
+                            f"{target['path']} is this agent's open entry "
+                            "already")
+                raise SpikeRefused("exists", needless)
+            if outcome == "cached_or_create":
+                cached = _cached_finding(
+                    project, fields["question"], fields["asker"],
+                    fields["asker_deny"], every_reads=fields["any_reads"])
+                if cached is not None:
+                    raise SpikeRefused(
+                        "exists",
+                        f"{cached['ledger_id']} answers this question already",
+                    )
+            try:
+                _apply_limits(root, fields["entrance"], config, _entries(root),
+                              fields["run_id"], fields["stamped"],
+                              named_create=bool(fields["name"]))
+            except SpikeRefused as exc:
+                limit_refused.append(exc)
+                raise
+        entry = _build_entry(fields, ident, config)
+        return entry["path"], _entry_bytes(entry, config)
+
+    def found():
+        with locked(project, "flush.lock"):
+            outcome, target = _open_row(_entries(root),
+                                        question=fields["question"],
+                                        asker=fields["asker"],
+                                        name=fields["name"],
+                                        agent=fields["agent"])
+            if outcome == "reopen" and target is not None:
+                return target["id"], target["path"]
+            if outcome == "attach" and target is not None:
+                return target["id"], target["path"]
+            if outcome == "cached_or_create":
+                cached = _cached_finding(
+                    project, fields["question"], fields["asker"],
+                    fields["asker_deny"], every_reads=fields["any_reads"])
+                if cached is not None:
+                    standing = _read_entry(project, cached["ledger_id"])
+                    return standing["id"], standing["path"]
+        return None
+
+    values = {
+        "question": fields["question"],
+        "name": fields["name"],
+        "ref": fields["ref_given"],
+        "asker_type": fields["asker_type_given"],
+    }
+    result = ms.through(root, _KIND, "", values, render, found=found)
+    if not result["ok"]:
+        if limit_refused:
+            raise limit_refused[0]
+        raise SpikeRefused("not_minted", ms.line(result))
+    if result["state"] == "found":
+        return _found_open(project, config, fields, result["id"])
+    return _read_entry(project, result["id"])
+
+
+def _found_open(project, config, fields: dict, ledger_id: str) -> dict:
+    """The answer to an open whose mint another clone, or this agent's own
+    earlier call, made needless (T-MINT): the entry the ledger holds
+    decides, by the row :func:`_open_row` named. A covering verdict of the
+    question is the cached answer (decision D6); an open entry of the name
+    takes this agent's session line — the attach the table names, made
+    after the mint, and the attach's own reply is the answer (state
+    ``attached``, WR-team-mint-2: the word the shipped workflows read);
+    this agent's own open entry is returned as it stands."""
+    with locked(project, "flush.lock"):
+        entry = _read_entry(project, ledger_id)
+        if entry["verdict"]:
+            cached = _cached_finding(
+                project, fields["question"], fields["asker"],
+                fields["asker_deny"], every_reads=fields["any_reads"])
+            if cached is not None and cached["ledger_id"] == entry["id"]:
+                return {
+                    "state": "cached",
+                    "ledger_id": cached["ledger_id"],
+                    "entry": None,
+                    "finding": cached["finding"],
+                    "reason": "",
+                    "error": "",
+                }
+        if (fields["name"] and not entry["verdict"]
+                and entry["name"] == fields["name"]):
+            return _attach(project, entry, {"agent_id": fields["agent"]},
+                           fields["stamped"], config)
+    return entry
+
+
+def _build_entry(fields: dict, ident: str, config) -> dict:
+    """The entry ``_take_entry`` and ``_open_minted``'s render both build:
+    one shape, the fields the caller gave."""
+    entry = _blank_entry(_entry_rel(ident, fields["any_reads"]))
+    entry["id"] = ident
+    entry.update(
+        {
+            "question": fields["question"],
+            "asker": fields["asker"],
+            "asker_type": fields["established"],
+            # The runner's row joined with the asker's (decision D6).
+            "read_deny": list(dict.fromkeys(
+                [*(_asker_deny(config, "vsdd-factory:spike-runner")),
+                 *(fields["asker_deny"] or [])]
+            )),
+            "agent": fields["agent"],
+            "run": fields["run_id"],
+            "ref": fields["ref"],
+            "opened": fields["stamped"],
+            "minutes": int(config.get("spikes", "minutes")),
+            "worktree": fields["worktree"],
+            "branch": fields["branch"],
+            "name": fields["name"],
+            "question_hash": question_hash(fields["question"]),
+            "sessions": [
+                {"at": fields["stamped"], "run": fields["run_id"],
+                 "agent": fields["agent"]}
+            ],
+        }
+    )
+    entry["path"] = _entry_rel(entry["id"], fields["any_reads"])
+    return entry
 
 
 def _quick_row(entries: list[dict], question: str, asker: str, marker: dict):
@@ -1549,6 +1736,27 @@ def _named_row(current: dict | None) -> str:
     if current is None:
         return "none"
     return "open_named" if not current["verdict"] else "recorded"
+
+
+def _open_row(entries: list[dict], *, question: str, asker: str,
+              name: str, agent: str):
+    """The row of the transitions table an open faces, read from one
+    ledger — the one home of that decision (WR-team-mint-2): a quick
+    entrance asks :func:`_quick_row`, a named one :func:`_named_row`, and
+    the row is looked up under the open's own event. ``spike_open``'s
+    locked block and the mint's render and finder ask it of the same
+    table, so a named open decides again on the fetched ledger exactly as
+    the locked block decided on the local one, and the quick row is never
+    asked for a named open (WR-team-mint-C1-1). Returns the outcome's name
+    and the entry it answers — the open entry of the name, or the quick
+    row's candidate."""
+    if name:
+        existing = [e for e in entries if e["name"] == name]
+        current = existing[-1] if existing else None
+        return _TRANSITIONS[(_named_row(current), "open_name")], current
+    state, candidate = _quick_row(entries, question, asker,
+                                  {"agent_id": agent})
+    return _TRANSITIONS[(state, "open")], candidate
 
 
 def spike_record(

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-team-mint-C2-1",
+    "origin": "widening team-mint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_mint_spike.py",
+    "problem": "This round's WR-team-mint-2 fix caused it. The new test test_k_recorded_named_creates makes its scratch folder with `scratch = tempfile.mkdtemp(prefix=\"team-mint.theta.\")` (line 447) and never removes it. Every run leaves a directory under the temp folder holding the test's finding files and a whole solo project (a git repository), which breaks the rule that a run leaves no temp root of its own behind. It is the only use of tempfile in the unit's tests.",
+    "proposed_resolution": "Give test_k_recorded_named_creates the `tmp_path` fixture and build `scratch` from it (`scratch = tmp_path / \"theta\"`, created with mkdir), dropping `import tempfile` and `tempfile.mkdtemp`. Nothing else in the test changes. Test: the unit's spike file passes whole. Check: grep the unit's test files for `tempfile.mkdtemp`; it finds nothing.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

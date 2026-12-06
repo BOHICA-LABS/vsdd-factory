@@ -1,0 +1,15 @@
+[
+  {
+    "id": "WR-team-mint-F1-1",
+    "origin": "widening team-mint, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "problem": "Two bin/vsdd processes racing on the two clones of one pair can end a sync at `git merge --ff-only` against a head their mount is not an ancestor of: `failed: git merge --ff-only <head> ... Not possible to fast-forward, aborting`. Measured repeatedly from the fixer round of team-mint (tests/unit/test_team_mint_sites.py::test_s_stamp_two_processes, ::test_s_stamp_ten_concurrent): on the theirs-only path the sync commits its record writes (`_record_entries`, the settled and unknown entries) before `merge --ff-only listed`, so the mount's HEAD becomes a sibling of `listed` and the fast-forward fails whenever the record write was not empty; the failed ff leaves `_record_outcome` unrun, the record's remote head stale, and every later sync of that clone then reads both sides as moved and combines again without ever pushing — the clone is poisoned, and even the M-MINT remedy (the same command again) answers `failed` for it from then on. Reproduced by hand on the leftover pair: four sync-and-rerun rounds never recover. The verdict side WR-team-mint-4 named (push_commit refusing on a stale lease where a lost race was due) is fixed in sync_push.py here; this residue is sync.py's own.",
+    "proposed_resolution": "In T-SYNC (team-sync's round or the close-out): on the ff-only paths, either write the record entries after the fast-forward (or into the same commit the ff brings in), or re-measure the mount's HEAD directly before each `merge --ff-only` and take a combine whenever HEAD is not an ancestor of the merge target, or answer a failed ff with a retriable state whose next sync re-bases the record. A reproduction stands in the unit's two concurrent tests; they pass by racing in heats and letting a refused trial run again, and hold single-shot when this is repaired.",
+    "packages": [
+      "team-sync",
+      "close-out"
+    ],
+    "on_slice_path": true
+  }
+]

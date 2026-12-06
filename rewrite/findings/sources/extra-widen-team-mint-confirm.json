@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-team-mint-C1-1",
+    "origin": "widening team-mint, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_open_minted: render and found)",
+    "problem": "Caused by the fix of WR-team-mint-2. The render now runs _quick_row's re-check for every open, named ones included, although spike_open's locked block consults _quick_row only for a quick open; found() answers the quick candidate for a named open too. So on a team clone, a named open after the same agent's quick open of the same question answers the quick entry and opens no named spike. Measured in a clone of the mark on the pair (U/_team_sync.py::pair through the unit's mint_pair): `spike open --run R` (quick) gives SP-001; then `spike open --run R --name beta` by the same agent gives exit 0, state opened, ledger_id SP-001, entry name '', and the ledger holds SP-001 '' alone, while the named worktree's two spike files are written. With team use off the same sequence gives SP-002 named beta.",
+    "proposed_resolution": "In _open_minted run the quick re-check, and found()'s quick row, only when not fields['name'], as spike_open's locked block does; or close it with the one decision function WR-team-mint-2's change of approach builds. Test: on the pair, a quick open then a named open of one run question by one agent gives SP-002 named, as with team use off. Break: the guard removed.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-C1-2",
+    "origin": "widening team-mint, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (requests_reconcile)",
+    "problem": "Caused by the fix of WR-team-mint-9 part 3. The second D10 pass, `changed.extend(_reconcile_spikes(project, cycle))` after _mint_owed, runs on every clone, team use off included, and reads the request list outside flush.lock. Plan section 2 says that with team use off no statement runs differently. Today it is idempotent (request_set takes the lock and does nothing for the same status), but it reports an id as changed when another process marked it done between the read and the set.",
+    "proposed_resolution": "Run the second pass only when the mint wrote something: `minted = _mint_owed(project, cycle); changed.extend(minted); if minted: changed.extend(_reconcile_spikes(project, cycle))`. Test: with team use off, _reconcile_spikes is called once per reconcile (a counting stand-in). Break: the guard removed.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-mint-C1-3",
+    "origin": "widening team-mint, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (the fast-forward of the only-the-remote-moved path), as MT.mint (state/minting.py) reaches it",
+    "problem": "A new measurement of the same defect as WR-team-mint-F1-1, which recorded it as major. It is not caused by this unit: the same result with push_commit's old verdict restored. Measured single-shot in a clone of the mark: six heats of `bin/vsdd new epic` started on A and B at the same moment. In every heat B mints (E-1 to E-6) and A answers 'no id was taken (failed): git merge --ff-only <sha> exited 128: hint: Diverging branches can't be fast-forwarded', exit 2. After a single such race A is stuck: three rounds of `vsdd sync` on A answer state failed, exit 1, with no runnable remedy (the remedy field repeats git's text), and `vsdd new epic` alone on A fails each time. So row 1 of the plan, 'on A and B at once', fails for one clone every time, and that clone's state branch can no longer be synced by any command the tool names. The unit's test_s_stamp_ten_concurrent passes only because it merges the mount by hand.",
+    "proposed_resolution": "As WR-team-mint-F1-1 proposes, in T-SYNC: on the fast-forward paths, write the record entries after the fast-forward (or into the commit the fast-forward brings in), or measure the mount's HEAD before each `merge --ff-only` and combine when it is not an ancestor of the target, so that a failed fast-forward is never final. Test: two processes minting at once on the pair, single-shot, ten heats, every call ok with distinct ids, and `vsdd sync` synced on both clones afterwards; break: the record write moved back before the fast-forward. Raise F1-1's severity to blocker, since a clone stuck after one ordinary race has no remedy.",
+    "packages": ["team-sync", "close-out"],
+    "on_slice_path": true
+  }
+]

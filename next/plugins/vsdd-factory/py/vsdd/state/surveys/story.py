@@ -323,13 +323,17 @@ def settle_hold(ctx) -> None:
     """The settlement hold (P3OPS-14 part 2; SP-F4) — the row placed after
     ``preconditions``: a story an active spike or amendment request holds
     waits on it (M3's answer, remedy with the mission)."""
-    from ..store import StoreError
+    from ..store import StoreError, StoreRefused
     from .settle import hold
 
     if not ctx.cycle or not ctx.subject:
         return
     try:
         held = hold(ctx.root, ctx.cycle, ctx.subject)
+    except StoreRefused as exc:
+        # A reconcile that cannot complete carries a refusal of the mint, not
+        # a read that failed: named as what it is (WR-team-mint-8).
+        raise Stop(f"the story's requests are refused: {exc}") from exc  # kept typed
     except StoreError as exc:  # 5.1: exit 1 naming the file, never a raise
         raise Stop(f"the story's requests cannot be read: {exc}") from exc  # kept typed
     if not held:

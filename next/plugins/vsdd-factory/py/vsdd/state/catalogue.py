@@ -1013,6 +1013,14 @@ def stamp(root, kind: str, name: str = "", values=None, *, config, tidy: bool = 
     skeleton = _skeleton(root, row) if row.template else None
     if skeleton is None:
         raise ArtifactError(f"{kind} has no skeleton; nothing stamps it")
+    from . import mint_sites as _ms
+    from .minting import on as _mint_on
+
+    if row.mint and _ms.minted(kind, name) and _mint_on(root):
+        # T-MINT: the mint is a first branch, outside this flush lock (plan
+        # widen/wave-5/team-mint.md D1); the id is taken inside a sync and
+        # the command answers it only once the remote holds the file.
+        return _stamp_minted(root, row, kind, name, values, skeleton, config)
     attempts = 0
     with locked(root, "flush.lock"):
         while True:
@@ -1118,6 +1126,62 @@ def stamp(root, kind: str, name: str = "", values=None, *, config, tidy: bool = 
             finally:
                 tmp.unlink(missing_ok=True)
             return {"kind": kind, "id": ident, "path": rel, "created": True}
+
+
+def _stamp_minted(root, row, kind: str, name: str, values: dict, skeleton: str,
+                  config) -> dict:
+    """``stamp`` on a team clone (T-MINT; plan widen/wave-5/team-mint.md
+    3.2): the id is minted inside a sync through :func:`vsdd.state.minting.
+    mint`, which takes this site's request — the group and each ``key=``
+    value given — and calls the render once a round, after that round's
+    sync. The render applies the lock rule, composes the text as ``stamp``
+    does and checks it with ``check_text``; each refusal is ``stamp``'s own
+    :class:`ArtifactError`. Every other failed mint refuses with M-MINT,
+    as a busy state does."""
+    from . import mint_sites as ms
+    from . import artifact_lock
+
+    values = dict(values or {})
+    # The request is hashed in the file's own field order — the kind's
+    # ``fm_spec`` — so a caller that names the same values in another order
+    # keeps one digest, and a lost answer is recovered under any ordering
+    # instead of minting a second file (WR-team-mint-9). Fields outside the
+    # kind's frontmatter follow, sorted, for the same steadiness.
+    request: dict = {}
+    if name:
+        request["group"] = name
+    for key in (row.fm_spec or {}):
+        if key in values:
+            request[key] = values[key]
+    for key in sorted(one for one in values if one not in request):
+        request[key] = values[key]
+
+    def render(ident: str):
+        rel = row.expected_rel(ident)
+        # The mint holds sync.lock; the reads take flush.lock inside it —
+        # the order the lock rule states (topics/team-records.md, Ids;
+        # WR-team-mint-2 part 3), as every render of the five sites does.
+        with locked(root, "flush.lock"):
+            lock = artifact_lock.write_lock(root, rel)
+            if lock is not None:
+                raise ArtifactError(artifact_lock.reason(lock))
+            text = skeleton if row.fm_spec is None else _compose(row, ident, values, skeleton)
+            problems = artifacts.check_text(rel, text, config=config, references=root)
+        if problems:
+            detail = "; ".join(f"{p.code}: {p.message}" for p in problems[:5])
+            raise ArtifactError(f"{rel} would not validate: {detail}")
+        return rel, text.encode("utf-8")
+
+    result = ms.through(root, kind, name, request, render)
+    if not result["ok"]:
+        raise ArtifactError(ms.line(result))
+    return {"kind": kind, "id": result["id"], "path": result["path"],
+            "created": True}
+
+
+#: The kind's shipped skeleton, one read for every minter of it — the
+#: review report's path, plan H5. ``CAT.skeleton`` is the public name.
+skeleton = _skeleton
 
 
 # -------------------------------------------------------------- skeletons ---

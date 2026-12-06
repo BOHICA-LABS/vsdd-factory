@@ -92,4 +92,8 @@ hooks are silent there.
 
 ## Team use (decision D33; built when the build widens)
 
-A spike's ledger id is taken inside a sync ([[table:work-claim-checks]], T-MINT).
+A spike's ledger id is taken inside a sync ([[table:work-claim-checks]], T-MINT). The limits are
+judged under the `flush.lock` as with team use off, and the mint's render judges them again on the
+fetched ledger — the entry another clone opened in the same window counts. A failed mint refuses
+`not_minted` with the mint's answer, and nothing is pushed; a named spike's worktree and its two
+files follow after the entry is in the mount.

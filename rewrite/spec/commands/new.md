@@ -59,4 +59,13 @@ caller's own edit; `new` itself judges only the lock.
 
 "One state directory" is true of one clone. With team use on, an id that more than one claim could mint
 is taken inside a sync, and a number an agent picked for itself that another clone also used shows at
-the sync as one path added twice ([[table:work-claim-checks]], T-MINT).
+the sync as one path added twice ([[table:work-claim-checks]], T-MINT). T-MINT is the stamp's first
+branch, before the stamp's `flush.lock`: two of its kinds are stamped here — an epic, and a story of
+the standing epic `E-0`. The id is the mint's, and the command answers it only once the remote holds
+the file. While the mint runs, the render takes the `flush.lock` for its reads, applies the lock
+rule, composes the text as the stamp does and checks it; a refusal of those reaches the caller as
+`no id was taken (refused): <the stamp's own text>`: the stamp's text names what a person does, and
+no rerun settles it.
+Every other failed mint refuses with the mint's answer — `no id was taken (<state>): <error>;
+<remedy>` — and nothing is in the mount; `vsdd sync`, or the same command again, is the remedy, and
+after a lost push answer the same command returns the same id.

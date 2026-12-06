@@ -1,0 +1,42 @@
+[
+  {
+    "id": "TM-1",
+    "origin": "widening team-mint, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml; rewrite/spec/topics/team-records.md",
+    "problem": "The kind lines of review-report, idea and change-request in the artifact registry and their pages say who writes the file; with team use on the first bytes arrive with the mint's commit, so the named writer replaces, not creates.",
+    "proposed_resolution": "Each kind line's writer cell gains the half-sentence 'with team use on the mint writes the first bytes (the skeleton)' — the pages' Team use sections already say it; one sentence in the registry's writer cell makes it one fact in one place.",
+    "packages": ["S6", "S5", "S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "TM-2",
+    "origin": "widening team-mint, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/idea-register.md; next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "problem": "The mint adds one file a call (plan D2), so idea register on a team clone mints one idea per sync and push; a batch of three is three network rounds. A batch mint of several files would need a mint that carries more than one file in its commit, which T-MINT's sentence excludes.",
+    "proposed_resolution": "Accepted as a limit and written into the page (D2); a batch mint is wave 6's to design if the volume asks for it.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-mint-1",
+    "origin": "widening team-mint, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-5/team-mint.md; next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "problem": "Plan H5 says 'In _run: a StoreRefused from it answers Reply(ok=False, ...)' but cmd_review.py has no _run function; the report path is called from _prepare_code, _prepare_diff and _prepare, and only the first is inside a try that answers a Refuse.",
+    "proposed_resolution": "Built as each call site catching the StoreRefused of _report_path and answering Reply(ok=False, data=_prepare_data(lens, agent, method, error), code=1) through the new _report_refusal helper; the plan's wording should name the three call sites.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-team-mint-2",
+    "origin": "widening team-mint, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-5/team-mint.md; next/tests/unit/test_team_mint_requests.py",
+    "problem": "Plan row q:callers asks for each of the four request_new callers 'through its command'; two of the commands (the feature survey's plan stage, the importer's apply) need the whole survey/importer fixture, and the decisions-rule hook layer of g:settle_hook is owned by another unit's case table.",
+    "proposed_resolution": "q:callers drives delivery.newfix._maintain_cycle through its real path and asserts the refusal threading of the other three callers at their call sites (none catches StoreRefused specially); g:settle_hook drives settle_decision, the decisions rule's own call, and asserts settle-mints-nothing, no request file, then the reconcile mints after the settlement is published. Wave 6's plans should name the thinner drive.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  }
+]

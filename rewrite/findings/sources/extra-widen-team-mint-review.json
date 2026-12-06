@@ -1,0 +1,102 @@
+[
+  {
+    "id": "WR-team-mint-1",
+    "origin": "widening team-mint, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_register_minted, its render)",
+    "problem": "Rule broken: a render returns the path and bytes for the id the mint gives it (plan 3.1). _register_minted's render returns `_rel`, the path planned under flush.lock from this clone's local number, with the minted id only inside the text. Whenever another clone has registered any idea since this clone's last sync, or the mint loses a race, the mint's next_id is past the planned number, the planned path already exists in the fetched tree, and the mint refuses. Measured in a clone of the mark: (1) through the real launcher bin/vsdd on the team pair, A registers 'Bin idea A' (ID-001, exit 0), then B registers a different title 'Bin idea B': exit 1, {\"code\": \"not_minted\", \"ideas\": [], \"error\": \"no id was taken (refused): .factory/ideas/ID-001.md exists already\"}; (2) row 2 of 1.4 with the shared title second in A's list (First of A, shared, Second of A): not_minted, nothing registered; (3) a genuine lost_race (the rival's mint fired inside A's push_commit after its listing): not_minted 'ID-001.md exists already', while the stamp site in the same probe takes E-2. s:ideas passes only because the shared title is first and B's id equals A's first planned number. Where the planned path is free but the minted id differs (a gap), the mint's own check_text refuses it (measured: 'id_mismatch: a idea with id ID-006 belongs at .factory/ideas/ID-006.md, not .factory/ideas/ID-002.md'), so the failure is always a refusal and never a corrupt file on the remote; the command again registers. The row also records `path: rel` (planned) beside `id: result[\"id\"]` (minted), and `ident = _idea_ident(rel)` in the loop is dead.",
+    "proposed_resolution": "In _register_minted's render derive `rel = f\".factory/ideas/{ident}.md\"` from the id given, and (plan 3.1) look again in the fetched tree for the candidate's title key and raise StoreRefused(\"exists\", ...) when it stands, so found() answers duplicate or cooldown; without that re-check the path fix alone mints a second idea of one title (s:ideas would then fail, which is right). Take the row's path from result[\"path\"]; drop the dead name. Tests: s:ideas with the shared title not first; a test where B registered a different title first (one new idea on A: registered, ID-002); a lost-race test with the rival fired inside A's push_commit after its listing. Break: the render's rel from the planned number (the code as built) fails all three.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-2",
+    "origin": "widening team-mint, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_open_minted); registers.py (_register_minted); rewrite/spec/topics/team-records.md (passage Ids)",
+    "problem": "Rule broken: at every site the render decides again (plan 3.1: it takes flush.lock for its own reads, looks again for what would make the mint needless and raises StoreRefused(\"exists\")), and 5.2: after an accepted push the command again finds the file (an idea by its title, a spike by _quick_row). Only _mint_owed's render does. Parts: (1) spike: the render re-applies the limits but never _quick_row; found() is asked only after a failed mint. Measured: kill after the mint's accepted push (k:kill's own kill point), then the same agent's same question again: exit 0, state opened, SP-002; the ledger holds SP-001 and SP-002 for one question. k:kill runs only `vsdd sync` after the kill, never the command. (2) idea: the render does not look for the title in the fetched tree (masked today by WR-team-mint-1's refusal). (3) No render takes flush.lock for its reads, while team-records.md now says the render 'takes flush.lock for its own reads' and 'looks once more for what would make the mint needless'. The builder's departure list says the re-check was realised for the request site only.",
+    "proposed_resolution": "(1) In _open_minted's render, after _apply_limits, run _quick_row(_entries(root), question, asker, {\"agent_id\": agent}) and raise StoreRefused(\"exists\", ...) on open_quick, so the mint refuses and found() answers the agent's own entry. (2) As WR-team-mint-1. (3) Each render takes locked(root, \"flush.lock\") around its reads, or the sentence in team-records.md is changed to what the code does. Tests: k:kill extended with the same open after the kill (its own entry, ledger SP-001 alone); the idea case after a kill between the push and the take-in. Break: the re-check removed.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-3",
+    "origin": "widening team-mint, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_mint_sites.py (s:stamp_race, s:review); test_team_mint_requests.py (q:request_race, q:callers); test_team_mint_spike.py (k:race); next/tests/unit/team_mint_breaks.json",
+    "problem": "Rule broken: a test must be able to fail for the behaviour its row names. Rows 1, 3, 5 and 6 of 1.4 are 'on A and B at once', 'B's mint held by hook until A's push'. No test uses hook, a lost race or two processes: each runs A, then B, and B's mint syncs first, so no site's render is ever called a second time with the number taken again. That is how WR-team-mint-1 and WR-team-mint-4 stayed hidden. Parts: (1) the race tests are sequential (s:stamp_race, q:request_race, k:race, s:review); (2) row 5's named spike is untested on a team clone: the plan's break 'the worktree made before the entry', applied, leaves all 7 k tests passing (measured); a named open on the pair works when tried by hand (SP-001, SP-002, then attached with no third mint); (3) the plan's break 'mint a duplicate title' (the planning duplicate check of _register_minted dropped: `hit = None`) leaves all 13 s tests passing (measured): a title already in this clone's registry is minted again on a team clone and no test sees it; (4) q:callers asserts nothing about the feature survey's and the importer's handling, although its docstring and departure WB-team-mint-2 say it does, and drives no refusal through any caller (see WR-team-mint-5); (5) the breaks table has no break for rows 2, 3, 6 and 8 and lacks three of the plan's named breaks (duplicate title, worktree before the entry, _mint_owed called from the settle), against the notes' 'one for every row of ordinary use and for each break your plan names'.",
+    "proposed_resolution": "Per site, a race test with the rival's mint fired inside A's push_commit after its listing (a lost_race) and one before it, and a two-process test through bin/vsdd (the forms of this review's probes); a named-spike open on A and B; an idea register on a team clone of a title the clone already holds (duplicate, mint not called); q:callers drives story new-fix --maintain refused. Add to team_mint_breaks.json: the render's rel from the planned number, `hit = None` at the planning, the named worktree before _open_minted, _mint_owed from settlement_sync, the review refusal answer replaced by raise, each naming its test.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-4",
+    "origin": "widening team-mint, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (push_commit); next/plugins/vsdd-factory/py/vsdd/state/minting.py (mint); next/plugins/vsdd-factory/py/vsdd/state/sync.py (the fast-forward of 'only the remote moved')",
+    "problem": "Foreign to this unit, and it stops rows 1, 3, 5 and 6 of 1.4 'at once' at every site: under true concurrency the mint does not take the number again. Measured in a clone of the mark: (1) six trials of `bin/vsdd new epic` started on A and B at the same moment: 6 calls ok, 6 not: 1 'no id was taken (refused): git -c core.hooksPath=/dev/null push shared --force-with-lease=... (stale info)', 5 'no id was taken (failed): git merge --ff-only <sha> exited 128: hint: Diverging branches can't be fast-forwarded ...'. (2) A rival push that lands after the mint's sync and before push_commit's first listing makes the mint's own push_commit answer refused, not lost_race: push_commit compares the remote head after the push with its own first listing (`listed_now == listed`), whereas T-PUSH (tables/sync-checks.toml) calls it a lost race when 'the remote's head moved and contains the head the push was built on', which is built_on, the sync's head. Only a rival landing between push_commit's listing and its push gives lost_race (then the stamp takes E-2, as built). (3) A rival push fired inside the opening sync's own push_commit makes the mint answer 'failed: git merge --ff-only ... Diverging branches'. Messages carry git's raw text twice and no remedy. sync_push.py and sync.py are team-sync's (M1, landed, no unit to come); minting.py is team-handoff's (M3, in review).",
+    "proposed_resolution": "push_commit judges against built_on: when the listed head after the push differs from built_on and contains it, the verdict is lost_race (and when the first listing already differs from built_on, it skips the push and answers lost_race), as T-PUSH's sentence reads; team-handoff's round measures MT.mint under two processes at once and traces the ff-only failure of the sync after a lost race of its own push. Test: two processes minting at once on the pair, ten trials, every call ok with distinct ids; break: the comparison with the first listing restored.",
+    "packages": ["M3", "close-out"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-5",
+    "origin": "widening team-mint, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_register_minted); next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (_maintain_cycle); next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_report_refusal)",
+    "problem": "Rule broken: row R of 1.4, each command's own refusal form with M-MINT and no traceback. Parts: (1) vsdd idea register: _register_minted's planning `with locked(root, \"flush.lock\", wait)` has no `except StoreBusy`, where team-off's path answers code busy, exit 1. Measured through the dispatcher with the lock busy: exit 2, {\"error\": \"internal error: StoreBusy: flush.lock is held\"}. (2) vsdd story new-fix --maintain: _maintain_cycle lets request_new's StoreRefused out (measured: 'StoreRefused no id was taken (unpushed): the push got no answer run the same command again'), and neither new_fix (line 85) nor cmd_story_new_fix.run catches it, so the dispatcher answers 'internal error: StoreRefused: ...' exit 2. Plan 3.2 says the four callers answer it as they answer over_cap, but over_cap never reaches this caller (its body is short); the refused states are reachable in ordinary use (an unpushed answer, or the refused race of WR-team-mint-4). Departure WB-team-mint-2's claim that the other callers' threading is asserted is not supported by q:callers. (3) vsdd review prepare's refusal answer is right by reading but untested: replacing its three uses of _report_refusal by `raise` leaves all 31 unit tests passing (measured); s:refused calls _report_path directly.",
+    "proposed_resolution": "(1) Wrap _register_minted's planning lock in `except StoreBusy: return _idea_result(code=\"busy\", error=_BUSY_ERROR)`, as register_ideas does. (2) In newfix._maintain_cycle catch StoreRefused around request_new and return (\"\", f\"the maintenance request was not written: {exc}\"), which new_fix already answers as a failure; a hunk in D/newfix.py that paths.txt and plan 2 (which lists the file as not touched) must sanction. (3) A test through `vsdd review prepare security --json` with the remote unreachable: exit 1, ok false, error holding 'no id was taken'. Tests for (1) and (2) through the dispatcher; breaks: the except removed; the catch removed.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-6",
+    "origin": "widening team-mint, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/{review-diff,review-extraction,review-specs,review-stories,review-story-diff,review-system,security-review,ui-review}.md; next/plugins/vsdd-factory/skills/review/SKILL.md; rewrite/spec/commands/review-prepare.md",
+    "problem": "On a team clone the path review prepare hands out now holds the kind's skeleton (D4), but eight shipped methods tell the reviewer to 'Write the report there, once, as a new file', and the review skill says after a refused prepare 'Nothing was created, and the same command again answers the same report path' (on a team clone another clone may take that number). Claude Code's Write tool refuses to overwrite an existing file that the agent has not Read in its session (the tool's own contract: overwriting an existing file you have not Read fails), so the reviewer's first Write at the handed path fails on a team clone, led there by the shipped method. g:review_write tests only the artifacts rule, not the Write tool's precondition: the plan's row 6 lacks it. The fact is not in rewrite/spec/topics/platform-proven.md, so the orchestrating session's real run should measure it. review-prepare.md also lacks D4's limit ('a review that never ends leaves the skeleton'), which plan sections 2 and 8 place in that page.",
+    "proposed_resolution": "The method line becomes 'Write the report there, once: with team use on the path already holds the kind's skeleton; Read it, then Write over it', or the skill's prompt line 'Report path:' carries that clause; the skill's step 2 sentence names the team case; review-prepare.md gains D4's limit. The real story run checks a reviewer's Write over the skeleton.",
+    "packages": ["M3", "B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-7",
+    "origin": "widening team-mint, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-team-mint.json (D33-16)",
+    "problem": "D33-16 is marked fixed, but part 5 does not do what its resolution says at two sites: 'a lost race repeats from the sync with the number taken again' fails at the idea site (WR-team-mint-1: refused 'exists already' after any other clone's idea and on a genuine lost race), and after an accepted push the spike site mints a second entry for one request (WR-team-mint-2). The branch itself is guarded at every site: removing it at register_ideas, request_new, spike_open and _report_path fails 4, 3, 6 and 3 tests respectively (measured), and the stamp's own break is held.",
+    "proposed_resolution": "D33-16 stays not-fixed, part 5 naming the idea site and the spike render, until WR-team-mint-1 and WR-team-mint-2 are fixed with their tests and breaks.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-mint-8",
+    "origin": "widening team-mint, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py (through, line); next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (settle_hold)",
+    "problem": "Rule broken: every refusal a command prints names a remedy ([E11]); M-MINT carries mint's remedy (plan 3.1). Parts: (1) mint gives no remedy for a render refusal, busy or failed, so M-MINT names none: 'no id was taken (refused): .factory/ideas/ID-001.md exists already', 'no id was taken (busy): five rounds of mints lost to other clones', 'no id was taken (failed): git merge --ff-only ...'; (2) line() joins error and remedy with a bare space, so the offline text reads '... restore the network or the credential and run it again vsdd sync'; (3) on a team clone a refused owed mint reaches the story survey as 'the story's requests cannot be read: no id was taken ...', which is no read failure (survey-story's file).",
+    "proposed_resolution": "through() supplies 'run the same command again' where mint's remedy is empty for refused, busy and failed; line() writes '<error>; then: <remedy>' (s:line's expected text changes with it); settle_hold's text says 'the story's requests could not be brought level' for a StoreRefused. Test: s:through asserts a non-empty remedy on every not-ok path.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-mint-9",
+    "origin": "widening team-mint, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_request_minted, requests_reconcile); next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_stamp_minted)",
+    "problem": "Parts: (1) plan 5.1 says a request body over the cap is answered as today, before any mint; _request_minted judges the cap only in the render, after the sync. Measured offline: StoreRefused not_minted 'no id was taken (unreachable): ...; ... vsdd sync' instead of over_cap; its remedy leads to a second, different refusal. (2) _stamp_minted hashes the values in the order given on the command line, while MT.mint's contract and plan 3.2 say 'in the order of the file's fields': after a lost answer of `vsdd new epic title=X cycle=c-1`, the same request typed `cycle=c-1 title=X` mints a second epic. (3) On a team clone _mint_owed runs after _reconcile_spikes, so a minted spike request whose spike already holds a later verdict becomes done only at the next reconcile; the comment 'One reconcile can both create a request and ... make it done' no longer holds there (heals on the next call).",
+    "proposed_resolution": "(1) _request_minted renders _bytes once before the mint with the widest id of the form (CR-999...) and raises its StoreRefused there; (2) order `request` by row.fm_spec's keys (group first); (3) run the D10 pass once more over the minted ids, or say in the comment and in workflows/feature.md that the team path marks them at the next reconcile. Tests: q:odd offline answers over_cap; s:lost's second call with the keys reordered returns the same id.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-mint-10",
+    "origin": "widening team-mint, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_mint_{sites,requests,spike}.py; next/tests/hooks/test_team_mint_callers.py; next/plugins/vsdd-factory/py/vsdd/state/spikes.py; rewrite/spec/commands/new.md",
+    "problem": "Cleanups. (1) ruff's default rule set reports 30 findings in the four new test files (F811 x20, the fixture imported into each file; F401 x5; F541 x3; F841 x2); the product files are clean. (2) _open_minted retypes \"spike-ledger-entry\" beside spikes._KIND; the `# noqa: F821` on `_mint_on(root)` in spike_open marks a name that is defined (imported at the function's head). (3) s:same_id never compares the two allocators over one tree for idea and spike (it asserts _next_idea_number == 4 and spikes._next_id == SP-006 alone); measured, next_id agrees today (ID-004 and SP-006); 'none of the kind: ID-001' is not asserted. (4) new.md says the render 'applies the lock rule again' (on the team path it is applied only there) and that a refusal of those 'is this command's own refusal' (it arrives wrapped in M-MINT).",
+    "proposed_resolution": "Move mint_pair into a conftest.py or mark the imports `# noqa: F811`, and remove the unused names; use _KIND; drop the noqa; s:same_id asserts next_id beside each site's allocator for every row of the plan's table; new.md: 'the render applies the lock rule, composes and checks the text; a refusal of those is M-MINT carrying the stamp's own text'.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

@@ -389,9 +389,15 @@ def _maintain_cycle(root, run_id: str) -> tuple[str, str]:
                                        request=str(request.get("id", "")))
             _point("cycle")
             return str(record.get("id", "")), ""
-    request = requests.request_new(root, title=title, body=(
-        f"Maintenance fixes of run {run_id}: the findings the measured "
-        "sweeps and the last triage left fixable."))
+    try:
+        request = requests.request_new(root, title=title, body=(
+            f"Maintenance fixes of run {run_id}: the findings the measured "
+            "sweeps and the last triage left fixable."))
+    except requests.StoreRefused as exc:
+        # A team clone's mint that cannot run refuses the maintenance
+        # request the way the store's other refusals surface here: an error
+        # line, never a traceback out of the command (WR-team-mint-5).
+        return "", str(exc)
     _point("request")
     record = cycles.cycle_open(root, kind="maintenance", title=title,
                                request=str(request.get("id", "")))

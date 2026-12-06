@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-team-mint-2",
+    "outcome": "fixed",
+    "what_was_done": "One decision function, spikes._open_row (next/plugins/vsdd-factory/py/vsdd/state/spikes.py): it gives the open's _TRANSITIONS row from one ledger — a quick entrance asks _quick_row, a named one _named_row — and is called by spike_open's locked block, by _open_minted's render on the fetched ledger and by its found(); the render raises SpikeRefused('exists') for every row that is not a create/cached_or_create/name_create, and found() answers reopen and attach alike by the same row (the named attach made after the mint, in _found_open). The stamp render (state/catalogue.py _stamp_minted) now takes flush.lock for its reads, as team-records.md and commands/new.md say every render does. The named re-check removed and the quick re-check run for a named open are both breaks: tm-spk-named-recheck and tm-spk-named-row (with tm-spk-quick-recheck widened), all held by run_breaks.py. Differential tests of the open table, team use on with the mount one sync behind answering what team use off answers: test_k_named_recheck (attach: the kill after the accepted push, the same named open adopts, one entry, both session lines), test_k_recorded_row_cached (recorded: the cached finding, no second entry), test_k_recorded_named_creates (recorded named: a second entry of the name, as off), test_k_named_pair (two clones racing to one name: one entry, both lines), test_k_quick_then_named.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py, next/plugins/vsdd-factory/py/vsdd/state/catalogue.py; next/tests/unit/test_team_mint_spike.py (test_k_named_recheck, test_k_named_pair, test_k_recorded_row_cached, test_k_recorded_named_creates, test_k_quick_then_named), next/tests/unit/team_mint_breaks.json"
+  },
+  {
+    "id": "WR-team-mint-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The render's quick re-check and found()'s quick row no longer run for a named open: _open_row branches on the name first (the `if name:` arm reads the named row, only the nameless arm asks _quick_row), so the quick row can never answer a named open. The guard removed is break tm-spk-named-row, held. Test: test_k_quick_then_named — on the pair, the same agent's quick open (SP-001, no name) then a named open of one question gives SP-002 named beta, exactly as team use off answers the sequence.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_open_row); next/tests/unit/test_team_mint_spike.py (test_k_quick_then_named), next/tests/unit/team_mint_breaks.json (tm-spk-named-row)"
+  },
+  {
+    "id": "WR-team-mint-3",
+    "outcome": "fixed",
+    "what_was_done": "(a, b) One single-shot test of row 1, test_s_stamp_two_processes: both bin/vsdd processes are spawned before either is waited for, the retries and the hand merge are gone, and the ten-heat test is removed; single shot the race meets the foreign record-write race, so the test carries pytest.mark.xfail(strict=True) naming WR-team-mint-F1-1 — the test cannot pass silently. (c) test_s_ideas_duplicate_needs_no_mint: on the pair, a title the register holds is answered duplicate from the planning alone, with a stand-in minting.mint that fails if called; break tm-reg-hit-none held (hit = None). (d) test_q_callers' docstring now says the importer's and the feature survey's threading is read, not asserted, and the asserted half (the maintenance refusal's answer) is kept. (e) test_k_rival_inside_push: the rival fires inside the mint via _rival_inside_push at the spike site; A repeats from the sync and takes SP-002. (f) The five breaks the confirmer measured as held are in the table (tm-push-built-on for the WR-4 verdict, tm-ms-line-separator and tm-ms-remedy-guard for WR-8, tm-req-cap-probe and tm-cat-field-order for WR-9) plus tm-rev-refusal-raise (the review prepare refusal) and tm-story-refusal; all held.",
+    "where": "next/tests/unit/test_team_mint_sites.py, next/tests/unit/test_team_mint_spike.py, next/tests/unit/test_team_mint_requests.py, next/tests/unit/team_mint_breaks.json"
+  },
+  {
+    "id": "WR-team-mint-5",
+    "outcome": "fixed",
+    "what_was_done": "test_s_refused now drives `vsdd review prepare security --json` through the dispatcher (run_vsdd) while offline: exit 1, ok false, error holding 'no id was taken'; then, after the remedy (vsdd sync), the command again passes with report security-1.md. Removing the refusal-replaced-by-raise (the _report_refusal returns in cmd_review._run) fails it: the break tm-rev-refusal-raise replaces the returns with a bare raise and the test reddens. The zero-of-four claim no longer holds: replacing the three returns with raise turns test_s_refused red (verified by the break run).",
+    "where": "next/tests/unit/test_team_mint_sites.py (test_s_refused); next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py; next/tests/unit/team_mint_breaks.json (tm-rev-refusal-raise)"
+  },
+  {
+    "id": "WR-team-mint-7",
+    "outcome": "fixed",
+    "what_was_done": "D33-16's rewritten entry in rewrite/findings/outcomes/widen-team-mint.json no longer claims the spike render finds the same agent's open after a kill in terms that are false for a named open: it names the row function _open_row, quick and named alike, with its tests (test_k_kill, test_k_named_recheck, test_k_named_pair, test_k_quick_then_named) and breaks (tm-spk-quick-recheck, tm-spk-named-recheck). It names the remainder WR-team-mint-F1-1 — two mints at once end failed at the fast-forward and the losing clone stays stuck — with its packages (team-sync, close-out) and the strict expectation test_s_stamp_two_processes carries until it closes. The lost race repeating from the sync is stated of the push verdict judged against the head the push was built on, with its three rival-inside-push tests.",
+    "where": "rewrite/findings/outcomes/widen-team-mint.json"
+  },
+  {
+    "id": "D33-16",
+    "outcome": "fixed",
+    "what_was_done": "Recorded through WR-team-mint-7's rewrite of the ledger entry (rewrite/findings/outcomes/widen-team-mint.json): part 5's spike site is closed in this same pass by WR-team-mint-2's named path — the adopt semantics the first confirmation rules, the render deciding again on the fetched ledger by the row the locked block asked, with test_k_named_recheck, test_k_named_pair and the break tm-spk-named-recheck — so the entry keeps outcome fixed and now names the remainder WR-team-mint-F1-1 (packages team-sync and close-out) instead of being silent about it. Had WR-2 stayed open, the entry was to read not-fixed for the spike site; it does not stay open.",
+    "where": "rewrite/findings/outcomes/widen-team-mint.json"
+  },
+  {
+    "id": "WR-team-mint-10",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the mint_pair fixture and helpers are out of the suite's shared next/tests/conftest.py — it equals the mark's copy byte for byte — and into the unit's support module next/tests/unit/team_mint_fixtures.py, registered by `pytest_plugins = [\"tests.unit.team_mint_fixtures\"]` in each of the unit's four test files; the default ruff set over the unit's test files (and the support module) reports nothing. The unused imports, names and f-prefixes of the four files are gone (the first fixer's work, kept: json, config-load and re-export leftovers). Part 4: rewrite/spec/commands/new.md now reads 'While the mint runs, the render takes the flush.lock for its reads, applies the lock rule, composes the text as the stamp does and checks it; a refusal of those reaches the caller as no id was taken (refused): <the stamp's own text>; <remedy>' — true twice over since the stamp render takes flush.lock (catalogue.py, WR-team-mint-2 part 3) and the M-MINT form is the one test_s_paths asserts. Parts 2 and 3 stood.",
+    "where": "next/tests/conftest.py (restored), next/tests/unit/team_mint_fixtures.py (new), the four unit test files' registrations, rewrite/spec/commands/new.md"
+  },
+  {
+    "id": "WR-team-mint-8",
+    "outcome": "fixed",
+    "what_was_done": "Part 3: the hold test test_q_settle_hold_refused (next/tests/unit/test_team_mint_requests.py) runs story.settle_hold with a stand-in mint answering refused (ok false, 'the remote is away'): it raises Stop carrying \"the story's requests are refused\" and 'no id was taken'; the break tm-story-refusal removes the StoreRefused branch in state/surveys/story.py and the test reddens. through() supplies the same-command remedy only for the states a rerun settles: _RERUN_SETTLES = ('busy', 'failed') plus the unpushed case; a render refusal keeps the site's own remedy. Breaks tm-ms-remedy-guard (the guard forced to True) and tm-ms-line-separator (the '; ' separator parted) held. Parts 1 and 2 stood.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py; next/tests/unit/test_team_mint_requests.py (test_q_settle_hold_refused), next/tests/unit/test_team_mint_sites.py (test_s_through_each_path_of_the_table), next/tests/unit/team_mint_breaks.json"
+  },
+  {
+    "id": "WR-team-mint-6",
+    "outcome": "fixed",
+    "what_was_done": "The eight review methods' report step carries the one ruled sentence ('With team use on, the path already holds the report's skeleton: read it, then write the report over it.') and nothing else of those files changes: review-specs.md and ui-review.md (round fix-review-data), review-story-diff.md and review-system.md (hand-commits-1), review-system.md, security-review.md and ui-review.md (fix-when-step-names) are outside this unit's lines, each changed by that sentence alone and named here as hunks. skills/review/SKILL.md step 2 now reads 'Nothing was created. The same command again answers the next free report path.', and the sentence pin in next/tests/unit/test_skills_authoring_support.py (PREPARE_FAIL) follows it, so the two lint tests that pin the skill word for word pass again (they reddened under check.py static with the old pin). The reviewer's Write of the report over the skeleton stays measured by test_g_review_write; the real run stays the orchestrating session's.",
+    "where": "next/plugins/vsdd-factory/methods/{review-diff,review-extraction,review-specs,review-stories,review-story-diff,review-system,security-review,ui-review}.md, next/plugins/vsdd-factory/skills/review/SKILL.md, next/tests/unit/test_skills_authoring_support.py"
+  },
+  {
+    "id": "WR-team-mint-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The second _reconcile_spikes pass in requests_reconcile (next/plugins/vsdd-factory/py/vsdd/state/requests.py) runs only when _mint_owed returned ids, so with team use off nothing runs differently from the site as built. Break tm-req-second-pass forces the guard to True and the test reddens. Test: test_q_second_pass_single — on a solo project (team use off) with a counting stand-in around _reconcile_spikes, one reconcile calls it once.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py; next/tests/unit/test_team_mint_requests.py (test_q_second_pass_single), next/tests/unit/team_mint_breaks.json (tm-req-second-pass)"
+  }
+]

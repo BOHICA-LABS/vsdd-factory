@@ -125,7 +125,10 @@ def _headroom(meta: dict) -> int:
     return len(_render(_widest_meta(meta), "")) - len(_render(meta, ""))
 
 
-def _write(path: Path, meta: dict, body: str) -> None:
+def _bytes(path: Path, meta: dict, body: str) -> bytes:
+    """The write's bytes: the fold, the render, the cap, the read-back — the
+    statements :func:`_write` runs before its write, unchanged, shared with
+    the minted path's render (T-MINT)."""
     folded = "\n".join(piece for raw in body.split("\n") for piece in _fold(raw))
     data = _render(meta, folded)
     cap = _cap()
@@ -143,7 +146,11 @@ def _write(path: Path, meta: dict, body: str) -> None:
                 f" the cap is {cap}",
             )
     _validate_written(path, data)
-    write_via_tmp(path, data)
+    return data
+
+
+def _write(path: Path, meta: dict, body: str) -> None:
+    write_via_tmp(path, _bytes(path, meta, body))
 
 
 def _validate_written(path: Path, data: bytes) -> None:
@@ -195,6 +202,10 @@ def request_new(project, *, title: str, body: str, now=None) -> dict:
         raise StoreRefused("bad_title", f"the title carries the control character {control!r}")
     if not body or not body.strip():
         raise StoreRefused("empty_request", "a request needs a body")
+    from .minting import on as _mint_on
+
+    if _mint_on(project):
+        return _request_minted(project, title=title, body=body, now=now)
 
     with locked(project, "flush.lock"):
         ident = _next_id(project)
@@ -210,6 +221,62 @@ def request_new(project, *, title: str, body: str, now=None) -> dict:
         }
         _write(request_path(project, ident), meta, body)
     return request_read(project, ident)
+
+
+def _request_minted(project, *, title: str, body: str, now=None) -> dict:
+    """``request_new`` on a team clone (T-MINT): the id is minted inside a
+    sync, and the command answers it only once the remote holds the file
+    (plan widen/wave-5/team-mint.md 3.2). The request is the caller's
+    ``title`` and ``body`` — nothing the tool adds. A render refusal of
+    this site's own (the cap, the read-back) is raised as it is raised
+    today; every other failed mint refuses ``not_minted`` with M-MINT."""
+    from . import mint_sites as ms
+    from .store import now as now_stamp
+
+    root = root_of(project)
+    # The cap is judged before the mint, with the id the store would give:
+    # offline, a body over the cap answers over_cap — the site's own
+    # refusal — not a mint that cannot run (WR-team-mint-9; plan 5.1).
+    probe = {
+        "id": _next_id(project),
+        "title": title,
+        "status": "queued",
+        "received": now or now_stamp(),
+        "cycle": "",
+        "amendment": False,
+        "decision": "",
+        "spike": "",
+    }
+    _bytes(Path(root) / ".factory" / "requests" / f"{probe['id']}.md",
+           probe, body)
+    render_refused: list = []
+
+    def render(ident: str):
+        meta = {
+            "id": ident,
+            "title": title,
+            "status": "queued",
+            "received": now or now_stamp(),
+            "cycle": "",
+            "amendment": False,
+            "decision": "",
+            "spike": "",
+        }
+        rel = f".factory/requests/{ident}.md"
+        try:
+            data = _bytes(Path(root) / rel, meta, body)
+        except StoreRefused as exc:
+            render_refused.append(exc)
+            raise
+        return rel, data
+
+    result = ms.through(root, "change-request", "",
+                        {"title": title, "body": body}, render)
+    if not result["ok"]:
+        if render_refused:
+            raise render_refused[0]
+        raise StoreRefused("not_minted", ms.line(result))
+    return request_read(project, result["id"])
 
 
 def _next_id(project) -> str:
@@ -446,6 +513,14 @@ def settlement_sync(project, cycle: str, record: dict) -> dict | None:
         ]
         if mine:
             return mine[0]
+        from .minting import on as _mint_on
+
+        if _mint_on(project):
+            # T-MINT: the settle runs in a hook, with its deadline and no
+            # network, inside this flush lock; the request is owed and the
+            # next reconcile — outside this lock, after the command's
+            # opening sync — mints it (plan D3).
+            return None
         ident = _next_id(project)
         label = "Amendment" if wanted == "amendment" else "Spike"
         meta = {
@@ -580,10 +655,141 @@ def requests_reconcile(project, cycle: str) -> list[str]:
         after = {item["id"]: item["status"] for item in requests_list(project, cycle=cycle)}
         changed.extend(ident for ident, state in after.items() if state != before.get(ident))
         changed.extend(_reconcile_spikes(project, cycle))
+    # The owed requests are minted here, outside the lock; then D10 is run
+    # over what the mint just wrote — a spike request whose spike closed
+    # before the request stood is done now, not at the next reconcile
+    # (WR-team-mint-9). The second pass runs only when something was
+    # minted: D10 already ran under the lock, and with team use off
+    # nothing runs differently (WR-team-mint-C1-2).
+    minted_now = _mint_owed(project, cycle)
+    changed.extend(minted_now)
+    if minted_now:
+        changed.extend(_reconcile_spikes(project, cycle))
     # One reconcile can both create a request and — D10, the ledger's verdict
     # recorded after the settled stamp — make it done: each id once, in
     # first-seen order (5.2 row 3; WR-cycles-C2-4).
     return list(dict.fromkeys(changed))
+
+
+def owed(project, cycle: str) -> list[dict]:
+    """The cycle's settled decisions whose request does not stand yet
+    (T-MINT): read through :func:`decisions_list`, so a settlement this
+    clone has not published reads as it was left open and is never owed
+    (team-records 3.1), for which :func:`settlement_wants` names a request
+    and no request of that decision and settled stamp stands."""
+    from .decisions import decisions_list
+    from .store import StoreRefused as _refused
+
+    out: list[dict] = []
+    for _qualified, record in decisions_list(project, cycle=cycle):
+        kind = str(record.get("kind", ""))
+        if kind not in ("spec-gap", "blocked"):
+            continue
+        if str(record.get("status", "open")) == "open":
+            continue
+        stamp = str(record.get("settled", ""))
+        if not stamp:
+            continue
+        try:
+            wanted = settlement_wants(kind, str(record.get("choice", "")),
+                                      record.get("values", {}))
+        except _refused as exc:
+            if exc.code == "not_built":
+                continue  # no spike register: the request cannot be checked
+            raise
+        if not wanted:
+            continue
+        decision = str(record.get("id", ""))
+        if any(item["decision"] == decision and item["received"] == stamp
+               for item in requests_list(project, cycle=cycle)):
+            continue
+        out.append(record)
+    return out
+
+
+def _mint_owed(project, cycle: str) -> list[str]:
+    """Mint the requests :func:`owed` names, one mint an owed decision,
+    outside ``flush.lock`` (plan D3); the ids made. Team use off owes
+    nothing. A failed mint refuses ``not_minted`` and leaves
+    :func:`requests_reconcile`: the callers answer a reconcile that cannot
+    complete, and the request stays owed."""
+    from . import mint_sites as ms
+    from .minting import on as _mint_on
+    from .store import locked
+
+    root = root_of(project)
+    if not _mint_on(root):
+        return []
+    made: list[str] = []
+    for record in owed(project, cycle):
+        wanted = settlement_wants(str(record.get("kind", "")),
+                                  str(record.get("choice", "")),
+                                  record.get("values", {}))
+        if not wanted:
+            continue
+        decision = str(record.get("id", ""))
+        stamp = str(record.get("settled", ""))
+        spike_name = str((record.get("values") or {}).get("name", "")) \
+            if wanted == "spike" else ""
+        label = "Amendment" if wanted == "amendment" else "Spike"
+        title = f"{label}: {decision}@{cycle}"
+        render_refused: list = []
+
+        def render(ident: str, _meta_fields=(
+                title, stamp, cycle, wanted, decision, spike_name, record)):
+            _title, _stamp, _cycle, _wanted, _decision, _spike, _record = _meta_fields
+            # the mint's sync may have brought the rival request in: look
+            # again for what would make the mint needless (plan 3.1), the
+            # reads under flush.lock inside the mint's sync.lock
+            with locked(project, "flush.lock"):
+                for item in requests_list(project, cycle=cycle):
+                    if item["decision"] == _decision and item["received"] == _stamp:
+                        raise StoreRefused(
+                            "exists", f"{item['rel']} already holds "
+                            f"{_decision}'s request of {_stamp}"
+                        )
+            meta = {
+                "id": ident,
+                "title": _title,
+                "status": "active",
+                "received": _stamp,
+                "cycle": _cycle,
+                "amendment": _wanted == "amendment",
+                "decision": _decision,
+                "spike": _spike,
+            }
+            body = _settlement_body(project, cycle, _decision, _stamp,
+                                    str(_record.get("note", "")), meta)
+            rel = f".factory/requests/{ident}.md"
+            try:
+                data = _bytes(Path(root) / rel, meta, body)
+            except StoreRefused as exc:
+                render_refused.append(exc)
+                raise
+            return rel, data
+
+        def found(_decision=decision, _stamp=stamp):
+            for item in requests_list(project, cycle=cycle):
+                if item["decision"] == _decision and item["received"] == _stamp:
+                    return item["id"], item["rel"]
+            return None
+
+        values = {
+            "title": title,
+            "received": stamp,
+            "cycle": cycle,
+            "amendment": wanted == "amendment",
+            "decision": decision,
+            "spike": spike_name,
+        }
+        result = ms.through(root, "change-request", "", values, render, found=found)
+        if not result["ok"]:
+            if render_refused:
+                raise render_refused[0]
+            raise StoreRefused("not_minted", ms.line(result))
+        if result["state"] != "found":
+            made.append(result["id"])
+    return made
 
 
 def _reconcile_spikes(project, cycle: str) -> list[str]:

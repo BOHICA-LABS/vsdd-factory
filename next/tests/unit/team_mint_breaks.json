@@ -1,0 +1,419 @@
+[
+  {
+    "id": "tm-ms-seventh-kind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py",
+    "old": "    \"review-report\": \"*\",\n    \"story\": \"0\",\n}",
+    "new": "    \"review-report\": \"*\",\n    \"story\": \"0\",\n    \"contract\": \"\",\n}",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_kinds_tie"
+    ],
+    "why": "KINDS holds the six kinds T-MINT's runs cell names and no other; a seventh unties it"
+  },
+  {
+    "id": "tm-ms-found-early",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py",
+    "old": "    from . import minting as mt\n\n    try:\n        answer = mt.mint(",
+    "new": "    from . import minting as mt\n    if found is not None:\n        found()\n\n    try:\n        answer = mt.mint(",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_through_each_path_of_the_table"
+    ],
+    "why": "found is asked only after the mint failed; asked before the mint, the site trusts a stale answer"
+  },
+  {
+    "id": "tm-cat-branch-inside-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "    if row.mint and _ms.minted(kind, name) and _mint_on(root):\n        # T-MINT: the mint is a first branch, outside this flush lock (plan\n        # widen/wave-5/team-mint.md D1); the id is taken inside a sync and\n        # the command answers it only once the remote holds the file.\n        return _stamp_minted(root, row, kind, name, values, skeleton, config)\n    attempts = 0\n    with locked(root, \"flush.lock\"):",
+    "new": "    attempts = 0\n    with locked(root, \"flush.lock\"):\n        if row.mint and _ms.minted(kind, name) and _mint_on(root):\n            return _stamp_minted(root, row, kind, name, values, skeleton, config)",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_lock_order"
+    ],
+    "why": "the mint is a first branch outside the site's flush lock; moved inside, the site holds a file lock across the network call"
+  },
+  {
+    "id": "tm-cat-own-counter",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "    from . import mint_sites as _ms\n    from .minting import on as _mint_on\n\n    if row.mint and _ms.minted(kind, name) and _mint_on(root):",
+    "new": "    from . import mint_sites as _ms\n    from .minting import on as _mint_on\n\n    if False and row.mint and _ms.minted(kind, name) and _mint_on(root):",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_stamp_race",
+      "tests/unit/test_team_mint_sites.py::test_s_lock_order"
+    ],
+    "why": "with the branch gone the site keeps its own counter and two clones give one id to two files"
+  },
+  {
+    "id": "tm-cat-team-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "    if row.mint and _ms.minted(kind, name) and _mint_on(root):",
+    "new": "    if row.mint and _ms.minted(kind, name):",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_off"
+    ],
+    "why": "with team use off the site mints as built: a branch that ignores the switch runs the mint where it must not"
+  },
+  {
+    "id": "tm-cat-write-mount-first",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "        return rel, text.encode(\"utf-8\")\n\n    result = ms.through(root, kind, name, request, render)",
+    "new": "        from .store import write_via_tmp\n        (Path(root) / rel).parent.mkdir(parents=True, exist_ok=True)\n        write_via_tmp(Path(root) / rel, text.encode(\"utf-8\"))\n        return rel, text.encode(\"utf-8\")\n\n    result = ms.through(root, kind, name, request, render)",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_stamp_race"
+    ],
+    "why": "a site writes nothing itself: the render writing the mount first makes the mint's own exists-refusal fire"
+  },
+  {
+    "id": "tm-reg-planned-rel",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "old": "            return f\".factory/ideas/{ident}.md\", text.encode(\"utf-8\")",
+    "new": "            return \".factory/ideas/ID-001.md\", text.encode(\"utf-8\")",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_ideas_rival_first",
+      "tests/unit/test_team_mint_sites.py::test_s_ideas_rival_inside_push"
+    ],
+    "why": "the render derives the path from the id the mint took in the fetched tree; the number planned before the sync is stale, and a rival's file stands at the planned path"
+  },
+  {
+    "id": "tm-reg-title-recheck",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "old": "                for row in ideas(root):\n                    if _idea_key(row[\"title\"]) == _idea_key(_title):\n                        raise StoreRefused(\n                            \"exists\", f\"{row['path']} already holds this idea's title\"\n                        )",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_ideas"
+    ],
+    "why": "the render looks again for the title on the fetched register; without it the site mints a duplicate title instead of answering the rival's row"
+  },
+  {
+    "id": "tm-reg-not-minted-code",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "old": "            return _idea_result(\n                code=\"not_minted\",\n                ideas=[one for one in rows if one is not None],",
+    "new": "            return _idea_result(\n                code=\"\",\n                ideas=[one for one in rows if one is not None],",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_lost"
+    ],
+    "why": "a failed mint ends the call with the rows so far and the code not_minted; a silent code hides the refusal"
+  },
+  {
+    "id": "tm-reg-busy-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "old": "    except StoreBusy:\n        # as with team use off: a busy lock is the command's code busy, exit 1,\n        # never an internal error (WR-team-mint-5)\n        return _idea_result(code=\"busy\", error=_BUSY_ERROR)",
+    "new": "    except StoreBusy:\n        pass",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_site_busy"
+    ],
+    "why": "a busy flush.lock at the planning answers code busy, exit 1, as with team use off; swallowed, the busy state falls through as an invalid answer"
+  },
+  {
+    "id": "tm-req-mint-in-settlement",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "        from .minting import on as _mint_on\n\n        if _mint_on(project):\n            # T-MINT: the settle runs in a hook, with its deadline and no\n            # network, inside this flush lock; the request is owed and the\n            # next reconcile — outside this lock, after the command's\n            # opening sync — mints it (plan D3).\n            return None\n        ident = _next_id(project)",
+    "new": "        ident = _next_id(project)",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_settlement"
+    ],
+    "why": "on a team clone the settle mints nothing and returns None where a request is owed; minting there holds a file lock across the push"
+  },
+  {
+    "id": "tm-req-owe-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "        if str(record.get(\"status\", \"open\")) == \"open\":\n            continue\n        stamp = str(record.get(\"settled\", \"\"))",
+    "new": "        stamp = str(record.get(\"settled\", \"\"))",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_owed_by_hand"
+    ],
+    "why": "a decision the doors read open — an unpublished settlement among them — is never owed"
+  },
+  {
+    "id": "tm-req-found-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "        def found(_decision=decision, _stamp=stamp):\n            for item in requests_list(project, cycle=cycle):\n                if item[\"decision\"] == _decision and item[\"received\"] == _stamp:\n                    return item[\"id\"], item[\"rel\"]\n            return None",
+    "new": "        def found(_decision=decision, _stamp=stamp):\n            return None",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_settlement"
+    ],
+    "why": "one request an outstanding decision and stamp: blind, the second reconcile mints a second request for one stamp"
+  },
+  {
+    "id": "tm-req-reconcile-no-mint",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "    minted_now = _mint_owed(project, cycle)\n    changed.extend(minted_now)\n    if minted_now:\n        changed.extend(_reconcile_spikes(project, cycle))",
+    "new": "    changed.extend(_reconcile_spikes(project, cycle))",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_settlement",
+      "tests/hooks/test_team_mint_callers.py::test_g_settle_hook"
+    ],
+    "why": "the reconcile mints the request a settlement owes; without the call the request never arrives and the story waits"
+  },
+  {
+    "id": "tm-req-d10-second-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "    minted_now = _mint_owed(project, cycle)\n    changed.extend(minted_now)\n    if minted_now:\n        changed.extend(_reconcile_spikes(project, cycle))",
+    "new": "    minted_now = _mint_owed(project, cycle)\n    changed.extend(minted_now)",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_spike_request_done_in_one_pass"
+    ],
+    "why": "D10 is run over the requests the mint just wrote: a spike request whose spike closed first is done now, not at the next reconcile"
+  },
+  {
+    "id": "tm-req-newfix-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "    try:\n        request = requests.request_new(root, title=title, body=(\n            f\"Maintenance fixes of run {run_id}: the findings the measured \"\n            \"sweeps and the last triage left fixable.\"))\n    except requests.StoreRefused as exc:\n        # A team clone's mint that cannot run refuses the maintenance\n        # request the way the store's other refusals surface here: an error\n        # line, never a traceback out of the command (WR-team-mint-5).\n        return \"\", str(exc)",
+    "new": "    request = requests.request_new(root, title=title, body=(\n        f\"Maintenance fixes of run {run_id}: the findings the measured \"\n        \"sweeps and the last triage left fixable.\"))",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_callers"
+    ],
+    "why": "a refused mint of the maintenance request answers an error line; uncaught, the refusal leaves the command as an internal error"
+  },
+  {
+    "id": "tm-spk-limits-once",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            try:\n                _apply_limits(root, fields[\"entrance\"], config, _entries(root),\n                              fields[\"run_id\"], fields[\"stamped\"],\n                              named_create=bool(fields[\"name\"]))\n            except SpikeRefused as exc:\n                limit_refused.append(exc)\n                raise",
+    "new": "            limit_refused.clear()",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_limits"
+    ],
+    "why": "the render applies the limits again on the fetched ledger; applied once, the other clone's entry is not counted"
+  },
+  {
+    "id": "tm-spk-quick-recheck",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            if outcome not in (\"create\", \"cached_or_create\", \"name_create\"):\n                # the mint is needless on the fetched ledger: the row the\n                # table names stands already — this agent's own open entry,\n                # or the named spike's, whose session line the attach adds\n                # once the mint is done\n                needless = (f\"{target['path']} is the named spike's open \"\n                            \"entry already\" if fields[\"name\"] else\n                            f\"{target['path']} is this agent's open entry \"\n                            \"already\")\n                raise SpikeRefused(\"exists\", needless)",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_kill",
+      "tests/unit/test_team_mint_spike.py::test_k_named_recheck"
+    ],
+    "why": "the render decides again on the fetched ledger: the same agent's open entry is its own, found after a kill — removed, the second open mints a second entry beside it, quick and named alike"
+  },
+  {
+    "id": "tm-spk-worktree-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "    if minted_path:\n        minted = _open_minted(project, root, config, fields)",
+    "new": "    if minted_path:\n        if name:\n            worktree_path = _named_worktree(project, root, config, name,\n                                            fields[\"ref\"], create=True,\n                                            remedy=\"\")\n            _ensure_spike_files(worktree_path, fields[\"question\"])\n        minted = _open_minted(project, root, config, fields)",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_named_offline_leaves_no_entry"
+    ],
+    "why": "the named open adopts the person's worktree and writes its two files only once the entry is in the mount; made before the mint, a refused open leaves a stray session"
+  },
+  {
+    "id": "tm-spk-bare-message",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "        raise SpikeRefused(\"not_minted\", ms.line(result))",
+    "new": "        raise SpikeRefused(\"mint\", \"the spike could not be minted\")",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_refused",
+      "tests/unit/test_team_mint_spike.py::test_k_lost"
+    ],
+    "why": "the refusal names the state, the fault and the runnable remedy; a bare message strands the caller"
+  },
+  {
+    "id": "tm-rev-no-skeleton",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "old": "    text = kind_skeleton(root, registry().kinds[\"review-report\"])",
+    "new": "    text = \"content\\n\"",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_review"
+    ],
+    "why": "the minted file is the kind's shipped skeleton, which the reviewer replaces; anything else is not a valid report of the kind"
+  },
+  {
+    "id": "tm-rev-fixed-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "old": "        return f\".factory/reviews/{ident}.md\", text.encode(\"utf-8\")",
+    "new": "        return \".factory/reviews/fixed.md\", text.encode(\"utf-8\")",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_review"
+    ],
+    "why": "one report path a review: a fixed path refuses the second clone's mint instead of giving it the date's next number"
+  },
+  {
+    "id": "tm-spk-named-recheck",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "        return _TRANSITIONS[(_named_row(current), \"open_name\")], current",
+    "new": "        return \"name_create\", current",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_named_recheck"
+    ],
+    "why": "the named open's re-check answers the open_named row: attach gone, a named open after the kill mints a second entry of the name instead of adopting it (WR-team-mint-2)"
+  },
+  {
+    "id": "tm-spk-named-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "    if name:\n        existing = [e for e in entries if e[\"name\"] == name]\n        current = existing[-1] if existing else None\n        return _TRANSITIONS[(_named_row(current), \"open_name\")], current",
+    "new": "    if False and name:\n        existing = [e for e in entries if e[\"name\"] == name]\n        current = existing[-1] if existing else None\n        return _TRANSITIONS[(_named_row(current), \"open_name\")], current",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_quick_then_named",
+      "tests/unit/test_team_mint_spike.py::test_k_named_recheck"
+    ],
+    "why": "one row for both entrances: the quick row asked for a named open answers the agent's quick entry, and the named open loses its name and its entry (WR-team-mint-C1-1)"
+  },
+  {
+    "id": "tm-reg-hit-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "old": "                hit = index.get(key)\n                if hit is not None:\n                    rows[position] = {\n                        \"title\": title,\n                        \"id\": hit[\"id\"],\n                        \"status\": hit[\"status\"],\n                        \"outcome\": \"cooldown\" if hit[\"status\"] in COOLDOWN else \"duplicate\",",
+    "new": "                hit = None\n                if hit is not None:\n                    rows[position] = {\n                        \"title\": title,\n                        \"id\": hit[\"id\"],\n                        \"status\": hit[\"status\"],\n                        \"outcome\": \"cooldown\" if hit[\"status\"] in COOLDOWN else \"duplicate\",",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_ideas_duplicate_needs_no_mint"
+    ],
+    "why": "a title the clone holds is answered from the planning alone; hit forgotten, the planning mints what it already holds (WR-team-mint-3)"
+  },
+  {
+    "id": "tm-ms-line-separator",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py",
+    "old": "    detail = \"; \".join(",
+    "new": "    detail = \" \".join(",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_line_names_state_fault_and_remedy"
+    ],
+    "why": "the fault and the remedy are parted by '; ', so a remedy with a verb of its own is read as the remedy (WR-team-mint-8)"
+  },
+  {
+    "id": "tm-ms-remedy-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py",
+    "old": "    if state == \"unpushed\" or (not remedy and state in _RERUN_SETTLES):",
+    "new": "    if True:",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_through_each_path_of_the_table"
+    ],
+    "why": "the same-command remedy belongs to the states a rerun settles; forced on a render refusal, it tells the person to rerun what only they can unlock (WR-team-mint-8)"
+  },
+  {
+    "id": "tm-story-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+    "old": "    except StoreRefused as exc:\n        # A reconcile that cannot complete carries a refusal of the mint, not\n        # a read that failed: named as what it is (WR-team-mint-8).\n        raise Stop(f\"the story's requests are refused: {exc}\") from exc  # kept typed",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_settle_hold_refused"
+    ],
+    "why": "a reconcile that cannot complete refuses the hold; caught as a read, the survey answers cannot be read for a store that read fine (WR-team-mint-8)"
+  },
+  {
+    "id": "tm-req-second-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "    if minted_now:",
+    "new": "    if True:",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_second_pass_single"
+    ],
+    "why": "the second D10 pass runs only when the mint made ids; unguarded, the reconcile runs D10 twice where team use off ran it once (WR-team-mint-C1-2)"
+  },
+  {
+    "id": "tm-req-cap-probe",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "    probe = {\n        \"id\": _next_id(project),\n        \"title\": title,\n        \"status\": \"queued\",\n        \"received\": now or now_stamp(),\n        \"cycle\": \"\",\n        \"amendment\": False,\n        \"decision\": \"\",\n        \"spike\": \"\",\n    }\n    _bytes(Path(root) / \".factory\" / \"requests\" / f\"{probe['id']}.md\",\n           probe, body)",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_mint_requests.py::test_q_odd"
+    ],
+    "why": "the cap is judged before the mint with the store's own next id; without the probe, offline answers not_minted where the store answers over_cap (WR-team-mint-9)"
+  },
+  {
+    "id": "tm-cat-field-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "    request: dict = {}\n    if name:\n        request[\"group\"] = name\n    for key in (row.fm_spec or {}):\n        if key in values:\n            request[key] = values[key]\n    for key in sorted(one for one in values if one not in request):\n        request[key] = values[key]",
+    "new": "    request: dict = dict(values or {})\n    if name:\n        request[\"group\"] = name",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_lost"
+    ],
+    "why": "the request is hashed in the kind's fm_spec field order, so reordered keys keep one digest and a lost answer is recovered; in the caller's order, a reorder mints a second file (WR-team-mint-9)"
+  },
+  {
+    "id": "tm-rev-refusal-raise",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "old": "    try:\n        data[\"report\"] = _report_path(root_of(inv.root), lens)\n    except StoreRefused as exc:\n        return _report_refusal(lens, agent, method, exc)",
+    "new": "    try:\n        data[\"report\"] = _report_path(root_of(inv.root), lens)\n    except StoreRefused:\n        raise",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_refused"
+    ],
+    "why": "a refused mint of the report path is the command's answer, ok false at exit 1 with M-MINT; raised, it leaves as an internal error at exit 2 (WR-team-mint-5)"
+  },
+  {
+    "id": "tm-push-built-on",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py",
+    "old": "    if _contains(git, root, commit, listed_now):\n        return {\"verdict\": \"accepted\", \"remote_head\": listed_now, \"error\": \"\"}",
+    "new": "    if _contains(git, root, commit, listed_now):\n        return {\"verdict\": \"accepted\", \"remote_head\": listed_now, \"error\": \"\"}\n    if push_fault:\n        return {\"verdict\": \"refused\", \"remote_head\": listed_now,\n                \"error\": push_fault}",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_stamp_rival_inside_push",
+      "tests/unit/test_team_mint_sites.py::test_s_requests_rival_inside_push"
+    ],
+    "why": "the verdict of a push is judged against the head it was built on; judged against git's own line, a rival's landing between the mint's sync and its push reads as a refusal instead of a lost race the mint repeats from (WR-team-mint-4)"
+  },
+  {
+    "id": "tm-spk-attach-answer",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            return _attach(project, entry, {\"agent_id\": fields[\"agent\"]},\n                           fields[\"stamped\"], config)",
+    "new": "            _attach(project, entry, {\"agent_id\": fields[\"agent\"]},\n                    fields[\"stamped\"], config)\n            return entry",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_named_pair"
+    ],
+    "why": "the found named attach answers the attach's own reply, state attached, what team use off answers; the bare entry returned is wrapped 'opened' by the caller, and the shipped workflows close a spike on that word (WR-team-mint-2)"
+  },
+  {
+    "id": "tm-spk-attach-files",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            _ensure_spike_files(worktree_path, entry[\"question\"])",
+    "new": "            _ensure_spike_files(worktree_path, question)",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_named_pair"
+    ],
+    "why": "the two files are seeded with the entry's question, as team use off seeds them; this open's own question in the adopted worktree makes the close session close the other clone's open spike (WR-team-mint-2)"
+  },
+  {
+    "id": "tm-cat-render-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "        # The mint holds sync.lock; the reads take flush.lock inside it —\n        # the order the lock rule states (topics/team-records.md, Ids;\n        # WR-team-mint-2 part 3), as every render of the five sites does.\n        with locked(root, \"flush.lock\"):",
+    "new": "        if True:",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_stamp_render_locked"
+    ],
+    "why": "the stamp render's reads take flush.lock inside the mint's sync.lock, the order the lock rule states; unlocked, a read meets a half-written mount (WR-team-mint-2, the stamp render's lock)"
+  },
+  {
+    "id": "tm-rev-code-refusal-raise",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "old": "    patch = diffpatch.write_patch(root, target, base, head, tree=tree)\n    data = _prepare_data(lens, agent, method, patch=patch, base=base, head=head)\n    try:\n        data[\"report\"] = _report_path(root, lens, target)\n    except StoreRefused as exc:\n        return _report_refusal(lens, agent, method, exc)",
+    "new": "    patch = diffpatch.write_patch(root, target, base, head, tree=tree)\n    data = _prepare_data(lens, agent, method, patch=patch, base=base, head=head)\n    try:\n        data[\"report\"] = _report_path(root, lens, target)\n    except StoreRefused:\n        raise",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_refused"
+    ],
+    "why": "the code lens's refused report path answers ok false at exit 1; raised, it leaves as the exit 2 of the Refuse that wraps the lens (WR-team-mint-5)"
+  },
+  {
+    "id": "tm-rev-diff-refusal-raise",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+    "old": "    patch = diffpatch.write_patch(root, \"on-demand\", base, head, tree=root)\n    data = _prepare_data(lens, agent, method, patch=patch, base=base, head=head)\n    try:\n        data[\"report\"] = _report_path(root, lens, target)\n    except StoreRefused as exc:\n        return _report_refusal(lens, agent, method, exc)",
+    "new": "    patch = diffpatch.write_patch(root, \"on-demand\", base, head, tree=root)\n    data = _prepare_data(lens, agent, method, patch=patch, base=base, head=head)\n    try:\n        data[\"report\"] = _report_path(root, lens, target)\n    except StoreRefused:\n        raise",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_refused"
+    ],
+    "why": "the diff lens's refused report path answers ok false at exit 1; raised, it leaves as an internal error (WR-team-mint-5)"
+  },
+  {
+    "id": "tm-spk-walled-raw-entry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            entry = _read_entry(project, minted[\"ledger_id\"])",
+    "new": "            entry = minted[\"entry\"]",
+    "tests": [
+      "tests/unit/test_team_mint_spike.py::test_k_named_pair_walled"
+    ],
+    "why": "the walled named attach reads the raw entry for the worktree and the two files; the reply's sealed outside view carries an empty question, and the adopted worktree's STATE.md seeds '# Spike mission\\n\\n\\n' where team use off seeds the entry's question (widen-team-mint-r2-C1-1)"
+  },
+  {
+    "id": "tm-rev-method-skeleton-specs",
+    "file": "next/plugins/vsdd-factory/methods/review-specs.md",
+    "old": " With team use on, the path already holds the report's skeleton: read it, then write the report over it.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_review_methods_say_the_skeleton"
+    ],
+    "why": "the report step names the skeleton the mint wrote on the report path; the sentence gone, a join that drops it passes every check and the unit's half of ORCH-582 is unpinned"
+  },
+  {
+    "id": "tm-rev-method-skeleton-ui",
+    "file": "next/plugins/vsdd-factory/methods/ui-review.md",
+    "old": " With team use on, the path already holds the report's skeleton: read it, then write the report over it.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_mint_sites.py::test_s_review_methods_say_the_skeleton"
+    ],
+    "why": "the report step names the skeleton the mint wrote on the report path; the sentence gone, a join that drops it passes every check and the unit's half of ORCH-582 is unpinned"
+  }
+]

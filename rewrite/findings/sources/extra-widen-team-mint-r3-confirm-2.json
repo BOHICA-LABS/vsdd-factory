@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-team-mint-r3-C2-1",
+    "origin": "widen-team-mint-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_mint_sites.py::test_s_review_methods_say_the_skeleton (the tuple _REVIEW_METHODS, lines 369 to 371)",
+    "problem": "Caused by this round's fix (the new test of widen-team-mint-r3-C1-1). The test checks a closed list of eight method names, and that list is a second copy of one that already exists: tests/lint/test_agents_reviewers_files.py:65 WITH_LENS holds the same eight names in another order. Nothing ties the list to the files that actually hold the report step. If a ninth method gains a step beginning 'Only when the task gives a report path' without the skeleton sentence, the test still passes, and a reviewer on that method with team use on is not told that the path already holds a file. The two lists agree today: grep -l 'Only when the task gives a report path' next/plugins/vsdd-factory/methods/*.md finds exactly the eight, and each holds the sentence once. Measured in a clone of refs/widen/team-mint/last (2d7ec88f): with '9. Only when the task gives a report path (an on-demand review): Write the report there.' appended to methods/review-wave.md, the test reads 1 passed. Not on the path of ordinary use: the shipped text is right today.",
+    "proposed_resolution": "In test_s_review_methods_say_the_skeleton, also collect every next/plugins/vsdd-factory/methods/*.md that has a line beginning 'Only when the task gives a report path' once its ordinal is stripped. Assert that this set equals set(_REVIEW_METHODS). Alternatively, loop over the files that hold the step and keep the tuple only as a floor (at least these eight). Break: in a scratch copy, add the step '9. Only when the task gives a report path (an on-demand review): Write the report there.' without the sentence to methods/review-wave.md. The test must then fail. Add that break as a row of next/tests/unit/team_mint_breaks.json.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

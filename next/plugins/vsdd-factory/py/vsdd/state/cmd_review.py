@@ -175,16 +175,48 @@ def _configure_prepare(parser) -> None:
     parser.add_argument("target", nargs="?", help="the story for code, a commit for diff")
 
 
-def _report_path(root, lens: str) -> str:
+def _report_path(root, lens: str, target: str = "") -> str:
     """The next free report path: ``<date>-<lens>-<n>.md``, numbered by the
     artifacts table's own allocator for the ``review-report`` kind (LAUNCH
-    NOTES [1] — one home, read, not retyped)."""
+    NOTES [1] — one home, read, not retyped). On a team clone the path is
+    minted inside a sync with the report's skeleton for its bytes
+    (T-MINT); the reviewer replaces the skeleton."""
     from ..state.artifacts import next_id
+    from ..state.minting import on as _mint_on
     from .store import now as now_stamp
 
     date = now_stamp()[:10]
+    if _mint_on(root):
+        return _report_minted(root, lens, target, date)
     ident = next_id(root, "review-report", f"{date}-{lens}")
     return f".factory/reviews/{ident}.md"
+
+
+def _report_minted(root, lens: str, target: str, date: str) -> str:
+    """The report path minted (T-MINT): the kind's shipped skeleton
+    (``CAT.skeleton``) reaches the mount with the mint's commit, a valid
+    file of the kind; a review that never ends leaves the skeleton
+    (plan D4). Refuses ``not_minted`` with M-MINT."""
+    from ..state import mint_sites as ms
+    from .catalogue import skeleton as kind_skeleton
+    from .artifacts import registry
+
+    text = kind_skeleton(root, registry().kinds["review-report"])
+
+    def render(ident: str):
+        return f".factory/reviews/{ident}.md", text.encode("utf-8")
+
+    result = ms.through(root, "review-report", f"{date}-{lens}",
+                        {"lens": lens, "target": str(target or "")}, render)
+    if not result["ok"]:
+        raise StoreRefused("not_minted", ms.line(result))
+    return result["path"]
+
+
+def _report_refusal(lens: str, agent: str, method: str, exc: StoreRefused) -> Reply:
+    """A ``StoreRefused`` of the report path answers as the command's other
+    refusals do (plan H5): ``ok`` false, the text in ``error``, exit 1."""
+    return Reply(ok=False, data=_prepare_data(lens, agent, method, error=str(exc)), code=1)
 
 
 def _prepare_code(inv, target: str, lens: str, agent: str, method: str) -> Reply:
@@ -213,7 +245,10 @@ def _prepare_code(inv, target: str, lens: str, agent: str, method: str) -> Reply
 
     patch = diffpatch.write_patch(root, target, base, head, tree=tree)
     data = _prepare_data(lens, agent, method, patch=patch, base=base, head=head)
-    data["report"] = _report_path(root, lens)
+    try:
+        data["report"] = _report_path(root, lens, target)
+    except StoreRefused as exc:
+        return _report_refusal(lens, agent, method, exc)
     return Reply(ok=True, data=data)
 
 
@@ -249,7 +284,10 @@ def _prepare_diff(inv, target: str, lens: str, agent: str, method: str) -> Reply
 
     patch = diffpatch.write_patch(root, "on-demand", base, head, tree=root)
     data = _prepare_data(lens, agent, method, patch=patch, base=base, head=head)
-    data["report"] = _report_path(root, lens)
+    try:
+        data["report"] = _report_path(root, lens, target)
+    except StoreRefused as exc:
+        return _report_refusal(lens, agent, method, exc)
     return Reply(ok=True, data=data)
 
 
@@ -294,7 +332,10 @@ def _prepare(inv, args) -> Reply:
     data = _prepare_data(lens, agent, method)
     from ..state.store import root_of
 
-    data["report"] = _report_path(root_of(inv.root), lens)
+    try:
+        data["report"] = _report_path(root_of(inv.root), lens)
+    except StoreRefused as exc:
+        return _report_refusal(lens, agent, method, exc)
     return Reply(ok=True, data=data)
 
 

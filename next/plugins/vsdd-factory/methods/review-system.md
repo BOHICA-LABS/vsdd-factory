@@ -16,7 +16,7 @@ On an on-demand review the subsystem's paths are the Scope; the subsystem's arch
 5. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
 6. Shape each finding: `scope` `system`, narrower when the defect is one subsystem's alone; `owner` as the task says, and when the task names none, `test-writer` for category `test` or `coverage`, else `implementer` (for scope `spec`, the spec's owner); category `spec-fidelity`, `integration`, `code`, `performance` or `docs`; `location.path` relative to the tree root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 7. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
-8. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
+8. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes. With team use on, the path already holds the report's skeleton: read it, then write the report over it.
 
 ## Commits made by hand
 

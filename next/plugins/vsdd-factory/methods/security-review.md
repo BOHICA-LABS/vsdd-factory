@@ -15,7 +15,7 @@ On an on-demand review the scanner output paths are none; the test output is non
 4. Per claim, read the code: `resolved`, `not_resolved` or `withdrawn`.
 Each scanner entry given becomes a finding, or is dismissed with a reason.
 5. In an ingest only: Write the audit once, as a new file, at the path the task gives (frontmatter `title` and `pass`), and name it in `artifacts`.
-6. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes. Steps 5 and 6 are the only files the method writes, never in a story's review loop.
+6. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes. With team use on, the path already holds the report's skeleton: read it, then write the report over it. Steps 5 and 6 are the only files the method writes, never in a story's review loop.
 
 ## Feature flags
 

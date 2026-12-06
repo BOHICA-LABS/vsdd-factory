@@ -48,4 +48,7 @@ lens, a missing or surplus target, and a target beginning `-` exit 2.
 
 ## Team use (decision D33; built when the build widens)
 
-The report path is taken inside a sync ([[table:work-claim-checks]], T-MINT).
+The report path is taken inside a sync ([[table:work-claim-checks]], T-MINT); the path is minted with
+the report's skeleton, which the reviewer replaces. A failed mint refuses `not_minted` with the
+mint's answer, and no path is handed out. A review that never ends leaves the skeleton in place: the
+report is written over it, and a skeleton is a valid file of the kind.

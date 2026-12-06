@@ -1,0 +1,57 @@
+[
+  {
+    "id": "WR-team-mint-1",
+    "outcome": "fixed",
+    "what_was_done": "_register_minted's render now derives the path from the id the mint took in the fetched tree (`.factory/ideas/{ident}.md`) and looks again for the candidate's title under flush.lock inside the render, raising StoreRefused('exists') so MS.through's found() answers duplicate or cooldown; the row's path comes from result['path'], the dead `ident` and the _idea_ident helper are gone. Tests: test_s_ideas_rival_first (A registers, B registers a different title from a stale mount and takes ID-002, the reviewer's repro), test_s_ideas_rival_inside_push (the rival registers inside A's push_commit window; A repeats from the sync and mints ID-002 with its own path), both failing without the fix; the s_ideas race rows cover the shared title second and the lost race."
+  },
+  {
+    "id": "WR-team-mint-2",
+    "outcome": "fixed",
+    "what_was_done": "The spike render re-runs _quick_row on the fetched ledger under flush.lock and raises SpikeRefused('exists') when the same agent's entry is open, so found() answers the agent's own entry (test_k_kill extended: the same open again after the kill, before any sync, answers SP-001 and no second entry opens); the idea render's re-check is WR-1's; the spike, registers and settlement renders take flush.lock for their reads inside the mint's sync.lock, the order team-records.md states."
+  },
+  {
+    "id": "WR-team-mint-3",
+    "outcome": "fixed",
+    "what_was_done": "Per-site race tests: test_s_stamp_rival_inside_push, test_s_ideas_rival_inside_push, test_s_requests_rival_inside_push, test_s_review_rival_inside_push (the rival fired inside A's push_commit window; the lost race repeats from the sync), test_k_named_pair and test_k_named_offline_leaves_no_worktree (named spike on the pair, worktree after the entry), test_s_ideas_rival_first (the duplicate title against a stale mount); the two-process test through bin/vsdd (test_s_stamp_two_processes) and ten concurrent trials in five heats (test_s_stamp_ten_concurrent), whose refused trials run the refusal's own remedy — the pair's syncs, then the same command. The breaks table gained tm-cat-team-off (row 8), tm-reg-planned-rel and tm-reg-title-recheck (row 2), tm-req-newfix-refusal (row 3), tm-rev-fixed-path (row 6), tm-req-reconcile-no-mint, tm-req-d10-second-pass, tm-reg-busy-kept, tm-spk-quick-recheck, tm-spk-worktree-order; 22 entries in all, run whole with run_breaks.py."
+  },
+  {
+    "id": "WR-team-mint-4",
+    "outcome": "fixed",
+    "what_was_done": "Sanctioned hunk in next/plugins/vsdd-factory/py/vsdd/state/sync_push.py: push_commit judges refused against built_on — the head the push was built on — not against its own first listing, so a rival that lands between the mint's sync and the listing reads as lost_race and the mint repeats from the sync instead of refusing on git's stale lease (test_s_stamp_rival_inside_push demonstrates the window; test_s_stamp_two_processes and test_s_stamp_ten_concurrent race real processes). Residue: the ff-only failure a sustained race still reaches in sync.py itself is foreign finding WR-team-mint-F1-1 (rewrite/findings/sources/extra-widen-team-mint-fix.json, packages team-sync and close-out), named in foreign_defects; the ten-trial test absorbs it by the refusal's remedy."
+  },
+  {
+    "id": "WR-team-mint-5",
+    "outcome": "fixed",
+    "what_was_done": "(1) _register_minted catches StoreBusy at the planning and returns code busy, exit 1, as with team use off (test_s_site_busy holds the lock from another thread; break tm-reg-busy-kept). (2) Sanctioned hunk in next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py: _maintain_cycle catches request_new's StoreRefused and returns the error line (test_q_callers gained the refused-mint leg; break tm-req-newfix-refusal). (3) test_s_refused runs `vsdd review prepare security` offline through the dispatcher and asserts ok false at exit 1 with the M-MINT text."
+  },
+  {
+    "id": "WR-team-mint-6",
+    "outcome": "fixed",
+    "what_was_done": "The review skill's prompt block (next/plugins/vsdd-factory/skills/review/SKILL.md, the 'Report path:' line — the piece the dispatched reviewer reads) now says that with team use on the path already holds the report's skeleton: read it, then write the report over it; the pinned constant PROMPT_BLOCKS['review'] in next/tests/unit/test_skills_authoring_support.py was brought along, and the skills lint's full-stop and prefix checks hold. review-prepare.md gained D4's limit: a review that never ends leaves the skeleton in place. The real story run measuring the reviewer's Write over the skeleton stays the orchestrating session's."
+  },
+  {
+    "id": "WR-team-mint-7",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-team-mint.json's D33-16 entry was rewritten: the outcome stands fixed only with the idea site and the spike render actually closing the loss (WR-1, WR-2), named with their tests and breaks, so the ledger's fixed reflects what the branch does."
+  },
+  {
+    "id": "WR-team-mint-8",
+    "outcome": "fixed",
+    "what_was_done": "mint_sites.through supplies 'run the same command again' on every not-ok path whose mint answer carries no remedy (the failed paths included), line() parts the fault and the remedy with '; ', and settle_hold (surveys/story.py, sanctioned hunk) answers a refused reconcile with 'the story's requests are refused: ...' instead of 'cannot be read'. test_s_through asserts a remedy on every not-ok path; test_s_line pins the separator."
+  },
+  {
+    "id": "WR-team-mint-9",
+    "outcome": "fixed",
+    "what_was_done": "(1) _request_minted judges the cap before the mint with a probe meta the store's own next id (offline, a body over the cap answers over_cap; test_q_odd gained the offline leg). (2) _stamp_minted takes the request in the kind's fm_spec field order, leftovers sorted, so reordered keys keep one digest (s_lost extends with a reordered-values recovery to the same id). (3) requests_reconcile runs _reconcile_spikes again after the mint, so D10 marks a spike request whose spike closed first done in the same pass (test_q_spike_request_done_in_one_pass; break tm-req-d10-second-pass)."
+  },
+  {
+    "id": "WR-team-mint-10",
+    "outcome": "fixed",
+    "what_was_done": "The new test files are ruff-clean under tools/check.py static (unused imports and names removed, q_blind's spare json import dropped, the spurious noqa F821 in spike_open removed, _open_minted uses spikes._KIND instead of retyping the kind, the re-exported fixtures keep their noqa F401); s:same_id ties both allocators to artifacts.next_id (ID-004, SP-006); new.md's wording now says the render takes the flush.lock for its reads, that a refusal of those is the stamp's own refusal, and shows the M-MINT form with the '; ' separator."
+  },
+  {
+    "id": "D33-16",
+    "outcome": "fixed",
+    "what_was_done": "The ledger entry in rewrite/findings/outcomes/widen-team-mint.json was corrected this round to name the fixer round's closures at the idea and spike sites with their tests and breaks, replacing the builder's entry that claimed the loss closed at sites where the render did not decide again."
+  }
+]

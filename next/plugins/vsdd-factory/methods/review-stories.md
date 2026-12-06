@@ -15,7 +15,7 @@ On an on-demand review the story and epic paths are what Glob finds under the Sc
 4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
 5. Shape each finding: `scope` `spec`; `owner` `story-writer`, or the contract's owner when the contract is wrong; category `spec` or `traceability`; `location.path` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
-7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
+7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes. With team use on, the path already holds the report's skeleton: read it, then write the report over it.
 
 ## Feature flags
 

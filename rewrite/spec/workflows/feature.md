@@ -182,4 +182,9 @@ F-REQUIRE, F-RECORD and F-READY ([[table:flag-checks]]).
 
 The survey opens a cycle under the `open` claim, `vsdd feature route` takes the `spec` claim on the
 standard route, and a change request gets its id inside a sync ([[table:work-claim-scopes]];
-[[table:work-claim-checks]], T-MINT).
+[[table:work-claim-checks]], T-MINT). The request a settlement owes is written by the next survey or
+checkpoint that reconciles the cycle's requests, never by the settlement itself: the settle runs in
+a hook, with its deadline and no network, inside the `flush.lock`. The reconcile mints it after its
+own `flush.lock` block has ended, outside it, one mint an owed decision; a reconcile that cannot
+complete answers the refusal, and the request stays owed. A settlement this clone has not published
+is not owed.

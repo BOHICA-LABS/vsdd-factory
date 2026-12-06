@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-team-mint-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The quick path after a kill is closed (break tm-spk-quick-recheck held; the idea re-check tm-reg-title-recheck held). The named path is not: in a clone of the mark, a named open (`vsdd spike open --run R --name gamma`) killed right after the accepted push of SP-001, then the same named open again by the same agent: exit 0, opened, SP-002; after a sync the ledger holds SP-001 'gamma' and SP-002 'gamma', two open entries of one name on one clone, where plan 5.2 says the next open of a named spike adopts it as today. The render re-runs only _quick_row, which skips named entries. Part 3 is done for three renders of five: the stamp render (_stamp_minted, which reads the artifact lock and check_text over the tree) takes no flush.lock, while topics/team-records.md (Ids) and the fixer's new sentence in commands/new.md say every render does. Change of approach: one function that gives the open's row of the _TRANSITIONS table from a ledger (quick: _quick_row; named: _named_row with the attach), called by spike_open's locked block and by the render on the fetched ledger; the render raises 'exists' for every row that is not a create, and found() answers by the same row (the named attach done after the mint). A differential test: for each row of the open table, team use on with the mount one sync behind (a kill after the accepted push) answers what team use off answers. Breaks: the named re-check removed; the quick re-check run for a named open.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_open_minted: render, found); next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_stamp_minted render); rewrite/spec/topics/team-records.md"
+  },
+  {
+    "id": "WR-team-mint-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts still open. (a) test_s_stamp_two_processes starts its two processes one after the other (spawn, communicate, then the next spawn), not at once, although its docstring says at once. (b) test_s_stamp_ten_concurrent passes only by repairing the clone by hand (`git merge --no-ff <tip>` in the mount, up to three reruns). Measured single-shot in a clone of the mark, six heats of `bin/vsdd new epic` on A and B at once: A fails every heat ('no id was taken (failed): git merge --ff-only ... Diverging branches', exit 2) and afterwards A's `vsdd sync` (exit 1, failed) and `vsdd new epic` fail on every later call; the test cannot fail for row 1 'at once' and hides the foreign defect WR-team-mint-F1-1. (c) No test registers, on a team clone, a title the clone already holds: `hit = None` in _register_minted's planning leaves all 19 s tests passing (the render's re-check still answers duplicate, but a sync and a mint round run for a local duplicate). (d) q:callers' docstring says the importer's and the feature survey's threading are asserted; nothing asserts them (both are right by reading: the survey runner answers any exception exit 1 with its text). (e) The spike site has no race with the rival fired inside the mint (k:race is sequential). (f) team_mint_breaks.json holds no entry for the WR-4 verdict, the WR-8 separator and remedy, the WR-9 cap probe and field order, or the review prepare refusal; the confirmer's breaks of the first five held, so they belong in the table. To do: (a, b) one single-shot two-process test of row 1, marked xfail(strict=True) naming WR-team-mint-F1-1, with the retries and the hand merge removed; (c) a team-clone register of a held title asserting duplicate with a stand-in minting.mint that fails if called, break `hit = None`; (d) drive a refused request_new through `vsdd survey feature` and the importer, or correct the docstring; (e) a spike race with the rival inside the mint; (f) the entries added.",
+    "where": "next/tests/unit/test_team_mint_sites.py; next/tests/unit/test_team_mint_requests.py; next/tests/unit/test_team_mint_spike.py; next/tests/unit/team_mint_breaks.json"
+  },
+  {
+    "id": "WR-team-mint-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed (breaks tm-reg-busy-kept and tm-req-newfix-refusal held). Part 3 is not: no test runs `vsdd review prepare` with a refused mint. The fixer's account says test_s_refused runs `vsdd review prepare security` offline through the dispatcher; it calls _report_path directly (read). The reviewer's break, the three `return _report_refusal(lens, agent, method, exc)` of cmd_review.py replaced by `raise`, leaves all 40 tests of the four unit files passing (measured in a clone of the mark; the two epic-only process tests deselected). To do: in test_s_refused, `run_vsdd(root, \"review\", \"prepare\", \"security\", \"--json\")` offline: exit 1, ok false, error holding 'no id was taken'; then the remedy and the command again; a break entry for the refusal replaced by raise.",
+    "where": "next/tests/unit/test_team_mint_sites.py (test_s_refused); next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_report_refusal's three callers)"
+  },
+  {
+    "id": "WR-team-mint-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The 'Report path:' clause of the review skill and D4's limit in review-prepare.md are in. Still as found: the eight methods (review-diff, review-extraction, review-specs, review-stories, review-story-diff, review-system, security-review, ui-review) say 'Write the report there, once, as a new file', which contradicts the prompt's 'the path already holds the report's skeleton: read it, then write the report over it'; and skills/review/SKILL.md step 2 still says 'the same command again answers the same report path', untrue on a team clone, where another clone may take that number. To do: the methods' clause says that with team use on the path holds the kind's skeleton, to be Read and then written over; step 2 says the command again answers the next free report path. The real run that measures the reviewer's Write stays the orchestrating session's.",
+    "where": "next/plugins/vsdd-factory/methods/*.md (the report step); next/plugins/vsdd-factory/skills/review/SKILL.md (step 2)"
+  },
+  {
+    "id": "WR-team-mint-7",
+    "outcome": "not-fixed",
+    "what_was_done": "D33-16's rewritten entry says the spike render decides again on the fetched ledger, so the same agent's same open after a kill is its own entry and not a second beside it. That is false for a named open: SP-002 'gamma' beside SP-001 'gamma' (measured). The entry also says the lost race repeats from the sync, and it names no remainder: two processes at once end 'failed' at the fast-forward and leave the clone stuck (WR-team-mint-F1-1, packages team-sync and close-out). To do: D33-16 stays not-fixed for part 5's spike site until WR-team-mint-2's named path is closed, and its entry names WR-team-mint-F1-1 as the remainder with its packages.",
+    "where": "rewrite/findings/outcomes/widen-team-mint.json (D33-16)"
+  },
+  {
+    "id": "D33-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 5 at the spike site is not what the entry says: a named open after a kill following the accepted push mints a second open entry of the same name (SP-002 beside SP-001, measured), and the remainder WR-team-mint-F1-1 (two processes at once: the mint ends failed and the clone stays stuck; team-sync, close-out) is not named. See WR-team-mint-7.",
+    "where": "rewrite/findings/outcomes/widen-team-mint.json"
+  },
+  {
+    "id": "WR-team-mint-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed: with the remedy guard or the failed-path remedy removed, test_s_through fails; with the separator back to a space, test_s_line fails (confirmer's breaks). Part 3 has no test: removing settle_hold's new `except StoreRefused` branch leaves test_survey_story_settle.py and the q and g files passing (22 passed). Also, the remedy through() now adds to every refusal, 'run the same command again', misleads where the refusal stands until a person acts: the stamp's lock refusal reads 'no id was taken (refused): the specification set is locked; run the same command again' (the form test_s_paths reads). To do: a test of settle_hold with a refused reconcile (ok false, 'the story's requests are refused'), with its break; through() supplies the same-command remedy only for the states a rerun settles (busy, failed, a lost answer) and lets a render refusal carry the site's own remedy.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (settle_hold); next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py (through)"
+  },
+  {
+    "id": "WR-team-mint-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 3 are fixed (_KIND used, the noqa F821 dropped; s:same_id ties both allocators to next_id). Part 1 is not: `uv run --no-sync ruff check --no-cache` over the four new test files reports 31 findings (F811 x22, F401 x5, F541 x3, F841 x1); tools/check.py static passing is not this check. Part 4 is rewritten but now false in two ways. commands/new.md says the render 'takes the flush.lock for its reads': the stamp's render takes no lock, and it applies the lock rule (artifact_lock.write_lock), which the sentence no longer names. It also says a refusal of those 'is the stamp's own refusal, raised as it is raised': the refusal reaches the caller inside M-MINT, 'no id was taken (refused): <the stamp's text>; ...', which is what test_s_paths asserts. To do: a conftest.py for the shared fixture (or noqa on each use) and the unused names removed; new.md: 'While the mint runs, the render applies the lock rule, composes the text as the stamp does and checks it; a refusal of those reaches the caller as M-MINT carrying the stamp's own text.'",
+    "where": "next/tests/unit/test_team_mint_{sites,requests,spike}.py; next/tests/hooks/test_team_mint_callers.py; rewrite/spec/commands/new.md"
+  }
+]

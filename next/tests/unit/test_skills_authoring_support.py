@@ -162,8 +162,8 @@ VALIDATE_EXIT = (
     "names, checked twice at most"
 )
 PREPARE_FAIL = (
-    "2. `prepare` that exits 1 or 2: show its `error` and stop. Nothing was created, and the same "
-    "command again answers the same report path."
+    "2. `prepare` that exits 1 or 2: show its `error` and stop. Nothing was created. The same "
+    "command again answers the next free report path."
 )
 LENS_NO_TARGET = (
     "For the other six lenses line 1 runs, with a second word or without; the second word is the "
@@ -277,7 +277,8 @@ PROMPT_BLOCKS = {
         "Items to account for: <items>.",
         "Review rules: <project dir>/.factory/specs/architecture/review-rules.md, or none.",
         "Conventions: <project dir>/.factory/specs/architecture/conventions.md, or none.",
-        "Report path: <project dir>/<report>.",
+        "Report path: <project dir>/<report>. With team use on, the path already holds the "
+        "report's skeleton: read it, then write the report over it.",
         ON_DEMAND_REVIEW,
     ),
     "author": (

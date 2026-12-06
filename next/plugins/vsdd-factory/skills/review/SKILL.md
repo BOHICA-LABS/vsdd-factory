@@ -43,7 +43,7 @@ vsdd path '<story id>' --json
 | `ui` | `ui-reviewer` | `ui-review` (`methods/ui-review.md`) | the address or path given | none |
 
 1. `code` takes the story id as its target, and the target is required: run line 3, then line 2 with it. `diff` takes a base commit: none given, line 1; one given, line 2. For the other six lenses line 1 runs, with a second word or without; the second word is the prompt's Scope and is never given to `review prepare`.
-2. `prepare` that exits 1 or 2: show its `error` and stop. Nothing was created, and the same command again answers the same report path.
+2. `prepare` that exits 1 or 2: show its `error` and stop. Nothing was created. The same command again answers the next free report path.
 3. Dispatch `vsdd-factory:<agent>` with:
 
 ```prompt
@@ -56,7 +56,7 @@ Commit range: <base>..<head, or none>.
 Items to account for: <items>.
 Review rules: <project dir>/.factory/specs/architecture/review-rules.md, or none.
 Conventions: <project dir>/.factory/specs/architecture/conventions.md, or none.
-Report path: <project dir>/<report>.
+Report path: <project dir>/<report>. With team use on, the path already holds the report's skeleton: read it, then write the report over it.
 This is an on-demand review: no earlier review, no builder's summary and no claim is given.
 ```
 

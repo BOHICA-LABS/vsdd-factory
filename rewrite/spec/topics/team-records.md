@@ -103,7 +103,21 @@ inside a sync, and the command returns it only once the remote has accepted the 
 mint is one function of the state store, with the request — the digest of what the caller gave for the
 new file — and the recovery of a lost answer beside it; its lock order is `local/sync.lock` then
 `flush.lock`, so a caller holds no `flush.lock` when it calls the mint, and the mint refuses one that
-does. A run id is local to its clone: with a clone record it carries the clone id's first eight
+does.
+
+The five sites that are not the run's own mint share four rulings. The mint is a first branch, outside
+the site's own `flush.lock`, and the render the site hands the mint decides again: it takes
+`flush.lock` for its own reads, looks once more for what would make the mint needless — a rival file,
+a limit reached on the fetched ledger, a text the rules refuse — and raises the site's own refusal;
+otherwise it returns the file's path and bytes and writes nothing itself, for the file reaches the
+mount with the mint's commit. One file a mint: a batch of three ideas is three mints, each a sync and
+a push. The settlement's request is the one site that cannot mint where it stands: the reconcile
+writes it, never the settlement (the settle's hook keeps its deadline and makes no network call), and
+a request of that decision and settled stamp standing is what makes the mint needless. A review
+report's path is minted with the report's skeleton for its bytes: the skeleton is a valid file of the
+kind, the reviewer replaces it, and a review that never ends leaves the skeleton. Which sites mint
+which kinds is the `runs` cell of T-MINT's row: the stamp mints two of them — an epic, and a story of
+`E-0` — and the kinds outside the row keep the writers they had. A run id is local to its clone: with a clone record it carries the clone id's first eight
 characters between the minute and the suffix (`r-<date>-<minute>-<clone>-<2>`), so two clones cannot
 mint one id in one minute and every tracked field that names a run names the clone with it; where a
 run id is written into tracked state it is read together with the clone that wrote it.

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-team-mint-r3-C1-1",
+    "origin": "widen-team-mint-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/review-specs.md (step 7), next/plugins/vsdd-factory/methods/ui-review.md (step 6) and the six other review methods' report step; next/tests/unit/test_team_mint_sites.py; next/tests/unit/team_mint_breaks.json",
+    "problem": "No test fails when this unit's sentence is taken out of a review method's report step, so ORCH-582 part (1) is guarded only on the stack's half. A join that kept the stack's side of the region whole would pass every check. The sentence is 'With team use on, the path already holds the report's skeleton: read it, then write the report over it.', added by the fix of WR-team-mint-6 in fix-2. It was not caused by this round. Measured in a clone of refs/widen/team-mint/last (dea7129d). Break (a): the sentence removed from review-specs.md step 7. Then tests/lint whole, tests/unit/test_skills_authoring_*.py, test_co_final_product_round.py, test_fix_review_data.py, test_team_mint_sites.py and tests/hooks/test_team_mint_callers.py read 1594 passed, 13 skipped. With the sentence also removed from ui-review.md step 6, the four named lints, test_lint_method.py, test_hand_commits_methods.py, test_fix_method_paths_sentences.py, test_skills_authoring_support.py and test_team_mint_sites.py read 100 passed, and tools/check.py static reads 30/30 passed. The only pin of the sentence is the review skill's prompt block (PROMPT_BLOCKS['review'] in test_skills_authoring_support.py), not the methods. The stack's half is guarded: break (b), the coverage step put back to the unit's old words, fails tests/lint/test_fix_review_data_scripts.py::TestReviewStepsCarryTheSchema::test_the_review_methods_name_the_coverage_keys. Not on the path of ordinary use: the shipped text is right today and only its guard is missing.",
+    "proposed_resolution": "Add a test to next/tests/unit/test_team_mint_sites.py, for example test_s_review_methods_say_the_skeleton. It reads each of the eight review methods (review-diff, review-extraction, review-specs, review-stories, review-story-diff, review-system, security-review, ui-review) under next/plugins/vsdd-factory/methods/. In each it finds the step that begins 'Only when the task gives a report path' and asserts that the step holds the sentence word for word. Add two rows to next/tests/unit/team_mint_breaks.json, each naming that test: tm-rev-method-skeleton-specs takes the sentence out of review-specs.md step 7, and tm-rev-method-skeleton-ui takes it out of ui-review.md step 6. Then run the table whole.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-mint-r3-C1-2",
+    "origin": "widen-team-mint-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_mint_sites.py::test_s_stamp_two_processes (its docstring, lines 577 to 582)",
+    "problem": "Caused by this round's fix, which removed the strict xfail mark. The docstring still ends 'Single shot the race meets the foreign record-write race WR-team-mint-F1-1 — the loser's sync cannot fast-forward and stays stuck — so the expectation of this test is a failure until that record is closed.' That is no longer true. The mark is off, the test passed 20 of 20 runs in sequence, and team-records' second round closed the record (ORCH-359). Measured in a clone of the mark: with ORCH-359's measure undone in state/sync.py (the break tr-ff-without-the-ancestor-measure: 'elif base == head:' -> 'elif theirs_paths and not ours_paths:'), the test fails 10 of 10 runs with 'no id was taken (failed): git merge --ff-only ...'. A reader is told the test is meant to fail. The ruling allowed only the decorator to change ('nothing of the test's body'), so the fixer kept the docstring.",
+    "proposed_resolution": "Replace the docstring's last sentence with: 'Single shot the race meets the record-write race of WR-team-mint-F1-1, which team-records' second round repaired (ORCH-359, state/sync.py): the loser's sync no longer stays stuck, and this test holds that repair.' Change no statement or assertion. The orchestrating session first rules whether the docstring counts as 'the test's body' under its ruling for ORCH-582.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

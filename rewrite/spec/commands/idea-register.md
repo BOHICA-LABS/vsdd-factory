@@ -53,4 +53,10 @@ unparsable, with an id that is not its stem or an unknown status, named in the e
 
 ## Team use (decision D33; built when the build widens)
 
-Idea ids are taken inside a sync ([[table:work-claim-checks]], T-MINT).
+Idea ids are taken inside a sync ([[table:work-claim-checks]], T-MINT). The candidates are checked and
+planned under the `flush.lock` as with team use off, then minted one idea after another in candidate
+order: one file a mint, each a sync and a push. A candidate another clone registered meanwhile is
+found by its title's key, and its row is `duplicate` or `cooldown`. A mint that fails ends the call:
+exit 1, code `not_minted`, `ideas` holding the rows so far and the mint's answer — a refusal of the
+render carries the render's own text, and no remedy, for the person the text names; the command
+again finds those as duplicates and registers the rest.
