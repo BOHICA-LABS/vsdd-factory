@@ -394,18 +394,35 @@ def time_over(first_seen: str, minutes: int, now: str) -> bool:
 def runner_entry(ctx) -> dict | None:
     """The runner's ledger entry, read once a call — a miss is cached too
     (finding WR-spike-bounds-4): ``vsdd.state.spike_entry`` when its
-    ``agent`` is the call's non-empty ``agent_id``. Raises
+    ``agent`` is the call's non-empty ``agent_id``; else — a named open
+    entry whose ``sessions`` hold a line of this agent, the identity the
+    tool's own ``_owns`` reads (state/spikes.py), the newest such entry,
+    whatever the call's ``cwd`` (spike-bounds.md: every check matches the
+    runner by agent_id, never by worktree). So a runner whose attach was
+    superseded — another agent attached after it and decision D10 moved the
+    entry's ``agent`` — is measured still (finding fix-spike-increment-C1-4):
+    its increment is admitted and its first finish is refused once. Raises
     :class:`StoreCorrupt` naming the path — the rule's ``ledger_unreadable``."""
     if not ctx.agent_id:
         return None
     key = "spike_bounds.runner_entry"
     if key in ctx._cache:
         return ctx._cache[key]
+    from vsdd.state.spikes import spikes_list
     import vsdd.state
 
     entry = vsdd.state.spike_entry(ctx.project, ctx.agent_id, ctx.cwd)
     if not (isinstance(entry, dict) and entry.get("agent") == ctx.agent_id):
         entry = None
+        for candidate in reversed(
+            spikes_list(ctx.project, open_only=True, named_only=True)
+        ):
+            if any(
+                isinstance(line, dict) and line.get("agent") == ctx.agent_id
+                for line in candidate.get("sessions") or []
+            ):
+                entry = candidate
+                break
     ctx._cache[key] = entry
     return entry
 

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-37-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork of the orchestrating session that took the round's report (2026-12-06; U/.orch/speed-push-20261205/fork_small_test_repair.txt). MEASURED FIRST on the second pass's mark 28ac2b41: with `open_only=True` turned to `open_only=False` in admissions.runner_entry every test of the round still passed (run_breaks: closed-entry-kept NOT HELD; U/.check/co-final-product-37-report/red-first-the-two-conditions-no-test-holds.txt). THE REPAIR: tests/unit/test_co_final_product_37_round.py::test_a_superseded_runner_of_a_closed_entry_stays_refused: a-one opens the named spike, a-two attaches, a-one attaches again, a-one records an increment and closes the entry through the real `vsdd spike close --name`; a-two's guarded `ls` and its guarded `vsdd spike record --increment` are refused spike-bounds/no_open_entry at the project root and at the isolation cwd, as on the base. The break row closed-entry-kept of co_final_product_37_breaks.json turns it red (held). No product line, no landed test and no standing assertion changed.",
+  "where": "next/tests/unit/test_co_final_product_37_round.py (test_a_superseded_runner_of_a_closed_entry_stays_refused); next/tests/unit/co_final_product_37_breaks.json (closed-entry-kept)"
+ },
+ {
+  "id": "co-final-product-37-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The same repair: the loop of test_a_runners_calls_without_a_session_line_stay_refused plays the isolation cwd it makes (`for cwd in (root / WORKTREE, root, isolation)`), so the runner without a session line is refused no_open_entry at the cwd the shipped step carries too; the break row unowned-session-line still fails the test (held).",
+  "where": "next/tests/unit/test_co_final_product_37_round.py (test_a_runners_calls_without_a_session_line_stay_refused)"
+ },
+ {
+  "id": "co-final-product-37-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "ITS PART (2) ALONE IS PINNED, tests only, by the same repair: test_a_runner_superseded_on_two_entries_is_measured_on_the_newest (a-two attached to two open named spikes and superseded on both; its first finish is refused finish_unrecorded naming the newer entry) with the break row newest-first-dropped (held; measured first: NOT HELD by the round's tests as they stood). ITS PARTS (1) AND (3) ARE PRODUCT LINES AND ARE LEFT: (1) the base arm wins whenever the caller is the agent of any entry, recorded or not, so a runner superseded on a newer named entry is measured on its own older entry (the same on the base); (3) a runner that is no entry's agent reads the ledger twice a call. They ride a rider for a round on admissions.runner_entry.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (runner_entry); next/tests/unit/test_co_final_product_37_round.py (test_a_runner_superseded_on_two_entries_is_measured_on_the_newest); next/tests/unit/co_final_product_37_breaks.json (newest-first-dropped)"
+ }
+]

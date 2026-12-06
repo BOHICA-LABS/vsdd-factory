@@ -1,0 +1,52 @@
+[
+  {
+    "id": "agent-only-entry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py",
+    "old": "    from vsdd.state.spikes import spikes_list\n    import vsdd.state\n\n    entry = vsdd.state.spike_entry(ctx.project, ctx.agent_id, ctx.cwd)\n    if not (isinstance(entry, dict) and entry.get(\"agent\") == ctx.agent_id):\n        entry = None\n        for candidate in reversed(\n            spikes_list(ctx.project, open_only=True, named_only=True)\n        ):\n            if any(\n                isinstance(line, dict) and line.get(\"agent\") == ctx.agent_id\n                for line in candidate.get(\"sessions\") or []\n            ):\n                entry = candidate\n                break",
+    "new": "    import vsdd.state\n\n    entry = vsdd.state.spike_entry(ctx.project, ctx.agent_id, ctx.cwd)\n    if not (isinstance(entry, dict) and entry.get(\"agent\") == ctx.agent_id):\n        entry = None",
+    "tests": [
+      "tests/unit/test_co_final_product_37_round.py::test_superseded_runners_finish_is_refused_and_its_increment_admitted"
+    ],
+    "why": "The runner's entry kept only when the entry's agent is the caller (decision D10 alone): the superseded runner's record is refused no_open_entry and its first finish passes with no increment recorded (fix-spike-increment-C1-4)."
+  },
+  {
+    "id": "worktree-only-lookup",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py",
+    "old": "    from vsdd.state.spikes import spikes_list\n    import vsdd.state\n\n    entry = vsdd.state.spike_entry(ctx.project, ctx.agent_id, ctx.cwd)\n    if not (isinstance(entry, dict) and entry.get(\"agent\") == ctx.agent_id):\n        entry = None\n        for candidate in reversed(\n            spikes_list(ctx.project, open_only=True, named_only=True)\n        ):\n            if any(\n                isinstance(line, dict) and line.get(\"agent\") == ctx.agent_id\n                for line in candidate.get(\"sessions\") or []\n            ):\n                entry = candidate\n                break",
+    "new": "    import vsdd.state\n\n    entry = vsdd.state.spike_entry(ctx.project, ctx.agent_id, ctx.cwd)\n    if not (\n        isinstance(entry, dict)\n        and (\n            entry.get(\"agent\") == ctx.agent_id\n            or (\n                entry.get(\"name\")\n                and any(\n                    isinstance(line, dict) and line.get(\"agent\") == ctx.agent_id\n                    for line in entry.get(\"sessions\") or []\n                )\n            )\n        )\n    ):\n        entry = None",
+    "tests": [
+      "tests/unit/test_co_final_product_37_round.py::test_superseded_runners_finish_is_refused_and_its_increment_admitted"
+    ],
+    "why": "The lookup tied to the call's cwd, as the first repair had it — the entry is reached only through spike_entry's worktree fallback: at the project root, the payload's default and the cwd the shipped step's subagent carries, the superseded runner is refused no_open_entry again and its finish passes unmeasured (fix-spike-increment-C1-4)."
+  },
+  {
+    "id": "unowned-session-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py",
+    "old": "isinstance(line, dict) and line.get(\"agent\") == ctx.agent_id",
+    "new": "isinstance(line, dict)",
+    "tests": [
+      "tests/unit/test_co_final_product_37_round.py::test_a_runners_calls_without_a_session_line_stay_refused"
+    ],
+    "why": "Any sessions line accepted whatever agent it names: a runner the ledger holds no line for inherits another runner's entry — its guarded ls and its guarded spike record --increment pass where spike-bounds/no_open_entry is owed (co-final-product-37-C1-1)."
+  },
+  {
+    "id": "closed-entry-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py",
+    "old": "spikes_list(ctx.project, open_only=True, named_only=True)",
+    "new": "spikes_list(ctx.project, open_only=False, named_only=True)",
+    "tests": [
+      "tests/unit/test_co_final_product_37_round.py::test_a_superseded_runner_of_a_closed_entry_stays_refused"
+    ],
+    "why": "A closed named entry read like an open one: the superseded runner's line on a recorded entry hands it that entry, so its guarded ls and its guarded spike record --increment pass where spike-bounds/no_open_entry is owed, as on the base (co-final-product-37-C2-1)."
+  },
+  {
+    "id": "newest-first-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py",
+    "old": "for candidate in reversed(",
+    "new": "for candidate in (",
+    "tests": [
+      "tests/unit/test_co_final_product_37_round.py::test_a_runner_superseded_on_two_entries_is_measured_on_the_newest"
+    ],
+    "why": "The oldest open named entry taken in place of the newest: a runner superseded on two entries is refused its first finish for the older one (co-final-product-37-C2-2, part (2))."
+  }
+]
