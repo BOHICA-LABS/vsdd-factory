@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-persons-word-C1-1",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md",
+    "problem": "A spec sentence the fix made stale. The survey page (lines 184-186) says the survey's `config.guidance` is the caller's `--guidance-uri`, else the note of the unit's newest settled `retry` of a `blocked` decision (ORCH-206). Since this round the reader (state/surveys/done.py::retry_guidance) has a second source: the note of the unit's newest settled `spec-gap` decision whose choice is `not-a-gap`, the newer of the two winning. Measured on the mark: the plan survey after `vsdd decide spec-gap.plan not-a-gap -- <reason>` answers config.guidance equal to the reason. The page names one source only.",
+    "proposed_resolution": "One clause in rewrite/spec/commands/survey.md at that sentence: 'else the note of the unit's newest settled `retry` of a `blocked` decision or of its newest settled `spec-gap` decision answered `not-a-gap` (ORCH-206, ORCH-634, ORCH-636), the newer of the two'. The may-change set takes in the spec file that owns a fact the fix changes; the round's ruling (d) said 'no other page', so the orchestrating session rules whether this round's next pass writes it or S3 does. spec_lint stays 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-persons-word-C1-2",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/fix-persons-word.json",
+    "problem": "The outcome record misstates the measurement of ORCH-636 part (c) and the red-first count, and one test asserts a value no task reads. (1) The record says that on the base a review loop's spec-gap answered not-a-gap 'hands nothing'. Measured on the base 71a383bc, in the world of test_review_loop_spec_gap_rides_too settled by the person: the story survey answers units[0].guidance equal to the reason (state/story_unit.py::unit_decisions: the note of a blocking decision whose status is revise is the unit's guidance), and story.js line 4744 prints 'Direction from the person: ${u.guidance}', so the story's tasks already carried the reason on the base. The new config.guidance of a story survey is read by no task of story.js, which reads only u.guidance. (2) test_review_loop_spec_gap_rides_too asserts config.guidance, the unread copy, and its docstring presents the ride as this round's. (3) The record says 'red first on the base: 8 red'. The test file run on a clone of the base gives 5 failed, 5 passed.",
+    "proposed_resolution": "Correct the (c) sentence of rewrite/findings/outcomes/fix-persons-word.json: on the base the story's not-a-gap reason reaches the story's tasks through units[].guidance (story_unit's rule); this round adds an unread config.guidance copy for a story survey. Give the red-first count as 5 of 10. In next/tests/unit/test_fix_persons_word.py::test_review_loop_spec_gap_rides_too, assert units[0].guidance as well (the value story.js reads) and say in the docstring that config.guidance is the survey's answer only. No product change.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-persons-word-C1-3",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "problem": "A blank reason rides as direction. `vsdd decide spec-gap.plan not-a-gap -- '   '` exits 0, because the door's note_required refuses only the empty string ('' and no note give note_required). The next plan survey then answers config.guidance '   ', and plan.js (`guidance ? `Direction from the person: ${guidance}.` : ''`) would put 'Direction from the person:    .' into every task. The round's bound (e) says that a not-a-gap with an empty reason hands nothing. A retry's blank note rides the same way on the base, which is older than this round.",
+    "proposed_resolution": "In done.py::retry_guidance, treat a note that is blank after strip() as no note: the newest settlement still governs and ends older notes, but it hands ''. Add a test that a whitespace-only not-a-gap hands nothing, and a break row that drops the strip. Alternatively the door in state/decisions.py refuses a blank note where the choice requires one (S2a's file).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-persons-word-C1-4",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "problem": "This round's ruling ('no choice is added, dropped or renamed') left one remainder of ORCH-634's resolution without an owner. On a frame's own spec-gap (spec-gap.plan, spec-gap.feature), `descope` is still offered but takes nothing out. Played on base and mark alike: stored rejected; status next = the same workflow; cycle units unchanged ({plan: open} or {feature: open}); the survey answers as before. The packet line now says so truthfully. Whether `amend` should be offered for a stop that names no clause of the specification (a gate's cap) is also unruled. Both sit in the kind's choices, state/decisions.py::KINDS['spec-gap'] and rewrite/spec/tables/decision-kinds.toml, which belong to another unit.",
+    "proposed_resolution": "The orchestrating session rules, as ORCH-634's proposed_fix asks under 'WITH EITHER'. Either settle_decision refuses `descope` on a spec-gap whose subject is a frame workflow, with a sentence naming the choices that act, and the packet's _choices leaves it out there; or the choice stays and the ruling is written in human-stops.md. Test: a decide of descope on spec-gap.plan is refused, or the ruling's page sentence is read by a test.",
+    "packages": ["S2a", "S3"],
+    "on_slice_path": false
+  }
+]

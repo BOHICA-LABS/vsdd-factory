@@ -242,6 +242,12 @@ def retry_guidance(root, cycle: str, unit: str, subject, workflow: str,
     nothing done is reopened (``config.revise`` stays ``{}``; a ``retry``
     is no revise).
 
+    ORCH-634, ORCH-636: the note of the unit's newest settled ``spec-gap``
+    decision whose choice is ``not-a-gap`` is the second source — the newest
+    settlement of the two wins, handed on by the same rule. A note blank
+    after ``strip()`` is no note: the settlement still governs and still
+    ends older notes, and it hands nothing.
+
     The note is handed on once per settled decision: it ends when a later
     close of the unit has run — a stage entry of the unit's closure stamped
     after the settlement — or when a newer decision of the unit's was
@@ -257,14 +263,17 @@ def retry_guidance(root, cycle: str, unit: str, subject, workflow: str,
     if not cycle:
         return ""
     newest, note = "", ""
-    for qualified, record in decisions_list(root, cycle=cycle, kind="blocked"):
-        if str(record.get("choice", "")) != "retry":
-            continue
-        if not owned(str(qualified).split("@", 1)[0], unit, workflow, decision):
-            continue
-        settled = str(record.get("settled", "") or "")
-        if settled > newest:
-            newest, note = settled, str(record.get("note", "") or "")
+    sources = (("blocked", "retry"), ("spec-gap", "not-a-gap"))
+    for kind, choice in sources:
+        for qualified, record in decisions_list(root, cycle=cycle, kind=kind):
+            if str(record.get("choice", "")) != choice:
+                continue
+            if not owned(str(qualified).split("@", 1)[0], unit, workflow, decision):
+                continue
+            settled = str(record.get("settled", "") or "")
+            if settled > newest:
+                text = str(record.get("note", "") or "")
+                newest, note = settled, ("" if not text.strip() else text)
     if not newest:
         return ""
     latest = newest

@@ -83,7 +83,8 @@ holds the waves after it ([[workflow:wave]]).
   names `vsdd review show <unit>`, which reads a finding whole (ORCH-560).
 - `spec-gap` — a reviewer showed that the approved specification is silent or wrong on a point the
   story depends on. Choices: `amend` (the gap joins the amendment run, [[topic:amendments]]),
-  `not-a-gap -- <reason>`, `descope`.
+  `not-a-gap -- <reason>`, `descope`. The reason typed for `not-a-gap` is the next run's guidance,
+  once, as a `retry`'s note is.
 - `blocked` — a unit cannot continue. The reason is in the record, the packet and the briefing line:
   `reviewer` (a reviewer returned blocked, for example because it declined the material or an input
   was missing; opened the first time it happens); `spike_limit` (a step still needs an experiment

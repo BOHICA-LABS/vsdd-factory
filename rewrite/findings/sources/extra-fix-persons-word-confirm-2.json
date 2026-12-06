@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-persons-word-C2-1",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md; rewrite/findings/outcomes/fix-persons-word-2.json",
+    "problem": "The room the C1-1 fix made on survey.md (16,381 bytes of the lint's 16,384) was taken from other facts. (1) D11: '`run.request` holds 1,200 bytes at most' became '`run.request` holds 1,200 bytes', so a bound (state/surveys/steps.py TEXT_CAP = 1200) now reads as a size. (2) The leftovers sentence 'the key's classes, the row's stand-down and the whole flushes' guarantee are [[topic:survey-leftovers]]' became 'the key's classes and the flushes' guarantee are ...': it was the page's only mention that the row stands down, and 'the flushes' guarantee' drops the topic's own term (survey-leftovers.md line 9: 'the guarantee the whole flushes'). (3) The C1-1 entry of rewrite/findings/outcomes/fix-persons-word-2.json says 'the one clause the check asked, nothing else on the page moved', while git diff 65d7547d ad880924 -- rewrite/spec/commands/survey.md moves five other sentences (the fixer's own return names five trims). The other three trims keep their facts.",
+    "proposed_resolution": "In rewrite/spec/commands/survey.md put back 'at most' in D11 and 'the row's stand-down and the whole flushes' guarantee' in the leftovers sentence (about 36 bytes), and take the room from the new guidance clause, for example 'or of its newest settled `spec-gap` decision answered `not-a-gap` (ORCH-634), the newer of the two (ORCH-206: once, reopening nothing)', or from another sentence the owner picks; python3 -B rewrite/tools/spec_lint.py stays at 0 problems and the page under 16,384 bytes. Correct the C1-1 entry of rewrite/findings/outcomes/fix-persons-word-2.json to name the trims. No product change, no test.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-persons-word-C2-2",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::unit_decisions",
+    "problem": "C1-3's class on another road, which this unit's lines do not hold and this round did not cause: a blank not-a-gap reason on a story's spec-gap still rides as the story's unit guidance. Measured on the mark, in the review-loop world of test_review_loop_spec_gap_rides_too: the person's `vsdd decide spec-gap.S-9.01@<cycle> not-a-gap -- '   '` exits 0; the story survey answers config.guidance '' (this round's reader) and units[0].guidance '   ' (story_unit.unit_decisions hands the note of a revise-status blocking decision as it stands), and story.js line 4744 prints 'Direction from the person:    .' in the story's task. The base does the same on that road.",
+    "proposed_resolution": "In state/story_unit.py::unit_decisions hand a note that is blank after strip() as '' (the rule retry_guidance now keeps), with a test in the story's survey tests: a whitespace not-a-gap on the story's spec-gap gives units[0].guidance '', and a break row that drops the strip. Or the front door refuses a blank required note (state/decisions.py, settle_decision's note_required test reads `not note.strip()`), package S2a, which closes both roads at once; the owner of the file rules which.",
+    "packages": ["S3", "S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-persons-word-C2-3",
+    "origin": "fix-persons-word, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::_guidance",
+    "problem": "The docstring of _guidance, the one caller of retry_guidance, still says the guidance otherwise is 'the note of the unit's newest settled retry of a blocked decision'; since this unit's round 1 the reader also hands the note of the unit's newest settled spec-gap decision answered not-a-gap (ORCH-634, ORCH-636), the newer of the two, and since round 2 a blank note hands nothing. The file is not on this unit's lines (held by team-delivery).",
+    "proposed_resolution": "In state/surveys/steps.py::_guidance's docstring name the second source in one clause: 'or of its newest settled spec-gap decision answered not-a-gap, the newer of the two (ORCH-634)'. No behaviour change, no test.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

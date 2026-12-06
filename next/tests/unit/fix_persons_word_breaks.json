@@ -1,0 +1,90 @@
+[
+  {
+    "id": "FPW-SECOND-SOURCE-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "    sources = ((\"blocked\", \"retry\"), (\"spec-gap\", \"not-a-gap\"))",
+    "new": "    sources = ((\"blocked\", \"retry\"),)",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_not_a_gap_reason_rides_once_then_ends"],
+    "why": "The second source taken out: the settled not-a-gap's reason reaches no task, and the ride case fails on the empty guidance."
+  },
+  {
+    "id": "FPW-OWNERSHIP-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "            if not owned(str(qualified).split(\"@\", 1)[0], unit, workflow, decision):\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_another_units_spec_gap_hands_nothing"],
+    "why": "The ownership test dropped for the second source: another unit's spec-gap reason rides, and the other-unit case fails."
+  },
+  {
+    "id": "FPW-ONCE-END-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "    return \"\" if latest > newest else note",
+    "new": "    return note",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_not_a_gap_reason_rides_once_then_ends"],
+    "why": "The once-only end dropped: the note rides again after a stage entry of the unit, and the third survey case fails."
+  },
+  {
+    "id": "FPW-CHOICE-WORD-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "            if str(record.get(\"choice\", \"\")) != choice:\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_amend_and_descope_hand_nothing"],
+    "why": "The choice word not asked: the spec-gap kind's newest settlement of any choice is a candidate, and an amend's note is handed — the amend case fails."
+  },
+  {
+    "id": "FPW-SPEC-GAP-CANNOT-WIN",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "            if settled > newest:\n                text = str(record.get(\"note\", \"\") or \"\")",
+    "new": "            if settled > newest and not (kind == \"spec-gap\" and newest):\n                text = str(record.get(\"note\", \"\") or \"\")",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_newer_settlement_wins_or_ends"],
+    "why": "A spec-gap's newer settlement can no longer win over a standing retry of the unit: the not-a-gap settled after the retry is shut out, and the turned-round case fails (ORCH-634 part 2)."
+  },
+  {
+    "id": "FPW-BLANK-NOTE-RIDES",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "                newest, note = settled, (\"\" if not text.strip() else text)",
+    "new": "                newest, note = settled, text",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_blank_reason_hands_nothing"],
+    "why": "The blank note's strip dropped: a whitespace-only reason rides as it stands, and the blank case fails on the handed '   '."
+  },
+  {
+    "id": "FPW-EMPTY-NOTE-FALLBACK",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "            settled = str(record.get(\"settled\", \"\") or \"\")\n            if settled > newest:\n                text = str(record.get(\"note\", \"\") or \"\")\n                newest, note = settled, (\"\" if not text.strip() else text)",
+    "new": "            settled = str(record.get(\"settled\", \"\") or \"\")\n            if settled > newest:\n                text = str(record.get(\"note\", \"\") or \"\")\n                if not text.strip():\n                    continue\n                newest, note = settled, text",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_empty_note_settlement_hands_nothing", "tests/unit/test_fix_persons_word.py::test_blank_reason_hands_nothing"],
+    "why": "A fallback in the reader: a newest settlement whose note is blank leaves the older note standing, and the empty-note and blank-governs cases fail."
+  },
+  {
+    "id": "FPW-AMEND-LINE-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    \"amend\": (\"writes an amendment request (requests/CR-<n>.md); a story \"\n              \"waits for the amendment run, a frame runs on\"),",
+    "new": "    \"amend\": \"\",",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
+    "why": "The amend choice's line dropped: the packet holds a choice command without its line, and the packet case fails."
+  },
+  {
+    "id": "FPW-AMEND-LINE-STALE",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    \"amend\": (\"writes an amendment request (requests/CR-<n>.md); a story \"\n              \"waits for the amendment run, a frame runs on\"),",
+    "new": "    \"amend\": (\"writes an amendment request for the open cycle \"\n              \"(requests/CR-<n>.md); the next survey runs the frame again\"),",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
+    "why": "The story-false line back (ORCH-634 part 1): the packet tells a story the next survey runs the frame again, when it refuses and waits on the amendment — the packet case fails on the needle."
+  },
+  {
+    "id": "FPW-NOT-A-GAP-LINE-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    \"not-a-gap\": (\"runs the frame's next step once more with your reason as \"\n                  \"guidance and keeps every stage that is done\"),",
+    "new": "    \"not-a-gap\": \"\",",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
+    "why": "The not-a-gap choice's line dropped: the packet case fails on the missing line under the command."
+  },
+  {
+    "id": "FPW-DESCOPE-LINE-OUT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    \"descope\": (\"takes the unit out of the cycle; a frame with no story of \"\n                \"its own loses nothing and runs on\"),",
+    "new": "    \"descope\": \"\",",
+    "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
+    "why": "The descope choice's line dropped: the packet case fails on the missing line under the command."
+  }
+]

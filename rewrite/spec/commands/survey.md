@@ -61,11 +61,11 @@ story a settlement holds is refused: when the cycle's requests name an
 the remedy — "story <s> waits on spike <name>: `/vsdd-factory:spike open <name> -- <the mission>`", or
 "story <s> waits on amendment <request id>: `/vsdd-factory:feature --amend`" — and nothing else is
 written. The route's next step and `vsdd status` read the hold with no lock and no write: a request the
-reconcile would mark `done` releases there when the next survey runs. After these checks, the command
-checks the story's decisions: a story
+reconcile would mark `done` releases there at the next survey. Then the command checks the story's
+decisions: a story
 whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
-line and the packet path, and a story a decision descoped is refused too; nothing is written and no lock
-is taken. The refusal lists the decision that waits in the answer's `decisions`, for the story and for
+line and the packet path, and a story a decision descoped is refused too; nothing is written, no lock
+taken. The refusal lists the decision that waits in the answer's `decisions`, for the story and
 every other frame, and ends with "A person settles this: type `/vsdd-factory:decide <id> <choice>` in the
 session, or run `vsdd decide <id> <choice>` in a terminal." The mission is the request body's first line after the `Decision
 <id>@<cycle>, settled <stamp>` header that carries text — the settlement note, else the packet's first
@@ -117,8 +117,8 @@ is `todo`), the limits and thresholds from project configuration, open and settl
 The `config` requires its seven members — `tier_override`, `review_rules`, `holdout`, `notes`,
 `revise`, `guidance` and `frame` — every one printed, empty where the survey has nothing to say
 (ORCH-205), so a clerk's relay can lose none without the loss named. Its `leftovers` key lists the
-unrecorded files of an earlier attempt that the survey's row set aside; the key's classes, the row's
-stand-down and the whole flushes' guarantee are [[topic:survey-leftovers]].
+unrecorded files of an earlier attempt that the survey's row set aside; the key's classes and the
+flushes' guarantee are [[topic:survey-leftovers]].
 Failure: no caller marker ("the survey refuses to start a run when its call has no marker, because that
 means the hooks are not active for this session"), an unmet precondition, or a lock held by a live run
 (`ok: false` with the holder). A lock the caller's own session holds for the same workflow and subject is
@@ -179,11 +179,13 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
   must be committed and unchanged; else nothing is replaced: "flush first".
 - D11: a lock-free frame (`discover`, `spike`) takes no lock: the session's live run of the workflow
   and subject is returned when it holds no step record, else it is ended and a fresh one opens; the
-  checkpoint ends the run. `run.request` holds 1,200 bytes at most.
+  checkpoint ends the run. `run.request` holds 1,200 bytes.
 
 The survey's `config.guidance` is the caller's `--guidance-uri` when it gave one, else the note of the
-unit's newest settled `retry` of a `blocked` decision (ORCH-206: the note rides once as the next run's
-guidance and reopens nothing), until a later close of the unit or a newer settled decision ends it. When the `spec` close is held
+unit's newest settled `retry` of a `blocked` decision or of its newest settled `spec-gap` decision
+answered `not-a-gap` (ORCH-634, ORCH-636), the newer of the two (ORCH-206: the note rides once,
+reopening nothing), until a later close of the unit or a newer settled decision ends it. When the `spec`
+close is held
 for the empty repository's toolchain file, its sentence rides the guidance beside either of those, never
 over them, and the done set loses
 `architecture`, so the next run's architecture step writes it; an ingest or feature survey hears
@@ -214,7 +216,7 @@ object gains `elsewhere` and `hand_commits`. The checks are [[table:sync-checks]
 
 Not on the thin slice path. The survey gains one precondition for every workflow, `shipped_script`: it
 opens a run only when the caller marker of its own call says the calling step belongs to a run of a
-script the plugin ships. It is judged first, with `hooks_alive`, before every other precondition. Under
+script the plugin ships. Judged first, with `hooks_alive`, before every other precondition. Under
 team use the opening sync comes after both, where the section above places it, so a survey that either
 row refuses fetches, commits and pushes nothing. The row, its message and what the survey must not
 write are O-OPEN in [[table:script-origin-checks]]; the capability is [[topic:script-origin]].

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-634",
+    "outcome": "not-fixed",
+    "what_was_done": "The reader is right and the reason rides for both frames' stops (plan at its cap, feature's story draft), once, ended by a stage entry, with done lists, config.revise, stored records, requests and state commits as on the base (six plays a tree, base clone and mark side by side, plus bin/vsdd by hand). Two parts stay open. (1) The amend line printed under every spec-gap packet, 'writes an amendment request for the open cycle (requests/CR-<n>.md); the next survey runs the frame again', is false for a story's spec-gap (a review loop's stop, the kind's own case on human-stops.md): after `vsdd decide spec-gap.S-9.01 amend` the story's next survey answers ok false, exit 1, 'story S-9.01 waits on amendment CR-001: /vsdd-factory:feature --amend' (surveys/story.py::settle_hold via settle.held_by) and `vsdd status --json` names next = workflow feature {amend: true}. (2) No test fails for the newest-of-the-two rule in the direction a not-a-gap settled after a standing retry: the break `if settled > newest and not (kind == \"spec-gap\" and newest):` in retry_guidance leaves all 10 tests of test_fix_persons_word.py green (the code today hands the newer not-a-gap: retry at :00, not-a-gap at :01 -> guidance 'GAP').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_SPEC_GAP_LINES (amend); next/tests/unit/test_fix_persons_word.py and next/tests/unit/fix_persons_word_breaks.json"
+  }
+]

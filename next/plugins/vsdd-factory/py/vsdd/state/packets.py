@@ -359,6 +359,21 @@ def _finding_line(finding: dict) -> str:
     return f"- {key} [{severity or '-'}]{place}"
 
 
+#: What each choice of the kind ``spec-gap`` does to the run, printed under
+#: its command in the decision packet (ORCH-634, ORCH-636). The lines' home
+#: beside their verbs — the ``effect`` of a ``Choice`` in records' ``KINDS``
+#: — is another unit's file while the build widens; a rider moves them
+#: there, and this table is the packet's own spelling meanwhile.
+_SPEC_GAP_LINES = {
+    "amend": ("writes an amendment request (requests/CR-<n>.md); a story "
+              "waits for the amendment run, a frame runs on"),
+    "not-a-gap": ("runs the frame's next step once more with your reason as "
+                  "guidance and keeps every stage that is done"),
+    "descope": ("takes the unit out of the cycle; a frame with no story of "
+                "its own loses nothing and runs on"),
+}
+
+
 def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) -> list[str]:
     """The kind's built choice lines from records' ``KINDS``, then the decide
     line. A choice whose reasons exclude the decision's own is left out, since
@@ -366,7 +381,8 @@ def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) ->
     ``blocked`` decision is listed only when the decision marks its step one
     the script may leave out (ORCH-206). A choice that carries an effect line
     (``Choice.line``) prints it under its command, one line of what the choice
-    does to the run (ORCH-166). Grammar of topic decisions: named values, a
+    does to the run (ORCH-166); the ``spec-gap`` kind's lines stand in this
+    module, above (ORCH-634). Grammar of topic decisions: named values, a
     repeating key shows its repeat, the note after ``--``."""
     from .decisions import KINDS
 
@@ -394,6 +410,10 @@ def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) ->
                 # the frame's next step once more.
                 line = ("runs the frame's next step once more with your note "
                         "as guidance and keeps every stage that is done")
+            if kind == "spec-gap":
+                # ORCH-634: the packet holds no choice command without its
+                # line of what it does to the run.
+                line = _SPEC_GAP_LINES.get(choice.verb, line)
             if line:
                 lines.append(f"  - {line}")
     if not lines:
