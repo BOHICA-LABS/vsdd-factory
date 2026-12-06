@@ -5388,3 +5388,15 @@ fix-job-log-tail  hunk next/tests/unit/test_e2e_smoke_runner.py
 # The file is fix-frame-descope-pr's own test file; that unit is stacked and nobody else holds the file (U/.orch/sweeps/holders_of.py).
 fix-frame-descope-take-deadline  own  rewrite/findings/outcomes/fix-frame-descope-take-deadline*.json
 fix-frame-descope-take-deadline  hunk next/tests/unit/test_fix_frame_descope_pr.py
+
+# co-final-product-14, ONE LINE MORE (2026-12-06, written by the fork that takes the round's report; co-final-product-14-C1-2): ORCH-601 (1) changes the reason's words for a quote that stands elsewhere in the cited file, and the landed pin of grounding.py's own test file names the old words in two assertions (2 failed, 6 passed on the new code without the change); both stay exact equalities and the answer stays ungrounded.
+# Nobody else holds the file (U/.orch/sweeps/holders_of.py at 06:07).
+co-final-product-14  hunk next/tests/unit/test_grounding.py
+
+# The round fix-spec-closes-on-failed-scenarios, its second pass (2026-12-06): the round's rewrite of close_review's summary, of
+# _stuck_lines and of _stages_row moved the anchored lines of four rows of three other units' tables of breaks (FSCP-6 and
+# FSCP-22; ps-stuck-one-record-per-pass; c1-2-stages-verdict); the second pass anchored each again (old and new alone; tests and
+# why unchanged), as the lint tests/lint/test_breaks_rows_stand.py asks of the fixer whose change moves an anchored line.
+fix-spec-closes-on-failed-scenarios  hunk next/tests/unit/fix_spec_close_packet_breaks.json
+fix-spec-closes-on-failed-scenarios  hunk next/tests/unit/packet_sections_breaks.json
+fix-spec-closes-on-failed-scenarios  hunk next/tests/unit/survey_build_breaks.json
