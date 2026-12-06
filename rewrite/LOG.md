@@ -6934,3 +6934,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-green's seventh round launched (task wb68zt1s8); docs-user-3's build taken: closed, sealed 48ee4894b3a85797e34d7dca6f32dbba6ef4077f; ORCH-713, ORCH-714 numbered; fix-hub-flag-scan's repair marked, in confirmation Written at 20:30.
 
 - row 72 answered by the director on the owner's behalf: ORCH-697 is repaired by a refusal for walled callers, after the landing Written at 20:31.
+
+- rehearse-z-green-2 ended: needs_person in its third wave (two blocked stories); a fork reads it Written at 20:33.
