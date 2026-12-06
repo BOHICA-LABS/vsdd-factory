@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-unanchored-severe-finding-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, no product line: test_blocked_review_not_asked is run for the three statuses that are not done (blocked, failed, needs_spike), and test_mismatch_record_not_passed_keeps_old_sentence is new; two break rows (the done guard narrowed to blocked; the mismatch shape where the record is not passed), each measured red before it was kept; the table 13 of 13 held. Taken from the kept patch the rider names, those hunks alone. No landed assertion weakened. Taken from the journal by the orchestrating session (one pass; confirmed 2 of 2; nothing open; no sources file). THE WHOLE SUITE OF THE JOINED TREE 0027f365f6bb1098db0828df86fa553c88c5e470 (co-final-product-93-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15834, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_fix_unanchored_severe_finding.py and next/tests/hooks/fix_unanchored_severe_finding_breaks.json"
+ },
+ {
+  "id": "fix-unanchored-severe-finding-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "One quoted line of the page reads character for character what the check prints for a finding that carries neither field (the field names in backticks); the page 15,758 bytes of 16,384; the spec lint reads 0 problems. THE WHOLE SUITE OF THE JOINED TREE 0027f365f6bb1098db0828df86fa553c88c5e470 (co-final-product-93-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15834, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/rules/step-results.md (the paragraph after point 5)"
+ }
+]
