@@ -4974,3 +4974,28 @@ fix-toolchain-source-catch-all  hunk next/plugins/vsdd-factory/py/vsdd/state/sur
 fix-toolchain-source-catch-all  hunk rewrite/spec/artifacts/toolchain.md
 fix-toolchain-source-catch-all  hunk rewrite/spec/topics/project-configuration.md
 fix-toolchain-source-catch-all  hunk rewrite/spec/decisions-later-2.md
+
+# The round fix-proof-request-effects (2026-12-06; cut from the stack's top above fix-proof-bare-requests; USER row 80's script
+# side and row 90's answer, FPRE_HUB=api-alone FPRE_IMPORT=effect): one entry on the proofs' own instruments, ORCH-784. The scripts'
+# loader takes one key, `effect`, on a row and refuses a request that names none; the five scripts name each
+# request's effect; the brownfield proof's page says what a passed hub proof says. No product file, no judge,
+# no line of the driver.
+fix-proof-request-effects  own  rewrite/findings/outcomes/fix-proof-request-effects*.json
+fix-proof-request-effects  own  next/tests/unit/test_fix_proof_request_effects.py
+fix-proof-request-effects  own  next/tests/unit/fix_proof_request_effects_breaks.json
+fix-proof-request-effects  hunk next/tests/e2e/proofs/script.py
+fix-proof-request-effects  hunk next/tests/e2e/proofs/scripts/green.toml
+fix-proof-request-effects  hunk next/tests/e2e/proofs/scripts/brown-ingest.toml
+fix-proof-request-effects  hunk next/tests/e2e/proofs/scripts/brown-bare.toml
+fix-proof-request-effects  hunk next/tests/e2e/proofs/scripts/brown-hub.toml
+fix-proof-request-effects  hunk next/tests/e2e/proofs/scripts/brown-import.toml
+fix-proof-request-effects  hunk rewrite/spec/packaging/proof-brownfield.md
+
+# The second round of fix-blocked-step-opens (2026-12-06; row 75's answer, term (i)): the packet of the decision the unit opens
+# says in plain words what the red gate measured, what retry and direct do there and what a descope leaves: one
+# new function of state/packets.py::_decided (fix-persons-word, landed, changed _choices: measured clean).
+fix-blocked-step-opens  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+# ORCH-764 (2026-12-06; the orchestrating session's ruling: the frame's decision): on a fast route's feature frame
+# the red-gate stop of a child story opens blocked.<frame> at the first run: one reader's call in the frames'
+# outcome (nobody held the file at 02:24 on 2026-12-06; fix-fast-route-child-stories is landed).
+fix-blocked-step-opens  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
