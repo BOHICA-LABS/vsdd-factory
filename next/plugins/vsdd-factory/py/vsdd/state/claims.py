@@ -85,7 +85,16 @@ def _compile(glob: str) -> re.Pattern:
     named groups. A ``*`` that stands directly before ``.<id>`` names a
     decision's kind (state/decisions.py: the record's ident is the kind,
     or the kind, a dot and the subject) and compiles to one run without a
-    dot and without a slash, so ``<id>`` takes the whole dotted story id."""
+    dot and without a slash, so ``<id>`` takes the whole dotted story id.
+    ``<sid>`` is a story id (``S-<epic>.<nn>``), compiled here as the
+    literal ``S-[0-9]+\\.[0-9]{2}``: a second writing that agrees with
+    the ``[story]`` row's ``id`` of py/vsdd/policy/artifacts.toml —
+    that row stays the single definition, and a tie test in
+    tests/unit/test_co_final_product_39_round.py reads the row through
+    the policy loader and holds the two to the same sample ids.
+    ``<n>`` is the writer's counter, digits alone: together they are
+    the story scope's evaluation cover, which asks the writer's whole
+    form ``story.<id>-<n>.json`` and nothing shorter (ORCH-800)."""
     out: list[str] = []
     index = 0
     while index < len(glob):
@@ -97,6 +106,14 @@ def _compile(glob: str) -> re.Pattern:
         if char == "*":
             out.append("[^./]*" if glob.startswith("*.<id>", index)
                        else "[^/]*")
+        elif glob.startswith("<sid>", index):
+            out.append("(?P<id>S-[0-9]+\\.[0-9]{2})")
+            index += len("<sid>")
+            continue
+        elif glob.startswith("<n>", index):
+            out.append("(?P<n>[0-9]+)")
+            index += len("<n>")
+            continue
         elif char == "<":
             end = glob.find(">", index)
             out.append(f"(?P<{glob[index + 1:end]}>[^/]+)")
@@ -164,7 +181,11 @@ _TEMPLATES: dict[str, Scope] = {
                 "cycles/<cycle>/units/story.<id>.json",
                 "cycles/<cycle>/red/<id>.json",
                 "demo/<cycle>/<id>/**",
-                "holdout/evaluations/<cycle>/story.<id>-*.json",
+                # the writer's whole form (ORCH-800): <n> digits alone and
+                # <sid> a story id, so an evaluation file of the folder
+                # named otherwise falls under the cycle's claim with the
+                # folder's other files, not under a story S's
+                "holdout/evaluations/<cycle>/story.<sid>-<n>.json",
             ),
             "covers_new": ("cycles/<cycle>/decisions/*.<id>.json",
                            "cycles/<cycle>/decisions/*.<id>.md"),
@@ -186,7 +207,10 @@ _TEMPLATES: dict[str, Scope] = {
                 "cycles/<cycle>/units/story.*.json",
                 "cycles/<cycle>/units/spike*.json",
                 "cycles/<cycle>/units/discover*.json",
-                "holdout/evaluations/<cycle>/story.*.json",
+                # the writer's whole form (ORCH-800): a story-named
+                # evaluation that is not story.<id>-<n>.json is this
+                # scope's to cover beside the folder's other files
+                "holdout/evaluations/<cycle>/story.<sid>-<n>.json",
             ),
             "covers_new": ("cycles/<cycle>/decisions/*.json",
                            "cycles/<cycle>/decisions/*.md"),

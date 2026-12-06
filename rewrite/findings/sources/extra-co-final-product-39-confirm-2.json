@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-39-C2-1",
+  "origin": "co-final-product-39, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_39_round.py",
+  "problem": "Caused by the fix of co-final-product-39-C1-1. The new tie test test_the_sid_literal_agrees_with_the_identifiers_row (line 87) asserts the whole filtered listing of the story scope's covers that hold <sid>: covers == ['holdout/evaluations/<cycle>/story.<sid>-<n>.json']. That pins a listing of a table field later rounds add to (rewrite/spec/tables/work-claim-scopes.toml covers_paths, changed by fix-evaluation-name and by this round). A later round that writes a second cover with <sid> (for instance cycles/<cycle>/red/<sid>.json) turns this test red at its join, although nothing the tie guards changed. The launch notes forbid this (ORCH-69: a test names the rows it means and never asserts a whole listing of a table a later unit adds to). Today it passes: 1667 passed, 13 skipped on the round's pytest line. Not on the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_39_round.py::test_the_sid_literal_agrees_with_the_identifiers_row, replace the listing assertion with a by-name check: cell = 'holdout/evaluations/<cycle>/story.<sid>-<n>.json'; assert cell in claims.parse_scope('story.<id>').covers_paths; cover = claims._compile(cell). The rest of the test stays. The break row cfp39-sid-width-agrees-with-the-row of next/tests/unit/co_final_product_39_breaks.json still turns the test red, and no new row is needed: rerun run_breaks.py over that table and see it held. If no round settles it, it is left-for-builder to M2.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

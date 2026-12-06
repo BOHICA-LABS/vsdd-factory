@@ -28,6 +28,11 @@
 # - `cycle_kinds`: for `open` scopes, the `kind` of the cycle record whose creation the scope covers.
 # T-CLAIM, T-HOLD and T-RELEASE read these fields and nothing else about what a scope covers. A decision's
 # settlement is covered by no claim: any person on any clone may settle any open decision.
+#
+# Two placeholders beyond `<cycle>` and `<id>`: `<sid>` is a story id by the identifiers table's Story row
+# (`S-<epic>.<nn>`), `<n>` the writer's counter, digits alone. The story scope's holdout cover and the cycle
+# scope's matching `not_paths` entry ask the writer's whole form `story.<id>-<n>.json` (ORCH-800), so an
+# evaluation file of the folder named otherwise falls under the cycle's claim with the folder's other files.
 
 [[scope]]
 id = "story.<id>"
@@ -50,7 +55,7 @@ covers_paths = [
   "cycles/<cycle>/units/story.<id>.json",
   "cycles/<cycle>/red/<id>.json",
   "demo/<cycle>/<id>/**",
-  "holdout/evaluations/<cycle>/story.<id>-*.json",
+  "holdout/evaluations/<cycle>/story.<sid>-<n>.json",
 ]
 covers_new = ["cycles/<cycle>/decisions/*.<id>.json", "cycles/<cycle>/decisions/*.<id>.md"]
 covers_branch = "story/<id>"
@@ -72,7 +77,7 @@ not_paths = [
   "cycles/<cycle>/units/story.*.json",
   "cycles/<cycle>/units/spike*.json",
   "cycles/<cycle>/units/discover*.json",
-  "holdout/evaluations/<cycle>/story.*.json",
+  "holdout/evaluations/<cycle>/story.<sid>-<n>.json",
 ]
 covers_new = ["cycles/<cycle>/decisions/*.json", "cycles/<cycle>/decisions/*.md"]
 not_new = ["cycles/<cycle>/decisions/*.S-*", "cycles/<cycle>/decisions/brief*", "cycles/<cycle>/decisions/ideas*"]

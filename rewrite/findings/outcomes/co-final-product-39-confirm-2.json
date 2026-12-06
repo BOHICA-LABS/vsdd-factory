@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-39-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured on the worktree, which equals the mark refs/widen/co-final-product-39/last (366d645a): next/tests/unit/test_fix_evaluation_name.py lines 5-7 still read 'The story scope covers ``story.<id>-*.json``; the cycle scope covers every other ``*.json`` of the folder.', while the story scope's cover is now holdout/evaluations/<cycle>/story.<sid>-<n>.json (claims.py line 188, work-claim-scopes.toml line 58) and the cycle scope's not_paths names the same glob. A grep of rewrite/spec, next/plugins and next/tests for story.<id>-* finds this sentence alone beside the round's own break rows. The fixer named the file and left it, as the ruling for a file outside the unit's lines asks (the file is not on co-final-product-39's lines of rewrite/plans/widen/wave-3/paths.txt), so its account is true; the sentence stands stale. No assertion of that file is affected. Still owed, by the orchestrating session at this unit's join or by the round that next holds that file, else left-for-builder to M2: the sentence becomes 'The story scope covers ``story.<sid>-<n>.json``, the writer's whole form (ORCH-800); the cycle scope covers every other ``*.json`` of the folder.' A docstring only: no test, no break row. The next fixer of this unit changes nothing there.",
+    "where": "next/tests/unit/test_fix_evaluation_name.py"
+  }
+]

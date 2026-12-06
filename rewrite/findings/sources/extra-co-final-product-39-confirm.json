@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-39-C1-1",
+  "origin": "co-final-product-39, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "problem": "Caused by the ORCH-800 fix. _compile's new <sid> branch types the Story row's grammar again as the literal S-[0-9]+\\.[0-9]{2} (claims.py line 107), while its docstring (lines 89-94) says the [story] row's id of py/vsdd/policy/artifacts.toml (^S-(\\d+)\\.(\\d{2})$) 'is the single definition'. claims.py does not read that row, and no test ties the two, so a change to the table's story id leaves the evaluation cover on the old grammar and no test goes red. The two agree for ASCII ids today: S-1.01 and S-12.34 match both; S-1.1 and S-1.001 match neither. They differ on non-ASCII digits: 'S-\\u0661.\\u0660\\u0661' matches the table's \\d and not the [0-9] literal, measured with python3 re. This is a second definition that agrees today ([K8]), and the comment misleads about where the rule lives.",
+  "proposed_resolution": "In state/claims.py::_compile, either build the <sid> group from the table (policy.load('artifacts')['story']['id'] with ^/$ removed and its groups made non-capturing, wrapped as (?P<id>...)), or keep the literal and change the docstring to say the pattern agrees with that row rather than is it. Add a tie test to next/tests/unit/test_co_final_product_39_round.py: it reads the [story] row's id through the policy loader and checks that the compiled story cover and the row accept and refuse the same sample ids (S-1.01, S-12.34, S-1.1, S-1.001, s-1.01, S-1.01a). Break row: change [0-9]{2} to [0-9]{2,} in the literal, and the tie test goes red.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-39-C1-2",
+  "origin": "co-final-product-39, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_evaluation_name.py",
+  "problem": "Caused by the ORCH-800 fix. The module docstring of the landed test file of fix-evaluation-name (lines 5-7) still says 'The story scope covers ``story.<id>-*.json``; the cycle scope covers every other ``*.json`` of the folder.' Since this round the story scope covers holdout/evaluations/<cycle>/story.<sid>-<n>.json, and the cycle scope's not_paths names the same glob. The file is outside co-final-product-39's lines, and the fixer's return does not name it, although the rulings ask for a file outside the lines that an entry turns out to need to be named and left. No assertion of that file is affected: its covering() pins are writer names (story.S-1.01-1.json), which read as on the base.",
+  "proposed_resolution": "Whichever round next holds next/tests/unit/test_fix_evaluation_name.py, or the orchestrating session at this unit's join, rewrites the sentence to: 'The story scope covers ``story.<sid>-<n>.json``, the writer's whole form (ORCH-800); the cycle scope covers every other ``*.json`` of the folder.' It is a docstring only, so it needs no test and no break row.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

@@ -39,6 +39,7 @@ def test_table_tie_scopes_are_the_spec_table(project):
         assert typed.held == row["held"], scope_id
         assert typed.workflows == tuple(row.get("workflows") or ()), scope_id
         assert list(typed.covers_paths) == list(row.get("covers_paths") or []), scope_id
+        assert list(typed.not_paths) == list(row.get("not_paths") or []), scope_id
         assert list(typed.covers_new) == list(row.get("covers_new") or []), scope_id
         assert typed.file == row["file"], scope_id
 
@@ -57,7 +58,7 @@ def test_covering_twelve_paths_by_hand(project):
         ("cycles/c1/units/story.S-9.99.json", ("story.<id>", "paths")),
         ("cycles/c1/red/S-1.01.json", ("story.<id>", "paths")),
         ("demo/c1/S-1.01/demo.md", ("story.<id>", "paths")),
-        ("holdout/evaluations/c1/story.S-1.01-a.json", ("story.<id>", "paths")),
+        ("holdout/evaluations/c1/story.S-1.01-1.json", ("story.<id>", "paths")),
         ("cycles/c1/decisions/rule.S-1.01.json", ("story.<id>", "new")),
         ("cycles/c1/decisions/rule.S-1.01.md", ("story.<id>", "new")),
         ("cycles/c1/cycle.json", ("cycle", "paths")),
@@ -72,6 +73,40 @@ def test_covering_twelve_paths_by_hand(project):
             assert not found, (relative, found)
             continue
         assert expected in found, (relative, found)
+
+
+def test_covering_of_an_evaluation_name_asks_the_writer_s_whole_form(project):
+    # ORCH-800: the story scope's holdout cover asks the writer's whole
+    # form story.<id>-<n>.json — <n> digits alone, <id> a story id by the
+    # identifiers table's Story row. A name with no number
+    # (story.S-1.01.json), one whose suffix is not the counter (-a, -x),
+    # and one whose id is not a story id fall under the cycle's claim
+    # with the folder's other files; the writer's forms, -1 as -12, are
+    # the story's alone.
+    others = ("story.S-1.01.json", "story.S-1.01-a.json",
+              "story.S-1.01-x.json", "story.tsk-1.json",
+              "Story.S-1.01-1.json")
+    for name in others:
+        found = claims.covering(f"holdout/evaluations/c1/{name}")
+        pairs = {(scope, kind) for scope, _cycle, kind in found}
+        assert ("cycle", "paths") in pairs, name
+        assert ("story.<id>", "paths") not in pairs, name
+    for name, story in (("story.S-1.01-1.json", "S-1.01"),
+                        ("story.S-1.01-12.json", "S-1.01")):
+        relative = f"holdout/evaluations/c1/{name}"
+        found = claims.covering(relative)
+        pairs = {(scope, kind) for scope, _cycle, kind in found}
+        assert ("story.<id>", "paths") in pairs, name
+        assert ("cycle", "paths") not in pairs, name
+        assert claims.matched_story(relative, "paths") == story, name
+    # a numberless name binds no story for the guard
+    assert claims.matched_story(
+        "holdout/evaluations/c1/story.S-1.01.json", "paths") == ""
+    assert claims._guard_targets(
+        "holdout/evaluations/c1/story.S-1.01.json") == [("cycle", "c1", "paths")]
+    assert claims._guard_targets(
+        "holdout/evaluations/c1/story.S-1.01-1.json") == [
+        ("story.S-1.01", "c1", "paths")]
 
 
 def test_covering_star_stays_in_a_segment():
@@ -392,8 +427,8 @@ def _guard_free_matrix(project, kinds):
                 "cycles/c1/red/S-0.02.json"),
         "demo": ("demo/c1/S-9.01/page.md",
                  "demo/c1/S-0.02/page.md"),
-        "holdout": ("holdout/evaluations/c1/story.S-9.01-a.json",
-                    "holdout/evaluations/c1/story.S-0.02-a.json"),
+        "holdout": ("holdout/evaluations/c1/story.S-9.01-1.json",
+                    "holdout/evaluations/c1/story.S-0.02-1.json"),
         "decisions-json": ("cycles/c1/decisions/x.S-9.01.json",
                            "cycles/c1/decisions/x.S-0.02.json"),
         "decisions-md": ("cycles/c1/decisions/review.S-9.01.md",
@@ -439,10 +474,12 @@ def test_guard_bound_run_story_matrix_over_the_covers_paths(project):
 
 def test_guard_bound_run_holdout_evaluation_story_matches(project):
     # widen-team-handoff-r2-C1-1: the stem of
-    # holdout/evaluations/c1/story.S-9.01-a.json reads as story
-    # S-9.01-a — neither the bound run's subject nor in its stories —
+    # holdout/evaluations/c1/story.S-9.01-1.json reads as story
+    # S-9.01-1 — neither the bound run's subject nor in its stories —
     # so the run's own evaluation escaped the case 2 refusal. Read from
     # the covering match, it is story S-9.01 and the refusal stands.
+    # (ORCH-800: the cover asks the writer's whole form
+    # story.<id>-<n>.json; the file's name is the writer's.)
     _guard_free_matrix(project, ("holdout",))
 
 
@@ -641,7 +678,7 @@ def test_guard_standing_kind_paths_of_a_held_story_still_refused(project):
     standing = ("cycles/c1/units/story.S-0.01.json",
                 "cycles/c1/red/S-0.01.json",
                 "demo/c1/S-0.01/page.md",
-                "holdout/evaluations/c1/story.S-0.01-a.json")
+                "holdout/evaluations/c1/story.S-0.01-1.json")
     factory = Path(project) / ".factory"
     try:
         for rel in standing:
@@ -674,6 +711,29 @@ def test_guard_standing_cycle_decision_of_a_held_cycle_refused(project):
         assert "belongs to cycle" in str(exc.value)
     finally:
         claim_path.unlink()
+
+
+def test_guard_numberless_evaluation_name_is_the_cycles(project):
+    # ORCH-800: a numberless evaluation name (story.S-1.01.json — no
+    # writer makes it) is judged under the cycle's claim, not under a
+    # story S's: while another clone holds the cycle its write is case
+    # 1's refusal, with the cycle free it is this clone's to write.
+    _team_mount(project)
+    claim_path = _laid_claim(project, "c1", "cycle", "wave", "W-01")
+    factory = Path(project) / ".factory"
+    target = factory / "holdout" / "evaluations" / "c1" / "story.S-1.01.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(target, b"{}\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to cycle" in str(exc.value)
+        claim_path.unlink()
+        write_via_tmp(target, b"{}\n")
+        assert target.read_bytes() == b"{}\n"
+    finally:
+        claim_path.unlink(missing_ok=True)
+        target.unlink(missing_ok=True)
 
 
 def test_flush_row_round_trip_and_ten_losses(project):

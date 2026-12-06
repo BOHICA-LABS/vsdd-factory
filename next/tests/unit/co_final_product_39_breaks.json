@@ -1,0 +1,58 @@
+[
+  {
+    "id": "cfp39-story-cover-star",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "                # folder's other files, not under a story S's\n                \"holdout/evaluations/<cycle>/story.<sid>-<n>.json\",",
+    "new": "                # folder's other files, not under a story S's\n                \"holdout/evaluations/<cycle>/story.<id>-*.json\",",
+    "tests": [
+      "tests/unit/test_co_final_product_39_round.py::test_the_numberless_evaluation_name_is_the_cycles",
+      "tests/unit/test_team_claims_store.py::test_covering_of_an_evaluation_name_asks_the_writer_s_whole_form",
+      "tests/unit/test_team_claims_store.py::test_table_tie_scopes_are_the_spec_table"
+    ],
+    "why": "ORCH-800: the story scope's holdout cover back on story.<id>-*.json reads a numberless evaluation file as the claim of a story S that no project has, and the typed view disagrees with the spec's table."
+  },
+  {
+    "id": "cfp39-cycle-notpaths-star",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "                # scope's to cover beside the folder's other files\n                \"holdout/evaluations/<cycle>/story.<sid>-<n>.json\",",
+    "new": "                # scope's to cover beside the folder's other files\n                \"holdout/evaluations/<cycle>/story.*.json\",",
+    "tests": [
+      "tests/unit/test_team_claims_store.py::test_guard_numberless_evaluation_name_is_the_cycles",
+      "tests/unit/test_co_final_product_39_round.py::test_the_numberless_evaluation_name_is_the_cycles",
+      "tests/unit/test_team_claims_store.py::test_table_tie_scopes_are_the_spec_table"
+    ],
+    "why": "ORCH-800: the cycle scope's not_paths taken back onto story.*.json excludes the numberless evaluation name from every scope, so the guard refuses it for no holder's sake and the covering answers neither scope."
+  },
+  {
+    "id": "cfp39-sid-loosened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "            out.append(\"(?P<id>S-[0-9]+\\\\.[0-9]{2})\")",
+    "new": "            out.append(\"(?P<id>[^/]+)\")",
+    "tests": [
+      "tests/unit/test_team_claims_store.py::test_covering_of_an_evaluation_name_asks_the_writer_s_whole_form",
+      "tests/unit/test_co_final_product_39_round.py::test_the_writer_s_names_stay_the_story_s"
+    ],
+    "why": "ORCH-800: <sid> loosened to any segment reads story.tsk-1.json, whose id is not a story id by the identifiers table's Story row, under the story's claim instead of the cycle's."
+  },
+  {
+    "id": "cfp39-table-cell-star",
+    "file": "rewrite/spec/tables/work-claim-scopes.toml",
+    "old": "  \"demo/<cycle>/<id>/**\",\n  \"holdout/evaluations/<cycle>/story.<sid>-<n>.json\",\n]",
+    "new": "  \"demo/<cycle>/<id>/**\",\n  \"holdout/evaluations/<cycle>/story.<id>-*.json\",\n]",
+    "tests": [
+      "tests/unit/test_team_claims_store.py::test_table_tie_scopes_are_the_spec_table",
+      "tests/unit/test_co_final_product_39_round.py::test_the_table_s_holdout_cells_ask_the_writer_s_whole_form"
+    ],
+    "why": "ORCH-800: the spec's table is the one definition (D1); its story cover taken back onto the star leaves the typed view the narrower and the tie test red."
+  },
+  {
+    "id": "cfp39-sid-width-agrees-with-the-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "(?P<id>S-[0-9]+\\\\.[0-9]{2})",
+    "new": "(?P<id>S-[0-9]+\\\\.[0-9]{2,})",
+    "tests": [
+      "tests/unit/test_co_final_product_39_round.py::test_the_sid_literal_agrees_with_the_identifiers_row"
+    ],
+    "why": "co-final-product-39-C1-1: the <sid> literal widened to {2,} takes S-1.001, which the [story] row's id of py/vsdd/policy/artifacts.toml refuses, so the tie test that holds the literal and the row to the same sample ids goes red."
+  }
+]
