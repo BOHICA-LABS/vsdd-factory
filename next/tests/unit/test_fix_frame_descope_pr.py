@@ -41,6 +41,8 @@ import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from . import _repo
 from . import delivery_pr_fixtures as fp
 from .story_ready import make_project as make_story_project
@@ -77,6 +79,26 @@ OTHER = "ffffffffffffffff"  # ANOTHER clone's id, in the measure worlds too
 
 
 # ------------------------------------------------------------ the worlds ---
+
+
+@pytest.fixture(autouse=True)
+def _each_run_of_vsdd_is_a_fresh_process(monkeypatch):
+    """The take's deadline is one a process and is never renewed (ORCH-159).
+    This file runs ``vsdd`` in process, so every run through the dispatcher
+    starts the deadline anew, as a command of its own would; without this a
+    take made earlier in the same pytest process (another test file's)
+    leaves every survey here answering 'the take budget of 30 s is spent'."""
+    from vsdd.cli import dispatch
+    from vsdd.state import claims
+
+    real = dispatch.main
+
+    def main(*args, **keywords):
+        claims._budget_until = 0.0
+        return real(*args, **keywords)
+
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
+    monkeypatch.setattr(dispatch, "main", main)
 
 
 def _git(root, *args: str) -> str:

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-824",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, one autouse fixture in the unit's own test file: every in-process run of vsdd in test_fix_frame_descope_pr.py starts the take's deadline anew (claims._budget_until set to 0.0 before each test and before each run through dispatch.main), as a command of its own would. The take's thirty seconds are one deadline a process and are never renewed (ORCH-159; fourteen other test files set it back); this file did not, so when another test file's take ran earlier in the same pytest process its five team tests answered 'the take budget of 30 s is spent': deterministic on the joined tree 61f6b13c, where the suite's fixed bins put test_claims_adoption_states.py before this file (measured by a fork of the orchestrating session on 2026-12-06: the adoption file, a pause of 31 seconds and the first of the five: red; with the fixture: the adoption file and the whole file 51 passed). No product line and no assertion changed. The patch was written and played by that fork (U/.orch/sightings-20261206/stand-in-the-frame-descope-tests-start-the-takes-deadline-anew.patch) and applied here by the orchestrating session; confirmed independently before the seal. LEFT, the product's small part: the refusal 'the take budget of 30 s is spent' names no next step (its remedy is empty): a rider for the close-out.",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py::_each_run_of_vsdd_is_a_fresh_process"
+ }
+]
