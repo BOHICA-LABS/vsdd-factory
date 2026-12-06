@@ -6046,3 +6046,6 @@ co-final-product-107  hunk next/tests/unit/test_co_final_product_30_round.py
 co-final-product-107  hunk next/tests/unit/co_final_product_42_breaks.json
 co-final-product-107  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
 co-final-product-107  hunk next/tests/hooks/test_walls_read_rule.py
+
+# co-final-product-70, ONE LINE MORE in wave 3 (written at 16:02 on 2026-12-06 by the fork of the orchestrating session that took the round's report): the round's second pass wrote the token cut's limit into the page beside 'A story names its contracts' (five lines of rewrite/spec/topics/artifact-rules.md, 6,777 to 7,207 bytes; the proposed resolution (b) of the confirmer's entry co-final-product-70-C1-1). `unit.sh scope co-final-product-70` names that file alone. Holders (U/.orch/sweeps/holders_of.py at 15:49): this unit's worktree alone; no path line of any unit names the page.
+co-final-product-70  hunk rewrite/spec/topics/artifact-rules.md
