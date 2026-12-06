@@ -20,7 +20,9 @@ marked, with an independent confirmer; unit-2 alone is read again on its tree); 
 sealed and join in the batch behind the repair; two units are NOT joined by my ruling until a further round (the write walls' reader; the severity
 reading, USER row 96); eleven rounds went out on the local writer after the third reading (USER row 95, answered: the patch, seven terms); an agent
 wrote one key into the owner's global git configuration and I took it back (USER row 94; a tripwire watches the file). Row 91 is not answered: one
-line is owed to the director when widen-team-delivery-a-r1 is at its join. The next row is 97, the next finding id ORCH-833. No proof is passed.
+line is owed to the director when widen-team-delivery-a-r1 is at its join. No proof is passed. READ THE BRACKETS BEFORE THE ONE THAT NAMES 06:11,
+NEWEST LAST: the last of them (written for the compaction of about 06:53) lists what is owed by the lead and not yet done, every fork out, and the
+next free finding id (ORCH-836) and row (97).
 
 Where things stood at 04:42 on 2026-12-06 (an older statement; the one of 06:11 above wins over it; it wins over the one of 02:04 below it): THE FIRST OWED ROW OF THE INDEX BEGAN THEN
 WITH "THE STATE AT 04:42 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
