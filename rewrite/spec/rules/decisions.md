@@ -94,6 +94,14 @@ identity from git — the whole preflight, run with no network (D3), whose ident
 record's `id` are the settlement's person and clone; it is not one git call, and it is not first.
 Settling lists the decision as unpublished in the clone record, under the lock it
 settles under, and until the remote holds the settlement every reader treats the decision as open.
+A settlement whose record write is refused or faults takes its id back out of the list under the
+same lock, unless the list held it before the settle, or the store already holds the settlement or
+cannot be read at that instant (ORCH-572, co-final-product-48-C1-1; co-final-product-48-C2-1): the
+take-back is decided by what the store holds, not by the exception's class — a record that cannot
+be read keeps its listing, the list names only settlements a stored record holds, a write cut off
+after the replace keeps its id listed however the write's return was cut short, and a kill between
+the two writes still leaves the id listed for the next
+sweep to take out.
 After it has settled, the rule starts a sync as a detached job of its own, keyed by the decision
 ([[topic:long-commands]]), and returns; the context it gives the model carries the typed note after the
 recorded sentence, and says whether the settlement is published yet — "It is being published; nothing

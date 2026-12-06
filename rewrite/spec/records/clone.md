@@ -65,7 +65,14 @@ leaves the clone. Fields in [[schema:clone]].
 ## Written by
 
 The sync; `vsdd init` when a clone joins; and the function that settles a decision, which adds the
-decision's id to `sync.unpublished` under the lock it settles under. It does not exist while team use is
+decision's id to `sync.unpublished` under the lock it settles under, and takes it back out under
+that lock when the store answers and holds something other than the settlement: a record write
+that never put the
+settled record in place (a refusal, a fault, a write cut off inside) names no settlement, a
+record that cannot be read at that instant keeps its listing, while a
+write cut off after the replace leaves the id listed, and every reader treats the decision as open
+until the sync publishes it. It does
+not exist while team use is
 off, so a project with one clone has nothing new on disk.
 
 ## When it is lost

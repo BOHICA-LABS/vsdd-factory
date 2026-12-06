@@ -1,0 +1,85 @@
+[
+  {
+    "id": "co48-refused-settle-keeps-the-id",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "                if not listed_before and not _stored_settlement(path, record):\n                    _delist(project, cycle, bare)\n                raise",
+    "new": "                raise",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_refused_settlement_takes_its_id_back_out",
+      "tests/unit/test_state_decisions.py::test_over_cap_settlement_takes_its_id_back_out"
+    ],
+    "why": "ORCH-572, widen-team-handoff-r4-C1-2: a settlement whose record write is refused takes its id back out of sync.unpublished under the same lock; without the take-back the decision reads 'settled here and not yet published' while its record stands open, and the next settle is refused `unpublished`."
+  },
+  {
+    "id": "co48-delist-only-this-id",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        sync[\"unpublished\"] = [one for one in listed if one != qualified]",
+    "new": "        sync[\"unpublished\"] = []",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_refused_settlement_takes_its_id_back_out",
+      "tests/unit/test_state_decisions.py::test_over_cap_settlement_takes_its_id_back_out"
+    ],
+    "why": "The take-back removes only the failed settlement's id: an id the list carried before the call stays listed (the rider's 'an id listed before the call stays listed'); emptying the list takes the others down with it."
+  },
+  {
+    "id": "co48-faulted-settle-takes-its-id-back-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "            except BaseException:\n                # ORCH-572",
+    "new": "            except StoreRefused:\n                # ORCH-572",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_faulted_settlement_takes_its_id_back_out"
+    ],
+    "why": "ORCH-572's fault half: a record write that faults (a full disk, OSError ENOSPC from os.replace) takes the settlement's id back out of sync.unpublished as a refusal does; narrowing the catch to StoreRefused leaves the id listed over a record that stands open. Green beside the repair of co-final-product-48-C1-1: the repair keeps the wide catch, and under this break an OSError is no take-back's."
+  },
+  {
+    "id": "co48-interrupted-settle-keeps-its-listing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "                if not listed_before and not _stored_settlement(path, record):",
+    "new": "                if not listed_before:",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_interrupted_settlement_keeps_its_listing"
+    ],
+    "why": "co-final-product-48-C1-1: the take-back is decided by what the store holds, not by the exception's class - a write the hook's deadline or a KeyboardInterrupt cuts off after os.replace has put the settled record in place leaves the id listed (every reader treats the decision as open until the sync publishes it); the unconditional take-back takes the id out and readers act on a settlement the remote does not hold."
+  },
+  {
+    "id": "co48-unreadable-record-keeps-its-listing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    except Exception:\n        return True",
+    "new": "    except Exception:\n        return False",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_unreadable_record_keeps_its_listing",
+      "tests/unit/test_state_decisions.py::test_unreadable_bytes_keep_the_listing"
+    ],
+    "why": "co-final-product-48-C2-1, the ruling's first part: a stored record that cannot be read in that call keeps its listing, as on the base - answering 'not this settlement' takes the id back out of sync.unpublished although the write completed, and a stored settlement stands unlisted once its record reads again (T-SETTLE's one forbidden state: the door, the status and the next decide act on it before the remote holds it)."
+  },
+  {
+    "id": "co48-absent-record-takes-its-id-back-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if not isinstance(stored, dict):\n        return False",
+    "new": "    if not isinstance(stored, dict):\n        return True",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_absent_record_takes_its_id_back_out"
+    ],
+    "why": "co-final-product-48-C2-1, the ruling's second part: where the store answers and holds no record at all (read_record answers None, the file gone from outside) the id is taken back out - the take-back is decided by what the store holds, and nothing stands to keep the listing for; answering 'this settlement' there lists an id whose record is gone."
+  },
+  {
+    "id": "co48-any-read-failure-keeps-its-listing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    except Exception:\n        return True",
+    "new": "    except (OSError, StoreError, ValueError):\n        return True",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_unreadable_deep_nesting_keeps_the_listing"
+    ],
+    "why": "co-final-product-48-C2-1, the pass's part (b): the catch is one rule - a read that fails for any reason keeps the listing and the write's own exception, never the read's, leaves the settle; narrowing it back to three named classes lets a read failure outside the list - the json reader's RecursionError on a record too deep to parse, measured against the mark - come out of the settle in the write's stead."
+  },
+  {
+    "id": "co48-stamp-mismatch-takes-its-id-back-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        and stored.get(\"settled\") == record.get(\"settled\")",
+    "new": "        and True",
+    "tests": [
+      "tests/unit/test_state_decisions.py::test_other_stamp_takes_its_id_back_out"
+    ],
+    "why": "co-final-product-48-r2-C1-1, the stamp clause: a record that reads with the settlement's status and another settled stamp is not this settlement - the store answers and holds another state, so the id is taken back out; dropping the clause answers 'this settlement' there and keeps an id listed that the stored record, read whole, does not back."
+  }
+]

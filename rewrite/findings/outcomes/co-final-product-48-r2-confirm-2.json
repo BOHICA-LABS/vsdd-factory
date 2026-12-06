@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-48-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) is fixed and confirmed. test_other_stamp_takes_its_id_back_out runs through settle_decision: the real write completes, Faulted is raised, and the helper's read answers another `settled` stamp. Its row co48-stamp-mismatch-takes-its-id-back-out held in run_breaks.py, and by hand in a scratch clone of the mark 7cccc0c6 the break `and True` turned exactly that test red (1 failed, 24 passed). Part (1) is NOT fixed, as the ruling ordered for this pass, but the fixer's outcome marks the whole entry 'fixed'. If that outcome is taken as written, part (1) is dropped. It is kept open here so that it is assigned as left-for-builder to M3. The defect: settle_decision's `listed_before = f\"{bare}@{cycle}\" in listed` (line 937) is always False where it is read, because lines 824-829 refuse `unpublished` for any id in `listed` before anything is written. The clause `not listed_before` in `if not listed_before and not _stored_settlement(path, record):` (line 955) is dead code. The docstring's first keep condition (lines 804-805, 'unless the list held it before the settle') names a state that cannot occur. Resolution for the builder of M3, when the take-back's lines are next opened together with the re-anchor of next/tests/unit/team_records_breaks.json::tr-record-before-list: drop listed_before, its clause and the docstring's first keep condition. Or keep the clause with a comment that the `unpublished` refusal above makes it a guard only. Then run that table whole: every row must still hold. Off the path of ordinary use; nothing is lost.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::settle_decision (lines 804-805, 937, 955)"
+  }
+]

@@ -800,8 +800,15 @@ def settle_decision(
     (:data:`SETTLE_CHECKS`), and ``bad_name`` last (an ``open-spike`` name
     that is not a spike name) — the two writes follow it (WR-team-records-11).
     The read-modify-write holds ``flush.lock``
-    (decision D1). ``settled_by`` defaults to ``session`` with a session
-    id, else ``terminal``. ``person`` and ``clone`` name who settled and
+    (decision D1). A settlement whose record write is refused or faults
+    takes its id back out of the list under the same lock, unless the list
+    held it before the settle, or the store already holds the settlement
+    or cannot be read (ORCH-572, widen-team-handoff-r4-C1-2;
+    co-final-product-48-C2-1): the
+    list names only settlements a stored record holds, and a kill between
+    the two writes stays the sweep's to take out (5.2). ``settled_by``
+    defaults to ``session`` with a session id, else ``terminal``.
+    ``person`` and ``clone`` name who settled and
     from which clone (T-WHO); ``None`` asks :func:`who`. Both are stored,
     and the settlement listed, only with team use on: a solo project's
     settle stores neither field nor list (WR-team-records-10).
@@ -927,8 +934,29 @@ def settle_decision(
             # The list, then the record (5.2): a kill between the two writes
             # leaves an id whose file is the remote's, which the next sweep
             # takes out.
+            listed_before = f"{bare}@{cycle}" in listed
             _list(project, cycle, bare)
-        write_record(path, record, cap=RECORD_CAP, schema="decision-record")
+            try:
+                write_record(path, record, cap=RECORD_CAP, schema="decision-record")
+            except BaseException:
+                # ORCH-572, widen-team-handoff-r4-C1-2: a refused or faulted
+                # record write takes the settlement's id back out of the
+                # list under the same lock, so the list names only
+                # settlements a stored record holds; an id the list carried
+                # before this settle stays. The take-back is decided by what
+                # the store holds, not by the exception's class
+                # (co-final-product-48-C1-1): the hook's deadline and a
+                # KeyboardInterrupt land at the next bytecode and can land
+                # after os.replace has put the settled record in place —
+                # there the record IS the settlement, the id stays listed,
+                # and every reader treats the decision as open until the
+                # sync publishes it (T-SETTLE). The kill's world above is
+                # unchanged: no write, no take-back, the sweep decides.
+                if not listed_before and not _stored_settlement(path, record):
+                    _delist(project, cycle, bare)
+                raise
+        else:
+            write_record(path, record, cap=RECORD_CAP, schema="decision-record")
         try:
             requests_store.settlement_sync(project, cycle, record)
         except StoreError:  # D3: the record stands; the request follows
@@ -1017,6 +1045,58 @@ def _list(project, cycle: str, bare: str) -> None:
             listed.append(qualified)
 
     clone_update(project, mutate)
+
+
+def _delist(project, cycle: str, bare: str) -> None:
+    """Take ``<bare>@<cycle>`` back out of the clone record's
+    ``sync.unpublished`` (ORCH-572, widen-team-handoff-r4-C1-2), under
+    ``flush.lock`` — the caller's, re-entered. The settle's record write did
+    not complete, so the list must not name the settlement: the ``unpublished``
+    refusal, ``vsdd status`` and the briefing would otherwise name one. The
+    other ids the list holds stay; a no-op when the record names no list."""
+    from .clone import clone_update
+
+    qualified = f"{bare}@{cycle}"
+
+    def mutate(record: dict) -> None:
+        sync = record.get("sync")
+        if not isinstance(sync, dict):
+            return
+        listed = sync.get("unpublished")
+        if not isinstance(listed, list):
+            return
+        sync["unpublished"] = [one for one in listed if one != qualified]
+
+    clone_update(project, mutate)
+
+
+def _stored_settlement(path, record: dict) -> bool:
+    """Whether the record at ``path`` already is the settlement ``record``
+    (co-final-product-48-C1-1): the settled record the write put in place,
+    status and stamp alike. ``True`` also when the record cannot be read at
+    that instant (co-final-product-48-C2-1): what cannot be read keeps its
+    listing, as on the base, and the write's own exception — never a read
+    error — leaves the settle. ``False`` when the store answers and holds
+    something else — another state (the open record a refused write left)
+    or no record at all — so the caller takes the settlement's id back out
+    of the list."""
+    # co-final-product-48-C2-1: a read that fails for any reason — the
+    # store's own error, a raw error of the file system, bytes that do not
+    # decode, a record too deep for the json reader — takes no id out of
+    # the list: the settlement stands, the list keeps it, and the sweep and
+    # the next sync decide, as on the base. The catch is wide by the
+    # ruling's measure — whatever class the read fails with, the write's
+    # own exception, not the read's, leaves the settle.
+    try:
+        stored = read_record(path, "decision-record")
+    except Exception:
+        return True
+    if not isinstance(stored, dict):
+        return False
+    return (
+        stored.get("status") == record.get("status")
+        and stored.get("settled") == record.get("settled")
+    )
 
 
 #: The settle checks (RR P1): rows ``"module:function"``, run in table order

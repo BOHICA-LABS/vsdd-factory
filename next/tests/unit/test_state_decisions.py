@@ -1,11 +1,14 @@
 """The decision store (plan records.md 7): the grammar's seven lines, the
-kinds table, resolution preference, every settle refusal in order, and the
-one meaning of "the specification is approved"."""
+kinds table, resolution preference, every settle refusal in order, the one
+meaning of "the specification is approved", the refused settlement's
+take-back of its unpublished id (ORCH-572), and the interrupted settlement
+that keeps its id listed (co-final-product-48-C1-1)."""
 
 from __future__ import annotations
 
 import re
 import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -669,3 +672,522 @@ def test_kinds_match_the_shipped_table():
     for choice in decisions.KINDS["ideas"]["approved"]:
         if choice.verb == "select":
             assert choice.any_of == frozenset({"pursue", "research", "defer", "reject"})
+
+
+# --- the refused settlement's take-back of its unpublished id (ORCH-572,
+# --- widen-team-handoff-r4-C1-2, one repair): the list names only
+# --- settlements a stored record holds.
+
+
+def _team_clone(root) -> None:
+    """Team use on and one clone record, the settle's precondition (3.1) —
+    the two calls test_team_records_decisions.py stages the same shape
+    with."""
+    from ._repo import set_keys
+    from vsdd.state.clone import clone_new
+
+    set_keys(root, "team", enabled=True)
+    clone_new(root, how="joined", label="test", remote_head="0" * 40)
+
+
+def _status_unpublished_rows(root) -> list:
+    from vsdd.state import status_records
+
+    return [
+        row for row in status_records.problems(root, {})
+        if row["code"] == "decision_unpublished"
+    ]
+
+
+def _names_settlement(rows, qualified: str) -> bool:
+    """Whether any ``decision_unpublished`` row names ``qualified`` — the
+    line ``vsdd status`` shows for a listed settlement."""
+    return any(row["text"].startswith(f"{qualified} is settled here") for row in rows)
+
+
+def test_refused_settlement_takes_its_id_back_out(tmp_path, monkeypatch):
+    """A settlement whose record write the claim guard refuses answers
+    ``claim_not_held``, leaves ``sync.unpublished`` as it was, and the next
+    settle answers (ORCH-572: on the base the id stayed listed, `vsdd
+    status` named a settlement that was never made, and the next settle was
+    refused ``unpublished``)."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    # An id listed before the call — an earlier settle's — stays listed
+    # whatever this settle answers.
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.claims as claims
+
+    def refusing_guard(path):
+        # The real guard's reach: the covers lie over the state tree's
+        # tracked records, never over the clone record itself.
+        if "decisions" in Path(path).parts:
+            raise StoreRefused("claim_not_held", "the guard stood in to refuse")
+
+    monkeypatch.setattr(claims, "guard", refusing_guard)
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "claim_not_held"
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+    assert not _names_settlement(_status_unpublished_rows(root), "release@product-1")
+    record = decisions.decision_read(root, "release")
+    assert record["status"] == "open" and record["choice"] == ""
+    assert "unpublished" not in record, "a settlement that never happened names none"
+    monkeypatch.undo()
+
+    # The next settle answers, and its own listing stands beside the one
+    # the list held before.
+    settled = decisions.settle_decision(
+        root, "release", "approve", {}, "", "sess-1",
+        person="A Person <a@example.test>", clone="0123456789abcdef",
+    )
+    assert settled["status"] == "approved"
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+
+
+def test_over_cap_settlement_takes_its_id_back_out(tmp_path):
+    """The ``over_cap`` refusal of the record's write takes its id back out
+    too (the third reading's play: a note long enough to push the stored
+    record past the 4,000-byte cap needs no claim at all). The list stays
+    as it was and the second settle answers."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "note " + "x" * 4200, "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "over_cap"
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+    assert not _names_settlement(_status_unpublished_rows(root), "release@product-1")
+
+    settled = decisions.settle_decision(
+        root, "release", "approve", {}, "fits", "sess-1",
+        person="A Person <a@example.test>", clone="0123456789abcdef",
+    )
+    assert settled["status"] == "approved"
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+
+
+def test_faulted_settlement_takes_its_id_back_out(tmp_path, monkeypatch):
+    """A settlement whose record write faults (a full disk: ``os.replace``
+    answers ``ENOSPC``) raises the fault, takes its id back out of
+    ``sync.unpublished`` — the stored record still reads open, so the list
+    must not name the settlement — and the next settle answers (ORCH-572's
+    fault half: a fault of the record's write after the id is written gives
+    the same state as a refusal)."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import errno
+
+    import vsdd.state.store as store
+
+    real_replace = store.os.replace
+
+    def full_disk(src, dst, *args, **kwargs):
+        if "decisions" in Path(dst).parts:
+            raise OSError(errno.ENOSPC, "the stand-in stood in to fault")
+        return real_replace(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr(store.os, "replace", full_disk)
+    with pytest.raises(OSError) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.errno == errno.ENOSPC
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+    assert not _names_settlement(_status_unpublished_rows(root), "release@product-1")
+    monkeypatch.undo()
+
+    # The next settle answers, its own listing standing beside the one the
+    # list held before.
+    settled = decisions.settle_decision(
+        root, "release", "approve", {}, "", "sess-1",
+        person="A Person <a@example.test>", clone="0123456789abcdef",
+    )
+    assert settled["status"] == "approved"
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+
+
+def test_interrupted_settlement_keeps_its_listing(tmp_path, monkeypatch):
+    """A settlement whose record write completes and whose write then
+    raises a ``BaseException`` — the hook's deadline at the next bytecode,
+    a KeyboardInterrupt — keeps its id listed: the stored record is the
+    settlement, and every reader treats the decision as open until the sync
+    publishes it (T-SETTLE, co-final-product-48-C1-1). A take-back decided
+    by the exception's class takes the id out here, and ``decision_read``
+    then answers a settlement the remote does not hold."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.store as store
+
+    real_write_via_tmp = store.write_via_tmp
+
+    class Interrupted(BaseException):
+        pass
+
+    def write_then_interrupted(path, data):
+        count = real_write_via_tmp(path, data)
+        if "decisions" in Path(path).parts:
+            raise Interrupted("the record is in place; the write's return is cut short")
+        return count
+
+    monkeypatch.setattr(store, "write_via_tmp", write_then_interrupted)
+    with pytest.raises(Interrupted):
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+    view = decisions.decision_read(root, "release")
+    assert view["status"] == "open"
+    assert view["unpublished"] is True
+    monkeypatch.undo()
+
+    # The listed settlement is refused a second settle (T-SETTLE): the sync
+    # publishes it, nothing re-settles over it.
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "unpublished"
+
+
+def test_solo_refused_settlement_lists_nothing(tmp_path):
+    """The bound: a solo project never lists, a refused settle included
+    (ruling 4 of the round; the base's answer, pinned)."""
+    root = make_project(tmp_path)
+    open_release(root)
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "note " + "x" * 4200, "sess-1"
+        )
+    assert exc.value.code == "over_cap"
+    assert decisions.unpublished_ids(root) == frozenset()
+
+
+def test_unreadable_record_keeps_its_listing(tmp_path, monkeypatch):
+    """A settlement whose record write completes and whose read of the
+    stored record then fails in that same call — the store's own error, a
+    ``StoreCorrupt`` — keeps its id listed and lets the write's own
+    exception out (co-final-product-48-C2-1): what cannot be read keeps its
+    listing, as on the base; a take-back decided by a failed read leaves a
+    stored settlement standing unlisted once its record reads again, and
+    the door, the status and the next decide act on it before the remote
+    holds it (T-SETTLE's one forbidden state)."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.store as store
+
+    real_write_via_tmp = store.write_via_tmp
+    real_read_record = decisions.read_record
+    state = {"written": False, "read": False}
+
+    class Faulted(BaseException):
+        pass
+
+    def write_then_fault(path, data):
+        count = real_write_via_tmp(path, data)
+        if "decisions" in Path(path).parts:
+            state["written"] = True
+            raise Faulted("the record is in place; the write's return is cut short")
+        return count
+
+    def read_corrupt_once(path, schema=None):
+        if state["written"] and not state["read"] and "decisions" in Path(path).parts:
+            state["read"] = True
+            raise decisions.StoreCorrupt(
+                "corrupt", f"{path}: cannot be read: the stand-in stood in"
+            )
+        return real_read_record(path, schema)
+
+    monkeypatch.setattr(store, "write_via_tmp", write_then_fault)
+    monkeypatch.setattr(decisions, "read_record", read_corrupt_once)
+    with pytest.raises(Faulted):
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+    monkeypatch.undo()
+
+    # The stored settlement stands and its id is listed: the reader treats
+    # the decision as open until the sync publishes it, the status names
+    # it, and T-SETTLE refuses a second settle.
+    view = decisions.decision_read(root, "release")
+    assert view["status"] == "open"
+    assert view["unpublished"] is True
+    assert _names_settlement(_status_unpublished_rows(root), "release@product-1")
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "unpublished"
+
+
+def test_unreadable_bytes_keep_the_listing(tmp_path, monkeypatch):
+    """The raw-failure half of co-final-product-48-C2-1: the stored
+    record's bytes do not decode in that call — a ``UnicodeDecodeError`` the
+    store does not wrap — so the id stays listed and the write's own
+    exception, not the read's, leaves the settle; a catch narrowed to the
+    store's own error lets the read's error replace the write's and takes
+    this test red."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.store as store
+
+    real_write_via_tmp = store.write_via_tmp
+    state = {}
+
+    class Faulted(BaseException):
+        pass
+
+    def write_scramble_then_fault(path, data):
+        count = real_write_via_tmp(path, data)
+        if "decisions" in Path(path).parts:
+            record_path = Path(path)
+            state["good"] = record_path.read_bytes()
+            state["path"] = record_path
+            record_path.write_bytes(b"\xff\xfe not utf-8")
+            raise Faulted("the record is in place; the write's return is cut short")
+        return count
+
+    monkeypatch.setattr(store, "write_via_tmp", write_scramble_then_fault)
+    with pytest.raises(Faulted):
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+    monkeypatch.undo()
+
+    # The record's bytes are back: the settlement stands, its id is listed,
+    # the status names it, and T-SETTLE refuses a second settle.
+    state["path"].write_bytes(state["good"])
+    view = decisions.decision_read(root, "release")
+    assert view["status"] == "open"
+    assert view["unpublished"] is True
+    assert _names_settlement(_status_unpublished_rows(root), "release@product-1")
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "unpublished"
+
+
+def test_absent_record_takes_its_id_back_out(tmp_path, monkeypatch):
+    """The second answer of co-final-product-48-C2-1: the store answers and
+    holds no record at all — ``read_record`` answers ``None``, the file gone
+    from outside — so the id is taken back out, as after a refusal; the
+    write's own exception still leaves the settle."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.store as store
+
+    real_write_via_tmp = store.write_via_tmp
+    real_read_record = decisions.read_record
+    state = {"written": False, "read": False}
+
+    class Faulted(BaseException):
+        pass
+
+    def write_then_fault(path, data):
+        count = real_write_via_tmp(path, data)
+        if "decisions" in Path(path).parts:
+            state["written"] = True
+            raise Faulted("the record is in place; the write's return is cut short")
+        return count
+
+    def read_none_once(path, schema=None):
+        if state["written"] and not state["read"] and "decisions" in Path(path).parts:
+            state["read"] = True
+            return None  # the file is gone from outside
+        return real_read_record(path, schema)
+
+    monkeypatch.setattr(store, "write_via_tmp", write_then_fault)
+    monkeypatch.setattr(decisions, "read_record", read_none_once)
+    with pytest.raises(Faulted):
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+    monkeypatch.undo()
+
+    # The record stands settled on disk with its id out of the list: the
+    # reader answers approved, and the next settle is refused ``not_open``.
+    view = decisions.decision_read(root, "release")
+    assert view["status"] == "approved"
+    assert view.get("unpublished", False) is False
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "not_open"
+
+
+def test_unreadable_deep_nesting_keeps_the_listing(tmp_path, monkeypatch):
+    """The any-reason half of co-final-product-48-C2-1: the stored record's
+    bytes are too deep for the json reader in that call — a
+    ``RecursionError``, a class of read failure the store does not wrap and
+    no list of three classes catches — so the id stays listed and the
+    write's own exception, not the read's, leaves the settle; a catch
+    narrowed to a list of error classes lets the read's error replace the
+    write's and takes this test red."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.store as store
+
+    real_write_via_tmp = store.write_via_tmp
+    state = {}
+
+    class Faulted(BaseException):
+        pass
+
+    def write_deepen_then_fault(path, data):
+        count = real_write_via_tmp(path, data)
+        if "decisions" in Path(path).parts:
+            record_path = Path(path)
+            state["good"] = record_path.read_bytes()
+            state["path"] = record_path
+            record_path.write_bytes(b"[" * 200000 + b"]" * 200000)
+            raise Faulted("the record is in place; the write's return is cut short")
+        return count
+
+    monkeypatch.setattr(store, "write_via_tmp", write_deepen_then_fault)
+    with pytest.raises(Faulted):
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert decisions.unpublished_ids(root) == frozenset(
+        {"other@product-1", "release@product-1"}
+    )
+    monkeypatch.undo()
+
+    # The record's bytes are back: the settlement stands, its id is listed,
+    # the status names it, and T-SETTLE refuses a second settle.
+    state["path"].write_bytes(state["good"])
+    view = decisions.decision_read(root, "release")
+    assert view["status"] == "open"
+    assert view["unpublished"] is True
+    assert _names_settlement(_status_unpublished_rows(root), "release@product-1")
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "unpublished"
+
+
+def test_other_stamp_takes_its_id_back_out(tmp_path, monkeypatch):
+    """The stamp clause of co-final-product-48-r2-C1-1: the store answers
+    and the record reads, its status names the settlement and its
+    ``settled`` stamp does not — another settlement — so the id is taken
+    back out; the write's own exception still leaves the settle. Dropping
+    the stamp clause answers ``this settlement`` there and takes this test
+    red."""
+    root = make_project(tmp_path)
+    open_release(root)
+    _team_clone(root)
+    decisions._list(root, "product-1", "other")
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+
+    import vsdd.state.store as store
+
+    real_write_via_tmp = store.write_via_tmp
+    real_read_record = decisions.read_record
+    state = {"written": False, "read": False}
+
+    class Faulted(BaseException):
+        pass
+
+    def write_then_fault(path, data):
+        count = real_write_via_tmp(path, data)
+        if "decisions" in Path(path).parts:
+            state["written"] = True
+            raise Faulted("the record is in place; the write's return is cut short")
+        return count
+
+    def read_other_stamp_once(path, schema=None):
+        if state["written"] and not state["read"] and "decisions" in Path(path).parts:
+            state["read"] = True
+            record = real_read_record(path, schema)
+            assert record is not None
+            stamped = dict(record)
+            stamped["settled"] = f"{stamped['settled']} (another settlement's stamp)"
+            return stamped
+        return real_read_record(path, schema)
+
+    monkeypatch.setattr(store, "write_via_tmp", write_then_fault)
+    monkeypatch.setattr(decisions, "read_record", read_other_stamp_once)
+    with pytest.raises(Faulted):
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert decisions.unpublished_ids(root) == frozenset({"other@product-1"})
+    monkeypatch.undo()
+
+    # The record on disk is the settlement and only its read answered with
+    # another stamp: the record stands settled with its id out of the list,
+    # the reader answers approved, and the next settle is ``not_open``.
+    view = decisions.decision_read(root, "release")
+    assert view["status"] == "approved"
+    assert view.get("unpublished", False) is False
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(
+            root, "release", "approve", {}, "", "sess-1",
+            person="A Person <a@example.test>", clone="0123456789abcdef",
+        )
+    assert exc.value.code == "not_open"
