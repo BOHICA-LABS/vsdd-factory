@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CFP89-B1-liveness-program-law-permitted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "    return os.path.basename(program) == \"vsdd\"",
+    "new": "    from .caller import _is_plugin_tool\n\n    return _is_plugin_tool(program, \"\")",
+    "tests": [
+      "tests/unit/test_co_final_product_89_round.py::test_run_of_names_the_run_for_a_relative_vsdd",
+      "tests/unit/test_co_final_product_89_round.py::test_run_of_names_the_run_for_an_evil_path_vsdd",
+      "tests/unit/test_co_final_product_89_round.py::test_run_of_names_the_run_behind_a_cd_segment"
+    ],
+    "why": "The permit law put in the liveness reader's place (co-final-product-20-C2-4): _is_plugin_tool with no segment directory admits only the bare word or the plugin's own bin/vsdd, so the relative ./vsdd, the cd-segment spelling and a /tmp/evil/vsdd no longer name their run to lock_seen and the three plays go red, while the docstring still promises the walls' basename law."
+  }
+]

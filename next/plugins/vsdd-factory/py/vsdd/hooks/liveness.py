@@ -65,8 +65,8 @@ def _refresh(ctx: Ctx) -> bool:
 
 def _is_vsdd_program(program: str) -> bool:
     """A ``vsdd`` call however it is spelled: the bare word or a path to it,
-    as :func:`vsdd.hooks.caller.is_vsdd_call` reads the program of the one
-    segment it approves."""
+    as :func:`vsdd.hooks.caller.is_tool_program`, the walls' basename law,
+    reads the program."""
     return os.path.basename(program) == "vsdd"
 
 
