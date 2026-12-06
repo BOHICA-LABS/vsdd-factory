@@ -98,7 +98,8 @@ cycle is open; the specification is approved ([[table:preconditions]]).
 - Produces: review data.
 - Gate: `converge()` at the `plan` perimeter, cap 2 ([[topic:convergence]]). At the cap the
   architect arbitrates (`arbitrate`, step `arbitrate-l1`); a walled finding (category holdout, or a
-  location under `.factory/holdout/`) reaches neither the fixer's nor the arbiter's prompt.
+  location under `.factory/holdout/`) reaches neither the fixer's nor the arbiter's prompt. A plan
+  review blocked at its cap does not close: the close holds and opens `finding.plan`, as before.
 
 ### close
 
@@ -108,7 +109,10 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   `The checkpoint did not answer for run <id>; the run lock may still be held.` when it said
   nothing, and the missing tool's remedy when the tool was not on the path.
 - Produces: `next` is `wave`. Decision `plan` only when configured or when the estimate is over
-  `stops.plan_ceiling_agents` ([[topic:human-stops]]).
+  `stops.plan_ceiling_agents` ([[topic:human-stops]]). The decision's packet prints the tool's
+  verdict of the plan's review in one line when the review converged (`the review converged
+  (clean): <n> passes, <n> rounds used`), and the plan unit's closure stores the verdict
+  ([[record:closure]]).
 
 ## Readiness
 

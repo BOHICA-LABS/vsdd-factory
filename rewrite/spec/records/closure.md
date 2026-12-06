@@ -65,6 +65,11 @@ validation; no command writes the record file itself.
 - The `verdict` in the closure record is the convergence verdict as `vsdd.state.verdicts.summary` computes
   it: perimeter, head, patch_id, passes, rounds_used, outcome, and the counts of advisory, dismissed and
   waived findings. See [[topic:verdicts]].
+- The closures of the spec, the ingest, the plan and the feature units store `verdict` too: the closure form
+  of `verdicts.summary` read at the subject the run's records carry, when the checkpoint closed the unit and a
+  counted pass stands — a story's closure stored it before. A reference ingest, a feature on a fast route and
+  a close that holds store none. Until fix-spec-close-packet-C1-3 is repaired the stored form counts no waiver
+  the person gave on `finding.<workflow>`.
 
 ## Cap and lifetime
 

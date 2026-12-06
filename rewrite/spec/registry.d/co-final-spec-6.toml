@@ -1,0 +1,7 @@
+# Registrations added by the close-out's spec round co-final-spec-6 (2026-12-06).
+# Same format as rewrite/spec/registry.toml.
+
+[topic.platform-proven-10]
+summary = "Round-9 platform probes, item 99 (the plugin's bin/ on the Bash path and the shell snapshot): its section, moved whole from platform-proven-7 when that page filled its cap of 16,384 bytes; the item's index row and the items 84 to 98 stay there."
+group = "index"
+sources = ["BLUEPRINT.md#10"]

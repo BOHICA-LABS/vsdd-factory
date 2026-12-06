@@ -72,7 +72,7 @@ note = "amend writes an amendment request for the open cycle ([[artifact:change-
 
 [[kind]]
 id = "blocked"
-opened_when = "A unit cannot continue for one of four reasons, which the packet and the briefing line state: spike_limit (a step needs more spikes than allowed), environment (a credential, access right or tool is missing), stuck (the unit failed in two runs), reviewer (a reviewer refused or could not review; opened the first time)"
+opened_when = "A unit cannot continue for one of four reasons, which the packet and the briefing line state: spike_limit (a step needs more spikes than allowed), environment (a credential, access right or tool is missing), stuck (the unit failed in two runs, or a story's step stopped at the red gate with no honest red), reviewer (a reviewer refused or could not review; opened the first time)"
 approved = ["retry", "open-spike name=<name> (for spike_limit)", "skip (for an optional environment check)"]
 revise = ["direct -- <guidance>"]
 rejected = ["descope"]

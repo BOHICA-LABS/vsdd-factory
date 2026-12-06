@@ -127,7 +127,8 @@ names no command that changes anything. Switched and at-import are told apart by
 uncommitted work between flushes is never mistaken for a half-finished import. A mount whose
 index holds neither tree is refused with the staged paths named and a remedy that moves nothing. A
 fixture test holds the whole path: import, then
-one fast-route `feature`.
+one fast-route `feature`. The import does not use a model, so it is deterministic and has a
+`--dry-run` that writes only the report.
 
 ## What is converted
 

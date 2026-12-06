@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-spec-6-C1-1",
+    "origin": "co-final-spec-6, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven-7.md; rewrite/spec/topics/platform-proven-10.md; rewrite/spec/registry.d/co-final-spec-6.toml",
+    "problem": "Caused by the fix. The move of item 99 under co-final-spec-5-C1-1's cap ruling is not finished. (1) It made two files that are not on co-final-spec-6's lines in wave-3/paths.txt: rewrite/spec/topics/platform-proven-10.md and rewrite/spec/registry.d/co-final-spec-6.toml. The lines name `own rewrite/spec/topics/platform-proven-8.md`, which at the base 9e620b07 already holds round 10's items 100 to 108 (15,475 bytes). The notes say such a file is named and left; the fixer named both and made them. The registration also stands in a file of its own, while every other platform page (platform-proven to platform-proven-9) is registered in rewrite/spec/registry.d/probes.toml, as the rider asked ('registered as the other platform pages are'). (2) The rider's 'every link to that item follows it' holds for one link of seven. platform-proven-8.md:119 follows to [[topic:platform-proven-10]]. Six still send a reader to item 99 on platform-proven-7, where its section no longer stands: topics/risks-packaging.md:18, topics/platform-proven.md:49, topics/platform-proven-3.md:71-72, packaging/packaging-assumptions.md:15, packaging/e2e-story-tier.md:115 and workflows/story.md:50. The fixer named two of them (platform-proven.md and platform-proven-3.md); the other four are named nowhere. (3) platform-proven-7 gives no way onward. Its index row of item 99 (line 35) and its head (line 9) do not name [[topic:platform-proven-10]], and nothing on the page links there. Its registry summary ([topic.platform-proven-7] in registry.d/probes.toml) still lists 'the plugin's bin/ and the shell snapshot'. Measured on the mark 6be156e3 with grep -rn 'item 99' rewrite/spec. The moved section is byte-identical to the base's (1,725 bytes), and a word-level comparison against 55b74781 shows nothing else moved. spec_lint gives 0 problems; it does not read prose pointers.",
+    "proposed_resolution": "(a) The orchestrating session rules on the page's name (platform-proven-10, since -8 and -9 exist) and on where the registration lives. If the move stands, before the join it adds `co-final-spec-6  own  rewrite/spec/topics/platform-proven-10.md` to wave-3/paths.txt. It also adds either `co-final-spec-6  own  rewrite/spec/registry.d/co-final-spec-6.toml`, or `co-final-spec-6  hunk  rewrite/spec/registry.d/probes.toml` with the entry moved there after [topic.platform-proven-9] and the new file removed. At the join it runs gen_packages.py and sections.py --write-index, so the package page and source-index.json name the new page. (b) On this unit's own line (hunk platform-proven-7.md): item 99's index row names where the section went, e.g. '| 99 the plugin's `bin/` on the Bash path ([[topic:platform-proven-10]]) | ...', so every old link reaches the section in one step. The page is at 14,691 bytes. (c) Each of the six links follows to [[topic:platform-proven-10]]: in this round's second pass if the session adds hunks of risks-packaging.md, platform-proven.md, platform-proven-3.md, packaging-assumptions.md, e2e-story-tier.md and workflows/story.md to the unit's lines, else as a rider for the next spec pass. Check: spec_lint 0 problems, and `grep -rn 'item 99' rewrite/spec` shows no link that sends item 99's section to platform-proven-7. No test (spec round).",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-6-C1-2",
+    "origin": "co-final-spec-6, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/closure.md",
+    "problem": "Caused by the fix (ORCH-686's closure sentence). The new bullet names fewer closures than the code writes a verdict into. It says 'The closures of the spec, the ingest and the plan units store `verdict` too', but the feature unit's closure stores it as well. next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py checkpoint_closure (lines 678-692; ORCH-755, commit 76d45addf on this tree) calls packet.store_review_verdict on a standard route, and returns before it on a fast route (decision_kind '' for trivial, bugfix and hotfix). rewrite/spec/workflows/feature.md:156 says 'the feature closure stores the verdict'. store_review_verdict has four callers: spec.py:137, ingest.py:241, plan.py:170 and feature.py:692. The record page, where a reader looks for which closures carry `verdict`, names three of them, and it leaves the fast route out of the closes that store none.",
+    "proposed_resolution": "In closure.md's bullet, write: 'The closures of the spec, the ingest, the plan and the feature units store `verdict` too: ... A reference ingest, a feature on a fast route and a close that holds store none.' This adds about 45 bytes to a page of 5,870. Nothing else on the page moves. Read it against feature.py:678-698. Check: spec_lint 0 problems. No test (spec round).",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-6-C1-3",
+    "origin": "co-final-spec-6, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "problem": "Not caused by this unit; product code that a spec round does not touch. The docstring of _is_plugin_tool (line 76) says the plugin's own bin/vsdd is 'the form `<plugin>/bin/vsdd` the methods print'. No method prints that form. methods/ holds no `bin/vsdd`. workflow-lib/agent-shared.md:11, agent-shared-clerk.md:4 and prelude.js:4393 say `vsdd` is called by its bare name and never by another path. The one shipped text that names the plugin's bin/vsdd is skills/setup/SKILL.md:40, where the program word is `sh`. caller-identity.md copied the phrase, and co-final-product-20-C2-3 keeps that page's half open.",
+    "proposed_resolution": "In H1's next product round, the docstring of caller.py::_is_plugin_tool ends the clause at the program, 'or a path whose os.path.realpath is the plugin's own bin/vsdd', and drops 'the form <plugin>/bin/vsdd the methods print'. It then says what rewrite/spec/topics/caller-identity.md says once that entry's part (1) is made. No behaviour changes and no test is owed (a docstring).",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

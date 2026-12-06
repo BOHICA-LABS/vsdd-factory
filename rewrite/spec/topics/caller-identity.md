@@ -69,9 +69,11 @@ judged as the tool, wherever the call runs, and the walls fail closed. The permi
 narrower (ORCH-701): the runner marks and approves a call whose program is the bare word `vsdd`,
 or a path whose real path (`os.path.realpath`), taken from the directory the segment runs in when
 the program is relative — a relative program with no directory earns no permit — is the plugin's
-own `bin/vsdd`, the form `<plugin>/bin/vsdd` the rewrite prints. Any other file named `vsdd` — a
-`./vsdd` beside the call, a `<worktree>/tools/vsdd`, a planted binary — passes unmarked and
-undecided: no permit and no marker rewrite rides it.
+own `bin/vsdd`. Any other file named `vsdd` — a
+`./vsdd` beside the call, a `<worktree>/tools/vsdd`, a planted binary — earns no permit and no
+marker rewrite; the walls still judge it as the tool (a person-only or walled subcommand is refused
+as it is for the real tool), and a tool-only caller, whose Bash call must be one plain call, is
+refused it.
 
 An argument is a bare word of safe characters that does not start with `=`, or a bare-word prefix
 that is empty or ends with `=` followed by one single-quoted string, or one single-quoted string

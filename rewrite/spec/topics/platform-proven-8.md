@@ -116,7 +116,7 @@ Proven, one valid run (`schem2`), not rerun. Beside items 37 and 96 (a closed ob
 
 As corrected: the session group's `p107a` and its control `p107b`, allowedTools `Bash`, not rerun;
 the check read their logs, the start-up trace and the binary's text. Extends item 78 of
-[[topic:platform-proven-6]] (`env` from settings) and item 99 of [[topic:platform-proven-7]] (the
+[[topic:platform-proven-6]] (`env` from settings) and item 99 of [[topic:platform-proven-10]] (the
 shell snapshot).
 
 - **The arms.** `p107a` ran with `ZDOTDIR` naming a scratch folder whose four zsh start-up files

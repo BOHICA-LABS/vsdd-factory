@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-20-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) holds, played through the real hook entry (py/hook.py gate, the script launch.sh runs) on a scratch project. Planted `./vsdd status`: exit 0, no permission decision, no rewrite. `./vsdd lock release --force` (main session, implementer) and `./vsdd config set a b` (code-reviewer): gate-guard/person_only. `./vsdd list holdout-scenario` (main): read-walls/reveal_denied. The clerk's `./vsdd survey` and `/usr/local/bin/vsdd survey`: gate-guard/tool_only. The bare-word forms give the same tags, and `<plugin>/bin/vsdd survey` and `vsdd survey` get allow with the marker rewrite. Part (1) is not fixed. 'the rewrite prints' became 'the methods print', but no method prints the form `<plugin>/bin/vsdd` either. methods/ holds no `bin/vsdd`. workflow-lib/agent-shared.md:11, agent-shared-clerk.md:4 and prelude.js:4393 tell every step to call `vsdd` by its bare name and never by another path. The one shipped text that names the plugin's bin/vsdd is skills/setup/SKILL.md:40 (`sh \"${CLAUDE_PLUGIN_ROOT}/bin/vsdd\" import ...`), a skill whose program word is `sh`. The clause still says more than what is shipped. Ruling (3) of the notes (write what is built) holds over the rider's words.",
+    "where": "rewrite/spec/topics/caller-identity.md"
+  }
+]

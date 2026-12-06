@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-spec-6-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (b) holds. On the mark 28feb0d3, item 99's index row on rewrite/spec/topics/platform-proven-7.md:35 names [[topic:platform-proven-10]], and the page is 14,722 bytes. Breaks in a scratch clone of the mark: with the link renamed to [[topic:platform-proven-11]], spec_lint reports 'link [[topic:platform-proven-11]] points at nothing in the registry'. With registry.d/co-final-spec-6.toml removed it reports 3 problems. Three parts are still open. The resolution's own words put them to their owners, so the outcome 'fixed' in co-final-spec-6-2.json holds for (b) only. (a) The lines of co-final-spec-6 in wave-3/paths.txt (5866-5874 of the main checkout) still name neither rewrite/spec/topics/platform-proven-10.md nor rewrite/spec/registry.d/co-final-spec-6.toml. Both stand in git diff --name-only 9e620b07 28feb0d3. (c) Six links still send item 99 to [[topic:platform-proven-7]]. They now reach the section through the index row, one step further: topics/risks-packaging.md:18, topics/platform-proven.md:49, topics/platform-proven-3.md:71-72, packaging/packaging-assumptions.md:15, packaging/e2e-story-tier.md:115, workflows/story.md:50. (3) registry.d/probes.toml:35, the summary of [topic.platform-proven-7], still lists 'the plugin's bin/ and the shell snapshot' among the page's subjects. Minor, not on the path of ordinary use: left-for-builder by the stop rule, H6 and the orchestrating session.",
+    "where": "rewrite/spec/topics/platform-proven-7.md; rewrite/spec/topics/platform-proven-10.md; rewrite/spec/registry.d/co-final-spec-6.toml"
+  }
+]

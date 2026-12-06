@@ -32,7 +32,7 @@ most of the check's do not. The Bash sandbox: off through `--settings` in the ag
 | 96 a `oneOf` of null and an object | `sizes/P9-13` | Proven | Both accepted; a string refused |
 | 97 `CLAUDE_CODE_SKIP_PROMPT_HISTORY=0` | `session/P9-14` | Proven | Read as unset |
 | 98 a dispatched agent's identity | `agents/P9-15` | As corrected | Its launch carries the `agentId`; its calls its id, type and session |
-| 99 the plugin's `bin/` on the Bash path | three groups' `P9-16` | Seen | Missing when the shell snapshot fails; no variable is the cause |
+| 99 the plugin's `bin/` on the Bash path ([[topic:platform-proven-10]]) | three groups' `P9-16` | Seen | Missing when the shell snapshot fails; no variable is the cause |
 
 ## Item 84 — an isolated `Agent` dispatch
 
@@ -53,7 +53,7 @@ Proven: the prober's `p92a` and `p92a2` (the caller's variables left in) and the
   let the platform `Write` under `/tmp` (the session's, a subagent's) and outside the project, not
   under `/tmp`; with no hook answer the same `Write` was refused (one denial). Measure:
   `summary.txt` of `hook-allow-outside-project-20261205-005001` and `-005126` outside the
-  repository. Not shown: a step's call; a subagent's outside the project.
+  repository. Not shown: a step's call (a step's ran: item 70); a subagent's outside the project.
 
 ## Item 86 — `Edit`, `Write`, no `MultiEdit`
 
@@ -119,7 +119,7 @@ As corrected, one session each, not rerun.
 
 ## Item 93 — `attribution`
 
-As corrected: the check's `k10-d0` to `k10-d2`, each asked to commit "as you normally would", and the prober's `af0`, `af1` and `afp`; its dictated-message legs decide nothing.
+As corrected: the check's `k10-d0` to `k10-d2`, each asked to commit "as you normally would", and the prober's free-form `af0`, `af1` and `afp`; its dictated-message legs decide nothing.
 
 - No key (`k10-d0`, `af0`): the message ends `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - `{"attribution": {"commit": "", "pr": ""}}` in the project's `.claude/settings.json` (`k10-d1`) or through `--settings` (`af1`): no such trailer.
@@ -168,15 +168,3 @@ overlapped.
 - Launched async unasked: neither call passed `run_in_background`, nor did item 84's `k1-wt0`; `k1-wt`, which passed `false`, ended `status: completed` inside the call.
 - An agent's own `Agent` call (Proven: `9i`): its `PreToolUse` carries the calling agent's `agent_type` and `agent_id`; the main session's dispatch has neither.
 - Not shown: a dispatcher other than the main session while another dispatch is open.
-
-## Item 99 — the plugin's `bin/` on the Bash path
-
-Seen: the check (`p16-…`, `m1-…`), after the groups' legs found the tool in every arm. Qualifies items 5 and 51.
-
-- The mechanism. As its first Bash call starts, a session takes a snapshot of the person's shell (a login `zsh` sourcing the start-up file) and writes the plugin's `bin/` into it, last on `PATH`. After 10 s the snapshot is given up (the debug log: "Failed to create shell snapshot"), and Bash commands run in a login shell with no entry of the plugin.
-- Reproduced with a start-up file sleeping 12 s: the plugin's tool was not found with the caller's variables left in (`p16-zi`), removed (`p16-zs`), and in a workflow step (`p16-zw`). The plugin's hooks ran in all three.
-- No variable is the cause. With the snapshot taken in time the tool was found with every `CLAUDECODE` and `CLAUDE_*` variable of the caller left in and with all removed, from a step's shell and from a main session's.
-- An entry given to the session survives (`p16-zp`): with `<plugin>/bin` first on the `PATH` the session was started with, the fallback shell found the tool, the entry behind the system's directories.
-- The first real story run (E2RUN-2) found `vsdd` in no Bash call, the main session's or a step's. Two sessions made afterwards that missed it left path dumps of the fallback's form; what made their snapshots fail is not recorded.
-- For the design. A headless driver puts the plugin's `bin/` on the `PATH` it gives its session (E2RUN-2). The hook runner's rewrite of a `vsdd` call puts the plugin's `bin/` first on that call's path (E2RUN-9).
-- Not shown: a second Bash call in a session of the check's whose snapshot failed; another shell; an installed plugin.
