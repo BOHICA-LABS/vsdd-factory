@@ -353,14 +353,12 @@ def _waves(root: Path, cycle_id: str, units: dict) -> dict[str, str]:
 
 def _wave_counts(root: Path, cycle_id: str) -> dict | None:
     from .admission import open_wave
-    from .cycles import closure_read
     from .story_unit import position
 
     wave = open_wave(root, cycle_id)
     if not wave:
         return None
-    plan = closure_read(root, cycle_id, "plan", "") or {}
-    stories = list(((plan.get("waves") or {}).get(wave)) or [])
+    stories = _wave_stories(root, cycle_id, wave)
     delivered = 0
     blocked = 0
     for story in stories:
@@ -374,6 +372,55 @@ def _wave_counts(root: Path, cycle_id: str) -> dict | None:
             blocked += 1
             delivered += 1  # a blocked story counts as delivered
     return {"id": wave, "stories": len(stories), "delivered": delivered, "blocked": blocked}
+
+
+def _wave_stories(root: Path, cycle_id: str, wave: str) -> list[str]:
+    """The open wave's units, as :func:`route._wave_state` reads them
+    (ORCH-597): the plan's members in plan order, then the wave's own
+    admissions whatever their state — every story a run of the wave
+    admitted, the delivered and descoped ones included
+    (co-final-product-15-C1-1) — then the survey's open units, read
+    through the survey's one reader (fix-route-blocked-fix-story-C1-2)."""
+    from .cycles import closure_read, closures_list
+
+    plan = closure_read(root, cycle_id, "plan", "") or {}
+    stories = [str(story)
+               for story in (((plan.get("waves") or {}).get(wave)) or [])]
+    # C1-1: an admission keeps its wave after `cycle_units` stops answering
+    # it — the open units alone stand there. A story closure whose
+    # `admitted_by` reads as a wave run of this wave (surveys/wave.py's
+    # reading: `run_path`, `read_record`) is the wave's whatever its state;
+    # the open ones come from `cycle_units` below, a record this clone does
+    # not hold leaving the closure's own word standing.
+    from .runs import run_path
+    from .store import StoreRefused, read_record
+
+    for record in closures_list(root, cycle_id):
+        if str(record.get("workflow", "")) != "story":
+            continue
+        story = str(record.get("subject", ""))
+        by = str(record.get("admitted_by", "") or "")
+        if not story or story in stories or not by or by == "plan":
+            continue
+        if not ((record.get("delivery") or {}).get("merged_sha")
+                or record.get("descoped")):
+            continue  # an open admission: `cycle_units` answers it below
+        try:
+            run = read_record(run_path(root, by))
+        except StoreRefused:  # no path segment: it names no run
+            continue
+        if run is not None:  # absent: another clone's or a pruned run
+            if str(run.get("workflow", "") or "") != "wave":
+                continue
+            if str(run.get("subject", "") or "") != wave:
+                continue
+        stories.append(story)
+    from .surveys.units import cycle_units
+
+    for story in cycle_units(root, cycle_id, "wave", wave):
+        if story not in stories:
+            stories.append(story)
+    return stories
 
 
 def _blocked(root: Path, cycle_id: str, story: str) -> bool:
@@ -491,7 +538,7 @@ def _stories_part(obj: dict, root: Path, cycle_id: str) -> None:
         obj["stories"] = rows[:_STORIES_LISTED]
         obj["stories_more"] = max(0, len(rows) - _STORIES_LISTED)
         return
-    stories = list(((plan.get("waves") or {}).get(wave)) or [])
+    stories = _wave_stories(root, cycle_id, wave)
     rows = []
     for story in stories:
         try:
@@ -506,7 +553,8 @@ def _stories_part(obj: dict, root: Path, cycle_id: str) -> None:
 def _plan_less_stories(root: Path, cycle_id: str) -> list[dict]:
     """The admitted stories of a cycle that has no plan (ORCH-303), each
     with its position and, where its last step is blocked, the step's
-    reason."""
+    reason; a descoped closure reads ``descoped`` (ORCH-648) and a delivery
+    that awaits a merge carries its state and its pull request (ORCH-600)."""
     from .cycles import closures_list
     from .story_unit import position
 
@@ -521,7 +569,17 @@ def _plan_less_stories(root: Path, cycle_id: str) -> list[dict]:
             pos = position(root, cycle_id, story)
         except Exception:
             pos = ""
-        row: dict = {"id": story, "position": pos}
+        # ORCH-648: a descoped closure reads `descoped`, the closure's own
+        # word — the ladder's position (story_unit's) says nothing of it.
+        row: dict = {"id": story,
+                     "position": "descoped" if record.get("descoped") else pos}
+        # ORCH-600 (3): a delivery that awaits a merge carries its state and
+        # the pull request, so the person sees what the story waits on.
+        delivery = record.get("delivery") or {}
+        if str(delivery.get("state", "")) == "awaiting_merge":
+            row["delivery"] = "awaiting_merge"
+            if delivery.get("pr"):
+                row["pr"] = str(delivery.get("pr"))
         reason = _blocked_step_reason(root, story)
         if reason:
             row["reason"] = reason

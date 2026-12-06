@@ -312,6 +312,33 @@ def test_a_maintenance_cycle_with_its_release_approved_answers_release(
     assert move["command"] != "verify", move
 
 
+def test_a_maintenance_cycles_delivered_fix_answers_verify_over_the_stale_row(
+        tmp_path):
+    """co-final-product-7-C2-1: the maintenance branch's verify return is
+    the table's order, not a twin of row 17 — it answers before the stale
+    row, where routes.toml puts the two maintenance rows ahead of P3OPS-10's.
+    Measured (this test, on the base b2e87baa, 2026-12-06): after the fix is
+    delivered, the latest approved ``spec`` decision reads stale once the
+    fix's landed commit has changed a covered file (the spec digest is read
+    fresh on every decision_status), and the cycle still answers ``verify``,
+    never the stale row's human line."""
+    from tests.unit import state_fixtures
+    from tests.unit.survey_plan_project import approve_spec
+    from vsdd.state.decisions import decision_status
+
+    ns, _story = _maintenance_project(tmp_path / "e", state="delivered")
+    approve_spec(ns, "maint-1")
+    assert decision_status(ns, "spec@maint-1") == "approved"
+    # the fix's commit lands: a covered file of the spec set changes on disk
+    state_fixtures.spec_file(ns, ".factory/specs/product/domain/assumptions.md",
+                             "---\nid: DOM-1\ntitle: Assumptions and risks\n"
+                             "---\n\nChanged by the delivered fix's commit.\n")
+    assert decision_status(ns, "spec@maint-1") == "stale"
+    move = next_step(ns)
+    assert move == {"kind": "workflow", "command": "verify", "args": {}}, move
+    assert "reads stale" not in move.get("args", {}).get("reason", ""), move
+
+
 def test_a_hotfix_cycle_says_nothing_of_a_specification(tmp_path):
     """co-final-product-7-C1-2: a hotfix cycle owes no specification, and
     the briefing's position says nothing of one — the kind test in

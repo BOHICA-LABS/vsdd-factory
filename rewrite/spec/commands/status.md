@@ -28,9 +28,12 @@ Three things in order, and it writes nothing:
    caps and waived files; tracked product files that fall in no path class; a member repository that is not
    cloned."
 2. "Reports: the cycle; each unit with its state; the open wave's stories with their positions and computed
-   statuses, taken from closure records and evidence; for a cycle that has no plan — a maintenance cycle —
-   its admitted stories, each with its position and, when its last step is blocked, the step's reason in
-   the `--json` row's `reason` key, the text form's line naming the position alone (finding ORCH-303);
+   statuses, taken from closure records and evidence; for a cycle that has no plan — a maintenance cycle,
+   or a feature cycle on a fast route — its admitted stories, each with its position (`descoped` for a
+   descoped closure, finding ORCH-648) and, when its last step is blocked, the step's reason in the
+   `--json` row's `reason` key; for a delivery that awaits a merge, the row's `delivery` key reads
+   `awaiting_merge` and its `pr` key names the pull request (finding ORCH-600); the text form's line
+   names the position alone (finding ORCH-303);
    open decisions with their packets; the lock and its holder; open spikes; problems,
    each with the command that fixes it."
 3. "Names the next command."

@@ -212,6 +212,20 @@ def _one_cycle(root, cycle: dict) -> dict | None:
                     met, _detail = verify(root, str(cycle.get("id", "")), "")
                     if met:
                         return _workflow("verify")
+            elif _maintenance_descoped(root, str(cycle.get("id", ""))):
+                # ORCH-648, ruled way (B): a cycle whose every admitted story
+                # is descoped is no row's — the route never closes a cycle by
+                # itself with nothing delivered, and no command closes it
+                # either: the product's own close answers for such a cycle
+                # twice when typed (exit 2 for the released version, then
+                # exit 1 for the missing approved release decision, measured
+                # on the mark 7e6d0961). The stop names the one out a person
+                # has: the next maintain run on schedule opens a new batch.
+                return _human(
+                    "every fix of the cycle was descoped: nothing is delivered "
+                    "to verify, and no command closes the cycle; the next "
+                    "maintain run on schedule opens a new batch in it",
+                )
         else:
             # CL-R5, row 11: the change request is in flight while its feature
             # unit is not closed and awaits no decision — the bare `spec` decision
@@ -237,8 +251,10 @@ def _one_cycle(root, cycle: dict) -> dict | None:
 
 def _maintenance_admitted(root, cycle: str) -> list[tuple[str, str]]:
     """The maintenance cycle's admitted stories as ``(name, state)`` pairs,
-    ``state`` ``delivered``, ``descoped`` or ``""`` — the story closure's
-    own words, read from the one store (ORCH-303)."""
+    ``state`` ``delivered`` or ``""`` — the story closure's own words, read
+    from the one store (ORCH-303). A descoped closure is not admitted, the
+    same word :func:`preconditions._admitted_units_of` reads (ORCH-648: the
+    two readers of ``admitted`` say the same thing)."""
     from ..cycles import closures_list
 
     rows: list[tuple[str, str]] = []
@@ -246,16 +262,26 @@ def _maintenance_admitted(root, cycle: str) -> list[tuple[str, str]]:
         if str(record.get("workflow", "")) != "story":
             continue
         subject = str(record.get("subject", ""))
-        if not subject:
+        if not subject or record.get("descoped"):
             continue
-        if record.get("descoped"):
-            state = "descoped"
-        elif (record.get("delivery") or {}).get("merged_sha"):
+        if (record.get("delivery") or {}).get("merged_sha"):
             state = "delivered"
         else:
             state = ""
         rows.append((subject, state))
     return rows
+
+
+def _maintenance_descoped(root, cycle: str) -> bool:
+    """Whether the cycle holds story closures and every one of them is
+    descoped — a maintenance cycle whose every admitted story is descoped
+    (ORCH-648)."""
+    from ..cycles import closures_list
+
+    stories = [record for record in closures_list(root, cycle)
+               if str(record.get("workflow", "")) == "story"
+               and str(record.get("subject", ""))]
+    return bool(stories) and all(record.get("descoped") for record in stories)
 
 
 def _open_cycles(root) -> list[dict]:

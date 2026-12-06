@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-15-C1-1",
+    "origin": "co-final-product-15, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "problem": "Not caused by the fix (the base counted the plan's members alone); the fix of fix-route-blocked-fix-story-C1-2 closes the blocked example and not the class. status_report.py::_wave_stories adds surveys/units.py::cycle_units(root, cycle, 'wave', wave), which returns only OPEN units (neither delivered nor descoped). So an admitted fix story of the open wave is counted and listed only while it is open, and drops out of the wave's counts and its Stories block once it is delivered. Measured in a clone of the mark 7e6d0961: the leg's state A (test_fix_route_blocked_fix_story._leg) reads {'id': 'W-01', 'stories': 2, 'delivered': 2, 'blocked': 1} and lists S-9.01, S-0.03; after survey_build_project.deliver(root, 'c-1', 'S-0.03') it reads {'id': 'W-01', 'stories': 1, 'delivered': 1, 'blocked': 0}, the Build line 'Build: wave W-01, 1 of 1 stories delivered, 0 blocked.' and the Stories block lists S-9.01 alone. The wave delivered two stories and the count falls from 2 to 1. The helper's docstring ('every story a run of the wave admitted') says more than it reads, and cycle_units does not check that the admitting run is this wave's (surveys/wave.py does that check through the run record).",
+    "proposed_resolution": "In status_report.py::_wave_stories, after the plan's members and cycle_units' open units, add every story closure of the cycle whose admitted_by names a run record with workflow 'wave' and subject the open wave (read as surveys/wave.py reads it: run_path(root, by), read_record), delivered ones included, so a delivered fix story stays counted under delivered and stays listed; correct the docstring. route._wave_state does not change, because it skips delivered stories. Test in next/tests/unit/test_co_final_product_15_round.py: the leg's state A, then survey_build_project.deliver(root, CYCLE, FIX): the wave dict {'id': 'W-01', 'stories': 2, 'delivered': 2, 'blocked': 0}, the Build line 'Build: wave W-01, 2 of 2 stories delivered, 0 blocked.', and the Stories block [S-9.01, S-0.03]. Break row in next/tests/unit/co_final_product_15_breaks.json: the delivered admissions left out.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-15-C1-2",
+    "origin": "co-final-product-15, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/status.md",
+    "problem": "Caused by the fixes of ORCH-600 point (3) and ORCH-648 part (2): they change what the status's plan-less listing holds, and the spec page that owns that fact was not updated. rewrite/spec/commands/status.md item 2 still says: 'for a cycle that has no plan — a maintenance cycle — its admitted stories, each with its position and, when its last step is blocked, the step's reason in the `--json` row's `reason` key, the text form's line naming the position alone (finding ORCH-303)'. The code now (status_report.py::_plan_less_stories) also serves a feature cycle of a fast route. It writes position 'descoped' for a descoped closure, and for a delivery that awaits a merge it adds the keys `delivery` = 'awaiting_merge' and `pr`. None of these is on the page. Measured: the plain `vsdd status` shows 'S-9.01: ready' for the awaiting-merge child, so the pull request reaches the --json row alone, which agrees with the page's text-form rule; the page does not say so for the new keys.",
+    "proposed_resolution": "Amend item 2 of rewrite/spec/commands/status.md to read: 'for a cycle that has no plan — a maintenance cycle, or a feature cycle on a fast route — its admitted stories, each with its position (`descoped` for a descoped closure, finding ORCH-648) and, when its last step is blocked, the step's reason in the `--json` row's `reason` key; for a delivery that awaits a merge, the row's `delivery` key reads `awaiting_merge` and its `pr` key names the pull request (finding ORCH-600); the text form's line names the position alone (finding ORCH-303)'. Then run python3 -B rewrite/tools/spec_lint.py (0 problems). No code changes.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

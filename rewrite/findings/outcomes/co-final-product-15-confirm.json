@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-648",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2), (3) and (4) hold: the plan-less listing reads 'descoped' (plain status 'S-0.01: descoped'), _maintenance_admitted and preconditions._admitted_units_of both leave the descoped closure out and keep the stopped story, and routes.toml gains no row (one boundary sentence); breaks of the stop's elif, of the readers (the base's descoped-as-admitted form) and of _maintenance_descoped's empty guard each go red. Part (1) is not fixed: the round's ruling says the close command is written into the stop 'only if it exists and does that', and the stop names 'vsdd cycle close --cycle maint-1', which cannot close this cycle. Played as a person in a clone of the mark 7e6d0961 on the ORCH-648 world (test_co_final_product_15_round._descoped_out_maintenance): 'vsdd cycle close --cycle maint-1' exits 2 'maint-1 is open; give the released version: vsdd cycle close --cycle <id> --version <version>'; with '--version 1.0.1' it exits 1 'no approved release decision for maint-1; the release checkpoint is the authority' (cmd_cycle._closable: no release decision, and cycles.cycle_dropped has no clause for a maintenance cycle). The fixer measured the first refusal and wrote the command anyway. The briefing's Next line also cuts the sentence at '...or close the cycle with vsdd cycle close --cycle…', so the cycle id is lost there.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (_one_cycle, the all-descoped stop); rewrite/spec/tables/routes.toml (the maintenance verify row's boundary sentence 'the stop names the close'); next/tests/unit/test_co_final_product_15_round.py (test_a_maintenance_cycle_with_every_story_descoped_names_the_close)"
+  }
+]

@@ -151,6 +151,16 @@
     "why": "the verify row's own guard is out: a maintenance cycle whose fixes are delivered and whose release decision is approved answers verify again, where the table's next row answers release (co-final-product-7-C1-2)"
   },
   {
+    "id": "cofp7-c2-1-maintenance-verify-return-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "                if verify is not None:\n",
+    "new": "                if False:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_7_round.py::test_a_maintenance_cycles_delivered_fix_answers_verify_over_the_stale_row"
+    ],
+    "why": "the maintenance branch's verify return is out: the walk reaches the stale row first, and a maintenance cycle whose delivered fix has staled the approved spec decision answers the stale row's human line, where the table puts the two maintenance rows ahead of P3OPS-10's (co-final-product-7-C2-1)"
+  },
+  {
     "id": "cofp7-hotfix-position-unnamed",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
     "old": "    if str(cycle.get(\"kind\", \"\")) in (\"maintenance\", \"hotfix\"):\n",

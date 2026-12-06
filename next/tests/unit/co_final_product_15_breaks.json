@@ -1,0 +1,43 @@
+[
+  {
+    "id": "cofp15-orch648-descoped-stop-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "            elif _maintenance_descoped(root, str(cycle.get(\"id\", \"\"))):\n",
+    "new": "            elif False:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_a_maintenance_cycle_with_every_story_descoped_names_the_close"
+    ],
+    "why": "the person's stop is out of the maintenance branch: a maintenance cycle whose every admitted story is descoped falls through to the walk's loud guard again, whose sentence names nothing a person can do (ORCH-648, way B)"
+  },
+  {
+    "id": "cofp15-descoped-and-awaiting-merge-words-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        # ORCH-648: a descoped closure reads `descoped`, the closure's own\n        # word — the ladder's position (story_unit's) says nothing of it.\n        row: dict = {\"id\": story,\n                     \"position\": \"descoped\" if record.get(\"descoped\") else pos}\n        # ORCH-600 (3): a delivery that awaits a merge carries its state and\n        # the pull request, so the person sees what the story waits on.\n        delivery = record.get(\"delivery\") or {}\n        if str(delivery.get(\"state\", \"\")) == \"awaiting_merge\":\n            row[\"delivery\"] = \"awaiting_merge\"\n            if delivery.get(\"pr\"):\n                row[\"pr\"] = str(delivery.get(\"pr\"))\n",
+    "new": "        row: dict = {\"id\": story, \"position\": pos}\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_plan_less_listing_reads_descoped_for_a_descoped_story",
+      "tests/unit/test_co_final_product_15_round.py::test_a_fast_routes_awaiting_merge_child_names_its_pull_request"
+    ],
+    "why": "the plan-less listing's own words are out: a descoped story reads the bare ladder position again (red), and a delivery that awaits a merge names neither its state nor its pull request, so the person does not see what the story waits on (ORCH-648; ORCH-600 point 3)"
+  },
+  {
+    "id": "cofp15-wave-units-members-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "    from .surveys.units import cycle_units\n\n    for story in cycle_units(root, cycle_id, \"wave\", wave):\n        if story not in stories:\n            stories.append(story)\n    return stories\n",
+    "new": "    return stories\n",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_open_waves_counts_and_stories_name_the_admitted_fix_story"
+    ],
+    "why": "the wave's counts and Stories block read the plan's members alone again: a fix story the wave's round admitted, blocked on its own decision, is counted nowhere and listed nowhere beside them (fix-route-blocked-fix-story-C1-2, the class of ORCH-597 in the status)"
+  },
+  {
+    "id": "cofp15-wave-delivered-admissions-left-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "    from .runs import run_path\n    from .store import StoreRefused, read_record\n\n    for record in closures_list(root, cycle_id):\n        if str(record.get(\"workflow\", \"\")) != \"story\":\n            continue\n        story = str(record.get(\"subject\", \"\"))\n        by = str(record.get(\"admitted_by\", \"\") or \"\")\n        if not story or story in stories or not by or by == \"plan\":\n            continue\n        if not ((record.get(\"delivery\") or {}).get(\"merged_sha\")\n                or record.get(\"descoped\")):\n            continue  # an open admission: `cycle_units` answers it below\n        try:\n            run = read_record(run_path(root, by))\n        except StoreRefused:  # no path segment: it names no run\n            continue\n        if run is not None:  # absent: another clone's or a pruned run\n            if str(run.get(\"workflow\", \"\") or \"\") != \"wave\":\n                continue\n            if str(run.get(\"subject\", \"\") or \"\") != wave:\n                continue\n        stories.append(story)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_15_round.py::test_the_open_waves_counts_keep_a_delivered_admission"
+    ],
+    "why": "the delivered admissions are left out again: the wave's counts and Stories block answer the open units alone, so an admitted fix story drops out of both the moment it is delivered (co-final-product-15-C1-1)"
+  }
+]
