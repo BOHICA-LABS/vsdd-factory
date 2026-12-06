@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-29-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The scope conjunct `command == \"maintain\"` of the standing read's condition in next/plugins/vsdd-factory/py/vsdd/state/route.py::_held_by_decision is now guarded behaviourally. Test added: next/tests/unit/test_co_final_product_29_round.py::test_standing_read_is_maintains_alone walks the three WORLDS the finding names (revise-state-1, row12-bugfix-closed, product-cycle-revise-spec; units feature, verify, spec), opens blocked.<unit>@_standing with the deciding packet in each, and asserts next_step(root) == _BASE_ANSWERS[name] word for word (the play measured the base's answers on d1413e4a with the surveys ok). Break row added to next/tests/unit/co_final_product_29_breaks.json: standing-read-widened-past-maintain, old `    if not waiting and command == \"maintain\" and cycle != STANDING:` new `    if not waiting and cycle and cycle != STANDING:`, naming the new test. Red-first proved by hand in a scratch clone of 63d898c5 with the worktree's diff applied and the break laid over it: the new test fails on revise-state-1 ({kind human, decisions ['blocked.feature']} in place of {kind workflow, command feature}); on the unbroken tree the file passes. The table through run_breaks.py: 4 of 4 rows held, controls green (no row that held on `since` lost; the two older rows and bound-walk-row-dropped held again). Tests only: no product line moved in this pass; no other file changed.",
+    "where": "next/tests/unit/test_co_final_product_29_round.py (::test_standing_read_is_maintains_alone); next/tests/unit/co_final_product_29_breaks.json (standing-read-widened-past-maintain)"
+  }
+]

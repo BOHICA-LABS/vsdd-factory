@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-29-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Term (2) holds (the recommended ruling): the route answers the maintain survey's own resolution, so the world a maintenance cycle open with blocked.maintain (or finding.maintain) in the STANDING cycle is the bound's one departure and no product line changes. The docstring of test_maintain_resolution_ties_the_surveys_own was rewritten to name that departure and carries both answers word for word, measured anew on this round's base: the base d1413e4a answered {'kind': 'human', 'command': '', 'args': {'reason': 'the decisions: blocked.maintain', 'decisions': ['blocked.maintain']}} (measured 2026-12-06 in a scratch clone of d1413e4a, standing cycle read for maintain) and the tree answers {'kind': 'workflow', 'command': 'maintain', 'args': {}}. The reason is stated: the survey's own wait predicate (ORCH-165, the rider's term (2)) waits on no decision of the standing cycle while a maintenance cycle is open — the survey of the same state answers ok true — so the hold the routes table takes (rewrite/spec/tables/routes.toml lines 21 to 24, a decision that makes that survey wait) does not reach this world; and it is not on the ordinary path (only delivery/newfix.py::_maintain_cycle opens a maintenance cycle, inside a maintain run that cannot start while a standing decision on maintain is open). The test's assertions are untouched.",
+    "where": "next/tests/unit/test_co_final_product_29_round.py::test_maintain_resolution_ties_the_surveys_own (docstring only)"
+  },
+  {
+    "id": "co-final-product-29-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The base's fast_route_verify builder was added back to WORLDS as the row ('fast-route-closed-own-cycle', _world_fast_route_closed_own_cycle, 'verify', 'verify'): the greenfield project's own product cycle with the route written to bugfix and its feature unit closed, word for word the builder the base's differential walked (its closed stamp 2026-11-25T08:00:00Z kept). The world's answer {'kind': 'workflow', 'command': 'verify', 'args': {}} was added to _BASE_ANSWERS in test_co_final_product_29_round.py, so the bound test compares it again (the world count in both docstrings went nineteen to twenty), and the name fast-route-closed-own-cycle was added to the differential's held-by-name list. The base answer was measured before the change, in a scratch clone of d1413e4a: {'kind': 'workflow', 'command': 'verify', 'args': {}} — it matches. The existing break row tail-cycle-lost now covers this world's hold leg in the differential as the finding expects; no new break row and no product line was owed (both tables stand unchanged).",
+    "where": "next/tests/unit/test_route_blocked_waiting.py (WORLDS row fast-route-closed-own-cycle, builder _world_fast_route_closed_own_cycle, held-by-name list) and next/tests/unit/test_co_final_product_29_round.py (_BASE_ANSWERS row, two docstring counts)"
+  }
+]

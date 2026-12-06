@@ -578,9 +578,19 @@ def _held_by_decision(root, answer: dict) -> dict:
     (:func:`surveys.steps._cycle_for`, :func:`surveys.pick_cycle`): the
     answer's ``cycle`` argument, else the single open cycle for ``spec``,
     ``plan`` and ``feature``, ``pick_cycle``'s for ``wave``, ``verify`` and
-    ``release``, the standing cycle for the rest; the wave's subject is the
-    open wave (its request step refuses when none is open, before the
-    wait)."""
+    ``release``, an open maintenance cycle else the standing cycle for
+    ``maintain`` (fix-route-blocked-C1-1: the maintain survey's request
+    step, :func:`surveys.maintain.survey_request`, reads an open
+    maintenance cycle where one is open and the standing cycle only
+    otherwise, and its wait step reads that cycle — the route reads the
+    decisions of the same cycle, so it never names a survey that refuses
+    the state; and the base's read is kept beside it
+    (co-final-product-29-C1-1): when that cycle holds no wait and is not
+    the standing cycle, the standing cycle's wait on the unit is read
+    still, as the base d1413e4a read it — with a decision open, no answer
+    moves from the human line to the workflow), the standing cycle for the
+    rest; the wave's subject is the open wave (its request step refuses
+    when none is open, before the wait)."""
     from .cycles import STANDING, cycles_open
     from .surveys import FRAMES
     from .surveys.steps import waiting_decision
@@ -603,6 +613,10 @@ def _held_by_decision(root, answer: dict) -> dict:
                 hotfix = [str(one.get("id", "")) for one in cycles
                           if one.get("kind", "") == "hotfix"]
                 cycle = hotfix[0] if hotfix else ""
+        elif command == "maintain":
+            maint = [str(one.get("id", "")) for one in cycles
+                     if one.get("kind", "") == "maintenance"]
+            cycle = maint[0] if maint else STANDING
         else:
             cycle = STANDING
     unit = command
@@ -611,6 +625,12 @@ def _held_by_decision(root, answer: dict) -> dict:
 
         unit = open_wave(root, cycle) or command
     waiting = waiting_decision(root, frame.decision, cycle, unit)
+    if not waiting and command == "maintain" and cycle != STANDING:
+        # the base's read, kept beside the maintenance cycle's: a decision
+        # on the maintain unit in the standing cycle held the route before
+        # the maintain resolution and holds it still (no answer moves from
+        # the human line to the workflow)
+        waiting = waiting_decision(root, frame.decision, STANDING, unit)
     if not waiting and frame.workflow in ("feature", "verify"):
         # ORCH-600: a child of the frame's runs whose merge decision is open
         # is the stop — the survey answers for it and the person's word is

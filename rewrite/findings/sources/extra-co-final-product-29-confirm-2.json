@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-29-C2-1",
+    "origin": "co-final-product-29, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_29_round.py",
+    "problem": "This fix did not cause it; it has stood in the round's own file since the first pass (8411081b). The bound test test_route_answers_word_for_word_the_bases_answers_without_a_decision says 'Twenty worlds are compared, the named rows of _BASE_ANSWERS', but nothing holds that every pinned row is compared. Its walk check, `assert seen == [row[0] for row in WORLDS]`, compares the walk with itself, so it always passes. When a row is dropped from WORLDS, its _BASE_ANSWERS row is no longer checked and the test still passes. The differential's held-by-name list names only 8 of the 20 worlds, so for the other 12 a dropped row fails no test at all. Measured in a clone of refs/widen/co-final-product-29/last (98254179) by deleting the WORLDS row fast-route-closed-own-cycle, the world C1-2 restored: the bound test and the tie test passed. Only the differential failed, on its held-by-name list, and only because the C1-2 fix had added that one name. A second measurement deleted the WORLDS row revise-state-1b, which the list does not name. All 18 tests of test_route_blocked_waiting.py and test_co_final_product_29_round.py then passed. With the proposed assertion in place, the same deletion fails the bound test ('At index 7 diff: 'revise-state-3-plan' != 'revise-state-1b''), and the unbroken tree passes (2 passed).",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_29_round.py::test_route_answers_word_for_word_the_bases_answers_without_a_decision, replace `assert seen == [row[0] for row in WORLDS], seen` with `assert sorted(seen) == sorted(_BASE_ANSWERS), (seen, sorted(_BASE_ANSWERS))`. Every pinned world is then held by name, and a world added to WORLDS without a base answer still fails with a KeyError. Break row for next/tests/unit/co_final_product_29_breaks.json: remove one WORLDS row in next/tests/unit/test_route_blocked_waiting.py, for example the row revise-state-1b. The bound test then fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

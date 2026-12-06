@@ -1,0 +1,44 @@
+[
+  {
+    "id": "maintain-row-answers-verify",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "return _workflow(\"maintain\")",
+    "new": "return _workflow(\"verify\")",
+    "tests": [
+      "tests/unit/test_co_final_product_29_round.py::test_route_answers_word_for_word_the_bases_answers_without_a_decision",
+      "tests/unit/test_co_final_product_29_round.py::test_maintain_resolution_ties_the_surveys_own",
+      "tests/unit/test_route_blocked_waiting.py::test_g_no_named_survey_refuses_for_a_waiting_decision"
+    ],
+    "why": "The maintenance row answers verify in place of maintain: the bound's pinned answer for the maintenance world moves and the tie's route answer moves, so the round's tests fail."
+  },
+  {
+    "id": "maintain-standing-read-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not waiting and command == \"maintain\" and cycle != STANDING:",
+    "new": "    if False and command == \"maintain\" and cycle != STANDING:",
+    "tests": [
+      "tests/unit/test_co_final_product_29_round.py::test_maintain_resolution_ties_the_surveys_own"
+    ],
+    "why": "The standing read is dropped: in the tie's world (a maintenance cycle open, the maintain decision in the standing cycle) the route falls back to workflow maintain and the tie test's human-line assertion fails."
+  },
+  {
+    "id": "standing-read-widened-past-maintain",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if not waiting and command == \"maintain\" and cycle != STANDING:",
+    "new": "    if not waiting and cycle and cycle != STANDING:",
+    "tests": [
+      "tests/unit/test_co_final_product_29_round.py::test_standing_read_is_maintains_alone"
+    ],
+    "why": "The read is widened past the maintain command: with the standing decision open on a feature, verify or spec unit the route holds where the base answered the workflow, and test_standing_read_is_maintains_alone fails (co-final-product-29-r2-C1-1)."
+  },
+  {
+    "id": "bound-walk-row-dropped",
+    "file": "next/tests/unit/test_route_blocked_waiting.py",
+    "old": "    (\"revise-state-1b\", _world_revise_state1b, \"feature\", \"feature\"),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_29_round.py::test_route_answers_word_for_word_the_bases_answers_without_a_decision"
+    ],
+    "why": "The WORLDS row revise-state-1b is dropped: the bound test's walk no longer compares that pinned row of _BASE_ANSWERS, and the sorted-names assertion fails (co-final-product-29-C2-1)."
+  }
+]

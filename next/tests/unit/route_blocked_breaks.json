@@ -51,5 +51,67 @@
       "tests/unit/test_route_blocked_waiting.py::test_g_a_decision_of_another_unit_does_not_hold"
     ],
     "why": "The shared predicate stops matching the unit: an open blocked.plan in the cycle holds the route's spec answer, and the test that pins spec on that state fails."
+  },
+  {
+    "id": "maintain-open-cycle-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            cycle = maint[0] if maint else STANDING\n",
+    "new": "            cycle = STANDING\n",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_g_no_named_survey_refuses_for_a_waiting_decision",
+      "tests/unit/test_route_blocked_waiting.py::test_blocked_maintain_in_the_maintenance_cycle_holds"
+    ],
+    "why": "The route reads the standing cycle for maintain while the maintain survey reads the open maintenance cycle: the maintenance world's hold is missed and the survey the route names refuses the state."
+  },
+  {
+    "id": "tail-cycle-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        elif command in (\"wave\", \"verify\", \"release\"):\n            plain = [str(one.get(\"id\", \"\")) for one in cycles\n                     if one.get(\"kind\", \"\") != \"hotfix\"]\n            if plain:\n                cycle = plain[0]\n            else:\n                hotfix = [str(one.get(\"id\", \"\")) for one in cycles\n                          if one.get(\"kind\", \"\") == \"hotfix\"]\n                cycle = hotfix[0] if hotfix else \"\"",
+    "new": "        elif command in (\"wave\", \"verify\", \"release\"):\n            cycle = \"\"",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_g_no_named_survey_refuses_for_a_waiting_decision",
+      "tests/unit/test_route_blocked_waiting.py::test_blocked_verify_in_a_closed_bugfix_cycle_holds"
+    ],
+    "why": "The tail frames' cycle resolution is emptied: the hold is looked for in no cycle, the route answers verify again on the held bugfix state, and the verify survey the route names refuses."
+  },
+  {
+    "id": "wave-unit-is-command",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        unit = open_wave(root, cycle) or command\n",
+    "new": "        unit = command\n",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_blocked_wave_still_answers_the_wave_workflow"
+    ],
+    "why": "The wave's unit is read as the literal command: the blocked.wave decision waits the route, and the state that must still answer the workflow wave answers human."
+  },
+  {
+    "id": "store-handler-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        except StoreError as exc:\n            return _human(f\"the route cannot read the store: {exc}\")",
+    "new": "        except StoreError:\n            raise",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_store_fault_answers_the_human_line"
+    ],
+    "why": "The wrap's fault line is taken out: a store the predicate cannot read answers an exception, and the test that holds the human line fails."
+  },
+  {
+    "id": "differential-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "@_decisions_first\ndef next_step(root, _hub: bool = True) -> dict:",
+    "new": "def next_step(root, _hub: bool = True) -> dict:",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_g_no_named_survey_refuses_for_a_waiting_decision"
+    ],
+    "why": "The decorator taken off next_step, named against the new differential alone: the walk's hold legs see the route answer the bare workflow while its survey refuses, and the differential fails."
+  },
+  {
+    "id": "story-refusal-without-ids",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+    "old": "            f\"the packet is {packet}\",\n            fields={\"decisions\": [ident]},",
+    "new": "            f\"the packet is {packet}\",",
+    "tests": [
+      "tests/unit/test_route_blocked_waiting.py::test_story_refusal_lists_its_decision"
+    ],
+    "why": "The story's waiting refusal carries no decisions field: the survey's answer leaves the id out, and the test that holds the listed id fails."
   }
 ]
