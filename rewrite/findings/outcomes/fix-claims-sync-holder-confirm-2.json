@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-claims-sync-holder-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed: the interim half holds. test_the_syncs_covering_reads_as_the_guards_does (42 parametrized paths) passes in the worktree. In a clone of the mark 72a25d01, drifting the f\"story.{story}\" rebinding in claims_sync.py fails 21 of the 42 cases, plus cases (i) to (iii) (24 failed, 25 passed). Drifting the same spelling in claims._guard_targets fails the same 21 cases (27 failed in all, because the guard then refuses the other cases' writes). run_breaks.py holds all five rows of the table, fchs-guard-binding-spelling among them. On 24 further forms of my own the two readings agree. Still open, left for the builder of M2 as the finding itself assigned it: (a) covering_candidates is still a second copy of claims._guard_targets. The one loop, the story.<id> test and the binding are written twice, and only the test holds the copies together. (b) The drop branch `if not story: continue` is still reached by no test and no path of the shipped scope table, in either copy. Measured: with the branch made to keep the template triple, the round's file still passes 49 of 49. Not on the path of ordinary use.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::covering_candidates (and its twin next/plugins/vsdd-factory/py/vsdd/state/claims.py::_guard_targets)"
+ }
+]

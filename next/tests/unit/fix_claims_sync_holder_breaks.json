@@ -1,0 +1,54 @@
+[
+ {
+  "id": "fchs-back-to-the-template",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    from .claims import covering, matched_story\n\n    out: list[tuple] = []\n    for scope_id, cycle, kind in covering(path):\n        if scope_id == \"story.<id>\":\n            story = matched_story(path, kind)\n            if not story:\n                continue\n            scope_id = f\"story.{story}\"\n        out.append((scope_id, cycle, kind))\n    return out",
+  "new": "    from .claims import covering\n\n    return list(covering(path))",
+  "tests": [
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_held_storys_unit_is_set_aside",
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_held_storys_standing_unit_is_set_aside_when_only_a_changed_it",
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_decision_a_added_for_a_held_story_is_set_aside"
+  ],
+  "why": "ORCH-576 itself: with the binding of the story scope to the story the path names taken out, the sync reads the template's covering again and its claim file `story.<id>.json` never exists, so nothing of a held story is set aside (the three set-aside cases publish again, as on the base)."
+ },
+ {
+  "id": "fchs-covers-new-added-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "        if kind == \"new\" and status != \"A\":\n            continue",
+  "new": "        if False and kind == \"new\" and status != \"A\":\n            continue",
+  "tests": [
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_settlement_of_a_standing_decision_is_published"
+  ],
+  "why": "The added-only rule of a covers_new path (T-HOLD via WR-team-claims-3) is what keeps a settlement published: with it dropped, A's modified standing decision of the story B holds is set aside too and the settlement is withheld (team-claims' own row tc-set-aside-added-only holds the rule for the cycle scope; this one holds it for a story's decision)."
+ },
+ {
+  "id": "fchs-own-claim-skip-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "        if not holder or holder == mine:\n            continue",
+  "new": "        if not holder:\n            continue",
+  "tests": [
+   "tests/unit/test_fix_claims_sync_holder.py::test_a_holding_storys_own_work_publishes"
+  ],
+  "why": "A clone's own claim never sets its own work aside: with the own-claim skip made blind, A's story work under A's own claim is set aside and no longer reaches the remote."
+ },
+ {
+  "id": "fchs-one-fixed-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            story = matched_story(path, kind)",
+  "new": "            story = \"S-1.01\"",
+  "tests": [
+   "tests/unit/test_fix_claims_sync_holder.py::test_another_storys_unit_is_published"
+  ],
+  "why": "The binding is the match the path itself carries, no fixed story: with every story scope bound to S-1.01, S-1.02's unit is judged under S-1.01's claim and set aside though nobody holds S-1.02."
+ },
+ {
+  "id": "fchs-guard-binding-spelling",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            scope_id = f\"story.{story}\"",
+  "new": "            scope_id = f\"story:{story}\"",
+  "tests": [
+   "tests/unit/test_fix_claims_sync_holder.py::test_the_syncs_covering_reads_as_the_guards_does"
+  ],
+  "why": "fix-claims-sync-holder-C1-1: until claims.py is next open and a public bound reading can own the binding, covering_candidates is kept equal to the guard's claims._guard_targets; the differential test holds the two spellings together and fails when one of the two drifts (measured by hand on the base: 21 of the 42 parametrized paths fail)."
+ }
+]

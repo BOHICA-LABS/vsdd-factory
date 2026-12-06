@@ -550,10 +550,22 @@ def _holder_covering(root, at: str, path: str) -> tuple:
 def covering_candidates(path: str) -> list[tuple]:
     """The ``(scope, cycle, kind)`` triples of the claims that may cover
     ``path`` at a revision — the typed view's covering, its standing
-    spelling."""
-    from .claims import covering
+    spelling, with a ``story.<id>`` scope bound to the story ``path``
+    names (the claim file of a story scope is one per story, as the
+    write-path guard's own reading binds it) and dropped where ``path``
+    names no story (finding ORCH-576: the template's claim file
+    ``story.<id>.json`` never exists, so the sync found no holder)."""
+    from .claims import covering, matched_story
 
-    return list(covering(path))
+    out: list[tuple] = []
+    for scope_id, cycle, kind in covering(path):
+        if scope_id == "story.<id>":
+            story = matched_story(path, kind)
+            if not story:
+                continue
+            scope_id = f"story.{story}"
+        out.append((scope_id, cycle, kind))
+    return out
 
 
 def _claim_at_covering(root, at: str, scope_id: str, cycle: str):
