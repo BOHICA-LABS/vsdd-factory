@@ -2894,6 +2894,7 @@ const S_DELIVERY = {
         "",
         "merged",
         "awaiting_merge",
+        "queued",
         "ci_failed",
         "conflict",
         "review_stale",
@@ -4952,6 +4953,12 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       if (d.pr) out.pr = d.pr // every answer that names a link hands it to the result (D5)
       if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha; break }
       if (d.state === 'awaiting_merge') return end('needs_human', waits(d))
+      // queued (T-DELIVERY, D6): the host accepted the merge and will make
+      // it itself. Nothing waits for a person and no decision opens; the
+      // run ends partial and the next delivery adopts the merge (3.6).
+      if (d.state === 'queued') {
+        return end('partial', `Story ${sid}'s pull request merges by itself at the host: ${d.pr}. Run the story again to adopt the merge.`)
+      }
       if (!d.ok) {
         // Refused, checkout dirty, or no state at all: no repair. A person's word names the kind.
         // After delivery-governed no answer is refused with needs_person (its 3.7); the wording

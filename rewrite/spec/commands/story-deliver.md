@@ -92,14 +92,14 @@ rebased head, or a repair commit descended from it —
 outside the tool and is refused: put the pushed commits back. A push that did not report success is
 judged by a fetch into the remote-tracking ref and a comparison of commits, never by its exit
 status: the pushed commit contained in the fetched head is accepted; the fetched head equal to the
-recorded pushed head is `not_taken`; commits that arrived are named and refused (bringing them in is
-not built yet); a failing fetch is `unknown`. Exit 0 is accepted. The pushed head is recorded in the
-closure's `delivery.pushed` (T-BRANCH reads it; a push of the state branch is T-PUSH's own row).
+recorded pushed head is `not_taken`; commits that arrived are brought in (T-BRANCH); a failing fetch is
+`unknown`. Exit 0 is accepted. The pushed head is recorded as `delivery.pushed` (T-BRANCH reads it; a
+push of the state branch is T-PUSH's own row).
 
 Of the pull requests of that head and base: an open one with the trailer line
 `Factory-Story: <id>` is adopted, without it the refusal names the line and its remedy; one merged
-at the pushed head is adopted whole; merged at another head, or closed at this one, is refused
-(adoption beyond the pushed head is not built yet); else one is opened with a body of the story's
+at the pushed head is adopted whole; one closed at this head is refused; one merged or closed
+elsewhere is answered in [[topic:team-delivery]]; else one is opened with a body of the story's
 title, criteria and trailer. `pr.created` is written once for the link; a kill after the create is
 repaired by the adoption, which writes the event only when the log holds none for the link.
 
@@ -194,6 +194,8 @@ out nowhere; and moved by a person between step 1 and step 2.
 - `awaiting_merge`: "a person must approve; the checkpoint opens a `merge` decision with the link, and once
   it is approved the next `vsdd story deliver` for the story merges" ([[topic:governed-delivery]]); in
   local mode `pr` is empty, and an approval counts for the patch it was given for;
+- `queued`: the host accepted the merge and has not made it; no decision opens; the next delivery
+  adopts it;
 - `ci_failed`, `conflict`;
 - `review_stale`: "the story's patch changed since the converged review";
 - `refused`: something under "What it refuses" does not hold, named in `error`;
@@ -203,10 +205,10 @@ out nowhere; and moved by a person between step 1 and step 2.
   when the story stops making progress, and running the story again once the checkout is clean delivers
   it.
 
-`ok` says whether the command ran and reached a state the script can act on: `merged`, `awaiting_merge`,
-`ci_failed`, `conflict` and `review_stale` are `ok: true` (each starts the delivery repair loop's next
-move in [[topic:story-script]]), while `refused`, `checkout_dirty` and an empty `state` — the command
-itself could not run — are `ok: false`. The schema's one-line rule:
+`ok` is whether the command ran and reached a state the script acts on: `merged`, `awaiting_merge`,
+`queued`, `ci_failed`, `conflict`, `review_stale` are `ok: true` (each starts the delivery repair
+loop's next move, [[topic:story-script]]); `refused`, `checkout_dirty` and an empty `state` are
+`ok: false`. The schema's one-line rule:
 [[schema:delivery-data]].
 
 ## Feature flags (decision D31; built when the build widens)
@@ -228,7 +230,7 @@ to an upstream ref (T-REMOTE); commits that arrived on it are brought in, where 
 cell has the remote asked, and a push of it is judged by a fetch, not by its exit status (T-BRANCH); a branch that holds a hand commit is never rebased or forced; and where this
 file says `--force-with-lease`, the lease names the head the tool expects (T-NEVER). The closure gains
 `delivery.pushed`, `delivery.merged_by`, `delivery.landed` and `delivery.hand_commits`, and the result
-gains the state `queued` (T-DELIVERY).
+gains the state `queued`; on a team it syncs first and refuses a story whose claim this clone does
+not hold (T-DELIVERY).
 
-On a team the command also syncs first and refuses a story whose claim this clone does not hold. The
-checks are [[table:team-delivery-checks]] and [[table:sync-checks]].
+The checks are [[table:team-delivery-checks]] and [[table:sync-checks]].

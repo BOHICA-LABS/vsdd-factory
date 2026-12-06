@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "workflow": "story",
+  "subject": "S-9.01",
+  "cycle": "product-1",
+  "state": "delivered",
+  "stages": {
+    "draft": { "at": "2026-12-01T09:30:00Z" },
+    "review": { "at": "2026-12-01T10:15:00Z" }
+  },
+  "verdict": {
+    "perimeter": "src/export/**",
+    "head": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+    "patch_id": "cb91b0a0d0c8ffb4ef6b3ebbddbbbbfed4a5eb5d",
+    "passes": 2,
+    "rounds_used": 2,
+    "outcome": "converged",
+    "advisory": 0,
+    "dismissed": 0,
+    "waived": 0
+  },
+  "delivery": {
+    "state": "merged",
+    "detail": "",
+    "needs_person": "",
+    "run": "r-20261201-0915-a1",
+    "at": "2026-12-01T10:20:00Z",
+    "head": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+    "patch_id": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "base": "0fe1dc2ba45567788990011223344556677889a1",
+    "branch": "story/S-9.01",
+    "pushed": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+    "merged_by": {
+      "person": "Ada Lovelace <ada@example.com>",
+      "clone": "clone-9f2c",
+      "how": "host"
+    },
+    "landed": ["5f1e2d3c4b5a6978877a6b5c4d3e2f1a0b9c8d7e"],
+    "hand_commits": [
+      {
+        "commit": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+        "author": "Grace Hopper <grace@example.com>"
+      }
+    ]
+  },
+  "release": {
+    "page": "https://github.com/acme/tally/releases/v1.2.0"
+  },
+  "admitted_by": "plan"
+}

@@ -11,7 +11,7 @@
     "error": { "type": "string", "description": "One line a person can act on; empty when ok." },
     "state": {
       "type": "string",
-      "enum": ["", "merged", "awaiting_merge", "ci_failed", "conflict", "review_stale", "refused", "checkout_dirty"],
+      "enum": ["", "merged", "awaiting_merge", "queued", "ci_failed", "conflict", "review_stale", "refused", "checkout_dirty"],
       "description": "Empty only when the command itself could not run."
     },
     "pr": { "type": "string", "description": "The pull request link; empty in local mode." },

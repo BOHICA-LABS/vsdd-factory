@@ -24,8 +24,8 @@ from typing import NamedTuple
 
 from . import dependencies
 
-__all__ = ["Need", "AWAITING_MERGE", "measure", "waiting", "record", "remote_target",
-           "close_pull"]
+__all__ = ["Need", "AWAITING_MERGE", "measure", "waiting", "record", "approved_by",
+           "remote_target", "close_pull"]
 
 #: The state a delivery that waits for a person answers.
 AWAITING_MERGE = "awaiting_merge"
@@ -156,6 +156,17 @@ def record(need: Need, *, head, pr: str = "") -> dict:
     ``dependencies``, ``pr``."""
     return {"head": head, "patch_id": need.patch_id, "dependencies": list(need.dependencies),
             "pr": pr}
+
+
+def approved_by(root, story: str, cycle: str, patch_id: str) -> str:
+    """Who approved this merge (T-DELIVERY): ``merge.<story>`` when a
+    decision of that id is stored ``approved`` for the story's patch now
+    (D2), else ``""``. The ``how`` of ``delivery.merged_by`` beside
+    ``gates``."""
+    decision = _merge_decision(root, story, cycle)
+    if _approved_for(decision, patch_id):
+        return f"merge.{story}"
+    return ""
 
 
 # ----------------------------------------------------------------- measure ---

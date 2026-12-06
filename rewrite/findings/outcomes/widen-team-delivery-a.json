@@ -1,0 +1,20 @@
+[
+ {
+  "id": "d33-fix-2-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "T-BRANCH's last sentence replaced by the close's wording (RESOLUTIONS-team T2): the next survey measures where the `runs` cell has it look, and a first push whose answer and fetch were both lost is measured at the branch's next push. Built with it: the `none` row of the push table measures at its push (A1, BR.unmoved), a lost fetch answers accepted and records nothing, and the next push judges. A team's `runs` cell gains the one-listing one-fetch budget through BR.left and REMOTE_BUDGET.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (unmoved, left); rewrite/spec/tables/team-delivery-checks.toml (T-BRANCH's last sentence); tests/unit/test_team_delivery_deliver.py::test_first_push (dl:first_push)"
+ },
+ {
+  "id": "WB-delivery-pr-3",
+  "outcome": "fixed",
+  "what_was_done": "D5 built: a pull request merged outside the tool is adopted when its head is the reviewed head or the patch id of the host's merge commit (F1, git diff M^1 M) is the covered verdict's, else closed unreviewed; a merged pull request is a candidate wherever its head stands (A3); the adoption records merged_by and landed (A4, AD). The second checker reads T-DELIVERY's sentences over generated cases.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_opened, _adopted); tests/unit/test_team_delivery_deliver.py::test_outside, ::test_outside_reviewed_head, ::test_outside_covered_patch and ::test_spec_reader (dl:outside, dl:spec_reader)"
+ },
+ {
+  "id": "D33-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for builder to team-delivery (M4), by the fixer round widen-team-delivery-a-fix-1 (WR-team-delivery-a-15). Built here: 1 to 4, and the table of 5. 1 the refusals of a delivery on a team (TM.refusal: the opening sync, the mode, the claim; the messages of RT T2); 2 merged_by and landed (AD, on the tool's own merge and on adoptions, the person and clone named by the fix round); 3 hand_commits (BR, the writer, each id once, never cut, in the order brought in); 4 queued (P19b answers queued, ok true, and story.js ends the run partial with no decision); of 5, T-BRANCH's table as one function (BR.bring_in, first match, eleven rows, never raises). Still owed by team-delivery (part B): the survey's step (T-BRANCH's runs cell in the survey), adoption's rule `here`, TC-2, T-WAVE, hand_items in the answers and the hand: items in the scripts, and REL-5. One hunk of the unit stands in a test file of another package (WR-team-delivery-a-C2-5), made by the fix round widen-team-delivery-a-fix and ruled in by the orchestrating session (wave-6/paths.txt: team-delivery-a hunk next/tests/unit/test_delivery_pr_findings.py): in test_conflict_files the hand_commits stub {\"commit\": \"z\"} became {\"commit\": 40 hex, \"author\": \"Te Ammate <t@example.com>\"}, because this unit's closure-record schema requires each item of delivery.hand_commits to carry a commit id of 40 or 64 lowercase hex and an author; with the old stub the test fails closure-record ($.delivery.hand_commits[0].author: missing required property).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/{team,adopt,branch}.py; next/plugins/vsdd-factory/py/vsdd/delivery/{pr,deliver,checks,remote,governed}.py (the hunks); next/plugins/vsdd-factory/workflows/story.js (the queued line); next/tests/unit/test_team_delivery_deliver.py, test_team_delivery_branch.py, tests/workflows/team_delivery.test.mjs, tests/unit/team_delivery_breaks.json; next/tests/unit/test_delivery_pr_findings.py (test_conflict_files' hand_commits stub: the closure-record schema's hand_commits items, WR-team-delivery-a-C2-5)"
+ }
+]

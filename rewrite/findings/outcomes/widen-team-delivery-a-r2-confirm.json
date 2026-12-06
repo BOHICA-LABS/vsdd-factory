@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WR-team-delivery-a-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The product fix holds: _worktree_on lets GitError rise, the _Checkout guard asks right before a ref move, and a failing listing lands in bring_in's fault row (unmeasured, nothing written). BR-unread-checkouts-pass, BR-checkouts-asked-up-front and the confirmer's own break (a _Checkout.__bool__ that swallows the fault and answers False) each fail test_unread_checkouts_block_the_ref_move. Still wrong: one of the three ref moves the guard stands before has no test. That is row 3's branch creation: in branch.py _bring_in, `if not head:` ... `if occupied: return _occupied(branch, occupied, head)` before `gitrun.git(git_at, \"branch\", branch, pushed)`. With those two guard lines deleted in a clone of the mark, both unit files pass (46 passed). So a branch created under a listing that fails, which is the finding's 'rows 3 and 7' in its row-3 form, is held by no test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_bring_in, row 3's branch creation); next/tests/unit/test_team_delivery_branch.py::test_unread_checkouts_block_the_ref_move"
+ }
+]

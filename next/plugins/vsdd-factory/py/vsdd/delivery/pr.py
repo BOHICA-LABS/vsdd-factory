@@ -19,6 +19,7 @@ import json
 import time
 from pathlib import Path
 
+from . import branch as branch_table
 from . import checks, governed, host, local, remote
 
 #: How often the checks are asked while the CI wait runs (D5).
@@ -146,7 +147,7 @@ def _sequence(ctx, root, story, run, spec, config, branch, remote_name, repo, ru
         return pushed
 
     asked = _opened(ctx, root, story, run, cycle, runner, repo, branch, target, tree, head,
-                    seen)
+                    seen, home=home)
     if isinstance(asked, dict):                                     # a refusal or an adopted merge
         return asked
     number, link = asked
@@ -404,7 +405,14 @@ def _pushed(ctx, root, story, run, spec, remote_name: str, branch: str, tree,
                 checks.rewritten_branch_refusal(branch, head, pushed), log=ctx.log,
             )
         if row == "none":
-            return remote.ACCEPTED, head
+            # A1: the belief that the remote holds L is measured at its push
+            # (T-BRANCH): one fetch, and what arrived is brought in. The
+            # wrapper reads the git of the member's checkout: the site's git
+            # directory here (one home form, WR-hub-deliver-1), the root
+            # without a member.
+            return branch_table.unmoved(
+                ctx, root, story, run, branch, remote_name, head, pushed,
+                log=ctx.log, home=_git_at(root, home) if home is not None else None)
         local.point("pushed")
         state, detail = remote.push(
             ctx, tree, remote_name, branch, head, pushed=pushed, lease=lease,
@@ -438,29 +446,17 @@ def _push_answer(ctx, root, story, run, branch: str, remote_name: str, head: str
         return _remembered(root, story, run,
                            checks.push_not_taken_refusal(branch, detail), log=log)
     if state == remote.ARRIVED:                                     # P13b
-        git_at = Path(home.git) if home is not None else Path(ctx.root)
-        fetched = remote.remote_head(
-            ctx.root, remote_name, branch,
-            **({"home": _git_at(Path(ctx.root), home)}
-               if home is not None else {}))
-        commits = _arrived_commits(git_at, head, fetched)
-        return _remembered(root, story, run,
-                           checks.commits_arrived_refusal(branch, commits), log=log)
+        # A2: what arrived is brought in under its ids (T-BRANCH), and the
+        # run answers conflict (D1). The table reads the git of the member's
+        # checkout: the site's git directory here (one home form,
+        # WR-hub-deliver-1), the root without a member.
+        return branch_table.arrived(ctx, root, story, run, branch, remote_name, head,
+                                    pushed, log=log,
+                                    home=_git_at(root, home)
+                                    if home is not None else None,
+                                    line=detail)
     return _remembered(root, story, run,                            # P13c
                        checks.push_unknown_refusal(branch, detail), log=log)
-
-
-def _arrived_commits(root, head: str, fetched: str, *, home=None) -> list:
-    """The remote's commits the pushed head lacks (F13's list, P13b)."""
-    from ..state import gitrun
-
-    if not fetched:
-        return []
-    try:
-        return [one for one in gitrun.git(
-            root, "rev-list", f"{head}..{fetched}").splitlines() if one.strip()]
-    except gitrun.GitError:
-        return []
 
 
 # -------------------------------------------- the pull request (D4) and P14-P16 ---
@@ -477,7 +473,7 @@ _trailer_ok = trailer_ok
 
 
 def _opened(ctx, root, story, run, cycle, runner, repo, branch: str, target: str, tree, head,
-            seen: dict):
+            seen: dict, home=None):
     """The last read of the pull request before the wait (D4). Answers the
     ``(number, url)`` of the pull request the delivery uses, a refusal, or an
     adopted ``merged`` answer. The adoption of an open pull request repairs a
@@ -501,13 +497,11 @@ def _opened(ctx, root, story, run, cycle, runner, repo, branch: str, target: str
     if merged_ones:
         first = merged_ones[0]
         seen["pr"] = first.url
-        if first.head == head:                                      # adopted: merged at L
-            _delivery_update(root, story, {"pr": first.url}, log=ctx.log)
-            return _adopted(ctx, root, story, run, cycle, target, tree, head, first)
         _delivery_update(root, story, {"pr": first.url}, log=ctx.log)
-        return _remembered(root, story, run,                           # P16
-                           checks.merged_otherwise_refusal(first.url, first.head, head),
-                           log=ctx.log)
+        # A3, D5: every merged pull request of this branch is a candidate for
+        # adoption, wherever its head stands; D5's adoption test decides.
+        return _adopted(ctx, root, story, run, cycle, target, tree, head, first,
+                        home=home)
     closed_ones = [one for one in pulls if one.state == "closed" and one.head == head]
     if closed_ones:                                                 # P15
         first = closed_ones[0]
@@ -528,10 +522,8 @@ def _opened(ctx, root, story, run, cycle, runner, repo, branch: str, target: str
 
 def _adopted(ctx, root, story, run, cycle, target: str, tree, head: str, pull,
              home=None) -> dict:
-    """A pull request the host merged at the reviewed head: fetched, recorded
-    (5.2), the merged answer."""
-    from . import deliver as deliver_mod
-
+    """A pull request the host merged, wherever its head stands: fetched
+    (5.2), then adopted or closed by D5's test (:func:`vsdd.delivery.adopt`)."""
     try:
         remote.fetch(ctx, _remote_of(Path(root), target, home=home), target,
                      **({"home": _git_at(root, home)}
@@ -543,12 +535,12 @@ def _adopted(ctx, root, story, run, cycle, target: str, tree, head: str, pull,
             log=ctx.log,
         )
     root_path = Path(root)
-    patch_id = deliver_mod.story_patch_id(tree, _recorded_base(root_path, story), head)
-    return deliver_mod.merged_answer(
-        ctx, root_path, story, run, cycle, tree, _recorded_base(root_path, story),
-        target, pull.merged, head, moved_point=False, pr=pull.url,
-        patch_id=patch_id,
-        **({"home": home} if home is not None else {}))
+    # A4, D5: the adoption is judged by who merged and what landed, and the
+    # merged answer carries it.
+    from . import adopt
+
+    return adopt.landed(ctx, root_path, story, run, cycle, target, tree, head, pull,
+                        home=home)
 
 
 def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo, remote_name,
@@ -620,9 +612,13 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
             elif line:                                              # P19a
                 return _remembered(root, story, run,
                                    checks.host_merge_refused(pull.url, line), log=ctx.log)
-            else:                                                   # P19b
+            else:
+                # A5, D6: the host accepted the merge and has not made it.
+                # Nothing waits for a person, so no decision opens; the
+                # answer is recorded, and the next delivery asks the host
+                # again and adopts the merge.
                 return _remembered(root, story, run,
-                                   checks.host_accepted_refusal(pull.url), log=ctx.log)
+                                   checks.queued(pull.url, merge_head), log=ctx.log)
             new = str(merged_pull.merged or "")
             try:
                 remote.fetch(ctx, remote_name, target,
@@ -637,9 +633,13 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
             local.point("fetched")
             recorded_base = _recorded_base(Path(root), story)
             patch_id = _story_patch_id_of(tree, recorded_base, merge_head)
+            from . import adopt
+
             return _merged_answer_of(ctx, root, story, run, cycle, tree, recorded_base,
                                      target, new, merge_head, pull.url, patch_id,
-                                     home=home)
+                                     home=home,
+                                     extra=adopt.by_tool(root, story, cycle, patch_id,
+                                                         new))
     except StoreBusy:
         return _remembered(root, story, run,
                            checks.lock_refusal(local.lock_seconds(wait)), log=ctx.log)
@@ -1101,16 +1101,17 @@ def _story_patch_id_of(tree, base: str, head: str) -> str:
 
 
 def _merged_answer_of(ctx, root, story, run, cycle, tree, base, target, new, head,
-                      link: str, patch_id: str, home=None) -> dict:
-    """The merged answer through the module's own (D6): ``home`` is the
-    directory the git calls run at — the cleanup deletes the story branch
-    and reads its name where the member's history lives
-    (WR-hub-deliver-8)."""
+                      link: str, patch_id: str, extra: dict | None = None,
+                      home=None) -> dict:
+    """The merged answer through the module's own (D6): ``extra`` is the
+    adoption's ``{merged_by, landed}`` (A4); ``home`` is the site the
+    cleanup's git calls run at — the cleanup deletes the story branch and
+    reads its name where the member's history lives (WR-hub-deliver-8)."""
     from . import deliver as deliver_mod
 
     return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,
                                      new, head, moved_point=False, pr=link,
-                                     patch_id=patch_id, home=home)
+                                     patch_id=patch_id, extra=extra, home=home)
 
 
 def _config_of(root):
@@ -1125,7 +1126,10 @@ def _story_branch(root, config, story: str) -> str:
     return branch_name(config, story)
 
 
-def _remote_of(root, target: str, *, home=None) -> str:
+def remote_of(root, target: str, *, home=None) -> str:
+    """The remote of the target branch, as the delivery's row chose it
+    (P4b): public for :mod:`vsdd.delivery.adopt`, which reads the fetched
+    target through the same row (5.4: read, not retyped)."""
     return chosen_remote_name(root, target, home=home)
 
 
@@ -1133,6 +1137,12 @@ def _git_at(root, home) -> str:
     """The directory the git calls run at (one home form, WR-hub-deliver-8):
     the site's ``git`` directory, or the root when no site is given."""
     return home.git if home is not None else root
+
+
+#: The private spelling the module's own callers use.
+
+
+_remote_of = remote_of
 
 
 def _recorded_base(root, story: str) -> str:

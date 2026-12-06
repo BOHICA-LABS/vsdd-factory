@@ -184,6 +184,14 @@ def _after_run(ctx, root, story: str, run: str, *, home=None, retrying: bool = F
     config = home.config if home is not None else (
         ctx.config if ctx.config is not None else load(Path(root) / ".factory" / "factory.toml"))
 
+    # T-DELIVERY, the team row (3.5): the opening sync, the mode and the
+    # claim, read after the configuration stands and before any row runs.
+    from . import team
+
+    refusal = team.refusal(ctx, root, story, run, config)
+    if refusal is not None:
+        return _remembered(root, story, run, refusal, log=ctx.log)
+
     intent = local.read_intent(root, story)
     if intent and intent.get("story") == story:
         adopted = _adopt(ctx, root, story, run, intent, home=home)
@@ -428,17 +436,18 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
 
 def _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new, head_now,
                    *, moved_point: bool, pr: str = "", patch_id: str = "",
-                   home=None) -> dict:
+                   extra: dict | None = None, home=None) -> dict:
     """The target holds the merge commit: record it, then the event, the
     flush and the cleanup. A record that fails keeps the intent and answers
     refused with its cause (S4R-delivery-2); the next call adopts the intent
     and finishes. No cleanup happens before the record stands. ``pr`` is the
-    pull request's link; ``patch_id``, a precomputed one."""
+    pull request's link; ``patch_id``, a precomputed one; ``extra``, the
+    closure's ``delivery`` keys of the adoption (3.2)."""
     if moved_point:
         local._point("moved")
     mark = patch_id or _story_patch_id(tree, base, head_now)
     cause = _remember_merged(root, story, run, cycle, new, head_now, mark, log=ctx.log,
-                             pr=pr)
+                             pr=pr, extra=extra)
     if cause:
         return _remembered(
             root, story, run,
@@ -501,11 +510,12 @@ def _remembered(root, story, run, result: dict, log=None, extra: dict | None = N
 
 
 def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None,
-                     pr: str = "") -> str:
+                     pr: str = "", extra: dict | None = None) -> str:
     """The merged record (3.4). Returns ``''`` when written, else the cause
     (S4R-delivery-2): the caller keeps the intent, does no cleanup and
     answers refused, so the next call adopts the intent. ``pr`` is the link
-    of the pull request the merge went through (plan delivery-pr.md 3.4)."""
+    of the pull request the merge went through (plan delivery-pr.md 3.4);
+    ``extra``, the adoption's ``{merged_by, landed}`` (3.2)."""
     from ..state.cycles import closure_update
     from ..state.store import now as now_stamp
 
@@ -520,6 +530,7 @@ def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None,
         delivery["pr"] = pr
         delivery["head"] = head
         delivery["patch_id"] = patch_id
+        delivery.update(extra or {})
 
     try:
         closure_update(root, cycle, "story", story, mutate)
@@ -931,12 +942,15 @@ def stale_output(root, story, reviewed, head, base, tree, home=None) -> dict:
 
 def merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new, head_now,
                   *, moved_point: bool, pr: str = "", patch_id: str = "",
-                  home=None) -> dict:
+                  home=None, extra: dict | None = None) -> dict:
     """The merged answer: the record, the event, the flush and the cleanup.
-    ``home`` is the directory the cleanup's git calls run at (D6)."""
+    ``extra`` is the adoption's ``delivery`` keys (3.2, A4); ``home`` is the
+    site whose ``git`` directory the cleanup's git calls run at (D6) — the
+    cleanup deletes the story branch and reads its name where the member's
+    history lives."""
     return _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new,
                           head_now, moved_point=moved_point, pr=pr, patch_id=patch_id,
-                          home=home)
+                          extra=extra, home=home)
 
 
 def title(root, story: str) -> str:

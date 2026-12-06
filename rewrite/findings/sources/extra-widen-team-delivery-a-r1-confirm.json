@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-team-delivery-a-r1-C1-1",
+    "origin": "widen-team-delivery-a-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_story_unit.py:337",
+    "problem": "Not this unit's file and on the base (8ad68652) unchanged: `uv run --no-sync ruff check --no-cache --select E9,F821,F811,F823 plugins tests` from next/ reports one problem, F811 'Redefinition of unused `pytest` from line 6' at tests/unit/test_story_unit.py:337 (a function-level `import pytest` beside the module's own). It is the only problem of that select over plugins and tests; it measures nothing wrong at run time, but a lint pass of that select is not clean on any tree cut from this base.",
+    "proposed_resolution": "Remove the inner `import pytest` at tests/unit/test_story_unit.py:337 (the module imports pytest at line 6); the check is the same ruff line, which then reads 'All checks passed!'. No break row: a lint finding.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

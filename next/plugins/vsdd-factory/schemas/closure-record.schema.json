@@ -47,7 +47,42 @@
         "head": { "type": "string", "description": "The commit the delivery or the admission measured." },
         "patch_id": { "type": "string", "description": "The git patch-id of the subject's diff from delivery.base to head at that moment." },
         "base": { "type": "string", "description": "The commit the story branch was cut from; admission sets it, and delivery re-records it after a rebase." },
-        "branch": { "type": "string", "description": "The branch the story is delivered to: the target branch (require_story's 'target'), not the story branch; admission records it, and delivery re-records it after a rebase." }
+        "branch": { "type": "string", "description": "The branch the story is delivered to: the target branch (require_story's 'target'), not the story branch; admission records it, and delivery re-records it after a rebase." },
+        "pushed": { "type": "string", "description": "The head of the story branch the remote last took from this clone, or the head the holder last brought in and checked (T-BRANCH). Empty before the first push." },
+        "merged_by": {
+          "type": "object",
+          "description": "Who merged the story and how (T-DELIVERY): the tool's own merge, an approved decision, the host's later merge, a merge outside the tool, or an unreviewed adoption.",
+          "properties": {
+            "person": { "type": "string", "description": "The identity line of the clone whose delivery performed the merge; empty when the merge was adopted (host, outside, unreviewed) or git has none." },
+            "clone": { "type": "string", "description": "The clone record's id; empty when the merge was adopted, when team use is off, or there is no clone record." },
+            "how": { "type": "string", "description": "gates; merge.<story>, the approved decision; host (the stored state was queued); outside; unreviewed." }
+          },
+          "required": ["person", "clone", "how"]
+        },
+        "landed": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$" },
+          "description": "The commit ids, 40 or 64 lowercase hex, the delivery put on the target's first-parent line: [merged_sha], and [] when the adoption is unreviewed."
+        },
+        "hand_commits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "commit": { "type": "string", "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$", "description": "The hand commit's id, 40 or 64 lowercase hex." },
+              "author": { "type": "string", "description": "The commit's author line, Name <email>." }
+            },
+            "required": ["commit", "author"]
+          },
+          "description": "The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (T-BRANCH)."
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "description": "What a release closure gains on a team: the host's release page, written by vsdd release (part B of the team's delivery).",
+      "properties": {
+        "page": { "type": "string", "description": "The URL of the release page the host made." }
       }
     },
     "baseline": {

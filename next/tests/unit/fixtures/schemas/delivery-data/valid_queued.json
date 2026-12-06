@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "error": "",
+  "state": "queued",
+  "pr": "https://github.com/acme/tally/pull/9",
+  "merged_sha": "",
+  "detail": "the host accepted the merge and has not made it: run the story again",
+  "reviewed_sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+  "changed_files": [],
+  "diff_patch": "",
+  "needs_person": ""
+}

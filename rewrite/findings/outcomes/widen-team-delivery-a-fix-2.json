@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-team-delivery-a-1",
+  "outcome": "fixed",
+  "what_was_done": "The two halves of the old fix split. (a) _branch_of no longer reads <home>/.factory/factory.toml; it names the branch from the site admission names — hub.unit_site(root, 'story', story).config, as admission does — falling back to story/<id> when the site cannot be read (a hub member's own factory.toml is not the configuration the story's admission ran under). (b) test_hub rebuilt: the teammate's change now carries a file (teammate.txt, made in another clone and pushed), so the test asserts after the bring-in that the story worktree's status --porcelain is clean and its files hold the teammate's change — the old arrangement could pass with the worktree's files left behind. New break BR-worktree-looked-up-under-home looks the worktree up under home and fails test_hub.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_branch_of); next/tests/unit/test_team_delivery_deliver.py::test_hub; next/tests/unit/team_delivery_breaks.json (BR-worktree-looked-up-under-home)"
+ },
+ {
+  "id": "WR-team-delivery-a-10",
+  "outcome": "fixed",
+  "what_was_done": "remote.heads now answers a line only when its ref is exactly refs/heads/<a branch asked for>; a well-formed <id>\\t<ref> line of another ref is skipped, as commits.remote_head answers it (fact 19), and a line that is no <id>\\t<ref>, a failing listing or a timeout still raise. test_listing gains fact 19's real decoy on the bare remote (keep/refs/heads/story/<id>, asserted with and without the asked branch) and ends every listing case with both readers tied: heads answers the id exactly where commits.remote_head answers it, raising where it answers None — the in (None, _fake_id) tolerance is gone.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py (heads); next/tests/unit/test_team_delivery_branch.py::test_listing; next/tests/unit/team_delivery_breaks.json (BR-decoy-line-raises)"
+ },
+ {
+  "id": "WR-team-delivery-a-13",
+  "outcome": "fixed",
+  "what_was_done": "story-deliver.md rewritten to the code: (a) 'one closed at this head is refused; one closed elsewhere leaves a new pull request to be opened' (pr._opened refuses only a pull request closed at this head, P15; one closed at another head falls to host.open_pull); (b) the Team use sentence restored to 'refuses a story whose claim this clone does not hold (T-DELIVERY)' (team.refusal refuses every claim state that is not here); (c) '(T-BRANCH reads it; a push of the state branch is T-PUSH's own row)' restored after the recorded pushed head. The three owned passages were trimmed to keep the file under its 16 KB cap; spec_lint 0 problems.",
+  "where": "rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "WR-team-delivery-a-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Before every no-worktree ref move (row 3's branch-make and move-forward, row 7's update-ref) the table reads git worktree list --porcelain at git_at; when any worktree, the main one included, has branch refs/heads/<branch>, it answers unmeasured blocked with that worktree's path in the detail and writes nothing (hand commits and pushed included). test_checked_out_branch_blocks_the_ref_move holds it: the person's own checkout on the story branch, the story worktree gone, rows 3 and 7 each answered blocked with HEAD, index and status unchanged. Break BR-moves-a-checked-out-branch drops the check and fails it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_bring_in, _worktree_on, _occupied); next/tests/unit/test_team_delivery_branch.py::test_checked_out_branch_blocks_the_ref_move; next/tests/unit/team_delivery_breaks.json (BR-moves-a-checked-out-branch)"
+ },
+ {
+  "id": "WR-team-delivery-a-16",
+  "outcome": "fixed",
+  "what_was_done": "adopt._how catches (gitrun.GitError, StoreRefused) around patch_of — gate_evidence.patch_id raises through store.git as StoreRefused('git_failed'), so an unmeasurable patch now answers unreviewed instead of escaping landed() (deliver._guarded catches WorktreeError only). test_outside_gone_worktree drives it: a covered verdict, a merge whose patch the verdict covers and the story worktree removed, asserting unreviewed with its loud detail. Break AD-patch-giterrata-only catches GitError only and fails it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (_how); next/tests/unit/test_team_delivery_deliver.py::test_outside_gone_worktree; next/tests/unit/team_delivery_breaks.json (AD-patch-giterrata-only)"
+ },
+ {
+  "id": "WR-team-delivery-a-12",
+  "outcome": "fixed",
+  "what_was_done": "(4) test_path_table drives conflict, queued and refused through fp.work (fresh opened run per leg) and checks the exit of vsdd story deliver through bin/vsdd once for an ok path (merged, exit 0) and once for a refused path (exit 1); the tautological exit check is gone. (5) test_queued_leaves_no_decision runs vsdd status --json (fresh caller marker) after a queued delivery and holds no open decision of the story and a next of kind workflow. (1) test_store's busy case holds the lock until an Event the test sets after the bring-in returns — no fixed sleep. (2) test_refused's unreadable-claims case corrupts the real claim file and asserts the M-CLAIM refusal (holder {}, 'no clone'); the StoreCorrupt stand-in on team_on keeps its own case beside it.",
+  "where": "next/tests/unit/test_team_delivery_deliver.py (test_path_table, test_queued_leaves_no_decision, test_refused, _deliver_through_launcher, _open_run)"
+ },
+ {
+  "id": "WR-team-delivery-a-8",
+  "outcome": "fixed",
+  "what_was_done": "(1) test_remedies (dl) now produces a real sync refusal — the state branch's remote head removed, sync answers missing — asserts the refusal carries sync.remedy's line in the remedy slot, and runs that line as typed (git -C .factory -c core.hooksPath=/dev/null push ...), after which the sync refusal is gone. (2) test_remedies (br) runs the drop remedy after a real drop answer: the branch reworked off the pushed head with no rebased record, bring_in answers drop with 'the rebase record names', and the M-BLOCKED remedy (git -C .worktrees/<story> merge <tracking>) runs and puts C's commit on the branch.",
+  "where": "next/tests/unit/test_team_delivery_deliver.py::test_remedies; next/tests/unit/test_team_delivery_branch.py::test_remedies"
+ },
+ {
+  "id": "WR-team-delivery-a-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "bring_in's fault row routes the remedy by the fault: a fault of commits.contains (row 11) keeps 'git fetch --unshallow'; StoreCorrupt, StoreBusy and StoreRefused answer with the store's own line and the store's remedy ('repair it, then run the story again' / 'run the story again when it is free'). test_store asserts, in all three store cases, that no '--unshallow' appears and the store's line does. Break BR-unshallow-for-every-fault restores the blanket remedy and fails test_store.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_fault_remedy); next/tests/unit/test_team_delivery_branch.py::test_store; next/tests/unit/team_delivery_breaks.json (BR-unshallow-for-every-fault)"
+ },
+ {
+  "id": "WR-team-delivery-a-6",
+  "outcome": "fixed",
+  "what_was_done": "test_spec_reader generates the landed patch (the stubbed patch_id) and the covered mark (the covering record) independently — mark in ('', LANDED_PATCH, other) against the landed LANDED_PATCH — over states, pulled heads and reviewed heads, and compares the reader decision to adopt._how over the whole product, so an always-true patch term now fails it. Break AD-patch-term-always-true appends 'or True' to the patch term and fails test_spec_reader while leaving test_outside green — the blindness the finding named.",
+  "where": "next/tests/unit/test_team_delivery_deliver.py::test_spec_reader; next/tests/unit/team_delivery_breaks.json (AD-patch-term-always-true)"
+ },
+ {
+  "id": "WR-team-delivery-a-22",
+  "outcome": "fixed",
+  "what_was_done": "Renamed the remaining tests to the exact plan names: dl:team→test_team, dl:queued→test_queued, dl:landed→test_landed, dl:arrived→test_arrived, dl:first_push→test_first_push; br:merge→test_merge, br:ff→test_ff, br:own_rebase→test_own_rebase, br:proofs→test_proofs (was test_put_back_needs_the_rebased_record), br:kill→test_kill, br:listing→test_listing, br:names→test_names. Every plan name of section 7's table is now a test_x of the exact name. Changed WB-delivery-pr-3's where field to ::test_outside, ::test_outside_reviewed_head, ::test_outside_covered_patch and ::test_spec_reader (test_outside_unreviewed was renamed two rounds ago); the false sentence stood in the fix-1 record's claim about names, not in a file this round edits — the mapping above is now literal and needs no mapping file.",
+  "where": "next/tests/unit/test_team_delivery_deliver.py; next/tests/unit/test_team_delivery_branch.py; next/tests/unit/team_delivery_breaks.json (citation updates); rewrite/findings/outcomes/widen-team-delivery-a.json (WB-delivery-pr-3 where)"
+ }
+]

@@ -357,8 +357,8 @@
  {
   "id": "hd-merged-answer-at-root",
   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
-  "old": "    return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,\n                                     new, head, moved_point=False, pr=link,\n                                     patch_id=patch_id, home=home)",
-  "new": "    return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,\n                                     new, head, moved_point=False, pr=link,\n                                     patch_id=patch_id)",
+  "old": "    return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,\n                                     new, head, moved_point=False, pr=link,\n                                     patch_id=patch_id, extra=extra, home=home)",
+  "new": "    return deliver_mod.merged_answer(ctx, root, story, run, cycle, tree, base, target,\n                                     new, head, moved_point=False, pr=link,\n                                     patch_id=patch_id, extra=extra)",
   "tests": [
    "tests/unit/test_hub_deliver_story.py::test_the_pr_merge_forms_read_the_member"
   ],
@@ -417,8 +417,8 @@
  {
   "id": "hd-merged-answer-directory-form",
   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
-  "old": "        patch_id=patch_id, home=home)",
-  "new": "        patch_id=patch_id, home=home.git if home is not None else None)",
+  "old": "        patch_id=patch_id, extra=extra, home=home)",
+  "new": "        patch_id=patch_id, extra=extra, home=home.git if home is not None else None)",
   "tests": [
    "tests/unit/test_hub_deliver_story.py::test_pr_merged_answer_deletes_the_members_branch_pattern"
   ],

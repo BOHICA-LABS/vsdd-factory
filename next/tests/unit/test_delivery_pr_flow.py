@@ -355,11 +355,17 @@ def test_refusals_at_the_pull(tmp_path, monkeypatch):
     merged_commit = _commit_of(world2, sibling)
     control.force(world2.state_dir, number=1, state="MERGED", merged=merged_commit,
                   head=sibling)
+    # A2 (D1): the sibling is brought in first, and the run answers conflict
     out = _work(world2)
-    assert out["state"] == "refused"
-    # P16 names the pull request's head, not the merge commit (WR-delivery-pr-17)
-    assert sibling[:12] in out["error"] and world2.head[:12] in out["error"]
-    assert merged_commit[:12] not in out["error"]
+    assert out["state"] == "conflict"
+    assert _remote_develop(world2) == before
+    # the next delivery adopts the merge by D5, which the fetched target
+    # does not hold: refused, and nothing moved on the target
+    out = _work(world2)
+    assert out["state"] == "refused", out
+    # M-LANDED names the merge commit, the target and the remote
+    assert merged_commit[:12] in out["error"]
+    assert "develop on up does not hold" in out["error"]
     assert _remote_develop(world2) == before
 
 
@@ -477,7 +483,7 @@ def _refuse_by_row(world, row: str, monkeypatch):
 
         closure_update(world.root, world.cycle, "story", world.story,
                        lambda record: record.setdefault("delivery", {})
-                       .update({"hand_commits": [{"commit": "z"}]}))
+                       .update({"hand_commits": [{"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "Te Ammate <t@example.com>"}]}))
         from vsdd.delivery import remote
 
         if row == "push_not_taken":
@@ -535,27 +541,36 @@ def test_host_refuses(tmp_path, monkeypatch):
 
 
 def test_host_queues(tmp_path, monkeypatch):
-    """P19b: the host accepted and has not merged; the remedy is running the
-    story again (3.2)."""
+    """P19b as the state `queued` (A5, D6): the host accepted and has not
+    merged; nothing waits for a person, and the remedy is running the story
+    again, which adopts the host's merge."""
     world = fp.deliverable_pr(tmp_path, monkeypatch)
     fp.remote_choice(monkeypatch)
     _pass_checks(world)
     control.fail(world.state_dir, ["pr", "merge", "--match-head-commit"], 0, "")
     out = _work(world)
-    assert out["state"] == "refused"
-    assert out["error"] == (
-        "the host accepted https://github.com/acme/tally/pull/1 "
-        "and has not merged it: run the story again"
-    )
+    assert out["state"] == "queued", out
+    assert out["ok"] is True
+    assert out["pr"] == "https://github.com/acme/tally/pull/1"
+    assert out["reviewed_sha"] == world.head
+    assert "run the story again" in out["detail"]
     # the remedy: only the merge failure is cleared — the pull request the
-    # host queued stays — and the story runs again, adopts it, merges
+    # host queued stays — and the story runs again, adopts the merge, merges
     control.clear_fails(world.state_dir)
     _pass_checks(world)
     out = _work(world)
     assert out["state"] == "merged", out["error"]
+    # the delivery that finishes what the host queued records the host as
+    # the merger (3.6, WR-team-delivery-a-7)
+    delivery = fx.closure_of(world.root, world.story).get("delivery") or {}
+    assert delivery["merged_by"]["how"] == "host", delivery
     created = [one for one in fp.event_log(world.root) if one["type"] == "pr.created"]
     assert len(created) == 1, created
     assert created[0]["url"] == "https://github.com/acme/tally/pull/1"
+    # D6: the queued run opened no merge decision; the story's run ends
+    # `partial` at the script (tw:queued). Here: the delivery was recorded.
+    delivery = fx.closure_of(world.root, world.story).get("delivery") or {}
+    assert delivery.get("merged_sha"), delivery
 
 
 def test_merged_elsewhere(tmp_path, monkeypatch):
@@ -570,7 +585,10 @@ def test_merged_elsewhere(tmp_path, monkeypatch):
     control.force(world.state_dir, number=1, state="MERGED", merged=sibling,
                   head=sibling)
     out = _work(world)
-    assert out["state"] == "refused"
+    assert out["state"] == "conflict", out
+    assert _remote_develop(world) == before
+    out = _work(world)
+    assert out["state"] == "refused", out
     assert sibling[:12] in out["error"]
     assert _remote_develop(world) == before
 
@@ -1121,7 +1139,7 @@ def test_path_shapes_on_every_path(tmp_path, monkeypatch):
 
     closure_update(conflict.root, conflict.cycle, "story", conflict.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "z"}]}))
+                   .update({"hand_commits": [{"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "Te Ammate <t@example.com>"}]}))
     fp.red_by_patch(monkeypatch)
     control.set_checks(conflict.state_dir, {"1": [fp.one_check("pass")]})
     out = _work(conflict)

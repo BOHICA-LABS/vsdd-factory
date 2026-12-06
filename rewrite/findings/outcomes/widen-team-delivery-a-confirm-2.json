@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-team-delivery-a-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (a) holds: test_hub asserts the story worktree clean and holding teammate.txt, and break BR-worktree-looked-up-under-home fails it. Part (b) is changed in code (_branch_of reads hub.unit_site(root, 'story', story).config) but no test fails without it: with _branch_of put back to load_config(<home or root>/.factory/factory.toml) in a clone of the mark, both unit files pass (44 passed). Probe: root's [branches].story = 'feature/{id}', home a checkout with no .factory: the fixed code answers feature/S-9.01, the old one story/S-9.01. Still needed: a test where the configuration the story's site reads sets [branches].story and home's checkout does not, asserting the bring-in on that branch, and a break that restores the old body.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_branch_of); next/tests/unit/test_team_delivery_deliver.py::test_hub"
+  },
+  {
+    "id": "WR-team-delivery-a-10",
+    "outcome": "not-fixed",
+    "what_was_done": "A well-formed line of another ref is now skipped, but remote.heads still raises 'names none of the branches asked for' when fact 19's decoy is the listing's only line. Probe on a real bare remote holding keep/refs/heads/story/S-9.01 and no story/S-9.01: ls-remote prints one line for refs/heads/keep/refs/heads/story/S-9.01; commits.remote_head answers None; remote.heads(['story/S-9.01']) raises; remote.heads(['story/S-9.01', 'develop']) answers {'story/S-9.01': ''}. So the answer for one branch depends on what else was asked, and it contradicts team-checks.toml ('No such line means the branch is not there'). test_listing's case (decoy_line alone, expect_raise=True) and its 'a raised one answers None' tie lock this disagreement in.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py (heads); next/tests/unit/test_team_delivery_branch.py::test_listing"
+  },
+  {
+    "id": "WR-team-delivery-a-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Store faults now carry the store's line: the break written correctly (checks.bringin_remedy(_UNMEASURED, story, remote, branch_name, '')) fails test_store on its '--unshallow' assertion. Every other unmeasured answer still names 'git fetch --unshallow', which repairs none of them. (1) _fault_remedy's fallback covers every fault that is not the store's. Probe, a failing update-ref in row 7: 'unmeasured: no commit could be named. Nothing was merged or pushed. git fetch --unshallow, then run the story again; cannot lock ref'. (2) Row 8 with no story worktree. Probe: '... git fetch --unshallow, then run the story again; the story worktree of S-9.01 is gone and the merge that brings the commits in needs it'. (3) Row 9's no-worktree answer in _put_back_or_drop gives the same remedy.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_fault_remedy, _bring_in row 8, _put_back_or_drop)"
+  },
+  {
+    "id": "WR-team-delivery-a-22",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Every plan name now exists as test_x, and WB-delivery-pr-3's where field names the current tests. But this round renamed test_first_push_lost_answer to test_first_push, and the outcome entry d33-fix-2-C2-4 in rewrite/findings/outcomes/widen-team-delivery-a.json still cites tests/unit/test_team_delivery_deliver.py::test_first_push_lost_answer, which no longer exists.",
+    "where": "rewrite/findings/outcomes/widen-team-delivery-a.json (d33-fix-2-C2-4)"
+  }
+]

@@ -57,9 +57,44 @@
         "merged_sha": {
           "type": "string",
           "description": "Empty until the story is merged; its presence is what makes the story done."
+        },
+        "pushed": {"type": "string", "description": "The head of the story branch the remote last took from this clone, or the head the holder last brought in and checked (table:team-delivery-checks, T-BRANCH). Empty before the first push."},
+        "merged_by": {
+          "type": "object",
+          "description": "Who merged the story and how (table:team-delivery-checks, T-DELIVERY).",
+          "properties": {
+            "person": {"type": "string", "description": "The identity line of the clone whose delivery performed the merge; empty when the merge was adopted (host, outside, unreviewed) or git has none."},
+            "clone": {"type": "string", "description": "The clone record's id; empty when the merge was adopted, when team use is off, or there is no clone record."},
+            "how": {"type": "string", "description": "gates; merge.<story>, the approved decision; host (the stored state was queued); outside; unreviewed."}
+          },
+          "required": ["person", "clone", "how"]
+        },
+        "landed": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$"},
+          "description": "The commit ids, 40 or 64 lowercase hex, the delivery put on the target's first-parent line: [merged_sha], and [] when the adoption is unreviewed."
+        },
+        "hand_commits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "commit": {"type": "string", "pattern": "^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$", "description": "The hand commit's id, 40 or 64 lowercase hex."},
+              "author": {"type": "string", "description": "The commit's author line, Name <email>."}
+            },
+            "required": ["commit", "author"]
+          },
+          "description": "The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (table:team-delivery-checks, T-BRANCH)."
         }
       },
       "required": ["branch", "base"]
+    },
+    "release": {
+      "type": "object",
+      "description": "A release's record: what vsdd release writes on a team (the host's release page, part B of the team's delivery).",
+      "properties": {
+        "page": {"type": "string", "description": "The URL of the release page the host made."}
+      }
     },
     "admitted_by": {
       "type": "string",

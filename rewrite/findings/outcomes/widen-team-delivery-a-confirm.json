@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-team-delivery-a-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code now reads the story worktree at worktrees.story_path(root, story), admission's worktree, but no test fails without that part. Break in a clone of the mark: `tree = worktrees.story_path(git_at, story)` (the original lookup under home). tests/unit/test_team_delivery_deliver.py::test_hub still passes (1 passed). Under that break the hub bring-in takes the no-worktree update-ref path and moves the member's story branch under its linked worktree. Probe of test_hub's arrangement: 'TREE HEAD 98155a467dbb teammate 98155a467dbb', 'TREE STATUS: D  teammate.txt', 'teammate.txt in tree: False'. The story worktree is left with a staged revert of the hand commit, and test_hub checks the member's own checkout but never the story worktree's index. Also, _branch_of now reads <home>/.factory/factory.toml. At a hub a member's configuration is the hub's view (hub.site: vh.view(config, repo)), not a file in the member's checkout, and admission names the branch from unit_site(root, 'story', story).config. BR therefore names the branch from another source, and falls back to story/<id> where the hub sets [branches].story.",
+    "where": "next/tests/unit/test_team_delivery_deliver.py (test_hub); next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_branch_of, _bring_in)"
+  },
+  {
+    "id": "WR-team-delivery-a-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The reviewed-head door is built and guarded (test_outside_reviewed_head and test_spec_reader fail when it is removed). The second checker of 5.4 is blind to the patch term. test_spec_reader stubs patch_id to return PATCH_OF and the covered mark is always PATCH_OF, so its generated cases never hold a covered verdict whose patch differs from the landed one. Break `patch_of(...) == mark` -> `patch_of(...) or True`: test_spec_reader passes (1 passed); only test_outside fails. The reader is also a line-by-line transcription of _how rather than a decision written from T-DELIVERY's sentences.",
+    "where": "next/tests/unit/test_team_delivery_deliver.py (test_spec_reader)"
+  },
+  {
+    "id": "WR-team-delivery-a-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed (the lease is on R; the fault row goes through _blocked; the breaks BR-remedy-leases-on-pushed and my own raw-cause break each fail a test). Part 3 is partial. M-SYNC's remedy (sync.remedy's line) is never run: test_refused's case 4 uses a stand-in sync result with no remote, so the remedy slot is empty. The `drop` remedy is run only in the diverged arrangement of br:test_remedies, never after a real drop.",
+    "where": "next/tests/unit/test_team_delivery_deliver.py (test_refused, test_remedies); next/tests/unit/test_team_delivery_branch.py (test_remedies)"
+  },
+  {
+    "id": "WR-team-delivery-a-10",
+    "outcome": "not-fixed",
+    "what_was_done": "remote.heads now raises on any well-formed line whose ref was not asked for, and fact 19's real decoy is such a line. Probe on a real bare remote holding story/S-9.01 and keep/refs/heads/story/S-9.01: the ls-remote listing prints both lines; commits.remote_head answers 19da19c40534...; remote.heads raises 'the listing of up answers a ref that was not asked for: ... refs/heads/keep/refs/heads/story/S-9.01'. The two readers that br:listing ties together disagree on fact 19's listing, and the test hides it by accepting `in (None, _fake_id('c'))` on the raising rows. While such a branch stands on the remote, every listing of part B's survey would fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py (heads); next/tests/unit/test_team_delivery_branch.py (test_listing_tied_to_remote_head)"
+  },
+  {
+    "id": "WR-team-delivery-a-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 3 and 6 are fixed (dl:first_push goes through pr._pushed and AD-first-push-records holds; AD-how-constant-gates holds). Still wrong: (4) dl:path_table drives one path, merged, and its exit check `(0 if ok else 1) == (0 if whole['ok'] else 1)` is a tautology; no exit code is measured. (5) tw:queued now asserts next.kind 'workflow', which is the value its own canned close answer (CLOSED) supplies: the assertion still measures the stub, and no test runs `vsdd status --json` after a queued run, which is the promise to proof-drivers. (1) The busy-store case of br:test_store holds the lock with a fixed time.sleep(6.0), so it passes only while the bring-in reaches its write within 6 s. (2) The unreadable-claims case of dl:refused makes claims.team_on raise StoreCorrupt, which the real team_on never does (it answers False on a fault). The real unreadable claim file (claims.read answers holder {}, then M-CLAIM) is not driven.",
+    "where": "next/tests/unit/test_team_delivery_deliver.py (test_path_table, test_refused); next/tests/workflows/team_delivery.test.mjs; next/tests/unit/test_team_delivery_branch.py (test_store)"
+  },
+  {
+    "id": "WR-team-delivery-a-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2 and 4 are fixed (scenario 44, T-BRANCH's patch clause, T-DELIVERY). Part 3's rewrite of story-deliver.md does not say what the code does, and the fix round made one more sentence wrong. (a) 'a closed unmerged one is refused': pr._opened refuses only a closed pull request at this head (`one.state == \"closed\" and one.head == head`, P15); one closed at another head leads to host.open_pull. (b) The Team use sentence now reads 'refuses a story held elsewhere': team.refusal refuses every claim state that is not `here`, a free story and an unreadable claim included, which the base's sentence ('a story whose claim this clone does not hold') said. (c) The parenthesis '(T-BRANCH reads it; a push of the state branch is T-PUSH's own row)' was dropped from the push paragraph, a true statement no finding asked to remove.",
+    "where": "rewrite/spec/commands/story-deliver.md"
+  },
+  {
+    "id": "WR-team-delivery-a-16",
+    "outcome": "not-fixed",
+    "what_was_done": "adopt._how now catches gitrun.GitError around patch_id, but gate_evidence.patch_id runs through store.git, which raises StoreRefused('git_failed'), never GitError. An unmeasurable patch, which the builder's code answered `unreviewed`, now escapes landed() and the delivery (deliver._guarded catches WorktreeError only). Probe: _how with a covered verdict, another head and a story worktree that is gone answers 'HOW RAISED StoreRefused git is not available: [Errno 2] No such file or directory: .../gone'. _waited_and_merged handles a gone worktree on purpose (`merge_head = tip or head`), so this path is reachable after a host merge. The other narrowings (branch._authors, _head_of, adopt._identity, _clone_id, _remote_of, team.refusal) catch what their callees raise.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (_how)"
+  },
+  {
+    "id": "WR-team-delivery-a-22",
+    "outcome": "not-fixed",
+    "what_was_done": "The names the reviewer listed now exist, except br:merge (test_merge_brings_in_by_a_merge_commit). Several plan names still have no test_x: dl:team, dl:queued, dl:landed, dl:arrived and dl:first_push; br:ff, br:own_rebase, br:proofs, br:kill, br:listing and br:names. The fix record says 'No mapping record is needed: every name the plan and part B cite now exists as cited', which is false, and the mapping it gives covers the br names alone. The ledger outcome of WB-delivery-pr-3 (widen-team-delivery-a.json) still cites ::test_outside_unreviewed, which was renamed to test_outside.",
+    "where": "next/tests/unit/test_team_delivery_deliver.py; next/tests/unit/test_team_delivery_branch.py; rewrite/findings/outcomes/widen-team-delivery-a.json; rewrite/findings/outcomes/widen-team-delivery-a-fix.json"
+  }
+]

@@ -9,7 +9,8 @@ sources: [decisions.md#D33]
 
 Built when the build widens past the thin slice ([[packaging:build-plan]]). Decision D33; the capability
 from end to end is [[topic:team-use]]. The rules are the rows of [[table:team-delivery-checks]], which
-also defines a hand commit; this file gives the reasons.
+also defines a hand commit; the bring-in of a story branch, T-BRANCH, stands in
+[[table:team-branch-checks]]; this file gives the reasons.
 
 ## Pull requests and CI
 
@@ -23,6 +24,11 @@ the pull request's checks are what measures the merged result before it lands.
 Decision D33 adds four things to `pr` mode: the delivery refuses unless this clone holds the story's
 claim; it records who merged; it has a state for a pull request the host will merge by itself later;
 and it deals with a pull request merged outside the tool.
+
+Of the pull requests of the story's head and base ([[command:story-deliver]], "Pull-request mode"),
+one merged elsewhere is adopted at the reviewed head or the covered patch id, else `unreviewed`: the
+review measured that head and that patch, and nothing else. One closed elsewhere leaves a new pull
+request to be opened.
 
 A pull request is not git, so one part of the tool talks to the host: the delivery's host module. It is
 the one exception to "nothing names a host", and it carries no coordination: claims, decisions and

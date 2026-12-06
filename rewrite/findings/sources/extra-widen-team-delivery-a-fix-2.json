@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-team-delivery-a-F2-1",
+  "origin": "widening team-delivery-a, fixer round 2",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files, the home= statement)",
+  "problem": "In pr mode pr._conflict_state passes home as a Path into deliver._conflict_files, whose first line reads home.git -- the .git attribute of a hub Site, not of a Path -- so every pr-mode delivery whose target conflicts raises AttributeError: 'PosixPath' object has no attribute 'git' and the run dies instead of answering conflict. Measured on the base commit 92701c35 itself (a base-pure clone): tests/unit/test_delivery_pr_update.py::test_conflict and tests/unit/test_delivery_pr_flow.py::test_path_shapes_on_every_path and tests/unit/test_delivery_governed_pr.py's three hotfix tests are red there; the AttributeError is the shared cause of the pr-mode shape of these reds. It is hub-deliver's home= statement, not this unit's.",
+  "proposed_resolution": "In deliver._conflict_files, read git_at the way the other home= statements of D/ do (the site's .git when home is a Site, the Path itself otherwise), or have pr._conflict_state pass the site home_of returns. Until it is repaired the pr-mode conflict answer is unreachable past the first conflict read.",
+  "packages": [
+   "G7"
+  ],
+  "on_slice_path": true
+ }
+]

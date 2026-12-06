@@ -1,0 +1,446 @@
+[
+ {
+  "id": "A1-believes-unmeasured",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if fetched == head:\n        # the belief holds; the record takes the head the remote confirmed\n        _record_pushed_cause(root, cycle, story, head)\n        return remote.ACCEPTED, head",
+  "new": "    if fetched == head:\n        return remote.ACCEPTED, head",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_first_push"
+  ],
+  "why": "A1: the none row's measure confirms the belief and takes the record; without it a first push is never recorded"
+ },
+ {
+  "id": "A2-arrived-refuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    if state == remote.ARRIVED:                                     # P13b\n        # A2: what arrived is brought in under its ids (T-BRANCH), and the\n        # run answers conflict (D1). The table reads the git of the member's\n        # checkout: the site's git directory here (one home form,\n        # WR-hub-deliver-1), the root without a member.\n        return branch_table.arrived(ctx, root, story, run, branch, remote_name, head,\n                                    pushed, log=log,\n                                    home=_git_at(root, home)\n                                    if home is not None else None,\n                                    line=detail)",
+  "new": "    if state == remote.ARRIVED:\n        from ..state import verdicts as _v\n        return _remembered(root, story, run,\n                           checks.refused(\"commits arrived on %s while the delivery ran\" % branch),\n                           log=log)",
+  "tests": [
+   "tests/unit/test_delivery_pr_update.py::test_arrived_refuses"
+  ],
+  "why": "A2: what arrived is brought in, never refused; the old refusal is the break (the row's old text is brought level with the join's settlement)"
+ },
+ {
+  "id": "A3-adopts-any-merged-one",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "        # A3, D5: every merged pull request of this branch is a candidate for\n        # adoption, wherever its head stands; D5's adoption test decides.\n        return _adopted(ctx, root, story, run, cycle, target, tree, head, first,\n                        home=home)",
+  "new": "        return _remembered(\n            root, story, run,\n            checks.refused(\"%s was merged at another head, and the delivery \"\n                           \"neither adopted nor closed it\" % first.url),\n            log=ctx.log)",
+  "tests": [
+   "tests/unit/test_delivery_pr_flow.py::test_merged_elsewhere"
+  ],
+  "why": "A3, D5: the adoption test decides, wherever the merged head stands; the old head match is the break (the refusal written inline, WR-team-delivery-a-17)"
+ },
+ {
+  "id": "A4-adopt-dropsthings-extra",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "    if mark and merged:",
+  "new": "    if False and mark and merged:",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_outside_covered_patch"
+  ],
+  "why": "D5: the covered patch id admits the adoption; a constant unreviewed closes the story unreviewed"
+ },
+ {
+  "id": "A5-queued-refuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "            else:\n                # A5, D6: the host accepted the merge and has not made it.\n                # Nothing waits for a person, so no decision opens; the\n                # answer is recorded, and the next delivery asks the host\n                # again and adopts the merge.\n                return _remembered(root, story, run,\n                                   checks.queued(pull.url, merge_head), log=ctx.log)",
+  "new": "            else:\n                return _remembered(root, story, run,\n                                   checks.refused(\"the host accepted %s and has not merged it: run the story again\" % pull.url),\n                                   log=ctx.log)",
+  "tests": [
+   "tests/unit/test_delivery_pr_flow.py::test_host_queues"
+  ],
+  "why": "A5, D6: the queued answer is ok true and opens no decision; the old refusal is the break"
+ },
+ {
+  "id": "AD-by_tool-names-nobody",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "    return {\n        \"merged_by\": {\"person\": _identity(root), \"clone\": _clone_id(root), \"how\": how},\n        \"landed\": [new],\n    }",
+  "new": "    return {\n        \"merged_by\": {\"person\": \"\", \"clone\": _clone_id(root), \"how\": how},\n        \"landed\": [new],\n    }",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_own"
+  ],
+  "why": "T-DELIVERY, WR-team-delivery-a-5: the tool's own merge names the person whose delivery made it; an empty person names nobody"
+ },
+ {
+  "id": "AD-how-constant-gates",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "        how = governed.approved_by(root, story, cycle, patch_id) or \"gates\"",
+  "new": "        how = \"gates\"",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_approved"
+  ],
+  "why": "1.4 row 1, WR-team-delivery-a-12: the approved merge decision is the how; a constant gates loses the person's approval (the break of 1.4 row 1)"
+ },
+ {
+  "id": "AD-first-push-records",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    return _remembered(root, story, run,                            # P13c\n                       checks.push_unknown_refusal(branch, detail), log=log)",
+  "new": "    _delivery_update(root, story, {\"pushed\": head}, log=log)   # break\n    return _remembered(root, story, run,                            # P13c\n                       checks.push_unknown_refusal(branch, detail), log=log)",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_first_push"
+  ],
+  "why": "1.4 row 6, WR-team-delivery-a-12: a first push with its answer and fetch lost records nothing between the pushes; recording pushed on the lost path hides the loss"
+ },
+ {
+  "id": "BR-row7-runs-in-the-home-checkout",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        _record_hand_commits(root, cycle, story, pairs)\n        if has_tree:\n            gitrun.git(tree, \"merge\", \"--ff-only\", fetched)\n        else:\n            # No worktree: the branch moves by its ref alone, and only while\n            # the ref still stands where the table read it — nothing is\n            # checked out and no other checkout is touched (T-NEVER).\n            gitrun.git(git_at, \"update-ref\", f\"refs/heads/{branch}\", fetched, head)",
+  "new": "        _record_hand_commits(root, cycle, story, pairs)\n        gitrun.git(tree if has_tree else git_at, \"merge\", \"--ff-only\", fetched)",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_bringin_without_a_worktree_moves_the_ref_only",
+   "tests/unit/test_team_delivery_deliver.py::test_hub"
+  ],
+  "why": "WR-team-delivery-a-1: with no story worktree the fast-forward moves the branch ref alone; running the merge in the home checkout moves the person's HEAD"
+ },
+ {
+  "id": "BR-records-holder-commits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if _contains(git_at, head, fetched):\n        # Row 7: arrived, R holds L: forward, under the ids that arrived.\n        if occupied:\n            return _occupied(branch, occupied, head)\n        _record_hand_commits(root, cycle, story, pairs)",
+  "new": "    if _contains(git_at, head, fetched):\n        # Row 7: arrived, R holds L: forward, under the ids that arrived.\n        if occupied:\n            return _occupied(branch, occupied, head)\n        pass",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_ff"
+  ],
+  "why": "T-BRANCH: the arrived commits are recorded under their ids; dropping the record loses them (T-NEVER's count)"
+ },
+ {
+  "id": "BR-merges-into-rebased",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if pushed and _contains(git_at, pushed, fetched) \\\n            and not _contains(git_at, pushed, head):\n        # Row 9: arrived, R holds P, L does not: the branch holds a rebase\n        # the remote never took (T-NEVER).\n        return _put_back_or_drop(git_at, root, cycle, story, branch, tree, has_tree,\n                                 remote_name, target, pushed, fetched, head, pairs,\n                                 delivery)",
+  "new": "    if pushed and _contains(git_at, pushed, fetched) \\\n            and not _contains(git_at, pushed, head):\n        # Row 9: arrived, R holds P, L does not: the branch holds a rebase\n        # the remote never took (T-NEVER).\n        _record_hand_commits(root, cycle, story, pairs)\n        from ..state import gitrun as _g\n        _g.git(tree if has_tree else git_at, \"merge\", \"--no-ff\", \"-m\",\n               f\"{story}: bring in {len(pairs)} commits\", fetched)\n        _record_pushed(root, cycle, story, fetched)\n        return Arrival(_BROUGHT_IN, list(pairs),\n                       f\"{len(pairs)} commit(s) brought in on {branch} by a merge: \"\n                       f\"{NEVER_REVERT}\", _head_of(tree, \"HEAD\") if has_tree else head)",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_own_rebase"
+  ],
+  "why": "5.2/T-NEVER: the rebased branch is put back first — a merge into it leaves the holder's commits in twice (fact 17)"
+ },
+ {
+  "id": "BR-put-back-records-hand-commits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    # 5.2's write order: the hand commits, the base, the reset, the rebase\n    # record removed, the merge, the pushed head.\n    _record_hand_commits(root, cycle, story, pairs)",
+  "new": "    # 5.2's write order: the base, the reset, the rebase record removed,\n    # the merge, the pushed head (break: no hand commits recorded)\n    pass",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_own_rebase"
+  ],
+  "why": "WR-team-delivery-a-4: the put-back brings the arrived commits in and records them in delivery.hand_commits; a put-back without the record breaks T-BRANCH and 1.4 row 5"
+ },
+ {
+  "id": "BR-put-back-records-story-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        record_base(root, cycle, story, record_to, rebased_base)",
+  "new": "        record_base(root, cycle, story, branch, rebased_base)",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_own_rebase"
+  ],
+  "why": "WR-team-delivery-a-2: record_base writes delivery.branch, the target; passing the story branch makes the next delivery answer against story/S-9.01"
+ },
+ {
+  "id": "BR-reset-without-cherry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    proven = all(not line.strip() or line.startswith(\"-\") for line in marks)",
+  "new": "    proven = True",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_put_back"
+  ],
+  "why": "5.3: the put-back proves with fact 17's git cherry that nothing is dropped; skipping the proof drops a commit"
+ },
+ {
+  "id": "BR-put-back-without-the-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if rebased_from != pushed:",
+  "new": "    if False and rebased_from != pushed:",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_proofs"
+  ],
+  "why": "WR-team-delivery-a-3: the rebased record (from == P) is the proof the put-back replays this rebase; without it the base is guessed and a hand rebase is reset away"
+ },
+ {
+  "id": "BR-put-back-without-the-head-proof",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if not rebased_to or not (rebased_to == head or _contains(git_at, rebased_to, head)):",
+  "new": "    if False and not rebased_to or False:",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_proofs"
+  ],
+  "why": "WR-team-delivery-a-3: the record's rebased.to must be L or in L; a record of another rebase is no proof of this one"
+ },
+ {
+  "id": "BR-put-back-without-a-clean-tree",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    dirty = dirty_files(tree, _config_of(git_at))",
+  "new": "    dirty = dirty_files(tree, _config_of(git_at)) or []\n    dirty = [] if True else dirty",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_put_back_needs_a_clean_worktree"
+  ],
+  "why": "WR-team-delivery-a-3: reset --hard discards uncommitted work; the clean-worktree proof keeps the person's edits alive"
+ },
+ {
+  "id": "BR-swaps-the-rows-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if not fetched:\n        # Rows 1 and 2: no R. P empty or held: nothing; else the pushed head\n        # cannot be read: unheld, blocked. (First match: row 3, the branch's\n        # own state, is reached only when the remote's head was fetched.)\n        if not pushed or held(pushed):\n            return Arrival(_NOTHING, [], f\"{branch} is not on {remote_name}\", head)\n        cause, remedy = _UNHELD, checks.bringin_remedy(\n            _UNHELD, story, remote_name, branch, pushed)\n        return Arrival(_UNHELD, [], _blocked(branch, cause, [], remedy), head)\n\n    # Row 3: no local branch, or P holds L and is not L: the branch is made",
+  "new": "    if False:  # break: rows 1 and 2 read after row 3, against first match\n        if not pushed or held(pushed):\n            return Arrival(_NOTHING, [], f\"{branch} is not on {remote_name}\", head)\n        cause, remedy = _UNHELD, checks.bringin_remedy(\n            _UNHELD, story, remote_name, branch, pushed)\n        return Arrival(_UNHELD, [], _blocked(branch, cause, [], remedy), head)\n\n    # Row 3: no local branch, or P holds L and is not L: the branch is made",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_table",
+   "tests/unit/test_team_delivery_branch.py::test_table_unheld_without_a_local_branch"
+  ],
+  "why": "WR-team-delivery-a-9: rows 1 and 2 (no R) answer first; row 3 moved and made branches on the no-R paths, and a push record nobody can read answered unmeasured instead of unheld"
+ },
+ {
+  "id": "BR-push-not-taken-answers-nothing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if arrival.state in (_NOTHING, _SAME, _RECORDED):",
+  "new": "    if False and arrival.state in (_NOTHING, _SAME, _RECORDED):",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_arrived_accepts_only_the_pushed_head"
+  ],
+  "why": "WR-team-delivery-a-11: arrived returns None for same, recorded and nothing, which its callers read as an accepted push; the hook-refused first push must refuse P13a"
+ },
+ {
+  "id": "BR-order-newest-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    argv = [\"rev-list\", \"--reverse\", \"--topo-order\", fetched, \"--not\"]",
+  "new": "    argv = [\"rev-list\", fetched, \"--not\"]",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_ff"
+  ],
+  "why": "WR-team-delivery-a-21: 3.2 records the hand commits in the order brought in; rev-list's own order is newest first"
+ },
+ {
+  "id": "BR-remedy-leases-on-pushed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+  "old": "                f\"--force-with-lease=refs/heads/{branch}:{fetched or pushed} {remote_name} \"",
+  "new": "                f\"--force-with-lease=refs/heads/{branch}:{pushed} {remote_name} \"",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_remedies"
+  ],
+  "why": "WR-team-delivery-a-8: RT T2's replaced remedy leases on R, the head the table read; the lease on P is stale information git refuses"
+ },
+ {
+  "id": "TM-skips-the-claim",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/team.py",
+  "old": "    closure = closure_find(root, \"story\", story) or {}\n    cycle = str(closure.get(\"cycle\", \"\") or \"\")\n    if claims.state_of(root, cycle, story) != \"here\":",
+  "new": "    closure = closure_find(root, \"story\", story) or {}\n    cycle = str(closure.get(\"cycle\", \"\") or \"\")\n    if False and claims.state_of(root, cycle, story) != \"here\":",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_refused"
+  ],
+  "why": "T-DELIVERY: a story whose claim does not name this clone is refused; a skipped claim row lets another clone's story be delivered"
+ },
+ {
+  "id": "AD-landed-drops-unreviewed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "    how, detail = _how(root, story, cycle, merged, tree, head, pull)\n    # an adoption was performed by nobody's delivery: the person and the\n    # clone stay empty (3.2); only the tool's own merge names them",
+  "new": "    how, detail = \"gates\", \"\"",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_outside"
+  ],
+  "why": "D5: the adoption test decides how; a constant `gates` adopts an unreviewed merge as the tool's own"
+ },
+ {
+  "id": "SJ-queued-branch-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "      // queued (T-DELIVERY, D6): the host accepted the merge and will make\n      // it itself. Nothing waits for a person and no decision opens; the\n      // run ends partial and the next delivery adopts the merge (3.6).\n      if (d.state === 'queued') {\n        return end('partial', `Story ${sid}'s pull request merges by itself at the host: ${d.pr}. Run the story again to adopt the merge.`)\n      }",
+  "new": "",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "3.6: the script ends a queued delivery partial with the story's summary; the dropped branch blocks the run instead"
+ },
+ {
+  "id": "BR-worktree-looked-up-under-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    tree = worktrees.story_path(root, story)",
+  "new": "    tree = worktrees.story_path(home if home is not None else root, story)",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub"
+  ],
+  "why": "WR-team-delivery-a-1: the story worktree stands under the root the story belongs to (the hub's), never under the member checkout the git calls read through; the wrong lookup takes the no-worktree rows and leaves the worktree's files against a head they never measured"
+ },
+ {
+  "id": "BR-moves-a-checked-out-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    occupied = \"\" if has_tree else _worktree_on(git_at, branch)\n",
+  "new": "    occupied = \"\"  # break WR-team-delivery-a-C1-1: the checkout is never asked",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_checked_out_branch_blocks_the_ref_move"
+  ],
+  "why": "WR-team-delivery-a-C1-1: with no story worktree the ref move must first ask git worktree list whether a checkout stands on the branch; dropped, the person's checkout is moved under its feet"
+ },
+ {
+  "id": "BR-unshallow-for-every-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        remedy = _fault_remedy(exc, story, remote, branch_name)",
+  "new": "        remedy = checks.bringin_remedy(_UNMEASURED, story, remote, branch_name, \"\")",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_store"
+  ],
+  "why": "WR-team-delivery-a-C1-2: row 11's unshallow fetch repairs a shallow clone's ancestry read alone; a store fault needs the store's own remedy"
+ },
+ {
+  "id": "BR-decoy-line-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py",
+  "old": "        if ref not in wanted:\n            continue  # a well-formed line of another ref is no answer (fact 19)",
+  "new": "        if ref not in wanted:\n            raise RemoteError(\n                f\"the listing of {remote} answers a ref that was not asked for: {line}\")",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_listing"
+  ],
+  "why": "WR-team-delivery-a-10: a well-formed line of another ref is no answer (fact 19's decoy), never a fault; raising parts the two readers br:listing ties together"
+ },
+ {
+  "id": "AD-patch-term-always-true",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "            if patch_of(tree, f\"{merged}^1\", merged) == mark:",
+  "new": "            if patch_of(tree, f\"{merged}^1\", merged) == mark or True:",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_spec_reader"
+  ],
+  "why": "WR-team-delivery-a-6: the patch term compares the covered mark to the landed patch; an always-true term adopts a merge whose patch no verdict covers"
+ },
+ {
+  "id": "AD-patch-giterrata-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "        except (gitrun.GitError, StoreRefused):  # an unmeasurable patch is unreviewed\n            pass",
+  "new": "        except gitrun.GitError:  # break WR-team-delivery-a-16: the store's refusal escapes\n            pass",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_outside_gone_worktree"
+  ],
+  "why": "WR-team-delivery-a-16: gate_evidence.patch_id runs through store.git, which raises StoreRefused, so an unmeasurable patch must answer unreviewed, not escape landed()"
+ },
+ {
+  "id": "BR-listing-names-none-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py",
+  "old": "    # a well-formed listing with no line of a branch asked for answers \"\"\n    # for it: the branch is not on the remote (T-BRANCH)\n    return {one: found.get(one, \"\") for one in asked}",
+  "new": "    if out.strip() and not found:\n        raise RemoteError(f\"the listing of {remote} names none of the branches asked for\")\n    return {one: found.get(one, \"\") for one in asked}",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_listing"
+  ],
+  "why": "WR-team-delivery-a-10: a well-formed listing with no line of the asked branch answers \"\" for it (no such line means the branch is not there), so the branch's answer never depends on what else was asked; the old 'names none' raise parts heads from remote_head when fact 19's decoy is the listing's only line"
+ },
+ {
+  "id": "BR-unread-checkouts-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    listing = gitrun.git(git_at, \"worktree\", \"list\", \"--porcelain\")\n",
+  "new": "    try:\n        listing = gitrun.git(git_at, \"worktree\", \"list\", \"--porcelain\")\n    except gitrun.GitError:  # break WR-team-delivery-a-C2-1: an unread listing reads as no checkout\n        return \"\"\n",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_unread_checkouts_block_the_ref_move"
+  ],
+  "why": "WR-team-delivery-a-C2-1: a guard never passes what it cannot measure; a failing git worktree list read as no checkout lets the ref moves of rows 3 and 7 go ahead"
+ },
+ {
+  "id": "BR-checkouts-asked-up-front",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    # The checkouts are asked right before each ref move, and a listing\n    # that fails is the fault row's (WR-team-delivery-a-C2-1).\n",
+  "new": "    _checkout_on(git_at, branch, has_tree)  # break WR-team-delivery-a-C2-1: asked before any row\n",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_unread_checkouts_block_the_ref_move"
+  ],
+  "why": "WR-team-delivery-a-C2-1: the checkouts are asked only right before a ref move; asked before the rows, a failing listing blocks a bring-in that moves no ref"
+ },
+ {
+  "id": "BR-branch-from-the-home-config",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    del home\n    try:\n        site = hub_mod.unit_site(root, \"story\", story)\n        return branch_name(site.config, story)\n    except (HubError, ArtifactError, OSError, ValueError, TypeError,\n            AttributeError, KeyError):\n        return f\"story/{story}\"",
+  "new": "    from ..config import ConfigError, load as load_config\n\n    try:\n        config = load_config(\n            Path(home if home is not None else root) / \".factory\" / \"factory.toml\")\n        return branch_name(config, story)\n    except (ConfigError, OSError, ValueError, TypeError):\n        return f\"story/{story}\"",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub_branch_named_by_the_story_site"
+  ],
+  "why": "WR-team-delivery-a-1 part b: the story branch is named by the configuration the story's site runs under (hub.unit_site), never by home's own factory.toml; the old body reads home's, finds none and names story/<id> where the site says feature/<id>"
+ },
+ {
+  "id": "BR-occupied-remedy-prose",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    remedy = f\"git -C {shlex.quote(path)} switch --detach\"",
+  "new": "    remedy = (f\"restore the story worktree of the story this branch belongs \"\n              f\"to, or move {branch} at {path} where it is checked out\")",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_remedies"
+  ],
+  "why": "WR-team-delivery-a-C2-3: the block of a checked-out branch names one line a person runs in that checkout, the detach that takes the checkout off the branch (widen-team-delivery-a-r2-C1-1); prose is no line, and nothing runs it"
+ },
+ {
+  "id": "BR-creates-under-an-unread-listing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        if occupied:\n            return _occupied(branch, occupied, head)\n        if has_tree:\n            gitrun.git(tree, \"branch\", branch, pushed)",
+  "new": "        if has_tree:\n            gitrun.git(tree, \"branch\", branch, pushed)",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_unread_checkouts_block_the_ref_move"
+  ],
+  "why": "WR-team-delivery-a-C2-1: row 3's branch creation is a ref move the guard stands before; without it a branch is made at P while git worktree list fails, a guard passing what it cannot measure"
+ },
+ {
+  "id": "BR-occupied-remedy-fast-forwards",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    remedy = f\"git -C {shlex.quote(path)} switch --detach\"",
+  "new": "    remedy = (f\"git -C {shlex.quote(path)} merge --ff-only \"\n              f\"refs/remotes/{checkout.remote_name}/{branch}\")",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_remedies",
+   "tests/unit/test_team_delivery_branch.py::test_checked_out_branch_blocks_the_ref_move"
+  ],
+  "why": "widen-team-delivery-a-r2-C1-1: the block's remedy leaves the ref move to the table, which records what arrived in delivery.hand_commits; a fast-forward run by hand in the checkout brings the teammate's commits in under no record, and the next bring-in answers recorded with hand_commits empty"
+ },
+ {
+  "id": "BR-unborn-detach-names-no-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if not head:  # a branch yet to be born: the detach names P\n        remedy = f\"{remedy} {checkout.pushed}\"\n",
+  "new": "    if not head:  # break widen-team-delivery-a-r2-C1-1: the detach names no commit\n        remedy = f\"{remedy}\"\n",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_checked_out_branch_blocks_the_ref_move"
+  ],
+  "why": "widen-team-delivery-a-r2-C1-1: on a branch yet to be born (row 3's creation under a checkout) git switch --detach alone fails ('You are on a branch yet to be born'), so the remedy names P, the commit the branch is made at; a remedy that names none is no line a person can run"
+ },
+ {
+  "id": "seam-landed-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "        moved_point=False, pr=str(pull.url or \"\"), patch_id=story_mark, extra=extra,\n        home=home,\n    )",
+  "new": "        moved_point=False, pr=str(pull.url or \"\"), patch_id=story_mark, extra=extra,\n    )",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_landed_cleanup_runs_in_the_members_home"
+  ],
+  "why": "ORCH-533 (2), the seam behind the join's stops: the adoption's merged answer carries the member's home, so the cleanup's git calls run where the member's history lives; without it an adoption in a member's home cleans up at the hub's own repository"
+ },
+ {
+  "id": "A1-unmoved-home-not-converted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "            return branch_table.unmoved(\n                ctx, root, story, run, branch, remote_name, head, pushed,\n                log=ctx.log, home=_git_at(root, home) if home is not None else None)",
+  "new": "            return branch_table.unmoved(ctx, root, story, run, branch, remote_name,\n                                        head, pushed, log=ctx.log, home=home)",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub_pr_push_on_record_answers_merged"
+  ],
+  "why": "A1 at a hub: the none row's wrapper reads the git of the member's checkout, the converted home (one home form, WR-hub-deliver-1); the raw site dies in Path() (ORCH-533 part 2a)"
+ },
+ {
+  "id": "A2-arrived-home-not-converted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "        return branch_table.arrived(ctx, root, story, run, branch, remote_name, head,\n                                    pushed, log=log,\n                                    home=_git_at(root, home)\n                                    if home is not None else None,\n                                    line=detail)",
+  "new": "        return branch_table.arrived(ctx, root, story, run, branch, remote_name, head,\n                                    pushed, log=log, home=home,\n                                    line=detail)",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub_pr_arrived_at_the_member"
+  ],
+  "why": "A2 at a hub: the arrived row's table reads the git of the member's checkout, the converted home (one home form, WR-hub-deliver-1); the raw site dies in Path() (ORCH-533 part 2b1)"
+ },
+ {
+  "id": "A4-adopted-home-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    return adopt.landed(ctx, root_path, story, run, cycle, target, tree, head, pull,\n                        home=home)",
+  "new": "    return adopt.landed(ctx, root_path, story, run, cycle, target, tree, head, pull)",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub_pr_merged_elsewhere_adopted"
+  ],
+  "why": "A4 at a hub: the adoption of a pull request merged elsewhere carries the member's site, so the merged answer's cleanup runs where the member's history lives (WR-hub-deliver-8); without it the member's story branch stands and the hub's takes the deletion (ORCH-533 part 2b2)"
+ },
+ {
+  "id": "A4-adopt-remote-of-home-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "    remote_name = _remote_of(root, target, home=home)",
+  "new": "    remote_name = _remote_of(root, target)",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub_pr_merged_elsewhere_adopted"
+  ],
+  "why": "A4 at a hub: the remote of the target is read where the member's history lives; read at the hub root no member remote answers and the adoption misjudges the landed merge (ORCH-533 part 2b4)"
+ },
+ {
+  "id": "A4b-merged-answer-home-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "            return _merged_answer_of(ctx, root, story, run, cycle, tree, recorded_base,\n                                     target, new, merge_head, pull.url, patch_id,\n                                     home=home,\n                                     extra=adopt.by_tool(root, story, cycle, patch_id,\n                                                         new))",
+  "new": "            return _merged_answer_of(ctx, root, story, run, cycle, tree, recorded_base,\n                                     target, new, merge_head, pull.url, patch_id,\n                                     extra=adopt.by_tool(root, story, cycle, patch_id,\n                                                         new))",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_hub_pr_push_on_record_answers_merged"
+  ],
+  "why": "A4 at a hub: the tool's own merge deletes the member's story branch, its name read where the member's history lives (WR-hub-deliver-8); without the home the cleanup runs at the hub root and the member's branch stands (ORCH-533 part 2b3)"
+ }
+]

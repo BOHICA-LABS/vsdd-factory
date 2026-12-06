@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WB-team-delivery-a-1",
+    "origin": "widening team-delivery-a, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files, _stale_output) against next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (deliver's call with home=home.git)",
+    "problem": "On the base tree (92701c35, hub-deliver's early cut) the ``pr`` conflict path crashes: pr.deliver receives ``home`` as a directory (deliver._after_run passes ``home.git``) and hands it to deliver.conflict_files, whose body reads ``home.git if home is not None else root`` — a Path has no ``.git``. Measured on the pristine base in a scratch clone on 2026-12-04: tests/unit/test_delivery_pr_update.py::test_conflict fails there with the same AttributeError (deliver.py:557 at the base), as do test_path_shapes_on_every_path and test_lock_span (test_delivery_pr_flow.py) and test_repair_descendant_after_failed_rebase_build (its push stub aside); test_conflict and test_path_shapes_on_every_path still fail on my tree for the same cause. One of the two sides must change: the deliver helpers take the site object, or pr passes the site.",
+    "proposed_resolution": "In hub-deliver's fix pass (its reviewer's round is still open on this tree): make ``deliver._conflict_files``, ``conflict_files`` and ``_stale_output`` take the directory (``git_at = Path(home) if home is not None else root``) or make ``pr.deliver`` receive and pass the site object; then the three tests pass unedited. Not repaired here: deliver.py's conflict home plumbing is outside this unit's hunks, which name only the TM.refusal call and the extra= plumbing.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "TD-1",
+    "origin": "widening team-delivery-a, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/team-delivery-checks.toml (T-DELIVERY's adoption sentence); next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (_how)",
+    "problem": "M4's open list: a host merge that lands several commits — a squash of a squash, a merge the host combines with another change — carries a patch id that is the story's only when the merge's diff is exactly the story's; F1's measurement says a target move inside a hunk's context already differs. Such an adoption is answered ``unreviewed`` (the safe side), and the wave's review must account for what landed; nothing records the several landed ids, so T-NOTICE lists the merge commit alone.",
+    "proposed_resolution": "Close-out: either accept the limit as T-DELIVERY's wording states it (the adoption test is the covered patch id, nothing else), or have the adopter record every first-parent commit of ``M^1..M`` that the story's patch covers in ``delivery.landed``. A limit in T-DELIVERY's `unmeasured` cell is the cheapest honest form.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

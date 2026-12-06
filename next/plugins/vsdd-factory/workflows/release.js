@@ -2893,6 +2893,7 @@ const S_DELIVERY = {
         "",
         "merged",
         "awaiting_merge",
+        "queued",
         "ci_failed",
         "conflict",
         "review_stale",

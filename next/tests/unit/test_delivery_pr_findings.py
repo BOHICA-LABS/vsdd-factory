@@ -110,7 +110,7 @@ def test_conflict_files(tmp_path, monkeypatch):
 
     closure_update(world.root, world.cycle, "story", world.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "z"}]}))
+                   .update({"hand_commits": [{"commit": "a" * 40, "author": "Te Ammate <t@example.com>"}]}))
     fp.red_by_patch(monkeypatch)
     control.set_checks(world.state_dir, {"1": [fp.one_check("pass")]})
 

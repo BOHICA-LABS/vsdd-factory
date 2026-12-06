@@ -5,8 +5,13 @@
   "cycle": "product-1",
   "state": "delivering",
   "stages": {
-    "draft": { "at": "2026-11-24T09:30:00Z" },
-    "review": { "at": "2026-11-24T10:15:00Z", "reviewed_by_panel": "yes" }
+    "draft": {
+      "at": "2026-11-24T09:30:00Z"
+    },
+    "review": {
+      "at": "2026-11-24T10:15:00Z",
+      "reviewed_by_panel": "yes"
+    }
   },
   "verdict": {
     "outcome": "converged",
@@ -17,7 +22,11 @@
     "run": "r-20261124-0915-a1",
     "at": "2026-11-24T10:20:00Z",
     "pushed": "2026-11-24T11:00:00Z",
-    "merged_by": "jda"
+    "merged_by": {
+      "person": "",
+      "clone": "",
+      "how": "gates"
+    }
   },
   "rebased_on": "1a2b3c4d5e6f"
 }

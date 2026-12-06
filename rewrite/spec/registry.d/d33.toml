@@ -209,6 +209,12 @@ package = "M4"
 group = "team"
 sources = ["decisions.md#D33"]
 
+[table.team-branch-checks]
+summary = "The bring-in of a story branch: the row that reads the branch on the remote and brings what arrived in under its own ids."
+package = "M4"
+group = "team"
+sources = ["decisions.md#D33"]
+
 [packaging.proof-team]
 summary = "The team proof: the scenarios run on two clones of one remote, each with what must be true at the end, and what passing it unlocks."
 package = "M5"

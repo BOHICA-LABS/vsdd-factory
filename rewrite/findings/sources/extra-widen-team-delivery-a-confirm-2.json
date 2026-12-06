@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-team-delivery-a-C2-1",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_worktree_on)",
+    "problem": "Introduced by the fix of WR-team-delivery-a-C1-1. _worktree_on answers '' (no checkout on the branch) when `git worktree list --porcelain` raises GitError. So when the guard cannot measure, the no-worktree ref moves of rows 3 and 7 go ahead: a check that allows when it cannot measure. No test reaches that branch.",
+    "proposed_resolution": "Treat a failing listing as a fault: let the GitError rise to bring_in's fault row (unmeasured, nothing written), and ask only right before a ref move. Add a br case that makes the listing fail (monkeypatch gitrun.git for 'worktree') and asserts unmeasured with the ref, HEAD and delivery.pushed unchanged. Break: return '' on GitError.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C2-2",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "Introduced by the fix round's trim to the 16 KB cap. The `queued` bullet lost 'and has not made it' and 'the next delivery adopts it'; it now reads '`queued`: the host accepted the merge; no decision opens;'. The Team use passage lost 'the result gains the state `queued`'. The page no longer says that the next delivery adopts the host's merge (plan 3.6, T-DELIVERY). The file is 16377 bytes against a 16384 cap.",
+    "proposed_resolution": "Restore the bullet's two clauses. Gain the room by moving a passage to its topic page, or split the page as spec_lint advises. spec_lint must stay at 0 problems.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C2-3",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_occupied)",
+    "problem": "Introduced by the fix of WR-team-delivery-a-C1-1. The new block's remedy ('restore the story worktree of the story this branch belongs to, or move story/<id> at <path> where it is checked out') is prose, not a line a person runs, and no br:remedies case runs it ([E11]; plan 3.7).",
+    "proposed_resolution": "Name a runnable line, for example `git -C <path> merge --ff-only refs/remotes/<remote>/<branch>` for the checkout that stands on the branch. In br:test_remedies, from the arrangement of test_checked_out_branch_blocks_the_ref_move, run it as typed and assert that the next bring_in answers same or recorded, with T-NEVER held.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C2-4",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/team_delivery_breaks.json (BR-unshallow-for-every-fault)",
+    "problem": "Introduced by the fix round. The break's `new` calls checks.bringin_remedy(_UNMEASURED, story, remote, branch_name) with four arguments, but the signature needs `pushed`. The break therefore holds because the fault row raises 'TypeError: bringin_remedy() missing 1 required positional argument', not because test_store measures the remedy. Written correctly, with '' as pushed, test_store fails on its '--unshallow' assertion.",
+    "proposed_resolution": "Change the entry's `new` to `        remedy = checks.bringin_remedy(_UNMEASURED, story, remote, branch_name, \"\")` and confirm with run_breaks.py that it still holds by the assertion.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C2-5",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_pr_findings.py (test_conflict_files)",
+    "problem": "Introduced by the fix round, and unreported. This round changed next/tests/unit/test_delivery_pr_findings.py, which is not in this unit's lines of wave-6/paths.txt: test_conflict_files' hand_commits stub {'commit': 'z'} became a 40-hex id with an author. Neither the fixer's account nor any outcome or source file names this hunk. The change is needed: with the old stub the test fails ('fails closure-record: $.delivery.hand_commits[0].author: missing required property ...'), because this unit's closure-record schema now requires a well-formed commit and author.",
+    "proposed_resolution": "Name the hunk in the unit's outcome record (rewrite/findings/outcomes/widen-team-delivery-a.json) with its reason (the closure-record schema's hand_commits items), so the orchestrating session can rule on it. Change nothing else.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

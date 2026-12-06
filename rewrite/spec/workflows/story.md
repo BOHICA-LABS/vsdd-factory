@@ -153,7 +153,9 @@ kept from the old head would pass the demo gate there.
 `vsdd story deliver` does everything mechanical, as one detached job keyed by the story that a single
 clerk waits on by running the same command again. What it checks before it merges, its states, and how
 it merges with no remote are in [[command:story-deliver]]. The script repairs and reviews again on
-`ci_failed`, `conflict` and `review_stale`, returns `needs_human` on `awaiting_merge`, and ends
+`ci_failed`, `conflict` and `review_stale`, returns `needs_human` on `awaiting_merge`, ends `partial`
+with no decision on `queued` -- the pull request merges by itself at the host, and the next run's
+delivery adopts it -- and ends
 `blocked` on every other state that is not `merged`. When the repair needs a frozen test changed the
 builder returns `blocked` with `test_defects`; the test-writer runs `test-defects-r<n>`
 (`test-fixes`, ending with the re-freeze) and the repair runs once more as `repair-<n>-again`. A

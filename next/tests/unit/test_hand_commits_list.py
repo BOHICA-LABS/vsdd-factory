@@ -28,6 +28,35 @@ def _listing(h, **kw):
     return HC.listing(h.root, h.cycle, **kw)
 
 
+def _past_the_store(h, story: str, **payload) -> None:
+    """Change the story's closure past the store: the record is read,
+    changed and written as bytes, never by ``write_record``. A deliberately
+    wrong delivery shape is the library's fault to answer — the tightened
+    schema would refuse the write before the library is asked (ORCH-639).
+    The read is of the bytes alone: a record already carrying a shape the
+    schema refuses is read back the same way."""
+    import json
+
+    from vsdd.state.cycles import closure_path
+
+    path = closure_path(h.root, h.cycle, "story", story)
+    if path.is_file():
+        record = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        record = {
+            "schema": 1,
+            "workflow": "story",
+            "subject": story,
+            "cycle": h.cycle,
+            "state": "open",
+            "stages": {},
+        }
+    record.setdefault("delivery", {}).update(payload)
+    record["position"] = "delivered"
+    path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8")
+
+
 # ------------------------------------------------------------- 3.2's table --
 
 
@@ -292,12 +321,15 @@ def test_faults(tmp_path):
     hp.delivery(h, "S-1", merged_sha="", base=start, hand_commits=[
         {"commit": hand, "author": "Bob Field <bob@example.test>"}])
 
-    # A recorded id that is no 40/64-hex id: the key is named.
-    hp.delivery(h, "S-9", merged_sha="short", landed=["zzz"])
+    # A recorded id that is no 40/64-hex id: the key is named. Written past
+    # the store — the tightened schema would refuse the whole record before
+    # the library is asked, so `landed` rides valid and the wrong id reaches
+    # the library's own grammar, which names the key.
+    _past_the_store(h, "S-9", merged_sha="short", landed=["0" * 40])
     listed = _listing(h)
     assert listed.state == "unmeasured"
     assert "delivery.merged_sha" in listed.error
-    hp.delivery(h, "S-9", merged_sha="0" * 40, landed=["0" * 40])
+    _past_the_store(h, "S-9", merged_sha="0" * 40, landed=["0" * 40])
 
     # An ancestry git cannot answer (a round id of the wrong shape, no
     # shallow clone): git's own line, still history_unmeasured.
@@ -726,7 +758,7 @@ def test_differential(seed, tmp_path):
 # ------------------------------------------------------------------ 3.1's calls --
 
 
-def test_items(tmp_path):
+def test_items(tmp_path, monkeypatch):
     """``review_items`` for each workflow of ``PRESENTED`` — the wave and
     the verify on closures that really hold them — and one outside; a
     malformed entry is ``None`` with its why. ``unit_items`` answers the
@@ -773,15 +805,34 @@ def test_items(tmp_path):
     items, why = HC.review_items(h.root, "plan", "", h.head)
     assert (items, why) == ([], "")
 
-    # An entry with no commit id: None, the why naming it; unit_items only
-    # leaves it out — the readable one stands (3.1, 3.4).
+    # An entry with no commit id, in a record written past the store
+    # (ORCH-639): the tightened closure-record schema refuses the whole
+    # record at the read, and the refused answer is the store's — review
+    # items (None, why naming the read and the entry's key), unit_items the
+    # documented fault answer []. The record is asserted as it stands, never
+    # repaired first.
     other = hp.commit(h, {"other.txt": "x\n"}, "a second teammate")
-    hp.delivery(h, "S-2", merged_sha=other,
-                hand_commits=[{"author": "x"}, {"commit": other,
-                                                "author": "Bob"}])
+    _past_the_store(h, "S-2", merged_sha=other,
+                    hand_commits=[{"author": "x"}, {"commit": other,
+                                                    "author": "Bob"}])
     items, why = HC.review_items(h.root, "story", "S-2", h.head)
-    assert items is None and "S-2" in why and "commit" in why
-    assert HC.unit_items(h.root, h.cycle, "S-2", h.head) == [HC.item(other)]
+    assert items is None
+    assert "cannot be read" in why and "hand_commits[0].commit" in why, why
+    assert HC.unit_items(h.root, h.cycle, "S-2", h.head) == []
+
+    # The library's own entry rule, where the store's schema does not stand
+    # in the way (a record an older tool wrote past the store, handed to the
+    # library directly): the entry with no commit id fails the verdict, and
+    # only it is left out — the readable one stands (3.1, 3.4). The seam is
+    # held to this leg alone, so the next record reads its own entries.
+    def _entries(root, story):
+        return ([{"author": "x"}, {"commit": other, "author": "Bob"}], "")
+
+    with monkeypatch.context() as sealed:
+        sealed.setattr(HC, "_hand_entries", _entries)
+        items, why = HC.review_items(h.root, "story", "S-2", h.head)
+        assert items is None and "has no commit id" in why, (items, why)
+        assert HC.unit_items(h.root, h.cycle, "S-2", h.head) == [HC.item(other)]
 
     # A commit recorded that git cannot place is a fault at the verdict's
     # edge (5.1: ancestry unknown), never a silent drop.

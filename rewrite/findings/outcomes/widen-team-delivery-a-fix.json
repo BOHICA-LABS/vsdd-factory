@@ -1,0 +1,134 @@
+[
+  {
+    "id": "WR-team-delivery-a-1",
+    "outcome": "fixed",
+    "what_was_done": "_bring_in takes the story worktree from the project or hub root (worktrees.story_path(root, story), admission's worktree) and keeps git_at (home) for object and ref reads only. With no worktree, row 7 moves only the branch ref by compare-and-swap (git update-ref <branch> R L), and rows 8 and 9 answer unmeasured blocked with 'the story worktree is gone'; nothing ever runs merge or reset in the home checkout. asked() gained home= (the upstream is read from the named checkout's git) and _branch_of reads the home checkout's factory.toml. Tests: dl:hub rebuilt on the real hub layout (member checkout on the clone default, story worktree under the hub's .worktrees as a linked worktree of the member's repository, member's HEAD, symbolic-ref and status asserted unchanged) and br case test_bringin_without_a_worktree_moves_the_ref_only (rows 7, 8 and 9 each with the worktree removed; checkout asserted unchanged). Break BR-row7-runs-in-the-home-checkout restores the old merge target and fails both.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_bring_in, bring_in, asked, _branch_of); next/tests/unit/test_team_delivery_branch.py::test_bringin_without_a_worktree_moves_the_ref_only; next/tests/unit/test_team_delivery_deliver.py::test_hub; next/tests/unit/team_delivery_breaks.json (BR-row7-runs-in-the-home-checkout)"
+  },
+  {
+    "id": "WR-team-delivery-a-2",
+    "outcome": "fixed",
+    "what_was_done": "_put_back_or_drop passes the target branch (the target argument, else delivery['branch']) to record_base, as pr._finish_rebase_record does; the put-back no longer retargets the closure at the story branch. br:own_rebase (test_own_rebase_never_pushed) asserts delivery.branch == 'develop' and delivery.base == the rebase's base after the put-back. Break BR-put-back-records-story-branch passes the story branch and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_put_back_or_drop); next/tests/unit/test_team_delivery_branch.py::test_own_rebase_never_pushed; next/tests/unit/team_delivery_breaks.json (BR-put-back-records-story-branch)"
+  },
+  {
+    "id": "WR-team-delivery-a-3",
+    "outcome": "fixed",
+    "what_was_done": "Row 9 requires the three proofs of 5.3 before any write: the closure's rebased record names this rebase (rebased.from == P and rebased.to is L or an ancestor of L), the story worktree is clean (gatelib.dirty_files), and fact 17's git cherry marks every dropped commit '-'. Each failure answers drop (blocked, M-BLOCKED with cause and remedy) and writes nothing; the base is never defaulted to P. Tests: test_put_back_needs_the_rebased_record (no record; record of another rebase) and test_put_back_needs_a_clean_worktree (an uncommitted file that survives, so the reset never ran). Breaks: BR-put-back-without-the-record, BR-put-back-without-the-head-proof, BR-put-back-without-a-clean-tree, each failing its case; BR-reset-without-cherry (the plan's break) re-aimed at the strengthened test_put_back, which now writes a valid rebased record so the cherry proof is the deciding gate.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_put_back_or_drop); next/tests/unit/test_team_delivery_branch.py::test_put_back_needs_the_rebased_record, ::test_put_back_needs_a_clean_worktree, ::test_put_back; next/tests/unit/team_delivery_breaks.json (four break rows)"
+  },
+  {
+    "id": "WR-team-delivery-a-4",
+    "outcome": "fixed",
+    "what_was_done": "_put_back_or_drop calls _record_hand_commits first, in 5.2's write order, so the arrived commits' ids and authors land in delivery.hand_commits with the put-back. br:own_rebase asserts the teammate's id is in hand_commits after the put-back. Break BR-put-back-records-hand-commits drops the call and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_put_back_or_drop); next/tests/unit/test_team_delivery_branch.py::test_own_rebase_never_pushed; next/tests/unit/team_delivery_breaks.json (BR-put-back-records-hand-commits)"
+  },
+  {
+    "id": "WR-team-delivery-a-5",
+    "outcome": "fixed",
+    "what_was_done": "(1) by_tool now fills person from the preflight's identity line and clone from claims.clone_id when team use is on; adoptions (host, outside, unreviewed) write both '' because nobody's delivery performed them. (2) _identity reads lines[id=identity].message (a status 'ok' line), not the nonexistent answer['identity']['value']. (3) The broad excepts are gone: named catches (ConfigError, OSError, StoreBusy, StoreRefused, StoreCorrupt, GitError, ValueError, TypeError, KeyError, AttributeError). (4) Both closure-record schemas now state the rule the code follows, and the spec copy carries the plugin's required list [person, clone, how]. Tests: dl:own asserts the person named and clone '' with team off; dl:team (test_team_clone_id) asserts the clone id with team on and '' with it off; dl:outside asserts both ''; dl:spec_reader (test_spec_reader) compares a reader decision function to _how over generated cases. Break AD-by_tool-names-nobody empties the person and fails dl:own.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (by_tool, _identity, _clone_id, landed); next/plugins/vsdd-factory/schemas/closure-record.schema.json; rewrite/spec/schemas/closure-record.schema.json; next/tests/unit/test_team_delivery_deliver.py (test_own, test_team_clone_id, test_outside, test_spec_reader); next/tests/unit/team_delivery_breaks.json (AD-by_tool-names-nobody)"
+  },
+  {
+    "id": "WR-team-delivery-a-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) _how has the reviewed-head leg (D5's first door): a pull request whose head is the reviewed head is adopted, whatever its patch, as the tool's own merge trusts --match-head-commit; dl:outside gained test_outside_reviewed_head (a two-commit pull request merged at the reviewed head is adopted 'outside'), and the old test_outside_unreviewed is renamed test_outside and re-arranged so the pull request's head is a commit built in the bare repository alone (it no longer locks the missing leg in). (2) dl:spec_reader is built as a decision function written from T-DELIVERY's sentences compared to adopt._how over generated cases (states queued/merged/empty x reviewed heads x covered/uncovered patches), not merely an assertion of message texts. T-DELIVERY's adoption sentence now names both doors. WB-delivery-pr-3 is thereby properly built; its ledger outcome stands as the close recorded it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (_how); rewrite/spec/tables/team-delivery-checks.toml (T-DELIVERY's adoption sentence); next/tests/unit/test_team_delivery_deliver.py (test_outside, test_outside_reviewed_head, test_spec_reader)"
+  },
+  {
+    "id": "WR-team-delivery-a-7",
+    "outcome": "fixed",
+    "what_was_done": "_how applies D5 before the stored state: a stored state of queued answers 'host' only when the pull request passes D5's adoption test (its head is the reviewed head, or the covered patch id matches); a queued state with a moved pull-request head and no covered verdict is unreviewed. by_tool answers 'host' when the stored state is queued (the tool's own merge finishing what the host queued). tf::test_host_queues now asserts merged_by.how == 'host' on the second delivery, and dl:queued (test_queued_moved_head_is_unreviewed) asserts unreviewed for a moved head. The break of the finding's shape is covered by AD-how-constant-gates (a constant how fails dl:approved) and by the two tests, which now disagree under any single-constant break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (_how, by_tool); next/tests/unit/test_delivery_pr_flow.py::test_host_queues; next/tests/unit/test_team_delivery_deliver.py::test_queued_moved_head_is_unreviewed; next/tests/unit/team_delivery_breaks.json (AD-how-constant-gates)"
+  },
+  {
+    "id": "WR-team-delivery-a-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) bringin_remedy takes R and the replaced remedy leases on it (--force-with-lease=refs/heads/<b>:<R>); every call site in branch.py passes R. (2) bring_in's catch-all builds the fault row through _blocked('unmeasured') with the remedy and keeps git's line after a '; ' in the detail; _put_back_or_drop's cherry failure and no-worktree rows carry git's line or the cause the same way. (3) br:remedies (test_remedies) runs each M-BLOCKED remedy in its own arrangement as the refused caller would type it (the merge for diverged and drop, the person's leased push for replaced, git fetch --unshallow on a shallow clone for unmeasured, the pushing clone's push for unheld); dl:remedies runs M-MODE's and M-CLAIM's remedies through bin/vsdd on a pty (person), which also exercises config set delivery.mode and delivery.ci. Break BR-remedy-leases-on-pushed leases on P and fails test_remedies.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (bringin_remedy); next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (every bringin_remedy call site, bring_in's catch-all, _put_back_or_drop); next/tests/unit/test_team_delivery_branch.py::test_remedies; next/tests/unit/test_team_delivery_deliver.py::test_remedies; next/tests/unit/team_delivery_breaks.json (BR-remedy-leases-on-pushed)"
+  },
+  {
+    "id": "WR-team-delivery-a-9",
+    "outcome": "fixed",
+    "what_was_done": "Rows 1 and 2 (no R: nothing when P is empty or held, unheld when not) are checked before row 3, as 3.3's one-loop first-match order reads; row 3 (making or moving the branch) runs only when the remote's head was fetched. br:table asserts that with no R and P holding L nothing moves, and the new case test_table_unheld_without_a_local_branch (no local branch, P not held, no R) answers unheld with its remedy and no branch is made. Break BR-swaps-the-rows-back disables the rows-1-and-2 gate and fails both tests.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_bring_in); next/tests/unit/test_team_delivery_branch.py::test_table, ::test_table_unheld_without_a_local_branch; next/tests/unit/team_delivery_breaks.json (BR-swaps-the-rows-back)"
+  },
+  {
+    "id": "WR-team-delivery-a-10",
+    "outcome": "fixed",
+    "what_was_done": "remote.heads requires every non-blank line to split on exactly one tab into a commit id and refs/heads/<a branch asked for>; a line with no tab, an id that is no commit, a ref nobody asked for, or a trailing tab-field raises RemoteError, and so does a listing that prints lines none of which is a branch asked for; the docstring now claims exactly that. The commit-id predicate is commits.is_commit, the one home. br:listing (test_listing_tied_to_remote_head) runs remote.heads and commits.remote_head over the same listings (a good listing, no-tab, a bad id, a peeled ref, a doubled tab and a decoy ref) and ties the two readers' answers. Fixing the docstring and the grammar closes the empty-listing contradiction; the docstring's 'names no branch raises' now means a non-empty listing answering none of the asked branches.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py (heads); next/tests/unit/test_team_delivery_branch.py::test_listing_tied_to_remote_head"
+  },
+  {
+    "id": "WR-team-delivery-a-11",
+    "outcome": "fixed",
+    "what_was_done": "arrived() accepts a silent push only when the bring-in's answer is brought_in or put_back (R is L or holds L); a bring-in answering same, recorded or nothing makes arrived refuse with P13a (push_not_taken, git's line or the computed cause) and record nothing, instead of returning None, which callers read as an accepted push. Test test_arrived_accepts_only_the_pushed_head drives the real arrangement: a hook-refused first push with an older branch on the remote refuses P13a and records no pushed head and no hand commits, and the passing case records the pushed head. pr._push_answer passes git's line through. Break BR-push-not-taken-answers-nothing disables the refusal and fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (arrived); next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_push_answer, the line= argument); next/tests/unit/test_team_delivery_branch.py::test_arrived_accepts_only_the_pushed_head; next/tests/unit/team_delivery_breaks.json (BR-push-not-taken-answers-nothing)"
+  },
+  {
+    "id": "WR-team-delivery-a-12",
+    "outcome": "fixed",
+    "what_was_done": "(1) br:store (test_store) builds a real corrupt closure (the record file's bytes replaced), a real busy store (another thread holding flush.lock; the store's 'held by another process' in the detail) and a real over-cap closure (CLOSURE_CAP patched to 40 with the commits in hand), each asserting unmeasured with a watched gitrun that no git write ran. (2) dl:refused (test_refused) gained the unreadable-claims case (StoreCorrupt from team_on refused with its text) and the invalid-configuration case (refused with its cause, never silently passed). (3) dl:first_push (test_first_push_lost_answer) goes through the real push path (pr._pushed with remote.push hook-refused and the fetch lost), asserts pushed == '' and hand_commits == [] between the pushes, and that the next push measures; the break AD-first-push-records records pushed on the lost path and fails it. (4) dl:path_table drives the merged path through fp.work and asserts ok against exit (0 when true, 1 when false) besides shaping every answer. (5) tw:queued asserts next.kind 'workflow', the promise to proof-drivers. (6) 1.4 row 1 has the break AD-how-constant-gates (a constant how fails dl:approved).",
+    "where": "next/tests/unit/test_team_delivery_branch.py (test_store); next/tests/unit/test_team_delivery_deliver.py (test_refused, test_first_push_lost_answer, test_path_table); next/tests/workflows/team_delivery.test.mjs (the next.kind assertion); next/tests/unit/team_delivery_breaks.json (AD-first-push-records, AD-how-constant-gates)"
+  },
+  {
+    "id": "WR-team-delivery-a-13",
+    "outcome": "fixed",
+    "what_was_done": "(1) Scenario 44 gained the first-push case: on a first push whose answer and judging fetch are both lost, the next push of the branch finds the commit the remote took, records it as delivery.pushed, and reports no hand commit meanwhile. (2) T-BRANCH no longer says the tool 'writes the patch of each as T-NOTICE does' (D7 removed the writer; HC.unit_items is hand-commits-1's). (3) story-deliver.md's Pull-request mode now states the built behaviour: arrived commits are brought in under their ids (T-BRANCH) and a pull request merged elsewhere is adopted at the reviewed head or under the covered patch id, else closed unreviewed; the two 'not built yet' clauses are gone. (4) T-DELIVERY's adoption sentence names both D5 doors and the host/outside how, aligned with WR-6's outcome. spec_lint: 0 problems.",
+    "where": "rewrite/spec/packaging/proof-team.md (scenario 44); rewrite/spec/tables/team-delivery-checks.toml (T-BRANCH, T-DELIVERY); rewrite/spec/commands/story-deliver.md (Pull-request mode)"
+  },
+  {
+    "id": "WR-team-delivery-a-14",
+    "outcome": "fixed",
+    "what_was_done": "Restored the three passages as base 92701c35 has them: the Writes link ([[topic:worktrees]]) after 'worktree removal via the worktree library'; the quotation marks around review_stale's design sentence; checkout_dirty's sentence 'with its detail and needs_person, the stuck packet quotes them when the story stops making progress'. The unit's own edits keep to the queued bullet, the ok:true list and the Team use paragraph (and the two built-behaviour rewrites of WR-13). spec_lint: 0 problems; story-deliver.md back under its 16 KB cap.",
+    "where": "rewrite/spec/commands/story-deliver.md"
+  },
+  {
+    "id": "WR-team-delivery-a-15",
+    "outcome": "fixed",
+    "what_was_done": "D33-17 is recorded left-for-builder to team-delivery (M4) in the unit's outcome file, with 'Built here: 1 to 4, and the table of 5' and the remainder named (the survey's step, adoption's rule here, TC-2, T-WAVE, hand_items and the hand: items, REL-5), so the ledger entry stays open for its holder; WR-5, WR-4 and WR-7 were fixed first, as the finding ordered.",
+    "where": "rewrite/findings/outcomes/widen-team-delivery-a.json (the D33-17 entry)"
+  },
+  {
+    "id": "WR-team-delivery-a-16",
+    "outcome": "fixed",
+    "what_was_done": "The broad excepts are narrowed to named catches: branch._authors and branch._head_of catch GitError; adopt._identity catches ConfigError, OSError, GitError, StoreBusy, StoreRefused, ValueError, TypeError, KeyError; adopt._clone_id and team.refusal catch the store and OS names (adopt._how's unmeasurable-patch leg catches GitError); adopt._remote_of catches OSError, ValueError, TypeError; team.lost keeps its reasoned broad except (5.1 names it). adopt imports pr.remote_of, the public spelling; pr keeps _remote_of = remote_of as the module's own alias. In _put_back_or_drop the unmeasured detail carries git's line after M-BLOCKED's frame (the '_blocked(...) or str(exc)' that never reached str(exc)).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_authors, _head_of, _put_back_or_drop); next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py (_identity, _clone_id, _how, _remote_of, pr.remote_of); next/plugins/vsdd-factory/py/vsdd/delivery/team.py (refusal); next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (remote_of)"
+  },
+  {
+    "id": "WR-team-delivery-a-17",
+    "outcome": "fixed",
+    "what_was_done": "Removed the dead code: branch._branch_head (which imported the nonexistent local.story_branch_of), branch._hand_commits_of and pr._arrived_commits (no caller), and the redundant second head read in _bring_in (the head is read once, worktree first, branch ref otherwise). The A3 break's refusal is written inline in the breaks table's new text, so the break fails by the behaviour (a merged pull request refused where adoption decides) and not by AttributeError on the removed checks.merged_otherwise_refusal.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py; next/tests/unit/team_delivery_breaks.json (A3-adopts-any-merged-one)"
+  },
+  {
+    "id": "WR-team-delivery-a-18",
+    "outcome": "fixed",
+    "what_was_done": "The probe next/tests/unit/_zz_probe_br.py is deleted. The two schema fixtures (valid_future-fields.json, invalid_unknown-state.expect.txt) and the generated prelude, stamped scripts and toys keep the changes the schema edits force; the orchestrating session adds their hunk lines and the '* any' lines for the build's stamped outputs, as the finding says.",
+    "where": "next/tests/unit/_zz_probe_br.py (deleted); next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json; next/tests/unit/fixtures/schemas/delivery-data/invalid_unknown-state.expect.txt; next/workflow-lib/prelude.js and the generated scripts and toys"
+  },
+  {
+    "id": "WR-team-delivery-a-19",
+    "outcome": "fixed",
+    "what_was_done": "All ten ruff problems are gone: the seven F401 and the F841/F541 in the unit's test files (unused names removed, the stray f-prefix dropped, the unused subprocess import with them), and the probe file's F401 with the probe. ruff over both test files: All checks passed!",
+    "where": "next/tests/unit/test_team_delivery_deliver.py; next/tests/unit/test_team_delivery_branch.py; next/tests/unit/_zz_probe_br.py (deleted)"
+  },
+  {
+    "id": "WR-team-delivery-a-20",
+    "outcome": "fixed",
+    "what_was_done": "The edited landed tests are named as hunks with their reasons, for part B's launch: test_update_push_states carries A2's hand_commits arrangement (the no-rebase-while-hand-commits row needs a recorded hand commit to reach the P13c form), test_refusals_at_the_pull and test_merged_elsewhere changed their assertions because A3 adopts a merged pull request wherever its head stands and A2 answers conflict instead of the old P16 refusal; test_host_queues gained the merged_by.how == 'host' assertion (WR-7). All are forced by the plan's statements A2 and A3 and are in this unit's hunk lines of paths.txt (test_delivery_pr_update.py, test_delivery_pr_flow.py).",
+    "where": "next/tests/unit/test_delivery_pr_update.py; next/tests/unit/test_delivery_pr_flow.py (both files on this unit's hunk lines of rewrite/plans/widen/wave-6/paths.txt)"
+  },
+  {
+    "id": "WR-team-delivery-a-21",
+    "outcome": "fixed",
+    "what_was_done": "_arrived lists with rev-list --reverse --topo-order, so the hand commits are recorded in the order brought in, oldest first (3.2). br:ff (test_ff_keeps_each_hand_commit_id) gained the two-at-once case: a teammate's two commits arriving in one fetch are recorded bottom-up. Break BR-order-newest-first restores rev-list's own order and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_arrived); next/tests/unit/test_team_delivery_branch.py::test_ff_keeps_each_hand_commit_id; next/tests/unit/team_delivery_breaks.json (BR-order-newest-first)"
+  },
+  {
+    "id": "WR-team-delivery-a-22",
+    "outcome": "fixed",
+    "what_was_done": "The tests are renamed to the plan's 'dl:x is test_x' names: dl test_own (test_own_and_landed to test_own), test_outside (test_outside_unreviewed to test_outside), test_refused (test_team_mode_refusals to test_refused), test_hub (test_bringin_in_a_members_checkout to test_hub); br test_merge (new test_merge_brings_in_by_a_merge_commit), test_put_back (test_put_back_needs_cherry to test_put_back, beside test_put_back_needs_the_rebased_record and test_put_back_needs_a_clean_worktree of WR-3), test_lost (new), test_blocked (new), test_store (test_store_faults to test_store), test_remedies (new), test_budget (test_left_once_and_never_in_measured to test_budget), test_table, test_ff (test_ff_keeps_each_hand_commit_id), test_own_rebase (test_own_rebase_never_pushed), test_kill (test_kill_points), test_listing (test_listing_tied_to_remote_head), test_names (test_recording_notes_a_tab_and_an_accent). No mapping record is needed: every name the plan and part B cite now exists as cited.",
+    "where": "next/tests/unit/test_team_delivery_branch.py; next/tests/unit/test_team_delivery_deliver.py"
+  }
+]

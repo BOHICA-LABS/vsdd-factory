@@ -21,6 +21,7 @@ REVIEW_STALE = "review_stale"
 CONFLICT = "conflict"
 MERGED = "merged"
 CI_FAILED = "ci_failed"
+QUEUED = "queued"
 
 
 def refused(error: str, needs_person: str = "") -> dict:
@@ -401,15 +402,6 @@ def push_not_taken_refusal(branch: str, line: str) -> dict:
     return refused(f"the push of {branch} was not taken: {line}")
 
 
-def commits_arrived_refusal(branch: str, commits: list) -> dict:
-    """P13b; bringing the commits in is not built yet (1.3)."""
-    named = ", ".join(one[:12] for one in commits) or "an unknown commit"
-    return refused(
-        f"commits arrived on {branch} while the delivery ran: {named}: "
-        "bringing them in is not built yet"
-    )
-
-
 def push_unknown_refusal(branch: str, line: str) -> dict:
     """P13c."""
     return refused(f"whether the push of {branch} was taken is unknown: {line}")
@@ -443,14 +435,6 @@ def closed_unmerged_refusal(url: str, head: str) -> dict:
     return refused(f"{url} was closed unmerged at {head[:12]}: reopen it")
 
 
-def merged_otherwise_refusal(url: str, merged: str, head: str) -> dict:
-    """P16; adopting it is not built yet (1.3)."""
-    return refused(
-        f"{url} was merged at {merged[:12]}, not at the pushed head {head[:12]}: "
-        "adopting it is not built yet"
-    )
-
-
 def ci_no_check_refusal(url: str, minutes: int) -> dict:
     """P17a."""
     return refused(f"CI on {url} has no check after {minutes} minutes: "
@@ -472,9 +456,17 @@ def host_merge_refused(url: str, line: str) -> dict:
     return refused(f"the host did not merge {url}: {line}")
 
 
-def host_accepted_refusal(url: str) -> dict:
-    """P19b; its remedy runs as a test (``tf::refusals``)."""
-    return refused(f"the host accepted {url} and has not merged it: run the story again")
+def queued(url: str, head: str) -> dict:
+    """P19b: the host accepted the merge and has not made it (T-DELIVERY).
+    Nothing waits for a person, so no decision opens; the next delivery asks
+    the host again (D6) and adopts the merge."""
+    return {
+        "ok": True,
+        "state": QUEUED,
+        "pr": url,
+        "reviewed_sha": head,
+        "detail": f"the host accepted {url} and has not merged it: run the story again",
+    }
 
 
 def target_unfetched_refusal(url: str, merged: str, target: str, cause) -> dict:
@@ -549,3 +541,73 @@ def ci_required(root, config) -> bool:
             if str(meta.get("impl_method", "") or "") == "ci":
                 return True
     return False
+
+
+# ------------------------------------------- the team's refusals (T-DELIVERY) ---
+# The texts of the delivery on a team (messages M-SYNC, M-MODE, M-CLAIM,
+# M-LANDED and M-BLOCKED), built here and nowhere else, as every row's text
+# is. dl:remedies and br:remedies run each remedy as the refused caller.
+
+
+def sync_refused(state: str, error: str, remedy: str) -> dict:
+    """M-SYNC: the delivery's opening sync did not end ``synced``."""
+    return refused(f"the delivery's opening sync ended {state}: {error}. {remedy}".rstrip())
+
+
+def team_mode_refused(key: str, value: str) -> dict:
+    """M-MODE: team use is on and the delivery's mode forbids it (T-SWITCH)."""
+    return refused(
+        f"team use is on and delivery.{key} is {value}. In your own terminal: "
+        f"vsdd config set delivery.{key} <pr, or required>"
+    )
+
+
+def claim_refusal(story: str, holder: dict) -> dict:
+    """M-CLAIM: the story's claim names another clone, or the claim does not
+    read. ``holder`` is the claim record's ``holder`` mapping, empty when
+    there is none."""
+    if not holder:
+        return refused(f"story {story} is not held by this clone (no clone): vsdd status")
+    return refused(
+        f"story {story} is not held by this clone ({holder.get('name', '')} "
+        f"<{holder.get('email', '')}>, {holder.get('label', '')}): vsdd status"
+    )
+
+
+def merged_not_landed_refusal(url: str, merged: str, target: str, remote_name: str) -> dict:
+    """M-LANDED: the host's merge is not on the fetched target branch (D5)."""
+    return refused(
+        f"{url} is merged as {merged[:12]}, which {target} on {remote_name} "
+        "does not hold: run the story again"
+    )
+
+
+def bringin_blocked_refusal(branch: str, cause: str, commits: list, remedy: str) -> dict:
+    """M-BLOCKED: the bring-in of what arrived is refused before any write
+    (T-BRANCH). ``commits`` is a list of ``(id, author)`` pairs; ``remedy``
+    is the cause's remedy line, which the caller runs as the refused caller
+    would."""
+    named = ", ".join(f"{one[:12]} by {who}" for one, who in commits)
+    body = named or "no commit could be named"
+    return refused(
+        f"{branch}: {cause}: {body}. Nothing was merged or pushed. "
+        f"{remedy}, then run the story again"
+    )
+
+
+def bringin_remedy(cause: str, story: str, remote_name: str, branch: str,
+                   pushed: str, fetched: str = "") -> str:
+    """The remedy of M-BLOCKED's causes (message M-BLOCKED): the one line a
+    person runs, by the cause the bring-in named. The lease names the remote
+    head the table read (``fetched``, ``R`` — the value T-NEVER has a lease
+    name), never the pushed record."""
+    tracking = f"refs/remotes/{remote_name}/{branch}"
+    if cause in ("diverged", "drop"):
+        return f"git -C .worktrees/{story} merge {tracking}"
+    if cause == "replaced":
+        return (f"a person's git -C .worktrees/{story} push "
+                f"--force-with-lease=refs/heads/{branch}:{fetched or pushed} {remote_name} "
+                f"HEAD:refs/heads/{branch}")
+    if cause == "unmeasured":
+        return "git fetch --unshallow"
+    return f"the pushing clone's git push {remote_name} {branch}"

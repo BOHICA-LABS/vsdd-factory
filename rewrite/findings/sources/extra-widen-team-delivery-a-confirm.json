@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-team-delivery-a-C1-1",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (_bring_in: row 7's no-worktree `update-ref refs/heads/<branch> R L`, added by the fix round; row 3's no-worktree `update-ref refs/heads/<branch> P`, the builder's)",
+    "problem": "With no story worktree, the bring-in moves the story branch by `git update-ref`. It never asks whether that branch is checked out in another worktree or in the person's own checkout. git moves a checked-out branch without touching its index or files. Probe on the fixed code: story worktree removed, the person's checkout (the project root) on story/S-9.01, a teammate's commit on the remote. Answer 'STATE brought_in'; 'SYMBOLIC refs/heads/story/S-9.01'; 'HEAD before 0c119f8ccc08 after c328d6eeeefc'; 'STATUS before: '' / after: A  src/extra.py, M  src/module.py'. The person's checkout now holds a staged revert of the hand commit, and their next commit reverts it (T-NEVER). The same happens under a linked worktree that has the branch, which is what made the WR-team-delivery-a-1 location break pass test_hub.",
+    "proposed_resolution": "In branch._bring_in, before any ref move with no story worktree (rows 3 and 7): read `git worktree list --porcelain` at git_at. If any worktree, the main one included, has `branch refs/heads/<branch>`, answer unmeasured (blocked) with that worktree's path and write nothing. Test: a br case with the person's checkout on the story branch and no story worktree, asserting the blocked answer and that HEAD, the index and `status --porcelain` are unchanged. test_hub also asserts that the story worktree's `status --porcelain` is clean after the bring-in. Break: drop the check.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C1-2",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (bring_in's fault row)",
+    "problem": "The fix round routes every fault of the table through _blocked with row 11's remedy, so a store fault is told to unshallow. Probe (a corrupt closure): 'STATE unmeasured', 'DETAIL story/S-9.01: unmeasured: no commit could be named. Nothing was merged or pushed. git fetch --unshallow, then run the story again; .../story.S-9.01.json: does not parse: ...'. Running the remedy repairs nothing, and the story is refused the same way again. 5.1 gives store faults the store's line. A busy store and an over-cap closure get the same remedy.",
+    "proposed_resolution": "In branch.bring_in, give the unshallow remedy only to a fault of commits.contains (row 11). For StoreCorrupt, StoreBusy and StoreRefused, answer unmeasured with the store's line and the store's own remedy (busy: run the story again; corrupt or over cap: the store's message names the file). br:test_store asserts that no `--unshallow` appears on those three cases. Break: the unshallow remedy for every fault.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C1-3",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py:272 (`hubgate`)",
+    "problem": "Not this unit's file and not caused by it; met in `tools/check.py static` (ruff step: 28 findings outside RUFF_KNOWN). An undefined name, ruff F821 `hubgate`, in a file whose last commit is f866d3550 'hub-deliver: early-probe'. The path that reaches it raises NameError.",
+    "proposed_resolution": "In hub-deliver's own fix round: import hubgate where gate_release.py uses it (or remove the use). The static check's ruff step then drops this F821.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C1-4",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py:205 (`root_of`); gates/baseline.py:297-298 (`project`); gates/gate_ingest.py:156 (`StoreRefused`)",
+    "problem": "Not this unit's files and not caused by it; met in `tools/check.py static`. Ruff F821 undefined names in files whose last commit is 9240de8cb 'hub-gates: early-probe'. Each path that reaches them raises NameError.",
+    "proposed_resolution": "In hub-gates' own fix round: import or define each name where it is used. The static check's ruff step then drops these F821s.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-a-C1-5",
+    "origin": "widening team-delivery-a, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py:34 (`Refuse`); next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py:118 (`Path`)",
+    "problem": "Not this unit's files and not caused by it; met in `tools/check.py static`. Ruff F821 undefined names in files whose last commit is 904c71891 'hub-run: early-probe'. Each path that reaches them raises NameError.",
+    "proposed_resolution": "In hub-run's own fix round: import Refuse and Path where they are used. The static check's ruff step then drops these F821s.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

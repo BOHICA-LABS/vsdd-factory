@@ -169,11 +169,12 @@ def _ctx(world):
 
 
 def test_arrived_refuses(tmp_path, monkeypatch):
-    """P13b through a delivery: the commits are named, nothing is brought in.
-    The teammate's commit lands on the remote branch only (built in the bare
-    repository, as a push from another clone would); this clone adds its own
-    commit on top of the pushed head, so the push is not a fast-forward and
-    the fetch shows the teammate's commit."""
+    """P13b through a delivery: the commits are brought in under their ids
+    (A2, T-BRANCH) and the run answers ``conflict`` (D1). The teammate's
+    commit lands on the remote branch only (built in the bare repository, as
+    a push from another clone would); this clone adds its own commit on top
+    of the pushed head, so the push is not a fast-forward and the fetch shows
+    the teammate's commit."""
     world = fp.deliverable_pr(tmp_path, monkeypatch)
     fp.remote_choice(monkeypatch)
     _git(world, "push", "-q", "up", f"story/{STORY}")
@@ -187,8 +188,20 @@ def test_arrived_refuses(tmp_path, monkeypatch):
     _git(world, "update-ref", f"refs/heads/story/{STORY}", ours)
     fx.refresh(world.root, world.story)  # the evidence covers the branch tip
     out = _work(world)
-    assert out["state"] == "refused", out["error"]
-    assert "commits arrived" in out["error"] and theirs[:12] in out["error"]
+    assert out["state"] == "conflict", out
+    # the teammate's commit was brought in under its id and never cut (D1)
+    assert theirs[:12] in (out["detail"] or "") or _brought(world, theirs)
+    delivery = fx.closure_of(world.root, world.story).get("delivery") or {}
+    ids = [one["commit"] for one in delivery.get("hand_commits", [])]
+    assert theirs in ids, delivery
+    # the holder's own commit stays on the branch (T-NEVER)
+    listing = _git(world, "rev-list", f"refs/heads/story/{STORY}").splitlines()
+    assert ours in listing
+
+
+def _brought(world, identifier: str) -> bool:
+    listing = _git(world, "rev-list", f"refs/heads/story/{STORY}").splitlines()
+    return identifier in listing
 
 
 def test_lease(tmp_path, monkeypatch):
@@ -302,7 +315,7 @@ def test_repair_descendant_after_failed_rebase_build(tmp_path, monkeypatch):
 
     lease_seen = {}
 
-    def pushing(ctx, tree, remote_name, branch, head, *, pushed="", lease=""):
+    def pushing(ctx, tree, remote_name, branch, head, *, pushed="", lease="", **kw):
         if head == repair:
             lease_seen["lease"] = lease
         return real_push(ctx, tree, remote_name, branch, head, pushed=pushed,
@@ -392,7 +405,7 @@ def test_kept_table(tmp_path, monkeypatch):
 
     closure_update(world.root, world.cycle, "story", world.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "x"}]}))
+                   .update({"hand_commits": [{"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "Te Ammate <t@example.com>"}]}))
     assert pr._rebase_kept(_ctx(world), world.root, world.story, spec, config,
                            world.tree, base, head, fetched, head) is None
     closure_update(world.root, world.cycle, "story", world.story,
@@ -543,7 +556,7 @@ def test_conflict(tmp_path, monkeypatch):
 
     closure_update(world.root, world.cycle, "story", world.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "z"}]}))
+                   .update({"hand_commits": [{"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "Te Ammate <t@example.com>"}]}))
     fp.red_by_patch(monkeypatch)
     control.set_checks(world.state_dir, {"1": [fp.one_check("pass")]})
     fx.refresh(world.root, world.story)  # the evidence moves to the merge commit
@@ -591,7 +604,7 @@ def test_clean_merge_in(tmp_path, monkeypatch):
 
     closure_update(world.root, world.cycle, "story", world.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "z"}]}))
+                   .update({"hand_commits": [{"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "Te Ammate <t@example.com>"}]}))
     fp.red_by_patch(monkeypatch)
     control.set_checks(world.state_dir, {"1": [fp.one_check("pass")]})
     control.pin_next(world.state_dir, "conflicting")
@@ -832,11 +845,11 @@ def test_update_push_states(tmp_path, monkeypatch):
 
     closure_update(world.root, world.cycle, "story", world.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "z"}]}))
+                   .update({"hand_commits": [{"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "Te Ammate <t@example.com>"}]}))
     fp.red_by_patch(monkeypatch)
     control.set_checks(world.state_dir, {"1": [fp.one_check("pass")]})
 
-    def broken_fetch(ctx, remote_name, branch):
+    def broken_fetch(ctx, remote_name, branch, **kw):
         raise remote.RemoteError("the fetch of the target failed")
 
     monkeypatch.setattr(remote, "fetch", broken_fetch)
@@ -849,7 +862,8 @@ def test_update_push_states(tmp_path, monkeypatch):
 
 def test_arrived_push_state_answers_p13b(tmp_path, monkeypatch):
     """5.1 (WR-delivery-pr-12): the forms' push whose commits arrived is
-    P13b, with the commits named — the one mapping at every push."""
+    P13b, and the arrived commits are brought in and answered ``conflict``
+    (A2, D1) — the one mapping at every push."""
     from vsdd.state.cycles import closure_update
 
     world2 = fp.deliverable_pr(tmp_path, monkeypatch)
@@ -860,23 +874,31 @@ def test_arrived_push_state_answers_p13b(tmp_path, monkeypatch):
                              rel="docs/target-note.md")
     closure_update(world2.root, world2.cycle, "story", world2.story,
                    lambda record: record.setdefault("delivery", {})
-                   .update({"hand_commits": [{"commit": "z"}]}))
+                   .update({"hand_commits": [{"commit": "a" * 40, "author": "Te Ammate <t@example.com>"}]}))
     fp.red_by_patch(monkeypatch)
     control.set_checks(world2.state_dir, {"1": [fp.one_check("pass")]})
     control.pin_next(world2.state_dir, "conflicting")
     real_push = remote.push
 
-    def arriving(ctx, tree, remote_name, branch, head, *, pushed="", lease=""):
+    def arriving(ctx, tree, remote_name, branch, head, *, pushed="", lease="", **kw):
         if head != world2.head:     # the forms' push, not the main push
+            # a teammate's commit lands on the remote branch meanwhile
+            theirs = _git(world2, "-C", str(world2.bare), "-c", "user.name=t",
+                          "-c", "user.email=t@t", "commit-tree",
+                          f"{world2.head}^{{tree}}", "-p", world2.head).strip()
+            _git(world2, "-C", str(world2.bare), "update-ref",
+                 f"refs/heads/story/{STORY}", theirs)
             return remote.ARRIVED, "a teammate's commit is on the branch"
         return real_push(ctx, tree, remote_name, branch, head, pushed=pushed,
                          lease=lease)
 
     monkeypatch.setattr(remote, "push", arriving)
     out = _work(world2)
-    assert out["state"] == "refused", out["error"]
-    assert "commits arrived" in out["error"], out["error"]
-    # the refusal carries the pull request's link (WR-delivery-pr-17)
+    assert out["state"] == "conflict", out
+    delivery = fx.closure_of(world2.root, world2.story).get("delivery") or {}
+    ids = [one["commit"] for one in delivery.get("hand_commits", [])]
+    assert len(ids) == 2, delivery  # the stand-in's and the teammate's
+    # the answer carries the pull request's link (WR-delivery-pr-17)
     assert out["pr"] == fp.pull_link(1), out
 
 

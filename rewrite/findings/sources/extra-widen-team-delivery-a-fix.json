@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-team-delivery-a-F1-1",
+    "origin": "widening team-delivery-a, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files, _stale_output: git_at = home.git ...) against next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (deliver's call with home=home.git)",
+    "problem": "The same defect the builder filed as WB-team-delivery-a-1, still unfixed on this tree and still red in this unit's own test line, measured again at the fixer's mark: pr.deliver receives home as a directory (deliver._after_run passes home.git) and hands it to deliver._conflict_files and _stale_output, whose bodies read home.git on it — AttributeError: 'PosixPath' object has no attribute 'git' (deliver.py:568 and :648). In the fixer's final pytest line the reds from it are tests/unit/test_delivery_pr_update.py::test_conflict and tests/unit/test_delivery_pr_flow.py::test_path_shapes_on_every_path; test_lock_span passes in isolation and failed only in the loaded first run (it is ORCH-load, not this). Not repaired here: deliver.py's home plumbing is outside this unit's hunk lines, which name only the TM.refusal call and the extra= plumbing.",
+    "proposed_resolution": "In hub-deliver's fix pass (its reviewer's round is still open on this tree): make deliver._conflict_files, conflict_files and _stale_output take the directory (git_at = Path(home) if home is not None else root), or make pr.deliver receive and pass the site object; then the two named tests pass unedited.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  }
+]

@@ -193,7 +193,9 @@ Every check of the four tables is run by at least one scenario; its name is in b
 44. *A lost answer on a story branch.* A's forced push after its rebase is accepted while a hook on the
     bare repository outlasts the client's limit: A records the pushed head, puts nothing back, and its
     next survey records no hand commit. With the remote out of reach as well, the next survey finds
-    the remote head to be A's own and goes on. With a rebase the remote never took and a commit of C on
+    the remote head to be A's own and goes on. On a first push whose answer and its judging fetch are
+    both lost, the next push of the branch finds the commit the remote took, records it as
+    `delivery.pushed`, and reports no hand commit meanwhile. With a rebase the remote never took and a commit of C on
     the old head, A's branch is put back, takes C's commit in, and holds each of A's commits once
     [T-BRANCH, T-NEVER].
 

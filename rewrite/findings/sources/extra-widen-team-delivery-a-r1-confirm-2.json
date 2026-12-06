@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-team-delivery-a-r1-C2-1",
+    "origin": "widen-team-delivery-a-r1, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py:912 (_conflict_answer's docstring)",
+    "problem": "Not caused by this round and outside the unit's regions of pr.py (hub-deliver's WR-hub-deliver-8 text, on the stack top unchanged). The docstring of pr._conflict_answer says '``home`` is the directory the git calls run at (D6: ``None`` is the project root)', but its one caller, pr._updated (pr.py:857-861), passes the member's Site (home=home), and the function hands it to deliver.conflict_files, whose _conflict_files reads home.git: the Site form, as the rest of the package (WR-hub-deliver-1). A reader who trusts the docstring passes the directory form and the call dies in home.git, the mirror of the ORCH-533 (2a) mistake (a Site given where branch.py takes a directory). Nothing fails at run time today.",
+    "proposed_resolution": "In pr.py::_conflict_answer, say that ``home`` is the member's site (vsdd.state.hub.Site), whose ``git`` directory the two ranges are read at, ``None`` meaning the project root, as deliver.merged_answer's docstring says. Text only; no test or break row (a docstring).",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]
