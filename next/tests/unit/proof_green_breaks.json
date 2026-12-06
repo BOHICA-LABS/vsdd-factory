@@ -1,0 +1,1408 @@
+[
+ {
+  "id": "B1",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        \"commit\": commit, \"tier\": tier, \"limits\": dict(limits or {}),",
+  "new": "        \"commit\": commit, \"tier\": tier,",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "The report of 3.1 carries the limits the user set; a report without them is not the promised object."
+ },
+ {
+  "id": "B2",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        code = 1",
+  "new": "        code = 0",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "A counted check that failed must exit 1; a main that returns 0 always hides it."
+ },
+ {
+  "id": "B3",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        elif row in (\"say\", \"drive\"):",
+  "new": "        elif row in (\"say\",):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "ORCH-643: a driver row `drive` in the phase build (and in any phase but `feature`) means the driver retyped the drive skill for the product cycle; it fails with today's sentence, and only the feature phase's own row passes the row test."
+ },
+ {
+  "id": "B4",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if str(rec.get(\"settled_by\", \"\")) != \"session\" or \\\n                str(rec.get(\"settled_by_session\", \"\")) != drive:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_three_decisions"
+  ],
+  "why": "Each of the three decisions was settled by the drive session; unread, a clerk's settlement passes."
+ },
+ {
+  "id": "B5",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not _typed_in_order(given, [bare for bare, _story, _why in taken]):",
+  "new": "    if len(given) < len(DECISION_ORDER):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_three_decisions"
+  ],
+  "why": "Exactly the three typed decisions in order; four turns with spec typed twice must fail, not pass."
+ },
+ {
+  "id": "B6",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if _enclosing_table(key) not in tables:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "A change outside the four code tables is a person's edit; without the table test it passes."
+ },
+ {
+  "id": "B7",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            if subject != story:",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_scaffold_alone"
+  ],
+  "why": "Another story's step before the wave gate means the scaffold did not run alone."
+ },
+ {
+  "id": "B8",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if str(line.get(\"session_id\", \"\")) != drive:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_driver_resumed"
+  ],
+  "why": "The launch after a decision must be in the driving session; unread, a second session passes."
+ },
+ {
+  "id": "B9",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    path = evidence.run_dir / \"snapshots\" / f\"{n}.json\"",
+  "new": "    path = sorted(evidence.run_dir.glob(\"snapshots/*.json\"),\n                  key=lambda p: int(p.stem))[-1]",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_route_done"
+  ],
+  "why": "Route done is judged on the snapshot of the turn that typed release, never on the newest one."
+ },
+ {
+  "id": "B10",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if baseline not in (version, tag):",
+  "new": "    if baseline not in (version, tag, \"v0.1.0\"):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_delta"
+  ],
+  "why": "The stored baseline resolves only through `release.tag_format`; a literal `v0.1.0` is no shortcut (RP, WG7-proofs-5)."
+ },
+ {
+  "id": "B11",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return {\"count\": denials + len(counted), \"other\": len(other),\n            \"by_class\": _class_rows(refusals, evidence.project, commands,\n                                    _git_verbs())}",
+  "new": "    return {\"count\": denials, \"other\": len(other),\n            \"by_class\": _class_rows(refusals, evidence.project, commands,\n                                    _git_verbs())}",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts"
+  ],
+  "why": "The refused step calls of item 52 belong in the prompt count; without them the wave hides its prompts."
+ },
+ {
+  "id": "B12",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                name == \"release\" and scope in (\"unit\", \"integration\")):",
+  "new": "                name == \"release\"):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_escape_examples"
+  ],
+  "why": "D6's escape honours each perimeter's reach: a release finding of scope `system` does not escape."
+ },
+ {
+  "id": "B13",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "def _check_escape_rate(evidence, limits=None):\n    kept = evidence.run_dir / \"kept\" / \"runs\"",
+  "new": "def _check_escape_rate(evidence, limits=None):\n    kept = evidence.project / \".factory\" / \"local\" / \"runs\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_escape_kept"
+  ],
+  "why": "The close prunes `local/runs/`; the rate is measured on the watch's copy under `kept/` (N8)."
+ },
+ {
+  "id": "B14",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        wave_agents = {str(line.get(\"agent_id\", \"\")) for line in lines\n                       if str(line.get(\"workflow\", \"\")) == \"wave\"\n                       and str(line.get(\"subject\", \"\")) == wave_id\n                       and line.get(\"agent_id\")}",
+  "new": "        wave_agents = {str(line.get(\"agent_id\", \"\")) for line in lines\n                       if str(line.get(\"workflow\", \"\")) == \"wave\"\n                       and str(line.get(\"subject\", \"\")) != wave_id\n                       and line.get(\"agent_id\")}",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_agent_starts"
+  ],
+  "why": "D7: the wave script gives its own steps the wave id as subject; inverted, the wave's own agents vanish from the figure."
+ },
+ {
+  "id": "B15",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    ostate = str(origin.get(\"state\", \"\"))",
+  "new": "    ostate = \"passed\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_driver_ok"
+  ],
+  "why": "The driver's verdict is read back: an origin that did not pass must fail `driver_ok`."
+ },
+ {
+  "id": "B16",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not kept.is_dir():\n        return _not_measurable(\"escape_rate\", \"enforceable\", \"no kept/runs/\")",
+  "new": "    if not kept.is_dir():\n        return PB.Result(\"escape_rate\", \"enforceable\", True, \"no findings\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "Without the kept runs the rate cannot be measured: answering 0 silently is the worst defect of a check."
+ },
+ {
+  "id": "B17",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        print(M1.format(path=run_dir, reason=checks[0][\"text\"]), file=sys.stderr)",
+  "new": "        print(M1.format(path=\"the run directory\", reason=checks[0][\"text\"]),\n              file=sys.stderr)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_remedy"
+  ],
+  "why": "M1 names the directory it refused, so the person can retype the remedy with the right one."
+ },
+ {
+  "id": "B18",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    tmp.write_text(json.dumps(report, indent=2) + \"\\n\", encoding=\"utf-8\")\n    os.replace(tmp, target)",
+  "new": "    target.write_text(json.dumps(report, indent=2) + \"\\n\", encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_report_atomic"
+  ],
+  "why": "5.2: the report is written through a temporary name and `os.replace`, so a kill leaves the old report."
+ },
+ {
+  "id": "B19",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "TYPED_RE = re.compile(r\"/vsdd-factory:(drive|(?:setup|brief|decide|feature)(?: .*)?)\\s*$\")",
+  "new": "TYPED_RE = re.compile(r\"/vsdd-factory:(drive|(?:setup|brief|decide)(?: .*)?)\\s*$\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_typed_grammar"
+  ],
+  "why": "5.4's grammar grants the five skills; a narrowed pattern must disagree with the second reader over the corpus."
+ },
+ {
+  "id": "B20",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    run_dir = Path(args.run_dir)",
+  "new": "    import subprocess\n    subprocess.run([\"claude\", \"--version\"], capture_output=True)\n    run_dir = Path(args.run_dir)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_starts_nothing"
+  ],
+  "why": "The command starts no session and calls no platform binary; any `claude` call is a defect the marker shows."
+ },
+ {
+  "id": "B21",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            if entry not in agents:\n                return {\"error\": f\"agent {entry} holds no transcript\"}",
+  "new": "            if entry not in agents:\n                continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "D5: a `workflowProgress` agent of the judged attempts with no transcript is not measurable, never 0."
+ },
+ {
+  "id": "B22",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                if not workflows or workflows & {\"wave\", \"story\"}:\n                    counted.setdefault(pair, record)\n                else:\n                    other.add(pair)",
+  "new": "                if not workflows or workflows & {\"wave\", \"story\"}:\n                    counted[(record[\"agent\"], f\"{record['tool_use_id']}@{attempt.n}\")] = record\n                else:\n                    other.add(pair)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts"
+  ],
+  "why": "A resumed session's folder is copied whole into every attempt; the copies are counted once by agent id and tool_use_id."
+ },
+ {
+  "id": "B23",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    toolchain_path = project / TC.TOOLCHAIN_REL\n    if not toolchain_path.is_file():\n        return _not_measurable(\"config_by_code\", \"low touch\", \"no toolchain file\")\n    try:\n        toolchain = tomllib.loads(toolchain_path.read_text(encoding=\"utf-8\"))\n    except tomllib.TOMLDecodeError as exc:\n        return _not_measurable(\"config_by_code\", \"low touch\", str(exc))\n    plan = TC.toolchain_plan(project)",
+  "new": "    toolchain_path = project / TC.TOOLCHAIN_REL\n    plan = {\"state\": \"current\", \"lines\": []}\n    if toolchain_path.is_file():\n        try:\n            toolchain = tomllib.loads(toolchain_path.read_text(encoding=\"utf-8\"))\n        except tomllib.TOMLDecodeError as exc:\n            return _not_measurable(\"config_by_code\", \"low touch\", str(exc))\n    else:\n        toolchain = dict(now)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "5.1: with no toolchain file the check cannot measure; treated as an empty toolchain, a run the toolchain never reached passes (WR-1)."
+ },
+ {
+  "id": "B24",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    plan_state = str(plan.get(\"state\", \"\"))\n    if plan_state in (\"none\", \"not_approved\", \"refused\"):",
+  "new": "    plan_state = str(plan.get(\"state\", \"\"))\n    if plan_state in (\"none\", \"not_approved\"):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "5.1: a toolchain plan that is refused cannot measure; unread, the state is ignored (WR-1)."
+ },
+ {
+  "id": "B25",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            if applied_key not in applied:\n                return PB.Result(\"config_by_code\", \"low touch\", False,\n                                 f\"{key} is not a key the toolchain names\")\n            if applied[applied_key] != after.get(key, _MISSING):\n                return PB.Result(\"config_by_code\", \"low touch\", False,\n                                 f\"{key} does not hold the toolchain's value\")",
+  "new": "            if False and applied_key not in applied:\n                return PB.Result(\"config_by_code\", \"low touch\", False,\n                                 f\"{key} is not a key the toolchain names\")\n            if False and applied[applied_key] != after.get(key, _MISSING):\n                return PB.Result(\"config_by_code\", \"low touch\", False,\n                                 f\"{key} does not hold the toolchain's value\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "3.3: a changed key of commands, commands.env or paths holds the toolchain's value; unread, an agent's by-hand command passes (WR-1)."
+ },
+ {
+  "id": "B26",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return [line for line in PB.event_lines(project) if isinstance(line, dict)]",
+  "new": "    return list(PB.event_lines(project))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_corrupt"
+  ],
+  "why": "An event line that parses to a list is no event; without the filter the figures break on it instead of skipping it (WR-2)."
+ },
+ {
+  "id": "B27",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    turns = record.get(\"turns\")\n    if turns is not None and not isinstance(turns, list):\n        return \"the record's turns are no list\"",
+  "new": "    turns = record.get(\"turns\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_corrupt"
+  ],
+  "why": "A record whose turns are no list is refused with M1; unread, judge raises where it must answer (WR-2)."
+ },
+ {
+  "id": "B28",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    attempts = run_record.get(\"attempts\")\n    if attempts is not None and not isinstance(attempts, list):\n        return \"run.json's attempts are no list\"",
+  "new": "    attempts = run_record.get(\"attempts\")\n    if attempts is not None and False:\n        return \"run.json's attempts are no list\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_corrupt"
+  ],
+  "why": "run.json whose attempts are no list is refused before PB.collect can raise on it (WR-2)."
+ },
+ {
+  "id": "B29",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    try:\n        return float(value)\n    except (TypeError, ValueError):\n        return 0.0",
+  "new": "    return float(value)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_money"
+  ],
+  "why": "The report's numbers never raise: a turn whose figure is no number counts 0 (WR-2)."
+ },
+ {
+  "id": "B30",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        totals = record.get(\"totals\")\n        if not isinstance(totals, dict):\n            report[\"cost_usd\"] = {\"error\": \"the record's totals are no object\"}\n        else:\n            report[\"cost_usd\"] = _number(totals.get(\"cost_usd\"))",
+  "new": "        totals = record.get(\"totals\")\n        report[\"cost_usd\"] = _number(totals.get(\"cost_usd\"))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_corrupt"
+  ],
+  "why": "A figure not taken is {'error': text} by name, not whatever an AttributeError happened to print (WR-2)."
+ },
+ {
+  "id": "B31",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        \"exit_code\": turn.get(\"exit_code\"),\n        \"cost_usd\": _number(turn.get(\"cost_usd\")),",
+  "new": "        \"exit_code\": turn.get(\"exit_code\"), \"num_turns\": turn.get(\"num_turns\", 0),\n        \"cost_usd\": _number(turn.get(\"cost_usd\")),",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "3.1's session row carries six keys and no num_turns; an extra key is a departure the report promises not to make (WR-3)."
+ },
+ {
+  "id": "B32",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if args.json:\n        # only the object: the whole output parses as JSON (3.1)\n        print(json.dumps(report, indent=2))\n        return 0 if report[\"ok\"] else 1",
+  "new": "    if args.json:\n        print(json.dumps(report, indent=2))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "With --json the whole output is one JSON object; check lines after it break every reader (WR-3)."
+ },
+ {
+  "id": "B33",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not math.isfinite(value) or not 0 <= value <= 1:",
+  "new": "    if not math.isfinite(value) and not 0 <= value <= 1:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "--max-escape takes a finite number between 0 and 1 (C's one home for the rule, _escape_limit, C1-1); weakened, a rate out of range poisons the stored report (WR-3)."
+ },
+ {
+  "id": "B54",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    try:\n        reason = _unusable(run_dir)\n        if reason is not None:\n            return _bare_report(run_dir, reason, limits)\n        record = RC.read(run_dir)\n        evidence = PB.collect(run_dir)\n    except Exception as exc:  # one guard over the whole read (WR-proof-green-2)\n        return _bare_report(run_dir, f\"the run's attempts do not read: {exc!r}\",\n                            limits)",
+  "new": "    reason = _unusable(run_dir)\n    if reason is not None:\n        return _bare_report(run_dir, reason, limits)\n    record = RC.read(run_dir)\n    evidence = PB.collect(run_dir)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_corrupt"
+  ],
+  "why": "The guard is over the whole read, not over one shape: every way run.json, the record or an attempt does not read is M1's third row, never a traceback (WR-2, ruled 2026-12-04)."
+ },
+ {
+  "id": "B55",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not isinstance(closure, dict):\n        return _not_measurable(\"scaffold_alone\", \"enforceable\", \"no plan closure\")",
+  "new": "    if False and not isinstance(closure, dict):\n        return _not_measurable(\"scaffold_alone\", \"enforceable\", \"no plan closure\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "5.1: no plan closure cannot measure; the guard dropped, the check answers something else than its own refusal (WR-4)."
+ },
+ {
+  "id": "B56",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not waves:\n        return _not_measurable(\"scaffold_alone\", \"enforceable\", \"no wave in the plan closure\")",
+  "new": "    if False and not waves:\n        return _not_measurable(\"scaffold_alone\", \"enforceable\", \"no wave in the plan closure\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "5.1: a plan closure with no wave cannot measure; the guard dropped, the check answers something else than its own refusal (WR-4)."
+ },
+ {
+  "id": "B57",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    except (OSError, ConfigError) as exc:\n        # a check never passes on a default it fell back to when the\n        # configuration does not read (WR-proof-green-C1-2); the loader's\n        # own default for an unset key is `v{version}` and needs no guard\n        return _not_measurable(\"feature_delta\", \"lean\", str(exc))",
+  "new": "    except (OSError, ConfigError):\n        format_word = \"v{version}\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_measurable"
+  ],
+  "why": "A check never passes on a default it fell back to when the configuration does not read; the restored fallback passes feature_delta on a factory.toml the product refuses (C1-2)."
+ },
+ {
+  "id": "B58",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if any(turn is one for one in spared):\n            retyped.append(turn)\n            continue",
+  "new": "        if False:\n            retyped.append(turn)\n            continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "ORCH-412: a session the platform ended on a server error before its first model answer, its row played again, is no session of the proof; judged as today, every resumed leg reads failed (ORCH-370)."
+ },
+ {
+  "id": "B35",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "TYPED_RE = re.compile(r\"/vsdd-factory:(drive|(?:setup|brief|decide|feature)(?: .*)?)\\s*$\")",
+  "new": "TYPED_RE = re.compile(r\"/vsdd-factory:(drive(?: .*)?|(?:setup|brief|decide|feature)(?: .*)?)\\s*$\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_typed_grammar"
+  ],
+  "why": "5.4: `drive` is typed bare; an argument after it must disagree with the second reader (WR-6)."
+ },
+ {
+  "id": "B36",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    awaited = False  # a launch before the first decision awaits no one",
+  "new": "    awaited = True  # every launch must follow a decision",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_driver_resumed"
+  ],
+  "why": "A launch before the first decision awaits no one; opened eagerly, the driver's own opening rows fail the check (WR-8)."
+ },
+ {
+  "id": "B37",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if act not in (\"session\", \"reply\"):\n            return answer(_not_measurable(\n                \"sessions\", \"low touch\",\n                f\"turn {turn.get('n')}: the act {act!r} is outside the grammar of 5.4\"))",
+  "new": "        if act not in (\"session\", \"reply\"):\n            return answer(PB.Result(\"sessions\", \"low touch\", False,\n                f\"turn {turn.get('n')}: the act {act!r} is outside the grammar of 5.4\"))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "5.1: an act outside the grammar cannot measure; a plain failure is an answer about the wrong thing (WR-8)."
+ },
+ {
+  "id": "B38",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    tmp = run_dir / f\"{REPORT}.{os.getpid()}.{threading.get_ident()}.tmp\"",
+  "new": "    tmp = run_dir / (REPORT + \".tmp\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_concurrent"
+  ],
+  "why": "5.2: two concurrent judges share no temporary name; a shared one collides at os.replace (WR-8)."
+ },
+ {
+  "id": "B39",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    report = judge(run_dir, max_prompts=args.max_prompts, max_escape=args.max_escape)",
+  "new": "    report = judge(run_dir)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "The limits a person typed reach the checks and the stored report through C; dropped, the command judges defaults (WR-4)."
+ },
+ {
+  "id": "B40",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if turn.get(\"exit_code\") != 0:\n            return answer(PB.Result(\"sessions\", \"low touch\", False,\n                                    f\"turn {turn.get('n')} exited {turn.get('exit_code')}\"))",
+  "new": "        if False and turn.get(\"exit_code\") != 0:\n            return answer(PB.Result(\"sessions\", \"low touch\", False,\n                                    f\"turn {turn.get('n')} exited {turn.get('exit_code')}\"))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "A session that ended in exit_code 1 is a stop the check must name (WR-4)."
+ },
+ {
+  "id": "B41",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if attempt.result.get(\"is_error\"):\n            return answer(PB.Result(\"sessions\", \"low touch\", False,\n                                    f\"turn {turn.get('n')}'s session ended in an error\"))",
+  "new": "        if False and attempt.result.get(\"is_error\"):\n            return answer(PB.Result(\"sessions\", \"low touch\", False,\n                                    f\"turn {turn.get('n')}'s session ended in an error\"))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "A turn whose result is_error is a failed session; unread, the driver's error runs pass (WR-4)."
+ },
+ {
+  "id": "B42",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if line.get(\"resume\"):",
+  "new": "        if False and line.get(\"resume\"):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_driver_resumed"
+  ],
+  "why": "The decisions are typed, never resumed; a resumed launch must fail the check (WR-4)."
+ },
+ {
+  "id": "B43",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if closed and opened and opened < closed:",
+  "new": "    if False and closed and opened and opened < closed:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_delta"
+  ],
+  "why": "The delta opens after the close; a feature opened before it is a route the cycle never held (WR-4)."
+ },
+ {
+  "id": "B44",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not any(str(line.get(\"type\", \"\")) == \"workflow.launched\"",
+  "new": "    if False and not any(str(line.get(\"type\", \"\")) == \"workflow.launched\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_delta"
+  ],
+  "why": "The feature runs on a launch of feature in its own phase's session; unchecked, a silent route passes (WR-4)."
+ },
+ {
+  "id": "B45",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            report[\"cost_usd\"] = _number(totals.get(\"cost_usd\"))",
+  "new": "            report[\"cost_usd\"] = _number(record.get(\"cost_usd\"))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_money"
+  ],
+  "why": "ORCH-189: the money is the record's totals.cost_usd, never a naive sum or an absent field (WR-4)."
+ },
+ {
+  "id": "B46",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if len(found) == 1:\n        return found[0]\n    if not found:\n        return \"no cycle of kind product\"\n    return f\"{len(found)} cycles of kind product\"",
+  "new": "    if not found:\n        return \"no cycle of kind product\"\n    return found[0]",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_three_decisions"
+  ],
+  "why": "5.1: the project's one cycle of kind product; two cycles cannot measure, and the first one is not an answer (WR-4)."
+ },
+ {
+  "id": "B47",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if scope == \"spec\":",
+  "new": "        if False and scope == \"spec\":",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_escape_examples"
+  ],
+  "why": "D6: scope spec is left out of the rate; counted, the denominator swells and every recorded rate is wrong (WR-4)."
+ },
+ {
+  "id": "B48",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not str(now.get(\"commands\", {}).get(\"test\", \"\")):\n        return PB.Result(\"config_by_code\", \"low touch\", False, \"commands.test is not set\")",
+  "new": "    if False and not str(now.get(\"commands\", {}).get(\"test\", \"\")):\n        return PB.Result(\"config_by_code\", \"low touch\", False, \"commands.test is not set\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "3.3: commands.test is set; unread, a project with no test command passes the proof (WR-4)."
+ },
+ {
+  "id": "B49",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if plan.get(\"lines\"):\n        return PB.Result(\"config_by_code\", \"low touch\", False,\n                         f\"the toolchain still plans {len(plan['lines'])} key(s)\")",
+  "new": "    if False and plan.get(\"lines\"):\n        return PB.Result(\"config_by_code\", \"low touch\", False,\n                         f\"the toolchain still plans {len(plan['lines'])} key(s)\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "An unapplied plan is work the code owes; unread, a half-applied toolchain passes (WR-4)."
+ },
+ {
+  "id": "B50",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not story_steps:\n        return _not_measurable(\"scaffold_alone\", \"enforceable\",\n                               \"no step.recorded line of story in the event log\")",
+  "new": "    if False and not story_steps:\n        return _not_measurable(\"scaffold_alone\", \"enforceable\",\n                               \"no step.recorded line of story in the event log\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_scaffold_alone"
+  ],
+  "why": "5.1: no story step before the gate cannot measure; answered ok, an empty first wave passes (WR-4)."
+ },
+ {
+  "id": "B51",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not COMMIT_RE.fullmatch(commit):",
+  "new": "    if False and not COMMIT_RE.fullmatch(commit):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_record"
+  ],
+  "why": "N3: the record carries the commit of 40 hex; unread, a run of no tree passes (WR-4)."
+ },
+ {
+  "id": "B52",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if \"permission_denials\" not in result:\n            return {\"error\": \"no permission_denials list\"}",
+  "new": "        if False and \"permission_denials\" not in result:\n            return {\"error\": \"no permission_denials list\"}",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts"
+  ],
+  "why": "5.1: a result without its permission_denials list cannot measure; read as empty, lost denials are silence (WR-4)."
+ },
+ {
+  "id": "B53",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not any(isinstance(turn, dict) and turn.get(\"attempt\") is not None\n               for turn in turns or []) and not any(run_dir.glob(\"attempt-*\")):\n        return \"the record holds no attempt\"",
+  "new": "    if False and not any(isinstance(turn, dict) and turn.get(\"attempt\") is not None\n                         for turn in turns or []) and not any(run_dir.glob(\"attempt-*\")):\n        return \"the record holds no attempt\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_paths"
+  ],
+  "why": "R1: a record with no attempt is not the record of a run; accepted, the command judges nothing (WR-4)."
+ },
+ {
+  "id": "B59",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if str(origin.get(\"state\", \"\")) != \"unmeasured\" \\\n                or str(origin.get(\"reason\", \"\")) != \"api_error\":\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "ORCH-412 (a): the pass-over reads the turn's stored origin; unread, every turn with no model answer and a later turn of its row and prompt is spared, the world's ordinary origins included."
+ },
+ {
+  "id": "B60",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if any(other.get(\"row\") == turn.get(\"row\")\n               and other.get(\"prompt\") == turn.get(\"prompt\")\n               for other in sessions[index + 1:]):",
+  "new": "        if any(other.get(\"row\") == turn.get(\"row\")\n               for other in sessions[index + 1:]):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "ORCH-412 (b): a later turn of the same row AND prompt spares the dead one; row alone would spare a dead decide turn whose prompt no later turn repeats."
+ },
+ {
+  "id": "B61",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if _count(result.get(\"num_turns\")) > 0 and result.get(\"modelUsage\"):",
+  "new": "        if _count(result.get(\"num_turns\")) > 0 or result.get(\"modelUsage\"):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "ORCH-412 (c): a model answer stands on num_turns and modelUsage together; either alone would judge the two mixed results, whose exit 1 fails sessions."
+ },
+ {
+  "id": "B62",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if any(turn is one for one in spared):\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_dead_turn_pass_over"
+  ],
+  "why": "ORCH-445: the typed-decisions list is built from the turns the pass-over spares; unread, a leg whose server error fell on a decision's turn reads brief, brief, spec, release."
+ },
+ {
+  "id": "B63",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    for candidate in _turns(record):\n        if any(candidate is one for one in spared):\n            continue\n        decision = candidate.get(\"decision\")\n        if isinstance(decision, dict) and decision.get(\"id\") == \"release\" \\\n                and _in_build_phase(candidate):\n            turn = candidate",
+  "new": "    for candidate in _turns(record):\n        decision = candidate.get(\"decision\")\n        if isinstance(decision, dict) and decision.get(\"id\") == \"release\":\n            if turn is None:\n                turn = candidate",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_dead_turn_pass_over"
+  ],
+  "why": "ORCH-445: route_done reads the newest turn the pass-over does not spare; the first release turn is the dead one when the fault is laid before the decision."
+ },
+ {
+  "id": "B64",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return [\"no demo evidence: the product has nothing to start\",\n            \"no holdout evaluation at a wave's gate or at verify: a product \"\n            \"with nothing to start has no evaluated hidden scenario in 1.0\"]",
+  "new": "    return []",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_shown"
+  ],
+  "why": "ORCH-446: the report names what E3 does not show for a product with nothing to start; always empty, the reader is told nothing."
+ },
+ {
+  "id": "B65",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if not clause:  # the pass-over names itself in every answer (C2-1)\n            return result",
+  "new": "        if not clause or not result.ok:\n            return result",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "WR-proof-green-C2-1: the api-error clause is appended to every answer of sessions after the pass-over, failed and not measurable as well as ok."
+ },
+ {
+  "id": "B66",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    except Exception as exc:  # one guard over the whole read (WR-proof-green-2)",
+  "new": "    except (ValueError, TypeError, AttributeError, OSError) as exc:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_corrupt"
+  ],
+  "why": "WR-proof-green-2, ruled 2026-12-04: the one guard is broad over the whole read; narrowed to four types, the deep and overflowing shapes raise where judge must answer."
+ },
+ {
+  "id": "B67",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        tool_input = data.get(\"tool_input\")\n        command = tool_input.get(\"command\") if isinstance(tool_input, dict) else None\n        out.append({\"agent\": \"unknown\", \"role\": \"unknown\",\n                    \"tool\": str(data.get(\"tool_name\") or \"?\"),\n                    \"command\": command,\n                    \"code\": str(data.get(\"reasonCode\") or \"\")})",
+  "new": "        out.append({\"agent\": \"unknown\", \"role\": \"unknown\",\n                    \"tool\": str(data.get(\"tool\", \"?\")),\n                    \"command\": data.get(\"command\")\n                    if isinstance(data.get(\"command\"), str) else None,\n                    \"code\": str(data.get(\"reason\") or \"\")})",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class",
+   "tests/unit/test_proof_green_checks.py::test_prompts"
+  ],
+  "why": "r2-C2-2 (the reader back to the invented keys): the world's denial fault lays the platform's real keys (tool_name, tool_use_id, tool_input.command); read as the invented tool/command, a real-shaped denial is a '?' tool refusal, the command is lost and the classed sentence misses it."
+ },
+ {
+  "id": "B68",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    under = os.path.join(home, \".worktrees\") + os.sep\n    if target != home and not target.startswith(under) \\\n            and target not in _worktree_paths(str(project)):\n        return False",
+  "new": "    if target != home:\n        return False",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "ORCH-441 (2): the command sentence's cd target is the project or any of its worktrees; compared with the project alone, the story agents' refused commands in <project>/.worktrees/<story> pass at any ceiling."
+ },
+ {
+  "id": "B69",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "METHOD_NAMED = (\n    (\"cd <worktree> && <the command as the configuration prints it>\", _named_command),\n    (\"git -C <worktree> <verb>\", _named_git),\n    (\"vsdd -C <project dir> ...\", _named_vsdd),\n)",
+  "new": "METHOD_NAMED = ()",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "ORCH-441 (4): the second limit is driven from METHOD_NAMED; emptied, it must remove the limit, and the tests that pin the limit must fail."
+ },
+ {
+  "id": "B70",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    # one sentence per CLASS, the rows summed (r2 ORCH-441)\n    counted: dict = {}\n    for row in figure[\"by_class\"]:\n        counted[row[\"class\"]] = counted.get(row[\"class\"], 0) + int(row[\"count\"])\n    order = [klass for klass in CLASS_ORDER if klass in counted]\n    classes = \", \".join(f\"{klass} {counted[klass]}\" for klass in order)",
+  "new": "    classes = \", \".join(f\"{row['class']} {row['count']}\" for row in figure[\"by_class\"])",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "ORCH-441 (5): the sentences sum the rows by class; printed per row, one class with two rows reads twice instead of once."
+ },
+ {
+  "id": "B71",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    spared = _retyped_api_errors(record, _attempts_by_n(evidence))\n    firsts = [turn for turn in _turns(record)\n              if turn.get(\"phase\") == \"feature\"\n              and not any(turn is one for one in spared)]",
+  "new": "    firsts = [turn for turn in _turns(record)\n              if turn.get(\"phase\") == \"feature\"]",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_dead_turn_pass_over"
+  ],
+  "why": "r2 ORCH-445: feature_delta reads the first feature-phase turn the pass-over does not spare; with the pass-over out, the dead feature turn's own session reads 'no launch of feature'."
+ },
+ {
+  "id": "B72",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    from vsdd.config import load as _load_config\n\n    try:\n        commands = (_load_config(project / \".factory\" / \"factory.toml\").data\n                    .get(\"commands\") or {})\n    except Exception as exc:  # the key never raises (r2 ORCH-446): the",
+  "new": "    from vsdd.config import ConfigError, load as _load_config\n\n    try:\n        commands = (_load_config(project / \".factory\" / \"factory.toml\").data\n                    .get(\"commands\") or {})\n    except (OSError, KeyError, ConfigError) as exc:  # the key never raises",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_not_shown"
+  ],
+  "why": "r2 ORCH-446: the loader's readers let UnicodeDecodeError and RecursionError through; narrowed, the key raises through judge and the never-raises cases see a traceback."
+ },
+ {
+  "id": "B73",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return f\"{drives} turns typed {DRIVE_PROMPT}, not one\"",
+  "new": "    return f\"no turn typed {DRIVE_PROMPT}\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_three_decisions"
+  ],
+  "why": "r2-C1-1: the answer says how many turns typed the drive skill; the old sentence 'no turn typed' lies when more than one did."
+ },
+ {
+  "id": "B74",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return frozenset(GIT_FALLBACK)",
+  "new": "    return frozenset()",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_git_fallback"
+  ],
+  "why": "r2-C1-2: with the auto_allow module hidden the fallback five are read; an empty fallback breaks the reader the narrowed handler protects."
+ },
+ {
+  "id": "B75",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    drive, drives, turn = _drive_session(record, spared)\n    if drives != 1 or not drive:\n        return _not_measurable(\"three_decisions\", \"low touch\",\n                                _drive_sentence(drives, drive,\n                                                _drive_outside(record, spared),\n                                                turn))",
+  "new": "    drive, drives, turn = _drive_session(record, spared)\n    if drives != 1:\n        return _not_measurable(\"three_decisions\", \"low touch\",\n                                _drive_sentence(drives, drive,\n                                                _drive_outside(record, spared),\n                                                turn))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_three_decisions"
+  ],
+  "why": "r2-C2-1: a single drive turn with no session id reads not measurable (the id the turn holds is not there to compare against); the gate dropped, the check compares against an id that is not there."
+ },
+ {
+  "id": "B76",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    spared = _retyped_api_errors(record, _attempts_by_n(evidence))\n    drive, drives, turn = _drive_session(record, spared)\n    if drives != 1 or not drive:\n        return _not_measurable(\"driver_resumed\", \"low touch\",\n                               _drive_sentence(drives, drive,\n                                               _drive_outside(record, spared),\n                                               turn))",
+  "new": "    spared = _retyped_api_errors(record, _attempts_by_n(evidence))\n    drive, drives, turn = _drive_session(record, spared)\n    if drives != 1:\n        return _not_measurable(\"driver_resumed\", \"low touch\",\n                               _drive_sentence(drives, drive,\n                                               _drive_outside(record, spared),\n                                               turn))",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_three_decisions"
+  ],
+  "why": "r2-C2-1: the resumed driver's gate holds `or not drive` too; dropping it, the check reads the launch lines against an empty session id."
+ },
+ {
+  "id": "B77",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return frozenset(os.path.normpath(line[len(\"worktree \"):])\n                     for line in done.stdout.splitlines()\n                     if line.startswith(\"worktree \"))",
+  "new": "    return frozenset()",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "r2-C2-2: the command sentence takes a cd target the project's worktree list names; an empty list sends a named worktree's target away and the refusal of what the method names is missed."
+ },
+ {
+  "id": "B78",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    order = [klass for klass in CLASS_ORDER if klass in counted]",
+  "new": "    order = sorted(counted, reverse=True)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "r2-C2-2: the by-class sentence names the classes in CLASS_ORDER's order; a reversed sort lays the sentence's classes in the wrong order."
+ },
+ {
+  "id": "B79",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    order = [klass for klass in CLASS_ORDER if klass in counted]",
+  "new": "    order = sorted(counted)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "r2-C2-2 (2): the sentence's order is CLASS_ORDER's, not the alphabetical order of the class names `_class_rows` sorts its rows in; an alphabetical sort lays the git shape after the file move and the order block must fail in the whole file's run."
+ },
+ {
+  "id": "B80",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    order = [klass for klass in CLASS_ORDER if klass in counted]",
+  "new": "    order = list(counted)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts_by_class"
+  ],
+  "why": "r2-C2-2 (2): `counted` inherits the rows' alphabetical order, so taking the classes in `counted`'s own order is the loss of CLASS_ORDER too; the order block must fail in the whole file's run."
+ },
+ {
+  "id": "B81",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if workflow == \"wave\" and subject == first:\n            gate = line\n            break",
+  "new": "        if workflow == \"wave\" and re.fullmatch(r\"integration-r\\d+\", str(line.get(\"name\", \"\"))):\n            gate = line\n            break",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_scaffold_alone"
+  ],
+  "why": "ORCH-494: a real wave writes no integration-r<k> step -- its recorded steps are its reviews and its gate is the unit's gate-r<k> stage; the name match restored, the walk finds no gate on a real-shaped record and the check cannot pass."
+ },
+ {
+  "id": "B82",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    refusals = []\n    for attempt in attempts:\n        refusals.extend(_denial_records(attempt))\n    for record in counted.values():\n        refusals.append({**record,\n                         \"role\": roles.get(record[\"agent\"], \"unknown\")})",
+  "new": "    refusals = []\n    for attempt in attempts:\n        refusals.extend(_denial_records(attempt))\n        for record in _refusal_records(attempt):\n            if (record[\"agent\"], record[\"tool_use_id\"]) in counted:\n                refusals.append({**record,\n                                 \"role\": roles.get(record[\"agent\"], \"unknown\")})",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_prompts"
+  ],
+  "why": "ORCH-495: one identity a refusal (session, agent, call); the per-attempt loop restored, every attempt folder re-covers the session's transcripts and the rows by class sum to the count times the turns."
+ },
+ {
+  "id": "B83",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "MAX_LOAD_DEADLINES = 2",
+  "new": "MAX_LOAD_DEADLINES = 99",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_hooks_deadline"
+  ],
+  "why": "widen-proof-green-r4-hooks-deadline: a deadline the machine caused is spared to two in a leg; the ceiling raised, three of them pass and the leg's true weight is hidden."
+ },
+ {
+  "id": "B84",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    loads = [line for line in lines\n             if str(line.get(\"type\", \"\")) == \"rule.timeout\"\n             and str(line.get(\"cause\", \"\")) == \"load\"]",
+  "new": "    loads = [line for line in lines\n             if str(line.get(\"type\", \"\")) == \"rule.timeout\"\n             and True]",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_hooks_deadline"
+  ],
+  "why": "widen-proof-green-r4-hooks-deadline: the cause test dropped, every timeout is spared whatever caused it, and a deadline the rule itself caused passes."
+ },
+ {
+  "id": "B85",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if isinstance(decision, dict) and decision.get(\"id\") == \"release\" \\\n                and _in_build_phase(candidate):\n            turn = candidate",
+  "new": "        if isinstance(decision, dict) and decision.get(\"id\") == \"release\":\n            turn = candidate",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_route_done"
+  ],
+  "why": "ORCH-502-judge: the proof means the product cycle's release; the phase test dropped, route_done reads the feature phase's own release snapshot and answers a route that is not done."
+ },
+ {
+  "id": "B86",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "        if faults.get(\"nothing_changed\"):\n            # the first commit's id in a name of its own: a call inside an\n            # f-string's formatted value does not parse under Python 3.11,\n            # the hosted legs' floor (widen-proof-green-r4-py311)\n            first = subprocess.run(\n                [\"git\", \"-C\", str(root / \".factory\"), \"rev-list\",\n                 \"--max-parents=0\", \"HEAD\"],\n                capture_output=True, text=True, check=True).stdout.strip()\n            shown = subprocess.run(\n                [\"git\", \"-C\", str(root / \".factory\"), \"show\", f\"{first}:factory.toml\"],\n                capture_output=True, text=True, check=True).stdout",
+  "new": "        if faults.get(\"nothing_changed\"):\n            shown = subprocess.run(\n                [\"git\", \"-C\", str(root / \".factory\"), \"show\",\n                 f\"{subprocess.run(['git', '-C', str(root / '.factory'), 'rev-list',\n                                    '--max-parents=0', 'HEAD'], capture_output=True,\n                                   text=True).stdout.strip()}:factory.toml\"],\n                capture_output=True, text=True, check=True).stdout",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_unit_python_parses_under_the_floor"
+  ],
+  "why": "widen-proof-green-r4-py311: the call back inside the f-string's formatted value is the shape only the floor refuses; the guard's tokenizer walk reads the field that runs over the line (and its r-prefixed and reused-quote kin) and must fail with the old line back."
+ },
+ {
+  "id": "B87",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if answer.text != f\"{len(lines)} event line(s) of rule.timeout\":\n        return answer",
+  "new": "    if not lines:\n        return answer",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_hooks_deadline"
+  ],
+  "why": "widen-proof-green-r4-hooks-deadline: the sentence test dropped, the spare answers any failing probe answer once the log's bad lines are one or two timeouts -- its not-measurable and its session-liveness answers too -- and the judge says the event log is live without having looked; both must fail in the whole file's run."
+ },
+ {
+  "id": "B88",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "    for quote, _row in enclosing:\n        if quote in text:\n            return quote\n    return None",
+  "new": "    return enclosing[-1][0] if enclosing and enclosing[-1][0] in text else None",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "widen-proof-green-r4-C2-1: the reuse check narrowed back to the innermost open quote only, the two-level and nested reuses read as the floor refuses them to no more, and shapes reuse-two-levels, reuse-as-string and reuse-in-triple must fail in the whole file's run."
+ },
+ {
+  "id": "B89",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return key == \"paths.source\" and was == CATCH_ALL_SOURCE",
+  "new": "    return False  # the catch-all exception off",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "ORCH-555: the catch-all exception taken out, the first commit's [paths] source = [\"**\"] reads as a person's set value again, the toolchain's coded replacement answers `was already set in the first commit`, and the catch-all cases of test_config_by_code must fail in the whole file's run."
+ },
+ {
+  "id": "B90",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "            if kind == tokenize.COMMENT:",
+  "new": "            if False and kind == tokenize.COMMENT:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "widen-proof-green-r4-C2-1: the comment clause of the tokenizer walk off, the comment inside a replacement field reads as the floor refuses it to no more, and the comment-in-field shape must fail in the whole file's run."
+ },
+ {
+  "id": "B91",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "            if kind == tokenize.FSTRING_MIDDLE and len(open_fstrings) == 1:",
+  "new": "            if kind == tokenize.FSTRING_MIDDLE:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "widen-proof-green-r4-C2-1: every FSTRING_MIDDLE skipped again, a nested f-string's literal part is read as no outer field, the backslash inside it is missed, and the backslash-in-nested-middle shape must fail in the whole file's run."
+ },
+ {
+  "id": "B92",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags\", \"flags.approved\")",
+  "new": "    tables = (\"commands\", \"commands.env\", \"paths\", \"flags\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code"
+  ],
+  "why": "widen-proof-green-r5-C1-1: flags.approved taken out of the code tables, the table F-FILL alone writes is refused as no key of the code tables, and the [flags.approved] cases of test_config_by_code must fail in the whole file's run."
+ },
+ {
+  "id": "B93",
+  "file": "next/tests/unit/test_proof_green_checks.py",
+  "old": "                    if sum(one == \"spec\" for one in open_fields) >= 2:",
+  "new": "                    if False and sum(one == \"spec\" for one in open_fields) >= 2:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_floors_five_shapes"
+  ],
+  "why": "widen-proof-green-r5-C1-2: the depth rule of the walk taken out, a replacement field opened inside a format spec that is itself inside a format spec reads as the floor refuses it to no more, and the three nested-spec shapes must fail in the whole file's run."
+ },
+ {
+  "id": "B94",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            and not (str(turn.get(\"row\", \"\")) == \"drive\"\n                     and str(turn.get(\"phase\", \"\")) == \"feature\")\n            and not any(turn is one for one in spared)]",
+  "new": "            and not any(turn is one for one in spared)]",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (1): the drive session of the proof is the build phase's; counted in every phase, the driver's own drive after the feature command's session makes every leg that plays the feature phase to its end read 'not measurable: 2 turns typed /vsdd-factory:drive, not one'."
+ },
+ {
+  "id": "B95",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if row == \"drive\" and str(turn.get(\"phase\", \"\")) == \"feature\":",
+  "new": "        if row == \"drive\":",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_sessions"
+  ],
+  "why": "ORCH-643 (2): only a row `drive` of the phase feature is the driver's own; a row `drive` of the phase build must fail with today's sentence, never be read as the feature phase's drive."
+ },
+ {
+  "id": "B96",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if str(turn.get(\"act\", \"\")) != \"session\":",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (2): the feature phase's drive is a new session (act `session`); a row `drive` typed as a reply into another session is no drive of the driver's own."
+ },
+ {
+  "id": "B97",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if str(turn.get(\"prompt\", \"\")) != DRIVE_PROMPT:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (2): the feature phase's own row `drive` types /vsdd-factory:drive; a row of that name typing another command is not the driver's drive."
+ },
+ {
+  "id": "B98",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if before is None or str(before.get(\"phase\", \"\")) != \"feature\":",
+  "new": "    if before is None:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (2): the drive follows a turn of the feature phase; with no turn of that phase before it, the driver drove before the feature command's session."
+ },
+ {
+  "id": "B99",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if before.get(\"exit_code\") != 0 or before.get(\"killed\"):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (2): the turn before the drive ended of its own (exit 0, not killed); unread, a drive after a turn that failed or was killed passes."
+ },
+ {
+  "id": "B100",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if kind != \"workflow\":",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (2): the snapshot after the turn before the drive names a workflow as next (the feature command's session ended with its run); unread, a drive after a session that waits for a person passes."
+ },
+ {
+  "id": "B101",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if feature_drives > 1:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_feature_phase_drive"
+  ],
+  "why": "ORCH-643 (2): at most one row `drive` stands in the phase feature; a second one is the driver typing drive again and must fail by its count."
+ },
+ {
+  "id": "B102",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if str(rec.get(\"status\", \"\")) != \"approved\" \\\n                or str(rec.get(\"settled_by\", \"\")) != \"session\" \\\n                or str(rec.get(\"settled_by_session\", \"\")) != drive:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_relaunch"
+  ],
+  "why": "ORCH-653 (1): a taken merge is approved by the drive session, settled by `session`; unread, a merge another session settled is taken by driver_resumed and its wave passes where the release's launch is awaited."
+ },
+ {
+  "id": "B103",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        others = [reason for reason in reasons if not _dependency_reason(reason)]",
+  "new": "        others = []",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges",
+   "tests/unit/test_proof_green_checks.py::test_merge_relaunch"
+  ],
+  "why": "ORCH-653 (1): every reason of the packet's wait line is the dependency rule's; unread, a merge a protected path or `delivery.merge = \"human\"` opened is taken as no fourth stop."
+ },
+ {
+  "id": "B104",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if len(turns) != 1:",
+  "new": "        if not turns:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1): exactly one turn of the build phase typed a taken merge; a merge typed twice is not the script's one answer."
+ },
+ {
+  "id": "B105",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if str(turn.get(\"row\", \"\")) != \"decide\" or str(turn.get(\"act\", \"\")) != \"reply\" \\\n                or str(turn.get(\"into\", \"\")) != drive \\\n                or str(decision.get(\"kind\", \"\")) != \"merge\" \\\n                or str(decision.get(\"choice\", \"\")) != \"approve\":",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1): a taken merge was typed by the driver's row `decide`, a reply into the drive session, approving it; one a rescue's row or another session typed is no answer of the script's merge row."
+ },
+ {
+  "id": "B106",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: .*)?\"),",
+  "new": "    re.compile(r\"dependencies (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: .*)?\"),",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_forms_tie",
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653: the judge's first form is the product's own sentence `dependency <entries>`; one word changed, the tie to governed.py's detail on a real dependency change fails."
+ },
+ {
+  "id": "B107",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    re.compile(r\"\\S+ is not read as a manifest \\(.+\\)\"),",
+  "new": "    re.compile(r\"\\S+ is not read as manifest \\(.+\\)\"),",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_forms_tie",
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653: the judge's second form is the product's own sentence `<path> is not read as a manifest (<why>)`; one word changed, the tie to governed.py's detail on a real manifest change fails."
+ },
+ {
+  "id": "B108",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "MERGE_WAIT = \"waits for a person's merge decision: \"",
+  "new": "MERGE_WAIT = \"waits for a merge decision: \"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_forms_tie"
+  ],
+  "why": "ORCH-653: the wait line the judge reads begins with the product's own sentence; changed, the judge reads a line the product never writes."
+ },
+ {
+  "id": "B109",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    whole = [line for line in lines if not line.endswith(\"\\u2026\")]",
+  "new": "    whole = lines",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653: a wait line the packet's summary cap cut holds a cut reason; read as whole, a cut reason passes for the product's whole sentence."
+ },
+ {
+  "id": "B110",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return (given[:2] == [first, second] and given[-1:] == [last]\n            and sorted(given[2:-1]) == sorted(taken))",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (2): the taken merges are typed between spec and release, the three in their order; unread, a merge typed before spec or after release passes."
+ },
+ {
+  "id": "B111",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if workflow != \"wave\":",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_relaunch"
+  ],
+  "why": "ORCH-653 (3): after a taken merge's decision.recorded line the next launch is `wave`; unread, any workflow passes there."
+ },
+ {
+  "id": "B112",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if str(after.get(\"session_id\", \"\")) != drive:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_relaunch"
+  ],
+  "why": "ORCH-653 (3): the launch after a taken merge is the drive session's; unread, another session's launch passes."
+ },
+ {
+  "id": "B113",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if after.get(\"resume\"):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_relaunch"
+  ],
+  "why": "ORCH-653 (3): the launch after a taken merge is no resume; unread, a resumed session passes."
+ },
+ {
+  "id": "B114",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return [], f\"its packet holds no line {MERGE_WAIT.strip()!r}\"",
+  "new": "        return [], \"\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1), r6-2: a merge whose packet holds no wait line is not taken; unread, a merge opened with a bare packet (no reason the product wrote) passes as no fourth stop. The standing case `merge=True` does not hold this line: its bare id `merge` is typed by no turn."
+ },
+ {
+  "id": "B115",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return [], \"its packet does not read\"",
+  "new": "        return [], \"\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1), r6-2: a merge whose packet does not read is not taken; unread, a merge whose packet is gone, so that no reason of the product's stands, passes as no fourth stop."
+ },
+ {
+  "id": "B116",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                or str(decision.get(\"kind\", \"\")) != \"merge\" \\\n                or str(decision.get(\"choice\", \"\")) != \"approve\":",
+  "new": "                or False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1), r6-2: the turn that typed a taken merge recorded a decision of kind merge with the choice approve; both parts unread, a turn that chose reject, or recorded another kind, passes for the script's merge row."
+ },
+ {
+  "id": "B117",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                or str(decision.get(\"kind\", \"\")) != \"merge\" \\\n                or str(decision.get(\"choice\", \"\")) != \"approve\":",
+  "new": "                or str(decision.get(\"choice\", \"\")) != \"approve\":",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1), r6-2: the kind part alone: a typed turn whose recorded decision is of another kind than merge passes for the script's merge row."
+ },
+ {
+  "id": "B118",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                or str(decision.get(\"kind\", \"\")) != \"merge\" \\\n                or str(decision.get(\"choice\", \"\")) != \"approve\":",
+  "new": "                or str(decision.get(\"kind\", \"\")) != \"merge\":",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-653 (1), r6-2: the choice part alone: a typed turn that chose reject passes for the script's merge row, which answers approve."
+ },
+ {
+  "id": "B119",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            return PB.Result(\"driver_resumed\", \"low touch\", False,\n                             f\"no launch after {name}\")",
+  "new": "            continue",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_relaunch"
+  ],
+  "why": "ORCH-653 (3), r6-2: the next launch after a taken merge's decision.recorded line is the drive session's wave; with no launch after the line and this return skipped, the merge is passed over and the three pass on the lines that remain."
+ },
+ {
+  "id": "B120",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        elif _types_drive(turn) and not (row == \"drive\"\n                                         and str(turn.get(\"phase\", \"\")) == \"feature\"):\n            strays.append(turn)",
+  "new": "        elif False:\n            strays.append(turn)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "ORCH-706: a turn outside the build phase that types the drive skill and is not the feature phase's row `drive` fails sessions after the walk; with the test taken out, the stranger's session is counted by nothing and the check passes."
+ },
+ {
+  "id": "B121",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return f\": outside the build phase {outside}\" if outside else \"\"",
+  "new": "    return \"\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "ORCH-706: the count sentence carries a where-clause, each outside turn named by its number, its row and its phase; the clause dropped, the answer hides where the stranger stands."
+ },
+ {
+  "id": "B122",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if _in_build_phase(turn) and prompt == DRIVE_PROMPT:",
+  "new": "        if turn.get(\"phase\") == \"build\" and prompt == DRIVE_PROMPT:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "ORCH-706: the build phase's count reads _in_build_phase, so a turn with no phase key is the build phase's and a second drive in one fails by the count; read by the phase's name again, the no-phase turn is passed over."
+ },
+ {
+  "id": "B123",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            and not (str(turn.get(\"row\", \"\")) == \"drive\"\n                     and str(turn.get(\"phase\", \"\")) == \"feature\")",
+  "new": "            and _in_build_phase(turn)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "ORCH-706: the reader of the drive turns holds every unspared drive turn whatever its row and its phase, less the feature phase's rows `drive`; put back to the build phase alone (the line of today), the stranger's turn is out of the count and the checks answer as before the round."
+ },
+ {
+  "id": "B124",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if any(stop in reason for stop in OTHER_STOPS):\n        return False",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges",
+   "tests/unit/test_proof_green_checks.py::test_merge_forms_tie"
+  ],
+  "why": "ORCH-707: a dependency reason holds none of the product's other stops anywhere; the exclusion taken out, a person's stop joined to an entry by the list's comma passes for a dependency reason and the merge is taken."
+ },
+ {
+  "id": "B125",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: .*)?\"),",
+  "new": "    re.compile(r\"dependency [a-z]+:\\S+(?: .*)?\"),",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-707: the first form's ecosystem is one of the product's four; widened back to any word, an ecosystem the product does not read is taken for the product's own sentence."
+ },
+ {
+  "id": "B126",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    re.compile(r\"\\S+ is not read as a manifest \\(.+\\)\"),",
+  "new": "    re.compile(r\"\\S.* is not read as a manifest \\(.+\\)\"),",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-707: the second form's path holds no blank; widened back, a protected path whose text ends with the manifest form's words passes for a manifest reason."
+ },
+ {
+  "id": "B127",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    for line in lines:\n        if line.endswith(\"\\u2026\") and not any(\n                one.startswith(line[:-1].rstrip()) for one in whole):\n            return [], \"its packet holds a cut line of reasons that no whole line begins with\"",
+  "new": "    for line in (): pass",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "ORCH-707: a wait line the summary cap cut is passed over only when its text before the ellipsis is the beginning of a whole wait line of the same packet; the rule taken out, a cut line that shows what no whole line says is skipped and the merge is taken."
+ },
+ {
+  "id": "B128",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return str(turn.get(\"prompt\", \"\")).rstrip() == DRIVE_PROMPT",
+  "new": "    return str(turn.get(\"prompt\", \"\")) == DRIVE_PROMPT",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "r7-C1-1: the reader of the drive turns takes the prompt with trailing blanks off, what the grammar of 5.4 grants; back to the string alone, a session that types '/vsdd-factory:drive ' by a row that is not `drive` is counted by nothing and the whole judge passes a record the base failed."
+ },
+ {
+  "id": "B129",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: .*)?\"),",
+  "new": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+ \\S.*\"),",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_merge_forms_tie",
+   "tests/unit/test_proof_green_checks.py::test_taken_merges"
+  ],
+  "why": "r7-C1-2 inverted: the form takes what the product's writer lays, the spec of an unpinned requirement empty (the name's one blank may stand alone, the writer's trailing blank with it); the spec made mandatory again, the measured lone unpinned requirement and its company are refused and both tie tests turn red."
+ },
+ {
+  "id": "B130",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            and str(turns[0].get(\"prompt\", \"\")) == DRIVE_PROMPT \\",
+  "new": "            and True \\",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "r7-C1-1: the drive session is the turn whose prompt is DRIVE_PROMPT itself; the exact-prompt condition out, the session of a turn that typed the skill with trailing blanks is taken and the measured sentences of test_drive_outside_build are not answered."
+ },
+ {
+  "id": "B131",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if blank_build:",
+  "new": "    if False:  # r8-B131: the sentence of the build phase's trailing blanks is out",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_drive_outside_build"
+  ],
+  "why": "r7-C2-1: a turn of the build phase that types the drive skill with trailing blanks gets its own sentence in `sessions`; the branch out, the false `no turn of the build phase typed ...` stands over it again."
+ },
+ {
+  "id": "B132",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if _unreadable(run_record.get(\"agent_budget\"), int):",
+  "new": "    if False and _unreadable(run_record.get(\"agent_budget\"), int):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768: the judge reads the driver's agent cap itself; the check out, an agent_budget that is no integer passes on this base (its shape of gt::corrupt turns red only on a tree that holds co-final-product-11, where the probe takes the value as a default instead of raising)."
+ },
+ {
+  "id": "B133",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if not isinstance(attempt, dict):",
+  "new": "        if False and not isinstance(attempt, dict):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768: an entry of run.json's attempts that is no object is the judge's own refusal; the check out, the entry passes on this base (its gt::corrupt shape turns red only where the landed probe reads defaults)."
+ },
+ {
+  "id": "B134",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        (\"n\", int),",
+  "new": "        # r8-B134: the check of n is out,",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768: an entry whose n is present and no integer is the judge's own refusal; the check out, the entry passes on this base (its gt::corrupt shape turns red only where the landed probe reads defaults)."
+ },
+ {
+  "id": "B135",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        (\"exit_code\", int),",
+  "new": "        # r8-B135: the check of exit_code is out,",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768: an entry whose exit_code is present and neither integer nor null is the judge's own refusal; the check out, the entry passes on this base (its gt::corrupt shape turns red only where the landed probe reads defaults)."
+ },
+ {
+  "id": "B136",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        (\"seconds\", float),",
+  "new": "        # r8-B136: the check of seconds is out,",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768: an entry whose seconds is present and no finite number is the judge's own refusal; the check out, the entry passes on this base (its gt::corrupt shape turns red only where the landed probe reads defaults)."
+ },
+ {
+  "id": "B137",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        (\"cost_usd\", float),",
+  "new": "        # r8-B137: the check of cost_usd is out,",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768: an entry whose cost_usd is present and no finite number is the judge's own refusal; the check out, the entry passes on this base (its gt::corrupt shape turns red only where the landed probe reads defaults)."
+ },
+ {
+  "id": "B138",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return key in holder and holder[key] is None",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768, r8: a null is no absence. The distinction out, a JSON null reads as an absent value everywhere (_null_stands answers no for every key), so agent_budget null and an entry's n, seconds or cost_usd null pass the judge (the refusal_without_the_probe shapes turn red; their gt::corrupt shapes turn red where the landed probe reads defaults)."
+ },
+ {
+  "id": "B139",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if isinstance(value, bool) or not isinstance(value, (int, float)):",
+  "new": "    if not isinstance(value, (int, float)):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "r8-C1-1: the bool exclusion out, a JSON bool reads as a number of the driver's (a bool is an int in Python), so agent_budget true, an entry's n true and its exit_code false are judged instead of refused."
+ },
+ {
+  "id": "B140",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if _null_stands(run_record, \"attempts\"):\n        return \"run.json's attempts are no list\"",
+  "new": "    if False and _null_stands(run_record, \"attempts\"):\n        return \"run.json's attempts are no list\"",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768, r9: `attempts` standing with the JSON null is a value and no absence; the condition out, the null reads as an absent list and the judge passes it where the landed probe of co-final-product-11 reads it as defaults (the shape of test_refusal_without_the_probe turns red here, its gt::corrupt shape turns red on the scratch join; on this base the probe still raises, so the command refuses anyway)."
+ },
+ {
+  "id": "B141",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if _null_stands(run_record, \"attempts\"):",
+  "new": "    if \"attempts\" not in run_record or _null_stands(run_record, \"attempts\"):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe"
+  ],
+  "why": "ORCH-768, r9 (N1): an absent `attempts` key still reads; the refusal widened to the absent key, the record without it is refused too and the absent-attempts shape of test_refusal_without_the_probe turns red."
+ }
+]

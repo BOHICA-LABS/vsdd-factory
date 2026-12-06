@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-proof-green-C1-1",
+    "origin": "widening proof-green, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/green_checks.py::_int_limit, ::_escape_limit, ::main",
+    "problem": "Caused by the fix of WR-proof-green-3. It added two argparse type helpers, _int_limit and _escape_limit, that the command never uses. main still parses with type=int and type=float and repeats the rule in two inline parser.error checks. So the limit rule has two homes: _int_limit is dead and untested, and test_paths calls _escape_limit directly ('0', '0.5', '1' pass; '-3', 'nan', 'inf', '1.5', 'x' raise), which tests a function C does not call. Measured with grep: the only callers of _escape_limit are test_paths lines 724 and 727, and _int_limit has none. The behaviour of C is right (exit 2 for --max-prompts 1.0, -1 and x, and for --max-escape inf, nan and 1.5).",
+    "proposed_resolution": "In main, use type=_int_limit for --max-prompts and type=_escape_limit for --max-escape, and remove the two inline parser.error checks, so there is one home for each rule. Keep test_paths's GC.main cases and add '--max-escape inf' to them. Point B33's old/new text at _escape_limit's condition, so the break still makes test_paths fail.",
+    "packages": ["proof-green"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-green-C1-2",
+    "origin": "widening proof-green, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/green_checks.py::_check_feature_delta",
+    "problem": "feature_delta passes when it cannot read the tag format. When vsdd.config.load refuses factory.toml, the handler `except (OSError, KeyError, ConfigError): format_word = \"v{version}\"` returns a default, and the tag is resolved with it. Measured on gt's world with tag_format=True (release.tag_format = 'rel-{version}', tags v0.1.0 and rel-0.1.0, baseline 0.1.0), plus a [bogus] section appended to factory.toml: feature_delta answered ok, 'the feature runs in delta scope on '0.1.0'', while config_by_code answered 'not measurable: the toolchain plan is refused: unknown section [bogus] ...'. The fix of WR-proof-green-8 did not cause this, but kept the fallback when it moved the read to vsdd.config. Not on the path of ordinary use, since it needs a factory.toml the product itself refuses, and config_by_code then fails the run. It is a check that passes when it cannot measure.",
+    "proposed_resolution": "In _check_feature_delta, answer _not_measurable('feature_delta', 'lean', <the loader's error>) on ConfigError or OSError instead of falling back. Keep 'v{version}' only as the loader's own default for an unset key, which Config.get already gives. Add the row to gt::not_measurable (a world whose factory.toml carries an unknown section) and a break that restores the fallback.",
+    "packages": ["proof-green"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-green-C1-3",
+    "origin": "widening proof-green, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py::collect, ::_attempt_from_dir, ::_session_id_of",
+    "problem": "PB.collect raises on run.json and result.json values that it does not check. It raises int() ValueError on agent_budget 'x', AttributeError on an attempts entry that is no object, float() ValueError on an attempt entry's seconds or cost_usd that is no number, and AttributeError in _session_id_of when result.json holds a JSON array. Measured at the mark 07c6632 of proof-green, through GC.judge. Proof-green's own guard is WR-proof-green-2: GC must not raise, whatever PB does. This entry is the probe's half: every caller of PB.collect, the story tier included, meets the same raise.",
+    "proposed_resolution": "In probe.py, read run.json's agent_budget and the attempt entries' n, seconds and cost_usd through a number reader that never raises (the default for a value that is no number), skip attempt entries that are no object, and treat a result.json that is no object as no result (None). Add a test in the probe's own suite for each shape and a break for each guard.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

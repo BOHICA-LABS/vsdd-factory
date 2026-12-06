@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-proof-green-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The handler of _git_verbs is narrowed to (ImportError, AttributeError) as proposed, but the test that must fail on break B74 does not, in the run of the test file. test_git_fallback hides the module with monkeypatch.setitem(sys.modules, 'vsdd.rules.auto_allow', None) only. Once any earlier test of the file has called judge, auto_allow is already an attribute of vsdd.rules, so `from vsdd.rules import auto_allow` returns the real module without reading sys.modules. The real GIT table's keys are exactly add, commit, diff, log and status, so the assertion holds whichever path ran. Measured in a clone of refs/widen/proof-green/last with B74 applied: test_git_fallback alone gives 1 failed; with test_three_decisions before it, 2 passed; the whole file gives 33 passed, 1 skipped. In a fresh process with the module imported first, then hidden, and GIT_FALLBACK set to (), _git_verbs still returns the five.",
+    "where": "next/tests/unit/test_proof_green_checks.py::test_git_fallback"
+  }
+]

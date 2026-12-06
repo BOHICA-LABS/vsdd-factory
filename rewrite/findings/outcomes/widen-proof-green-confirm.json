@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-proof-green-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The five measured cases are guarded (B26-B30 held), but judge still calls PB.collect unguarded, and PB.collect raises on five more shapes of the driver's files. Each was measured alone on a fresh world at the mark 07c6632; each time GC.judge raised and C ended in a traceback, exit 1, no report written: run.json agent_budget 'x' (ValueError in PB.collect); run.json attempts [1] (AttributeError: 'int' object has no attribute 'get'); an attempt entry's seconds 'x' (ValueError in PB._attempt_from_dir); an attempt entry's cost_usd 'n/a' (ValueError, same place); attempt-1/result.json holding the JSON list [1] (AttributeError in PB._session_id_of). The fix added one refusal for one shape (attempts that are no list) beside the call instead of guarding the call. 3.1 promises that judge never raises; 5.1 promises no traceback.",
+    "where": "next/tests/e2e/proofs/green_checks.py::judge"
+  },
+  {
+    "id": "WR-proof-green-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Two 5.1 rows of scaffold_alone still have no test: 'no plan closure' and 'no wave in the plan closure'. The world's no_wave fault is used by no test, and no fault removes the closure. Measured in a clone of the mark: with either guard changed to return ok, the whole of tests/unit/test_proof_green_checks.py still passes (29 passed both times). Every other part of the finding has a failing test and a held break (B39-B53 all held; my own break of the two-wave-sessions guard, len(launchers) != 1 to < 1, makes test_prompts fail).",
+    "where": "next/tests/unit/test_proof_green_checks.py::test_not_measurable"
+  }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-proof-green-r4-C1-1",
+  "origin": "widen-proof-green-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tools/check.py::python_compiles_on_the_floor (lint L-PY, rewrite/spec/tables/lint-checks.toml [L-PY]: 'It compiles on the floor'); no floor check covers next/tests",
+  "problem": "L-PY decides 'compiles on the floor' with ast.parse(source, feature_version=floor). A newer parser does not apply feature_version to the f-string grammar of PEP 701. Measured on the worker: CPython 3.14.10 (next/.venv) with feature_version=(3, 11) accepts the proof-green test file of commit 62d12607, while CPython 3.11.17 refuses it at line 231 ('unterminated string literal'). CPython 3.11.17 also refuses four further shapes that the newer parser accepts: a reused quote, a backslash in the expression, an rf-prefixed multi-line value, and nested same quotes. So a 3.12-only f-string in the shipped package passes `check.py static` on the worker and breaks for a user whose uv resolved 3.11. No check in next/tests/lint or next/tools reads test files under the floor at all, which is how the proof-green file reached its fourth round unparsable on the hosted 3.11 leg. Latent today: CPython 3.11.17 parses every .py file under next/plugins/vsdd-factory/py, next/tests and next/tools of the proof-green worktree (925 files) and of a join at docs-user-2 with origin-proof, proof-drivers and proof-green (1246 files).",
+  "proposed_resolution": "In next/tools/check.py::python_compiles_on_the_floor, keep the feature_version parse and add a tokenize walk for the 3.12-only f-string shapes. Run tokenize.generate_tokens when the running Python has FSTRING_START; on the floor itself ast.parse already refuses these shapes. Between FSTRING_START and FSTRING_END, refuse four things: an end on another row for a non-triple quote, a STRING or FSTRING_START token inside a replacement field that uses the outer quote character, a backslash in a token of a replacement field, and a COMMENT token inside a replacement field. Widen the walk from PLUGIN/py to next/tests and next/tools as well. Tests in tests/lint: the five shapes above, each in a temp file, are refused, and the tree passes. Break: drop the tokenize walk, and the multi-line case passes the check. If lint-close has no unit still to come, it goes to close-out.",
+  "packages": ["B6"],
+  "on_slice_path": false
+ }
+]

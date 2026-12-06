@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-proof-green-1",
+    "outcome": "fixed",
+    "what_was_done": "_check_config_by_code answers 'not measurable' when the toolchain file is absent and when toolchain_plan's state is none, not_approved or refused (the plan's error joins the text); every changed key of commands, commands.env and paths must be a key the toolchain names and hold its value, and was unset (or absent) in the state branch's first commit; flags keep the unset-in-A rule alone. The world's TOOLCHAIN carries commands.test and commands.test_report, so the clean world is the toolchain's work alone. Tests: test_not_measurable (no_toolchain, plan_refused, root_no_factory, root_bad_toml), test_config_by_code (unnamed_key, drop_test, toolchain_extra, key_in_a, toolchain_value, nothing_changed, foreign_key). Breaks: B23 (no-toolchain branch), B24 (refused state), B25 (the toolchain-names-and-values rule).",
+    "where": "next/tests/e2e/proofs/green_checks.py::_check_config_by_code; next/tests/unit/test_proof_green_checks.py::test_config_by_code (unnamed_key, drop_test, blank_test, toolchain_extra, key_in_a, toolchain_value, nothing_changed, foreign_key), ::test_not_measurable; next/tests/unit/proof_green_breaks.json B23-B25"
+  },
+  {
+    "id": "WR-proof-green-2",
+    "outcome": "fixed",
+    "what_was_done": "figures takes each of the four figures (prompts, cost_usd, escape, agent_starts) in its own guard and stores {'error': text} for one it cannot take; _events keeps only lines that parse to objects; _unusable refuses a proof.json whose turns are no list and a run.json whose attempts are no list, so main exits 2 with M1 before PB.collect; the report's session rows read their numbers through _number, which answers 0.0 for a value that is no number; the record's totals are read only as an object. Tests: test_corrupt (event_list, turns=5, attempts='x', costs_na, totals_not_dict, a cut proof.json, a list run.json), test_money (costs_na), test_paths (exit 2 with the reasons on stderr). Breaks: B26 (_events' filter), B27 (turns no list), B28 (attempts no list), B29 (_number's guard), B30 (the totals guard).",
+    "where": "next/tests/e2e/proofs/green_checks.py::{figures,_events,_unusable,_report_session,_number}; next/tests/unit/test_proof_green_checks.py::test_corrupt, ::test_money; next/tests/unit/proof_green_breaks.json B26-B30"
+  },
+  {
+    "id": "WR-proof-green-3",
+    "outcome": "fixed",
+    "what_was_done": "The report's session rows carry the six keys of 3.1 and no num_turns. --max-prompts is an int of at least 0 (_int_limit) and --max-escape a finite number between 0 and 1 (_escape_limit); a value outside that is argparse's exit 2, in-process and through C. With --json the whole output is the one report object. Both paths build the object through the one _report. Test: test_paths (the key set of the rows, the CLI limits stored from C, the usage errors -3/nan/inf/1.5/x, --json parsed whole). Breaks: B31 (num_turns back), B32 (--json falling through to the check lines), B33 (the range check weakened with an 'and').",
+    "where": "next/tests/e2e/proofs/green_checks.py::{main,_int_limit,_escape_limit,_report_session,_report}; next/tests/unit/test_proof_green_checks.py::test_paths; next/tests/unit/proof_green_breaks.json B31-B33"
+  },
+  {
+    "id": "WR-proof-green-4",
+    "outcome": "fixed",
+    "what_was_done": "A failing case for each guard the review named: the CLI limits through C (test_paths' limited run, break B39); the no-attempt refusal (B53); sessions' exit_code (B40), is_error (B41) and act outside 5.4 (test_sessions' act_weird, not measurable, B37); driver_resumed's resume check (B42) and the early launch that awaits no one (B36); feature_delta's opened-before-closed (B43) and its feature-launch check (B44); the money figure read from totals.cost_usd alone (test_money, a drive session of four attempts with running totals, B45); two product cycles (B46); a decision record that does not read (test_three_decisions' bad_decision); git failing and git missing (test_git_missing, monkeypatched subprocess.run); a root commit with no factory.toml or no TOML (test_not_measurable); no plan closure, no wave, no story file, no integration-r line, no story step before the gate (test_scaffold_alone, test_not_measurable, B50); a status with no next (test_route_done); a missing permission_denials list (test_prompts, B52); commands.test (B48) and the toolchain plan's lines (B49); the commit's 40 hex (test_record, B51); a perimeter with no review record (test_escape_examples). The spec example reworked so counting scope spec changes the rate (test_escape_examples' with_spec case, break B47). gt::odd_names: a story id the product's own grammar refuses is the caps check's honest refusal (validate names id_mismatch), an odd tag_format is the person's edit of release that config_by_code catches, and both stay data to every reader of GC, no path segment, no traceback. All breaks in proof_green_breaks.json; run_breaks.py exits 0 over the table.",
+    "where": "next/tests/unit/test_proof_green_checks.py (test_paths, test_sessions, test_three_decisions, test_config_by_code, test_scaffold_alone, test_driver_resumed, test_route_done, test_feature_delta, test_prompts, test_escape_examples, test_money, test_record, test_not_measurable, test_git_missing, test_odd_names); next/tests/unit/proof_green_breaks.json B36-B53"
+  },
+  {
+    "id": "WR-proof-green-5",
+    "outcome": "fixed",
+    "what_was_done": "_agent_starts computes per wave W of the plan closure: the distinct agent ids of the wave lines whose subject is W -- the wave script gives its own steps the wave id as subject -- together with those of the story lines whose subject is one of W's stories; the number of W's stories; and the starts per story, split by the story's own lines. The world's wave step and gt's D7-by-hand lines use the wave id as subject, and the clean-world figure is asserted exact. Test: test_agent_starts (clean figure, D7 by hand on seven lines, 900 wave steps counted once each). Breaks: B34 (the wave id inverted), B14 rewritten (per-story agents untied from their story), both held.",
+    "where": "next/tests/e2e/proofs/green_checks.py::_agent_starts; next/tests/unit/test_proof_green_checks.py::test_agent_starts; next/tests/unit/proof_green_breaks.json B14, B34"
+  },
+  {
+    "id": "WR-proof-green-6",
+    "outcome": "fixed",
+    "what_was_done": "TYPED_RE is /vsdd-factory:(drive|(?:setup|brief|decide|feature)(?: .*)?)\\s*$ -- drive bare, the other four with at most one argument word group, blanks trailing. _prompt_grants refuses an empty reply (a line whose strip is empty is 'the prompt is empty', not measurable) and a typed command with leading blanks (the platform's trimming was not measured, so the grammar does not grant it; the case is pinned in the corpus). gt::typed_grammar's second reader is written from PG's sentence as a split of the line, not a copy of the pattern, and runs on 22 fixed lines and 300 generated lines. Breaks: B19 (the grammar narrowed to four skills), B35 (drive with an argument).",
+    "where": "next/tests/e2e/proofs/green_checks.py::{TYPED_RE,_prompt_grants}; next/tests/unit/test_proof_green_checks.py::test_typed_grammar, ::test_sessions (blank_reply); next/tests/unit/proof_green_breaks.json B19, B35"
+  },
+  {
+    "id": "WR-proof-green-7",
+    "outcome": "fixed",
+    "what_was_done": "The lint findings are gone: no top-level import subprocess (B20's break imports it in main itself), no re-imports, no unused record, no placeholder-less f-string (verified by ruff's default rules over the new files: 0 findings, see the checks in the return). In the cross test the missing proof.json is asserted with the driver's output as the message -- a driver refusal is a failure, not a bare FileNotFoundError. The cross test still asserts the record and never the driver's exit for the --until leg.",
+    "where": "next/tests/e2e/proofs/green_checks.py, next/tests/cross/test_proof_drivers__proof_green.py; ruff over next/tests/e2e/proofs/green_checks.py, next/tests/unit/test_proof_green_checks.py, next/tests/cross/test_proof_drivers__proof_green.py"
+  },
+  {
+    "id": "WR-proof-green-8",
+    "outcome": "fixed",
+    "what_was_done": "One home restored: the perimeters are read from vsdd.state.verdicts.PERIMETERS (_perimeters), the tag format through vsdd.config.load, the cycle records through CY.cycle_read (a record that does not read is corruption, never silently skipped). The two broad excepts beside figures' are narrowed to the errors the called module raises (StoreError, ConfigError, OSError, ValueError -- each names what it guards). driver_resumed starts awaited=False: a launch before the first decision awaits no one (test_driver_resumed's early_launch case holds ok, break B36). An act outside 5.4 answers 'not measurable' (test_sessions' act_weird, break B37). The limits reach the two checks through the closure _bound builds in judge, no module global. Each process writes its own temporary name (REPORT.<pid>.tmp) before os.replace (test_concurrent, break B38). _check_record has no unreachable branch left.",
+    "where": "next/tests/e2e/proofs/green_checks.py; next/tests/unit/test_proof_green_checks.py::test_concurrent, ::test_driver_resumed, ::test_sessions; next/tests/unit/proof_green_breaks.json B36-B38"
+  },
+  {
+    "id": "WR-proof-green-9",
+    "outcome": "fixed",
+    "what_was_done": "The paragraph of PG keeps one blank line after it and the page's usual wrap (about 118 columns). WB-proof-green-1's problem text is corrected in rewrite/findings/sources/extra-widen-proof-green.json: run from the tree's root the pathspec matches the old plugin, plugins/vsdd-factory, so dirty reports the old system's state; its resolution stands. The return supplies the rest, which no file holds: OWED AT THE MEETING -- (1) the step name integration-r<k> of WW 3.4 and (2) the feature cycle of kind feature, route trivial and its baseline of WF 3, both read from records and events the plans' units owe, exercised on the stand-in's world (gt's _events and _feature) and redone if their literals change; (3) the workflow release after the typed approval of the release decision (WR 1.4, 3.1), read as the launch line of test_driver_resumed's clean world; (4) D5's prompt count by name (ES D6), tied to gt::prompt_tie. Proof-drivers' own tests at the base (this tree, this round, through the queue): 79 passed, 1 skipped. The plugin's size on the tree: 5,500,604 bytes in 529 files (cap 10 MiB, L-SIZE clean); the unit adds 0 shipped bytes and about 126 KB of test files. The run.json departure: the world writes run.json by hand in N2 to N5's form because RC exposes only the underscore _run_record on this tree; it is redone if PB's writer gains its public name.",
+    "where": "rewrite/spec/packaging/proof-greenfield.md; rewrite/findings/sources/extra-widen-proof-green.json; this return"
+  },
+  {
+    "id": "WR-proof-green-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The defect is confirmed as measured: run.py's `return 1  # a stop of 5.2 or 5.1, whatever the origin answered` answers 1 for an --until stop with origin passed, against the file's own usage line ('Exit 0: the last goal held -- or ``--until`` held -- with ``origin.state``') and GC's driver_ok, which accepts stopped-at-until as an exit 0 path. It is not fixed here because next/tests/e2e/proofs/run.py is proof-drivers' file (wave 6) and no line of rewrite/plans/widen/wave-7/paths.txt gives this unit the edit; the defect is recorded in rewrite/findings/sources/extra-widen-proof-green-fix.json (WR-proof-green-F1-1, package proof-drivers, with the proposed fix and the test to add in test_proof_drivers_cmd) and returned under foreign_defects. Not a stop for this unit: the cross test asserts the record's checks and never the driver's exit on the --until leg, so proof-green's own measure does not depend on the answer.",
+    "where": "next/tests/e2e/proofs/run.py (read, not edited); rewrite/findings/sources/extra-widen-proof-green-fix.json"
+  }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-proof-green-r7-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "One predicate, `_types_drive(turn)`: the turn's prompt, trailing blanks taken off (`str.rstrip()`), is DRIVE_PROMPT -- what the grammar of 5.4 (TYPED_RE, `\\s*$`) grants as the drive skill. `_drive_turns` (the one reader of the drive turns) and the walk's `strays` read it, so every session that types the drive skill counts, whatever its row and its phase; the walk's build-phase count (`drove`) and `_drive_session` keep the exact prompt (`_drive_session` gained `str(turns[0].get('prompt', '')) == DRIVE_PROMPT` beside `_in_build_phase`), so a build-phase or no-phase turn that types the drive skill with trailing blanks is a stray with the where-clause, not a `drove`; `_feature_drive_fault` is unchanged. Tests in test_drive_outside_build: the world H1 with the redrive prompt plus ' ', plus '\\t' and plus '\\n', in the phase feature, a phase named rescue, the build phase and a no-phase turn -- twelve worlds through the redrive fault key's new `prompt` field (default DRIVE_PROMPT, so no standing world moves), each asserting the exact sentences of sessions, three_decisions and driver_resumed (feature and rescue: the stray sentence and the count with the where-clause; build and no-phase: the stray sentence that names the phase, and the plain count, for both turns of the build phase stand in the reader). No standing assertion edited. Break row B128: `_types_drive` put back to `== DRIVE_PROMPT` turns test_drive_outside_build red -- measured, held, by run_breaks.py --only B128 B129.",
+  "where": "next/tests/e2e/proofs/green_checks.py::_types_drive, ::_drive_turns, ::_check_sessions (the walk's `strays`), ::_drive_session; next/tests/unit/test_proof_green_checks.py::test_drive_outside_build (::world's redrive fault key); next/tests/unit/proof_green_breaks.json B128"
+ },
+ {
+  "id": "widen-proof-green-r7-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "DEPENDENCY_FORMS' first form is `dependency (?:npm|pypi|cargo|go):\\S+ \\S.*`: one blank after the name, then a spec that begins with a non-blank, so `dependency pypi:setuptools` and `dependency pypi:setuptools ` (an empty spec, which the product never writes: dependencies.entry_text is `<ecosystem>:<name> <spec>` and parse_entry refuses an entry with no spec) are refused. test_taken_merges gains `assert not GC._dependency_reason(\"dependency pypi:setuptools\")` and the same with a trailing blank; test_merge_forms_tie stands unedited and passes, every measured product line carrying a spec. Break row B129: the spec made optional again (`\\S+(?: .*)?`) turns test_taken_merges red -- measured, held, by run_breaks.py --only B128 B129.",
+  "where": "next/tests/e2e/proofs/green_checks.py::DEPENDENCY_FORMS; next/tests/unit/test_proof_green_checks.py::test_taken_merges; next/tests/unit/proof_green_breaks.json B129"
+ }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WB-proof-green-1",
+    "origin": "widening proof-green, builder",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/record.py::commit_of (the `dirty` half of N3)",
+    "problem": "commit_of runs `git status --porcelain -- plugins/vsdd-factory tests/e2e tests/doubles` with the tree root as the working directory, but the tracked paths carry the `next/` prefix (next/plugins/vsdd-factory, next/tests/e2e, next/tests/doubles). Run from the root the pathspec is not empty: `plugins/vsdd-factory` matches the old 0.x plugin at the repository root, so `dirty` reports the old system's state (corrected 2026-12-04, the review of WR-proof-green-9; the resolution stands). Measured on the proof-green worktree at 336295155 with the builder's own untracked next/tests/e2e/proofs/green_checks.py: the shipped tree's changes are invisible (0 lines for next/…, 1 line with the next/ prefix), while a change under the root's plugins/vsdd-factory would be reported as the shipped plugin's. The record's `commit` (N3) is unaffected; the guard of THE ORDER OF THE RUNS 1.1 ('a run whose record says dirty true is no run of K') reads only this flag, so it reads the wrong tree until the pathspec is fixed.",
+    "proposed_resolution": "In record.py::commit_of, prefix the three pathspecs with next/ (or run the git call from the tree's next/ directory). Owner: proof-drivers' review or its sync round; the proof checks read the flag and need no change.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-proof-green-2",
+    "origin": "widening proof-green, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::cycle_open (read against proof-green.md 3.3, `feature_delta`)",
+    "problem": "cycle_open writes a feature cycle's `route` as \"\" (only a product cycle's request `brief` writes \"standard\"), while proof-green.md 3.3 and the proof page expect the delta feature's `route` `trivial`. On a real greenfield run the check is not measurable as the code stands unless wf-feature writes the route. The stand-in world sets the field to the planned literal.",
+    "proposed_resolution": "wf-feature, when it is built, writes the feature cycle's `route` `trivial` (or proof-green.md 3.3's row changes to read the empty route); settle at the meeting where the wave's plans are integrated.",
+    "packages": ["wf-feature"],
+    "on_slice_path": false
+  }
+]

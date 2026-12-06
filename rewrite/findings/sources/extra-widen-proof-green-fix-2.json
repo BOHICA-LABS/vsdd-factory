@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-proof-green-F2-1",
+    "origin": "widening proof-green, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py::collect, ::_attempt_from_dir, ::_session_id_of (the probe's half of WR-proof-green-2, first measured by the confirmation as WR-proof-green-C1-3 at the mark 07c6632)",
+    "problem": "PB.collect raises on run.json and result.json values it does not check: int(record.get('agent_budget') or 12) raises ValueError on agent_budget 'x'; the killed-entry loop a.get('n') over run.json's attempts raises AttributeError when an entry is no object; float(entry.get('seconds') or 0.0) and float(entry.get('cost_usd') or 0.0) raise ValueError on an attempt entry's seconds or cost_usd that is no number; and _session_id_of raises AttributeError when result.json parses to a JSON array ((result or {}).get on a list). Each measured at this mark through GC.judge. Proof-green's own guard (WR-proof-green-2, fixed this round in green_checks.py::judge) closes the command's path; every other caller of PB.collect, the story tier included, still meets the raise.",
+    "proposed_resolution": "In probe.py, read run.json's agent_budget and the attempt entries' n, seconds and cost_usd through a number reader that never raises (the default for a value that is no number), skip attempt entries that are no object, and treat a result.json that is no object as no result (None). Add a test in the probe's own suite for each shape and a break for each guard. proof-green's test_collect_raises_on_corrupt_entries (marked xfail, naming this finding) shows the defect from the consumer's side and turns green when the probe is fixed.",
+    "packages": [
+      "E1"
+    ],
+    "on_slice_path": false
+  }
+]

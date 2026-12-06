@@ -1,0 +1,28 @@
+[
+ {
+  "id": "widen-proof-green-r6-F1-1",
+  "origin": "widen-proof-green-r6, fixer (still_open: a shape the entries leave open, which the judge FAILS)",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_driver_resumed (the walk over the taken merges' lines)",
+  "problem": "ORCH-653's ruling (3) says what follows a taken merge's decision.recorded line (the next workflow.launched line: the drive session's, no resume, wave) and leaves two shapes open. (a) A taken merge with NO decision.recorded line of its own in the event log (its record approved by the drive session, typed once by the driver's row decide): the judge fails driver_resumed `no decision.recorded line of <id>`. (b) A taken merge's line followed by ANOTHER decision's line before any launch: the judge reads the next launch line after the merge's line in file order, which is then also the launch the following decision awaits, and fails when it is not wave (for [merge.A recorded, release recorded, release launched]: `expected a launch of wave after merge.A, got 'release'`); the reading of the three (a launch answers the latest decision) would have let it pass. No real record shows either: on rehearse-x-green-2 each merge's line is followed at once by the drive session's launch of wave. Both shapes FAIL by this round's judge, as the round's notes rule for a shape left open.",
+  "proposed_resolution": "The orchestrating session rules whether (a) and (b) are to fail (the judge's present answer) or to pass; if either is to pass, the ruling names the shape and the judge's test gains a case of it in test_merge_relaunch.",
+  "packages": [
+   "E3",
+   "E4"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-proof-green-r6-F1-2",
+  "origin": "widen-proof-green-r6, fixer (still_open: a shape the entries leave open, which the judge FAILS)",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_merge_reasons, ::_typed_id, ::_taken_merges",
+  "problem": "ORCH-653's ruling (1) names the packet's detail line and `exactly ONE turn of the phase build typed it`, and leaves three shapes open that this round's judge FAILS (no merge is taken): (a) a packet whose every wait line the product's summary cap cut (the line ends with U+2026; packet.py's _SUMMARY_CAP is 160): the product's packet writer also lays the whole detail in the review section's `- ` line, which the judge reads (gt::merge_forms_tie shows it on a 280-character wait), so this needs a packet whose review section the packet's byte budget dropped: `its packet's line of reasons is cut`; (b) a merge typed by a turn whose `decision` is absent but whose prompt is `/vsdd-factory:decide <id> ...` or `vsdd decide <id> ...` (a rescue's row, a terminal row) is counted as a turn that typed it: with the driver's own decide it is `typed it twice`, alone `not the script's row decide`; (c) a merge typed under its qualified id (`merge.<story>@<cycle>`): counted by its bare id, but the typed list compares the names as typed and fails `the build phase's typed decisions are ...`. The driver types the id the status lists (driver.py::first_answerable; its DECISION_ID_RE admits `@`), and the status listed bare ids on rehearse-x-green-2 (its turns 9 and 10 typed merge.S-0.01 and merge.S-0.03), so (c) has not been seen.",
+  "proposed_resolution": "The orchestrating session rules whether any of (a) to (c) is to pass; the judge's present answer fails each.",
+  "packages": [
+   "E3",
+   "E4"
+  ],
+  "on_slice_path": true
+ }
+]

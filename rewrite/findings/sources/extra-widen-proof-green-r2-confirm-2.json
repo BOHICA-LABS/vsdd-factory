@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-proof-green-r2-C2-1",
+    "origin": "widen-proof-green-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/green_checks.py::_drive_session, ::_check_three_decisions, ::_check_driver_resumed",
+    "problem": "Caused by the fix of widen-proof-green-r2-C1-1. When exactly one unspared turn typed /vsdd-factory:drive and its session_id is empty, _drive_session now returns ('', 1). The base returned None for this case (`len(drives) != 1 or not drives[0]`), and both checks answered not measurable. Both callers now test only `drives != 1`, so they go on comparing against the empty id. Measured: _drive_session({'turns': [{'n': 1, 'prompt': '/vsdd-factory:drive', 'session_id': ''}]}, []) gives ('', 1). Judging world() with every turn of the drive session given session_id '' and into '' gives three_decisions FAILED 'brief@c-1 was not settled by the drive session' and driver_resumed FAILED \"a launch of 'spec' outside the driving session\", where the base gave not measurable. From reading the code: where the decision records and the launch lines also hold no session id, '' == '' holds and both checks can pass on an id that is not there.",
+    "proposed_resolution": "Callers test `drives != 1 or not drive`, and _drive_sentence takes the id as well: at one turn with an empty id it answers 'the turn that typed /vsdd-factory:drive holds no session id'. Test in test_three_decisions: a world whose drive turns hold session_id '' gives not measurable for three_decisions and driver_resumed, each naming the missing id. Break: `or not drive` taken out of both callers; the test must fail.",
+    "packages": ["E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-green-r2-C2-2",
+    "origin": "widen-proof-green-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/green_checks.py::_worktree_paths, ::_named_command, ::_check_prompts_wave (CLASS_ORDER), ::_denial_records; next/tests/unit/test_proof_green_checks.py::_attempts",
+    "problem": "Added by the fix of ORCH-441: parts of it that no test reaches, and one part left half done. (1) No test reaches the branch of _named_command that accepts a worktree named by `git -C <project> worktree list --porcelain`. With `return frozenset()` put at the top of _worktree_paths in a clone of the last mark, the whole test file gives 33 passed, 1 skipped. (2) No test pins the order of the classes in the by-class sentence (CLASS_ORDER). With `order = sorted(counted, reverse=True)` in _check_prompts_wave, the whole file gives 33 passed, 1 skipped. (3) The world's `denial` fault still lays the invented `{\"tool\": \"Bash\"}` in result.permission_denials. _denial_records keeps reading the invented `tool`/`command`/`reason` keys beside the platform's `tool_name`/`tool_input.command`, so the world still lays, in one fault, a shape the platform does not write. The proposed fix of ORCH-441 said to lay the world's denials in the platform's real keys.",
+    "proposed_resolution": "(1) Test in test_prompts_by_class: add a worktree of the world's project outside .worktrees/ (`git -C <project> worktree add <tmp>/elsewhere`), refuse `cd <tmp>/elsewhere && make`, and assert prompts_wave fails at --max-prompts 99. Break: _worktree_paths returns frozenset(). Or remove the branch and its docstring sentence. (2) Test: refusals of `rm -rf build` and `ls -la` give a sentence that reads 'a plain file move (rm, mkdir, mv, cp) 1, a read program 1' in that order. Break: the order sorted in reverse. (3) Make _attempts lay the `denial` fault as {\"tool_name\": \"Bash\", \"tool_use_id\": \"tu-d\", \"tool_input\": {\"command\": \"ls\"}}, and drop the invented `tool`/`command` fallbacks from _denial_records. Break: the reader back to the invented keys (B67) must then also fail the tests that use the `denial` fault.",
+    "packages": ["E3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-proof-green-F1-1",
+    "origin": "widening proof-green, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/run.py::main (the exit after a stop; review finding WR-proof-green-10)",
+    "problem": "run.py returns 1 for every stop that has a reason, `until` included (line: `return 1  # a stop of 5.2 or 5.1, whatever the origin answered`), so a --until run that met its condition with origin passed exits 1. The file's own usage text promises the opposite ('Exit 0: the last goal held -- or ``--until`` held -- with ``origin.state``'), N6 and RP 3.2 make that an exit 0 path, and GC's driver_ok accepts `stopped` at `until` as an exit 0 path, so the driver and the check command disagree for every --until leg (the rehearsal legs G-R4 to G-R6 use --until). Measured on this tree at the fix round: no path returns RC.ok_of's answer for a stop whose reason is `until`. Not fixed by proof-green: the file is proof-drivers' (wave 6), and no line of rewrite/plans/widen/wave-7/paths.txt gives this unit the edit.",
+    "proposed_resolution": "In run.py, return 1 only for reasons other than `until` (interrupted keeps its 130), then return RC.ok_of(record['origin'], record['checks']) for an `until` stop as the usage text promises. Add a test in tests/unit/test_proof_drivers_cmd.py: an until stop after a launch with origin passed exits 0. Proof-green's cross test (tests/cross/test_proof_drivers__proof_green.py) already asserts the record's checks and never the driver's exit for the --until leg, so no cross-side change is owed.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  }
+]

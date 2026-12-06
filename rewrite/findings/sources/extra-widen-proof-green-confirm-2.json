@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-proof-green-C2-1",
+    "origin": "widening proof-green, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/green_checks.py::_check_sessions",
+    "problem": "Left by the fix of ORCH-412. The sessions answer names the turns of the api-error pass-over only on its ok path. The ruling says the report names every turn passed over this way, with its row and the reason api_error, in what sessions answers, so that a reader of the proof sees that a server error happened and that its row was played again. A failed or not-measurable answer drops that clause. Measured at the mark 0c9dc7d on the world with api_error={'before': 'setup'} and result_error=5: sessions answered failed with \"turn 5's session ended in an error\", and nothing names turn 1 of row 'setup' or api_error.",
+    "proposed_resolution": "In _check_sessions, compute the retyped list before the loop, which _retyped_api_errors already allows. Build the clause \"the platform's api_error ended turn <n> of row <row> before its first model answer and the driver played its row again\" once, and append it to every answer the check returns after the pass-over (failed and not measurable as well as ok). Test, in test_sessions: the world with api_error={'before': 'setup'} and result_error=5 answers failed, and its text holds 'api_error' and \"'setup'\". Break: the clause appended on the ok path alone; test_sessions must fail.",
+    "packages": ["proof-green"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-green-C2-2",
+    "origin": "widening proof-green, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_green_checks.py::test_collect_raises_on_corrupt_entries",
+    "problem": "Added by the fix of WR-proof-green-2. This test is a non-strict xfail: it can never fail, so it guards nothing in this unit's suite (the pytest line reports 1 xfailed). It also asserts E1's future default (`evidence.agent_budget == 12` for agent_budget 'x') from this unit's file, so the test rests on another unit's defect. That is against the launch notes' E12: a test does not rest on another unit's state.",
+    "proposed_resolution": "Remove test_collect_raises_on_corrupt_entries from tests/unit/test_proof_green_checks.py. The probe's half is held by WR-proof-green-F2-1 and WR-proof-green-C2-3 (package E1), whose fix carries its tests in the probe's own suite. Do not make the test strict: a strict xfail would turn E1's landing red in this unit's file.",
+    "packages": ["proof-green"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-green-C2-3",
+    "origin": "widening proof-green, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py::collect, ::_attempt_from_dir",
+    "problem": "Beyond the shapes of WR-proof-green-F2-1: PB.collect also raises OverflowError and RecursionError on run.json and result.json values it does not check. Each was measured through GC.judge at proof-green's mark 0c9dc7d: int(record.get('agent_budget') or 12) raises OverflowError on agent_budget Infinity or 1e999; float(entry.get('seconds') or 0.0) and float(entry.get('cost_usd') or 0.0) raise OverflowError on 10**400 written as a JSON integer; _attempt_from_dir's json.loads catches JSONDecodeError only, so a result.json nested 200000 arrays deep raises RecursionError. Every caller of PB.collect that does not guard the call meets these, the story tier included. Not caused by proof-green; its own guard is WR-proof-green-2.",
+    "proposed_resolution": "In probe.py, read agent_budget, seconds and cost_usd through one number reader that never raises: it answers the default for a value that is no finite number, and catches TypeError, ValueError and OverflowError. In _attempt_from_dir, catch ValueError and RecursionError around json.loads (JSONDecodeError is a ValueError) and treat the result as None. Add tests in the probe's own suite, one per shape (Infinity, 1e999, 10**400, deep nesting), and a break for each guard. Settle it with WR-proof-green-F2-1.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

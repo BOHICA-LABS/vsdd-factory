@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-proof-green-r8-C1-1",
+  "origin": "widen-proof-green-r8, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_unreadable (the condition 'isinstance(value, bool) or not isinstance(value, (int, float))'); next/tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe; next/tests/unit/proof_green_breaks.json",
+  "problem": "CAUSED BY THIS ROUND'S FIX OF ORCH-768: no test reaches the bool exclusion of _unreadable. Break: in a clone of mark 1e9cf778, the condition becomes 'if not isinstance(value, (int, float)):', so a JSON true or false reads as an integer. Result: tests/unit/test_proof_green_checks.py whole reads '60 passed, 2 skipped in 455.31s', NOT HELD. The branch itself works: through the command on the unit's own world, agent_budget true, an entry's n true and its exit_code false each give exit 2 with the reason named ('run.json's agent_budget is no integer', '... whose n is no integer', '... whose exit_code is no integer'), on the base and on the scratch join. No break row names the clause.",
+  "proposed_resolution": "Keep the clause, since a JSON bool is no integer and the driver never writes one. Add three shapes to test_refusal_without_the_probe: agent_budget true ('agent_budget is no integer'), the first entry's n true ('whose n is no integer') and its exit_code false ('whose exit_code is no integer'). Add one break row to proof_green_breaks.json. Its old is 'isinstance(value, bool) or not isinstance(value, (int, float))', its new is 'not isinstance(value, (int, float))', and its test is tests/unit/test_proof_green_checks.py::test_refusal_without_the_probe. Bound: the fifteen copies answer as stored, since none holds a bool there.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

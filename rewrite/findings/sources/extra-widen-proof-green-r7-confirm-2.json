@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-proof-green-r7-C2-1",
+  "origin": "widen-proof-green-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_sessions (lines 379-398); next/tests/unit/test_proof_green_checks.py::test_drive_outside_build (the trailing-blank loop, lines 1608-1628)",
+  "problem": "CAUSED BY THIS PASS'S FIX of widen-proof-green-r7-C1-1. When the drive skill is typed with trailing blanks in the build phase or in a turn with no phase key, `sessions` says something other than what it measured. (1) A second such turn in the build phase is put in `strays`, and the sentence is '/vsdd-factory:drive was typed by 1 turn(s) outside the build phase beside the driver's own: turn 12 by the row 'redrive' in the phase 'build'': a build-phase turn called outside the build phase. The new test pins that sentence for the phase 'build' and for '' (six of its twelve worlds), while three_decisions and driver_resumed count the same turn as the build phase's (no where-clause). (2) When that turn is the build phase's only drive (the world no_drive=True, redrive={times 1, phase 'build' or None, prompt DRIVE_PROMPT + ' '}), sessions answers 'no turn of the build phase typed /vsdd-factory:drive', though turn 11 of the build phase typed the drive skill. The judge fails every one of these worlds, so this is only a misleading message.",
+  "proposed_resolution": "In _check_sessions, after the walk, give a turn of the build phase (`_in_build_phase`, a turn with no phase key included) that types the drive skill without being DRIVE_PROMPT itself a sentence of its own, ahead of the strays sentence. For example: '/vsdd-factory:drive was typed with trailing blanks in the build phase: turn 12 by the row 'redrive' in the phase 'build''. Keep such a turn out of the 'outside the build phase' list, which then holds only turns where `_in_build_phase` is false. In test_drive_outside_build, the six build and no-phase asserts of the trailing loop get the new sentence, with old and new named in the outcome. Add the no_drive world with ' ', '\\t' and '\\n', asserting the exact sentence of sessions. Break row: the new branch taken out turns test_drive_outside_build red. Do this together with the open part of widen-proof-green-r7-C1-1, since the `_drive_session` guard's sentence is the same shape in three_decisions and driver_resumed. Bound: the fifteen real records' copies answer word for word as at b0f93854, and attacks_compare.py exits 0.",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

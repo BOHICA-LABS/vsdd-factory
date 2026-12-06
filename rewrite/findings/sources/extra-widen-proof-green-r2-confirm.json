@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-proof-green-r2-C1-1",
+    "origin": "widen-proof-green-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/green_checks.py::_drive_session, ::_check_three_decisions, ::_check_driver_resumed",
+    "problem": "When more than one turn typed /vsdd-factory:drive, three_decisions and driver_resumed answer 'not measurable: no turn typed /vsdd-factory:drive'. The launch notes flagged this from the real rehearsal, where four turns typed it. It predates this round, and it sits in a function this round changed (_drive_session). Measured: world(second_drive=True) gives 'not measurable: no turn typed /vsdd-factory:drive' for both checks.",
+    "proposed_resolution": "_drive_session returns the number of unspared drive turns together with the id. The sentence reads 'no turn typed /vsdd-factory:drive' at 0 and '<k> turns typed /vsdd-factory:drive, not one' otherwise. Test in test_three_decisions: with second_drive both checks name 2. Break: the fixed sentence put back.",
+    "packages": ["E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-green-r2-C1-2",
+    "origin": "widen-proof-green-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/green_checks.py::_git_verbs, GIT_FALLBACK",
+    "problem": "Added by the fix of ORCH-441. _git_verbs catches every exception and falls back to GIT_FALLBACK, a second spelling of the keys of vsdd.rules.auto_allow.GIT. On this base the table is present (it holds add, commit, status, diff, log), so no test reaches the fallback. An import of auto_allow that breaks for any other reason would quietly switch the git verbs the second limit reads.",
+    "proposed_resolution": "Narrow the handler to (ImportError, AttributeError). Add a test in test_prompts_by_class that hides the module (monkeypatch sys.modules['vsdd.rules.auto_allow'] to None) and reads the five fallback verbs. Break: the fallback returns frozenset(); the test must fail.",
+    "packages": ["E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-green-r2-C1-3",
+    "origin": "widen-proof-green-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py::_attempt_from_dir, ::_copy_platform (called by green_checks.judge through PB.collect)",
+    "problem": "Not this unit's file and not caused by it. Judging a run directory writes more than the report. When an attempt has no platform/ folder, PB.collect copies <claude home>/projects/*/<session id>/ into it, from the home recorded in attempt-N/command.json; for the rehearsal that home is the person's own ~/.claude. Measured on a scratch copy of rehearse-q-green-1: judge wrote attempt-4/platform, attempt-6/platform and attempt-10/platform into the copy, reading from ~/.claude/projects. Nothing was written outside the copy. So the judge's 'one write' (5.2) holds only on a directory whose platform folders were already copied, and judging reads outside the run directory.",
+    "proposed_resolution": "In the probe, give collect a read-only mode (copy=False) that reads <home>/projects/*/<id>/ in place without copying, and have green_checks.judge call it. Test in the probe's suite: collecting a run whose attempt has no platform/ and whose command.json names a scratch home leaves the run directory's file list unchanged. Break: the copy put back.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]
