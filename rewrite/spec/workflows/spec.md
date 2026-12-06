@@ -164,6 +164,22 @@ service-clone creation move to `plan` and to ordinary stories.
   by the finding's place and `owner` under the method that wrote the file
   (`fix-<method>-l1-p<k>`, the method's part closing `vsdd gate spec --only <part>`), followed by
   the whole-set check `checks-l1-p<k>`; a passing check replaces the review's commit and items.
+  In the loop's fix rounds the groups run in the order of what decides what - `requirements`,
+  `domain-spec`, `architecture`, `verification-properties`, `port-assessment`,
+  `clone-assessment`, `design-system`, `ux-spec`, and the held row's `holdout-scenarios` last.
+  The loop's last fix round - the one after which only the cap's last pass can run, where the
+  rounds the loop used before this run plus the pass plus one meets the cap - hands the fixers
+  no advisory finding, and a row whose findings of that pass are all advisory gets no fixer in
+  that round. Every fix task carries the changer's duty: a fix that changes a rule other files
+  restate is followed through every file of the fixer's own role that restates it and each file
+  of another role is named on the summary's `Requests:` line; every later fixer of a round is
+  told, as paths only, what the round's earlier fix steps wrote. A claim the reviewers hear
+  carries `files`, the paths its fix wrote; a held claim carries none. The two whole-set check
+  relays (the check before the review and the check after a fix round) relay on the gate's own
+  schema; a check that passes without `metrics.items` in its answer is asked once more under the
+  same step name, held to the items schema, and a second loss ends the run with the lost key's
+  name; an answer the gate refused or failed is taken on its first ask, with its own error or
+  failure line.
   The scenario loop's fixer is the product-owner (`fix-scenarios-l1-p<k>`, method
   `holdout-scenarios`), its reviewer the scenario-reviewer (`review-scenarios-l1-p<k>`), and its
   items and commit come from the passing `vsdd gate spec --only scenarios` of the scenarios step -

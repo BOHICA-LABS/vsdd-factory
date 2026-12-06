@@ -1,0 +1,1298 @@
+{
+ "about": "the stored specification loops of the two greenfield legs that ended at the cap (README-49); read from their step records on 2026-12-05; see extract_sequences.py for what is kept",
+ "legs": [
+  {
+   "leg": "rehearse-z-green-2",
+   "runs": [
+    {
+     "run": "r-20261205-2026-5g",
+     "steps": [
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-005.md:BC-1.01.005",
+         "location": {
+          "line_end": 20,
+          "line_start": 17,
+          "path": ".factory/specs/architecture/properties/VP-005.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "high",
+         "title": "VP-005's stated message rule contradicts its own exemplar message"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/architecture/SS-01.md:return-type",
+         "location": {
+          "line_end": 25,
+          "line_start": 23,
+          "path": ".factory/specs/architecture/SS-01.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "SS-01 leaves the return type open while VP-001..VP-004 mandate float, citing an unresolvable reference"
+        },
+        {
+         "category": "traceability",
+         "has_repro": false,
+         "has_spec_ref": false,
+         "key": "traceability:.factory/specs/architecture/properties/VP-004.md:spread-formula",
+         "location": {
+          "line_end": 20,
+          "line_start": 11,
+          "path": ".factory/specs/architecture/properties/VP-004.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "VP-004 settles the spread formula the brief lists as undecided, with no recorded decision"
+        }
+       ],
+       "status": "done",
+       "step": "review-architecture-l1-p1",
+       "stored_at": "15:35:57",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.005.md:message-form",
+         "location": {
+          "line_end": 17,
+          "line_start": 14,
+          "path": ".factory/specs/product/contracts/1.01/BC-1.01.005.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "high",
+         "title": "Empty-input message names the callable, not 'the value the caller passed'"
+        },
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "traceability:.factory/specs/product/supplements/errors.md:E-CALL-002",
+         "location": {
+          "line_end": 24,
+          "line_start": 24,
+          "path": ".factory/specs/product/supplements/errors.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "E-CALL-002 cites BC-1.04.002, an id that resolves to no file"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/product/domain/capabilities.md:CAP-002",
+         "location": {
+          "line_end": 19,
+          "line_start": 18,
+          "path": ".factory/specs/product/domain/capabilities.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "capabilities.md still calls settled questions open, conflicting with the contracts"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/product/domain/risks.md:R-001-R-007",
+         "location": {
+          "line_end": 40,
+          "line_start": 9,
+          "path": ".factory/specs/product/domain/risks.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Risk register retains 'blocks' entries the contracts have discharged"
+        }
+       ],
+       "status": "done",
+       "step": "review-product-l1-p1",
+       "stored_at": "15:39:08",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/contracts/1.01/BC-1.01.005.md",
+        ".factory/specs/product/supplements/errors.md",
+        ".factory/specs/product/contracts/1.01/BC-1.01.006.md"
+       ],
+       "note": "the stored step listed no artifact; these three are the files its own summary names as changed",
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.005.md:message-form",
+         "resolution": "fixed"
+        },
+        {
+         "key": "traceability:.factory/specs/product/supplements/errors.md:E-CALL-002",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-requirements-l1-p1",
+       "stored_at": "15:45:19",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/properties/VP-005.md",
+        ".factory/specs/architecture/decisions/ADR-003.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-005.md:BC-1.01.005",
+         "resolution": "fixed"
+        },
+        {
+         "key": "traceability:.factory/specs/architecture/properties/VP-004.md:spread-formula",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-verification-properties-l1-p1",
+       "stored_at": "15:51:53",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/domain/capabilities.md",
+        ".factory/specs/product/domain/risks.md",
+        ".factory/specs/product/domain/edge-cases.md",
+        ".factory/specs/product/domain/entities.md",
+        ".factory/specs/product/domain/invariants.md",
+        ".factory/specs/product/domain/glossary.md"
+       ],
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/product/domain/capabilities.md:CAP-002",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/product/domain/risks.md:R-001-R-007",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-domain-spec-l1-p1",
+       "stored_at": "16:03:55",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/SS-01.md"
+       ],
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/architecture/SS-01.md:return-type",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-architecture-l1-p1",
+       "stored_at": "16:07:51",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-005.md:BC-1.01.005",
+         "note": "Lines 18-20 still give the message as `empty input: []` and say 'not the callable's name'; BC-1.01.005 requires the form `empty input: <callable>; received: <value!r>` with the qualified name always present.",
+         "outcome": "not_resolved"
+        }
+       ],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-005.md:BC-1.01.005",
+         "location": {
+          "line_end": 20,
+          "line_start": 18,
+          "path": ".factory/specs/architecture/properties/VP-005.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "high",
+         "title": "VP-005 empty-input message contradicts BC-1.01.005's required wording"
+        },
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec-fidelity:.factory/specs/architecture/decisions/ADR-003.md:BC-1.01.005",
+         "location": {
+          "line_end": 22,
+          "line_start": 21,
+          "path": ".factory/specs/architecture/decisions/ADR-003.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "high",
+         "title": "ADR-003 forbids the callable name in the empty-input message that BC-1.01.005 requires"
+        }
+       ],
+       "status": "done",
+       "step": "review-architecture-l1-p2",
+       "stored_at": "16:16:01",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [
+        {
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.005.md:message-form",
+         "note": "Lines 14-23 now fix the form \"empty input: <callable>; received: <value!r>\" with the <callable> and <value!r> slots defined; errors.md E-CALL-001 carries the same template; postconditions and test vectors agree.",
+         "outcome": "resolved"
+        }
+       ],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "traceability:.factory/specs/product/domain/failure-modes.md:FM-002",
+         "location": {
+          "line_end": 19,
+          "line_start": 16,
+          "path": ".factory/specs/product/domain/failure-modes.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "FM-002 still marks NaN/non-number handling as unsettled although R-005 and DEC-007 record it resolved"
+        },
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "traceability:.factory/specs/product/domain/failure-modes.md:FM-001",
+         "location": {
+          "line_end": 13,
+          "line_start": 12,
+          "path": ".factory/specs/product/domain/failure-modes.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "FM-001 says the empty-input exception type is open though R-003 is resolved"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.006.md:message-position-clause",
+         "location": {
+          "line_end": 17,
+          "line_start": 14,
+          "path": ".factory/specs/product/contracts/1.01/BC-1.01.006.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Position-rule of the non-numeric message is ambiguous for generators"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.005.md:first-yield-raise-edge",
+         "location": {
+          "line_end": 36,
+          "line_start": 35,
+          "path": ".factory/specs/product/contracts/1.01/BC-1.01.005.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Ambiguous edge: generator whose first yielded value 'would raise elsewhere'"
+        }
+       ],
+       "status": "done",
+       "step": "review-product-l1-p2",
+       "stored_at": "16:18:36",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/properties/VP-005.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-005.md:BC-1.01.005",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-verification-properties-l1-p2",
+       "stored_at": "16:21:46",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/decisions/ADR-003.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/decisions/ADR-003.md:BC-1.01.005",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-architecture-l1-p2",
+       "stored_at": "16:24:03",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/domain/failure-modes.md"
+       ],
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "traceability:.factory/specs/product/domain/failure-modes.md:FM-001",
+         "resolution": "fixed"
+        },
+        {
+         "key": "traceability:.factory/specs/product/domain/failure-modes.md:FM-002",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-domain-spec-l1-p2",
+       "stored_at": "16:28:14",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/contracts/1.01/BC-1.01.005.md",
+        ".factory/specs/product/contracts/1.01/BC-1.01.006.md",
+        ".factory/specs/product/supplements/errors.md"
+       ],
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.006.md:message-position-clause",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/product/contracts/1.01/BC-1.01.005.md:first-yield-raise-edge",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-requirements-l1-p2",
+       "stored_at": "16:32:27",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "traceability:.factory/specs/product/domain/risks.md:R-009",
+         "location": {
+          "line_end": 58,
+          "line_start": 56,
+          "path": ".factory/specs/product/domain/risks.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "Risk register R-009 not updated after NFR-003 pinned the Python floor"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/product/domain/invariants.md:DI-004",
+         "location": {
+          "line_end": 27,
+          "line_start": 23,
+          "path": ".factory/specs/product/domain/invariants.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "DI-004 blanket rule contradicted by BC-1.01.005 and BC-1.01.006"
+        },
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "spec-fidelity:.factory/specs/product/domain/edge-cases.md:DEC-007",
+         "location": {
+          "line_end": 52,
+          "line_start": 48,
+          "path": ".factory/specs/product/domain/edge-cases.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "DEC-007 claims NaN settled for all three functions but only the mean contract states it"
+        }
+       ],
+       "status": "done",
+       "step": "review-product-l1-p3",
+       "stored_at": "16:39:22",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-005.md:BC-1.01.005",
+         "note": "Lines 12-29 now state the exact form 'empty input: <callable>; received: <value!r>' with tally.stats.<f> examples, matching BC-1.01.005's wording and test vectors.",
+         "outcome": "resolved"
+        },
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/decisions/ADR-003.md:BC-1.01.005",
+         "note": "Lines 21-24 bind the ValueError message to BC-1.01.005's form with both slots described as the contract does.",
+         "outcome": "resolved"
+        }
+       ],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-006.md:position-reporting",
+         "location": {
+          "line_end": 15,
+          "line_start": 13,
+          "path": ".factory/specs/architecture/properties/VP-006.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "high",
+         "title": "VP-006 hedges index reporting that BC-1.01.006 makes unconditional"
+        },
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec-fidelity:.factory/specs/architecture/decisions/ADR-003.md:raising-iterator-carveout",
+         "location": {
+          "line_end": 20,
+          "line_start": 18,
+          "path": ".factory/specs/architecture/decisions/ADR-003.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "ADR-003 states unconditional immediate ValueError, omitting the raising-iterator carve-out"
+        }
+       ],
+       "status": "done",
+       "step": "review-architecture-l1-p3",
+       "stored_at": "16:41:07",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:scenario-reviewer",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/holdout/HS-005.md:BC-1.01.005-message-form",
+         "location": {
+          "line_end": 17,
+          "line_start": 16,
+          "path": ".factory/holdout/HS-005.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "high",
+         "title": "HS-005 expects the empty-input message without the '; received: <value!r>' clause BC-1.01.005 mandates"
+        }
+       ],
+       "status": "done",
+       "step": "review-scenarios-l1-p1",
+       "stored_at": "16:44:16",
+       "subject": "scenarios"
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/holdout/HS-005.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "spec:.factory/holdout/HS-005.md:BC-1.01.005-message-form",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-scenarios-l1-p1",
+       "stored_at": "16:47:26",
+       "subject": "scenarios"
+      },
+      {
+       "agent_type": "vsdd-factory:scenario-reviewer",
+       "claim_checks": [
+        {
+         "key": "spec:.factory/holdout/HS-005.md:BC-1.01.005-message-form",
+         "note": "BC-1.01.005 now fixes the form 'empty input: <callable>; received: <value!r>' with worked examples matching HS-005 lines 16-17; the invariant extends the rule identically to mean, median and spread, as the scenario asserts.",
+         "outcome": "resolved"
+        }
+       ],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [],
+       "status": "done",
+       "step": "review-scenarios-l1-p2",
+       "stored_at": "16:50:31",
+       "subject": "scenarios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "leg": "rehearse-z-green-1",
+   "runs": [
+    {
+     "run": "r-20261205-2029-bm",
+     "steps": [
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/architecture/properties/VP-003.md:VP-003-postcondition",
+         "location": {
+          "line_end": 11,
+          "line_start": 11,
+          "path": ".factory/specs/architecture/properties/VP-003.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "VP-003's exhaustion postcondition is claimed for every iterable, but cannot hold for lists"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/architecture/properties/VP-001.md:finiteness-premise",
+         "location": {
+          "line_end": 11,
+          "line_start": 11,
+          "path": ".factory/specs/architecture/properties/VP-001.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "VP-001, VP-004 and VP-005 quantify over all int/float sequences but drop the finite-values premise the contracts assume"
+        },
+        {
+         "category": "traceability",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "traceability:.factory/specs/architecture/decisions/ADR-001.md:import-path",
+         "location": {
+          "line_end": 10,
+          "line_start": 8,
+          "path": ".factory/specs/architecture/decisions/ADR-001.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "ADR-001 fixes module tally.stats while capabilities.md says the functions are importable as tally.mean/tally.median/tally.spread"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/architecture/overview.md:unhashable-wording",
+         "location": {
+          "line_end": 24,
+          "line_start": 23,
+          "path": ".factory/specs/architecture/overview.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Overview's 'complex, bool, unhashable alike' misstates the rejection rule the supplements define"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/architecture/modules.toml:criticality-granularity",
+         "location": {
+          "line_end": 7,
+          "line_start": 2,
+          "path": ".factory/specs/architecture/modules.toml"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "modules.toml grades the whole module critical while the overview grades its parts critical/high/medium"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/architecture/toolchain.toml:python-version",
+         "location": {
+          "line_end": 7,
+          "line_start": 7,
+          "path": ".factory/specs/architecture/toolchain.toml"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "No architecture document states the target Python version the design relies on"
+        }
+       ],
+       "status": "done",
+       "step": "review-architecture-l1-p1",
+       "stored_at": "15:26:19",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/prd.md:case-count",
+         "location": {
+          "line_end": 30,
+          "line_start": 30,
+          "path": ".factory/specs/product/prd.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "high",
+         "title": "Enumerated hand-checked correctness cases total 14, not the promised 15"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/domain/capabilities.md:import-surface",
+         "location": {
+          "line_end": 8,
+          "line_start": 8,
+          "path": ".factory/specs/product/domain/capabilities.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "high",
+         "title": "capabilities.md gives import path tally.mean/tally.median/tally.spread, contradicting the brief and interfaces.md"
+        },
+        {
+         "category": "traceability",
+         "has_repro": false,
+         "has_spec_ref": false,
+         "key": "traceability:.factory/specs/product/domain:stale-open-decisions",
+         "location": {
+          "line_end": 16,
+          "line_start": 16,
+          "path": ".factory/specs/product/domain/entities.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "Domain files still present open questions that prd.md claims to have closed"
+        },
+        {
+         "category": "spec",
+         "has_repro": false,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/supplements/errors.md:unhashable-vs-nonnumeric",
+         "location": {
+          "line_end": 12,
+          "line_start": 12,
+          "path": ".factory/specs/product/supplements/errors.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "Brief's 'unhashable value' is replaced by a non-numeric rule without reconciling the term"
+        }
+       ],
+       "status": "done",
+       "step": "review-product-l1-p1",
+       "stored_at": "15:29:54",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/contracts/003.01/BC-003.01.001.md",
+        ".factory/specs/product/supplements/errors.md"
+       ],
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/product/prd.md:case-count",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/product/supplements/errors.md:unhashable-vs-nonnumeric",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-requirements-l1-p1",
+       "stored_at": "15:35:35",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/domain/capabilities.md",
+        ".factory/specs/product/domain/entities.md",
+        ".factory/specs/product/domain/edge-cases.md",
+        ".factory/specs/product/domain/glossary.md"
+       ],
+       "requests_line": "Requests: test-writer — cover FM-001..FM-005 via test vectors.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/product/domain/capabilities.md:import-surface",
+         "resolution": "fixed"
+        },
+        {
+         "key": "coverage::.factory/specs/product/domain/failure-modes.md",
+         "resolution": "disputed"
+        },
+        {
+         "key": "traceability:.factory/specs/product/domain:stale-open-decisions",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-domain-spec-l1-p1",
+       "stored_at": "15:43:37",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/properties/VP-001.md",
+        ".factory/specs/architecture/properties/VP-003.md",
+        ".factory/specs/architecture/properties/VP-004.md",
+        ".factory/specs/architecture/properties/VP-005.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/architecture/properties/VP-003.md:VP-003-postcondition",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/architecture/properties/VP-001.md:finiteness-premise",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-verification-properties-l1-p1",
+       "stored_at": "15:47:18",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/overview.md",
+        ".factory/specs/architecture/modules.toml",
+        ".factory/specs/architecture/toolchain.toml",
+        ".factory/specs/architecture/decisions/ADR-001.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "traceability:.factory/specs/architecture/decisions/ADR-001.md:import-path",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/architecture/overview.md:unhashable-wording",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/architecture/modules.toml:criticality-granularity",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/architecture/toolchain.toml:python-version",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-architecture-l1-p1",
+       "stored_at": "15:53:31",
+       "subject": ""
+      }
+     ]
+    },
+    {
+     "run": "r-20261205-2157-ya",
+     "steps": [
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "traceability:.factory/specs/product/supplements/errors.md:E-INPUT-002",
+         "location": {
+          "line_end": 12,
+          "line_start": 12,
+          "path": ".factory/specs/product/supplements/errors.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "high",
+         "title": "Brief's edge-honesty success criterion for non-numeric values is covered by no contract"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/contracts/001.01/BC-001.01.001.md:accuracy-clauses",
+         "location": {
+          "line_end": 16,
+          "line_start": 12,
+          "path": ".factory/specs/product/contracts/001.01/BC-001.01.001.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "BC-001.01.001 states two conflicting accuracy bounds for mean"
+        },
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "traceability:.factory/specs/product/domain/events.md:EVT-003",
+         "location": {
+          "line_end": 16,
+          "line_start": 16,
+          "path": ".factory/specs/product/domain/events.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "events.md still calls the JUnit filename an open question although prd.md closes it"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/product/contracts/001.01/BC-001.01.001.md:overflow-edge-case",
+         "location": {
+          "line_end": 20,
+          "line_start": 20,
+          "path": ".factory/specs/product/contracts/001.01/BC-001.01.001.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Large-int edge case of BC-001.01.001 is garbled and admits two readings"
+        }
+       ],
+       "status": "done",
+       "step": "review-product-l1-p1",
+       "stored_at": "16:07:45",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "traceability:.factory/specs/architecture/properties/:E-INPUT-002-uncovered",
+         "location": {
+          "line_end": 11,
+          "line_start": 11,
+          "path": ".factory/specs/architecture/properties/VP-002.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "high",
+         "title": "No architecture property pins the TypeError rule or the empty/error edges of median and spread"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/supplements/nfr.md:NFR-005",
+         "location": {
+          "line_end": 24,
+          "line_start": 24,
+          "path": ".factory/specs/product/supplements/nfr.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "NFR-005 demands linear time including median's sort, which comparison sorting cannot achieve; ADR-002 rests on it"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/architecture/SS-001.md:bool-handling",
+         "location": {
+          "line_end": 25,
+          "line_start": 24,
+          "path": ".factory/specs/architecture/SS-001.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "SS-001 rejects bool but every VP quantifies over 'int/float values', which includes bool"
+        },
+        {
+         "category": "spec-fidelity",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-002.md:message-prefix",
+         "location": {
+          "line_end": 11,
+          "line_start": 11,
+          "path": ".factory/specs/architecture/properties/VP-002.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "VP-002 relaxes E-INPUT-001's message-prefix requirement to a substring test"
+        }
+       ],
+       "status": "done",
+       "step": "review-architecture-l1-p1",
+       "stored_at": "16:12:54",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/contracts/001.04/BC-001.04.001.md",
+        ".factory/specs/product/contracts/001.01/BC-001.01.001.md",
+        ".factory/specs/product/supplements/nfr.md"
+       ],
+       "requests_line": "Requests: none. Gate passed first run.",
+       "resolutions": [
+        {
+         "key": "traceability:.factory/specs/product/supplements/errors.md:E-INPUT-002",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/product/contracts/001.01/BC-001.01.001.md:accuracy-clauses",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/product/contracts/001.01/BC-001.01.001.md:overflow-edge-case",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec:.factory/specs/product/supplements/nfr.md:NFR-005",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-requirements-l1-p1",
+       "stored_at": "16:18:58",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/properties/VP-006.md",
+        ".factory/specs/architecture/properties/VP-007.md",
+        ".factory/specs/architecture/properties/VP-002.md"
+       ],
+       "requests_line": "",
+       "resolutions": [
+        {
+         "key": "traceability:.factory/specs/architecture/properties/:E-INPUT-002-uncovered",
+         "resolution": "fixed"
+        },
+        {
+         "key": "spec-fidelity:.factory/specs/architecture/properties/VP-002.md:message-prefix",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-verification-properties-l1-p1",
+       "stored_at": "16:28:36",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:product-owner",
+       "artifacts": [
+        ".factory/specs/product/domain/events.md",
+        ".factory/specs/product/domain/failure-modes.md"
+       ],
+       "requests_line": "Requests: none. Gate spec --only product passed, 0 findings.",
+       "resolutions": [
+        {
+         "key": "coverage::.factory/specs/product/domain/failure-modes.md",
+         "resolution": "fixed"
+        },
+        {
+         "key": "traceability:.factory/specs/product/domain/events.md:EVT-003",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-domain-spec-l1-p1",
+       "stored_at": "16:33:24",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:architect",
+       "artifacts": [
+        ".factory/specs/architecture/SS-001.md"
+       ],
+       "requests_line": "Requests: none.",
+       "resolutions": [
+        {
+         "key": "spec:.factory/specs/architecture/SS-001.md:bool-handling",
+         "resolution": "fixed"
+        }
+       ],
+       "status": "done",
+       "step": "fix-architecture-l1-p1",
+       "stored_at": "16:37:48",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [
+        {
+         "key": "traceability:.factory/specs/product/supplements/errors.md:E-INPUT-002",
+         "note": "Line 12 now states the brief's provisional 'unhashable value' term is superseded by the non-numeric rule and fixes the invalid-input set as E-INPUT-001 plus E-INPUT-002.",
+         "outcome": "resolved"
+        },
+        {
+         "key": "coverage::.factory/specs/product/domain/failure-modes.md",
+         "note": "A Coverage paragraph (line 26) now traces every FM-001..FM-005 to named contracts; residual trace weakness for FM-003 reported separately as traceability:...failure-modes.md:FM-003.",
+         "outcome": "resolved"
+        }
+       ],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "spec:.factory/specs/product/supplements/errors.md:E-ITER-001",
+         "location": {
+          "line_end": 20,
+          "line_start": 20,
+          "path": ".factory/specs/product/supplements/errors.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "high",
+         "title": "E-ITER-001 contradicts itself on the exhausted-generator remainder"
+        },
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "traceability:.factory/specs/product/domain/failure-modes.md:FM-003",
+         "location": {
+          "line_end": 26,
+          "line_start": 26,
+          "path": ".factory/specs/product/domain/failure-modes.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "FM-003 detection trace names contracts that exercise no generator vector"
+        },
+        {
+         "category": "docs",
+         "has_repro": false,
+         "has_spec_ref": false,
+         "key": "docs:.factory/specs/product/domain/risks.md:R-001",
+         "location": {
+          "line_end": 8,
+          "line_start": 8,
+          "path": ".factory/specs/product/domain/risks.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Risks R-001, R-002, R-003 describe open decisions the prd has since closed"
+        },
+        {
+         "category": "docs",
+         "has_repro": false,
+         "has_spec_ref": false,
+         "key": "docs:.factory/specs/product/prd.md:scaffold-lines",
+         "location": {
+          "line_end": 5,
+          "line_start": 5,
+          "path": ".factory/specs/product/prd.md"
+         },
+         "owner": "product-owner",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Template scaffold lines left in shipped spec files"
+        }
+       ],
+       "status": "done",
+       "step": "review-product-l1-p2",
+       "stored_at": "16:50:47",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:adversary",
+       "claim_checks": [
+        {
+         "key": "traceability:.factory/specs/architecture/properties/:E-INPUT-002-uncovered",
+         "note": "VP-002.md line 11 read at 676d897f1cbf33ba: the sentence still ends '...of the brief's edge-honesty criterion.' with no E-INPUT-002 (or E-INPUT-001) citation anywhere in the file; VP-006 got the analogous citation, VP-002 did not.",
+         "outcome": "not_resolved"
+        }
+       ],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [
+        {
+         "category": "traceability",
+         "has_repro": true,
+         "has_spec_ref": true,
+         "key": "traceability:.factory/specs/architecture/properties/:E-INPUT-002-uncovered",
+         "location": {
+          "line_end": 11,
+          "line_start": 11,
+          "path": ".factory/specs/architecture/properties/VP-002.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "medium",
+         "title": "VP-002 still cites no E-INPUT-002 despite the claim that this was fixed"
+        },
+        {
+         "category": "spec",
+         "has_repro": true,
+         "has_spec_ref": false,
+         "key": "spec:.factory/specs/architecture/SS-001.md:status",
+         "location": {
+          "line_end": 3,
+          "line_start": 3,
+          "path": ".factory/specs/architecture/SS-001.md"
+         },
+         "owner": "architect",
+         "scope": "spec",
+         "severity": "low",
+         "title": "Mixed lifecycle statuses across the architecture spec set"
+        }
+       ],
+       "status": "done",
+       "step": "review-architecture-l1-p2",
+       "stored_at": "16:51:32",
+       "subject": ""
+      },
+      {
+       "agent_type": "vsdd-factory:scenario-reviewer",
+       "claim_checks": [],
+       "coverage_states": [
+        "checked"
+       ],
+       "findings": [],
+       "status": "done",
+       "step": "review-scenarios-l1-p1",
+       "stored_at": "17:01:03",
+       "subject": "scenarios"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sha256_of_sequences": "97e9b0b25e788e12174a4397f5a9b11a78e22e6aad364895462e47071ff839ab"
+}

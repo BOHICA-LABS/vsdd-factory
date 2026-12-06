@@ -4683,11 +4683,55 @@ const itemsOf = (g) => {
   const m = g && g.metrics
   return m && typeof m === 'object' && m.items && typeof m.items === 'object' && !Array.isArray(m.items) ? m.items : null
 }
+// The fix groups of a review round run in the order of what decides what, the held row last
+// (ORCH-736 a); every method of FIXES stands here once (the round's own test
+// fix_spec_loop_handovers.test.mjs holds the two equal, at 'orch-736: every method of FIXES
+// stands in the order exactly once'), and a group whose method it does not name runs after
+// the named ones in its old place.
+const FIX_ORDER = ['requirements', 'domain-spec', 'architecture', 'verification-properties', 'port-assessment', 'clone-assessment', 'design-system', 'ux-spec', 'holdout-scenarios']
 // The review items as the tool printed them: strings pass through unchanged, so a coverage
 // row's item is the very string the tool's rebuild compares against (metrics.items keeps
 // its .factory/ prefix; the plan's "relative to .factory" is a recorded departure).
 const normItems = (list) => (Array.isArray(list) ? list.map((one) => String(one)) : [])
 // <<< tables:spec
+
+// The sentences the specification loop's fix and review tasks carry (ORCH-736 b, ORCH-736 c,
+// ORCH-737; the five fixer methods hold the changer's duty until a rider moves it there).
+const CHANGER_SENTENCE = 'A fix that changes a rule other files restate (a contract clause, an error entry, a decision): '
+  + 'follow it through every file of your own role that restates it (Grep the specification for its id), '
+  + `and name each file of another role that restates it on your summary's \`Requests:\` line with the id.`
+const changedBeforeSentence = (paths) => `Changed in this round before you: ${JSON.stringify(paths)}. `
+  + 'Read them first: fix a finding against its clause as it stands now, and where one of them already cured it answer `fixed` '
+  + 'and say so in the note; where a file of your role restates a rule one of them changed, bring it level and list it in `artifacts`.'
+const CLAIM_FILES_SENTENCE = 'A claim\'s `files` are the paths its fix wrote: read them with the claim\'s place before you answer it.'
+// shown over a bare path: the place the wall reads, so a holdout path is never named to a later
+// fixer nor to a reviewer among a claim's files.
+const shownPath = (p) => shown({ location: { path: String(p) } })
+// The second ask of the two whole-set check relays whose readers read `metrics.items` (the check
+// before the review and the check after a fix round): it is held to this schema, whose first
+// anyOf branch - the one the prelude's lostKey reads - requires `metrics` and, inside it,
+// `items`, so a passing answer that lost the review items is asked once more and a second miss
+// ends with the lost key's name (ORCH-685). Only a passing answer takes it: a refused or failing
+// answer is taken on its first ask, with its own error or failure line. The second branch is the
+// generated S_GATE, so every answer the gate legitimately prints stays valid for the caller's
+// schema check; built here in the script's own body - the generated schemas and the prelude are
+// not this script's to edit - with the gate's own shape at the root, as that check requires.
+const GATE_WITH_ITEMS_STRICT = {
+  ...S_GATE,
+  required: [...(S_GATE.required || []), 'metrics'],
+  properties: {
+    ...S_GATE.properties,
+    metrics: {
+      ...(S_GATE.properties.metrics || {}),
+      required: ['items'],
+      properties: {
+        ...((S_GATE.properties.metrics || {}).properties || {}),
+        items: { type: 'object', description: 'The review items the reviewers are held to, by part.' },
+      },
+    },
+  },
+}
+const GATE_WITH_ITEMS = { ...S_GATE, anyOf: [GATE_WITH_ITEMS_STRICT, S_GATE] }
 
 RUN.wf = 'spec'
 const a = parseArgs(args, 'guidance', ['sources', 'variant', 'only', 'repo'])
@@ -4752,7 +4796,8 @@ if (!s.workflow && !notOnPath(s)) s = await askSurvey()
 // trimmed, when that is not empty and not the relay's own sentence and not the missing tool's.
 const RELAY_LOST = 'The clerk step returned nothing, twice.'
 const saidIn = (r) => {
-  const t = String((r && r.error) || '').trim()
+  let t = String((r && r.error) || '').trim()
+  if (t === '""') t = '' // a relay's empty string printed as its JSON: two quote characters are silence (ORCH-686's note c)
   return t && !notOnPath(r) && t !== RELAY_LOST ? t : ''
 }
 // The word rides whole after the summary: the summary is cut to fit, and only a word over 600
@@ -4809,6 +4854,9 @@ let set = null // {sha, items} — the passing cross-set check the review works 
 let fixerStopped = '', checkStopped = ''
 const raisedBy = new Map() // finding key -> the step name of the reviewer that raised it
 const heldKeys = new Set() // findings whose claim reaches no reviewer of the specification loop
+// The last fix round's steps, as the pass before a review wrote them: what each was handed,
+// what its resolutions held, which shown paths its artifacts named (ORCH-737's claim files).
+let loopFixSteps = []
 const M1 = 'vsdd gate spec printed no review items (metrics.items).'
 const M2 = 'The architect returned no feasibility judgement (data.feasibility).'
 const M3 = 'The survey did not say whether the product has a UI (config.frame.ui).'
@@ -5065,7 +5113,12 @@ try {
     phase('Checks')
     let rounds = 0
     for (let clerks = 1; clerks <= 3; clerks++) {
-      const g = await relay(clerks === 1 ? 'checks' : `checks-${clerks}`, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')
+      // ORCH-685: the gate's own schema first; a passing answer that carries no metrics.items is
+      // asked once more under the same step name, held to the items schema whose lost-key error
+      // names metrics.items. A refused or failing answer is taken on its first ask.
+      const relayName = clerks === 1 ? 'checks' : `checks-${clerks}`
+      let g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')
+      if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Checks')
       if (!g.ok) return end('blocked', String(g.error || 'the cross-set check could not run').slice(0, 600))
       const items = itemsOf(g)
       if (g.passed) {
@@ -5142,8 +5195,11 @@ try {
   if (todo('review')) {
     // The specification loop: one adversary per part with items, the ui-reviewer for ux (D9).
     phase('Review')
+    // The rounds the loop used before this run: the value the fix round's "last" test reads
+    // (ORCH-735); read once, never typed.
+    const specUsed = typeof s.rounds_used === 'number' ? s.rounds_used : 0
     const v = await converge({
-      perimeter: 'spec', subject: UNIT, cap: RUN.limits.passes, used: typeof s.rounds_used === 'number' ? s.rounds_used : 0,
+      perimeter: 'spec', subject: UNIT, cap: RUN.limits.passes, used: specUsed,
       waived: Array.isArray(s.waived) ? s.waived : [], holder: true,
       review: async (pass, claims, gaps) => {
         const itemsGiven = !!set.items
@@ -5166,6 +5222,15 @@ try {
         // A held finding's claim rides its raiser's prompt alone - the claim is a key and a
         // resolution, and the raiser already saw the finding - and reaches no other reviewer.
         const claimsByName = new Map(desk.map(({ name }) => [name, []]))
+        // A claim handed to a reviewer carries `files`: the paths its fix wrote (ORCH-737) - the
+        // artifacts of the pass-before fix step whose resolutions hold the key, else the step
+        // that was handed the finding, else none. A held claim stays a key and a resolution and
+        // gets no files.
+        const filesOf = (key) => {
+          const fixStep = loopFixSteps.find((st) => st.resolutions.some((x) => x && x.key === key))
+            || loopFixSteps.find((st) => st.handed.includes(key))
+          return fixStep ? fixStep.files : []
+        }
         for (const claim of claims) {
           const raiser = (raisedBy.get(claim.key) || '').replace(/-p\d+$/, `-p${pass}`)
           if (heldKeys.has(claim.key)) {
@@ -5173,7 +5238,13 @@ try {
             continue
           }
           const who = claimRoute(claim, pass, desk.map((d) => [d.name, d.part]))
-          if (claimsByName.has(who)) claimsByName.get(who).push(claim)
+          if (claimsByName.has(who)) claimsByName.get(who).push({ ...claim, files: filesOf(claim.key) })
+        }
+        // The claims sentence, with the one sentence on a claim's files where claims are handed
+        // (ORCH-737): a first pass's task is the base's, word for word.
+        const claimsSentence = (name) => {
+          const handed = claimsByName.get(name) || []
+          return `Claims to verify from the last pass: ${JSON.stringify(handed)}.` + (handed.length ? ` ${CLAIM_FILES_SENTENCE}` : '')
         }
         const itemsOfPart = (p) => (itemsGiven ? normItems(set.items[p]) : [])
         const gapsOf = (p) => gaps.filter((item) => itemsOfPart(p).includes(item))
@@ -5182,11 +5253,11 @@ try {
           const task = W(ui
             ? `Review the UX specification under .factory/specs/ux with the heuristics lens. Review items: ${itemsOfPart('ux').join(', ') || 'nothing'}. `
               + `The commit under review: ${set.sha}. Name the owner of each finding as your method directs. `
-              + `Claims to verify from the last pass: ${JSON.stringify(claimsByName.get(name))}. Not yet covered: ${gapsOf('ux').join(', ') || 'nothing'}.`
+              + `${claimsSentence(name)} Not yet covered: ${gapsOf('ux').join(', ') || 'nothing'}.`
             : `Review the ${part} specifications under .factory/${partDirs[part]} as they stand at the commit under review. `
               + `Review items: ${itemsOfPart(part).join(', ') || 'nothing'}. The commit under review: ${set.sha}. `
               + 'Name the owner of each finding as your method directs. '
-              + `Claims to verify from the last pass: ${JSON.stringify(claimsByName.get(name))}. `
+              + `${claimsSentence(name)} `
               + `Not yet covered: ${gapsOf(part).join(', ') || 'nothing'}.`)
           if (ui) {
             jobsHere.push(() => step('ui-reviewer', `review-ui-l1-p${pass}`, UNIT, task,
@@ -5224,22 +5295,55 @@ try {
       },
       fix: async (open0, advisory, pass) => {
         const resolutions = []
-        // converge's advisory list rides the routing: a row's fixer sees its blocking
-        // findings and at most ten advisory ones of the row (3.5).
-        for (const grp of groupsOf([...(open0 || []), ...(advisory || [])])) {
+        // The loop's last fix round - the one after which only the cap's last pass can run, where
+        // the rounds used before the run plus this pass plus one meets the cap (the specification
+        // perimeter has no arbiter: no round can follow that pass) - hands the fixers no advisory
+        // finding: a cheaper improvement never costs the loop its end (ORCH-735). A row whose
+        // findings of the pass are all advisory is then not dispatched at all.
+        const lastRound = specUsed + pass + 1 >= RUN.limits.passes
+        // The groups run in the order of what decides what, the held row last (ORCH-736 a).
+        const orderOf = (method) => {
+          const at = FIX_ORDER.indexOf(method)
+          return at < 0 ? FIX_ORDER.length : at
+        }
+        const groups = groupsOf([...(open0 || []), ...(lastRound ? [] : (advisory || []))])
+          .sort((x, y) => orderOf(x.method) - orderOf(y.method)) // stable: a group of no named method keeps its old place
+        // What the round wrote before each fixer, and what each step answered: a later fixer is
+        // told the paths written before it (ORCH-736 b); a claim carries its fix's paths
+        // (ORCH-737). Paths only - no free text of a fixer travels.
+        const changed = []
+        const changedSeen = new Set()
+        loopFixSteps = []
+        for (const grp of groups) {
           for (const f of grp.blocking) if (!shown(f)) heldKeys.add(f.key)
           for (const f of grp.advisory) if (!shown(f)) heldKeys.add(f.key)
-          const r = await gated(grp.owner, `fix-${grp.method}-l1-p${pass}`, UNIT,
+          const tell = [
             W(`Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(grp.blocking)}. `
               + `Cheaper improvements: ${JSON.stringify(grp.advisory)}.`),
+            CHANGER_SENTENCE,
+            changed.length ? changedBeforeSentence(changed) : '',
+          ].filter(Boolean).join(' ')
+          const r = await gated(grp.owner, `fix-${grp.method}-l1-p${pass}`, UNIT, tell,
             'spec', { phase: 'Review', method: grp.method, closing: gatePart(grp.part), data: S_FIX_DATA, loop: 1, pass })
           if (r.status !== 'done') {
             if (r.status === 'blocked') fixerStopped = r.summary // a decision opens at the checkpoint
             return { ok: false }
           }
+          const arts = Array.isArray(r.artifacts) ? r.artifacts.filter((one) => typeof one === 'string') : []
+          loopFixSteps.push({
+            resolutions: (((r.data || {}).resolutions) || []),
+            handed: [...grp.blocking, ...grp.advisory].map((f) => f.key),
+            files: arts.filter(shownPath),
+          })
+          for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }
           resolutions.push(...(((r.data || {}).resolutions) || []))
         }
-        const g = await relay(`checks-l1-p${pass}`, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Review')
+        // The same two asks as the 'checks' relay before the review (ORCH-685): the gate's own
+        // schema first, then once more under the items schema where the answer passed without
+        // its items.
+        const relayName = `checks-l1-p${pass}`
+        let g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Review')
+        if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Review')
         if (!g.ok) {
           checkStopped = String(g.error || 'the cross-set check could not run')
           return { ok: false }
@@ -5287,9 +5391,12 @@ try {
     const scenItems = Array.isArray(scenRaw) ? normItems(scenRaw) : null
     if (!scenariosEntry || !Array.isArray(scenItems)) return end('blocked', M1)
     const scen = { sha: scenariosEntry.sha, items: scenItems }
+    // The scenario loop counts its own rounds used (ORCH-735): read once, for converge and for
+    // the fix round's "last" test.
+    const scenUsed = frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0
     const sv = await converge({
       perimeter: 'spec', subject: 'scenarios', cap: RUN.limits.passes,
-      used: frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0,
+      used: scenUsed,
       waived: Array.isArray(s.waived) ? s.waived : [], holder: true,
       review: async (pass, claims, gaps) => {
         const r = await step('scenario-reviewer', `review-scenarios-l1-p${pass}`, 'scenarios',
@@ -5310,8 +5417,11 @@ try {
       },
       fix: async (open0, advisory, pass) => {
         const resolutions = []
+        // The loop's last fix round, by the scenario loop's own count, hands no advisory
+        // finding (ORCH-735).
+        const lastRound = scenUsed + pass + 1 >= RUN.limits.passes
         const r = await gated('product-owner', `fix-scenarios-l1-p${pass}`, 'scenarios',
-          W(`Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(open0)}. Cheaper improvements: ${JSON.stringify(advisory.slice(0, 10))}.`),
+          W(`Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(open0)}. Cheaper improvements: ${JSON.stringify(lastRound ? [] : advisory.slice(0, 10))}.`),
           'spec', { phase: 'Review', method: 'holdout-scenarios', closing: gatePart('scenarios'), data: S_FIX_DATA, loop: 1, pass })
         if (r.status !== 'done') {
           if (r.status === 'blocked') fixerStopped = r.summary

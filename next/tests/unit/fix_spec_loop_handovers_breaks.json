@@ -1,0 +1,233 @@
+[
+  {
+    "id": "last-round-rule-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "const lastRound = specUsed + pass + 1 >= RUN.limits.passes",
+    "new": "const lastRound = false",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The last fix round reads as never: the advisory findings ride in every round, so pass 2's fix tasks hand them and the advisory-only row is dispatched again, and the round's last-round cases fail (ORCH-735)."
+  },
+  {
+    "id": "last-round-typed-cap",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "const lastRound = specUsed + pass + 1 >= RUN.limits.passes",
+    "new": "const lastRound = specUsed + pass + 1 >= 3",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The cap is typed as the literal 3 instead of the run's RUN.limits.passes: with the cap 4 the pass 2 fix round already counts as the last and hands no advisory finding, so the cap-4 case fails (ORCH-735)."
+  },
+  {
+    "id": "used-not-counted",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "const lastRound = specUsed + pass + 1 >= RUN.limits.passes",
+    "new": "const lastRound = pass + 1 >= RUN.limits.passes",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The rounds the loop used before the run are not counted: a resumed run at one round used takes one more fix round than the cap allows, pass 1 hands advisories, and the used-rounds case fails (ORCH-735)."
+  },
+  {
+    "id": "scenario-last-round-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "const lastRound = scenUsed + pass + 1 >= RUN.limits.passes",
+    "new": "const lastRound = false",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The scenario loop's own count is dropped: its last fix round hands the advisory findings again and the scenario-loop case fails (ORCH-735)."
+  },
+  {
+    "id": "order-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "        const groups = groupsOf([...(open0 || []), ...(lastRound ? [] : (advisory || []))])\n          .sort((x, y) => orderOf(x.method) - orderOf(y.method)) // stable: a group of no named method keeps its old place",
+    "new": "        const groups = groupsOf([...(open0 || []), ...(lastRound ? [] : (advisory || []))])",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The order constant is dropped: the groups run in the order their findings came, the requirements and domain-spec steps run after the architecture's two, and both the order case and the cap-4 leg case fail (ORCH-736 a)."
+  },
+  {
+    "id": "order-method-missing",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "const FIX_ORDER = ['requirements', 'domain-spec', 'architecture', 'verification-properties', 'port-assessment', 'clone-assessment', 'design-system', 'ux-spec', 'holdout-scenarios']",
+    "new": "const FIX_ORDER = ['requirements', 'domain-spec', 'verification-properties', 'port-assessment', 'clone-assessment', 'design-system', 'ux-spec', 'holdout-scenarios']",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A method of FIXES is missing from the order: the architecture group runs after the named ones in its old place, the requirements step no longer precedes it where the entry demands, and the order case fails (ORCH-736 a)."
+  },
+  {
+    "id": "changed-before-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "            changed.length ? changedBeforeSentence(changed) : '',",
+    "new": "            '',",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The changed-before-you sentence is dropped: a later fixer of the round is told nothing of the paths the round's earlier steps wrote, and the order case and the z-green-2 pass 1 leg case fail (ORCH-736 b)."
+  },
+  {
+    "id": "holdout-path-named",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }",
+    "new": "          for (const p of arts) if (!changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The shown filter is dropped: an artifact under the holdout directory is named to a later fixer, and the order case's holdout assertion fails (ORCH-736 b)."
+  },
+  {
+    "id": "changer-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "            CHANGER_SENTENCE,\n            changed.length ? changedBeforeSentence(changed) : '',",
+    "new": "            changed.length ? changedBeforeSentence(changed) : '',",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The changer's duty is dropped from the fix tasks: no task carries the sentence that follows a rule through the files of the fixer's own role and names the others on the Requests line, and the order case fails (ORCH-736 c)."
+  },
+  {
+    "id": "claim-files-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          if (claimsByName.has(who)) claimsByName.get(who).push({ ...claim, files: filesOf(claim.key) })",
+    "new": "          if (claimsByName.has(who)) claimsByName.get(who).push(claim)",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The claim's files are dropped: the reviewer is back to the claim's key, place and resolution alone, cannot see what its fix wrote, and the claim case and the z-green-1 leg case fail (ORCH-737)."
+  },
+  {
+    "id": "held-claim-given-files",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          if (heldKeys.has(claim.key)) {\n            if (claimsByName.has(raiser)) claimsByName.get(raiser).push(claim)\n            continue\n          }",
+    "new": "          if (heldKeys.has(claim.key)) {\n            if (claimsByName.has(raiser)) claimsByName.get(raiser).push({ ...claim, files: filesOf(claim.key) })\n            continue\n          }",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A held claim is given files: the claim a reviewer of the specification loop may not see the findings of travels with the paths its fix wrote, and the claim case's held assertion fails (ORCH-737)."
+  },
+  {
+    "id": "items-required-metrics-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  required: [...(S_GATE.required || []), 'metrics'],",
+    "new": "  required: [...(S_GATE.required || [])],",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The items schema's required metrics is dropped: the first branch of the anyOf - the one lostKey reads - demands no metrics, so the second ask holds no answer to the lost key and both ask-once-more cases fail (ORCH-685)."
+  },
+  {
+    "id": "second-ask-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "        const relayName = `checks-l1-p${pass}`\n        let g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Review')\n        if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Review')",
+    "new": "        const relayName = `checks-l1-p${pass}`\n        const g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Review')",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The second ask is dropped at the relay after a fix round: its answer is held to the generated S_GATE alone, a clerk that loses the review items is never asked again, and both ask-once-more cases fail (ORCH-685)."
+  },
+  {
+    "id": "checks-second-ask-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "      const relayName = clerks === 1 ? 'checks' : `checks-${clerks}`\n      let g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')\n      if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Checks')",
+    "new": "      const relayName = clerks === 1 ? 'checks' : `checks-${clerks}`\n      const g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The second ask is dropped at the 'checks' relay before the review: a passing answer whose clerk lost the review items is never asked again, the run ends with M1 before the review, and the checks-relay case fails (ORCH-685)."
+  },
+  {
+    "id": "checks-ok-passed-guard-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "      if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Checks')",
+    "new": "      if (!itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Checks')",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The ok/passed guard is dropped at the 'checks' relay: a refused or failing answer without metrics is asked again for its items, its own error or failure line replaced by the lost-key line, and the refusal and nothing-to-check cases fail (ORCH-685)."
+  },
+  {
+    "id": "review-ok-passed-guard-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "        if (g.ok && g.passed && !itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Review')",
+    "new": "        if (!itemsOf(g)) g = await relay(relayName, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, GATE_WITH_ITEMS, 'Review')",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The ok/passed guard is dropped at the relay after a fix round: the re-check's refusal is asked again for its items and answered by the lost-key line, and the re-check refusal case fails (ORCH-685)."
+  },
+  {
+    "id": "claim-files-resolution-rule-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          const fixStep = loopFixSteps.find((st) => st.resolutions.some((x) => x && x.key === key))\n            || loopFixSteps.find((st) => st.handed.includes(key))",
+    "new": "          const fixStep = loopFixSteps.find((st) => st.handed.includes(key))",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "filesOf no longer prefers the step whose resolutions hold the key: a claim resolved by one step but handed to another takes the handing step's artifacts, and the resolutions-rule case fails (fix-spec-loop-handovers-C1-1)."
+  },
+  {
+    "id": "claim-files-fallback-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          const fixStep = loopFixSteps.find((st) => st.resolutions.some((x) => x && x.key === key))\n            || loopFixSteps.find((st) => st.handed.includes(key))",
+    "new": "          const fixStep = loopFixSteps.find((st) => st.resolutions.some((x) => x && x.key === key))",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The fallback to the step that was handed the finding is dropped: a key no step's resolutions hold takes no files at all, and the fallback case fails (fix-spec-loop-handovers-C1-1)."
+  },
+  {
+    "id": "claim-files-holdout-named",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "            files: arts.filter(shownPath),",
+    "new": "            files: arts,",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A claim's files are no longer filtered to shown paths: a holdout path the fix step listed rides the claim to its reviewer, and the holdout case fails (fix-spec-loop-handovers-C1-1)."
+  },
+  {
+    "id": "changed-empty-sentence-added",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "            changed.length ? changedBeforeSentence(changed) : '',",
+    "new": "            groups.indexOf(grp) > 0 ? changedBeforeSentence(changed) : '',",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The sentence keys on the group's position, not on what the round's earlier steps wrote: a later group is told of an empty change list when no step before it wrote anything, and the changed-nothing case fails (fix-spec-loop-handovers-C1-1)."
+  },
+  {
+    "id": "empty-quoted-string-back",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  if (t === '\"\"') t = '' // a relay's empty string printed as its JSON: two quote characters are silence (ORCH-686's note c)",
+    "new": "  if (t === '\"\"') t = '\"\"'",
+    "tests": [
+      "tests/workflows/fix_spec_loop_handovers.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The empty quoted string is printed again: a relay's error of two quote characters counts as speech, the done summary ends with a quoted nothing, and the summary case fails (ORCH-685 part 2, ORCH-686's note c)."
+  }
+]

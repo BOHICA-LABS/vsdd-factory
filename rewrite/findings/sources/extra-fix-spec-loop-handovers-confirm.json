@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-spec-loop-handovers-C1-1",
+    "origin": "fix-spec-loop-handovers, confirmation",
+    "severity": "major",
+    "where": "next/tests/workflows/fix_spec_loop_handovers.test.mjs",
+    "problem": "Four guards of the round's hand-overs fail no test when broken (the rule broken: every guard a finding asks for has a test that fails on its break). Each was applied in a scratch clone of the mark and the round's node test file plus tests/workflows/spec.test.mjs run, all green: (1) ORCH-737's first rule, the step whose resolutions hold the key: filesOf reduced to `loopFixSteps.find((st) => st.handed.includes(key))`; (2) ORCH-737's fallback, the step that was handed the finding: the `|| loopFixSteps.find((st) => st.handed.includes(key))` dropped; (3) ORCH-737's 'a path that is not shown is never among them': `files: arts.filter(shownPath)` changed to `files: arts`; (4) ORCH-736 (b)'s 'a round whose earlier steps listed nothing adds no sentence': `changed.length ? changedBeforeSentence(changed) : ''` changed to `groups.indexOf(grp) > 0 ? changedBeforeSentence(changed) : ''`. The behaviour is right today (measured by hand through the harness: a key resolved by fix-architecture-l1-p1 but handed to fix-requirements-l1-p1 carries the architecture step's artifacts; a fix step that lists .factory/holdout/HS-001.md beside a shown path gives the claim the shown path alone), but nothing holds it. No fix caused a wrong behaviour; the tests are missing.",
+    "proposed_resolution": "Add to next/tests/workflows/fix_spec_loop_handovers.test.mjs: (1) a key handed to fix-requirements-l1-p1 whose resolution fix-architecture-l1-p1 returns, each step listing one artifact of its own: the pass-2 claim's files are the architecture step's; (2) a key no step's resolutions hold: the claim's files are the handed step's artifacts; (3) a fix step that lists ['.factory/holdout/HS-001.md', '.factory/specs/product/BC-1.md'] and resolves the key: the claim's files are ['.factory/specs/product/BC-1.md']; (4) two groups whose first step returns no artifacts: the second group's task holds no 'Changed in this round before you:'. Add the four breaks above as rows of next/tests/unit/fix_spec_loop_handovers_breaks.json and run the breaks tool whole.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spec-loop-handovers-C1-2",
+    "origin": "fix-spec-loop-handovers, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js",
+    "problem": "The comment above FIX_ORDER (spec.js lines 4686-4689) says 'tests/workflows/spec.test.mjs and the round's own test hold the two equal'; spec.test.mjs was not changed and holds nothing of FIX_ORDER (a search of next/tests finds FIX_ORDER only in the round's test, its table of breaks and the harness's export).",
+    "proposed_resolution": "Make the comment name the test that holds the equality, next/tests/workflows/fix_spec_loop_handovers.test.mjs 'orch-736: every method of FIXES stands in the order exactly once', or add that assertion to next/tests/workflows/spec.test.mjs (a hunk on the unit's lines) so the comment is true.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]

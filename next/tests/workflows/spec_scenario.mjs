@@ -40,12 +40,14 @@ const TABLES = (() => {
   const to = SCRIPT_SOURCE.indexOf(close)
   if (at < 0 || to < 0 || to < at) throw new Error('spec.js lost its tables:spec markers')
   const block = SCRIPT_SOURCE.slice(at, to)
-  return new Function(`${block}; return { STAGES, PARTS, FIXES, PART_OWNERS, partDirs, partOfPrefix, placeOf, shown, rowOf, groupsOf, itemsOf, normItems }`)()
+  return new Function(`${block}; return { STAGES, PARTS, FIXES, FIX_ORDER: typeof FIX_ORDER === 'undefined' ? undefined : FIX_ORDER, PART_OWNERS, partDirs, partOfPrefix, placeOf, shown, rowOf, groupsOf, itemsOf, normItems }`)()
 })()
 
 export const PARTS = TABLES.PARTS
 export const FIXES = TABLES.FIXES
 export const STAGES = TABLES.STAGES
+// The fix groups' order of what decides what (ORCH-736 a), read from the script's own block.
+export const FIX_ORDER = TABLES.FIX_ORDER
 
 // The three tables, for `node spec_scenario.mjs tables` (plan 7).
 export const tables = () => ({ PARTS, FIXES, STAGES })
@@ -554,7 +556,9 @@ export const SCENARIOS = {
   },
   checksOkFalse: { checks: [checkResult({ ok: false, error: 'the store is corrupt', passed: false })], close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] },
   checksNoItems: { checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } })], close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] },
-  // A check that neither passes nor names anything: R8 (WF wf-spec-11).
+  // A check that neither passes nor names anything: R8 (WF wf-spec-11). A failing answer as the
+  // tool prints it - metrics whole, the item lists absent - is taken on its first ask (ORCH-685:
+  // only a passing answer without the items is asked once more).
   checksPrintsNothing: {
     checks: [checkResult({ passed: false, sha: '', findings: [], failures: [], metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } })],
     close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
