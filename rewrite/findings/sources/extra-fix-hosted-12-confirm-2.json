@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-hosted-12-C2-1",
+    "origin": "fix-hosted-12, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_hosted_12.py (_plays, lines 205-209)",
+    "problem": "Caused by the fix. Two pass-over clauses of _plays are reached by no test. One is the empty list: `if len(args) == 1 and isinstance(args[0], ast.List) and not args[0].elts: continue`, made explicit in this pass. The other is the empty argv keyword: `if not args and isinstance(argv, ast.List) and not argv.elts: continue`, new in this pass. Measured in a scratch clone of the mark 549c774f. With either `continue` made `pass`, test_fix_hosted_12.py reads 25 passed. With the first break, `cli.main([])` is named ('a play whose mode or list this rule cannot read'). No CASES row holds `cli.main([])` or `cli.main(argv=[])`, and the tree holds neither call. Either break names too much, which is safe, so nothing is passed over. But REVIEW-CHECKLIST.md step 7 says a branch that no test reaches is tested or removed.",
+    "proposed_resolution": "In next/tests/unit/test_fix_hosted_12.py, add two CASES rows to case (d): 'an empty list plays nothing', `cli.main([])` (0), and 'an empty argv plays nothing', `cli.main(argv=[])` (0). Add one row to fix_hosted_12_breaks.json: the two `continue` lines made `pass`, held by those two rows. Tests only, in the round's own file and table.",
+    "packages": ["P3"],
+    "on_slice_path": false
+  }
+]

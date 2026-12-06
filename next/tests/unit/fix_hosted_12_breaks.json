@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ORCH-642-B1",
+    "file": "next/tests/unit/test_origin_proof_legs.py",
+    "old": "    if shutil.which(\"tmux\") is None:\n        pytest.skip(\"tmux absent: the interactive leg is played on the runner\")\n    from tests.e2e.origin import run as cli\n\n    monkeypatch.setattr(player, \"SESSION_ENV\",\n                        dict(player.SESSION_ENV, ORIGIN_INSTANT_PROMPT=\"1\",\n                             ORIGIN_ACT_DELAY=\"2.0\"))\n    directory = plain_dir / \"interactive\"",
+    "new": "    from tests.e2e.origin import run as cli\n\n    monkeypatch.setattr(player, \"SESSION_ENV\",\n                        dict(player.SESSION_ENV, ORIGIN_INSTANT_PROMPT=\"1\",\n                             ORIGIN_ACT_DELAY=\"2.0\"))\n    directory = plain_dir / \"interactive\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_three_skip_where_tmux_is_absent[test_leg9_and_the_reload_fact_play_under_the_instant_prompt]",
+      "tests/unit/test_fix_hosted_12.py::test_every_play_that_needs_tmux_is_guarded"
+    ],
+    "why": "the guard taken out of test_leg9_and_the_reload_fact_play_under_the_instant_prompt: the instance test (b) reaches the barred command and the class test (c) names the play"
+  },
+  {
+    "id": "ORCH-642-B2",
+    "file": "next/tests/unit/test_origin_proof_legs.py",
+    "old": "    if shutil.which(\"tmux\") is None:\n        pytest.skip(\"tmux absent: the interactive leg is played on the runner\")\n    from tests.e2e.origin import run as cli\n    from tests.e2e.probe import project_slug",
+    "new": "    from tests.e2e.origin import run as cli\n    from tests.e2e.probe import project_slug",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_three_skip_where_tmux_is_absent[test_the_interactive_play_waits_for_the_resumes_record]",
+      "tests/unit/test_fix_hosted_12.py::test_every_play_that_needs_tmux_is_guarded"
+    ],
+    "why": "the guard taken out of test_the_interactive_play_waits_for_the_resumes_record: the instance test (b) reaches the barred command and the class test (c) names the play"
+  },
+  {
+    "id": "ORCH-642-B3",
+    "file": "next/tests/unit/test_origin_proof_runner.py",
+    "old": "    if shutil.which(\"tmux\") is None:\n        pytest.skip(\"tmux absent: the reload fact is played on the runner\")\n    from tests.e2e.origin import run as cli",
+    "new": "    from tests.e2e.origin import run as cli",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_three_skip_where_tmux_is_absent[test_assert_only_judges_killed_and_reload_as_their_play_did]",
+      "tests/unit/test_fix_hosted_12.py::test_every_play_that_needs_tmux_is_guarded"
+    ],
+    "why": "the guard taken out of test_assert_only_judges_killed_and_reload_as_their_play_did: the instance test (b) reaches the barred command and the class test (c) names the three plays"
+  },
+  {
+    "id": "ORCH-642-B4",
+    "file": "next/tests/unit/test_origin_proof_runner.py",
+    "old": "    if shutil.which(\"tmux\") is None:\n        pytest.skip(\"tmux absent: the reload fact is played on the runner\")\n    from tests.e2e.origin import run as cli\n\n    directory = plain_dir / \"facts\"\n    code = cli.main([\n        \"facts\", \"killed\", \"reload\", \"--dir\", str(directory),\n        \"--claude\", str(WORLD),\n        \"--claude-home\", str(tmp_path / \"home\"),\n        \"--within\", \"50\",\n    ])",
+    "new": "    from tests.e2e.origin import run as cli\n\n    directory = plain_dir / \"facts\"\n    code = cli.main([\n        \"facts\", \"killed\", \"reload\", \"--dir\", str(directory),\n        \"--claude\", str(WORLD),\n        \"--claude-home\", str(tmp_path / \"home\"),\n        \"--within\", \"50\",\n    ])\n    if shutil.which(\"tmux\") is None:\n        pytest.skip(\"tmux absent: the reload fact is played on the runner\")",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_three_skip_where_tmux_is_absent[test_assert_only_judges_killed_and_reload_as_their_play_did]",
+      "tests/unit/test_fix_hosted_12.py::test_every_play_that_needs_tmux_is_guarded"
+    ],
+    "why": "the guard of test_assert_only_judges_killed_and_reload_as_their_play_did moved behind its first play: the skip comes after the command, too late for the machine without tmux"
+  },
+  {
+    "id": "ORCH-642-B5",
+    "file": "next/tests/unit/test_fix_hosted_12.py",
+    "old": "    if not names:\n        return f\"`{mode}` with no name plays every one, {want} among them\"\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[a bare play]"
+    ],
+    "why": "the rule's bare-play clause taken out: a bare play of C probe or C facts is every leg, every fact, reload among them, and the rule must name it"
+  },
+  {
+    "id": "ORCH-642-B6",
+    "file": "next/tests/unit/test_fix_hosted_12.py",
+    "old": "            if not isinstance(node.iter, (ast.Tuple, ast.List)):\n                return None",
+    "new": "            if not isinstance(node.iter, (ast.Tuple, ast.List)):\n                return []",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[a loop this rule cannot read]"
+    ],
+    "why": "the rule's loop reader answers no need for a loop it cannot read: an unreadable loop may hold the reload fact, and the rule must take the play as needing tmux"
+  },
+  {
+    "id": "ORCH-642-B7",
+    "file": "next/tests/unit/test_fix_hosted_12.py",
+    "old": "        if names_node is not None:\n            yield call.lineno, mode_value, [names_node]\n        else:\n            yield call.lineno, None, []",
+    "new": "        continue",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[a list built in a variable first]",
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[the runner's names in a variable]",
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[the mode in a variable]",
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[a list concatenated]"
+    ],
+    "why": "the rule's unreadable-shape clause taken out: a call the two readable literal shapes do not fit is a play the rule cannot read, it may name the interactive leg or the reload fact, and the rule must name it"
+  },
+  {
+    "id": "ORCH-642-B8",
+    "file": "next/tests/unit/test_fix_hosted_12.py",
+    "old": "        if (isinstance(node, ast.Attribute) and node.attr == \"_has_tmux\"\n                and isinstance(node.ctx, ast.Store)):\n            return True",
+    "new": "        if (isinstance(node, ast.Attribute) and node.attr == \"_has_tmux\"\n                and isinstance(node.ctx, ast.Store)):\n            return False",
+    "tests": [
+      "tests/unit/test_fix_hosted_12.py::test_every_play_that_needs_tmux_is_guarded",
+      "tests/unit/test_fix_hosted_12.py::test_the_rule_reads_each_form[the reader set: the refusal is the play]"
+    ],
+    "why": "the reader clause made to answer no: the R1 remedy test stores the runner's own _has_tmux and is spared by that clause alone, so with the clause dead the class test names its play (the case that fix-hosted-12-C1-1 found closed before) and the rule case of the reader set goes red with it"
+  }
+]

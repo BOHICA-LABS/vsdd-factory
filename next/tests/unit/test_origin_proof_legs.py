@@ -591,7 +591,9 @@ def test_leg9_and_the_reload_fact_play_under_the_instant_prompt(
     acts played after a delay -- leg 9 and the reload fact are played
     green through the command: no done check keys on the transcript's
     growth, and the resume is never rushed by the typed prompt's own
-    record."""
+    record. The interactive leg needs tmux; where the machine has none it is named."""
+    if shutil.which("tmux") is None:
+        pytest.skip("tmux absent: the interactive leg is played on the runner")
     from tests.e2e.origin import run as cli
 
     monkeypatch.setattr(player, "SESSION_ENV",
@@ -635,7 +637,9 @@ def test_the_interactive_play_waits_for_the_resumes_record(tmp_path, plain_dir, 
     (the break PL-DONE-MTIME-ONLY): with only the count clause gone the
     mtime clause alone still holds this line, so the count guard is the
     unit test's -- test_the_interactive_done_check_waits_for_its_baseline
-    case (b), against PL-DONE-COUNT-ONLY (widen-origin-proof-r3-C1-3)."""
+    case (b), against PL-DONE-COUNT-ONLY (widen-origin-proof-r3-C1-3). The interactive leg needs tmux; where the machine has none it is named."""
+    if shutil.which("tmux") is None:
+        pytest.skip("tmux absent: the interactive leg is played on the runner")
     from tests.e2e.origin import run as cli
     from tests.e2e.probe import project_slug
 

@@ -578,7 +578,9 @@ def test_assert_only_judges_killed_and_reload_as_their_play_did(
     replayed judges read the world's ``found`` and ``reload_text`` from
     the try's fact-world.json. With the file gone each row is not
     measurable, never a pass (the break RN-FOUND-RELOAD-AT-REPLAY reads
-    them as '')."""
+    them as ''). Reload needs tmux; where the machine has none it is named and skipped."""
+    if shutil.which("tmux") is None:
+        pytest.skip("tmux absent: the reload fact is played on the runner")
     from tests.e2e.origin import run as cli
 
     directory = plain_dir / "facts"
