@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-642",
+  "outcome": "fixed",
+  "what_was_done": "The three tests of the origin proof that play the interactive leg or the reload fact (test_origin_proof_legs.py: test_leg9_and_the_reload_fact_play_under_the_instant_prompt, test_the_interactive_play_waits_for_the_resumes_record; test_origin_proof_runner.py: test_assert_only_judges_killed_and_reload_as_their_play_did) carry the two-line tmux guard of their four siblings, word for word; nothing else of them changed. The new tests/unit/test_fix_hosted_12.py holds the instance and the class, red first on the base (4 failed, 16 passed); six break rows, then more in the second pass; the hosted legs' shape reads unit-4 green under 3.11 and 3.15 (1128 passed, 10 skipped, 2 xfailed). Confirmed in the first pass. The hosted run of check/6 read the same three tests red on the macOS leg unit-4 without this unit, as expected. THE WHOLE SUITE OF THE JOINED TREE a7f1ae20f80eb16a43c6a837df5bb739369290a5 (fix-hosted-12-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13516, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/unit/test_origin_proof_legs.py; next/tests/unit/test_origin_proof_runner.py; next/tests/unit/test_fix_hosted_12.py; next/tests/unit/fix_hosted_12_breaks.json"
+ },
+ {
+  "id": "fix-hosted-12-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The class rule of the round's own test: five of six parts made in the second pass (the unreadable spellings (1), (2), (4), (5), (6) are named; the R1 remedy test is reached and spared by the reader clause alone). Two parts stand, by the second confirmer: (A) a call with keyword arguments only (runner.main(mode=..., names=...), cli.main(**{...}), a patched sys.argv with cli.main()) is still passed over; (B) part (3) is named only by the else clause of _names_need_tmux, which no break row holds. Tests only, in the unit's own file; the tree holds no such call and the class test is green: not on the path of ordinary use: by the stop rule to the close-out's last test pass. THE WHOLE SUITE OF THE JOINED TREE a7f1ae20f80eb16a43c6a837df5bb739369290a5 (fix-hosted-12-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13516, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/unit/test_fix_hosted_12.py; next/tests/unit/fix_hosted_12_breaks.json"
+ }
+]

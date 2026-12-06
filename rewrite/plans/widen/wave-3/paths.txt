@@ -4511,3 +4511,32 @@ co-final-product-12  hunk next/tests/lint/staging_paths_breaks.json
 # tests of agents-support state the interim design that ORCH-526 ended (a story with an unknown method reaches a survey unit):
 # they are brought level. Nobody holds the file (holders_of.py at 18:52 on 2026-12-05).
 co-final-product-8  hunk next/tests/unit/test_agents_support_story.py
+
+# The round fix-harness-lack (2026-12-05; cut from the stack's top): one entry on landed code, part (1) of ORCH-684.
+# On an empty repository the plan gate asked a harness chore whose whole work the scaffold chore's own
+# green gate already requires; while the scaffold is lacking the harness is lacking only for what the
+# scaffold chore cannot give. Four hunk lines: gates/planlib.py (one function), the landed test the
+# ruling changes, and the two pages that say the readiness rule; no gate_plan.py, no delivery, no method.
+fix-harness-lack  own  rewrite/findings/outcomes/fix-harness-lack*.json
+fix-harness-lack  own  next/tests/unit/test_fix_harness_lack.py
+fix-harness-lack  own  next/tests/unit/fix_harness_lack_breaks.json
+fix-harness-lack  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+fix-harness-lack  hunk next/tests/unit/test_fix_scaffold_lack.py
+fix-harness-lack  hunk rewrite/spec/commands/feature-route.md
+fix-harness-lack  hunk rewrite/spec/commands/plan-schedule.md
+
+# The round fix-spec-close-packet (2026-12-05; cut from the stack's top): one entry on landed code, ORCH-686.
+# A specification whose review ended at its cap with findings open was handed to the person as ready to
+# approve, the packet naming none: the close's packet of the frames spec, ingest and plan carries the
+# tool's own verdict, the summary names the cap and the count, the closure stores the verdict. Seven hunk
+# lines: four files of state/surveys/, the landed test whose one assertion follows, two pages.
+fix-spec-close-packet  own  rewrite/findings/outcomes/fix-spec-close-packet*.json
+fix-spec-close-packet  own  next/tests/unit/test_fix_spec_close_packet.py
+fix-spec-close-packet  own  next/tests/unit/fix_spec_close_packet_breaks.json
+fix-spec-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py
+fix-spec-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+fix-spec-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py
+fix-spec-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+fix-spec-close-packet  hunk next/tests/unit/test_packet_sections_units.py
+fix-spec-close-packet  hunk rewrite/spec/workflows/spec.md
+fix-spec-close-packet  hunk rewrite/spec/workflows/ingest.md

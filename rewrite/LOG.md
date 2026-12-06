@@ -6897,3 +6897,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The permit reviewers found 37 real holes, one of them in the stack itself (a forged worktree pointer): the landing waits for its repair; fix-hosted-12 sealed and joining; co-final-product-8 not closed, second round launched; hosted-shape legs to no network (trial running). Written at 19:01.
 
 - The record made whole for a compaction; team-delivery-a's ahead round ended and is with a fork. Written at 19:05.
+
+- fix-hosted-12 stacked (seventeen levels; suite 13,516 passed); team-delivery's round ahead taken, not closed, sealed 316413e86ad61a7edbe235f9dca7fb890be41f80; ORCH-690 and ORCH-691 numbered; fix-harness-lack and fix-spec-close-packet launched Written at 19:15.
