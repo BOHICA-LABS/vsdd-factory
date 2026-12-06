@@ -21,7 +21,7 @@ Enforces the read half of the information walls, keyed on the calling agent's ty
 ## Mechanics
 
 `read-walls` blocks when a path the call would read is in a class listed in the row's `read_deny`,
-unless a class that contains the path is listed in `read_allow`. The row the rule judges is the
+unless a class containing the path is listed in `read_allow`. The row the rule judges is the
 call's wall row alone (D2): the main session's relaxation, when `[hooks] main_session_wall` is
 `false`, is applied to the row by the hook core, never re-read here. An existing directory is
 judged as a file `_` directly in it, so the directory a class begins at is in the class (D3).
@@ -152,7 +152,7 @@ How "the paths the call would read" is found:
   `address_unreadable`. The plugin's own Playwright server also refuses `file:` addresses by default,
   and lint (L-MCP) checks that the option loosening that is absent
   ([[packaging:plugin-manifest]]). `browser_click` is not matched: a Chromium page over
-  `http` cannot navigate to a `file:` address by a click, so there is nothing for the rule to see.
+  `http` cannot navigate to a `file:` address by a click, so the rule sees nothing.
 - **`Agent` and `Task`** — the row's `dispatch` list (D8): absent or empty starts nothing; `*`
   starts anything; otherwise `subagent_type` must be a member, and a missing or non-string type is
   the default agent, no member. A factory agent may start only the spike runner, and the spike
@@ -193,8 +193,9 @@ The block codes, in the order the rule answers them (3.1): `spike_walls_unbuilt`
 only `tmp` and the plugin until spike-bounds builds, D11, and its climb and braces refusals are
 those sentences of the `Grep`, `Glob` bullet), `config_invalid` (with an invalid
 configuration no product class can be computed: a row that denies one is blocked from every path
-outside the state directory, D12), `stray_state_path` (check 5 of [[rule:write-scopes]] — a
-`.factory` path inside a linked worktree — with the correct absolute path printed, for reads too),
+outside the state directory, D12), `stray_state_path` (check 5 of [[rule:write-scopes]] — a path that
+is, or resolves to, a stray `.factory` in a linked worktree — the correct absolute path
+printed, reads included),
 `class_denied`, `ancestor_search`, `reveal_denied`, `dispatch_denied`, `address_unreadable`,
 `quotes_scenario`, `final_message_unreadable`. On `PreToolUse` a fault of the policy tables is
 `policy_invalid` and any other crash is `rule_error`; both block. An invalid wall row — `read_deny`
@@ -210,7 +211,7 @@ allowance, the `Glob` from above, and the differential that proves the glob read
 
 ## Notes
 
-- The walls as a whole, their limits included (the shell is not sandboxed), are explained in
+- The walls, their limits included (the shell is not sandboxed), are explained in
   [[topic:information-walls]]. How rules are tested, the case tables included, is
   [[topic:rule-testing]].
 - The reads' one reader is `vsdd.hooks.reads`, the model of `vsdd.hooks.writes`; the scenario-text

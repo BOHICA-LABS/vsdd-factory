@@ -81,16 +81,19 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    restore`, `git rm` or `git mv` of a path): block for every caller, with the
    fix "use the Edit or Write tool, or the vsdd command". A call to the `vsdd` command is not a shell
    write.
-5. P contains a state-directory segment but does not resolve to the project's one state directory (the
-   classic case is a relative `.factory/...` path written from inside a worktree): block, and print the
-   correct absolute path.
+5. P contains a state-directory segment, or the path P resolves to contains one below the project's
+   root (or anywhere, when it lies outside the root), and neither lies in the project's one state
+   directory (the classic case is a relative `.factory/...` path written from inside a
+   worktree; a link of another name to a stray `.factory` is judged by its destination, ORCH-699):
+   block, and print the correct absolute path.
 6. The row has `story_only` and P is project code outside a story worktree: block. A builder cannot
    change the main checkout or the integration worktree.
 7. P is in the state directory and the project's condition is any condition but `ready`: block, and
    name `/vsdd-factory:status --fix`. State is never written into a directory that is not mounted.
 
-Check 5 applies to reads as well: [[rule:read-walls]] blocks a `Read`, `Grep` or `Glob` of a `.factory`
-path inside a linked worktree and prints the correct path, so an agent cannot read a stray copy.
+Check 5 applies to reads as well: [[rule:read-walls]] blocks a `Read`, `Grep` or `Glob` of a path that
+is, or resolves to, a stray `.factory` in a linked worktree and prints the correct path, so an agent
+cannot read a stray copy.
 
 ## What the rule reads in a Bash call
 

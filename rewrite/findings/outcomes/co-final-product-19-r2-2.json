@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-19-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Both numbered parts, tests only, no product line. (1) Ruling T2(b) on the plain branch: test_shallow_stray_beside_the_project_through_a_link builds an ordinary project, a stray .factory folder beside it (<tmp>/.factory/s.md, outside the root and shallower than it) and <wt>/lnk-shallow -> that file, with no fold forced; it asserts stray_state_path answers <root>/.factory/s.md and that the main session's Read is blocked read-walls/stray_state_path with that path printed. New break row r2-plain-outside-root-kept replaces `else: under_root = _under(resolved, root)` with `under_root = True`; under it the test fails (the read is allowed) and the row holds. (2) Ruling T4's containment on the on-disk spellings: test_fold_forced_containment_needs_the_disk_spelling forces _folds, builds the project at <tmp>/b/.factory/factory-project, monkeypatches os.path.exists and os.path.samefile (test only) so the case-variant spelling <tmp>/B/.FACTORY/FACTORY-PROJECT exists and is the root, links <tmp>/work/proj to that spelling and spells the root plainly; it asserts stray_state_path(<link>/src/x.py) is None. New break row r2-containment-needs-disk-spelling replaces the _disk_spelling containment with the raw _under(resolved, root); under it the raw spelling lies outside the root, the function answers a stray path and the row holds. Both rows were measured held by run_breaks.py on the final tree (11 rows, 11 held).",
+  "where": "next/tests/hooks/test_orch_699_stray_state_link.py (test_shallow_stray_beside_the_project_through_a_link, test_fold_forced_containment_needs_the_disk_spelling); next/tests/hooks/orch_699_breaks.json (rows r2-plain-outside-root-kept, r2-containment-needs-disk-spelling)"
+ },
+ {
+  "id": "co-final-product-19-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In stray_state_path, the resolved form's filter of the root's own components now runs before the fold's fill: under_root is decided first (on the on-disk spelling where folds, T4), the exact indexes are filtered, and where folds holds and no index below the root remains the case variants are filled from rparts and filtered the same way (the typed form, the state exclusion and the identity check untouched, T2 and T3). The duplicated pre-filter fill is gone, so there is one fill, after the filter. In test_fold_forced_root_containment_decided_on_disk_spellings the fixture now writes <wt>/.FACTORY/x.md and the test asserts stray_state_path(<link>/.worktrees/S-9.01/lnk-upper/x.md) == <root>/.factory/x.md and that the main session's Read of it, _folds forced, is blocked read-walls/stray_state_path with that path printed. Break row r2-fill-not-gated-on-exact-search puts the fill back before the filter (gated on the exact search); the test fails under it and the row held. Row r2-resolved-case-variants-unfilled was re-anchored to the moved fill (`if folds and not rindexes:`), and r2-root-own-components-counted to the reordered filter; both held again on the final tree (11 rows, 11 held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path, the fold block after the exact search); next/tests/hooks/test_orch_699_stray_state_link.py (test_fold_forced_root_containment_decided_on_disk_spellings); next/tests/hooks/orch_699_breaks.json (rows r2-root-own-components-counted, r2-resolved-case-variants-unfilled, r2-fill-not-gated-on-exact-search)"
+ },
+ {
+  "id": "co-final-product-19-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Check 5's first clause of rewrite/spec/rules/write-scopes.md reworded to what the code does in both forms: `P contains a state-directory segment, or the path P resolves to contains one below the project's root (or anywhere, when it lies outside the root), and neither lies in the project's one state directory (...)`. The rest of the entry, the ORCH-699 parenthetical and the closing sentence are unchanged, so the typed form's judgement (every .factory component of P, one above the root included) and the resolved form's addition read exactly as stray_state_path decides them. read-walls.md left as it is (its gloss defers to check 5). spec_lint reports 0 problems; the page is 13,144 bytes of the 16,384 cap.",
+  "where": "rewrite/spec/rules/write-scopes.md (check 5, first clause)"
+ },
+ {
+  "id": "co-final-product-19-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Every absolute path interpolated into a shell command in the module is quoted with shlex.quote: both controls of test_cat_through_a_dotfactory_link_blocked_like_the_control (the `cat <wt>/.factory/stray.md` control and the cd form), the link-call forms of that test and world_cells' cat commands. The module was then run whole under TMPDIR pointing at a link to a folder whose name holds a space (`/tmp/co-final-product-19.Mzc6dhb/sp-link` -> `dir with space`): all 18 tests pass, where before the change the split word left the cat through the link unanswered (assert 0 == 10). No product line, no other test touched.",
+  "where": "next/tests/hooks/test_orch_699_stray_state_link.py (imports shlex; test_cat_through_a_dotfactory_link_blocked_like_the_control; world_cells)"
+ }
+]

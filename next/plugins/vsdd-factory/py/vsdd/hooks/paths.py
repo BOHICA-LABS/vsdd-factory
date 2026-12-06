@@ -183,42 +183,88 @@ def forms_of(path, project, where=None, plugin_root: str = "", raw: str | None =
 
 
 def stray_state_path(path, project) -> Path | None:
-    """Check 5's one home, for reads too. When ``path`` has a component
-    ``.factory`` — a case variant too, where the filesystem folds case (D7,
-    finding WR-walls-write-7) — and neither it nor its resolved form lies
-    under the resolved ``project.state_dir``: the resolved project root,
+    """Check 5's one home, for reads too. When ``path`` or its resolved form
+    has a component ``.factory`` — a case variant too, where the filesystem
+    folds case (D7, finding WR-walls-write-7) — and neither form lies under
+    the resolved ``project.state_dir``: the resolved project root,
     ``.factory`` and what follows the last such component. Else ``None``.
+
+    Both forms are searched (finding ORCH-699): the typed spelling carries
+    no ``.factory`` component when the folder is reached through a link of
+    another name — ``<worktree>/lnk-dotfactory -> <worktree>/.factory`` —
+    and the parts of the resolved form are tested beside the typed ones, so
+    a read spelled through such a link answers as the spelling through
+    ``.factory`` answers. A link that leads elsewhere — a destination with
+    no ``.factory`` part — answers as before. Of the resolved form, a
+    ``.factory`` component of the resolved root's own path counts only when
+    the resolved path lies outside the root; when it lies under the root —
+    the containment decided on the on-disk spellings, as the state
+    containment below is — only a component below the root is a segment of
+    the path, so a project kept under a folder named ``.factory`` and
+    reached through a link reads its own source as the base reads it
+    (finding co-final-product-19-C2-1). The typed form is judged exactly as
+    the base judges it.
 
     Containment is decided on the on-disk spellings and by identity: where
     the filesystem folds, both the typed and the resolved form are re-rooted
     at the resolved root and respelled below it (``_disk_spelling``, the one
     spelling of ``_forms``), so a spelling through a case variant of the
     root's own name or of an ancestor's reaches the state directory; the
-    prefix up to the ``.factory``-named component, when it exists and is
-    ``os.path.samefile`` the state directory, is inside it beside them
-    (finding WR-walls-write-C1-2)."""
+    prefix up to the ``.factory``-named component of either form, when it
+    exists and is ``os.path.samefile`` the state directory, is inside it
+    beside them (finding WR-walls-write-C1-2) — the resolved form's
+    components only when the typed form carries none, so the identity
+    answer never takes a base refusal back."""
     if project is None:
         return None
     tables()
     path = Path(os.path.abspath(path))
     parts = path.parts
-    indexes = [index for index, part in enumerate(parts) if part == ".factory"]
-    if not indexes:
-        root = Path(os.path.realpath(project.root))
-        if not _folds(root):
-            return None
-        indexes = [
-            index
-            for index, part in enumerate(parts)
-            if _folded(part) == _folded(".factory")
-        ]
-        if not indexes:
-            return None
+    resolved = Path(os.path.realpath(path))
+    rparts = resolved.parts
     root = Path(os.path.realpath(project.root))
+    folds = _folds(root)
+    indexes = [index for index, part in enumerate(parts) if part == ".factory"]
+    rindexes = [index for index, part in enumerate(rparts) if part == ".factory"]
+    if folds:
+        if not indexes:
+            indexes = [
+                index
+                for index, part in enumerate(parts)
+                if _folded(part) == _folded(".factory")
+            ]
+    # The resolved form adds a refusal only for a `.factory` component below
+    # the resolved root, when the resolved path lies under the root, and for
+    # any component, when it lies outside the root: a component of the
+    # resolved root's own path is no segment of a path inside the project,
+    # and the typed form is judged exactly as the base judges it (finding
+    # co-final-product-19-C2-1, rulings T2 and T4). The containment is
+    # decided on the on-disk spellings, as the state containment below is,
+    # and before the fill: a root-own candidate the filter drops must not
+    # stop the resolved form's case variants below the root from being
+    # filled (finding co-final-product-19-r2-C1-1).
+    exact_rindexes = list(rindexes)
+    if rindexes or folds:
+        if folds:
+            roots_listing: dict = {}
+            under_root = _under(_disk_spelling(resolved, root, roots_listing), root)
+        else:
+            under_root = _under(resolved, root)
+        if under_root:
+            rindexes = [index for index in exact_rindexes if index >= len(root.parts)]
+        if folds and not rindexes:
+            rindexes = [
+                index
+                for index, part in enumerate(rparts)
+                if _folded(part) == _folded(".factory")
+            ]
+            if under_root:
+                rindexes = [index for index in rindexes if index >= len(root.parts)]
+    if not indexes and not rindexes:
+        return None
     state = Path(os.path.realpath(getattr(project, "state_dir", root / ".factory")))
     measured = path
-    resolved = Path(os.path.realpath(path))
-    if _folds(root):
+    if folds:
         # Where the filesystem folds case, containment is decided on the
         # on-disk spelling of both the typed and the resolved form, each
         # re-rooted at the root and respelled below it — the one spelling of
@@ -231,16 +277,30 @@ def stray_state_path(path, project) -> Path | None:
         resolved = _disk_spelling(resolved, root, listing)
     if _under(measured, state) or _under(resolved, state):
         return None
-    for index in indexes:
-        # Containment by identity, where the re-rooting cannot speak: the
-        # spelling up to the .factory-named component may name the state
-        # directory itself, through a spelling no ancestor of the path
-        # shares with the root; samefile decides it whatever the spelling
-        # took (finding WR-walls-write-C1-2).
-        prefix = Path(*parts[: index + 1])
-        if os.path.exists(prefix) and os.path.samefile(prefix, state):
-            return None
-    tail = parts[indexes[-1] + 1 :]
+    # The resolved form's components are searched only when the typed form
+    # carries no segment: a prefix of the resolved path that is
+    # ``os.path.samefile`` the state directory is that directory beside the
+    # ``_under`` answers above, so the half decides only for the calls the
+    # typed form alone would wave through — a link that reaches the state
+    # directory itself stays inside it (finding ORCH-699) — and never for a
+    # call the typed segment refuses, which the base refused too: on a bind
+    # mount the half there could only take a base refusal back (finding
+    # co-final-product-19-C1-2).
+    for form, form_indexes in (
+        (parts, indexes),
+        (rparts, rindexes if not indexes else []),
+    ):
+        for index in form_indexes:
+            # Containment by identity, where the re-rooting cannot speak: the
+            # spelling up to the .factory-named component may name the state
+            # directory itself, through a spelling no ancestor of the path
+            # shares with the root; samefile decides it whatever the spelling
+            # took (finding WR-walls-write-C1-2).
+            prefix = Path(*form[: index + 1])
+            if os.path.exists(prefix) and os.path.samefile(prefix, state):
+                return None
+    tail_form, tail_indexes = (parts, indexes) if indexes else (rparts, rindexes)
+    tail = tail_form[tail_indexes[-1] + 1 :]
     return root.joinpath(".factory", *tail)
 
 

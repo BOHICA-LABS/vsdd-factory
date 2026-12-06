@@ -1,0 +1,133 @@
+[
+ {
+  "id": "orch-699-resolved-parts-unsearched",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    if not indexes and not rindexes:\n        return None\n",
+  "new": "    if not indexes:\n        return None\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_read_through_a_dotfactory_link_blocked_like_the_control",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_cat_through_a_dotfactory_link_blocked_like_the_control",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_stray_state_path_answers_typed_and_resolved_alike",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_write_through_the_link_blocked_stray_state_path",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_read_through_a_source_link_blocked_stray_state_path",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_stray_folder_through_a_link_stays_refused_in_those_worlds",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_root_containment_decided_on_disk_spellings"
+  ],
+  "why": "The union gate narrowed to the typed form alone: a read spelled through a link of another name leaves at the early return with no answer from the resolved form's parts, and the link reads answer ALLOW again — the base's hole (ORCH-699). The two moved-answer tests build their projects classified ([paths] source and tests), so under the break the write answers the base's unclassified and the read the base's class_denied — the later checks the base refused by, each still a refusal — and the tests fail on the code assertion, not on the exit (rulings T5 and T7)."
+ },
+ {
+  "id": "orch-699-resolved-parts-forgotten",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    rindexes = [index for index, part in enumerate(rparts) if part == \".factory\"]\n",
+  "new": "    rindexes: list = []\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_read_through_a_dotfactory_link_blocked_like_the_control",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_stray_state_path_answers_typed_and_resolved_alike"
+  ],
+  "why": "The resolved form's parts are never searched for the state-directory segment: the link spellings carry no .factory component of their own, so stray_state_path answers None for them and the walls wave the reads through (ORCH-699)."
+ },
+ {
+  "id": "orch-699-resolution-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    resolved = Path(os.path.realpath(path))\n",
+  "new": "    resolved = path\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_read_through_a_dotfactory_link_blocked_like_the_control",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_stray_state_path_answers_typed_and_resolved_alike"
+  ],
+  "why": "The path is never resolved: the typed spelling is the only form, a link of another name hides the .factory segment it lands on, and the stray read through the link is judged by where it stands, not where it goes (ORCH-699)."
+ },
+ {
+  "id": "orch-699-typed-gate-folded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    if not indexes and not rindexes:\n",
+  "new": "    if not rindexes:\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_dotfactory_spelling_whose_destination_leaves_it_blocked"
+  ],
+  "why": "The gate's typed half folded into the resolved half: a .factory spelling whose resolved form carries no segment (a link named .factory that leads elsewhere) leaves at the early return, and the base's refusal is gone (confirmation C1-1)."
+ },
+ {
+  "id": "orch-699-tail-from-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    tail_form, tail_indexes = (parts, indexes) if indexes else (rparts, rindexes)\n",
+  "new": "    tail_form, tail_indexes = (rparts, rindexes) if rindexes else (parts, indexes)\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_printed_path_keeps_the_typed_forms_tail"
+  ],
+  "why": "The printed path takes its tail from the resolved form when both forms carry the segment: the answer moves from <root>/.factory/a/b.md to <root>/.factory/b.md, and the base's printed remedy moves with it (confirmation C1-2)."
+ },
+ {
+  "id": "orch-699-identity-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    for form, form_indexes in (\n        (parts, indexes),\n        (rparts, rindexes if not indexes else []),\n    ):\n",
+  "new": "    for form, form_indexes in ((parts, indexes),):\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_identity_half_skipped_when_the_typed_form_carries_the_segment"
+  ],
+  "why": "The identity loop's resolved half dropped: a call through a link of another name whose resolved prefix is the state directory by identity answers a stray path again instead of None (confirmation C1-2)."
+ },
+ {
+  "id": "r2-root-own-components-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "        if under_root:\n            rindexes = [index for index in exact_rindexes if index >= len(root.parts)]\n        if folds and not rindexes:\n",
+  "new": "        if False:\n            rindexes = [index for index in exact_rindexes if index >= len(root.parts)]\n        if folds and not rindexes:\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_project_under_a_factory_folder_reads_its_own_source_through_a_link",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_a_home_checkout_under_a_factory_folder_reads_its_own_source",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_root_containment_decided_on_disk_spellings"
+  ],
+  "why": "The filter of the resolved root's own components is gone: the resolved form counts the .factory of the project root's own path again, and a project kept under a folder named .factory and reached through a link is refused its own source, which the base allowed (finding co-final-product-19-C2-1, ruling T2)."
+ },
+ {
+  "id": "r2-resolved-case-variants-unfilled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "        if folds and not rindexes:\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_resolved_case_variants"
+  ],
+  "why": "The resolved form's case variants are never filled where the filesystem folds case: a destination spelled .FACTORY is invisible to the resolved form, the stray read through the case-variant link answers None, and the base's refusal is gone (finding co-final-product-19-C2-1, ruling T4; re-anchored by co-final-product-19-r2-C1-1, which moved the fill after the filter)."
+ },
+ {
+  "id": "r2-plain-outside-root-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "        else:\n            under_root = _under(resolved, root)\n",
+  "new": "        else:\n            under_root = True\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_shallow_stray_beside_the_project_through_a_link"
+  ],
+  "why": "On the plain branch the containment is answered true without asking: the root's own components are dropped also when the resolved path lies outside the root, so a stray state folder beside the project, read through a link of another name, is waved through (finding co-final-product-19-C2-1, part 1)."
+ },
+ {
+  "id": "r2-containment-needs-disk-spelling",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "            under_root = _under(_disk_spelling(resolved, root, roots_listing), root)\n",
+  "new": "            under_root = _under(resolved, root)\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_containment_needs_the_disk_spelling"
+  ],
+  "why": "The fold branch's containment is answered on the raw spelling: a resolved form spelled through a case variant of the root's own path no longer collapses onto the root, it lies outside it, and a source read of the project through a link to that spelling answers a stray path instead of None (finding co-final-product-19-C2-1, part 2, ruling T4)."
+ },
+ {
+  "id": "r2-fill-not-gated-on-exact-search",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "        if folds and not rindexes:\n",
+  "new": "        if folds and not exact_rindexes:\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_fold_forced_root_containment_decided_on_disk_spellings"
+  ],
+  "why": "The fill of the resolved form's case variants is gated on the exact search again, before the filter: a root-own .factory candidate that the filter drops stops the fill, the worktree's .FACTORY spelling read through a link answers None, and the Read is allowed (finding co-final-product-19-r2-C1-1)."
+ },
+ {
+  "id": "r2-c2-3-bash-cell-names-no-file",
+  "file": "next/tests/hooks/test_orch_699_stray_state_link.py",
+  "old": "        command = leaf\n",
+  "new": "        command = \"cat %s\" % shlex.quote(target)\n",
+  "tests": [
+   "tests/hooks/test_orch_699_stray_state_link.py::test_project_under_a_factory_folder_reads_its_own_source_through_a_link",
+   "tests/hooks/test_orch_699_stray_state_link.py::test_a_home_checkout_under_a_factory_folder_reads_its_own_source"
+  ],
+  "why": "a break of the test's own helper (finding co-final-product-19-r2-C2-3): the Bash form's command is again the quoted path '<link>/cat src/x.py', one word that names no file, so the cat of the project's own source with the cwd spelled through the link is not the cell asked; the command run where it is asked then reads nothing and both world tests fail at the reveal"
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-19-C2-1",
+  "origin": "co-final-product-19, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "problem": "stray_state_path counts a `.factory` component that is an ancestor of the project root as a stray state segment. On the base this is already true for the typed form: for a project that really lies under a directory named `.factory`, every path in it is refused. The ORCH-699 search of the resolved form (this unit's change) widens the class to a project reached through a link whose destination lies under such a directory. Measured in a clone of mark 011bf9d5, calling stray_state_path directly and the main session's Read through the read-walls row. (A) A project made at `<tmp>/a/.factory/factory-project`: stray_state_path(`<root>/src/x.py`) is `<root>/.factory/factory-project/src/x.py`, and the Read is blocked read-walls/stray_state_path. This is the same on base 8ad68652. (B) The project at `<tmp>/b/.factory/factory-project`, reached as `<tmp>/work/proj` (a symlink to it): on the base stray_state_path answers None and the Read answers 0; on the mark it answers `<root>/.factory/factory-project/src/x.py`, and the Read of the project's own source is blocked read-walls/stray_state_path. The outcome of ORCH-699 says that the newly refused calls are only the reads whose resolved form lies in a stray state folder; case B is outside that bound. It is not on the path of ordinary use: it needs a project placed under a directory named `.factory`.",
+  "proposed_resolution": "In stray_state_path (next/plugins/vsdd-factory/py/vsdd/hooks/paths.py), drop from `indexes` and from `rindexes` every index i whose prefix contains the resolved project root, that is where `_under(root, Path(os.path.realpath(Path(*form[: i + 1]))))` holds. A `.factory` component that contains the project is never a stray state folder of it. Apply this before the gate `if not indexes and not rindexes`. Test it in next/tests/hooks/test_orch_699_stray_state_link.py with a project made under `<tmp>/a/.factory/`. There, stray_state_path(`<root>/src/x.py`) is None and the main session's Read of it answers 0; the same holds through a link `<tmp>/work/proj -> <root>`; and `<root>/.worktrees/S-9.01/.factory/x.md` still returns `<root>/.factory/x.md`. Add a breaks row that removes the filter; its tests must fail.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]
