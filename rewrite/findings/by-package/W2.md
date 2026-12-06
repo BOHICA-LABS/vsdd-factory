@@ -19,7 +19,7 @@ Proposed resolution: Keep the pass condition and behaviour in the command file. 
 
 ## D33-17 (major; decision D33, design; left-for-builder)
 
-Earlier outcome: BUILT IN PART by the unit and confirmed with it (the builder's account as the fix passes corrected it, WR-hand-commits-1-7): Built here: the readers. The listing's records walk reads delivery.merged_sha and delivery.landed of every story closure, an unreviewed adoption reads nothing, and unit_items/review_items read delivery.hand_commits, by the promise O6 6.1 row 2; the closures the readers are judged on are written by the builder HP with those keys (hl::examples), and a made refused.json runs through the real checkpoint (hr::history). Remainder: team-delivery-a: the keys' writers in the delivery; team-delivery: the pr-mode delivery that moves the tracking ref the row reads. The unit that builds the last part records fixed. WHAT IS LEFT: the keys' writers in the delivery (team-delivery-a) and the pr-mode delivery that moves the tracking ref the row reads (team-delivery). THE UNIT IS CLOSED BY THE STOP RULE and sealed as fc5f1c5c125fe9e9081e0c33a01355b1895479e3 on e3364f19 (breaks on its own tree: {"breaks": 33, "held": 33, "not_held": 0, "control_failed": 0, "cannot_apply": 0, "not_run": 0}). JOINED as c6d322858c142179f72788f3f05b4a253c59a744.
+Earlier outcome: LEFT FOR team-delivery. THE BUILD WAS GIVEN IT AND LEFT ITS REMAINDER BY THE PLAN: T-BRANCH's survey step, the adoption rule `here`, TC-2, T-WAVE, hand_items in every answer and REL-5 are part B's, built by team-delivery on this tree.
 
 Files: commands/story-deliver.md, records/closure.md, tables/sync-checks.toml, tables/team-delivery-checks.toml, workflows/story.md
 
