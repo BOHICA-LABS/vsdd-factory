@@ -4422,3 +4422,23 @@ fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/test-writer.md
 fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/ui-reviewer.md
 fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/ux-designer.md
 fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/verifier.md
+
+# The round fix-property-method-commands-r3 (2026-12-05; on the unit as sealed after its second round). Three landed test files whose
+# toolchain sample the second round levelled in the fixture alone (the minimum's fourth key, ORCH-585: the sample
+# gains the manifest class; no assertion changed), owed since that round's report; fix-spec-assessments holds a
+# hunk line of the cross test too.
+fix-property-method-commands  hunk next/tests/hooks/test_agents_architect_walls.py
+fix-property-method-commands  hunk next/tests/cross/test_survey_build__wf_spec.py
+fix-property-method-commands  hunk next/tests/unit/test_catalogue_validate.py
+
+# The round fix-release-decision-ref (2026-12-05; cut from the stack's top): two entries on landed code.
+# ORCH-659: under pull-request delivery the verify close binds the release decision to the local integration
+# branch with the remote head's digest, so it reads stale at birth and the route names verify again. The
+# close binds the ref the digest was measured on and opens no decision that would read stale at its
+# opening; ORCH-660: only that part. Two hunk lines: state/surveys/verify.py and the record's page; no gate,
+# no route, no status, no workflow script.
+fix-release-decision-ref  own  rewrite/findings/outcomes/fix-release-decision-ref*.json
+fix-release-decision-ref  own  next/tests/unit/test_fix_release_decision_ref.py
+fix-release-decision-ref  own  next/tests/unit/fix_release_decision_ref_breaks.json
+fix-release-decision-ref  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+fix-release-decision-ref  hunk rewrite/spec/records/decision.md

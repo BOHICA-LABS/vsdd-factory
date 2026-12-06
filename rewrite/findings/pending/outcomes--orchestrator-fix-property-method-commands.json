@@ -6,15 +6,93 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py; next/plugins/vsdd-factory/methods/verification-properties.md; next/plugins/vsdd-factory/methods/architecture.md; rewrite/spec/commands/gate-spec.md; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
  },
  {
+  "id": "ORCH-585",
+  "outcome": "fixed",
+  "what_was_done": "Both classes, by the orchestrating session's ruling, confirmed at the first confirmation (4 of 4). (a) THE WORDS: methods/architecture.md step 6 says in one clause that an empty repository names under [paths].manifests the first manifest the scaffold chore writes and what an unnamed root file costs. (b) THE CHECK, in its one home: state/toolchain.py::green_minimum_refusal asks a fourth key, [paths].manifests with at least one name or glob, and its absent twin names the same four; validate, the specification's gate (S-VALID) and the status refuse together. (c) state/detection.py writes ci = [\".github/**\"] where a remote stands and no pipeline file is found (a pipeline of another host keeps the detection: no glob is forced over it). (d) A status section of the unit's own, state/status_readiness.py, one row of status_report.py's sections placed last, a check of the command and no part of the status object since the second pass: readiness_class_empty for the ci class where the plan's lacks list ci and neither the configuration nor the toolchain file's plan holds a glob, and for the scaffold's manifests where the specification is approved and the minimum's scoping holds. Three landed test files were levelled in their fixtures alone (the toolchain sample gains the manifest class; no assertion changed): tests/hooks/test_agents_architect_walls.py, tests/cross/test_survey_build__wf_spec.py, tests/unit/test_catalogue_validate.py. THE REPORT-TAKER'S MEASURE AGAINST THE FIRST ROUND'S SEALED TREE (U/.check/fix-property-method-commands-r2-report-measure.txt): 27 cases over the toolchain file's doors, each world built fresh for each tree and read in process through the dispatcher: 16 answer the same on both trees; 11 passed and are refused now, EACH BY ONE OF TWO KINDS, the minimum's fourth key where its own scoping answers True, or the loader's fuzz rule; NOTHING THAT WAS REFUSED PASSES; a project the minimum is not asked of (a test command in factory.toml, a release baseline, an open cycle on an ingest baseline, a standing ingest in progress) answers as before, so no brownfield leg and no project past its apply is touched; init's answer changed for one project of six (a remote and no pipeline). WHAT THE MEASURE FOUND: (1) the second confirmer's major is real: every `vsdd status` of a project with a remote in pr mode starts a git fetch and writes the tracking ref, 12 subprocesses where the first round's tree starts 5 (the row fix-property-method-commands-r2-C2-2); (2) the dead leg's own state, a specification approved AND applied with an empty manifest class, is named by no row on either tree: the row asks the minimum's scoping, as ruled; the minimum keeps a new specification out of that state; (3) the fourth key is asked of the toolchain file alone, so a repository whose configuration already holds the manifest class is refused for a class that is not empty (the row ORCH-671 of this record). the unit's table of breaks, run whole by the report-taker on the unit's tree after the second round: 19 of 19 held; the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/plugins/vsdd-factory/py/vsdd/state/detection.py; next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/methods/architecture.md; rewrite/spec/artifacts/toolchain.md; rewrite/spec/commands/validate.md; rewrite/spec/commands/init.md; rewrite/spec/commands/status.md; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
+ },
+ {
   "id": "fix-property-method-commands-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "The first confirmer's minor, NOT CAUSED BY THE ROUND (the same answer on the base 50855ab5 and on the mark): a toolchain file whose [commands].fuzz holds no {seconds} passes the specification's gate (planned_lines answers the line, so S-METHOD counts the key as supplied, as its ruling says) and is refused only when the approval applies it (config.py::_check_placeholders: an unbounded fuzz run never ends), with the tool's remedy to set the keys by hand. IT REACHED NO FIXER: the second pass was given ORCH-553's two parts alone, and the entry stands in the first confirmer's sources file only. The report-taker's case O18 reads the same on both trees. Left for the unit's second round, which holds state/toolchain.py by a line it owes (U/.orch/fix_property_method_commands_r2.py; the orchestrating session may leave it to the close-out with --no-c1-1). the sealed commit 97370e4b250743f0b7e6be47052690916fb6f986.",
-  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; rewrite/findings/sources/extra-fix-property-method-commands-confirm.json"
+  "outcome": "fixed",
+  "what_was_done": "The first round's left minor, made in the second round and confirmed: state/toolchain.py::_check_fuzz_hole hands the file's [commands] and every [[repo]] entry to the loader's one rule (config.py::_check_placeholders, called, never copied), so a fuzz command without {seconds} refuses the file whole where it is read: validate answers 1 with toolchain_refused and the loader's sentence, the specification's gate names it under S-VALID, planned_lines answers refused. Measured by the report-taker on an empty repository and on a project that is not asked the minimum: the same file passed on the first round's tree and is refused now (U/.check/fix-property-method-commands-r2-report-measure.txt, world D). the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
  },
  {
   "id": "fix-property-method-commands-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first round's left minor, made in the second round and confirmed: the gate module's docstring and its section comment name the rows CHECKS holds (S-VALID, S-ITEMS, S-METHOD, F-CHOICE) with no count; two break rows hold the two texts. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
+ },
+ {
+  "id": "ORCH-599",
+  "outcome": "fixed",
+  "what_was_done": "Made in the second round and confirmed: gates/gate_spec.py::_s_method reads the toolchain file's supply through planned_lines whenever the file stands in the specification, without the test on the gate's file set. Measured by the report-taker on four projects in both scopes: a committed, unapplied toolchain file outside the delta that supplies the keys was refused in the delta scope and passed in the full on the first round's tree, and passes in both now: THE ONE REFUSAL THAT BECAME A PASS, the entry's own form; the pair alone, a file refused whole and no file at all keep their finding in both scopes (U/.check/fix-property-method-commands-r2-report-measure.txt, part 2). the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::_s_method; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major on the status row, made in the second pass and confirmed: a class counts as held where the configuration holds a glob or the toolchain file's plan supplies one; the manifests row is asked only where the specification is approved; the fix line names a manifest only where the ecosystem is known. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/outcomes/fix-property-method-commands-r2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major on the tests, made in the second pass and confirmed: init keeps the detection where a pipeline of another host stands (a break row for the forced glob), and the delta scope's test reads both scopes. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/outcomes/fix-property-method-commands-r2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry on the outcome record, made in the second pass and confirmed: the record names the three landed test files levelled in their fixtures. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/outcomes/fix-property-method-commands-r2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, made in the second pass and confirmed: the break row of the method's clause no longer holds the key `new` twice. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/outcomes/fix-property-method-commands-r2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "The first confirmer's minor: the gate module's docstring says `the two rows of CHECKS` and its section comment reads `# The checks (S-VALID, S-ITEMS)` where CHECKS holds four rows (S-VALID, S-ITEMS, S-METHOD, F-CHOICE); the docstring was out of date on the base already (three rows), and the first round's ruling allowed two hunks of the file only. IT REACHED NO FIXER (the first confirmer's sources file alone). Left for the unit's second round, whose ruling lifts the bound of two hunks (U/.orch/fix_property_method_commands_r2.py). the sealed commit 97370e4b250743f0b7e6be47052690916fb6f986.",
-  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (the module docstring and the comment above the checks); rewrite/findings/sources/extra-fix-property-method-commands-confirm.json"
+  "what_was_done": "MAJOR, ON THE PATH OF ORDINARY USE, CAUSED BY ORCH-585 (d) AND CONFIRMED BY THE REPORT-TAKER'S OWN MEASURE: status_readiness.checks asks gates.planlib.lacks on every `vsdd status` whose configuration loads, with nothing filtered first; in pr mode, init's default where a remote stands, lacks reaches worktrees.target_head, which runs `git fetch origin +refs/heads/develop:refs/remotes/origin/develop` (a network call with a 60 s bound) and writes the tracking ref. Measured with a spy on subprocess.Popen and the ref deleted before each call: the first round's tree starts 5 subprocesses and no fetch and leaves the ref gone; the round's mark starts 12, one of them the fetch, and writes the ref back, on a fresh init, with the ci class empty and with it set (U/.check/fix-property-method-commands-r2-report-measure.txt, part 4). The page says the status is read-only. THE REPAIR RULED FOR THE THIRD ROUND: the file reads first and lacks last, asked only where a row can stand; where it must be asked, the integration head is read locally and nothing is fetched: a status call starts no network call and writes no ref. Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/sources/extra-fix-property-method-commands-r2-confirm-2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the confirmer's word, not on the ordinary path: the manifests row's fix line joins the names inside one string, so every ecosystem with two manifests gets a line that sets one wrong name (`[\"Cargo.toml, Cargo.lock\"]`: measured by the report-taker on an approved, unapplied rust toolchain); the test-command witness has no test and the configuration's witness is dead. Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/sources/extra-fix-property-method-commands-r2-confirm-2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "A guard is missing, the code is right: no test writes the sighting's own form, an explicit `manifests = []` (the report-taker measured it refused at validate, at the gate and in the status); a break that asks only for the absent key passes every test. Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/sources/extra-fix-property-method-commands-r2-confirm-2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Its first part is made and confirmed (the row is a check of the command; the status object starts the one subprocess the first round's tree starts). Its second part is open: the narrowed handler has no test that fails when it is widened back to every exception. Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/sources/extra-fix-property-method-commands-r2-confirm-2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor: rewrite/spec/commands/status.md grew 1,010 bytes where the ruling capped it at 600 (7,095 to 8,105; the page stays under the 16 KB limit). Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/sources/extra-fix-property-method-commands-r2-confirm-2.json"
+ },
+ {
+  "id": "fix-property-method-commands-r2-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor: the outcome record's entry for ORCH-585 still describes part (d) as it stood after the first pass. Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json; rewrite/findings/sources/extra-fix-property-method-commands-r2-confirm-2.json"
+ },
+ {
+  "id": "ORCH-671",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding (minor, caused by the round's check, inside the letter of its ruling and wider than its reason): the minimum's fourth key is asked of the toolchain file alone, so a repository whose configuration already holds the manifest class (init's detection found its manifest; no ingest yet) is refused for a class that is not empty, while the same round's status row counts the configuration's glob as held (U/.check/fix-property-method-commands-r2-report-measure.txt, part 1, world C). Left for the unit's third round (U/.orch/fix_property_method_commands_r3.py), which the stop rule opens for the entry fix-property-method-commands-r2-C2-2 and which takes the others since it runs anyway. The orchestrating session rules way (A), the configuration's class counts as supply, or way (B), the sentence made true for both cases. the sealed commit 71bb5f669d6ba9010510614ef322d18d1f36930e.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::green_minimum_refusal; next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
  }
 ]

@@ -2,79 +2,79 @@
  {
   "id": "ORCH-303",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed (the first pass; its two unheld branches and its over-wide listing repaired in the second: co-final-product-7-C1-1, -C1-2). A maintenance cycle's request is written by code, so row 11's `feature` is not for it: a story admitted and neither delivered nor descoped gives `maintain`; every admitted story delivered gives `verify` through the row's own guards, then `release` once the release decision is approved; the status lists the admitted stories of a cycle that has no plan, each with its position and, in the JSON form, a blocked step's reason; a maintenance or hotfix cycle's position says nothing of a specification. PLAYED BY THE REPORT-TAKER on the stack's top and on the trial join in five states: stopped: feature -> maintain; delivered: feature -> verify; released: feature -> release; no admitted story and every admitted story descoped: feature -> the walk's loud guard (the second is the report's second finding). MEASURED BY THE REPORT-TAKER (U/.check/co-final-product-7-report-legs-status.txt and -maintenance-states-top.txt, -join.txt; U/.orch/co-final-product-7-join/README-report.txt): on 58 snapshots of four real legs' projects, the stack's top against the trial join, `vsdd status --json` names the SAME next in all 58 (the checkpoint, the decisions rule and the surveys ask the one function, state/route.py::next_step); no snapshot holds a maintenance or hotfix cycle; what moves is the stories list of a feature cycle that has no plan (18 snapshots: the admitted stories are listed with their positions, as the page now says).  Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed (the first pass; its two unheld branches and its over-wide listing repaired in the second: co-final-product-7-C1-1, -C1-2). A maintenance cycle's request is written by code, so row 11's `feature` is not for it: a story admitted and neither delivered nor descoped gives `maintain`; every admitted story delivered gives `verify` through the row's own guards, then `release` once the release decision is approved; the status lists the admitted stories of a cycle that has no plan, each with its position and, in the JSON form, a blocked step's reason; a maintenance or hotfix cycle's position says nothing of a specification. PLAYED BY THE REPORT-TAKER on the stack's top and on the trial join in five states: stopped: feature -> maintain; delivered: feature -> verify; released: feature -> release; no admitted story and every admitted story descoped: feature -> the walk's loud guard (the second is the report's second finding). MEASURED BY THE REPORT-TAKER (U/.check/co-final-product-7-report-legs-status.txt and -maintenance-states-top.txt, -join.txt; U/.orch/co-final-product-7-join/README-report.txt): on 58 snapshots of four real legs' projects, the stack's top against the trial join, `vsdd status --json` names the SAME next in all 58 (the checkpoint, the decisions rule and the surveys ask the one function, state/route.py::next_step); no snapshot holds a maintenance or hotfix cycle; what moves is the stories list of a feature cycle that has no plan (18 snapshots: the admitted stories are listed with their positions, as the page now says).  Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py::_one_cycle, ::_maintenance_admitted; next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_stories_part, ::_plan_less_stories; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_position; rewrite/spec/tables/routes.toml; rewrite/spec/commands/status.md"
  },
  {
   "id": "co-final-product-5-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Fixed as far as the round's lines reach and confirmed: the why of cofp5-retire-fallback-never-taken states the measured refusal (exit 2); the class's other rows stand in tables that are not this unit's (co-final-product-7-C1-7). Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed as far as the round's lines reach and confirmed: the why of cofp5-retire-fallback-never-taken states the measured refusal (exit 2); the class's other rows stand in tables that are not this unit's (co-final-product-7-C1-7). Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/co_final_product_5_breaks.json"
  },
  {
   "id": "ORCH-554",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass and confirmed: five rows anchored again and a lint that walks every table of breaks under next/tests (146 tables on the unit's base) and asks the old text of every row to stand exactly once in its file, with a list of the rows known stale and a second test that takes a repaired row off it. ON THE JOINED TREE THE LINT IS RED BY ROWS THE STACK MOVED: ORCH-647. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass and confirmed: five rows anchored again and a lint that walks every table of breaks under next/tests (146 tables on the unit's base) and asks the old text of every row to stand exactly once in its file, with a list of the rows known stale and a second test that takes a repaired row off it. ON THE JOINED TREE THE LINT IS RED BY ROWS THE STACK MOVED: ORCH-647. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/lint/test_breaks_rows_stand.py; five tables of breaks"
  },
  {
   "id": "fix-hosted-9-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: the guard test restores the marker-program tables from copies and asserts the whole answer of its three cases. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: the guard test restores the marker-program tables from copies and asserts the whole answer of its three cases. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/hooks/test_fix_hosted_9.py; fix_hosted_9_breaks.json"
  },
  {
   "id": "fix-joined-tool-line-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: the spoken line names the placeholder when the quoted id holds a backtick. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: the spoken line names the placeholder when the quoted id holds a backtick. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py::_spoken_line; next/tests/unit/test_fix_joined_tool_line.py"
  },
  {
   "id": "fix-joined-tool-line-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed (its row B3 brought level in the second pass: co-final-product-7-C1-4): the row B6 added, B3's why and break say the same. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed (its row B3 brought level in the second pass: co-final-product-7-C1-4): the row B6 added, B3's why and break say the same. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/fix_joined_tool_line_breaks.json"
  },
  {
   "id": "fix-origin-riders-r2-C2-2",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: the extents test ends the builder-extended leg by construction (the runner's tick patched in process). Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: the extents test ends the builder-extended leg by construction (the runner's tick patched in process). Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/test_e2e_smoke_probes.py"
  },
  {
   "id": "fix-packet-sections-r5-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass and confirmed: the two MADE_BATCH lines spell their trailing spaces as escapes, and the row the first pass dropped as unholdable is in the table and held (ps-row-reader-loose-close-spaces-out). Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass and confirmed: the two MADE_BATCH lines spell their trailing spaces as escapes, and the row the first pass dropped as unholdable is in the table and held (ps-row-reader-loose-close-spaces-out). Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/test_ingest_verify_place.py; test_ingest_tasks_products.py; packet_sections_breaks.json"
  },
  {
   "id": "fix-review-data-r2-C1-3",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: the done list's reader of a covers claim keeps a name only within the claiming step's scope, the one table the other reader uses (INTAKE_SCOPE). No real leg holds an intake step (2,833 step records of every leg read by the report-taker: none carries a covers list), so the change is held by the round's test and breaks alone. ITS NARROWING TURNS A LANDED TEST RED that no pass of the round ran (tests/unit/test_survey_plan_done.py::test_t7_stage_absent_unknown_and_artifact_gone pins the unscoped reading with a made-up name): ORCH-649, an entry of the unit's second round. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: the done list's reader of a covers claim keeps a name only within the claiming step's scope, the one table the other reader uses (INTAKE_SCOPE). No real leg holds an intake step (2,833 step records of every leg read by the report-taker: none carries a covers list), so the change is held by the round's test and breaks alone. ITS NARROWING TURNS A LANDED TEST RED that no pass of the round ran (tests/unit/test_survey_plan_done.py::test_t7_stage_absent_unknown_and_artifact_gone pins the unscoped reading with a made-up name): ORCH-649, an entry of the unit's second round. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::_covers"
  },
  {
   "id": "ORCH-566",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: the blocked twin's test compares what a registration adds. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: the blocked twin's test compares what a registration adds. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/hooks/test_team_records_callers.py"
  },
  {
   "id": "widen-origin-report-r4-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: the status report's decisions and stories lists are capped with their counters; the cross leg re-pointed and its deleted assertion named (co-final-product-7-C1-5). Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: the status report's decisions and stories lists are capped with their counters; the cross leg re-pointed and its deleted assertion named (co-final-product-7-C1-5). Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/tests/cross/test_team_sync__flags_plan.py; next/tests/unit/test_status_report.py"
  },
  {
   "id": "ORCH-464",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed (its unreached clause given a test in the second pass: co-final-product-7-C1-3): a pending toolchain plan's keys are named in the commands problem and no command is printed for them. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed (its unreached clause given a test in the second pass: co-final-product-7-C1-3): a pending toolchain plan's keys are named in the commands problem and no command is printed for them. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::commands_problem; next/tests/unit/test_packet_sections_units.py"
  },
  {
   "id": "ORCH-184",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed: a typed settlement and the terminal settle commit their record through the flush every other writer uses. PLAYED BY THE REPORT-TAKER on copies of two real legs at the snapshot of an open decision: on the stack's top the state directory holds one uncommitted line after `vsdd decide` (the decision's record); on the trial join none, and its newest commit reads `factory: decide <id>`; the status names the same next after either. Ten of the legs' 58 snapshots were taken with such a record uncommitted. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed and confirmed: a typed settlement and the terminal settle commit their record through the flush every other writer uses. PLAYED BY THE REPORT-TAKER on copies of two real legs at the snapshot of an open decision: on the stack's top the state directory holds one uncommitted line after `vsdd decide` (the decision's record); on the trial join none, and its newest commit reads `factory: decide <id>`; the status names the same next after either. Ten of the legs' 58 snapshots were taken with such a record uncommitted. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted"
  },
  {
@@ -86,43 +86,43 @@
  {
   "id": "ORCH-560",
   "outcome": "fixed",
-  "what_was_done": "Fixed in its two parts on the round's lines and confirmed: a finding line of the packet carries the finding's title (a walled finding key and severity only) and the evidence ends with the command that reads a finding whole (`vsdd review show <story>`: the command stands). Its third part, an effect line for each choice of the finding kind, is state/decisions.py's (co-final-product-7-C1-8). Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in its two parts on the round's lines and confirmed: a finding line of the packet carries the finding's title (a walled finding key and severity only) and the evidence ends with the command that reads a finding whole (`vsdd review show <story>`: the command stands). Its third part, an effect line for each choice of the finding kind, is state/decisions.py's (co-final-product-7-C1-8). Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_finding_line, ::_finding_evidence; next/tests/unit/test_packets.py"
  },
  {
   "id": "co-final-product-7-C1-1",
   "outcome": "fixed",
-  "what_was_done": "The first confirmer's MAJOR ON THE PATH OF ORDINARY USE, caused by the first pass: the plan-less listing ran for every cycle with no open wave, so a product or feature cycle whose waves are all closed listed every story closure, uncapped. Fixed in the second pass and confirmed: the branch is taken only when the plan closure is absent or holds no waves, and it is capped. MEASURED BY THE REPORT-TAKER (U/.check/co-final-product-7-report-legs-status.txt and -maintenance-states-top.txt, -join.txt; U/.orch/co-final-product-7-join/README-report.txt): on 58 snapshots of four real legs' projects, the stack's top against the trial join, `vsdd status --json` names the SAME next in all 58 (the checkpoint, the decisions rule and the surveys ask the one function, state/route.py::next_step); no snapshot holds a maintenance or hotfix cycle; what moves is the stories list of a feature cycle that has no plan (18 snapshots: the admitted stories are listed with their positions, as the page now says).  Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "The first confirmer's MAJOR ON THE PATH OF ORDINARY USE, caused by the first pass: the plan-less listing ran for every cycle with no open wave, so a product or feature cycle whose waves are all closed listed every story closure, uncapped. Fixed in the second pass and confirmed: the branch is taken only when the plan closure is absent or holds no waves, and it is capped. MEASURED BY THE REPORT-TAKER (U/.check/co-final-product-7-report-legs-status.txt and -maintenance-states-top.txt, -join.txt; U/.orch/co-final-product-7-join/README-report.txt): on 58 snapshots of four real legs' projects, the stack's top against the trial join, `vsdd status --json` names the SAME next in all 58 (the checkpoint, the decisions rule and the surveys ask the one function, state/route.py::next_step); no snapshot holds a maintenance or hotfix cycle; what moves is the stories list of a feature cycle that has no plan (18 snapshots: the admitted stories are listed with their positions, as the page now says).  Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_stories_part"
  },
  {
   "id": "co-final-product-7-C1-2",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass and confirmed: the maintenance verify row's guard and the hotfix half of the position each have a test that fails without them (a fourth route state: the release approved answers release). Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass and confirmed: the maintenance verify row's guard and the hotfix half of the position each have a test that fails without them (a fourth route state: the release approved answers release). Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/test_co_final_product_7_round.py; co_final_product_7_breaks.json"
  },
  {
   "id": "co-final-product-7-C1-3",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass and confirmed: a toolchain plan the apply refuses reaches the `run:` clause and a test holds it. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass and confirmed: a toolchain plan the apply refuses reaches the `run:` clause and a test holds it. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/test_co_final_product_7_round.py"
  },
  {
   "id": "co-final-product-7-C1-4",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass and confirmed: the two rows of breaks say what their break does. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass and confirmed: the two rows of breaks say what their break does. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/fix_joined_tool_line_breaks.json; co_final_product_7_breaks.json"
  },
  {
   "id": "co-final-product-7-C1-5",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass and confirmed: the deleted assertion of the cross leg is named in the outcome with its old and new form; the unused helper is gone. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass and confirmed: the deleted assertion of the cross leg is named in the outcome with its old and new form; the unused helper is gone. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/cross/test_team_sync__flags_plan.py"
  },
  {
   "id": "co-final-product-7-C1-6",
   "outcome": "fixed",
-  "what_was_done": "Fixed in the second pass by the page (state/cmd_status.py is not on the round's lines) and confirmed: status.md says the blocked step's reason is the JSON row's key and the text form prints id and position. Read on the sealed commit bd24cd5f548b6f9a2867facdabeb26af008b245a.",
+  "what_was_done": "Fixed in the second pass by the page (state/cmd_status.py is not on the round's lines) and confirmed: status.md says the blocked step's reason is the JSON row's key and the text form prints id and position. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "rewrite/spec/commands/status.md"
  },
  {
@@ -151,14 +151,14 @@
  },
  {
   "id": "ORCH-647",
-  "outcome": "left-for-builder",
-  "what_was_done": "The join's finding: the unit's new lint is red on the joined tree by nine rows of other units' tables that the stack moved and one known-stale row that stands again: the unit's second round, a light round on the unit as joined (python3 -B U/.orch/co_final_product_7_r2.py --id ORCH-647).",
-  "where": "next/tests/lint/test_breaks_rows_stand.py"
+  "outcome": "fixed",
+  "what_was_done": "The join's finding (the unit's new lint red on the joined tree by rows the stack moved), repaired by the light round widen-co-final-product-7-r2 on the unit as joined and read green at the real join. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_breaks_rows_stand.py; the tables that round names"
  },
  {
   "id": "ORCH-649",
-  "outcome": "left-for-builder",
-  "what_was_done": "The report's third finding: tests/unit/test_survey_plan_done.py::test_t7_stage_absent_unknown_and_artifact_gone is red on the unit and on the joined tree by the unit's own change (fix-review-data-r2-C1-3): the second entry of the unit's second round.",
+  "outcome": "fixed",
+  "what_was_done": "The report's third finding (a landed test of the done survey red by the unit's change of the covers claim), repaired by the light round widen-co-final-product-7-r2: the landed case follows the ruled reading, its old and new form named in that round's outcome. Read on the joined commit 71a383bc3c40c5a5eaf18ee41e4f8658789e739f. The joined tree's whole suite: counts (the bins' first summary lines; failures counted by name): {'passed': 13253, 'skipped': 51, 'xfailed': 3} failed 0.",
   "where": "next/tests/unit/test_survey_plan_done.py"
  }
 ]

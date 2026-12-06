@@ -2,7 +2,7 @@
  {
   "id": "ORCH-600",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the first pass and measured again by the report's fork on scratch clones of the base c669c294 and of the second mark ca5e053a, through the landed builders, in process. A fast-route feature run whose child's delivery awaits a merge: on the base checkpoint 1 answers partial with no decision and checkpoint 2 opens blocked.feature; on the mark checkpoint 1 answers needs_human with merge.S-9.01, the next survey stops for it, `vsdd status` next is human naming it, the person's approve and reject are taken through the command; a rejected child is descoped and the frame's blocked.feature opens at once (C1-1); a child that makes no progress still opens the frame's one decision and none of its own; a standard-route feature run answers line for line as on the base. The row child_stories serves feature and verify; the frame's stuck rule spares a run whose live child waits. WHAT THE ROUND LEFT, each an entry of its own and the reason the unit is not closed: the wave and the maintain frames answer otherwise than on the base (C1-2's reading (a), C2-1, C2-2); the run after the approval can open blocked.feature when the waiting run added no stage of the frame's (a finding of the report that waits for its number); `vsdd status` listing a fast route's stories (the rider U/.orch/leftovers/rider-orch-600-status-lists-a-fast-routes-stories.txt). The table of breaks, run by the fork: 8 of 8 held.",
+  "what_was_done": "Confirmed in the first pass and measured again by the report's fork on scratch clones of the base c669c294 and of the second mark ca5e053a, through the landed builders, in process. A fast-route feature run whose child's delivery awaits a merge: on the base checkpoint 1 answers partial with no decision and checkpoint 2 opens blocked.feature; on the mark checkpoint 1 answers needs_human with merge.S-9.01, the next survey stops for it, `vsdd status` next is human naming it, the person's approve and reject are taken through the command; a rejected child is descoped and the frame's blocked.feature opens at once (C1-1); a child that makes no progress still opens the frame's one decision and none of its own; a standard-route feature run answers line for line as on the base. The row child_stories serves feature and verify; the frame's stuck rule spares a run whose live child waits. WHAT THE ROUND LEFT, each an entry of its own and the reason the unit is not closed: the wave and the maintain frames answer otherwise than on the base (C1-2's reading (a), C2-1, C2-2); the run after the approval can open blocked.feature when the waiting run added no stage of the frame's (ORCH-665); `vsdd status` listing a fast route's stories (the rider U/.orch/leftovers/rider-orch-600-status-lists-a-fast-routes-stories.txt). The table of breaks, run by the fork: 8 of 8 held.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py; next/plugins/vsdd-factory/py/vsdd/state/route.py; next/tests/unit/test_fix_fast_route_child_stories.py"
  },
  {
@@ -20,7 +20,7 @@
  {
   "id": "fix-fast-route-child-stories-C1-2",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT TAKEN AS MADE. The entry asked the orchestrating session to rule between (a) the spare and the rows for every frame and (b) the spare for the feature and verify frames alone; the second fixer made (a) as if ruled. Measured by the fork against the base: under (a) a wave's checkpoint answers needs_human where the base answers blocked, a later runless wave run opens no blocked.<wave>, THE WAVE SURVEY STOPS FOR ONE STORY'S OPEN MERGE (C2-1) and the maintain run lists the story's merge beside the batch (C2-2). The round's bound was 'a story, a wave and a maintain run and a standard-route feature run answer as on your base (their landed tests unedited and green)'. The report-taker's leaning for the ruling: (b), the bound as written; the wave's first answer (C1-5) stays a close-out entry of its own.",
+  "what_was_done": "NOT TAKEN AS MADE. The entry asked the orchestrating session to rule between (a) the spare and the rows for every frame and (b) the spare for the feature and verify frames alone; the second fixer made (a) as if ruled. Measured by the fork against the base: under (a) a wave's checkpoint answers needs_human where the base answers blocked, a later runless wave run opens no blocked.<wave>, THE WAVE SURVEY STOPS FOR ONE STORY'S OPEN MERGE (C2-1) and the maintain run lists the story's merge beside the batch (C2-2). The round's bound was 'a story, a wave and a maintain run and a standard-route feature run answer as on your base (their landed tests unedited and green)'. RULED BY THE ORCHESTRATING SESSION AFTER THE REPORT: WAY (b), the round's own bound: a route's and a survey's change never lands wider than its ruling; the spare and the rows serve the feature and the verify frames only; the wave and the maintain frames answer as on the base. The second round (fix-fast-route-child-stories-r2) makes it.",
   "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed"
  },
  {
@@ -38,7 +38,7 @@
  {
   "id": "fix-fast-route-child-stories-C1-5",
   "outcome": "left-for-builder",
-  "what_was_done": "There before the round: a wave run whose story's delivery awaits a merge answers blocked at the checkpoint that opens merge.<story>, where commands/checkpoint.md says needs_human (D4). Measured by the fork on the base (W10, W12 of the play). The second pass changed it as part of reading (a); under the bound it is not this round's.",
+  "what_was_done": "There before the round: a wave run whose story's delivery awaits a merge answers blocked at the checkpoint that opens merge.<story>, where commands/checkpoint.md says needs_human (D4). Measured by the fork on the base (W10, W12 of the play). The second pass changed it as part of reading (a). Reading (a) would repair it by changing the wave's answer, which is not ruled: under way (b) the wave answers as on the base and this entry is the close-out's.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): the wave frame's checkpoint answer"
  },
  {
@@ -58,5 +58,17 @@
   "outcome": "left-for-builder",
   "what_was_done": "No test reaches the half 'or a closed one' of _child_waits' clause (the second confirmer's break in a clone): a test or the half removed.",
   "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_waits"
+ },
+ {
+  "id": "ORCH-665",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's own finding, measured on the second mark: the run that was spared while a child waited is counted once the wait ends, so the run that merges the child after the person's approval answers blocked with blocked.feature in place of done when the waiting run added no stage of the frame's (W13 of the play; W14, with a new stage, answers done). ORCH-600's test 'a second child's review passes are progress' reached no fixer.",
+  "where": "the unit's next round (fix-fast-route-child-stories-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::assess, the progress line"
+ },
+ {
+  "id": "ORCH-666",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's own finding, a minor: a delivery left at awaiting_merge after its approval spares every later run without a bound, in the story's landed rule and in the frame's mirror of it (W5 of the play: five rounds partial with nothing to decide). Not wider than ruled.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::_decision and next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::_child_waits"
  }
 ]

@@ -6869,3 +6869,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - x-green-1 played the script to its end (no proof); y-brown-ingest-1's release under pull-request delivery recorded no stage; both with forks. Written at 17:56.
 
 - README-43: the first sound evidence of a wave at a team, easy path only; ORCH-668 to ORCH-670 numbered. Written at 17:57.
+
+- co-final-product-7 stacked (twelve levels); four rounds launched; the permits' ruled forms under attack by four reviewers; row 67 asked; ORCH-671 to ORCH-673 numbered. Written at 18:13.

@@ -8,7 +8,7 @@
  {
   "id": "fix-baseline-exit-C1-2",
   "outcome": "fixed",
-  "what_was_done": "The first confirmer's major, off the path of ordinary use, fixed in the second pass and confirmed. Part (1): the rule for a command that cannot start stood in the branch with no report key alone; it now stands in the branch with a configured report key too (one function, _cannot_start), which closes a pass the landed code gave (a command that is no tool, its report key configured: excused before, refused now; played). Part (2): THE SECOND FIXER EXTENDED RULING (1) TO THE STORY'S HEAD in gatelib.py::_with_baseline (a head exit of 126 or 127 keeps the command's failure line whatever the verdict), and said so: THE ORCHESTRATING SESSION'S WORD ON THAT EXTENSION IS OWED (to overturn it: the block goes and the page names the limit). It stands at the green gate alone: the report's second finding. Read on the sealed commit 12794f5cd8e0c7e3f69f413e5a6f124f722b3066.",
+  "what_was_done": "The first confirmer's major, off the path of ordinary use, fixed in the second pass and confirmed. Part (1): the rule for a command that cannot start stood in the branch with no report key alone; it now stands in the branch with a configured report key too (one function, _cannot_start), which closes a pass the landed code gave (a command that is no tool, its report key configured: excused before, refused now; played). Part (2): THE SECOND FIXER EXTENDED RULING (1) TO THE STORY'S HEAD in gatelib.py::_with_baseline (a head exit of 126 or 127 keeps the command's failure line whatever the verdict), and said so: THE ORCHESTRATING SESSION RATIFIED THAT EXTENSION ON 2026-12-05 (it narrows the gate and excuses nothing). It stands at the green gate alone: the report's second finding. Read on the sealed commit 12794f5cd8e0c7e3f69f413e5a6f124f722b3066.",
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_cannot_start, ::_measure_part; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_with_baseline"
  },
  {
@@ -20,13 +20,31 @@
  {
   "id": "fix-baseline-exit-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "PART (1) FIXED IN THE SECOND PASS AND CONFIRMED (the packet's line is written only where the part's report key is not configured: a configured report that was never written no longer gets the false sentence). PART (2) LEFT by the stop rule (a minor off the path of ordinary use): baseline_parts has no condition on the row's kind, so the tests part gets the line when test_report is unset between the take and the packet. Rider: U/.orch/leftovers/rider-fix-baseline-exit-c1-1-c2-1-left-entries.txt.",
+  "what_was_done": "PART (1) FIXED IN THE SECOND PASS AND CONFIRMED (the packet's line is written only where the part's report key is not configured: a configured report that was never written no longer gets the false sentence). PART (2) LEFT by the stop rule (a minor off the path of ordinary use): baseline_parts has no condition on the row's kind, so the tests part gets the line when test_report is unset between the take and the packet. IT RIDES IN THE UNIT'S SECOND ROUND, fix-baseline-exit-r2, BY THE ORCHESTRATING SESSION'S RULING (python3 -B U/.orch/fix_baseline_exit_r2.py; U/.orch/fix-baseline-exit-join/README-r2-launch.txt). Rider: U/.orch/fix-baseline-exit-join/rider-taken-by-r2-c1-1-c2-1-left-entries.txt (taken by the second round).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::baseline_parts"
  },
  {
   "id": "fix-baseline-exit-C2-1",
   "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's minor, off the path of ordinary use, caused by the second pass, left to the close-out by the stop rule: with a head exit of 126 or 127 the failure line is kept and the excuse note is still appended, so the answer contradicts itself (played by the report-taker too: worlds G-fail-then-127 and G-fail-then-126). Way (A) of the report's first finding dissolves it. Rider: U/.orch/leftovers/rider-fix-baseline-exit-c1-1-c2-1-left-entries.txt.",
+  "what_was_done": "The second confirmer's minor, off the path of ordinary use, caused by the second pass, left to the close-out by the stop rule: with a head exit of 126 or 127 the failure line is kept and the excuse note is still appended, so the answer contradicts itself (played by the report-taker too: worlds G-fail-then-127 and G-fail-then-126). Way (A) of the report's first finding dissolves it. IT RIDES IN THE UNIT'S SECOND ROUND, fix-baseline-exit-r2, BY THE ORCHESTRATING SESSION'S RULING (python3 -B U/.orch/fix_baseline_exit_r2.py; U/.orch/fix-baseline-exit-join/README-r2-launch.txt). Rider: U/.orch/fix-baseline-exit-join/rider-taken-by-r2-c1-1-c2-1-left-entries.txt (taken by the second round).",
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_with_baseline"
+ },
+ {
+  "id": "ORCH-662",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's first finding (U/.orch/fix-baseline-exit-join/numbered-orch-662-663-664-three-findings-of-the-report.json, its first entry; a major): a tool that never ran at the base, called through an interpreter or a runner, exits 1 or 2 and is recorded as an inherited failure; the check then cannot fail a gate (played: refused on the unit's base, passed on its final mark). The way is the orchestrating session's (A: the excuse holds only while the command exits with the status the record holds; B: the announcement of ORCH-593; C: a named limit); RULED: WAY (A), graded on the path of ordinary use. Triaged to THE UNIT'S SECOND ROUND, fix-baseline-exit-r2, BY THE ORCHESTRATING SESSION'S RULING (python3 -B U/.orch/fix_baseline_exit_r2.py; U/.orch/fix-baseline-exit-join/README-r2-launch.txt).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::judge_findings, ::_cannot_start"
+ },
+ {
+  "id": "ORCH-663",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's second finding (U/.orch/fix-baseline-exit-join/numbered-orch-662-663-664-three-findings-of-the-report.json, its second entry; a major off the path of ordinary use): the rule for a command that cannot start at the head stands at the green gate alone; at the wave gate a lint that exits 127 or 126 passes once the part failed at the base (played: refused on the unit's base, passed on its final mark); the release gate's lint row is the same check (read). Way (A) of the first finding closes it. Triaged to THE UNIT'S SECOND ROUND, fix-baseline-exit-r2, BY THE ORCHESTRATING SESSION'S RULING (python3 -B U/.orch/fix_baseline_exit_r2.py; U/.orch/fix-baseline-exit-join/README-r2-launch.txt).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_lint_baseline; next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (the lint row)"
+ },
+ {
+  "id": "ORCH-664",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's third finding (U/.orch/fix-baseline-exit-join/numbered-orch-662-663-664-three-findings-of-the-report.json, its third entry; a minor): a check excused by its exit status is measured once, so it stays excused after the codebase's debt is paid; the packet's line and the gate's note say `a story's gate` and `this gate` while the excuse also holds at the wave gate and the release gate's lint row; a part that first rises at a story's gate has no packet line. RULED: the excuse ends when the part first passes; the two sentences corrected: THE UNIT'S SECOND ROUND, fix-baseline-exit-r2, BY THE ORCHESTRATING SESSION'S RULING (python3 -B U/.orch/fix_baseline_exit_r2.py; U/.orch/fix-baseline-exit-join/README-r2-launch.txt) (its third point is ORCH-593's announcement).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_risable_today, ::judge_findings; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::baseline_parts; rewrite/spec/records/baseline.md"
  }
 ]
