@@ -1,0 +1,44 @@
+[
+ {
+  "id": "co-final-product-23-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Every junction of the origin refusal is a sentence's end. One helper, _sentence, ends the filled `do` in one full stop where it ends in none: in parts before the third part ('... and no script or scriptPath. Do not copy ...'), and in lead before the code's `told` ('... gives the next one. This call carried ...'; the second pass, after the first confirmation left the lead's half open). No other word moves and no code, verdict, exit, key or event field. Measured by the report's taker, base 5ab7e497 against the last mark: all 420 cells of verdict, workflow form, tested-through value and installed state (2,520 texts: the message, the message of the store, both `instead` parts, the survey row's detail, the lead): each text is the base with exactly one full stop inserted at the ruled place, none doubled; the code, the wording, `why`, do_of, the start line and the event's fields are equal. Through the real doors (the survey and two run commands through bin/vsdd under seventeen verdicts and with no caller, the hook through sh py/launch.sh hook gate for five worlds and a shipped control, the store in process): 63 answers, 116 texts differ by that stop alone, every exit and flag equal. Tests: the walk over every code and wording in both workflow forms holds exactly one stop before the third part and a stop before `told` in the lead; the guard's other arm is driven by a row that already ends in a stop; four break rows, 4 of 4 held. The remedy still ends inside the head a workflow script keeps (392 of 560 characters at the farthest). Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py::_sentence, ::parts, ::lead; next/tests/unit/test_co_final_product_88_round.py; next/tests/unit/co_final_product_88_breaks.json"
+ },
+ {
+  "id": "co-final-product-23-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only. The remedies lint's walk keeps the hole for a member it cannot resolve at each union site, and each site now has its break row: a BoolOp's value and a name's assignment on the product's own lines, and a fix-maker's return, a dict's value and a tuple's member on the walk's own lines, each measured red; the table 27 of 27 held (21 landed rows among them). The walk test's forms carry a resolved sibling beside the unresolved member, because a site whose members all resolve to nothing is given its hole again by the expression that joins it. Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/fix_session_hand_breaks.json (five rows); next/tests/lint/test_fix_session_hand_remedies.py::test_the_walk_keeps_a_hole_at_the_maker_dict_and_tuple_sites"
+ },
+ {
+  "id": "co-final-product-23-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the walk reads a tuple's, a list's and a set's elements alone, no longer the node's context, which stood as one alternative more than the code can emit. Played by the report's taker with both lint files on both trees' plugins: 66 places and 136 distinct sentences either way; the one thing the new walk no longer holds is the bare hole of the secrets rule's TEMPLATE_SUFFIXES tuple; no remedy sentence is lost and the nine routes are equal. Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/lint/test_fix_session_hand_remedies.py::_literal_parts (the tuple, list and set walk); ::test_tuple_elements_are_walked_without_their_context; next/tests/hooks/fix_session_hand_breaks.json (the row orch-692-tuple-walk-yields-node-context)"
+ },
+ {
+  "id": "co-final-product-88-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The round's own test now holds what its break says: exactly one full stop directly before the third part (a comma in the stop's place, and a guard that always adds one, each turn it red: two rows, held). The assertion it replaces ('no letter before the third part') is the weaker form of the new one. Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_88_round.py::_hold, ::test_a_do_that_already_ends_in_a_stop_holds_one; next/tests/unit/co_final_product_88_breaks.json (two rows)"
+ },
+ {
+  "id": "co-final-product-88-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The recorded count is what the walk builds: 28 messages a tree (fourteen combinations in two workflow forms), where the first pass wrote 30. No assertion changed. Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_88_round.py (the docstring's count); rewrite/findings/outcomes/co-final-product-88.json"
+ },
+ {
+  "id": "co-final-product-88-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Reached no fixer (written by the last confirmation; minor; no assertion is affected; not on the path of ordinary use): under the corrected count the docstring's table still names the four kinds of junction wrongly ('(<tested>)' stands in row 'n' though the tested-through value is empty; row 'f' is marked for one workflow form though it holds in both). Its rider, with the same confirmer's two remarks (the lead's test holds one stop and not exactly one; a comment of _sentence names one of its two callers): U/.orch/co-final-product-88-join/for-leftovers/rider-co-final-product-88-c2-1-the-round-tests-record-of-the-junction-kinds.txt, placed in the leftovers at the stacking. Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_88_round.py (the docstring's table of junction kinds)"
+ },
+ {
+  "id": "ORCH-952",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report's taker, the trunk's own, not caused by this round (minor; words): the `do` of not_shipped's wording `changed` begins in lower case, so the message reads '... still holds the earlier workflow. start a new session, then ...' in the dispatcher's refusal, the store's refusal, the survey row's detail and, after the tag, the survey's error; 42 of 420 cells, on the base and on the mark alike; it is the only sentence of 2,520 texts that begins so. Its rider: U/.orch/co-final-product-88-join/for-leftovers/, placed in the leftovers at the stacking. Taken by a fork of the orchestrating session on 2026-12-06 (U/.orch/co-final-product-88-join/README-report.txt; the plays: U/.check/co-final-product-88-report/). THE WHOLE SUITE OF THE JOINED TREE 8af88a261b62c25099f81e21e793d6e0e0f17e45 (co-final-product-88-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15895, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py::WORDINGS[\"changed\"]; rewrite/spec/tables/script-origin-codes.toml (the row of `changed`)"
+ }
+]
