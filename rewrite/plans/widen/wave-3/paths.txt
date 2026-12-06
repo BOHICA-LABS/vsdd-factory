@@ -5517,3 +5517,8 @@ fix-take-deadline-test-order  hunk next/tests/unit/test_flags_approve_mint.py
 fix-take-deadline-test-order  hunk next/tests/unit/test_team_mint_requests.py
 fix-take-deadline-test-order  hunk next/tests/unit/test_fix_frame_descope_pr.py
 fix-take-deadline-test-order  hunk next/tests/unit/fix_frame_descope_pr_breaks.json
+
+# fix-worktree-own-pointer, TWO LINES MORE for its second round (fix-worktree-own-pointer-r2), written on 2026-12-06 at 08:02 by the fork of the orchestrating session that prepared the round on the ruling of 07:53 (ruling-r2.txt in this folder: way (A); (T2): one catch widened in hub.py::repo_of_tree; (T3) rides: the one form reader of hooks/gitfs.py under a public name).
+# Nobody else holds either file (U/.orch/sweeps/holders_of.py at 07:58 on 2026-12-06: no worktree changes them, no path line of a unit that stands or is to be cut). vsdd/hub.py is not vsdd/state/hub.py, which co-final-product-38 changes.
+fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/hub.py
+fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py

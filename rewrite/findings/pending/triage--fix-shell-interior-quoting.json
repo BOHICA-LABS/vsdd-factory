@@ -4,19 +4,27 @@
   "unit": "fix-shell-interior-quoting"
  },
  {
-  "id": "fix-shell-interior-quoting-C1-1",
-  "unit": "fix-shell-interior-quoting"
- },
- {
-  "id": "fix-shell-interior-quoting-r2-C1-1",
-  "unit": "fix-shell-interior-quoting"
- },
- {
-  "id": "fix-shell-interior-quoting-r2-C1-2",
-  "unit": "fix-shell-interior-quoting"
- },
- {
   "id": "fix-shell-interior-quoting-r2-C2-1",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "fix-shell-interior-quoting-r3-C2-1",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "ORCH-871",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "ORCH-872",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "fix-shell-interior-quoting-r3-C1-1",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "fix-shell-interior-quoting-r3-C1-3",
   "unit": "fix-shell-interior-quoting"
  },
  {
@@ -29,6 +37,10 @@
  },
  {
   "id": "fix-shell-interior-quoting-C2-2",
+  "unit": "fix-gate-guard-depth"
+ },
+ {
+  "id": "fix-shell-interior-quoting-r3-C1-2",
   "unit": "fix-gate-guard-depth"
  }
 ]
