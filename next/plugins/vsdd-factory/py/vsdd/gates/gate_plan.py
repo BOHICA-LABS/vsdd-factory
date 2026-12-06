@@ -101,7 +101,182 @@ def _p_route(ctx) -> list[dict]:
             story["rel"], "P-ROUTE:kind",
             f"a {route} route carries fix and chore stories, and {story['id']} "
             f"is a {kind or 'story of no kind'}", owner, category="traceability"))
+    findings.extend(_route_modules(ctx))
     return findings
+
+
+#: ORCH-763: the three ways on, the title's tail where it fits in 160.
+_ROUTE_WAYS = ": redo the analysis, take the contract out, or leave the fast route"
+_ROUTE_UNCHECKED = "whether the change analysis names its module is not checked"
+
+
+def _route_modules(ctx) -> list[dict]:
+    """ORCH-763 (row 82's answer, the form by modules): on a fast route
+    every contract the change's own story lists belongs to a module the
+    cycle's stored change analysis names in ``modules``. A contract's modules
+    are the rows of the module map whose ``subsystem`` is the contract's own
+    ``subsystem`` cell; a contract none of whose modules the analysis names
+    is one ``P-ROUTE:module`` finding, its subject the contract. A readiness
+    chore (a story whose resolved implement method is a readiness method) is
+    not the change's own story and is not judged; a story that lists no
+    contract draws nothing. The check decides by the subsystem, so of two
+    modules that share one, either named is enough: it cannot tell them
+    apart. What the records cannot decide is never a refusal: a module map
+    the gate cannot read, and a listed contract whose subsystem no module of
+    the map carries, each leave one sentence in ``ctx['route_warnings']``
+    (the answer's ``metrics.route_warnings``); the other contracts of the
+    story are judged. A run that holds the amendment is not judged, and
+    leaves no sentence: its route command answers standard and stores no
+    analysis (CL-R1), so the stored analysis is another run's and no way on
+    the finding could name works in this run
+    (fix-fast-route-story-contracts-C1-1)."""
+    if ctx.get("amendment"):
+        return []
+    story = ctx["story"]
+    meta = story["meta"]
+    if PL.impl_method(meta) in PL.READINESS.values():
+        return []
+    listed = _listed_contracts(meta)
+    if not listed:
+        return []
+    warnings = ctx.setdefault("route_warnings", [])
+    sid, route = story["id"], ctx["route"]
+    try:
+        from .checks.modules import ModuleMapError
+        from .checks.modules import read as read_modules
+    except ImportError:
+        warnings.append(_route_no_map(sid, listed, route,
+                                      "the module map's reader is not on this tree"))
+        return []
+    try:
+        rows = read_modules(ctx["root"])
+    except ModuleMapError as exc:
+        warnings.append(_route_no_map(sid, listed, route, str(exc)))
+        return []
+    carriers: dict[str, list[str]] = {}
+    for row in rows:
+        # getattr: a reader without the cell (a stand-in of three fields)
+        # carries no subsystem, so its contracts are unplaced, never refused
+        cell = getattr(row, "subsystem", "")
+        if isinstance(cell, str) and cell.strip():
+            carriers.setdefault(cell.strip(), []).append(str(row.name))
+    named = _analysis_modules(ctx["root"], ctx["cycle"])
+    findings: list[dict] = []
+    for ident in listed:
+        subsystem, why = _contract_subsystem(ctx, ident)
+        held = carriers.get(subsystem, []) if subsystem else []
+        if not held:
+            warnings.append(
+                f"{sid} lists {ident}, whose subsystem {subsystem or f'({why})'} no module "
+                f"of the module map carries: {_ROUTE_UNCHECKED}")
+            continue
+        if any(name in named for name in held):
+            continue
+        findings.append(_route_module_finding(ctx, ident, subsystem, held, named))
+    return findings
+
+
+def _listed_contracts(meta: dict) -> list[str]:
+    """The story's ``contracts`` cell as ids, in order, each once; one
+    string is one id."""
+    raw = meta.get("contracts")
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, (list, tuple)):
+        return []
+    listed: list[str] = []
+    for one in raw:
+        ident = str(one).strip() if one is not None else ""
+        if ident and ident not in listed:
+            listed.append(ident)
+    return listed
+
+
+def _analysis_modules(root, cycle: str) -> list[str]:
+    """The ``modules`` the cycle's stored change analysis names."""
+    raw = PL.stored_delta(root, cycle).get("modules")
+    if not isinstance(raw, list):
+        return []
+    return [one for one in raw if isinstance(one, str) and one]
+
+
+def _contract_subsystem(ctx, ident: str) -> tuple[str, str]:
+    """``(subsystem, "")`` from the contract's own ``subsystem`` cell, or
+    ``("", why)`` when the records give none: no artifact defines the
+    contract, its file cannot be read, or it names no subsystem."""
+    rel = (ctx.get("defined_contracts") or {}).get(ident)
+    if not rel:
+        return "", "none known: no contract of the project defines it"
+    from ..state.artifacts import ArtifactError, load_artifact
+
+    try:
+        meta = load_artifact(ctx["root"], rel).frontmatter
+    except (ArtifactError, OSError, ValueError):
+        return "", "none known: its file cannot be read"
+    cell = meta.get("subsystem") if isinstance(meta, dict) else None
+    if not isinstance(cell, str) or not cell.strip():
+        return "", "none: the contract names no subsystem"
+    return cell.strip(), ""
+
+
+def _route_no_map(sid: str, listed: list[str], route: str, fault: str) -> str:
+    """The first warning: the module map cannot be read, so no contract of
+    the story is placed."""
+    shown = ", ".join(listed)
+    if len(shown) > 200:
+        shown = f"{len(listed)} contracts"
+    return (f"{sid} lists {shown} on a {route} route and the project holds no module map "
+            f"the gate can read ({fault}): {_ROUTE_UNCHECKED}")
+
+
+def _route_module_finding(ctx, ident: str, subsystem: str, held: list[str],
+                          named: list[str]) -> dict:
+    """The ``P-ROUTE:module`` finding of one contract (the director's term
+    (1)): the title is a whole clause within the 160 characters a title
+    keeps, the three ways on after it where they fit, the subsystem alone
+    where the clause with the modules does not fit, and where even that
+    clause passes 160 (a subsystem cell of some ninety characters) the
+    plain clause that names no cell; ``observed`` is the whole sentence —
+    the clause, the analysis' file and what it names, and the ways on, which
+    never give way to the rest: past 600 the analysis' modules are given as
+    their count, then the clause names the subsystem alone, then the first
+    way names 'a module of <subsystem>' for a module whose own name is too
+    long. Only cells hundreds of characters long, which no form fits in 600,
+    leave the shortest form cut at 600, as planlib.finding cuts every text."""
+    story = ctx["story"]
+    sid = story["id"]
+    which = ("module " if len(held) == 1 else "modules ") + ", ".join(held)
+    whole = f"{sid} lists {ident} of {subsystem} ({which}), which the change analysis does not name"
+    alone = f"{sid} lists {ident} of {subsystem}, no module of which the change analysis names"
+    title = next((one for one in (whole + _ROUTE_WAYS, whole, alone + _ROUTE_WAYS, alone)
+                  if len(one) <= 160),
+                 f"{sid} lists a contract of a module the change analysis does not name")
+    analysis = f".factory/cycles/{ctx['cycle']}/units/feature.json"
+    run = str(ctx.get("run", "") or "") or "<the run's id>"
+    shared = f"a module of {subsystem}"
+    target = held[0] if len(held) == 1 else shared
+    names = ", ".join(named) if named else "no module"
+    if len(named) > 1:
+        count = f"{len(named)} modules, none of which carries {subsystem}"
+    elif named:
+        count = f"one module, which does not carry {subsystem}"
+    else:
+        count = "no module"
+
+    def said(head: str, what: str, aim: str = target) -> str:
+        ways = (f"Ways on: (1) the analysis is redone to name {aim} and the route is derived "
+                f"again (vsdd feature route --run {run} --delta-file <path>); (2) {ident} leaves "
+                "the story's contracts; (3) the change leaves the fast route (direct the frame: "
+                "an analysis that changes or adds a contract takes the standard route).")
+        return f"{head}. The analysis: {analysis} (key delta); it names {what}. {ways}"
+
+    forms = (said(whole, names), said(whole, count), said(alone, count),
+             said(alone, count, shared))
+    told = next((one for one in forms if len(one) <= 600), forms[-1][:600])
+    found = PL.finding(story["rel"], "P-ROUTE:module", title, PL.owner_of("stories"),
+                       category="traceability", subject=ident)
+    found["observed"] = told
+    return found
 
 
 def _p_order(ctx) -> list[dict]:
@@ -1219,12 +1394,24 @@ def _evaluate_story(root, cycle: str, chosen: dict, run_record: dict) -> tuple:
         "for_schedule": False,
         "measured_suite": "",
         "cross_repo": _cross_repo(root, cycle),
+        # ORCH-763: the run the finding's first way on names, and what the
+        # fast route's module check could not decide
+        "run": str(run_record.get("id", "") or ""),
+        "route_warnings": [],
+        # fix-fast-route-story-contracts-C1-1: a run that holds the amendment
+        # stores no analysis, so the module check is not asked in it
+        "amendment": bool(run_record.get("amendment")),
     }
     findings, failures = _run_checks(ctx, ("both",))
     if str(run_record.get("workflow", "")) == "feature" and route in _FAST_ROUTES:
         story_findings, story_failures = _run_checks(ctx, ("story",))
         findings = [*findings, *story_findings]
         failures = [*failures, *story_failures]
+    # ORCH-763: what the fast route's module check could not decide is said,
+    # never a failure; the key stands only where a sentence does, so a story
+    # the check decides whole answers as before, key for key.
+    if ctx["route_warnings"]:
+        metrics["route_warnings"] = list(ctx["route_warnings"])
     # The flag checks' nine keys for the story measure (plan
     # widen/wave-3/flags-plan.md 3.1), one statement of its own.
     metrics["flags"] = dict(_flags_outcome(ctx).metrics)

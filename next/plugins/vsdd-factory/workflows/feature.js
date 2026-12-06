@@ -5047,6 +5047,11 @@ try {
       const stop = await deliverBatch([mine[0]])
       if (stop) return stop
     }
+    // ORCH-763: what the plan gate could not check of the change's own stories (no module map it
+    // can read; a contract whose subsystem no module carries) is a sentence of a passing plan
+    // entry's metrics.route_warnings. Each becomes a line of the run's notes, once, after the
+    // survey's, and the done summary says the notes hold it: the gate said it and refused nothing.
+    const unchecked = []
     if (todo('story-draft')) {
       const storyNeed = readinessList.find((one) => one && one.need === 'story')
       const kind = storyNeed && storyNeed.kind ? storyNeed.kind : 'feature'
@@ -5054,10 +5059,19 @@ try {
         `${Q} The change analysis is at ${DR}. ${W(`Write the change's own stories, kind ${kind}, and no readiness chore.`)}`,
         'plan', { phase: 'Stories', method: 'story', closing: `gate plan --story <id> --run ${RUN.id}`, data: S_STORY_DRAFT_DATA, each: 'story' })
       if (sd.status !== 'done') return end(sd.status === 'failed' ? 'failed' : 'blocked', sd.summary)
+      for (const g of Array.isArray(sd.gates) ? sd.gates : []) {
+        if (!g || g.gate !== 'plan' || g.passed !== true) continue
+        const said = g.metrics && Array.isArray(g.metrics.route_warnings) ? g.metrics.route_warnings : []
+        for (const w of said) if (typeof w === 'string' && w.trim() && !unchecked.includes(w)) unchecked.push(w)
+      }
+      if (unchecked.length) out.notes = [...out.notes, ...unchecked.filter((w) => !out.notes.includes(w))]
       const stop = await deliverBatch((sd.data || {}).units || [])
       if (stop) return stop
     }
-    return end('done', 'The change is delivered; the checkpoint closes the cycle.')
+    const told = unchecked.length
+      ? ` The notes hold what the plan gate could not check of the stories' contracts against the module map (${unchecked.length} line${unchecked.length === 1 ? '' : 's'}).`
+      : ''
+    return end('done', `The change is delivered; the checkpoint closes the cycle.${told}`)
   }
 
   // ---- the standard route: the specification evolves, then the check and review ------

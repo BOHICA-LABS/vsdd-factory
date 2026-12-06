@@ -95,7 +95,11 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   with `each`: every story's `plan` entry passed, and the unit whose `id` is that entry's `subject`
   is in `data.units`. A story that fails is named in the retry note; if one still fails after the
   last attempt the step is blocked with kind `gate`, and no story is delivered while one is
-  missing. What the plan gate refuses and admits is [[command:gate-plan]].
+  missing. What the plan gate refuses and admits is [[command:gate-plan]]. Each sentence of a
+  passing `plan` entry's `metrics.route_warnings` in the story-draft step (what the gate could not
+  check of a story's contracts) becomes a line of the run's `notes`, once, after the survey's, and
+  the summary of a delivered change says that the notes hold it; a failing entry's sentences and a
+  readiness pass's are not taken.
 
 ### deliver (fast routes)
 

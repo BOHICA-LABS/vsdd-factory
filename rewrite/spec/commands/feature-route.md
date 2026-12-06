@@ -38,7 +38,11 @@ naming the route and the fall-through `standard` ([[table:routes]]):
   too: a module with no row is never `trivial` (D12). A module map that cannot be read, or a
   reader that is not on the stack, is a reason in `reasons` and never a trivial route. The
   analysis' `modules` are the map's module names under whose `paths` a file the change touches
-  lies, and a file under no module's paths names no module.
+  lies, and a file under no module's paths names no module. On a fast route the plan gate holds
+  the change's own story to these modules (`P-ROUTE:module`, [[command:gate-plan]]): a story
+  that rightly needs a contract of another module is answered by the analysis redone and this
+  command run again by the run whose request opened the cycle, which stores the new analysis and
+  derives the route once more.
 
 Every refused fast route leaves its reason in `reasons` ("not a hotfix: the intent is …", "not
 trivial: 11 files, over the 10 a trivial change touches", …). Until hub-state, a non-empty

@@ -52,7 +52,15 @@ it, D9; at a hub the lack is measured once a `[[repo]]` entry, the chore that me
 `repo:` with the member's name, and a member the measure cannot read is `P-READY:unmeasurable`
 naming it), P-ROUTE and P-ORDER (one
 story on a fast route: a `fix` or `chore` kind on `bugfix` and `hotfix`, the story's cycle the
-run's, the cycle's `repo-setup` and `toolchain` chores delivered first), P-WAVES and P-SCEN (the
+run's, the cycle's `repo-setup` and `toolchain` chores delivered first; and every contract the
+change's own story lists belongs to a module the stored change analysis names in `modules`, a
+contract's modules being the map's rows whose `subsystem` is the contract's: a contract none of
+whose modules is named is one `P-ROUTE:module` finding at the story, its subject the contract,
+naming the analysis' file, the contract with its subsystem, the module not named and the ways on
+— the analysis redone and the route derived again, the contract out of the story, or the fast
+route left; a readiness chore is not judged, nor a story measured in a run that holds the
+amendment, whose route command stores no analysis; of two modules that share a subsystem one named
+is enough, for the check cannot tell them apart), P-WAVES and P-SCEN (the
 stored waves are current, D11, and every wave has scenarios or a reason, D13: the P-SCEN:uncovered
 finding names a wave with no hidden scenario — no scenario covers the wave and no later wave's
 scenario cites one of its contracts — and its repair is the scenario the product-owner writes for
@@ -69,7 +77,12 @@ no admitted story answers; a passing gate plan carries the key in both forms —
 measure and `--story` after its admission — an empty list when nothing is left. The `--story` result's
 `metrics.plan_findings` lists the whole plan's findings that still stand, save what the holdout
 wall holds from the story's fixer, each as its key and title,
-at most 20; advisory, for the story's pass is its own. The commit the branch is cut from,
+at most 20; advisory, for the story's pass is its own. What `P-ROUTE:module` cannot decide is
+never a refusal: a module map the gate cannot read, and a listed contract whose subsystem no
+module of the map carries, each leave one sentence in the `--story` result's
+`metrics.route_warnings`, a key that stands only where a sentence does, and the story is admitted
+as without it; on a project without a module map the check holds nothing. The commit the branch
+is cut from,
 and where it is recorded, is the base of [[topic:worktrees]]. A parent may
 pass only a unit the tool returned to this run: "every gate and `vsdd story deliver` check that the story is
 recorded in the run they are given, that its worktree exists at the recorded path and that its branch

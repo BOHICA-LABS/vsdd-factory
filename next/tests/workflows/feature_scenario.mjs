@@ -442,7 +442,7 @@ const defaultStep = (sc) => {
       if (Array.isArray(out.data.units) && out.data.units.length && entry.gate === 'plan') {
         entry.subject = out.data.units[0].id // E2: the plan entry's subject is the story
       }
-      if (entry.gate === 'plan') entry.metrics = { missing: [] } // E4: the route's needs, none left
+      if (entry.gate === 'plan') entry.metrics = { missing: [], ...(sc.planMetrics || {}) } // E4: the route's needs, none left; sc.planMetrics: what else the gate said (ORCH-763)
       if (identity.name === 'scenarios-check') {
         // D6's first reading: a passing spec entry at the step's head, its items printed.
         entry.metrics = sc.scenariosCheckMetrics

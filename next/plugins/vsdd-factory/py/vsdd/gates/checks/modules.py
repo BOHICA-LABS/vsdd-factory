@@ -29,12 +29,16 @@ class ModuleMapError(ValueError):
 
 @dataclass(frozen=True)
 class Module:
-    """One ``[[module]]`` row of the map: its name, its relative path globs
-    and the criticality that picks its kill rate."""
+    """One ``[[module]]`` row of the map: its name, its relative path globs,
+    the criticality that picks its kill rate, and the ``subsystem`` cell the
+    architecture method gives every row (``""`` for a row without one, or
+    with a cell that is no string: never a fault of the map). The plan
+    gate's fast-route check places a contract by it (ORCH-763)."""
 
     name: str
     paths: tuple[str, ...]
     criticality: str
+    subsystem: str = ""
 
 
 def map_path(root) -> Path:
@@ -123,7 +127,9 @@ def read(root) -> tuple[Module, ...]:
                 + ", ".join(sorted(criticalities)),
                 str(path),
             )
-        modules.append(Module(name, tuple(cleaned), criticality))
+        subsystem = row.get("subsystem")
+        modules.append(Module(name, tuple(cleaned), criticality,
+                              subsystem if isinstance(subsystem, str) else ""))
     return tuple(modules)
 
 

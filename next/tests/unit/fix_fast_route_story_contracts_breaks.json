@@ -1,0 +1,272 @@
+[
+ {
+  "id": "ffrsc-check-out-of-p-route",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    findings.extend(_route_modules(ctx))\n    return findings\n",
+  "new": "    return findings\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_legs_shape_a_trivial_story_listing_a_contract_is_refused",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_hotfix_whose_story_lists_a_contract_outside_is_refused",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_two_stories_of_one_change_one_inside_one_outside"
+  ],
+  "why": "the check taken out of _p_route: the leg's shape, the hotfix and the story outside pass again"
+ },
+ {
+  "id": "ffrsc-by-the-two-contract-lists",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if any(name in named for name in held):\n            continue\n",
+  "new": "        delta = PL.stored_delta(ctx[\"root\"], ctx[\"cycle\"])\n        if ident in [*(delta.get(\"contracts_changed\") or []), *(delta.get(\"contracts_added\") or [])]:\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_bug_fix_within_its_module_answers_as_the_base",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_term_4_two_modules_of_one_subsystem_are_not_told_apart"
+  ],
+  "why": "row 78's form, decided by the analysis' two contract lists: the bare leg's shape (a bug fix within its named module, no contract changed) is then refused"
+ },
+ {
+  "id": "ffrsc-readiness-chore-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if PL.impl_method(meta) in PL.READINESS.values():\n        return []\n    listed = _listed_contracts(meta)\n",
+  "new": "    listed = _listed_contracts(meta)\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_readiness_chore_of_each_method_is_not_judged"
+  ],
+  "why": "a readiness chore judged: a chore listing a contract outside the named modules is refused"
+ },
+ {
+  "id": "ffrsc-unreadable-map-refuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        warnings.append(_route_no_map(sid, listed, route, str(exc)))\n        return []\n",
+  "new": "        return [PL.finding(story[\"rel\"], \"P-ROUTE:module\", f\"{sid}: the module map cannot be read ({exc})\", PL.owner_of(\"stories\"), category=\"traceability\")]\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_project_without_a_module_map",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_module_map_outside_its_grammar"
+  ],
+  "why": "a map that cannot be read made a refusal: the story without a map is refused and not admitted"
+ },
+ {
+  "id": "ffrsc-unplaced-contract-refuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                f\"of the module map carries: {_ROUTE_UNCHECKED}\")\n            continue\n",
+  "new": "                f\"of the module map carries: {_ROUTE_UNCHECKED}\")\n            findings.append(PL.finding(story[\"rel\"], \"P-ROUTE:module\", f\"{sid} lists {ident}, which no module carries\", PL.owner_of(\"stories\"), category=\"traceability\", subject=ident))\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_contract_whose_subsystem_no_module_carries",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_map_whose_rows_name_no_subsystem",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_contract_no_artifact_defines_and_one_without_a_subsystem",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_the_reader_absent_and_the_landed_stand_in"
+  ],
+  "why": "a contract no module carries made a refusal: the unplaced contract refuses the story"
+ },
+ {
+  "id": "ffrsc-warning-key-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if ctx[\"route_warnings\"]:\n        metrics[\"route_warnings\"] = list(ctx[\"route_warnings\"])\n",
+  "new": "    metrics[\"route_warnings\"] = list(ctx[\"route_warnings\"])\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_honest_story_that_lists_no_contract_answers_as_the_base",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_bug_fix_within_its_module_answers_as_the_base",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_legs_shape_a_trivial_story_listing_a_contract_is_refused"
+  ],
+  "why": "the warning's key written where no sentence is: a story the check decides whole no longer answers as the base, key for key"
+ },
+ {
+  "id": "ffrsc-warning-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if ctx[\"route_warnings\"]:\n        metrics[\"route_warnings\"] = list(ctx[\"route_warnings\"])\n",
+  "new": "    if ctx[\"route_warnings\"] and False:\n        metrics[\"route_warnings\"] = list(ctx[\"route_warnings\"])\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_project_without_a_module_map",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_contract_whose_subsystem_no_module_carries",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_story_of_two_contracts_one_outside_one_unplaced"
+  ],
+  "why": "the warning dropped: what the gate could not check is said nowhere"
+ },
+ {
+  "id": "ffrsc-shared-subsystem-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if any(name in named for name in held):\n",
+  "new": "        if all(name in named for name in held):\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_term_4_two_modules_of_one_subsystem_are_not_told_apart"
+  ],
+  "why": "the shared subsystem refused: with tally_io named, a contract of SS-01 (tally and tally_io) is refused"
+ },
+ {
+  "id": "ffrsc-asked-on-the-standard-route",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    findings, failures = _run_checks(ctx, (\"both\",))\n    if str(run_record.get(\"workflow\", \"\")) == \"feature\" and route in _FAST_ROUTES:\n",
+  "new": "    findings, failures = _run_checks(ctx, (\"both\",))\n    if route not in _FAST_ROUTES:\n        asked = _route_modules(ctx)\n        findings = [*findings, *asked]\n        failures = [*failures, *(one[\"title\"] for one in asked)]\n    if str(run_record.get(\"workflow\", \"\")) == \"feature\" and route in _FAST_ROUTES:\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_plan_run_and_a_feature_run_on_the_standard_route_do_not_ask_the_check"
+  ],
+  "why": "the check asked on the standard route: the story outside the named modules is refused there"
+ },
+ {
+  "id": "ffrsc-title-cut-in-its-middle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    title = next((one for one in (whole + _ROUTE_WAYS, whole, alone + _ROUTE_WAYS, alone)\n",
+  "new": "    title = (whole + _ROUTE_WAYS)[:160] or next((one for one in (whole + _ROUTE_WAYS, whole, alone + _ROUTE_WAYS, alone)\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_term_4_two_modules_of_one_subsystem_are_not_told_apart",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_title_is_a_whole_clause_for_a_long_module_list"
+  ],
+  "why": "the title cut at 160 in its middle: the failure line is no whole clause"
+ },
+ {
+  "id": "ffrsc-ways-dropped-from-observed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        return f\"{head}. The analysis: {analysis} (key delta); it names {what}. {ways}\"\n",
+  "new": "        return f\"{head}. The analysis: {analysis} (key delta); it names {what}.\"\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_legs_shape_a_trivial_story_listing_a_contract_is_refused",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_term_2_a_bug_fix_whose_story_needs_a_second_module_through_the_route_command_twice",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_observed_text_gives_the_analysis_modules_as_their_count_past_600"
+  ],
+  "why": "the ways on dropped from the observed text: the person is not told what they can do"
+ },
+ {
+  "id": "ffrsc-reader-subsystem-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py",
+  "old": "        modules.append(Module(name, tuple(cleaned), criticality,\n                              subsystem if isinstance(subsystem, str) else \"\"))\n",
+  "new": "        modules.append(Module(name, tuple(cleaned), criticality))\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_module_reader_carries_the_subsystem_cell",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_legs_shape_a_trivial_story_listing_a_contract_is_refused",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_term_2_a_bug_fix_whose_story_needs_a_second_module_through_the_route_command_twice"
+  ],
+  "why": "the reader drops the subsystem cell again: no contract is placed, the leg's shape passes with a warning"
+ },
+ {
+  "id": "ffrsc-close-notes-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "      if (unchecked.length) out.notes = [...out.notes, ...unchecked.filter((w) => !out.notes.includes(w))]\n",
+  "new": "      if (unchecked.length) out.notes = [...out.notes]\n",
+  "tests": [
+   "tests/workflows/fast_route_story_contracts.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the close's notes dropped: the warning a person must see is not in the run's notes"
+ },
+ {
+  "id": "ffrsc-close-clause-without-a-warning",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "    const told = unchecked.length\n      ? ",
+  "new": "    const told = true\n      ? ",
+  "tests": [
+   "tests/workflows/fast_route_story_contracts.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the close's clause said without a warning: the result is no longer the base's"
+ },
+ {
+  "id": "ffrsc-close-takes-a-failing-entry",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "        if (!g || g.gate !== 'plan' || g.passed !== true) continue\n",
+  "new": "        if (!g || g.gate !== 'plan') continue\n",
+  "tests": [
+   "tests/workflows/fast_route_story_contracts.test.mjs"
+  ],
+  "runner": "node",
+  "why": "a failing plan entry's sentences taken: the close speaks of a story the gate refused"
+ },
+ {
+  "id": "ffrsc-method-sentence-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": " The change's own story states the request and lists only contracts of a module the change analysis names in `modules` (a bug fix lists the contract its code breaks): the plan gate refuses another (`P-ROUTE:module`), and a contract the change truly needs there is the analysis' to name first.\n5. A new file",
+  "new": "\n5. A new file",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_the_method_and_the_pages_say_the_rule"
+  ],
+  "why": "the method's sentence dropped: the story-writer is not told the rule its gate holds"
+ },
+ {
+  "id": "ffrsc-amendment-run-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if ctx.get(\"amendment\"):\n        return []\n    story = ctx[\"story\"]\n",
+  "new": "    story = ctx[\"story\"]\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_run_that_holds_the_amendment_answers_as_the_base"
+  ],
+  "why": "fix-fast-route-story-contracts-C1-1: the amendment guard taken out: a run that holds the amendment is held to the opener's stored analysis and its fix story is refused, with a way on that stores nothing in that run"
+ },
+ {
+  "id": "ffrsc-listed-twice-judged-twice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if ident and ident not in listed:\n",
+  "new": "        if ident:\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_contract_listed_twice_is_one_finding"
+  ],
+  "why": "C1-2 (1): a contract listed twice judged twice: two findings of one key and two failure lines"
+ },
+ {
+  "id": "ffrsc-one-string-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if isinstance(raw, str):\n        raw = [raw]\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_contracts_given_as_one_string_are_one_id"
+  ],
+  "why": "C1-2 (2): contracts given as one string read as none: the contract outside the named modules draws no finding"
+ },
+ {
+  "id": "ffrsc-unreadable-contract-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    except (ArtifactError, OSError, ValueError):\n        return \"\", \"none known: its file cannot be read\"\n",
+  "new": "    except (OSError, ValueError):\n        return \"\", \"none known: its file cannot be read\"\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_a_contract_whose_file_cannot_be_read"
+  ],
+  "why": "C1-2 (3): a contract whose file cannot be loaded raises out of the gate instead of leaving the second case's sentence"
+ },
+ {
+  "id": "ffrsc-no-map-count-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if len(shown) > 200:\n",
+  "new": "    if len(shown) > 2000:\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_warning_no_module_map_and_a_long_list_of_contracts_gives_their_count"
+  ],
+  "why": "C1-2 (4): the first case's sentence keeps a list of contracts past 200 characters instead of their count"
+ },
+ {
+  "id": "ffrsc-one-module-count-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        count = f\"one module, which does not carry {subsystem}\"\n",
+  "new": "        count = names\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_one_named_module_long_enough_gives_way_to_its_count"
+  ],
+  "why": "C1-2 (5): one named module never gives way to its count: the observed text is cut at 600 in the middle of the ways on"
+ },
+ {
+  "id": "ffrsc-long-holder-cuts-the-ways",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    forms = (said(whole, names), said(whole, count), said(alone, count),\n             said(alone, count, shared))\n",
+  "new": "    forms = (said(whole, names), said(whole, count), said(alone, count))\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_holders_long_name_in_the_first_way_gives_way_to_its_subsystem"
+  ],
+  "why": "C1-2 (5): a holder's long name never gives way to its subsystem in the first way: the observed text is cut at 600 in the middle of the ways on"
+ },
+ {
+  "id": "ffrsc-title-fallback-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                 f\"{sid} lists a contract of a module the change analysis does not name\")\n",
+  "new": "                 alone)\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_subsystem_cell_too_long_for_a_clause_takes_the_plain_title",
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_text_past_600_by_its_cells_alone_is_cut_at_600"
+  ],
+  "why": "C1-2 (5): the plain title dropped: a clause past 160 is cut in its middle by planlib.finding"
+ },
+ {
+  "id": "ffrsc-observed-past-600",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    told = next((one for one in forms if len(one) <= 600), forms[-1][:600])\n",
+  "new": "    told = next((one for one in forms if len(one) <= 600), forms[-1])\n",
+  "tests": [
+   "tests/unit/test_fix_fast_route_story_contracts.py::test_a_text_past_600_by_its_cells_alone_is_cut_at_600"
+  ],
+  "why": "C1-2 (5): the last resort keeps a text past the 600 characters a finding's observed keeps"
+ }
+]
