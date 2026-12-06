@@ -7010,3 +7010,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - row 78 answered (a); the round for ORCH-763 and the row on feature_delta are being prepared Written at 23:17.
 
 - fix-spec-domain-level taken from its journal and sealed f535e821 Written at 23:20.
+
+- fix-session-link-attribution-r2 launched; fix-create-own-file-r3 ended and went to a fork Written at 23:21.
