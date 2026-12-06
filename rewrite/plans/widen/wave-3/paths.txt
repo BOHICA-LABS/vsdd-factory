@@ -4650,3 +4650,50 @@ fix-unanchored-severe-finding  own  next/tests/hooks/test_fix_unanchored_severe_
 fix-unanchored-severe-finding  own  next/tests/hooks/fix_unanchored_severe_finding_breaks.json
 fix-unanchored-severe-finding  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
 fix-unanchored-severe-finding  hunk rewrite/spec/rules/step-results.md
+
+# The round fix-spec-loop-handovers (2026-12-05; cut from the stack's top): 4 entries on landed code, ORCH-735, ORCH-736, ORCH-737, ORCH-685: what the
+# specification's review loop hands over, in workflows/spec.js's own body after the stamped prelude (the
+# prelude, converge() and judge() are not touched: no bar moves): no advisory finding to a fixer in the
+# loop's last fix round; the fix groups in the order of what decides what and a later fixer told the paths
+# the earlier ones wrote; a claim handed with the paths its fix wrote; the gate's relay asks once more
+# for the review items it lost. One new node test with the two capped legs' stored sequences, a table; hunks:
+# the script, its page's review paragraph, the harness and one landed node test where they pin a task whole.
+fix-spec-loop-handovers  own  rewrite/findings/outcomes/fix-spec-loop-handovers*.json
+fix-spec-loop-handovers  own  next/tests/workflows/fix_spec_loop_handovers.test.mjs
+fix-spec-loop-handovers  own  next/tests/workflows/fix_spec_loop_handovers_legs.json
+fix-spec-loop-handovers  own  next/tests/unit/fix_spec_loop_handovers_breaks.json
+fix-spec-loop-handovers  hunk next/plugins/vsdd-factory/workflows/spec.js
+fix-spec-loop-handovers  hunk rewrite/spec/workflows/spec.md
+fix-spec-loop-handovers  hunk next/tests/workflows/spec_scenario.mjs
+fix-spec-loop-handovers  hunk next/tests/workflows/spec.test.mjs
+
+# The round fix-spec-domain-level (2026-12-05; cut from the stack's top): one entry of method text. ORCH-739: the
+# specification brings its domain files level with what its contracts decide: one sentence at the end of
+# step 3 of methods/requirements.md, one at the end of step 3 of methods/domain-spec.md, a lint test and
+# its table. No script, gate, hook or page.
+fix-spec-domain-level  own  rewrite/findings/outcomes/fix-spec-domain-level*.json
+fix-spec-domain-level  own  next/tests/lint/test_fix_spec_domain_level.py
+fix-spec-domain-level  own  next/tests/lint/fix_spec_domain_level_breaks.json
+fix-spec-domain-level  hunk next/plugins/vsdd-factory/methods/requirements.md
+fix-spec-domain-level  hunk next/plugins/vsdd-factory/methods/domain-spec.md
+
+# fix-frame-descope-pr, for its second round fix-frame-descope-pr-r2 (2026-12-05; the fork that took the first round's
+# report; the orchestrating session's rulings of 21:32): ORCH-729 (the claim read in units.py::descope before the host is
+# asked: one rule for the three callers) and fix-frame-descope-pr-C1-3 (cycles.py::_descoped_feature's kind condition reads
+# feature and hotfix).
+# units.py: THE FUNCTION descope ALONE (lines 223 to 279; the file is equal on the unit's base ee09e0a6 and on the stack's
+# top cd133da3). hand-commits' second round (widen-hand-commits-r2, task wssarbjq5, at work) holds two statements of
+# admit_units in the same file (a local import at the head of that function's imports and HC.note_at_begin between the
+# admission and the settle: lines 120 and 203 of its working file; thirteen lines above descope's def); descope is byte for
+# byte the same in its working file; its change lays three-way over this unit's tree with no conflict (git merge-file, 21:36).
+# cycles.py: ONE CONDITION of _descoped_feature (line 381) and the docstrings of cycle_dropped, _descoped_feature and
+# _settle_requests that say 'a feature cycle'. team-handoff (stacked, row 15) changed cycles_open (lines 75 to 108 of the
+# stack's top); the trial of this round lays over cd133da3 with no conflict; no unit that stands or is to be cut holds the file.
+# The two pages state the head's kind ('a feature cycle' of the close with no version): one clause each. Held by no unit
+# that stands or is to be cut; equal on the unit's base and on the stack's top. THE REPORT-TAKER'S PROPOSAL under the first
+# round's ruling (a page that states the predicate states the one that stands): if the pages must stay, strike these two
+# lines and run the generator with FFDP_R2_PAGES=0.
+fix-frame-descope-pr  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py
+fix-frame-descope-pr  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+fix-frame-descope-pr  hunk rewrite/spec/topics/cycles.md
+fix-frame-descope-pr  hunk rewrite/spec/commands/cycle-close.md
