@@ -6996,3 +6996,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-spec-close-packet confirmed and sealed 41f06bf0; lint-close's build ended and went to a fork Written at 22:54.
 
 - README-52 written; ORCH-761 to ORCH-765 numbered; row 75's entry written; row 78 asked (the plan gate and a fast route's own story) Written at 22:55.
+
+- the landing's case-folding suite green; one linked-temp part red on hub-run's racing split test, being read alone; co-final-product-12 closed and sealed Written at 22:56.

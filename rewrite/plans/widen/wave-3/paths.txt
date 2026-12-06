@@ -4757,3 +4757,5 @@ fix-worktree-own-pointer  hunk next/tests/hooks/runner_helpers.py
 fix-worktree-own-pointer  hunk rewrite/spec/topics/tool-call-approval.md
 fix-worktree-own-pointer  hunk next/tests/hooks/test_fix_worktree_by_place.py
 fix-worktree-own-pointer  hunk next/tests/hooks/fix_worktree_by_place_breaks.json
+
+co-final-product-12  hunk next/tests/lint/test_breaks_rows_stand.py
