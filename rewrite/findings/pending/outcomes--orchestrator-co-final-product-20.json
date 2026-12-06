@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-701",
+  "outcome": "fixed",
+  "what_was_done": "The plain tool call no longer admits any file named vsdd. Two laws read the program word, both in hooks/caller.py: the walls keep is_tool_program's basename law, the base's, failing closed (gate-guard, and read-walls and spike-bounds through its tool_call, judge every file named vsdd as the tool); the permit alone is the new _is_plugin_tool(program, where), which is_vsdd_call reads: the bare word `vsdd`, or a path whose os.path.realpath, taken from the directory the segment runs in when it is relative, is the plugin's own bin/vsdd; a relative program with no directory earns none. Two passes (the first narrowed the walls' home too: co-final-product-20-C1-1, repaired in the second). THE BOUND, measured by the report-taker through the real launcher on the base 8ad68652 and on the last mark 64850bf8, 31 calls for six callers at core and extended (372 cells; U/.check/co-final-product-20-report/launcher-table.txt): 88 cells moved and none toward allow: 58 from allow with the marker rewrite to no decision (the planted `./vsdd`, `<tmp>/evil/vsdd`, `<wt>/tools/vsdd` and four more spellings, for the main session, the implementer, an unlisted agent and the code-reviewer), 22 from allow to BLOCK gate-guard/tool_only and 8 from one block to that block (the clerk, the tool-only row); the other 284 are byte-equal once the random marker key and block id are taken out: the bare word, the plugin's own path typed straight, through a link, with `..` and relatively from the plugin's folder stay allow for every caller that had it, and every wall row (person_only, reveal_denied, not_granted) answers as on the base. The corpus of ordinary commands, in process with the full registry: 345 entries, 115 allow, 76 ask, 1 block, 153 silent on both trees, no entry moved. THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/tests/hooks/test_orch_701_plain_tool_call.py; next/tests/hooks/orch_701_breaks.json; rewrite/spec/topics/caller-identity.md"
+ },
+ {
+  "id": "co-final-product-20-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry (major, caused by the first pass): the narrowed law stood in is_tool_program, the walls' one home, so the real tool spelled relatively after a cd, a cd through a variable or env -C fell out of gate-guard and read-walls. The second pass split the laws (the walls' basename law back; the permit a function of its own that resolves a relative program where the segment runs); confirmed by the second confirmer; the report-taker's launcher probe gives every wall row of that finding as on the base (wall-cd-lock-force, wall-envC-lock-force, wall-cd-config-set, wall-cd-list-holdout, wall-cd-status-fix, all six callers, both scopes). THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py"
+ },
+ {
+  "id": "co-final-product-20-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Three landed tests that pinned the permit ORCH-701 rules wrong stayed red on the last mark (base: 6 passed; mark: 3 failed, 3 passed). REPAIRED BEFORE THE SEAL, TESTS ONLY, by the report-taker under the owner's rule of 2026-12-05 for a small tests-only repair (the seal waited for the orchestrating session's independent confirmation of the mark): test_caller.py's three path rows stand in a table of their own and are asserted to earn no permit while the text grammar still takes them, and the plugin's own path joins ALLOWED_CALLS; test_auto_allow_inputs.py::test_ties ties the permit to the law spelled on its own; test_gate_guard_bash.py is unchanged and green by the tables; the clerk's refusal of the three texts is pinned through the launcher in the unit's own file. The pins old and new, word for word: rewrite/findings/outcomes/co-final-product-20-3.json. THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_caller.py; next/tests/hooks/test_auto_allow_inputs.py; next/tests/hooks/test_orch_701_plain_tool_call.py; next/tests/hooks/orch_701_breaks.json"
+ },
+ {
+  "id": "co-final-product-20-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "REACHED NO FIXER (the last confirmer's entry; major by label, tests only, off the path of ordinary use: hooks/model.py parses at the payload's cwd or the process's): the permit's refusal of a relative program with no directory had no test that failed without it. Carried by the same tests-only repair: two assertions on a relative spelling that reaches the plugin's tool from the process's own directory, and the break row ORCH701-B6; both tests fail with the two lines deleted, each alone. THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_orch_701_plain_tool_call.py; next/tests/hooks/orch_701_breaks.json"
+ },
+ {
+  "id": "co-final-product-20-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "REACHED NO FIXER (the last confirmer's entry, minor): the first pass's record of ORCH-701 described the first mark's tree. A bracket appended to it by the report-taker says what stands since the second pass; the first pass's words are kept byte for byte. THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-20.json"
+ },
+ {
+  "id": "co-final-product-20-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the last confirmer's entry, minor, a page): the ORCH-701 paragraph of rewrite/spec/topics/caller-identity.md says 'the form <plugin>/bin/vsdd the rewrite prints' (the methods print it; the rewrite prints the marker and the PATH prefix) and that any other file named vsdd 'passes unmarked and undecided' (the walls still judge it as the tool, and a tool-only caller is refused it: measured through the launcher by the report-taker). Left for the close-out's last spec pass: U/.orch/leftovers/rider-co-final-product-20-c2-3-the-callers-page-says-more-than-the-permit-does.txt. THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/topics/caller-identity.md"
+ },
+ {
+  "id": "co-final-product-20-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the last confirmer's entry, minor, one docstring; the file was not on the round's lines): hooks/liveness.py::_is_vsdd_program says it reads the program as is_vsdd_call does; it keeps the walls' basename law. No answer changes: liveness.run_of gives the same run for a planted file's call on the base and on the mark, and the reader grants and blocks nothing. Left for the close-out's last product pass: U/.orch/leftovers/rider-co-final-product-20-c2-4-the-liveness-readers-docstring-names-the-permit.txt. THE WHOLE SUITE OF THE JOINED TREE 4dcdc181a9dd4f3323cced742c3c3e937827ec47 (co-final-product-20-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15338, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py"
+ }
+]
