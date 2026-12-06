@@ -4882,3 +4882,15 @@ fix-hub-split-race  hunk rewrite/spec/commands/repos-split.md
 # line the row anchors, so the row's old text stands 0 times on the unit's tree and the lint of break rows is red on the lay
 # over the stack's top). No other row, no test, no why. The table is free (holders_of.py: no holder).
 fix-fast-route-child-stories  hunk next/tests/unit/survey_build_breaks.json
+
+# The round fix-red-gate-packet-words (2026-12-06; cut from the stack's top on row 75's answer, term (i)): one entry on
+# landed code, ORCH-740: the red gate's removal line names who wrote the lines the tests step took out (the
+# commit, and the story whose delivery record holds it) and asks no step to search the history. Two hunk
+# lines (gates/gatelib.py: the removal block of _red; commands/gate-red.md: one sentence) and an own
+# module, gates/delivered.py; no packets.py, no method (their rounds hold them).
+fix-red-gate-packet-words  own  rewrite/findings/outcomes/fix-red-gate-packet-words*.json
+fix-red-gate-packet-words  own  next/tests/unit/test_fix_red_gate_packet_words.py
+fix-red-gate-packet-words  own  next/tests/unit/fix_red_gate_packet_words_breaks.json
+fix-red-gate-packet-words  own  next/plugins/vsdd-factory/py/vsdd/gates/delivered.py
+fix-red-gate-packet-words  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+fix-red-gate-packet-words  hunk rewrite/spec/commands/gate-red.md
