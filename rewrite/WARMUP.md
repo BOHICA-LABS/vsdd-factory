@@ -1,7 +1,7 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 17:03 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 19:05 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the check
@@ -11,20 +11,23 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 17:03 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 17:03 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The owner's
-date was NOON ON SATURDAY 2026-12-05; the planned work was not complete by it; my estimate, told to the owner at
-15:37, is the cutover's readiness around 8 to 9 December. THE TRUNK stands pushed as `d2626eba` (13:11); its hosted run
-failed by one macOS job (a test's fault on a case-folding file system); the throwaway branch check/5 was pushed at 16:38
-for the macOS legs. The stack holds eight levels (hub-run to fix-decompose-story-cuts); the next landing waits for
-fix-hosted-12 under the top. AT ABOUT 15:50 THE OWNER CHANGED TWO RULES FOR THE PUSH: code-writing may run on hosted
-models when the local server is full (`U/.orch/set_writer.py <short arguments file> auto` at each launch), and a fork
-may write a small test-only repair with an independent Opus confirmation; the originals are kept for the revert in
-`U/.orch/speed-push-20261205/`. Since then the limit is the worker's CPU, not the model server. Thirty-five rounds and
-three builds are indexed; six real legs play; NO PROOF IS PASSED: one greenfield leg played the proof's whole script to
-its end with one rescue; the judge, the thirty permission prompts of a wave (row 65, open) and the criterion's heading
-form stand between that route and a pass. Rows 60 to 63 are answered by the director on the owner's behalf, never the
-owner's own words. The next free finding id is in the index.
+Where things stood at 19:05 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
+BEGINS WITH "THE STATE AT THE COMPACTION OF 19:05 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER; updates
+since it stand in brackets directly before the bracket that says so, newest last. The trunk stands pushed as `d2626eba`
+(13:11); the throwaway branch check/6 was pushed at 17:38 and its hosted run failed by one job, macOS unit-4, by exactly
+five known tests (row 66). THE STACK HOLDS SIXTEEN LEVELS; its top is a spec-only level. THE LANDING WAITS FOR THREE
+THINGS UNDER ITS TOP: fix-hosted-12 (joined, its suite running), fix-hosted-13 (marked; an independent reviewer
+confirms it) and THE REPAIR OF A HOLE OF THE STACK ITSELF that the permit reviewers replayed: a forged `.git` pointer
+under the temp directory, written by the stacked scratch-file permit, makes the landed read and git forms take any
+folder for a story worktree; a fork prepares that round. Then check/7 for the macOS leg, then the landing and its push.
+The two rules the owner changed for the push at about 15:50 stand (`U/.orch/set_writer.py`; a fork's small tests-only
+repair with an independent confirmation; originals in `U/.orch/speed-push-20261205/`). The worker is full (the CPUs 75
+to 87 percent busy, ours and Vestigo's); the model API limits Fable requests in bursts: a fork that fails so is resumed
+by a message. Thirty-six rounds and three builds are indexed; seven forks are out; four real legs play; NO PROOF IS
+PASSED: a fresh greenfield leg passed its plan with no person and its first wave with no prompt and stopped on ORCH-684;
+the brownfield route waits for ORCH-659's repair and team-delivery; a first wave at a team was played on the easy path.
+Rows 65, 67 and 68 are answered by the director on the owner's behalf, never the owner's own words; row 69 is owed.
+The hosted-shape legs go to no network after a trial that runs. The next free finding id is in the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
