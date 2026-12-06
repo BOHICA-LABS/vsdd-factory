@@ -151,6 +151,12 @@ class TestPushTeam:
         assert (code, data["state"]) == (0, "ready"), err
         set_keys(clone, "team", enabled=True)
         self._team_posture(clone, str(built.url))
+        # The clone is on the team first: its switch's push writes the
+        # record. T-SWITCH refuses the switch itself while state.push is
+        # false (ORCH-713); P7 is the push of a clone already on the team.
+        commits.push(clone)
+        on_team = clone_read(clone)
+        assert on_team is not None and on_team["how"] in ("switched", "joined"), on_team
         set_keys(clone, "state", push=False)
         before = gitrun.git(built.origin, "rev-parse", "refs/heads/factory-artifacts")
         result = commits.push(clone)
@@ -159,6 +165,8 @@ class TestPushTeam:
         # The state this fixture reaches is `refused`, `ok` false.
         assert result["state"] == "refused", result
         assert result["ok"] is False, result
+        # the sync's own outcome, not the switch's refusal
+        assert "state.push" not in result["error"], result
         record = clone_read(clone)
         assert record is not None, (result, "the sync really ran: the record exists")
         assert record["sync"]["state"] == result["state"], record["sync"]

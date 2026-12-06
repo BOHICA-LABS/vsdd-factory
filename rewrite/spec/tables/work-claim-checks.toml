@@ -97,9 +97,10 @@ form = "A step of the sync, after the combine"
 runs = "At every sync"
 reads = "The claims in the combined tree; the claims this clone held before the sync; the paths its unpushed commits changed; `covers_paths` and `covers_new` of each scope ([[table:work-claim-scopes]])"
 refuses = """
-Publishing a change to a path a scope covers while the combined tree's claim on that scope names another
-clone: the remote's version of each such path stands, and this clone's is set aside and listed as
-T-COMBINE lists a record. A decision's settlement is never withheld.
+Publishing a change to a path a scope covers, a removal included, while the combined tree's claim on that
+scope names another clone: the remote's version of each such path stands, and this clone's is set aside and
+listed as T-COMBINE lists a record; a file this clone removed stays on the remote and comes back in this
+clone's state, and the removal is listed as set aside. A decision's settlement is never withheld.
 A claim this clone held that the combined tree no longer gives it, because it was taken over, or removed
 or changed by a commit this clone did not make, is lost: the sync result, the briefing and `vsdd status`
 name the scope, the commit, its author and the holder now.

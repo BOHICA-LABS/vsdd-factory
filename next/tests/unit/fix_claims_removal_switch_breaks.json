@@ -1,0 +1,80 @@
+[
+ {
+  "id": "fcrs-removal-passed-over",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    for status, path in pairs:\n        holder, kind = _holder_covering(root, theirs, path)",
+  "new": "    for status, path in pairs:\n        if status in (\"D\",):\n            continue  # a removal this clone made is decided by the combine\n        holder, kind = _holder_covering(root, theirs, path)",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_r_the_old_holders_removal_of_a_held_storys_unit_is_set_aside",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_cycles_claim_is_set_aside",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_specs_claim_is_set_aside"
+  ],
+  "why": "ORCH-776 itself: with the statement that passes every removal over put back, the old holder's removal of a held story's unit, of the cycle's plan record and of a spec file is published (the remote loses the file and nothing is set aside), as on the base 925ac88a."
+ },
+ {
+  "id": "fcrs-covers-new-removal-set-aside",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            if kind != \"paths\":\n                continue  # a covers_new path's removal is the combine's\n",
+  "new": "            pass  # the kind's test dropped\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_of_a_covers_new_path_stays_the_combines"
+  ],
+  "why": "A covers_new path covers its creation alone: with the kind's test dropped, A's removal of a decision record and its packet of a story B took over is set aside and the record stays on the remote, where the base publishes the removal."
+ },
+ {
+  "id": "fcrs-removal-left-in-plan",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            if path in plan.removals:\n                plan.removals.remove(path)\n",
+  "new": "            pass  # the removal left in the plan's removals\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_r_the_old_holders_removal_of_a_held_storys_unit_is_set_aside",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_cycles_claim_is_set_aside",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_removal_under_the_specs_claim_is_set_aside"
+  ],
+  "why": "The combine had listed the removal among the plan's removals (a path only this clone changed); Plan.set_aside does not take a path out of that list, so with the removal left there the entry is listed but the combined tree still drops the file and the remote loses it."
+ },
+ {
+  "id": "fcrs-both-removed-set-aside",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            if not theirs_holds:\n                continue  # removed on both sides: the fetched tree lacks it already\n",
+  "new": "            pass  # the both-sides check dropped\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_path_both_sides_removed_answers_as_on_the_base",
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_fetched_head_alone_decides_a_removal_both_sides_made"
+  ],
+  "why": "A path both sides removed stands removed as on the base: with the check dropped (the fork's stand-in, measured 2026-12-06), the old holder's sync lists a claim_held_elsewhere entry with an empty kept copy for a file neither side holds, and the plan's removal leaves its list."
+ },
+ {
+  "id": "fcrs-unread-fetched-head-published",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "                theirs_holds = True  # git cannot answer: the removal is withheld\n",
+  "new": "                continue  # the fallback publishes the removal\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_git_that_cannot_read_the_fetched_head_withholds_the_removal"
+  ],
+  "why": "Finding fix-claims-removal-switch-C1-2: where git cannot read the fetched head's version of a removed path (a timeout, no git) the removal is withheld; with the fallback made `continue` the removal under B's claim stays among the plan's removals and nothing is set aside, so the remote would lose the unit."
+ },
+ {
+  "id": "fcrs-base-read-put-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            try:\n                theirs_holds = bool(git(Path(root) / \".factory\", \"rev-parse\", \"--verify\",\n                                        \"--quiet\", f\"{theirs}:{path}\", check=False).strip())\n            except (GitError, OSError):\n                theirs_holds = True  # git cannot answer: the removal is withheld\n            if not theirs_holds:\n",
+  "new": "            try:\n                state = Path(root) / \".factory\"\n                at_base = git(state, \"rev-parse\", \"--verify\", \"--quiet\",\n                              f\"{base}:{path}\", check=False).strip()\n                at_theirs = git(state, \"rev-parse\", \"--verify\", \"--quiet\",\n                                f\"{theirs}:{path}\", check=False).strip()\n            except (GitError, OSError):\n                at_base = at_theirs = \"\"\n            if at_base and not at_theirs:\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_fetched_head_alone_decides_a_removal_both_sides_made"
+  ],
+  "why": "Finding fix-claims-removal-switch-C1-2: the first pass's check, which read the base beside the fetched head and fell back to a set-aside when either read failed: with a base git cannot read, a path the fetched head lacks (both sides removed it) is set aside, an entry for a file neither side holds."
+ },
+ {
+  "id": "fcrs-switch-state-push-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    if isinstance(state, dict) and state.get(\"push\", True) is False:\n        from .claims import m_switch\n\n        return m_switch(\"state.push is false\", \"state.push\", \"true\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_w4_status_fix_refuses_the_switch_and_pushes_nothing",
+   "tests/unit/test_fix_claims_removal_switch.py::test_w4_the_real_sync_refuses_the_switch",
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_state_push_refusal_is_the_first",
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_four_refusals_answer_as_today_and_in_their_order"
+  ],
+  "why": "ORCH-713 itself: with T-SWITCH's first refusal dropped, team use is turned on while state.push is false and the state branch is pushed (W4: vsdd status --fix exits 0, 'the sync ended synced'), and with delivery.mode local beside it the mode's sentence answers first."
+ }
+]

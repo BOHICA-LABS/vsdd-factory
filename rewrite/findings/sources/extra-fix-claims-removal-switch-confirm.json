@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-claims-removal-switch-C1-1",
+  "origin": "fix-claims-removal-switch, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_write_aside_files; next/plugins/vsdd-factory/schemas/clone.schema.json (the aside item)",
+  "problem": "Caused by the ORCH-776 fix, as ruled. A removal set aside claim_held_elsewhere gets a kept copy that is an EMPTY file, and nothing in the entry says the set-aside version was a removal. Measured on the mark e84cb17d with the fork's probe_claims_real_sync.py (play R): the sync answer, the clone record and `vsdd status --json` list {path: cycles/1.0/units/story.S-1.01.json, reason: claim_held_elsewhere, kept: local/aside/<heads>/00-cycles_1.0_units_story.S-1.01.json}; the kept file has 0 bytes; the status problem is only 'the clone record lists 1 aside entries'. A person who restores 'this clone's version' from the kept copy writes an empty unit record in place of the removal. The fixer named a key and did not build it, because launch ruling (c) of ORCH-776 keeps that decision for the orchestrating session.",
+  "proposed_resolution": "The orchestrating session rules first; this is not a patch for the unit's fix pass. If the ruling is yes: the aside item of clone.schema.json gains an optional boolean `removed`, and sync.py::_write_aside_files writes `removed: true` (and writes no file, or keeps `kept` empty) when `git show <ours>:<path>` finds no version. Test: in next/tests/unit/test_fix_claims_removal_switch.py::test_r_the_old_holders_removal_of_a_held_storys_unit_is_set_aside, assert that the record's and the answer's entry carry removed true and that a modification's entry (test_team_claims_hold) does not. Break: drop the key's write, and that test goes red. If the ruling is no, write the limit into rewrite/spec/tables/work-claim-checks.toml [T-HOLD] ('a removal's kept copy is empty').",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-claims-removal-switch-C1-2",
+  "origin": "fix-claims-removal-switch, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_set_asides",
+  "problem": "Added by the ORCH-776 fix: no test reaches the both-sides check's `except (GitError, OSError): at_base = at_theirs = \"\"` fallback, which sets the removal aside when git cannot answer. The `at_base` read it guards is also redundant: a D in base..ours always stands at the base, so the test reduces to whether the fetched head still holds the path, as the fixer's own outcome says. No break row or test covers the fallback. Its direction is the safe one (the removal is withheld).",
+  "proposed_resolution": "In _set_asides, read only `at_theirs` (`git rev-parse --verify --quiet <theirs>:<path>`, check=False) and state in one comment what a git failure does. Add one test to next/tests/unit/test_fix_claims_removal_switch.py: monkeypatch vsdd.state.claims_sync.git so the rev-parse of `<theirs>:<path>` raises GitError, run _set_asides on a Plan built as test_team_claims_hold.py builds one, and assert the removal is set aside claim_held_elsewhere and left out of plan.removals. Break: make the fallback `continue`, and the test goes red.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

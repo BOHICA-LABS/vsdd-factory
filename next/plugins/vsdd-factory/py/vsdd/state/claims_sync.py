@@ -332,11 +332,18 @@ def _owing(root) -> bool:
 
 
 def switch_refusal(root, cfg) -> str:
-    """The ``switch`` row: M-SWITCH for, in order, ``delivery.mode`` not
-    ``pr``; ``delivery.ci`` not ``required``; a hub; the delivery host
-    that does not serve the integration branch's remote (plan 3.4, T-SWITCH,
-    P8). ``""`` when the switch may stand."""
+    """The ``switch`` row: M-SWITCH for, in order, ``state.push`` false
+    (read as the configuration holds it: a boolean false; absent means
+    true — finding ORCH-713); ``delivery.mode`` not ``pr``; ``delivery.ci``
+    not ``required``; a hub; the delivery host that does not serve the
+    integration branch's remote (plan 3.4, T-SWITCH, P8). ``""`` when the
+    switch may stand."""
     data = cfg if isinstance(cfg, dict) else {}
+    state = data.get("state") or {}
+    if isinstance(state, dict) and state.get("push", True) is False:
+        from .claims import m_switch
+
+        return m_switch("state.push is false", "state.push", "true")
     delivery = data.get("delivery") or {}
     if str(delivery.get("mode", "")) != "pr":
         from .claims import m_switch
@@ -511,8 +518,16 @@ def _set_asides(root, plan, base: str, ours: str, theirs: str) -> None:
     fetched head names ANOTHER clone is set aside, ``claim_held_elsewhere``
     — a ``covers_new`` path only when this clone added it, a modification
     of a file that stands at the base being nobody's novelty (finding
-    WR-team-claims-3). This clone's own claim never sets its own work
-    aside."""
+    WR-team-claims-3). A removal is a change: a ``covers_paths`` path this
+    clone removed is set aside as a modification is — the removal is not
+    published, the remote's version stands and the sync restores it in the
+    mount — for the story's, the cycle's and the spec's claim alike; a
+    removal the combine had listed among the plan's removals leaves that
+    list first, so the remote's version stands (finding ORCH-776). A
+    ``covers_new`` path's removal stays the combine's, and so does a path
+    both sides removed: the fetched tree already lacks it, and nothing of
+    the remote's is withheld. This clone's own claim never sets its own
+    work aside."""
     from .claims import clone_id
     from .sync_combine import changed_between
 
@@ -524,10 +539,27 @@ def _set_asides(root, plan, base: str, ours: str, theirs: str) -> None:
         return
     mine = clone_id(root)
     for status, path in pairs:
-        if status in ("D",):
-            continue  # a removal this clone made is decided by the combine
         holder, kind = _holder_covering(root, theirs, path)
         if not holder or holder == mine:
+            continue
+        if status == "D":
+            if kind != "paths":
+                continue  # a covers_new path's removal is the combine's
+            # A ``D`` of base..ours stood at the base, so the one question is
+            # whether the fetched head still holds the path (finding
+            # fix-claims-removal-switch-C1-2). A git that cannot answer (a
+            # timeout, no git) sets the removal aside: it is withheld, never
+            # published under another clone's claim.
+            try:
+                theirs_holds = bool(git(Path(root) / ".factory", "rev-parse", "--verify",
+                                        "--quiet", f"{theirs}:{path}", check=False).strip())
+            except (GitError, OSError):
+                theirs_holds = True  # git cannot answer: the removal is withheld
+            if not theirs_holds:
+                continue  # removed on both sides: the fetched tree lacks it already
+            if path in plan.removals:
+                plan.removals.remove(path)
+            plan.set_aside(path, "claim_held_elsewhere", holder)
             continue
         if kind == "new" and status != "A":
             continue
