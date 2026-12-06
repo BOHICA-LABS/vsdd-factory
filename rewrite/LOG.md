@@ -6871,3 +6871,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-43: the first sound evidence of a wave at a team, easy path only; ORCH-668 to ORCH-670 numbered. Written at 17:57.
 
 - co-final-product-7 stacked (twelve levels); four rounds launched; the permits' ruled forms under attack by four reviewers; row 67 asked; ORCH-671 to ORCH-673 numbered. Written at 18:13.
+
+- Row 67 answered (the director, on the owner's behalf); three more rounds launched; README-45; ORCH-674 to ORCH-678 numbered. Written at 18:17.

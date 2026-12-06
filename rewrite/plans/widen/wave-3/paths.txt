@@ -4442,3 +4442,44 @@ fix-release-decision-ref  own  next/tests/unit/test_fix_release_decision_ref.py
 fix-release-decision-ref  own  next/tests/unit/fix_release_decision_ref_breaks.json
 fix-release-decision-ref  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
 fix-release-decision-ref  hunk rewrite/spec/records/decision.md
+
+# The round fix-persons-word (2026-12-05; cut from the stack's top above co-final-product-7): two entries.
+# ORCH-634 and ORCH-636 part (a): the reason of a person's `not-a-gap` on the unit's own spec-gap decision is
+# handed to the next run as its guidance, once, by the reader of a retry's note (state/surveys/done.py::
+# retry_guidance); the spec-gap packet says in one line a choice what the choice does (state/packets.py);
+# one sentence of rewrite/spec/topics/human-stops.md. No decision's choices, no script, no gate.
+fix-persons-word  own  rewrite/findings/outcomes/fix-persons-word*.json
+fix-persons-word  own  next/tests/unit/test_fix_persons_word.py
+fix-persons-word  own  next/tests/unit/fix_persons_word_breaks.json
+fix-persons-word  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+fix-persons-word  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+fix-persons-word  hunk rewrite/spec/topics/human-stops.md
+
+# The round fix-method-riders (2026-12-05; cut from the stack's top, or ahead on fix-git-write-rows as sealed): five entries on
+# landed text, no product code.
+# ORCH-538 part (2), ORCH-528 part (1)'s sentence, ORCH-532 part (2), ORCH-637 part (2) and ORCH-668: the two test methods say that a stub
+# adds and never takes out, that every new test green on the base is a conflict, and that a tool the test
+# command does not bring is a stop at the tests step; the service-clone method says that a story with no
+# external service is no facade; failing-tests.md says what a red may assert; the five test methods say that a TEST carries
+# ac<N> and the FILE is named as the runner collects it. A lint and a table of the round's own. The six methods were
+# fix-git-write-rows' (stacked under the base); fix-docs-deliverable adds one line under failing-tests.md's
+# section Do not, whose head this round leaves as it stands.
+fix-method-riders  own  rewrite/findings/outcomes/fix-method-riders*.json
+fix-method-riders  own  next/tests/lint/test_fix_method_riders.py
+fix-method-riders  own  next/tests/lint/fix_method_riders_breaks.json
+fix-method-riders  hunk next/plugins/vsdd-factory/methods/failing-tests.md
+fix-method-riders  hunk next/plugins/vsdd-factory/methods/regression-test.md
+fix-method-riders  hunk next/plugins/vsdd-factory/methods/service-clone.md
+fix-method-riders  hunk next/plugins/vsdd-factory/methods/equivalence-tests.md
+fix-method-riders  hunk next/plugins/vsdd-factory/methods/e2e-tests.md
+fix-method-riders  hunk next/plugins/vsdd-factory/methods/ui-tests.md
+
+# The round fix-claims-sync-holder (2026-12-05; cut from the stack's top once team-handoff stood on it): one entry on landed
+# code. ORCH-576 (it is widen-team-handoff-r3-C1-2): the sync's set-aside never finds the holder of a story
+# scope (state/claims_sync.py::covering_candidates answers the template id). One function of that file,
+# team-claims' own, which no unit or round at work changes; a test file and a table of breaks of the
+# round's own. claims.py, the landed tests of team-claims and every spec page are not on these lines.
+fix-claims-sync-holder  own  rewrite/findings/outcomes/fix-claims-sync-holder*.json
+fix-claims-sync-holder  own  next/tests/unit/test_fix_claims_sync_holder.py
+fix-claims-sync-holder  own  next/tests/unit/fix_claims_sync_holder_breaks.json
+fix-claims-sync-holder  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
