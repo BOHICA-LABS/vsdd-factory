@@ -4784,3 +4784,8 @@ fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_de
 # co-final-product-11: the one-line repair of a landed test after its sync onto the stack (the report of 2026-12-05): the stand-in attempt of
 # test_step_agent_type_from_the_meta_file names its platform folder; the file is co-final-product-7's (stacked) and fix-origin-riders' (to be cut).
 co-final-product-11  hunk next/tests/unit/test_e2e_smoke_probes.py
+
+# The report-taker's tests-only repair of fix-plan-schedule-loop's second round (2026-12-05; the mark fix-plan-schedule-loop-r2-3 on the
+# sealed unit): one row of fix-plan-delta-base's table of breaks, which quotes a span of commands/gate-plan.md the round changed, is
+# anchored again (its old and new only): U/.orch/fix-plan-schedule-loop-join/README-r2-report.txt.
+fix-plan-schedule-loop  hunk next/tests/unit/fix_plan_delta_base_breaks.json
