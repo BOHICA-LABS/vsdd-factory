@@ -207,8 +207,10 @@ installed and enabled for the project, as "Install" in
 [docs/getting-started.md](getting-started.md) says. The ceiling variable in
 the wrapper keeps the session to the workflow's end. And session records
 are kept: the wrapper passes no `--no-session-persistence` and leaves
-`CLAUDE_CODE_SKIP_PROMPT_HISTORY` unset, so the factory can judge the run
-against Claude Code's own record of it afterwards.
+`CLAUDE_CODE_SKIP_PROMPT_HISTORY` unset, which the factory's origin check
+reads while the run goes: a session that keeps none is refused as
+`origin/platform_unrecognised`. Nothing checks a run of yours again after
+it ends.
 
 A scheduler starts a job with a bare `PATH` — cron with
 `PATH=/usr/bin:/bin`, launchd with `PATH=/usr/bin:/bin:/usr/sbin:/sbin` —

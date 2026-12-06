@@ -1,0 +1,13 @@
+[
+  {
+    "id": "p97-recipe-after-run-judgement-restored",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "`CLAUDE_CODE_SKIP_PROMPT_HISTORY` unset, which the factory's origin check\nreads while the run goes: a session that keeps none is refused as\n`origin/platform_unrecognised`. Nothing checks a run of yours again after\nit ends.",
+    "new": "`CLAUDE_CODE_SKIP_PROMPT_HISTORY` unset, so the factory can judge the run\nagainst Claude Code's own record of it afterwards.",
+    "tests": [
+      "tests/unit/test_co_final_product_97_round.py::test_schedule_recipe_gives_the_true_reason_for_session_records",
+      "tests/unit/test_co_final_product_97_round.py::test_nothing_checks_the_run_again_after_it_ends"
+    ],
+    "why": "co-final-product-84-C1-1: the recipe promised a judgement of the run after it has ended that nothing shipped performs; while the old clause stands the pin must fail"
+  }
+]
