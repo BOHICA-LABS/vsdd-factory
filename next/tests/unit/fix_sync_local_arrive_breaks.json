@@ -81,5 +81,15 @@
    "tests/unit/test_fix_sync_local_arrive.py::test_an_arriving_local_path_is_refused_and_nothing_is_taken"
   ],
   "why": "The refusal tells the person the recovery: remove the path on the remote with a commit, then sync."
+ },
+ {
+  "id": "fsla-whole-folder-pathspec",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        root, \"log\", \"-1\", \"--format=%h %an\", listed,\n                        \"--\", f\":(literal){name}\",\n",
+  "new": "                        root, \"log\", \"-1\", \"--format=%h %an\", listed, \"--\", \"local\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_the_arrival_refusal_names_the_paths_own_last_commit"
+  ],
+  "why": "The refusal's clause reads the last commit of the path the refusal names (T-INCOMING: 'the last commit that changed it and that commit's author'); the whole folder's pathspec names the newest commit under local/ and another path's author (finding fix-sync-local-arrive-C2-1)."
  }
 ]

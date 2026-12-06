@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -104,6 +105,57 @@ def test_an_arriving_local_path_is_refused_and_nothing_is_taken(tmp_path):
     assert again["state"] == "refused", again
     assert "local/x" in again["error"], again
     assert not (mount / "local" / "x").exists()
+
+
+def _push_dated_local_path(ns, tmp_path: Path, rel: str, text: str, when: str, author: str) -> str:
+    """The hand commit tracks ``rel``, made by ``author`` at the committer
+    date ``when``: two paths pushed seconds apart keep their order whatever
+    the machine's clock does between them."""
+    hand = _hand(ns, tmp_path)
+    _git(hand, "config", "user.name", author)
+    _git(hand, "config", "user.email", f"{author.lower().replace(' ', '.')}@example.invalid")
+    target = hand / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    _git(hand, "add", "-f", rel)
+    env = dict(os.environ)
+    env["GIT_AUTHOR_DATE"] = when
+    env["GIT_COMMITTER_DATE"] = when
+    subprocess.run(
+        ["git", "commit", "-q", "-m", f"hand: {rel}"],
+        cwd=hand, check=True, capture_output=True, text=True, env=env,
+    )
+    _git(hand, "push", "-q", "origin", f"HEAD:refs/heads/{F}")
+    return _git(hand, "rev-parse", "HEAD")
+
+
+def test_the_arrival_refusal_names_the_paths_own_last_commit(tmp_path):
+    """T-INCOMING refuses a record with 'the path, the last commit that
+    changed it and that commit's author', and a path under ``local/``
+    arrives 'the same way' — with two ``local/`` paths in the arriving
+    tree, the refusal of the first names that path's own last commit and
+    its author, never another path's (finding fix-sync-local-arrive-C2-1:
+    the whole folder's pathspec named the newest commit under local/)."""
+    ns = _team_of_one(tmp_path)
+    first = _push_dated_local_path(
+        ns, tmp_path, "local/a/b", "one machine's",
+        "2020-01-01T00:00:00+00:00", "A Third Person",
+    )
+    second = _push_dated_local_path(
+        ns, tmp_path, "local/clone.json", '{"id": "another-clone"}\n',
+        "2020-01-02T00:00:00+00:00", "A Fourth Person",
+    )
+    assert _git(ns.bare, "log", "-1", "--format=%h %an", F, "--", "local") \
+        .partition(" ")[0] != first[:7], "the two hand commits lost their order"
+
+    answer = sync(ns.origin, "sync")
+    assert answer["state"] == "refused", answer
+    assert "local/a/b" in answer["error"], answer["error"]
+    assert first[:7] in answer["error"], answer["error"]
+    assert "A Third Person" in answer["error"], answer["error"]
+    # the other path's commit and its author stay out of the refusal
+    assert second[:7] not in answer["error"], answer["error"]
+    assert "A Fourth Person" not in answer["error"], answer["error"]
 
 
 def test_a_later_commit_that_removes_the_path_lets_the_sync_through(tmp_path):

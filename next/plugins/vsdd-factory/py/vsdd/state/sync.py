@@ -361,6 +361,40 @@ def _fetched_config(root: Path, head: str):
     return loaded if isinstance(loaded, dict) else False
 
 
+def _fetched_load_reason(root: Path, head: str) -> str:
+    """The loader's own reason the ``factory.toml`` at ``head`` does not
+    load — ``""`` when the file is there and loads, or is absent (finding
+    widen-team-sync-r4-C2-1: the refusal carries the loader's reason)."""
+    from ..config import ConfigError, loads
+
+    try:
+        text = git(root, "show", f"{head}:factory.toml")
+    except GitError:
+        return ""
+    try:
+        loads(text)
+    except (ConfigError, ValueError, TypeError) as exc:
+        return str(exc)
+    return ""
+
+
+def _does_not_load_refusal(root: Path, listed: str, remote: str) -> str:
+    """The refusal for a fetched ``factory.toml`` that does not load, for
+    the clone with a record and for the record-less one: the remote's
+    state branch, its head, the loader's own reason, and a remedy made
+    there — never ``status --fix``, which runs this same arm and refuses
+    again (finding widen-team-sync-r4-C2-1, the looping remedy)."""
+    from .mount import STATE_BRANCH
+
+    reason = _fetched_load_reason(root, listed)
+    shown = f" ({reason})" if reason else ""
+    return (
+        f"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} "
+        f"holds a factory.toml that does not load{shown}: repair the file "
+        "there, on a clone that holds it or on the branch by hand, then vsdd sync"
+    )
+
+
 def _record_or_none(root: Path) -> dict | None:
     from .clone import clone_read
 
@@ -569,9 +603,12 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                           "holds no factory.toml: put it back there, then vsdd sync",
                 ), root=root)
             if fetched_cfg is False:
+                # The remedy is made there, never status --fix: that runs
+                # this same path and refuses again (finding
+                # widen-team-sync-r4-C2-1, the looping remedy of M_NOREC).
                 return _finished(_result(
                     "refused", remote=remote,
-                    error=f"factory.toml at the fetched head does not load; {M_NOREC}",
+                    error=_does_not_load_refusal(root, listed, remote),
                 ), root=root)
             floor = _fetched_floor_refused(fetched_cfg)
             if floor:
@@ -669,10 +706,20 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                     ),
                 ), root=root)
             fetched_cfg = _fetched_config(root, listed)
-            if fetched_cfg is None or fetched_cfg is False:
+            if fetched_cfg is None:
+                # Which of the two causes it is, named (finding
+                # widen-team-sync-r4-C2-1): the head holds no factory.toml.
                 return _finished(_result(
                     "refused", remote=remote, head=head,
-                    error="factory.toml at the fetched head does not load or sets a floor not met",
+                    error=f"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} "
+                          "holds no factory.toml: put it back there, then vsdd sync",
+                ), root=root)
+            if fetched_cfg is False:
+                # Does not load — the floor's judgement stands in its own
+                # refusal below, never folded into this one.
+                return _finished(_result(
+                    "refused", remote=remote, head=head,
+                    error=_does_not_load_refusal(root, listed, remote),
                 ), root=root)
             floor = _fetched_floor_refused(fetched_cfg)
             if floor:
@@ -1021,10 +1068,18 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                 _travelled_paths(root, listed) if listed and base != listed else ""
             )
             if arrived_local:
+                # The clause names THAT path's own last commit: the message
+                # of _travelled_paths begins with the path it found, and
+                # T-INCOMING promises the last commit that changed it and
+                # its author (finding fix-sync-local-arrive-C2-1: the whole
+                # folder's pathspec named another path's commit and author
+                # whenever the arriving tree tracked two local/ paths).
+                name = arrived_local.partition(" is tracked under ")[0]
                 last_changed = ""
                 try:
                     last_changed = git(
-                        root, "log", "-1", "--format=%h %an", listed, "--", "local"
+                        root, "log", "-1", "--format=%h %an", listed,
+                        "--", f":(literal){name}",
                     ).strip()
                 except GitError:
                     last_changed = ""

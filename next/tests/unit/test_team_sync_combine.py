@@ -637,3 +637,101 @@ def test_unreadable_notes_on_either_side_diverge(tmp_path):
     (root / "notes.json").write_text("[not json", encoding="utf-8")
     theirs_broken = _commit(root, "HEAD", "theirs breaks the notes")
     assert _merge_notes(root, base, ours_object, theirs_broken) is None
+
+
+def _joined_pair(tmp_path):
+    """A pair whose clones are one sync past one another, each holding the
+    same loaded configuration: the ground the two edits of factory.toml
+    are made on."""
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    _join_b(ns)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    assert sync(ns.clone, "sync")["state"] == "synced"
+    return ns
+
+
+def test_a_combined_factory_toml_that_does_not_load_diverges(tmp_path):
+    """T-COMBINE — two teammates each change .factory/factory.toml by hand,
+    both edits load, and the three-way merge takes both; the merged text is
+    judged by the flush's own check before it is staged, so one that does
+    not load is diverged for the path: nothing of it is pushed, the
+    remote's file loads, the clone's own file stands, and the first
+    clone's next sync is synced (finding ORCH-815: the combined file was
+    pushed unchecked and no clone could load what arrived)."""
+    import io
+
+    from vsdd.cli import dispatch
+    from vsdd.config import loads
+
+    ns = _joined_pair(tmp_path)
+    fa = ns.origin / ".factory" / "factory.toml"
+    fb = ns.clone / ".factory" / "factory.toml"
+    base = fa.read_text(encoding="utf-8")
+    assert base == fb.read_text(encoding="utf-8")
+    lines = base.splitlines()
+    at = lines.index("[hooks.rules.auto-allow]") + 2
+    ours = "\n".join(lines[:at] + ["", "[hooks.rules.read-walls]", 'scope = "core"'] + lines[at:]) + "\n"
+    theirs = base.rstrip("\n") + '\n\n[hooks.rules.read-walls]\nscope = "extended"\n'
+    loads(ours)  # each edit loads on its own
+    loads(theirs)
+    fa.write_text(ours, encoding="utf-8")
+    fb.write_text(theirs, encoding="utf-8")
+    assert sync(ns.origin, "sync")["state"] == "synced", "A's own edit is pushed"
+    remote_head = _git(ns.bare, "rev-parse", F)
+
+    answer = sync(ns.clone, "sync")
+    assert answer["state"] == "diverged", answer
+    assert "factory.toml" in answer["error"], answer
+    assert _git(ns.bare, "rev-parse", F) == remote_head, "nothing of it is pushed"
+    remote_text = _git(ns.bare, "show", f"{F}:factory.toml")
+    loads(remote_text)  # the remote's file loads
+    assert remote_text.count("[hooks.rules.read-walls]") == 1, remote_text
+    assert fb.read_text(encoding="utf-8") == theirs, "the clone's own file stands"
+
+    # A is not stuck by B's divergence: the next sync is synced
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    # a clone that joins after joins: the remote holds a file that loads
+    third = tmp_path / "clone-c"
+    _git(tmp_path, "clone", "-o", "upstream", str(ns.bare), str(third))
+    _git(third, "remote", "set-url", "upstream", "git@github.com:vsdd-factory/pair.git")
+    _git(third, "config", f"url.{ns.bare}.insteadOf", "git@github.com:vsdd-factory/pair.git")
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(third), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(third)},
+    )
+    assert code == 0, err.getvalue()
+    joined = sync(third, "sync")
+    assert joined["state"] == "synced", joined
+
+
+def test_a_combined_factory_toml_that_loads_still_combines(tmp_path):
+    """The bound's other side (ORCH-815): two edits whose merge loads
+    answer byte for byte as the base — the second sync is synced and the
+    remote holds the combined configuration, the comment it carried with
+    it."""
+    from vsdd.config import loads
+
+    ns = _joined_pair(tmp_path)
+    fa = ns.origin / ".factory" / "factory.toml"
+    fb = ns.clone / ".factory" / "factory.toml"
+    base = fa.read_text(encoding="utf-8")
+    lines = base.splitlines()
+    at = lines.index("[hooks.rules.auto-allow]") + 2
+    ours = "\n".join(lines[:at] + ["", "[hooks.rules.read-walls]", 'scope = "core"'] + lines[at:]) + "\n"
+    theirs = base.rstrip("\n") + "\n\n# b's own remark\n"
+    loads(ours)
+    loads(theirs)
+    fa.write_text(ours, encoding="utf-8")
+    fb.write_text(theirs, encoding="utf-8")
+    assert sync(ns.origin, "sync")["state"] == "synced"
+
+    answer = sync(ns.clone, "sync")
+    assert answer["state"] == "synced", answer
+    assert answer["pushed"] == 1, answer
+    remote_text = _git(ns.bare, "show", f"{F}:factory.toml")
+    loads(remote_text)  # the combination loads
+    assert remote_text.count("[hooks.rules.read-walls]") == 1, remote_text
+    assert remote_text.count("[hooks.rules.auto-allow]") == 1, remote_text
+    assert "# b's own remark" in remote_text, remote_text

@@ -358,6 +358,28 @@ def _record_parses(text: str) -> bool:
     return isinstance(parsed, (dict, list))
 
 
+def _config_load_problem(text: str) -> str:
+    """The flush's own check of ``factory.toml``, called and never copied
+    (state/commits.py's flush loads the file through
+    :func:`vsdd.config.load`, whose parser is :func:`vsdd.config.loads`;
+    its ConfigError is the flush's 'factory.toml does not load'): the
+    reason ``text`` does not load, ``""`` when it loads (T-COMBINE;
+    finding ORCH-815: the merged configuration was staged unchecked and
+    pushed, and no clone could load what arrived)."""
+    from ..config import ConfigError, loads
+
+    try:
+        loads(text)
+    except (ConfigError, ValueError, TypeError) as exc:
+        return str(exc)
+    return ""
+
+
+#: The one configuration file the flush judges by loading it: its merged
+#: text is judged before it is staged (T-COMBINE, ORCH-815).
+CONFIG_BASENAME = "factory.toml"
+
+
 def decide(
     root,
     ours_paths: list[tuple[str, str]],
@@ -377,9 +399,12 @@ def decide(
     Any other class: a three-way merge of that one file with ``git
     merge-file``; a conflict, a removal against a change, one path added
     on both sides with different content, or a merged record that does not
-    parse is ``diverged`` (``conflicts``), and nothing is built. A path
-    deleted on both sides, and paths both sides changed to the same
-    content, take no merge (finding WR-team-sync-1)."""
+    parse is ``diverged`` (``conflicts``), and nothing is built. A merged
+    ``factory.toml`` is judged by the flush's own check — the loader of
+    :func:`vsdd.config.loads` — and one that does not load is ``diverged``
+    too (T-COMBINE; finding ORCH-815). A path deleted on both sides, and
+    paths both sides changed to the same content, take no merge (finding
+    WR-team-sync-1)."""
     plan = Plan()
     plan.root = root
     plan.base = str(base or "")
@@ -418,6 +443,15 @@ def decide(
                 continue
             if _must_parse(root, path) and not _record_parses(merged):
                 plan.conflicts.append({"path": path, "reason": "merged_record_does_not_parse"})
+                continue
+            if path == CONFIG_BASENAME and _config_load_problem(merged):
+                # The flush's own check, before the merged text is staged
+                # (T-COMBINE: 'a result that fails the check a flush makes,
+                # is diverged'; ORCH-815: the combined configuration was
+                # pushed unchecked and no clone could load it).
+                plan.conflicts.append(
+                    {"path": path, "reason": "merged_factory_toml_does_not_load"}
+                )
                 continue
             plan.stage[path] = _hash_bytes(root, merged.encode("utf-8", "surrogateescape"))
             continue

@@ -1040,11 +1040,31 @@
  {
   "id": "r4-c2-2-refusal-texts-swapped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
-  "old": "            if fetched_cfg is None:\n                # The remedy is not status --fix: that runs this same path\n                # and refuses again (finding widen-team-sync-r3-C2-2, the\n                # looping remedy of the first text).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",\n                ), root=root)\n            if fetched_cfg is False:\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"factory.toml at the fetched head does not load; {M_NOREC}\",\n                ), root=root)\n",
-  "new": "            if fetched_cfg is None:\n                # The remedy is not status --fix: that runs this same path\n                # and refuses again (finding widen-team-sync-r3-C2-2, the\n                # looping remedy of the first text).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"factory.toml at the fetched head does not load; {M_NOREC}\",\n                ), root=root)\n            if fetched_cfg is False:\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",\n                ), root=root)\n",
+  "old": "            if fetched_cfg is None:\n                # The remedy is not status --fix: that runs this same path\n                # and refuses again (finding widen-team-sync-r3-C2-2, the\n                # looping remedy of the first text).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",\n                ), root=root)\n            if fetched_cfg is False:\n                # The remedy is made there, never status --fix: that runs\n                # this same path and refuses again (finding\n                # widen-team-sync-r4-C2-1, the looping remedy of M_NOREC).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=_does_not_load_refusal(root, listed, remote),\n                ), root=root)\n",
+  "new": "            if fetched_cfg is None:\n                # The remedy is not status --fix: that runs this same path\n                # and refuses again (finding widen-team-sync-r3-C2-2, the\n                # looping remedy of the first text).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=_does_not_load_refusal(root, listed, remote),\n                ), root=root)\n            if fetched_cfg is False:\n                # The remedy is made there, never status --fix: that runs\n                # this same path and refuses again (finding\n                # widen-team-sync-r4-C2-1, the looping remedy of M_NOREC).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",\n                ), root=root)\n",
   "tests": [
    "tests/unit/test_team_sync_outcomes.py::test_a_lost_record_names_where_factory_toml_went"
   ],
   "why": "The two record-less refusals name their own cases: a head without factory.toml is told apart from one whose factory.toml does not load, and only the first carries the remedy that does not loop."
+ },
+ {
+  "id": "r4-c2-1-mnorec-back-on-the-record-less-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=_does_not_load_refusal(root, listed, remote),\n                ), root=root)",
+  "new": "                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"factory.toml at the fetched head does not load; {M_NOREC}\",\n                ), root=root)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_lost_record_refuses_a_config_that_does_not_load"
+  ],
+  "why": "The record-less does-not-load refusal carries a remedy made there, never status --fix, which runs this same arm and refuses again (finding widen-team-sync-r4-C2-1)."
+ },
+ {
+  "id": "c33-c1-1-standing-none-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                    \"refused\", remote=remote, head=head,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",",
+  "new": "                    \"refused\", remote=remote, head=head,\n                    error=\"factory.toml at the fetched head does not load or sets a floor not met\",",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_record_that_stands_names_where_factory_toml_went"
+  ],
+  "why": "The with-record arm for a fetched head without factory.toml keeps its own sentence, which names the branch, the remote, the head and a remedy made there; folding the old refusal back over it unnames both (finding co-final-product-33-C1-1)."
  }
 ]

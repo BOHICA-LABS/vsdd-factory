@@ -1449,6 +1449,93 @@ def test_a_lost_record_refuses_a_config_that_does_not_load(tmp_path):
     assert answer["state"] == "refused", answer
     assert "does not load" in answer["error"], answer["error"]
     assert "holds no factory.toml" not in answer["error"], answer["error"]
+    # widen-team-sync-r4-C2-1 — the refusal names the remote's state
+    # branch, its head and the loader's own reason, and its remedy is made
+    # there, never status --fix, which runs this same arm and refuses again
+    listed = _git(ns.bare, "rev-parse", F)
+    error = answer["error"]
+    assert F in error, error  # the remote's state branch is named
+    assert listed[:12] in error, error  # the head the record-less path read
+    assert "shared" in error, error  # the remote is named
+    assert "invalid TOML" in error, error  # the loader's own reason
+    assert "status --fix" not in error, error
+    # the differential: the remedy status --fix would run answers with the
+    # same refusal and no status --fix of its own
+    from vsdd.state.status_team import _repair_team_sync
+
+    repair = _repair_team_sync(ns.origin, None)
+    assert repair["state"] == "failed", repair
+    assert "status --fix" not in repair["detail"], repair
+    assert listed[:12] in repair["detail"], repair
+
+
+def test_a_record_that_stands_refuses_a_config_that_does_not_load(tmp_path):
+    """widen-team-sync-r4-C2-1 — the same broken configuration at the
+    fetched head, met by a clone whose record stands: the refusal names its
+    cause ('does not load', not 'a floor not met'), the remote's state
+    branch and head, and a remedy made there — never status --fix, which
+    runs the same arm and refuses again. A record-less clone reads the same
+    cause under the same rule."""
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    _join_b(ns)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    # a teammate's hand commit leaves the configuration unloadable
+    work = ns.clone / ".factory"
+    (work / "factory.toml").write_text("=[[= not toml", encoding="utf-8")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", "b breaks the configuration")
+    _git(work, "push", "upstream", F)
+    listed = _git(ns.bare, "rev-parse", F)
+
+    answer = sync(ns.origin, "sync")
+    assert answer["state"] == "refused", answer
+    error = answer["error"]
+    assert "holds a factory.toml that does not load" in error, error
+    assert "sets a floor not met" not in error, error  # which cause it is
+    assert F in error and listed[:12] in error and "shared" in error, error
+    assert "invalid TOML" in error, error  # the loader's own reason
+    assert "status --fix" not in error, error
+
+    # the record-less clone reads the same cause under the same rule
+    (ns.origin / ".factory" / "local" / "clone.json").unlink()
+    answer = sync(ns.origin, "fix")
+    assert answer["state"] == "refused", answer
+    assert "holds a factory.toml that does not load" in answer["error"], answer["error"]
+    assert "status --fix" not in answer["error"], answer["error"]
+
+
+def test_a_record_that_stands_names_where_factory_toml_went(tmp_path):
+    """co-final-product-33-C1-1 — the with-record twin of the lost-record
+    test below: widen-team-sync-r4-C2-1's fix gave the arm a clone whose
+    record stands its own sentence, which names the state branch, the
+    remote, the head and a remedy made there (put the configuration back,
+    then vsdd sync) — never the folded 'does not load or sets a floor not
+    met', which names neither where the file went nor what to do."""
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    _join_b(ns)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    # a teammate's hand commit removes the configuration from the state branch
+    work = ns.clone / ".factory"
+    _git(work, "rm", "-q", "factory.toml")
+    _git(work, "commit", "-qm", "b removes the configuration")
+    _git(work, "push", "upstream", F)
+    listed = _git(ns.bare, "rev-parse", F)
+    # A's record stands: clone.json is never touched, so the sync runs the
+    # with-record arm, not the record-less path a fix answers
+    answer = sync(ns.origin, "sync")
+    assert answer["state"] == "refused", answer
+    error = answer["error"]
+    assert "holds no factory.toml" in error, error
+    assert F in error, error  # the remote's state branch is named
+    assert listed[:12] in error, error  # the head the with-record path read
+    assert "shared" in error, error  # the remote is named
+    assert "put it back there, then vsdd sync" in error, error
+    # the folded refusal would name the wrong cause (a file that does not
+    # load, where the head holds none at all) and offer no remedy
+    assert "does not load" not in error, error
+    assert "status --fix" not in error, error
 
 
 def test_a_lost_record_names_where_factory_toml_went(tmp_path):

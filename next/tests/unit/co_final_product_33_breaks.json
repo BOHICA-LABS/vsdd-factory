@@ -1,0 +1,13 @@
+[
+ {
+  "id": "orch-815-loads-check-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            if path == CONFIG_BASENAME and _config_load_problem(merged):\n",
+  "new": "            if False and path == CONFIG_BASENAME and _config_load_problem(merged):\n",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_a_combined_factory_toml_that_does_not_load_diverges",
+   "tests/unit/test_co_final_product_33_round.py::test_a_merged_factory_toml_that_does_not_load_diverges"
+  ],
+  "why": "The merged configuration is judged by the flush's own check before it is staged; with the check taken out the combine stages and pushes a factory.toml that does not load, and the sync answers synced (finding ORCH-815)."
+ }
+]
