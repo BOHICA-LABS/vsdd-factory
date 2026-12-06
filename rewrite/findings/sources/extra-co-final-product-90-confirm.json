@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-90-C1-1",
+    "origin": "co-final-product-90, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_tmp_permits_breaks.json",
+    "problem": "Part (2) of co-final-product-28-C2-1 is left unmade in a file that is not co-final-product-90's. The rider of that round named only the test file, and its fixer left this part to the table's owner. The row ftp-tmp-folds-device-equality-dropped still carries an id and a why that claim what no measurement gives: its why says 'the device equality inside `samefile` is what answers False'. Measured by co-final-product-90's confirmer in a scratch clone of the mark b31f885f on the Linux worker. The row's own break (same = os.path.isdir(respelt)) drops the whole identity read and turns the cell link-to-another-device. The break that drops only the device equality (same = os.stat(component).st_ino == os.stat(respelt).st_ino) turns no test: the walk and test_tmp_folds_measures_the_nearest_cased_part gave 27 passed. The test file's comment (next/tests/hooks/test_fix_tmp_permits.py, the device branch) and its docstring line 'at the second device, `ftp-tmp-folds-device-equality-dropped`' still name the row by its old id. The comment itself now says what holds. Nothing is lost: the product line is os.path.samefile.",
+    "proposed_resolution": "In next/tests/hooks/fix_tmp_permits_breaks.json, change only the row's `id` and `why`; its `file`, `old`, `new` and `tests` stand. The new id names what the row breaks, for example ftp-tmp-folds-identity-read-to-kind. The new why: 'the identity read narrowed to the respelling's kind: at a link whose target is a real directory on another st_dev, samefile answers False and reading only the kind answers True; the device equality alone cannot be separated from the inode inequality by any world a test can build (the inode-only break turns no test), and it rests on os.path.samefile comparing st_dev and st_ino'. In the same change, put the new id into the comment of the device branch and into the docstring of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds in next/tests/hooks/test_fix_tmp_permits.py. Check: run the breaks tool whole over the table, and every row must be held; the walk still gives 21 cells passed on the Linux worker.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

@@ -481,6 +481,154 @@ def test_the_fetched_head_alone_decides_a_removal_both_sides_made(tmp_path, monk
     assert plan.removals == [unit], plan.removals
 
 
+# ------------------------- ORCH-817: the close under a standing claim ----
+
+
+def test_the_cycles_close_under_a_standing_story_claim(tmp_path):
+    """(ORCH-817, played) The ruled withholding stands in 1.0: the claim
+    wall learns no exception for the close, so the close's own removal of
+    the demo files a story claim of another clone covers is set aside like
+    a hand's. The world on real clones: B takes the story of S-1.01, A
+    closes the cycle and syncs. Measured on this base (2026-12-06): the
+    close ends ``closed`` (its prune took the whole ``demo/<cycle>`` away);
+    the sync then answers ok and synced, the covered demo file is set
+    aside ``claim_held_elsewhere`` naming B, listed in A's clone record and
+    named by ``status`` ``sync_aside``, B's claim file stands, and A's
+    mount holds the file again, clean — while the demo file no claim
+    covers leaves as the close removed it. B gives the claim up and A
+    syncs again: the sync ends synced, pushes nothing and sets nothing
+    aside; the record's entry stands (the record's aside is the retention
+    repair's to drop, plan team-sync 3.7, WR-team-sync-5), and the restored
+    file stands until a removal of its own: A's hand removal of it then
+    publishes — the remote and A's mount lose it, nothing set aside. The
+    entry's own clearer is then played: the record's entry aged a day past
+    ``state.retain_runs_days``, the shipped repair ``team_aside`` answers
+    ``done`` with one removed, deletes the kept file under
+    ``.factory/local/aside/``, drops the entry from the record, and
+    ``status --json`` no longer names ``sync_aside``."""
+    from vsdd.state.claims_sync import release_run
+    from vsdd.state.cycles import cycle_close
+
+    ns, made = _ready(tmp_path, how_many=2)
+    story = made[0]
+    b_clone = claims.clone_id(ns.clone)
+    covered = f"demo/{CYCLE}/{story}/note.md"
+    uncovered = f"demo/{CYCLE}/shared.md"
+    for rel in (covered, uncovered):
+        target = ns.origin / ".factory" / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# demo\n", encoding="utf-8")
+    _commit_state(ns.origin, "the cycle's demo files")
+    published = run_sync(ns.origin, "sync")
+    assert published["ok"] is True, (published.get("error"), published.get("aside"))
+    assert _remote_show(ns.bare, covered).returncode == 0, "the demo was not published"
+    assert _remote_show(ns.bare, uncovered).returncode == 0
+    caught = catch_up(ns.clone)
+    assert caught["ok"] is True, caught["error"]
+
+    claims._budget_until = 0.0  # B is another process
+    taken = claims.take(ns.clone, [(f"story.{story}", CYCLE)], run="r-B",
+                        workflow="story", subject=story)
+    assert taken["ok"] is True, taken["error"]
+
+    # A closes the cycle and syncs: the close's removal meets B's claim.
+    closed = cycle_close(ns.origin, CYCLE, version="1.0.0")
+    assert closed["state"] == "closed", (closed["state"], closed["error"])
+    assert closed["error"] == "", closed
+    assert not (ns.origin / ".factory" / covered).exists(), "the close did not prune"
+    answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True, (answer.get("error"), answer.get("rejected"))
+    assert answer["state"] == "synced", answer
+    _assert_set_aside_and_standing(ns, answer, covered, b_clone)
+    # nothing is published under B's claim: the remote's version stands
+    assert _remote_show(ns.bare, covered).returncode == 0, "B's claim did not withhold"
+    claim_file = f"cycles/{CYCLE}/claims/story.{story}.json"
+    assert _remote_show(ns.bare, claim_file).returncode == 0, "B's claim file is gone"
+    # the close's own removal publishes where no claim covers the path
+    assert _aside_for(answer, uncovered) == [], answer.get("aside")
+    assert _remote_show(ns.bare, uncovered).returncode != 0, "the free removal withheld"
+    assert not (ns.origin / ".factory" / uncovered).exists()
+    # the person's report names the kept-back path
+    env = _env(tmp_path)
+    status = json.loads(launcher(ns.origin, "status", "--json", env=env).stdout)
+    codes = [problem.get("code") for problem in status.get("problems") or []]
+    assert "sync_aside" in codes, codes
+    listed = [entry for entry in ((status.get("sync") or {}).get("aside") or [])
+              if entry.get("path") == covered]
+    assert listed and listed[0]["reason"] == "claim_held_elsewhere", status.get("sync")
+
+    # B gives the claim up and A syncs again: the close's removal was
+    # already turned in the phase-1 combine, so the sync clears nothing of
+    # the tree, and the entry is the retention repair's to drop.
+    released = release_run(ns.clone, "r-B")
+    assert released == [f"story.{story}@{CYCLE}"], released
+    b_sync = run_sync(ns.clone, "sync")
+    assert b_sync["ok"] is True, (b_sync.get("error"), b_sync.get("aside"))
+    assert _remote_show(ns.bare, claim_file).returncode != 0, "B's release unpublished"
+    again = run_sync(ns.origin, "sync")
+    assert again["ok"] is True, (again.get("error"), again.get("rejected"))
+    assert again["state"] == "synced", again
+    assert again["pushed"] == 0, again
+    assert _aside_for(again, covered) == [], again.get("aside")
+    record = clone_read(ns.origin) or {}
+    assert len([entry for entry in record.get("aside") or []
+                if entry.get("path") == covered]) == 1, record.get("aside")
+    assert _remote_show(ns.bare, covered).returncode == 0
+    assert (ns.origin / ".factory" / covered).is_file()
+
+    # what clears the restored file: a removal of its own, now that no
+    # claim covers it at the fetched head
+    _remove_by_hand(ns.origin, covered)
+    third = run_sync(ns.origin, "sync")
+    assert third["ok"] is True, (third.get("error"), third.get("rejected"))
+    assert third["state"] == "synced", third
+    assert _aside_for(third, covered) == [], third.get("aside")
+    assert _remote_show(ns.bare, covered).returncode != 0
+    assert not (ns.origin / ".factory" / covered).exists()
+
+    # what clears the record's own entry: the retention repair. The entry
+    # is aged a day past ``state.retain_runs_days`` (through the public
+    # ``clone_update``), then the shipped repair runs the way
+    # tests/unit/test_team_sync_report.py runs it: it deletes the kept
+    # file, drops the entry from the record, and the person's status stops
+    # naming ``sync_aside`` (plan team-sync 3.7, WR-team-sync-5).
+    import time
+
+    from vsdd.state import status_team
+    from vsdd.state.clone import clone_update, retention_days
+
+    record = clone_read(ns.origin) or {}
+    listed = [entry for entry in record.get("aside") or []
+              if entry.get("path") == covered]
+    assert len(listed) == 1, record.get("aside")
+    kept_relative = str(listed[0].get("kept", ""))
+    kept_file = Path(ns.origin) / ".factory" / kept_relative
+    assert kept_relative.startswith("local/aside/"), kept_relative
+    assert kept_file.is_file(), kept_file
+    aged = time.strftime(
+        "%Y-%m-%dT%H:%M:%SZ",
+        time.gmtime(time.time() - (retention_days(ns.origin) + 1) * 86400.0),
+    )
+
+    def age_the_entry(rec: dict) -> None:
+        for entry in rec.get("aside") or []:
+            if entry.get("path") == covered and entry.get("kept") == kept_relative:
+                entry["at"] = aged
+
+    clone_update(ns.origin, age_the_entry)
+    repairs = {repair.id: repair for repair in status_team.REPAIRS}
+    answer = repairs["team_aside"].run(ns.origin, {})
+    assert answer["state"] == "done", answer
+    assert answer["removed"] == 1, answer
+    record = clone_read(ns.origin) or {}
+    assert [entry for entry in record.get("aside") or []
+            if entry.get("path") == covered] == [], record.get("aside")
+    assert not kept_file.exists(), kept_file
+    status = json.loads(launcher(ns.origin, "status", "--json", env=env).stdout)
+    codes = [problem.get("code") for problem in status.get("problems") or []]
+    assert "sync_aside" not in codes, codes
+
+
 # ------------------------------------------ ORCH-713: the switch's refusal ----
 
 #: M-SWITCH for state.push, word for word (claims.m_switch's form).

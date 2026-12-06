@@ -1109,22 +1109,27 @@ def test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds(cell, world):  # noqa:
         # P21's world, built where the worker can write the second device:
         # a folder under /dev/shm stands on another `st_dev` than the
         # world's temp folder, so the link `t -> that folder` is a real
-        # directory that is still not the same file as the part. The
-        # answer is False: the device equality is read inside
-        # `os.path.samefile`, and the row
-        # `ftp-tmp-folds-device-equality-dropped` turns where it is lost.
-        # Where the worker offers no second device the world is skipped --
-        # on every worker: no test names one -- and the equality stays
-        # held by the row `ftp-tmp-folds-samefile-dropped`.
+        # directory that is still not the same file as the part. The cell
+        # holds the identity read at a real second device: `samefile`
+        # answers False there, and narrowing the read to the respelling's
+        # kind (`isdir`, the row `ftp-tmp-folds-device-equality-dropped`)
+        # turns this cell. The device equality alone cannot be separated
+        # from the inode inequality by any world a test can build: at the
+        # second device the inodes differ too, the inode-only break turns
+        # no test, and the equality rests on `os.path.samefile` comparing
+        # `st_dev` and `st_ino`.
+        # Where the worker offers no writable folder on another `st_dev`
+        # than the world's temp folder (no /dev/shm, or /dev/shm on the
+        # same device) the world is skipped with that reason; it is built
+        # where /dev/shm is another device.
         shm = Path("/dev/shm")
         if (not shm.is_dir() or not os.access(shm, os.W_OK | os.X_OK)
                 or os.stat(shm).st_dev == os.stat(_tmp).st_dev):
-            pytest.skip("no second device is given to a test and this "
-                        "worker offers none to build: the link "
-                        "`t -> a folder on another device` is skipped on "
-                        "every worker, and the device equality is held "
-                        "inside `os.path.samefile` (the row "
-                        "`ftp-tmp-folds-samefile-dropped`)")
+            pytest.skip("this worker offers no writable folder on another "
+                        "st_dev than the world's temp folder (no /dev/shm, "
+                        "or /dev/shm on the same device), so the link "
+                        "`t -> a folder on another device` cannot be built "
+                        "here; it is built where /dev/shm is another device")
         second = Path(tempfile.mkdtemp(dir=shm, prefix="ftp-second-device-"))
         try:
             (fold / "T" / "123").mkdir(parents=True)
