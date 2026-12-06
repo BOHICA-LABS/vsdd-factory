@@ -5647,3 +5647,10 @@ co-final-product-74  hunk rewrite/spec/topics/human-stops.md
 co-final-product-52  hunk rewrite/spec/artifacts/spike-ledger-entry.md
 co-final-product-52  hunk rewrite/spec/commands/spike-open.md
 co-final-product-52  hunk rewrite/spec/topics/spikes.md
+
+# co-final-product-63, FOUR LINES MORE FOR ITS FURTHER PASS (2026-12-06 10:50, written by the fork that took the round's report; owed only if the orchestrating session rules the pass: the done step and the frame's own predicate, and the two pages that owe the sentence).
+# Holders (U/.orch/sweeps/holders_of.py at 10:47): no worktree changes one of the four and no path line of a unit that stands or is to be cut names one.
+co-final-product-63  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+co-final-product-63  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+co-final-product-63  hunk rewrite/spec/commands/checkpoint.md
+co-final-product-63  hunk rewrite/spec/workflows/ingest.md
