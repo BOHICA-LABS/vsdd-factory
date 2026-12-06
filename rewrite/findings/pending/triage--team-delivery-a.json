@@ -1,9 +1,5 @@
 [
  {
-  "id": "ORCH-533",
-  "unit": "team-delivery-a"
- },
- {
   "id": "WR-team-delivery-a-C1-2",
   "unit": "close-out"
  },
@@ -16,7 +12,31 @@
   "unit": "team-delivery"
  },
  {
+  "id": "widen-team-delivery-a-r1-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-team-delivery-a-r1-C2-1",
+  "unit": "close-out"
+ },
+ {
   "id": "ORCH-695",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-892",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "ORCH-893",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-894",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-900",
   "unit": "close-out"
  }
 ]

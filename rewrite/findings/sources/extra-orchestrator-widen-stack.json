@@ -11525,5 +11525,17 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_validate_fix (any non-empty `workflow` of a lock row is printed as /vsdd-factory:<workflow>); the base's own and not this round's: state/route.py::_live_lock_answer prints the held workflow the same way",
   "problem": "Caused by the fix of ORCH-197 part 3; minor; off every path the product writes (only the ten survey frames that take the lock write a lock row: feature, ingest, maintain, multi, plan, release, spec, story, verify, wave; each has its command, read in next/docs/reference/workflows.md and next/plugins/vsdd-factory/workflows/). A LOCK ROW WHOSE WORKFLOW NO COMMAND BEARS IS PRINTED AS A COMMAND TO TYPE. The lock's schema takes any non-empty text (an empty one, a missing key, a number, null and a list are refused by the store: the status then shows `unreadable`, no lock row, and the base line, equal to the base: measured in nine such worlds). Written into .factory/local/lock.json by hand and read through the real bin/vsdd status on the last mark: `step` gives `a run of step is unfinished: its files are checked when it ends; type /vsdd-factory:step again to continue it`; likewise `review-product`, `hand tool`, `SPEC`, `../x`, `spec && rm -rf ~` (printed whole: `type /vsdd-factory:spec && rm -rf ~ again to continue it`) and a value with a line break, which splits the plain status's line in two. The base prints its one fixed line in all seven.",
   "proposed_resolution": "THE ORCHESTRATING SESSION'S TO GIVE OR STRIKE (ruling (U3) of the proposed entry): the run's sentence is printed only for a workflow whose survey frame takes the lock, read from the frames (vsdd.state.surveys.FRAMES, `frame.lock`; no second list in status_checks.py); for any other value the base line stands. One test with a lock row written as `step`, one break row. If struck: a rider for after 1.0, and the route's sentence, which does the same on the base, with it."
+ },
+ {
+  "id": "ORCH-900",
+  "origin": "the independent confirmation of team-delivery-a's tests-only repair (an Opus reviewer with a fresh context), remark 3; U/.orch/team-delivery-a-join/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "M4"
+  ],
+  "where": "next/tests/unit/hub_deliver_breaks.json: the row hd-merged-answer-directory-form (its why and what its break makes of next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup); next/tests/unit/test_hub_deliver_story.py::test_pr_merged_answer_deletes_the_members_branch_pattern",
+  "problem": "A LANDED BREAK ROW HOLDS BY A CRASH AND ITS WHY DOES NOT SAY WHAT ITS BREAK DOES. Measured by the independent reviewer of team-delivery-a's tests-only repair (2026-12-06): with the row hd-merged-answer-directory-form applied its test fails by `AttributeError: 'PosixPath' object has no attribute 'git'` in deliver._cleanup, where the row's why says that the cleanup then reads the hub's configuration and keeps the member's feat/<id> branch. It fails the same way on team-delivery-a's own base (hub-deliver as stacked), so it is the landed table's and not the unit's or its repair's. The row guards the line (any break of it turns the test red) and tells a reader a consequence that does not happen.",
+  "proposed_resolution": "Tests only, at the close-out's tests pass: the row's `new` is made a break that runs (the directory form reaching the cleanup as the why describes, so that the test fails on the member's branch standing) or the why is brought to what the break does; the table read whole afterwards."
  }
 ]
