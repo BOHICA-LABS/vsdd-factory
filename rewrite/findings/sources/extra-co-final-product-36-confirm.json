@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-36-C1-1",
+  "origin": "co-final-product-36, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "Not caused by the fix: the base's answer was worse. This is the class of fix-plan-schedule-loop-r2-C2-1 at one more spelling. contracts_listed (the new shared helper, read by _check_criteria and criteria_unread) reads a non-empty string as ONE stripped id, as ruling (4) of the round says. So a story that writes two contracts as a bare comma string, `contracts: BC-1.01.001, BC-1.01.002`, with the heading `### AC-1 (BC-1.01.001)`, is still told something false. Measured through artifacts.check_text on the mark 2249e19f: [frontmatter_invalid 'contracts is a list: write contracts: [A, B] on one line, [] for none'], [criterion_contract \"AC-1 names none of the story's contracts (BC-1.01.001, BC-1.01.002)\"], [reference_malformed \"contracts: 'BC-1.01.001, BC-1.01.002' is not a well-formed contract identifier; ...\"]. The base f0009f0e gave the character list '(B, C, -, 1, ., 0, 1, ., 0, 0, 1, ,,  , B, C, ...)'. The criterion does name BC-1.01.001, so the criterion_contract sentence misleads. The remedy works: frontmatter_invalid names the cure, and the story is refused either way.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::contracts_listed, split a non-empty string at its commas, strip each piece and drop the empty ones, the way `criteria` splits a heading's parenthesis. A single id stays [id], so ruling (4) and the r2-C1-4 sentence hold. The list branch does not change, so every answer for a list stays byte for byte the same. Test, in the S1 unit's test file: `contracts: BC-1.01.001, BC-1.01.002` with `### AC-1 (BC-1.01.001)` draws frontmatter_invalid and no criterion_contract; `### AC-1 (BC-9.99.999)` is still refused with '(BC-1.01.001, BC-1.01.002)'. Break row: the split removed, so the whole stripped string is one id again.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    contracts = contracts_listed(frontmatter)",
+  "new": "    contracts = frontmatter.get(\"contracts\") or []",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_a_string_contracts_never_draws_a_character_list_refusal",
+   "tests/unit/test_co_final_product_36_round.py::test_the_plan_gate_draws_no_character_list_refusal"
+  ],
+  "why": "the old `or []` reading put back: the write judge walks a `contracts` given as one string as a list of its characters and answers P-VALID:criterion_contract 'AC-1 names none of the story's contracts (B, C, -, 1, ., 0, 1, ., 0, 0, 1)' beside the truthful frontmatter_invalid (fix-plan-schedule-loop-r2-C2-1); the round test refuses any criterion_contract answer for the string form"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if isinstance(raw, str) and raw.strip():\n        return [piece.strip() for piece in raw.split(\",\") if piece.strip()]",
+  "new": "    if isinstance(raw, str):\n        return [str(one) for one in raw]",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_contracts_listed_reads_the_three_shapes",
+   "tests/unit/test_co_final_product_36_round.py::test_criteria_unreads_sentence_survives_the_shared_reading",
+   "tests/unit/test_co_final_product_36_round.py::test_a_string_contracts_never_draws_a_character_list_refusal"
+  ],
+  "why": "the shared helper collapsed to the same class of mistake the round fixes: a `contracts` string walked as a list of its characters, so criteria_unread's no_criterion sentence and the write judge both lose the id whole (r2-C1-4, fix-plan-schedule-loop-r2-C2-1); the helper-semantics and sentence tests catch it"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        return [piece.strip() for piece in raw.split(\",\") if piece.strip()]",
+  "new": "        return [raw.strip()]",
+  "tests": [
+   "tests/unit/test_co_final_product_36_round.py::test_a_comma_string_contracts_never_denies_the_named_id",
+   "tests/unit/test_co_final_product_36_round.py::test_a_comma_string_contracts_still_refuses_the_unnamed_criterion",
+   "tests/unit/test_co_final_product_36_round.py::test_contracts_listed_splits_a_bare_comma_string",
+   "tests/unit/test_co_final_product_36_round.py::test_criteria_unreads_sentence_holds_the_comma_strings_first_id"
+  ],
+  "why": "the comma split of the shared helper removed, so a two-contract bare string is read as one long id again: the write judge answers criterion_contract 'AC-1 names none of the story's contracts (BC-1.01.001, BC-1.01.002)' for a criterion that does name BC-1.01.001 (co-final-product-36-C1-1); the round's comma tests catch it"
+ }
+]

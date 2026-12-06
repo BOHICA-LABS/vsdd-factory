@@ -999,7 +999,7 @@ def _cap_problem(kind: Kind, rel: str, size: int, config, old_size) -> list[Prob
 def _check_criteria(rel: str, frontmatter: dict, body: str) -> list[Problem]:
     problems: list[Problem] = []
     seen: dict[str, int] = {}
-    contracts = frontmatter.get("contracts") or []
+    contracts = contracts_listed(frontmatter)
     acs: list[tuple[str, str]] = []
     for level, text in _headings(body):
         if level != 3:
@@ -1521,6 +1521,23 @@ def is_contract_id(piece: str) -> bool:
     return bool(id_re is not None and id_re.fullmatch(piece))
 
 
+def contracts_listed(frontmatter: dict) -> list[str]:
+    """A story's ``contracts`` value, as the readers read it: the list itself
+    when the frontmatter holds one, the non-empty pieces of a bare comma
+    string — each stripped, as :func:`criteria` cuts a heading's parenthesis —
+    and empty otherwise. The one home of the reading, shared by the write
+    judge (:func:`_check_criteria`) and :func:`criteria_unread`, so a
+    ``contracts`` given as one string is never a list of its characters
+    (r2-C1-4; fix-plan-schedule-loop-r2-C2-1) and never one long id when it
+    holds two (co-final-product-36-C1-1)."""
+    raw = frontmatter.get("contracts")
+    if isinstance(raw, list):
+        return [str(one) for one in raw]
+    if isinstance(raw, str) and raw.strip():
+        return [piece.strip() for piece in raw.split(",") if piece.strip()]
+    return []
+
+
 def criteria_unread(frontmatter: dict, body: str, *, tests_stage: bool) -> list[tuple[str, str]]:
     """What the plan gate cannot read in a story's criteria, as ``(code,
     sentence)``: the one definition the story's own gate, ``vsdd validate``
@@ -1553,15 +1570,7 @@ def criteria_unread(frontmatter: dict, body: str, *, tests_stage: bool) -> list[
                     f"no contract id: write `### {match.group(1)}` alone for a criterion that traces to no contract",
                 ))
     if tests_stage and not heads:
-        raw = frontmatter.get("contracts")
-        if isinstance(raw, list):
-            listed = [str(one) for one in raw]
-        elif isinstance(raw, str) and raw.strip():
-            # r2-C1-4: a `contracts` given as one string is one id, not a
-            # list of its characters.
-            listed = [raw.strip()]
-        else:
-            listed = []
+        listed = contracts_listed(frontmatter)
         if listed:
             out.append((
                 "no_criterion",

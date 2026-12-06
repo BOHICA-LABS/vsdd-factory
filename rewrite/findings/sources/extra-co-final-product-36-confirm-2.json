@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-36-C2-1",
+  "origin": "co-final-product-36, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "Class not closed (the third case of the class of fix-plan-schedule-loop-r2-C2-1 on the same mechanism, after the single string and co-final-product-36-C1-1's comma string). Not caused by the fix: the mark 2249e19f and the base f0009f0e answered these the same way or worse. contracts_listed now cuts a string `contracts` at commas only, while _check_criteria cuts the heading's parenthesis with the token pattern [A-Za-z]+[-0-9.A-Za-z]*. So a string written with any other separator is still read as one long id, and the write judge denies an id that the criterion names. Measured through artifacts.check_text on the mark a6e106c9, with the heading `### AC-1 (BC-1.01.001)`: (1) `contracts: BC-1.01.001 BC-1.01.002` answers criterion_contract \"AC-1 names none of the story's contracts (BC-1.01.001 BC-1.01.002)\"; (2) `contracts: BC-1.01.001; BC-1.01.002` answers criterion_contract \"AC-1 names none of the story's contracts (BC-1.01.001; BC-1.01.002)\". Each also draws frontmatter_invalid 'contracts is a list: write contracts: [A, B] on one line, [] for none' and reference_malformed, so the remedy works and the story is refused either way. Only the criterion_contract sentence misleads. The comma forms (`, ` and `,`), the single id, the quoted single id and the list form all answer correctly now.",
+  "proposed_resolution": "Change the approach so that one rule cuts both sides. In next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::contracts_listed, read a non-empty string with the same token pattern _check_criteria applies to the heading's parenthesis, `re.findall(r\"[A-Za-z]+[-0-9.A-Za-z]*\", raw)`. Keep that pattern in one module constant and have both places read it. With that, no separator can make a listed id differ from a heading token. A single id stays [id], comma strings keep today's answers, and the list branch does not change, so every answer for a list stays byte for byte the same. Test: a differential over the separators ', ', ',', ' ', '; ' and ' , '. With `### AC-1 (BC-1.01.001)`, each draws frontmatter_invalid and no criterion_contract. With `### AC-1 (BC-9.99.999)`, each is still refused with '(BC-1.01.001, BC-1.01.002)'. Break row: the comma split put back (`return [piece.strip() for piece in raw.split(\",\") if piece.strip()]`), which fails the ' ' and '; ' cases. Left for the builder of S1.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-36-C2-2",
+  "origin": "co-final-product-36, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_36_breaks.json",
+  "problem": "Caused by the fix (a record, not product code). Break row B3 names four tests and its `why` says the round's comma tests catch the break. The fixer's account says all four fail under B3. One of them does not: tests/unit/test_co_final_product_36_round.py::test_a_comma_string_contracts_still_refuses_the_unnamed_criterion passes on B3. Measured in a clone of the mark a6e106c9 with B3 applied (`return [raw.strip()]`): never_denies 1 failed, still_refuses 1 passed, splits 1 failed, sentence 1 failed. The reason is that under B3 the refusal's sentence joins the one long id to the same text, '(BC-2.03.007, BC-2.03.008)'. run_breaks.py counts B3 as held because any named test fails (pytest -x), so the table's count is true. But the row presents a bound test as a guard of its break. No row records a break on which the bound test does fail. One exists: the string branch returning `[]`, measured in the clone, fails it along with four other tests.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_36_breaks.json, take test_a_comma_string_contracts_still_refuses_the_unnamed_criterion out of row B3. Add a row B4 on the same file: old `        return [piece.strip() for piece in raw.split(\",\") if piece.strip()]`, new `        return []`, tests [that bound test]. Its why: a string `contracts` read as empty drops the refusal of a criterion that names none of the listed ids. Then run run_breaks.py over the table whole: 4 held. Every named test of every row should fail on its own row's break, each run alone.",
+  "packages": ["close-out"],
+  "on_slice_path": false
+ }
+]
