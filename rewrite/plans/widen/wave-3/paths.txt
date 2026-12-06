@@ -4865,3 +4865,14 @@ fix-spec-closes-on-failed-scenarios  hunk next/plugins/vsdd-factory/py/vsdd/stat
 fix-spec-closes-on-failed-scenarios  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
 fix-spec-closes-on-failed-scenarios  hunk rewrite/spec/workflows/spec.md
 fix-spec-closes-on-failed-scenarios  hunk rewrite/spec/workflows/feature.md
+
+# The round fix-hub-split-race (2026-12-06; cut from the stack's top; the unit hub-run lies under it): one entry, ORCH-767:
+# one of two racing `vsdd repos split` processes answers an internal error, because git is asked for a
+# member's head with nothing that holds it to the member's folder and the hub's repository answers for a
+# half-made one. Hunk lines: gates/repos.py (the member's making and the head's read), one sentence of the
+# page commands/repos-split.md. The ruling FHSR_FOLDER=refuse. No lock; state/gitrun.py is not edited.
+fix-hub-split-race  own  rewrite/findings/outcomes/fix-hub-split-race*.json
+fix-hub-split-race  own  next/tests/unit/test_fix_hub_split_race.py
+fix-hub-split-race  own  next/tests/unit/fix_hub_split_race_breaks.json
+fix-hub-split-race  hunk next/plugins/vsdd-factory/py/vsdd/gates/repos.py
+fix-hub-split-race  hunk rewrite/spec/commands/repos-split.md
