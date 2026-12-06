@@ -6914,3 +6914,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - fix-hub-scan-listing taken: closed, sealed refs/widen/fix-hub-scan-listing/sealed
 4e83b35e551f408cd227cdb72c2be52c28f62b40, joining; hand-commits' round ahead taken: not closed, sealed fbed34cb52b89a6f04e6568fdb6926c91278f45f; ORCH-626 ruled way (A) for a child story Written at 19:48.
+
+- fix-hosted-13 stacked (twenty levels; suite 13,621 passed): check/7's commit is green here; the brownfield bare leg stopped for the queue Written at 19:50.
