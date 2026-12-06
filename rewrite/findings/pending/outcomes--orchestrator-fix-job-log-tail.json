@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-821",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND fix-job-log-tail (two passes; the product's change is the first pass's, confirmed 3 of 3; the second pass is tests only). gates/jobs.py::cut_log carries what an appending writer adds while the cut writes its payload down behind the kept bytes, pass after pass, until a read finds nothing more (the new constant CARRY_PASSES = 64 bounds it: a writer that never pauses does not hold the job's poll loop), and truncates at what it kept; a log a few bytes over its cap, whose header makes the payload longer than what was read, returns with no truncate. The page rewrite/spec/records/job.md and the docstring say it. MEASURED BY THE REPORT'S TAKER on scratch clones of the base f2ccd35e and of the last mark b6e89125 (U/.check/fix-job-log-tail-report/): 968 logs no writer touches are cut to the same bytes with the same return value on both trees; with a writer at named moments the base loses what is added after the late read and the mark keeps each piece once, in order, byte for byte, and loses only what is added between its last read and its truncate; a never-pausing writer gets 64 passes and the cut returns; live races: the newest line lost in 4 of 60 and 11 of 60 trials on the base, 0 of 60 and 0 of 60 on the mark; lines lost inside the kept window 2,707 against 269 (one write a line) and 19,752 against 4,346 (4,000 bytes a write); no line doubled on either tree. The landed test tests/unit/test_jobs_rest_log.py::test_job_end is not edited. ONE THING LEFT, its own entry: in the early-return corner an added line is torn where the base lost it whole (the report's finding, a rider for the close-out). THE WHOLE SUITE OF THE JOINED TREE 5bc797399d1b3adb34cccbe869776ebbb58d0bc2 (fix-job-log-tail-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15442, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::cut_log, ::CARRY_PASSES; rewrite/spec/records/job.md; next/tests/unit/test_fix_job_log_tail.py (the race, three-pass, late, never-pauses, small-drop and byte-for-byte cases); next/tests/unit/fix_job_log_tail_breaks.json"
+ },
+ {
+  "id": "ORCH-822",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND fix-job-log-tail, TESTS ONLY: next/tests/unit/test_gate_release_job.py::_all_merged waits for every name of gate_release.DESIGN_CHECKS (read from the module; it named four of five), the 0.2 s sleep of test_kill_before_result and its import are gone, and one new case of next/tests/unit/test_fix_job_log_tail.py pins the gate's answer when the record misses the last check (it measures exactly that check and passes). gate_release.py did not move; no assertion was weakened. The report's taker: the file is green in the hosted shape under Python 3.11 and 3.15 and with a linked temp root on a lay over the stack (10 passed each). THE WHOLE SUITE OF THE JOINED TREE 5bc797399d1b3adb34cccbe869776ebbb58d0bc2 (fix-job-log-tail-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15442, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_gate_release_job.py::_all_merged, ::test_kill_before_result; next/tests/unit/test_fix_job_log_tail.py"
+ },
+ {
+  "id": "ORCH-823",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND fix-job-log-tail; NO PRODUCT FILE (the smoke tier's probe and driver under next/tests/e2e and one test file): probe 10's first leg is stopped only when the second leg's final file leg-second-final.json stands (p10_identity.py::_second_ended); the driver's agent-count write lands on the entry whose n is the attempt's own and writes nothing when that entry is gone (probe.py::run_attempt); smoke/leg.py's docstring says what holds; the three loops of test_e2e_smoke_runner.py no longer take a refusal's sentence for a path, and test_shared_dir asserts that no entry is a refusal, as ruled (part (e)). THE REPORT'S TAKER replayed the sighting with the pause stand-in: on the base test_shared_dir fails (the tier exits 1), on the mark it passes in one try. A second leg that dies before its final file no longer stops the first, which runs to its own time limit (ruled: that try was lost either way). THE WHOLE SUITE OF THE JOINED TREE 5bc797399d1b3adb34cccbe869776ebbb58d0bc2 (fix-job-log-tail-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15442, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/e2e/smoke/probes/p10_identity.py::_second_ended; next/tests/e2e/probe.py::run_attempt; next/tests/e2e/smoke/leg.py::_write_run_record (docstring); next/tests/unit/test_e2e_smoke_runner.py (three loops, test_shared_dir); next/tests/unit/test_fix_job_log_tail.py"
+ },
+ {
+  "id": "fix-job-log-tail-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND's second pass, TESTS ONLY (the first confirmer's entry, caused by the fix: no test counted how often the carry copies a byte): the two carry cases compare the whole file byte for byte, a new case appends between the reads so that `late` is not empty, and rows JLT-9 and JLT-10 take the two `seen +=` lines out. The report's taker applied both breaks by hand on a clone of the mark: 2 failed and 1 failed. THE WHOLE SUITE OF THE JOINED TREE 5bc797399d1b3adb34cccbe869776ebbb58d0bc2 (fix-job-log-tail-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15442, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_job_log_tail.py; next/tests/unit/fix_job_log_tail_breaks.json (JLT-9, JLT-10)"
+ },
+ {
+  "id": "fix-job-log-tail-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND's second pass, TESTS ONLY (the first confirmer's entry, caused by the fix: the branch of run_attempt where the attempt's own entry is gone was reached by no test): the new case test_the_agent_count_writes_nothing_when_the_attempt_s_entry_is_gone and row JLT-11 (a fallback to the last entry). The report's taker applied the break by hand on a clone of the mark: 1 failed. THE WHOLE SUITE OF THE JOINED TREE 5bc797399d1b3adb34cccbe869776ebbb58d0bc2 (fix-job-log-tail-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15442, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_job_log_tail.py; next/tests/unit/fix_job_log_tail_breaks.json (JLT-11)"
+ },
+ {
+  "id": "ORCH-888",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-job-log-tail (minor; caused by the round; off the path of ordinary use; no verdict moves): in the cut's early-return corner (a log 1 to 27 bytes over its cap, cut with no `over`) a line a writer adds between the cut's late read and its payload write is torn, where the base lost it whole, and neither the page nor the docstring says so. Left to the close-out's last pass: the words, or the corner's code with its test, by the orchestrating session's ruling. The rider: U/.orch/leftovers/rider-orch-888-in-the-cuts-corner-an-added-line-is-torn-and-no-page-says-so.txt. THE WHOLE SUITE OF THE JOINED TREE 5bc797399d1b3adb34cccbe869776ebbb58d0bc2 (fix-job-log-tail-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15442, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::cut_log; rewrite/spec/records/job.md"
+ }
+]

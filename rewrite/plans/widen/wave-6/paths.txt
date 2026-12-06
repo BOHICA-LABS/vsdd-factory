@@ -611,3 +611,12 @@ team-delivery-a  hunk next/tests/lint/test_proof_team_page.py
 team-delivery-a  hunk next/tests/unit/hub_deliver_breaks.json
 team-delivery-a  hunk next/tests/unit/test_hand_commits_list.py
 team-delivery-a  hunk rewrite/spec/registry.d/d33.toml
+
+# team-delivery-a, SEVEN LINES MORE in wave 6 (2026-12-06 10:21, written by the orchestrating session after `unit.sh continue`: the scope check names seven workflow scripts. The unit adds the value `queued` to the delivery schema, a generated block that tools/build.py writes into every workflow script that carries it; on the unit's present base (hub-deliver as stacked) seven more scripts carry that block than when its lines were written: one generated line each, nothing else in them).
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/discover.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/feature.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/maintain.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/release.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/spike.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/verify.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/wave.js
