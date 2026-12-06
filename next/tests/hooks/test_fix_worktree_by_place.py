@@ -927,10 +927,12 @@ def broken_admin(tmp_path_factory):
 def test_c1_2_a_worktree_whose_back_pointer_cannot_be_read_is_named_by_its_place(
         broken_admin, name):
     """(C1-2, part 3) the reader never raises: detect names the story by its
-    place, ``Ctx.story_at`` answers it, git status answers ``auto-allow:
-    git`` for the callers whose rows grant git, and a Write there is judged
-    by the rules (the implementer's by tests-first), no traceback — as on
-    the base."""
+    place, ``Ctx.story_at`` answers it, git status answers NO PERMIT for
+    every caller — the worktree's own ``.git`` entry is not the one of its
+    place when its back pointer cannot be read, so the permit's worktree
+    finder answers none (the ruling on ORCH-750's round: named by its place,
+    no permit) — and a Write there is judged by the rules (the implementer's
+    by tests-first), no traceback — as on the base."""
     world = broken_admin
     wt = world.root / ".worktrees" / name
     for place in (wt, wt / "src", wt / "src" / "x.py"):
@@ -941,7 +943,7 @@ def test_c1_2_a_worktree_whose_back_pointer_cannot_be_read_is_named_by_its_place
     for caller in GITTERS:
         answer = _ask(world.root, world.tmp, "Bash", {"command": f"git -C {wt} status --short"},
                       caller)
-        assert answer == _allow("core", "git"), (caller, answer)
+        assert answer == "none", (caller, answer)
     answer = _ask(world.root, world.tmp, "Write",
                   {"file_path": str(wt / "src" / "y.py"), "content": "y = 1\n"}, IMP)
     assert answer == "block: tests-first/no_red_evidence", answer

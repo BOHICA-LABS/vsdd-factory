@@ -337,7 +337,7 @@ def _write_gitfile(target: bytes) -> bytes | None:
     return _GITFILE_PREFIX + target + b"\n"
 
 
-def _gitfile_target(data: bytes) -> bytes | None:
+def gitfile_target(data: bytes) -> bytes | None:
     """The pointer path ``data`` carries when the file is in the one form git
     writes, read by the round trip itself (the ruling on the finding
     fix-git-forms-C2-1): the tail is read the way git reads it — one trailing
@@ -361,6 +361,12 @@ def _gitfile_target(data: bytes) -> bytes | None:
     return target
 
 
+# The reader's first, private name, kept as an alias:
+# tests/hooks/test_git_forms_roundtrip.py reads it there
+# (fix-worktree-own-pointer-C2-3).
+_gitfile_target = gitfile_target
+
+
 def pointer_dir(root: Path) -> Path | None:
     """The pointer half of :func:`git_dir`: the ``.git`` directory itself, or
     the ``gitdir:`` target of the ``.git`` file joined to ``root`` when it is
@@ -368,7 +374,7 @@ def pointer_dir(root: Path) -> Path | None:
     The pointer file is read at the level of bytes, and only in the form git
     writes — ``gitdir: `` + path + one newline, the writer
     (:func:`_write_gitfile`) carrying the form and the comparison of the
-    round trip (:func:`_gitfile_target`) being the one refusal (the finding
+    round trip (:func:`gitfile_target`) being the one refusal (the finding
     fix-git-forms-C2-1). A place with no ``.git``, and a pointer not in that
     form, answer ``None``. git's own test of the candidate is *not* applied
     here: the project readers of a branch — :func:`project.read_branch` and

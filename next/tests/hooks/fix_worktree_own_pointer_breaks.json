@@ -1,0 +1,122 @@
+[
+ {
+  "id": "fwop-own-permit-condition",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return found\n",
+  "new": "    if walked != found:\n        return None\n    return found\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_gets_no_permit",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_at_a_hub_gets_no_permit",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_a_plain_repository_at_a_story_place_gets_no_permit"
+  ],
+  "why": "the permit's worktree is one whose own .git entry is the one of its place: without the one test the project module holds, a worktree whose own pointer names another story's git directory, a forger's own making, <root>/.git or a link to another worktree's pointer keeps every permit of a story worktree and git moves another branch"
+ },
+ {
+  "id": "fwop-own-back-pointer-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        return Path(os.path.realpath(back)) == entry\n",
+  "new": "        return Path(os.path.realpath(back)) == Path(os.path.realpath(entry))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_gets_no_permit"
+  ],
+  "why": "the back pointer is compared with the .git entry AS NAMED: compared resolved, a worktree whose own entry is a link to another real worktree's pointer is taken for that worktree and gets its permits (the F07a cell)"
+ },
+ {
+  "id": "fwop-own-member-git-dirs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        if own is None or gitdir.parent != own / \"worktrees\":\n            homes.extend(each / \"worktrees\" for each in _hub_member_git_dirs(base))\n",
+  "new": "        if own is None or gitdir.parent != own / \"worktrees\":\n            pass\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_at_a_hub_gets_no_permit",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_guard_hub_member_legitimate"
+  ],
+  "why": "at a hub the git directories of the project are each member repository's, named by the project's own configuration: without the members, a hub member's story worktree is no real worktree of the project and loses its permit (H01), while the forged H02 to H05 keep answering by the walk alone"
+ },
+ {
+  "id": "fwop-own-helper-back-pointer",
+  "file": "next/tests/hooks/runner_helpers.py",
+  "old": "    (git_dir / \"gitdir\").write_text(f\"{worktree / '.git'}\\n\", encoding=\"utf-8\")\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_method_command_spelling_permits.py::test_the_git_spelling_is_permitted",
+   "tests/hooks/test_auto_allow_rows.py::test_row",
+   "tests/hooks/test_builder_sentence_permits.py::test_a_write_into_a_new_folder_is_not_blocked",
+   "tests/hooks/test_auto_allow_inputs.py::test_examples"
+  ],
+  "why": "the landed helper's worktree carries the back pointer git itself writes: without the line the helper's worktree is no real linked worktree of the project under the round's condition and every permit the six resting files measure answers none"
+ },
+ {
+  "id": "fwop-own-empty-commondir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if not data:\n        return None\n",
+  "new": "    if not data:\n        return gitdir\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_c2_1_an_empty_commondir_names_no_git_directory"
+  ],
+  "why": "an empty G/commondir names no common directory, as git itself stops over one: read as the git directory it stands in, a worktree of a G/worktrees folder is taken for the project's and detect names a story where the faithful reading answers none (fix-worktree-by-place-C2-1)"
+ },
+ {
+  "id": "fwop-own-physical-reading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        raw = gitfile_target((place / \".git\").read_bytes())\n        if raw is None:\n            return False\n        named = Path(os.fsdecode(raw))\n        physical = Path(os.path.realpath(\n            named if named.is_absolute() else place / named))\n        if physical != Path(os.path.realpath(pointed)):\n            return False\n        gitdir = physical\n",
+  "new": "        gitdir = Path(os.path.realpath(pointed))\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_gets_no_permit",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_through_the_shipped_launcher",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_forged_own_pointer_at_a_hub_gets_no_permit",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_judged_folder_is_git_folder",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_judged_folder_is_git_folder_at_a_hub"
+  ],
+  "why": "the one test reads the git folder git itself opens: the normalisation restored before the resolution reads a `..` behind a link lexically, so the LF01, LF02 and HL01 forms (a pointer taken through a link and a `..` to a forger's git folder) are judged by the worktree's own real git folder and get every permit while git works in the forger's folder and moves another story's branch (ORCH-750, second round)"
+ },
+ {
+  "id": "fwop-own-folded-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return found\n",
+  "new": "    if walked != found:\n        return None\n    return found\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_case_folded_entry_is_seen_and_judged"
+  ],
+  "why": "the folded `.GIT` entry stands AT the worktree's root, where the walk stops, so only the condition judges it: with the condition taken out the finder answers the worktree for a folded entry naming another story's git directory, and the first assertion is red (fix-worktree-own-pointer-C1-1)"
+ },
+ {
+  "id": "fwop-own-member-runtime-error",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "            except (_hub.HubError, RuntimeError):",
+  "new": "            except _hub.HubError:",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_hub_member_dir_runtime_error_is_one_member_less"
+  ],
+  "why": "the reader never raises: Path.resolve raises RuntimeError for a member path that is a symlink loop on Python 3.11 and 3.12, and without the catch it runs out of _real_linked_worktree and detect and blocks every call in a member's story worktree (fix-worktree-own-pointer-C1-2)"
+ },
+ {
+  "id": "fwop-own-slot-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return found\n",
+  "new": "    if walked != found:\n        return None\n    return found\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_a_slot_that_is_a_link_to_a_forged_folder_gets_no_permit"
+  ],
+  "why": "a worktree SLOT that is a link to a forged folder whose .git names another story's git directory is a story's place by its name and no worktree of the project: with the condition taken out of the finder the folder the walk finds is answered and git status, add and commit there are permitted while git itself moves the other story's branch (fix-worktree-by-place-r2-C1-4)"
+ },
+ {
+  "id": "fwop-own-hub-data-fallback",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "        repo = repo_of_tree(hub_root, config, path)\n        if not repo:\n            holder = _holding_worktree_root(path)\n            if holder is not None:\n                main = main_checkout(holder)\n                if main is not None:\n                    repo = repo_of_tree(hub_root, config, main)\n",
+  "new": "        repo = \"\"\n",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_loop_member_before_the_member_still_classes"
+  ],
+  "why": "the member's own view classes the member's files (fix-worktree-own-pointer-C2-2): with both lookups emptied the hub's own [paths] answer, the second pass's fallback, and app.py matches no hub glob source src/**, so path_class answers None where the member's view answers source and the Read is answered no decision"
+ },
+ {
+  "id": "fwop-own-repo-of-tree-runtime-error",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "        except (HubError, RuntimeError):",
+  "new": "        except HubError:",
+  "tests": [
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_loop_member_before_the_member_still_classes"
+  ],
+  "why": "repo_of_tree skips an entry whose member_dir raises RuntimeError beside one that raises HubError (its own docstring: an entry whose path is not usable is skipped; fix-worktree-own-pointer-C2-2): with the catch narrowed back to HubError the RuntimeError runs out of repo_of_tree and path_class and the patched cell cannot answer source at all"
+ }
+]

@@ -31,10 +31,12 @@ scope. What each scope approves (`off`, `core`, `extended`) is the scope table i
 [[rule:auto-allow]].
 
 A worktree of the project is a linked worktree at or below its resolved root whose pointer names a
-folder of the project's own git directory (git's common directory of the checkout at that root, a
-submodule's and a separate one included) that names it back, and a permit takes the worktree git
-itself would discover from the call's place, so a `.git` between them gives none (ORCH-704). A path
-with a part named `.git`, in any case, is never a builder's scratch file nor an edit permit's target.
+folder of the `worktrees` of a git directory of the project — its own (git's common directory of the
+checkout at that root, a submodule's and a separate one included) and, at a hub, each member
+repository's that the configuration names — that names it back, and a permit takes the worktree git
+itself would discover from the call's place, so a `.git` between them gives none, and the permit's
+worktree is one whose own pointer is the one of its place (ORCH-704). A path with a part named
+`.git`, in any case, is never a builder's scratch file nor an edit permit's target.
 
 A marked `vsdd` call the main session runs in a prompting mode asks the person, and the reason the
 question carries says what is asked: that this `vsdd` command — named by the words the dispatcher

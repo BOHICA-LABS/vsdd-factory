@@ -1092,7 +1092,12 @@ def _worktree_holding(ctx, project, where=None) -> Path | None:
     nearest ancestor of the resolved ``where`` that holds a ``.git`` entry,
     a file or a folder, is that worktree's root, so a ``.git`` between the
     place and the worktree's root — a nested repository, a forged pointer —
-    answers ``None``."""
+    answers ``None``. And the worktree is answered only where its OWN
+    ``.git`` entry is the one of its place (ORCH-750): a worktree classed by
+    its place whose entry names another git directory — another story's, a
+    forger's own making, ``<root>/.git`` — gets no permit here; the place
+    stays a story's for the write scopes and the tests-first rule, which ask
+    :func:`_worktree_holding` for no permit of theirs."""
     from .. import project as _project
 
     where = where or ctx.where
@@ -1114,7 +1119,9 @@ def _worktree_holding(ctx, project, where=None) -> Path | None:
         if walked.parent == walked:
             return None
         walked = walked.parent
-    return found if walked == found else None
+    if walked != found or not _project._real_linked_worktree(walked, project.root):
+        return None
+    return found
 
 
 def _inside(root: Path, path: Path) -> bool:

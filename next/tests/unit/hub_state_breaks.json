@@ -333,7 +333,7 @@
  {
   "id": "hs-repo-tree-skip",
   "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
-  "old": "        try:\n            directory = member_dir(root, entry)\n        except HubError:\n            continue",
+  "old": "        try:\n            directory = member_dir(root, entry)\n        except (HubError, RuntimeError):\n            continue",
   "new": "        directory = member_dir(root, entry)",
   "tests": [
    "tests/unit/test_hub_state_view.py::test_v_tree"

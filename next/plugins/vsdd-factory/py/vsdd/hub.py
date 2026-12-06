@@ -164,7 +164,7 @@ def repo_of_tree(root, config, tree) -> str:
     for entry in entries(config):
         try:
             directory = member_dir(root, entry)
-        except HubError:
+        except (HubError, RuntimeError):
             continue
         if directory == inside or directory in inside.parents:
             return str(entry.get("name", ""))

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-worktree-own-pointer-C2-1",
+  "origin": "fix-worktree-own-pointer, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/test_fix_worktree_own_pointer.py::test_case_folded_entry_is_seen_and_judged",
+  "problem": "Caused by the fix of fix-worktree-own-pointer-C1-1. The cell passes only on a case-sensitive disk. It writes `<wt1>/.GIT` while `<wt1>/.git` still stands, then unlinks `<wt1>/.git`. On a case-folding file system, which the hosted macOS job has, the write lands in the existing `.git` and the unlink then removes the only pointer. The cell's own precondition, `assert real_is_file(folded) and not real_lexists(entry)` (line 775), then fails. Measured with the round's case-folding emulation (the launch notes' check (11)) over tests/hooks/test_fix_worktree_own_pointer.py, tests/hooks/test_fix_worktree_by_place.py and tests/unit/test_project.py: 1 failed, 535 passed. The one failure is this cell, `AssertionError: assert (False)`. CASEFOLD_LOG names its folded write: `test_case_folded_entry_is_seen_and_judged (call) | asked .GIT | kept .git | <tmp>/fwop-fold0/world-G00/factory-project/.worktrees/S-1.01`. Without the emulation, on this Linux disk, the cell passes. Even if `.GIT` is written first, `not real_lexists(entry)` is false on a folding disk, because the disk itself folds the lookup.",
+  "proposed_resolution": "In test_case_folded_entry_is_seen_and_judged, unlink `<wt1>/.git` before writing `<wt1>/.GIT`. Assert `not real_lexists(entry)` only where the cell's temporary folder is case-sensitive: probe it in the cell (write `probe`, then ask whether `PROBE` lexists). Keep the two finder assertions as they are; they hold on both kinds of disk. Check: the emulation command of check (11) over the three files passes, and CASEFOLD_LOG names no folded write of this cell. Break: the old order (write `.GIT`, then unlink `.git`) put back turns the cell red under the emulation.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-worktree-own-pointer-C2-2",
+  "origin": "fix-worktree-own-pointer, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::path_class",
+  "problem": "Caused by the fix of fix-worktree-own-pointer-C1-2. The two `except RuntimeError` added around hub.repo_of_tree set repo = \"\" and stop looking for the member. repo_of_tree walks the [[repo]] entries in file order and member_dir raises at a looping entry. So when that entry comes BEFORE the path's member, path_class classes the member's files by the hub's own [paths] and not by the member's view. On Python 3.11 and 3.12 the walls then answer by the wrong data where the base refused. Part 1, measured with the hook in process, a hub from make_hub at extended, a story worktree S-1.01 of api from create_story, and a [[repo]] `loop` (repos/loop, a link to itself) put first. The hub's [paths] is source = [\"src/**\"]; the member's view keeps source = [\"**\"], as init writes it. The holdout-evaluator's Read of <hub>/repos/api/app.py, of <hub>/repos/api/lib/core.py and of <t1>/app.py, and its `cat <t1>/app.py`, answer `none` on the mark under /usr/bin/python3.12 (3.12.3). They answer `block: read-walls/class_denied` on the mark under next/.venv (3.14.10), and `block: read-walls/rule_error` on the base b8ec953c under 3.12. path_class of those paths answers None under 3.12 and 'source' under 3.14. So the read wall answers no decision for a walled caller's read of a member's product source when it cannot tell the member. With the loop entry last, as in the C1-2 world, the mark answers as 3.14 under both Pythons. Part 2: the second catch, around repo_of_tree(hub_root, config, main), is reached by no test. With it removed in a scratch clone of the mark, test_fix_worktree_own_pointer.py and tests/unit/test_project.py give 171 passed. Not on the path of ordinary use: it needs a member path that is a symlink loop and Python 3.11 or 3.12.",
+  "proposed_resolution": "Skip only the entry that cannot be resolved. In next/plugins/vsdd-factory/py/vsdd/hub.py::repo_of_tree, catch RuntimeError beside HubError around member_dir and go on to the next entry. hub.py is outside the round's lines, so the orchestrating session owes a path line, or the fix goes to S1. Then remove the two `except RuntimeError` of project.py::path_class. If hub.py cannot be changed, path_class must refuse, as on the base, and not fall back: raise ValueError from the RuntimeError, and hooks/paths.py::_product_classes turns it into PolicyInvalid, a block. Test in next/tests/hooks/test_fix_worktree_own_pointer.py: a hub from make_hub with a [[repo]] `loop` put FIRST and member_dir raising RuntimeError for it (monkeypatched, as Path.resolve raises on 3.11 and 3.12; the real link in the hosted shape at 3.11), and the hub's [paths] source = [\"src/**\"]. Assert path_class(<api>/app.py) == 'source' and path_class(<t1>/app.py) == 'source', and that the holdout-evaluator's Read of each answers `block: read-walls/class_denied`. Keep the C1-2 cell. Break: the hub-data fallback put back turns the asserts red (class None, the read `none`).",
+  "packages": ["S1", "H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-worktree-own-pointer-C2-3",
+  "origin": "fix-worktree-own-pointer, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_real_linked_worktree",
+  "problem": "Caused by the fix of ORCH-750. _real_linked_worktree imports gitfs's underscore name: `from .hooks.gitfs import _gitfile_target, pointer_dir` (line 532). It is the only product import of a private name of hooks/gitfs.py (searched in next/plugins and next/tests; only tests/hooks/test_git_forms_roundtrip.py also reads it). ORCH-750's resolution asked for the form reader to be exposed under a public name instead. The fixer left gitfs.py alone because it is outside the round's lines, and its account says so.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py, expose the one form reader under a public name, `gitfile_target`, and keep `_gitfile_target` as an alias for tests/hooks/test_git_forms_roundtrip.py. Import the public name in project.py::_real_linked_worktree. Behaviour does not change. The break row fwop-own-physical-reading of next/tests/hooks/fix_worktree_own_pointer_breaks.json keeps guarding the call; re-anchor its `old` text. gitfs.py needs a path line.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

@@ -2,8 +2,8 @@
  {
   "id": "fwbp-c1-own-git-dir",
   "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-  "old": "        if own is None or gitdir.parent != own / \"worktrees\" or not os.path.isdir(gitdir):\n",
-  "new": "        if gitdir.parent.name != \"worktrees\" or not os.path.isdir(gitdir):\n",
+  "old": "        if own is None or gitdir.parent != own / \"worktrees\":\n            homes.extend(each / \"worktrees\" for each in _hub_member_git_dirs(base))\n",
+  "new": "        if own is None or gitdir.parent != own / \"worktrees\":\n            homes.append(gitdir.parent)\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place.py::test_b6_the_story_of_the_forged_place_is_the_worktrees_own"
   ],
@@ -77,7 +77,7 @@
  {
   "id": "fwbp-c2-walk",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
-  "old": "    return found if walked == found else None\n",
+  "old": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return found\n",
   "new": "    return found\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place.py::test_b6_the_second_forge_gives_no_git_and_no_read",
@@ -170,8 +170,8 @@
  {
   "id": "fwbp-guard-worktree-none",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
-  "old": "    return found if walked == found else None\n",
-  "new": "    return None\n",
+  "old": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return found\n",
+  "new": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return None\n",
   "tests": [
    "tests/hooks/test_fix_worktree_by_place.py::test_g1_g2_real_worktrees_and_the_main_checkout_answer_as_before",
    "tests/hooks/test_fix_worktree_by_place.py::test_g3_a_hub_members_story_worktree_answers_as_before"

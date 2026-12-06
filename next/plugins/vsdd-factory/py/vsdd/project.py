@@ -463,24 +463,70 @@ def _project_git_dir(root: Path) -> Path | None:
     return Path(os.path.realpath(named if named.is_absolute() else gitdir / named))
 
 
+def _hub_member_git_dirs(root: Path) -> list[Path]:
+    """The git directories of the member repositories the hub configuration
+    at ``root`` names, resolved (the ruling on ORCH-750 for a hub): each
+    ``[[repo]]`` entry's directory as :func:`vsdd.hub.member_dir` takes it,
+    read by :func:`_project_git_dir`. The configuration is read here, once
+    per call, and the reader never raises: a configuration that cannot be
+    read or parsed, a project that is no hub's, a member whose path the hub
+    refuses and a member whose folder holds no ``.git`` each name no
+    directory. Never a git directory found by walking up from a worktree,
+    which a forger could plant."""
+    try:
+        # The imports are delayed: config imports policy, hub imports config.
+        from . import config as _config
+        from . import hub as _hub
+
+        configuration = _config.load(root / FACTORY_DIR / "factory.toml")
+        if not _hub.is_hub(configuration):
+            return []
+        directories = []
+        for entry in _hub.entries(configuration):
+            try:
+                directory = _hub.member_dir(root, entry)
+            except (_hub.HubError, RuntimeError):
+                # RuntimeError: Path.resolve raises it for a symlink loop
+                # under Python 3.11 and 3.12 (3.14 does not, the finding
+                # fix-worktree-own-pointer-C1-2) — that member names no
+                # directory, and the others still count.
+                continue
+            own = _project_git_dir(directory)
+            if own is not None:
+                directories.append(own)
+        return directories
+    except (OSError, ValueError):
+        return []
+
+
 def _real_linked_worktree(home: Path, root: Path) -> bool:
     """Whether ``home``, a folder holding a ``.git`` file, is A REAL LINKED
     WORKTREE OF THE PROJECT at ``root`` (the finding ORCH-704): the resolved
     folder lies AT or below the resolved root (at: a root that is itself a
     linked worktree) and not under its state directory; its ``.git`` is a
-    file ``gitdir: G``; ``G`` is a folder of the ``worktrees`` of THE
-    PROJECT'S OWN git directory (:func:`_project_git_dir`); and the text of
-    ``G/gitdir`` names that ``.git`` back. A folder that only holds a pointer
-    is no worktree of the project — wherever it stands, and whatever git
-    folder it names: a back pointer alone is not enough, for a git folder of
-    a forger's own making carries one, and neither is a git folder that
-    merely stands below the root, for a builder may write one in its own
-    worktree.
+    file ``gitdir: G``; ``G`` is a folder of the ``worktrees`` of A GIT
+    DIRECTORY OF THE PROJECT — the project's own
+    (:func:`_project_git_dir`), and, where the project's configuration is a
+    hub's, each member repository's among them
+    (:func:`_hub_member_git_dirs`; a hub member's story worktree is a real
+    worktree of the member, whose place is the hub's ``.worktrees``); and
+    the text of ``G/gitdir`` names that ``.git`` back. A folder that only
+    holds a pointer is no worktree of the project — wherever it stands, and
+    whatever git folder it names: a back pointer alone is not enough, for a
+    git folder of a forger's own making carries one, and neither is a git
+    folder that merely stands below the root, for a builder may write one in
+    its own worktree.
 
     Read at the level the module's other readers read: the pointer by
     :func:`~hooks.gitfs.pointer_dir` — the bytes, in the form git writes —
     so the git folder judged here is the very one :func:`read_branch` reads
-    ``HEAD`` from; the back pointer as bytes, its trailing white space
+    ``HEAD`` from; and the pointer's target is read as git opens it, taken
+    as written, joined to the place and resolved with no normalisation
+    first, so a ``..`` behind a link is resolved as the kernel resolves it,
+    to the target of the link's parent: a pointer whose physical reading
+    differs from the pointer half's normalised answer names another folder
+    than the one git opens and is no pointer of its place (ORCH-750). The
+    back pointer as bytes, its trailing white space
     trimmed as git's own reader of that file trims it, joined to ``G`` when
     relative (git >= 2.48's ``worktree.useRelativePaths``); places compared
     resolved, the ``.git`` entry itself as named, so a ``.git`` that is a
@@ -488,7 +534,7 @@ def _real_linked_worktree(home: Path, root: Path) -> bool:
     file that cannot be read, or a path that names none (a NUL among its
     bytes), is no worktree."""
     # The import is delayed because hooks.gitfs imports this module.
-    from .hooks.gitfs import pointer_dir
+    from .hooks.gitfs import gitfile_target, pointer_dir
 
     try:
         base = Path(os.path.realpath(root))
@@ -504,9 +550,30 @@ def _real_linked_worktree(home: Path, root: Path) -> bool:
         pointed = pointer_dir(place)
         if pointed is None:
             return False
-        gitdir = Path(os.path.realpath(pointed))
+        # git opens the pointer's target as written: a `..` behind a link is
+        # resolved by the kernel to the parent of the link's target, while
+        # the pointer half normalises lexically before any link is resolved.
+        # Where the two readings differ, the normalised answer names another
+        # folder than the one git opens, and a pointer whose physical
+        # reading — the target as written, joined to the place and resolved
+        # with no normalisation first — differs from ``os.path.realpath`` of
+        # the pointer half's answer is no pointer of its place (ORCH-750).
+        # The target is taken through the one form reader,
+        # ``gitfs.gitfile_target``, never a second parse.
+        raw = gitfile_target((place / ".git").read_bytes())
+        if raw is None:
+            return False
+        named = Path(os.fsdecode(raw))
+        physical = Path(os.path.realpath(
+            named if named.is_absolute() else place / named))
+        if physical != Path(os.path.realpath(pointed)):
+            return False
+        gitdir = physical
         own = _project_git_dir(base)
-        if own is None or gitdir.parent != own / "worktrees" or not os.path.isdir(gitdir):
+        homes = [] if own is None else [own / "worktrees"]
+        if own is None or gitdir.parent != own / "worktrees":
+            homes.extend(each / "worktrees" for each in _hub_member_git_dirs(base))
+        if not os.path.isdir(gitdir) or gitdir.parent not in homes:
             return False
         back = Path(os.fsdecode((gitdir / "gitdir").read_bytes().rstrip(b" \t\n\v\f\r")))
         if not back.is_absolute():

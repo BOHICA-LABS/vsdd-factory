@@ -55,6 +55,7 @@ def _linked_worktree(root: Path, name: str, branch: str) -> None:
     git_dir = root / ".git" / "worktrees" / name
     git_dir.mkdir(parents=True, exist_ok=True)
     (worktree / ".git").write_text(f"gitdir: {git_dir}\n", encoding="utf-8")
+    (git_dir / "gitdir").write_text(f"{worktree / '.git'}\n", encoding="utf-8")
     head = f"ref: {branch}\n" if branch else "0" * 40 + "\n"
     (git_dir / "HEAD").write_text(head, encoding="utf-8")
 

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-705",
+  "outcome": "not-fixed",
+  "what_was_done": "The back-pointer half holds: the break row fwop-own-helper-back-pointer is held by the breaks tool, and the round's pytest line is green (7182 passed, 34 skipped). The entry in rewrite/findings/outcomes/fix-worktree-own-pointer.json now says left-for-builder for CO2, with the remainder (the helper's HEAD form `ref: refs/heads/<branch>`), as the finding asked. The record still contradicts itself. The fixer's record of its second pass, rewrite/findings/outcomes/fix-worktree-own-pointer-2.json, gives ORCH-705 the outcome `fixed`. rewrite/tools/findings.py applies outcome files in their recorded order (outcomes/ORDER, and a file not listed there by (mtime, name)), and the last word wins. None of the round's files is in ORDER yet. In the worktree -2.json (03:10) is newer than fix-worktree-own-pointer.json (02:48). So, without this confirmation's entry, the ledger takes `fixed` and closes ORCH-705, the HEAD half with it. That is the problem the finding named. To fix it, give the ORCH-705 entry of fix-worktree-own-pointer-2.json the outcome `left-for-builder` (for CO2, the same remainder), so every record of the round that names ORCH-705 agrees. This entry keeps the finding open meanwhile.",
+  "where": "rewrite/findings/outcomes/fix-worktree-own-pointer-2.json (the ORCH-705 entry)"
+ }
+]

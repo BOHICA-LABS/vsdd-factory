@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-750",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed. The fix holds the nine forge forms and the four hub forms: the bound tool exits 0 and every harm row answers no permit. But the one test reads the git folder lexically, and git reads it physically. project.py::_real_linked_worktree judges the folder that hooks/gitfs.py::pointer_dir names, and pointer_dir applies os.path.normpath to the joined target before any link is resolved. git and the kernel resolve the path physically: a `..` after a link goes to the parent of the link's target. The world: the story worktree's own `.git` reads `gitdir: <wt1>/b/lnk/../S-1.01`; `<wt1>/b/S-1.01` is a link to the worktree's own real git folder `<root>/.git/worktrees/S-1.01`; `<wt1>/b/lnk` is a link to `<wt1>/F/sub`; and `<wt1>/F/S-1.01` is a git folder of the forger's own making (gitdir naming `<wt1>/.git`, HEAD `ref: refs/heads/story/S-1.02`, commondir `<root>/.git`). It passes the condition. Measured on the mark d61dcd4d through the shipped launcher, in a world git made, at core and at extended: `git -C <wt1> status --short`, `add -A`, `commit -m x`, the cd form and `cd <wt1> && cat src/stats.py` answer allow for the implementer, the test-writer and the main session. detect names S-1.01 on story/S-1.01. git itself then commits with exit 0, and the branch story/S-1.02 moves. The relative spelling `gitdir: b/lnk/../S-1.01` gives the same. At a hub (landed builders, member api) the same form in the member's story worktree answers allow for the three callers at both scopes, and api:story/S-1.02 moves. The base answers the same.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_real_linked_worktree (through next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py::pointer_dir's os.path.normpath)"
+ },
+ {
+  "id": "ORCH-705",
+  "outcome": "not-fixed",
+  "what_was_done": "The back-pointer half is in and holds: one line in runner_helpers.py::_linked_worktree. With the line taken out in a scratch clone of the mark, the six files that rest on the helper give 82 failed, 313 passed (48, 22, 6, 3, 2, 1); with the line in, the round's pytest line is green. What is still wrong is the record. Ruling (c3) left the HEAD form (`ref: refs/heads/<branch>`) out of this round and asked that the outcome record keep the finding open for the close-out's last test pass. The fixer's entry says `fixed`, and rewrite/tools/findings.py takes a finding's status from that word (ACTIVE = open, not-fixed, left-for-builder). So the ledger would close ORCH-705, the HEAD half with it. No code change is owed in this unit.",
+  "where": "rewrite/findings/outcomes/fix-worktree-own-pointer.json (the ORCH-705 entry)"
+ }
+]

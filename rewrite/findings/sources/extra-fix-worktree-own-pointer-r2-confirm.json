@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-worktree-own-pointer-r2-C1-1",
+  "origin": "fix-worktree-own-pointer-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/hub_state_breaks.json (the row hs-repo-tree-skip)",
+  "problem": "The fix of fix-worktree-own-pointer-C2-2 changed a file outside the unit's lines. The unit's lines (rewrite/plans/widen/wave-3/paths.txt of the main checkout, 4751-4759 and 5523-5524) do not name next/tests/unit/hub_state_breaks.json, which belongs to hub-state (wave-4/paths.txt line 519). Check (13) of the round's notes says the diff against since holds the listed files and nothing else. The notes also say a file outside the lines that an entry turns out to need is named in the return and left. The fixer named the file, but it did not leave it: it re-anchored the `old` of the row hs-repo-tree-skip from `except HubError:` to `except (HubError, RuntimeError):` (`new`, `why` and `tests` unchanged). The change is correct and it is needed, measured in a clone of the mark 206697c8. With the since copy of the table put back, tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once is red (1 failed, 3 passed). With the re-anchored row applied, tests/unit/test_hub_state_view.py::test_v_tree is red (HubError), and the breaks tool holds the row (1 of 1). Only the record of which unit may change the file is missing.",
+  "proposed_resolution": "No code change, and nothing for a fixer. The orchestrating session adds the path line `fix-worktree-own-pointer  hunk next/tests/unit/hub_state_breaks.json` (the row hs-repo-tree-skip, its `old` alone) to rewrite/plans/widen/wave-3/paths.txt, or records the ride in the round's record, and keeps the re-anchor as it stands. Do not revert it: a revert turns tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once red. Test and break: python3 -B rewrite/tools/run_breaks.py fix-worktree-own-pointer <worktree>/next/tests/unit/hub_state_breaks.json --only hs-repo-tree-skip holds the row, and the lint stays green.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

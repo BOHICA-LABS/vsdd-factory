@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-worktree-own-pointer-C1-1",
+  "origin": "fix-worktree-own-pointer, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_worktree_own_pointer.py::test_case_folded_entry_is_seen_and_judged",
+  "problem": "Caused by the fix (the round's new cell for ruling (f)). The cell does not show that the condition judges the folded entry. The folded `.GIT` stands in a sub-folder (`<wt1>/sub`), so the walk of rules/auto_allow.py::_worktree_holding stops at `<wt1>/sub`, and `walked != found` answers None before project.py::_real_linked_worktree is asked. With the condition taken out of _worktree_holding in a scratch clone of the mark (`if walked != found:`), the cell still passes (1 passed). Its docstring says the finder answers None 'through the ONE test the project module holds', which it does not. Its fold of builtins.open does not reach the pointer's read either: hooks/gitfs.py::pointer_dir reads with Path.read_bytes, which does not go through builtins.open.",
+  "proposed_resolution": "In next/tests/hooks/test_fix_worktree_own_pointer.py, fold the worktree's own entry instead. In a world git made, rename <wt1>/.git to <wt1>/.GIT, and for that one path fold os.path.lexists, os.path.isfile, Path.is_file and Path.read_bytes of <wt1>/.git. Assert that _worktree_holding answers None when the folded entry names <root>/.git/worktrees/S-1.02, and answers <wt1> when it holds the worktree's own real pointer. Correct the docstring. Break: the condition taken out of _worktree_holding (`if walked != found:`) turns the first assertion red; add it as a row of next/tests/hooks/fix_worktree_own_pointer_breaks.json.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-worktree-own-pointer-C1-2",
+  "origin": "fix-worktree-own-pointer, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_hub_member_git_dirs",
+  "problem": "Caused by the fix. On Python 3.11 and 3.12, the new reader raises where a member path of the hub configuration is a symlink loop, and so do _real_linked_worktree, detect and the gate. vsdd.hub.member_dir calls Path.resolve(), which raises RuntimeError('Symlink loop from ...') on 3.11 and 3.12 (3.13 and later do not). The reader catches OSError, ValueError and HubError; _real_linked_worktree catches OSError and ValueError. The world: python3 3.12.3 running the mark's code, a hub the landed builders made (tests/unit/hub_project.py::make_hub, a story worktree from vsdd.state.worktrees.create_story), and a third [[repo]] entry `loop` whose path repos/loop is a link to itself. There `_real_linked_worktree(t1, hub)`, `detect(t1)` and `vsdd.hooks.main.run('gate', ...)` (for `git -C <t1> status --short`, `cat <hub>/.factory/factory.toml` and `rm -rf <hub>/.factory`) each raise RuntimeError out of the runner. Through the launcher that is exit 1, mapped to launch_rc_1, so every call in a member's story worktree is blocked. On 3.14 the same world answers True and the calls answer as usual. On the base under 3.12, detect does not raise; only the read-walls rule crashes on the git call (rule_error). Ruling (c2) says the reader never raises, and the launcher's own remedy installs 3.12.",
+  "proposed_resolution": "In project.py::_hub_member_git_dirs, catch RuntimeError beside HubError around _hub.member_dir: that member names no directory, and the others still count. Test in next/tests/hooks/test_fix_worktree_own_pointer.py: a hub from make_hub with a member entry whose member_dir raises RuntimeError (monkeypatch vsdd.hub.member_dir for that entry, as Path.resolve does on 3.11 and 3.12). Assert that _real_linked_worktree(t1, hub) is True, that detect(t1) names the story with its branch, and that git status at t1 answers as at H01. The hosted shape at 3.11 runs the real link loop. Break: the catch removed turns the test red.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-worktree-own-pointer-C1-3",
+  "origin": "fix-worktree-own-pointer, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/tool-call-approval.md (the ORCH-704 sentence)",
+  "problem": "Caused by the fix. The sentence now says two different things about a hub. Its definition reads 'A worktree of the project is a linked worktree at or below its resolved root whose pointer names a folder of the project's own git directory (git's common directory of the checkout at that root, ...)'. The added clause reads '(it names a folder of the worktrees of a git directory of the project, at a hub a member's among them, that names it back)'. Since this round, project.detect also takes a hub member's story worktree as a real worktree of the project, because the one test reads the members' git directories for detect as well as for the permit. Measured: at the member's story worktree, detect names branch None on the base and 'story/S-1.01' on the mark. So the definition's 'the project's own git directory' is out of date at a hub.",
+  "proposed_resolution": "Rewrite the one sentence of rewrite/spec/topics/tool-call-approval.md. The definition names 'a git directory of the project: its own (git's common directory of the checkout at that root, a submodule's and a separate one included) and, at a hub, each member repository's that the configuration names'. The added clause then says only that the permit's worktree is one whose own pointer is the one of its place. Then python3 -B rewrite/tools/spec_lint.py must report 0 problems.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ }
+]
