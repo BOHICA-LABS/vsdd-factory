@@ -2,49 +2,109 @@
  {
   "id": "ORCH-577",
   "outcome": "fixed",
-  "what_was_done": "Fixed by the first round and confirmed: the outline's and the write steps' tasks carry the gate's own sentence of what meets each lack (the title of the readiness relay's P-READY:no_chore finding); where the relay's answer holds no such finding the bare words stand as on the base. NOT CURED ON THE PATH OF ONE REAL LEG: when the relay's answer comes back without `metrics` and without `findings` (rehearse-y-green-2) the tasks still read 'none yet' (measured on the sealed tree): ORCH-614, an entry of the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json). The report-taker's run before the seal: the unit's table 17 of 17 held, fix-plan-owner's 11 of 11; the plan gate and the story gate played on copies of eight real legs' projects, base against the sealed commit: 54 cells, none differs but for metrics.plan_findings (U/.check/fix-plan-schedule-loop-report-measure.txt). Read on the sealed commit 7423b3f07d937a16f09cdc7ff07513f62126fd0a; the unit is not joined.",
+  "what_was_done": "Fixed by the first round and confirmed: the outline's and the write steps' tasks carry the gate's own sentence of what meets each lack (the title of the readiness relay's P-READY:no_chore finding); where the relay's answer holds no such finding the bare words stand as on the base. THE PATH OF THE REAL LEG rehearse-y-green-2 (a relay answer without `metrics` and without `findings`) IS CURED BY THE SECOND ROUND (ORCH-614): measured on the last mark, the relay is asked once and no task holds 'none yet'. The report-taker's run before the second round's seal: the unit's table 33 of 33 held, fix-plan-owner's 11 of 11, fix-plan-delta-base's 8 of 8 with its one row anchored again; the plan gate and the story gate played on copies of the projects of 157 legs, the base c3814678 against the first round's seal and against the second round's last mark: 465 cells (190 whole-plan measures, 275 stories): the first round moves no cell; the second moves ONE verdict (the story measure of rehearse-x-green-2's S-5.02, a story with no criterion heading: refused, as ruled) and no whole-plan verdict (U/.orch/fix-plan-schedule-loop-join/README-r2-report.txt). Read on 2d5bd6e44ea87adde30a47873a3c6ad1c5ca172a; the unit is not joined.",
   "where": "next/plugins/vsdd-factory/workflows/plan.js (the readiness sentence); next/tests/workflows/plan_schedule_loop.test.mjs"
  },
  {
   "id": "ORCH-578",
   "outcome": "fixed",
-  "what_was_done": "Fixed by the first round and confirmed: a schedule fix step is told to cure each finding as its text says, to add the story a finding asks for and never to change a story that meets another finding, is told what the story-writer's earlier fix rounds of the run answered, and reads in its closing gate's answer the whole-plan findings that still stand (ONE advisory metric of the --story measure, plan_findings; findings the wall holds are left out; the gate's verdicts are the base's in every cell). ITS WORST FORM IS NOT CURED BY THIS ROUND ALONE: the brownfield ingest leg's two fix steps answered fixed and changed no file, because the finding they were handed (P-COVER) names the contract's file and no form: ORCH-615, an entry of the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json). The report-taker's run before the seal: the unit's table 17 of 17 held, fix-plan-owner's 11 of 11; the plan gate and the story gate played on copies of eight real legs' projects, base against the sealed commit: 54 cells, none differs but for metrics.plan_findings (U/.check/fix-plan-schedule-loop-report-measure.txt). Read on the sealed commit 7423b3f07d937a16f09cdc7ff07513f62126fd0a; the unit is not joined.",
+  "what_was_done": "Fixed by the first round and confirmed: a schedule fix step is told to cure each finding as its text says, to add the story a finding asks for and never to change a story that meets another finding, is told what the story-writer's earlier fix rounds of the run answered, and reads in its closing gate's answer the whole-plan findings that still stand (ONE advisory metric of the --story measure, plan_findings; findings the wall holds are left out; the gate's verdicts are the base's in every cell). ITS WORST FORM (the brownfield ingest leg's fix steps that changed no file because P-COVER named the contract's file and no form) IS CURED BY THE SECOND ROUND (ORCH-615: the finding's title names the listing story, its file and the heading's form). The report-taker's run before the second round's seal: the unit's table 33 of 33 held, fix-plan-owner's 11 of 11, fix-plan-delta-base's 8 of 8 with its one row anchored again; the plan gate and the story gate played on copies of the projects of 157 legs, the base c3814678 against the first round's seal and against the second round's last mark: 465 cells (190 whole-plan measures, 275 stories): the first round moves no cell; the second moves ONE verdict (the story measure of rehearse-x-green-2's S-5.02, a story with no criterion heading: refused, as ruled) and no whole-plan verdict (U/.orch/fix-plan-schedule-loop-join/README-r2-report.txt). Read on 2d5bd6e44ea87adde30a47873a3c6ad1c5ca172a; the unit is not joined.",
   "where": "next/plugins/vsdd-factory/workflows/plan.js (the fix step's task, fixMemory); next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_evaluate_story (metrics.plan_findings)"
  },
  {
   "id": "ORCH-579",
-  "outcome": "left-for-builder",
-  "what_was_done": "THE PRODUCT'S PART IS MADE AND CONFIRMED TWICE: at the cap the reporting step may answer done when the tree cures the findings and the plan is then measured once more (a pass goes on to the review and no decision opens; a fail ends the run blocked by that measure's own words; a measure that cannot run ends it by its own stop; a failed report ends the run failed); the reporting step is asked at most once a run. LEFT, TESTS ONLY, NOT ON THE PATH OF ORDINARY USE: the stop WORD of the two error paths is read by no test (the cases read the canned close's word): the last confirmation's entry, taken by the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json). The report-taker's run before the seal: the unit's table 17 of 17 held, fix-plan-owner's 11 of 11; the plan gate and the story gate played on copies of eight real legs' projects, base against the sealed commit: 54 cells, none differs but for metrics.plan_findings (U/.check/fix-plan-schedule-loop-report-measure.txt). Read on the sealed commit 7423b3f07d937a16f09cdc7ff07513f62126fd0a; the unit is not joined.",
+  "outcome": "fixed",
+  "what_was_done": "The product's part made and confirmed twice in the first round (at the cap the reporting step may answer done when the tree cures the findings and the plan is measured once more; asked at most once a run). THE PART THAT WAS LEFT, TESTS ONLY, IS MADE BY THE SECOND ROUND AND CONFIRMED: the cases cap-report-failed and cap-done-unrunnable read the script's stop word from the close's command line, and two rows (CAP-FAILED-REPORT-WORD-BLOCKED, CAP-UNRUNNABLE-WORD-BLOCKED) hold it. The report-taker's run before the second round's seal: the unit's table 33 of 33 held, fix-plan-owner's 11 of 11, fix-plan-delta-base's 8 of 8 with its one row anchored again; the plan gate and the story gate played on copies of the projects of 157 legs, the base c3814678 against the first round's seal and against the second round's last mark: 465 cells (190 whole-plan measures, 275 stories): the first round moves no cell; the second moves ONE verdict (the story measure of rehearse-x-green-2's S-5.02, a story with no criterion heading: refused, as ruled) and no whole-plan verdict (U/.orch/fix-plan-schedule-loop-join/README-r2-report.txt). Read on 2d5bd6e44ea87adde30a47873a3c6ad1c5ca172a; the unit is not joined.",
   "where": "next/plugins/vsdd-factory/workflows/plan.js::chase; next/tests/workflows/plan_schedule_loop.test.mjs; next/tests/unit/fix_plan_schedule_loop_breaks.json"
  },
  {
   "id": "fix-plan-schedule-loop-C1-1",
   "outcome": "fixed",
-  "what_was_done": "The first confirmer's minor, caused by the fix: the reporting step could be asked twice with one identity. Fixed in the second pass (a counter beside fixRounds) and confirmed; the case cap-reported-once and the row REPORT-ONCE-DROPPED hold it.",
+  "what_was_done": "The first confirmer's minor, caused by the fix: the reporting step could be asked twice with one identity. Fixed in the first round's second pass (a counter beside fixRounds) and confirmed; the case cap-reported-once and the row REPORT-ONCE-DROPPED hold it.",
   "where": "next/plugins/vsdd-factory/workflows/plan.js::chase"
  },
  {
   "id": "fix-plan-schedule-loop-C1-2",
   "outcome": "left-for-builder",
-  "what_was_done": "The first confirmer's minor, in two halves. THE GATE'S HALF IS MADE AND CONFIRMED: findings the wall holds are left out of plan_findings. THE METHOD'S HALF IS LEFT (methods/story.md is not this unit's): the closing sentence says that a --story answer's metrics.plan_findings and metrics.lacks are advisory, that a step cures only the findings its task sends it, and that P-WAVES and P-SCEN entries there belong to the schedule and the product-owner; with a lint. Rider: U/.orch/fix-story-kind-words-join/rider-fix-plan-schedule-loop-c1-2-plan-findings-are-advisory.txt.",
+  "what_was_done": "The first confirmer's minor, in two halves. THE GATE'S HALF IS MADE AND CONFIRMED: findings the wall holds are left out of plan_findings. THE METHOD'S HALF IS LEFT (methods/story.md is not this unit's): the closing sentence says that a --story answer's metrics.plan_findings and metrics.lacks are advisory, that a step cures only the findings its task sends it, and that P-WAVES and P-SCEN entries there belong to the schedule and the product-owner; with a lint. Rider: U/.orch/fix-story-kind-words-join/rider-fix-plan-schedule-loop-c1-2-plan-findings-are-advisory.txt (the story method on the stack's top 35cd0690 does not hold the words plan_findings).",
   "where": "next/plugins/vsdd-factory/methods/story.md (the closing sentence)"
  },
  {
   "id": "fix-plan-schedule-loop-C1-3",
   "outcome": "fixed",
-  "what_was_done": "The first confirmer's minor: the row GATE-PLAN-FINDINGS-FAIL-THE-STORY names the landed admission tests beside the round's file. Fixed in the second pass and confirmed.",
+  "what_was_done": "The first confirmer's minor: the row GATE-PLAN-FINDINGS-FAIL-THE-STORY names the landed admission tests beside the round's file. Fixed in the first round's second pass and confirmed.",
   "where": "next/tests/unit/fix_plan_schedule_loop_breaks.json"
  },
  {
   "id": "fix-plan-schedule-loop-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's minor, caused by the fix: the plan page stands 32 bytes over the round's own bound, holds three short lines and does not say what a later cap after a done report does. Taken by the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second round: the plan page's cap paragraph is reflowed inside the round's bound (10,500 bytes) and says what a later cap after a done report does; the two clauses the reflow first dropped (the reporting step's trigger, the known limit of a step that cures and still answers blocked: fix-plan-schedule-loop-r2-C1-1) were restored in the second pass and confirmed.",
   "where": "rewrite/spec/workflows/plan.md"
  },
  {
   "id": "fix-plan-schedule-loop-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's minor, caused by the fix of C1-2: a second definition of the holdout-path predicate (a nested _visible of thirteen lines) that disagrees with state/steps.py::under_holdout on a path with a prefix; one statement with under_holdout takes its place. Advisory metric only: no verdict rests on it. Taken by the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second round and confirmed: the nested second definition of the holdout-path predicate is gone; one statement with state/steps.py::under_holdout takes its place (an advisory metric only: no verdict rests on it); the three GATE-PLAN-FINDINGS rows carry the new text.",
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_evaluate_story"
+ },
+ {
+  "id": "ORCH-615",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second round as ruled and confirmed: ONE definition of what the plan gate cannot read in a story's criteria, state/artifacts.py::criteria_unread (no criterion heading at all in a kind with a tests stage; a piece of a heading's parenthesis that is no contract id); THE STORY'S OWN GATE REFUSES BY IT, THE STORY SCOPE ALONE (P-CITE:no_criterion); the whole-plan measure gains no failure by that key; `vsdd validate` says the sentence AS A WARNING and refuses nothing; the write judge is untouched; P-COVER's title names the listing story, its file and the heading's form, its key, location, owner and category unmoved. MEASURED BY THE REPORT-TAKER: the corpus of 250 stories (the definition answers for exactly the seven ruled ones; THE BOUND HOLDS, exit 0); over 157 legs' projects one story measure moves from pass to refusal (rehearse-x-green-2 S-5.02) and no whole-plan measure; `vsdd validate` through the shipped launcher on the 157 projects: every exit code and every `ok` as on the base, five stories of three legs gain the warning. The story method on the stack's top already states the heading's form (methods/story.md, step 2). The report-taker's run before the second round's seal: the unit's table 33 of 33 held, fix-plan-owner's 11 of 11, fix-plan-delta-base's 8 of 8 with its one row anchored again; the plan gate and the story gate played on copies of the projects of 157 legs, the base c3814678 against the first round's seal and against the second round's last mark: 465 cells (190 whole-plan measures, 275 stories): the first round moves no cell; the second moves ONE verdict (the story measure of rehearse-x-green-2's S-5.02, a story with no criterion heading: refused, as ruled) and no whole-plan verdict (U/.orch/fix-plan-schedule-loop-join/README-r2-report.txt). Read on 2d5bd6e44ea87adde30a47873a3c6ad1c5ca172a; the unit is not joined.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::criteria_unread; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_p_cite, ::_p_cover; next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py; rewrite/spec/commands/gate-plan.md, validate.md; next/tests/unit/test_fix_plan_schedule_loop.py; next/tests/unit/fix_plan_schedule_loop_breaks.json"
+ },
+ {
+  "id": "ORCH-635",
+  "outcome": "fixed",
+  "what_was_done": "This unit's part fixed by the second round and confirmed: a piece of a criterion heading's parenthesis that is no contract id answers P-CITE:not_an_id in both scopes with a sentence of its own, never as an unknown contract; a real id no contract defines still answers P-CITE:unknown_contract word for word; the bare `### AC-<N>` is admitted for a criterion that traces to no contract; `vsdd validate` says it as a warning. THE VERDICT MOVES IN NO CELL (measured: the three cells of two legs that failed by unknown_contract fail by not_an_id). NOT THIS UNIT'S: the clause of workflows/feature.js and the reviewers' methods, riders of the finding's other parts.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::criteria_unread; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_p_cite; rewrite/spec/commands/gate-plan.md; next/tests/unit/test_fix_plan_schedule_loop.py; next/tests/unit/fix_plan_schedule_loop_breaks.json"
+ },
+ {
+  "id": "ORCH-614",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the second round and confirmed: the readiness relay is held to a schema of its own (a metrics node without `lacks` is refused loudly and the outline never starts on it); the leg's real answer (the seven required keys and error, no metrics, no findings) rides whole to the reader, which takes the failures' sentences that begin 'the project lacks' (a walled finding's line never) before it says 'none yet'. MEASURED BY THE REPORT-TAKER on the last mark with the leg's stored answer (measure_orch_614.test.mjs): the relay asked once, no task holds 'Readiness chores named: none yet', the outline and the first write step name both lacks with their methods.",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js (READINESS_SCHEMA, the readiness reader); next/tests/workflows/plan_schedule_loop.test.mjs"
+ },
+ {
+  "id": "ORCH-613",
+  "outcome": "left-for-builder",
+  "what_was_done": "PART (1), THE SCRIPT, IS MADE BY THE SECOND ROUND AND CONFIRMED: the review task of every pass ends 'Waves as scheduled: <layout>.' from the measure before it, renewed by a fix's re-measure (three node cases, two rows). PARTS (2) AND (3), the method words of the order clause, are not this unit's: riders in U/.orch/fix-story-kind-words-join/ (rider-orch-613-615-method-words-order-clause-and-ac-heading.txt).",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js (the review task); rewrite/spec/workflows/plan.md; next/tests/workflows/plan_schedule_loop.test.mjs"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second round's first confirmer's major, caused by the fix of C2-1 (two clauses of the plan page's cap paragraph dropped by the reflow). Restored in the second pass and confirmed.",
+  "where": "rewrite/spec/workflows/plan.md"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The second round's first confirmer's minor, caused by the fix of ORCH-615: criteria_unread read a `contracts` given as one string as a list of its characters. Fixed in the second pass and confirmed (a test: the id stands whole in the sentence).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::criteria_unread"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor at its birth (major by the confirmer's rule for an outcome 'fixed' that is not, in a part); off the path of ordinary use: P-COVER's new title is whole for one to three listing stories and is cut at 160 characters from four on (the whole text stands in `observed`, which the schedule fix step's task carries). Left for the close-out's last product pass (the rider rider-fix-plan-schedule-loop-r2-three-left-... of U/.orch/leftovers/).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_p_cover"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Tests only, off the path of ordinary use: the comment over READINESS_SCHEMA is corrected; the node case relay-lost-metrics still does not count a second asking (the relay labels it '(retry)'), so it measures what relay-twice-leg measures. Left for the close-out's last product pass (the rider rider-fix-plan-schedule-loop-r2-three-left-... of U/.orch/leftovers/).",
+  "where": "next/tests/workflows/plan_schedule_loop.test.mjs"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, NOT CAUSED BY THIS UNIT, written by the last confirmation, so IT REACHED NO FIXER: the write judge reads a `contracts` given as one string as a list of its characters (the sentence of P-VALID:criterion_contract names letters); the same on the first round's seal and on the last mark. Left for the close-out's last product pass (the rider rider-fix-plan-schedule-loop-r2-three-left-... of U/.orch/leftovers/).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (the write judge's reading of `contracts`)"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-T1",
+  "outcome": "fixed",
+  "what_was_done": "Met by the report-taker on the trial lay over the stack's top 35cd0690: the round's change of commands/gate-plan.md stands inside the span that the row ORCH-476-gate-plan-page-clauses-reverted of fix-plan-delta-base's table quotes, so the stack's lint of the tables was red there (1 failed, 3 passed). A TESTS-ONLY REPAIR BY THE REPORT-TAKING FORK under the owner's rule for the push of 2026-12-05: the row's old and new are anchored again (the mark 57e6bc6c3e3b4a2c873bb5fc9a8a2399fbebb469); with it the lint and the row's test pass on the lay (19 passed) and the row holds (8 of 8 in that table). IT WAITS FOR THE ORCHESTRATING SESSION'S INDEPENDENT CONFIRMATION; the unit as sealed does not hold it.",
+  "where": "next/tests/unit/fix_plan_delta_base_breaks.json (one row: old, new)"
  }
 ]

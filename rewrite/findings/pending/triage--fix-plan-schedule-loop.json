@@ -1,18 +1,22 @@
 [
  {
-  "id": "ORCH-579",
-  "unit": "fix-plan-schedule-loop"
- },
- {
   "id": "fix-plan-schedule-loop-C1-2",
   "unit": "fix-story-kind-words"
  },
  {
-  "id": "fix-plan-schedule-loop-C2-1",
-  "unit": "fix-plan-schedule-loop"
+  "id": "ORCH-613",
+  "unit": "fix-story-kind-words"
  },
  {
-  "id": "fix-plan-schedule-loop-C2-2",
-  "unit": "fix-plan-schedule-loop"
+  "id": "fix-plan-schedule-loop-r2-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-plan-schedule-loop-r2-C2-1",
+  "unit": "close-out"
  }
 ]
