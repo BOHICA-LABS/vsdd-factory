@@ -245,27 +245,35 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     while the behaviour stands, what a descope leaves as the removal
     measured it, and the removal lines the failing-gates block does not
     show, whole. Said only where the decision row carries the facts under
-    ``no_red``: every packet outside the ruling is equal byte for byte.
-    (1) where every new test passed, that they passed on the story's base,
-    with the count and the commit the gate measured; then, only there and
-    where the step took no line out of the base, that the gate names no
-    delivering story here (it can name one only where the step took lines
-    out of the base; ORCH-740's naming is another round's). (2) where the
-    step took out what the base holds and the entry holds no ``no red
-    test``, that the tests were red only there, the places named; where the
-    entry holds ``no red test``, the sentence of the removal alone, true of
-    that line — with the passing of the new tests said only where the entry
+    ``no_red`` — the record's last ``red`` entry's facts, read by
+    :func:`vsdd.state.unit_outcome._entry_facts`: every packet outside the
+    ruling is equal byte for byte. (1) where every new test passed, that
+    they passed on the story's base, with the count and the commit the gate
+    measured; then, only there and where the step took no line out of the
+    base, that the gate names no delivering story here (it can name one
+    only where the step took lines out of the base; ORCH-740's naming is
+    another round's). (2) where the step took out what the base holds and
+    the entry holds no ``no red test``, what the gate measured, each with
+    its count: the places it found, the red new tests it counted beside
+    them, and that a test red only because lines of the base were taken out
+    is no honest red — the gate's figures do not say of a red test that the
+    removal made it red, so no more is said (ORCH-885); where the entry
+    holds ``no red test``, the sentence of the removal alone, true of that
+    line — with the passing of the new tests said only where the entry
     holds no skipped or unbuilt new test beside it (C1-1). (3) where a base
-    test is gone, that it is gone, named. (4) where (1) or (2) is said and
-    nowhere else — not beside a skipped or unbuilt new test, not for a base
-    test gone alone: a second run can cure those — that retry and direct
-    end at the same stop. (5) for every such decision, what a descope
-    leaves, as measured: the worktree is removed; the tests are merged
-    nowhere; what was committed stays on the story's branch. (6) each whole
-    removal line the failing-gates block does not show, after ``The red
-    gate also said: `` — read with that block's own reader and cap, so
-    every removal line stands in the packet exactly once, and a delivery
-    the gate names is named in the packet with no further change (C1-3)."""
+    test is gone, that it is gone, named. (4) where (1) is said and nowhere
+    else — not beside a skipped or unbuilt new test, not for a base test
+    gone alone, not for a removal alone: a second run can cure those, and
+    the figures of a removal alone cannot bear the same stop (ORCH-885) —
+    that retry and direct end at the same stop. (5) for every such
+    decision, what a descope leaves, as measured: the worktree is removed,
+    unless the step left a file uncommitted in it, and then the worktree and
+    the file stay; the tests are merged nowhere; what was committed stays
+    on the story's branch. (6) each whole removal line the failing-gates
+    block does not show, after ``The red gate also said: `` — read with that
+    block's own reader and cap, so every removal line stands in the packet
+    exactly once, and a delivery the gate names is named in the packet with
+    no further change (C1-3)."""
     facts = detail.get("no_red")
     if not isinstance(facts, dict):
         return []
@@ -275,6 +283,7 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     also = [str(place) for place in facts.get("also") or []]
     also_open = [str(place) for place in facts.get("also_open") or []]
     gone = [str(item) for item in facts.get("gone") or []]
+    red = facts.get("red")
     if passed_all:
         count = facts.get("new")
         if isinstance(count, int) and not isinstance(count, bool) and count > 0:
@@ -293,10 +302,15 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
                 "the step's own account below names is the step's guess."
             )
     if removed:
-        lines.append(
-            "The step's tests were red only where the step took out what "
-            f"the story's base holds ({', '.join(removed)})."
+        sentence = (
+            "The red gate found that the step took out what the story's "
+            f"base holds ({', '.join(removed)})"
         )
+        if isinstance(red, int) and not isinstance(red, bool) and red > 0:
+            sentence += f"; the gate counted {red} red new tests beside that"
+        sentence += ("; a test that is red only because lines of the base "
+                     "were taken out is no honest red.")
+        lines.append(sentence)
     if also:
         lines.append(
             "The step also took out what the story's base holds "
@@ -312,7 +326,7 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
             "A test of the story's base is gone from the step's tree: "
             + ", ".join(gone) + "."
         )
-    if passed_all or removed:
+    if passed_all:
         lines.append(
             "While that behaviour stands on the base, retry and direct end "
             "at the same stop: the next run of the step meets the same red "
@@ -320,7 +334,9 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
         )
     lines.append(
         "A descope takes the story out of the cycle and removes its "
-        "worktree; the tests its writer wrote are merged nowhere, and what "
+        "worktree — save where the step left a file uncommitted in it: "
+        "there the removal is not forced, and the worktree and the file "
+        "stay; the tests its writer wrote are merged nowhere, and what "
         "was committed stays on the story's branch."
     )
     shown = _failing_gate_lines(root, story)

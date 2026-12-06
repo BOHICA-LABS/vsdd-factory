@@ -30,6 +30,8 @@ from tests.design import design_path
 
 from . import survey_build_project as sbp
 from . import story_progress, story_ready
+from . import gate_project
+from . import test_fix_red_by_removal as rbr
 from .test_fix_feature_dead_end import _cli, _person_cli, _survey, _world
 from .story_ready import make_project as make_story_project
 
@@ -226,6 +228,22 @@ def test_two_failed_red_entries_where_only_the_second_holds_the_line(tmp_path):
     code, closed, err = _call(root, "checkpoint", "story", "--run", run)
     assert code == 0, (closed, err)
     _assert_ruled_opening(root, closed)
+
+
+def test_a_mark_on_a_passed_entry_is_not_the_stop_behind_a_markless_failed_one(tmp_path):
+    """The walk's failed-entry clause (B4): a mark line on an entry that
+    PASSED does not open the stop -- the record's last red entry failed and
+    holds the half rule alone, so nothing opens at the first run, through
+    the real survey and checkpoint."""
+    root = make_story_project(tmp_path / "b4-world")
+    run = _survey_story(root)
+    _step(root, run, gates=[_red_entry(root, [NO_RED], passed=True),
+                            _red_entry(root, [HALF])])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    assert closed["status"] == "partial", closed
+    assert closed["decisions"] == [], closed
+    assert not _open_blocked_decisions(root), closed
 
 
 def test_the_row_stands_before_the_stuck_rule(tmp_path):
@@ -486,12 +504,17 @@ def test_the_gloss_names_the_second_case():
 
 
 def test_the_decision_paragraph_says_the_stop_is_not_retried():
-    """The paragraph says which stop is not retried, and why."""
+    """The paragraph says which stop is not retried, and why -- and that the
+    record's last `red` entry decides (ORCH-886: a record whose last `red`
+    entry passed opens no such stop)."""
     page = " ".join(
         design_path("topics/human-stops.md").read_text(encoding="utf-8").split())
     assert ("One such stop is not retried: a story's step blocked with kind "
-            "`conflict` whose stored `red` gate entry failed with `no red "
-            "test` or with a line that begins `red by removal`" in page), page
+            "`conflict` whose final record holds a failed `red` gate entry "
+            "with `no red test` or a line that begins `red by removal`, and "
+            "whose last `red` gate entry is a failed one" in page), page
+    assert ("a record whose last `red` entry passed holds an honest red, and "
+            "opens nothing" in page), page
     assert ("since a second run of the same step finds no honest red there"
             in page), page
 
@@ -504,6 +527,21 @@ def test_the_stuck_packet_sentence_excepts_the_red_gate_stop():
     assert ("there is no blocked step (ORCH-390), but for the red-gate stop "
             "below the packet holds the blocked step's reason and question"
             in page), page
+
+
+def test_the_page_says_the_descope_clause_as_the_packet_does():
+    """C1-1 (3), the check's gap: the page's descope clause is the packet's
+    sentence, the same words, so the person reads the same on the page and
+    in the packet: the removal is not forced, and the worktree and the file
+    stay. Was: the page said 'not forced and the worktree and the file
+    stand' where the packet says 'not forced, and the worktree and the
+    file stay'."""
+    clause = ("there the removal is not forced, and the worktree and the "
+              "file stay")
+    assert clause in DESCOPE_LEAVES  # the packet's sentence says it
+    page = " ".join(
+        design_path("topics/human-stops.md").read_text(encoding="utf-8").split())
+    assert clause in page, page
 
 
 # ------------------------- the packet's plain words (ORCH-757, round two) ---
@@ -519,9 +557,11 @@ SAME_STOP = ("While that behaviour stands on the base, retry and direct end "
              "at the same stop: the next run of the step meets the same red "
              "gate.")
 DESCOPE_LEAVES = ("A descope takes the story out of the cycle and removes "
-                  "its worktree; the tests its writer wrote are merged "
-                  "nowhere, and what was committed stays on the story's "
-                  "branch.")
+                  "its worktree — save where the step left a file "
+                  "uncommitted in it: there the removal is not forced, and "
+                  "the worktree and the file stay; the tests its writer "
+                  "wrote are merged nowhere, and what was committed stays "
+                  "on the story's branch.")
 NO_DELIVERY = ("The gate names no delivering story here: it can name one "
                "only where the step took lines out of the base; a story the "
                "step's own account below names is the step's guess.")
@@ -572,17 +612,26 @@ def test_the_packet_says_every_new_test_passed_on_the_base(tmp_path):
 
 
 def test_the_removal_of_a_place_alone_red_only_there(tmp_path):
-    """The play's p02 (a removal of a place alone): the packet says the
-    tests were red only where the step took out what the base holds, names
-    the place, says the same-stop sentence, and does not say that every
-    new test passed. The removal line is the entry's first failure line, so
-    the failing-gates block shows it and the packet does not repeat it."""
+    """The play's p02 (a removal of a place alone): the packet says what the
+    gate found where the step took out what the base holds, the place
+    named, and that a test red only because lines of the base were taken
+    out is no honest red — and, the entry's figures carrying no red count
+    here, no count. It says no `were red only where` (ORCH-885: the
+    figures cannot bear it) and no same-stop sentence. The removal line is
+    the entry's first failure line, so the failing-gates block shows it and
+    the packet does not repeat it. Was: the packet said the tests were red
+    only where the step took out what the base holds, and the same-stop
+    sentence."""
     root = make_story_project(tmp_path / "p02")
     place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
     _story_shape_run(root, failures=[place])
     text = _packet_text(root, f"blocked.{STORY}")
-    assert "The step's tests were red only where the step took out what the story's base holds (src/stats.py)." in text
-    assert SAME_STOP in text
+    assert ("The red gate found that the step took out what the story's "
+            "base holds (src/stats.py); a test that is red only because "
+            "lines of the base were taken out is no honest red.") in text
+    assert "red new tests beside that" not in text  # no metrics: no count
+    assert SAME_STOP not in text
+    assert "were red only where" not in text
     assert DESCOPE_LEAVES in text
     assert RED_ONLY not in text
     assert "The red gate also said:" not in text
@@ -732,11 +781,11 @@ def test_a_packet_outside_the_ruling_is_equal_with_the_call_stood_off(tmp_path, 
 
 def test_the_row_carries_the_measured_facts(tmp_path):
     """The decision row the first round returns gains one key, ``no_red``,
-    a dict of what the final record's failed red entries measured: that
-    every new test passed, the gate's count, the entry's commit twelve
-    characters, the places and identities of the removal lines and the
-    removal lines that are not their entry's first failure line. Another
-    decision's row carries no such key."""
+    a dict of what the record's LAST red entry measured: that every new
+    test passed, the gate's count, the red count of the entry's own
+    metrics (ORCH-885), the entry's commit twelve characters, the places
+    and identities of the entry's removal lines and the entry's removal
+    lines whole. Another decision's row carries no such key."""
     root = make_story_project(tmp_path / "row-facts")
     run = _survey_story(root)
     place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds"
@@ -746,6 +795,7 @@ def test_the_row_carries_the_measured_facts(tmp_path):
     facts = row["no_red"]
     assert facts["passed_all"] is True
     assert facts["new"] == 7
+    assert facts["red"] is None  # the entry's metrics hold red 0: no count
     assert facts["sha"] == "5b3056d63300"
     assert facts["removed"] == []  # the entry holds `no red test`: C1-1 (1)
     assert facts["also"] == ["src/stats.py"]
@@ -761,6 +811,16 @@ def test_the_row_carries_the_measured_facts(tmp_path):
     row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
     assert row["no_red"]["passed_all"] is False
     assert row["no_red"]["gone"] == ["t/x"]
+
+    # the red count stands under its own key where the metrics bear it (ORCH-885)
+    root = make_story_project(tmp_path / "row-facts-red")
+    run = _survey_story(root)
+    _step(root, run, gates=[_red_entry(root, [place], metrics=dict(METRICS, red=3, removed=1))])
+    row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
+    facts = row["no_red"]
+    assert facts["passed_all"] is False
+    assert facts["red"] == 3
+    assert facts["removed"] == ["src/stats.py"]
 
     # another decision's row: an environment stop carries no facts key
     root = make_story_project(tmp_path / "row-facts-other")
@@ -795,6 +855,30 @@ def test_the_facts_read_the_gates_own_words():
     assert unit_outcome._REMOVAL_GONE_MID in gone_join
     assert unit_outcome._REMOVAL_PLACE_MID == PLACE_MID
     assert unit_outcome._REMOVAL_GONE_MID == GONE_MID
+
+
+def test_the_facts_of_a_record_whose_last_red_entry_passed_are_empty():
+    """C1-1 (2), the check's gap: where the record's last red entry passed —
+    here behind a failed `no red test` entry — there are no facts: every key
+    is empty. The docstring's word, that the LAST red entry alone is read,
+    holds on its own, and the caller decides the stop beside it (it skips a
+    record whose last red entry passed: ORCH-886). Was: no test reached the
+    passed half of the guard, and reading the last FAILED entry left every
+    fact standing. The passed entry carries the figures the real red gate
+    stores on a pass (gates/gatelib.py writes ``red``, the count of red
+    new tests, on every measure: here new 3, red 3), so the guard's passed
+    half is what keeps ``red`` empty. Was (the round's second pass): the
+    passed entry carried no metrics, and with the guard read as ``last is
+    not None`` alone every fact was empty all the same and no test turned
+    red (the second check's remainder of C1-1 (2))."""
+    record = {"gates": [_red_entry(".", [HALF, NO_RED], metrics=METRICS,
+                                   sha="a" * 40),
+                        _red_entry(".", [], passed=True, sha="b" * 40,
+                                   metrics=dict(METRICS, new=3, red=3))]}
+    assert unit_outcome._entry_facts(record) == {
+        "passed_all": False, "new": None, "red": None, "sha": "",
+        "removed": [], "also": [], "also_open": [], "gone": [], "lines": [],
+    }
 
 
 def test_a_played_descope_leaves_what_the_sentence_says(tmp_path):
@@ -843,25 +927,189 @@ def subprocess_run_git(tree, *args):
                           capture_output=True, text=True).stdout.strip()
 
 
-def test_a_later_passed_red_entry_stands_the_facts_down(tmp_path):
-    """C1-1 (2), the confirm's m01: a final record whose failed red entry is
-    followed by a PASSED red entry has an honest red in it, so the packet
-    says neither that every new test passed nor that the next run meets the
-    same red gate. The decision opens still: the failed entry held the
-    stop."""
+def test_a_later_passed_red_entry_opens_nothing(tmp_path):
+    """ORCH-886, the confirm's m01 world: a final record whose failed red
+    entry is followed by a PASSED red entry has an honest red as its last
+    measure, so the red-gate stop opens nothing at the first run — the
+    checkpoint answers `partial` and the next run retries. Was (the sealed
+    unit, C1-1 (2)): the decision opened with the failed entry's facts, and
+    the packet said neither that every new test passed nor that the next
+    run meets the same red gate."""
     root = make_story_project(tmp_path / "m01")
     run = _survey_story(root)
     _step(root, run, gates=[_red_entry(root, [HALF, NO_RED], metrics=METRICS),
                             _red_entry(root, [], passed=True)])
     code, closed, err = _call(root, "checkpoint", "story", "--run", run)
     assert code == 0, (closed, err)
+    assert closed["status"] == "partial", closed
+    assert closed["decisions"] == [], closed
+    assert closed["next"]["kind"] == "workflow", closed
+    assert not _open_blocked_decisions(root), closed
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert text == ""
+
+
+def test_a_failed_last_entry_still_opens_behind_a_passed_one(tmp_path):
+    """C1-1 (1), the check's gap: the record's LAST red entry decides, so a
+    failed last entry still opens the stop where a PASSED red entry stands
+    before it — reason stuck at the first run — and the packet reads the
+    last entry alone: it says that every new test passed on the base. Was:
+    no test pinned this half of the rule, and the guard reading every red
+    entry (`any`) moved no test red."""
+    root = make_story_project(tmp_path / "m02")
+    run = _survey_story(root)
+    _step(root, run, gates=[_red_entry(root, [], passed=True),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    _assert_ruled_opening(root, closed)
+    text = _packet_text(root, f"blocked.{STORY}")
+    sha = sbp.head_of(root)[:12]
+    assert (f"The gate counted 7 new tests, and every one of them {RED_ONLY} "
+            f"(the gate measured commit {sha}).") in text
+
+
+def test_two_failed_entries_the_last_measure_decides_the_packet(tmp_path):
+    """C2-1 (1), the word at the launch (`last`): a failed entry holding a
+    removal line, then a failed entry holding the half rule and `no red
+    test` with its metrics. The packet says the LAST measure alone — every
+    new test passed on the base, at the commit the last entry measured —
+    and no sentence of the earlier measure: no `were red only where`, no
+    red count of the first entry. Was: the passed sentence stood beside the
+    earlier entry's `were red only where`, and the two contradicted each
+    other."""
+    root = make_story_project(tmp_path / "c1")
+    run = _survey_story(root)
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    sha = "5b3056d6330" + "0" * 27
+    _step(root, run, gates=[_red_entry(root, [place]),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS,
+                                       sha=sha)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
+    assert row["id"] == f"blocked.{STORY}" and row["reason"] == "stuck", row
+    facts = row["no_red"]
+    assert facts["passed_all"] is True
+    assert facts["new"] == 7
+    assert facts["sha"] == "5b3056d63300"
+    assert facts["removed"] == [] and facts["also"] == []
+    assert facts["lines"] == []
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert ("The gate counted 7 new tests, and every one of them passed on "
+            "the story's base (the gate measured commit 5b3056d63300).") in text
+    assert "were red only where" not in text
+    assert "red new tests beside that" not in text
+    assert DESCOPE_LEAVES in text
+
+
+def test_two_failed_entries_a_skipped_last_measure_says_nothing_of_passing(tmp_path):
+    """C2-1 (2), the word at the launch (`last`): a failed entry with `no
+    red test` and metrics, then a failed entry holding a skipped new test.
+    The last measure judged nothing of the passing, so the packet says
+    neither the passed sentence nor the same-stop sentence nor the
+    gate-names-no-delivery sentence. Was: all three stood, on the first
+    entry's facts alone."""
+    root = make_story_project(tmp_path / "c2")
+    run = _survey_story(root)
+    _step(root, run, gates=[_red_entry(root, [HALF, NO_RED], metrics=METRICS),
+                            _red_entry(root, [SKIPPED, HALF, NO_RED])])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
     row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
     assert row["id"] == f"blocked.{STORY}" and row["reason"] == "stuck", row
     facts = row["no_red"]
     assert facts["passed_all"] is False
-    assert facts["removed"] == [] and facts["also"] == []
+    assert facts["new"] is None and facts["sha"] == ""
     text = _packet_text(root, f"blocked.{STORY}")
     assert RED_ONLY not in text
+    assert SAME_STOP not in text
+    assert NO_DELIVERY not in text
+    assert DESCOPE_LEAVES in text
+
+
+def test_the_same_entry_stored_twice_tells_its_lines_once(tmp_path):
+    """C2-1 (3): the same failed red entry stored twice. The packet reads
+    the last red entry alone, so its removal line stands exactly once, and
+    no sentence stands twice."""
+    root = make_story_project(tmp_path / "c3-double")
+    run = _survey_story(root)
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    twice = [_red_entry(root, [HALF, NO_RED, place], metrics=dict(METRICS, removed=1)),
+             _red_entry(root, [HALF, NO_RED, place], metrics=dict(METRICS, removed=1))]
+    _step(root, run, gates=twice)
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert text.count(place) == 1, text
+    assert text.count("The red gate also said:") == 1, text
+
+
+def _real_gate_packet(tmp_path, monkeypatch, *, leg: bool, build):
+    """A real `vsdd gate red` result (the gate's own builders, as
+    test_fix_red_by_removal runs them), stored as the one red entry of a
+    blocked tests step in a story project: the packet back."""
+    gate_root, run = rbr._project(tmp_path / "gate-world", monkeypatch, leg=leg)
+    build(gate_root)
+    code, result, err = rbr._gate(gate_root, run)
+    assert isinstance(result, dict) and result.get("passed") is False, (result, err)
+    sha = str(result.get("sha") or gate_project._git(
+        gate_project.worktree_of(gate_root), "rev-parse", "HEAD"))
+    root = make_story_project(tmp_path / "packet-world")
+    story_run = _survey_story(root)
+    _step(root, story_run, gates=[_red_entry(root, list(result["failures"]),
+                                             metrics=result.get("metrics"),
+                                             passed=bool(result.get("passed")),
+                                             sha=sha)])
+    closed_code, closed, cerr = _call(root, "checkpoint", "story", "--run", story_run)
+    assert closed_code == 0, (closed, cerr)
+    assert [d["id"] for d in closed["decisions"]] == [f"blocked.{STORY}"], closed
+    return _packet_text(root, f"blocked.{STORY}")
+
+
+def test_the_real_gate_removal_red_says_what_the_figures_bear(tmp_path, monkeypatch):
+    """ORCH-885, world g02 of the report's play: the step takes the root
+    export out of the base (the leg) and its new tests are red. The real
+    gate's entry carries the removal line and metrics red 2 of new 2, one
+    removal. The packet says what the gate found, the place and the red
+    count each with its count, and no sentence the figures do not bear: no
+    `were red only where`, no same-stop. Was: `The step's tests were red
+    only where the step took out what the story's base holds
+    (tally/__init__.py).` and the same-stop sentence."""
+    def build(gate_root):
+        rbr._leg(gate_root, delete_test=False, remove_export=True)
+
+    text = _real_gate_packet(tmp_path, monkeypatch, leg=True, build=build)
+    assert ("The red gate found that the step took out what the story's "
+            "base holds (tally/__init__.py); the gate counted 2 red new "
+            "tests beside that; a test that is red only because lines of "
+            "the base were taken out is no honest red.") in text
+    assert "were red only where" not in text
+    assert SAME_STOP not in text
+    assert DESCOPE_LEAVES in text
+
+
+def test_the_real_gate_honest_stub_beside_a_reworded_base_line(tmp_path, monkeypatch):
+    """ORCH-885, world g05 of the report's play: an honest stub beside a
+    reworded base line. The real gate answers red 3 of 3 and one removal of
+    tally/stats.py; the packet says both, each with its count, and neither
+    `were red only where` nor the same-stop sentence — the figures cannot
+    tell the honest red from a red by removal. Was: the packet said the
+    step's tests were red only where the step took out what the base holds,
+    and that retry and direct end at the same stop; neither was true."""
+    def build(gate_root):
+        gate_project.red_commit(gate_root)
+        rbr._edit(gate_root, "tally/stats.py",
+                  '"""Small statistical helpers. Pure standard library, no I/O, no state."""',
+                  '"""Small statistical helpers: pure standard library, no I/O and no state."""')
+        gate_project.commit_story(gate_root, {}, "a docstring line reworded")
+
+    text = _real_gate_packet(tmp_path, monkeypatch, leg=False, build=build)
+    assert ("The red gate found that the step took out what the story's "
+            "base holds (tally/stats.py); the gate counted 3 red new tests "
+            "beside that; a test that is red only because lines of the "
+            "base were taken out is no honest red.") in text
+    assert "were red only where" not in text
     assert SAME_STOP not in text
     assert DESCOPE_LEAVES in text
 
@@ -898,24 +1146,34 @@ def test_an_environment_row_beside_the_stop_carries_no_facts(tmp_path):
 
 
 def test_a_removal_line_the_failing_gates_block_crowds_out_stands_whole(tmp_path):
-    """C1-3: six failed red entries -- the oldest holding the removal line of
-    a place as its own first failure line, the five newer ones the half rule
-    and ``no red test``. The failing-gates block shows the five half-rule
-    lines newest first and is full, so the removal line stands whole after
-    ``The red gate also said: `` -- exactly once in the packet."""
+    """C1-3, rewritten to the word at the launch (`last`): six failed red
+    entries, the LAST holding the removal line of a place third in its
+    failures, the five older ones the half rule and ``no red test``. The
+    failing-gates block shows the five half-rule lines newest first and is
+    full, so the removal line stands whole after ``The red gate also said:
+    `` -- exactly once in the packet. Was (the world as C1-3 wrote it, the
+    removal line in the OLDEST entry): the packet printed the contradictory
+    pair -- the last entry's passed sentence beside the oldest entry's
+    `were red only where` -- for the facts of several entries; under the
+    last word the packet reads the last red entry alone, whose removal line
+    is the one the block does not show."""
     root = make_story_project(tmp_path / "six-entries")
     run = _survey_story(root)
     place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
-    entries = [_red_entry(root, [place])]
-    entries.extend(_red_entry(root, [f"fewer than half of the non-exempt new "
-                                     f"tests are red ({n} of 3)", NO_RED])
-                   for n in range(1, 6))
+    entries = [_red_entry(root, [f"fewer than half of the non-exempt new "
+                                 f"tests are red ({n} of 3)", NO_RED])
+               for n in range(1, 6)]
+    entries.append(_red_entry(root, ["fewer than half of the non-exempt new "
+                                     "tests are red (6 of 3)", NO_RED, place]))
     _step(root, run, gates=entries)
     code, closed, err = _call(root, "checkpoint", "story", "--run", run)
     assert code == 0, (closed, err)
     text = _packet_text(root, f"blocked.{STORY}")
     assert text.count(place) == 1, text
     assert f"The red gate also said: {place}" in text
+    assert "were red only where" not in text  # the contradictory pair is gone
+    assert ("The step also took out what the story's base holds "
+            "(src/stats.py), and its new tests still passed.") in text
 
 
 # -------------------- the fast route's feature frame (ORCH-764, round two) --
@@ -1023,11 +1281,15 @@ def test_after_retry_the_frame_opens_the_same_stop_again_at_once(tmp_path):
             assert code == 0, (said, derr)
 
 
-@pytest.mark.parametrize("key", ["kind-gate", "passed-red-entry", "final-done"])
+@pytest.mark.parametrize("key", ["kind-gate", "passed-red-entry",
+                                 "failed-then-passed-red", "final-done"])
 def test_the_feature_frame_opens_nothing_where_the_gate_did_not_measure(tmp_path, key):
-    """The three worlds where nothing may open at the first run: a child
-    blocked with kind ``gate``, a child behind a PASSED red entry, and a
-    child whose final record of the step is done."""
+    """The worlds where nothing may open at the first run: a child blocked
+    with kind ``gate``, a child behind a PASSED red entry, a child whose
+    failed red entry a PASSED one follows in the same record (ORCH-886: the
+    last red entry decides), and a child whose final record of the step is
+    done. Red on the base for ``failed-then-passed-red``: there the frame
+    opened ``blocked.<frame>`` behind the failed entry."""
     root, cid = _world(tmp_path, "trivial")
     code, data, err = _survey(root)
     assert code == 0 and data.get("run_id"), (data, err)
@@ -1035,6 +1297,11 @@ def test_the_feature_frame_opens_nothing_where_the_gate_did_not_measure(tmp_path
         _feature_stop(root, data["run_id"], kind="gate")
     elif key == "passed-red-entry":
         _feature_stop(root, data["run_id"], passed=True)
+    elif key == "failed-then-passed-red":
+        _step(root, data["run_id"], "tests", kind="conflict", status="blocked",
+              gates=[_red_entry(root, list(FEATURE_FAILURES)),
+                     _red_entry(root, [], passed=True)],
+              reason=FEATURE_REASON, question=FEATURE_QUESTION)
     else:
         _feature_stop(root, data["run_id"], done_too=True)
     code, closed, cerr = _cli(root, "checkpoint", "feature", "--run", data["run_id"], "--json")

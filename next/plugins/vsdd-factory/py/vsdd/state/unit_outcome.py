@@ -410,16 +410,19 @@ _REMOVAL_PLACE_MID = ": the tests step took out what the story's base holds"
 _REMOVAL_GONE_MID = ": a test of the story's base is gone"
 
 #: The keys of the red-gate stop's measured facts (ORCH-757): the row's
-#: ``no_red`` dict holds these and nothing else.
+#: ``no_red`` dict holds these and nothing else. ``red`` is the last red
+#: entry's own red count from the gate's metrics (ORCH-885), read with the
+#: same care as ``new``.
 _NO_RED_KEYS = (
-    "passed_all", "new", "sha", "removed", "also", "also_open", "gone", "lines",
+    "passed_all", "new", "red", "sha", "removed", "also", "also_open", "gone", "lines",
 )
 
 
 def _row_no_honest_red(run_records):
     """The first final record that is ``blocked`` with kind ``conflict`` and
     carries a failed ``red`` gate entry whose failures hold ``no red test``
-    or a line beginning ``red by removal``, as ``(summary, detail)``; ``None``
+    or a line beginning ``red by removal``, with the record's own last ``red``
+    entry failed after it (ORCH-886), as ``(summary, detail)``; ``None``
     when none is. No step name is parsed: the red gate is the mark."""
     found = _no_honest_red_facts(run_records)
     if found is None:
@@ -433,7 +436,10 @@ def _no_honest_red_facts(run_records):
     dict, what the final record's failed ``red`` entries measured, under the
     keys of :data:`_NO_RED_KEYS` — read by :func:`_entry_facts`, and attached
     to the row by the row's own branch in :func:`_decision`, so no other
-    decision's row carries the key (C1-2)."""
+    decision's row carries the key (C1-2). The record's LAST ``red`` entry
+    decides (ORCH-886): a record whose last ``red`` entry passed holds an
+    honest red, and opens no such stop whatever failed entry stands before
+    it; a record whose last ``red`` entry failed answers as before."""
     finals: dict[str, dict] = {}
     for record in run_records:
         name = str((record.get("step") or {}).get("name", "") or "")
@@ -447,6 +453,13 @@ def _no_honest_red_facts(run_records):
         blocked = record.get("blocked") or {}
         if record.get("status", "") != "blocked" or str(blocked.get("kind", "")) != "conflict":
             continue
+        record_red_entries = [
+            entry
+            for entry in (record.get("gates") or [])
+            if isinstance(entry, dict) and str(entry.get("gate", "")) == "red"
+        ]
+        if record_red_entries and record_red_entries[-1].get("passed") is True:
+            continue  # ORCH-886: the last red entry passed: an honest red stands
         for entry in record.get("gates") or []:
             if not isinstance(entry, dict) or entry.get("passed") is not False:
                 continue
@@ -471,56 +484,57 @@ def _no_honest_red_facts(run_records):
 
 
 def _entry_facts(record):
-    """The measured facts of one record's failed ``red`` entries, read from
-    the entries' own lines by the gate's texts (:data:`_NO_RED_LINE`, the
-    removal lines' two forms and their middles, the skipped and the
-    build-error beginnings): see :func:`_no_honest_red_facts`. Only failed
-    entries that come after the record's last passed ``red`` entry are read,
-    and none where the last red entry passed — a later passed red measure is
-    an honest red, and the packet says nothing the record's own order does
-    not bear out (C1-1). A removal line's place stands in ``removed`` where
-    its entry holds no ``no red test`` (the tests were red, and only there),
-    in ``also`` where the entry's new tests all passed, and in
-    ``also_open`` where it holds ``no red test`` beside a skipped or unbuilt
-    new test; ``lines`` holds every removal line whole — the packet's
-    failing-gates block shows an entry's first failure line alone under its
-    own cap, and the packet's builder subtracts the lines that block
-    shows."""
+    """The measured facts of the record's LAST ``red`` entry, read from its
+    own lines by the gate's texts (:data:`_NO_RED_LINE`, the removal lines'
+    two forms and their middles, the skipped and the build-error beginnings):
+    see :func:`_no_honest_red_facts`. The word at the launch of the round
+    co-final-product-74 is ``last``: where the last red entry passed there
+    are no facts, and where it failed, passed_all, new, red, sha, removed,
+    also, also_open, gone and lines are that entry's alone — an earlier
+    measure's sentence leaves the packet, and no sentence joins the figures
+    of two entries (fix-blocked-step-opens-r2 C2-1). A removal line's place
+    stands in ``removed`` where its entry holds no ``no red test`` (the
+    tests were red, and only there), in ``also`` where the entry's new tests
+    all passed, and in ``also_open`` where it holds ``no red test`` beside a
+    skipped or unbuilt new test; ``red`` is the entry's red count from the
+    gate's own metrics (ORCH-885), and ``lines`` holds the entry's removal
+    lines whole — the packet's failing-gates block shows an entry's first
+    failure line alone under its own cap, and the packet's builder
+    subtracts the lines that block shows."""
     red_entries = [
         entry
         for entry in (record.get("gates") or [])
         if isinstance(entry, dict) and str(entry.get("gate", "")) == "red"
     ]
-    last_passed = -1
-    for pos, entry in enumerate(red_entries):
-        if entry.get("passed") is True:
-            last_passed = pos
+    last = red_entries[-1] if red_entries else None
     passed_all = False
     new = None
+    red = None
     sha = ""
     removed: list[str] = []
     also: list[str] = []
     also_open: list[str] = []
     gone: list[str] = []
     pool: list[str] = []
-    for pos, entry in enumerate(red_entries):
-        if pos <= last_passed:
-            continue
-        if entry.get("passed") is not False:
-            continue
-        lines = [str(line) for line in (entry.get("failures") or [])]
+    if last is not None and last.get("passed") is False:
+        lines = [str(line) for line in (last.get("failures") or [])]
         no_red = _NO_RED_LINE in lines
         excluded = any(
             line.startswith(_SKIPPED_NEW_LINE) or line.startswith(_BUILD_ERROR_LINE)
             for line in lines
         )
+        metrics = last.get("metrics")
+        if not isinstance(metrics, dict):
+            metrics = {}
         if no_red and not excluded:
             passed_all = True
-            metrics = entry.get("metrics")
-            value = metrics.get("new") if isinstance(metrics, dict) else None
+            value = metrics.get("new")
             if isinstance(value, int) and not isinstance(value, bool) and value > 0:
                 new = value
-            sha = str(entry.get("sha", "") or "")[:12]
+            sha = str(last.get("sha", "") or "")[:12]
+        value = metrics.get("red")
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            red = value
         for at, line in enumerate(lines):
             if not line.startswith(_REMOVAL_LINE):
                 continue
@@ -538,6 +552,7 @@ def _entry_facts(record):
     return {
         "passed_all": passed_all,
         "new": new,
+        "red": red,
         "sha": sha,
         "removed": removed,
         "also": also,

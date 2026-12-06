@@ -119,15 +119,20 @@ review loop that ended at its cap opens `finding`. A review loop whose verdict r
 reason `environment`. A step blocked with kind `gate`, `conflict` or `other`, and a unit that
 `failed`, open nothing the first time: the next run retries, and the second failure opens `blocked`
 with the reason `stuck`. One such stop is not retried: a story's step blocked with kind `conflict`
-whose stored `red` gate entry failed with `no red test` or with a line that begins `red by removal`
-opens `blocked` with the reason `stuck` at once, the first time, and the packet holds the step's own
-reason and its question, since a second run of the same step finds no honest red there. Its packet
-says in plain words what the gate measured — that every new test of the step passed on the story's
-base, or that the tests were red only where the step took out what the story's base holds — that
-`retry` and `direct` end at the same stop while that behaviour stands, and what `descope` leaves
-(the worktree is removed, the tests the step wrote are merged nowhere, and what was committed stays
-on the story's branch); the red gate's removal lines stand in the packet whole, so a delivery the
-gate names is named there. On a fast route's feature frame the same stop of a child story opens
+whose final record holds a failed `red` gate entry with `no red test` or a line that begins
+`red by removal`, and whose last `red` gate entry is a failed one — a record whose last `red` entry
+passed holds an honest red, and opens nothing; the next run retries — opens `blocked` with the
+reason `stuck` at once, the first time, and the packet holds the step's own reason and its question,
+since a second run of the same step finds no honest red there. Its packet says in plain words what
+the gate measured on the record's last `red` entry alone — that every new test of the step passed on
+the story's base, or what the gate found where the step took out what the story's base holds, with
+the red count beside it: a test that is red only because lines of the base were taken out is no
+honest red — that `retry` and `direct` end at the same stop while that behaviour stands where every
+new test passed, and what `descope` leaves (the worktree is removed — save where the step left a
+file uncommitted in it: there the removal is not forced, and the worktree and the file stay; the
+tests the step wrote are merged nowhere, and what was committed stays on the story's branch); the
+red gate's removal lines stand in the packet whole, so a delivery the gate names is named there. On
+a fast route's feature frame the same stop of a child story opens
 `blocked.<frame>` at once; as a 1.0 limit, that frame's packet holds the blocked step's name, method
 and whole reason only — not the step's question and not the plain words of this paragraph, which are
 the story decision's (the frames' packet builder is held to what it prints today). Kind

@@ -42,7 +42,7 @@
   "old": "            if not isinstance(entry, dict) or entry.get(\"passed\") is not False:\n",
   "new": "            if not isinstance(entry, dict):\n",
   "tests": [
-   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s10-conflict-passed-red-entry]"
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_mark_on_a_passed_entry_is_not_the_stop_behind_a_markless_failed_one"
   ],
   "why": "a red entry that PASSED would be read for its failures: only a failed red entry carries the stop"
  },
@@ -100,8 +100,8 @@
  {
   "id": "B10-not-retried-sentence-dropped",
   "file": "rewrite/spec/topics/human-stops.md",
-  "old": "with the reason `stuck`. One such stop is not retried: a story's step blocked with kind `conflict`\nwhose stored `red` gate entry failed with `no red test` or with a line that begins `red by removal`\nopens `blocked` with the reason `stuck` at once, the first time, and the packet holds the step's own\nreason and its question, since a second run of the same step finds no honest red there. Its packet\n",
-  "new": "with the reason `stuck`. Its packet\n",
+  "old": "One such stop is not retried: a story's step blocked with kind `conflict`\nwhose final record holds a failed `red` gate entry with `no red test` or a line that begins\n`red by removal`, and whose last `red` gate entry is a failed one — a record whose last `red` entry\npassed holds an honest red, and opens nothing; the next run retries — opens `blocked` with the\nreason `stuck` at once, the first time, and the packet holds the step's own reason and its question,\nsince a second run of the same step finds no honest red there. ",
+  "new": "",
   "tests": [
    "tests/unit/test_fix_blocked_step_opens.py::test_the_decision_paragraph_says_the_stop_is_not_retried"
   ],
@@ -165,8 +165,8 @@
  {
   "id": "B16-same-stop-for-a-base-test-gone",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-  "old": "    if passed_all or removed:\n",
-  "new": "    if passed_all or removed or gone:\n",
+  "old": "    if passed_all:\n        lines.append(\n            \"While that behaviour stands on the base, retry and direct end \"\n",
+  "new": "    if passed_all or removed or gone:\n        lines.append(\n            \"While that behaviour stands on the base, retry and direct end \"\n",
   "tests": [
    "tests/unit/test_fix_blocked_step_opens.py::test_a_base_test_gone_alone_gets_no_same_stop"
   ],
@@ -186,7 +186,7 @@
   "id": "B18-removal-line-dropped-from-lines",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
   "old": "            pool.append(line)\n",
-  "new": "            if at > 0:\n                pool.append(line)\n",
+  "new": "            if at == 0:\n                pool.append(line)\n",
   "tests": [
    "tests/unit/test_fix_blocked_step_opens.py::test_a_removal_line_the_failing_gates_block_crowds_out_stands_whole"
   ],
@@ -275,12 +275,12 @@
  {
   "id": "B27-facts-read-before-a-passed-entry",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
-  "old": "        if pos <= last_passed:\n            continue\n",
-  "new": "        if False:\n            continue\n",
+  "old": "        record_red_entries = [\n            entry\n            for entry in (record.get(\"gates\") or [])\n            if isinstance(entry, dict) and str(entry.get(\"gate\", \"\")) == \"red\"\n        ]\n        if record_red_entries and record_red_entries[-1].get(\"passed\") is True:\n            continue  # ORCH-886: the last red entry passed: an honest red stands\n",
+  "new": "",
   "tests": [
-   "tests/unit/test_fix_blocked_step_opens.py::test_a_later_passed_red_entry_stands_the_facts_down"
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_later_passed_red_entry_opens_nothing"
   ],
-  "why": "the facts of a failed entry with a later passed red measure would stand: the packet says every new test passed where the record's own order does not bear it out (C1-1)"
+  "why": "the facts of a failed entry with a later passed red measure would stand, and the stop would open behind an honest red: the record's last red entry decides (ORCH-886)"
  },
  {
   "id": "B28-commit-wording",
@@ -301,5 +301,76 @@
    "tests/unit/test_fix_blocked_step_opens.py::test_an_environment_row_beside_the_stop_carries_no_facts"
   ],
   "why": "the key attached by a second walk beside _decision rides a decision another row opened: the environment row would carry the red-gate stop's facts (C1-2)"
+ },
+ {
+  "id": "B30-count-said-without-the-figures",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "        if isinstance(red, int) and not isinstance(red, bool) and red > 0:\n            sentence += f\"; the gate counted {red} red new tests beside that\"\n",
+  "new": "        sentence += f\"; the gate counted {red} red new tests beside that\"\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_removal_of_a_place_alone_red_only_there"
+  ],
+  "why": "the count said without the gate's own figures: the packet would print `None red new tests` where the entry holds no metrics (ORCH-885)"
+ },
+ {
+  "id": "B31-earlier-entries-read-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    last = red_entries[-1] if red_entries else None\n",
+  "new": "    last = red_entries[0] if red_entries else None\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_two_failed_entries_the_last_measure_decides_the_packet",
+   "tests/unit/test_fix_blocked_step_opens.py::test_two_failed_entries_a_skipped_last_measure_says_nothing_of_passing"
+  ],
+  "why": "an earlier measure's sentences stand again: the packet would mix the figures of two failed red entries into one measure (C2-1, the word at the launch: last)"
+ },
+ {
+  "id": "B32-descope-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "        \"A descope takes the story out of the cycle and removes its \"\n        \"worktree — save where the step left a file uncommitted in it: \"\n        \"there the removal is not forced, and the worktree and the file \"\n        \"stay; the tests its writer wrote are merged nowhere, and what \"\n        \"was committed stays on the story's branch.\"\n",
+  "new": "        \"A descope takes the story out of the cycle and removes its \"\n        \"worktree; the tests its writer wrote are merged nowhere, and what \"\n        \"was committed stays on the story's branch.\"\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_packet_says_every_new_test_passed_on_the_base"
+  ],
+  "why": "the descope sentence would not say what a descope leaves where the step left an uncommitted file: the worktree and the file stay, for the removal is never forced"
+ },
+ {
+  "id": "B33-any-passed-entry-closes-the-stop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        if record_red_entries and record_red_entries[-1].get(\"passed\") is True:\n",
+  "new": "        if record_red_entries and any(e.get(\"passed\") is True for e in record_red_entries):\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_failed_last_entry_still_opens_behind_a_passed_one"
+  ],
+  "why": "the stop would close behind any passed red entry, though the record's LAST red entry decides: a failed last measure still opens it (ORCH-886, the check's gap (1))"
+ },
+ {
+  "id": "B34-facts-take-the-last-failed-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    last = red_entries[-1] if red_entries else None\n",
+  "new": "    failed_entries = [e for e in red_entries if e.get(\"passed\") is False]\n    last = failed_entries[-1] if failed_entries else None\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_facts_of_a_record_whose_last_red_entry_passed_are_empty"
+  ],
+  "why": "the facts would come from the last FAILED entry behind a passed one, though where the last red entry passed there are no facts (C1-1, the check's gap (2))"
+ },
+ {
+  "id": "B35-page-descope-clause-dropped",
+  "file": "rewrite/spec/topics/human-stops.md",
+  "old": "file uncommitted in it: there the removal is not forced, and the worktree and the file stay; the\ntests the step wrote",
+  "new": "file uncommitted in it: the\ntests the step wrote",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_page_says_the_descope_clause_as_the_packet_does"
+  ],
+  "why": "the page would not say what a descope leaves where the step left an uncommitted file: the worktree and the file stay, for the removal is never forced (the launch's note (d))"
+ },
+ {
+  "id": "B36-facts-of-a-passed-last-entry-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    if last is not None and last.get(\"passed\") is False:\n",
+  "new": "    if last is not None:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_facts_of_a_record_whose_last_red_entry_passed_are_empty"
+  ],
+  "why": "the figures of a red entry that PASSED would be read as facts of the stop: its red count would stand under `red`, though where the last red entry passed there are no facts (C1-1 (2), the second check's remainder: the guard's passed half)"
  }
 ]
