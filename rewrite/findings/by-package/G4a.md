@@ -31,7 +31,7 @@ Proposed resolution: G4a builds pr mode so that: every push of a story branch na
 
 ## P3REQ-03 (major; review pass 3; left-for-builder)
 
-Earlier outcome: The builder's record, left-for-builder. BUILT HERE: the page workflows/feature.md. LEFT: the briefing line (S2c; the close-out) and the E4 assertion as code (proof-brown, when wf-feature has closed: wave-7/ORDER.md).
+Earlier outcome: LEFT FOR proof-brown. NAMED HERE, ASSERTED BY proof-brown (the unit's own outcome file says what is built: the brown-bare script, the no-tests recipe and the driver that plays it; the second fix's cycle and its assertions on a real run are proof-brown's, whose checks read this record).
 
 Files: commands/story-deliver.md, config/delivery.md, workflows/feature.md
 
