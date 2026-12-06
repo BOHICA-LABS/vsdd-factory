@@ -620,3 +620,26 @@ team-delivery-a  hunk next/plugins/vsdd-factory/workflows/release.js
 team-delivery-a  hunk next/plugins/vsdd-factory/workflows/spike.js
 team-delivery-a  hunk next/plugins/vsdd-factory/workflows/verify.js
 team-delivery-a  hunk next/plugins/vsdd-factory/workflows/wave.js
+
+# team-delivery, SIX LINES MORE in wave 6, OWED BEFORE ITS JOIN ABOVE team-delivery-a (2026-12-06 10:39, written by the fork that prepared the sync round widen-team-delivery-r2 from its trial join in scratch: the unit tool's scope on the trial's finished replay names these six files outside the unit's lines; U/.orch/team-delivery-join/trial-20261206-1026/scope-on-the-settled-tree.txt). The five workflow scripts gain the stamped delivery-data schema that tools/build.py writes into every script that carries it (10 lines in and 1 out each, nothing else: on this base five more scripts carry that block than when the unit's lines were written; team-delivery-a met the same seven files at its own join). The table file is where T-BRANCH now stands (team-delivery-a moved it out of team-delivery-checks.toml): the unit's change of T-BRANCH's cells goes there.
+# Holders (U/.orch/sweeps/holders_of.py at 10:35: holders-1035.txt of this folder): the five scripts are also changed in the worktrees of team-delivery-a (joined, in the stack list), fix-plan-cover-claim and fix-spec-severity-reading (each with a round at work, neither stacked: each holds its own hunk line on them; the generated block is written again by tools/build.py at each join); team-branch-checks.toml is team-delivery-a's own file (joined) and nobody else's.
+team-delivery  hunk next/plugins/vsdd-factory/workflows/discover.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/feature.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/maintain.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/release.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/spike.js
+team-delivery  hunk rewrite/spec/tables/team-branch-checks.toml
+
+# team-delivery, NINE LINES MORE in wave 6, OWED BEFORE THE GENERATOR OF widen-team-delivery-r2 WRITES (2026-12-06 10:39, the same fork): the files the round's entries name beside the unit's own. verify.test.mjs: ORCH-552 (v9's two cases move with the baseline relay's schema). wave-script.md: widen-team-delivery-r1-C2-1 (the page names the new stop) and what is left of ORCH-597 part (2). run-lock.md and the spec copy of closure-record.schema.json: ORCH-892 (T-BRANCH's table named by its new file). commands/survey.md: ORCH-892's third place (the page stands at 16,381 of 16,384 bytes on the trial's tree: its sentence changes only as ruling-r2.txt says).
+# feature.test.mjs: the seam (S6): its fixture of a `story deliver` answer lacks the key hand_items that the unit's stamped delivery-data schema requires; the one red of the node line on the trial's settled tree (seam::child).
+# Holders (holders-1035.txt; feature.test.mjs asked at 10:43: changed in the worktree of fix-spec-assessments alone, LANDED; fix-plan-cover-claim, whose third round is at work and which is not stacked, holds a hunk line on it and has not changed it): verify.test.mjs and survey.md: fix-spec-assessments alone, LANDED (its worktree not yet dropped); wave-script.md and run-lock.md: nobody; the spec copy of closure-record.schema.json: team-delivery-a (joined, in the stack list).
+team-delivery  hunk next/tests/workflows/verify.test.mjs
+team-delivery  hunk rewrite/spec/topics/wave-script.md
+team-delivery  hunk rewrite/spec/topics/run-lock.md
+team-delivery  hunk rewrite/spec/schemas/closure-record.schema.json
+team-delivery  hunk rewrite/spec/commands/survey.md
+team-delivery  hunk next/tests/workflows/feature.test.mjs
+# THREE MORE, by the reds of the lints on the trial's settled tree: two landed tables of breaks whose rows are anchored on lines the unit changed (claims_adoption_breaks.json: B2-here-key-gone, B3-here-own-row, in state/adoption.py; wf_verify_breaks.json: wr6-measured-claims-off-s3, -v13, in workflows/verify.js: anchored again by `old` and `new` alone), and the page lint whose list of tables must name the unit's two new table files (T-WAVE and T-NEVER moved into team-delivery-more-checks.toml). Holders (asked 10:51): the two tables: nobody; test_proof_team_page.py: team-delivery-a (joined, in the stack list).
+team-delivery  hunk next/tests/unit/claims_adoption_breaks.json
+team-delivery  hunk next/tests/unit/wf_verify_breaks.json
+team-delivery  hunk next/tests/lint/test_proof_team_page.py
