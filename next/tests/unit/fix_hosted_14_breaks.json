@@ -1,0 +1,36 @@
+[
+ {
+  "id": "fix-hosted-14-B1",
+  "file": "next/tests/unit/test_fix_hub_scan_listing.py",
+  "old": "    (root / rel).unlink(missing_ok=True)",
+  "new": "    (root / rel).unlink()",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_transient_git_took_away_itself_leaves_the_listing[removed-maintenance-lock]",
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_transient_git_took_away_itself_leaves_the_listing[removed-gc-pid]",
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_transient_git_took_away_itself_leaves_the_listing[removed-index-lock]",
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_transient_git_took_away_itself_leaves_the_listing[removed-tmp-pack]",
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_transient_git_took_away_itself_leaves_the_listing[removed-orig-head]"
+  ],
+  "why": "the repair taken out of the removal step: a transient that git itself took away before the step (the lock of git's own detached maintenance run, the hosted macOS red of check/8) ends the case in FileNotFoundError again, before the listing is compared"
+ },
+ {
+  "id": "fix-hosted-14-B2",
+  "file": "next/tests/unit/test_fix_hub_scan_listing.py",
+  "old": "    try:\n        (root / rel).rmdir()\n    except FileNotFoundError:\n        pass  # as in `_unlink`: git itself took it away first",
+  "new": "    (root / rel).rmdir()",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_transient_git_took_away_itself_leaves_the_listing[removed-loose-object-folder]"
+  ],
+  "why": "the same repair taken out of the folder's removal step: a folder that was taken away before the step ends the case in FileNotFoundError"
+ },
+ {
+  "id": "fix-hosted-14-B3",
+  "file": "next/tests/unit/test_fix_hub_scan_listing.py",
+  "old": "    (\"removed-gc-pid\", \".git/gc.pid\"),",
+  "new": "    # (\"removed-gc-pid\", \".git/gc.pid\"),",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_every_removal_case_is_played_with_git_taking_it_first"
+  ],
+  "why": "a removal case of the transients that is not played with git taking the path first: the table of the hosted shape must hold every removal case, so a later case cannot be left out of the class"
+ }
+]

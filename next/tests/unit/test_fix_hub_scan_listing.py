@@ -28,15 +28,16 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     )
 
 
-def _scratch_repo(tmp_path: Path) -> Path:
+def _scratch_repo(tmp_path: Path, *config: str) -> Path:
     """`git init`, one file, one commit with the identity given by -c, as the
-    tree's other tests do; no remote, no hook."""
+    tree's other tests do; no remote, no hook. ``config`` is more ``-c`` words
+    for the seed commit."""
     root = tmp_path / "a project"
     root.mkdir()
     _git(root, "init", "-q", "-b", "main")
     (root / "keep.txt").write_text("kept\n", encoding="utf-8")
     _git(root, *IDENTITY, "add", "-A")
-    _git(root, *IDENTITY, "commit", "-qm", "seed")
+    _git(root, *IDENTITY, *config, "commit", "-qm", "seed")
     return root
 
 
@@ -47,7 +48,12 @@ def _write(root: Path, rel: str, text: str = "") -> None:
 
 
 def _unlink(root: Path, rel: str) -> None:
-    (root / rel).unlink()
+    # git itself may have taken the transient away already: a newer git (seen
+    # with 2.56.1, its key `maintenance.autoDetach`; not with 2.43.0) leaves a
+    # detached run of its own behind `git commit`, which holds
+    # `.git/objects/maintenance.lock` and removes it when it ends, after the
+    # commit has returned.
+    (root / rel).unlink(missing_ok=True)
 
 
 def _mkdir(root: Path, rel: str) -> None:
@@ -55,7 +61,10 @@ def _mkdir(root: Path, rel: str) -> None:
 
 
 def _rmdir(root: Path, rel: str) -> None:
-    (root / rel).rmdir()
+    try:
+        (root / rel).rmdir()
+    except FileNotFoundError:
+        pass  # as in `_unlink`: git itself took it away first
 
 
 _LOG_LINE = "0" * 40 + " " + "1" * 40 + " commit: a line of the log\n"
@@ -124,6 +133,40 @@ def test_git_transients_leave_the_listing(tmp_path, case):
     before = _project_files(root)
     mutate(root)
     assert _project_files(root) == before, _name
+
+
+# the hosted shape of check/8's red (fix-hosted-14-T1): git itself takes the
+# transient away between the prepare step and the mutate step. The seed commit
+# here starts no run of git's own (``maintenance.auto=false``), so the removal
+# below, a stand-in for the end of git's detached run, is the only one.
+GIT_TOOK_IT_CASES = [
+    ("removed-maintenance-lock", ".git/objects/maintenance.lock"),
+    ("removed-gc-pid", ".git/gc.pid"),
+    ("removed-index-lock", ".git/index.lock"),
+    ("removed-tmp-pack", ".git/objects/pack/tmp_pack_x"),
+    ("removed-loose-object-folder", ".git/objects/ab/cd"),
+    ("removed-orig-head", ".git/ORIG_HEAD"),
+]
+
+
+@pytest.mark.parametrize("name, rel", GIT_TOOK_IT_CASES, ids=[one[0] for one in GIT_TOOK_IT_CASES])
+def test_a_transient_git_took_away_itself_leaves_the_listing(tmp_path, name, rel):
+    _name, prepare, mutate = {one[0]: one for one in TRANSIENT_CASES}[name]
+    root = _scratch_repo(tmp_path, "-c", "maintenance.auto=false")
+    prepare(root)
+    path = root / rel
+    assert path.exists(), name
+    before = _project_files(root)
+    path.rmdir() if path.is_dir() else path.unlink()
+    mutate(root)
+    assert not path.exists(), name
+    assert _project_files(root) == before, name
+
+
+def test_every_removal_case_is_played_with_git_taking_it_first():
+    removed = {one[0] for one in TRANSIENT_CASES if one[0].startswith("removed-")}
+    # "removed-a-log-line" shortens a file and takes no path away.
+    assert removed - {"removed-a-log-line"} == {one[0] for one in GIT_TOOK_IT_CASES}
 
 
 # the project's own tree, outside `.git` and outside `.factory/local/`: every

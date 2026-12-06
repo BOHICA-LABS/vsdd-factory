@@ -1,0 +1,15 @@
+[
+ {
+  "id": "fix-hosted-14-T1",
+  "origin": "the hosted run 47605359568 of the throwaway branch check/8 (35cd0690f5ebc063735228bfe6bc57c234e70432, pushed at 21:51:42 on 2026-12-05): 26 jobs succeeded, one skipped, ONE FAILED: `unit (macos-latest, py3.11, unit-2)` (job 145942612747): `FAILED tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing[removed-maintenance-lock] - FileNotFoundError`, 1 failed, 1527 passed; read and measured by a fork of the orchestrating session on the Linux worker (the entry waits for its ORCH number: U/.orch/fix-hosted-14-join/waits-for-number-the-macos-red-of-check-8.json; the measure: U/.orch/fix-hosted-14-join/measure/RESULTS.txt)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "CO2",
+   "W12"
+  ],
+  "where": "next/tests/unit/test_fix_hub_scan_listing.py::_unlink and ::_rmdir, the removal steps of the 'removed-\u2026' cases of TRANSIENT_CASES (fix-hub-scan-listing's landed test file)",
+  "problem": "A landed test removes a path that git itself may already have taken away, and fails by a race with git's own background run on a newer git. The case removed-maintenance-lock writes `.git/objects/maintenance.lock`, takes the first listing and unlinks the path. With git 2.56.1 `git commit` leaves a detached run of git's own behind (auto maintenance; its key maintenance.autoDetach) that took that very path as its lock before the commit returned and removes it when it ends: measured in the image vsdd-hosted-ubuntu:4 with no network, the lock stood after the seed commit had returned in 111 of 300 fresh repositories and the file a probe then wrote there was removed by git within two seconds in 94 of them; with git 2.43.0: 0 of 300; with `-c maintenance.auto=false` on the commit: 0 of 300. The test's own unlink then finds nothing: FileNotFoundError at the helper's line, before the two listings are compared. The listing helper runs no git, deletes nothing and never holds a path under .git/objects/; no product code runs in the test.",
+  "proposed_resolution": "Tests only: the two removal helpers tolerate a path that was taken away first; a new case plays the hosted shape on every machine over the six removal cases (a repository whose seed commit starts no run of git's own, the prepare step, the transient asserted standing, the first listing, a stand-in for git's own removal, the case's own mutate step, the listing compared); a small test holds the six against TRANSIENT_CASES' removal cases; three break rows."
+ }
+]
