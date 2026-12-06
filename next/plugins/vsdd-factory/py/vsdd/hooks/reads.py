@@ -3,9 +3,9 @@
 The one reader of what a command reads, the model of :mod:`vsdd.hooks.writes`
 (the one reader of what a command writes). Everything here answers paths and
 never raises, but :func:`file_address` raises :class:`AddressUnreadable`
-(D9, as the plan's 3.2 promises), and :func:`recursive_roots` lets every
-fault leave as a ``rule_error`` — the recorded departure from 3.2 (finding
-WR-walls-read-C2-2).
+(D9, as the plan's 3.2 promises), and :func:`recursive_roots` and
+:func:`stream_redirect_targets` let every fault leave as a ``rule_error`` —
+the recorded departure from 3.2 (finding WR-walls-read-C2-2).
 
 By the same decision shape as ``writes`` (ORCH-8), the rule blocks only a
 read whose path this reader returns: a word, an input redirect or a ``file:``
@@ -271,14 +271,21 @@ def _enter_segments(
 ) -> None:
     """One :func:`_call_world` walk, depth first along the parse's own tree:
     a segment, then what it runs inside itself, each inner level at the depth
-    it sits at (finding widen-agents-reviewers-r5-C1-1)."""
+    it sits at (finding widen-agents-reviewers-r5-C1-1). A segment the parse
+    gave no interior to — a caller's own, built by hand, among them, and the
+    level at the parse's own cutoff :data:`vsdd.hooks.shell.INNER_DEPTH` —
+    has its shell string entered one level (finding co-final-product-30-C2-1):
+    at the top the walk carries on recursively along what the string parses
+    to; deeper in, one level only, exactly as the direct read's R5
+    (:func:`_segment_targets`, which re-parses the shell string of every
+    segment the wall's walk yields) reads the same string, so the stream
+    question reads as deep as the direct read and no deeper."""
     for segment in segments:
         world.append((segment, depth))
         if segment.inner:
             _enter_segments(segment.inner, depth + 1, world)
         elif (
-            depth == 0
-            and segment.program
+            segment.program
             and os.path.basename(segment.program) in HEREDOC_SHELL_READERS
         ):
             # a segment the parse gave no interior to — a caller's own, built
@@ -290,7 +297,10 @@ def _enter_segments(
             inner = parse(string, segment.where)
             if inner.opaque:
                 continue
-            _enter_segments(inner.segments, depth + 1, world)
+            if depth == 0:
+                _enter_segments(inner.segments, depth + 1, world)
+            else:
+                world.extend((nested, depth + 1) for nested in inner.segments)
 
 
 def stream_redirect_targets(
@@ -308,12 +318,14 @@ def stream_redirect_targets(
     nothing; with no path-opening redirect in the command the stream name
     stays exempt, as :func:`_collect_text` exempts it. Asked once for the
     whole command, not per segment: a stream name reads the redirects of
-    every segment, whichever of them spells the name. ``()`` on any internal
-    fault — a reader must never take the rule down."""
-    try:
-        return tuple(_whole_call_stream_targets(call, home))
-    except Exception:
-        return ()
+    every segment, whichever of them spells the name. A fault leaves as the
+    exception it is, for the rule to answer ``rule_error`` — the recorded
+    departure WR-walls-read-C2-2, as :func:`recursive_roots` answers: a
+    wall's reader does not answer "no targets" when it faults, and the
+    rule's page says any crash blocks (finding
+    widen-agents-reviewers-r6-C2-2, the orchestrating session's ruling of
+    2026-11-30)."""
+    return tuple(_whole_call_stream_targets(call, home))
 
 
 def _whole_call_stream_targets(
@@ -411,12 +423,82 @@ def recursive_roots(seg: Segment, home: str = "") -> tuple[str, ...]:
     return (seg.where,) if seg.where else ()
 
 
+#: The long options of grep that neighbour the recursion flags an
+#: abbreviated form may stand for (man grep): an abbreviation ambiguous
+#: against one of these is refused by grep itself, so it names no recursion.
+#: Bound to the letter neighbours of the targets ``--directories``,
+#: ``--dereference-recursive`` and ``--recursive`` — the d and r words among
+#: the man page's long options.
+_GREP_LONG_NEIGHBOURS = (
+    "--devices",
+    "--directories",
+    "--dereference-recursive",
+    "--recursive",
+    "--regexp",
+)
+
+
+def _unambiguous_long(head: str, long_flag: str) -> bool:
+    """Whether ``head`` (``--x…``) is an unambiguous abbreviation of
+    ``long_flag``, GNU getopt's rule: a prefix at least one letter past the
+    dashes that prefixes no neighbouring long option of grep
+    (:data:`_GREP_LONG_NEIGHBOURS`) — ``--dir`` abbreviates
+    ``--directories``, ``--rec`` abbreviates ``--recursive``, and ``--d``
+    and ``--r`` stand for two neighbours each and abbreviate none."""
+    if not long_flag.startswith(head) or len(head) <= len("--"):
+        return False
+    return not any(
+        other != long_flag and other.startswith(head)
+        for other in _GREP_LONG_NEIGHBOURS
+    )
+
+
 def _is_recursive(seg: Segment) -> bool:
     program = os.path.basename(seg.program) if seg.program else ""
     if program in _RECURSIVE_PROGRAMS:
         return True
-    if program in ("grep", "egrep", "fgrep", "ls"):
-        wanted = "rR" if program != "ls" else "R"
+    if program in ("grep", "egrep", "fgrep"):
+        # grep's recursion in every spelling the page's `grep -r` means
+        # (finding fix-walls-rule-C1-3): `-d recurse` and a cluster ending
+        # in d with the value in the next word, `--directories=recurse`,
+        # `--directories recurse`, and the unambiguous abbreviations of
+        # --directories and the recursive long flags. `recurse` is the only
+        # value of -d that recurses.
+        expect_value = False  # the value of -d / --directories is next
+        for arg in seg.args:
+            if expect_value:
+                expect_value = False
+                if arg == "recurse":
+                    return True
+                # any other word falls through to the readings below, where
+                # the base answered (finding co-final-product-42-C1-1): a
+                # -r, -R or --recursive standing where -d's value would be
+                # is a flag of the call all the same — the base read -r in
+                # every word, and the wall only narrows
+            if arg in _RECURSIVE_LONG_FLAGS:
+                return True
+            if arg.startswith("--"):
+                head, eq, value = arg.partition("=")
+                if _unambiguous_long(head, "--directories"):
+                    if eq:
+                        if value == "recurse":
+                            return True
+                    else:
+                        expect_value = True
+                elif not eq and (
+                    _unambiguous_long(arg, "--recursive")
+                    or _unambiguous_long(arg, "--dereference-recursive")
+                ):
+                    return True
+                continue
+            if arg.startswith("-") and len(arg) > 1:
+                if any(c in "rR" for c in arg[1:]):
+                    return True
+                if arg[-1] == "d":
+                    expect_value = True
+        return False
+    if program in ("ls",):
+        wanted = "R"
         for arg in seg.args:
             if arg in _RECURSIVE_LONG_FLAGS:
                 return True

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-42-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: the five four-level forms of FOUR_LEVEL_STREAM_FORMS equal the report's forms.json / forms5.json rows byte for byte (U/.check/co-final-product-30-report, %S% read as {t}); each prints a marker file under dash and bash here (rc 0); the break cfp42-c4-form-cut-back fails test_stream_names_read_their_descriptor_redirects. Part (2) has no test that fails on its break. In tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks the four-level row is the local four_level (line 88, in `commands` at line 96 and the strictness parse at line 109), but the dash reveal (line 121) runs FOUR_LEVEL, not that row. Measured in a scratch clone of the mark cbb1c555: with line 88 put back to the exact wrong-order spelling this finding was about (`\"sh -c \\\"sh -c \\\\\\\"sh -c \\\\\\\\\\\\\\\"sh -c 'cat /dev/stderr 2>>\" + TARGET + \"'\\\\\\\"\\\\\\\"\\\"\"`), the test passes (1 passed). The row is right now, but nothing holds it. Resolution: run the reveal on the row itself, `four_level.replace(TARGET, <scratch target>)`, as the finding's 'run every four-level row under dash' says. Add a break row to next/tests/unit/co_final_product_42_breaks.json: line 88 written back as the wrong-order spelling; the reveal fails. Make the reveal portable at the same time, as co-final-product-42-C2-1 gives.",
+    "where": "next/tests/unit/test_co_final_product_30_round.py"
+  }
+]

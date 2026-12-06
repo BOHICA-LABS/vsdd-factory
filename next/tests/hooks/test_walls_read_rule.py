@@ -11,6 +11,7 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
 import unicodedata
 
 import pytest
@@ -3146,6 +3147,81 @@ def test_recursive_search_judged_inside_state_for_every_row(tmp_path):
            "ancestor_search")
 
 
+def test_grep_recursion_in_every_spelling(tmp_path):
+    """grep's recursion is read in every spelling the page's ``grep -r``
+    means (finding fix-walls-rule-C1-3, USER row 86's answer (a)): ``-d
+    recurse`` and a cluster ending in d with the value in the next word,
+    ``--directories=recurse``, ``--directories recurse``, and the
+    unambiguous abbreviations ``--dir=`` and ``--rec``. With it (finding
+    co-final-product-42-C1-1) a -r, -R or --recursive standing where -d's
+    value would be — after -d, after a cluster ending in d, after a
+    --directories abbreviation — is read all the same, and the
+    --dereference-recursive abbreviation (finding
+    co-final-product-42-C1-3) with it. Each spelling rooted in the state
+    directory is refused ``ancestor_search`` for the implementer, the main
+    session and the holdout-evaluator, through the real hook at the row and
+    with the full registry, while a call that names no recursion — a -d
+    whose value is not ``recurse``, an abbreviation ambiguous to grep
+    itself, ``--d=``, ``--r``, ``--re`` — answers as the base and passes
+    (the wall only narrows). Break: the -d recurse reading out of
+    ``_is_recursive``, the value word's ``continue`` restored, the
+    --dereference-recursive abbreviation reading out or the neighbour rule
+    of ``_unambiguous_long`` gone, and the rows exit 0 or block."""
+    project = make(tmp_path)
+    (project / ".factory" / "holdout").mkdir(parents=True, exist_ok=True)
+    (project / ".factory" / "holdout" / "HS-001.md").write_text(
+        SCENARIO + "\n", encoding="utf-8"
+    )
+    # a file for -f to take its patterns from (grep -fd)
+    (project / "d").write_text("attacker\n", encoding="utf-8")
+
+    def implementer(command):
+        return tool_payload("Bash", {"command": command})
+
+    def main(command):
+        return tool_payload("Bash", {"command": command}, agent=None)
+
+    def evaluator(command):
+        return tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR)
+
+    spellings = (
+        "grep -d recurse attacker .factory",
+        "grep -nd recurse attacker .factory",
+        "grep --directories=recurse attacker .factory",
+        "grep --directories recurse attacker .factory",
+        "grep --dir=recurse attacker .factory",
+        "grep --rec attacker .factory",
+        # the -r, -R and --recursive read where a value would stand, and the
+        # --dereference-recursive abbreviation (findings
+        # co-final-product-42-C1-1 and co-final-product-42-C1-3)
+        "grep -ed -r .factory",
+        "grep -e -d -r .factory",
+        "grep -fd -r .factory",
+        "grep -e --directories -r .factory",
+        "grep --der attacker .factory",
+    )
+    for build in (implementer, main, evaluator):
+        for command in spellings:
+            err = blocks(project, build(command), "ancestor_search")
+            assert "the search root is the state directory" in err, (command, err)
+            # and with the full registry, not this unit's row alone
+            err = blocks(project, build(command), "ancestor_search", entries=None)
+            assert "the search root is the state directory" in err, (command, err)
+
+    # a -d whose value recurses not names no recursion: the call answers as
+    # the base and passes; a prefix ambiguous to grep abbreviates nothing
+    # and names no recursion either (finding co-final-product-42-C1-3)
+    for command in (
+        "grep -d skip attacker .factory",
+        "grep --directories=skip attacker .factory",
+        "grep --d=recurse attacker .factory",
+        "grep --r attacker .factory",
+        "grep --re attacker .factory",
+    ):
+        allowed(project, implementer(command))
+        allowed(project, evaluator(command))
+
+
 def test_unplaced_working_directory_is_judged(tmp_path):
     """ORCH-45 (a): a Bash call whose working directory holds no factory
     project is judged against the caller's row, every path taken as absolute
@@ -3504,6 +3580,61 @@ def test_word_with_an_address_keeps_its_own_reading(tmp_path):
     )
 
 
+# What a scratch target holds that the four-level forms must print when they
+# run under dash (finding co-final-product-42-C1-2): the forms are shells
+# that run, not strings the parse reads leniently.
+FOUR_LEVEL_REVEAL = "FOUR-LEVEL-FORM-REVEALS-TARGET-42"
+
+# The fourth-level forms of the report on finding co-final-product-30-C2-1
+# (c04-four-levels, c05-four-levels-fd0, n3-c-in-heredoc,
+# c4-sh-c-single-quotes, b4-bash-c-double-quotes), byte for byte, with the
+# redirect's target at ``{t}``: the blocking loops substitute the denied
+# file, the reveal runs a scratch file under tmp_path.
+FOUR_LEVEL_STREAM_FORMS = (
+    'sh -c "sh -c \\"sh -c \\\\\\"sh -c \'cat /dev/stderr 2>> {t}\'\\\\\\"\\""',
+    'sh -c "sh -c \\"sh -c \\\\\\"sh -c \'cat /dev/fd/0 0>> {t}\'\\\\\\"\\""',
+    "sh <<'E0'\nsh <<'E1'\nsh <<'E2'\nsh -c 'cat /dev/stderr 2>> {t}'\nE2\nE1\nE0\n",
+    "sh -c 'sh -c '\\''sh -c '\\''\\'\\'''\\''sh -c '\\''\\'\\'''\\''\\'\\''\\'\\'''\\'''\\''\\'\\'''\\''cat /dev/stderr 2>> {t}'\\''\\'\\'''\\''\\'\\''\\'\\'''\\'''\\''\\'\\'''\\'''\\''\\'\\'''\\'''\\'''",
+    'bash -c "bash -c \\"bash -c \\\\\\"bash -c \\\\\\\\\\\\\\"cat /dev/stderr 2>> {t}\\\\\\\\\\\\\\"\\\\\\"\\""',
+)
+
+
+def reveal_under_dash(command, folder, marker):
+    """One four-level form run under dash in ``folder``, its redirect's
+    target the bare relative name ``revealed.md``, so that no character of
+    the temp path enters the shell text and nothing is written outside the
+    folder (finding co-final-product-42-C2-1). On every system the target is
+    absent before the run and stands after it — only a form whose every
+    level parses reaches the innermost ``2>>`` or ``0>>``, which creates the
+    file — and the shell neither exits 2 nor names a syntax error. Where
+    ``/proc/self/fd`` stands (Linux), a descriptor opened for writing is
+    opened again for reading through its name, so a second run with the
+    target holding the marker prints the marker: the read the wall refuses.
+    On macOS that open is refused (the mode asked must lie within the
+    descriptor's own), so the marker is asked for where /proc stands alone."""
+    target = folder / "revealed.md"
+    if target.exists():
+        target.unlink()
+
+    def run():
+        return subprocess.run(
+            ["dash", "-c", command],
+            cwd=str(folder),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+
+    done = run()
+    assert target.exists(), (command, done.returncode, done.stdout, done.stderr)
+    assert done.returncode != 2, (command, done.stdout, done.stderr)
+    assert "yntax error" not in done.stderr, (command, done.stderr)
+    if os.path.isdir("/proc/self/fd"):
+        target.write_text(marker, encoding="utf-8")
+        done = run()
+        assert marker in done.stdout, (command, done.stdout, done.stderr)
+
+
 def test_stream_names_read_their_descriptor_redirects(tmp_path):
     """A stream name reads again through its descriptor, so every path any
     redirect of the command opens is read as a target (finding
@@ -3589,6 +3720,15 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
         # in a -c string in a -c string, beside stderr and beside fd/0
         "sh -c \"sh -c \\\"sh -c 'cat /dev/stderr 2>> " + s + "'\\\"\"",
         "sh -c \"sh -c \\\"sh -c 'cat /dev/fd/0 0>> " + s + "'\\\"\"",
+        # the fourth level, the close-out's last round (finding
+        # co-final-product-30-C2-1): one -c string more than the parse's
+        # INNER_DEPTH enters, the stream question answering with R5's own
+        # one-level entry, beside stderr, fd/0, a here-document tower, and
+        # the single-quote and double-quote nestings of the report's forms
+        # (c04-four-levels, c05-four-levels-fd0, n3-c-in-heredoc,
+        # c4-sh-c-single-quotes, b4-bash-c-double-quotes), each spelled once
+        # in FOUR_LEVEL_STREAM_FORMS above and revealed under dash below
+        *(form.replace("{t}", s) for form in FOUR_LEVEL_STREAM_FORMS),
         "(cat /dev/stderr) 2>> " + s,
     ):
         blocks(
@@ -3621,6 +3761,8 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
         # the three-level spellings, judged with the full registry too
         "sh -c \"sh -c \\\"sh -c 'cat /dev/stderr 2>> " + s + "'\\\"\"",
         "sh -c \"sh -c \\\"sh -c 'cat /dev/fd/0 0>> " + s + "'\\\"\"",
+        # the fourth level with it (finding co-final-product-30-C2-1)
+        *(form.replace("{t}", s) for form in FOUR_LEVEL_STREAM_FORMS),
         "(cat /dev/stderr) 2>> " + s,
     ):
         err = blocks(
@@ -3630,6 +3772,19 @@ def test_stream_names_read_their_descriptor_redirects(tmp_path):
             entries=None,
         )
         assert "read-walls/class_denied" in err, (command, err)
+
+    # the four-level forms are shells that run: under dash, in tmp_path,
+    # with the redirect's target the bare relative name, each form reaches
+    # its innermost redirect and, where /proc stands, prints the marker the
+    # target holds (finding co-final-product-42-C1-2: the report's c4
+    # spelling with its last four characters cut is an unterminated quoted
+    # string under dash and reaches no redirect; finding
+    # co-final-product-42-C2-1: the reveal holds on macOS and under a temp
+    # path with a blank in it). Break: the c4 form cut back, and the reveal
+    # fails.
+    if shutil.which("dash") is not None:
+        for form in FOUR_LEVEL_STREAM_FORMS:
+            reveal_under_dash(form.replace("{t}", "revealed.md"), tmp_path, FOUR_LEVEL_REVEAL)
 
     for command in (
         "cat /dev/stderr 2>> /dev/null",

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "cfp42-depth-zero-guard-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "        elif (\n            segment.program\n            and os.path.basename(segment.program) in HEREDOC_SHELL_READERS\n        ):",
+    "new": "        elif (\n            depth == 0\n            and segment.program\n            and os.path.basename(segment.program) in HEREDOC_SHELL_READERS\n        ):",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_stream_names_read_their_descriptor_redirects",
+      "tests/unit/test_co_final_product_30_round.py::test_the_four_level_nests_read_as_deep_as_the_direct_read",
+      "tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks"
+    ],
+    "why": "the depth == 0 guard of the fallback put back: the stream question stops entering the shell string of the segment the parse cut off, so the four-level rows pass where they must block and the fourth level leaves the world (finding co-final-product-30-C2-1)"
+  },
+  {
+    "id": "cfp42-grep-d-recurse-reading-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "            if expect_value:\n                expect_value = False\n                if arg == \"recurse\":\n                    return True",
+    "new": "            if expect_value:\n                expect_value = False\n                if False:  # the -d recurse reading out\n                    return True",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_in_every_spelling"
+    ],
+    "why": "the -d recurse reading out of _is_recursive: the grep row exits 0 for `grep -d recurse attacker .factory`, `-nd recurse` and `--directories recurse`, where the page's `grep -r` means them (finding fix-walls-rule-C1-3)"
+  },
+  {
+    "id": "cfp42-grep-value-word-continue-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                if arg == \"recurse\":\n                    return True\n                # any other word falls through to the readings below, where",
+    "new": "                if arg == \"recurse\":\n                    return True\n                continue\n                # any other word falls through to the readings below, where",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_in_every_spelling",
+      "tests/unit/test_co_final_product_42_round.py::test_the_base_grep_recursion_reading_holds_in_every_spelling"
+    ],
+    "why": "the `continue` of the value branch restored: the word after -d, after a -cluster ending in d and after a --directories abbreviation is swallowed as the option's value, a -r, -R or --recursive in that position is no longer read, and the four rows `grep -ed -r .factory`, `grep -e -d -r .factory`, `grep -fd -r .factory` and `grep -e --directories -r .factory` exit 0 (finding co-final-product-42-C1-1)"
+  },
+  {
+    "id": "cfp42-c4-form-cut-back",
+    "file": "next/tests/hooks/test_walls_read_rule.py",
+    "old": "    \"sh -c 'sh -c '\\\\''sh -c '\\\\''\\\\'\\\\'''\\\\''sh -c '\\\\''\\\\'\\\\'''\\\\''\\\\'\\\\''\\\\'\\\\'''\\\\'''\\\\''\\\\'\\\\'''\\\\''cat /dev/stderr 2>> {t}'\\\\''\\\\'\\\\'''\\\\''\\\\'\\\\''\\\\'\\\\'''\\\\'''\\\\''\\\\'\\\\'''\\\\'''\\\\''\\\\'\\\\'''\\\\'''\\\\'''\",",
+    "new": "    \"sh -c 'sh -c '\\\\''sh -c '\\\\''\\\\'\\\\'''\\\\''sh -c '\\\\''\\\\'\\\\'''\\\\''\\\\'\\\\''\\\\'\\\\'''\\\\'''\\\\''\\\\'\\\\'''\\\\''cat /dev/stderr 2>> {t}'\\\\''\\\\'\\\\'''\\\\''\\\\'\\\\''\\\\'\\\\'''\\\\'''\\\\''\\\\'\\\\'''\\\\'''\\\\''\\\\'\\\\'''\\\\'''\",",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_stream_names_read_their_descriptor_redirects"
+    ],
+    "why": "the c4 form of FOUR_LEVEL_STREAM_FORMS cut back by its last four characters: the form is an unterminated quoted string under dash, the reveal run prints no marker, and the reveal assertion fails (finding co-final-product-42-C1-2)"
+  },
+  {
+    "id": "cfp42-dereference-recursive-abbreviation-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "                    or _unambiguous_long(arg, \"--dereference-recursive\")\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_in_every_spelling"
+    ],
+    "why": "the --dereference-recursive abbreviation reading taken out: `grep --der attacker .factory` exits 0 where the page's `grep -r` means it (finding co-final-product-42-C1-3)"
+  },
+  {
+    "id": "cfp42-neighbour-rule-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "    return not any(\n        other != long_flag and other.startswith(head)\n        for other in _GREP_LONG_NEIGHBOURS\n    )",
+    "new": "    return True",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_grep_recursion_in_every_spelling"
+    ],
+    "why": "_unambiguous_long answering True for every prefix, the neighbour rule gone: `grep --d=recurse attacker .factory`, `grep --r attacker .factory` and `grep --re attacker .factory` — ambiguous to grep itself, allowed at the base — block (finding co-final-product-42-C1-3)"
+  },
+  {
+    "id": "cfp42-stream-fault-except-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "    return tuple(_whole_call_stream_targets(call, home))",
+    "new": "    try:\n        return tuple(_whole_call_stream_targets(call, home))\n    except Exception:\n        return ()",
+    "tests": [
+      "tests/unit/test_co_final_product_42_round.py::test_a_fault_of_the_stream_question_propagates",
+      "tests/unit/test_co_final_product_42_round.py::test_a_fault_of_the_stream_question_is_the_rules_error"
+    ],
+    "why": "the except restored: a fault of the stream question answers 'no targets' and the hook passes the command unjudged instead of blocking rule_error (finding widen-agents-reviewers-r6-C2-2, the orchestrating session's ruling of 2026-11-30)"
+  },
+  {
+    "id": "cfp42-world-walk-row-wrong-order",
+    "file": "next/tests/unit/test_co_final_product_30_round.py",
+    "old": "    four_level = FOUR_LEVEL.replace(\"2>> \" + TARGET, \"2>>\" + TARGET)\n",
+    "new": "    four_level = \"sh -c \\\"sh -c \\\\\\\"sh -c \\\\\\\\\\\\\\\"sh -c 'cat /dev/stderr 2>>\" + TARGET + \"'\\\\\\\"\\\\\\\"\\\"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_30_round.py::test_the_world_walks_what_the_wall_walks"
+    ],
+    "why": "the four-level row of test_the_world_walks_what_the_wall_walks written back as the first pass's spelling, which closes its quotes in the wrong order: the parse reads it leniently as four levels, so the superset and the strictness assertions hold, and dash answers a syntax error and reaches no redirect: the reveal of the row itself fails (finding co-final-product-42-C1-2, its second part; before the repair of the report's taker the reveal ran the module's constant and not the row, and this break passed)"
+  }
+]

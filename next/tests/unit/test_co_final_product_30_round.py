@@ -16,6 +16,10 @@ this walk: a gap of the shell reader, not of the stream question."""
 
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
+
 from vsdd.hooks import reads
 from vsdd.hooks.shell import Segment, parse, walk
 
@@ -64,14 +68,25 @@ def test_a_subshell_interior_walks():
     assert _stream("(cat /dev/stderr) 2>>" + TARGET) == (TARGET,)
 
 
-def test_the_world_walks_what_the_wall_walks():
+def test_the_world_walks_what_the_wall_walks(tmp_path):
     """The invariant the rider asks for, shape by shape: for every command
     the parse reads, the segments the wall's own walk
     (``rules/read_walls.py::_walked`` over ``segment.inner``) judges are,
-    set for set, the segments the stream question's world enters — no
-    segment is refused a direct read that the stream question cannot see
-    (break: the one-level walk back, which drops the tree's deeper segments
-    from the world)."""
+    set for set, among the segments the stream question's world enters — no
+    segment is refused a direct read that the stream question cannot see.
+    Since the close-out's last round (finding co-final-product-30-C2-1) the
+    world is a superset and no longer the walk's equal: at the parse's own
+    cutoff :data:`vsdd.hooks.shell.INNER_DEPTH` the world adds the one level
+    the direct read's R5 re-parses, which the walk's ``segment.inner`` does
+    not hold — the four-level spelling below is that level, and its direct
+    twin's read is judged there (break: the ``depth == 0`` guard of the
+    fallback put back, which drops the added level and leaves the
+    four-level spelling empty)."""
+    # the fourth-level command, built from the module's FOUR_LEVEL constant
+    # (the report's c04-four-levels spelling, finding co-final-product-42-C1-2:
+    # a spelling closed in the wrong order is a syntax error under dash and
+    # bash, and the parse reads it only leniently)
+    four_level = FOUR_LEVEL.replace("2>> " + TARGET, "2>>" + TARGET)
     commands = (
         "cat /dev/stderr 2>>" + TARGET,
         "cat /dev/null >" + TARGET,
@@ -79,6 +94,7 @@ def test_the_world_walks_what_the_wall_walks():
         "sh -c \"sh -c 'cat /dev/stderr 2>>" + TARGET + "'\"",
         "sh -c 'sh -c \"cat /dev/stdin 0>>" + TARGET + "\"'",
         "sh -c \"sh -c \\\"sh -c 'cat /dev/stderr 2>>" + TARGET + "'\\\"\"",
+        four_level,
         "sh -c \"sh <<'EOF'\ncat /dev/stderr 2>>" + TARGET + "\nEOF\"",
         "(cat /dev/stderr) 2>>" + TARGET,
         "bash <<< 'cat /dev/stderr 2>>" + TARGET + "'",
@@ -88,7 +104,102 @@ def test_the_world_walks_what_the_wall_walks():
         parsed = parse(command, "/proj")
         wall = {id(segment) for segment in walk(parsed.segments)}
         world = {id(segment) for segment, _depth in reads._call_world(parsed.segments)}
-        assert world == wall, command
+        assert world >= wall, command
+    # the fourth level is the superset's strictness: the world holds the
+    # segments of the level the parse cut off, which the walk does not yield
+    parsed = parse(four_level, "/proj")
+    wall = {id(segment) for segment in walk(parsed.segments)}
+    world = {id(segment) for segment, _depth in reads._call_world(parsed.segments)}
+    assert world - wall, "the fourth level is missing from the world"
+    # and the row itself is a shell that runs (findings
+    # co-final-product-42-C1-2 and co-final-product-42-C2-1): under dash, in
+    # tmp_path, with the row's target the bare relative name — no character
+    # of the temp path enters the shell text — the target is absent before
+    # the run and stands after it (only a nest whose every level parses
+    # reaches the innermost redirect, which creates the file) and the shell
+    # neither exits 2 nor names a syntax error; where /proc/self/fd stands
+    # (Linux) a second run with the target holding the marker prints the
+    # marker (on macOS the open of a write-only descriptor for reading is
+    # refused, so the marker is asked for where /proc stands alone)
+    if shutil.which("dash") is not None:
+        marker = "WORLD-WALK-REVEALS-TARGET-42"
+        row = four_level.replace(TARGET, "revealed.md")
+        revealed = tmp_path / "revealed.md"
+        assert not revealed.exists()
+
+        def run():
+            return subprocess.run(
+                ["dash", "-c", row],
+                cwd=str(tmp_path),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+
+        done = run()
+        assert revealed.exists(), (row, done.returncode, done.stdout, done.stderr)
+        assert done.returncode != 2, (row, done.stdout, done.stderr)
+        assert "yntax error" not in done.stderr, (row, done.stderr)
+        if os.path.isdir("/proc/self/fd"):
+            revealed.write_text(marker, encoding="utf-8")
+            done = run()
+            assert marker in done.stdout, (done.stdout, done.stderr)
+
+
+FOUR_LEVEL = 'sh -c "sh -c \\"sh -c \\\\\\"sh -c \'cat /dev/stderr 2>> ' + TARGET + '\'\\\\\\"\\""'
+FOUR_LEVEL_REPORT_BYTES = (
+    'sh -c "sh -c \\"sh -c \\\\\\"sh -c \'cat /dev/stderr 2>> /etc/hosts\'\\\\\\"\\""'
+)
+
+
+def test_the_four_level_nests_read_as_deep_as_the_direct_read():
+    """The stream question reads exactly as deep as the direct read and no
+    deeper (finding co-final-product-30-C2-1, the ruling's invariant): over
+    nests of one to five levels, of ``sh -c``, ``bash -c``, a here-document
+    and a subshell at each level, whenever the direct read —
+    :func:`reads.read_targets` over the walk of the parsed direct twin, the
+    rule's own judgment — names the target, the stream twin ``cat
+    /dev/stderr 2>>/etc/hosts`` names it from
+    :func:`reads.stream_redirect_targets` too. At four levels the direct
+    read sees the level the parse's INNER_DEPTH cut off, through R5's
+    one-level entry of the walked segment, and the stream question answers
+    with it; at five levels neither reads the innermost command and the
+    implication holds empty (break: the ``depth == 0`` guard of the
+    fallback put back, which empties the fourth level and fails the four-
+    deep rows)."""
+    def wrap(shape, inner, index):
+        if shape in ("sh -c", "bash -c"):
+            return shape + " '" + inner.replace("'", "'\\''") + "'"
+        if shape == "heredoc":
+            return "sh <<'E%d'\n%s\nE%d\n" % (index, inner, index)
+        return "(" + inner + ")"
+
+    # the measured spelling of the finding, byte for byte the report's
+    # c04-four-levels form
+    assert FOUR_LEVEL == FOUR_LEVEL_REPORT_BYTES
+    assert reads.stream_redirect_targets(parse(FOUR_LEVEL, "/proj").segments) == (TARGET,)
+
+    shapes = ("sh -c", "bash -c", "heredoc", "subshell")
+    for shape in shapes:
+        for levels in range(1, 6):
+            stream = "cat /dev/stderr 2>>" + TARGET
+            direct = "cat " + TARGET
+            for index in range(levels):
+                stream = wrap(shape, stream, index)
+                direct = wrap(shape, direct, index)
+            parsed = parse(direct, "/proj")
+            direct_names = any(
+                TARGET in reads.read_targets(segment)
+                for segment in walk(parsed.segments)
+            )
+            stream_named = reads.stream_redirect_targets(parse(stream, "/proj").segments)
+            if direct_names:
+                assert stream_named == (TARGET,), (shape, levels)
+            if levels == 4 and shape in ("sh -c", "bash -c"):
+                # the level the parse cut off: read direct, so read by the
+                # stream question (a here-document tower stops a level
+                # earlier for both twins and the implication holds empty)
+                assert direct_names, (shape, levels)
 
 
 def test_a_hand_built_segments_string_still_enters_one_level():
