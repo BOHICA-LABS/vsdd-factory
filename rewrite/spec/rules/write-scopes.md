@@ -52,7 +52,19 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    `@<method>` counts only in a
    story whose resolved method for the caller's own stage (its `impl_method` for the implement
    agent, `tests_method` for the tests agent) is that one.
-3. The grant is `:create` and P already exists: block. This is the one create-only question, and it
+3. The grant is `:create` and P already exists: block — unless a covering grant carries the caller's
+   stage by its method and the story's base, the commit the story's worktree was cut from, provably
+   does not hold P: then P is the story's own, and the row
+   that may create it may write it again, edit it, move it or remove it.
+   Where no story, no base or no git answer can be read, P is not a file of one link inside the
+   story's own worktree, a name of the base's directory equals P's own under the walls' fold (case
+   or Unicode normalisation) on any file system, or the file system resolves a name of the base's
+   directory to P's own file, the block stands. The base question is answered only from the objects
+   of one `git cat-file --batch` call with no pathspec that the rule hashes itself, each object
+   verified by its own hash. A file of the base
+   that a call the walls do not refuse has moved to a new path is read
+   as the story's own; the walls' own gap behind it is another round's. This is the one
+   create-only question, and it
    is asked a second time from the same tables by [[rule:step-results]], over a result's `artifacts`
    against the state repository: a caller whose row may only create a file cannot name as its
    artifact a file the repository held before the run began (ORCH-182). The survey's set-aside that
@@ -107,7 +119,9 @@ meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read
 
 ## Grant suffixes
 
-Complete list ([[table:walls]]): `:create` (new files only); `:frozen` on `tests`; `:before-red` on
+Complete list ([[table:walls]]): `:create` (new files only, and the story's own: a file its base
+does not hold); `:frozen` on `tests`;
+`:before-red` on
 `source`; and `@<method>`, which limits a grant to a story whose resolved method for the caller's own
 stage is the one named (`source:create@repo-setup` on the implementer side, `tests:create@repo-setup`
 likewise — for `devops`, whose own stage is the implement stage, both match the story's
@@ -115,7 +129,7 @@ likewise — for `devops`, whose own stage is the implement stage, both match th
 of an empty repository in the scaffold chore story, and nowhere else. `source:create@toolchain` and
 `tests:create@toolchain` are the same shape for the harness chore: in a chore story whose resolved
 implement method is `toolchain` — the codebase with no suite whose test command names a runner —
-`devops` may create that runner and a first test, new files alone.
+`devops` may create that runner and a first test, new files, and the files the story made.
 
 ## Case table
 
@@ -132,8 +146,10 @@ depends on them. Every case's expected block carries the code of the rule's bloc
   stage, although a chore has no tests stage of its own).
 - `devops` creates `tools/junit_runner.py` and a first test in a chore story with method
   `toolchain` (allowed: the harness chore of a codebase with no suite).
-- `devops` changes an existing source file in that chore story (blocked: the `@toolchain` grant
-  carries new files alone).
+- `devops` changes a source file of the base in that chore story (blocked: the `@toolchain` grant
+  carries new files and the story's own).
+- `devops` writes again the runner it created in that chore story (allowed: the file the story's
+  base does not hold is the story's own).
 - the spike runner writes any file into a story worktree (blocked: the story worktree is neither the
   worktree that holds its working directory nor one its ledger entry records — the `own-worktree`
   definition in [[table:path-classes]]).

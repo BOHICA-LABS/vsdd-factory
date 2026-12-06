@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fix-create-own-file-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_story_base_holds no longer takes the root from gitfs.worktree_root(form.path). It reads the story's worktree the product cuts it, <project root>/.worktrees/<story>, through state.worktrees.story_path (new helper _story_worktree; None on a WorktreeError, fail closed), and answers None (the block) when gitfs.worktree_root(form.path) is not that root, so a planted .git entry stands between the path and the story root and the block answers. The ls-tree runs with the story root as cwd and the path relative to the story root. Test test_a_planted_git_pointer_is_answered_by_the_block plants the pointer to <root>/.git twice (printf and echo shell targets), then expects Edit and Write of tally/units.py to answer create_only; red on the round-1 mark (assert 0 == 10, the exploited allow), green with the fix. Break row B7 restores worktree = gitfs.worktree_root(form.path).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_story_worktree, _story_base_holds); test next/tests/hooks/test_fix_create_own_file.py; break row B7 of next/tests/hooks/fix_create_own_file_breaks.json"
+  },
+  {
+    "id": "fix-create-own-file-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_story_base_holds answers None (the block) when os.stat(form.path).st_nlink != 1 — a file the story wrote has one link, so a hard link to a file of the base is answered by the block instead of reading as a new name of the story's own; an OSError on the stat also fails closed. Test test_a_hard_link_to_a_base_file_is_answered_by_the_block links tally/units.py to tools/hl.py and expects an Edit and a printf redirect onto the link to answer create_only; red on the round-1 mark (assert 0 == 10), green with the fix. Break row B8 drops the link-count condition.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_story_base_holds); test next/tests/hooks/test_fix_create_own_file.py; break row B8 of next/tests/hooks/fix_create_own_file_breaks.json"
+  },
+  {
+    "id": "fix-create-own-file-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The orchestrating session put next/tests/hooks/test_fix_harness_grant.py on this round's lines, so the file was changed here. The two red cases no longer write story-own files (src/lib.rs, tests/test_old.py) and expect create_only; they aim at files the fixture's base holds, src/module.py and tests/test_module.py (the initial commit story_project cuts the worktree from, the files rows m6 and m7 judge), and their create_only assertions stay; the docstrings say 'a file of the base'. Both tests were added to break B2's tests, so the base question answered 'new' for every path turns them red. Green with the fix (the file: 16 passed).",
+    "where": "next/tests/hooks/test_fix_harness_grant.py (test_devops_changes_an_existing_source_file_in_a_toolchain_chore, test_devops_changes_an_existing_test_file_in_a_toolchain_chore); break row B2 of next/tests/hooks/fix_create_own_file_breaks.json"
+  },
+  {
+    "id": "ORCH-534",
+    "outcome": "fixed",
+    "what_was_done": "Part (c) of the ruling is built. _create_grant_holds now answers three-valued (True the base holds it, False the story's own, None not asked or unreadable) and _grants_verdict gives a base-held answer the block code create_only with the fix 'Write a new file.' and the reason '<p> is a file the story's base holds; <row> may only create files in the <cls> class and write again the files this story made.', keeping today's words where the question was not asked or could not be answered. Test test_the_base_held_block_says_what_the_file_is asserts the base-held words through the real hook runner (red on the round-1 mark: the standing words were there instead); test_fail_closed_on_a_closure_record_that_does_not_parse asserts the fail-closed case keeps the standing words. Break row B9 pins base_held=False.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_grants_verdict, _create_grant_holds, _BLOCK_TEXT['create_only']); tests next/tests/hooks/test_fix_create_own_file.py; break row B9 of next/tests/hooks/fix_create_own_file_breaks.json"
+  },
+  {
+    "id": "fix-create-own-file-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_tests_create_grant_in_a_toolchain_chore and test_repo_setup_create_grant_in_a_scaffold_chore put the file on disk between the judged calls (_put after the first judged Write), so their second Write and their Edit reach the story's-own question the clause answers; both were added to break B1's tests. (2) The fail-closed branch after cycles.closure_find is reached by test_fail_closed_on_a_closure_record_that_does_not_parse, which overwrites the story's closure record with text that does not parse and asserts create_only with the standing words; break row B5 turns that except into return False and the case fails. The worktree-None branch keeps its fail-closed answer (it is reachable through no real story worktree; the shape of the planted-pointer and leaving-link cases covers its neighbourhood).",
+    "where": "next/tests/hooks/test_fix_create_own_file.py; break rows B1 and B5 of next/tests/hooks/fix_create_own_file_breaks.json"
+  },
+  {
+    "id": "fix-create-own-file-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "On the first base question of a call _story_base_holds collects every project-region target of the call relative to the story root (new helper _listing_paths over the same forms check judges: the file tool's one target, or every write and readable-command target of a Bash call) and asks one ls-tree -z listing with all of them, caching each answer; the asking form reads its own answer from the cache, and a target the listing was not asked for still fails closed. Test test_two_of_the_storys_own_files_in_one_call (which replaces the round's pinned budget-spent case, whose behaviour the batch makes into an allow) expects rm and sed -i of two own files to pass and rm of one own file beside tally/units.py to answer create_only; red on the round-1 mark (the second target met the spent budget), green with the fix. Break row B6 asks for the asking path alone again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_listing_paths, _story_base_holds); test next/tests/hooks/test_fix_create_own_file.py; break row B6 of next/tests/hooks/fix_create_own_file_breaks.json"
+  },
+  {
+    "id": "fix-create-own-file-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "Grant suffixes now read ':create' (new files only, and a file that is the story's own, one the story's base does not hold: a file the story's base holds stays refused) and end '... devops may create that runner and a first test, new files, and the files the story made.'; the case bullet reads 'devops changes a source file of the base in that chore story (blocked: the @toolchain grant carries new files and the story's own)'; step 3 says 'may write it again, edit it, move it or remove it — the worktree itself goes at the delivery'. The ORCH-182 sentences and the survey's set-aside stand word for word. Page 12,482 bytes of the 16,384; spec_lint answers 0 problem(s).",
+    "where": "rewrite/spec/rules/write-scopes.md (decision step 3, Grant suffixes, the case list)"
+  }
+]

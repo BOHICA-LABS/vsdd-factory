@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-534",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmer, pass 1. The clause itself works on the finding's path: through every gate rule (helpers.run_hook, entries=None) devops in a toolchain chore writes again, edits and moves its own tools/junit_runner.py (create_only on the base 95910353, allow on the mark 3c5a4c76), also after its own commit and an amend; a file of the base stays create_only in every form tried (Edit, Write, redirect, sed -i, cp onto, rm, mv, git rm, git mv), after a commit, an amend, a branch rename, a detached checkout and an index add, spelled with .. and through a symbolic link. STILL WRONG, part (c) of the ruling: the block's words were not changed. _BLOCK_TEXT['create_only'] still reads '<p> exists; <row> may only create files in the <cls> class.' / 'Write a new file.' for a file the story's base holds, and the same words come for a file the story itself made when the answer fails closed (two own files in one shell call, fix-create-own-file-C1-5), which is the leg's dead end again: the agent reads its own file as frozen. No landed test pins these words (grep of next/tests for 'may only create files' finds none), so nothing stood in the way. The outcome record does not mention part (c). Also open beside it, under new ids: C1-1 and C1-2 (two ways a base file reads as the story's own: a planted .git pointer, a hard link), C1-3 (two landed tests of test_fix_harness_grant.py red in the unit's line), C1-4 (two of the round's cases pass on the base; one fail-closed branch untested).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_grants_verdict, _BLOCK_TEXT['create_only'])"
+  }
+]

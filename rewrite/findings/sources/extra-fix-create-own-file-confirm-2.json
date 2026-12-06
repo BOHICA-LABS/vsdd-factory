@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-create-own-file-C2-1",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds",
+    "problem": "CAUSED BY THE FIX. CLASS NOT CLOSED, the second case of C1-1's class: the git call that answers the base question can be steered, and it then says 'not held' for a path the base commit does hold. Measured through every gate rule (helpers.run_hook, entries=None) on the round's fixture (toolchain chore, caller devops, base b8d3a96 holds tally/units.py; the root commit 6a7dc58 does not hold it). (1) A replace ref. The Bash calls `mkdir -p <root>/.git/refs/replace` and `printf '%s\\n' <root commit> > <root>/.git/refs/replace/<base>` are both allowed (exit 0), and so are `echo` and `tee` forms. After that, on the mark f29fce3e, Edit and Write of tally/units.py and `printf x > tally/units.py` are allowed (exit 0). On the base 95910353 the same Edit after the same plant answers create_only. (2) The same plant made as a line `<root commit> refs/replace/<base>` appended to <root>/.git/packed-refs (the shell append is allowed): Edit of tally/units.py is allowed. (3) A base file whose top-level name begins with ':' reads as not held. `git ls-tree -z HEAD -- ':foo'` prints nothing with exit 0, because of pathspec magic; with --literal-pathspecs it prints the entry. (4) A base file whose name holds a tab reads as not held. `entry.rsplit(\"\\t\", 1)[-1]` turns 'a\\tb.py' into 'b.py', but ls-tree -z separates the metadata from the name at the first tab. Measured for contrast: a forged loose tree object is refused by git's hash check ('hash mismatch', exit 128, then the block). Rewriting the worktree's own .git pointer to a copy of the store, and rewriting its commondir, both answer the block.",
+    "proposed_resolution": "In _story_base_holds ask `gitfs.git(ctx, (\"--no-replace-objects\", \"--literal-pathspecs\", \"--no-optional-locks\", \"ls-tree\", \"-z\", base, \"--\", *targets), cwd=worktree)`. Read each entry's name with `entry.split(\"\\t\", 1)[1]`. Answer None when the recorded base is not 40 or 64 hex characters. Measured in a scratch clone with the two options: every replace plant answers create_only with the base-held words, and test_fix_create_own_file.py plus test_fix_harness_grant.py pass (35 passed). Tests: plant a loose replace ref, and separately a packed-refs replace line, each naming the root commit; then Edit, Write and a redirect onto tally/units.py answer create_only. Add a product fixture whose base holds ':colon.py' and 'tab\\tname.py' at the top; an Edit of each answers create_only. Break rows: drop --no-replace-objects; drop --literal-pathspecs; put rsplit back.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C2-2",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/write-scopes.md",
+    "problem": "CAUSED BY THE FIX. (1) The page grew by 790 bytes over the base (11,692 at 95910353, 12,482 now), and ruling (e) of the entry allows at most 700. Round one was at 12,379 (+687); the C1-6 rewording added 103 more. (2) Step 3's fail-closed sentence, 'Where no story, no base or no git answer can be read, the block stands', names three causes. The code blocks for four more: a .git entry standing between P and the story's worktree (C1-1), a file of more than one link (C1-2), a directory, and a link that leaves the worktree.",
+    "proposed_resolution": "Write 'Where no story, no base or no git answer can be read, or P is not a file of one link inside the story's own worktree, the block stands.' To come within the 700 bytes (12,392 at most): drop '— the worktree itself goes at the delivery'; shorten the Grant suffixes clause to '(new files only, and the story's own: a file its base does not hold)'; drop ', while a source file of the base stays blocked' from the new case bullet. Keep the ORCH-182 sentences word for word. python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C2-3",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (shell writes to unclassified targets, D4) with the walls of the git directory",
+    "problem": "PRE-EXISTING ON THE BASE 95910353, NOT CAUSED BY THIS ROUND (recorded here, not in still_open; it widens C1-7). A walled caller's shell write into the project's git directory passes every gate rule. Measured on the base and on the mark, as devops in a story worktree: `mkdir -p <root>/.git/refs/replace`, `printf '%s\\n' <sha> > <root>/.git/refs/replace/<sha>`, `echo ... | tee <same>`, `echo '<sha> refs/replace/<sha>' >> <root>/.git/packed-refs`, `echo x > <root>/.git/worktrees/S-9.01/x`, `printf 'gitdir: ../../.git\\n' > .git` (the worktree's own pointer) and `cp -r <root>/.git /tmp/x` all answer exit 0. The Write tool is refused story_only. A branch ref can be rewritten the same way: `printf '%s\\n' <sha> > <root>/.git/refs/heads/develop` answers exit 0 too (judged, not run). That gets past the git rules, which judge git commands and not file writes. Once C2-1 is fixed the create clause no longer depends on this.",
+    "proposed_resolution": "Refuse, for every walled row and for the file tools and the shell alike, a write whose form lies in a git directory (gitfs.git_dir of the project root or of any worktree, a story worktree's .git entry included). That means a class no row writes, or a check in write_scopes before the unclassified pass. Test: each of the measured writes is blocked for devops. Break row: let the git-directory form through again.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

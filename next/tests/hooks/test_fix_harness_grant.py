@@ -91,23 +91,19 @@ def test_devops_creates_a_first_test_in_a_toolchain_chore(tmp_path):
 
 
 def test_devops_changes_an_existing_source_file_in_a_toolchain_chore(tmp_path):
-    """A change of an existing source file in a toolchain chore: still
-    blocked ``create_only`` — the grant carries new files alone."""
+    """A change of a source file of the base in a toolchain chore: still
+    blocked ``create_only`` — the grant carries new files and the story's
+    own, and src/module.py is a file of the base (the fixture's initial
+    commit, which the story worktree was cut from)."""
     p = _story(tmp_path, "toolchain")
-    existing = p.worktree / "src" / "lib.rs"
-    existing.parent.mkdir(parents=True, exist_ok=True)
-    existing.write_text("// existing\n", encoding="utf-8")
-    _assert_blocked(*_judged(p, "src/lib.rs"), block_code="create_only")
+    _assert_blocked(*_judged(p, "src/module.py"), block_code="create_only")
 
 
 def test_devops_changes_an_existing_test_file_in_a_toolchain_chore(tmp_path):
-    """A change of an existing test file in a toolchain chore: still
-    blocked ``create_only``."""
+    """A change of a test file of the base in a toolchain chore: still
+    blocked ``create_only`` — tests/test_module.py is a file of the base."""
     p = _story(tmp_path, "toolchain")
-    existing = p.worktree / "tests" / "test_old.py"
-    existing.parent.mkdir(parents=True, exist_ok=True)
-    existing.write_text("def test_old():\n    assert True\n", encoding="utf-8")
-    _assert_blocked(*_judged(p, "tests/test_old.py"), block_code="create_only")
+    _assert_blocked(*_judged(p, "tests/test_module.py"), block_code="create_only")
 
 
 def test_the_create_stays_blocked_in_a_chore_of_another_method(tmp_path):

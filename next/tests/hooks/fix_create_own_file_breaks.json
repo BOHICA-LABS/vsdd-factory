@@ -1,0 +1,347 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            holds = _create_grant_holds(ctx, form, covering)",
+    "new": "            holds = None",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_storys_own_file_is_written_again_and_edited",
+      "tests/hooks/test_fix_create_own_file.py::test_the_storys_own_file_survives_its_own_commit",
+      "tests/hooks/test_fix_create_own_file.py::test_tests_create_grant_in_a_toolchain_chore",
+      "tests/hooks/test_fix_create_own_file.py::test_repo_setup_create_grant_in_a_scaffold_chore"
+    ],
+    "why": "The story's-own clause is taken out, so the second Write and the Edit of the file the story itself made are refused create_only again and the cases that play the finding's repair fail."
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    verdicts = _walk_base_answers(answers, base, prefixes, targets, same)",
+    "new": "    verdicts = {name: False for name in targets}",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_base_source_file_is_refused_in_every_form",
+      "tests/hooks/test_fix_harness_grant.py::test_devops_changes_an_existing_source_file_in_a_toolchain_chore",
+      "tests/hooks/test_fix_harness_grant.py::test_devops_changes_an_existing_test_file_in_a_toolchain_chore"
+    ],
+    "why": "The base question is answered 'new' for every path, so a file the story's base holds is relieved like a story's own file and the cases that edit one in every form fail."
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return None",
+    "new": "    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return False",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_fail_closed_on_a_timeout"
+    ],
+    "why": "The fail-closed answer is turned to allow, so a git answer out of time relieves the block and the fail-closed case fails."
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if form.region != \"project\" or ctx.project is None:\n        return None\n    story = ctx.story_at(str(form.path.parent))\n    if not story:\n        return None\n    from ..hooks import gitfs\n\n    worktree = _story_worktree(ctx, story)\n    if worktree is None:\n        return None\n    located = gitfs.worktree_root(form.path)\n    if located is None or os.path.realpath(str(located)) != os.path.realpath(\n        str(worktree)\n    ):\n        return None  # a .git entry stands between the path and the story worktree",
+    "new": "    if ctx.project is None:\n        return None\n    story = ctx.story_at(str(form.path.parent)) or \"S-9.01\"\n    from ..hooks import gitfs\n\n    worktree = gitfs.worktree_root(form.path)\n    if worktree is None:\n        return None",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_reviews_create_holder_meets_its_existing_report"
+    ],
+    "why": "The region gate, the story's worktree reading and the shadow check are all taken out and the root comes from the nearest .git again, so the state path is read as a story's own and the reviews:create holder is no longer refused its existing report."
+  },
+  {
+    "id": "B5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    except Exception:\n        return None  # a record that cannot be read leaves the answer unreadable",
+    "new": "    except Exception:\n        return False  # a record that cannot be read leaves the answer unreadable",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_fail_closed_on_a_closure_record_that_does_not_parse"
+    ],
+    "why": "An unreadable closure record is answered 'new' instead of unreadable, so the story's own file reads as relievable through a corrupt record and the fail-closed case fails."
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    targets = _listing_paths(ctx, worktree)",
+    "new": "    targets = [relative.as_posix()]",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_two_of_the_storys_own_files_in_one_call"
+    ],
+    "why": "The listing asks the asking path alone again, so the second target of a shell call meets the spent git budget and fails closed, and the two-own-files case fails."
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    worktree = _story_worktree(ctx, story)",
+    "new": "    worktree = gitfs.worktree_root(form.path)",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_planted_git_pointer_is_answered_by_the_block"
+    ],
+    "why": "The root comes from the nearest .git again, which a planted pointer shadows: the base question is asked at the planted root, the file of the base reads as the story's own, and the planted-pointer case fails."
+  },
+  {
+    "id": "B8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:",
+    "new": "    if not stat.S_ISREG(st.st_mode):",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_hard_link_to_a_base_file_is_answered_by_the_block"
+    ],
+    "why": "The link-count half of the folded stat is dropped, so a hard link to a file of the base reads as a new file of the story's own and the hard-link case fails."
+  },
+  {
+    "id": "B9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                    base_held=holds is True,",
+    "new": "                    base_held=False,",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_base_held_block_says_what_the_file_is"
+    ],
+    "why": "The base-held case keeps today's standing words, so the block no longer says what the file is and the words case fails."
+  },
+  {
+    "id": "B10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                if _hashed(hashes, \"tree\", answer[2]) != ident:",
+    "new": "                if False:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_forged_packed_subtree_is_not_believed"
+    ],
+    "why": "A subtree is believed without its body being hashed (finding fix-create-own-file-C2-1, ORCH-589), so the forged pack that stores an empty tree under the base subtree's id reads tally/units.py as absent from the base, and the forged-pack case fails."
+  },
+  {
+    "id": "B11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if commit is None or _hashed(hashes, \"commit\", commit[2]) != base:",
+    "new": "    if commit is None:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_served_commit_body_is_hashed"
+    ],
+    "why": "The commit is believed without its body being hashed against the recorded base (finding fix-create-own-file-C2-1): the served root commit's body and its agreeing tree answer read tally/units.py as absent from the base, and the hashed-body case fails."
+  },
+  {
+    "id": "B12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    asked = _batch_requests(base, targets)\n    if asked is None:\n        return None  # a prefix the batch framing cannot carry\n    payload, prefixes = asked\n    try:\n        done = gitfs.git(\n            ctx,\n            (\"--no-replace-objects\", \"--no-optional-locks\", \"cat-file\", \"--batch\"),\n            cwd=worktree,\n            stdin=payload,\n        )\n    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return None\n    if done.returncode != 0 or not isinstance(done.stdout, bytes):\n        return None\n    answers = _batch_objects(done.stdout, 2 + len(prefixes))\n    if answers is None:\n        return None\n    verdicts = _walk_base_answers(answers, base, prefixes, targets, same)\n    for name, verdict in verdicts.items():\n        if verdict is not None:\n            ctx._cache[(\"create-base\", str(worktree), name)] = verdict\n    return verdicts.get(relative.as_posix())",
+    "new": "    try:\n        done = gitfs.git(\n            ctx,\n            (\"--no-optional-locks\", \"ls-tree\", \"-z\", base, \"--\", *targets),\n            cwd=worktree,\n        )\n    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return None\n    if done.returncode != 0:\n        return None\n    listed = {\n        entry.rsplit(\"\\t\", 1)[-1]\n        for entry in done.stdout.split(\"\\0\")\n        if entry.strip()\n    }\n    for name in targets:\n        ctx._cache[(\"create-base\", str(worktree), name)] = name in listed\n    return ctx._cache[key]",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_loose_replace_ref_is_not_believed",
+      "tests/hooks/test_fix_create_own_file.py::test_a_replace_line_of_packed_refs_is_not_believed",
+      "tests/hooks/test_fix_create_own_file.py::test_a_tree_replace_ref_is_not_believed",
+      "tests/hooks/test_fix_create_own_file.py::test_a_forged_packed_subtree_is_not_believed",
+      "tests/hooks/test_fix_create_own_file.py::test_base_names_of_pathspec_magic_and_tabs_are_read"
+    ],
+    "why": "Git is asked with a pathspec again, the old call back (finding fix-create-own-file-C2-1): replace refs are followed, the forged pack is believed and the pathspec magic swallows the colon name, so every steering case of the round fails."
+  },
+  {
+    "id": "B13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    worktree = _story_worktree(ctx, story)\n    if worktree is None:\n        return None",
+    "new": "    worktree = _story_worktree(ctx, story)\n    if worktree is None:\n        return False",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_fail_closed_when_the_story_layout_cannot_be_read"
+    ],
+    "why": "The unreadable story layout is turned to an answer of 'new' (finding fix-create-own-file-C1-4), so the story's own file is relieved through the refusal and the fail-closed case fails."
+  },
+  {
+    "id": "B14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:",
+    "new": "    if st.st_nlink != 1:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_fifo_the_story_made_is_answered_by_the_block"
+    ],
+    "why": "The S_ISREG half of the folded stat is dropped (finding fix-create-own-file-C1-4), so a FIFO of one link \u2014 not a regular file \u2014 reaches the base question and reads as the story's own, and the FIFO case fails. The directory case is not held by this row: on this machine's file system a directory has two links or more, so the link-count half answers first and that test passes under the break."
+  },
+  {
+    "id": "B15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                folded = paths._folded(member)\n                near = any(\n                    paths._folded(name.decode(\"utf-8\", \"surrogateescape\")) == folded\n                    for name in entries\n                )\n                if near or same is None:\n                    verdict = None\n                    break\n                identified = False\n                for entry in entries:\n                    told = same(\n                        parts[:depth], entry.decode(\"utf-8\", \"surrogateescape\"), member\n                    )\n                    if told is not False:\n                        # The entry is the same file, or the file system\n                        # cannot say: the miss is no answer either way\n                        # (fail closed, finding ORCH-657).\n                        identified = True\n                        break\n                verdict = None if identified else False\n                break\n",
+    "new": "                verdict = False\n                break",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_base_file_respelled_by_a_folding_system_stays_blocked",
+      "tests/hooks/test_fix_create_own_file.py::test_an_alias_the_file_system_resolves_stays_blocked",
+      "tests/hooks/test_fix_create_own_file.py::test_the_storys_own_fold_twin_is_blocked"
+    ],
+    "why": "The fold check and the identity question are both dropped, so the exact lookup alone answers False (findings fix-create-own-file-r2-C1-1, ORCH-657): a base file whose on-disk listing spells it otherwise than the tree does, the alias a name-equating file system resolves to the base's file, and the story's own fold twin all read as the story's own, and the respelled-base-file, alias and fold-twin cases fail."
+  },
+  {
+    "id": "B16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if root_tree is None or _hashed(hashes, \"tree\", root_tree[2]) != tree_id:",
+    "new": "    if root_tree is None:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_served_root_tree_is_hashed"
+    ],
+    "why": "The root tree is believed without its body being hashed (finding fix-create-own-file-r2-C1-2): the served tree body of another commit under the base tree's id is walked, the file of the base reads as the story's own and the story's own file reads as new, and the served-root-tree case fails."
+  },
+  {
+    "id": "B17",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        size = int(fields[2])\n        body = stdout[at:at + size]\n        if len(body) != size or stdout[at + size:at + size + 1] != b\"\\n\":\n            return None  # a short read",
+    "new": "        size = int(fields[2])\n        body = stdout[at:at + size]\n        if False:\n            return None  # a short read",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_stream_cut_short_fails_closed"
+    ],
+    "why": "The short-read return is dropped, so a stream whose last answer ends with the framing newline gone is read as whole: the walk proceeds on the cut answer and the block's standing words are replaced by the base-held words, and the cut-stream case fails (finding fix-create-own-file-r2-C1-2)."
+  },
+  {
+    "id": "B18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            if \"\\n\" in prefix:\n                return None",
+    "new": "            if False:\n                return None",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_base_directory_whose_name_holds_a_newline_fails_closed"
+    ],
+    "why": "The newline refusal of the batch framing is dropped (finding fix-create-own-file-r2-C1-2): the prefix holding a newline rides the payload as two lines, the answers misalign, and the walk believes the tree object the shifted answer shares with the newline directory's own \u2014 the file of the base answers with the base-held words and the story's own file reads as new, so the newline-directory case fails."
+  },
+  {
+    "id": "B19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            if mode != _TREE_MODE:\n                verdict = None  # a gitlink or another type: no answer\n                break",
+    "new": "            if False:\n                verdict = None  # a gitlink or another type: no answer\n                break",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_gitlink_in_the_base_fails_closed"
+    ],
+    "why": "The mode check of a directory component is dropped, so a gitlink (160000) is stepped into like a directory (finding fix-create-own-file-r2-C1-2): the base re-cut in the test names the tally tree object as the gitlink's id, the walk believes the tree served under that id and the story's file under the gitlink reads as the story's own, so the gitlink case fails."
+  },
+  {
+    "id": "B20",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    raw_len = 32 if len(base) == 64 else 20",
+    "new": "    raw_len = 20",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_sha256_base_is_walked"
+    ],
+    "why": "The raw id width is fixed at SHA-1's 20 bytes, so a SHA-256 tree's entries are cut short and every id read from them is wrong: the verdicts of the walk turn to no answer and the SHA-256 case fails (finding fix-create-own-file-r2-C1-2)."
+  },
+  {
+    "id": "B21",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    verdicts = _walk_base_answers(answers, base, prefixes, targets, same)",
+    "new": "    verdicts = _walk_base_answers(answers, base, prefixes, targets, lambda *arguments: False)",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_an_alias_the_file_system_resolves_stays_blocked",
+      "tests/hooks/test_fix_create_own_file.py::test_a_compatibility_alias_the_file_system_resolves_stays_blocked",
+      "tests/hooks/test_fix_create_own_file.py::test_an_alias_at_a_directory_level_stays_blocked"
+    ],
+    "why": "The identity question answers `not the same` for every entry, so a miss proves absence whatever the file system resolves (finding ORCH-657): the alias of a base file reads as the story's own at the last component and at a directory level, and the alias cases fail."
+  },
+  {
+    "id": "B22",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                identified = False\n                for entry in entries:\n                    told = same(\n                        parts[:depth], entry.decode(\"utf-8\", \"surrogateescape\"), member\n                    )\n                    if told is not False:\n                        # The entry is the same file, or the file system\n                        # cannot say: the miss is no answer either way\n                        # (fail closed, finding ORCH-657).\n                        identified = True\n                        break\n                verdict = None if identified else False\n                break",
+    "new": "                identified = (\n                    depth == len(parts) - 1\n                    and any(\n                        told is not False\n                        for told in (\n                            same(\n                                parts[:depth],\n                                entry.decode(\"utf-8\", \"surrogateescape\"),\n                                member,\n                            )\n                            for entry in entries\n                        )\n                    )\n                )\n                verdict = None if identified else False\n                break",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_an_alias_at_a_directory_level_stays_blocked"
+    ],
+    "why": "The identity question is asked at the last component alone, so a miss at a directory level proves absence without asking the file system (finding ORCH-657): the alias of the base's directory reads as the story's own, and the directory-alias case fails."
+  },
+  {
+    "id": "B23",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    verdicts = _walk_base_answers(answers, base, prefixes, targets, same)",
+    "new": "    verdicts = _walk_base_answers(answers, base, prefixes, targets)",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_storys_own_file_is_written_again_and_edited"
+    ],
+    "why": "The callable is left out of the walk's call, so every miss is no answer, fail closed, and the story's own file under a directory the base lacks is blocked again: the story's-own case fails."
+  },
+  {
+    "id": "B24",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            answer = asked.get(base + \":\" + prefix)\n            if answer is None:\n                verdict = None  # the level's answer is missing\n                break\n",
+    "new": "            answer = asked.get(base + \":\" + prefix)\n            if answer is None:\n                verdict = False\n                break\n",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_walk_answers_every_none_its_docstring_lists",
+      "tests/hooks/test_fix_create_own_file.py::test_the_missing_subtree_answer_fails_closed"
+    ],
+    "why": "A missing subtree answer reads as absence (guard 1 of finding fix-create-own-file-r2-C2-1): the walk walks on nothing and the file of the base reads as the story's own; the missing-subtree cases fail."
+  },
+  {
+    "id": "B25",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            if entries is None:\n                verdict = None  # the level above parsed badly: no answer\n                break\n",
+    "new": "            if entries is None:\n                verdict = False\n                break\n",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_walk_answers_every_none_its_docstring_lists"
+    ],
+    "why": "A level whose hashed body does not parse reads as absence (guard 2 of finding fix-create-own-file-r2-C2-1): the target below the malformed level answers False and the table-driven case fails."
+  },
+  {
+    "id": "B26",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if tree_id is None:\n        return no_answer\n",
+    "new": "    if tree_id is None:\n        return {name: False for name in targets}\n",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_walk_answers_every_none_its_docstring_lists"
+    ],
+    "why": "A commit with no tree line answers False for every target (guard 3 of finding fix-create-own-file-r2-C2-1) and the table-driven case fails."
+  },
+  {
+    "id": "B27",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                verdict = True if mode in _FILE_MODES else None",
+    "new": "                verdict = True if mode in _FILE_MODES else False",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_walk_answers_every_none_its_docstring_lists"
+    ],
+    "why": "A last component the base holds as a tree or a gitlink reads as absence (guard 4 of finding fix-create-own-file-r2-C2-1) and the table-driven case fails."
+  },
+  {
+    "id": "B28",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                if near or same is None:",
+    "new": "                if (near and depth + 1 == len(parts)) or same is None:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_base_directory_respelled_by_a_folding_system_stays_blocked"
+    ],
+    "why": "The fold is confined to the last component (guard 5 of finding fix-create-own-file-r2-C2-1): a directory component its level holds only under the fold answers False, and the respelled-directory case fails."
+  },
+  {
+    "id": "B29",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                near = any(\n                    paths._folded(name.decode(\"utf-8\", \"surrogateescape\")) == folded\n                    for name in entries\n                )\n",
+    "new": "                import unicodedata as _ud\n\n                near = any(\n                    _ud.normalize(\"NFC\", name.decode(\"utf-8\", \"surrogateescape\"))\n                    == _ud.normalize(\"NFC\", member)\n                    for name in entries\n                )\n",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_fold_twin_by_case_of_the_base_stays_blocked"
+    ],
+    "why": "The fold is asked by normalisation alone, with no casefold (guard 5 of finding fix-create-own-file-r2-C2-1): a twin by case alone is no longer an answer, and the case-twin case fails."
+  },
+  {
+    "id": "B30",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                folded = paths._folded(member)",
+    "new": "                folded = paths._folded(member) if paths._folds(Path(\".\")) else member",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_storys_own_fold_twin_is_blocked"
+    ],
+    "why": "The fold is applied only where the file system folds (finding fix-create-own-file-r2-C2-2): on a folding-nothing file system the story's own fold twin reads as absence beside the base's file, and the fold-twin case fails."
+  },
+  {
+    "id": "B31",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if mine is None:\n            return None",
+    "new": "        if mine is None:\n            return False",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_an_unmeasurable_component_is_answered_by_the_block",
+      "tests/hooks/test_fix_create_own_file.py::test_a_long_path_through_a_link_is_answered_by_the_block"
+    ],
+    "why": "The component's own lstat failing is read as a proof of absence (the confirmation's part 1 of finding ORCH-657): a component the file system cannot stat answers the identity question with False, the walk reads the miss as absence and the alias of the base's file is allowed, so the unmeasurable-component and long-path cases fail."
+  },
+  {
+    "id": "B32",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        key = (*level, component)",
+    "new": "        key = (component,)",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_the_component_memo_is_keyed_by_level_and_component"
+    ],
+    "why": "The memo of the component's own lstat is keyed by the component alone (the confirmation's part 2 of finding ORCH-657): the first target's answer is served at the second level as well, the alias of the base's file reads as the story's own and the two-level Bash call is allowed."
+  },
+  {
+    "id": "B33",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if _on_disk(p) and all(grant.create for grant in covering):",
+    "new": "        if os.path.exists(p) and all(grant.create for grant in covering):",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_an_unsearchable_directory_is_answered_by_the_block"
+    ],
+    "why": "The existence question is asked with os.path.exists again (finding fix-create-own-file-r3-C1-2): a base file behind a directory the caller may not search reads as new, so the unsearchable-directory case is allowed and fails."
+  }
+]

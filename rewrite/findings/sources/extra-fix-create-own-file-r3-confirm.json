@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-create-own-file-r3-C1-1",
+    "origin": "fix-create-own-file-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_create_own_file.py::test_the_storys_own_fold_twin_is_blocked",
+    "problem": "Caused by this round's fix of fix-create-own-file-r2-C2-2: a test that passes only on a file system that does not fold, and turns the hosted macos-latest hooks leg red (APFS folds case; that leg runs tests/hooks on the floor Python). The test's first line, `_allow(*_judged(p, \"tally/Units.py\"))`, runs before its skip guard: on a case-folding volume tally/Units.py already exists as the base's tally/units.py, paths._folds answers True, the walls respell the path to units.py and the base question answers True, so the first Write answers exit 10 write-scopes/create_only with the base-held words and the assertion `code == 0` fails before the skip is reached. Measured on this worker with paths._folds forced True and the unit's emulated_fs given a case-folding lookup: the first step answers {exit 10, create_only, base-held}; the same with paths._folds True alone. The casefold_emul plugin read this test as skipped only because it folds writes and not lookups (its docstring: a test green under it is not proved green on macOS).",
+    "proposed_resolution": "In test_the_storys_own_fold_twin_is_blocked decide the skip before the first write: `if paths._folds(p.root) or os.path.lexists(p.worktree / \"tally\" / \"Units.py\"): pytest.skip(\"the file system folds the twin onto the base's own file\")` as the first step after _project, then the first Write, the _put and the pinned blocks as now. Prove it with a run of the test under a lookup-folding emulation (emulated_fs with a mapper that respells each component to the listing's casefold-equal name, and paths._folds True): skipped, not failed; and as plain on this worker. Break row: the guard moved back below the first _allow, red under that emulation.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-r3-C1-2",
+    "origin": "fix-create-own-file-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_grants_verdict (`if os.path.exists(p) and all(grant.create for grant in covering)`)",
+    "problem": "Not caused by this unit: the same answers on the unit's base 95910353. Met on the way while playing the notes' steering 'a directory the caller may not list'. The :create test of existence is os.path.exists, which answers False for a path below a directory without search permission, so the grant reads an existing file of the base as a new one; and `chmod` of a base directory is not read as a write. Two shell calls of a devops builder under a create-only grant write a file of the base: `chmod 600 tally` answers exit 0; then, with tally unsearchable, `chmod 755 tally && printf x > tally/units.py` answers exit 0 (judged only, never executed; the shell would restore the mode and write the base's file). An Edit or Write while the directory is unsearchable also answers exit 0, but the tool's own write then fails on EACCES and loses nothing. A check that allows when it cannot measure; not on the path of ordinary use (it needs input written to get round the rule).",
+    "proposed_resolution": "In rules/write_scopes.py::_grants_verdict ask existence by os.lstat: FileNotFoundError or NotADirectoryError is a new file; any other OSError (PermissionError, ELOOP, ENAMETOOLONG) cannot tell and answers the create_only block in the standing words (fail closed). Test in next/tests/hooks/test_fix_create_own_file.py (or the walls' own grants test): tally chmod 0o600 in the story's worktree, the Bash `chmod 755 tally && printf x > tally/units.py` and the Edit of tally/units.py answer create_only; the story's own tools/runner.py beside it still passes. Break row: os.path.exists restored, the case red. Whether chmod of a path the row may not write is itself a write is the shell reading's question for H3. Outside fix-create-own-file-r3's ruling: the orchestrating session decides whether it is this round's or left-for-builder to H3.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

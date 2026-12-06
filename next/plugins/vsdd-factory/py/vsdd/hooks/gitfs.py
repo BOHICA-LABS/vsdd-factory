@@ -805,9 +805,18 @@ def is_git_directory(path: Path) -> bool:
     return (base / "objects").is_dir() and (base / "refs").is_dir()
 
 
-def git(ctx: "Ctx", args: tuple[str, ...] | list[str], cwd: str | Path) -> subprocess.CompletedProcess:
+def git(
+    ctx: "Ctx",
+    args: tuple[str, ...] | list[str],
+    cwd: str | Path,
+    stdin: bytes | None = None,
+) -> subprocess.CompletedProcess:
     """The one ``git`` subprocess a rule may start, at 1.5 s. A second call in
-    one rule raises: the budget is the rule's, and the loop resets it."""
+    one rule raises: the budget is the rule's, and the loop resets it.
+    ``stdin``, when given, is passed to the process as its input and the
+    answer comes back as ``bytes`` (``text=False``) — the batch protocols
+    read frames, never text (finding fix-create-own-file-C2-1); without it
+    the call answers as it always has, decoded text."""
     if ctx.git_budget_used:
         raise RuntimeError(
             "a rule may start at most one git subprocess per call (hooks.md 2.4)"
@@ -816,8 +825,9 @@ def git(ctx: "Ctx", args: tuple[str, ...] | list[str], cwd: str | Path) -> subpr
     return subprocess.run(
         ["git", *[str(argument) for argument in args]],
         cwd=str(cwd),
+        input=stdin,
         capture_output=True,
-        text=True,
+        text=stdin is None,
         timeout=GIT_TIMEOUT_SECONDS,
         check=False,
     )

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-create-own-file-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: with break B1 applied, test_tests_create_grant_in_a_toolchain_chore and test_repo_setup_create_grant_in_a_scaffold_chore each fail when run alone. Part (2a) is fixed: B5 (the closure except turned to return False) fails test_fail_closed_on_a_closure_record_that_does_not_parse. Two parts are still open. (2b) The branch `if worktree is None: return None` in _story_base_holds, together with the `except Exception: return None` of _story_worktree, is reached by no test. With it turned to `return False` in a scratch clone of f29fce3e, all 19 tests of the file pass. The account does not mention this part. (3) This one is new and comes from the C1-2 fix. The `os.path.isdir(form.path)` branch no longer has a test that fails without it. With the branch removed, all 19 tests pass. On ext4 a directory has at least two links, so the new link-count check answers None first. Where a directory has one link (btrfs), the isdir branch is the only thing that blocks.",
+    "where": "next/tests/hooks/test_fix_create_own_file.py (with next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds and ::_story_worktree)"
+  }
+]

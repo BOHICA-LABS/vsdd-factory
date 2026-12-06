@@ -1,0 +1,72 @@
+[
+  {
+    "id": "fix-create-own-file-C1-1",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds",
+    "problem": "CAUSED BY THE FIX. A planted .git pointer makes a file of the base read as the story's own, so its Edit and Write pass. _story_base_holds takes the root from gitfs.worktree_root(form.path) (the nearest .git upward, which the caller can write) and runs 'ls-tree <base> -- <path relative to that root>' with that root as cwd. Measured through every gate rule (helpers.run_hook with entries=None) on a project built as tests/hooks/test_fix_create_own_file.py builds it, with [paths] source=[\"**/*.py\"], tests=[\"tests/**\"], a chore story of method toolchain, caller vsdd-factory:devops. (1) Bash `printf '%s\\n' 'gitdir: <project>/.git/worktrees/S-9.01' > tally/.git` is allowed (an unclassified shell target, D4). (2) Edit of tally/units.py, a file of the base: allow on the mark, create_only on the base 95910353. The same holds with source=[\"tally/**\", \"*.py\"], where the plant is a Write tool call (allowed as a new file of the source class): Edit and Write of tally/units.py allow on the mark and are create_only on the base. The cause: worktree_root answers tally/, the relative path is 'units.py', and git, started in tally/, asks the base for a units.py at the top, which it does not hold. The round's ruling names such a way a blocker.",
+    "proposed_resolution": "In _story_base_holds, read the root from the story's own worktree, never from the nearest .git: take the story worktree's path the product knows (the detected story worktree location, _project.detect(...).worktree.path, or <project root>/.worktrees/<story> as admission cuts it). Answer None (the block) when gitfs.worktree_root(form.path) is not that root, which means a .git entry stands between the path and the story root. Ask `git -C <story root> --no-optional-locks ls-tree <base> -- <path relative to the story root>`. Test in tests/hooks/test_fix_create_own_file.py: both plants above, then Edit and Write of tally/units.py answer create_only. Break row: worktree = gitfs.worktree_root(form.path) again, and the test fails.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C1-2",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds",
+    "problem": "CAUSED BY THE FIX (a new spelling of an older class). A hard link gives a file of the base a new name, and that name reads as the story's own, so a write through it changes the base file. Measured through every gate rule on the round's fixture (source=[\"tally/**\"], tests=[\"tests/**\", \"tools/**\"], toolchain chore, devops). Bash `ln tally/units.py tools/hl.py`: allow (a new path; the same on the base). Edit of tools/hl.py: allow on the mark, create_only on the base. Bash `printf x > tools/hl.py`: allow on the mark, create_only on the base. The redirect writes the inode that tally/units.py shares, so the base file's content changes, and git-commit, which the row may run, commits it. The same effect can be reached on the base through names the walls do not measure: `ln tally/units.py <tmp root>/x` and then a redirect into it, or into an unclassified project path, are both allowed on 95910353. So the class is older than the round, and the round adds every create-granted class to it. The round's ruling names 'through a link' as a way to try.",
+    "proposed_resolution": "In _story_base_holds, answer None (the block) when os.stat(form.path).st_nlink != 1. A file the story wrote has one link; a hard link to a base file has two. Test: ln of a base file into tools/, then an Edit and a redirect onto the link, both create_only. Break row: drop the link-count condition, and the test fails. The older route through the tmp root and unclassified names belongs on H3's open list of shell writes (WW-6).",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C1-3",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_harness_grant.py",
+    "problem": "CAUSED BY THE FIX. The unit's pytest line is red, 2 failed, 1703 passed, 15 skipped, 1 xfailed. The two failures are tests/hooks/test_fix_harness_grant.py::test_devops_changes_an_existing_source_file_in_a_toolchain_chore (line 93) and ::test_devops_changes_an_existing_test_file_in_a_toolchain_chore (line 103), both 'assert 0 == 10' at line 67. They write src/lib.rs and tests/test_old.py into the story worktree, files the base does not hold, and expect create_only. Under the clause those files are the story's own and the answer is allow. The fixer named the two cases and left them, because the file is not on the round's lines (ruling (i): level a case only if its file is free). The failure repeats: once in a clone of the mark run alone, once in the line. The unit cannot be done while its line is red.",
+    "proposed_resolution": "The orchestrating session puts next/tests/hooks/test_fix_harness_grant.py on this round's lines in paths.txt. The next fixer aims the two cases at files the fixture's base holds (src/module.py and tests/test_module.py, as cases m6 and m7 of cases/write-scopes.toml now do), or commits the prepared file into the base before the survey. The create_only assertions stay, and the docstrings say 'a file of the base'. Break: B2 of fix_create_own_file_breaks.json (the base question answered 'new') then turns them red, so add them to B2's tests.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-create-own-file-C1-4",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_fix_create_own_file.py",
+    "problem": "Some parts have no test that fails without them. (1) test_tests_create_grant_in_a_toolchain_chore (lines 218-226) and test_repo_setup_create_grant_in_a_scaffold_chore (lines 229-237) never put the file on disk between judged calls. Their 'written again' Write and their Edit therefore judge an absent path and pass on the base 95910353: the round's file run on the base gives 3 failed, 12 passed, and these two are among the passed, although their docstrings say red first. Ruling (g)(iii), the same pair for tests:create@toolchain and for @repo-setup, has no test that fails without the clause. (By hand, through the hook, the behaviour itself is right: with the file put on disk, the second Write, the Edit, git rm and mv of tally/init.py in a repo-setup chore all pass.) (2) The fail-closed branch `except Exception: return None` after cycles.closure_find (a closure record that cannot be read, or ambiguous_unit when two open cycles hold the story's closure) is reached by no test: changed to `return False`, all 15 tests pass. The branch `if worktree is None: return None` is likewise reached by no test.",
+    "proposed_resolution": "Call _put(p, _NEW_TEST) and _put(p, \"tally/init.py\") after the first judged Write in the two tests, and add both tests to B1's tests in fix_create_own_file_breaks.json. Add a case where the story's closure cannot be read (a closure file that is not JSON, or two open cycles that each hold it) and assert create_only. Add a break row that turns that except into `return False`.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C1-5",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds",
+    "problem": "Two of the story's own files in one shell call fail closed. The rule may start one git subprocess per call (gitfs.git raises on the second), so the second target's base question is never asked. Measured (repo-setup chore, devops, write-scopes rule): `rm tally/init.py tests/test_new.py` and `sed -i 's/a/b/' tally/init.py tests/test_new.py` are both create_only, although both files are the story's own. The words are '<path> exists; vsdd-factory:devops may only create files in the source class. Write a new file.', the words of a frozen file. The fixer's own test_fail_closed_when_the_git_budget_is_spent pins the shape with `mv tools/runner.py tools/runner2.py`. The agent can split the call, but nothing tells it to.",
+    "proposed_resolution": "Ask the base once per call for every target. On the first question, run `ls-tree <base> -- <every project-region target of the call, relative to the story root>` and cache each answer under its key; a target the listing does not answer fails closed. Test: rm and sed -i of two own files pass, and one own file with one base file is create_only. Break: ask per path again. Or, failing that, say in the fail-closed words that each file is asked in a call of its own.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C1-6",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/write-scopes.md",
+    "problem": "Spec wording the fix left wrong. (1) Grant suffixes reads '`:create` (new files only, and a file the story's own: a file the story's base holds stays refused)'; the clause lacks its verb. (2) The same section's last sentence, '`devops` may create that runner and a first test, new files alone', and the case-list bullet 'devops changes an existing source file in that chore story (blocked: the `@toolchain` grant carries new files alone)' now contradict the next bullet: a file the story made is written again, and the blocked case of m6 is a file of the base. (3) Step 3's 'until the story is delivered' names a bound the code does not have: _create_grant_holds checks no delivery. The ORCH-182 sentences stand word for word (only their line breaks moved). The page is 12379 bytes, 687 over the base's 11692.",
+    "proposed_resolution": "Grant suffixes: '(new files only, and a file that is the story's own, one the story's base does not hold)'. In the bullet: 'devops changes a source file of the base in that chore story (blocked: the grant carries new files and the story's own)'. Last sentence of Grant suffixes: 'new files, and the files the story made'. Step 3: drop 'until the story is delivered', or say that the story's worktree is removed at delivery. All of this fits within the page's size.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-create-own-file-C1-7",
+    "origin": "fix-create-own-file, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (the classes of a path read against gitfs.worktree_root) with rules/write_scopes.py",
+    "problem": "PRE-EXISTING ON THE BASE 95910353, NOT CAUSED BY THIS ROUND (recorded here, not in still_open). A planted .git pointer in a product directory makes every path under it read against the planted root, so a shell write to a file there passes as unclassified (D4). Measured on the base through every gate rule, on the round's fixture (source=[\"tally/**\"], toolchain chore, devops): a Write of tally/.git holding the worktree's own 'gitdir: ...' line is allowed (a new file of the source class); then `echo x >> tally/units.py` is allowed. By analysis the same works for any walled row that has a shell and a product write grant: for example, the implementer plants src/parser/.git (class source) and then shell-writes src/parser/tests.rs, a tests file it may never write.",
+    "proposed_resolution": "Classify a target against the governing worktree the product recorded (project root or story worktree), not the nearest .git. Also refuse any write, by file tool or shell, of a .git entry below a worktree root: a class no tool may write, or a check in write-scopes. Test: plant, then a shell append to the base file, is blocked. Break: allow the .git entry again.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]
