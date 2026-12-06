@@ -10,5 +10,21 @@
  {
   "id": "co-final-product-10-C2-3",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-716",
+  "unit": "fix-shell-interior-quoting"
+ },
+ {
+  "id": "ORCH-717",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-718",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-719",
+  "unit": "close-out"
  }
 ]

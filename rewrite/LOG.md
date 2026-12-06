@@ -6962,3 +6962,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-10 confirmed, sealed db92dc6b and joining; README-49 written, ORCH-735 to ORCH-739 numbered, row 74 asked; fix-story-kind-words-5 launched Written at 21:39.
 
 - row 74 answered by the director; fix-blocked-step-opens launched; ORCH-740 numbered; row 75 asked; co-final-product-11 ended and went to a fork Written at 21:45.
+
+- fix-worktree-by-place ended and went to a fork; the stack at twenty-six levels; row 75 answered; fix-unanchored-severe-finding launched; fix-harness-lack not closed, way (A) ruled; two guard rounds ended and went to forks Written at 21:50.
+
+- co-final-product-10 stacked, twenty-seven levels; check/8 pushed as 35cd0690 (row 76), hosted run 47605359568; the landing's long checks run early on that top; fix-method-riders ended and went to a fork Written at 21:53.

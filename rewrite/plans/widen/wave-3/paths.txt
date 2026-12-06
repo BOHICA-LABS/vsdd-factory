@@ -4638,3 +4638,15 @@ fix-blocked-step-opens  own  next/tests/unit/test_fix_blocked_step_opens.py
 fix-blocked-step-opens  own  next/tests/unit/fix_blocked_step_opens_breaks.json
 fix-blocked-step-opens  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
 fix-blocked-step-opens  hunk rewrite/spec/topics/human-stops.md
+
+# The round fix-unanchored-severe-finding (2026-12-05; cut from the stack's top): two entries in one product file: part (1) of
+# ORCH-722 and ORCH-725. The step-results rule sends a done review result back once where a critical or high
+# finding carries neither spec_ref nor repro (the once-per-step marker of the ungrounded findings, shared);
+# the second return is stored as it stands. The gate-result mismatch sentence names both ids whole where a
+# record stands. Two hunk lines: rules/step_results.py (lint-close holds a hunk line there and changes
+# nothing of the file) and the rule's page; no verdict, no close, no packet, no script, no method.
+fix-unanchored-severe-finding  own  rewrite/findings/outcomes/fix-unanchored-severe-finding*.json
+fix-unanchored-severe-finding  own  next/tests/hooks/test_fix_unanchored_severe_finding.py
+fix-unanchored-severe-finding  own  next/tests/hooks/fix_unanchored_severe_finding_breaks.json
+fix-unanchored-severe-finding  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+fix-unanchored-severe-finding  hunk rewrite/spec/rules/step-results.md
