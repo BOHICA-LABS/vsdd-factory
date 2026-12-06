@@ -172,7 +172,10 @@ route, or where the route was never written; a cycle with no story left that is 
 descoped, and none merged, is closed by the survey itself with no release — decision D39's close,
 the next queued request named in the answer ([[topic:cycles]], [[command:cycle-close]]).
 The close is judged by the tool's verdict, never by
-the step names, and the result's summary is the script's own when the review did not converge.
+the step names, and the result's summary is the script's own when the review did not converge. At
+the stop of that close with no release, when a descoped story's worktree could not be removed
+because it holds files, git's own words from the removal stand in the survey answer's `errors` key,
+and the script reads the stop's sentence, which states their substance.
 A close the checkpoint refuses is an answer: the run ends `failed` and the summary keeps the
 checkpoint's reason whole, naming the run's work finished when it is. A close the checkpoint
 holds returns the checkpoint's status with its reason after the summary. A
