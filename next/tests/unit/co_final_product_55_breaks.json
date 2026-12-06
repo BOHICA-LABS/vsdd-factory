@@ -1,0 +1,52 @@
+[
+  {
+    "id": "tables-fence-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "    fenced = False\n    opener = (\"`\", 3)\n    for line in body.splitlines():\n        stripped = line.strip()\n        run = _fence_run(stripped)",
+    "new": "    fenced = False\n    opener = (\"`\", 3)\n    for line in body.splitlines():\n        stripped = line.strip()\n        run = _fence_run(stripped)\n        if run is not None and run[0] != \"`\":\n            run = None  # the break: a tilde fence is prose again (WB-catalogue-1)",
+    "tests": [
+      "tests/unit/test_co_final_product_55_round.py::test_tables_toggle_reads_both_markers"
+    ],
+    "why": "WB-catalogue-1, the file's second toggle: _check_tables reads the fence grammar the heading walker reads, so table rows inside a ~~~ fence are no rows; the break makes a ~~~ fence prose again in the tables walk, the base's reading measured on d847f584"
+  },
+  {
+    "id": "closer-run-at-least-as-long",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        stripped = line.strip()\n        run = _fence_run(stripped)\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:",
+    "new": "        stripped = line.strip()\n        run = _fence_run(stripped)\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] == opener[1]:",
+    "tests": [
+      "tests/unit/test_co_final_product_55_round.py::test_walker_closing_run_at_least_as_long"
+    ],
+    "why": "confirm C1-2, break (1): a closer of the opener's own length only, so a longer closer (```` against ```) leaves the fence open and the heading after it hidden where the walker and the base read it; measured on d847f584, the body answering [(3, 2, 'Real')] there"
+  },
+  {
+    "id": "tables-tilde-fence-closes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:",
+    "new": "        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar\n        if fenced:\n            if run is not None and run[0] == opener[0] == \"`\" and run[1] >= opener[1]:",
+    "tests": [
+      "tests/unit/test_co_final_product_55_round.py::test_tables_toggle_reads_both_markers"
+    ],
+    "why": "confirm C1-2, break (2): a tilde fence never closes, so a malformed table row after a closed ~~~ fence goes unreported where the base's check reported it"
+  },
+  {
+    "id": "tables-other-marker-closes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:",
+    "new": "        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar\n        if fenced:\n            if run is not None and run[1] >= opener[1]:",
+    "tests": [
+      "tests/unit/test_co_final_product_55_round.py::test_tables_toggle_reads_both_markers"
+    ],
+    "why": "confirm C1-2, break (3): the same-marker requirement dropped, so any marker closes, a ``` line inside a ~~~ fence ends the fence and the fenced rows are read as the body's table"
+  },
+  {
+    "id": "tables-closer-run-at-least-as-long",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:",
+    "new": "        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar\n        if fenced:\n            if run is not None and run[0] == opener[0]:",
+    "tests": [
+      "tests/unit/test_co_final_product_55_round.py::test_tables_toggle_closing_run_at_least_as_long"
+    ],
+    "why": "co-final-product-55-C2-1: the length clause of the tables walk's closing rule taken out, so any run of the opener's marker closes, a line of three inside a fence of four ends the fence and the fenced rows are read as the body's table"
+  }
+]

@@ -901,21 +901,51 @@ def _check_identity(kind: Kind, rel: str, frontmatter: dict) -> list[Problem]:
     return problems
 
 
+def _fence_run(stripped: str) -> tuple[str, int] | None:
+    """The line's leading run of a fence marker as ``(character, length)``
+    when it holds three or more of one marker — a backtick or a tilde —
+    else ``None``: both fence spellings the export grammar and
+    ``story_unit.acs`` already read, opened by three or more of one
+    marker and closed by a run of the same marker at least as long
+    (CommonMark's rule; finding WB-catalogue-1)."""
+    if not stripped:
+        return None
+    first = stripped[0]
+    if first not in "`~":
+        return None
+    run = len(stripped) - len(stripped.lstrip(first))
+    if run < 3:
+        return None
+    return first, run
+
+
 def heading_lines(body: str) -> list[tuple[int, int, str]]:
     """The ``(index, level, text)`` of the heading lines outside code
     fences: the library's one public walker, whose line indices the
     flags-jobs judge (:func:`vsdd.flags.tree_checks.headed`) and the plan
     checks' walk read, and whose ``(level, text)`` pairs :func:`_headings`
     answers (ORCH-259; the walkers it ends, WR-flags-jobs-6,
-    WR-flags-jobs-C1-2, WR-flags-plan-8). The index is the line's own,
-    counted from the body's start."""
+    WR-flags-jobs-C1-2, WR-flags-plan-8). A code fence opens with three
+    or more of one marker, backtick or tilde, and closes with a run of
+    the same marker at least as long, so a heading inside a fence of
+    either spelling is no heading (WB-catalogue-1). The index is the
+    line's own, counted from the body's start."""
     found: list[tuple[int, int, str]] = []
     fenced = False
+    opener = ("`", 3)
     for index, line in enumerate(body.splitlines()):
         stripped = line.strip()
-        if stripped.startswith("```"):
-            fenced = not fenced
+        run = _fence_run(stripped)
+        if fenced:
+            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:
+                fenced = not fenced
             continue
+        if run is not None:
+            fenced = not fenced
+            opener = run
+            continue
+        # `fenced` is off here; the row's text is also the pinned form of
+        # the heading-needs-a-space break row of flags_jobs_breaks.json.
         if fenced or not stripped.startswith("#"):
             continue
         level = len(stripped) - len(stripped.lstrip("#"))
@@ -1052,10 +1082,17 @@ def _check_tables(kind: Kind, rel: str, body: str) -> list[Problem]:
     problems: list[Problem] = []
     rows: list[int] = []
     fenced = False
+    opener = ("`", 3)
     for line in body.splitlines():
         stripped = line.strip()
-        if stripped.startswith("```"):
+        run = _fence_run(stripped)  # WB-catalogue-1: the walker's fence grammar
+        if fenced:
+            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:
+                fenced = not fenced
+            continue
+        if run is not None:
             fenced = not fenced
+            opener = run
             continue
         if fenced:
             continue

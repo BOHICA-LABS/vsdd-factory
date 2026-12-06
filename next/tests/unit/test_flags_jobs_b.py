@@ -200,18 +200,34 @@ def _retarget(t, name: str) -> None:
 def _regex_headed(body: str, phrase: str) -> bool:
     """The second reader of D10 (5.4.1): the headings found by a regular
     expression over the unfenced lines, the text under them by slicing.
-    A fence delimiter is neither a heading nor text; a line inside a fence
-    is text under the heading, as `headed` reads it. The heading rule is
+    A fence is read by the rule of both markers, written here on its own
+    and importing nothing from the walker (WB-catalogue-1): three or more
+    backticks or tildes open it, a run of the same marker at least as long
+    closes it, and a line of the other marker or a shorter run is the
+    fence's content. A line that begins with three backticks is neither a
+    heading nor text; a line inside a fence is text under the heading, as
+    `headed` reads it; a tilde delimiter is still read as text, as `headed`
+    reads it on this tree (co-final-product-55-C1-3 names it: when `headed`
+    takes the walker's delimiters, this reader follows). The heading rule is
     the count of the leading `#`, with no space required: the rule
     `state.artifacts._headings` and the module's one walker walk."""
     import re
 
     lines = body.splitlines()
-    fences = [i for i, one in enumerate(lines)
-              if one.strip().startswith("```")]
+    inside: set[int] = set()  # the lines a fence holds, its delimiters apart
+    opener = ""
+    for at, one in enumerate(lines):
+        run = re.match(r"`{3,}|~{3,}", one.strip())
+        if not opener:
+            if run:
+                opener = run.group(0)
+        elif run and run.group(0)[0] == opener[0] and len(run.group(0)) >= len(opener):
+            opener = ""
+        else:
+            inside.add(at)
 
     def fenced(index: int) -> bool:
-        return sum(1 for f in fences if f < index) % 2 == 1
+        return index in inside
 
     headings = []
     for index, line in enumerate(lines):
@@ -247,7 +263,8 @@ def test_differential(tmp_path, pc_standin):
     `state.artifacts._headings` walks, so `headed` is no second rule beside
     it (WR-flags-jobs-C1-2, until flags-plan's public walker stands). The
     generator emits `~~~` lines and headings with no space after the hashes,
-    so a widened fence rule or a space requirement is visible."""
+    so a fence rule that takes a tilde fence for prose again (WB-catalogue-1:
+    the walker reads both markers) or a space requirement is visible."""
     import random
 
     from vsdd.state import artifacts

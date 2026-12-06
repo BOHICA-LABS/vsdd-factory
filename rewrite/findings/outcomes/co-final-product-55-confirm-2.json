@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WB-catalogue-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation of pass 2 (mark 294435f8). Nothing changed for this part in the pass: git diff e3e6de2a 294435f8 names only the round's own test, its breaks table and the record files, and no line of next/tests/unit/test_flags_jobs_b.py. Measured at the mark in a clone: tests/unit/test_flags_jobs_b.py has 1 failed and 4 passed; test_differential fails at line 277 on case 3 (headed False, _regex_headed True; _regex_headed still counts ``` lines only). The breaks tool over next/tests/unit/flags_jobs_breaks.json whole gives {breaks 49, held 46, not_held 1, control_failed 2}. Rows runbook-blank-line-is-text and heading-needs-a-space are CONTROL FAILED (test_differential exits 1 unbroken); heading-fence-widened is held. New measurement for the owner: the proposed fix alone does not go green. I wrote a second reader by the CommonMark rule, leaving out both markers' delimiter lines. At the mark it disagrees with headed on 3 of test_differential's 300 generated bodies. The first is case 34, 'text here\\n##The other heading\\n```\\nTurn it off.\\n```\\n####Kill Switch Procedure\\n#### Kill switch\\n~~~\\n': headed True, rule False, because headed counts the ~~~ opener as text. With the added ~~~~ and ```` picks it disagrees on 4. The first is case 33, '#### Verify a rollback\\n# kill switch\\n##Kill switch\\n````\\n```\\n\\n': headed False, rule True, because headed skips a fenced ``` line as if it were a delimiter. A second reader that keeps headed's startswith('```') delimiter skip agrees on all 300, but it would build C1-3's defect into the differential. So this part and C1-3's headed half are one change.",
+    "where": "next/tests/unit/test_flags_jobs_b.py (_regex_headed, test_differential); next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed, line 672); next/tests/unit/flags_jobs_breaks.json (rows runbook-blank-line-is-text, heading-needs-a-space, heading-fence-widened)"
+  },
+  {
+    "id": "co-final-product-55-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) to (4) are confirmed at the mark 294435f8. The four asserts stand and pass. I made each break by hand in a clone, and under each the named test fails: row closer-run-at-least-as-long, row tables-tilde-fence-closes, row tables-other-marker-closes. The breaks tool over co_final_product_55_breaks.json whole gives {breaks 4, held 4}. The bound test now compares full triples and recomputes the base answers through _base_heading_lines. The patch reaches criteria through _headings and headed through its in-function import: with heading_lines patched to return [], criteria('### AC-1 (SC-1)\\n') is [] and headed('## Kill switch\\nx\\n') turns from True to False. The bound test fails under a break of my own that shifts the walker's index by one. The corpus count of 56,125 is right (measured). Still open: part (5) only, held back by its own condition. artifacts.py:949 keeps the dead 'fenced or', with the comment at lines 947-948, only so that row heading-needs-a-space's old text still matches. That row's control, test_differential, is red (WB-catalogue-1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (heading_lines, lines 947-949); next/tests/unit/flags_jobs_breaks.json (row heading-needs-a-space)"
+  },
+  {
+    "id": "co-final-product-55-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Not changed in this pass. story_unit.py is not on the unit's lines: survey-build holds its hunk at wave-3/paths.txt:198 and flags-story at line 406. Measured at the mark: criteria('````\\n### AC-9 (SC-9)\\n```\\n### AC-1 (SC-1)\\n````\\n') is [] where acs is ['AC-1'], and criteria('~~~~\\n### AC-9 (SC-9)\\n~~~\\n### AC-1 (SC-1)\\n') is [] where acs is ['AC-1']. The ruling between the closing rule and the bound for tilde-free bodies with unequal backtick runs is still owed. The bound test exempts 8 such bodies of its corpus of 56,125.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (acs)"
+  },
+  {
+    "id": "co-final-product-55-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Not changed in this pass. Measured at the mark: headed('## Kill switch\\n~~~\\n~~~\\n', 'kill switch') is True where the ``` form is False, and _text_under('## Choice\\n~~~\\ncode\\n~~~\\n', 'Choice') is True where the ``` form is False. A further case of the same class, caused by the walker's new closing rule: headed('#### Verify a rollback\\n# kill switch\\n##Kill switch\\n````\\n```\\n\\n', 'kill switch') is False. Its startswith('```') test skips the fenced ``` line inside the ```` fence as a delimiter, where the walker reads that line as content, which is text under the heading by headed's own docstring. On the base the walker closed the fence on that line as well, so headed agreed with it there. WB-catalogue-1 cannot go green before headed's half of this finding is made.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed, line 672); next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_text_under, line 704)"
+  }
+]

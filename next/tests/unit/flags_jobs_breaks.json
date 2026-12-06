@@ -453,12 +453,12 @@
   {
     "id": "heading-fence-widened",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
-    "old": "    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        if stripped.startswith(\"```\"):\n            fenced = not fenced\n            continue\n",
-    "new": "    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        if stripped.startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            continue\n",
+    "old": "    found: list[tuple[int, int, str]] = []\n    fenced = False\n    opener = (\"`\", 3)\n    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        run = _fence_run(stripped)\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:\n                fenced = not fenced\n            continue\n        if run is not None:\n            fenced = not fenced\n            opener = run\n            continue\n",
+    "new": "    found: list[tuple[int, int, str]] = []\n    fenced = False\n    opener = (\"`\", 3)\n    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        run = _fence_run(stripped)\n        if run is not None and run[0] != \"`\":\n            run = None  # the break: a tilde fence is prose again (WB-catalogue-1)\n        if fenced:\n            if run is not None and run[0] == opener[0] and run[1] >= opener[1]:\n                fenced = not fenced\n            continue\n        if run is not None:\n            fenced = not fenced\n            opener = run\n            continue\n",
     "tests": [
       "tests/unit/test_flags_jobs_b.py::test_differential"
     ],
-    "why": "ORCH-259: the one public walker's fence rule widened to ~~~, its projection leaves state.artifacts._headings and headed diverges from the second reader"
+    "why": "ORCH-259, WB-catalogue-1: the one public walker's fence rule narrowed to ``` again (a ~~~ fence read as prose, the reading of the base d847f584), its projection leaves state.artifacts._headings and headed diverges from the second reader, which reads both fence markers by a walk of its own"
   },
   {
     "id": "heading-needs-a-space",

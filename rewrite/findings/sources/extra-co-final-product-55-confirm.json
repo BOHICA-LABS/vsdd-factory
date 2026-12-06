@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-55-C1-1",
+    "origin": "co-final-product-55, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (acs); next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (heading_lines, criteria)",
+    "problem": "Caused by the fix. The owed closing rule (a run of the same marker at least as long closes) moved artifacts.criteria on a tilde-free body. It also opened a new disagreement between criteria and story_unit.acs, the disagreement the finding exists to end. Measured by the confirmer: on the body '````\\n### AC-9 (SC-9)\\n```\\n### AC-1 (SC-1)\\n````\\n' the base gives criteria [AC-1] and acs [AC-1]; the mark gives criteria [] and acs [AC-1]. On '~~~~\\n### AC-9 (SC-9)\\n~~~\\n### AC-1 (SC-1)\\n' the mark gives criteria [] and acs [AC-1]. story_unit.acs (story_unit.py:479-490) closes a fence on any line that starts with the opener's first three characters. That goes against the export grammar of commands/export-pdf.md ('up to a line of that character at least as many'). The stated bound ('a body without a tilde fence is read exactly as on the base, by every caller') does not hold for tilde-free bodies with unequal backtick runs; the round's bound test exempts them by its uneven_runs branch. The outcome sentence 'the readers' agreement itself is repaired in the answers' is not true for unequal runs.",
+    "proposed_resolution": "Give story_unit.acs the walker's fence grammar in one place: acs reads the heading lines that artifacts.heading_lines answers and keeps its own heading form, e.g. lines = body.splitlines(); return [m.group(1) for i, _lvl, _txt in artifacts.heading_lines(body) if (m := _AC_RE.match(lines[i].strip()))]. A plain fold onto criteria is not a drop-in: _AC_RE reads levels 2 to 6 and criteria reads level 3 only. Test: the two bodies above, asserting acs(body) == ['AC-1'] only where criteria agrees, i.e. acs == [n for n, _ in criteria(body)] on those bodies. Add a break row that puts back the three-character prefix close. The orchestrating session to rule whether the closing rule or the bound wins for tilde-free bodies with unequal backtick runs; the confirmer recommends the closing rule, which the export grammar states.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-55-C1-2",
+    "origin": "co-final-product-55, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_55_round.py; next/tests/unit/co_final_product_55_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "problem": "Parts of the change have no test that fails when they are broken. Each break below was made by the confirmer in a clone of the mark e3e6de2a, and all nine tests of the round passed under it. (1) heading_lines: changing 'run[1] >= opener[1]' to 'run[1] == opener[1]' (a longer closer no longer closes). (2) _check_tables: a tilde fence never closes ('run[0] == opener[0] == \"`\" and'). Under that break a malformed table after a closed ~~~ fence goes unreported, which the base reported, so the write check is weaker than its base. (3) _check_tables: dropping 'run[0] == opener[0] and' (any marker closes). (4) test_bound_on_tilde_free_bodies computes base_crit = artifacts.criteria(body) and base_headed = TC.headed(body, 'kill switch') with the changed code on the same body as crit and headed. So 'crit == base_crit' and 'headed == base_headed' can never fail. The walker comparisons also drop the line index that headed reads. (5) Nit: heading_lines line 949 keeps 'if fenced or not stripped.startswith(\"#\")' where fenced is always False, only so that the row heading-needs-a-space still matches its old text.",
+    "proposed_resolution": "In test_co_final_product_55_round.py add: (1) assert heading_lines('```\\n## K\\n````\\n## Real\\n') == [(3, 2, 'Real')]. (2) assert codes of _check_tables(kind, rel, '~~~\\nx\\n~~~\\n| a | b |\\n| c | d | e |\\n') == ['table_malformed']. (3) assert _check_tables(kind, rel, '~~~\\n```\\n| a | b |\\n| c | d | e |\\n~~~\\n') == [] and codes of _check_tables(kind, rel, '```\\n~~~\\n```\\n| a | b |\\n| c | d | e |\\n') == ['table_malformed']. The confirmer measured each of these on the mark (and the base answers them alike). Add one row per break above to co_final_product_55_breaks.json. (4) In the bound test, compare full triples (walked == base_walked, indices included). Compute the base answers of criteria and headed from the base walker by monkeypatching artifacts.heading_lines with _base_heading_lines, or drop the two assertions and the docstring's claim. (5) Once heading-needs-a-space has a green control again (see WB-catalogue-1), re-pin its old text to the line without 'fenced or' and drop the dead half.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-55-C1-3",
+    "origin": "co-final-product-55, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed, line 672); next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_text_under, line 704)",
+    "problem": "Caused by the fix: a sentence made stale and two readers that now disagree with the walker they read. Both callers of heading_lines keep a fence-delimiter toggle of their own that reads ``` only. headed's docstring says 'The fence delimiter itself, read here as the walker reads it, is neither a heading nor text under one', which is no longer true now that the walker reads ~~~. _text_under's docstring says 'The text of a code fence is the fence's own, no section's prose'. Measured at the mark: headed('## Kill switch\\n~~~\\n~~~\\n', 'kill switch') is True while the ``` form is False, so F-RUNBOOK passes a Kill switch heading with only an empty tilde fence under it. _text_under('## Choice\\n~~~\\ncode\\n~~~\\n', 'Choice') is True while the ``` form is False, so F-CHOICE takes fenced code for the section's text. The base gave the same answers (~~~ was no fence there at all), so nothing moved.",
+    "proposed_resolution": "Have both read the fence by the walker's grammar. state/artifacts.py exposes one public helper, e.g. fence_lines(body) -> set[int] of delimiter and fenced-content line indices, built on _fence_run. headed skips the delimiter lines it names in place of its startswith('```') test. _text_under skips the fenced lines it names in place of its own toggle. Tests: the two plays above (tilde form False, like the ``` form), each with a break row that puts back the ``` prefix test.",
+    "packages": ["F6", "F5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-55-C1-4",
+    "origin": "co-final-product-55, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_jobs_breaks.json (row on-raw-config-error); next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "problem": "Pre-existing, not caused by this unit (the fixer reported it; the confirmer measured it again). The break row on-raw-config-error is NOT HELD: with its break applied, tests/unit/test_flags_jobs_m.py::test_on_examples passes, both on the base d847f584 and on the mark e3e6de2a (control green, break green). So nothing guards the FlagsUnmeasured wrapping of a raw factory.toml read error in the entries step.",
+    "proposed_resolution": "flags-jobs owner: add to test_flags_jobs_m.py a case where SCK.entries is handed a factory.toml that load() raises on (e.g. bytes that are not UTF-8, or invalid TOML) and assert the step answers FlagsUnmeasured naming 'the entries of <key> cannot be read'. Then point the row at that test and run the breaks tool until the row is HELD.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  }
+]
