@@ -5806,3 +5806,7 @@ co-final-product-90  own  next/tests/unit/test_co_final_product_90_round.py
 co-final-product-90  own  next/tests/unit/co_final_product_90_breaks.json
 co-final-product-90  hunk next/tests/hooks/test_fix_tmp_permits.py
 co-final-product-90  hunk next/tests/unit/test_fix_claims_removal_switch.py
+
+# fix-baseline-exit, ONE LINE MORE in wave 3 for its fourth round (written at 11:35 on 2026-12-06 by the fork that took the third round's report; OWED ONLY IF THE ORCHESTRATING SESSION GIVES (Y3) of entry-r4-proposed-by-the-r3-report.txt: the two calls of baseline.judge_tests in gate_wave.py::_suite_baseline hand the suite's status).
+# Holders (U/.orch/sweeps/holders_of.py): fix-release-gate-baseline (sealed, not stacked; its hunk is at the gate's registration), team-delivery (in its stopped replay, its sync round at work), hand-commits.
+fix-baseline-exit  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
