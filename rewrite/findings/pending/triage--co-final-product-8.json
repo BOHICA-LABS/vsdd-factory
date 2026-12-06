@@ -1,18 +1,14 @@
 [
  {
-  "id": "co-final-product-8-C1-4",
-  "unit": "co-final-product-8"
+  "id": "co-final-product-8-r2-C1-1",
+  "unit": "close-out"
  },
  {
-  "id": "co-final-product-8-C2-1",
-  "unit": "co-final-product-8"
+  "id": "co-final-product-8-r2-C2-1",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-688",
-  "unit": "co-final-product-8"
- },
- {
-  "id": "ORCH-689",
-  "unit": "co-final-product-8"
+  "id": "co-final-product-8-r2-O1",
+  "unit": "close-out"
  }
 ]
