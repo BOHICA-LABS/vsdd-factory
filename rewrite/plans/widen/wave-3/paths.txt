@@ -4960,3 +4960,17 @@ fix-claims-removal-switch  own  next/tests/unit/fix_claims_removal_switch_breaks
 fix-claims-removal-switch  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
 fix-claims-removal-switch  hunk rewrite/spec/tables/work-claim-checks.toml
 fix-claims-removal-switch  hunk next/tests/unit/test_team_core_config.py
+
+# The round fix-toolchain-source-catch-all (2026-12-06; cut from the stack's top on USER row 85, part (1), the director's answer
+# on the owner's behalf; FTSC_INGEST=line): one entry on landed code, ORCH-440. The clause that lets the toolchain's
+# application replace init's catch-all source class is built and landed; this round builds what the answer's
+# four terms still owe: the ingest packet prints the planned [paths] lines (one hunk), three pages say the
+# exception and how a person keeps the catch-all on purpose, and tests pin what stands. No toolchain.py,
+# no wall, no hook, no surveys/spec.py.
+fix-toolchain-source-catch-all  own  rewrite/findings/outcomes/fix-toolchain-source-catch-all*.json
+fix-toolchain-source-catch-all  own  next/tests/unit/test_fix_toolchain_source_catch_all.py
+fix-toolchain-source-catch-all  own  next/tests/unit/fix_toolchain_source_catch_all_breaks.json
+fix-toolchain-source-catch-all  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py
+fix-toolchain-source-catch-all  hunk rewrite/spec/artifacts/toolchain.md
+fix-toolchain-source-catch-all  hunk rewrite/spec/topics/project-configuration.md
+fix-toolchain-source-catch-all  hunk rewrite/spec/decisions-later-2.md

@@ -769,3 +769,20 @@ hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
 # team-handoff, its fifth round widen-team-handoff-r5 (the join above hub-run: the lint example that names a command the unit registers).
 # For `python3 -B U/.orch/add_paths.py 5 U/.orch/team-handoff-join/paths-r5-owed.txt`, once; then rename it paths-r5-added.txt.
 team-handoff  hunk next/tests/lint/test_lint_xref.py
+
+# hub-deliver, the report of its sync round widen-hub-deliver-r1 (2026-12-06). EIGHT LINES OF WAVE 5, added by the
+# orchestrating session with `python3 -B U/.orch/add_paths.py 5 <this file>`, once, BEFORE the sync onto the top.
+# (1) Three files the round changed with no line of the unit's own (widen-hub-deliver-r1-C2-6): ORCH-606's handler in the
+# ingest gate; the hotfix opening's hub branch in the feature survey (WB-hub-deliver-5; co-final-product-8,
+# fix-feature-close-packet and hand-commits hold other lines of the file); five rows of release's table brought level.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+hub-deliver  hunk next/tests/unit/release_breaks.json
+# (2) The tests-only repairs after the sync (r1-report/repairs_after_the_sync.py): four landed rows of three tables
+# re-anchored, one row out of the lint's known-stale list, one word in co-final-product-13's stand-in for the release
+# (flags-duties holds other rows of its table; fix-toolchain-method-sentences holds other lines of the round's test file).
+hub-deliver  hunk next/tests/unit/flags_duties_breaks.json
+hub-deliver  hunk next/tests/unit/flags_jobs_breaks.json
+hub-deliver  hunk next/tests/unit/hub_state_breaks.json
+hub-deliver  hunk next/tests/lint/test_breaks_rows_stand.py
+hub-deliver  hunk next/tests/unit/test_co_final_product_13_round.py
