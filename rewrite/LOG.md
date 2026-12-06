@@ -6946,3 +6946,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-story-kind-words-4 taken: closed, sealed dfabb72e26708d7d3ee7cb72579bbae750549976, joining Written at 20:57.
 
 - fix-git-write-rows-r5 launched (ORCH-720, ORCH-721; task wxzznw7hq) Written at 21:01.
+
+- fix-hub-flag-scan stacked (twenty-two levels; suite 13,660 passed) Written at 21:02.
