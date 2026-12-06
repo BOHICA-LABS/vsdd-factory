@@ -40,5 +40,77 @@
   "outcome": "left-for-builder",
   "what_was_done": "REACHED NO FIXER (the last confirmer; minor): for the main session the second pass refuses writes that hold no other history (`git branch -m old-name new-name`, `git tag \"v$V\"`), which the base left to the person. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_branch, ::_tag"
+ },
+ {
+  "id": "ORCH-859",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-1 (blocker): a long option that git takes by a prefix is read by the grammar only whole: `git restore --sou=<a revision> -- <path>` (and `--so`, `--sourc`, with `--staged` and `git diff --cached`) restores a file of the state branch, one command of a walled caller alone; the same class: C1-1's `--f`, `grep --open-files-in-p=`, `update-index --cachei`, `ls-files --with-t=`, `stash list --pat`. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-860",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-2 (blocker): a `-C` spelled with a glob (`git -C <root>/.fac*y log -p -1`) gets no decision and prints the scenario, though the page says a `-C` the shell expands is refused: the grammar reads `$`, a backtick and a tilde as what the shell expands, and not `*`, `?` or `[`. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-861",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-3 (major): `HOME=<dir> git ...` and `XDG_CONFIG_HOME=<dir> git ...` get no decision, and git then reads a configuration the caller wrote in the same command (the mechanism played with GIT_CONFIG_GLOBAL, which the wall refuses). LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-862",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-4 (major): a configuration written into <root>/.git/config by a file write, then an ordinary git call at a HEAD form, prints the scenario (`diff.external`, `core.fsmonitor`); the family of ORCH-730. In the third round it is NAMED on the page unless the orchestrating session rules a write wall. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-863",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-5 (minor): the page's list of what the git wall cannot see lacks the program word an expansion, a `trap` string and a place the same command makes. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-864",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-6 (major; NOT THIS UNIT'S, the base answers alike): two forms with no git in them read a holdout file for a walled caller and are on no list of named limits: a `cd` whose target holds a glob, and a link the same command makes. THE HOLDER OF THE PATH WALLS' BASH READING IS NAMED BY THE ORCHESTRATING SESSION (this row says close-out until it is). LEFT TO THE HOLDER THE ORCHESTRATING SESSION NAMES. ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_bash; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "ORCH-865",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-7 (major): wider than the ruling: a bare `git pull`, `git merge`, `git rebase`, `git cherry` and `git show-branch` and `git worktree add <path>` with no `-b` are refused for every walled caller; the main session keeps no typed way to take the upstream, and the fix line names none. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-866",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-8 (major): wider than the ruling: for a verb that reads history, a call that stands in another repository than the project's is refused. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-867",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-9 (minor): every refusal of the git wall carries the same fix line (name a HEAD form, put `--` before a path), which names no way on for a refusal that has none of that kind. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-868",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-10 (minor): the lead sentence of the named limits on the walls' topic page says `holdout` alone, while co-final-product-31 measured the limits for the product classes too; it reached no fixer (the rider rider-r3-the-limits-lead-sentence.txt). LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-869",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-11 (major): six landed tests are red on the unit's own tree and on the lay over the joined top, in three files outside the round's line that no pass ran (tests/hooks/test_walls_read_corpus.py::test_corpus_passes, two of test_fix_hosted_7_tables.py that run it in a fresh process, three rebase texts of test_fix_hosted_8.py): the join's suite would be red. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
+ },
+ {
+  "id": "ORCH-870",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-holdout-git-wall's round (the fork's measures: U/.check/fix-holdout-git-wall-report/). FHGW-R-12 (major, on the path of ordinary use for a project whose state directory is no worktree of its own): the place rule 'HEAD is the state branch's commit' reads the state's commit from the enclosing worktree, so every git call that reads history is refused there; the landed test tests/hooks/test_rules_bash_rows.py::test_other_walled is red by it. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py"
  }
 ]
