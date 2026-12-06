@@ -5522,3 +5522,9 @@ fix-take-deadline-test-order  hunk next/tests/unit/fix_frame_descope_pr_breaks.j
 # Nobody else holds either file (U/.orch/sweeps/holders_of.py at 07:58 on 2026-12-06: no worktree changes them, no path line of a unit that stands or is to be cut). vsdd/hub.py is not vsdd/state/hub.py, which co-final-product-38 changes.
 fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/hub.py
 fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+
+# fix-shell-interior-quoting, THREE LINES MORE FOR ITS FOURTH ROUND (2026-12-06 08:22, written by the fork that prepared the round on the orchestrating session's ruling of 08:13, U/.orch/fix-shell-interior-quoting-join/ruling-r4.txt): ORCH-871: the four places that count a command's segments ask the reader's one helper (the segments but the carrier): one changed line and its import in each file, two lines in spike_bounds.py.
+# Holders (U/.orch/sweeps/holders_of.py at 08:15): hooks/caller.py is co-final-product-20's hunk (sealed, at its join: its change stands elsewhere in the file and merges beside this line); rules/auto_allow.py is a hunk of fix-worktree-by-place (stacked), fix-worktree-own-pointer (its second round at work) and fix-git-write-rows (sealed): the one line of ::_agree merges beside each; rules/spike_bounds.py is nobody's. Hunk lines beside hunk lines.
+fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/hooks/caller.py
+fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
+fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
