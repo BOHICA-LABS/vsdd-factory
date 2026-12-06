@@ -1,0 +1,50 @@
+[
+ {
+  "id": "fix-red-gate-packet-words-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-60 (pass 1). One rule for every git read of the red gate's reader: absence is decided by the listed answer of `git cat-file --batch-check` ('<id> missing', exit 0); a fault of any read is said ('its delivery record could not be read', or the whole bracket 'the gate could not read which commit wrote them' for the blame and the shallowness read) and never stated as a fact of ancestry or of absence. THE REPORT'S TAKER faulted each read alone through the real gate at exit 128 and 124 (fourteen worlds): the verdict, the metrics, the record and the line count are the unfaulted world's on the base in every one; never a story, never 'no record holds'. Break rows fgpw-absence-answer-skipped-again and the re-anchored fgpw-other-repository-commit-a-fault (its old and new alone). THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_held, ::_holding, ::_answer; next/tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact; next/tests/unit/fix_red_gate_packet_words_breaks.json; rewrite/spec/commands/gate-red.md"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-60 (pass 1), tests only: test_the_last_resort_answers_could_not_read (delivered._answer raises; wrote answers could-not-read and does not raise) and the break row fgpw-last-resort-dropped. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_red_gate_packet_words.py::test_the_last_resort_answers_could_not_read; next/tests/unit/fix_red_gate_packet_words_breaks.json"
+ },
+ {
+  "id": "ORCH-825",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-60 (passes 1 and 2). In a shallow clone a commit at the cut is never named as the writer and no story is named for it: its part says 'this clone's history is cut at it and the writer cannot be read' (one rev-parse child a place reads the shallowness and the shallow file's path; a fault of it, or a file that cannot be read, says the whole bracket could not be read). THE REPORT'S TAKER played the reader on REAL clones (depth 1, 2 and 4, a deepened clone, a linked worktree of a shallow clone, an unshallowed one, two partial clones, a clone with alternates): the base names a wrong story for every line older than the cut; the round's tree never does; above the cut and in every clone that is not shallow both name alike. git 2.34.1 (the floor image) and 2.56.1 answer the two reads as git 2.43.0. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_cuts, ::_answer; next/tests/unit/test_fix_red_gate_packet_words.py (the shallow tests); next/tests/unit/fix_red_gate_packet_words_breaks.json; rewrite/spec/commands/gate-red.md"
+ },
+ {
+  "id": "ORCH-826",
+  "outcome": "fixed",
+  "what_was_done": "THE SENTENCE, NOT A READ; A NAMED LIMIT OF 1.0 (pass 1 wrote the page's sentence on a false measure; pass 2 corrected the measure and kept the sentence; its confirmer held it). The page says: 'the third way reads the merged commit's first parent as the integration side'. THE DELIVERY RECORD DOES HOLD delivery.base AND delivery.branch (state/admission.py::record_base); the read the ruling named cannot move the world it was asked for: a hand commit that came in with a merge made on the story's own side is under the merge, not under its first parent and not under the base. PLAYED BY THE REPORT'S TAKER: the world o04 answers 'the delivery of S-4.01' for lines a hand commit wrote, on the base and on the round's tree alike: A WRONG NAME THAT STANDS, said on the page; the verdict, metrics and record untouched. The text owed to the named limits: U/.orch/co-final-product-60-join/named-limit-text-owed-for-orch-826.txt. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/commands/gate-red.md (the parenthesis of the third way); next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_holding (read, not changed)"
+ },
+ {
+  "id": "co-final-product-60-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Parts (1) to (3) FIXED AND CONFIRMED in pass 2 (the shallowness read is one child with listed answers; an OSError of the shallow file is raised and said; the relative-path branch is gone; break rows fgpw-shallow-fault-swallowed and fgpw-shallow-oserror-no-cut-again). Part (4), which the last confirmer left open (tests only: no test failed when the read was split into two rev-parse children again), IS REPAIRED BY THE REPORT'S TAKER as a small tests-only repair (the owner's word of 2026-12-05 on such repairs): measured first (with the split read the file read 50 passed); test_the_shallow_read_is_one_rev_parse_child now runs in a full and in a shallow world, counts every rev-parse child however spelled, and in the shallow world holds the bracket that names the cut; the break row fgpw-shallow-read-split-in-two is held by the shallow case. No product line. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_cuts, ::_answer; next/tests/unit/test_fix_red_gate_packet_words.py::test_the_shallow_read_is_one_rev_parse_child, ::test_a_shallow_file_that_cannot_be_read_is_said; next/tests/unit/fix_red_gate_packet_words_breaks.json"
+ },
+ {
+  "id": "co-final-product-60-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-60 (pass 2), the page's words: a fault of the blame or of the shallowness read is said as 'the gate could not read which commit wrote them', a fault of a read about one commit as 'its delivery record could not be read'; both held by test_the_page_says_the_reads_rule_and_the_limits. The report's taker read both sentences true in fourteen faulted worlds. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/commands/gate-red.md; next/tests/unit/test_fix_red_gate_packet_words.py::test_the_page_says_the_reads_rule_and_the_limits"
+ },
+ {
+  "id": "ORCH-922",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-60 (minor; the base's own; off the path of ordinary use): a history cut by `git replace --graft` or by an info/grafts file is not seen as a cut (git does not call such a repository shallow): the removal line names the grafted commit as the writer and its story as the deliverer, on the base and on the round's tree alike. Left for a ruling of the orchestrating session ((A) the reader sets replace refs and grafts aside, (B) a clause of the page as a named limit) and then the close-out. The finding whole: U/.orch/co-final-product-60-join/waits-for-number-one-finding-of-the-report.json. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_cuts, ::_blame; rewrite/spec/commands/gate-red.md"
+ },
+ {
+  "id": "ORCH-928",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the orchestrating session from the independent reviewer's remark on the tests-only repair: git's answer `false` accepted with an empty path line turns no test red. Tests and one break row only; its rider stands in the leftovers and is taken by the close-out's tests pass once this unit is stacked. THE WHOLE SUITE OF THE JOINED TREE 9994feba8cd469a6953ee934a5df36166dd9d951 (co-final-product-60-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_red_gate_packet_words.py and its break table, against gates/delivered.py::_cuts"
+ }
+]

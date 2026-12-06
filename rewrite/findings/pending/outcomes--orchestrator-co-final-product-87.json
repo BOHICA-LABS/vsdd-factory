@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-16-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Each of the two tests asserts beside the standing assertion that the claude line's summary holds the stand-in's own version, so a real claude of another version on the PATH fails them; confirmed by the round's confirmer with the stand-ins taken out (both fail) and with a stand-in of another version (both fail at the new assertion). Tests only; the landed table of seven rows held whole. Taken from the journal by the orchestrating session (a clean round of tests: confirmed 2 of 2, nothing open, no sources file). THE WHOLE SUITE OF THE JOINED TREE bda07bf28573401fc2035c4f43748ceed8142874 (co-final-product-87-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py (the doctor's two path-class tests)"
+ },
+ {
+  "id": "co-final-product-16-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The docstring says the fixture as it is (one failing story beside one changed artifact that passes its checks: the count is of the files that fail); the landed break row that counts every changed file again still turns the test red. Words of a test only. THE WHOLE SUITE OF THE JOINED TREE bda07bf28573401fc2035c4f43748ceed8142874 (co-final-product-87-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15697, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_a_passing_changed_file_out (its docstring)"
+ }
+]
