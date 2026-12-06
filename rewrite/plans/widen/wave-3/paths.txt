@@ -4588,3 +4588,27 @@ fix-hub-flag-scan  hunk next/tests/unit/flags_plan_breaks.json
 fix-hub-flag-scan  hunk next/tests/unit/hub_gates_breaks.json
 
 co-final-product-10  hunk next/tests/hooks/rules_bash_breaks.json
+
+# The round fix-plan-cover-claim (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-527, way (A) made
+# whole: an edit of a contract the baseline holds that changes no behaviour is covered without a story only
+# by an editorial claim of the editor (fix data: the contract, its path, each edit as it was and as it is),
+# agreed by the next review pass's adversary in its own record; the tool takes it where the claim is the
+# whole edit, the analysis lists the contract in neither list and the newest answer after it agrees; the
+# plan gate names each take in its metrics and a packet row of its own names it to the person. Two new
+# modules (gates/editorial.py, state/surveys/row_editorial.py); hunks: the gate's context and metrics, the
+# fix data schema, the requirements method's step 5, the feature script's two callbacks of the specification
+# loop, two page sentences, one landed node test where it pins the adversary's task. The red gate, the
+# convergence rule, the prelude and the review data schema are not changed.
+fix-plan-cover-claim  own  rewrite/findings/outcomes/fix-plan-cover-claim*.json
+fix-plan-cover-claim  own  next/tests/unit/test_fix_plan_cover_claim.py
+fix-plan-cover-claim  own  next/tests/unit/fix_plan_cover_claim_breaks.json
+fix-plan-cover-claim  own  next/tests/workflows/fix_plan_cover_claim.test.mjs
+fix-plan-cover-claim  own  next/plugins/vsdd-factory/py/vsdd/gates/editorial.py
+fix-plan-cover-claim  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_editorial.py
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/schemas/fix-data.schema.json
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/methods/requirements.md
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/feature.js
+fix-plan-cover-claim  hunk rewrite/spec/commands/gate-plan.md
+fix-plan-cover-claim  hunk rewrite/spec/topics/convergence.md
+fix-plan-cover-claim  hunk next/tests/workflows/feature.test.mjs
