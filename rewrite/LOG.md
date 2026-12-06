@@ -7012,3 +7012,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-spec-domain-level taken from its journal and sealed f535e821 Written at 23:20.
 
 - fix-session-link-attribution-r2 launched; fix-create-own-file-r3 ended and went to a fork Written at 23:21.
+
+- the record made whole for a compaction: the state in twelve points, the warm-up refreshed; row 80 asked Written at 23:24.
