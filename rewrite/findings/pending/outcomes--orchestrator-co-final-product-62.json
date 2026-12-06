@@ -1,0 +1,68 @@
+[
+ {
+  "id": "co-final-product-17-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-62 (ruled way (b): the rise stands). The docstring of state/toolchain.py::_green_scoping says that a store that cannot be read raises the store's own error to the caller; the handler is not widened; a test pins the rise and a break row widens the handler. Measured by the report's fork on both trees: a cycle record that does not read raises StoreCorrupt naming the file through both green readers, the spec gate fails, the spec survey refuses, and no caller turns it into a pass. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_green_scoping; next/tests/unit/test_co_final_product_62_round.py; next/tests/unit/co_final_product_62_breaks.json"
+ },
+ {
+  "id": "co-final-product-21-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-62 (ruled way (a); it carries part (2) of fix-packet-sections-r4-C2-1). The helper _holds_a_key judges the keys, not the tables, at the top level and in each [[repo]] entry. Measured by the report's fork over the 28 toolchain files on both trees: five worlds move and no other (05, 06 and 14 from the minimum's refusal to the absent-file hold; 22 and 23 gain the hold): no file moves to a specification that can converge. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_holds_a_key, ::_states_command_or_path; next/tests/unit/test_packet_sections_architecture.py; next/tests/unit/co_final_product_21_breaks.json; next/tests/unit/packet_sections_breaks.json"
+ },
+ {
+  "id": "fix-toolchain-source-catch-all-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-62 (a major; the ruling of 07:07 on 2026-12-06; the toolchain file's seat alone). A [paths] value that is an absolute path (a leading slash, backslash or tilde, a colon as the second character) refuses the toolchain file whole, the sentence naming the key and the member's entry and never the value. Measured by the report's fork through the real hook: on the base such a file is applied and both callers denied source read the source file; on the mark it is refused, the catch-all stands and both are blocked, also for a doubled slash, a UNC form, a lower-case drive, `/**` and a list with one absolute member; no surface prints the value; no file of the tree or of the stored legs holds such a value. WHAT IT LEAVES, the same on the base: a source class that classes no file by another spelling (the report's first finding) and a person's own factory.toml (ORCH-847). THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py::is_absolute_path, ::absolute_path_faults; next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_validate; rewrite/spec/artifacts/toolchain.md; next/tests/unit/test_fix_toolchain_source_catch_all.py; next/tests/unit/fix_toolchain_source_catch_all_breaks.json"
+ },
+ {
+  "id": "co-final-product-62-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor on the rewritten why of the landed row cfp21-repo-arm-emptiness-dropped. The second pass rewrote it again; THE REPORT'S FORK PUT THE WHY BACK TO THE BASE'S BYTES by the rule on a row that is anchored again (its `old` and `new` alone): against the base the row differs in its `old` alone, and the base's sentence is true of the tree. A tests-only repair, marked and confirmed independently before the seal. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/co_final_product_21_breaks.json (the row cfp21-repo-arm-emptiness-dropped)"
+ },
+ {
+  "id": "co-final-product-62-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND's second pass: the predicate's docstring and the page's sentence say what the code does (a colon as the second character, a drive letter's form: the team sync's law), and the two arms of absolute_path_faults that the file's own check cannot reach are called directly by a test with a break row. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py::is_absolute_path (docstring); rewrite/spec/artifacts/toolchain.md; next/tests/unit/test_fix_toolchain_source_catch_all.py; next/tests/unit/fix_toolchain_source_catch_all_breaks.json"
+ },
+ {
+  "id": "co-final-product-62-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The last confirmer's minor (a break row's why, a test's comment and an outcome's words said more than the break did; it reached no fixer). FIXED BY THE REPORT'S FORK, the confirmer's own first resolution, tests only: the member's value in the direct-call test is a bare string, so the texts are true and under the row's break both assertions fail. Marked and confirmed independently before the seal. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/test_fix_toolchain_source_catch_all.py::test_absolute_path_faults_on_the_shapes_the_file_check_refuses_first"
+ },
+ {
+  "id": "ORCH-847",
+  "outcome": "left-for-builder",
+  "what_was_done": "The loader's half of the orchestrating session's ruling of 07:07 on 2026-12-06 on fix-toolchain-source-catch-all-C2-1, split off from the round co-final-product-62 by the fork that prepared it: with the loader's seat the landed test of the team sync's rule T-LOCAL (co-final-product-33's file) goes red, measured with a stand-in. Left for a round above co-final-product-33 and co-final-product-62, after a ruling on what the sync answers. The rider: U/.orch/leftovers/rider-orch-847-the-loader-refuses-an-absolute-path-class-value.txt. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (the loader's check of [paths])"
+ },
+ {
+  "id": "ORCH-915",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-62 (major; the base's own, not made and not made worse by the round): a [paths].source that classes no source file still takes the place of init's catch-all and both callers denied source then read every source file: a leading `./`, a glob that matches nothing, an empty or blank string, a padded or disguised absolute path, `$HOME`, a climb with `../`. A RULING OF THE ORCHESTRATING SESSION IS OWED on the way (at the application, at the matcher, or at the wall); the report leans to the application's refusal with the leading dot-slash taken off, in ORCH-847's round or behind it. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (the application over the catch-all); next/plugins/vsdd-factory/py/vsdd/config.py; next/plugins/vsdd-factory/py/vsdd/project.py::path_class"
+ },
+ {
+  "id": "ORCH-916",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-62 (minor; the base's own): the shape check's refusal of a [paths] value that is no list of strings prints the value, a machine's path among them, into the text a person approves by. Left to the close-out's product pass. The rider: U/.orch/leftovers/rider-orch-916-the-shape-checks-sentence-prints-the-value.txt. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_check_table"
+ },
+ {
+  "id": "ORCH-917",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-62 (minor; tests only; caused by the round): no test holds a [paths] list with one absolute member among relative ones; with `any` made `all` in config.absolute_path_faults every test passes. The product refuses such a list. Left to the close-out's tests pass. The rider: U/.orch/leftovers/rider-orch-917-no-test-holds-a-list-with-one-absolute-member.txt. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/test_fix_toolchain_source_catch_all.py; next/tests/unit/fix_toolchain_source_catch_all_breaks.json"
+ },
+ {
+  "id": "ORCH-918",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-62 (minor; tests only; caused by the round): no test holds a table two deep that holds no key; with the helper _holds_a_key made to count any non-empty sub-table every test passes. The product judges it right (world 22 of the 28). Left to the close-out's tests pass. The rider: U/.orch/leftovers/rider-orch-918-no-test-holds-a-table-two-deep-with-no-key.txt. THE WHOLE SUITE OF THE JOINED TREE 7c5396f70b5dc9d3b31f63f2e5e121e490c53f1f (co-final-product-62-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15668, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/test_packet_sections_architecture.py; next/tests/unit/co_final_product_21_breaks.json"
+ }
+]
