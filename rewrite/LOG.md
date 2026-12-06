@@ -6879,3 +6879,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-44: the release under pull-request delivery stops on REL-5, a named limit below team-delivery; co-final-product-13 launched; ORCH-679 to ORCH-681 numbered. Written at 18:24.
 
 - co-final-product-9 stacked (thirteen levels); proof-drivers sealed and joining; co-final-product-12 launched. Written at 18:28.
+
+- fix-hosted-13 marked and under independent confirmation; co-final-spec-5 sealed (two riders for what it leaves). Written at 18:30.
