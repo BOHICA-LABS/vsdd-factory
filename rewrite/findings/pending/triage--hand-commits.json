@@ -36,18 +36,6 @@
   "unit": "close-out"
  },
  {
-  "id": "ORCH-626",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r1-C2-1",
-  "unit": "hand-commits"
- },
- {
-  "id": "widen-hand-commits-r1-C2-2",
-  "unit": "hand-commits"
- },
- {
   "id": "widen-hand-commits-r1-C2-3",
   "unit": "hand-commits"
  },
@@ -69,6 +57,42 @@
  },
  {
   "id": "widen-hand-commits-r1-C2-6",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "widen-hand-commits-r2-C2-1",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "widen-hand-commits-r2-C2-2",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "widen-hand-commits-r2-C1-2",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "widen-hand-commits-r2-C1-3",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "widen-hand-commits-r2-C1-4",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "widen-hand-commits-r2-C2-3",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "widen-hand-commits-r2-C2-4",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "widen-hand-commits-r2-C2-5",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "widen-hand-commits-r2-C2-6",
   "unit": "hand-commits"
  },
  {
