@@ -29,6 +29,7 @@ import signal
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -375,11 +376,48 @@ def _kill(proc: subprocess.Popen) -> None:
 
 _HUNK_RE = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
+#: The pathspec of the per-file patch is read literally, with the other
+#: three global pathspec settings forced off: the four variables
+#: :data:`vsdd.state.commits._LITERAL_PATHSPECS` give every git call that
+#: names a person-chosen record (finding fix-red-by-removal-C2-4). A file
+#: name may hold ``[ ] * ?`` and git reads those as patterns, so
+#: ``-- '[ab].py'`` names ``a.py`` too and the file's patch carries its
+#: neighbour's hunks. The setting is not spelled ``:(literal)`` on the path:
+#: under an inherited ``GIT_LITERAL_PATHSPECS=1`` that prefix is read as a
+#: plain name and matches nothing. :func:`~vsdd.state.gitrun.git_bytes`
+#: takes no environment of its own, so the four settings travel in this
+#: process's environment for the length of the one call and the inherited
+#: values are put back after it.
+_LITERAL_PATHSPEC_SETTINGS = {
+    "GIT_LITERAL_PATHSPECS": "1",
+    "GIT_GLOB_PATHSPECS": "0",
+    "GIT_NOGLOB_PATHSPECS": "0",
+    "GIT_ICASE_PATHSPECS": "0",
+}
+
+
+@contextmanager
+def _literal_pathspecs():
+    """The four global pathspec settings of ``_LITERAL_PATHSPEC_SETTINGS``
+    in the call's environment, the inherited values put back after it."""
+    saved = {key: os.environ.get(key) for key in _LITERAL_PATHSPEC_SETTINGS}
+    os.environ.update(_LITERAL_PATHSPEC_SETTINGS)
+    try:
+        yield
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
 
 def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[int]]:
     """Per file of ``head``, the lines it adds to ``base``, from 1: names
     and statuses from one ``--name-status`` pass, each file's hunks from its
-    own patch (plan D11). ``files`` limits the answer to those paths. Raises
+    own patch (plan D11). ``files`` limits the answer to those paths. The
+    per-file call reads its paths literally and takes no textconv (finding
+    fix-red-by-removal-C2-4). Raises
     :class:`~vsdd.state.gitrun.GitError` for a git failure or output outside
     the grammar, and nothing else."""
     from ..state.gitrun import git_bytes
@@ -411,30 +449,79 @@ def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[i
             continue
         if code in ("R", "C"):
             args = [str(base), str(head), "--no-color", "--no-ext-diff", "-M", "--text",
-                    "-U0", "--inter-hunk-context=0", "--", path, os.fsdecode(old)]
+                    "--no-textconv", "-U0", "--inter-hunk-context=0", "--", path,
+                    os.fsdecode(old)]
         else:
             args = [str(base), str(head), "--no-color", "--no-ext-diff", "-M", "--text",
-                    "-U0", "--inter-hunk-context=0", "--", path]
-        patch = git_bytes(tree, "diff", *args)
+                    "--no-textconv", "-U0", "--inter-hunk-context=0", "--", path]
+        with _literal_pathspecs():
+            patch = git_bytes(tree, "diff", *args)
         answer[path] = _added_of_patch(patch)
     return answer
 
 
 def _added_of_patch(patch: bytes) -> frozenset[int]:
-    """The added line numbers of one unified patch, read from its ``@@``
-    lines only (plan D11); an ``@@`` line outside the grammar is a fault."""
+    """The added line numbers of one unified patch: the ``+`` lines of each
+    hunk's body, counted from the hunk's new start (finding
+    fix-red-by-removal-C2-4 — never the whole new range of the ``@@`` line,
+    which a ``GIT_DIFF_OPTS`` in the environment stretches with context
+    lines). An empty line inside a hunk is a blank context line, printed
+    without its leading space under ``diff.suppressBlankEmpty=true``, and
+    counts as one (co-final-product-46-C1-1). A hunk whose body the patch
+    does not carry — a header with no line after it — counts the range its
+    ``@@`` declares. An ``@@`` line outside the grammar is a fault."""
     from ..state.gitrun import GitError
 
     added: set[int] = set()
-    for line in patch.split(b"\n"):
-        if not line.startswith(b"@@"):
+    hunk: set[int] = set()  # the '+' lines of the hunk being read
+    start = declare = 0  # the hunk's declared new range
+    new_line = 0  # the line number the next new-side line takes
+    body = False  # the hunk carried at least one line of the patch
+    in_hunk = False
+
+    def close() -> None:
+        if body:
+            added.update(hunk)
+        else:
+            added.update(range(start, start + declare))
+
+    lines = patch.split(b"\n")
+    if lines and lines[-1] == b"":
+        lines.pop()  # the newline terminator, no line of the patch
+    for line in lines:
+        if line.startswith(b"@@"):
+            if in_hunk:
+                close()
+            match = _HUNK_RE.match(line)
+            if match is None:
+                raise GitError(
+                    f"hunk line outside the grammar: {line!r}", 0, line.decode("latin-1")
+                )
+            in_hunk = True
+            hunk = set()
+            start = int(match.group(1))
+            declare = int(match.group(2)) if match.group(2) is not None else 1
+            new_line = start
+            body = False
             continue
-        match = _HUNK_RE.match(line)
-        if match is None:
-            raise GitError(f"hunk line outside the grammar: {line!r}", 0, line.decode("latin-1"))
-        start = int(match.group(1))
-        count = int(match.group(2)) if match.group(2) is not None else 1
-        added.update(range(start, start + count))
+        if not in_hunk:
+            continue  # the preamble: the diff, index, --- and +++ lines
+        if line.startswith(b"+"):
+            hunk.add(new_line)
+            new_line += 1
+            body = True
+        elif line.startswith(b"-"):
+            body = True
+        elif line.startswith(b"\\"):
+            pass  # "\ No newline at end of file": an annotation, no line
+        elif line.startswith(b" "):
+            new_line += 1
+            body = True
+        elif line == b"":
+            new_line += 1  # a blank context line, printed without its space
+            body = True  # under diff.suppressBlankEmpty=true (co-final-product-46-C1-1)
+    if in_hunk:
+        close()
     return frozenset(added)
 
 

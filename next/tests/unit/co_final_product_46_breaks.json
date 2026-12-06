@@ -1,0 +1,55 @@
+[
+  {
+    "id": "fix-red-by-removal-C2-4-glob-pathspec-read-literally",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        with _literal_pathspecs():\n            patch = git_bytes(tree, \"diff\", *args)",
+    "new": "        patch = git_bytes(tree, \"diff\", *args)",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_added_lines_bracket_name_reads_its_own_file",
+      "tests/unit/test_co_final_product_46_round.py::test_an_inherited_pathspec_setting_survives_the_call"
+    ],
+    "why": "with the per-file call's environment left as inherited, a plain pathspec is read as a glob, so '[ab].py' drags a.py's hunk in, and a person's own GIT_LITERAL_PATHSPECS=1 with a second global setting has git refuse outright — fix-red-by-removal-C2-4's first gap"
+  },
+  {
+    "id": "fix-red-by-removal-C2-4-no-textconv-carried",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "\"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", \"--\", path]",
+    "new": "\"-U0\", \"--inter-hunk-context=0\", \"--\", path]",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_added_lines_sees_through_a_textconv"
+    ],
+    "why": "without --no-textconv a textconv driver on the source files reduces every patch to nothing, no added line is seen, and the flag story checks pass a story they should fail — fix-red-by-removal-C2-4's third gap"
+  },
+  {
+    "id": "fix-red-by-removal-C2-4-plus-lines-of-the-hunk-body",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        if line.startswith(b\"+\"):\n            hunk.add(new_line)\n            new_line += 1\n            body = True\n        elif line.startswith(b\"-\"):\n            body = True\n        elif line.startswith(b\"\\\\\"):\n            pass  # \"\\ No newline at end of file\": an annotation, no line\n        elif line.startswith(b\" \"):\n            new_line += 1\n            body = True",
+    "new": "        if line.startswith(b\"+\"):\n            hunk.update(range(start, start + declare))\n            body = True",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_added_lines_with_diff_opts_counts_only_plus_lines",
+      "tests/unit/test_co_final_product_46_round.py::test_hunk_body_plus_lines_and_the_header_only_range"
+    ],
+    "why": "counting the whole new range of the @@ line instead of the hunk's own '+' lines makes every context line a GIT_DIFF_OPTS stretches count as added, so under a GIT_DIFF_OPTS in the environment lines the story never added are judged — fix-red-by-removal-C2-4's second gap"
+  },
+  {
+    "id": "co-final-product-46-C1-1-blank-context-line-counts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        elif line == b\"\":\n            new_line += 1  # a blank context line, printed without its space\n            body = True  # under diff.suppressBlankEmpty=true (co-final-product-46-C1-1)",
+    "new": "        # anything else (an empty line, say) is no line of the patch",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_a_blank_context_line_without_its_space_counts",
+      "tests/unit/test_co_final_product_46_round.py::test_a_suppressed_blank_context_line_keeps_the_plain_answer"
+    ],
+    "why": "with an empty line inside a hunk read as no line of the patch, a blank context line printed without its leading space (diff.suppressBlankEmpty=true) does not advance the count and every later '+' line is numbered one too low under a GIT_DIFF_OPTS in the environment, so the line really added is missed — co-final-product-46-C1-1"
+  },
+  {
+    "id": "co-final-product-46-C1-2-rename-branch-carries-no-textconv",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "\"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", \"--\", path,\n",
+    "new": "\"-U0\", \"--inter-hunk-context=0\", \"--\", path,\n",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_a_rename_under_a_textconv_is_read_without_it"
+    ],
+    "why": "without --no-textconv on the rename branch, a textconv driver on the source files empties the renamed pair's patch and the line the rename carries is not seen — co-final-product-46-C1-2"
+  }
+]
