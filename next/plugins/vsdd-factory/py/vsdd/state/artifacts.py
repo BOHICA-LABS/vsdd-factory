@@ -1153,6 +1153,14 @@ def check_text(
 
     problems.extend(_check_required_headings(kind, rel, body))
     problems.extend(_check_criteria_if_any(kind, rel, frontmatter, body))
+    if kind_name == "story":
+        # The written story's stage-method keys against the shipped lists
+        # (ORCH-526), read beside the frontmatter's key check: the
+        # write-time rule, `vsdd validate` and the plan gate answer alike
+        # from this one home, and no story is judged twice.
+        from ..rules.artifacts import story_method_problems
+
+        problems.extend(story_method_problems(rel, text))
     problems.extend(_size_problem(kind, rel, text, config, old_size))
     problems.extend(_line_problem(kind, rel, body))
     problems.extend(_check_forbidden(kind, rel, body))

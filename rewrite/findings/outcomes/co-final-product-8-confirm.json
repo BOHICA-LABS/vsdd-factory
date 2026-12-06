@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-hosted-8-r4-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing was changed: next/tests/hooks/fix_hosted_8_breaks.json is not in `git diff --name-only 309198c1` nor in the mark 7e5e9fa2, though the account says the row's new now ends with '        return []'. On the tree the row ORCH-574-cut-back's `new` still ends with the `if not any(... rest[:end]):` line; its `old` stands once in rules/bash_git.py, and the applied copy fails to compile: IndentationError: expected an indented block after 'if' statement on line 311 (bash_git.py, line 312). run_breaks over the table read 15 of 15 held with the row 'held: 1 failed in 1.39s', which is the hold by a crash the entry describes. To do: end the row's `new` with \"\\n        return []\" (old, tests and why unchanged), apply each row to a copy, compile it, run the named tests and see no rule_error among the failures, then run the table whole.",
+    "where": "next/tests/hooks/fix_hosted_8_breaks.json"
+  },
+  {
+    "id": "fix-packet-py311-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The cache made the guard slower, not faster. Measured one after the other with the same interpreter (next/.venv, 3.14.10), load 61 to 73: the base 309198c1 read '5 passed in 10.09s' and '5 passed in 9.19s'; the mark 7e5e9fa2 read '7 passed in 17.06s' and '7 passed in 18.25s', and its first walk test alone took 13.17 s and 14.25 s. The cause: _walk_cache keeps all 1,250 parsed trees alive in a module-level global. Read, floor parse and compile of the walk cost 14.79 s at a maximum resident size of 803 MiB with the trees kept, and 6.31 s at 79 MiB with each tree dropped after its compile. That memory stays held for the rest of the pytest process. Under 3.11 the f-string test still calls _compile_failures() and compiles every file a second time (1.89 s call under 3.11.17), where the rider asks it to reuse the cached verdict. The docstring's bound ('5 passed in about 17 s' against '10.9 s on an idle machine') compares unlike loads and names 5 tests where the file holds 7. To do: keep only the source and the two verdicts (floor error, compile error) per file, compiling each tree once and dropping it; make the 3.11 branch read the cached compile verdict; write the back-to-back base and tree figures into the docstring; and leave the bound to the orchestrating session if it is still above it.",
+    "where": "next/tests/lint/test_fix_packet_py311.py"
+  },
+  {
+    "id": "ORCH-526",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is right. Measured through the shipped launcher on scratch projects of my own, with ten stories: on the base 309198c1, `vsdd validate` and `vsdd gate plan --cycle c-1` each refuse only the story with status fossil. On the tree they also refuse impl_method direct, tests_method verify, impl_method careful-fix, impl_method Direct, and impl_method pytest with tests_method implement: 6 new problems on 5 stories, each P-VALID:frontmatter_invalid owned by story-writer, in the plan scope and in the story scope (_evaluate_story). tdd with failing-tests, fix-findings and the keyless story pass, and nothing the base refused passes. What the rider asks is missing: a test of the round's own holding the plan gate's finding in both scopes. My break (gate_plan._p_valid passing over every problem whose message says 'is no method of') leaves test_artifacts.py, test_fix_story_method_names.py, test_gate_plan_checks.py, test_artifacts_rule_validate.py and test_story_unit.py at 74 passed. The test that was added (validate and check_paths only) stands in next/tests/unit/test_artifacts.py, which is not on the round's lines; see co-final-product-8-C1-1. To do: in next/tests/unit/test_co_final_product_8_round.py, a story with impl_method direct on disk is P-VALID:frontmatter_invalid in the plan scope and in the story scope, owned by story-writer, and validate exits 1. Add a break row in next/tests/unit/co_final_product_8_breaks.json held by that case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py"
+  }
+]

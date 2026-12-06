@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-8-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The bound holds (py311-compare.py on the worktree's check.py: '136 of 136 agree with Python 3.11.17; misses 0; false flags 0', exit 0, under 3.12.15, 3.14.10 and 3.15; the sealed check.py: 114 of 136, 22 misses), but the confirmer's own differential of 52 shapes outside the 136, each compiled under real Python 3.11.17, 3.12.15 and 3.15, finds six that Python 3.11 refuses ('unmatched }'), that the base 309198c1's lint reader names as \"the string's own quote\", and that the last mark 5c274bff's reader names nowhere: a triple quote formed ACROSS TWO TOKENS, a string or a nested f-string's closing that ends in the quote character followed at once by an empty string of that character: (1) v = f\"\"\"{\"x\"\"\"}\"\"\"; (2) v = f'''{'x'''}'''; (3) x = 1 / v = f\"\"\"{f\"{x}\"\"\"}\"\"\"; (4) v = f\"\"\"{f\"x\"\"\"}\"\"\"; (5) v = f'''{\"a\" + 'x'''}'''; (6) x = 1 / v = f\"\"\"{f'''{f\"{x}\"\"\"}'''}\"\"\". The per-token test (own_quote_marked asks whether one token's text holds the triple) cannot see a triple whose characters stand in two tokens; the reader still lands weaker than its base. (7) The same rule misstates its own label: the docstring says a one-character quote is held by 'the character standing bare in another string's text', but the code tests any occurrence, escaped too, so v = f\"{'\\\"'}\" is named \"a backslash, the string's own quote\" where the round's ruling says it holds none (the verdict is right by the backslash alone). The other 46 shapes agree, the C1-3 sample and n1 v = f\"\"\"{\"\" \"\"}\"\"\" among them.",
+    "where": "next/tools/check.py::fstring_fields_needing_floor"
+  },
+  {
+    "id": "co-final-product-8-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The second part is half done. The module docstring is right (no count; 'shapes Python 3.11 accepts beside shapes that need Python 3.12, the comment above the table naming its groups'). The comment above SAMPLES is not: it says 'in five groups' and names four (the round's differential, the three of C1-1, the sample of C1-3, the ten of C2-1), and it ends '47 samples at the sealing.' with no commit beside the count; the one commit the comment names one line above it, the sealed 6eb24948, holds 37 samples (counted from that commit's file by loading SAMPLES with ast). The table holds 47 on the mark 5c274bff. No assertion changed (right).",
+    "where": "next/tests/lint/test_fix_packet_py311.py (the comment above SAMPLES, lines 372-395)"
+  }
+]

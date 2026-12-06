@@ -1,0 +1,14 @@
+[
+  {
+    "id": "orch-526-plan-gate-method-problems-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "    if kind_name == \"story\":\n        # The written story's stage-method keys against the shipped lists\n        # (ORCH-526), read beside the frontmatter's key check: the\n        # write-time rule, `vsdd validate` and the plan gate answer alike\n        # from this one home, and no story is judged twice.\n        from ..rules.artifacts import story_method_problems\n\n        problems.extend(story_method_problems(rel, text))\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_8_round.py::test_the_plan_gate_names_the_invented_method_in_both_scopes",
+      "tests/unit/test_co_final_product_8_round.py::test_a_story_whose_method_names_no_shipped_method_is_refused_by_validate",
+      "tests/unit/test_co_final_product_8_round.py::test_the_flush_refuses_a_changed_story_of_an_unknown_method"
+    ],
+    "why": "the method problems dropped from the one home (ORCH-526): the plan gate answers no P-VALID:frontmatter_invalid for a story whose impl_method names no shipped method, in either scope, `vsdd validate` answers clean, and the round's cases fail"
+  }
+]

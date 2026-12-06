@@ -184,41 +184,55 @@ def _rewrite_constants(tree: ast.AST) -> bool:
     return _holds_rewrite_constant(tree)
 
 
-def _bound_names(tree: ast.Module) -> set[str]:
-    """The module-level names bound to a ``design_path`` call."""
+def _design_bound(tree: ast.Module) -> set[str]:
+    """The module-level and class-level names bound to a value that reads the
+    design — a ``design_path`` call, or a value that holds a string constant
+    ``rewrite`` or ``rewrite/spec``: a module's ``PAGE = design_path(...)``
+    and a class's ``PAGE = design_path(...)`` or
+    ``PAGE = NEXT.parent / "rewrite" / "spec" / ...`` alike, read directly,
+    through ``self.<name>``, or through a helper of the module. One
+    collector of both kinds at both levels (co-spec-riders-C2-2, whose
+    ``_bound_names`` saw only module-level ``design_path`` calls, and
+    co-final-product-8-C1-5: a class attribute bound to ``design_path`` and
+    read as ``self.<name>`` went unseen —
+    tests/lint/test_lint_close_frame.py's ``TestDesignHome``)."""
     bound: set[str] = set()
+    bodies: list = [tree.body]
     for node in tree.body:
-        targets: list = []
-        value = None
-        if isinstance(node, ast.Assign):
-            targets, value = node.targets, node.value
-        elif isinstance(node, ast.AnnAssign):
-            targets, value = [node.target], node.value
-        if value is None or not isinstance(value, ast.Call):
-            continue
-        function = value.func
-        is_dp = (isinstance(function, ast.Name) and function.id == "design_path") or (
-            isinstance(function, ast.Attribute) and function.attr == "design_path"
-        )
-        if not is_dp:
-            continue
-        for target in targets:
-            if isinstance(target, ast.Name):
-                bound.add(target.id)
+        if isinstance(node, ast.ClassDef):
+            bodies.append(node.body)
+    for body in bodies:
+        for node in body:
+            targets, value = [], None
+            if isinstance(node, ast.Assign):
+                targets, value = node.targets, node.value
+            elif isinstance(node, ast.AnnAssign):
+                targets, value = [node.target], node.value
+            if value is None or not (_design_calls(value)
+                                     or _holds_rewrite_constant(value)):
+                continue
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    bound.add(target.id)
     return bound
 
 
 def _direct_reads(node: ast.AST, bound: set[str]) -> bool:
     """Whether the node, walked whole, holds a ``design_path`` call, a bound
-    name, or a rewrite constant."""
+    name, or a rewrite constant. A bound name read through an attribute —
+    ``self.<name>`` of a class attribute — is a read too
+    (co-spec-riders-C2-2)."""
     for item in ast.walk(node):
         if isinstance(item, ast.Call):
             name = item.func
             if (isinstance(name, ast.Name) and name.id == "design_path") or (
-                isinstance(name, ast.Attribute) and name.attr == "design_path"
+                isinstance(name, ast.Attribute)
+                and (name.attr == "design_path" or name.attr in bound)
             ):
                 return True
         if isinstance(item, ast.Name) and item.id in bound:
+            return True
+        if isinstance(item, ast.Attribute) and item.attr in bound:
             return True
         if isinstance(item, ast.Constant) and isinstance(item.value, str):
             if _holds_rewrite_constant(item):
@@ -285,7 +299,7 @@ def readers(root: Path) -> list[str]:
                 path.name in READ_ALONE_FILES or _design_calls(tree) or _rewrite_constants(tree)
             ):
                 continue
-            bound = _bound_names(tree)
+            bound = _design_bound(tree)
             # The module's functions and methods, by their bare names.
             funcs: dict = {}
             for node in tree.body:
@@ -310,18 +324,20 @@ def readers(root: Path) -> list[str]:
 
 def _test_reads(node: ast.AST, bound: set[str], helpers: set[str]) -> bool:
     """Whether the test, walked whole, reads the design: a ``design_path``
-    call, a bound name, a rewrite constant, or a call of one of the module's
-    reading helpers."""
+    call, a bound name — read directly or through ``self.<name>`` — a
+    rewrite constant, or a call of one of the module's reading helpers."""
     for item in ast.walk(node):
         if isinstance(item, ast.Call):
             name = item.func
             if isinstance(name, ast.Name) and (name.id == "design_path" or name.id in helpers):
                 return True
             if isinstance(name, ast.Attribute) and (
-                name.attr == "design_path" or name.attr in helpers
+                name.attr == "design_path" or name.attr in helpers or name.attr in bound
             ):
                 return True
         if isinstance(item, ast.Name) and item.id in bound:
+            return True
+        if isinstance(item, ast.Attribute) and item.attr in bound:
             return True
         if isinstance(item, ast.Constant) and isinstance(item.value, str):
             if _holds_rewrite_constant(item):

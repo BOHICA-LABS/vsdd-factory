@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fix-hosted-8-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Edited next/tests/hooks/fix_hosted_8_breaks.json, row ORCH-574-cut-back only: its `new` now ends with the line the `old` takes away (\"\\n        return []\" under the `if`), `old`, `tests` and `why` left as they were. Verified the way the check asked: each of the 15 rows applied to a copy of its target compiles (15 of 15, py_compile); the row applied in place of a copy runs its two named cases to failures by assertion with no rule_error in the output (grep count 0) and the file restored byte-for-byte afterwards (cmp); the whole table through run_breaks.py reads 15 of 15 held.",
+    "where": "next/tests/hooks/fix_hosted_8_breaks.json (row ORCH-574-cut-back); checks in /tmp/co-final-product-8.i4hHo0o/breaks3.log"
+  },
+  {
+    "id": "fix-packet-py311-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/lint/test_fix_packet_py311.py the shared cache no longer keeps any parsed tree: _walk_cache reads each file once, parses once at FLOOR, compiles at once (the tree, or the source where the floor parse refuses), stores only the source and the two verdicts (floor_error, compile_error as (line, message)) and drops the tree; _compile_failures reads the cached compile verdict, so the 3.11 branch of test_no_fstring_field_needs_python_312 no longer compiles every file a second time. Measured back to back on the same interpreter (next/.venv, CPython 3.14.10): the first round's tree-keeping cache read '7 passed' in 17.27 s and 19.43 s with a cache pass of 12.54 s at 819 MiB max RSS; the base 309198c1 read '5 passed' in 10.09 s and 9.19 s; this tree reads '7 passed' in 10.85 s and 10.96 s, the cache pass 6.67 s at 95 MiB max RSS — the guard is back under the base's figures and the memory is under an eighth of the tree-keeping form. The docstring carries the back-to-back base and tree figures and the test count (seven, both sides named); no timing assertion. Also run under real Python 3.11.17 and 3.15.0rc3 in environments of their own (UV_PROJECT_ENVIRONMENT under a temp root, uv run --frozen --python): '10 passed' each with tests/lint/test_check.py.",
+    "where": "next/tests/lint/test_fix_packet_py311.py (_walk_cache, _compile_failures, the module docstring's measured paragraph)"
+  },
+  {
+    "id": "ORCH-526",
+    "outcome": "fixed",
+    "what_was_done": "The plan-gate case the check found missing is built, in the round's own test file: next/tests/unit/test_co_final_product_8_round.py::test_the_plan_gate_names_the_invented_method_in_both_scopes puts a story with impl_method: direct on disk and holds the finding P-VALID:frontmatter_invalid in the plan scope (gate_plan.evaluate on the whole cycle) and in the story scope (gate_plan._evaluate_story with the chosen story), owned by the story-writer, naming 'direct' in the title and locating the story's path, and `vsdd validate --json` exiting 1 naming the code and the word. The break row orch-526-plan-gate-method-problems-dropped in next/tests/unit/co_final_product_8_breaks.json drops the method problems from the one home (state/artifacts.py::check_text); under it the gate answers no finding in either scope and validate answers clean — run_breaks holds it.",
+    "where": "next/tests/unit/test_co_final_product_8_round.py; next/tests/unit/co_final_product_8_breaks.json"
+  },
+  {
+    "id": "co-final-product-8-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_a_story_whose_method_names_no_shipped_method_is_refused_by_validate moved into the round's own next/tests/unit/test_co_final_product_8_round.py and next/tests/unit/test_artifacts.py restored to its 309198c1 form (git diff 309198c1 -- next/tests/unit/test_artifacts.py is empty). The round's table row re-pointed: orch-526-validate-and-plan-gate-blind (in next/tests/hooks/fix_story_method_names_breaks.json) now names the two tests of the new file; the file joins the round's pytest line. git diff --name-only 309198c1 lists only files on the co-final-product-8 lines; the launch record's pytest line collects and passes.",
+    "where": "next/tests/unit/test_co_final_product_8_round.py; next/tests/unit/test_artifacts.py (restored); next/tests/hooks/fix_story_method_names_breaks.json"
+  },
+  {
+    "id": "co-final-product-8-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In surveys/feature.py::_descope_out the close path's Stop now carries the whole errors in its fields (fields={'errors': list(ctx.errors)}), so the close answer holds git's whole WorktreeError with the worktree's path, which the check's probe found missing (the Stop answer never carried ctx.errors); the standing worktree's naming in the sentence dropped the fixed '(modified or untracked files)' parenthetical — the error's own words travel whole in the fields, the sentence stays short. Two tests added to test_fix_feature_dead_end.py: test_the_close_answer_carries_the_whole_worktree_error (the close-path answer's errors field carries 'could not be removed' and the worktree's path) and test_the_notes_hold_the_worktree_error_on_the_merged_path (on the merged path, one merged story plus one descoped with a standing worktree, the answer's config.notes carry the whole error with the path). The break row co-final-product-8-errors-append-dropped takes ctx.errors.append out; under it both cases fail, run_breaks holds it. The 600-character test's docstring corrected to name the row it really goes red under, ORCH-504-request-naming-after-the-reasons, noting the whole-error row leaves this test passing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_descope_out); next/tests/unit/test_fix_feature_dead_end.py (two new cases and the corrected docstring); next/tests/unit/fix_feature_dead_end_breaks.json (new row; the two rows of the moved sentence re-pointed)"
+  },
+  {
+    "id": "co-final-product-8-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In tools/check.py::fstring_fields_needing_floor the own-quote mark is read from the field's tokens, not from the text of the body: a STRING or FSTRING_START token inside a field, at any nesting level, whose quote is the outer string's marks the field (the loop runs before the FSTRING_START branch, so a nested f-string's own opener marks too); the body-text test `top['quote'] in body` is gone, so a quote in a format specification's own text (FSTRING_MIDDLE, escaped or not) is never mistaken for a field's. The probe of the check is now a sample: 'the string's own quote escaped in the specification (C1-3)', 'x = 1\\nv = f\"{x:\\\">10}\"\\n', False, () — measured compiled by real Python 3.11.17, 3.12.15, 3.14.10 and 3.15.0rc3 and answered [] by the reader, where the old text reading named it. The reader's docstring says the rule. Break rows re-pointed to the token mechanism: fix-packet-py311-3 takes the token marking out (its old stands once), fix-packet-py311-2 takes the line-break mark out as its own two lines.",
+    "where": "next/tools/check.py (fstring_fields_needing_floor); next/tests/lint/test_fix_packet_py311.py (the new sample); next/tests/lint/fix_packet_py311_breaks.json (rows re-pointed)"
+  },
+  {
+    "id": "co-final-product-8-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "A row now holds the nested-field opening: co-final-product-8-nested-field-opening-off in next/tests/lint/fix_packet_py311_breaks.json turns `top['depth'] == 1` into `== 99` in the nested-field branch of tools/check.py::fstring_fields_needing_floor, and test_the_readers_samples_against_the_compilers fails on the C1-1 samples ('BACKSLASH in a field nested in the specification (C1-1)', 'specifications nested three deep (C1-1)') — the nested samples of the table stand in no other row's shadow. The row fix-packet-py311-4 kept and its why corrected to the truth: the samples test fails on the oldest sample, 'BACKSLASH in the expression', not only on the nested ones. The lint docstring corrected from 26 to 23 shapes Python 3.11 accepts (23 accepted and 13 needing 3.12, counted from the table).",
+    "where": "next/tests/lint/fix_packet_py311_breaks.json (new row, corrected why); next/tests/lint/test_fix_packet_py311.py (docstring count)"
+  },
+  {
+    "id": "co-final-product-8-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "One collector now: _design_bound in next/tests/unit/release_tools_layout.py gathers every module-level AND class-level name whose value holds a design read — a design_path call or a 'rewrite' constant — replacing _bound_names (module body, design_path only) and _rewrite_bound (constants only); readers uses it, so a class attribute bound to design_path and read as self.<name> is counted, the exact instance the finding names: tests/lint/test_lint_close_frame.py::TestDesignHome (PAGE = design_path('topics/skill-file.md'), read as self.PAGE) now lands in the reader list. The planted case gained a second half in test_a_planted_class_attribute_reader_is_counted_and_fails_there: a planted class attribute bound to design_path, read by a method, is counted by readers, the real TestDesignHome ids are named in the list, and the planted reader passes in the layout as after X8 (the copies carry it). The break row co-final-product-8-class-level-design-path-binding-unseen makes the collector skip the class bodies; under it the planted design_path case goes unseen (replacing the round's row whose old no longer stands). The whole x3 proof file runs green in the round's pytest line.",
+    "where": "next/tests/unit/release_tools_layout.py (_design_bound, readers); next/tests/unit/test_release_tools_x3.py (the planted case's second half); next/tests/unit/release_tools_breaks.json (the row)"
+  }
+]

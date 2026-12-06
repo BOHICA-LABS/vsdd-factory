@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-8-C1-1",
+    "origin": "co-final-product-8, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_artifacts.py; next/tests/unit/test_co_final_product_8_round.py (not made)",
+    "problem": "CAUSED BY THE FIX (of ORCH-526); not reported in the account. The round changed next/tests/unit/test_artifacts.py, which is not among the co-final-product-8 lines of wave-3/paths.txt. That file is held by catalogue (wave-1, own) and fix-trunk-smalls (wave-2, hunk). The notes say a test the round needs outside its lines goes into its own file next/tests/unit/test_co_final_product_8_round.py, and a file outside the lines is named in the return and left. The round's own test file was not made, so the pytest line the launch record gives for both checks fails at collection: 'ERROR: file or directory not found: tests/unit/test_co_final_product_8_round.py', 'no tests ran in 0.00s'. The rest of the line, run by the confirmer without that file, read 2080 passed, 14 skipped, 1 xfailed. The round's table next/tests/unit/co_final_product_8_breaks.json is [] (run_breaks: 0 breaks).",
+    "proposed_resolution": "Move test_a_story_whose_method_names_no_shipped_method_is_refused_by_validate from next/tests/unit/test_artifacts.py into a new next/tests/unit/test_co_final_product_8_round.py, together with the plan-gate case ORCH-526 still owes. Restore test_artifacts.py to its base 309198c1 form. Re-point row orch-526-validate-and-plan-gate-blind's tests in next/tests/hooks/fix_story_method_names_breaks.json to the new file, or move the row into next/tests/unit/co_final_product_8_breaks.json. Check: `git diff --name-only 309198c1` lists only files on the round's lines, and the launch record's pytest line collects and passes.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-8-C1-2",
+    "origin": "co-final-product-8, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_descope_out, _dead_end_sentence); next/tests/unit/test_fix_feature_dead_end.py",
+    "problem": "CAUSED BY THE FIX of fix-feature-dead-end-C2-2. (1) On the close path the whole WorktreeError now reaches no answer. _descope_out puts it in ctx.errors only, and a survey's Stop answer carries stop.fields and stop.error but not ctx.errors (surveys/__init__.py, the `except Stop` of lines 260-273). Measured with a probe on the mark in a scratch clone: S-9.01 with an untracked file, descope settled, one feature survey. The answer's error is 'descoped: ...; the worktree of S-9.01 stands (modified or untracked files): survey-upkeep repairs it', and no field of the answer holds 'could not be removed', git's message or the worktree's path. (2) The words '(modified or untracked files)' are fixed text, whatever the descope's error says. (3) The ctx.errors append is held by no test. My break dropping it leaves test_fix_feature_dead_end.py, test_fix_wave_descoped_pending.py and test_fix_admission_first.py at 27 passed. (4) The docstring of test_the_next_request_is_named_inside_the_scripts_first_600_characters says the test is red with the whole WorktreeError back in the sentence. Under row ORCH-504-whole-worktree-error-back-in-the-sentence that test passes (1 failed, 1 passed: only the other case fails). The request is named first, so the whole error cannot push it past 600.",
+    "proposed_resolution": "In feature.py::_descope_out keep the whole errors on the close path in a field of the stop (Stop(sentence, fields={...}), as Stop.fields reaches ctx.output). Name the parenthetical from the error, or drop it. Tests in test_fix_feature_dead_end.py: on the close path the answer carries the whole error with the worktree's path; on the merged path config.notes holds it. Break row: drop the ctx.errors append; the merged-path case fails. Correct the 600 test's docstring to name the break that turns it red (ORCH-504-request-naming-after-the-reasons).",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-8-C1-3",
+    "origin": "co-final-product-8, confirmation",
+    "severity": "minor",
+    "where": "next/tools/check.py (fstring_fields_needing_floor; through shipped_package_compiles_on_the_floor, the registered check L-PY)",
+    "problem": "CAUSED BY THE FIX of ORCH-583: the reader's false positive used to stop at the lint, and now it turns the registered check red on a valid module. The reader marks 'the string's own quote' whenever the outer quote character stands anywhere in the field's text, the literal format specification included. So `x = 1` / `v = f\"{x:\\\">10}\"` is named, though Python 3.11.17 compiles and runs it (it prints \"\"\"\"\"\"\"\"\"1). Measured on the mark: fstring_fields_needing_floor answers [(2, 2, \"the string's own quote\")], and shipped_package_compiles_on_the_floor over a scratch package holding the file raises 'plugins/vsdd-factory/py/pkg/mod.py:2: f-string field Python 3.11 refuses: the string's own quote'. The base's lint reader answered the same. The reader's docstring says a quote in a specification is another token and is never mistaken for a field's. My differential of 31 shapes, compiled by 3.11.17 and read under 3.12.15, 3.14.10 and 3.15.0rc3, gave 30 agreements and this one disagreement under all three. The nested-field shapes of fix-packet-py311-C1-1 and the four shapes of widen-proof-green-r4-C1-1 all agree.",
+    "proposed_resolution": "In tools/check.py::fstring_fields_needing_floor, read the own-quote mark from the field's expression tokens: a STRING or FSTRING_START token inside the field, at any nesting level, whose quote character is the outer string's. Stop reading it from the text of the body, which includes the specification's literal part. Add the sample ('the outer quote escaped in a literal specification', 'x = 1\\nv = f\"{x:\\\\\">10}\"\\n', False, ()) to SAMPLES in tests/lint/test_fix_packet_py311.py. Break row in fix_packet_py311_breaks.json: the text test back; the new sample fails.",
+    "packages": ["L1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-8-C1-4",
+    "origin": "co-final-product-8, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/fix_packet_py311_breaks.json (fix-packet-py311-4-nested-backslash-taken-out); next/tests/lint/test_fix_packet_py311.py (module docstring)",
+    "problem": "CAUSED BY THE FIX (of fix-packet-py311-C1-1). (1) Row fix-packet-py311-4 takes the one shared backslash check out, so the samples test fails first on the old sample 'BACKSLASH in the expression' (measured: the reader answers [(2, 2, \"the string's own quote\")]). The row would hold without the three samples of C1-1, though its why says the test fails on the new sample, as the rider asks. My own break, which stops the reader opening a nested field in a specification (depth == 1 -> 99), is the one that fails on the new sample 'BACKSLASH in a field nested in the specification (C1-1)', and no row of the table holds it. (2) The module docstring says the samples are '26 shapes Python 3.11 accepts, 13 that need Python 3.12'; SAMPLES holds 36: 23 and 13.",
+    "proposed_resolution": "Replace or add a row in next/tests/lint/fix_packet_py311_breaks.json that turns off the nested-field opening in tools/check.py::fstring_fields_needing_floor (the `top[\"depth\"] == 1` test of the nested branch), held by test_the_readers_samples_against_the_compilers failing on a C1-1 sample. Correct the docstring to 23 and 13.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-8-C1-5",
+    "origin": "co-final-product-8, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_layout.py (_bound_names, _rewrite_bound, readers)",
+    "problem": "CLASS NOT CLOSED (co-spec-riders-C2-2, the same mechanism). The walker now counts module-level and class-level names bound to a 'rewrite' constant, but still counts design_path bindings at module level only. A test that reads the design through a class attribute bound to a design_path call, read as self.<name>, is still no reader. The instance is the one C2-2 names: tests/lint/test_lint_close_frame.py::TestDesignHome has PAGE = design_path(\"topics/skill-file.md\"), and its tests read self.PAGE. readers(Path('.')) on the mark gives 110 ids, the same as the base, and none is from test_lint_close_frame.py. Those tests are never played in the X3/X8 layout. A scratch tree of my own showed the walker now counts a module helper, an annotated module name and a method helper over 'rewrite' constants, where the base counts none.",
+    "proposed_resolution": "Change of approach: one collector of every module-level and class-level name whose value holds a design read (a design_path call or a 'rewrite' constant), used by readers in place of _bound_names | _rewrite_bound. Add a planted case in test_release_tools_x3.py: a class attribute bound to design_path, read by a method, is counted. Break row in release_tools_breaks.json: the module-only _bound_names for design_path; the planted case goes unseen.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  }
+]

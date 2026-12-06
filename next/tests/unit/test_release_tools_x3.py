@@ -265,6 +265,65 @@ def test_the_reading_mjs_pass(tree):
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+def test_a_planted_class_attribute_reader_is_counted_and_fails_there(tree):
+    """co-spec-riders-C2-2: a test whose module holds a class attribute
+    built on the constant ``rewrite`` — ``test_lint_close_frame``'s
+    ``TestDesignHome`` shape — is a reader of the design: the walker counts
+    it, and as after X8, where ``rewrite/`` is gone, the planted reader
+    fails with the page its attribute names. Red with the old walker
+    (``_bound_names`` alone): the planted case goes unseen and this test
+    fails."""
+    _advance_to_x8(tree)
+    planted = tree / "tests" / "lint" / "test_planted_attribute_read.py"
+    planted.write_text(
+        "from pathlib import Path\n"
+        "NEXT = Path(__file__).resolve().parents[2]\n"
+        "class TestDesignHome:\n"
+        "    PAGE = NEXT / 'rewrite' / 'spec' / 'topics' / 'cycles.md'\n"
+        "    def test_reads_through_the_attribute(self):\n"
+        "        assert 'cycle' in self.PAGE.read_text(encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    try:
+        import tests.unit.release_tools_layout as layout
+
+        ids = layout.readers(tree)
+        wanted = ("tests/lint/test_planted_attribute_read.py"
+                  "::TestDesignHome::test_reads_through_the_attribute")
+        assert wanted in ids, f"the planted reader went unseen: {wanted!r} not in {ids!r}"
+        done = run_pytest(tree, ["tests/lint/test_planted_attribute_read.py"])
+        assert done.returncode != 0, "the planted reader must fail as after X8"
+    finally:
+        planted.unlink()
+    # co-final-product-8-C1-5: the same at the other binding — a class
+    # attribute bound to a design_path call, read as self.<name> (the very
+    # shape tests/lint/test_lint_close_frame.py's TestDesignHome has). One
+    # collector counts it; red with the collector module-only (the breaks
+    # row), under which the planted case goes unseen.
+    planted_path = tree / "tests" / "lint" / "test_planted_design_path_read.py"
+    planted_path.write_text(
+        "from tests.design import design_path\n"
+        "class TestDesignPathHome:\n"
+        "    PAGE = design_path('topics/cycles.md')\n"
+        "    def test_reads_through_the_design_path_attribute(self):\n"
+        "        assert 'cycle' in self.PAGE.read_text(encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    try:
+        ids = readers(tree)
+        wanted_path = ("tests/lint/test_planted_design_path_read.py"
+                       "::TestDesignPathHome::test_reads_through_the_design_path_attribute")
+        assert wanted_path in ids, f"the planted design_path reader went unseen: {wanted_path!r} not in {ids!r}"
+        # the real instance the finding names is counted too
+        assert any(one.startswith("tests/lint/test_lint_close_frame.py::TestDesignHome::")
+                   for one in ids), "TestDesignHome went unseen"
+        done = run_pytest(tree, ["tests/lint/test_planted_design_path_read.py"])
+        assert done.returncode == 0, ("the planted design_path reader reads the filled "
+                                      "copies as after X8", done.stdout + done.stderr)
+    finally:
+        planted_path.unlink()
+
+
 def test_a_planted_direct_read_fails_and_the_tie_names_what_is_gone(tree, tmp_path):
     """Phase: after X8 (``rewrite/`` is gone). A planted test that reads the
     spec by path fails there; with ``tables/step-methods.toml`` gone from the

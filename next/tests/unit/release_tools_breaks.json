@@ -533,5 +533,15 @@
       "tests/unit/test_release_tools_release.py::test_changelog_rules_d6"
     ],
     "why": "The newest released heading is picked by version order; max on the strings names 1.0.9 above 1.0.10 and the R1 row of the D6 table prepares instead of refusing (WR-release-tools-C2-5)."
+  },
+  {
+    "id": "co-final-product-8-class-level-design-path-binding-unseen",
+    "file": "next/tests/unit/release_tools_layout.py",
+    "old": "    bound: set[str] = set()\n    bodies: list = [tree.body]\n    for node in tree.body:\n        if isinstance(node, ast.ClassDef):\n            bodies.append(node.body)\n",
+    "new": "    bound: set[str] = set()\n    bodies: list = [tree.body]\n    for node in tree.body:\n        if isinstance(node, ast.ClassDef):\n            continue\n",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_a_planted_class_attribute_reader_is_counted_and_fails_there"
+    ],
+    "why": "the one collector reads the module body only again (co-final-product-8-C1-5): a class attribute bound to a design_path call and read as self.<name> — the planted case, and test_lint_close_frame's TestDesignHome — goes unseen, and the planted case's counting assertion fails"
   }
 ]

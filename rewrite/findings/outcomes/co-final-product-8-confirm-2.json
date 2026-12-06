@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-8-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: row co-final-product-8-nested-field-opening-off holds (run_breaks: fix_packet_py311_breaks.json 7 of 7 held), and my own break beside it (the nested field's level not counted up, `top[\"level\"] + 1` -> `top[\"level\"]`) fails test_the_readers_samples_against_the_compilers on 'specifications nested three deep (C1-1)'. Part (2) is wrong again. The module docstring of next/tests/lint/test_fix_packet_py311.py now says '23 shapes Python 3.11 accepts, 13 that need Python 3.12'. The same round added the C1-3 sample (False), so SAMPLES holds 37: 24 accepted and 13 needing 3.12 (counted by loading the module on c616a5e0). The comment above SAMPLES still says 'the 33 of the round's differential ... and the three of fix-packet-py311-C1-1', and does not name the C1-3 sample. To do: write 24 and 13 in the docstring, or a count stated as measured with the commit and the date, and name the C1-3 sample in the SAMPLES comment (33 + 3 + 1).",
+    "where": "next/tests/lint/test_fix_packet_py311.py"
+  }
+]

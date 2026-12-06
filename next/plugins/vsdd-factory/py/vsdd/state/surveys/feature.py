@@ -751,17 +751,30 @@ def _descope_out(ctx, decision: dict) -> list:
             raise Stop(answer.get("error") or f"story {story} was kept")
         if answer.get("error"):
             # WR-survey-build-14: a worktree the removal could not take is
-            # loud, as the story and row surveys make it — through the notes
-            # on the merged path, in the sentence on the close path.
+            # loud, as the story and row surveys make it — the whole error
+            # reaches config.notes on the merged path and rides the stop's
+            # fields on the close path (co-final-product-8-C1-2), while the
+            # sentence names the standing worktree shortly, so the next
+            # request's naming stays inside the script's first 600
+            # characters (fix-feature-dead-end-C2-2). The sentence carries
+            # the fixed reason in the product's own words (ORCH-689): the
+            # worktree stands with files in it, and /vsdd-factory:status is
+            # where the product names it — git's whole message travels in
+            # ctx.errors.
             ctx.errors.append(str(answer["error"]))
-            standing.append(f"the worktree of {story} stands: {answer['error']}")
+            standing.append(f"the worktree of {story} stands with files in "
+                            "it; /vsdd-factory:status names it")
     if _merged_stories(ctx):
         return []  # what was merged is released; the frame closes as today
     try:
         cycle_close(ctx.root, ctx.cycle)
     except StoreError as exc:
         raise Stop(f"cycle {ctx.cycle} could not be closed: {exc}") from exc
-    raise Stop(_dead_end_sentence(ctx, standing))
+    # the whole errors ride the stop's fields (co-final-product-8-C1-2):
+    # the close path's answer carries git's own message, worktree path
+    # among it, where the notes step never ran
+    raise Stop(_dead_end_sentence(ctx, standing),
+               fields={"errors": list(ctx.errors)})
 
 
 def _merged_stories(ctx) -> list[str]:
@@ -782,17 +795,20 @@ def _merged_stories(ctx) -> list[str]:
 def _dead_end_sentence(ctx, standing: list[str] | None = None) -> str:
     """The answer the survey stops with (ORCH-504): the feature was
     descoped, the cycle is closed with no release, the worktree a removal
-    could not take is named (fix-feature-dead-end-C1-2), and the next
-    queued request is named with its command when one stands — the words
-    the queued stop answers in, which the shipped script ends cleanly on."""
+    could not take is named shortly (fix-feature-dead-end-C1-2), and the
+    next queued request is named with its command when one stands — named
+    right after the base sentence, the standing worktrees after it, so the
+    script's cut at 600 characters of a stop with no run id keeps the
+    request (fix-feature-dead-end-C2-2) — the words the queued stop answers
+    in, which the shipped script ends cleanly on."""
     from ..requests import requests_list
 
     sentence = (f"descoped: the feature was taken out of cycle {ctx.cycle}; "
                 f"the cycle is closed with no release")
-    for reason in standing or []:
-        sentence = f"{sentence}; {reason}"
     queued = requests_list(ctx.root, kind="change", status="queued")
     if queued:
         ident = str(queued[0]["id"])
         sentence = (f"{sentence}; next: {ident} — /vsdd-factory:feature {ident}")
+    for reason in standing or []:
+        sentence = f"{sentence}; {reason}"
     return sentence

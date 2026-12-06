@@ -1,0 +1,80 @@
+[
+  {
+    "id": "fix-feature-dead-end-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, as the rider holds: the code under test (cycles._descoped_feature's all-descoped guard) is read, never edited. Added test_the_close_refuses_while_a_second_story_is_not_descoped to next/tests/unit/test_fix_feature_dead_end.py: a two-story world (S-9.01 descoped by the first survey, S-9.02 kept because _keep_story_worktree_elsewhere made its worktree not the story's work, the survey stopped on S-9.02); the person's `vsdd cycle close --cycle <id>` with no version refuses with exit 2 and `give the released version`, S-9.02's closure stays open and the cycle unclosed; then the stand-in tree is removed and one survey descopes S-9.02 and closes the cycle with no version. Added the break row ORCH-504-all-turned-any-in-descoped-feature to fix_feature_dead_end_breaks.json (all( -> any( in _descoped_feature), held: the named case fails under it.",
+    "where": "next/tests/unit/test_fix_feature_dead_end.py (test_the_close_refuses_while_a_second_story_is_not_descoped); next/tests/unit/fix_feature_dead_end_breaks.json (row ORCH-504-all-turned-any-in-descoped-feature, held by run_breaks)"
+  },
+  {
+    "id": "fix-feature-dead-end-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this base 309198c1 (a landed round brought it): feature.py::_descope_out keeps the error of a descoped answer whose state is descoped (ctx.errors.append, the notes on the merged path) and names the standing worktree in the dead-end sentence on the close path; test_a_worktree_the_removal_could_not_take_is_named_in_the_answer holds it and break row ORCH-504-descoped-error-dropped is held. Evidence on this tree: the test passes in the round's line and run_breaks reads the row held. The sentence's naming was reshaped this round by fix-feature-dead-end-C2-2 (short naming: `the worktree of S-9.01 stands (modified or untracked files): survey-upkeep repairs it`), and that test's middle assertion was changed with it: old `\"could not be removed\" in error` (the long WorktreeError's words), new `\"survey-upkeep repairs it\" in error` (the short naming's words); `the worktree of S-9.01 stands` and the tree-standing assertions stand unchanged, and no assertion was weakened - the break row ORCH-504-whole-worktree-error-back-in-the-sentence fails the case again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_descope_out); next/tests/unit/test_fix_feature_dead_end.py; next/tests/unit/fix_feature_dead_end_breaks.json"
+  },
+  {
+    "id": "fix-feature-dead-end-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "In feature.py::_dead_end_sentence the next queued request is named right after the base sentence and the standing worktrees after it, and a standing worktree is named shortly in the sentence (`; the worktree of S-9.01 stands (modified or untracked files): survey-upkeep repairs it`) while the whole WorktreeError keeps in ctx.errors - so the shipped feature script's cut at 600 characters of a stop with no run id keeps `/vsdd-factory:feature CR-002`. New test test_the_next_request_is_named_inside_the_scripts_first_600_characters: two stories with standing worktrees (_standing_worktree) and CR-002 queued; the closing survey's error[:600] holds the command and the naming stands before the first reason. Two break rows held: ORCH-504-whole-worktree-error-back-in-the-sentence (the long error back in the sentence; held by the C1-2 case) and ORCH-504-request-naming-after-the-reasons (the naming after the reasons again; held by the new case).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_dead_end_sentence, _descope_out); next/tests/unit/test_fix_feature_dead_end.py; next/tests/unit/fix_feature_dead_end_breaks.json"
+  },
+  {
+    "id": "fix-feature-dead-end-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "The module docstring of cmd_cycle.py now states the ORCH-504 rule in the same words as _dropped_row: a feature cycle of a fast route (or with no route yet) whose blocked.feature decision is stored `rejected`, every story of it descoped and none merged. A docstring: no test, as the entry says.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (module docstring)"
+  },
+  {
+    "id": "fix-hosted-8-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Edited next/tests/hooks/fix_hosted_8_breaks.json, row ORCH-574-cut-back only: its `new` ends with the line the `old` takes away (`        return []` under the `if`), `old`, `tests` and `why` left as they were. Verified by application in place of a crash: the row's old stands exactly once in next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py, the applied copy compiles, and run_breaks reads the whole table held (15 of 15 rows held, no cannot_apply).",
+    "where": "next/tests/hooks/fix_hosted_8_breaks.json (row ORCH-574-cut-back)"
+  },
+  {
+    "id": "fix-packet-py311-C1-1",
+    "outcome": "fixed",
+    "where": "next/tools/check.py (fstring_fields_needing_floor, HAS_FSTRING_TOKENS); next/tests/lint/test_fix_packet_py311.py (SAMPLES rows, samples test); next/tests/lint/fix_packet_py311_breaks.json (rows fix-packet-py311-2, fix-packet-py311-3 re-pointed; fix-packet-py311-4-nested-backslash-taken-out new)",
+    "what_was_done": "Made as one change with ORCH-583 and widen-proof-green-r4-C1-1 on the ruling: the reader's home is tools/check.py itself (fstring_fields_needing_floor), which the registered check L-PY and this lint both use, and no second copy stays. In the home, a `{` met at depth 1 after expr_end is set opens a nested field with an expression span of its own, ending at the nested field's own first ':' or '!' at its depth; the backslash rule applies to it as to the outer expression; specification nesting is counted and a field two specifications deep is named `nested too deeply` (3.11's limit of two levels); a nested field's marks roll up into the level-0 field's one entry. The three samples added to SAMPLES with the whys ('a backslash', 'a backslash', 'nested too deeply'), each held against the running interpreter's compiler by the samples test. Break row fix-packet-py311-4 takes the backslash check out and is held by the samples test (the new sample among the failures); rows fix-packet-py311-2 and fix-packet-py311-3 follow the reader to its home with their old text re-pointed. The reader was verified against 34 shapes beyond the table (34/34 agree)."
+  },
+  {
+    "id": "fix-packet-py311-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/lint/test_fix_packet_py311.py, python_files() holds by name that the walk is not empty: every folder of BRANCHES must exist under NEXT (a missing branch is a red, never an empty walk) and the walk must carry plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py and tests/lint/test_fix_packet_py311.py itself; no count is asserted. Break row fix-packet-py311-5-branch-misnamed (BRANCHES = ('plugin', 'tools', 'tests')) held by the three walk tests, which fail under the misname instead of passing over an empty walk.",
+    "where": "next/tests/lint/test_fix_packet_py311.py (python_files, _WALK_MUST_HOLD); next/tests/lint/fix_packet_py311_breaks.json"
+  },
+  {
+    "id": "fix-packet-py311-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/lint/test_fix_packet_py311.py the three walks share a module-level cache: each walked file is read once and parsed once (ast.parse at FLOOR into a tree, the tree compiled with dont_inherit=True), compile(source) kept only for a file whose floor parse refuses, and test_no_fstring_field_needs_python_312 reuses the cache and the compiled verdicts instead of compiling the tree again. The measured bound stands in the module docstring (measured 2026-12-05 under the day's load, load average near 90 of 128 threads: 5 passed in about 17 s, the compile pass the widest, where the mark's three whole-tree passes read 10.9 s idle; no timing assertion). Tests only: no product line changed for this entry, so no break row of its own.",
+    "where": "next/tests/lint/test_fix_packet_py311.py (_walk_cache, _compile_failures, module docstring)"
+  },
+  {
+    "id": "co-spec-riders-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The R1 half alone, as the rider holds (the B6 half stands built: tests/lint/test_lint_close_frame.py reads its page through design_path). In next/tests/unit/release_tools_layout.py, readers counts a test as a reader when it uses a module-level or class-level name whose value holds a `rewrite` constant, directly, through self.<name>, or through a helper (_rewrite_bound feeding the walkers, and the walkers reading a bound name off an attribute form too). The planted case test_a_planted_class_attribute_reader_is_counted_and_fails_there in next/tests/unit/test_release_tools_x3.py lays a planted reader with a class attribute PAGE = NEXT / 'rewrite' / 'spec' / ... into the X8 layout, holds that the walker counts it, and holds that it fails there as after X8; run whole per the ruling, last line `14 passed in ...` (see the report's checks). Break row co-spec-riders-c2-2-rewrite-bound-names-unseen in next/tests/unit/release_tools_breaks.json: the old walker (bound = _bound_names(tree)), under which the planted case goes unseen and the test fails; held.",
+    "where": "next/tests/unit/release_tools_layout.py (readers, _rewrite_bound, _direct_reads, _test_reads); next/tests/unit/test_release_tools_x3.py; next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "ORCH-526",
+    "outcome": "fixed",
+    "what_was_done": "The reader's call moved into state/artifacts.py::check_text, beside the frontmatter's key check, for a story's text (code frontmatter_invalid): the one home the write-time rule, `vsdd validate` and the plan gate (through check_paths, no change of gates/gate_plan.py) share, and the call went out of rules/artifacts.py::_form_outcomes, so no story is judged twice. The reader story_method_problems stays defined and importable in rules/artifacts.py (test_fix_story_method_names.py green UNEDITED); check_text imports it inside the function (`from ..rules.artifacts import story_method_problems`), as state/origin_refusal.py and state/worktrees.py already do. Rows re-pointed in next/tests/hooks/fix_story_method_names_breaks.json: B1-reader-call-out follows the call to check_text; new row orch-526-validate-and-plan-gate-blind held by the round's own case. One sentence in rewrite/spec/commands/validate.md. Measured through the tree's own runner on a scratch project (3 stories: impl_method direct, tests_method direct, no key): base 309198c1 refuses 0 method keys (the invented `direct` passes silently), the tree refuses 2 naming the stage's shipped methods, the keyless story gains nothing, and no verdict the base refused passes - the counts the ruling asks for. No new flat state name is exported; the facade lint and tests/lint are green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (check_text); next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes); next/tests/hooks/fix_story_method_names_breaks.json; next/tests/unit/test_artifacts.py (test_a_story_whose_method_names_no_shipped_method_is_refused_by_validate); rewrite/spec/commands/validate.md"
+  },
+  {
+    "id": "ORCH-583",
+    "outcome": "fixed",
+    "what_was_done": "Made as one change with fix-packet-py311-C1-1 and widen-proof-green-r4-C1-1 on the ruling: the f-string field reader's one home is tools/check.py itself (fstring_fields_needing_floor beside the check, standard library only), python_compiles_on_the_floor calls it for every file it parses of the shipped package where the running tokenizer has the f-string tokens (on Python 3.11 itself the floor parse already refuses the shapes and the reader is not asked), and the lint loads the tool from its path by importlib (as tests/lint/test_check.py does) with its own definition gone. A CheckError names `<file>:<first-last>: f-string field Python 3.11 refuses: <why>`. The walk stays the shipped package; the lint's walk stays plugins/tools/tests. Tests in the lint file: the scratch-package test (the base's two lines of the recovered-toolchain row in a tmp tree; the CheckError names pkg/mod.py:3, both under this Python and under a 3.11 parse) and the tree-as-it-stands test; break row orch-583-reader-call-out-of-the-check held by the scratch-package test. No new file under tools/ was made. The docstring of the check says the reader's part; tables/lint-checks.toml [L-PY]'s `It compiles on the floor` is now measured true and the row needed no word changed.",
+    "where": "next/tools/check.py; next/tests/lint/test_fix_packet_py311.py; next/tests/lint/fix_packet_py311_breaks.json"
+  },
+  {
+    "id": "widen-proof-green-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Resolved within the one change of ORCH-583 and fix-packet-py311-C1-1: the reader home tools/check.py::fstring_fields_needing_floor reads the four shapes the first confirmer named against Python 3.11.17 and that a newer parser accepts - a field over two lines of a non-triple-quoted string, a reused quote inside a field, a backslash in the field's expression, a comment in a field - each in the samples table (the finding's five shapes: the multi-line and the rf-prefixed value among the existing rows, held again in this round's run) plus the nested-in-specification shapes of fix-packet-py311-C1-1; the registered check runs the reader over the shipped package and the samples are played against the compilers through the home's function. The wider walk the finding asks (next/tests and next/tools) is the lint's own guard, which walks the three branches; the registered check's walk stays the shipped package as its row says. On the tokenizer-without-f-string-tokens side (Python 3.11 itself), the parse at feature_version is the exact reader and the tests assert that verdict, no skip. Break rows: fix-packet-py311-2 and fix-packet-py311-3 (the reader's why answers taken out) and fix-packet-py311-4 (the backslash check out), each held.",
+    "where": "next/tools/check.py; next/tests/lint/test_fix_packet_py311.py; next/tests/lint/fix_packet_py311_breaks.json"
+  },
+  {
+    "id": "widen-rules-bash-r6-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this base 309198c1 by the round that landed after the finding (recorded as fixed, not made twice): next/tests/hooks/test_rules_bash_destructive.py::_spelling_rows carries _PROGRAM_SMOKE and yields each program letter of python, python3, perl and ruby with a harmless program of its interpreter's, apart and attached (`-c pass`, `-cpass`, `-m json.tool`, `-mjson.tool`; `-e 1`, `-e1`, `-E 1`; ruby `-e 1`), with the six trailers, and the `program`-kind branch yields the letter with its own program apart and attached; the docstring says so. Evidence the differential now sees a program letter misread: next/tests/hooks/rules_bash_breaks.json row r6b-python-m-as-none (python3's `m` read as `none` fails a generated row), landed with the widening. Tests only: the rule and its tables read, never edited, per the ruling.",
+    "where": "next/tests/hooks/test_rules_bash_destructive.py (_spelling_rows, _PROGRAM_SMOKE); next/tests/hooks/rules_bash_breaks.json (row r6b-python-m-as-none, the holder's)"
+  }
+]

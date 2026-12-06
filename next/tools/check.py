@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import io
 import json
 import os
 import re
@@ -31,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tokenize
 import tomllib
 from pathlib import Path
 from urllib.parse import urlparse
@@ -1090,23 +1092,206 @@ DESIGN_SCHEMAS = frozenset({
 })
 
 
-@check
-def python_compiles_on_the_floor() -> None:
-    """L-PY: the shipped package parses on the Python floor of
-    tests/lint/roster.toml [platform] (packaging.md, assigned to B3). ast
-    feature_version refuses syntax newer than the floor, so a 3.12-only
-    construct cannot reach a user whose uv resolved 3.11."""
-    floor_text = roster_platform()["python_floor"]
-    floor = tuple(int(part) for part in floor_text.split("."))
-    for py in sorted((PLUGIN / "py").rglob("*.py")):
+#: Whether this interpreter's tokenizer makes f-string tokens (Python 3.12
+#: and newer, PEP 701). Where it does not — Python 3.11 itself — the parse
+#: at the floor already refuses the 3.12-only field constructs and the
+#: reader is not asked.
+HAS_FSTRING_TOKENS = hasattr(tokenize, "FSTRING_START")
+
+
+def fstring_fields_needing_floor(source):
+    """The replacement fields of ``source``'s f-strings that Python 3.11
+    refuses and Python 3.12 accepts (PEP 701): a list of ``(first line, last
+    line, why)``, the why joined from the marks the field carries. The one
+    home of the reading, shared by this check and the lint
+    tests/lint/test_fix_packet_py311.py (ORCH-583): a field nested in a
+    format specification is read as a field of its own, its expression span
+    ending at the nested field's own first ``:`` or ``!`` at its depth, and
+    a specification nested past Python 3.11's two levels is named
+    (fix-packet-py311-C1-1). The fields themselves are read from the
+    tokens: a quote, a backslash or a hash in the literal part of a
+    string, in a comment outside it or in a specification is another token
+    and is never mistaken for a field's. The string's own quote
+    (co-final-product-8-C1-3, every open level by co-final-product-8-C2-1)
+    is read the way Python 3.11 reads an f-string before it looks into its
+    fields, on the source text: from just after the opening quote the
+    plain-string rule walks — a backslash takes the next character, and
+    the string ends at the first unescaped quote of its kind, the
+    character for a one-character quote, the triple for a triple-quoted
+    one. When that end falls before the tokenizer's closing quote, the
+    field open at that position carries "the string's own quote": between
+    the opening and the closing quote of an f-string its own quote can
+    stand nowhere but escaped in the literal text or the format
+    specification, and the scan sees a quote finished over two tokens — a
+    string, or a nested f-string's closing, that ends in the quote
+    character and is followed at once by an empty string of it — which no
+    one token holds. The rule never asks an f-string's own specification
+    about itself — there the escaped quote of a format specification stands
+    (co-final-product-8-C1-3), and the escape's backslash is the
+    plain-string rule's to step over — so an f-string like ``f"{'\"'}"`` is
+    named by the backslash mark alone."""
+    if not HAS_FSTRING_TOKENS:
+        raise RuntimeError("the tokenizer of Python 3.12 or newer makes the f-string tokens")
+    lines = io.StringIO(source).readlines()
+
+    def text(start, end):
+        (line1, col1), (line2, col2) = start, end
+        if line1 == line2:
+            return lines[line1 - 1][col1:col2]
+        return lines[line1 - 1][col1:] + "".join(lines[line1:line2 - 1]) + lines[line2 - 1][:col2]
+
+    starts, at = [], 0
+    for line in lines:
+        starts.append(at)
+        at += len(line)
+
+    def offset(position):
+        """The source offset of a tokenizer ``(line, column)`` position."""
+        line, column = position
+        return starts[line - 1] + column
+
+    def own_quote_spot(begin, end, quote, holes=()):
+        """Where Python 3.11's plain reading of the f-string ends, on the
+        source text: the first unescaped ``quote`` from ``begin`` — the
+        character for a one-character quote, the triple for a
+        triple-quoted one — a backslash taking the next character, or
+        ``None`` when no such end stands before ``end``, the closing
+        quote. ``holes`` are spans the walk skips; the breaks table's row
+        co-final-product-8-nested-literal-left-out drives it with the
+        f-strings nested in the one read, which the ordinary reading reads
+        through."""
+        i = begin
+        while i < end:
+            if any(low <= i < high for low, high in holes):
+                i += 1
+                continue
+            if source[i] == "\\":
+                i += 2
+                continue
+            if source.startswith(quote, i):
+                return i
+            i += 1
+        return None
+
+    found, open_strings = [], []
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type == tokenize.FSTRING_START:
+            quote = token.string[-3:] if token.string[-3:] in ('"""', "'''") else token.string[-1]
+            open_strings.append({
+                "quote": quote,
+                "begin": offset(token.end),      # just after the opening quote
+                "kids": [],
+                "frames": [{"depth": 0, "start": None, "expr_end": None,
+                            "why": set(), "level": 0}],
+                "completed": [],
+            })
+            continue
+        if token.type == tokenize.FSTRING_END:
+            done = open_strings.pop()
+            spot = own_quote_spot(done["begin"], offset(token.start), done["quote"])
+            if spot is not None:
+                # the field open at that position carries the mark: the
+                # string's own quote (co-final-product-8-C1-3)
+                for record in done["completed"]:
+                    if record["begin"] <= spot < record["end"]:
+                        record["why"].add("the string's own quote")
+                        break
+            for record in done["completed"]:
+                if record["why"]:
+                    found.append((record["first"], record["last"],
+                                  ", ".join(sorted(record["why"]))))
+            if open_strings:
+                open_strings[-1]["kids"].append((done["begin"], offset(token.end)))
+            continue
+        if not open_strings:
+            continue
+        stack = open_strings[-1]
+        top = stack["frames"][-1]
+        if token.type == tokenize.OP and token.string in "([{":
+            if token.string == "{" and top["start"] is None:
+                top["start"], top["expr_end"], top["why"] = token.start, None, set()
+                top["depth"] = 1                  # the field's own brace
+                continue
+            if (token.string == "{" and top["expr_end"] is not None
+                    and top["depth"] == 1):
+                # a field nested in the format specification: read as a
+                # field of its own (fix-packet-py311-C1-1); a field two
+                # specifications deep is past Python 3.11's two levels
+                stack["frames"].append({"depth": 1, "start": token.start,
+                                        "expr_end": None, "why": set(),
+                                        "level": top["level"] + 1})
+                if stack["frames"][-1]["level"] >= 2:
+                    stack["frames"][-1]["why"].add("nested too deeply")
+                continue
+            top["depth"] += 1
+            continue
+        if top["depth"] == 0:
+            continue                                # the literal part of the string
+        if token.type == tokenize.COMMENT:
+            top["why"].add("a comment")
+        if (token.type == tokenize.OP and top["depth"] == 1 and top["expr_end"] is None
+                and token.string in (":", "!")):
+            top["expr_end"] = token.start           # the conversion or the format specification begins
+        if token.type == tokenize.OP and token.string in ")]}":
+            top["depth"] -= 1
+            if top["depth"] == 0:
+                body = text(top["start"], token.end)
+                expression = text(top["start"], top["expr_end"] or token.start)
+                why = set(top["why"])
+                if len(stack["quote"]) == 1 and "\n" in body:
+                    why.add("a line break")
+                if "\\" in expression:
+                    why.add("a backslash")
+                if len(stack["frames"]) > 1:
+                    # a nested field's marks roll up into the level-0
+                    # field's own: the reader answers one entry a field
+                    # spans, as it does for a field of the outer kind
+                    stack["frames"][-2]["why"] |= why
+                    stack["frames"].pop()
+                    continue
+                stack["completed"].append({
+                    "first": top["start"][0], "last": token.end[0],
+                    "begin": offset(top["start"]), "end": offset(token.end),
+                    "why": why})
+                stack["frames"][-1] = {"depth": 0, "start": None, "expr_end": None,
+                                       "why": set(), "level": 0}
+    return found
+
+
+def shipped_package_compiles_on_the_floor(plugin: Path, floor) -> None:
+    """One package's ``py`` tree parses at the floor and — where the
+    tokenizer makes the f-string tokens — carries no replacement field
+    Python 3.11 refuses. The body of the L-PY check, taking the package
+    root as its argument so a test can point it at a scratch tree."""
+    for py in sorted((plugin / "py").rglob("*.py")):
         source = py.read_text(encoding="utf-8")
         try:
             ast.parse(source, filename=str(py), feature_version=floor)
         except SyntaxError as exc:
             raise CheckError(
-                f"{py.relative_to(NEXT)} does not parse on Python "
-                f"{floor[0]}.{floor[1]}: {exc.msg} (line {exc.lineno})"
+                f"{py.relative_to(plugin.parent.parent)} does not parse on "
+                f"Python {floor[0]}.{floor[1]}: {exc.msg} (line {exc.lineno})"
             ) from exc
+        if HAS_FSTRING_TOKENS:
+            for first, last, why in fstring_fields_needing_floor(source):
+                span = str(first) if first == last else f"{first}-{last}"
+                raise CheckError(
+                    f"{py.relative_to(plugin.parent.parent)}:{span}: "
+                    f"f-string field Python {floor[0]}.{floor[1]} refuses: {why}"
+                )
+
+
+@check
+def python_compiles_on_the_floor() -> None:
+    """L-PY: the shipped package parses on the Python floor of
+    tests/lint/roster.toml [platform] (packaging.md, assigned to B3). ast
+    feature_version refuses syntax newer than the floor, so a 3.12-only
+    construct cannot reach a user whose uv resolved 3.11; where the
+    tokenizer makes the f-string tokens, the f-string field reader runs
+    beside the parse, which feature_version never reaches (ORCH-583)."""
+    floor_text = roster_platform()["python_floor"]
+    floor = tuple(int(part) for part in floor_text.split("."))
+    shipped_package_compiles_on_the_floor(PLUGIN, floor)
 
 
 def schema_name_problems(shipped: set[str], complete: bool) -> list:

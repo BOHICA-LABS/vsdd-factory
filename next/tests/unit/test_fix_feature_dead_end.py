@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import io
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -271,6 +272,49 @@ def test_the_persons_close_after_the_descope_refuses_until_a_survey_ran(tmp_path
     assert closure.get("descoped") == f"blocked.feature@{cid}", closure
 
 
+def test_the_close_refuses_while_a_second_story_is_not_descoped(tmp_path):
+    """C2-1: two stories — S-9.01 descoped by the first survey, S-9.02 kept
+    because its worktree is not the story's work — the person's
+    ``vsdd cycle close`` with no version still refuses (exit 2): the
+    all-descoped guard of ``cycles._descoped_feature`` reads every story of
+    the cycle, not one. Red with ``all`` read as ``any`` (the break row):
+    the close closes with no version while S-9.02 stays open, admitted.
+    Then the stand-in tree is removed and one survey descopes S-9.02 and
+    closes the cycle."""
+    root, cid = _world(tmp_path)
+    _second_story(root, cid, SECOND_STORY)
+    _block(root, cid, choice="descope")
+    _keep_story_worktree_elsewhere(root, SECOND_STORY)
+
+    code, data, err = _survey(root)
+    assert data.get("ok") is False, (code, data, err)
+    assert "S-9.02" in str(data.get("error", "")), data
+    first = closure_read(root, cid, "story", STORY) or {}
+    assert first.get("descoped") == f"blocked.feature@{cid}", first
+
+    code, data, err = _person_cli(root, "cycle", "close", "--cycle", cid,
+                                  "--json")
+    assert code == 2, (code, data, err)
+    assert "give the released version" in str(data.get("error", "")), data
+    second = closure_read(root, cid, "story", SECOND_STORY) or {}
+    assert second.get("state") == "open", second
+    assert second.get("descoped", "") == "", second
+    assert not (cycle_read(root, cid) or {}).get("closed"), "nothing closed"
+
+    import shutil as _shutil
+
+    from vsdd.state.worktrees import story_path
+
+    _shutil.rmtree(story_path(root, SECOND_STORY))
+    _code, closed, c_err = _survey(root)
+    assert "no release" in str(closed.get("error", "")), (closed, c_err)
+    record = cycle_read(root, cid) or {}
+    assert record.get("closed"), record
+    assert record.get("version", None) == "", record
+    second = closure_read(root, cid, "story", SECOND_STORY) or {}
+    assert second.get("descoped") == f"blocked.feature@{cid}", second
+
+
 def test_a_worktree_the_removal_could_not_take_is_named_in_the_answer(tmp_path):
     """C1-2: the story's worktree holds an untracked file, so the descope's
     gentle removal keeps it standing — and the survey's answer names it,
@@ -285,12 +329,83 @@ def test_a_worktree_the_removal_could_not_take_is_named_in_the_answer(tmp_path):
     code, data, err = _survey(root)
     assert "descoped" in str(data.get("error", "")), (code, data, err)
     assert "the worktree of S-9.01 stands" in str(data.get("error", "")), data
-    assert "could not be removed" in str(data.get("error", "")), data
+    # the sentence names the standing worktree shortly
+    # (fix-feature-dead-end-C2-2); the whole git error keeps in the notes
+    # (ctx.errors), no longer in the sentence — the old assertion here read
+    # `"could not be removed" in ...`, the long error's words, which the
+    # short naming drops from the sentence. ORCH-689's round moved this
+    # assertion once more: it read `"survey-upkeep repairs it" in ...`, a
+    # name of the rewrite's plan no word of the product, and now asserts
+    # the product's own words — the worktree stands with files in it, and
+    # /vsdd-factory:status is where the product names it.
+    assert ("the worktree of S-9.01 stands with files in it" in str(data.get("error", ""))
+            and "/vsdd-factory:status" in str(data.get("error", ""))), data
     assert tree.exists(), "the worktree stands until upkeep"
 
     closure = closure_read(root, cid, "story", STORY) or {}
     assert closure.get("descoped") == f"blocked.feature@{cid}", closure
     assert (cycle_read(root, cid) or {}).get("closed"), "the cycle closed"
+
+
+def test_the_close_answer_carries_the_whole_worktree_error(tmp_path):
+    """co-final-product-8-C1-2: the close path's stop carries the whole
+    WorktreeError in the answer's ``errors`` field — git's own message,
+    the worktree's path among it — while the sentence keeps the short
+    naming. Red with the append dropped (the breaks row): the field
+    carries nothing, the append being its only source."""
+    root, cid = _world(tmp_path)
+    tree = _standing_worktree(root)
+    _block(root, cid, choice="descope")
+
+    code, data, err = _survey(root)
+    assert "descoped" in str(data.get("error", "")), (code, data, err)
+    errors = [str(one) for one in data.get("errors", [])]
+    assert any("could not be removed" in one and str(tree) in one
+               for one in errors), (data, errors)
+
+
+def test_the_notes_hold_the_worktree_error_on_the_merged_path(tmp_path):
+    """co-final-product-8-C1-2: on the merged path — a merged story rode
+    out of the descope — the whole error reaches ``config.notes``, as the
+    story and row surveys answer theirs (WR-survey-build-14). Red with the
+    append dropped: the notes say nothing of the standing worktree."""
+    root, cid = _world(tmp_path, merged=True)
+    _second_story(root, cid, SECOND_STORY)
+    tree = _standing_worktree(root, SECOND_STORY)
+    _block(root, cid, choice="descope")
+
+    code, data, err = _survey(root)
+    assert data.get("ok") is True, (code, data, err)
+    notes = [str(one) for one in (data.get("config") or {}).get("notes", [])]
+    assert any("could not be removed" in one and str(tree) in one
+               for one in notes), (data, notes)
+    assert tree.exists(), "the worktree stands until upkeep"
+
+
+def test_no_stop_sentence_carries_a_name_of_the_plan(tmp_path):
+    """ORCH-689: no stop sentence this survey can raise carries a name of
+    this rewrite's plan — ``survey-upkeep`` is a unit's name and no word of
+    the product — read from the module's own source: the string literals of
+    ``_descope_out`` and ``_dead_end_sentence`` hold none. Red with the old
+    words put back (the round's row
+    ORCH-689-survey-upkeep-words-back)."""
+    import ast
+
+    from vsdd.state.surveys import feature as feature_frame
+
+    source = Path(feature_frame.__file__).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    watched = {"_descope_out", "_dead_end_sentence"}
+    carried: dict = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name in watched:
+            carried[node.name] = " ".join(
+                one.value for one in ast.walk(node)
+                if isinstance(one, ast.Constant) and isinstance(one.value, str)
+            )
+    assert set(carried) == watched, sorted(carried)
+    for name, words in sorted(carried.items()):
+        assert "survey-upkeep" not in words, (name, words)
 
 
 def test_a_request_typed_before_the_descope_starts_after_it(tmp_path):
@@ -444,6 +559,37 @@ def test_a_standard_route_rejected_decision_changes_nothing(tmp_path):
 
 
 # ---------------------------------------------------------------- pages ----
+
+
+def test_the_next_request_is_named_inside_the_scripts_first_600_characters(tmp_path):
+    """C2-2: two stories with standing worktrees and a request queued
+    behind the cycle — the closing survey's answer names the next request
+    with its command inside the 600 characters the shipped feature script
+    keeps of a stop with no run id (why.slice(0, 600)). Red with the
+    naming put after the reasons (the break row
+    ORCH-504-request-naming-after-the-reasons): the first reason alone,
+    git's message three times over, pushes the naming past the cut. With
+    the whole WorktreeError back in the sentence
+    (ORCH-504-whole-worktree-error-back-in-the-sentence) the naming still
+    stands first and this test passes; that row's own case reads the
+    sentence."""
+    root, cid = _world(tmp_path)
+    _second_story(root, cid, SECOND_STORY)
+    _standing_worktree(root, STORY)
+    _standing_worktree(root, SECOND_STORY)
+    _block(root, cid)  # the decision open, as the queueing world holds it
+    _code, queued, q_err = _survey(root, "--request-uri", encode("please also do X\n"))
+    assert "queued" in str(queued.get("error", "")), (queued, q_err)
+    settle_decision(root, f"blocked.feature@{cid}", "descope", [], "", PERSON)
+
+    _code, closed, c_err = _survey(root)
+    error = str(closed.get("error", ""))
+    assert "no release" in error, (closed, c_err)
+    assert "/vsdd-factory:feature CR-002" in error[:600], (error[:600], len(error))
+    # and the naming stands right after the base sentence, the standing
+    # worktrees after it — the order the break row puts back
+    assert error.index("/vsdd-factory:feature CR-002") < error.index(
+        "the worktree of"), error
 
 
 def test_the_pages_state_the_dead_end_rule(tmp_path):

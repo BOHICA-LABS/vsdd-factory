@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-8-r2-C1-1",
+    "origin": "co-final-product-8-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/fix_packet_py311_breaks.json (row co-final-product-8-nested-literal-left-out, line 85)",
+    "problem": "Caused by the fix of co-final-product-8-C2-1, its part (c). The row's break does not leave the nested f-string's literal text out of the reading: its new line `if token.type == tokenize.FSTRING_END and open_strings:` sends every FSTRING_MIDDLE to the else branch, where own_quote_marked asks it of EVERY open level, its own included. Applied by hand in a clone of the last mark 5c274bff: the samples test fails on 'the string's own quote escaped in the specification (C1-3): the reader answers [(2, 2, \"the string's own quote\")], the table (accepted by 3.11, [])', the same sample row co-final-product-8-own-quote-of-the-own-literal-text fails on, and not on 'the own quote in the nested f-string's literal part itself (C2-1)', which the row's why names (under the row that sample is still named). A true break, FSTRING_MIDDLE asked of no level (`own_quote_marked(token.string if token.type == tokenize.FSTRING_END else \"\", open_strings[:-1])`), fails the samples test on exactly 'the own quote in the nested f-string's literal part itself (C2-1): the reader answers [], the table (needing 3.12, [\"the string's own quote\"])'. So the guard is tested, but the table's row measures part (b) a second time and records nothing for part (c), and the account's 'breaks table 9 of 9 held' counts it as the guard.",
+    "proposed_resolution": "Re-point the row's `new` so that the literal text is asked of no level and nothing else moves: in the FSTRING_MIDDLE/FSTRING_END branch of fstring_fields_needing_floor, `own_quote_marked(token.string if token.type == tokenize.FSTRING_END else \"\", open_strings[:-1])` (old: `own_quote_marked(token.string, open_strings[:-1])`, which stands once). Then run the table with run_breaks.py and see the samples test fail on 'the own quote in the nested f-string's literal part itself (C2-1)' and on that sample alone. If co-final-product-8-C2-1's new approach replaces the branch, the row is rewritten against the new code to the same rule: the nested literal text left out, that sample failing.",
+    "packages": ["L1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-8-r2-C1-2",
+    "origin": "co-final-product-8-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_descope_out (comment, lines 753-760); next/tests/unit/test_fix_feature_dead_end.py::test_a_worktree_the_removal_could_not_take_is_named_in_the_answer (comment, line 336)",
+    "problem": "Caused by the fix of ORCH-689. The comment directly above the sentence still ends 'No fixed reason in the sentence: the error's own words travel whole.', while the sentence the fix wrote now carries a fixed reason: 'the worktree of <story> stands with files in it; /vsdd-factory:status names it'. The comment contradicts the code beneath it. The test's comment says 'ORCH-688's round moved this assertion once more', where the move is ORCH-689's (ORCH-688 is the flush entry of the same round).",
+    "proposed_resolution": "In _descope_out, replace the comment's last sentence with what is built: the sentence says in the product's words that the worktree stands with files in it and that /vsdd-factory:status names it (ORCH-689), and git's whole message travels in ctx.errors. In the test's comment write ORCH-689 for ORCH-688. Comments only: no assertion and no break row changes, and test_fix_feature_dead_end.py stays 17 passed.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-8-r2-O1",
+    "origin": "co-final-product-8-r2, confirmation (another unit's file, met while measuring ORCH-688; not caused by this unit)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_validate",
+    "problem": "The status line validate_failed, which ORCH-688's ruling names as one of the places a person learns why a flush refused a story, prints each problem as the dataclass's repr and counts problems as files. Measured with the join's unknown-method-at-a-survey.py on a clone of 5c274bff (one hand-written story, two problems of that one file): `2 changed file(s) fail their checks: Problem(rel='.factory/stories/E-9/S-9.01.md', code='frontmatter_invalid', message=\"impl_method `no-such-method` is no method of the devops; its methods: repo-setup, ci, toolchain, observability, fix-findings; leave the key empty for the kind's own (repo-setup)\", severity='error'); Problem(rel='.factory/stories/E-9/S-9.01.md', code='dangling_reference', ...)`. The cause is `detail = \"; \".join(str(item) for item in problems[:5])` and `f\"{len(problems)} changed file(s) ...\"`. The remedy it names (`vsdd validate names each one; fix or waive the files, then flush`) works.",
+    "proposed_resolution": "In status_checks.py::_check_validate, join each problem as `f\"{p.rel}: {p.code}: {p.message}\"` and count the files as `len({p.rel for p in problems})`. Test in tests/unit/test_status_checks.py: a changed story with two problems gives '1 changed file(s)' and a text without 'Problem(' and with the rel, the code and the message; break: the `str(item)` join back, and the test fails.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

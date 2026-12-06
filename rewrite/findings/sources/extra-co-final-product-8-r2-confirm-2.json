@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-8-r2-C2-1",
+    "origin": "co-final-product-8-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_packet_py311.py::test_the_floor_check_refuses_a_shape_the_second_mark_lost (docstring); next/tests/lint/fix_packet_py311_breaks.json",
+    "problem": "Caused by the fix of co-final-product-8-C2-1, which re-pointed row fix-packet-py311-3. The scratch-package test's docstring says 'the table's row fix-packet-py311-3 cut back to the innermost makes it red again'. The re-pointed row (`spot = None if done[\"kids\"] else own_quote_spot(...)`) turns the plain read off only for an f-string that has an f-string nested in it. The test's module, `return f\"{\"\"\"item\"\"\"}\"`, holds no nested f-string, so under the row, applied by hand in a clone of e4e33966, the test reads 1 passed. No row of any table names this test. The guard is real: with the plain read taken out (`spot = None`) the test fails with 'DID NOT RAISE CheckError'. The docstring names a break that no longer turns the test red.",
+    "proposed_resolution": "In next/tests/lint/fix_packet_py311_breaks.json, add a row co-final-product-8-plain-read-out. Its old is `            spot = own_quote_spot(done[\"begin\"], offset(token.start), done[\"quote\"])` (it stands once in next/tools/check.py; several rows may share an old). Its new is `            spot = None`. Its tests are tests/lint/test_fix_packet_py311.py::test_the_floor_check_refuses_a_shape_the_second_mark_lost and ::test_the_readers_samples_against_the_compilers. Its why: the plain read taken out, so the check's body passes the scratch package. Rewrite the docstring to name that row and not fix-packet-py311-3. Run run_breaks.py: every row held, and the new row's applied copy compiles.",
+    "packages": ["L1"],
+    "on_slice_path": false
+  }
+]

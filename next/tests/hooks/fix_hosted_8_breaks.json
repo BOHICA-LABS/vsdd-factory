@@ -140,7 +140,7 @@
   "id": "ORCH-574-cut-back",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
   "old": "    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in call.rest):\n        return []",
-  "new": "    rest = list(call.rest)\n    end = rest.index(\"--\") if \"--\" in rest else len(rest)\n    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in rest[:end]):",
+  "new": "    rest = list(call.rest)\n    end = rest.index(\"--\") if \"--\" in rest else len(rest)\n    if not any(word.split(\"=\", 1)[0] in _TRAILER_OPTIONS for word in rest[:end]):\n        return []",
   "tests": [
     "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[exec-double-dash]",
     "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[strategy-double-dash]"

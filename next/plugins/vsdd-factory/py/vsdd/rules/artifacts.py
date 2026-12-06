@@ -256,11 +256,9 @@ def _form_outcomes(ctx, project, form, outcomes) -> None:
         rel, text, config=project.config, references=None, old_size=_old_size(ctx.target)
     )
     problems.extend(AL.taken(project.root, rel, text))
-    if kind_name == "story":
-        # The written story's stage-method keys against the shipped lists
-        # (ORCH-526), judged on the text after the call, as the other two
-        # gatherings are.
-        problems.extend(story_method_problems(rel, text))
+    # The written story's stage-method keys are read inside A.check_text
+    # since ORCH-526's move: the write, `vsdd validate` and the plan gate
+    # answer alike from the one home, and no story is judged twice.
     folded = _folded_twin(ctx, rel)
     for problem in problems:
         facts = _facts(kind_name)

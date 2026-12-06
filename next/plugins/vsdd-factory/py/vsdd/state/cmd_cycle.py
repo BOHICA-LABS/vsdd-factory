@@ -7,8 +7,8 @@ closes a cycle whose ``release`` decision is stored ``approved``, or — since
 decision D39 — a never-released cycle whose ``brief`` or ``spec`` decision
 was settled ``drop``, or — since ORCH-504 — a feature cycle of a fast route
 (or with no route yet) whose ``blocked.feature`` decision is stored
-``rejected`` and none of whose stories is merged: the cycle the person
-descoped out of. A live run lock entry, a refused flush and a release
+``rejected``, every story of it descoped and none merged: the cycle the
+person descoped out of. A live run lock entry, a refused flush and a release
 decision that is not approved each exit 1 with a remedy; a usage or
 environment error exits 2.
 """

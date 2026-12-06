@@ -27,7 +27,11 @@ the whole tree in every mode, so `--changed` and a PATH report a register as it 
 item is reported when at least one of its defining files is among the files checked, against the whole
 tree. A `toml` or `json` body must parse (`frontmatter_invalid`), a `raw` file is checked for its size
 only, and for a kind with a template the frontmatter block is flat: a line over 200 characters, or
-starting with a space or a dash, is `frontmatter_invalid`. A `toolchain` file the apply would refuse is
+starting with a space or a dash, is `frontmatter_invalid`. A story whose `impl_method` or `tests_method`
+names no method of its kind's stage agent is `frontmatter_invalid` here, at the write, at the flush that
+refuses a changed file of the state tree, and on the status line `validate_failed`: the one home
+`state/artifacts.py::check_text` gives the write, this command, the plan gate, the flush and the status
+line (ORCH-526, ORCH-688). A `toolchain` file the apply would refuse is
 refused here too (`toolchain_refused`), by the apply's own check, the refusal naming the key and the keys
 that exist. For an empty repository — no baseline and no test command in `factory.toml`; the minimum
 is not asked during an ingest or import that has not closed, nor in an open cycle whose record stores

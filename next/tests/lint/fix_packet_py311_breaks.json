@@ -4,23 +4,101 @@
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
     "old": "        sentence = refused_at_application('recovered toolchain', project, answer['error'])\n        return [f\"- {sentence}\"]",
     "new": "        return [f\"- {refused_at_application('recovered toolchain', project,\n                                            answer['error'])}\"]",
-    "tests": ["tests/lint/test_fix_packet_py311.py::test_no_fstring_field_needs_python_312"],
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_no_fstring_field_needs_python_312"
+    ],
     "why": "ORCH-558, the round's row: the two lines put back as they stood on the base — the helper's call inside the f-string, its replacement field broken across the two lines — and the reader names the field again (a line break, 217 to 218) where the fixed file reads clean."
   },
   {
     "id": "fix-packet-py311-2",
-    "file": "next/tests/lint/test_fix_packet_py311.py",
-    "old": "                if len(top[\"quote\"]) == 1 and \"\\n\" in body:\n                    why.add(\"a line break\")\n                if top[\"quote\"] in body:",
-    "new": "                if top[\"quote\"] in body:",
-    "tests": ["tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"],
-    "why": "ORCH-558, the guard's own row: the reader's line-break answer taken out, and the sample 'LINE BREAK in a field of a single-quoted string (the finding)' reads accepted where the table calls it 3.12's — the samples test fails, so the guard cannot go quiet on the finding's own construct."
+    "file": "next/tools/check.py",
+    "old": "                if len(stack[\"quote\"]) == 1 and \"\\n\" in body:\n                    why.add(\"a line break\")",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "ORCH-558, the guard's own row: the reader's line-break answer taken out, and the samples 'LINE BREAK in a field of a single-quoted string (the finding)' and 'line break after the opening brace' read accepted where the table calls them 3.12's - the samples test fails, so the guard cannot go quiet on the finding's own construct. (the reader moved to tools/check.py, and the row with it: ORCH-583)"
   },
   {
     "id": "fix-packet-py311-3",
-    "file": "next/tests/lint/test_fix_packet_py311.py",
-    "old": "                if top[\"quote\"] in body:\n                    why.add(\"the string's own quote\")",
+    "file": "next/tools/check.py",
+    "old": "            spot = own_quote_spot(done[\"begin\"], offset(token.start), done[\"quote\"])",
+    "new": "            spot = None if done[\"kids\"] else own_quote_spot(done[\"begin\"], offset(token.start), done[\"quote\"])",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "ORCH-558, the guard's other row, re-pointed by co-final-product-8-C2-1: the plain read of the source cut back to an f-string with no f-string nested in it (the sealed commit's reading, cut to the innermost with an equal quote), and the samples that carry the string's own quote through a nested f-string — the nested ones of the entry's four, the nested literal part, the three-deep forms and the triple outer — read accepted where the table calls them 3.12's, so the samples test fails. (the reader moved to tools/check.py, and the row with it: ORCH-583)"
+  },
+  {
+    "id": "fix-packet-py311-4-nested-backslash-taken-out",
+    "file": "next/tools/check.py",
+    "old": "                if \"\\\\\" in expression:\n                    why.add(\"a backslash\")",
     "new": "",
-    "tests": ["tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"],
-    "why": "ORCH-558, the guard's other row: the reader's own-quote answer taken out, and the sample 'THE STRING'S OWN QUOTE in a field' (with its three sisters of the table) reads accepted where the table calls it 3.12's — the samples test fails, so the guard cannot go quiet on a field that closes its string's quote."
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "the reader's backslash answer taken out of the one home, and the samples of the table that carry a backslash in a field's expression read accepted where the table calls them 3.12's - the samples test fails on the oldest sample, 'BACKSLASH in the expression', not only on the nested samples of fix-packet-py311-C1-1"
+  },
+  {
+    "id": "orch-583-reader-call-out-of-the-check",
+    "file": "next/tools/check.py",
+    "old": "        if HAS_FSTRING_TOKENS:\n            for first, last, why in fstring_fields_needing_floor(source):\n                span = str(first) if first == last else f\"{first}-{last}\"\n                raise CheckError(\n                    f\"{py.relative_to(plugin.parent.parent)}:{span}: \"\n                    f\"f-string field Python {floor[0]}.{floor[1]} refuses: {why}\"\n                )",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_floor_check_refuses_an_unsound_scratch_package"
+    ],
+    "why": "the reader's call taken out of the registered check: a shipped module whose f-string field Python 3.11 refuses passes the check, and the scratch-package case, which expects the CheckError naming pkg/mod.py:3, fails"
+  },
+  {
+    "id": "fix-packet-py311-5-branch-misnamed",
+    "file": "next/tests/lint/test_fix_packet_py311.py",
+    "old": "BRANCHES = (\"plugins\", \"tools\", \"tests\")",
+    "new": "BRANCHES = (\"plugin\", \"tools\", \"tests\")",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_every_python_file_compiles_where_this_test_runs",
+      "tests/lint/test_fix_packet_py311.py::test_every_python_file_parses_at_the_floors_grammar",
+      "tests/lint/test_fix_packet_py311.py::test_no_fstring_field_needs_python_312"
+    ],
+    "why": "one branch misnamed and the walk reads nothing of it: the by-name hold of python_files answers that the walked branch stands not, and the three walk tests fail under both Pythons instead of passing over an empty walk (fix-packet-py311-C1-2)"
+  },
+  {
+    "id": "co-final-product-8-nested-field-opening-off",
+    "file": "next/tools/check.py",
+    "old": "            if (token.string == \"{\" and top[\"expr_end\"] is not None\n                    and top[\"depth\"] == 1):\n",
+    "new": "            if (token.string == \"{\" and top[\"expr_end\"] is not None\n                    and top[\"depth\"] == 99):\n",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "the nested-field opening taken out of the one home (co-final-product-8-C1-4): a field nested in a format specification is no field of its own, and the samples of fix-packet-py311-C1-1 read accepted where the table calls them 3.12's - the samples test fails on 'BACKSLASH in a field nested in the specification (C1-1)' and on 'specifications nested three deep (C1-1)', so the nested-field reading cannot go quiet"
+  },
+  {
+    "id": "co-final-product-8-own-quote-of-the-own-literal-text",
+    "file": "next/tools/check.py",
+    "old": "            if source[i] == \"\\\\\":\n                i += 2\n                continue",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "the escape stepped over nowhere in the plain read (co-final-product-8-C2-1, the own-quote reading of the f-string's own literal text and format specification too, its first mark's body-text form): the string's own quote escaped in the literal part and the one escaped in the format specification (fix-packet-py311-C1-3) are named - the samples test fails on 'the string's own quote escaped in the specification (C1-3)' and on 'a quote of its kind escaped in the literal part', which the table calls 3.11's"
+  },
+  {
+    "id": "co-final-product-8-nested-literal-left-out",
+    "file": "next/tools/check.py",
+    "old": "            spot = own_quote_spot(done[\"begin\"], offset(token.start), done[\"quote\"])",
+    "new": "            spot = own_quote_spot(done[\"begin\"], offset(token.start), done[\"quote\"],\n                                  holes=done[\"kids\"])",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "the nested f-string's literal text left out of the plain read (co-final-product-8-C2-1): an f-string nested in the one read is skipped whole, and the sample that holds the outer quote in the nested literal part itself reads accepted - the samples test fails on 'the own quote in the nested f-string's literal part itself (C2-1)' and on the nested forms beside it, so the literal-part reading cannot go quiet"
+  },
+  {
+    "id": "co-final-product-8-per-token-test-put-back",
+    "file": "next/tools/check.py",
+    "old": "        if token.type == tokenize.FSTRING_END:\n            done = open_strings.pop()\n            spot = own_quote_spot(done[\"begin\"], offset(token.start), done[\"quote\"])\n            if spot is not None:\n                # the field open at that position carries the mark: the\n                # string's own quote (co-final-product-8-C1-3)\n                for record in done[\"completed\"]:\n                    if record[\"begin\"] <= spot < record[\"end\"]:\n                        record[\"why\"].add(\"the string's own quote\")\n                        break\n            for record in done[\"completed\"]:\n                if record[\"why\"]:\n                    found.append((record[\"first\"], record[\"last\"],\n                                  \", \".join(sorted(record[\"why\"]))))\n            if open_strings:\n                open_strings[-1][\"kids\"].append((done[\"begin\"], offset(token.end)))\n            continue",
+    "new": "        if token.type == tokenize.FSTRING_END:\n            done = open_strings.pop()\n            end_off = offset(token.start)\n            for tok in tokenize.generate_tokens(io.StringIO(source).readline):\n                at = offset(tok.start)\n                if at >= end_off:\n                    break\n                if at < done[\"begin\"] or tok.type not in (\n                        tokenize.STRING, tokenize.FSTRING_START,\n                        tokenize.FSTRING_MIDDLE, tokenize.FSTRING_END):\n                    continue\n                for record in done[\"completed\"]:\n                    if record[\"begin\"] <= at < record[\"end\"] and done[\"quote\"] in tok.string:\n                        record[\"why\"].add(\"the string's own quote\")\n            for record in done[\"completed\"]:\n                if record[\"why\"]:\n                    found.append((record[\"first\"], record[\"last\"],\n                                  \", \".join(sorted(record[\"why\"]))))\n            if open_strings:\n                open_strings[-1][\"kids\"].append((done[\"begin\"], offset(token.end)))\n            continue",
+    "tests": [
+      "tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"
+    ],
+    "why": "the per-token test of the mark put back in the plain read's place (co-final-product-8-C2-1, the form the mark bore between the sealed commit and this round: a token's own text asked of the field it stands in): the quote finished over two tokens - a string, or a nested f-string's closing, that ends in the quote character and is followed at once by an empty string of it - is held by no one token, and the samples test fails on the six across-two-token samples of the C2-1 group"
   }
 ]
