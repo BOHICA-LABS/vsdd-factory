@@ -1,0 +1,200 @@
+"""The listing of ``tests.unit.test_skills_control_commands.\
+test_hub_scan_stops`` (the helper ``_project_files``, ORCH-623) holds the
+project's own tree and, of ``.git``, only what git does not change by itself
+while a test runs: the directory, ``HEAD``, the names directly under
+``worktrees/`` and every ref by name and pointed-at value, its line loose
+under ``refs/`` or packed in ``packed-refs`` — git's own repacking of a ref
+(``gc``, ``pack-refs``) moves no listing. Here the helper stands alone, on
+scratch git repositories: git's own transient files (``objects/`` with the
+maintenance lock, ``gc.pid``, ``index.lock``, logs, ``ORIG_HEAD``) move no
+listing, the project's own tree and every ref move do, and
+``.factory/local/`` stays out as it is in the test the helper serves."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tests.unit.test_skills_control_commands import _project_files
+
+IDENTITY = ("-c", "user.email=factory@example.test", "-c", "user.name=Factory Test")
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *args], cwd=str(root), check=True, capture_output=True, text=True
+    )
+
+
+def _scratch_repo(tmp_path: Path) -> Path:
+    """`git init`, one file, one commit with the identity given by -c, as the
+    tree's other tests do; no remote, no hook."""
+    root = tmp_path / "a project"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    (root / "keep.txt").write_text("kept\n", encoding="utf-8")
+    _git(root, *IDENTITY, "add", "-A")
+    _git(root, *IDENTITY, "commit", "-qm", "seed")
+    return root
+
+
+def _write(root: Path, rel: str, text: str = "") -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _unlink(root: Path, rel: str) -> None:
+    (root / rel).unlink()
+
+
+def _mkdir(root: Path, rel: str) -> None:
+    (root / rel).mkdir(parents=True, exist_ok=True)
+
+
+def _rmdir(root: Path, rel: str) -> None:
+    (root / rel).rmdir()
+
+
+_LOG_LINE = "0" * 40 + " " + "1" * 40 + " commit: a line of the log\n"
+
+
+def _append_log(root: Path) -> None:
+    with (root / ".git" / "logs" / "HEAD").open("a", encoding="utf-8") as handle:
+        handle.write(_LOG_LINE)
+
+
+def _shorten_log(root: Path) -> None:
+    path = root / ".git" / "logs" / "HEAD"
+    lines = path.read_text(encoding="utf-8").splitlines(True)
+    assert len(lines) >= 2, lines
+    path.write_text("".join(lines[:-1]), encoding="utf-8")
+
+
+def _second_commit(root: Path) -> None:
+    _write(root, "more.txt", "more\n")
+    _git(root, *IDENTITY, "add", "-A")
+    _git(root, *IDENTITY, "commit", "-qm", "second")
+
+
+# git's own transient and maintenance files, each written and removed by git
+# itself while a test runs, and git's own maintenance runs, which repack the
+# refs and the objects while no ref has moved: between the two listings they
+# move no listing (ORCH-623's red, one path of it, and git 2.43's `git gc`,
+# `git maintenance run` and `git pack-refs --all` on a scratch repository).
+TRANSIENT_CASES = [
+    ("created-maintenance-lock", None,
+     lambda r: _write(r, ".git/objects/maintenance.lock")),
+    ("removed-maintenance-lock",
+     lambda r: _write(r, ".git/objects/maintenance.lock"),
+     lambda r: _unlink(r, ".git/objects/maintenance.lock")),
+    ("created-gc-pid", None, lambda r: _write(r, ".git/gc.pid", "4242\n")),
+    ("removed-gc-pid", lambda r: _write(r, ".git/gc.pid", "4242\n"),
+     lambda r: _unlink(r, ".git/gc.pid")),
+    ("created-index-lock", None, lambda r: _write(r, ".git/index.lock")),
+    ("removed-index-lock", lambda r: _write(r, ".git/index.lock"),
+     lambda r: _unlink(r, ".git/index.lock")),
+    ("created-tmp-pack", None,
+     lambda r: _write(r, ".git/objects/pack/tmp_pack_x")),
+    ("removed-tmp-pack", lambda r: _write(r, ".git/objects/pack/tmp_pack_x"),
+     lambda r: _unlink(r, ".git/objects/pack/tmp_pack_x")),
+    ("created-loose-object-folder", None,
+     lambda r: _mkdir(r, ".git/objects/ab/cd")),
+    ("removed-loose-object-folder",
+     lambda r: _mkdir(r, ".git/objects/ab/cd"),
+     lambda r: _rmdir(r, ".git/objects/ab/cd")),
+    ("appended-a-log-line", None, _append_log),
+    ("removed-a-log-line", _append_log, _shorten_log),
+    ("created-orig-head", None, lambda r: _write(r, ".git/ORIG_HEAD", "0" * 40 + "\n")),
+    ("removed-orig-head", lambda r: _write(r, ".git/ORIG_HEAD", "0" * 40 + "\n"),
+     lambda r: _unlink(r, ".git/ORIG_HEAD")),
+    ("git-gc", None, lambda r: _git(r, "gc", "-q")),
+    ("pack-refs-all", None, lambda r: _git(r, "pack-refs", "--all")),
+]
+
+
+@pytest.mark.parametrize("case", TRANSIENT_CASES, ids=[one[0] for one in TRANSIENT_CASES])
+def test_git_transients_leave_the_listing(tmp_path, case):
+    _name, prepare, mutate = case
+    root = _scratch_repo(tmp_path)
+    if prepare is not None:
+        prepare(root)
+    before = _project_files(root)
+    mutate(root)
+    assert _project_files(root) == before, _name
+
+
+# the project's own tree, outside `.git` and outside `.factory/local/`: every
+# move of it shows, files and directories alike — below the top level as well
+# as on it, and beside the names of .git's own siblings (.gitignore, .github).
+TREE_CASES = [
+    ("a-file-at-the-root-added", None, lambda r: _write(r, "new.txt", "new\n")),
+    ("a-file-in-a-new-directory-added", None,
+     lambda r: _write(r, "deeper/new.txt", "new\n")),
+    ("a-file-in-an-existing-directory-added",
+     lambda r: _write(r, "sub/a.txt", "first\n"),
+     lambda r: _write(r, "sub/b.txt", "second\n")),
+    ("a-file-in-an-existing-directory-removed",
+     lambda r: _write(r, "sub/a.txt", "first\n"),
+     lambda r: _unlink(r, "sub/a.txt")),
+    ("an-empty-directory-added", None, lambda r: _mkdir(r, "empty-dir")),
+    ("a-file-under-factory-added",
+     lambda r: (_mkdir(r, ".factory"), _mkdir(r, ".factory/local")),
+     lambda r: _write(r, ".factory/not-local.txt", "x\n")),
+    ("a-gitignore-added", None, lambda r: _write(r, ".gitignore", "*.log\n")),
+    ("a-github-workflow-added", None,
+     lambda r: _write(r, ".github/workflows/x.yml", "on: push\n")),
+    ("a-file-removed", None, lambda r: _unlink(r, "keep.txt")),
+]
+
+
+@pytest.mark.parametrize("case", TREE_CASES, ids=[one[0] for one in TREE_CASES])
+def test_the_projects_own_tree_moves_the_listing(tmp_path, case):
+    _name, prepare, mutate = case
+    root = _scratch_repo(tmp_path)
+    if prepare is not None:
+        prepare(root)
+    before = _project_files(root)
+    mutate(root)
+    assert _project_files(root) != before, _name
+
+
+# of `.git`, what the listing keeps has teeth: every one of these moves a ref,
+# a name of it or the text of it.
+REF_CASES = [
+    ("a-branch-added", None, lambda r: _git(r, "branch", "peer")),
+    ("a-branch-moved",
+     lambda r: (_second_commit(r), _git(r, "branch", "moved", "HEAD")),
+     lambda r: _git(r, "branch", "-f", "moved", "HEAD~1")),
+    ("head-moved-to-another-branch", lambda r: _git(r, "branch", "side"),
+     lambda r: _git(r, "symbolic-ref", "HEAD", "refs/heads/side")),
+    ("a-tag-added", None, lambda r: _git(r, "tag", "v1")),
+    ("a-worktree-name-added", None, lambda r: _mkdir(r, ".git/worktrees/wt-one")),
+    ("a-line-added-to-packed-refs", None,
+     lambda r: _write(r, ".git/packed-refs",
+                      _git(r, "rev-parse", "HEAD").stdout.strip()
+                      + " refs/heads/packed\n")),
+]
+
+
+@pytest.mark.parametrize("case", REF_CASES, ids=[one[0] for one in REF_CASES])
+def test_a_ref_moves_the_listing(tmp_path, case):
+    _name, prepare, mutate = case
+    root = _scratch_repo(tmp_path)
+    if prepare is not None:
+        prepare(root)
+    before = _project_files(root)
+    mutate(root)
+    assert _project_files(root) != before, _name
+
+
+def test_factory_local_stays_out(tmp_path):
+    """.factory/local/ stays out of the listing, as today: the hook's own
+    caller-marker store is not the scan's doing."""
+    root = _scratch_repo(tmp_path)
+    _mkdir(root, ".factory/local")
+    before = _project_files(root)
+    _write(root, ".factory/local/store.json", "{}\n")
+    assert _project_files(root) == before

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-hub-scan-listing-C2-1",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_hub_scan_listing.py (TRANSIENT_CASES) and next/tests/unit/fix_hub_scan_listing_breaks.json; the unguarded line is in next/tests/unit/test_skills_control_commands.py::_project_files (the packed-refs parser)",
+  "problem": "Caused by the fix of fix-hub-scan-listing-C1-2, in its own tests. Not on the path of ordinary use. The packed-refs parser skips peeled lines (`or line.startswith(\"^\")`), a part that C1-2's proposed fix named, but no test reaches that branch. No case in the file has an annotated tag, so packed-refs never holds a '^' line in any test. Break, applied in a scratch clone of refs/widen/fix-hub-scan-listing/last: `if not line or line.startswith(\"#\") or line.startswith(\"^\"):` -> `if not line or line.startswith(\"#\"):`. Running tests/unit/test_fix_hub_scan_listing.py together with test_hub_scan_stops gives 33 passed. The skip does matter. On a scratch repository (git 2.43) with `git tag -a -m annotated t2`, run `git gc -q` between two listings: with the skip the listings are equal; without it they differ by the key '.git/ref ' (the line '^<oid>' is parsed as the value '^<oid>' under the empty name).",
+  "proposed_resolution": "In next/tests/unit/test_fix_hub_scan_listing.py, add this equal case to TRANSIENT_CASES: (\"git-gc-with-an-annotated-tag\", lambda r: _git(r, *IDENTITY, \"tag\", \"-a\", \"-m\", \"annotated\", \"t2\"), lambda r: _git(r, \"gc\", \"-q\")). In next/tests/unit/fix_hub_scan_listing_breaks.json, add the row hs-listing-keeps-peeled-lines on next/tests/unit/test_skills_control_commands.py. Its old is `            if not line or line.startswith(\"#\") or line.startswith(\"^\"):` (it stands once), its new is `            if not line or line.startswith(\"#\"):`, and its test is tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing. The row must be held (the new case red). The helper needs no change. Check: run_breaks.py over the whole table, every row held.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-scan-listing-C2-2",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_skills_control_commands.py::_project_files (the overlay of loose files under .git/refs/)",
+  "problem": "Class not closed. This is the second case of fix-hub-scan-listing-C1-2's class: git's own maintenance moves the listing while no ref has moved. The fix did not cause it: the base listed every path of .git, and the round's first helper listed every file under refs/. git writes and removes lock files under .git/refs/ by itself. `strace -f -e trace=openat,unlink,unlinkat,rename git gc -q` on a scratch repository (git 2.43, branches main and b1) shows `.git/refs/heads/main.lock` and `.git/refs/heads/b1.lock` opened O_CREAT|O_EXCL and then unlinked (the prune step of pack-refs), and `.git/refs/heads/main.lock` once more (reflog expire). The overlay treats every file under refs/ as a ref. A listing taken inside such a window therefore holds the key '.git/ref refs/heads/main.lock' (value ''), and a listing taken outside it does not. Measured: writing `.git/refs/heads/main.lock` between two listings makes them differ by exactly that key. Not on the path of ordinary use: on this machine `git maintenance run --auto` on a small repository writes no lock under refs/ (strace). The race needs a gc, a pack-refs or a reflog expiry to run during the test, for example a detached auto maintenance of a newer git on a hosted leg.",
+  "proposed_resolution": "In _project_files, treat a loose file under .git/refs/ as a ref only when git could give a ref that name. Skip it when a component of its path below refs/ ends in '.lock' (git check-ref-format: no component may end with '.lock'), for example `if path.is_file() and not any(part.endswith(\".lock\") for part in path.relative_to(loose).parts):`. Do not read the refs through `git for-each-ref`: it skips a ref whose value is forty zeros (measured: 'warning: ignoring broken ref refs/heads/scan-was-here'), so the row hs-scan-makes-a-ref would no longer be held. In test_fix_hub_scan_listing.py, add two equal cases: created-ref-lock (mutate writes .git/refs/heads/main.lock) and removed-ref-lock (prepare writes it, mutate unlinks it). In fix_hub_scan_listing_breaks.json, add a row hs-listing-takes-ref-locks that removes the skip and must turn created-ref-lock red. Re-cut, byte for byte, the rows whose old texts quote the overlay (hs-listing-drops-git, hs-listing-refs-by-file). hs-scan-makes-a-ref stays held.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-scan-listing-C2-3",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_skills_control_commands.py::_project_files (docstring, lines 639 to 642)",
+  "problem": "Caused by the fix of fix-hub-scan-listing-C1-3, whose proposed fix asked that the wrap keep what the docstring says. The helper no longer gives the reason for leaving .factory/local/ out: '(the hook's own caller-marker store is not the scan's doing)'. That reason was the base's own comment on the listing (`# the hook's own caller-marker store is not the scan's doing`), and the round's first docstring kept it. The wrapped docstring names the exclusion without its reason, and no comment in the helper gives it. Only the docstring of test_factory_local_stays_out in the new file still does.",
+  "proposed_resolution": "Put the base's comment back in _project_files: the line `        # the hook's own caller-marker store is not the scan's doing` directly above `        if rel.startswith(\".factory/local/\"):`. No break row quotes those lines together (hs-listing-takes-all-of-git quotes only the .git filter and its continue), so no row needs re-cutting. Check: run_breaks.py over the whole table, every row held, and awk 'length($0) > 100' over the file prints no new line.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ }
+]

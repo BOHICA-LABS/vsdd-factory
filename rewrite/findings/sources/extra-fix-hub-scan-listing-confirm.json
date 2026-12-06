@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-hub-scan-listing-C1-1",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_hub_scan_listing.py (TREE_CASES, test_the_projects_own_tree_moves_the_listing); next/tests/unit/fix_hub_scan_listing_breaks.json",
+  "problem": "Caused by the fix (its own tests). The round requires that the helper _project_files list the project's own tree as the base did, and never weaker than the names it replaces. No test fails when that walk is weakened. All five TREE_CASES create or remove a name at the top level of the scratch project. The case 'a-file-under-factory-added' writes .factory/not-local.txt into a scratch repo that has no .factory/, so it only adds the new top-level name .factory. 'a-file-in-a-new-directory-added' also adds only the new top-level name deeper. Two breaks of the helper, each applied in a scratch clone of refs/widen/fix-hub-scan-listing/last, pass every test of the file and test_hub_scan_stops. (1) `for path in sorted(root.rglob(\"*\")):` changed to `for path in sorted(root.iterdir()):` (top level only): tests/unit/test_fix_hub_scan_listing.py::test_the_projects_own_tree_moves_the_listing gives 5 passed. A scan that writes into an existing directory, such as .factory/stories/, would then go unseen by test_hub_scan_stops. (2) `if rel == \".git\" or rel.startswith(\".git/\"):` changed to `if rel.startswith(\".git\"):`, which also drops .gitignore, .gitattributes, .gitmodules and .github/ from the project's own tree: test_fix_hub_scan_listing.py plus test_hub_scan_stops give 27 passed.",
+  "proposed_resolution": "In next/tests/unit/test_fix_hub_scan_listing.py, add these TREE_CASES (each must differ): 'a-file-in-an-existing-directory-added' (prepare writes sub/a.txt; mutate writes sub/b.txt); 'a-file-in-an-existing-directory-removed' (prepare writes sub/a.txt and sub/b.txt; mutate unlinks sub/b.txt); 'a-git-sibling-added' (mutate writes .gitignore, and in a second case .github/workflows/x.yml). Give the .factory case a prepare that makes .factory/ and .factory/local/ first, so that the new file lands in a directory that already exists, as it does in the ready project. In next/tests/unit/fix_hub_scan_listing_breaks.json, add two rows on next/tests/unit/test_skills_control_commands.py, both naming test_the_projects_own_tree_moves_the_listing and both red: 'hs-listing-top-level-only' (old `    for path in sorted(root.rglob(\"*\")):`, new `    for path in sorted(root.iterdir()):`) and 'hs-listing-swallows-git-siblings' (old `        if rel == \".git\" or rel.startswith(\".git/\"):`, new `        if rel.startswith(\".git\"):`). The helper itself needs no change.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-scan-listing-C1-2",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_skills_control_commands.py::_project_files (the texts of packed-refs and of each file under refs/)",
+  "problem": "Git's own maintenance can still move the listing when no ref has moved. This is a remaining case of ORCH-623's class, which the round's own design does not close. The notes of the round ask the confirmer to see 'git gc run between two listings (equal)'. Measured with git 2.43 on a scratch repository (git init, one commit): after `git gc -q`, `git maintenance run` (default task gc) or `git pack-refs --all`, the helper's listing DIFFERS. The keys that move are .git/refs/heads/main (the loose file is pruned) and .git/packed-refs (it gains the ref's line): pack-refs changes how the refs are stored, not where they point. `git gc --auto` and `git maintenance run --auto` left the listing equal on the same small repository, since their thresholds are not met. So the background maintenance that caused ORCH-623's red does not reach this case on the ready fixture: it is not on the path of ordinary use. The round's text asks for the texts of packed-refs and of the files under refs/ 'beside its name', and its notes expect gc to leave the listing equal. The two cannot both hold, and the orchestrating session rules which one stands.",
+  "proposed_resolution": "In next/tests/unit/test_skills_control_commands.py::_project_files, list refs by what they point at, not by the file they are stored in. Read packed-refs lines, skipping lines that start with '#' or '^', into name -> value. Overlay each loose file under .git/refs/ as 'refs/<rel>' -> its stripped text. Add each pair as a key '.git/ref <name>' with its value. Keep .git, the text of .git/HEAD and the names under .git/worktrees/ as now. A sketch played on scratch repositories gives: git gc equal, git pack-refs --all equal; branch added, commit --allow-empty, tag, a packed-refs line added, worktree add and a packed branch moved by a loose ref all differ. In next/tests/unit/test_fix_hub_scan_listing.py, add cases 'git-gc' (_git(r, 'gc', '-q')) and 'pack-refs-all' to the transient (equal) cases. Add a break row 'hs-listing-refs-by-file' that puts back the per-file texts; it must turn the new git-gc case red. Keep hs-listing-names-only red on the moved-branch case.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-scan-listing-C1-3",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_skills_control_commands.py line 639 (the docstring of _project_files)",
+  "problem": "Caused by the fix. The round asks that the helper's comment say its rule in three lines. The docstring is one physical line of 616 characters. At the base 55b74781 the file held no line over 120 characters; now it holds this one. Ruff's default rules do not flag it, but the line cannot be read in a diff or a terminal.",
+  "proposed_resolution": "Wrap the docstring of _project_files into three or four lines under 100 characters each, keeping what it says and the id ORCH-623. No break row quotes the docstring (the rows quote code lines of the helper), so the table stands as it is. Check with awk 'length($0) > 120' next/tests/unit/test_skills_control_commands.py: no line.",
+  "packages": ["CO2", "W12"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-scan-listing-C1-4",
+  "origin": "fix-hub-scan-listing, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/ci2_tests_breaks.json (row settle-zeros-written-again on next/tests/unit/test_survey_plan_settle.py)",
+  "problem": "Not this unit's, and not caused by it. The break row settle-zeros-written-again is NOT HELD: with its `new` applied (`digest = \"0\" * 16` forced in _invalidate), tests/unit/test_ci2_tests_round.py::test_flush_first_when_both_approvals_share_one_second still passes. Applied by hand in a scratch clone of refs/widen/fix-hub-scan-listing/last: '1 passed in 1.36s'. The mark differs from the base 55b74781 only in files this test does not import (test_skills_control_commands.py, the two new files of this round and its outcome record). The fixer measured the row NOT HELD on the base as well. So the row lost its teeth below this level; the ci2-tests round's record had it held on 2026-12-02. A likely cause, not measured: c971873c5, under which the latest decision of a kind is read by its stored place.",
+  "proposed_resolution": "The owner of ORCH-146 (S3, test_survey_plan_settle.py / test_ci2_tests_round.py) either gives the row a break that the test still catches on the stack's top, or replaces the row with one that does. Check with run_breaks.py <unit> next/tests/unit/ci2_tests_breaks.json --only settle-zeros-written-again: HELD.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

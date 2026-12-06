@@ -1,0 +1,82 @@
+[
+ {
+  "id": "hs-scan-writes-a-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+  "old": "    reply = scan(inv)",
+  "new": "    reply = scan(inv)\n    (Path(inv.start) / \"scan-was-here.txt\").write_text(\"written by the scan\", encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_skills_control_commands.py::test_hub_scan_stops"
+  ],
+  "why": "A scan that writes a file at its start directory moves the project's own tree, which the listing holds whole: test_hub_scan_stops's second assertion answers that the refused scan changed no file of the project and turns red (ORCH-623)."
+ },
+ {
+  "id": "hs-scan-makes-a-ref",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+  "old": "    reply = scan(inv)",
+  "new": "    reply = scan(inv)\n    (Path(inv.start) / \".git\" / \"refs\" / \"heads\" / \"scan-was-here\").write_text(\"0\" * 40 + \"\\n\", encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_skills_control_commands.py::test_hub_scan_stops"
+  ],
+  "why": "A scan that plants a ref under .git/refs is seen by the part of .git the listing keeps (refs/** with its texts): the moved-ref limb of the listing shows it and test_hub_scan_stops turns red (ORCH-623)."
+ },
+ {
+  "id": "hs-listing-takes-all-of-git",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "        if rel == \".git\" or rel.startswith(\".git/\"):\n            continue",
+  "new": "        pass  # hs-listing-takes-all-of-git: every path under .git is listed",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
+  ],
+  "why": "With the filter of .git taken out, every path of .git is listed as on the base, and git's own transient files — the maintenance lock above all (ORCH-623) — move the listing between two readings: the helper's own test of the transient cases turns red."
+ },
+ {
+  "id": "hs-listing-drops-git",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "    git = root / \".git\"\n    listed[\".git\"] = None\n    head = git / \"HEAD\"\n\n    # every ref by name and what it points at, however git stores it: git moves\n    # a ref's line between a loose file under refs/ and packed-refs by itself\n    # (gc, pack-refs) while the ref itself has not moved.\n    values: dict = {}\n    packed = git / \"packed-refs\"\n    if packed.is_file():\n        for line in packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\").splitlines():\n            line = line.strip()\n            if not line or line.startswith(\"#\") or line.startswith(\"^\"):\n                continue\n            value, _, name = line.partition(\" \")\n            values[name] = value\n    loose = git / \"refs\"\n    if loose.is_dir():\n        for path in sorted(loose.rglob(\"*\")):\n            if path.is_file():\n                values[f\"refs/{path.relative_to(loose)}\"] = path.read_text(\n                    encoding=\"utf-8\", errors=\"surrogateescape\"\n                ).strip()\n\n    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value\n\n    worktrees = git / \"worktrees\"\n    if worktrees.is_dir():\n        for path in sorted(worktrees.iterdir()):\n            listed[f\".git/worktrees/{path.name}\"] = None\n    return listed",
+  "new": "    return listed  # hs-listing-drops-git: no part of .git is listed",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_ref_moves_the_listing"
+  ],
+  "why": "With all of .git left out of the listing, a planted branch, a moved branch, a moved HEAD, a tag, a worktree name and a packed-refs line are all invisible: the ref cases of the helper's test turn red (ORCH-623)."
+ },
+ {
+  "id": "hs-listing-names-only",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value",
+  "new": "    listed[\".git/HEAD\"] = None  # hs-listing-names-only: the texts dropped, names alone\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = None",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_a_ref_moves_the_listing"
+  ],
+  "why": "With the values dropped and names alone kept, a branch whose pointed-at commit moves changes no name: the moved-branch case of the helper's ref cases turns red (ORCH-623)."
+ },
+ {
+  "id": "hs-listing-top-level-only",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "    for path in sorted(root.rglob(\"*\")):",
+  "new": "    for path in sorted(root.iterdir()):  # hs-listing-top-level-only: no descent",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_the_projects_own_tree_moves_the_listing"
+  ],
+  "why": "With the walk stopped at the top level, a file added or removed below a directory that already stands leaves the same top-level names: the cases added inside sub/ turn red (fix-hub-scan-listing-C1-1)."
+ },
+ {
+  "id": "hs-listing-swallows-git-siblings",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "        if rel == \".git\" or rel.startswith(\".git/\"):",
+  "new": "        if rel.startswith(\".git\"):  # hs-listing-swallows-git-siblings: .git* swallowed",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_the_projects_own_tree_moves_the_listing"
+  ],
+  "why": "With the filter widened to every name beginning .git, a .gitignore or a .github/ tree at the project's root is swallowed like .git itself: the a-gitignore-added and a-github-workflow-added cases turn red (fix-hub-scan-listing-C1-1)."
+ },
+ {
+  "id": "hs-listing-refs-by-file",
+  "file": "next/tests/unit/test_skills_control_commands.py",
+  "old": "    values: dict = {}\n    packed = git / \"packed-refs\"\n    if packed.is_file():\n        for line in packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\").splitlines():\n            line = line.strip()\n            if not line or line.startswith(\"#\") or line.startswith(\"^\"):\n                continue\n            value, _, name = line.partition(\" \")\n            values[name] = value\n    loose = git / \"refs\"\n    if loose.is_dir():\n        for path in sorted(loose.rglob(\"*\")):\n            if path.is_file():\n                values[f\"refs/{path.relative_to(loose)}\"] = path.read_text(\n                    encoding=\"utf-8\", errors=\"surrogateescape\"\n                ).strip()\n\n    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    for name, value in sorted(values.items()):\n        listed[f\".git/ref {name}\"] = value",
+  "new": "    listed[\".git/HEAD\"] = (\n        head.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if head.is_file() else None\n    )\n    packed = git / \"packed-refs\"\n    listed[\".git/packed-refs\"] = (\n        packed.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n        if packed.is_file() else None\n    )  # hs-listing-refs-by-file: refs keyed by the file that stores them\n    refs = git / \"refs\"\n    if refs.is_dir():\n        for path in sorted(refs.rglob(\"*\")):\n            listed[f\".git/refs/{path.relative_to(refs)}\"] = (\n                path.read_text(encoding=\"utf-8\", errors=\"surrogateescape\")\n                if path.is_file() else None\n            )",
+  "tests": [
+   "tests/unit/test_fix_hub_scan_listing.py::test_git_transients_leave_the_listing"
+  ],
+  "why": "With the refs keyed by the file that stores them, git's own maintenance — gc, pack-refs — moves a loose ref's line into packed-refs while the ref itself has not moved: the git-gc case of the equal cases turns red (fix-hub-scan-listing-C1-2)."
+ }
+]

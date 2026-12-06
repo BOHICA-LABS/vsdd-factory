@@ -635,18 +635,63 @@ def test_person_import_runs_and_launcher_form(tmp_path):
 # B2: the hub stop
 
 
-def test_hub_scan_stops(ready):
-    def project_files() -> set:
-        # the hook's own caller-marker store is not the scan's doing
-        return {
-            str(p.relative_to(ready)) for p in ready.rglob("*")
-            if not str(p.relative_to(ready)).startswith(".factory/local/")
-        }
+def _project_files(root) -> dict:
+    """The listing test_hub_scan_stops holds either side of the refused scan: the project's own
+    tree outside `.git` and `.factory/local/`; of `.git` what a scan could move and git
+    does not change by itself: the directory, `HEAD`, the worktrees' names, every ref by name and
+    value, loose or packed; git's own transients (objects/, gc.pid, logs/) left out (ORCH-623)."""
+    listed: dict = {}
+    for path in sorted(root.rglob("*")):
+        rel = str(path.relative_to(root))
+        if rel == ".git" or rel.startswith(".git/"):
+            continue
+        if rel.startswith(".factory/local/"):
+            continue
+        listed[rel] = None
 
-    before = project_files()
+    git = root / ".git"
+    listed[".git"] = None
+    head = git / "HEAD"
+
+    # every ref by name and what it points at, however git stores it: git moves
+    # a ref's line between a loose file under refs/ and packed-refs by itself
+    # (gc, pack-refs) while the ref itself has not moved.
+    values: dict = {}
+    packed = git / "packed-refs"
+    if packed.is_file():
+        for line in packed.read_text(encoding="utf-8", errors="surrogateescape").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or line.startswith("^"):
+                continue
+            value, _, name = line.partition(" ")
+            values[name] = value
+    loose = git / "refs"
+    if loose.is_dir():
+        for path in sorted(loose.rglob("*")):
+            if path.is_file():
+                values[f"refs/{path.relative_to(loose)}"] = path.read_text(
+                    encoding="utf-8", errors="surrogateescape"
+                ).strip()
+
+    listed[".git/HEAD"] = (
+        head.read_text(encoding="utf-8", errors="surrogateescape")
+        if head.is_file() else None
+    )
+    for name, value in sorted(values.items()):
+        listed[f".git/ref {name}"] = value
+
+    worktrees = git / "worktrees"
+    if worktrees.is_dir():
+        for path in sorted(worktrees.iterdir()):
+            listed[f".git/worktrees/{path.name}"] = None
+    return listed
+
+
+def test_hub_scan_stops(ready):
+    before = _project_files(ready)
     _code, err, sh_code, out, _verdict = KS.as_main(ready, "vsdd repos scan --list")
     assert sh_code == 0, out[-300:]
-    assert project_files() == before
+    assert _project_files(ready) == before
 
 
 # ---------------------------------------------------------------------------
