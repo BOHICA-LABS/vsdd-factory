@@ -54,10 +54,38 @@ CALLER_PREFIX = "VSDD_CALLER="
 MARKER_SCHEMA = PLUGIN_ROOT / "schemas" / "caller-marker.schema.json"
 
 
+#: The plugin's own tool program: ``bin/vsdd`` beside the plugin root. The
+#: one file a path-spelled program may be (ORCH-701).
+_TOOL_PROGRAM = str(PLUGIN_ROOT / "bin" / "vsdd")
+
+
 def is_tool_program(program: str) -> bool:
     """GG-5, the one home of "the program is the tool": the basename of the
-    program word is ``vsdd`` — ``vsdd`` however spelled as a path."""
+    program word is ``vsdd`` — ``vsdd`` however spelled as a path. This is
+    the walls' law (gate-guard, and read-walls and spike-bounds through its
+    ``tool_call``) and it fails closed: every file named ``vsdd`` is judged
+    as the tool, wherever the call runs. Which program alone earns the
+    runner's marker and permit is the narrower ``_is_plugin_tool``
+    (ORCH-701)."""
     return os.path.basename(program) == "vsdd"
+
+
+def _is_plugin_tool(program: str, where: str) -> bool:
+    """The ORCH-701 permit law, ``is_vsdd_call``'s alone: the bare word
+    ``vsdd``, or a path whose ``os.path.realpath`` is the plugin's own
+    ``bin/vsdd`` — the form ``<plugin>/bin/vsdd`` the methods print. A
+    relative program is resolved against ``where``, the directory the segment
+    runs in, never against the hook process's own directory; a relative
+    program with no directory (``where`` empty) earns no permit. Any other
+    file named ``vsdd`` (``./vsdd`` beside the call, ``<tmp>/evil/vsdd``,
+    ``<wt>/tools/vsdd``) earns no permit and no marker rewrite."""
+    if program == "vsdd":
+        return True
+    if not os.path.isabs(program):
+        if not where:
+            return False
+        program = os.path.join(where, program)
+    return os.path.realpath(program) == os.path.realpath(_TOOL_PROGRAM)
 
 
 class MarkerUnwritable(OSError):
@@ -80,6 +108,12 @@ def forged(command_text: str) -> bool:
 # ``${name@P}``), and a deny-list over shell syntax cannot be shown complete
 # across sh, bash, dash and zsh. So the whole text must match this positive
 # grammar, once, instead; the parsed HD8 shape below is only the second gate.
+#
+# The text grammar is the first gate only: which program words the runner
+# marks and permits is ``_is_plugin_tool``'s own law — the bare word ``vsdd``
+# or the plugin's own ``bin/vsdd`` taken from the directory the segment runs
+# in, no other file named ``vsdd`` (ORCH-701). The walls' own judgment of a
+# call stays on ``is_tool_program``'s basename law and fails closed.
 #
 # The text is: optional leading and trailing spaces or tabs; the program, which
 # is ``vsdd`` or a path of safe characters ending in ``/vsdd`` that holds no
@@ -159,8 +193,10 @@ CALL_TEXT_RE = _CALL_TEXT_RE
 def is_vsdd_call(command) -> bool:
     """HD8's shape AND the ORCH-2 allow-list: the whole raw command text must
     match the grammar above, and the command must be exactly one segment, not
-    opaque, with no redirect and no leading assignment, whose program's last
-    path part is ``vsdd``. The decision sent with the rewrite approves the
+    opaque, with no redirect and no leading assignment, whose program the
+    permit takes (``_is_plugin_tool``: the bare word ``vsdd`` or the plugin's
+    own ``bin/vsdd``, taken from the directory the segment runs in,
+    ORCH-701). The decision sent with the rewrite approves the
     whole command, so it may hold nothing else — and the parser's ``not
     opaque`` is never by itself a reason to approve. Any command that fails
     either gate passes unmarked and undecided, as HD8 says for any other
@@ -174,7 +210,7 @@ def is_vsdd_call(command) -> bool:
         return False
     if not segment.program:
         return False
-    return is_tool_program(segment.program)
+    return _is_plugin_tool(segment.program, segment.where)
 
 
 def marker_rewrite(ctx, command) -> Rewrite | None:

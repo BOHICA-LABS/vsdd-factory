@@ -493,8 +493,9 @@ def test_ties():
     rules table with each an atom of ``TOOL_ATOMS`` (six of the built-in
     part, four of the web and research rows rules-secrets added), the
     argument grammar to ORCH-2's, on texts without ``"``, ``&``, ``|``,
-    ``>`` (F3), and the scope list to the configuration's and to
-    ``init --auto-allow``'s (WR-15)."""
+    ``>`` (F3) — the program by ORCH-701's permit law, the bare word or the
+    plugin's own ``bin/vsdd`` — and the scope list to the configuration's
+    and to ``init --auto-allow``'s (WR-15)."""
     families = tomllib.loads(
         design_path("tables/command-families.toml").read_text(
             encoding="utf-8"
@@ -534,7 +535,7 @@ def test_ties():
         mine = (
             parsed is not None
             and len(parsed) == 1
-            and parsed[0].program.rsplit("/", 1)[-1] == "vsdd"
+            and _permit_takes(parsed[0].program)
             and not parsed[0].dup
         )
         command = _vsdd_parse(text)
@@ -545,7 +546,8 @@ def _grammar_texts():
     """Every text of a small alphabet up to three tokens over a ``vsdd`` call:
     a program that is ``vsdd`` or a path to it, arguments of the bare and
     quoted forms, separators of spaces."""
-    words = ["vsdd", "./vsdd", "/bin/vsdd", "-C", "x", "'y z'", "--o='1'", "b=c", "'a b'"]
+    words = ["vsdd", "./vsdd", "/bin/vsdd", str(helpers.PLUGIN / "bin" / "vsdd"),
+             "-C", "x", "'y z'", "--o='1'", "b=c", "'a b'"]
     texts = []
     for first in words:
         for second in words:
@@ -559,6 +561,17 @@ def _vsdd_parse(text: str):
     from vsdd.hooks import shell
 
     return shell.parse(text, os.getcwd())
+
+
+def _permit_takes(program: str) -> bool:
+    """ORCH-701's permit law, spelled here on its own: the bare word
+    ``vsdd``, or a path whose real path — taken from the directory
+    ``_vsdd_parse`` parses at when it is relative — is the plugin's own
+    ``bin/vsdd``. No other file named ``vsdd`` (co-final-product-20-C1-2)."""
+    if program == "vsdd":
+        return True
+    resolved = os.path.realpath(os.path.join(os.getcwd(), program))
+    return resolved == os.path.realpath(helpers.PLUGIN / "bin" / "vsdd")
 
 
 # --- test_corpus ------------------------------------------------------------------

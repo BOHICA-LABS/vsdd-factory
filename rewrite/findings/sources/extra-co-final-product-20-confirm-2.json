@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-20-C2-1",
+    "origin": "co-final-product-20, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "problem": "Caused by the C1-1 fix. The permit's refusal of a relative program with no directory (caller.py::_is_plugin_tool, lines 85-86: `if not where: return False`), which the docstring, the ORCH-2 comment and rewrite/spec/topics/caller-identity.md ('a relative program with no directory earns no permit') all state, has no test that fails without it. Break played in a scratch clone of the mark 64850bf8: those two lines deleted, the named tests test_the_permit_law_admits_only_the_plugins_tool and test_permit_resolves_where_not_process_cwd answer '2 passed'. The rows that claim it (`_is_plugin_tool(\"./vsdd\", \"\")`, `_is_plugin_tool(\"tools/vsdd\", \"\")`, test line 264-265) name files that exist from no directory, so they are False with or without the guard. Without the guard a relative program with where '' is resolved against the hook process's own directory, the flaw C1-1 part 2 named: measured in the clone with the guard deleted, `_is_plugin_tool('plugins/vsdd-factory/bin/vsdd', '')` and `is_vsdd_call(parse('plugins/vsdd-factory/bin/vsdd config --json', ''))` answer True from next/ (False with the guard). Not on the path of ordinary use: the runner parses at `self.cwd or os.getcwd()` (hooks/model.py line 421), so a top-level segment never has where ''.",
+    "proposed_resolution": "In next/tests/hooks/test_orch_701_plain_tool_call.py::test_the_permit_law_admits_only_the_plugins_tool add a row whose relative spelling reaches the plugin from the test process's own directory: `rel = os.path.relpath(PLUGIN_BIN)`; `assert caller._is_plugin_tool(rel, \"\") is False`; and in test_permit_resolves_where_not_process_cwd `assert caller.is_vsdd_call(parse(f\"{rel} config --json\", \"\")) is False`. Add a row to next/tests/hooks/orch_701_breaks.json: old `        if not where:\\n            return False\\n` (once in caller.py), new empty, tests the two above; measured: with the guard both expressions are False, without it True.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-20-C2-2",
+    "origin": "co-final-product-20, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-20.json",
+    "problem": "Made stale by the C1-1 fix. ORCH-701's only recorded outcome says 'is_tool_program now takes the bare word vsdd or a path whose os.path.realpath is the plugin's own bin/vsdd ... consumers (gate_guard.tool_call, auto_allow, ...) ride behind the one home', '3 rows' of breaks and '1636 passed'. On the mark 64850bf8 is_tool_program is the base's basename law again (caller.py line 70), the permit is the new _is_plugin_tool(program, where) read by is_vsdd_call alone, the table holds four rows and the line gives 1639 passed, 13 skipped. The ledger's account of ORCH-701 would describe a law that is not in the tree.",
+    "proposed_resolution": "Rewrite ORCH-701's what_was_done in rewrite/findings/outcomes/co-final-product-20.json (the unit's own record line) to the tree's state: the walls keep is_tool_program's basename law, fail closed; the permit is caller.py::_is_plugin_tool, the bare word or a path whose realpath, taken from segment.where when relative, is the plugin's bin/vsdd; the four rows of orch_701_breaks.json; the final pytest count. Or the orchestrating session records ORCH-701 from co-final-product-20-2.json's C1-1 outcome.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-20-C2-3",
+    "origin": "co-final-product-20, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/caller-identity.md",
+    "problem": "Two words of the ORCH-701 paragraph the C1-1 fix rewrote say more than the code does. (1) Line 72: 'the form `<plugin>/bin/vsdd` the rewrite prints'. The runner's rewrite prints `VSDD_CALLER=<key> PATH=<plugin>/bin:\"$PATH\" ` before the command as typed (caller.py::_path_prefix), never `<plugin>/bin/vsdd`; caller.py's docstring and the ORCH-701 entry say 'the methods print'. (2) Lines 73-74: any other file named vsdd 'passes unmarked and undecided'. The walls still decide it, as the paragraph's own first sentence says: measured through the launcher on the mark, the planted `./vsdd lock release --force` from a worktree is BLOCK gate-guard/person_only at core and extended for every caller, and the clerk's `./vsdd survey` is BLOCK gate-guard/tool_only (test_gate_guard_bash.py::test_b3 output).",
+    "proposed_resolution": "In rewrite/spec/topics/caller-identity.md, 'What a plain `vsdd` call is', ORCH-701 paragraph: 'the form `<plugin>/bin/vsdd` the rewrite prints' becomes 'the form `<plugin>/bin/vsdd` the methods print'; 'passes unmarked and undecided: no permit and no marker rewrite rides it' becomes 'earns no permit and no marker rewrite; the walls still judge it as the tool, and a tool-only caller is refused it'. spec_lint stays at 0.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-20-C2-4",
+    "origin": "co-final-product-20, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "problem": "Made stale by ORCH-701's permit (this unit's change; the file is not on co-final-product-20's lines). liveness.py::_is_vsdd_program's docstring (lines 66-69) says the basename test reads the program 'as :func:`vsdd.hooks.caller.is_vsdd_call` reads the program of the one segment it approves'. is_vsdd_call now reads it by _is_plugin_tool (the bare word, or the plugin's own bin/vsdd from the segment's directory), so './vsdd' is a vsdd program for liveness and not for is_vsdd_call. The basename law liveness keeps is is_tool_program's, which the spec page now names ('which `liveness` reads the same way').",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py::_is_vsdd_program the docstring's reference becomes ':func:`vsdd.hooks.caller.is_tool_program`, the walls' basename law' (or the function returns caller.is_tool_program(program), which tests/hooks/test_hook_core_ctx.py::test_tx_homes_tie already ties). Docstring only; no behaviour changes.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

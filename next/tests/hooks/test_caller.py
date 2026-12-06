@@ -198,11 +198,10 @@ ALLOWED_CALLS = (
     "vsdd\t survey",
     "vsdd survey --json --dry-run",
     "vsdd -C /repo/sub survey",
-    "./vsdd survey",
-    "/usr/local/bin/vsdd survey",
-    # The bare "/vsdd" is a plain absolute path, exactly like "//vsdd"
-    # (step3-hook-runner-fix-6-C1-1).
-    "/vsdd survey",
+    # ORCH-701: a path-spelled program is permitted when its real path is the
+    # plugin's own bin/vsdd, the form the methods print; every other path
+    # stands in UNPERMITTED_PATH_CALLS below (co-final-product-20-C1-2).
+    str(helpers.PLUGIN / "bin" / "vsdd") + " survey",
     "vsdd survey --name='two words'",
     "vsdd FOO='bar baz' survey",
     "vsdd survey 'aé'",
@@ -215,6 +214,18 @@ ALLOWED_CALLS = (
     "vsdd survey 'it'\\''s here'",
     "vsdd survey 'a'\\''b'\\''c'",
     "vsdd 'Bob'\\''s Corp' survey",
+)
+
+#: ORCH-701: texts the grammar, the first gate, still takes — a path of safe
+#: characters ending in ``/vsdd``; the bare "/vsdd" is a plain absolute path,
+#: exactly like "//vsdd" (step3-hook-runner-fix-6-C1-1) — whose program earns
+#: no permit, because it is a file named ``vsdd`` that is not the plugin's
+#: own ``bin/vsdd``. Until ORCH-701 each stood in ALLOWED_CALLS
+#: (co-final-product-20-C1-2).
+UNPERMITTED_PATH_CALLS = (
+    "./vsdd survey",
+    "/usr/local/bin/vsdd survey",
+    "/vsdd survey",
 )
 
 #: One case per excluded character, plus the grammar's edges.
@@ -316,6 +327,17 @@ def test_allow_list_accepts_plain_calls():
     `name='value'` prefix — and leading or trailing blanks and tabs."""
     for command in ALLOWED_CALLS:
         assert caller.is_vsdd_call(_parse_call(command)), command
+
+
+def test_allow_list_gives_no_permit_to_another_file_named_vsdd():
+    """ORCH-701: the plain form's program is the bare word ``vsdd``, or a
+    path whose ``os.path.realpath`` is the plugin's own ``bin/vsdd``; every
+    other path gets no rewrite and no permit. The text grammar still takes
+    each of these texts — it is the first gate only — and the permit refuses
+    the program."""
+    for command in UNPERMITTED_PATH_CALLS:
+        assert caller._CALL_TEXT_RE.fullmatch(command) is not None, command
+        assert not caller.is_vsdd_call(_parse_call(command)), command
 
 
 def test_allow_list_refuses_every_excluded_character():

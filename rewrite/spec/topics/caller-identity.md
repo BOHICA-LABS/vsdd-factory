@@ -43,7 +43,7 @@ plugin's path), added after the judgment, as the marker is.
 ## What a plain `vsdd` call is
 
 Which Bash calls the runner may mark and approve — "a command of exactly one segment, not opaque,
-with no redirect and no leading assignment, whose program's last path part is `vsdd`" — is
+with no redirect and no leading assignment, whose program the permit law below takes" — is
 decided on the raw command text first. Four review rounds each found a shell construct (a quote
 nested in `${...}`, bash and zsh `$[..]`, ANSI-C `$'...'`, bash's `${name@P}`) that read as one
 plain `vsdd` call while running something else, so a deny-list over shell syntax cannot be shown
@@ -60,6 +60,18 @@ reason to approve. The whole text must instead match, whole:
   be the bare `/vsdd`, an ordinary absolute path in every one of the shells,
   exactly like `//vsdd` (step3-hook-runner-fix-6-C1-1);
 - then zero or more arguments, each introduced by one or more spaces or tabs.
+
+A text the grammar takes still runs no arbitrary file named `vsdd`: two laws read the program word,
+one home in `caller.py`. The walls' law is the basename law — `os.path.basename(program) ==
+"vsdd"`, `is_tool_program`'s home (GG-5), which gate-guard aliases and read-walls and spike-bounds
+reach through its `tool_call`, and which `liveness` reads the same way: every file named `vsdd` is
+judged as the tool, wherever the call runs, and the walls fail closed. The permit alone is
+narrower (ORCH-701): the runner marks and approves a call whose program is the bare word `vsdd`,
+or a path whose real path (`os.path.realpath`), taken from the directory the segment runs in when
+the program is relative — a relative program with no directory earns no permit — is the plugin's
+own `bin/vsdd`, the form `<plugin>/bin/vsdd` the rewrite prints. Any other file named `vsdd` — a
+`./vsdd` beside the call, a `<worktree>/tools/vsdd`, a planted binary — passes unmarked and
+undecided: no permit and no marker rewrite rides it.
 
 An argument is a bare word of safe characters that does not start with `=`, or a bare-word prefix
 that is empty or ends with `=` followed by one single-quoted string, or one single-quoted string

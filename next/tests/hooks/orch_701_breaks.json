@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ORCH701-B1-wall-basename-law-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "    return os.path.basename(program) == \"vsdd\"",
+    "new": "    if program == \"vsdd\":\n        return True\n    return os.path.realpath(program) == os.path.realpath(_TOOL_PROGRAM)",
+    "tests": [
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_the_walls_keep_the_basename_law",
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_relative_plugin_tool_walls_hold"
+    ],
+    "why": "The narrow permit law put back into is_tool_program, the walls' GG-5 home, sends every judgment of a relatively spelled program to the hook process's own directory: the real plugin tool after a cd, a cd through a variable or env -C falls out of the walls and every wall row of the launcher test goes silent, while the basename unit rows lose their refusals (co-final-product-20-C1-1)."
+  },
+  {
+    "id": "ORCH701-B2-permit-where-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "    return _is_plugin_tool(segment.program, segment.where)",
+    "new": "    return _is_plugin_tool(segment.program, \"\")",
+    "tests": [
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_permit_resolves_where_not_process_cwd"
+    ],
+    "why": "The segment's directory dropped from the permit: a relative program is no longer resolved where the segment runs it, so the spelling the segment's directory grants loses its permit and the granted half of the mismatch test fails (co-final-product-20-C1-1)."
+  },
+  {
+    "id": "ORCH701-B3-permit-bare-word-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "    if program == \"vsdd\":\n        return True\n    if not os.path.isabs(program):",
+    "new": "    if not os.path.isabs(program):",
+    "tests": [
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_bare_word_and_plugin_bin_stay_permitted",
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_law_under_every_launcher_interpreter"
+    ],
+    "why": "The bare word taken as a path resolves against the segment's directory to whichever file named vsdd sits beside the call — the planted decoy in the fixture project — so the plain vsdd call of the base loses its marker and the permitted answers are gone (a permit only shrinks; co-final-product-20-C1-1)."
+  },
+  {
+    "id": "ORCH701-B4-permit-realpath-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "    return os.path.realpath(program) == os.path.realpath(_TOOL_PROGRAM)",
+    "new": "    return program == _TOOL_PROGRAM",
+    "tests": [
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_the_permit_law_admits_only_the_plugins_tool"
+    ],
+    "why": "Compared as typed, a path whose real path is the plugin's own bin/vsdd but whose spelling is not literal — a symlink to it, a .. spelling — is refused, so the form <plugin>/bin/vsdd that the methods print survives only spelled one way (co-final-product-20-C1-1)."
+  },
+  {
+    "id": "ORCH701-B5-permit-widened-back-to-the-basename-law",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "    return _is_plugin_tool(segment.program, segment.where)",
+    "new": "    return is_tool_program(segment.program)",
+    "tests": [
+      "tests/hooks/test_caller.py::test_allow_list_gives_no_permit_to_another_file_named_vsdd",
+      "tests/hooks/test_auto_allow_inputs.py::test_ties",
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_tool_only_caller_is_refused_another_file_named_vsdd"
+    ],
+    "why": "The permit handed back to the walls' basename law is the base's fault itself: every file named vsdd is a plain call again, so the three texts of test_caller.py's UNPERMITTED_PATH_CALLS are permitted, the oracle of test_ties and the permit part company on every path-spelled program, and the tool-only clerk's ./vsdd survey passes with a marker (ORCH-701; the landed pins of co-final-product-20-C1-2 brought to the law)."
+  },
+  {
+    "id": "ORCH701-B6-permit-relative-program-without-a-directory",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "        if not where:\n            return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_the_permit_law_admits_only_the_plugins_tool",
+      "tests/hooks/test_orch_701_plain_tool_call.py::test_permit_resolves_where_not_process_cwd"
+    ],
+    "why": "Without the guard a relative program with no directory is joined to the empty string and resolved against the hook process's own directory: the spelling that reaches the plugin's tool from there earns the permit, the cwd mismatch of co-final-product-20-C1-1 again (co-final-product-20-C2-1: no test failed without the two lines)."
+  }
+]
