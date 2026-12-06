@@ -6936,3 +6936,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - row 72 answered by the director on the owner's behalf: ORCH-697 is repaired by a refusal for walled callers, after the landing Written at 20:31.
 
 - rehearse-z-green-2 ended: needs_person in its third wave (two blocked stories); a fork reads it Written at 20:33.
+
+- check/7: the hosted run 47594057177 ended green, 28 jobs, none red Written at 20:34.
