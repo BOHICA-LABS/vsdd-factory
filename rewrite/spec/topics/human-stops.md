@@ -90,7 +90,8 @@ holds the waves after it ([[workflow:wave]]).
   was missing; opened the first time it happens); `spike_limit` (a step still needs an experiment
   after the spike limits, [[topic:spikes]]); `environment` (a credential, access right or tool is
   missing and cannot be supplied by an agent); `stuck` (the unit failed in two runs for no reason a
-  person was asked about). The packet holds the blocked step's name and method, the kind and the whole
+  person was asked about, or a story's step stopped at the red gate with no honest red, as where the
+  behaviour stands already). The packet holds the blocked step's name and method, the kind and the whole
   reason the step gave, and every packet row another unit wires to the packet table is still asked after
   those lines, once each; a close's packet asks the rows of the sections its frame does not declare too, in
   the nine sections' order, before the review section where the frame declares one. The packet holds no
@@ -103,8 +104,9 @@ holds the waves after it ([[workflow:wave]]).
   where a step is so marked; `skip` on a step that is not is refused with the packet's own words. A
   `stuck` unit's packet names the loop that is at its cap with its counts as the store holds them and
   the open findings of the last review pass, the first eight and the count of the rest, and its
-  `retry` runs the frame's next step once more — there is no blocked step (ORCH-390). The
-  packet ends with the who-settles sentence ([[topic:decisions]]).
+  `retry` runs the frame's next step once more — there is no blocked step (ORCH-390), but for the
+  red-gate stop below the packet holds the blocked step's reason and question. The packet ends with
+  the who-settles sentence ([[topic:decisions]]).
 
 The four reasons are one decision kind, because their choices are the same; the identifier is
 `blocked.<subject>`.
@@ -116,7 +118,20 @@ review loop that ended at its cap opens `finding`. A review loop whose verdict r
 `spike_limit` opens `blocked` with the reason `spike_limit`; `environment` opens `blocked` with the
 reason `environment`. A step blocked with kind `gate`, `conflict` or `other`, and a unit that
 `failed`, open nothing the first time: the next run retries, and the second failure opens `blocked`
-with the reason `stuck`. Kind `agent_budget` is not a decision; the run returns `partial`.
+with the reason `stuck`. One such stop is not retried: a story's step blocked with kind `conflict`
+whose stored `red` gate entry failed with `no red test` or with a line that begins `red by removal`
+opens `blocked` with the reason `stuck` at once, the first time, and the packet holds the step's own
+reason and its question, since a second run of the same step finds no honest red there. Its packet
+says in plain words what the gate measured — that every new test of the step passed on the story's
+base, or that the tests were red only where the step took out what the story's base holds — that
+`retry` and `direct` end at the same stop while that behaviour stands, and what `descope` leaves
+(the worktree is removed, the tests the step wrote are merged nowhere, and what was committed stays
+on the story's branch); the red gate's removal lines stand in the packet whole, so a delivery the
+gate names is named there. On a fast route's feature frame the same stop of a child story opens
+`blocked.<frame>` at once; as a 1.0 limit, that frame's packet holds the blocked step's name, method
+and whole reason only — not the step's question and not the plain words of this paragraph, which are
+the story decision's (the frames' packet builder is held to what it prints today). Kind
+`agent_budget` is not a decision; the run returns `partial`.
 
 ## How a decision is recorded, and why an agent cannot forge one
 

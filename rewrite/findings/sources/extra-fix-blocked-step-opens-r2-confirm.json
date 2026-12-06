@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-blocked-step-opens-r2-C1-1",
+  "origin": "fix-blocked-step-opens-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_no_red_words; next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::_entry_facts",
+  "problem": "THE PACKET'S PLAIN WORDS SAY THINGS THE STORED RED ENTRIES DO NOT BEAR OUT (caused by this round's fix; measured through the real survey and checkpoint on the mark 08365c1f against the sealed unit 665b9c29). (1) ONE red entry holding `no red test` AND a removal line of a place (the fork's ruled worlds p04 and p08; my world m10, with a skipped new test as well): the packet says 'The step's tests were red only where the step took out what the story's base holds (src/stats.py).' But that entry measured `no red test`, so no new test was red at all. In p04 and p08 the line just before it says 'The gate counted 7 new tests, and every one of them passed on the story's base', so the two sentences contradict each other. The cause is that `removed` is gathered from every failed entry, whatever that entry's own `no red test` says. (2) A final record whose failed red entry ([HALF, `no red test`]) is followed by a PASSED red entry (my world m01): the facts read the failed entry, and the packet says that every new test passed and 'the next run of the step meets the same red gate', though the record's later red measure passed, which is an honest red. (3) 'every one of them passed on the story's base (commit <sha>)': <sha> is the head the red gate measured (the step's own commit with the new tests), not the story's base, but the parenthesis reads as naming the base.",
+  "proposed_resolution": "state/unit_outcome.py::_entry_facts: read only the failed red entries that come after the record's last passed red entry, and read none where the last red entry passed (no passed_all, no removed, no gone). State/packets.py::_no_red_words: say the 'red only where' sentence only for places from an entry whose lines do not hold `no red test`. For a place from an entry that does hold it, say a sentence that is true of that line, for example 'The step also took out what the story's base holds (<places>), and its new tests still passed.' Write the commit as '(the gate measured commit <sha>)'. Tests in tests/unit/test_fix_blocked_step_opens.py, through the real survey and checkpoint: p04 holds no 'were red only where'; m01 holds neither the passed sentence nor the same-stop sentence; the commit wording. Break rows: each new condition removed. The ruling's text (c)(2) is the source of part (1), so the orchestrating session rules the wording first.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-blocked-step-opens-r2-C1-2",
+  "origin": "fix-blocked-step-opens-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::assess",
+  "problem": "THE KEY `no_red` IS ATTACHED BY A SECOND WALK BESIDE `_decision`, NOT BY THE ROW THAT FIRED (caused by this round's fix). `assess` computes `_no_honest_red_facts(run_records)` on its own and gives the key to whatever decision `_decision` returned. Where row 2 fires for another final record of the run (step implement blocked, kind environment), and the tests step's red-gate stop stands in the same run, the ENVIRONMENT decision row carries `no_red`. Measured on the mark: `X01 ROW environment True {\"passed_all\": true, \"new\": 7, ...}`. The comment beside the code says 'Wherever that row did not fire the facts are None, so no other decision's row gains the key', and ruling (6) gives the key to the red-gate row alone. It is harmless today: packets.py reads the key only for the reason `stuck`, the checkpoint returns only id, kind and summary, and the environment packet is equal byte for byte to the sealed unit's.",
+  "proposed_resolution": "Attach `no_red` inside `_decision`'s no-red branch, the one that returns the row of `_row_no_honest_red`, for example by having `_decision` add the key to the row it builds from `_no_honest_red_facts`. Remove the second walk in `assess`. Test in tests/unit/test_fix_blocked_step_opens.py: a run with implement blocked (environment) and tests blocked (conflict) behind `no red test` gives an environment row with no `no_red`. Break row: the key attached in `assess` as it is now.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-blocked-step-opens-r2-C1-3",
+  "origin": "fix-blocked-step-opens-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::_entry_facts (with state/packets.py::_failing_gate_lines)",
+  "problem": "A REMOVAL LINE THAT IS ITS ENTRY'S FIRST FAILURE LINE IS LEFT TO THE FAILING-GATES BLOCK, AND THAT BLOCK SHOWS AT MOST FIVE LINES (`_MORE_LINES_SHOWN`, newest entries first). Measured on the mark: a final record with six failed red entries, the first holding [the removal line of src/stats.py], the next five [the half rule, `no red test`]. The packet's failing-gates block shows the five half-rule lines, and `lines` holds nothing (the removal line is at index 0), so the removal line stands nowhere whole ('removal line in packet: False'). The place is named only inside the 'red only where' sentence. So the promise of (c)(6), that every removal line stands in the packet and that a delivery the gate names (ORCH-740) is named there, fails once a record holds more than five failed entries.",
+  "proposed_resolution": "state/unit_outcome.py::_entry_facts (or packets._no_red_words): put into `lines` every removal line that the failing-gates block does not show, computed by the same reader (`_failing_gate_lines`' entries and cap), not by `at > 0` alone. Or give every removal line to `lines` and have `_no_red_words` skip the ones the block shows. Test: the six-entries world above, where the removal line stands once in the packet. Break: the `at > 0` rule restored.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-blocked-step-opens-r2-C1-4",
+  "origin": "fix-blocked-step-opens-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/human-stops.md ('Which decision a blocked step becomes'); next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (the frames' packet builder)",
+  "problem": "THE FAST ROUTE FRAME'S PACKET FOR THE RED-GATE STOP HOLDS NEITHER THE STEP'S QUESTION NOR THE PLAIN WORDS, AND THE PAGE READS AS IF IT DID. The page's new clause ('On a fast route's feature frame the same stop of a child story opens `blocked.<frame>` at once.') stands right after the sentences 'the packet holds the step's own reason and its question' and 'Its packet says in plain words what the gate measured ...'. The frame's packet, as the kept play prints it on the mark (q1-no-answer, 987 bytes), holds '- the blocked step is tests (method failing-tests)', '- the step's whole reason: ...', '- the kind is stuck' and the loop line, and no question and no sentence of row 75's term (i). The outcome row's own detail ('story S-9.01: step tests stopped: conflict: <reason> It asks: <question>') is not printed. The fixer's return names this as a rider on state/surveys/packet.py (held by three rounds), but no ledger entry holds it.",
+  "proposed_resolution": "Either the frames' packet builder (state/surveys/packet.py, the blocked lines for reason `stuck`) prints the step's question and the plain words for the frame's red-gate stop (the outcome row in state/surveys/outcome.py::assess can carry the child's `no_red` facts and the question in its detail), with a test on the kept play's q1 packet; or the page's clause says that the frame's packet holds the step's name, method and whole reason only, written as a 1.0 limit. The orchestrating session numbers it beside the rider.",
+  "packages": ["S3", "W6"],
+  "on_slice_path": true
+ }
+]

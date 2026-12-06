@@ -232,9 +232,104 @@ def _decided(kind: str, story: str, detail: dict, root) -> list[str]:
         ]
         stuck = reason == "stuck"
         if stuck:
+            lines.extend(_no_red_words(detail, root, story))
             lines.extend(_stuck_extra(root, story))
         return lines
     return [str(detail.get("detail", "") or "The story needs a decision.")]
+
+
+def _no_red_words(detail: dict, root, story: str) -> list[str]:
+    """The red gate's measured facts said in plain words (ORCH-757; row 75's
+    answer, term (i)), before the stuck extras: what the gate measured on
+    the story's base, that ``retry`` and ``direct`` end at the same stop
+    while the behaviour stands, what a descope leaves as the removal
+    measured it, and the removal lines the failing-gates block does not
+    show, whole. Said only where the decision row carries the facts under
+    ``no_red``: every packet outside the ruling is equal byte for byte.
+    (1) where every new test passed, that they passed on the story's base,
+    with the count and the commit the gate measured; then, only there and
+    where the step took no line out of the base, that the gate names no
+    delivering story here (it can name one only where the step took lines
+    out of the base; ORCH-740's naming is another round's). (2) where the
+    step took out what the base holds and the entry holds no ``no red
+    test``, that the tests were red only there, the places named; where the
+    entry holds ``no red test``, the sentence of the removal alone, true of
+    that line — with the passing of the new tests said only where the entry
+    holds no skipped or unbuilt new test beside it (C1-1). (3) where a base
+    test is gone, that it is gone, named. (4) where (1) or (2) is said and
+    nowhere else — not beside a skipped or unbuilt new test, not for a base
+    test gone alone: a second run can cure those — that retry and direct
+    end at the same stop. (5) for every such decision, what a descope
+    leaves, as measured: the worktree is removed; the tests are merged
+    nowhere; what was committed stays on the story's branch. (6) each whole
+    removal line the failing-gates block does not show, after ``The red
+    gate also said: `` — read with that block's own reader and cap, so
+    every removal line stands in the packet exactly once, and a delivery
+    the gate names is named in the packet with no further change (C1-3)."""
+    facts = detail.get("no_red")
+    if not isinstance(facts, dict):
+        return []
+    lines: list[str] = []
+    passed_all = bool(facts.get("passed_all"))
+    removed = [str(place) for place in facts.get("removed") or []]
+    also = [str(place) for place in facts.get("also") or []]
+    also_open = [str(place) for place in facts.get("also_open") or []]
+    gone = [str(item) for item in facts.get("gone") or []]
+    if passed_all:
+        count = facts.get("new")
+        if isinstance(count, int) and not isinstance(count, bool) and count > 0:
+            sentence = (f"The gate counted {count} new tests, and every one "
+                        "of them passed on the story's base")
+        else:
+            sentence = "Every new test of the step passed on the story's base"
+        sha = str(facts.get("sha", "") or "")
+        if sha:
+            sentence += f" (the gate measured commit {sha})"
+        lines.append(sentence + ".")
+        if not (removed or also or also_open):
+            lines.append(
+                "The gate names no delivering story here: it can name one "
+                "only where the step took lines out of the base; a story "
+                "the step's own account below names is the step's guess."
+            )
+    if removed:
+        lines.append(
+            "The step's tests were red only where the step took out what "
+            f"the story's base holds ({', '.join(removed)})."
+        )
+    if also:
+        lines.append(
+            "The step also took out what the story's base holds "
+            f"({', '.join(also)}), and its new tests still passed."
+        )
+    if also_open:
+        lines.append(
+            "The step also took out what the story's base holds "
+            f"({', '.join(also_open)})."
+        )
+    if gone:
+        lines.append(
+            "A test of the story's base is gone from the step's tree: "
+            + ", ".join(gone) + "."
+        )
+    if passed_all or removed:
+        lines.append(
+            "While that behaviour stands on the base, retry and direct end "
+            "at the same stop: the next run of the step meets the same red "
+            "gate."
+        )
+    lines.append(
+        "A descope takes the story out of the cycle and removes its "
+        "worktree; the tests its writer wrote are merged nowhere, and what "
+        "was committed stays on the story's branch."
+    )
+    shown = _failing_gate_lines(root, story)
+    for line in facts.get("lines") or []:
+        rendered = _clip(_scrub(line, root))
+        if any(block.endswith(rendered) for block in shown):
+            continue  # the failing-gates block shows it: the line stands there once
+        lines.append(f"The red gate also said: {line}")
+    return lines
 
 
 def _stuck_extra(root, story: str) -> list[str]:

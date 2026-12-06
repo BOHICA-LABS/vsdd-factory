@@ -1,0 +1,305 @@
+[
+ {
+  "id": "B1-row-out-of-the-decision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    found = _no_honest_red_facts(run_records)\n    if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once\n        row = _decision_row(\"blocked\", f\"blocked.{story}\", \"stuck\",\n                            found[\"summary\"], found[\"detail\"])\n        # ORCH-757: the red-gate stop's row alone carries the measured facts,\n        # read from this row's own walk — a decision another row opened (a\n        # verdict's, a blocked record's, the stuck rule's own) carries none\n        # (C1-2).\n        row[\"no_red\"] = {key: found[key] for key in _NO_RED_KEYS}\n        return row\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_story_cell_opens_at_the_first_run",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_wave_cell_opens_the_story_decision_at_the_first_run",
+   "tests/unit/test_fix_blocked_step_opens.py::test_two_failed_red_entries_where_only_the_second_holds_the_line",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_row_stands_before_the_stuck_rule",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_row_stands_before_the_awaiting_merge_wait",
+   "tests/unit/test_fix_blocked_step_opens.py::test_retry_then_the_same_stop_asks_again_after_one_run"
+  ],
+  "why": "the row taken out of _decision: the ruled cells keep the base's first-run silence and the entry's point is lost"
+ },
+ {
+  "id": "B2-kind-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        if record.get(\"status\", \"\") != \"blocked\" or str(blocked.get(\"kind\", \"\")) != \"conflict\":\n",
+  "new": "        if record.get(\"status\", \"\") != \"blocked\":\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s06-kind-gate-no-red-test]",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s07-kind-other-no-red-test]",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_row_stands_before_the_stuck_rule"
+  ],
+  "why": "a kind gate or other with the red gate's mark would open at once: only kind conflict is the ruled stop"
+ },
+ {
+  "id": "B3-status-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        if record.get(\"status\", \"\") != \"blocked\" or str(blocked.get(\"kind\", \"\")) != \"conflict\":\n",
+  "new": "        if str(blocked.get(\"kind\", \"\")) != \"conflict\":\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s11-status-failed-no-red-test]"
+  ],
+  "why": "a FAILED record with the mark would open: only a blocked record is the ruled stop"
+ },
+ {
+  "id": "B4-failed-entry-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            if not isinstance(entry, dict) or entry.get(\"passed\") is not False:\n",
+  "new": "            if not isinstance(entry, dict):\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s10-conflict-passed-red-entry]"
+  ],
+  "why": "a red entry that PASSED would be read for its failures: only a failed red entry carries the stop"
+ },
+ {
+  "id": "B5-gate-name-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            if str(entry.get(\"gate\", \"\")) != \"red\":\n                continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s05-conflict-behind-green]"
+  ],
+  "why": "a failed GREEN gate entry whose failures hold the mark would open: only the red gate is the mark"
+ },
+ {
+  "id": "B6-final-record-any-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    for record in run_records:\n        if not any(record is held for held in finals.values()):\n            continue\n        blocked = record.get(\"blocked\") or {}\n        if record.get(\"status\", \"\") != \"blocked\" or str(blocked.get(\"kind\", \"\")) != \"conflict\":\n",
+  "new": "    for record in run_records:\n        blocked = record.get(\"blocked\") or {}\n        if record.get(\"status\", \"\") != \"blocked\" or str(blocked.get(\"kind\", \"\")) != \"conflict\":\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_bound_cells_answer_as_the_base[s08-blocked-then-done-in-one-run]"
+  ],
+  "why": "reading any record instead of the final one: a superseded attempt's stop would open although the step finished"
+ },
+ {
+  "id": "B7-question-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "                question = str(blocked.get(\"question\", \"\") or \"\")\n                if question:\n                    detail += f\" It asks: {question}\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_story_cell_opens_at_the_first_run",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_wave_cell_opens_the_story_decision_at_the_first_run"
+  ],
+  "why": "the packet's evidence line would lose the step's question: the person is asked without what the step asked"
+ },
+ {
+  "id": "B8-row-moved-after-the-stuck-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    found = _no_honest_red_facts(run_records)\n    if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once\n        row = _decision_row(\"blocked\", f\"blocked.{story}\", \"stuck\",\n                            found[\"summary\"], found[\"detail\"])\n        # ORCH-757: the red-gate stop's row alone carries the measured facts,\n        # read from this row's own walk — a decision another row opened (a\n        # verdict's, a blocked record's, the stuck rule's own) carries none\n        # (C1-2).\n        row[\"no_red\"] = {key: found[key] for key in _NO_RED_KEYS}\n        return row\n\n    if awaits_merge:\n        return None  # the merge decision governs; the next run retries\n\n    verdict = story_unit.tool_verdict(root, story)\n    if verdict.get(\"outcome\") == \"blocked\":\n        held_revise = (blocking or {}).get(\"status\") == \"revise\"\n        a_pass_ran = any(\n            isinstance((record.get(\"step\") or {}).get(\"pass\"), int)\n            for record in run_records\n        )\n        if not (held_revise and not a_pass_ran):  # D4: the person's direct stands\n            reason = str(verdict.get(\"reason\", \"\") or \"\")\n            mapped = VERDICT_ROWS.get(reason)\n            if mapped is not None:\n                kind, blocked_reason, summary = mapped\n                return _decision_row(\n                    kind, f\"{kind}.{story}\", blocked_reason, summary,\n                    f\"the review verdict is blocked: {reason}\",\n                )\n\n    if not progress:  # with progress the count is 0 and row 4 cannot fire\n        count = failed_runs(root, cycle, story, run, stamp)\n        if count >= _stuck_limit(root):\n            return _decision_row(\n                \"blocked\", f\"blocked.{story}\", \"stuck\",\n                f\"{count} runs without a stage entry and without a decision\",\n                f\"the story is at {story_unit.position(root, cycle, story)!r} \"\n                f\"after {count} runs without progress\",\n            )\n    return None  # row 5: the next run retries\n",
+  "new": "\n\n    if awaits_merge:\n        return None  # the merge decision governs; the next run retries\n\n    verdict = story_unit.tool_verdict(root, story)\n    if verdict.get(\"outcome\") == \"blocked\":\n        held_revise = (blocking or {}).get(\"status\") == \"revise\"\n        a_pass_ran = any(\n            isinstance((record.get(\"step\") or {}).get(\"pass\"), int)\n            for record in run_records\n        )\n        if not (held_revise and not a_pass_ran):  # D4: the person's direct stands\n            reason = str(verdict.get(\"reason\", \"\") or \"\")\n            mapped = VERDICT_ROWS.get(reason)\n            if mapped is not None:\n                kind, blocked_reason, summary = mapped\n                return _decision_row(\n                    kind, f\"{kind}.{story}\", blocked_reason, summary,\n                    f\"the review verdict is blocked: {reason}\",\n                )\n\n    if not progress:  # with progress the count is 0 and row 4 cannot fire\n        count = failed_runs(root, cycle, story, run, stamp)\n        if count >= _stuck_limit(root):\n            return _decision_row(\n                \"blocked\", f\"blocked.{story}\", \"stuck\",\n                f\"{count} runs without a stage entry and without a decision\",\n                f\"the story is at {story_unit.position(root, cycle, story)!r} \"\n                f\"after {count} runs without progress\",\n            )\n    found = _no_honest_red_facts(run_records)\n    if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once\n        row = _decision_row(\"blocked\", f\"blocked.{story}\", \"stuck\",\n                            found[\"summary\"], found[\"detail\"])\n        # ORCH-757: the red-gate stop's row alone carries the measured facts,\n        # read from this row's own walk — a decision another row opened (a\n        # verdict's, a blocked record's, the stuck rule's own) carries none\n        # (C1-2).\n        row[\"no_red\"] = {key: found[key] for key in _NO_RED_KEYS}\n        return row\n    return None  # row 5: the next run retries\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_row_stands_before_the_stuck_rule"
+  ],
+  "why": "with the row behind the stuck rule the ruled summary and the step's reason give way to the count's words at the limit"
+ },
+ {
+  "id": "B9-gloss-sentence-dropped",
+  "file": "rewrite/spec/topics/human-stops.md",
+  "old": "  person was asked about, or a story's step stopped at the red gate with no honest red, as where the\n  behaviour stands already). The packet holds",
+  "new": "  person was asked about). The packet holds",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_gloss_names_the_second_case"
+  ],
+  "why": "the gloss of stuck would not say the red-gate stop: the page and the row would disagree"
+ },
+ {
+  "id": "B10-not-retried-sentence-dropped",
+  "file": "rewrite/spec/topics/human-stops.md",
+  "old": "with the reason `stuck`. One such stop is not retried: a story's step blocked with kind `conflict`\nwhose stored `red` gate entry failed with `no red test` or with a line that begins `red by removal`\nopens `blocked` with the reason `stuck` at once, the first time, and the packet holds the step's own\nreason and its question, since a second run of the same step finds no honest red there. Its packet\n",
+  "new": "with the reason `stuck`. Its packet\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_decision_paragraph_says_the_stop_is_not_retried"
+  ],
+  "why": "the paragraph would keep the blind retry: the page would say the first run opens nothing for this stop"
+ },
+ {
+  "id": "B11-no-red-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            if any(line == _NO_RED_LINE or line.startswith(_REMOVAL_LINE) for line in lines):\n",
+  "new": "            if any(line.startswith(_REMOVAL_LINE) for line in lines):\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_story_cell_opens_at_the_first_run[s01-no-red-test]",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_wave_cell_opens_the_story_decision_at_the_first_run[w01-no-red-test]"
+  ],
+  "why": "the no red test mark alone would open nothing: the first sentence of the red gate stops being the rule's"
+ },
+ {
+  "id": "B12-removal-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            if any(line == _NO_RED_LINE or line.startswith(_REMOVAL_LINE) for line in lines):\n",
+  "new": "            if any(line == _NO_RED_LINE for line in lines):\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_story_cell_opens_at_the_first_run[s02-red-by-removal]",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_ruled_wave_cell_opens_the_story_decision_at_the_first_run[w02-red-by-removal]",
+   "tests/unit/test_fix_blocked_step_opens.py::test_each_removal_form_alone_opens_at_the_first_run"
+  ],
+  "why": "the removal mark alone would open nothing, in either of the gate's two forms: the second sentence of the red gate stops being the rule's"
+ },
+ {
+  "id": "B13-stuck-packet-exception-dropped",
+  "file": "rewrite/spec/topics/human-stops.md",
+  "old": "there is no blocked step (ORCH-390), but for the\n  red-gate stop below the packet holds the blocked step's reason and question.",
+  "new": "there is no blocked step (ORCH-390).",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_stuck_packet_sentence_excepts_the_red_gate_stop"
+  ],
+  "why": "the stuck packet's sentence would keep lying for the red-gate stop: it holds a blocked step's reason and question"
+ },
+ {
+  "id": "B14-plain-words-call-out-of-decided",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "            lines.extend(_no_red_words(detail, root, story))\n            lines.extend(_stuck_extra(root, story))\n",
+  "new": "            lines.extend(_stuck_extra(root, story))\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_packet_says_every_new_test_passed_on_the_base",
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_removal_line_third_in_its_entry_is_also_said_whole",
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_wave_form_carries_the_plain_words"
+  ],
+  "why": "the packet's plain words are the call's: without it every ruled packet is the first round's again"
+ },
+ {
+  "id": "B15-passed-all-without-its-exclusions",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        if no_red and not excluded:\n",
+  "new": "        if no_red:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_no_red_test_beside_a_harness_error_says_no_passed"
+  ],
+  "why": "without the skipped and build-error exclusions a harness error is read as every new test passed (the play's p06)"
+ },
+ {
+  "id": "B16-same-stop-for-a-base-test-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    if passed_all or removed:\n",
+  "new": "    if passed_all or removed or gone:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_base_test_gone_alone_gets_no_same_stop"
+  ],
+  "why": "a base test gone alone can be cured by the second run: the same-stop sentence is not said there"
+ },
+ {
+  "id": "B17-count-from-a-non-integer-metric",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            if isinstance(value, int) and not isinstance(value, bool) and value > 0:\n",
+  "new": "            if isinstance(value, int) and value > 0:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_count_of_a_metric_that_is_not_an_integer_is_not_said"
+  ],
+  "why": "a boolean metric rides the format: the packet would print `True new tests`"
+ },
+ {
+  "id": "B18-removal-line-dropped-from-lines",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            pool.append(line)\n",
+  "new": "            if at > 0:\n                pool.append(line)\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_removal_line_the_failing_gates_block_crowds_out_stands_whole"
+  ],
+  "why": "a removal line the failing-gates block crowds out by its cap would stand nowhere in the packet: the delivery the gate names is lost (C1-3)"
+ },
+ {
+  "id": "B19-removal-first-line-printed-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "        if any(block.endswith(rendered) for block in shown):\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_removal_of_a_place_alone_red_only_there"
+  ],
+  "why": "the failing-gates block shows an entry's first failure line; printing it again after 'The red gate also said: ' would say every removal line twice"
+ },
+ {
+  "id": "B20-no-red-key-taken-as-present",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    facts = detail.get(\"no_red\")\n    if not isinstance(facts, dict):\n        return []\n",
+  "new": "    facts = detail.get(\"no_red\")\n    if not isinstance(facts, dict):\n        facts = {}\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_packet_outside_the_ruling_is_equal_with_the_call_stood_off"
+  ],
+  "why": "every stuck decision would be read as if the gate measured it: packets outside the ruling gain lines"
+ },
+ {
+  "id": "B21-frame-call-out-of-assess",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if row is None and frame.workflow == \"feature\":\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_feature_frame_opens_blocked_frame_at_the_first_run"
+  ],
+  "why": "without the frame's own decision the fast route retries blind twice (ORCH-764's measure)"
+ },
+ {
+  "id": "B22-frame-condition-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if row is None and frame.workflow == \"feature\":\n",
+  "new": "    if row is None:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_verify_frame_opens_nothing_from_the_childs_records"
+  ],
+  "why": "the entry names the feature frame: the verify frame answers as sealed"
+ },
+ {
+  "id": "B23-child-records-under-frames-workflow",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        found = no_honest_red(steps_list(root, run, workflow=\"story\", subject=story))\n",
+  "new": "        found = no_honest_red(steps_list(root, run, workflow=frame.workflow, subject=story))\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_feature_frame_opens_blocked_frame_at_the_first_run"
+  ],
+  "why": "the stop lives in the story workflow's records under the child's subject: the frame's own walk finds nothing"
+ },
+ {
+  "id": "B24-gate-names-no-delivery-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "        if not (removed or also or also_open):\n            lines.append(\n                \"The gate names no delivering story here: it can name one \"\n                \"only where the step took lines out of the base; a story \"\n                \"the step's own account below names is the step's guess.\"\n            )\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_packet_says_every_new_test_passed_on_the_base"
+  ],
+  "why": "where the gate can name no delivery the packet leaves the step's guess standing alone (the ruling of 2026-12-06)"
+ },
+ {
+  "id": "B25-frame-packet-limit-clause-dropped",
+  "file": "rewrite/spec/topics/human-stops.md",
+  "old": "`blocked.<frame>` at once; as a 1.0 limit, that frame's packet holds the blocked step's name, method\nand whole reason only — not the step's question and not the plain words of this paragraph, which are\nthe story decision's (the frames' packet builder is held to what it prints today). Kind",
+  "new": "`blocked.<frame>` at once. Kind",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_page_says_the_plain_words_and_the_fast_route"
+  ],
+  "why": "the page would leave the frame's packet promising the question and the plain words its builder does not print (C1-4)"
+ },
+ {
+  "id": "B26-removals-from-every-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "                bucket = removed if not no_red else (also if not excluded else also_open)\n",
+  "new": "                bucket = removed\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_removal_line_third_in_its_entry_is_also_said_whole"
+  ],
+  "why": "a place from an entry that measured `no red test` would say the tests were red only somewhere: the packet contradicts its own passed sentence (C1-1)"
+ },
+ {
+  "id": "B27-facts-read-before-a-passed-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        if pos <= last_passed:\n            continue\n",
+  "new": "        if False:\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_a_later_passed_red_entry_stands_the_facts_down"
+  ],
+  "why": "the facts of a failed entry with a later passed red measure would stand: the packet says every new test passed where the record's own order does not bear it out (C1-1)"
+ },
+ {
+  "id": "B28-commit-wording",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "            sentence += f\" (the gate measured commit {sha})\"\n",
+  "new": "            sentence += f\" (commit {sha})\"\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_packet_says_every_new_test_passed_on_the_base"
+  ],
+  "why": "the parenthesis would read as naming the story's base, though the sha is the head the gate measured, the step's own commit (C1-1)"
+ },
+ {
+  "id": "B29-facts-attached-in-assess",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        decision = _decision(root, cycle, story, run, run_records, stamp,\n                             progress, blocking, awaits_merge=awaits)\n",
+  "new": "        decision = _decision(root, cycle, story, run, run_records, stamp,\n                             progress, blocking, awaits_merge=awaits)\n        facts = _no_honest_red_facts(run_records)\n        if decision is not None and facts is not None:\n            decision[\"no_red\"] = {\n                key: facts[key] for key in _NO_RED_KEYS\n            }\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_an_environment_row_beside_the_stop_carries_no_facts"
+  ],
+  "why": "the key attached by a second walk beside _decision rides a decision another row opened: the environment row would carry the red-gate stop's facts (C1-2)"
+ }
+]

@@ -37,6 +37,28 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
     subject = ("" if frame.lock else unit) if subject is None else subject
     records = _records(root, frame, subject, run, steps_list)
     row = blocked_row(records)
+    if row is None and frame.workflow == "feature":
+        # ORCH-764: where row 2's reader answered nothing, the feature frame
+        # of a fast route is asked of its child's red-gate stop itself — one
+        # stop, one decision, the frame's, at the first run (ORCH-600's rule
+        # has every other stop of a child so). The verify frame is not in
+        # this entry.
+        stop = _child_red_gate_stop(root, frame, run)
+        if stop is not None:
+            summary, detail = stop
+            return {
+                "decision": {
+                    "kind": "blocked",
+                    "unit": unit,
+                    "detail": {
+                        "id": f"blocked.{unit}",
+                        "reason": "stuck",
+                        "summary": summary,
+                        "detail": detail,
+                    },
+                },
+                "stuck": 0,
+            }
     if row is not None:
         kind, reason, summary, detail = row
         return {
@@ -83,6 +105,29 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
             "stuck": count,
         }
     return {"decision": None, "stuck": count}
+
+
+def _child_red_gate_stop(root, frame, run: str) -> tuple[str, str] | None:
+    """ORCH-764: the frame's own decision for a child story's red-gate stop,
+    asked where row 2's reader answered nothing. Each child story of the
+    run — the run record's ``stories``, as ``_child_waits`` reads them — is
+    asked with the story rule's own reader of the stop
+    (``unit_outcome.no_honest_red``, whose rule does not move) over the
+    child's own records of this run, the story workflow's under the
+    child's subject, not the frame's. The first child that holds the stop
+    gives the first round's summary word for word and the detail prefixed
+    with the story the frame's decision is framed by."""
+    from ..runs import run_read
+    from ..steps import steps_list
+    from ..unit_outcome import no_honest_red
+
+    record = run_read(root, run) or {}
+    for story in [str(item) for item in record.get("stories", [])]:
+        found = no_honest_red(steps_list(root, run, workflow="story", subject=story))
+        if found is not None:
+            summary, detail = found
+            return summary, f"story {story}: {detail}"
+    return None
 
 
 def failed_runs(root, frame, cycle: str, unit: str, run: str, now: str,

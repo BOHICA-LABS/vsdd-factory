@@ -19,8 +19,10 @@ __all__: list[str] = []  # the facade lists only state-api names
 
 #: Row 2's map: a blocked step record's kind to the decision it opens
 #: (topics/human-stops.md). Kinds ``gate``, ``conflict``, ``other`` and
-#: ``agent_budget`` open nothing (row 5), and a ``failed`` record: the next
-#: run retries, and the second failure opens ``stuck`` by row 4.
+#: ``agent_budget`` open nothing (row 5) — except a conflict behind the red
+#: gate's no red test or red by removal, which the row after row 2 opens at
+#: once (ORCH-637) — and a ``failed`` record: the next run retries, and the
+#: second failure opens ``stuck`` by row 4.
 _BLOCK_KINDS = {
     "spec_gap": ("spec-gap", ""),
     "reviewer_blocked": ("blocked", "reviewer"),
@@ -70,6 +72,10 @@ def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) ->
         awaits = str((closure.get("delivery") or {}).get("state", "") or "") == "awaiting_merge"
         decision = _decision(root, cycle, story, run, run_records, stamp,
                              progress, blocking, awaits_merge=awaits)
+        # ORCH-757: the red-gate stop's row carries the measured facts under
+        # ``no_red``, attached by the row's own branch in :func:`_decision` —
+        # id, kind, reason, summary and detail stay as the first round made
+        # them, and no decision another row opened gains the key (C1-2).
 
     row_two_three = decision is not None and decision["reason"] != "stuck"
     if progress or row_two_three:
@@ -299,6 +305,17 @@ def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progre
         kind, reason, summary, detail = row
         return _decision_row(kind, f"{kind}.{story}", reason, summary, detail)
 
+    found = _no_honest_red_facts(run_records)
+    if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once
+        row = _decision_row("blocked", f"blocked.{story}", "stuck",
+                            found["summary"], found["detail"])
+        # ORCH-757: the red-gate stop's row alone carries the measured facts,
+        # read from this row's own walk — a decision another row opened (a
+        # verdict's, a blocked record's, the stuck rule's own) carries none
+        # (C1-2).
+        row["no_red"] = {key: found[key] for key in _NO_RED_KEYS}
+        return row
+
     if awaits_merge:
         return None  # the merge decision governs; the next run retries
 
@@ -374,6 +391,160 @@ def _row_blocked_record(run_records):
         if status == "needs_spike":
             return "blocked", "spike_limit", summary, f"step {step_name}: a spike is owed"
     return None
+
+
+#: The red gate's two answers that a second run of the same step cannot cure
+#: honestly (ORCH-637 part (1)): a failure line that is the first, or that
+#: begins with the second.
+_NO_RED_LINE = "no red test"
+_REMOVAL_LINE = "red by removal"
+
+#: The gate's texts the measured facts read besides those two (ORCH-757),
+#: each tied to gates/gatelib.py's source by a test: the two beginnings of
+#: the new-test lines (a skipped new test, one that did not build) and the
+#: two middles of the removal lines (after the place or identity, before
+#: the gate's own trailing clauses).
+_SKIPPED_NEW_LINE = "new test is skipped: "
+_BUILD_ERROR_LINE = "build or harness error in "
+_REMOVAL_PLACE_MID = ": the tests step took out what the story's base holds"
+_REMOVAL_GONE_MID = ": a test of the story's base is gone"
+
+#: The keys of the red-gate stop's measured facts (ORCH-757): the row's
+#: ``no_red`` dict holds these and nothing else.
+_NO_RED_KEYS = (
+    "passed_all", "new", "sha", "removed", "also", "also_open", "gone", "lines",
+)
+
+
+def _row_no_honest_red(run_records):
+    """The first final record that is ``blocked`` with kind ``conflict`` and
+    carries a failed ``red`` gate entry whose failures hold ``no red test``
+    or a line beginning ``red by removal``, as ``(summary, detail)``; ``None``
+    when none is. No step name is parsed: the red gate is the mark."""
+    found = _no_honest_red_facts(run_records)
+    if found is None:
+        return None
+    return found["summary"], found["detail"]
+
+
+def _no_honest_red_facts(run_records):
+    """The same walk :func:`_row_no_honest_red` makes, and the measured
+    facts of the stop beside its words (ORCH-757): the row's ``no_red``
+    dict, what the final record's failed ``red`` entries measured, under the
+    keys of :data:`_NO_RED_KEYS` — read by :func:`_entry_facts`, and attached
+    to the row by the row's own branch in :func:`_decision`, so no other
+    decision's row carries the key (C1-2)."""
+    finals: dict[str, dict] = {}
+    for record in run_records:
+        name = str((record.get("step") or {}).get("name", "") or "")
+        attempt = (record.get("step") or {}).get("attempt", 0)
+        held = finals.get(name)
+        if held is None or attempt >= (held["step"].get("attempt", 0)):
+            finals[name] = record
+    for record in run_records:
+        if not any(record is held for held in finals.values()):
+            continue
+        blocked = record.get("blocked") or {}
+        if record.get("status", "") != "blocked" or str(blocked.get("kind", "")) != "conflict":
+            continue
+        for entry in record.get("gates") or []:
+            if not isinstance(entry, dict) or entry.get("passed") is not False:
+                continue
+            if str(entry.get("gate", "")) != "red":
+                continue
+            lines = [str(line) for line in (entry.get("failures") or [])]
+            if any(line == _NO_RED_LINE or line.startswith(_REMOVAL_LINE) for line in lines):
+                step_name = str((record.get("step") or {}).get("name", ""))
+                detail = f"step {step_name} stopped: conflict: {blocked.get('reason', '')}"
+                question = str(blocked.get("question", "") or "")
+                if question:
+                    detail += f" It asks: {question}"
+                return {
+                    "summary": (
+                        "a step stopped at the red gate with no honest red: "
+                        "a second run cannot cure it"
+                    ),
+                    "detail": detail,
+                    **_entry_facts(record),
+                }
+    return None
+
+
+def _entry_facts(record):
+    """The measured facts of one record's failed ``red`` entries, read from
+    the entries' own lines by the gate's texts (:data:`_NO_RED_LINE`, the
+    removal lines' two forms and their middles, the skipped and the
+    build-error beginnings): see :func:`_no_honest_red_facts`. Only failed
+    entries that come after the record's last passed ``red`` entry are read,
+    and none where the last red entry passed — a later passed red measure is
+    an honest red, and the packet says nothing the record's own order does
+    not bear out (C1-1). A removal line's place stands in ``removed`` where
+    its entry holds no ``no red test`` (the tests were red, and only there),
+    in ``also`` where the entry's new tests all passed, and in
+    ``also_open`` where it holds ``no red test`` beside a skipped or unbuilt
+    new test; ``lines`` holds every removal line whole — the packet's
+    failing-gates block shows an entry's first failure line alone under its
+    own cap, and the packet's builder subtracts the lines that block
+    shows."""
+    red_entries = [
+        entry
+        for entry in (record.get("gates") or [])
+        if isinstance(entry, dict) and str(entry.get("gate", "")) == "red"
+    ]
+    last_passed = -1
+    for pos, entry in enumerate(red_entries):
+        if entry.get("passed") is True:
+            last_passed = pos
+    passed_all = False
+    new = None
+    sha = ""
+    removed: list[str] = []
+    also: list[str] = []
+    also_open: list[str] = []
+    gone: list[str] = []
+    pool: list[str] = []
+    for pos, entry in enumerate(red_entries):
+        if pos <= last_passed:
+            continue
+        if entry.get("passed") is not False:
+            continue
+        lines = [str(line) for line in (entry.get("failures") or [])]
+        no_red = _NO_RED_LINE in lines
+        excluded = any(
+            line.startswith(_SKIPPED_NEW_LINE) or line.startswith(_BUILD_ERROR_LINE)
+            for line in lines
+        )
+        if no_red and not excluded:
+            passed_all = True
+            metrics = entry.get("metrics")
+            value = metrics.get("new") if isinstance(metrics, dict) else None
+            if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                new = value
+            sha = str(entry.get("sha", "") or "")[:12]
+        for at, line in enumerate(lines):
+            if not line.startswith(_REMOVAL_LINE):
+                continue
+            pool.append(line)
+            body = line[len(_REMOVAL_LINE) + 2:]
+            if _REMOVAL_PLACE_MID in body:
+                place = body.split(_REMOVAL_PLACE_MID, 1)[0].strip()
+                bucket = removed if not no_red else (also if not excluded else also_open)
+                if place and place not in bucket:
+                    bucket.append(place)
+            elif _REMOVAL_GONE_MID in body:
+                identity = body.split(_REMOVAL_GONE_MID, 1)[0].strip()
+                if identity and identity not in gone:
+                    gone.append(identity)
+    return {
+        "passed_all": passed_all,
+        "new": new,
+        "sha": sha,
+        "removed": removed,
+        "also": also,
+        "also_open": also_open,
+        "gone": gone,
+        "lines": pool,
+    }
 
 
 def _decision_row(kind: str, ident: str, reason: str, summary: str, detail: str) -> dict:
@@ -489,6 +660,10 @@ def _entry_stamps(root, cycle: str, story: str) -> list[str]:
 #: The checkpoint's blocked-record reader, by its one name (plan
 #: survey-plan.md 3.4); the frame outcome row reads it here.
 blocked_row = _row_blocked_record
+
+#: The public name of the red-gate stop's reader (ORCH-764): the frames'
+#: outcome asks it over a child story's own records.
+no_honest_red = _row_no_honest_red
 
 
 #: The public name of the stuck limit (finding WR-survey-plan-25).
