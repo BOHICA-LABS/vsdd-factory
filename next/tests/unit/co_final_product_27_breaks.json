@@ -1,0 +1,102 @@
+[
+  {
+    "id": "p27-cov-config-coverage",
+    "file": "next/docs/configuration.md",
+    "old": "`commands.coverage` is accepted but no gate runs it, and a `coverage.min`\nfloor fails `vsdd gate release` until you remove it.",
+    "new": "The measured checks are read where their keys are described.",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_configuration_page_names_both_limits"
+    ],
+    "why": "the coverage sentences gone from the page: the round's test must miss its kernel and fail"
+  },
+  {
+    "id": "p27-cov-config-fidelity",
+    "file": "next/docs/configuration.md",
+    "old": "The clone-fidelity\ncommand runs at the wave gate and the maintenance sweep, but it only replays\na recording made of the real service against the fake: nothing records the\nreal service again, so when the service changes you record its behaviour\nanew yourself.",
+    "new": "The clone-fidelity command runs where the design gives it.",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_configuration_page_names_both_limits"
+    ],
+    "why": "the real-service recording limit struck from the page: the test must fail"
+  },
+  {
+    "id": "p27-cov-pipeline-maintain",
+    "file": "next/docs/running-the-pipeline.md",
+    "old": "Two of the checks behind the sweeps are thinner than they look in 1.0.\nWhile `commands.fidelity` is set, the sweep's clone-fidelity check runs the\nsame replay the wave gate runs — a recording made of the real service,\nplayed against the fake — and it will not notice that the real service has\nchanged: record its behaviour again yourself when it does. And no sweep\nmeasures coverage: `commands.coverage` is accepted and no gate runs it, and\na `coverage.min` floor fails `vsdd gate release` until you remove it.",
+    "new": "The sweeps are as their design says.",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_maintain_section_names_both_limits"
+    ],
+    "why": "the maintain section's two limit sentences struck: the test must fail"
+  },
+  {
+    "id": "p27-cov-toml-row",
+    "file": "rewrite/spec/tables/config-keys.toml",
+    "old": "meaning = \"The coverage measurement; no gate runs it in 1.0, no gate reads the key ([[command:gate-release]]).\"",
+    "new": "meaning = \"The coverage measurement the wave gate runs; the floor it is read against is coverage.min.\"",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_coverage_spec_row_says_no_gate_runs_it"
+    ],
+    "why": "the row restored to its pre-round claim that the wave gate runs commands.coverage: the test must fail"
+  },
+  {
+    "id": "p27-d36-refused-runs",
+    "file": "next/docs/troubleshooting.md",
+    "old": "The check behind the codes is not a security boundary: a session that sets\nout to forge the records it reads can get a run past it, as the design's\nprobe showed. The second check decision D36 named for that case — the\nplatform's own run record, read at the wave, verify and release gates\nthrough a run id and a session folder kept with each step record — is not\nin 1.0. While a run goes, the refusal above is what stands; after a run\nhas ended nothing shipped with the plugin measures a step's origin again.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_troubleshooting_names_the_second_check_and_its_limit"
+    ],
+    "why": "the origin-check limit paragraph struck from the page: the test must fail"
+  },
+  {
+    "id": "p27-d36-not-shipped",
+    "file": "next/docs/troubleshooting.md",
+    "old": "The check behind the code is not a security\nboundary, and the second check decision D36 named for a session that forges\nthe records it reads is not in 1.0, so nothing measures a step's origin\nafter a run has ended.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_troubleshooting_names_the_second_check_and_its_limit"
+    ],
+    "why": "the not_shipped entry's closing limit sentence struck: the test must fail"
+  },
+  {
+    "id": "p27-d36-clause-row",
+    "file": "rewrite/spec/topics/script-origin.md",
+    "old": "| 2. A backstop only if the early check can be got around | Not in 1.0, by an answer of 2026-12-06 given on the user's behalf: [[topic:script-origin-limit]], \"The backstop\". O-DRIVER checks a headless run afterwards |",
+    "new": "| 2. A backstop only if the early check can be got around | Open, put to the user: [[topic:script-origin-limit]], \"The backstop\". No package builds it or rules it out. O-DRIVER checks a headless run afterwards |",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_script_origin_pages_carry_the_dated_answer"
+    ],
+    "why": "the clause table restored to 'Open, put to the user': the test must fail"
+  },
+  {
+    "id": "p27-d36-limit-heading",
+    "file": "rewrite/spec/topics/script-origin-limit.md",
+    "old": "## The backstop of clause 2: not in 1.0, by an answer given on the user's behalf on 2026-12-06",
+    "new": "## The backstop of clause 2: open, put to the user",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_script_origin_pages_carry_the_dated_answer"
+    ],
+    "why": "the limit page's backstop section restored to open: the test must fail"
+  },
+  {
+    "id": "p27-d36-index-row",
+    "file": "rewrite/spec/topics/script-origin.md",
+    "old": "| The limit, the backstop not in 1.0, what was not probed |",
+    "new": "| The limit, the open backstop, what was not probed |",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_script_origin_pages_carry_the_dated_answer"
+    ],
+    "why": "the index row restored to 'the open backstop': the test must fail"
+  },
+  {
+    "id": "p27-d36-decisions-built",
+    "file": "rewrite/spec/topics/decisions-built.md",
+    "old": "The backstop of clause 2 is not in 1.0, by an answer given on the user's\nbehalf on 2026-12-06 ([[doc:decisions-later]]).",
+    "new": "The backstop of clause 2 is open ([[doc:decisions-later]]).",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_script_origin_pages_carry_the_dated_answer"
+    ],
+    "why": "the decisions page's sentence restored to open: the test must fail"
+  }
+]

@@ -171,7 +171,7 @@ key = "commands.coverage"
 type = "string (shell command)"
 default = "empty"
 owner = "state"
-meaning = "The coverage measurement the wave gate runs; the floor it is read against is coverage.min."
+meaning = "The coverage measurement; no gate runs it in 1.0, no gate reads the key ([[command:gate-release]])."
 
 [[config_key]]
 key = "commands.integration"

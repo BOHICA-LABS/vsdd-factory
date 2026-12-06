@@ -1,0 +1,8 @@
+[
+  {
+    "id": "D36R-F-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The user page (troubleshooting.md 'Refused runs' and origin/not_shipped), the clause-2 row and item (c) of topics/script-origin.md, the heading and opening of the backstop section of topics/script-origin-limit.md and D36's entry now carry the dated answer, and every break of the round's table and one of the confirmer's own beside each row fail the round's tests. But the fix left sentences that still call the backstop open. (1) On the round's lines: rewrite/spec/topics/script-origin.md:34, the index row 'The limit, the open backstop, what was not probed'; rewrite/spec/decisions-later.md:161, the label '**Open.**' now heads an item whose text says 'Answered 2026-12-06' (the only 'Open.' label of the three decision files). (2) Off the round's lines, made stale by the same answer: rewrite/spec/topics/decisions-built.md:121 'The backstop of clause 2 is open ([[doc:decisions-later]]).' and rewrite/spec/registry.d/d36.toml:84, topic.script-origin-limit's summary '... the backstop of clause 2 as an open question ...'. Measured by grep -rn -i backstop rewrite/spec next/docs on the worktree.",
+    "where": "rewrite/spec/topics/script-origin.md; rewrite/spec/decisions-later.md (off lines: rewrite/spec/topics/decisions-built.md, rewrite/spec/registry.d/d36.toml)"
+  }
+]

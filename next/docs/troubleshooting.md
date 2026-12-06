@@ -67,6 +67,14 @@ writes one `origin.refused` event there, with its code beside it, and
 status` and `vsdd doctor` are the first places to look when a run is not
 behaving.
 
+The check behind the codes is not a security boundary: a session that sets
+out to forge the records it reads can get a run past it, as the design's
+probe showed. The second check decision D36 named for that case — the
+platform's own run record, read at the wave, verify and release gates
+through a run id and a session folder kept with each step record — is not
+in 1.0. While a run goes, the refusal above is what stands; after a run
+has ended nothing shipped with the plugin measures a step's origin again.
+
 ### origin/main_session
 
 A command that works for a factory run was called by the main session, not
@@ -159,4 +167,7 @@ script written in the session, which ultracode invites, or a request that
 asks for a workflow. A plugin that changed under the session, or an install
 that differs, is not caused by anything you did. Start the run again by its
 command, in a new session: an improvised run is refused again, and nothing
-it returns is accepted.
+it returns is accepted. The check behind the code is not a security
+boundary, and the second check decision D36 named for a session that forges
+the records it reads is not in 1.0, so nothing measures a step's origin
+after a run has ended.

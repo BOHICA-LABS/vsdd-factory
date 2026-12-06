@@ -70,15 +70,19 @@ it kept the improvised text after the saved copy had been overwritten. No hook c
 first launch, because it does not exist yet (item 57). Once the run has ended it is on disk, on the
 machine that made the run. A headless driver reads it after its session and fails the attempt
 (O-DRIVER): that is the proof for the story tier and the proofs. Nothing reads it for an interactive
-session today; whether something should is the question below.
+session in 1.0; what was asked about that, and the answer given on the user's behalf on 2026-12-06,
+are in the next section.
 
-## The backstop of clause 2: open, put to the user
+## The backstop of clause 2: not in 1.0, by an answer given on the user's behalf on 2026-12-06
 
 Clause 2 adds a backstop, "storing results with a mark and ignoring them later", only if the probe
 shows that the early check can be got around. The probe showed two ways round it, both by a session
-that forges the check's records, and none for a session that only improvises. Whether that meets the
-clause's condition is the user's to say. Until the answer is recorded under D36 in
-[[doc:decisions-later]], no package builds the backstop and none rules it out.
+that forges the check's records, and none for a session that only improvises: the clause's condition
+is met. The answer was given on the user's behalf on 2026-12-06, and the user can overrule it. It is
+recorded under D36 in [[doc:decisions-later]]: the backstop is not built in 1.0; its absence is a
+named limit of 1.0, said where a user reads what the origin check
+promises ([[packaging:script-origin-docs]]), and no package builds it in 1.0. What the answer
+puts off is the check sketched below.
 
 What it could be, so that the answer is given on the facts:
 

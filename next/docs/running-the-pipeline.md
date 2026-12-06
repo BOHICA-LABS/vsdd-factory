@@ -99,6 +99,14 @@ commands are unset. Delivering fixes opens a maintenance cycle when none is
 open, and its fixes go on through `/vsdd-factory:verify` to the release
 decision, like any other change.
 
+Two of the checks behind the sweeps are thinner than they look in 1.0.
+While `commands.fidelity` is set, the sweep's clone-fidelity check runs the
+same replay the wave gate runs — a recording made of the real service,
+played against the fake — and it will not notice that the real service has
+changed: record its behaviour again yourself when it does. And no sweep
+measures coverage: `commands.coverage` is accepted and no gate runs it, and
+a `coverage.min` floor fails `vsdd gate release` until you remove it.
+
 ### /vsdd-factory:spike
 
 Runs one research spike for you, or opens, advances or closes a named

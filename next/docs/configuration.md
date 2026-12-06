@@ -16,6 +16,14 @@ configuration as data, including every default the file leaves unset;
 `vsdd config set <key> <value>` sets one scalar key, and is a person-only
 command — the agents ask you, never the other way round.
 
+Two of the measured checks are thinner than their keys in 1.0.
+`commands.coverage` is accepted but no gate runs it, and a `coverage.min`
+floor fails `vsdd gate release` until you remove it. The clone-fidelity
+command runs at the wave gate and the maintenance sweep, but it only replays
+a recording made of the real service against the fake: nothing records the
+real service again, so when the service changes you record its behaviour
+anew yourself.
+
 ## API keys
 
 The API keys are optional and are set when the plugin asks for them at

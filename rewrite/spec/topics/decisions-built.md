@@ -118,4 +118,5 @@ every way a step comes to run is [[topic:script-origin-routes]]; the proof is
 [[packaging:proof-script-origin]], and what the user documents say is [[packaging:script-origin-docs]].
 Packages [[package:P1]], [[package:P4]], [[package:P2]], [[package:P5]] and [[package:P3]], in that order, built after
 the first story run, when the build widens ([[packaging:build-plan]]). What built code must change is
-in the ledger as `D36-<n>`. The backstop of clause 2 is open ([[doc:decisions-later]]).
+in the ledger as `D36-<n>`. The backstop of clause 2 is not in 1.0, by an answer given on the user's
+behalf on 2026-12-06 ([[doc:decisions-later]]).

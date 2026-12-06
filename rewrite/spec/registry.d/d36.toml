@@ -81,7 +81,7 @@ group = "origin"
 sources = ["decisions.md#D36"]
 
 [topic.script-origin-limit]
-summary = "What decision D36 does not stop: a session that forges the records the check reads. What the design does about the two routes seen, the backstop of clause 2 as an open question, and what was not probed."
+summary = "What decision D36 does not stop: a session that forges the records the check reads. What the design does about the two routes seen, the backstop of clause 2, not in 1.0 by an answer given on the user's behalf, and what was not probed."
 group = "origin"
 sources = ["decisions.md#D36"]
 

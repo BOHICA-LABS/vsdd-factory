@@ -1,0 +1,8 @@
+[
+  {
+    "id": "D36R-F-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The wording is fixed. (1) rewrite/spec/topics/script-origin.md:34 now reads '| The limit, the backstop not in 1.0, what was not probed |'. (2) rewrite/spec/decisions-later.md:161 now reads '- **Asked.** The backstop of clause 2.' (16382 bytes, under the 16384 bound). spec_lint gives 0 problems, and grep finds no 'open' backstop left on the round's pages. (3) and (4) are named for the orchestrating session and left, as the finding asked: rewrite/spec/topics/decisions-built.md:121 ('The backstop of clause 2 is open') and rewrite/spec/registry.d/d36.toml:84 ('the backstop of clause 2 as an open question') both still stand, and both should say 'not in 1.0, by the answer of 2026-12-06'. What is still wrong: no test fails when part (1) is broken. In a scratch clone of mark 569bdcc4, the index row was put back to '| The limit, the open backstop, what was not probed |', and tests/unit/test_co_final_product_27_round.py plus tests/lint/test_breaks_rows_stand.py gave '10 passed'. No test or breaks row reads that line (grep over next/tests). Part (2) cannot have a test that survives the cutover, because decisions-later.md is outside the manifest (C1-1). That reason holds, so part (2) is accepted with a read-back only. This is off the path of ordinary use: it concerns design pages only.",
+    "where": "next/tests/unit/test_co_final_product_27_round.py (test_script_origin_pages_carry_the_dated_answer); next/tests/unit/co_final_product_27_breaks.json; the line it should guard: rewrite/spec/topics/script-origin.md:34. Left for the orchestrating session: rewrite/spec/topics/decisions-built.md:121, rewrite/spec/registry.d/d36.toml:84"
+  }
+]

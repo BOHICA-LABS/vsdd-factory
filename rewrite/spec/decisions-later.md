@@ -158,9 +158,8 @@ the words "adopt recommendation" or "adopt as recommended"; D37 carries more of 
   5. It is built after the first story run and is not on the thin slice.
 
   The whole of it is [[topic:script-origin]], with where each clause ends as a check.
-- **Open.** The backstop of clause 2. The probe showed two ways round the early check, both by forging
-  the files a hook reads. Whether that calls for the backstop is put to you, and nothing builds it or
-  rules it out until your answer is added here ([[topic:script-origin-limit]]).
+- **Asked.** The backstop of clause 2. The probe showed two ways round the early check, both by forging
+  the files a hook reads. Answered on your behalf 2026-12-06, yours to overrule: not in 1.0, a named limit said where a user reads what the check promises ([[topic:script-origin-limit]]).
 - **What the answer changes.** With it, a session that improvises a script, or edits one, cannot get
   its results counted. Which script ran is still shown only by a headless driver's check of the
   platform's run record afterwards. The wider form, a rule that refuses every `Workflow` call carrying

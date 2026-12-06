@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-27-C1-1",
+    "origin": "co-final-product-27, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_27_round.py (test_d36_decision_records_the_dated_answer, D36_DOC); next/tests/unit/co_final_product_27_breaks.json (row p27-d36-d36-answer)",
+    "problem": "Caused by the fix. The landed proof tests/unit/test_release_tools_x3.py is red on this round's tree: 'FAILED tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8 / 1 failed, 12 passed, 1 skipped, 1 xfailed in 187.59s', run whole through the queue by the confirmer. In the layout after cutover step X8 two tests fail, both from this round alone: tests/unit/test_co_final_product_27_round.py::test_d36_decision_records_the_dated_answer raises 'CheckError: cannot measure: the design file decisions-later.md is in neither next/tests/design nor rewrite/spec', and tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once fails on 'co_final_product_27_breaks.json::p27-d36-d36-answer: the file rewrite/spec/decisions-later.md is missing'. decisions-later.md stands at the spec's root, and tests/design/MANIFEST.toml lists only tables, schemas, commands, topics, packaging, workflows and artifacts, so fill.py never copies it. The test reads it as design_path(f\"{D36_DOC}\"), which passes tests/lint/test_release_tools_design.py::test_static only because that walk skips an f-string that has no literal part. The notes say to run this proof whole when a round adds a design-reading test. The fixer's account does not say it was run.",
+    "proposed_resolution": "Remove test_d36_decision_records_the_dated_answer and D36_DOC from next/tests/unit/test_co_final_product_27_round.py, and remove row p27-d36-d36-answer from next/tests/unit/co_final_product_27_breaks.json. A root document of the spec cannot be read by a test that survives the cutover. The dated answer stays guarded on pages that are copied: topics/script-origin-limit.md by test_script_origin_pages_carry_the_dated_answer and row p27-d36-limit-heading. No test reads a design file outside a manifest directory, under any spelling. Then run tests/unit/test_release_tools_x3.py whole through the queue (it must end with no failure) and the breaks tool over the table (every remaining row held).",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-27-C1-2",
+    "origin": "co-final-product-27, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/config-keys.toml:174 (the commands.coverage row)",
+    "problem": "Caused by the fix. The corrected meaning ends '(decision D10)'. In the spec, D10 is decisions.md's 'one verify workflow covering the old phases 4 to 7' (topics/decisions-built.md, '## D10': 'One verify workflow'), which has nothing to do with coverage. The ruling the row means is the gate-release plan's D10, which rewrite/spec/commands/gate-release.md:67-68 words as 'Coverage is never measured: a floor in coverage.min fails the baseline with the remedy to remove it (decision D10, D40 answer 5)'. A reader who follows the citation lands on the wrong decision.",
+    "proposed_resolution": "In rewrite/spec/tables/config-keys.toml:174, replace '(decision D10)' with '([[command:gate-release]])'. The page that states the ruling is then the link, and the file stays under spec_lint's 16 KB bound: the file is 16369 bytes, the bound is 16384, and the change adds 12 bytes. Bring test_coverage_spec_row_says_no_gate_runs_it level if it pins the parenthesis (it does not today). Run python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-27-C1-3",
+    "origin": "co-final-product-27, confirmation",
+    "severity": "minor",
+    "where": "next/docs/troubleshooting.md:171-174 (the closing sentences of origin/not_shipped)",
+    "problem": "Caused by the fix. The not_shipped entry now ends '... is not in 1.0, so nothing here measures a step's origin after the run has ended.' The paragraph the same fix wrote under 'Refused runs' (lines 70-77) says 'a headless run is judged again against the platform's own record after it ends, and an interactive session is not'. The design's limit sentence (rewrite/spec/packaging/script-origin-docs.md, 'The limit, in these words or plainer') says 'A headless run is checked again afterwards'. Read alone, the entry says no run is measured after it ends, and every not_shipped refusal sends a person to this entry ('More: docs/troubleshooting.md, under origin/not_shipped.'). The two new sentences disagree for a headless run.",
+    "proposed_resolution": "In next/docs/troubleshooting.md, origin/not_shipped, end the sentence as '..., so nothing measures a step's origin after an interactive session has ended.' This matches the 'Refused runs' paragraph and packaging/script-origin-docs.md. Bring test_troubleshooting_names_the_second_check_and_its_limit and row p27-d36-not-shipped level, with the same words in both.",
+    "packages": ["B7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-27-C1-4",
+    "origin": "co-final-product-27, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_release_tools_design.py (_literal_arguments and static_problems)",
+    "problem": "Not this unit's file and not caused by its change, but this round's test used it (see co-final-product-27-C1-1). The static walk that holds every design_path argument to a directory the manifest lists lets an f-string with no literal part through unchecked. _literal_arguments joins only the constant parts of a JoinedStr, so design_path(f\"{name}\") yields '', and static_problems then does `if not argument: continue`. _dynamic_and_parent_sites accepts every f-string as if it were a literal. So a read of any design file outside the manifest's directories passes test_static. Measured on this tree: tests/lint passed whole (1632 passed, 13 skipped) while next/tests/unit/test_co_final_product_27_round.py reads design_path(f\"{D36_DOC}\") = decisions-later.md, at the spec's root, and the proof test_release_tools_x3.py::test_the_readers_pass_as_after_x8 is red on that read after X8. A check that passes when it cannot measure.",
+    "proposed_resolution": "In tests/lint/test_release_tools_design.py, report an f-string argument whose literal head (the constant text before the first placeholder) is empty or holds no '/' as 'a non-literal argument' through _dynamic_and_parent_sites, unless the site is in ALLOWED_DYNAMIC. Add tests/lint/test_breaks_rows_stand.py:_row_file to ALLOWED_DYNAMIC: it reads f\"{inner}\" and already answers None when the file is missing. Check the head of an f-string such as f\"topics/{x}.md\" against DIRS as a literal is checked now. Test: a planted def test_a(): design_path(f\"{X}\") under a tmp root is named by static_problems (beside test_static_names_a_violation); the break deletes the new branch and the planted read passes.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  }
+]

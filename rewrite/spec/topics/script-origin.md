@@ -31,7 +31,7 @@ This file links and defines nothing. Each fact has one home:
 | The states of the verdict, the code each is told as and what a person is told | [[table:script-origin-codes]] | [[package:P4]], [[package:P2]] |
 | The checks that test, report and prove | [[table:script-origin-proof-checks]] | [[package:P1]], [[package:P5]], [[package:P3]] |
 | Every way a step comes to run, and what each meets | [[topic:script-origin-routes]] | |
-| The limit, the open backstop, what was not probed | [[topic:script-origin-limit]] | |
+| The limit, the backstop not in 1.0, what was not probed | [[topic:script-origin-limit]] | |
 | The tests, the probe on the real platform, the platform facts | [[packaging:proof-script-origin]] | [[package:P3]] |
 | What the user documents say | [[packaging:script-origin-docs]] | [[package:D2]] |
 
@@ -67,8 +67,9 @@ developer, a merge and an update are in [[packaging:workflow-manifest]].
 message names the workflow's own command, and nothing is recorded, fetched or pushed (O-OPEN). Every
 shipped script returns `blocked` at an unmet precondition, and a universal test holds each to it
 (O-SCRIPT). The rule stops improvisation and is not a boundary against a session that forges the
-records it reads. The backstop clause 2 allows for is an open question, put to the user; the limit and
-that question are [[topic:script-origin-limit]].
+records it reads. The backstop clause 2 allows for is not in 1.0, by an answer of 2026-12-06 given on
+the user's behalf, which the user can overrule; the limit and the answer are
+[[topic:script-origin-limit]].
 
 **(d) What is written.** One line for each launch in an untracked file of the session, under the hook
 runner's own directory; a field `origin` in the caller marker of an acceptance call; one event for each
@@ -102,7 +103,7 @@ in plain words ([[packaging:script-origin-docs]]).
 | 1. Only a run of a shipped script delivers; nothing is accepted from another | O-OPEN, O-RUN, O-STORE on O-VERDICT's object. Delivery needs a run and stored passes ([[command:story-deliver]], [[topic:verdicts]]), so no run and no stored result means no delivery |
 | 1. A person's own workflows keep working | O-LAUNCH records every launch and refuses none; a verdict is asked for only at an acceptance call; a result with no step identity passes untouched; two legs of [[packaging:proof-script-origin]] run ad-hoc workflows to their end |
 | 2. The survey refuses early, with the right command, and nothing is recorded | O-OPEN; the script's side, O-SCRIPT |
-| 2. A backstop only if the early check can be got around | Open, put to the user: [[topic:script-origin-limit]], "The backstop". No package builds it or rules it out. O-DRIVER checks a headless run afterwards |
+| 2. A backstop only if the early check can be got around | Not in 1.0, by an answer of 2026-12-06 given on the user's behalf: [[topic:script-origin-limit]], "The backstop". O-DRIVER checks a headless run afterwards |
 | 3. Shipped means the installed plugin's scripts, byte for byte | O-MANIFEST and O-LAUNCH; O-INSTALL reports an install that differs. Project scripts: `rewrite/BACKLOG.md`, item 3 |
 | 4. Locked: no key, no override | O-LOCK |
 | 5. Built after the first story run, not on the slice | Packages [[package:P1]], [[package:P4]], [[package:P2]], [[package:P5]] and [[package:P3]], in that order ([[packaging:build-plan]]) |
