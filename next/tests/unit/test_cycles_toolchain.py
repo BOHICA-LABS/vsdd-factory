@@ -26,6 +26,8 @@ harness = ["harness/**"]
 
 [flags]
 enabled = true
+source = "named"
+decision = "ADR-010"
 """
 
 
@@ -48,10 +50,13 @@ def _approve_spec(root) -> None:
     write_state(root, "specs/architecture/toolchain.toml", _TOOLCHAIN)
     digest, files = digests.spec_digest(root)
     decisions.decision_open(
-        root, cycle="_standing", kind="spec", packet="The spec.", digest=digest, files=files
+        root, cycle="_standing", kind="spec", packet="The spec.", digest=digest, files=files,
+        accepted=["ADR-010"],
     )
     _commit_all(root)
-    decisions.settle_decision(root, "spec", "approve", [], "", None)
+    # the proposal stands, so the approval carries the value the settle
+    # check's row asks, the source the fixture's table names
+    decisions.settle_decision(root, "spec", "approve", {"flags": "named"}, "", None)
 
 
 def test_t12_states_and_d9(tmp_path):

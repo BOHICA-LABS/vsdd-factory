@@ -1,0 +1,42 @@
+[
+ {
+  "id": "widen-flags-approve-r2-C1-1",
+  "origin": "widen-flags-approve-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_flags_plan_fill.py",
+  "problem": "Caused by this round's fix of ORCH-333, in the arrangement of flags-plan's fill tests. tests/unit/test_flags_plan_fill.py::test_f2_state_follows_the_loader used to approve with `fp.approve(root, flags=\"\")` (approved, no deciding value, so no enabled key). It now calls `fp.approve(root)`, which carries flags=named. The approved table therefore holds enabled = true, and the test can no longer tell the loader's state from the table's key. flags-plan's break f2-state-off-the-table (fill.py: state_on taken from approved_new's enabled and decision; WR-flags-plan-4) is NOT HELD on the mark f4f75605: run_breaks over next/tests/unit/flags_plan_breaks.json on the unit's tree gives 77 breaks, 76 held, 1 not held. The same break is HELD at the base 41ef8c5d: applied by hand in a clone, the test gives 1 failed. A guard that an earlier pass confirmed is lost. The test's assertions did not change.",
+  "proposed_resolution": "In tests/unit/test_flags_plan_fill.py::test_f2_state_follows_the_loader, arrange an approval with no deciding value through the product's own door: `fp.approve(root, flags=\"\", decision=\"ADR-099\")`. Its accepted list names a record that is not the proposal's decision, so nothing is confirmed and the plain approval settles. After the first FL.fill, assert `\"enabled\" not in fp.factory_table(root).get(\"approved\", {})` so the arrangement stays pinned. Measured in a clone of the mark with the approval line changed: the test passes, and it fails on f2-state-off-the-table. Change no assertion of the test. Then run run_breaks.py over next/tests/unit/flags_plan_breaks.json: 77 held.",
+  "packages": ["F3", "F2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-2",
+  "origin": "widen-flags-approve-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_flags_plan_fill.py; next/tests/unit/test_flags_plan_choice.py; next/tests/unit/flags_lifecycle_breaks.json; next/tests/unit/test_flags_duties_real.py",
+  "problem": "Four files that this round changed are outside the unit's lines: no line of rewrite/plans/widen/wave-5/paths.txt or of any other wave's paths.txt begins with flags-approve for any of them (the unit's lines are 417-431, 601-603 and 611-613 of wave-5). (1) test_flags_plan_fill.py and (2) test_flags_plan_choice.py are flags-plan's files. Their arrangements now declare the source they propose, name a revised proposal's decision record, and in test_f5 rebind the spec digest through write_record. Every assert line is unchanged, but see widen-flags-approve-r2-C1-1. (3) flags_lifecycle_breaks.json is flags-lifecycle's own table; one row, wl-next-id-outside-the-lock, was re-anchored to the joined text, and it holds. (4) test_flags_duties_real.py is flags-duties-b's file; the launch notes say two hunk lines for it and flags_duties_project.py were added before this round. They are not in paths.txt: they stand unapplied in U/.orch/flags-approve-join/paths-owed-part-b.txt. The fixer's account reports these changes.",
+  "proposed_resolution": "No code change, and a fixer changes nothing for this entry. Before the landing, the orchestrating session adds hunk lines for flags-approve to wave-5 paths.txt: the two lines of U/.orch/flags-approve-join/paths-owed-part-b.txt (python3 -B U/.orch/add_paths.py 5 <that file>), plus next/tests/unit/test_flags_plan_fill.py, next/tests/unit/test_flags_plan_choice.py and next/tests/unit/flags_lifecycle_breaks.json, each with a comment that names ORCH-333 or ORCH-332 as its cause.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-3",
+  "origin": "widen-flags-approve-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_flags_duties_real.py",
+  "problem": "Part of ORCH-408's ruling ('as its docstring and the unit's scenario table say it') is not met. rl::approval (now test_rl_approval_confirms_the_flag_system) measures two of the three legs that part B's scenario table gives for `approval` (rewrite/plans/widen/wave-6/flags-duties-b.md 3.4: '`decide spec approve`: exit 1, `flags_needed`; `FL5` M1's line typed: settled; the next survey: on'). The refusal and the settled remedy are measured. The third leg, 'the next survey: on', is not. The test also does not tie the canned half: next/tests/workflows/flag_scenario.mjs still lists `approval`'s close as `owed: { close: 'flags-approve' }`, the answer whose shape this unit's landing was to settle. The test never dumps the `approval` scenario or runs the dictated `checkpoint spec` through bin/vsdd, as rl::required does with _dump and _step.",
+  "proposed_resolution": "In test_rl_approval_confirms_the_flag_system, after the settled `flags=named`: (1) run the next survey through _person_vsdd (the frame whose flags_fill row runs after settle, as tests/cross/test_survey_build__flags_plan.py drives `vsdd survey story`), and assert that the flags state reads on (`[flags.approved].enabled` true after the survey's fill row). Its break is fill.py::_decide_enabled's `return value == source` replaced by `return None`. Measured on fa::confirm in this confirmation: that break fails it. Add that row to next/tests/unit/flags_approve_breaks.json. (2) Dump `approval`, run the dictated `checkpoint spec` on the world through bin/vsdd, and tie its JSON key for key against the canned close. Then move `close` from `owed` to `toolJson` in flag_scenario.mjs, the one place its owed list names this unit. Weaken no other test of either file.",
+  "packages": ["F3", "F4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-4",
+  "origin": "widen-flags-approve-r2, confirmation (not this unit's: flags-lifecycle's table, the same at the base)",
+  "severity": "minor",
+  "where": "next/tests/unit/flags_lifecycle_breaks.json; next/tests/unit/test_flags_lifecycle_rm.py",
+  "problem": "flags-lifecycle's break wl-rm-drop-flush-lock is NOT HELD: it replaces `with locked(root, \"flush.lock\", 3):` around open_removals' `for row in due(...)` with `if True:`, and tests/unit/test_flags_lifecycle_rm.py::test_busy still passes. Measured three times at the base 41ef8c5d and three times at the mark f4f75605, by hand in clones: 1 passed each time. The run_breaks run over the whole table on the unit's tree reports the same row NOT HELD. The busy fault the test sees comes from a later flush.lock inside the same call, so the test cannot tell whether the pick and the open happen under the lock (WR-flags-lifecycle-5).",
+  "proposed_resolution": "In test_flags_lifecycle_rm.py::test_busy, measure the window the row guards. Patch LC.due in the test so that, after its read, it starts a second process that takes flush.lock and changes the removal's state. Then assert that with the lock dropped the question opens on the stale pick, and that with the lock held no question opens and ctx.errors names the busy lock. If the later lock makes the outer one redundant, withdraw the row from flags_lifecycle_breaks.json with that reason in its place.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

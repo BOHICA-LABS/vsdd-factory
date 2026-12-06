@@ -549,7 +549,7 @@ def test_forty_open_findings_fit_the_packet(tmp_path, monkeypatch):
                         "40 findings open"), packet
     assert "- the review blocked (cap): 3 passes, 3 rounds used" in lines, packet
     assert [line for line in lines if line.startswith("(and ") and line.endswith(" more)")], packet
-    assert "vsdd decide spec approve [variant=<value>] [topology=<value>] [-- note]" in lines
+    assert "vsdd decide spec approve [variant=<value>] [topology=<value>] [flags=<value>] [-- note]" in lines
     assert lines[-1].startswith("A person settles this: type /vsdd-factory:decide spec "), packet
 
 

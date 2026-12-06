@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-flags-approve-1",
+  "outcome": "fixed",
+  "what_was_done": "approve_refusal settles a decline only where conf.source == 'existing' (`if given == \"decline\" and conf.source == \"existing\"`); on any other source the answer is flags_needed with M1, whose text names no decline there. fa::paths asserts the two refusal rows on named (decline with words and wordless) and holds the settled decline on an existing-source toolchain; fa::refused carries the new row 'decline with words on named -> exit 1, flags_needed, record open' and expects flags_needed for the wordless decline. ft::typed's decline row expects flags_needed on named and the typed path gained the two settled rows it lacked: a decline with words on existing (note carried) and a plain approve with nothing to confirm. flags-lifecycle's ap::paths and the cross test test_fill_after_decline moved onto a toolchain whose source is existing (both files are hunks this round: their reviews run on trees cut before this one). The break fa-decline-any-source (drop the source condition) is in U/flags_approve_breaks.json and held. The decision-kinds note now states a rule the code holds.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py; next/tests/unit/test_flags_approve_decide.py (test_paths, test_refused); next/tests/hooks/test_flags_approve_typed.py (test_typed); next/tests/unit/test_flags_lifecycle_ap.py (test_paths, hunk); next/tests/cross/test_flags_plan__flags_lifecycle.py (test_fill_after_decline, hunk); next/tests/unit/flags_approve_breaks.json"
+ },
+ {
+  "id": "WR-flags-approve-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The file is team-sync's (M1, landed) and outside this unit's paths.txt lines, so the stop rule routes the fix: the defect is recorded in rewrite/findings/sources/extra-widen-flags-approve-fix.json with packages [M1], proposed to go to close-out. The demonstrating test stands in this unit's own file as an expected failure naming the finding id: tests/unit/test_flags_approve_mint.py::test_render_window_race — B's whole mint runs inside A's render, A's push verdict is refused where lost_race and a second render are owed; it turns green when close-out lands the fix (xfail, strict=False). Verified against the tree: push_commit answers refused when `listed_now == (listed or \"\")`, and team-sync's own test covers only the between-listing-and-push window.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (unedited, M1's); next/tests/unit/test_flags_approve_mint.py (test_render_window_race); rewrite/findings/sources/extra-widen-flags-approve-fix.json"
+ },
+ {
+  "id": "WR-flags-approve-3",
+  "outcome": "fixed",
+  "what_was_done": "The last leg of fa::confirm is written: the test drops pc_standin (the stand-in hid the real module), and after the approvals it calls PC.fill and asserts the [flags.approved] enabled it leaves in factory.toml - true after flags=named on one project, false after a decline on an existing source on a second. It skips only while the real module lacks fill (on this tree vsdd.flags.plan_checks does not stand at all, so the test skips at the ImportError naming flags-plan, and runs at the meeting). A fill that leaves enabled false fails the leg.",
+  "where": "next/tests/unit/test_flags_approve_decide.py (test_confirm, _fill_leg)"
+ },
+ {
+  "id": "WR-flags-approve-4",
+  "outcome": "fixed",
+  "what_was_done": "fm::lost: the pair is flushed before the patch, the patched push answers unknown only for the commit that adds one story file, MT.mint is spied, and the test asserts the first mint's unpushed state with its commit and the recorded request == MT.request_digest of values {source, flag, cycle}, then recovered with the same id and one story on the remote. fm::two_clones: A runs through `vsdd story new-fix --maintain` (spawned, not in process), the pair's product cycles close and a maintenance cycle stands open so the command joins it (its own cycle-opening claim push no longer races the mints), the pre-receive hook holds the FIRST push - B's, whose sync and next_id ran before A started - and A's whole command lands before B is released; B's lease then fails, its second round renders and lands: two ids, each file once on the remote, and the round-two correction (WR-flags-approve-C1-3) asserts the claim - the test holds len(rendered) == 2 and ident_a == rendered[0]: B rendered twice, its first render the id A took. fm::refused: the remote head is asserted unchanged after each of the three refusals and changed after the final passing act. The file is green four whole-file runs in a row.",
+  "where": "next/tests/unit/test_flags_approve_mint.py (test_lost, test_two_clones, test_refused)"
+ },
+ {
+  "id": "WR-flags-approve-5",
+  "outcome": "fixed",
+  "what_was_done": "The stage-1 statements are back inside _write_cleanup below the mint's branches, with no second function; the two writers take the record path from one helper, _mint_rel, whose path_for lookup and ArtifactError text are the one of each (WR-5 part 3). The break fm-admit-after-refused-mint was reworded to the new shape (the raise becomes `pass`, so a refused mint falls through to the stage-1 statements) and held. Part 2 (WB-flags-approve-1, _flags_table reading an absent toolchain file as no table) stays as the builder reported it in extra-widen-flags-approve.json: right by the spec, guarded by fa::removal, an extra hunk for the orchestrating session to accept - unchanged this round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_write_cleanup, _mint_rel); next/tests/unit/flags_approve_breaks.json (fm-admit-after-refused-mint)"
+ },
+ {
+  "id": "WR-flags-approve-6",
+  "outcome": "fixed",
+  "what_was_done": "Both places now say which day 'today' is. The F-APPROVE row's refuses cell: 'naming a day after today, where `today` is the UTC date the refusal message prints'. TOP's Removal passage, in the human bullet: '`today` there is the UTC date the refusal message prints, so a person west of UTC who types the day by their own clock in the evening retypes the day that message names.' The judgement itself is unchanged (the store's now, UTC) and the message names the day it judged.",
+  "where": "rewrite/spec/tables/flag-checks.toml (F-APPROVE, hunk - the table is not in this unit's paths.txt lines; the finding names the row, whose package is F3); rewrite/spec/topics/flag-lifecycle.md (Removal)"
+ },
+ {
+  "id": "WR-flags-approve-7",
+  "outcome": "fixed",
+  "what_was_done": "The mint test file takes pytestmark = pytest.mark.usefixtures('pc_standin') and the decide file decorates its five users with @pytest.mark.usefixtures('pc_standin'); no test parameter redefines the imported fixture, and test_confirm drops it altogether (WR-3). The mint file's unused FL import is gone; pytest is used by pytestmark. `ruff check` on the three files: All checks passed!",
+  "where": "next/tests/unit/test_flags_approve_decide.py; next/tests/unit/test_flags_approve_mint.py; next/tests/hooks/test_flags_approve_typed.py"
+ },
+ {
+  "id": "WR-flags-approve-8",
+  "outcome": "fixed",
+  "what_was_done": "The builder outcome's test-path sentence in rewrite/findings/outcomes/widen-flags-approve.json is corrected: it now names the three fa tests that run in process (broken, unpublished_not_ready, removal), records that fa::confirm's last leg was skipped at the builder's run and over-reported as passed, and describes the leg as it now stands. The typed path gained the two settled rows (decline with words on existing; plain approve). The helper module flags_lifecycle_project.py's docstring says stage 2 and the reduction.",
+  "where": "rewrite/findings/outcomes/widen-flags-approve.json (hunk); next/tests/hooks/test_flags_approve_typed.py; next/tests/unit/flags_lifecycle_project.py"
+ }
+]

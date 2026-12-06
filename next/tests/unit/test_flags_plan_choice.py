@@ -130,7 +130,7 @@ def test_c7_unmeasured_never_passes(tmp_path):
     pass and never counts (plan flags-plan 5.1)."""
     root = fp.project(tmp_path)
     fp.proposal(root, decision="ADR-999")
-    fp.approve(root, flags="named")
+    fp.approve(root, flags="named", decision="ADR-999")
     outcome = PC.choice(root)
     assert any("no_decision_record" in one["key"] for one in outcome.findings)
     assert outcome.metrics["counts"] is None
@@ -142,7 +142,7 @@ def test_c5_heading_needs_text(tmp_path):
     alone, and text under it; a conditional heading only in its case."""
     root = fp.project(tmp_path)
     fp.proposal(root, source="home-built")
-    fp.approve(root, flags="named")
+    fp.approve(root, flags="home-built")
     # every heading but the home-built one, and "Why no established system
     # fits" with no text under it
     body = """---

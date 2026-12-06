@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-flags-approve-3",
+  "outcome": "fixed",
+  "what_was_done": "The leg now judges the project root: test_confirm calls _fill_leg(tmp_path, root) and _fill_leg runs PC.fill(root) and reads root/.factory/factory.toml, where FL.project lays the project (the parent tmp_path was the only fault; the declined half already used its own root). The skip no longer catches any ImportError: it fires only while importlib.util.find_spec('vsdd.flags.plan_checks') is None or the module has no fill - a real module that fails its own import now fails the leg instead of skipping it. Measured with a temporary stand-in plan_checks.py, removed after the probe: a fill honouring the approved values passes the leg (1 passed); the old wrong-root body put back fails with FileNotFoundError .../test_confirm0/.factory/factory.toml, the check's measurement reproduced; a do-nothing fill fails at the 'enabled is True' assertion (1 failed). Without the stand-in the leg skips again, naming flags-plan, until flags-plan lands.",
+  "where": "next/tests/unit/test_flags_approve_decide.py (test_confirm, _fill_leg)"
+ },
+ {
+  "id": "WR-flags-approve-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "ft::typed carries the two refusal rows the review's other half owed. While the toolchain's source is named, a decline with words ('spec approve flags=decline -- the team declines') is a new row of the refusals table: exit 10, decisions/flags_needed, the block naming `spec approve flags=named`. On the existing-source toolchain with a fresh spec decision, a wordless decline is refused before the settled decline runs on the same still-open decision: exit 10, decisions/note_required, the block naming `spec approve flags=decline -- <why>`, record open. ft::typed joined fa-decline-any-source's tests, and the new break fa-note-required-wordless-decline (a wordless decline on an existing source settles: the note check becomes return None) makes the typed row fail. run_breaks over the whole table: 12 held of 12.",
+  "where": "next/tests/hooks/test_flags_approve_typed.py (test_typed); next/tests/unit/flags_approve_breaks.json (fa-note-required-wordless-decline new; ft::typed added to fa-decline-any-source)"
+ },
+ {
+  "id": "WR-flags-approve-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "TOP's Removal passage, in the human bullet: 'retypes the day that message names' replaced by 'types a day after the day that message names' - the message names today, and typing that day again is refused again (measured through bin/vsdd at the cut; fa::until holds the behaviour: today refused until_needed, a day after settled). rewrite/tools/spec_lint.py clean.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md (Removal, the human bullet)"
+ },
+ {
+  "id": "WR-flags-approve-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The three texts corrected and the claim asserted. (1) The builder outcome no longer says FL's test files pass unedited: it names the two hunks the fix of WR-1 made, test_flags_lifecycle_ap.py::test_paths and the cross test test_flags_plan__flags_lifecycle.py::test_fill_after_decline, each moved onto a toolchain whose source is existing. (2) The fix outcome of WR-4 no longer leaves 'exactly A's id claimed' unasserted: it points at the assertion this round adds. (3) fm::two_clones holds len(rendered) == 2 and ident_a == rendered[0] - B rendered twice, its first render the id A's command took - and both docstrings (the module's and the test's) now say the pre-receive hook holds B's first push until A's command is done, not both pushes. The test runs green with the assertion in the unit's line.",
+  "where": "rewrite/findings/outcomes/widen-flags-approve.json; rewrite/findings/outcomes/widen-flags-approve-fix.json (WR-4); next/tests/unit/test_flags_approve_mint.py (module docstring, test_two_clones)"
+ }
+]

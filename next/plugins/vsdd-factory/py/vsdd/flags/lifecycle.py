@@ -770,32 +770,65 @@ def _draft(root, cycle: str, key: str) -> str | None:
     return None
 
 
+def _mint_rel(ident: str) -> str:
+    """The record path the mint's two writers share (RR P3): the one
+    ``artifacts.path_for`` lookup and its one error text, for the mint's
+    ``render`` and for the stage-1 mint in the mount alike."""
+    from ..state.artifacts import ArtifactError, path_for
+
+    hit = path_for(ident)
+    if hit is None:
+        raise ArtifactError(f"no artifact kind matches identifier {ident!r}")
+    _kind, rel = hit
+    return rel
+
+
 def _write_cleanup(root, *, cycle: str, run: str, key: str, finding: dict,
                    repo: str = "") -> str:
-    """The cleanup story, minted as every minting site was before the
-    team's ``MT`` (RR P3, stage 1): the id from ``artifacts.next_id``, the
-    render, the check and the write — the write through the store's
-    ``write_via_tmp``, which stages under ``.factory/local/tmp/`` and
-    unlinks a failed replace, refusing an existing path — all inside one
-    ``locked(root)`` (5.2; no story another writer minted in between is
-    overwritten, and a kill leaves a draft, never a ``.tmp`` beside the
-    story), then admitted by the caller. Returns the id.
-    ``flags-approve`` adds its first statement (``MT.mint``, RR P3)."""
-    from ..state.artifacts import (
-        ArtifactError,
-        check_text,
-        next_id,
-        path_for,
-    )
-    from ..state.store import locked, root_of, write_via_tmp
+    """The cleanup story (RR P3): on a team clone its id is taken inside a
+    sync — the first statement is the call of ``MT.mint``, before any file
+    lock, with ``values`` the finding's key, the flag and the cycle, and
+    ``render`` the story's one text builder at ``artifacts.path_for``'s
+    path (T-MINT). ``MT.mint`` answering ``off`` (team use off; a hub,
+    where team use is refused) runs the stage-1 mint below: the id from
+    ``artifacts.next_id``, the file written by rename under
+    ``locked(root)`` and checked by ``artifacts.check_text``. Admitted by
+    the caller. Returns the id; a mint that is neither ``ok`` nor ``off``
+    is the line ``finding <key>: <error> <remedy>`` through ``cleanup``'s
+    catcher, no story written and nothing admitted."""
+    from ..state import minting as MT
+    from ..state.artifacts import ArtifactError
+    from ..state.store import root_of
 
     root = root_of(root)
+
+    def render(ident: str):
+        return (_mint_rel(ident),
+                _cleanup_text(ident, cycle, key, finding, repo).encode("utf-8"))
+
+    values = {"source": str(finding.get("key", "") or ""), "flag": key,
+              "cycle": cycle}
+    answer = MT.mint(root, "story", "0", values, render, run=run)
+    if answer.get("ok"):
+        return str(answer["id"])
+    if answer.get("state") != "off":
+        detail = " ".join(str(answer.get(part, ""))
+                          for part in ("error", "remedy")
+                          if str(answer.get(part, "")))
+        raise ArtifactError(detail)
+
+    # Stage 1, team use off (RR P3, stage 1): the mint in the mount. The
+    # id, the render, the check and the write stand inside one
+    # ``locked(root)``; the write goes through the store's
+    # ``write_via_tmp`` and refuses an existing path (5.2): no story
+    # another writer minted in between is overwritten, and a kill leaves
+    # a draft, never a ``.tmp`` beside the story.
+    from ..state.artifacts import check_text, next_id
+    from ..state.store import locked, write_via_tmp
+
     with locked(root):
         ident = next_id(root, "story", "0")
-        hit = path_for(ident)
-        if hit is None:
-            raise ArtifactError(f"no artifact kind matches identifier {ident!r}")
-        _kind, rel = hit
+        rel = _mint_rel(ident)
         text = _cleanup_text(ident, cycle, key, finding, repo)
         problems = check_text(rel, text, config=_config_of(root))
         if problems:

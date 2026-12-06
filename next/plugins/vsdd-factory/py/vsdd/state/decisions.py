@@ -110,8 +110,10 @@ KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
     },
     "spec": {
         "approved": _group([
-            _c("approve [variant=<id>] [topology=single or split]", status="approved",
-               keys={"variant": _OPTIONAL, "topology": _OPTIONAL},
+            _c("approve [variant=<id>] [topology=single or split] [flags=<source>]",
+               status="approved",
+               keys={"variant": _OPTIONAL, "topology": _OPTIONAL,
+                     "flags": _OPTIONAL},
                values={"topology": ("single", "split")}),
         ]),
         "revise": _group([_c("revise [stage=<name>] -- <guidance>", status="revise",
@@ -136,7 +138,8 @@ KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
     "merge": {
         "approved": _group([_c("approve", status="approved")]),
         "revise": _group([]),
-        "rejected": _group([_c("reject", status="rejected")]),
+        "rejected": _group([_c("reject [until=<yyyy-mm-dd>]", status="rejected",
+                               keys={"until": _OPTIONAL})]),
     },
     "plan": {
         "approved": _group([_c("approve", status="approved")]),
@@ -1016,12 +1019,15 @@ def _list(project, cycle: str, bare: str) -> None:
     clone_update(project, mutate)
 
 
-#: The settle checks (RR P1), shipped empty: rows ``"module:function"``, run
-#: in table order by :func:`_settle_checks` after the ``not_built`` check
-#: and before anything is written, inside the lock the settle holds. F-
-#: APPROVE's row is ``"vsdd.flags.lifecycle:settle_check"``.
+#: The settle checks (RR P1): rows ``"module:function"``, run in table order
+#: by :func:`_settle_checks` after the ``not_built`` check and before
+#: anything is written, inside the lock the settle holds. F-APPROVE's row
+#: judges ``flags`` on a ``spec`` approval and ``until`` on the reject of a
+#: flag's removal (D31-4).
 # >>> settle checks
-SETTLE_CHECKS: tuple[str, ...] = ()
+SETTLE_CHECKS: tuple[str, ...] = (
+    "vsdd.flags.lifecycle:settle_check",
+)
 # <<< settle checks
 
 

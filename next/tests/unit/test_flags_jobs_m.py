@@ -226,20 +226,31 @@ def test_held_until(tmp_path, pc_standin):
 
 def _reject_removal(root, key: str, until: str, cycle: str = "c-1") -> None:
     """One rejected ``merge.flag-<key>`` decision whose record carries the
-    ``until`` day (the record's third clause): settled as the tool settles
-    it, then the ``until`` written into the settled record."""
-    from vsdd.state.decisions import decision_open, decision_read, settle_decision
-    from vsdd.state.store import write_record
+    ``until`` day (the record's third clause): rejected through the
+    settle's own door with the ``until`` value the row asks. A day the
+    row cannot take — 5.1's fourth row's malformed or spent days —
+    settles with a day the row takes, and the scenario's day then rides
+    the record through the store's own writer, the shape of a record
+    which predates the row."""
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.store import StoreRefused, read_record, write_record
 
     decision_open(root, cycle=cycle, kind="merge", subject=f"flag-{key}",
                   packet=f"# The removal of {key}")
-    settle_decision(root, f"merge.flag-{key}@{cycle}", "reject",
-                    [], "not yet", F.story_ready.SESSION)
-    record = decision_read(root, f"merge.flag-{key}@{cycle}")
+    ident = f"merge.flag-{key}@{cycle}"
+    try:
+        settle_decision(root, ident, "reject", {"until": until}, "not yet",
+                        F.story_ready.SESSION)
+        return
+    except StoreRefused as exc:
+        if getattr(exc, "code", "") != "until_needed":
+            raise
+    settle_decision(root, ident, "reject", {"until": "2099-01-01"}, "not yet",
+                    F.story_ready.SESSION)
+    path = root / ".factory" / "cycles" / cycle / "decisions" / f"merge.flag-{key}.json"
+    record = read_record(path, "decision-record")
     record["values"] = {"until": until}
-    write_record(root / ".factory" / "cycles" / cycle / "decisions"
-                 / f"merge.flag-{key}.json",
-                 record, cap=4_000, schema="decision-record")
+    write_record(path, record, cap=4_000, schema="decision-record")
 
 
 def test_on_examples(tmp_path, pc_standin, monkeypatch):
@@ -449,6 +460,12 @@ def test_module_without_cleanup_ready(tmp_path, pc_standin, monkeypatch):
     import types
 
     module = types.ModuleType("vsdd.flags.lifecycle")
+    # the settle checks' row reads this stand-in while the tree builds: it
+    # carries the real row's function; the `cleanup_ready` it ships none of
+    # is the test's subject
+    from vsdd.flags.lifecycle import settle_check as _settle_check
+
+    module.settle_check = _settle_check
     monkeypatch.setitem(sys.modules, "vsdd.flags.lifecycle", module)
     t = F.tree(tmp_path, gate="sweep", records={
         "due_flag": {"story": "S-9.01", "remove_when": "date:2026-01-01"}},

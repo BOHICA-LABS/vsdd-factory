@@ -133,17 +133,17 @@ export const FLAG_SCENARIOS = {
 
   // F-APPROVE (a person's plain approval of the proposed flag system): the close answers
   // needs_human with the `spec` decision in it, as the script returns it. The close is a relay of
-  // the dictated `checkpoint spec`; its shape is owed to `flags-approve`, whose decision the
-  // canned one stands for until its landing (WR-flags-duties-b-4).
+  // the dictated `checkpoint spec`, and it is the real tool's own JSON, measured at the meeting
+  // where `flags-approve` landed (rl::approval ties it key for key).
   approval: {
     script: 'spec',
-    toolJson: toolJsonOf([]),
-    owed: { close: 'flags-approve' },
+    toolJson: toolJsonOf(['close']),
     scenario: {
       close: [{
         ok: true, error: '', status: 'needs_human', progress: true,
-        decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the specification waits for a person' }],
-        next: { kind: '' },
+        decisions: [{ id: 'spec', kind: 'spec', summary: 'the specification is ready to approve' }],
+        sync: null, not_pushed: [], uncommitted: [],
+        next: { kind: 'human', command: '', args: { reason: 'the decisions: spec', decisions: ['spec'] } },
       }],
     },
   },

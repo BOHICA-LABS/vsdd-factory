@@ -12,10 +12,13 @@ rejected = ["drop"]
 [[kind]]
 id = "spec"
 opened_when = "spec ends; feature on the standard route or as an amendment ends; ingest ends (the recovered baseline); multi for a project-level specification"
-approved = ["approve [variant=<id>] [topology=single or split]"]
+approved = ["approve [variant=<id>] [topology=single or split] [flags=<source>]"]
 revise = ["revise [stage=<name>] -- <guidance>"]
 rejected = ["drop"]
-note = "An approval is bound to a digest of exactly what was approved: the specification file set for spec. Approve maps to the status approved, and the specification set is locked from that moment. For an empty repository the packet also shows the toolchain lines ([commands], [paths]) that approval will write into factory.toml"
+note = [
+  "An approval is bound to a digest of exactly what was approved: the specification file set for spec. Approve maps to the status approved, and the specification set is locked from that moment. For an empty repository the packet also shows the toolchain lines ([commands], [paths]) that approval will write into factory.toml.",
+  "flags is the proposal's source, or decline with words after -- where the source is existing; required exactly when the approval confirms the flag decision record, and refused on any other",
+]
 
 [[kind]]
 id = "release"
@@ -35,12 +38,13 @@ note = "One command for the whole list; each idea's own status is set from its l
 
 [[kind]]
 id = "merge"
-opened_when = "A delivered story waits for a person: protected path, dependency change, or delivery.merge = \"human\""
+opened_when = "A delivered story waits for a person: protected path, dependency change, or delivery.merge = \"human\"; or, where `flags.removal` is `human`, the `maintain` checkpoint for a flag due for removal (`merge.flag-<stem>`), before a cleanup story is written"
 approved = ["approve"]
 revise = []
-rejected = ["reject"]
+rejected = ["reject [until=<yyyy-mm-dd>]"]
 note = """approve: the next vsdd story deliver performs the merge, and a dependency it names is recorded as approved. reject: the pull request is closed and the story is descoped. In maintain, dependency changes are batched into one decision per run. \
-In `maintain`, one decision names every waiting story: an approval approves each story's own `merge.<s>`, a reject rejects each (built with `maintain.js`, wave 4)"""
+In `maintain`, one decision names every waiting story: an approval approves each story's own `merge.<s>`, a reject rejects each (built with `maintain.js`, wave 4). \
+For a removal, approve lets the next maintain run write the cleanup story; reject needs `until` and keeps the flag: nothing is merged, closed or descoped"""
 
 [[kind]]
 id = "plan"

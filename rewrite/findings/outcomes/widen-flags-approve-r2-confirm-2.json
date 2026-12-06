@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-flags-approve-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "No code change was owed, and none was made: the entry is an action for the orchestrating session. It is still open. The lines beginning with flags-approve in every wave's paths.txt of the main checkout (wave-5 lines 417-431, 601-603 and 611-613) still name none of the files this unit changed outside its lines. Measured against the base 41ef8c5d with fnmatch over those lines: five changed files fall outside them: next/tests/unit/flags_lifecycle_breaks.json, next/tests/unit/test_flags_duties_real.py, next/tests/unit/test_flags_plan_choice.py, next/tests/unit/test_flags_plan_fill.py, and, new this round, next/tests/workflows/flag_scenario.mjs (approval's close moved from owed to toolJson, as the ORCH-408 ruling allows and the fixer's account reports). The two lines of U/.orch/flags-approve-join/paths-owed-part-b.txt are still unapplied. next/tests/unit/flags_duties_project.py is not changed on the tree.",
+  "where": "next/tests/unit/test_flags_plan_fill.py; next/tests/unit/test_flags_plan_choice.py; next/tests/unit/flags_lifecycle_breaks.json; next/tests/unit/test_flags_duties_real.py; next/tests/workflows/flag_scenario.mjs"
+ }
+]

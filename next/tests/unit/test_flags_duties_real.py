@@ -11,8 +11,9 @@ below holds them, one test holds the table equal to the module, and every
 replay goes through ``_dump``, which checks its pairs against the
 declaration (WR-flags-duties-b-4).
 
-`rl::approval` skips, naming `flags-approve` and its H1, while
-``KINDS["spec"]`` takes no ``flags``; its first run is owed at the meeting.
+`rl::approval` runs since `flags-approve` landed: the checkpoint's close
+of its run is the canned answer (a declared tie now), and the next
+survey's fill turns the flags on.
 On the tree this file stands on the expected-failure twins are all
 resolved and run as plain tests: the F-ON half of `rl::moved` against a
 cycle baseline record (WR-flags-duties-b-2 / F2-2, repaired by the landed
@@ -35,7 +36,6 @@ import re
 import subprocess
 import tempfile
 
-import pytest
 
 from . import flags_duties_project as FD
 from . import flags_story_project as WORLD
@@ -49,6 +49,7 @@ SCENARIO_MJS = FD.PROJECT_ROOT / "tests" / "workflows" / "flag_scenario.mjs"
 #: its pairs against that declaration (WR-flags-duties-b-4).
 TIES = {
     ("required", "schedules"),
+    ("approval", "close"),
     ("enable", "routes"),
     ("removalHuman", "fixes"),
     ("removalHuman", "close"),
@@ -87,8 +88,8 @@ def test_tool_json_declares_the_ties():
     ``TIES`` say the same thing — every pair the `rl` half replays is
     declared, and every declared pair is replayed — and every canned relay
     key a scenario holds is declared there or in ``owed``, which names the
-    unit that owns the shape (`approval`'s close: `flags-approve`; the
-    survey answers and the story checkpoint's end word: `survey-build`)."""
+    unit that owns the shape (the survey answers and the story checkpoint's
+    end word: `survey-build`)."""
     declared = _declared()
     pairs = {(name, key) for name, row in declared.items()
              for key in (row.get("toolJson") or ())}
@@ -97,7 +98,6 @@ def test_tool_json_declares_the_ties():
                                           for name, row in declared.items())
             if keys}
     assert owed == {
-        "approval": {"close": "flags-approve"},
         "moved": {"unit": "survey-build"},
         "enable": {"units": "survey-build"},
         "enablePending": {"close": "survey-build", "unit": "survey-build"},
@@ -1005,14 +1005,98 @@ def _person_vsdd(root, *args):
     return done.returncode, done.stdout, done.stderr
 
 
-def test_rl_approval_skips_while_kinds_take_no_flags(tmp_path):
-    """rl::approval - skips, naming ``flags-approve`` and its H1, while
-    ``KINDS["spec"]`` takes no ``flags``; its first run is owed at the
-    meeting."""
-    from vsdd.state.decisions import KINDS
+def test_rl_approval_confirms_the_flag_system(tmp_path):
+    """rl::approval - F-APPROVE in ``vsdd decide`` (flags-approve's H1, the
+    row this part's plan reserved `approval` for): the spec approval of the
+    world whose toolchain proposes the flag system is refused without the
+    value, M1's line typed as the remedy, and settles with
+    ``flags=named``; the close of the run is the canned answer, key for
+    key (the tie the module declares), and the next survey's fill turns
+    ``[flags.approved].enabled`` on."""
+    import json
+    import tomllib
 
-    approve = KINDS["spec"]["approved"][0]
-    if "flags" in approve.keys:
-        raise AssertionError("flags-approve landed: rl::approval is owed its run here")
-    pytest.skip("skipping: vsdd decide spec approve flags=<source> needs flags-approve "
-                "(wave 5, FA5 2, H1), and KINDS['spec'] takes no flags yet")
+    from . import flags_plan_project as PLAN
+    from .gate_plan_project import approve_spec
+    from .state_fixtures import integration_branch, spec_file
+    from vsdd.state import digests
+    from vsdd.state import steps as steps_store
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.locks import run_begin
+
+    root = PLAN.project(tmp_path)
+    # the brief approved, and the world's spec approval refreshed over the
+    # set as it then stands: the close reads no stale approval
+    spec_file(root, ".factory/specs/product/brief.md", "# the brief\n")
+    brief_files = [".factory/specs/product/brief.md"]
+    decision_open(root, cycle="c-1", kind="brief", packet="# Brief\n",
+                  digest=digests.digest(brief_files, root=root),
+                  files=brief_files)
+    settle_decision(root, "brief@c-1", "approve", {}, "", "sess-rl-approval")
+    approve_spec(root, "c-1")
+    # the flag proposal's spec decision, open, its accepted list holding
+    # the proposal's decision record
+    digest, files = digests.spec_digest(root)
+    decision_open(root, cycle="c-1", kind="spec", packet="# Spec\n",
+                  digest=digest, files=files, accepted=[PLAN.ADR])
+    # the run the close closes: live, its stages standing as the shipped
+    # workflow's steps stand them — the gate's evidence and one review pass
+    # over the whole set
+    begun = run_begin(root, scope="spec", workflow="spec", subject="",
+                      session="sess-rl-approval", cycle="c-1")
+    run = (begun.get("run") or {})["id"]
+    code, gate, err = FD.vsdd_json(root, "gate", "spec")
+    assert code == 0 and gate.get("passed") is True, (gate, err)
+    head = integration_branch(root)
+    items = sorted(
+        str(one.relative_to(root))
+        for one in (root / ".factory" / "specs").rglob("*") if one.is_file())
+    coverage = [{"item": one, "state": "checked", "note": "shown"}
+                for one in items]
+
+    def _stage(name, method, agent, data, gates):
+        steps_store.store_step(root, {
+            "step": {"run": run, "name": name, "workflow": "spec",
+                     "subject": "", "attempt": 1, "method": method,
+                     "loop": 1, "pass": 1},
+            "status": "done", "summary": "", "head": head,
+            "artifacts": [], "gates": gates, "data": data,
+        }, agent, head, origin={"state": "shipped"})
+
+    _stage("checks", "checks", "clerk", {}, [gate])
+    _stage("review-product-l1-p1", "review-specs", "vsdd-factory:adversary",
+           {"reviewed_sha": gate.get("sha") or head, "findings": [],
+            "claim_checks": [], "coverage": coverage}, [])
+
+    # the close: the checkpoint's answer is the canned one, key for key
+    dumped = _dump("approval")
+    canned_close = _step(dumped, "close")["result"]
+    assert "checkpoint spec --run" in _step(dumped, "close")["prompt"], dumped
+    code, close, err = FD.vsdd_json(root, "checkpoint", "spec", "--run", run)
+    assert code == 0, (close, err)
+    assert close == canned_close, (close, canned_close)
+
+    # the refusal without the value: exit 1, M1's line the message, the
+    # record open and nothing settled
+    code, out, err = _person_vsdd(root, "decide", "spec", "approve")
+    res = json.loads(out)
+    assert code == 1 and res["error"] == "flags_needed", (code, res, err)
+    assert res["message"] == ("spec confirms the flag system of ADR-010: "
+                              "`spec approve flags=named`"), res
+    assert res["decision"] is None, res
+    # the remedy typed: the approval settles
+    code, out, err = _person_vsdd(root, "decide", "spec", "approve",
+                                  "flags=named")
+    res = json.loads(out)
+    assert code == 0 and res["decision"]["status"] == "approved", (code, res,
+                                                                  err)
+    assert res["decision"]["values"] == {"flags": "named"}, res
+
+    # the next survey: the F-FILL row runs at its settle, and the flags
+    # state reads on
+    code, survey, err = FD.vsdd_json(root, "survey", "spec")
+    assert code == 0, (survey, err)
+    data = tomllib.loads(
+        (root / ".factory" / "factory.toml").read_text(encoding="utf-8"))
+    approved = (data.get("flags") or {}).get("approved") or {}
+    assert approved.get("enabled") is True, data

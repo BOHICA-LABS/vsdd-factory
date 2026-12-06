@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-332",
+  "outcome": "fixed",
+  "what_was_done": "flags_lifecycle_project.py::settle keeps the reduced plain call and passes the qualified id: `DEC.settle_decision(project, _qualified(project, id), ...)`, and the docstring names ORCH-267 (the landed store seeks a bare id in the open cycles and _standing alone; this builder's projects close their cycle). _qualified stays defined and is called again. The five red tests of tests/unit/test_flags_lifecycle_rm.py pass. Guard: one row in next/tests/unit/flags_approve_breaks.json (fa-settle-bare-id) takes the qualification back to the bare id and is held, named on test_flags_lifecycle_rm.py::test_human. The whole flags_lifecycle_breaks.json table on this tree: 63 breaks, 62 held, 0 control failures, 0 cannot-apply (wl-rm-drop-flush-lock is NOT HELD; it is flags-lifecycle's own row on tests/unit/test_flags_lifecycle_rm.py::test_busy and no file of this round touches its subject).",
+  "where": "next/tests/unit/flags_lifecycle_project.py (settle); guard row fa-settle-bare-id in next/tests/unit/flags_approve_breaks.json; test tests/unit/test_flags_lifecycle_rm.py::test_human"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "test_f2_state_follows_the_loader arranges the approval with no deciding value through the door again: `fp.approve(root, flags=\"\", decision=\"ADR-099\")` — the accepted list names a record that is not the proposal's decision, so nothing is confirmed and the plain approval settles. After the first FL.fill the test asserts `\"enabled\" not in fp.factory_table(root).get(\"approved\", {})` to pin the arrangement. No assertion changed. The break f2-state-off-the-table is HELD on the mark: run_breaks.py over next/tests/unit/flags_plan_breaks.json gives 77 breaks, 77 held, 0 control failures.",
+  "where": "next/tests/unit/test_flags_plan_fill.py::test_f2_state_follows_the_loader; measured by run_breaks.py over next/tests/unit/flags_plan_breaks.json (77 held)"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "No code change, as the entry itself says: this is the orchestrating session's step, not a fixer's. Before the landing it adds hunk lines for flags-approve to wave-5 paths.txt — the two lines of U/.orch/flags-approve-join/paths-owed-part-b.txt, plus next/tests/unit/test_flags_plan_fill.py, next/tests/unit/test_flags_plan_choice.py and next/tests/unit/flags_lifecycle_breaks.json, each with a comment naming ORCH-333 or ORCH-332. This round did change those three test files (arrangements only, every assert line intact, as its account and the diffs against `since` show) and re-anchored one lifecycle-breaks row, so the hunk lines are owed to what stands.",
+  "where": "rewrite/plans/widen/wave-5/paths.txt (the orchestrating session's edit; this worktree holds no write there)"
+ },
+ {
+  "id": "widen-flags-approve-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "(1) test_rl_approval_confirms_the_flag_system measures the third leg: after the settled flags=named it drives a real spec run through the product's own doors (run_begin, the real `vsdd gate spec` evidence, the stages' records stored with the shipped origin, the review pass owned by vsdd-factory:adversary over the whole set), runs the next `vsdd survey spec` through FD.vsdd_json, and asserts the flags state reads on ([flags.approved].enabled true in factory.toml). Guard row fa-fill-enabled-undecided in flags_approve_breaks.json takes fill.py::_decide_enabled's `return value == source` to `return None` and is held (fa::confirm's last leg and rl::approval both fail). (2) The canned half is tied: `approval`'s close is now a declared tie — in next/tests/workflows/flag_scenario.mjs the close moves from `owed: {close: 'flags-approve'}` to `toolJson: toolJsonOf(['close'])` and carries the measured real checkpoint answer (needs_human, decision id `spec`, summary `the specification is ready to approve`, the human next-object); TIES gains (\"approval\", \"close\"), test_tool_json_declares_the_ties's owed table loses the approval row, and the test dumps `approval`, runs the real `checkpoint spec` on the run, and holds the real answer equal to the canned close key for key. The refusal leg and the flags=named settle leg stand unchanged; no other test weakened; the docstring and the module head now say rl::approval runs.",
+  "where": "next/tests/unit/test_flags_duties_real.py::test_rl_approval_confirms_the_flag_system and ::test_tool_json_declares_the_ties; next/tests/workflows/flag_scenario.mjs (approval scenario); guard row fa-fill-enabled-undecided in next/tests/unit/flags_approve_breaks.json"
+ }
+]

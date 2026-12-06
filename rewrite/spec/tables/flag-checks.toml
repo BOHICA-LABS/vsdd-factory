@@ -79,7 +79,7 @@ refuses = """
 decision record that `flags.decision` names, unless it carries `flags=<source>` with that file's `source`,
 or `flags=decline` where the `source` is `existing`. The message gives the line to type. A `flags` value on
 any other approval. `reject` of a `merge` decision about a flag's removal without `until=<yyyy-mm-dd>`
-naming a day after today."""
+naming a day after today, where `today` is the UTC date the refusal message prints."""
 unmeasured = "Nothing"
 
 [F-FILL]

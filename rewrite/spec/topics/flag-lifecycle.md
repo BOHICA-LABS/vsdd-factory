@@ -171,7 +171,9 @@ record picks answers it — one answer, the two readers agree.
   title and lifetime, its removal condition, the story that turned it on and the release that shipped
   that, and asks whether this is a release flag that is now on for everyone. `approve`: the next
   `maintain` run writes the cleanup story. `reject until=<yyyy-mm-dd>`: the flag stays, and it is not due
-  again before that day. A flag the product keeps, such as a kill switch, is made permanent with
+  again before that day; `today` there is the UTC date the refusal message prints, so a person west of
+  UTC who types the day by their own clock in the evening types a day after the day that message names. A flag the
+  product keeps, such as a kill switch, is made permanent with
   `/vsdd-factory:author flag` ([[skill:author]]). A run in report-only mode asks nothing and lists the
   flags that are due.
 - `auto`: the cleanup story is written at once.
@@ -182,7 +184,7 @@ read of the key remains, no test sets it or is still named for its off state, it
 a regression test shows the on behaviour with no flag set. It is built through `story` like any fix, its
 green gate holds it to the first three (F-DEFINITION), its review accounts for the code that only the off
 state reached (F-ITEMS),
-and it merges as `delivery.merge` says. When it is delivered the checkpoint retires the deferred item;
+and it merges as `delivery.merge` says. On a team clone its id is taken inside a sync. When it is delivered the checkpoint retires the deferred item;
 the record is `removed` and frozen, and its key is never used again.
 
 A person can ask for a removal at any time with a change request filed with intent `bug-fix`: the fast

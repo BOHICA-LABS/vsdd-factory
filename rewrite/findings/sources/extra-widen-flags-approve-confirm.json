@@ -1,0 +1,42 @@
+[
+ {
+  "id": "WR-flags-approve-C1-1",
+  "origin": "widening flags-approve, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_flags_approve_typed.py (test_typed)",
+  "problem": "Caused by the fix of WR-flags-approve-1. The typed path no longer exercises 3.1's row 'decline without words -> note_required (M1)'. The fix turned ft::typed's only decline row ('spec approve flags=decline', note_required, on a named source) into a flags_needed row, and it did not do the other half of the review's resolution, which was to move the note_required row onto an existing-source toolchain. The typed path also has no row for a decline with words on named, the case WR-1 was about. The product is right on both, typed: measured in a scratch clone through run_hook with the test's own call(): on source existing, 'spec approve flags=decline' gave exit 10 and [decisions/note_required ...] with the record left open; on source named, 'spec approve flags=decline -- with words' gave exit 10 and [decisions/flags_needed ...]. 3.1 and plan 7 say the table is held in a terminal and typed (fa::paths, ft::typed); here note_required is held in the terminal only (fa::decline).",
+  "proposed_resolution": "In ft::typed add two refusal rows. On a toolchain written with FL.toolchain_text(source=\"existing\") and a fresh FL.spec_decision: ('spec approve flags=decline', 'note_required', '`spec approve flags=decline -- <why>`'). On the named source: ('spec approve flags=decline -- the team declines', 'flags_needed', '`spec approve flags=named`'). Each expects exit 10 and the record open. Break: in LC.approve_refusal return None for a wordless decline on existing; the note_required row must fail. The existing break fa-decline-any-source then also names tests/hooks/test_flags_approve_typed.py::test_typed.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-C1-2",
+  "origin": "widening flags-approve, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/flag-lifecycle.md (the human bullet of the Removal passage)",
+  "problem": "Caused by the fix of WR-flags-approve-6. The new sentence gives a wrong remedy: '`today` there is the UTC date the refusal message prints, so a person west of UTC who types the day by their own clock in the evening retypes the day that message names.' The message (M3, LC._M3A) names today ('rejecting a flag's removal needs a day after 2026-12-04: ...'), and that day is refused again. Measured through bin/vsdd: 'decide merge.flag-checkout-v2@m-1 reject until=<today UTC>' gave exit 1, until_needed, with the same message. The F-APPROVE cell of flag-checks.toml is right ('naming a day after today, where `today` is the UTC date the refusal message prints').",
+  "proposed_resolution": "In flag-lifecycle.md, replace 'retypes the day that message names' with 'types a day after the day that message names'. Run python3 -B rewrite/tools/spec_lint.py. No code changes.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-C1-3",
+  "origin": "widening flags-approve, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/widen-flags-approve.json; rewrite/findings/outcomes/widen-flags-approve-fix.json (WR-flags-approve-4); next/tests/unit/test_flags_approve_mint.py (module docstring, test_two_clones)",
+  "problem": "The account again claims more than the tests show, the class of WR-flags-approve-8, in texts this round wrote or left. (1) widen-flags-approve.json still says 'FL's test files pass unedited'. This round edited test_flags_lifecycle_ap.py::test_paths and tests/cross/test_flags_plan__flags_lifecycle.py::test_fill_after_decline. (2) The fix outcome of WR-4 says fm::two_clones holds 'exactly A's id claimed', but no line of test_two_clones reads a claim. (3) The mint file's docstring ('each push held at the bare until both clones' syncs have taken the number') and test_two_clones's docstring ('The pre-receive hook holds both pushes until each clone's sync and next_id have run') describe a hook that holds both pushes. The hook holds only the first push (B's). The test also asserts nothing for 'renders a second time'. Measured in a scratch clone with an added assertion, three runs: rendered ['S-0.01', 'S-0.02'], A S-0.01, B S-0.02. So the behaviour holds, but the test only implies it.",
+  "proposed_resolution": "Correct the three texts: drop 'FL's test files pass unedited' and name the two flags-lifecycle test hunks; drop 'exactly A's id claimed' or add the claim assertion to fm::two_clones; make both docstrings say the hook holds the first push (B's) until A's command is done. In fm::two_clones add `assert len(rendered) == 2` and `ident_a == rendered[0]`. No product changes.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-C1-4",
+  "origin": "widening flags-approve, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/flags_lifecycle_project.py (__all__, line 17)",
+  "problem": "Not caused by this unit; it stands at the base 73070762, in flags-lifecycle's line of the file. ruff F822: __all__ names 'make_project', but the module binds only '_make_project' (from .state_fixtures import make_project as _make_project). A star import of the helper raises AttributeError. Measured: uv run --no-sync ruff check --no-cache --select F821,F822 on the file at the base and at the mark 116ce71f gives the same F822. This unit's hunk in the file (the settle helper and the docstring) adds nothing to it.",
+  "proposed_resolution": "In flags-lifecycle's round, remove 'make_project' from __all__ (the module's builder is `project`), or re-export it as `make_project = _make_project`. Check: ruff check --select F821,F822 over the file prints nothing.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

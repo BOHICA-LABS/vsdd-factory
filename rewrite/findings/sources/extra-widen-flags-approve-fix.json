@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-flags-approve-2",
+  "origin": "widening flags-approve, fixer round 1 (review finding routed by the stop rule)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (push_commit's verdict branch `if listed_now == (listed or \"\")`)",
+  "problem": "T-PUSH wants a head that moved and contains the head the push was built on to be `lost_race` (which T-MINT retries), but push_commit compares the head after the push with its OWN FIRST LISTING: a competing push that lands between the mint's sync and that listing (or any caller's) already stands in `listed`, so `listed_now == listed` and the verdict is `refused`, with no retry. Measured on fm's pair by the reviewer (B's MT.mint ran inside A's render, after A's sync had taken S-0.01; A's push was rejected '(stale info)', A's render was called once, LC.cleanup answered `finding ...: git ... push ... (stale info)` and the remote holds B's story alone). The file is team-sync's (M1, landed); team-sync's own test only covers the between-listing-and-push window (test_the_push_declines_when_the_remote_moved_under_the_lease, ruled lost_race there), not this earlier one. Flags-approve carries the demonstrating test as an expected failure: next/tests/unit/test_flags_approve_mint.py::test_render_window_race (xfail naming WR-flags-approve-2).",
+  "proposed_resolution": "Answer `refused` only when the head after the push equals built_on; a head that differs from built_on and contains it is `lost_race`. Test with T-MINT by making the competing push inside render: two ids, both files on the remote, render called twice (test_render_window_race is that test and turns green when the fix lands). Goes to close-out with that test.",
+  "packages": ["M1"],
+  "on_slice_path": true
+ }
+]

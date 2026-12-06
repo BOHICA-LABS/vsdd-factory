@@ -133,30 +133,41 @@ def decision_record(root: Path, *, body: str = ADR_MD) -> Path:
     return spec_file(root, ADR_REL, body)
 
 
-def approve(root: Path, flags: str = "") -> dict:
+def approve(root: Path, flags: str | None = None, *,
+            decision: str | None = None) -> dict:
     """The cycle's ``spec`` decision settled ``approved`` — ``accepted``
-    holds the proposal's decision record and ``values`` the ``flags`` value
-    (plan D11). The value on the approval is F-APPROVE's to enforce
-    (flags-lifecycle, wave 5), so the fixture stores it on the record the
-    way that unit will."""
+    holds the proposal's decision record and ``values`` the ``flags``
+    value through the settle's own door (plan D11). F-APPROVE's row
+    enforces the value, so the default carries it where this project's
+    toolchain proposes the flag system, named as the proposal's source
+    says; a test that needs a record without the value says ``flags=""``.
+    A decline is typed with its words, which the row takes on the
+    ``existing`` source alone, so the proposal is written again with
+    ``source="existing"``; ``decision`` names a revised proposal's own
+    decision record, the one confirmation the row honours it for."""
     from vsdd.state import decisions, digests
-    from vsdd.state.cycles import cycle_dir
-    from vsdd.state.store import read_record, write_record
 
+    accepted = [decision] if decision else [ADR]
     digest, files = digests.spec_digest(root)
     decisions.decision_open(
         root, cycle="c-1", kind="spec", packet="# Spec\n", digest=digest,
-        files=files, accepted=[ADR])
-    settled = decisions.settle_decision(
-        root, "spec", "approve", [], "", "fixture-session")
-    if flags:
-        path = cycle_dir(root, "c-1") / "decisions" / "spec.json"
-        record = read_record(path, "decision-record")
-        values = dict(record.get("values") or {})
-        values["flags"] = flags
-        record["values"] = values
-        write_record(path, record, cap=None, schema="decision-record")
-    return settled
+        files=files, accepted=accepted)
+    if flags is None:
+        table = tomllib.loads(
+            (Path(root) / TOOLCHAIN_REL).read_text(encoding="utf-8")
+        ).get("flags", {})
+        # a proposal whose enabled is false confirms nothing: the value
+        # would be refused unasked
+        flags = (str(table.get("source", ""))
+                 if table.get("enabled") is True else "")
+    if flags == "decline":
+        values = {"flags": "decline"}
+        note = "the team declines"
+    else:
+        values = {"flags": flags} if flags else {}
+        note = ""
+    return decisions.settle_decision(
+        root, "spec", "approve", values, note, "fixture-session")
 
 
 def decline(root: Path) -> dict:

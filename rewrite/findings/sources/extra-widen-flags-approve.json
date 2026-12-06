@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WB-flags-approve-1",
+  "origin": "widening flags-approve, builder",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_flags_table, the stage-1 code of flags-lifecycle)",
+  "problem": "Once F-APPROVE's row is wired into DEC.SETTLE_CHECKS, every spec approval in every project runs LC.confirmation, and _flags_table folded a FileNotFoundError for the toolchain file into _Unreadable, so every plain spec approval in a project that has no .factory/specs/architecture/toolchain.toml was refused flags_unreadable - the store's whole world (story_ready, the cycles, the maintenance and delivery paths) settles spec approvals in projects that carry no toolchain file. The row of rewrite/spec/tables/flag-checks.toml refuses only `approve` of a specification whose toolchain file says enabled = true; a file that does not stand says nothing. Measured: with the row wired and _flags_table as flags-lifecycle left it, tests/unit/test_story_ready.py and tests/unit/test_flags_lifecycle_rm.py fail wholesale (the unit's line, 2026-12-04).",
+  "proposed_resolution": "Built in this unit's hunk of the same file: an absent toolchain file reads as no [flags] table (None, no proposal); a file that stands and cannot be parsed or judged is still _Unreadable and flags_unreadable, M5. tests/unit/test_flags_lifecycle_ap.py::test_unreadable (a present but broken file) still passes; the unit's line holds. flags-lifecycle's reviewer should read the correction; no further work is owed.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-flags-approve-r2-confirm-2-lifecycle-1",
+  "origin": "widen-flags-approve-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_flags_lifecycle_rm.py; next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_write_cleanup",
+  "problem": "No test fails when the stage-1 mint's write is moved outside its lock. The stage-1 body of _write_cleanup is flags-lifecycle's text, and its docstring and 5.2 say the id, the render, the check and the write stand inside ONE locked(root), so that no story another writer minted in between is overwritten. write_via_tmp ends in os.replace, which overwrites. The target.exists() check inside the lock is therefore the only thing that refuses an existing path, and it guards nothing once the write is outside the lock. The break, measured in scratch clones: in lifecycle.py, dedent `write_via_tmp(target, text.encode(\"utf-8\"))` by one level so that it runs after `with locked(root):` closes. At the mark f7ef4964, tests/unit/test_flags_lifecycle_ap.py, _db.py, _rel.py, _rm.py, tests/unit/test_flags_approve_mint.py, tests/unit/test_flags_approve_decide.py and tests/cross/test_wf_maintain__flags_lifecycle.py gave 61 passed. At the base 41ef8c5d, test_flags_lifecycle_rm.py, _ap.py, _db.py and _rel.py gave 42 passed. The gap is older than flags-approve, and flags-approve's join did not cause it: the stage-1 body is unchanged except that its path now comes from _mint_rel. flags_lifecycle_breaks.json guards next_id outside the lock (wl-next-id-outside-the-lock, test_mint_second_process) and the stray tmp (wl-mint-tmp-beside-story), but not the write. The window needs two overlapping minters on one mount with team use off, so this is not on the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_flags_lifecycle_rm.py, add a test beside test_mint_second_process that holds the write to the lock. For example, wrap vsdd.state.store.locked with monkeypatch so that it records when it is entered and left, and wrap write_via_tmp so that it asserts, for the story's path, that the lock is held at the call. Then drive the stage-1 mint through LC's cleanup with team use off. Add a row to next/tests/unit/flags_lifecycle_breaks.json whose old is `        write_via_tmp(target, text.encode(\"utf-8\"))\\n    return ident` and whose new is `    write_via_tmp(target, text.encode(\"utf-8\"))\\n    return ident`, naming the new test. It must be held. Change no product line.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

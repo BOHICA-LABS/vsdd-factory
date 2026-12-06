@@ -457,8 +457,8 @@
  {
   "id": "wl-next-id-outside-the-lock",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
-  "old": "    root = root_of(root)\n    with locked(root):\n        ident = next_id(root, \"story\", \"0\")",
-  "new": "    root = root_of(root)\n    ident = next_id(root, \"story\", \"0\")\n    with locked(root):",
+  "old": "    with locked(root):\n        ident = next_id(root, \"story\", \"0\")\n        rel = _mint_rel(ident)\n",
+  "new": "    ident = next_id(root, \"story\", \"0\")\n    with locked(root):\n        rel = _mint_rel(ident)\n",
   "tests": [
    "tests/unit/test_flags_lifecycle_rm.py::test_mint_second_process"
   ],

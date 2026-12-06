@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-flags-approve-C2-1",
+  "origin": "widening flags-approve, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/flags_approve_breaks.json (the entry fa-decline-any-source, its why)",
+  "problem": "Caused by the fix of WR-flags-approve-C1-1. The fix added tests/hooks/test_flags_approve_typed.py::test_typed to the tests of the break fa-decline-any-source, so the entry now names three tests. Its why still reads 'the decline-on-named refusal rows of the two tests pass where they must be refused'. The break itself holds: run_breaks.py over the whole table gives 12 held of 12, and in a clone of the mark c2bc94c0 the break fails ft::typed at its wordless named row (decisions/note_required where flags_needed is wanted).",
+  "proposed_resolution": "In the why of fa-decline-any-source, replace 'of the two tests' with 'of the three tests' (or 'of fa::paths, fa::refused and ft::typed'). Then run python3 -B rewrite/tools/run_breaks.py flags-approve next/tests/unit/flags_approve_breaks.json: 12 held. No product change.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

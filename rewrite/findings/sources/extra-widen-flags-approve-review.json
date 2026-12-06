@@ -1,0 +1,82 @@
+[
+ {
+  "id": "WR-flags-approve-1",
+  "origin": "widening flags-approve, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (approve_refusal, the decline branch); next/tests/unit/test_flags_approve_decide.py (test_paths); next/tests/hooks/test_flags_approve_typed.py (test_typed); rewrite/spec/tables/decision-kinds.toml (row spec, note)",
+  "problem": "Rule broken: `flags=decline` is accepted only where the proposal's source is `existing` (plan 3.1 row 'decline on another source -> flags_needed'; rewrite/spec/tables/flag-checks.toml F-APPROVE 'or flags=decline where the source is existing'; rewrite/spec/topics/flag-system-choice.md 'for an existing system only'; the note this unit wrote into decision-kinds.toml). LC.approve_refusal settles `decline` with words on every source: `if given == \"decline\": if note.strip(): return None` never reads conf.source. Measured through the real entry points on FL.project (toolchain source `named`): `bin/vsdd -C <proj> decide --json spec approve flags=decline -- we decline` -> exit 0, decision status approved (expected exit 1, flags_needed, M1); typed `/vsdd-factory:decide spec approve flags=decline -- we decline` through run_hook -> exit 0, approved. Parts: (1) the code (flags-lifecycle's function, now reached through this unit's row); (2) this unit's tests assert the wrong answer: test_flags_approve_decide.py::test_paths lines 136-141 settle decline-with-words on source `named`, and ft::typed's refusal row ('spec approve flags=decline', note_required) is on a `named` source where the rule's answer is flags_needed; fa::refused has no row for decline on another source; (3) flags-lifecycle's own tests encode the same: test_flags_lifecycle_ap.py::test_paths lines 102-106 and tests/cross/test_flags_plan__flags_lifecycle.py::test_fill_after_decline decline on source `named`; (4) the outcome D31-4 is marked fixed, but its part (1) note sentence ('decline ... where the source is existing') is not what the code does, so decision-kinds.toml now states a rule the code does not hold. Consequence: a person can approve a `named` or `new` proposal with `flags=decline`, which _already_confirmed then counts as the confirmation, and the flag system the proposal named is never turned on, where the design sends that person to `revise`.",
+  "proposed_resolution": "In LC.approve_refusal accept decline only where `conf.source == \"existing\"` (note required there, note_required with M1 when wordless); decline on any other source returns flags_needed with M1. Tests: fa::paths and fa::refused gain `spec approve flags=decline -- <words>` on source `named` -> exit 1, flags_needed, the record open, nothing listed; fa::decline keeps the `existing` case settled; ft::typed's decline row moves to the existing source for note_required and gains the named-source row for flags_needed; flags-lifecycle's ap::paths and the cross test test_fill_after_decline write the toolchain with source `existing` before declining. Break: drop the `conf.source == \"existing\"` condition -> fa::refused and ft::typed fail. D31-4 is then fixed in part (1).",
+  "packages": ["F3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-approve-2",
+  "origin": "widening flags-approve, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (push_commit, the verdict after a push that did not report success)",
+  "problem": "Rule broken: T-PUSH (rewrite/spec/tables/sync-checks.toml) says a push whose remote head 'moved and contains the head the push was built on' lost a race, and T-MINT repeats from its opening sync. push_commit compares the head after the push with its own first listing (`listed_now == (listed or \"\")` -> refused), not with `built_on`, so a competing push that lands between the mint's sync and push_commit's first listing (the render, check_text and the commit build lie in that window) is answered `refused` with git's text, and MT.mint does not retry. Measured on this unit's pair (fm's _ready_pair) in a scratch clone: A's LC.cleanup with `_cleanup_text` wrapped so that its first call (A's sync done, S-0.01 taken) runs B's MT.mint on clone B to completion (B: state minted, id S-0.01, pushed); A's push with `--force-with-lease=refs/heads/factory-artifacts:<A's built_on>` is rejected '(stale info)', A's render is called once only (no second round), and LC.cleanup answers the line `finding code:.factory/stories/flags/removeme.md:sweep/flags.remove-due: git -c core.hooksPath=/dev/null push shared --force-with-lease=... exited 1: ... ! [rejected] ... (stale info)`; the remote holds B's S-0.01 and no cleanup story. Row 4 of flags-approve's 1.4 ('A's new-fix --maintain writes a cleanup story while B mints a fix story from the same fetched tree: two ids, both files on the remote') fails in that timing, and the refusal's remedy reads as a rule of the remote that only a person can change. Every caller of push_commit with a built_on taken before the listing (MT.mint for every minting site; the claim take) shares the window; only the mint was measured.",
+  "proposed_resolution": "In push_commit judge against the head the push was built on: `refused` only when the head after the push equals `built_on` (nobody moved the branch); a head that differs from `built_on` and contains it is `lost_race`, whatever the first listing read. Test, with the T-MINT tests of team-mint (the M3 unit still to come) or team-handoff's next round: the competing push made inside `render` (between the mint's sync and its push) gives two ids, both files on the remote, the render called twice; break: compare with the first listing again. The file is team-sync's (M1, landed): by the stop rule's order it goes to close-out with that test, unless the orchestrating session gives it to team-handoff's open round.",
+  "packages": ["M1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-approve-3",
+  "origin": "widening flags-approve, review",
+  "severity": "major",
+  "where": "next/tests/unit/test_flags_approve_decide.py (test_confirm)",
+  "problem": "A check that passes when it cannot measure: the last leg of fa::confirm, 'the real F-FILL turns flags on' (plan 1.4 row 1; ORDER.md 8, 'the last leg of fa::confirm, while PC holds no fill', owed at the meeting with flags-plan), is two skips with nothing after them. Measured in a scratch clone with a stand-in `plugins/vsdd-factory/py/vsdd/flags/plan_checks.py` holding `def fill(root): return None`: test_confirm passed (1 passed), with fill never called and nothing asserted about `[flags.approved].enabled`. So at the meeting the leg reports green without measuring anything. The test also requests the pc_standin fixture, which puts a stand-in module for `vsdd.flags.plan_checks` into sys.modules, so whether the leg sees the real module depends on whether another test imported it first. The account reports fa::confirm 'passed'; pytest reports it skipped on this tree.",
+  "proposed_resolution": "Write the leg: after the settled `spec approve flags=named`, call `PC.fill(root)` on the real module and assert `load(root/'.factory/factory.toml').data['flags']['approved']['enabled'] is True` (and, after `flags=decline -- <words>` on an `existing` source, `False`), as flags-lifecycle's cross test does; skip only while the real module lacks fill (`importlib.util.find_spec('vsdd.flags.plan_checks')` is None or the imported module has no `fill`), and drop pc_standin from this test. Break: a stand-in fill that leaves `enabled` false must fail the leg (run at the meeting).",
+  "packages": ["F3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-approve-4",
+  "origin": "widening flags-approve, review",
+  "severity": "major",
+  "where": "next/tests/unit/test_flags_approve_mint.py (test_lost, test_two_clones, test_refused)",
+  "problem": "Tests of the mint that do not bring about the path they name. (1) fm::lost (5.2: 'a lost answer is recovered by the digest of values'): its patched push_commit also answers the opening sync's own push of the run's records, so the first MT.mint ends `unpushed` with id '' at its sync, before it pushes any story (measured with a spy: answers [('unpushed', ''), ('minted', 'S-0.01')]; sync.unknown held {'commit': ..., 'request': ''}); the second call mints afresh, never `recovered`. Break applied in a scratch clone: `values['source']` replaced by a fresh uuid per call (the digest differs between the calls) -> test_lost still passes (1 passed). The behaviour itself holds when brought about: a probe that flushes first and answers unknown only for the commit that adds the story got `unpushed` (commit 6d8fde5b, request = MT.request_digest('story', values)), then after `vsdd sync` `recovered` S-0.01, one story on the remote. (2) fm::two_clones (row 4; plan 7: 'with hook holding B's mint until A's push'): A's cleanup completes before B's mint starts, and B's mint syncs after A's push ('the number is taken after A's commit arrived', its own comment), so no mint ever loses a race and the render's second round is never reached; A is LC.cleanup in process, not `new-fix --maintain`. The window this leaves untested holds WR-flags-approve-2. (3) fm::refused reads `heads_before` and never asserts it (`_ = heads_before`): that a refused mint pushes nothing is not measured.",
+  "proposed_resolution": "(1) In fm::lost run `vsdd sync` before patching, answer `unknown` only for the commit whose tree adds the story (diff-tree --diff-filter=A under stories/), spy on MT.mint, and assert: the first answer `unpushed` with that commit, `sync.unknown` holding it with `request == MT.request_digest('story', values)`; after `vsdd sync` the second answer `recovered` with the same id; exactly one cleanup story on the remote. Break: a digest that differs per call fails it. (2) fm::two_clones as the plan gives it: `_team_sync.hook` holds B's push in pre-receive until A's push is taken (B loses and mints again), and the render-window case of WR-flags-approve-2 once that is fixed; A through `vsdd story new-fix --maintain --run run-1` (measured by the reviewer through bin/vsdd on the pair with the two open cycles made maintenance cycles: S-0.01 minted and on the remote). Breaks: mint in the mount; a render that returns the first round's bytes on the second round. (3) Assert the remote's state head unchanged after each refused mint.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-5",
+  "origin": "widening flags-approve, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_write_cleanup, the new _write_cleanup_mount, _flags_table)",
+  "problem": "Changes in flags-lifecycle's file beyond this unit's line (paths.txt: 'The first statement of _write_cleanup: the call of MT.mint'; ORDER.md 1.1: 'flags-approve: the first statement of _write_cleanup'; ORDER.md 3: 'one statement of LC'), one of them unreported. (1) Not reported: the stage-1 body of _write_cleanup was moved into a new function `_write_cleanup_mount`, its imports reordered and `root_of` moved out; a sync with flags-lifecycle's open review round, which may change that body, then conflicts on moved lines. (2) Reported as WB-flags-approve-1: `_flags_table` reads an absent toolchain file as no table. The correction is right by the spec (an absent file says nothing; F-APPROVE refuses only where the file says enabled = true) and is guarded: the reviewer's break removing the `FileNotFoundError` branch failed fa::removal (the first red of the unit's three files) and a test of the pair test_flags_lifecycle_ap.py, test_story_ready.py; it is a hunk for the orchestrating session to accept. (3) The new `render` closure repeats `_write_cleanup_mount`'s path_for lookup and its ArtifactError text: a second definition that agrees today.",
+  "proposed_resolution": "Keep the stage-1 statements in `_write_cleanup` below the mint's branch (the hunk is the block inserted before them: values, render, the MT.mint call and its two branches), with no new function, and let both the render and the mount path take `rel` from one small helper of the function's own (or report the split as a hunk for the orchestrating session to decide). Record (2) as the named extra hunk it is. Test: fm::off and fm::two_clones unchanged and passing; breaks fm-cleanup-mint-in-the-mount and fm-admit-after-refused-mint re-pointed at the kept lines.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-6",
+  "origin": "widening flags-approve, review",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/flag-checks.toml (F-APPROVE) and rewrite/spec/topics/flag-lifecycle.md (Removal); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (settle_check: today = now[:10])",
+  "problem": "'A day after today' is judged against the UTC date of the store's clock (`settle_check` passes `now[:10]`, store.now is UTC), and no spec file says which day 'today' is. Measured at 23:51 CST on 2026-12-03 (05:51 UTC on 2026-12-04): `decide merge.flag-checkout-v2@u-2 reject until=...` refused with 'rejecting a flag's removal needs a day after 2026-12-04', so a person west of UTC in the evening who types tomorrow by their own clock is refused; the message names the day it judged and the retyped day passes.",
+  "proposed_resolution": "Write the limit into the spec file that owns the fact: F-APPROVE's refuses text and TOP's Removal passage say that 'today' is the UTC date of the store's clock, as the message prints it (or judge the local date and say so). fa::until keeps deriving its days from the UTC date.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-7",
+  "origin": "widening flags-approve, review",
+  "severity": "minor",
+  "where": "next/tests/unit/test_flags_approve_decide.py; next/tests/unit/test_flags_approve_mint.py",
+  "problem": "The default ruff rule set finds 12 problems in the unit's new files (uv run --no-sync ruff check --no-cache): test_flags_approve_decide.py F811 x5 (`pc_standin` redefined by the test parameters at lines 159, 190, 203, 346, 392); test_flags_approve_mint.py F401 `pytest` and F401 `.flags_lifecycle_project` imported but unused (lines 13, 15), F811 x5 (lines 90, 127, 177, 241, 292). The edited files add none (decisions.py F541 and flags_lifecycle_project.py F822 stand at the base; the base's F401 `dataclasses` is gone).",
+  "proposed_resolution": "Request the fixture with `pytestmark = pytest.mark.usefixtures(\"pc_standin\")` (or `# noqa: F401, F811` on the import line as the rule allows), drop the unused imports; ruff default over the two files reports nothing new.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-approve-8",
+  "origin": "widening flags-approve, review",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/widen-flags-approve.json; next/tests/unit/test_flags_approve_decide.py; next/tests/hooks/test_flags_approve_typed.py; next/tests/unit/flags_lifecycle_project.py",
+  "problem": "The account claims more than the tests do. (1) The outcome says 'Every test runs through the real decide: fa in a terminal (bin/vsdd on a pty)': fa::broken settles through dispatch.main in process, fa::unpublished_not_ready through DEC.settle_decision, and fa::removal (plan: 'through a real sweep, checkpoint, decide and new-fix') stores the sweep data by hand and calls LC.open_removals and newfix._serve in process. (2) The return reports fa::confirm 'passed'; pytest reports it skipped. (3) 3.1's settled rows are typed only for `flags=named` and `until`: no typed `flags=decline -- <words>` on `existing` and no typed plain approve. (4) flags_lifecycle_project.py's module docstring still calls `settle` 'the settle helper of RR P2 (stage 1)'.",
+  "proposed_resolution": "Correct the outcome text to say which tests run in process and why; report fa::confirm as skipped until WR-flags-approve-3 is done; add the two typed rows to ft::typed (settled, values and note as typed); fix the docstring to stage 2.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ }
+]

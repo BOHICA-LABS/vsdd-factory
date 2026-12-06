@@ -1,0 +1,188 @@
+[
+ {
+  "id": "fa-h1-row-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    \"vsdd.flags.lifecycle:settle_check\",\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_paths",
+   "tests/hooks/test_flags_approve_typed.py::test_typed"
+  ],
+  "why": "H1's row dropped: the flags and until keys judge nothing, the refused settles pass, the terminal and the typed path tests fail"
+ },
+ {
+  "id": "fa-spec-cell-flags-required",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "               keys={\"variant\": _OPTIONAL, \"topology\": _OPTIONAL,\n                     \"flags\": _OPTIONAL},",
+  "new": "               keys={\"variant\": _OPTIONAL, \"topology\": _OPTIONAL,\n                     \"flags\": _REQUIRED},",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_plain",
+   "tests/unit/test_flags_approve_decide.py::test_paths"
+  ],
+  "why": "flags required on every approval: a plain approve with nothing to confirm is refused bad_key, the row-2 tests fail"
+ },
+ {
+  "id": "fa-merge-cell-until-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        \"rejected\": _group([_c(\"reject [until=<yyyy-mm-dd>]\", status=\"rejected\",\n                               keys={\"until\": _OPTIONAL})]),",
+  "new": "        \"rejected\": _group([_c(\"reject\", status=\"rejected\")]),",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_until"
+  ],
+  "why": "the until key dropped from the merge cell: reject until= is bad_key, the R2 test fails before the row is even read"
+ },
+ {
+  "id": "fa-row-name-misspelled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    \"vsdd.flags.lifecycle:settle_check\",\n",
+  "new": "    \"vsdd.flags.lifecycle:settle_cheque\",\n",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_paths",
+   "tests/hooks/test_flags_approve_typed.py::test_typed"
+  ],
+  "why": "the row's name misspelled: the pointer does not resolve, every settle refuses settle_check_broken and nothing settles - the terminal and typed paths fail"
+ },
+ {
+  "id": "fa-until-greater-or-equal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        return _dt.date.fromisoformat(day) > _dt.date.fromisoformat(today)",
+  "new": "        return _dt.date.fromisoformat(day) >= _dt.date.fromisoformat(today)",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_until"
+  ],
+  "why": ">= for >: a rejection until today is taken, the day-refusal test fails"
+ },
+ {
+  "id": "fa-until-any-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        rid = str(record.get(\"id\", \"\") or \"\")\n        removal = rid.startswith(\"merge.flag-\") or \\\n            str(record.get(\"subject\", \"\") or \"\").startswith(\"flag-\")",
+  "new": "        rid = str(record.get(\"id\", \"\") or \"\")\n        removal = True",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_until"
+  ],
+  "why": "until taken on any merge: the story merge's reject carries until, the until_unasked test fails"
+ },
+ {
+  "id": "fa-row-run-after-the-list",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        stamp = now or now_stamp()\n        _settle_checks(project, cycle, record, choice, stored_values, note, now=stamp)\n        # The request the two settlement choices owe (P3OPS-14 part 1): the\n        # wants are judged before the record is written \u2014 an open-spike name\n        # that is not a spike name refuses ``bad_name`` and nothing is\n        # written \u2014 and the request itself is written after it, so a fault\n        # of the sync leaves the settlement standing and the next\n        # ``requests_reconcile`` writes the request (D3).\n        from . import requests as requests_store\n\n        requests_store.settlement_wants(record[\"kind\"], choice, stored_values)\n        record[\"status\"] = picked.status\n        record[\"choice\"] = choice\n        record[\"values\"] = stored_values\n        record[\"note\"] = note\n        record[\"settled\"] = stamp\n        record[\"settled_by\"] = settled_by or (\"session\" if session_id else \"terminal\")\n        record[\"settled_by_session\"] = session_id or \"\"\n        if team:\n            record[\"settled_by_person\"] = person\n            record[\"settled_on\"] = clone\n            # The list, then the record (5.2): a kill between the two writes\n            # leaves an id whose file is the remote's, which the next sweep\n            # takes out.\n            _list(project, cycle, bare)\n",
+  "new": "        # The request the two settlement choices owe (P3OPS-14 part 1): the\n        # wants are judged before the record is written \u2014 an open-spike name\n        # that is not a spike name refuses ``bad_name`` and nothing is\n        # written \u2014 and the request itself is written after it, so a fault\n        # of the sync leaves the settlement standing and the next\n        # ``requests_reconcile`` writes the request (D3).\n        from . import requests as requests_store\n\n        requests_store.settlement_wants(record[\"kind\"], choice, stored_values)\n        record[\"status\"] = picked.status\n        record[\"choice\"] = choice\n        record[\"values\"] = stored_values\n        record[\"note\"] = note\n        record[\"settled\"] = stamp\n        record[\"settled_by\"] = settled_by or (\"session\" if session_id else \"terminal\")\n        record[\"settled_by_session\"] = session_id or \"\"\n        if team:\n            record[\"settled_by_person\"] = person\n            record[\"settled_on\"] = clone\n            # The list, then the record (5.2): a kill between the two writes\n            # leaves an id whose file is the remote's, which the next sweep\n            # takes out.\n            _list(project, cycle, bare)\n            _settle_checks(project, cycle, record, choice, stored_values,\n                           note, now=stamp)\n",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_publishes_nothing"
+  ],
+  "why": "the row run after the unpublished list is written: a refused approval leaves its id listed and its record open still, the team test fails"
+ },
+ {
+  "id": "fa-decision-of-reads-the-record-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    for _qualified, record in decisions_list(project, kind=\"merge\"):\n        if str(record.get(\"id\", \"\")) != ident:\n            continue",
+  "new": "    from ..state.store import read_record as _read_record\n\n    for path in Path(project, \".factory\", \"cycles\").glob(\n            \"*/decisions/*.json\"):\n        record = _read_record(path, \"decision-record\")\n        if record is None or str(record.get(\"id\", \"\")) != ident:\n            continue",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_unpublished_not_ready"
+  ],
+  "why": "the pick reads the record's file instead of the door: an approved-but-unpublished removal reads approved, cleanup_ready is wrongly true, the P6 (d) test fails"
+ },
+ {
+  "id": "fm-cleanup-mint-in-the-mount",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    answer = MT.mint(root, \"story\", \"0\", values, render, run=run)",
+  "new": "    answer = {\"ok\": False, \"state\": \"off\", \"error\": \"\", \"remedy\": \"\"}",
+  "tests": [
+   "tests/unit/test_flags_approve_mint.py::test_two_clones"
+  ],
+  "why": "the mint in the mount on a team clone: A's file is never pushed and B takes the same number, the two-ids test fails"
+ },
+ {
+  "id": "fm-admit-after-refused-mint",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if answer.get(\"state\") != \"off\":\n        detail = \" \".join(str(answer.get(part, \"\"))\n                          for part in (\"error\", \"remedy\")\n                          if str(answer.get(part, \"\")))\n        raise ArtifactError(detail)",
+  "new": "    if answer.get(\"state\") != \"off\":\n        pass",
+  "tests": [
+   "tests/unit/test_flags_approve_mint.py::test_refused"
+  ],
+  "why": "a refused mint writes in the mount anyway and the caller admits: the refusal is no line, the 3.2 third-row test fails"
+ },
+ {
+  "id": "fa-decline-any-source",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if given == \"decline\":\n            if conf.source != \"existing\":\n                return _refusal(ident, conf.decision, conf.source,\n                                \"flags_needed\")",
+  "new": "        if given == \"decline\":",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_paths",
+   "tests/unit/test_flags_approve_decide.py::test_refused",
+   "tests/hooks/test_flags_approve_typed.py::test_typed"
+  ],
+  "why": "the source condition dropped: decline settles on any source, the decline-on-named refusal rows of the three tests (fa::paths, fa::refused and ft::typed) pass where they must be refused"
+ },
+ {
+  "id": "fa-note-required-wordless-decline",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            if str(note or \"\").strip():\n                return None\n            return _refusal(ident, conf.decision, conf.source, \"note_required\")",
+  "new": "            return None",
+  "tests": [
+   "tests/hooks/test_flags_approve_typed.py::test_typed"
+  ],
+  "why": "a wordless decline on an existing source settles: the typed note_required row passes where it must be refused"
+ },
+ {
+  "id": "fa-incomplete-table-no-proposal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if not decision or not source:\n        return Confirm(False, source, decision, f\"{_toolchain_rel()}: [flags] \"\n                                                \"enabled = true names no decision or no source\")",
+  "new": "    if not decision or not source:\n        return Confirm(False, source, decision, \"\")",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_unreadable"
+  ],
+  "why": "an incomplete table reads as no proposal: enabled = true with no decision is approved plain, where the row answers flags_unreadable - the unreadable leg's incomplete-table test fails"
+ },
+ {
+  "id": "fa-old-window-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py",
+  "old": "    if built_on and listed_now == built_on:",
+  "new": "    if listed_now == (listed or \"\"):",
+  "tests": [
+   "tests/unit/test_flags_approve_mint.py::test_render_window_race"
+  ],
+  "why": "the render window read as a refusal: a competing push that lands between the mint's sync and its own first listing answers refused with no retry, where T-PUSH wants lost_race - the render-window race test fails"
+ },
+ {
+  "id": "fa-b-approval-confirmation-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        conf = confirmation(project, record)",
+  "new": "        conf = Confirm(needed=False, source=\"\", decision=\"\", error=\"\")",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_approval_confirms_the_flag_system"
+  ],
+  "why": "the approval's confirmation stopped: the part-B world's spec approval settles without the value, and the rl::approval test's refusal leg passes where it must be refused"
+ },
+ {
+  "id": "fa-settle-bare-id",
+  "file": "next/tests/unit/flags_lifecycle_project.py",
+  "old": "    return DEC.settle_decision(project, _qualified(project, id), choice,\n                               values, note, \"\", now=now)",
+  "new": "    return DEC.settle_decision(project, id, choice, values, note, \"\", now=now)",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_human"
+  ],
+  "why": "the id qualified against the closed cycle dropped: the plain settle seeks a bare id in the open cycles and this builder's projects close theirs, the removal's settle refuses no decision - the rm test fails"
+ },
+ {
+  "id": "fa-fill-enabled-undecided",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    return value == source",
+  "new": "    return None",
+  "tests": [
+   "tests/unit/test_flags_approve_decide.py::test_confirm",
+   "tests/unit/test_flags_duties_real.py::test_rl_approval_confirms_the_flag_system"
+  ],
+  "why": "the fill's deciding value never read: the approved decision that carries flags names nothing, so the approval that carries flags=named leaves [flags.approved].enabled out - fa::confirm's fill leg and rl::approval's next survey fail"
+ },
+ {
+  "id": "fa-spec-approve-line-without-flags",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "               keys={\"variant\": _OPTIONAL, \"topology\": _OPTIONAL,\n                     \"flags\": _OPTIONAL},",
+  "new": "               keys={\"variant\": _OPTIONAL, \"topology\": _OPTIONAL},",
+  "tests": [
+   "tests/unit/test_fix_spec_close_packet.py::test_forty_open_findings_fit_the_packet"
+  ],
+  "why": "the flags key taken out of the spec approval's keys: the packet's command line of a spec decision loses [flags=<value>] - the landed test of the specification's close, which reads that line word for word, fails"
+ }
+]

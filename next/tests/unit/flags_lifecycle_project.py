@@ -1,8 +1,10 @@
 """The project builder the flags-lifecycle tests start from (plan
 widen/wave-5/flags-lifecycle.md 2, "Test support"): the flags project, one
 toolchain file, one spec decision whose accepted list holds the flag
-decision record, the settle helper of RR P2 (stage 1). No record JSON by
-hand: every decision is opened through the code's own doors.
+decision record, the settle helper of RR P2 as stage 2 reduced it — the
+plain settle through the store, the row of ``SETTLE_CHECKS`` inside it.
+No record JSON by hand: every decision is opened through the code's own
+doors.
 """
 
 from __future__ import annotations
@@ -26,11 +28,14 @@ flag_env = "FLAGS_SOURCE_URL"
 """
 
 
-def toolchain_text(*, enabled: bool = True, decision: str = "ADR-007",
+def toolchain_text(*, enabled: bool = True, decision: str | None = "ADR-007",
                    source: str = "named", extra: str = "") -> str:
     """The toolchain file's text: ``[commands]``, ``[paths]`` and the
-    ``[flags]`` table of the proposal (the file the digest approves)."""
+    ``[flags]`` table of the proposal (the file the digest approves).
+    ``decision`` ``None`` leaves the decision key out: the incomplete
+    table the unreadable row answers (ORCH-333)."""
     state = "true" if enabled else "false"
+    decision_line = "" if decision is None else f'decision = "{decision}"\n'
     return (
         "[commands]\n"
         'test = "pytest -q"\n'
@@ -40,7 +45,7 @@ def toolchain_text(*, enabled: bool = True, decision: str = "ADR-007",
         "\n"
         "[flags]\n"
         f"enabled = {state}\n"
-        f'decision = "{decision}"\n'
+        f"{decision_line}"
         f'source = "{source}"\n'
         'standard = "openfeature"\n'
         'removal = "human"\n'
@@ -100,56 +105,15 @@ def plain_merge(root: Path, *, cycle: str = CYCLE) -> dict:
 
 def settle(project, id: str, choice: str, values, note: str = "",
            now: str | None = None) -> dict:
-    """RR P2, stage 1: the settle through :func:`LC.settle_check` and
-    ``settle_decision``, the two ``KINDS`` cells set to H1's for the call
-    (built with ``dataclasses.replace`` from the base's cells, the mode of
-    the new key read from a key the cell has; saved and restored in a
-    ``try``/``finally``). Stage 2 (flags-approve) reduces it to the plain
-    ``settle_decision`` call."""
-    from vsdd.flags.lifecycle import settle_check
+    """RR P2, stage 2: the plain settle through ``settle_decision`` — the
+    ``KINDS`` cells take ``flags`` and ``until`` and the settle checks'
+    row runs inside it (H1). The id goes qualified: the landed store seeks
+    a bare id in the open cycles and ``_standing`` alone, and this
+    builder's projects close their cycle (ORCH-267)."""
     from vsdd.state import decisions as DEC
 
-    id = _qualified(project, id)
-    record = DEC.decision_read(project, id)
-    cycle, _bare = DEC.resolve_decision(project, id)
-    cells = _h1_cells(DEC)
-    saved = {(kind, group): DEC.KINDS[kind][group]
-             for kind, group, _cell in cells}
-    try:
-        for kind, group, cell in cells:
-            DEC.KINDS[kind][group] = (cell,)
-        settle_check(project, cycle, record, choice, values, note,
-                     now=now or "")
-        return DEC.settle_decision(project, id, choice, values, note, "",
-                                   now=now)
-    finally:
-        for kind, group, _cell in cells:
-            DEC.KINDS[kind][group] = saved[(kind, group)]
-
-
-def _h1_cells(DEC):
-    """H1's two cells for one call (P2): the ``spec`` ``approve`` line with
-    ``flags=<source>`` and the ``merge`` ``reject`` line with ``until=``,
-    each built from the base's cell."""
-    import dataclasses
-
-    spec = DEC.KINDS["spec"]["approved"][0]
-    spec_mode = next(iter(spec.keys.values()), _OPTIONAL) if spec.keys \
-        else _OPTIONAL
-    spec_keys = dict(spec.keys)
-    spec_keys["flags"] = spec_mode
-    spec_cell = dataclasses.replace(spec, keys=spec_keys)
-    merge = DEC.KINDS["merge"]["rejected"][0]
-    merge_mode = next(iter(merge.keys.values()), _OPTIONAL) if merge.keys \
-        else _OPTIONAL
-    merge_keys = dict(merge.keys)
-    merge_keys["until"] = merge_mode
-    merge_cell = dataclasses.replace(merge, keys=merge_keys)
-    return [("spec", "approved", spec_cell),
-            ("merge", "rejected", merge_cell)]
-
-
-_OPTIONAL = "optional"
+    return DEC.settle_decision(project, _qualified(project, id), choice,
+                               values, note, "", now=now)
 
 
 def _qualified(project, id: str) -> str:

@@ -64,28 +64,35 @@ def test_f2_enabled_decisions(tmp_path):
 
     loaded = load(root / ".factory" / "factory.toml")
     assert loaded.data["flags"]["values"]["enabled"] is True
-    # the proposal says false: false stands, the last deciding decision
-    # notwithstanding (D11's first sentence)
+    # the decline decides: the proposal's true stands undone by the
+    # decline typed on the existing source with its words (D11's first
+    # sentence), and a proposal that says false needs no confirmation —
+    # its false stands
     root2 = fp.project(tmp_path / "two")
-    fp.proposal(root2, enabled=False, declined="no flags here")
+    fp.proposal(root2, declined="no flags here", source="existing")
     fp.approve(root2, flags="decline")
     FL.fill(root2)
     table = fp.factory_table(root2).get("approved", {})
     assert table.get("enabled") is False
-    fp.approve(root2, flags="named")
+    fp.proposal(root2, enabled=False, declined="no flags here",
+                source="existing")
+    fp.approve(root2)
     FL.fill(root2)
     table = fp.factory_table(root2).get("approved", {})
     assert table.get("enabled") is False, table
     # the last settling decision decides (finding WR-flags-plan-13, the
-    # break that takes the first): decline, then named
+    # break that takes the first): decline, then named — the named
+    # approval names a revised proposal's own decision record, the one
+    # confirmation the row honours a second value for
     root3 = fp.project(tmp_path / "three")
-    fp.proposal(root3)
+    fp.proposal(root3, source="existing")
     fp.decision_record(root3)
     fp.approve(root3, flags="decline")
     FL.fill(root3)
     table = fp.factory_table(root3).get("approved", {})
     assert table.get("enabled") is False, table
-    fp.approve(root3, flags="named")
+    fp.proposal(root3, decision="ADR-011")
+    fp.approve(root3, flags="named", decision="ADR-011")
     FL.fill(root3)
     table = fp.factory_table(root3).get("approved", {})
     assert table.get("enabled") is True, table
@@ -95,7 +102,8 @@ def test_f2_enabled_decisions(tmp_path):
     fp.decision_record(root4)
     fp.approve(root4, flags="named")
     FL.fill(root4)
-    fp.approve(root4, flags="decline")
+    fp.proposal(root4, source="existing", decision="ADR-011")
+    fp.approve(root4, flags="decline", decision="ADR-011")
     FL.fill(root4)
     table = fp.factory_table(root4).get("approved", {})
     assert table.get("enabled") is False, table
@@ -109,12 +117,18 @@ def test_f2_state_follows_the_loader(tmp_path):
     root = fp.project(tmp_path / "three", product_files=True)
     fp.proposal(root)
     fp.decision_record(root)
-    fp.approve(root, flags="")  # approved, no deciding value: no enabled
+    # the approval with no deciding value through the door: its accepted
+    # list names a record that is not the proposal's decision, so nothing
+    # is confirmed and the plain approval settles — the loader's key
+    # governs the state
+    fp.approve(root, flags="", decision="ADR-099")
     from tests.unit._repo import set_keys
 
     # a person's enabled = true turns the flags on: the fill scans
     set_keys(root, "flags", enabled=True)
     out = FL.fill(root)
+    # the arrangement, pinned: the approved table holds no enabled key
+    assert "enabled" not in fp.factory_table(root).get("approved", {})
     assert out["scanned"] is True and out["state"] == "filled", out
     assert out["recorded"], out
     # a person's enabled = false stands down: no scan, no record
@@ -276,6 +290,21 @@ def test_f4_inherited_records(tmp_path):
     assert out4["recorded"] == []
 
 
+def _rebind_spec_digest(root):
+    """The cycle's ``spec`` decision carries the spec set's digest as it
+    now stands, through the store's own writer."""
+    from vsdd.state import digests
+    from vsdd.state.cycles import cycle_dir
+    from vsdd.state.store import read_record, write_record
+
+    path = cycle_dir(root, "c-1") / "decisions" / "spec.json"
+    record = read_record(path, "decision-record")
+    digest, files = digests.spec_digest(root)
+    record["digest"] = digest
+    record["files"] = list(files)
+    write_record(path, record, cap=None, schema="decision-record")
+
+
 def test_f5_refused_memory_announces(tmp_path):
     """5.1's fill row and the memory: an unreadable proposal is refused with
     its error; the memory carries ``refused`` and the next successful fill
@@ -283,15 +312,21 @@ def test_f5_refused_memory_announces(tmp_path):
     (the approval's digest), so the refusal the fill answers is the
     proposal's own invalidity, not a digest missed."""
     root = fp.project(tmp_path)
-    fp.proposal(root, require="all")  # require is a person's key: no fill
+    fp.proposal(root)
     fp.decision_record(root)
     fp.approve(root, flags="named")
+    # require is a person's key written after the approval: no fill. The
+    # deciding decision stands current over the invalid table, its digest
+    # re-bound through the store's own writer, as the landed cross test
+    # binds a rewritten proposal
+    fp.proposal(root, require="all")
+    _rebind_spec_digest(root)
     out = FL.fill(root)
     assert out["state"] == "refused" and "not valid" in out["error"]
     mem = FL.memory(root)
     assert mem["refused"]["error"]
     fp.proposal(root)
-    fp.approve(root, flags="named")
+    _rebind_spec_digest(root)
     ok = FL.fill(root)
     assert ok["state"] == "filled"
     assert FL.memory(root)["refused"] is None
