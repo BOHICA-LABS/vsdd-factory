@@ -5605,3 +5605,7 @@ co-final-product-48  hunk next/tests/unit/flags_approve_breaks.json
 # Nobody else holds either file (U/.orch/sweeps/holders_of.py at 08:14: no worktree changes them, no path line of a unit that stands or is to be cut).
 co-final-product-44  hunk next/tests/unit/test_flags_duties_real.py
 co-final-product-44  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+
+# co-final-product-38, ONE LINE MORE FOR ITS SECOND ROUND (2026-12-06 08:56, written by the fork of the orchestrating session that wrote the round's generator, on the ruling of 08:46 that day: (T6) IS IN): the comment under the wave row of the routes table is brought to the rule the code follows (comment lines alone; no row of the table changes).
+# Holders (U/.orch/sweeps/holders_of.py at 08:49): co-final-product-15 (stacked since 08:42) changed the same table, its maintenance row at lines 113 and 114; this comment stands at lines 148 to 152: two hunks of one file that do not touch. No other worktree changes the table (co-final-product-29's second round and co-final-product-69, both at work, do not).
+co-final-product-38  hunk rewrite/spec/tables/routes.toml

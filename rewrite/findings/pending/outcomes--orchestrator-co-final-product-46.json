@@ -1,0 +1,38 @@
+[
+ {
+  "id": "fix-red-by-removal-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The flag story checks read the lines a story really added (flags/scanner.py::added_lines, the one reader of Gate.added): the per-file call reads its paths literally (the four pathspec settings GIT_LITERAL_PATHSPECS=1 and GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS, GIT_ICASE_PATHSPECS=0 in the call's environment, the inherited values put back after it), takes no textconv (--no-textconv on both branches), and ::_added_of_patch counts each hunk's own `+` lines from the hunk's new start, never the whole range of the `@@` line. Measured by the report's fork on 31 scratch repositories under 24 conditions against a reading of its own (744 cells a tree, the same under git 2.43.0 and git 2.56.1): the mark is the truth in 740 cells, the base in 502; on plain worlds without a GIT_DIFF_OPTS 418 of 460 cells are byte-equal on base and mark, and the 42 that differ are a name that begins with a colon (the base read no added line of it), an environment that sets both the literal and the glob setting (the base raised, the mark answers the truth) and two cells of a submodule under a person's diff.submodule=diff (a minor finding of the report, numbered by the orchestrating session). Through the flag story check itself (Gate.static in the landed clause world): under a textconv the base reported no clause line and the mark reports all seven; under GIT_DIFF_OPTS=-u3 the base reported three lines the story did not add and the mark none. THE WHOLE SUITE OF THE JOINED TREE aa47cd0b59d43d562de07b7eade3b5a7b961439f (co-final-product-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15412, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py::added_lines, ::_added_of_patch, ::_literal_pathspecs; next/tests/unit/test_co_final_product_46_round.py; next/tests/unit/co_final_product_46_breaks.json"
+ },
+ {
+  "id": "co-final-product-46-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer (minor, caused by the round's first pass) and fixed by the second: an empty line inside a hunk is a blank context line that git prints without its space under diff.suppressBlankEmpty=true, and ::_added_of_patch now counts it as one, so the lines after it keep their numbers under a GIT_DIFF_OPTS with that setting (two tests, one break row, held). Measured by the report's fork: the world with blank lines answers the truth under the setting with and without -u3. THE WHOLE SUITE OF THE JOINED TREE aa47cd0b59d43d562de07b7eade3b5a7b961439f (co-final-product-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15412, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py::_added_of_patch (the empty-line branch); next/tests/unit/test_co_final_product_46_round.py::test_a_blank_context_line_without_its_space_counts, ::test_a_suppressed_blank_context_line_keeps_the_plain_answer"
+ },
+ {
+  "id": "co-final-product-46-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer (major by its label, tests only: the rename branch's --no-textconv had no test that fails without it) and fixed by the second pass with two tests and one break row (a rename under a textconv; a rename between names that hold brackets beside a changed neighbour); no product line. THE WHOLE SUITE OF THE JOINED TREE aa47cd0b59d43d562de07b7eade3b5a7b961439f (co-final-product-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15412, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_46_round.py::test_a_rename_under_a_textconv_is_read_without_it, ::test_a_rename_whose_names_hold_brackets_is_read_literally; next/tests/unit/co_final_product_46_breaks.json"
+ },
+ {
+  "id": "ORCH-880",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-46 (major by the report's reading; the base's own, the same on base and mark; not this round's file; not on the path of ordinary use): the reader of the marked lines, flags/story_checks.py::marked_lines and ::_marked_from_diff, reads the diff as the person's git settings shape it. Played through Gate.static: with default settings a marker in a source file whose name git quotes is read as a mark on the file before it in the diff, and an unmarked bypass there passes F-INTERFACE; under diff.suppressBlankEmpty=true a mark lands one line early and excuses an unmarked bypass; under diff.noprefix, under a textconv and in a quoted-name file an honest marker loses its excuse. The rider: U/.orch/leftovers/rider-orch-880-the-marked-lines-reader-reads-the-diff-as-the-person-configured-it.txt. RULED BY THE ORCHESTRATING SESSION at 08:46 on 2026-12-06 (U/.orch/co-final-product-46-join/ruling-on-the-sibling-reader.txt): a major, the base's own, and a round of its own in 1.0, cut above co-final-product-46 once it is stacked; its report a fork's. THE WHOLE SUITE OF THE JOINED TREE aa47cd0b59d43d562de07b7eade3b5a7b961439f (co-final-product-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15412, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::marked_lines, ::_marked_from_diff"
+ },
+ {
+  "id": "ORCH-881",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-46 (minor; the base's own in kind, off the path of ordinary use): under a person's diff.submodule setting the lines of a changed submodule's path are not the truth on either tree, and under `diff` the mark's walker counts a later inner diff's `+++` header as an added line (the only 4 of 744 cells where the mark is not the truth). The rider: U/.orch/leftovers/rider-orch-881-the-scanners-per-file-call-two-minors.txt. THE WHOLE SUITE OF THE JOINED TREE aa47cd0b59d43d562de07b7eade3b5a7b961439f (co-final-product-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15412, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py::added_lines, ::_added_of_patch"
+ },
+ {
+  "id": "ORCH-882",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-46 (minor; nothing is wrong today): the four literal pathspec settings stand in two places with no test that holds them equal (state/commits.py and flags/scanner.py), and the scanner's copy travels in the process environment, where another thread of the same process would read it (played; no thread runs git in the process that opens a flags Gate today). One home in state/gitrun.py and `env=` on git_bytes; and two of the four settings (the case-folding one and the no-glob one) have no test that fails without them. The rider: U/.orch/leftovers/rider-orch-881-the-scanners-per-file-call-two-minors.txt. THE WHOLE SUITE OF THE JOINED TREE aa47cd0b59d43d562de07b7eade3b5a7b961439f (co-final-product-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15412, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py::_literal_pathspecs; next/plugins/vsdd-factory/py/vsdd/state/commits.py::_LITERAL_PATHSPECS; next/plugins/vsdd-factory/py/vsdd/state/gitrun.py::git_bytes"
+ }
+]
