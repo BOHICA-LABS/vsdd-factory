@@ -187,9 +187,13 @@ def _seconds(leg, slow: float) -> float:
 
 def _write_run_record(leg: Leg, run_dir: Path) -> None:
     """The run record the driver reads its cap and the workflow's file
-    from (D2), written atomically, read fresh each time: the writes of one
-    run directory never meet, because the leg whose child exits last is
-    the leg whose attempt writes last (5.2, probe 10)."""
+    from (D2), written atomically, read fresh each time. In a shared run
+    directory the sharer's child writes run.json three times -- its entry,
+    its agent count, its origin verdict -- and the first leg is stopped
+    only when the sharer's final file stands (5.2, probe 10, ORCH-823), so
+    the writes of one run directory do not ordinarily meet; what can still
+    meet goes through one temporary name, run.json.tmp, and a write that
+    reads the record fresh keeps another writer's entry (no lock)."""
     path = run_dir / "run.json"
     record = {}
     if path.is_file():

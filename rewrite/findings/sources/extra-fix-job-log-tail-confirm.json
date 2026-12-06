@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-job-log-tail-C1-1",
+    "origin": "fix-job-log-tail, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_job_log_tail.py (the cut's race cases), guarding next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::cut_log",
+    "problem": "Caused by the fix: no test checks how many times the carry copies a byte. The race cases only check that the log ends with what the writer added and that the seam is present (endswith and `in`). They never compare the whole bytes, and no case has a non-empty `late` (an append that lands while the tail is read). So a cut that copies bytes twice passes every test. Two breaks, each measured in a scratch clone of the mark 06151ffb. (1) Drop `seen += len(more)` from the carry loop: the race case's ten added lines appear 64 times in the cut log (326,132 bytes where 263,132 are right), and tests/unit/test_fix_job_log_tail.py gives 10 passed. (2) Drop `seen += len(late)`: an append that lands during the tail's read (before the cut's fourth read) appears twice (264,132 bytes), and test_fix_job_log_tail.py, test_jobs_rest_log.py and test_co_late_tools_plugin.py give 24 passed. On the mark each line appears once in both plays, so the product code is right. What is missing is a test for part (b) of ORCH-821: `seen` is the place behind everything read, and each pass adds its length to both `seen` and `kept`.",
+    "proposed_resolution": "In next/tests/unit/test_fix_job_log_tail.py, make test_the_cut_carries_what_a_writer_adds_while_it_writes_its_payload and test_the_carry_runs_for_three_passes check that the whole file equals the expected bytes: the header naming the drop, the kept tail, then each addition once and in order, with the file's size equal to that length. Add a case where the wrapped handle appends before its fourth read, so `late` is non-empty, and check the exact bytes: the late lines once and nothing more. Add two rows to next/tests/unit/fix_job_log_tail_breaks.json, each held by the exact-bytes cases. Row 1: old `                kept += len(more)\\n                seen += len(more)`, new `                kept += len(more)`. Row 2: old `            seen += len(late)\\n`, new empty.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-job-log-tail-C1-2",
+    "origin": "fix-job-log-tail, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py::run_attempt (the agent-count write); its test file next/tests/unit/test_fix_job_log_tail.py",
+    "problem": "Caused by the fix: ORCH-823 (c) added a branch that no test reaches. When the attempt's own entry is no longer in run.json, the agent-count write should write nothing (`entry is None`). Break measured in a scratch clone of the mark 06151ffb: `if entry is None:\\n            entry = record[\"attempts\"][-1]` inserted before `if entry is not None:`, so the count falls back to the last entry, which can be another child's. tests/unit/test_fix_job_log_tail.py still gives 10 passed. test_the_agent_count_lands_on_the_attempt_s_own_entry always keeps the attempt's own entry in the record, so it never reaches the branch.",
+    "proposed_resolution": "Add a case to next/tests/unit/test_fix_job_log_tail.py beside test_the_agent_count_lands_on_the_attempt_s_own_entry. It drives run_attempt the same way (Popen, _next_attempt and _session_result_from stood in, origin_driver stood in), but the injected writer replaces the record's attempts with another child's entry alone (the attempt's own entry written away) before the count reads run.json. Check that the other entry gains no agent_count and no result_agents, and that run.json still holds only what the intruder wrote. Add a row to next/tests/unit/fix_job_log_tail_breaks.json: old `        if entry is not None:\\n            entry[\"agent_count\"]`, new `        if entry is None:\\n            entry = record[\"attempts\"][-1]\\n        if entry is not None:\\n            entry[\"agent_count\"]`, held by the new case.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

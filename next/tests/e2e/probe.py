@@ -352,10 +352,11 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
     # with the attempt (S6R-first-run-24).
     if attempt.records:
         record = _run_record(run_dir)
-        entry = record["attempts"][-1]
-        entry["agent_count"] = attempt.records[0].get("agentCount")
-        entry["result_agents"] = len((attempt.result or {}).get("agents") or [])
-        _atomic_write_json(run_dir / "run.json", record)
+        entry = next((one for one in record.get("attempts", []) if one.get("n") == n), None)
+        if entry is not None:
+            entry["agent_count"] = attempt.records[0].get("agentCount")
+            entry["result_agents"] = len((attempt.result or {}).get("agents") or [])
+            _atomic_write_json(run_dir / "run.json", record)
     # O-DRIVER's verdict (origin-proof, RP 2.4): run.json is read once more
     # and the entry whose n is this attempt's own gains the key `origin`;
     # no such entry, nothing is written -- a lost verdict reads not_stored

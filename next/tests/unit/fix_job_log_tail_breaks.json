@@ -1,0 +1,116 @@
+[
+  {
+    "id": "JLT-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            for _ in range(CARRY_PASSES):",
+    "new": "            for _ in range(0):  # ORCH-821 break: the carry loop taken out",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_cut_carries_what_a_writer_adds_while_it_writes_its_payload",
+      "tests/unit/test_fix_job_log_tail.py::test_the_carry_runs_for_three_passes"
+    ],
+    "why": "the carry is what keeps an appending writer's additions: without it the race loses what the writer added while the payload was written"
+  },
+  {
+    "id": "JLT-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            handle.truncate(kept)",
+    "new": "            handle.truncate()",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_a_log_no_writer_touches_is_cut_byte_for_byte",
+      "tests/unit/test_fix_job_log_tail.py::test_a_small_drop_makes_room_for_the_header_without_truncating"
+    ],
+    "why": "the truncate must name the length that was kept: at the handle's place it rests at `seen`, past the kept bytes, and pads the log with stale bytes"
+  },
+  {
+    "id": "JLT-3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            if kept > seen:\n                # A file a few bytes over its cap: the header made the\n                # payload longer than what was read, the file is `kept`\n                # bytes long now, and what an appending writer adds lands\n                # behind it by itself.\n                return dropped",
+    "new": "            if kept > seen:\n                pass",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_a_small_drop_makes_room_for_the_header_without_truncating"
+    ],
+    "why": "where the header made the payload longer than what was read, a carry pass would read the cut's own payload back and copy it, growing the log"
+  },
+  {
+    "id": "JLT-4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            for _ in range(CARRY_PASSES):",
+    "new": "            while True:  # ORCH-821 break: the bound of passes taken out",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_a_writer_that_never_pauses_does_not_hold_the_cut"
+    ],
+    "why": "the bound of passes is what lets the cut end although a writer never pauses; unbounded, the cut reads once per append past the bound"
+  },
+  {
+    "id": "JLT-5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                handle.seek(kept)\n                handle.write(more)",
+    "new": "                handle.write(more)",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_carry_runs_for_three_passes",
+      "tests/unit/test_fix_job_log_tail.py::test_a_writer_that_never_pauses_does_not_hold_the_cut"
+    ],
+    "why": "the carried bytes belong behind the kept ones: written at the handle's place, the second and later passes land mid-file and tear the log"
+  },
+  {
+    "id": "JLT-6",
+    "file": "next/tests/unit/test_gate_release_job.py",
+    "old": "    return all(name in checks for name in gr.DESIGN_CHECKS)",
+    "new": "    return all(name in checks for name in (\"baseline\", \"formal\", \"perf\", \"ui\"))",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_wait_is_not_over_while_a_design_check_is_missing"
+    ],
+    "why": "the kill test's wait must name every design check the gate selected; four of five kill the job before it merged flags (ORCH-822)"
+  },
+  {
+    "id": "JLT-7",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "    return (Path(run_dir) / \"leg-second-final.json\").is_file()",
+    "new": "    record = _read_json(Path(run_dir) / \"run.json\")\n    return len((record or {}).get(\"attempts\") or []) >= 1",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_first_leg_is_not_stopped_before_the_second_legs_last_write"
+    ],
+    "why": "an entry in the shared run.json is not the second leg's last write; stopping on it meets a write in flight (ORCH-823)"
+  },
+  {
+    "id": "JLT-8",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        entry = next((one for one in record.get(\"attempts\", []) if one.get(\"n\") == n), None)",
+    "new": "        entry = record[\"attempts\"][-1]",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_agent_count_lands_on_the_attempt_s_own_entry"
+    ],
+    "why": "the agent-count write must take the entry whose n is the attempt's own; the last entry can be another child's (ORCH-823)"
+  },
+  {
+    "id": "JLT-9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                kept += len(more)\n                seen += len(more)",
+    "new": "                kept += len(more)",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_cut_carries_what_a_writer_adds_while_it_writes_its_payload",
+      "tests/unit/test_fix_job_log_tail.py::test_the_carry_runs_for_three_passes"
+    ],
+    "why": "every carry pass must advance `seen`: without it each pass reads the same span again and copies it a second time (measured on the mark: 326,132 bytes where 263,132 are right, the ten added lines 64 times over)"
+  },
+  {
+    "id": "JLT-10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            seen += len(late)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_an_append_between_the_reads_is_carried_once"
+    ],
+    "why": "`late` must count into `seen` when it is copied back: without it the carry's first read begins at the late bytes and copies them a second time (measured on the mark: 264,132 bytes where 263,132 are right)"
+  },
+  {
+    "id": "JLT-11",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if entry is not None:\n            entry[\"agent_count\"]",
+    "new": "        if entry is None:\n            entry = record[\"attempts\"][-1]\n        if entry is not None:\n            entry[\"agent_count\"]",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_agent_count_writes_nothing_when_the_attempt_s_entry_is_gone"
+    ],
+    "why": "when no entry of the attempt's n stands the count writes nothing; a fallback to the last entry pins agent_count and result_agents on another child's entry (ORCH-823)"
+  }
+]

@@ -1,0 +1,482 @@
+"""The round fix-job-log-tail (2026-12-06, on f2ccd35e): three tests that
+failed once in a whole join suite and passed alone, each pinned at its
+cause.
+
+ORCH-821: the cut of a job log carries what an appending writer adds while
+the payload itself is written, pass after pass, bounded by CARRY_PASSES; a
+log no writer touches is cut byte for byte as before. ORCH-822: the release
+gate's kill test waits for every design check the gate selected, not four
+of five. ORCH-823: probe 10's first leg stops on the second leg's final
+file, not on a run.json entry, and the agent-count write takes the entry
+whose n is the attempt's own.
+
+Race and carry cases are red on the base (f2ccd35e); the byte-for-byte and
+corner cases are green there and pin the bound. The carry cases hold the
+exact bytes -- the header, the kept tail, every addition once in order --
+so a carry that copies a byte twice is red (JLT-9, JLT-10); and the count
+of run.json writes nothing when the attempt's own entry is gone (JLT-11)."""
+import json
+import os
+from pathlib import Path
+
+from vsdd.gates import gate_release as gr
+from vsdd.gates import jobs
+from vsdd.gates.jobs import LOG_CAP, cut_log
+
+# The bound of passes exists only on the fixed tree; on the base the file
+# must still collect (the carry-loop cases are red there for their reason).
+CARRY_PASSES = getattr(jobs, "CARRY_PASSES", 64)
+
+
+def _line(number: int, width: int = 99) -> bytes:
+    return f"line {number:0>5} ".ljust(width, ".").encode() + b"\n"
+
+
+class _AppendingHandle:
+    """Wraps the cut's own handle. Every append lands at the place the race
+    needs it: after the cut's last read and before it writes its payload, or
+    before one of the reads that follow the write -- without load, without a
+    clock. With ``reads_fire`` the read hook also fires before the first
+    write, so an append can land between the tail's read and the cut's next
+    read (the cut's fourth read, the one that fills ``late``)."""
+
+    def __init__(self, inner, log_path, on_write=None, on_read=None, reads_fire=False):
+        self.inner = inner
+        self.log_path = log_path
+        self.on_write = on_write
+        self.on_read = on_read
+        self.reads_fire = reads_fire
+        self.wrote = False
+
+    def write(self, data):
+        if not self.wrote:
+            self.wrote = True
+            if self.on_write is not None:
+                self.on_write(self.log_path)
+        return self.inner.write(data)
+
+    def read(self, *a):
+        if (self.wrote or self.reads_fire) and self.on_read is not None:
+            self.on_read(self.log_path)
+        return self.inner.read(*a)
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def __enter__(self):
+        self.inner.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        return self.inner.__exit__(*exc)
+
+
+def _append(path: Path, data: bytes) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND)
+    try:
+        os.write(fd, data)
+    finally:
+        os.close(fd)
+
+
+def _wrapped_cut(monkeypatch, log_path: Path, on_write=None, on_read=None, reads_fire=False):
+    real_open = open
+
+    def fake_open(path, mode="r", *args, **kwargs):
+        handle = real_open(path, mode, *args, **kwargs)
+        if Path(path) == log_path and mode == "r+b":
+            return _AppendingHandle(
+                handle, log_path, on_write=on_write, on_read=on_read, reads_fire=reads_fire
+            )
+        return handle
+
+    monkeypatch.setattr(jobs, "open", fake_open, raising=False)
+
+
+def test_the_cut_carries_what_a_writer_adds_while_it_writes_its_payload(
+    tmp_path, monkeypatch
+):
+    """ORCH-821: the writer's append lands between the cut's last read and
+    its payload write; the carry must bring it back behind the kept bytes,
+    and bring it back once: the whole file is the cut's payload and the ten
+    added lines, byte for byte. A carry that copies a byte twice fails here
+    (measured on the mark without `seen += len(more)`: 326,132 bytes where
+    263,132 are right, the ten lines 64 times over)."""
+    log_path = tmp_path / "x.log"
+    body = b"".join(_line(n) for n in range(6000))
+    log_path.write_bytes(body)
+    added = b"".join(_line(n) for n in range(6000, 6010))
+    _wrapped_cut(
+        monkeypatch, log_path, on_write=lambda path: _append(path, added)
+    )
+    assert cut_log(log_path, over=2 * LOG_CAP) > 0
+    data = log_path.read_bytes()
+    _, payload = _expected_cut(body, LOG_CAP, 2 * LOG_CAP)
+    expected = payload + added
+    assert data == expected, (len(data), len(expected))
+
+
+def test_the_carry_runs_for_three_passes(tmp_path, monkeypatch):
+    """ORCH-821: an append before each of the first three reads that follow
+    the payload write; every one of the three is carried, in order, once --
+    the whole file is the cut's payload and the three additions, byte for
+    byte (a carry that advances `seen` wrongly re-reads its own copies and
+    the file grows by the same span pass after pass)."""
+    log_path = tmp_path / "passes.log"
+    body = b"".join(_line(n) for n in range(6000))
+    log_path.write_bytes(body)
+    chunks = [b"carry one\n", b"carry two\n", b"carry three\n"]
+    state = {"pass": 0}
+
+    def on_read(path):
+        if state["pass"] < len(chunks):
+            _append(path, chunks[state["pass"]])
+            state["pass"] += 1
+
+    _wrapped_cut(monkeypatch, log_path, on_read=on_read)
+    assert cut_log(log_path, over=2 * LOG_CAP) > 0
+    data = log_path.read_bytes()
+    _, payload = _expected_cut(body, LOG_CAP, 2 * LOG_CAP)
+    expected = payload + b"".join(chunks)
+    assert data == expected, (len(data), len(expected))
+
+
+def test_an_append_between_the_reads_is_carried_once(tmp_path, monkeypatch):
+    """ORCH-821, part (b): what an appending writer adds between the tail's
+    read and the cut's next read -- `late` -- is counted into `seen` when it
+    is copied back behind the payload, so the carry's own reads begin behind
+    it and it stands once. The whole file is the cut's payload and the ten
+    late lines, byte for byte (measured on the mark without
+    `seen += len(late)`: 264,132 bytes, the late lines twice)."""
+    log_path = tmp_path / "late.log"
+    body = b"".join(_line(n) for n in range(6000))
+    log_path.write_bytes(body)
+    late_lines = b"".join(_line(n) for n in range(6000, 6010))
+    state = {"read": 0}
+
+    def on_read(path):
+        state["read"] += 1
+        if state["read"] == 4:  # before the cut's fourth read: the `late` read
+            _append(path, late_lines)
+
+    _wrapped_cut(monkeypatch, log_path, on_read=on_read, reads_fire=True)
+    assert cut_log(log_path, over=2 * LOG_CAP) > 0
+    data = log_path.read_bytes()
+    _, payload = _expected_cut(body, LOG_CAP, 2 * LOG_CAP)
+    expected = payload + late_lines
+    assert data == expected, (len(data), len(expected))
+
+
+def test_a_writer_that_never_pauses_does_not_hold_the_cut(tmp_path, monkeypatch):
+    """ORCH-821: a writer that adds a line before each of the first
+    CARRY_PASSES + 8 reads and no more -- the cut ends after CARRY_PASSES
+    reads, and the case ends under its break because the writer stops by
+    itself."""
+    log_path = tmp_path / "z.log"
+    log_path.write_bytes(b"".join(b"line %05d\n" % n for n in range(60000)))
+    state = {"read": 0}
+
+    def on_read(path):
+        state["read"] += 1
+        if state["read"] <= CARRY_PASSES + 8:
+            _append(path, b"more %05d\n" % state["read"])
+
+    _wrapped_cut(monkeypatch, log_path, on_read=on_read)
+    assert cut_log(log_path, over=2 * LOG_CAP) > 0
+    assert state["read"] == CARRY_PASSES, state
+    data = log_path.read_bytes()
+    assert data.endswith(b"more %05d\n" % CARRY_PASSES)
+
+
+def test_a_file_a_few_bytes_over_its_cap_ends(tmp_path):
+    """ORCH-821: one line fills the file to the cap plus one byte; the cut
+    ends whole, and the writer's next append lands directly behind it."""
+    log_path = tmp_path / "y.log"
+    line = b"x" * 99 + b"\n"
+    body = line * (LOG_CAP // 100)
+    body += b"y" * (LOG_CAP + 1 - len(body) - 1) + b"\n"
+    assert len(body) == LOG_CAP + 1
+    log_path.write_bytes(body)
+    dropped = cut_log(log_path)
+    data = log_path.read_bytes()
+    assert dropped > 0 and data.startswith(b"# log cut:") and data.endswith(b"\n")
+    assert len(data) < LOG_CAP + 200
+    with open(log_path, "ab") as out:
+        out.write(b"the next line\n")
+    assert log_path.read_bytes() == data + b"the next line\n"
+
+
+def test_a_small_drop_makes_room_for_the_header_without_truncating(tmp_path):
+    """ORCH-821, the corner: a file a few bytes over its cap whose drop is
+    smaller than the header -- the payload is longer than what was read, so
+    nothing is truncated and the file ends exactly at what was kept."""
+    log_path = tmp_path / "corner.log"
+    body = b"a\n\n" + b"z\n" * (LOG_CAP // 2)
+    assert body[2:3] == b"\n" and len(body) == LOG_CAP + 3
+    log_path.write_bytes(body)
+    dropped = cut_log(log_path)
+    assert dropped == 3, dropped
+    expected = b"# log cut: 3 bytes dropped\n" + body[3:]
+    data = log_path.read_bytes()
+    assert data == expected, (len(data), len(expected))
+    with open(log_path, "ab") as out:
+        out.write(b"the next line\n")
+    assert log_path.read_bytes() == expected + b"the next line\n"
+
+
+def _expected_cut(body: bytes, cap: int, over: int) -> tuple[int, bytes]:
+    """The rule a log no writer touches is cut by: the last cap bytes less a
+    partial first line, under a header naming the bytes dropped, the
+    previous cut's count carried forward."""
+    if len(body) <= over:
+        return 0, body
+    carried = 0
+    if body.startswith(b"# log cut: ") and b"\n" in body:
+        head = body[: body.find(b"\n")]
+        try:
+            carried = int(head[len(b"# log cut: ") : -len(b" bytes dropped")])
+        except ValueError:
+            carried = 0
+    window_at = max(len(body) - cap, 0)
+    tail = body[window_at:]
+    if window_at > 0 and body[window_at - 1 : window_at] != b"\n":
+        newline = tail.find(b"\n")
+        if newline != -1:
+            tail = tail[newline + 1 :]
+    if window_at == 0 and tail.startswith(b"# log cut: ") and b"\n" in tail:
+        tail = tail.partition(b"\n")[2]
+    dropped = carried + (len(body) - len(tail))
+    return dropped, b"# log cut: %d bytes dropped\n" % dropped + tail
+
+
+def test_a_log_no_writer_touches_is_cut_byte_for_byte(tmp_path):
+    """ORCH-821, the bound: five sizes of a log no writer touches, each byte
+    for byte what the base's cut gives (measured on f2ccd35e, 2026-12-06)."""
+    sizes = [
+        (LOG_CAP // 2, LOG_CAP),
+        (LOG_CAP, LOG_CAP),
+        (LOG_CAP + 1, LOG_CAP),
+        (LOG_CAP + 500, LOG_CAP),
+        (2 * LOG_CAP + 7, 2 * LOG_CAP),
+    ]
+    for number, (size, over) in enumerate(sizes):
+        log_path = tmp_path / f"still-{number}.log"
+        body = (b"q" * 99 + b"\n") * (size // 100) + b"q" * (size % 100 - 1) + b"\n"
+        assert len(body) == size
+        log_path.write_bytes(body)
+        dropped, expected = _expected_cut(body, LOG_CAP, over)
+        assert cut_log(log_path, over=over) == dropped
+        assert log_path.read_bytes() == expected, size
+
+
+def test_the_wait_is_not_over_while_a_design_check_is_missing(monkeypatch):
+    """ORCH-822: the kill test's wait names every design check the gate
+    selected, read from the module -- never four of the five."""
+    from tests.unit import test_gate_release_job as landed
+
+    names = list(gr.DESIGN_CHECKS)
+    assert len(names) >= 5 and names[-1] == "flags", names
+
+    class Ns:
+        root = cycle = head = None
+
+    held = {"baseline": {"passed": True}}
+
+    def record_at(root, cycle, head):
+        return {"checks": dict(held)}
+
+    monkeypatch.setattr(gr, "_record_at", record_at)
+    for name in names[:-1]:
+        held[name] = {"passed": True}
+        assert not landed._all_merged(Ns()), (
+            f"the wait is over with {sorted(held)}: the job is killed before it merged {names[-1]}"
+        )
+    held[names[-1]] = {"passed": True}
+    assert landed._all_merged(Ns())
+
+
+def test_a_record_missing_the_last_check_measures_only_it(tmp_path):
+    """ORCH-822, the moment the sighting met, made on purpose: the record
+    holds every design check but the last -- the next call is not served,
+    measures exactly the missing check, and passes only then."""
+    from tests.unit import release_project as rp
+    from tests.unit.test_gate_release_job import _work
+    from vsdd.state.gate_evidence import evidence_write
+
+    ns = rp.make(tmp_path, stories=None, commands={"build": "true", "lint": "true"})
+    answer = _work(ns, key="job00030work00")
+    assert answer["passed"] is True, answer["failures"]
+    names = list(gr.DESIGN_CHECKS)
+    record = gr._record_at(ns.root, ns.cycle, ns.head)
+    assert all(name in record["checks"] for name in names), record["checks"]
+    del record["checks"][names[-1]]
+    evidence_write(ns.root, record)
+    output = gr.measure(ns.root, "", ns.run)
+    assert output["passed"] is True, output["failures"]
+    assert output["metrics"]["measured"] == [names[-1]], output["metrics"]
+    assert output["metrics"]["cached"] is not True
+
+
+def test_the_first_leg_is_not_stopped_before_the_second_legs_last_write(tmp_path):
+    """ORCH-823: a run directory that holds the second's entry and not yet
+    its final file is not a stop: the second leg's child still has two
+    writes of the shared run.json, its copies and its final file ahead."""
+    from tests.e2e.smoke import runner
+
+    probe = next(one for one in runner.discover() if one.name == "identity")
+    stop = next(leg for leg in probe.legs if leg.name == "first").stop_when
+    run_dir = tmp_path / "first"
+    run_dir.mkdir()
+    assert not stop(run_dir)
+    (run_dir / "run.json").write_text(
+        json.dumps({"attempts": [{"n": 2, "session_id": "smoke-identity-second"}]}),
+        encoding="utf-8",
+    )
+    assert not stop(run_dir), (
+        "the first leg is stopped on the second's entry alone: the second leg's child still has two writes of the "
+        "shared run.json, its copies and its final file ahead"
+    )
+    (run_dir / "leg-second-final.json").write_text("{}\n", encoding="utf-8")
+    assert stop(run_dir)
+
+
+def test_the_agent_count_lands_on_the_attempt_s_own_entry(tmp_path, monkeypatch):
+    """ORCH-823: the agent-count write of run.json takes the entry whose n is
+    the attempt's own, never the last entry -- another child's entry appended
+    between the attempt's entry write and the count's read must not take the
+    count."""
+    from tests.e2e import probe as probe_mod
+
+    run_dir = tmp_path / "run"
+    (run_dir / "project").mkdir(parents=True)
+    workflows = run_dir / "attempt-1" / "platform" / "workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "wf_story.json").write_text(json.dumps({"agentCount": 3}), encoding="utf-8")
+    source = tmp_path / "mini-plugin"
+    source.mkdir()
+
+    class Process:
+        pid = 424242
+        returncode = 0
+
+        def poll(self):
+            return 0
+
+        def wait(self, timeout=None):
+            return 0
+
+    monkeypatch.setattr(probe_mod.subprocess, "Popen", lambda *a, **k: Process())
+    monkeypatch.setattr(probe_mod, "_next_attempt", lambda run_dir_: 1)
+    monkeypatch.setattr(
+        probe_mod,
+        "_session_result_from",
+        lambda path: {"session_id": "sess-own", "total_cost_usd": 0.3, "agents": ["a", "b"]},
+    )
+    real_record = probe_mod._run_record
+    injected = {"done": False}
+
+    def sneaky(run_dir_):
+        seen = real_record(run_dir_)
+        if not injected["done"] and any(
+            one.get("n") == 1 for one in seen.get("attempts", [])
+        ):
+            # another child appends its entry between the attempt's entry
+            # write and the count's read: the first read that sees the
+            # attempt's own entry is the count's read
+            injected["done"] = True
+            seen["attempts"].append({"n": 9, "session_id": "intruder", "cost_usd": 0.0})
+            probe_mod._atomic_write_json(run_dir_ / "run.json", seen)
+            return real_record(run_dir_)
+        return seen
+
+    monkeypatch.setattr(probe_mod, "_run_record", sneaky)
+    from tests.e2e import origin_driver
+    monkeypatch.setattr(origin_driver, "before", lambda *a, **k: {})
+    monkeypatch.setattr(origin_driver, "after", lambda *a, **k: {"origin": "held"})
+    probe = probe_mod.Probe(
+        name="probe", prompt="/p", overlay="", workflow="", allowed_tools="",
+        budget_usd={"cheap": 1.0}, timeout_minutes={}, agent_budget=1, env={}, checks=[],
+    )
+    attempt = probe_mod.run_attempt(
+        probe, run_dir, {"plugin_source": str(source), "cost_usd": 0.0}
+    )
+    assert attempt.n == 1
+    record = real_record(run_dir)
+    own = [one for one in record["attempts"] if one.get("n") == 1][0]
+    other = [one for one in record["attempts"] if one.get("n") == 9][0]
+    assert own.get("agent_count") == 3, record["attempts"]
+    assert own.get("result_agents") == 2, record["attempts"]
+    assert other.get("agent_count") is None, record["attempts"]
+
+
+def test_the_agent_count_writes_nothing_when_the_attempt_s_entry_is_gone(
+    tmp_path, monkeypatch
+):
+    """ORCH-823, the branch beside the count's write: when the record the
+    count reads no longer holds an entry of the attempt's n -- another
+    child's write replaced the attempts between the attempt's entry write
+    and the count's read -- the count writes nothing. No entry of another
+    child takes the numbers, and run.json keeps exactly what that child
+    wrote (a fallback to the last entry pins agent_count and result_agents
+    on the intruder: that is the break this case holds)."""
+    from tests.e2e import probe as probe_mod
+
+    run_dir = tmp_path / "run"
+    (run_dir / "project").mkdir(parents=True)
+    workflows = run_dir / "attempt-1" / "platform" / "workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "wf_story.json").write_text(json.dumps({"agentCount": 3}), encoding="utf-8")
+    source = tmp_path / "mini-plugin"
+    source.mkdir()
+
+    class Process:
+        pid = 424242
+        returncode = 0
+
+        def poll(self):
+            return 0
+
+        def wait(self, timeout=None):
+            return 0
+
+    monkeypatch.setattr(probe_mod.subprocess, "Popen", lambda *a, **k: Process())
+    monkeypatch.setattr(probe_mod, "_next_attempt", lambda run_dir_: 1)
+    monkeypatch.setattr(
+        probe_mod,
+        "_session_result_from",
+        lambda path: {"session_id": "sess-own", "total_cost_usd": 0.3, "agents": ["a", "b"]},
+    )
+    real_record = probe_mod._run_record
+    intruder = {"n": 9, "session_id": "intruder", "cost_usd": 0.0}
+    replaced = {"done": False}
+
+    def sneaky(run_dir_):
+        seen = real_record(run_dir_)
+        if not replaced["done"] and any(
+            one.get("n") == 1 for one in seen.get("attempts", [])
+        ):
+            # another child's write replaces the attempts wholesale between
+            # the attempt's entry write and the count's read: the entry of
+            # n==1 is written away, and the count's read sees it no more
+            replaced["done"] = True
+            seen["attempts"] = [dict(intruder)]
+            probe_mod._atomic_write_json(run_dir_ / "run.json", seen)
+            return real_record(run_dir_)
+        return seen
+
+    monkeypatch.setattr(probe_mod, "_run_record", sneaky)
+    from tests.e2e import origin_driver
+    monkeypatch.setattr(origin_driver, "before", lambda *a, **k: {})
+    monkeypatch.setattr(origin_driver, "after", lambda *a, **k: {"origin": "held"})
+    probe = probe_mod.Probe(
+        name="probe", prompt="/p", overlay="", workflow="", allowed_tools="",
+        budget_usd={"cheap": 1.0}, timeout_minutes={}, agent_budget=1, env={}, checks=[],
+    )
+    attempt = probe_mod.run_attempt(
+        probe, run_dir, {"plugin_source": str(source), "cost_usd": 0.0}
+    )
+    assert attempt.n == 1
+    record = real_record(run_dir)
+    assert record["attempts"] == [intruder], record["attempts"]
+    assert "agent_count" not in record["attempts"][0], record["attempts"]
+    assert "result_agents" not in record["attempts"][0], record["attempts"]

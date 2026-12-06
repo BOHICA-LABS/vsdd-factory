@@ -815,8 +815,17 @@ def test_shared_dir(smoke_env, tmp_path, monkeypatch):
     # the run directory's last removal (widen-e2e-smoke-r2-C2-2). Probe 10's
     # world leaves only memory/ -- named, but nothing here to prove it with.
     report = read_json(tier / "report.json")
+    # Every path the report names as left is a bare path, never a refusal's
+    # sentence (a path, a colon and words: run.py::_remove_records writes
+    # the refusal into left_outside by design -- ORCH-823). A refusal here
+    # means a child died mid-write, so the tier's warnings are shown with it.
+    refusals = [
+        one for one in report["left_outside"]
+        if one.startswith("/") and ": " in one
+    ]
+    assert refusals == [], refusals + (read_json(tier / "smoke.json").get("warnings") or [])
     for one in report["left_outside"]:
-        if one.startswith("/"):
+        if one.startswith("/") and ": " not in one:
             assert Path(one).exists(), one
     assert "smoke-identity-second" not in "\n".join(report["left_outside"])
     # The attempt each leg took is written into the trial's leg row at its
@@ -1212,7 +1221,7 @@ def test_resume(smoke_env, tmp_path, monkeypatch, capsys):
     # Every path the sweep named as left exists: what stays is named once,
     # after the run directory's last removal (widen-e2e-smoke-r2-C2-2).
     for one in smoke.get("left_outside", []):
-        if one.startswith("/"):
+        if one.startswith("/") and ": " not in one:
             assert Path(one).exists(), one
     # Another resume judges nothing again: the probe judged twice is done.
     assert run_module.main(arguments) == 0
@@ -1533,7 +1542,7 @@ def test_resume_shared_directory_costs(smoke_env, tmp_path, monkeypatch):
     # (widen-e2e-smoke-r2-C2-2)
     left = read_json(tier_dir / SMOKE_JSON).get("left_outside") or []
     for one in left:
-        if one.startswith("/"):
+        if one.startswith("/") and ": " not in one:
             assert Path(one).exists(), one
     assert "smoke-share-two" not in "\n".join(left), left
     assert any(Path(one).name == "memory" for one in left if one.startswith("/")), left

@@ -39,5 +39,7 @@ how many bytes were dropped - the sum of every cut of that log: when its job end
 runs, whenever it passes twice that;
 and, for a product's log, whenever a job or `env` command of the project finds it past twice that. The cap
 bounds what is kept, not how fast a process writes. A cut killed between its write and its truncate can
-leave stale bytes behind the kept ones, and a line an appending writer adds while a cut writes its payload
-can be lost - only the bytes the cut read are carried back; nothing decides from a log. Kept 7 days.
+leave stale bytes behind the kept ones. What an appending writer adds while a cut writes its payload is
+carried behind the kept bytes, pass after pass, until a read finds nothing more (64 passes at most); only
+what it adds between the cut's last read and its truncate can be lost; nothing decides from a log. Kept 7
+days.

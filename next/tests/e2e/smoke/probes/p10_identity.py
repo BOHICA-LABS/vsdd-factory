@@ -103,11 +103,15 @@ def _second_started(run_dir) -> bool:
 
 
 def _second_ended(run_dir) -> bool:
-    """The first leg's stop condition: the second's child exited, its
-    attempt in the shared run.json (the first's own attempt is written
-    when its session ends, so one entry is the second's)."""
-    record = _read_json(Path(run_dir) / "run.json")
-    return len((record or {}).get("attempts") or []) >= 1
+    """The first leg's stop condition: the second leg's final file stands
+    (leg-second-final.json, which that leg's child writes after its last
+    write of run.json and after its copies). The second's child writes the
+    shared run.json three times -- its entry, its agent count, its origin
+    verdict -- so an entry alone is not a stop: the first leg would meet a
+    write in flight (ORCH-823). A second leg that dies before its final
+    file no longer stops the first, which runs to its own time limit; that
+    try was lost either way."""
+    return (Path(run_dir) / "leg-second-final.json").is_file()
 
 
 def _one_lock_one_run(world) -> Result:

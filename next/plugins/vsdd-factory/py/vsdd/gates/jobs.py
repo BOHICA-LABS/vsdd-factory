@@ -111,6 +111,10 @@ RETAIN_DAYS = 7
 #: under a line naming the bytes dropped. The cap bounds what is kept, not
 #: how fast a process writes.
 LOG_CAP = 256 * 1024
+#: The passes one cut carries an appending writer's additions down behind
+#: the kept bytes (ORCH-821): a writer that never pauses must not hold the
+#: job's poll loop and its time limit.
+CARRY_PASSES = 64
 #: Seconds past the run-time limit at which the worker's alarm backstop fires
 #: (D9): the belt behind ``ctx.run``'s own deadline.
 ALARM_MARGIN = 30
@@ -257,12 +261,14 @@ def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
     The count carries the previous cut's line forward, so a twice-cut log's
     header names the sum (WR-jobs-rest-9). Only the tail is read: the size
     comes from a stat, and bytes appended while the tail was being read are
-    copied back behind the payload. The copy-back carries
-    what the reads saw, no more: a line an ``O_APPEND`` writer adds while the
-    payload itself is written can still be lost - nothing decides from a log
-    (WR-jobs-rest-9). A next line the writer adds after the cut lands after
-    it (the append writes at the new end). Never raises: a log that is
-    absent, a directory, unreadable or unwritable is left as it is.
+    copied back behind the payload. What an ``O_APPEND`` writer adds while
+    the payload itself is written is carried down behind the kept bytes,
+    pass after pass, until a read finds nothing more (``CARRY_PASSES`` at
+    most); only what it adds between the cut's last read and its truncate
+    can still be lost - nothing decides from a log (WR-jobs-rest-9). A next
+    line the writer adds after the cut lands after it (the append writes at
+    the new end). Never raises: a log that is absent, a directory,
+    unreadable or unwritable is left as it is.
     """
     try:
         with open(path, "r+b") as handle:
@@ -308,12 +314,35 @@ def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
             payload = b"# log cut: %d bytes dropped\n" % dropped + tail
             # Bytes appended while we read sit behind the end the tail read
             # stopped at; they are copied back before the truncate, not lost.
-            end_of_read = handle.tell()
-            handle.seek(end_of_read)
+            seen = handle.tell()
+            handle.seek(seen)
             late = handle.read()
+            seen += len(late)
             handle.seek(0)
             handle.write(payload + late)
-            handle.truncate()
+            kept = len(payload) + len(late)
+            if kept > seen:
+                # A file a few bytes over its cap: the header made the
+                # payload longer than what was read, the file is `kept`
+                # bytes long now, and what an appending writer adds lands
+                # behind it by itself.
+                return dropped
+            # What an appending writer added while the payload was written
+            # lies behind `seen`: it is carried down behind the kept bytes,
+            # pass after pass, until a read finds nothing more. The bound
+            # of passes is a ruling: the cut runs inside JobContext.run's
+            # poll loop, which also keeps the command's time limit, so a
+            # writer that never pauses must not hold it.
+            for _ in range(CARRY_PASSES):
+                handle.seek(seen)
+                more = handle.read()
+                if not more:
+                    break
+                handle.seek(kept)
+                handle.write(more)
+                kept += len(more)
+                seen += len(more)
+            handle.truncate(kept)
             return dropped
     except OSError:
         return 0

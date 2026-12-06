@@ -339,8 +339,6 @@ def test_kill_between_phases(tmp_path):
 def test_kill_before_result(tmp_path):
     """5.2, killed after a merge and before the job's answer: a served call
     writes what is missing (path F) and answers."""
-    import time
-
     ns = rp.make(tmp_path, stories=None,
                  commands={"build": "true", "lint": "true"})
     args = dict(cycle=ns.cycle, run=ns.run, head=ns.head, base=ns.base, only="")
@@ -350,7 +348,6 @@ def test_kill_before_result(tmp_path):
         _await_ready(ready, process)
         done = _wait_until(lambda: _all_merged(ns))
         assert done, "the record never filled"
-        time.sleep(0.2)
         process.kill()
         process.join(60)
     finally:
@@ -373,7 +370,7 @@ def _all_merged(ns) -> bool:
     except Exception:
         return False
     checks = (record or {}).get("checks") or {}
-    return all(name in checks for name in ("baseline", "formal", "perf", "ui"))
+    return all(name in checks for name in gr.DESIGN_CHECKS)
 
 
 def test_ownership(tmp_path):
