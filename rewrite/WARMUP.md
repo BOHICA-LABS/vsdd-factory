@@ -11,7 +11,15 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 07:58 on 2026-12-06 (THE NEWEST STATEMENT; it wins over the one of 06:11 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
+Where things stood at 08:50 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 07:58 below it): THE FIRST
+OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 08:50 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
+in brackets directly before the bracket that names 08:50. In short: the trunk is pushed at `5e6320e5` (07:44, row 97); the stack list holds thirty
+levels on the pushed trunk; two more units are joined above and green, and THE NEXT LANDING'S LONG CHECKS RUN on that candidate of thirty-two levels
+(tasks bt4x2uowk and bzqzguo47); about thirty-four rounds are at work on the local writer; five forks are out; twelve units are held back by my rulings
+until a further round, each with its ruling file in its join folder. Findings are numbered to ORCH-886 (next free ORCH-887); the next row is 98.
+Row 91 is not answered: one line is owed to the director when widen-team-delivery-a-r1 is at its join. No proof is passed.
+
+Where things stood at 07:58 on 2026-12-06 (an older statement; the one above wins over it; it wins over the one of 06:11 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
 WITH "THE STATE AT 07:58 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
 before the bracket that names 07:58. In short: the trunk is pushed at `5e6320e5` (07:44, row 97: seventeen levels landed at 07:25, the tests-only
 repair of the take's deadline on top); the stack list holds twenty-one levels, joined again onto the pushed trunk (top co-final-product-35), their
