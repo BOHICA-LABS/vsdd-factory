@@ -6887,3 +6887,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - check/6's hosted run: only macOS unit-4 red, by the five known tests; row 66 appended. Written at 18:38.
 
 - fix-release-gate-baseline not closed (guard rule); its second round launched; ORCH-682 and ORCH-683 numbered. Written at 18:43.
+
+- proof-drivers stacked (fourteen levels); the two extra hosted-shape reds were this worker's load. Written at 18:44.
