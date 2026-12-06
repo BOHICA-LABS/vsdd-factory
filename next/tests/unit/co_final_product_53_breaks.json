@@ -1,0 +1,43 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "7. On a recovered scope: also `conventions.md` (`project-conventions`) and `review-rules.md` (`review-rules`) under the architecture directory, as methods/conventions.md writes them, and every claim cites the analysis that grounds it.",
+    "new": "7. On a recovered scope: also the guidance files, and every claim cites the analysis that grounds it.",
+    "tests": [
+      "tests/unit/test_co_final_product_53_round.py::TestArchitectureMethodNamesTheGuidanceFiles::test_step7_names_the_two_guidance_files"
+    ],
+    "why": "step 7 back to the vague `also the guidance files`: the method stops naming `conventions.md`, `review-rules.md`, their kinds and methods/conventions.md on a recovered scope, which is the wording the ingest's architect is sent back to"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "`templates/toolchain.toml`, `templates/project-conventions.md`, `templates/review-rules.md` — in the `templates` folder",
+    "new": "`templates/toolchain.toml` — in the `templates` folder",
+    "tests": [
+      "tests/unit/test_co_final_product_53_round.py::TestArchitectureMethodNamesTheGuidanceFiles::test_step8_cites_both_guidance_skeletons"
+    ],
+    "why": "the two guidance skeletons out of step 8's list: a missing skeleton means `blocked`, so the method again sends the architect at steps whose skeletons it never cites"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "The overview, the module map, the dependency list, the toolchain file, the conventions and the review rules have no identifier: `overview.md`, `modules.toml`, `dependencies.toml`, `toolchain.toml`, `conventions.md` and `review-rules.md` go under the architecture directory the task gives, `vsdd path` is not asked for them and no identifier is made for them",
+    "new": "The overview, the module map, the dependency list and the toolchain file have no identifier: `overview.md`, `modules.toml`, `dependencies.toml` and `toolchain.toml` go under the architecture directory the task gives, `vsdd path` is not asked for them and no identifier is made for them",
+    "tests": [
+      "tests/unit/test_co_final_product_53_round.py::TestArchitectureMethodNamesTheGuidanceFiles::test_step8_placement_sentence_names_both_files",
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
+    "why": "the two file names out of the placement sentence while step 8 still cites their skeletons: the derivation that owes every identifier-less cited kind its file in the sentence fails naming architecture, project-conventions and review-rules"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "; every line the skeleton carries as an HTML comment is a place to fill, and the file replaces each and keeps none.",
+    "new": ".",
+    "tests": [
+      "tests/unit/test_co_final_product_53_round.py::TestArchitectureMethodNamesTheGuidanceFiles::test_step8_skeleton_write_carries_the_html_comment_clause"
+    ],
+    "why": "the ORCH-820 clause out of the step that writes from the skeletons (it closes the step, after the placement sentence, joined by the semicolon that keeps the wording word for word): the file may keep a skeleton's HTML-comment instruction lines where ORCH-753's research wording says each is a place to fill and none is kept"
+  }
+]
