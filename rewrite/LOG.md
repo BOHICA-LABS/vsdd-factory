@@ -6948,3 +6948,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-git-write-rows-r5 launched (ORCH-720, ORCH-721; task wxzznw7hq) Written at 21:01.
 
 - fix-hub-flag-scan stacked (twenty-two levels; suite 13,660 passed) Written at 21:02.
+
+- README-48: z-green-2 stopped in W-04 (two stories delivered before they began); ORCH-722 to ORCH-726 numbered; the twin resumed with descopes; row 73 answered: way (a) Written at 21:07.
