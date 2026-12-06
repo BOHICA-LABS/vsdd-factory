@@ -163,5 +163,6 @@ which lies under the session's own directory, and to launch it again ([[topic:pl
 item 66). That file is outside the project, so check 2 blocks the edit already. For a target
 `workflows/scripts/*.js` under a session directory the block's fix line says where such a change
 belongs: a workflow of your own is kept as a file in the project and started from there, which
-decision D36 does not judge, and a factory workflow is changed in the plugin's source
+decision D36 does not judge, and a factory workflow is changed by its maintainers and reaches a
+project by a release
 ([[topic:script-origin-routes]], "A person's own workflows"). It adds no check and blocks nothing new.

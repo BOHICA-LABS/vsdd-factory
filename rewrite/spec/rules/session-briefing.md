@@ -33,15 +33,18 @@ After a compaction it adds nothing of its own about what was running. The briefi
 names the live workflow from the lock and the run record, and the survey reports worktrees with
 uncommitted work when the workflow continues.
 
-It adds four runner lines of its own, each only when there is something to say (decision D6; the rest of
-this design's earlier list stays the hook core's session-start notices):
+It adds one standing line and four runner lines of its own, the four each only when there is
+something to say (decision D6; the rest of this design's earlier list stays the hook core's
+session-start notices):
 
+- the standing line, at every start: the session does no step's work by hand, changes nothing of
+  the plugin and commits nothing for a story under way; it tells the person;
 - the `auto-allow` scope, when it is configured and not `off`;
 - another session whose `session.start` is under 30 minutes old with no `session.end` after it;
 - a `compaction.flush_failed` after this session's last `compaction.start`, with the fix;
 - "the event log is not writable" when logging the `session.start` event returns false.
 
-When all is normal it adds nothing.
+When all is normal it adds the standing line alone.
 
 It enforces the state design's length limit, and a hard ceiling of 2,000 characters of its own, cut on a
 line boundary. It logs `session.start` (with the source), and for source `compact` also

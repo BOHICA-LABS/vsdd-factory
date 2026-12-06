@@ -96,7 +96,11 @@ _MOVE_WORDS = ("cd", "pushd", "popd")
 #: (step4-rules-fix-3-C1-7).
 _CASE_FOLD = sys.platform == "darwin"
 
-_MAIN_FIX = "Start a story instead: /vsdd-factory:feature."
+_MAIN_FIX = (
+    "A change reaches a guarded branch through a story's delivery: "
+    "/vsdd-factory:feature starts one. This session commits nothing for a "
+    "story that is under way: tell the person what you wanted to commit."
+)
 
 #: The remedy of a verdict taken over a ``HEAD`` not in a form git writes:
 #: the branch is set again by a person — ``git switch <branch>`` rewrites
@@ -1385,7 +1389,7 @@ def _block(ctx, code: str, reason: str, fix_override: str | None = None):
     )
     try:
         if ctx.row.name == "main":
-            fix = f"{fix} {_MAIN_FIX}"
+            fix = _MAIN_FIX
     except Exception:
         pass  # an unreadable wall row is not the fix line's business
     return Block(code, reason, fix_override or fix)

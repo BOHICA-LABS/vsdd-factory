@@ -486,9 +486,13 @@ def _outside_fix(p) -> str:
     ):
         return (
             "Keep a workflow of your own as a file in the project and start it from "
-            "there; change a factory workflow in the plugin's source."
+            "there; a factory workflow is changed by its maintainers and reaches a "
+            "project by a release: tell the person what you wanted changed."
         )
-    return f"Write inside the project, or under {paths.tmp_root()}."
+    return (
+        "A file outside the project is not yours to change: tell the person "
+        f"what you wanted there. Scratch files go under {paths.tmp_root()}."
+    )
 
 
 def _device_path(p) -> bool:

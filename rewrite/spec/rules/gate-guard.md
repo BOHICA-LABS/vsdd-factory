@@ -160,6 +160,9 @@ One block per code at most, in this order: `tool_only`, `person_only`, `not_gran
 `tool_bypass`, `claude_cli`, `plugin_write`, `runner_write`, `settings_disables`,
 `settings_unmeasured`. A `tool_only` block is returned alone.
 
+A block's remedy names what the caller itself may do, or who acts and that the caller reports; it
+never sends the caller to make the refused change in another place.
+
 The project configuration and the evidence, decision and step-record stores are covered by
 [[rule:write-scopes]], because their classes cannot be written by a tool call.
 

@@ -29,6 +29,7 @@ vsdd driver off
 5. A result that lists `decisions` while `next` is a workflow: tell the person each in a line and carry on.
 6. Start nothing that `next` did not name.
 7. After a compaction, follow the briefing's driver line.
+8. A run that ends `failed` or `blocked`, or on a tool's own fault, is not repaired by you: tell the person what it returned. Do no step's work by hand, change nothing of the plugin and commit nothing for a story.
 
 Tell the person the report. The answer ends with what this skill relays, and names no command, skill or workflow that neither this file nor the output of a command it ran names.
 

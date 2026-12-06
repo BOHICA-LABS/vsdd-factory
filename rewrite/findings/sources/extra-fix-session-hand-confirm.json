@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-session-hand-C1-1",
+    "origin": "fix-session-hand, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "problem": "Caused by the fix: the rule's docstrings no longer describe what it composes. The module docstring says 'the state design's briefing, computed from the records, then the runner lines of decision D6 — each only when there is something to say', and check()'s docstring says 'the briefing, then D6's lines'. Since the round, a standing line stands first of the runner lines at every SessionStart of a main session (_STANDING, _runner_lines), as rewrite/spec/rules/session-briefing.md now says ('one standing line and four runner lines').",
+    "proposed_resolution": "Name the standing line in both docstrings, e.g. 'the briefing, the standing line, then D6's four lines, each only when there is something to say; a subagent receives nothing'. No code changes; tests/hooks/test_fix_session_hand.py stands as it is.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  }
+]

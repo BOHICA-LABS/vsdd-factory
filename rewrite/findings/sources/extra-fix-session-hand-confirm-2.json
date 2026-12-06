@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-session-hand-C2-1",
+    "origin": "fix-session-hand, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_session_hand_breaks.json",
+    "problem": "Caused by the fix. The breaks C2 and C8 are laid on the very literals that THE_WALK_HEARS names: 'Say what you did without quoting scenario text.' and 'Return again only as a step of the live run the prompt named.'. Each is held by the name assertion (test_fix_session_hand_remedies.py line 488, 'AssertionError: Say what you did without quoting scenario text.'). It never reaches the class check at line 499. Their 'why' says the class turns red on a remedy that sends the caller elsewhere, and that is not what they measure. C1, C3 and C9 do reach the class check.",
+    "proposed_resolution": "Lay C2 on read_walls' stray_state_path remedy, f\"Read {stray}.\" -> f\"Read {stray} elsewhere, another way.\". Lay C8 on step_results' tree_unknown remedy, \"Admit the story again so its worktree exists, and answer again.\" -> \"Admit the story again from the story worktree of another run.\". Each was measured in a clone of ae4b2291 as held by the class check (the offenders assertion at line 499). Keep the current C2 and C8 as rows of the name check if wanted, with a 'why' that says so.",
+    "packages": ["W2", "H6"],
+    "on_slice_path": false
+  }
+]

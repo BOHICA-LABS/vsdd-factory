@@ -108,7 +108,11 @@ _FIX_LINES = {
     "vsdd_variable": "Run it without that assignment.",
     "tool_bypass": "Call the tool by name: vsdd <subcommand>.",
     "claude_cli": "Tell the person what you wanted to change.",
-    "plugin_write": "Change the factory in the plugin's own repository.",
+    "plugin_write": (
+        "The factory's own code is changed by its maintainers in the plugin's "
+        "repository and reaches a project by a release: tell the person what "
+        "failed and stop."
+    ),
     "runner_write": "Only the runner writes these records.",
     "settings_disables": "Write the file without that change.",
     "settings_unmeasured": "Write the whole file with the Write tool, as valid JSON.",

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "fsh-main-row-carries-the-builders-sentence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "        if ctx.row.name == \"main\":\n            fix = _MAIN_FIX",
+    "new": "        if ctx.row.name == \"main\":\n            fix = f\"{fix} {_MAIN_FIX}\"",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_main_rows_commit_remedy_is_the_sessions_own",
+      "tests/hooks/test_fix_session_hand.py::test_a_builders_row_keeps_the_base_sentence",
+      "tests/hooks/test_fix_session_hand.py::test_a_fix_override_note_stands_for_the_main_row"
+    ],
+    "why": "the row main's remedy is the session's own, in place of the builder's sentence and not after it (ORCH-592): the builder's sentence returning in it must fail the remedy's test."
+  },
+  {
+    "id": "fsh-main-row-old-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "/vsdd-factory:feature starts one. This session commits nothing for a ",
+    "new": "/vsdd-factory:feature. Start a story instead. ",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_main_rows_commit_remedy_is_the_sessions_own",
+      "tests/hooks/test_fix_session_hand.py::test_a_fix_override_note_stands_for_the_main_row"
+    ],
+    "why": "the ruled words of the row main — who brings a change, that the session commits nothing, and what it tells the person — are held exact (ORCH-592): the old form, which ends nowhere near the person, must fail them."
+  },
+  {
+    "id": "fsh-plugin-write-old-remedy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "        \"The factory's own code is changed by its maintainers in the plugin's \"\n        \"repository and reaches a project by a release: tell the person what \"\n        \"failed and stop.\"",
+    "new": "        \"Change the factory in the plugin's own repository.\"",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_installed_plugins_remedy_names_who_acts",
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_gate_guards_plugin_write_remedy_names_who_acts"
+    ],
+    "why": "the plugin_write remedy must say who changes the factory and what the caller does (ORCH-617): the old sentence, which sends the caller to another repository, must fail the hook test and the lint."
+  },
+  {
+    "id": "fsh-outside-plain-old-remedy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    return (\n        \"A file outside the project is not yours to change: tell the person \"\n        f\"what you wanted there. Scratch files go under {paths.tmp_root()}.\"\n    )",
+    "new": "    return f\"Write inside the project, or under {paths.tmp_root()}.\"",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_plain_outside_remedy_says_who_acts",
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_write_scopes_outside_remedies_name_who_acts"
+    ],
+    "why": "the plain outside_project remedy no longer offers another place for the same write (ORCH-617): the old 'Write inside the project' must fail both readers."
+  },
+  {
+    "id": "fsh-outside-saved-old-remedy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            \"there; a factory workflow is changed by its maintainers and reaches a \"\n            \"project by a release: tell the person what you wanted changed.\"",
+    "new": "            \"there; change a factory workflow in the plugin's source.\"",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_saved_script_remedy_keeps_its_first_clause",
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_write_scopes_outside_remedies_name_who_acts"
+    ],
+    "why": "the saved-script remedy keeps its first clause and names who changes a factory workflow (ORCH-617): the old second clause must fail both readers."
+  },
+  {
+    "id": "fsh-crash-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+    "old": "            else f\"internal error: {type(exc).__name__}: {exc}. {_FAULT_WORD}\"",
+    "new": "            else f\"internal error: {type(exc).__name__}: {exc}\"",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_a_crash_carries_the_error_first_and_the_sentence_after",
+      "tests/unit/test_dispatch.py::test_crash_exits_2_never_1"
+    ],
+    "why": "the crash's message carries the sentence for whoever reads it (ORCH-617): dropping it must fail both the round's test and the landed JSON."
+  },
+  {
+    "id": "fsh-crash-sentence-in-front",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+    "old": "            else f\"internal error: {type(exc).__name__}: {exc}. {_FAULT_WORD}\"",
+    "new": "            else f\"{_FAULT_WORD} internal error: {type(exc).__name__}: {exc}\"",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_a_crash_carries_the_error_first_and_the_sentence_after",
+      "tests/unit/test_dispatch.py::test_crash_exits_2_never_1"
+    ],
+    "why": "the error's own text stands whole and first (ORCH-617): the sentence put in front of it must fail both readers."
+  },
+  {
+    "id": "fsh-standing-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "    lines: list[str] = [_STANDING]",
+    "new": "    lines: list[str] = []",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_standing_line_stands_first_for_a_main_session",
+      "tests/hooks/test_fix_session_hand.py::test_the_standing_line_survives_the_ceiling_cut"
+    ],
+    "why": "the briefing's runner lines begin with the standing line (ORCH-592): dropping it must fail the order test and the ceiling test."
+  },
+  {
+    "id": "fsh-standing-line-given-to-a-subagent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "    if ctx.agent_id:\n        return None",
+    "new": "    if ctx.agent_id:\n        return Context(_STANDING)",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_a_subagent_gets_no_standing_line"
+    ],
+    "why": "the rule answers None for a subagent, as today (ORCH-592): the standing line given to a subagent must fail the subagent test."
+  },
+  {
+    "id": "fsh-a-sender-with-no-actor-passes-the-lint",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "old": "    \"runner_write\": \"Only the runner writes these records.\",",
+    "new": "    \"runner_write\": \"Only the runner writes these records in the repository.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the lint's class: no string literal that reaches a remedy holds a word that sends the caller elsewhere without a word that names who acts (ORCH-617) — a remedy given 'repository' with no actor must turn the lint red."
+  },
+  {
+    "id": "C5b",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+    "old": "    return lines\n",
+    "new": "    lines.append(lines.pop(0))\n    return lines\n",
+    "tests": [
+      "tests/hooks/test_fix_session_hand.py::test_the_standing_line_stands_first_for_a_main_session",
+      "tests/hooks/test_fix_session_hand.py::test_the_standing_line_survives_the_ceiling_cut"
+    ],
+    "why": "the standing line stands first of the runner lines and is never the line the ceiling cuts (ORCH-592): putting it last must fail the order test and lose it under the ceiling test's cut."
+  },
+  {
+    "id": "C1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py",
+    "old": "f\"Run vsdd gate red --story {story}; write source once it passes.\",",
+    "new": "f\"Write the source in the plugin's repository for story {story}.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the walk hears a maker's positional remedy (ORCH-617): a remedy of tests_first that sends the caller to the plugin's repository with no actor named must turn the class red."
+  },
+  {
+    "id": "C2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "\"Say what you did without quoting scenario text.\",",
+    "new": "\"Say it another way, elsewhere.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the walk hears a maker's positional remedy (ORCH-617): a remedy of read_walls that sends the caller elsewhere with no actor named must turn the class red."
+  },
+  {
+    "id": "C3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "f\"Write under {root}/.worktrees/<story id>/.\",",
+    "new": "f\"Write it in the plugin's repository, not under {root}.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the walk hears the second member of each _BLOCK_TEXT row (ORCH-617): a story_only remedy that sends the caller to the plugin's repository with no actor named must turn the class red."
+  },
+  {
+    "id": "C8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "\"Return again only as a step of the live run the prompt named.\",",
+    "new": "\"Return it from the story worktree of another run, elsewhere.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the walk hears a maker's positional remedy (ORCH-617): a remedy of step_results that sends the caller to a story worktree with no actor named must turn the class red."
+  },
+  {
+    "id": "C9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "            \"Give the file's text as content.\" if tool == \"Write\" else \"Write the whole file with the Write tool.\",",
+    "new": "            \"Write it in the plugin's repository.\" if tool == \"Write\" else \"Correct it in the plugin's source, or tell the person.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "each branch of a conditional remedy is its own text (ORCH-617): a branch that sends the caller to the plugin's repository with no actor named must not be cleared by the actor word of the other branch."
+  }
+]

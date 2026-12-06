@@ -192,7 +192,8 @@ The plain judgements, at the place git would act:
 A segment in no factory project is not judged, while a plain git call whose directory is unknowable
 blocks `where_unknown`. Every block's fix line says to run the git command by itself, from the
 story worktree, and names the governed subcommands (the constant `GOVERNED`: `story deliver`,
-`release`); for the main session it names `/vsdd-factory:feature`.
+`release`); for the main session the fix line is the session's own: it names
+`/vsdd-factory:feature` and ends in what the session tells the person.
 
 The rule applies to every caller, the main session included, whatever command families the caller's row
 grants.

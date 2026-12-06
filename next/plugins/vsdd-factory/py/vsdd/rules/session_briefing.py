@@ -2,10 +2,10 @@
 widen/wave-2/status.md 3.6, D6).
 
 Composes and prints the session briefing at every ``SessionStart``: the
-state design's briefing, computed from the records, then the runner lines of
-decision D6 — each only when there is something to say. A subagent receives
-nothing. Fails open: a fault is the runner's announcement, never a blocked
-session start.
+state design's briefing, computed from the records, then the standing line,
+first of the runner lines, and the runner lines of decision D6 — each only
+when there is something to say. A subagent receives nothing. Fails open: a
+fault is the runner's announcement, never a blocked session start.
 """
 
 from __future__ import annotations
@@ -31,13 +31,22 @@ EVENT_COMPACTION_DONE = "compaction.done"
 
 _ANOTHER_SESSION_WINDOW = 30 * 60
 
+#: The standing line (ORCH-592): the plugin tells a main session nothing else
+#: that stands at every start. First of the runner lines, so the rule's
+#: ceiling — cutting from the bottom — never cuts it: the briefing's own part
+#: is capped at 1,200 characters, far under the ceiling this line fits in.
+_STANDING = (
+    "This session does no step's work by hand, changes nothing of the plugin "
+    "and commits nothing for a story under way: it tells the person."
+)
+
 
 def check(ctx, cfg):  # noqa: ARG001 - cfg is the rule's tuning table
-    """One ``SessionStart``: the briefing, then D6's lines, joined and cut at
-    :data:`RULE_CEILING` on a line boundary. ``None`` for a subagent. A
-    briefing that raises reaches the runner: its ``fail=open`` answer is the
-    core's fallback, never a swallowed fault and an empty session start
-    (finding WR-status-5)."""
+    """One ``SessionStart``: the briefing, the standing line, then D6's four
+    lines, joined and cut at :data:`RULE_CEILING` on a line boundary. ``None``
+    for a subagent. A briefing that raises reaches the runner: its
+    ``fail=open`` answer is the core's fallback, never a swallowed fault and
+    an empty session start (finding WR-status-5)."""
     if ctx.agent_id:
         return None
     source = str(ctx.raw.get("source", "") or "")
@@ -75,8 +84,9 @@ def _ceiling(text: str) -> str:
 
 
 def _runner_lines(ctx, source: str) -> list[str]:
-    """D6's four lines, each only when there is something to say."""
-    lines: list[str] = []
+    """The standing line, then D6's four lines, each only when there is
+    something to say."""
+    lines: list[str] = [_STANDING]
     events_dir = _events_dir(ctx)
     recent: list[dict] = []
     if events_dir is not None:

@@ -33,6 +33,9 @@ context tells the main session to resume ([[skill:decide]]), so the person does 
 `/vsdd-factory:drive` again after each approval. A `human` next without ids, a `done` next, or anything
 else the reply gives turns the driver off with `vsdd driver off` ([[command:driver-off]]). Two runs in a
 row whose result does not say `progress: true` turn it off too: a missing `progress` counts as none.
+A step of its own says a run that ends `failed` or `blocked`, or on a tool's own fault, is not
+repaired by the session: it tells the person what the run returned, does no step's work by hand,
+changes nothing of the plugin and commits nothing for a story.
 The failure section adds one retry of its own: a `vsdd driver` line that exits 2 saying its call carried no
 caller marker was not run alone and is run again as one Bash call, once.
 

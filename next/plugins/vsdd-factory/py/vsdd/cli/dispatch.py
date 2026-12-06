@@ -635,8 +635,18 @@ def main(
         # Either way: stderr, exit 2, and with --json one JSON object.
         from ..config import ConfigError
 
-        message = str(exc) if isinstance(exc, ConfigError) else f"internal error: {type(exc).__name__}: {exc}"
+        message = (
+            str(exc)
+            if isinstance(exc, ConfigError)
+            else f"internal error: {type(exc).__name__}: {exc}. {_FAULT_WORD}"
+        )
         return _fail(command, message, _labelled_words(command, candidates), json_requested, stdout, stderr)
+
+
+_FAULT_WORD = (
+    "This is a fault of the factory's own code: report it as it stands and stop; "
+    "change nothing of the plugin, its installed copy or its repository."
+)
 
 
 def _labelled_words(command: Command | None, candidates: list[str]) -> tuple[str, ...]:

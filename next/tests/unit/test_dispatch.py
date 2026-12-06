@@ -213,7 +213,15 @@ def test_crash_exits_2_never_1(monkeypatch, tmp_path):
     code, out, err = run(["boom", "--json"], packages=(pkg,))
     assert code == 2
     assert "internal error: RuntimeError" in err
-    assert json.loads(out) == {"ok": False, "error": "internal error: RuntimeError: exploded"}
+    assert json.loads(out) == {
+        "ok": False,
+        "error": (
+            "internal error: RuntimeError: exploded. "
+            "This is a fault of the factory's own code: report it as it stands "
+            "and stop; change nothing of the plugin, its installed copy or its "
+            "repository."
+        ),
+    }
 
 
 def test_invalid_config_exits_2_naming_key(monkeypatch, tmp_path):
