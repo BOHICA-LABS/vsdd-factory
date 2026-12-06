@@ -4759,3 +4759,24 @@ fix-worktree-own-pointer  hunk next/tests/hooks/test_fix_worktree_by_place.py
 fix-worktree-own-pointer  hunk next/tests/hooks/fix_worktree_by_place_breaks.json
 
 co-final-product-12  hunk next/tests/lint/test_breaks_rows_stand.py
+
+# The second round of fix-worktree-by-place (ORCH-766, 2026-12-05): its new tests and their table of breaks stand in files of
+# their own, because the round fix-worktree-own-pointer (at work) changes cells and rows of the unit's first test file and table.
+fix-worktree-by-place  own  next/tests/hooks/test_fix_worktree_by_place_link.py
+fix-worktree-by-place  own  next/tests/hooks/fix_worktree_by_place_link_breaks.json
+
+# The unit fix-hosted-14 (2026-12-05; cut from the stack's top, fix-worktree-by-place b8ec953c): a fork's small
+# tests-only repair of the one red of the hosted run 47605359568 of check/8 (the macOS job unit-2): the removal step
+# of fix-hub-scan-listing's transient cases tolerates a transient that git itself took away first (git 2.56.1 leaves
+# a detached maintenance run behind a commit, git 2.43.0 does not; it removes .git/objects/maintenance.lock after the commit returned),
+# and the hosted shape is played here with a stand-in. No product file.
+fix-hosted-14  own  rewrite/findings/outcomes/fix-hosted-14*.json
+fix-hosted-14  own  next/tests/unit/fix_hosted_14_breaks.json
+fix-hosted-14  hunk next/tests/unit/test_fix_hub_scan_listing.py
+
+# The third round of fix-shell-interior-quoting (2026-12-05; row 77, way (B) with (i), and the orchestrating session's
+# ruling FSIQ3_NEWLY_REFUSED=cure): the union of two readings may not cost the destructive rule its measure. ONE hunk of
+# rules/bash_destructive.py: ::_measure and new functions placed directly before ::_unmeasured: the one git child of a
+# call lists the recursive deletes of both readings. No other line of that file (the stack changed its pipe levels since
+# the unit's base; ::_steps, ::_measure, ::_recursive_blocks and ::_find_blocks are byte for byte the stack's top's).
+fix-shell-interior-quoting  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
