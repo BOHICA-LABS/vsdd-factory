@@ -435,8 +435,8 @@
   {
     "id": "ps-stuck-one-record-per-pass",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-    "old": "            if pass_no < best_pass:\n                continue\n            if pass_no > best_pass:\n                best_pass = pass_no\n                gathered = {}",
-    "new": "            if pass_no < best_pass:\n                continue\n            if True:\n                best_pass = pass_no\n                gathered = {}",
+    "old": "        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}",
+    "new": "        if pass_no < best_pass:\n            continue\n        if True:\n            best_pass = pass_no\n            gathered = {}",
     "tests": [
       "tests/unit/test_packet_sections_units.py::test_the_stuck_packet_names_the_loop_and_the_findings"
     ],

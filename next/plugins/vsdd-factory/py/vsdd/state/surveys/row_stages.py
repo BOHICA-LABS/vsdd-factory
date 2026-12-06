@@ -122,10 +122,12 @@ def _fast_route_no_decision(ctx) -> bool:
 
 def _stages_row(ctx) -> None:
     """``review`` is done — and counts for the close — by the tool's
-    verdict; ``spec`` also holds what the final ``intake`` records'
-    ``data.covers`` names, and the ``scenarios`` verdict
-    (RW S1d; WR-survey-build-4). Runs for the survey's done step and, the
-    same judgement, for the checkpoint's stages step."""
+    verdict of every review loop of the frame (ORCH-754), the unit's own
+    and each loop beside it that ``packet.REVIEW_LOOPS`` names; ``spec``
+    also holds what the final ``intake`` records' ``data.covers`` names,
+    and the ``scenarios`` verdict (RW S1d; WR-survey-build-4). Runs for the
+    survey's done step and, the same judgement, for the checkpoint's stages
+    step."""
     from .. import verdicts
     from ..store import StoreError
     from ..unit_outcome import verdict_closes
@@ -144,7 +146,16 @@ def _stages_row(ctx) -> None:
     except (StoreError, ValueError) as exc:  # 5.1: the fault is named
         ctx.errors.append(f"the review verdict cannot be read: {exc}")
         return
-    if verdict_closes(verdict, _perimeter(ctx)):
+    faults: list = []
+    others = _other_loops(ctx, faults)
+    closes = verdict_closes(verdict, _perimeter(ctx)) and not faults
+    for _name, other_at, other in others:
+        if _loop_owed(ctx, other, other_at, faults) \
+                and not verdict_closes(other, _perimeter(ctx)):
+            closes = False
+    if faults:
+        ctx.errors.extend(faults)  # 5.1: named; the stage answers not done
+    if closes:
         done = ctx.measured.setdefault("done", [])
         if "review" not in done:
             done.append("review")
@@ -152,16 +163,54 @@ def _stages_row(ctx) -> None:
         for name in _intake_covers(ctx.root, ctx.run_id):
             if name not in ctx.measured.setdefault("done", []):
                 ctx.measured["done"].append(name)
+        for _name, _other_at, other in others:
+            if verdict_closes(other, _perimeter(ctx)):
+                done = ctx.measured.setdefault("done", [])
+                if "scenarios" not in done:
+                    done.append("scenarios")
+
+
+def _other_loops(ctx, faults: list) -> list:
+    """The frame's review loops beside the unit's own — the rows after the
+    first of ``packet.REVIEW_LOOPS``, the one table the packet reads
+    (ORCH-754). Answers ``[(loop, read_at, verdict)]``; a verdict that
+    cannot be read is named in ``faults`` and answers no verdict, and a
+    frame whose run runs no review answers none (WR-wf-feature-2)."""
+    from .. import verdicts
+    from ..store import StoreError
+    from .packet import review_loops
+
+    if _fast_route_no_decision(ctx):  # WR-wf-feature-2: no review, no verdict
+        return []
+    loops = []
+    for loop, read_at, waivers_at in review_loops(ctx)[1:]:
         try:
-            scenarios = verdicts.verdict(ctx.root, "scenarios",
-                                         workflow="spec")
-        except (StoreError, ValueError) as exc:
-            ctx.errors.append(f"the scenarios verdict cannot be read: {exc}")
-            return
-        if verdict_closes(scenarios, _perimeter(ctx)):
-            done = ctx.measured.setdefault("done", [])
-            if "scenarios" not in done:
-                done.append("scenarios")
+            loops.append((loop, read_at,
+                          verdicts.verdict(ctx.root, read_at,
+                                           workflow=ctx.frame.workflow,
+                                           waivers_from=waivers_at)))
+        except (StoreError, ValueError) as exc:  # 5.1: the fault is named
+            faults.append(f"the {loop} review verdict cannot be read: {exc}")
+    return loops
+
+
+def _loop_owed(ctx, verdict, read_at: str, faults: list) -> bool:
+    """Whether the loop is owed its end (ORCH-754): a counted pass stands,
+    or — with none — the frame's perimeter holds the loop's items (the
+    hidden scenarios, ``gates.gate_spec.items``; the landed builders'
+    projects hold none, so no landed close moves). An unreadable item list
+    is named in ``faults``, and the loop is owed: a review that cannot be
+    shown unowed is owed its end."""
+    if int(verdict.get("passes") or 0) > 0:
+        return True
+    from ...gates.gate_spec import items as gate_items
+
+    items = gate_items(ctx.root, ctx.frame.workflow, read_at)
+    if items is None:
+        faults.append(f"the {read_at} items cannot be read: the {read_at} "
+                      "review is owed its end")
+        return True
+    return bool(items)
 
 
 # The stages a done intake step may claim, by the step's name — the claiming
@@ -237,6 +286,7 @@ def _review_verdict(ctx) -> None:
         ctx.hold.append(f"the review verdict cannot be read: {exc}")
         return
     if verdict_closes(verdict, _perimeter(ctx)):
+        _other_loop_holds(ctx, unit)  # ORCH-754: every loop judges the close
         return
     reason = str(verdict.get("reason", "") or "")
     row = VERDICT_ROWS.get(reason)
@@ -265,6 +315,88 @@ def _review_verdict(ctx) -> None:
         + (f": {uncounted}" if uncounted else "")
         + (f": {problems}" if problems else "")
     )
+
+
+def _other_loop_holds(ctx, unit: str) -> None:
+    """ORCH-754: the unit's own verdict having closed, every other review
+    loop of the frame (:func:`.packet.review_loops`, the scenario review)
+    judges the close by the one table the unit's own loop is judged by (RS
+    P9 a): converged closes; a blocked cap closes at the specification; a
+    loop owed its end that ended any other way holds the close, opening the
+    decision ``VERDICT_ROWS`` names for a blocked verdict — a reviewer's
+    blocked pass ``blocked.<unit>`` with the reason ``reviewer``, a
+    specification gap ``spec-gap.<unit>`` — and, for a failed verdict,
+    opening nothing the first time: the close holds and the next run
+    retries the loop. The hold names the loop, its verdict (or that it has
+    no pass on record) and the count against the cap, in a person's words.
+    A scenario finding is printed only as its walled key and its severity,
+    and the walled set is read only where a finding is printed
+    (topics/walled-findings.md)."""
+    from .. import verdicts
+    from ..cycles import cycle_dir
+    from ..store import StoreError
+    from ..unit_outcome import VERDICT_ROWS, verdict_closes
+    from .packet import _open_line, open_unit_decision
+
+    for loop, read_at, other in _other_loops(ctx, ctx.hold):
+        if not _loop_owed(ctx, other, read_at, ctx.hold):
+            continue
+        if verdict_closes(other, _perimeter(ctx)):
+            continue
+        reason = str(other.get("reason", "") or "")
+        row = VERDICT_ROWS.get(reason)
+        named = f"{loop} review"
+        if row is not None and other.get("outcome") == "blocked":
+            kind, note, summary = row
+            open_findings = [(position, finding)
+                             for position in ("blocking", "deferred")
+                             for finding in (other.get(position) or [])]
+            walled: set = set()
+            if open_findings:  # the set is read where a finding is printed
+                try:
+                    walled = set(verdicts.rebuilt(ctx.root, read_at,
+                                                  workflow=ctx.frame.workflow)
+                                 .get("walled") or [])
+                except (StoreError, ValueError) as exc:  # 5.1: named, never silent
+                    ctx.hold.append(f"the {named} verdict cannot be read: {exc}")
+                    return
+            lines = [_open_line(position, finding, walled, ctx.root)
+                     for position, finding in open_findings]
+            ident = f"{kind}.{unit}"
+            ctx.opened.append(open_unit_decision(
+                ctx.root, cycle=ctx.cycle, kind=kind, unit=unit,
+                detail={
+                    "summary": f"the {named}: {summary}",
+                    "review": lines,
+                    "reason": note,
+                },
+                run=ctx.run_id,
+            ))
+            ctx.hold.append(
+                f"the {named} verdict holds ({reason}): settle {ident}, packet "
+                f"{cycle_dir(ctx.root, ctx.cycle) / 'decisions' / (ident + '.md')}"
+            )
+            return
+        rounds = int(other.get("rounds_used") or 0)
+        cap = verdicts.cap_of(ctx.root, ctx.frame.workflow)
+        uncounted = _uncounted(ctx.root, read_at, ctx.frame.workflow)
+        problems = "; ".join(str(problem) for problem in other.get("problems", []))
+        if not int(other.get("passes") or 0):
+            ctx.hold.append(
+                f"the {named} has no pass on record (rounds used {rounds} "
+                f"of the cap {cap}): the next run runs the {loop} review"
+            )
+            return
+        hold_words = (f"the {named} verdict is {other.get('outcome', '')} "
+                      f"({reason or 'no_result'}), rounds used {rounds} "
+                      f"of the cap {cap}")
+        if uncounted:
+            hold_words += f": {uncounted}"
+        if problems:
+            hold_words += f": {problems}"
+        ctx.hold.append(hold_words
+                        + f": the next run retries the {loop} review")
+        return
 
 
 def _uncounted(root, subject: str, workflow: str) -> str:

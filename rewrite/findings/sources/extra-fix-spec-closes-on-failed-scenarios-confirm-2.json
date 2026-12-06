@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C2-1",
+  "origin": "fix-spec-closes-on-failed-scenarios, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_walled_loop",
+  "problem": "Caused by the C1-2 fix. _walled_loop decides the mask by two members, the step's subject in _WALLED_SUBJECTS OR the record's agent_type equal to the scenario-reviewer's, and no test fails when either one is removed. Every blocked record the tests store has both subject 'scenarios' and agent vsdd-factory:scenario-reviewer, so the mask's break row (C1-2-mask-taken-out) holds, but neither member is tested alone. Measured in a scratch clone of the mark fdbd013a: with the agent member replaced by `return False`, test_fix_spec_closes_on_failed_scenarios.py, test_packet_sections_units.py, test_fix_spec_close_packet.py and test_route_blocked_waiting.py answer 115 passed; with the subject member replaced by `if False:` they also answer 115 passed. The subject member is the one that covers the product-owner's steps of the scenario loop (spec.js: scenarios-check and fix-scenarios-l1-p<n>, subject 'scenarios', agent product-owner). The agent member spells verdicts.is_walled's agent rule a second time, through another module's underscore name (verdicts._PLUGIN_PREFIX). Not on the path of ordinary use: the scenario reviewer's own records satisfy both members. In a world with a blocked fix-scenarios record of the product-owner, the stuck decision opened under the stuck run, which holds no blocked record, so no reason line was printed.",
+  "proposed_resolution": "In next/tests/unit/test_fix_spec_closes_on_failed_scenarios.py, add a test that calls packet._walled_loop directly: ({'subject': 'scenarios'}, {'agent_type': 'vsdd-factory:product-owner'}) is True; ({'subject': ''}, {'agent_type': 'vsdd-factory:scenario-reviewer'}) is True; ({'subject': ''}, {'agent_type': 'vsdd-factory:adversary'}) is False. Add two break rows to fix_spec_closes_on_failed_scenarios_breaks.json: the subject member taken out (`if False:`) and the agent member taken out (`return False`). Alternatively, drop the agent member, keep the subject rule (which follows REVIEW_LOOPS) and test only that. Either way, stop reading verdicts._PLUGIN_PREFIX: name the agent through a public name of verdicts once its owner provides one.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C2-2",
+  "origin": "fix-spec-closes-on-failed-scenarios, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/human-stops.md (the `blocked` kind's paragraph)",
+  "problem": "Caused by the C1-2 fix. The sentence 'The packet holds the blocked step's name and method, the kind and the whole reason the step gave' is no longer true for a blocked step of the scenario review. Its packet now prints '- the step's whole reason: details are inside the holdout wall' in the reason's place, as measured through the real bin/vsdd in the spec and feature frames. topics/walled-findings.md states the higher rule, but the page that describes the packet does not name the exception. The notes of the round say human-stops.md is not the round's page, and that a sentence it owes is to be named in the return; the fixer's account names none.",
+  "proposed_resolution": "In rewrite/spec/topics/human-stops.md, after 'the whole reason the step gave', add: '; a blocked step of a walled review loop (the scenario review) prints, in the reason's place, the line \"details are inside the holdout wall\" ([[topic:walled-findings]])'. Then run spec_lint (0 problems).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

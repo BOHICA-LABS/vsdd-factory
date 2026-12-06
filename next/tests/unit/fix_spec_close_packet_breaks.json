@@ -58,8 +58,8 @@
   {
     "id": "FSCP-6",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-    "old": "    elif at_cap:\n        summary = (f\"{noun}'s review stopped at its cap with \"\n                   f\"{_counted(capped, 'finding', 'findings')} open\")\n",
-    "new": "    elif at_cap:\n        summary = f\"{noun} is ready to approve\"\n",
+    "old": "    if at_cap:  # the cap and its count first (fix-spec-close-packet-C2-1)\n        summary = (f\"{noun}'s review stopped at its cap with \"\n                   f\"{_counted(capped, 'finding', 'findings')} open\")\n",
+    "new": "    if at_cap:  # the cap and its count first (fix-spec-close-packet-C2-1)\n        summary = f\"{noun} is ready to approve\"\n",
     "tests": [
       "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
       "tests/unit/test_fix_spec_close_packet.py::test_a_capped_ingest_names_the_cap_and_the_finding",
@@ -230,8 +230,8 @@
   {
     "id": "FSCP-22",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-    "old": "    if unsettled:\n        summary = unsettled\n",
-    "new": "    if False:\n        summary = unsettled\n",
+    "old": "    elif unsettled:\n        summary = unsettled\n",
+    "new": "    elif False:\n        summary = unsettled\n",
     "tests": [
       "tests/unit/test_fix_spec_close_packet.py::test_a_loop_neither_converged_nor_capped_is_named_in_the_summary"
     ],

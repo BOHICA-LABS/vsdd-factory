@@ -1,0 +1,133 @@
+[
+ {
+  "id": "ORCH-754-stages-other-loop-judgement-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    for _name, other_at, other in others:\n        if _loop_owed(ctx, other, other_at, faults) \\\n                and not verdict_closes(other, _perimeter(ctx)):\n            closes = False",
+  "new": "    for _name, other_at, other in others:\n        if _loop_owed(ctx, other, other_at, faults) \\\n                and not verdict_closes(other, _perimeter(ctx)):\n            pass",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_next_survey_enters_the_review_stage_again"
+  ],
+  "why": "the stages row marks review done by the unit's own loop alone, so the next survey's done list holds review after a scenario hold and the script never enters the review stage again"
+ },
+ {
+  "id": "ORCH-754-verdict-row-other-loop-judgement-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if verdict_closes(verdict, _perimeter(ctx)):\n        _other_loop_holds(ctx, unit)  # ORCH-754: every loop judges the close\n        return",
+  "new": "    if verdict_closes(verdict, _perimeter(ctx)):\n        return",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_a_failed_scenario_loop_holds_the_close"
+  ],
+  "why": "the checkpoint's close is judged by the unit's own loop alone, so a specification whose scenario review failed closes and the spec decision opens for the person"
+ },
+ {
+  "id": "ORCH-754-owed-clause-widened-to-every-loop-with-no-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    items = gate_items(ctx.root, ctx.frame.workflow, read_at)",
+  "new": "    return True\n    items = gate_items(ctx.root, ctx.frame.workflow, read_at)",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_no_scenario_pass_and_no_hidden_scenario_closes_as_today"
+  ],
+  "why": "every loop with no counted pass is owed its end, so a project with no hidden scenario and no scenario pass no longer closes as today and the close holds for ever"
+ },
+ {
+  "id": "ORCH-754-owed-clause-narrowed-to-no-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if int(verdict.get(\"passes\") or 0) > 0:\n        return True\n    from ...gates.gate_spec import items as gate_items",
+  "new": "    if int(verdict.get(\"passes\") or 0) > 0:\n        return True\n    return False\n    from ...gates.gate_spec import items as gate_items",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_a_hidden_scenario_with_no_scenario_pass_holds"
+  ],
+  "why": "no loop without a counted pass is ever owed its end, so a specification whose hidden scenarios have no pass on record closes 'ready to approve' with their review unfinished"
+ },
+ {
+  "id": "ORCH-754-blocked-decisions-scenario-lines-in-clear",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            lines = [_open_line(position, finding, walled, ctx.root)\n                     for position, finding in open_findings]",
+  "new": "            lines = [_open_line(position, finding, set(), ctx.root)\n                     for position, finding in open_findings]",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_a_blocked_scenario_reviewer_opens_blocked_at_once"
+  ],
+  "why": "the blocked decision's review lines print the scenario reviewer's finding without its loop's walled set, so a walled scenario finding stands in clear in the packet"
+ },
+ {
+  "id": "ORCH-754-stuck-packets-scenario-lines-in-clear",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        loop_ids = [verdicts.walled_key(key)\n                    for key in _last_pass_ids(project, workflow, loop_at)]",
+  "new": "        loop_ids = _last_pass_ids(project, workflow, loop_at)",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_stuck_limit_opens_blocked_and_the_packet_names_the_scenario_loop"
+  ],
+  "why": "the stuck packet's scenario lines print the scenario reviewer's keys in clear, a walled finding readable by any caller of the packet"
+ },
+ {
+  "id": "fix-spec-close-packet-C2-1-summary-cap-dropped-beside-an-unsettled-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        if unsettled:  # each loop that ended neither way named beside it\n            summary += \"; \" + unsettled",
+  "new": "        if unsettled:  # each loop that ended neither way named beside it\n            pass",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_summary_names_the_cap_first_and_the_unsettled_loop_beside_it"
+  ],
+  "why": "the summary names the unsettled loop alone and drops the cap and the capped count, against the review stage's sentence that the count is of the blocking findings of every loop stopped at its cap"
+ },
+ {
+  "id": "ORCH-754-feature-row-of-review-loops-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    \"feature\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_feature_scenario_loop_failed_holds"
+  ],
+  "why": "the feature frame's standard route is judged by its own loop alone, so its scenario review ending failed still closes with 'ready to approve'"
+ },
+ {
+  "id": "ORCH-754-feature-reviewer-blocked-row-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    \"feature\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_feature_scenario_reviewer_blocked_opens_blocked_at_once"
+  ],
+  "why": "the feature frame judged by its own loop alone: a blocked scenario reviewer opens no blocked.feature decision and the close answers as if the loop had ended"
+ },
+ {
+  "id": "ORCH-754-feature-hidden-scenario-row-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    \"feature\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_feature_hidden_scenario_with_no_scenario_pass_holds"
+  ],
+  "why": "the feature frame judged by its own loop alone: hidden scenarios with no scenario pass on record close 'ready to approve' with the scenario review unstarted"
+ },
+ {
+  "id": "ORCH-754-stuck-lines-zero-pass-guard-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    if not loop_passes:\n        return lines",
+  "new": "    if False:\n        return lines",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_stuck_packet_prints_no_scenario_lines_without_a_pass"
+  ],
+  "why": "the stuck packet prints a scenario loop that holds no pass — its zero counts and a last pass of 'none' — where the clause keeps the packet to the loops that hold a pass"
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C1-2-mask-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "                         f\"{_cut_word(WALL_LINE if walled else shown, 600)}\")",
+  "new": "                         f\"{_cut_word(shown, 600)}\")",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_a_blocked_scenario_reviewers_reason_stands_behind_the_wall",
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_feature_scenario_reviewer_blocked_opens_blocked_at_once"
+  ],
+  "why": "the blocked packet prints a walled loop's blocked reason in clear — the scenario path and its wording cross the holdout wall"
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C1-3-fast-route-guard-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if _fast_route_no_decision(ctx):  # WR-wf-feature-2: no review, no verdict\n        return []",
+  "new": "    if False:  # WR-wf-feature-2: no review, no verdict\n        return []",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_feature_fast_route_is_judged_by_no_verdict_row"
+  ],
+  "why": "the fast route's stages row reads the scenario loop's verdict and marks review not done, though no review runs on a fast route"
+ }
+]

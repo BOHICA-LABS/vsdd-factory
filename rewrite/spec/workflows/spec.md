@@ -209,6 +209,17 @@ with the open issues, for a blocked cap; the unit's `blocked` decision again for
 blocked last pass; the stuck rule's `blocked` for a failed verdict — where `revise` on the one or
 `direct` on the other is the person's way to one more pass (ORCH-256).
 
+The close is judged by every review loop of the frame, the specification's own and the scenario
+loop: the unit closes when each loop ended converged or at its cap. The scenario loop is owed its
+end when a counted pass of its records stands or, with none, when the specification holds hidden
+scenarios for it to review; a scenario loop that is owed its end and ended any other way holds the
+close whatever `--outcome` the script named, and opens what its verdict names by the same table as
+the specification's own — `blocked` for a reviewer's blocked pass, `spec-gap` for a specification
+gap, and, for a failed verdict, nothing the first time: the close holds with the loop's verdict in
+the answer, and the next run retries the scenario review. The stuck packet names the scenario
+loop's counts and the keys its last pass left open, every key as its walled key
+([[topic:walled-findings]]).
+
 ## Feature flags (decision D31; built when the build widens)
 
 The architecture stage is where the architect may propose the product's flag system; the checks stage

@@ -207,19 +207,22 @@ def _blocked_lines(root, run: str, detail: dict) -> list[str]:
     """The body of a ``blocked`` decision's packet (ORCH-166): the blocked
     step's name and method, the kind, and the whole reason the step gave,
     cut at a word — from the run's blocked step record where the run is
-    known, else from the detail's own words."""
+    known, else from the detail's own words. A walled review loop's blocked
+    step (the scenario review) prints :data:`WALL_LINE` in the reason's
+    place, the step's name, method and kind lines kept
+    (fix-spec-closes-on-failed-scenarios-C1-2; topics/walled-findings.md)."""
     from ..packets import _cut_word
 
     lines: list[str] = []
     detail_text = str(detail.get("detail", "") or "")
     step = _blocked_step(root, run, detail_text)
     if step is not None:
-        name, method, reason = step
+        name, method, reason, walled = step
         lines.append(f"- the blocked step is {name} (method {method})")
-        if reason:
-            lines.append(f"- the step's whole reason: {_cut_word(reason, 600)}")
-        elif detail_text:
-            lines.append(f"- the step's whole reason: {_cut_word(detail_text, 600)}")
+        shown = reason or detail_text
+        if shown:
+            lines.append(f"- the step's whole reason: "
+                         f"{_cut_word(WALL_LINE if walled else shown, 600)}")
     elif detail_text:
         lines.append(f"- {_cut_word(detail_text, 600)}")
     reason_kind = str(detail.get("reason", "") or "")
@@ -269,55 +272,92 @@ def _stuck_lines(root, run: str) -> list[str]:
             f"passes counted {passes}"
         )
     try:
-        from ..steps import steps_list
+        ids: list[str] = _last_pass_ids(project, workflow, subject)
+        shown = ids[:8]
+        more = f" ({len(ids) - len(shown)} more)" if len(ids) > len(shown) else ""
+        words = ", ".join(shown) + more if ids else "none"
+        lines.append(f"- the last review pass left open: {words}")
+    except (StoreError, OSError, ValueError):
+        pass
+    # ORCH-754: the frame's other review loop (the scenario review), where
+    # it holds a pass, beside the unit's own lines — its counts and the keys
+    # its last pass left open, every key as its walled key
+    # (topics/walled-findings.md): no scenario finding in clear.
+    second = REVIEW_LOOPS.get(workflow, ())[1:]
+    if not second:
+        return lines
+    loop_name, loop_at = second[0]
+    try:
+        from .. import verdicts
 
-        best_pass: int = -1
-        #: The findings of the highest pass's reviewers, by step name — the
-        #: spec and feature loops run one desk reviewer a part per pass, so
-        #: a pass is more than one record, and the latest attempt of a name
-        #: wins (ORCH-390).
-        gathered: dict[str, list] = {}
-        for record in steps_list(project, workflow=workflow, subject=subject):
-            step = record.get("step") or {}
-            name = str(step.get("name", "") or "")
-            pass_no = step.get("pass")
-            if not name.startswith("review-") or not isinstance(pass_no, int):
-                continue
-            data = record.get("data") or {}
-            findings = data.get("findings")
-            if not isinstance(findings, list):
-                continue
-            if pass_no < best_pass:
-                continue
-            if pass_no > best_pass:
-                best_pass = pass_no
-                gathered = {}
-            gathered[name] = findings
-        if best_pass >= 0:
-            ids: list[str] = []
-            for held in gathered.values():
-                for one in held:
-                    if isinstance(one, dict):
-                        key = str(one.get("key", ""))
-                        if key and key not in ids:
-                            ids.append(key)
-            shown = ids[:8]
-            more = f" ({len(ids) - len(shown)} more)" if len(ids) > len(shown) else ""
-            words = ", ".join(shown) + more if ids else "none"
-            lines.append(f"- the last review pass left open: {words}")
+        loop_used = int(verdicts.rounds_used(project, loop_at, workflow=workflow) or 0)
+        loop_passes = int(verdicts.passes_used(project, loop_at, workflow=workflow) or 0)
+        loop_cap = int(verdicts.cap_of(project, workflow) or 0)
+    except (StoreError, OSError, ValueError):
+        return lines
+    if not loop_passes:
+        return lines
+    loop_at_cap = " at its cap" if loop_cap and loop_used >= loop_cap else ""
+    lines.append(f"- the {loop_name} loop{loop_at_cap}: rounds used "
+                 f"{loop_used} of {loop_cap}, passes counted {loop_passes}")
+    try:
+        loop_ids = [verdicts.walled_key(key)
+                    for key in _last_pass_ids(project, workflow, loop_at)]
+        shown = loop_ids[:8]
+        more = (f" ({len(loop_ids) - len(shown)} more)"
+                if len(loop_ids) > len(shown) else "")
+        words = ", ".join(shown) + more if loop_ids else "none"
+        lines.append(f"- the {loop_name} review's last pass left open: {words}")
     except (StoreError, OSError, ValueError):
         pass
     return lines
 
 
+def _last_pass_ids(project, workflow: str, subject: str) -> list[str]:
+    """The keys of the highest pass's reviewer findings, by step name — the
+    spec and feature loops run one desk reviewer a part per pass, so a pass
+    is more than one record, and the latest attempt of a name wins
+    (ORCH-390)."""
+    from ..steps import steps_list
+
+    best_pass: int = -1
+    gathered: dict[str, list] = {}
+    for record in steps_list(project, workflow=workflow, subject=subject):
+        step = record.get("step") or {}
+        name = str(step.get("name", "") or "")
+        pass_no = step.get("pass")
+        if not name.startswith("review-") or not isinstance(pass_no, int):
+            continue
+        data = record.get("data") or {}
+        findings = data.get("findings")
+        if not isinstance(findings, list):
+            continue
+        if pass_no < best_pass:
+            continue
+        if pass_no > best_pass:
+            best_pass = pass_no
+            gathered = {}
+        gathered[name] = findings
+    ids: list[str] = []
+    for held in gathered.values():
+        for one in held:
+            if isinstance(one, dict):
+                key = str(one.get("key", ""))
+                if key and key not in ids:
+                    ids.append(key)
+    return ids
+
+
 def _blocked_step(root, run: str, detail: str = ""):
     """The record of the step the decision was opened for, as ``(name,
-    method, reason)`` — the step :func:`vsdd.state.unit_outcome.blocked_row`
-    chose, named by the detail's own ``step <name>:`` marker, needs_spike
-    included; its record gives the method and the reason (ORCH-166: one
-    reading, not two). A detail that names no step falls back to the run's
-    first final record whose status is ``blocked``. ``None`` when the run is
-    unknown or holds neither."""
+    method, reason, walled)`` — the step
+    :func:`vsdd.state.unit_outcome.blocked_row` chose, named by the detail's
+    own ``step <name>:`` marker, needs_spike included; its record gives the
+    method and the reason (ORCH-166: one reading, not two), and ``walled``
+    says whether the record is a walled review loop's
+    (:func:`_walled_loop`, C1-2). A detail that names no step falls back to
+    the run's first final record whose status is ``blocked``. ``None`` when
+    the run is unknown or holds neither."""
     if not run:
         return None
     from ..steps import final_records
@@ -341,7 +381,24 @@ def _blocked_step(root, run: str, detail: str = ""):
         str(step.get("name", "") or wanted or ""),
         str(step.get("method", "") or ""),
         str(blocked.get("reason", "") or "") or _detail_reason(detail, wanted),
+        _walled_loop(step, record),
     )
+
+
+def _walled_loop(step: dict, record: dict) -> bool:
+    """Whether a blocked step record is a walled review loop's
+    (fix-spec-closes-on-failed-scenarios-C1-2): its subject one of the fixed
+    subjects of :data:`REVIEW_LOOPS` — the scenario loops — or the record
+    the scenario-reviewer's, the agent rule of
+    :func:`verdicts.is_walled`. A scenario reviewer that blocks names the
+    scenario it could not review; the packet prints its reason only behind
+    the wall."""
+    from .. import verdicts
+
+    if str(step.get("subject", "") or "") in _WALLED_SUBJECTS:
+        return True
+    agent = str(record.get("agent_type", "") or "")
+    return agent == verdicts._PLUGIN_PREFIX + "scenario-reviewer"
 
 
 def _detail_step(detail: str) -> str:
@@ -428,6 +485,16 @@ REVIEW_LOOPS = {
     "plan": (("", None),),
 }
 
+#: The fixed subjects of :data:`REVIEW_LOOPS`' other loops — ``scenarios``:
+#: a blocked step of such a loop is a walled loop's, its reason printed
+#: behind the wall (fix-spec-closes-on-failed-scenarios-C1-2).
+_WALLED_SUBJECTS = frozenset(
+    subject
+    for loops in REVIEW_LOOPS.values()
+    for _loop, subject in loops[1:]
+    if subject
+)
+
 
 def review_loops(ctx) -> list[tuple[str, str, str]]:
     """``[(loop, read at, waivers at)]``: the frame's review loops of
@@ -460,7 +527,8 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     ``<position>: <key> (<severity>): <title>`` (:func:`_open_line`), a
     walled finding masked by that loop's own walled set. A loop other than
     the unit's own that has no counted pass is said in one line and moves
-    no summary (the close rule needs the unit's own loop alone).
+    no summary (the loop is not owed its end: the close's gate, ORCH-754,
+    would have held for a loop that is).
 
     ``summary`` is ``<noun> is ready to approve`` when every loop that ran
     converged; it names the cap and counts the blocking findings of every
@@ -511,11 +579,13 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
         elif not unsettled:
             unsettled = (f"{noun}'s {named} ended {outcome}{why} with "
                          f"{_counted(blocking, 'finding', 'findings')} open")
-    if unsettled:
-        summary = unsettled
-    elif at_cap:
+    if at_cap:  # the cap and its count first (fix-spec-close-packet-C2-1)
         summary = (f"{noun}'s review stopped at its cap with "
                    f"{_counted(capped, 'finding', 'findings')} open")
+        if unsettled:  # each loop that ended neither way named beside it
+            summary += "; " + unsettled
+    elif unsettled:
+        summary = unsettled
     else:
         summary = f"{noun} is ready to approve"
     return summary, lines
