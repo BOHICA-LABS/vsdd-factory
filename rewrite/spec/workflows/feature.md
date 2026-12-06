@@ -147,6 +147,11 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 - Step and agent: two clerk steps, `close` and, when the first printed nothing, `close-2`.
 - Produces: fast routes — `next` is `verify`. Standard route: decision `spec` with the delta packet.
 
+The standard route's packet names the tool's verdict of both review loops as [[workflow:spec]]'s does
+(a review stopped at its cap in the summary with its count, each open finding with key, severity and
+title, a walled one as its walled key and severity), and the feature closure stores the verdict
+(ORCH-755).
+
 A deprecation is a standard-route feature whose delta removes contracts. A port from a reference
 implementation is a standard-route feature whose stories have kind `port`. A market assessment is not
 part of this workflow by default; `discover` in `assess` mode can be run on the request first.

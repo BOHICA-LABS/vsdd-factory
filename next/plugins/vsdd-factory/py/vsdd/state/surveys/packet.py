@@ -423,6 +423,7 @@ WALL_LINE = "details are inside the holdout wall"
 #: (workflows/multi.md). A test ties this table to the stages row's reads.
 REVIEW_LOOPS = {
     "spec": (("", None), ("scenario", "scenarios")),
+    "feature": (("", None), ("scenario", "scenarios")),
     "ingest": (("", None),),
     "plan": (("", None),),
 }

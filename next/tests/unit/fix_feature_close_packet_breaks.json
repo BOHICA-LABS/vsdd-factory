@@ -1,0 +1,68 @@
+[
+  {
+    "id": "FFCP-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    detail[\"summary\"] = summary\n    detail[\"review\"] = review\n",
+    "new": "    detail[\"summary\"] = summary\n    detail[\"review\"] = []\n",
+    "tests": [
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_feature_review_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_feature_close_packet.py::test_a_converged_feature_close_says_so_in_one_line_a_loop",
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_scenario_loop_masks_its_finding"
+    ],
+    "why": "close_detail's review dropped: the packet's review section falls back to the declared line 'no open finding stands against the feature', so the capped and converged packets must not carry the verdict's lines nor the findings"
+  },
+  {
+    "id": "FFCP-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    summary, review = close_review(ctx, \"the specification\")\n",
+    "new": "    summary, review = \"the specification is ready to approve\", \\\n            close_review(ctx, \"the specification\")[1]\n",
+    "tests": [
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_feature_review_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_scenario_loop_masks_its_finding"
+    ],
+    "why": "close_detail's summary dropped: a feature cycle capped at three passes must not be handed over as 'the specification is ready to approve' — the summary names the cap and the count"
+  },
+  {
+    "id": "FFCP-3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    store_review_verdict(ctx)\n",
+    "new": "    return\n",
+    "tests": [
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_feature_review_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_feature_close_packet.py::test_a_converged_feature_close_says_so_in_one_line_a_loop"
+    ],
+    "why": "the closure's write dropped: the feature closure must store the verdict (blocked, passes 3, on the capped world; converged on the converged one)"
+  },
+  {
+    "id": "FFCP-4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    \"spec\": ((\"\", None), (\"scenario\", \"scenarios\")),\n    \"feature\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+    "new": "    \"spec\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+    "tests": [
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_feature_review_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_feature_close_packet.py::test_the_review_loops_table_holds_the_feature_row_and_the_others"
+    ],
+    "why": "the row of feature dropped: the frame reads no loop, the summary is 'ready to approve' at any cap and the review section is the declared line"
+  },
+  {
+    "id": "FFCP-5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    \"feature\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+    "new": "    \"feature\": ((\"\", None),),\n",
+    "tests": [
+      "tests/unit/test_fix_feature_close_packet.py::test_a_capped_scenario_loop_masks_its_finding",
+      "tests/unit/test_fix_feature_close_packet.py::test_the_review_loops_table_holds_the_feature_row_and_the_others"
+    ],
+    "why": "the scenario loop dropped from the row: the close is judged by both loops, so the packet must name the scenario loop's cap and mask its finding"
+  },
+  {
+    "id": "FFCP-6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    if not decision_kind(ctx):\n        return\n    store_review_verdict(ctx)\n",
+    "new": "    store_review_verdict(ctx)\n",
+    "tests": [
+      "tests/unit/test_fix_feature_close_packet.py::test_a_hotfix_beside_an_open_standard_cycle_closes_clean"
+    ],
+    "why": "the fast-route guard dropped: a hotfix that closes beside an open standard cycle reads that cycle's counted pass with no cycle scope, finds two unit closures and answers exit 1, ok false, ambiguous_unit — not the base's clean close (fix-feature-close-packet-C1-1)"
+  }
+]

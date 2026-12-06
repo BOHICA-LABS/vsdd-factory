@@ -656,6 +656,42 @@ def _fast_close(ctx) -> bool:
     return total >= 1 and merged == total
 
 
+def close_detail(ctx) -> dict:
+    """The close decision's packet: the shared detail — the digest and
+    files of the specification set, the accepted ADR ids, the run's
+    feasibility issues and recommendations — with the tool's own verdict of
+    the frame's two review loops set from :func:`packet.close_review`, as
+    the specification's close sets its own (ORCH-755): a review stopped at
+    its cap names the cap and the count in the summary, and each open
+    finding in the review section, a walled one as its walled key and
+    severity."""
+    from . import steps as shared
+    from .packet import close_review
+
+    summary, review = close_review(ctx, "the specification")
+    detail = shared._close_detail(ctx)
+    detail["summary"] = summary
+    detail["review"] = review
+    return detail
+
+
+def checkpoint_closure(ctx) -> None:
+    """The feature unit's closure stores the tool's verdict of its review,
+    after the built-in closure write, as the specification's does
+    (ORCH-755): a counted pass stands — a standard route's own loop, read
+    at the subject its records carry — or the closure keeps what it has.
+    A fast route returns before the store (D8): it runs no review, and the
+    verdict's read spans every run with no cycle scope, so a hotfix that
+    closed beside an open standard cycle would find that cycle's counted
+    pass and two unit closures, and answer ``ambiguous_unit`` instead of
+    closing (fix-feature-close-packet-C1-1)."""
+    from .packet import store_review_verdict
+
+    if not decision_kind(ctx):
+        return
+    store_review_verdict(ctx)
+
+
 def decision_kind(ctx) -> str:
     """A fast route closes with no decision (D8)."""
     cycle = _cycle(ctx)
