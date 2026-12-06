@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tests.hooks import rule_projects
 from tests.hooks.runner_helpers import run_hook
 from tests.hooks.test_runner import base_env
@@ -314,14 +316,21 @@ def test_holdout_category_not_asked(tmp_path):
     assert "holdout:a" in [f["key"] for f in v["blocking"]]
 
 
-def test_blocked_review_not_asked(tmp_path):
+@pytest.mark.parametrize("status", ["blocked", "failed", "needs_spike"])
+def test_blocked_review_not_asked(tmp_path, status):
+    """ORCH-722 ruling (5): only a done result is asked — a blocked review is
+    judged by its stop, and a failed or needs-spike review is not a done
+    result either: none of the three is asked for anchors. Parametrized over
+    every not-done status, so narrowing the guard to one of them is red."""
     p = story_world(tmp_path)
     result = review(p, [finding("code:a", "high")])
-    result["status"] = "blocked"
-    result["blocked"] = {"kind": "other", "reason": "the brief is absent",
-                         "question": "where is the brief"}
+    result["status"] = status
+    if status == "blocked":
+        result["blocked"] = {"kind": "other", "reason": "the brief is absent",
+                             "question": "where is the brief"}
     code, err, _r = hook(p.root, result, "vsdd-factory:adversary")
     assert code == 0, err
+    assert "findings_unanchored" not in err
     assert stored(p) is not None
 
 
@@ -604,6 +613,24 @@ def test_mismatch_no_record_keeps_old_sentence(tmp_path):
     assert OLD_MISMATCH in err
     assert f"the gate result green/{whole[:12]}" in err
     assert NEW_MISMATCH not in err
+
+
+def test_mismatch_record_not_passed_keeps_old_sentence(tmp_path):
+    """Ruling (c3): a record that did not pass keeps today's sentence — the
+    both-ids shape is only for a record whose commit differs. An entry with
+    the stored record's own sha and `passed: true` against a `passed: false`
+    record is refused by the old words alone."""
+    p = story_world(tmp_path)
+    rule_projects.evidence(p, "green", False)
+    whole = head_sha(p.worktree)
+    result = _gate_result(p, whole)
+    code, err, _r = hook(p.root, result, "vsdd-factory:implementer")
+    assert code == 10, err
+    assert OLD_MISMATCH in err
+    assert f"the gate result green/{whole[:12]}" in err
+    assert NEW_MISMATCH not in err
+    assert "characters: " not in err  # not the both-ids shape
+    assert stored(p, "implement") is None
 
 
 def test_mismatch_matching_stored(tmp_path):

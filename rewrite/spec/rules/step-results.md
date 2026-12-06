@@ -93,7 +93,7 @@ hook does it (`pipeline.md` needs H1 and H2).
    `spec_ref` nor a truthy `repro` (the convergence rule's own test of an anchor, read from the state
    design's convergence module and typed nowhere else), the rule refuses the call once per step with
    the code `findings_unanchored`, beside the grounding block and beside every other block: one line a
-   finding, `finding <key> (<severity>) carries neither 'spec_ref' nor 'repro'`, a walled finding
+   finding, ``finding <key> (<severity>) carries neither `spec_ref` nor `repro` ``, a walled finding
    named by its walled key alone, then the sentence that a critical or high finding with no anchor is
    read as advisory: it blocks nothing and starts no fix. The marker is the grounding's own and
    shared — one soft refusal a step, whatever the two blocks name — and on the next return the result

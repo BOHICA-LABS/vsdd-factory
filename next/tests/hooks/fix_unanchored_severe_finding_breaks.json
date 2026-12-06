@@ -110,5 +110,25 @@
       "tests/hooks/test_fix_unanchored_severe_finding.py::test_one_step_rejected_event_per_refused_call"
     ],
     "why": "The step.rejected event names the block that answers first; hardcoding the grounding code mislabels every purely-unanchored refusal the journal holds."
+  },
+  {
+    "id": "done-guard-narrowed-to-blocked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    if str(result.get(\"status\", \"\")) != \"done\":\n        return []",
+    "new": "    if str(result.get(\"status\", \"\")) == \"blocked\":\n        return []",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_blocked_review_not_asked"
+    ],
+    "why": "ORCH-722 ruling (5): only a done result is asked. Narrowed to blocked, the guard lets a failed or needs-spike review be asked for anchors, and the parametrized test fails on those statuses."
+  },
+  {
+    "id": "mismatch-shape-where-record-not-passed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    if stored and stored != sha and (record or {}).get(\"gate\", \"\") == gate",
+    "new": "    if stored and (record or {}).get(\"gate\", \"\") == gate",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_mismatch_record_not_passed_keeps_old_sentence"
+    ],
+    "why": "ORCH-725 (c3): the both-ids sentence is only for a record whose commit differs; a record that did not pass keeps today's sentence, and dropping the sha condition tells the both-ids shape to an entry that carries the record's own sha."
   }
 ]
