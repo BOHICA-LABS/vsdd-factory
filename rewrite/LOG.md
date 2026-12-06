@@ -6982,3 +6982,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-51 written, ORCH-751 to ORCH-753 numbered; co-final-product-13 closed and sealed; the twin leg released and stopped in its feature phase; co-final-product-12 ended and went to a fork Written at 22:31.
 
 - row 77 answered (B)(i); fix-spec-close-packet taken, its repair mark in independent confirmation; ORCH-754 to ORCH-756 numbered Written at 22:33.
+
+- fix-worktree-by-place stacked, twenty-eight levels (14,253 passed); the landing's long checks and the case-folding suite run on b8ec953c Written at 22:39.

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-704",
+  "outcome": "fixed",
+  "what_was_done": "The forged linked-worktree pointer IN A FOLDER is closed as ruled ((c1) to (c4)): vsdd/project.py finds a worktree of the project by its place at or below the resolved root and by git's two pointer files (the pointer names a folder of the worktrees of the project's own git directory, git's common directory of the checkout at the root, which names it back), never by a branch alone; rules/auto_allow.py::_worktree_holding takes the worktree git itself would discover from the call's place; ::_scratch_file and ::_edit answer nothing for a path with a part named .git in any case. Measured by the report-taker on scratch clones of the base 813753db and of the last mark c141f4f9 at core and extended: the play of 45 rows and five callers a scope (compare_plays.py exit 0: every forged-pointer row and the pointer's own write get no permit, every other row as on the base), the probe of the self-made git folder (no allow at either forged folder; detect names the caller's own story), the earlier fork's probe of a forged pointer in a folder of the worktree (32 cells from allow to none, no allow left), fourteen kinds of forge of the report-taker's own; the state worktree at .factory, the integration worktree, a detached check worktree, the platform worktrees and a hub member's story worktree answer as on the base; breaks 24 of 24. NOT CLOSED BY THIS ROUND, A REMAINDER WITH A NUMBER OF ITS OWN: the worktree's OWN .git entry re-pointed (nine forms) still gets every permit, on the base and on the last mark alike: U/.orch/fix-worktree-by-place-join/waits-for-number-the-worktrees-own-pointer.json. THE WHOLE SUITE OF THE JOINED TREE b8ec953c645d20f3d30ef7f63cfef27106a1d6a6 (fix-worktree-by-place-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14253, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (_project_git_dir, _real_linked_worktree, detect); next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_worktree_holding, _scratch_file, _edit); rewrite/spec/topics/tool-call-approval.md, rule-model.md; next/tests/hooks/test_fix_worktree_by_place.py with its table of breaks; the two fakes of next/tests/unit/test_project.py brought level (fixtures only)"
+ },
+ {
+  "id": "fix-worktree-by-place-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "_project_git_dir takes git's own common directory of the checkout at the resolved root (the root's .git folder; where it is a pointer naming G: the target of G/commondir, G itself where none stands), so a project that is a submodule or was made with a separate git directory keeps its platform worktrees: the five calls of the finding answer allow on the base and on the last mark and none on the first mark; confirmed by the second confirmer and by the report-taker's guard cells (151 passed on the base and on the last mark alike). THE WHOLE SUITE OF THE JOINED TREE b8ec953c645d20f3d30ef7f63cfef27106a1d6a6 (fix-worktree-by-place-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14253, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_project_git_dir; test_c1_1_* of next/tests/hooks/test_fix_worktree_by_place.py"
+ },
+ {
+  "id": "fix-worktree-by-place-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests and seven break rows for the three guards no test reached (the edit permit's resolved forms, the back pointer compared as named, the reader that never raises); no product line changed; confirmed. THE WHOLE SUITE OF THE JOINED TREE b8ec953c645d20f3d30ef7f63cfef27106a1d6a6 (fix-worktree-by-place-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14253, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place.py (test_c1_2_*), next/tests/hooks/fix_worktree_by_place_breaks.json"
+ },
+ {
+  "id": "fix-worktree-by-place-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, off the path: no test reaches _project_git_dir's empty-commondir branch. It reached no fixer (the round's last confirmation raised it). It rides the unit's next round with the remainder; if the unit is stacked as sealed it goes to the close-out's last pass. THE WHOLE SUITE OF THE JOINED TREE b8ec953c645d20f3d30ef7f63cfef27106a1d6a6 (fix-worktree-by-place-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14253, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_project_git_dir (`if not data: return None`)"
+ },
+ {
+  "id": "ORCH-705",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this round's lines (tests/hooks/runner_helpers.py). The report-taker's stand-in shows the helper's missing back pointer is what 82 landed tests of six files rest on once a permit asks for it: its back-pointer half rides the unit's next round (a path line `hunk next/tests/hooks/runner_helpers.py` is owed before that launch); the HEAD form stays the close-out's last test pass unless it rides too. THE WHOLE SUITE OF THE JOINED TREE b8ec953c645d20f3d30ef7f63cfef27106a1d6a6 (fix-worktree-by-place-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14253, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/hooks/runner_helpers.py::_linked_worktree"
+ },
+ {
+  "id": "ORCH-750",
+  "outcome": "left-for-builder",
+  "what_was_done": "The remainder of ORCH-704, found at the report: a story worktree whose OWN .git entry is re-pointed still gets the permit, as on the base and on the pushed trunk (20 of 20 cells on base and last mark alike). The unit widens nothing and no call that plants that pointer gets a permit on this tree (eighteen forms played), so the orchestrating session joined the unit as sealed and gave the remainder a round of its own, the unit fix-worktree-own-pointer, to be stacked before fix-git-write-rows joins. THE WHOLE SUITE OF THE JOINED TREE b8ec953c645d20f3d30ef7f63cfef27106a1d6a6 (fix-worktree-by-place-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14253, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_worktree_holding (the check project.detect asks for the branch is not asked of the worktree a permit is given for)"
+ }
+]
