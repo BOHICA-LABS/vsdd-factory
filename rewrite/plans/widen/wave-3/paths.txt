@@ -4876,3 +4876,9 @@ fix-hub-split-race  own  next/tests/unit/test_fix_hub_split_race.py
 fix-hub-split-race  own  next/tests/unit/fix_hub_split_race_breaks.json
 fix-hub-split-race  hunk next/plugins/vsdd-factory/py/vsdd/gates/repos.py
 fix-hub-split-race  hunk rewrite/spec/commands/repos-split.md
+
+# The report of fix-fast-route-child-stories-r2 (2026-12-05): ONE ROW OF A LANDED TABLE OF BREAKS RE-ANCHORED, its `old` and
+# `new` alone (survey_build_breaks.json::orch-43-checkpoint-row: the unit's first round added two rows and a comment behind the
+# line the row anchors, so the row's old text stands 0 times on the unit's tree and the lint of break rows is red on the lay
+# over the stack's top). No other row, no test, no why. The table is free (holders_of.py: no holder).
+fix-fast-route-child-stories  hunk next/tests/unit/survey_build_breaks.json
