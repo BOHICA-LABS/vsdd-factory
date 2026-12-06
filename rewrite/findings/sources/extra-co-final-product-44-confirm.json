@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-44-C1-1",
+    "origin": "co-final-product-44, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+    "problem": "Caused by this round's fix. The openers now call feature.baseline_of, which rises BaselineError on a corrupt standing record (feature._baseline_record: 'A store fault of the baseline gate reads rises to the caller'). brief.py catches only StoreError around cycle_open, and BaselineError is no StoreError. newfix._maintain_cycle catches nothing. Measured in a scratch clone with the standing ingest record's parts made misshaped. On the mark 518334cc, `vsdd checkpoint brief --json` exits 2: 'vsdd checkpoint brief: internal error: BaselineError: the baseline summary: $: value matches 0 of the 2 oneOf branches; exactly one must match. This is a fault of the factory's own code: report it as it stands and stop; ...'. `vsdd story new-fix --maintain --run <run> --json` answers the same with 'vsdd story new-fix: internal error: BaselineError'. On the base f2ccd35e both exit 0 and open the cycle. The feature survey answers the same record with a typed line ('the baseline cannot be judged: ...', preconditions._row_baseline_exists).",
+    "proposed_resolution": "In state/surveys/brief.py::open_brief, read the baseline before cycle_open: `try: baseline = baseline_of(root)` `except BaselineError as exc: return result(False, \"\", False, f\"the baseline cannot be judged: {exc}\")`. Nothing is written before the refusal. Pass `baseline=baseline` to cycle_open. If newfix._maintain_cycle keeps storing the baseline, it reads it the same way before requests.request_new and answers `(\"\", f\"the baseline cannot be judged: {exc}\")`. Test in next/tests/unit/test_co_final_product_44_round.py: corrupt the standing ingest record's parts with closure_update; `vsdd checkpoint brief --json` then answers exit 1, ok false and that line, and no product cycle directory is written. Break row: the except dropped, and the command exits 2 again.",
+    "packages": ["S3", "G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-44-C1-2",
+    "origin": "co-final-product-44, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "Made stale by this round's fix, in a file outside the round's lines. The docstring of verify._cycle_baseline (lines 212-217) ends 'and a maintenance cycle or one a brief opened stores no baseline of its own.' A brief-opened product cycle now stores baseline_of(root) when it opens. The fallback in that function is still right, because cycles opened before the fix hold ''.",
+    "proposed_resolution": "Rewrite the sentence as 'and a cycle opened before its opener stored the baseline holds none of its own'. If the maintenance opener is left unchanged (fix-feature-baseline-C2-1's stop), name it: 'a maintenance cycle stores no baseline of its own, nor does a product cycle a brief opened before co-final-product-44'. This is a docstring only: no test and no break.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-44-C1-3",
+    "origin": "co-final-product-44, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_mint_requests.py",
+    "problem": "Not this unit's file and not caused by this unit. tests/unit/test_team_mint_requests.py::test_q_callers failed in one pytest process with 27 other unit files, run through the queue on the mark: 'vsdd.state.store.StoreRefused: the take budget of 30 s is spent', at state/claims.py:1270 under newfix._maintain_cycle. It passes alone on the base and on the mark. With test_team_claims_survey.py it passes on both (35 passed). claims._budget is process-wide and never renewed. Its siblings reset it (test_team_claims_publish.py:28, test_team_handoff_support.py:39, test_fix_claims_sync_holder.py:38: monkeypatch.setattr(claims, \"_budget_until\", 0.0)). test_q_callers and its fixture team_mint_fixtures.mint_pair do not. So the test fails whenever an earlier test in the same process started the budget more than 30 s before.",
+    "proposed_resolution": "In tests/unit/team_mint_fixtures.py::mint_pair, or at the head of test_q_callers, add `monkeypatch.setattr(claims, \"_budget_until\", 0.0)` as test_team_claims_publish.py:28 does. The fixture takes monkeypatch for this. Test: set claims._budget_until to a spent deadline before the call, and test_q_callers still passes.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

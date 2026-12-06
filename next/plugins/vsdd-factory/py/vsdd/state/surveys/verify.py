@@ -213,8 +213,8 @@ def _cycle_baseline(root, cycle: str) -> str:
     standing reading — with no cycle picked, the standing reading too.
     Empty then is a first release: no earlier release, no ingest and no
     import. A standing decision the cycle's own evolve left stale is no
-    first release (ORCH-198), and a maintenance cycle or one a brief
-    opened stores no baseline of its own."""
+    first release (ORCH-198), and a cycle opened before its opener stored
+    the baseline holds none of its own."""
     from .feature import baseline_of
 
     if not cycle:

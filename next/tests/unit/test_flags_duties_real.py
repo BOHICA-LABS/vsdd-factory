@@ -812,10 +812,13 @@ def test_rl_removal_human(tmp_path):
     assert code == 1, (code, res, err)
     assert not any("still reads removeme" in one for one in _lines(res)), res
     assert not any("the entry of removeme" in one for one in _lines(res)), res
-    # the exact remainder (WR-flags-duties-b-C1-1): the world's own
-    # definitions hold the key under removal alone, so what is left after
-    # the remedy is this story's alone to name
-    assert _lines(res) == ["no red record"], res
+    # the exact remainder (WR-flags-duties-b-C1-1) plus the gate's own
+    # second line: the world's earlier cycle was released, so the
+    # maintenance cycle names that release, and the green has a static
+    # failure, so the comparison is not built (fix-feature-baseline-C2-1)
+    assert _lines(res) == ["no red record",
+                           "the cycle has a baseline, and the comparison is "
+                           "not built: every failure counts"], res
     # D3's tie: the canned half's prompt dictates this command and carries
     # M4's shape; the real refusal fed back ends the run as fs says.
     dumped = _dump("removalHuman")

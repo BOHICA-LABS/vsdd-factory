@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-44-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In next/tests/unit/test_flags_duties_real.py::test_rl_removal_human the comment above the one changed assertion (lines 815-818) now ends '(fix-feature-baseline-C2-1)' in place of '(co-final-product-44-C1-2)', because the assertion moved under that entry's rulings (M2) and (M3): the maintain opener now stores baseline_of(root), so the released world's maintenance cycle names the release and the gate appends 'the cycle has a baseline, and the comparison is not built: every failure counts'. Only the comment changed: the assertion stays the exact two-line list ['no red record', 'the cycle has a baseline, and the comparison is not built: every failure counts'], and git diff of the file against since (db902fd4) shows the one hunk and no other assertion moved. No test and no break row were added, as the finding proposes (the comment is not code); the underlying causation is already measured in the r2 confirm record: with newfix.py put back to since the exact list fails with exactly the gate line missing.",
+  "where": "next/tests/unit/test_flags_duties_real.py::test_rl_removal_human (comment above the changed assertion, lines 815-818)"
+ }
+]

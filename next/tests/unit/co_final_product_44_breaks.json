@@ -1,0 +1,53 @@
+[
+  {
+    "id": "cfp44-brief-opener-drops-the-baseline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+    "old": "                id=cycle_next_id(root, \"product\"),\n                baseline=baseline,",
+    "new": "                id=cycle_next_id(root, \"product\"),",
+    "tests": [
+      "tests/unit/test_co_final_product_44_round.py::test_the_openers_store_the_standing_baseline",
+      "tests/unit/test_co_final_product_44_round.py::test_a_brief_opened_product_cycle_on_a_standing_ingest_verifies_delta"
+    ],
+    "why": "the brief-opened product cycle stores no baseline again: the record holds '' and BL.load answers None, and the real verify survey answers scope full and first_release true exactly when the cycle's own evolve has left spec@_standing stale (fix-feature-baseline-C2-1)"
+  },
+  {
+    "id": "cfp44-brief-baseline-refusal-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py",
+    "old": "        try:\n            baseline = baseline_of(root)\n        except BaselineError as exc:\n            return result(False, \"\", False, f\"the baseline cannot be judged: {exc}\")",
+    "new": "        baseline = baseline_of(root)",
+    "tests": [
+      "tests/unit/test_co_final_product_44_round.py::test_a_corrupt_standing_record_refuses_the_brief_with_a_typed_line"
+    ],
+    "why": "the typed refusal is gone and the crash is back: the BaselineError of a standing record that cannot serve leaves open_brief and the command answers the exit-2 internal error instead of exit 1 with the typed line (co-final-product-44-C1-1)"
+  },
+  {
+    "id": "cfp44-maintain-fresh-baseline-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "    _point(\"request\")\n    record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                               request=str(request.get(\"id\", \"\")),\n                               baseline=baseline)\n",
+    "new": "    _point(\"request\")\n    record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                               request=str(request.get(\"id\", \"\")))\n",
+    "tests": [
+      "tests/unit/test_co_final_product_44_round.py::test_the_openers_store_the_standing_baseline"
+    ],
+    "why": "the fresh-request maintenance cycle stores no baseline again: the record holds '' and BL.load answers None, so the cycle's green and wave gates run strict on a standing ingest (fix-feature-baseline-C2-1)"
+  },
+  {
+    "id": "cfp44-maintain-found-again-baseline-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "            record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                                       request=str(request.get(\"id\", \"\")),\n                                       baseline=baseline)\n",
+    "new": "            record = cycles.cycle_open(root, kind=\"maintenance\", title=title,\n                                       request=str(request.get(\"id\", \"\")))\n",
+    "tests": [
+      "tests/unit/test_co_final_product_44_round.py::test_the_found_again_request_stores_the_baseline"
+    ],
+    "why": "the maintenance cycle opened on the request found again by its title stores no baseline: after a kill between the request and the cycle the reopened cycle runs its gates strict (fix-feature-baseline-C2-1)"
+  },
+  {
+    "id": "cfp44-maintain-refusal-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "    try:\n        baseline = baseline_of(root)\n    except BaselineError as exc:\n        return \"\", f\"the baseline cannot be judged: {exc}\"\n",
+    "new": "    baseline = baseline_of(root)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_44_round.py::test_a_corrupt_standing_record_refuses_the_maintain_command"
+    ],
+    "why": "the typed refusal is gone and the crash is back: the BaselineError of a standing record that cannot serve leaves _maintain_cycle and the command answers the exit-2 internal error instead of exit 1 with the typed line, and a request file or a cycle directory can land before the crash (fix-feature-baseline-C2-1)"
+  }
+]

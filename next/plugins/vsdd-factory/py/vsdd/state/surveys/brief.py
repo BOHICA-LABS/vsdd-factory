@@ -28,6 +28,8 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
     from ..decisions import decision_open
     from ..digests import digest
     from ..store import StoreError
+    from ...gates.baseline import BaselineError
+    from .feature import baseline_of  # the name the feature survey stores (fix-feature-baseline-C2-1)
 
     root = root_of(root)
     config = None
@@ -81,10 +83,19 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
 
     opened = None
     if not products:
+        # The baseline is read before anything is written, so a record that
+        # cannot serve refuses with a typed line instead of a crash
+        # (co-final-product-44-C1-1); the name is the feature survey's own
+        # (fix-feature-baseline-C2-1).
+        try:
+            baseline = baseline_of(root)
+        except BaselineError as exc:
+            return result(False, "", False, f"the baseline cannot be judged: {exc}")
         try:
             opened = cycle_open(
                 root, kind="product", title="a product cycle", request="brief",
                 id=cycle_next_id(root, "product"),
+                baseline=baseline,
             )
         except StoreError as exc:
             return result(False, "", False, f"the cycle could not open: {exc}")

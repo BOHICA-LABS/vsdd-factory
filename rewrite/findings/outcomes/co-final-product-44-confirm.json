@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-feature-baseline-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The brief part holds: state/surveys/brief.py's product opener stores baseline_of(root). Through the real bin/vsdd on a standing ingest, `checkpoint brief` stores 'ingest', and `survey verify --json` answers delta/false after the evolve and spec@product-1 approval; the base f2ccd35e answers full/true. Both break rows held (run_breaks 2/2), and so did four breaks of the confirmer's own. The maintain part runs into the round's stop, which the fixer did not report. Since the newfix.py hunk, the landed test tests/unit/test_flags_duties_real.py::test_rl_removal_human (flags-duties-b, F4) fails. It passes alone on the base f2ccd35e and fails alone on the mark 518334cc. The assertion at line 818, `assert _lines(res) == [\"no red record\"], res`, gets ['no red record', 'the cycle has a baseline, and the comparison is not built: every failure counts']. The cause: the maintenance cycle now stores '1.0.0', because the world closes c-1 with version 1.0.0. The cleanup story's green has a static failure, so the baseline is never prepared, and gates/gatelib.py:674 adds the line whenever the cycle names a baseline. The same line appears when a release record is added to the world. Ruling (4) of the round makes this a stop for that opener ('If storing the name makes any landed test of the maintain or brief surveys red, that is a stop for that opener'). The outcome says fixed without naming it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py"
+  }
+]

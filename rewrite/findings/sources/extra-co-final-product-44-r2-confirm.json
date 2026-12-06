@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-44-r2-C1-1",
+    "origin": "co-final-product-44-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_duties_real.py",
+    "problem": "Caused by this pass's fix. The comment this pass wrote above the one changed assertion of test_rl_removal_human (lines 815-818) ends '(co-final-product-44-C1-2)'. That id is the finding about the docstring of state/surveys/verify.py::_cycle_baseline. The assertion moved because of fix-feature-baseline-C2-1: the maintain opener now stores baseline_of(root). Its rulings (M2) and (M3) belong to that entry. A reader who follows the id from the comment lands on a docstring finding that says nothing about this assertion. The comment's text is otherwise true. Measured: flags_duties_project.make_removal_world closes c-1 with version '1.0.0' (cycle_close(t.root, 'c-1', version='1.0.0')), so the maintenance cycle names that release. With newfix.py put back to `since` in a scratch clone, the new exact list fails with exactly the gate line missing ('Right contains one more item: the cycle has a baseline, and the comparison is not built: every failure counts').",
+    "proposed_resolution": "In next/tests/unit/test_flags_duties_real.py::test_rl_removal_human, change the comment's '(co-final-product-44-C1-2)' to '(fix-feature-baseline-C2-1)'. Change only the comment: the assertion stays the exact list it is. No test and no break row are needed, because the comment is not code.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  }
+]
