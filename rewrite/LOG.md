@@ -6950,3 +6950,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-hub-flag-scan stacked (twenty-two levels; suite 13,660 passed) Written at 21:02.
 
 - README-48: z-green-2 stopped in W-04 (two stories delivered before they began); ORCH-722 to ORCH-726 numbered; the twin resumed with descopes; row 73 answered: way (a) Written at 21:07.
+
+- fix-story-kind-words-4 stacked (twenty-three levels; suite 13,698 passed); fix-red-by-removal-r2 taken: closed, sealed, joining; ORCH-727, ORCH-728 numbered Written at 21:14.

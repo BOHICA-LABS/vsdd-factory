@@ -1,13 +1,5 @@
 [
  {
-  "id": "ORCH-538",
-  "unit": "fix-red-by-removal"
- },
- {
-  "id": "fix-red-by-removal-C1-1",
-  "unit": "fix-red-by-removal"
- },
- {
   "id": "fix-red-by-removal-C2-1",
   "unit": "close-out"
  },
@@ -24,15 +16,23 @@
   "unit": "close-out"
  },
  {
-  "id": "ORCH-627",
-  "unit": "fix-red-by-removal"
+  "id": "fix-red-by-removal-r2-C2-1",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-628",
-  "unit": "fix-red-by-removal"
+  "id": "fix-red-by-removal-r2-C2-2",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-629",
-  "unit": "fix-red-by-removal"
+  "id": "fix-red-by-removal-r2-C2-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "ORCH-727",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-728",
+  "unit": "close-out"
  }
 ]
