@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-38-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Words of a comment alone, no line under next/: the dropped words 'baseline (its' are put back, so the sentence on a hub member without its baseline reads word for word as at f0009f0ef and its closing bracket has its opening one; every line that is no comment is byte-equal to the base; the page 11,514 bytes of 16,384; the spec lint reads 0 problems. The confirmer read the sentence against state/hub.py's route and baselined and found it says neither more nor less. Taken from the journal by the orchestrating session (one pass; confirmed 1 of 1; nothing open). THE WHOLE SUITE OF THE JOINED TREE 7cba4d7d954465d4976febffc9f38c70d4e932c9 (co-final-spec-7-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/tables/routes.toml (comment lines 155 to 157, under the row 'A cycle is open: a wave is open, or a later wave has runnable stories')"
+ },
+ {
+  "id": "co-final-spec-7-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's and not caused by it (package process): the size rule's message rounds a page's size down to whole KB, so a page of 16,385 to 17,407 bytes reads '16 KB is over the 16 KB limit'. The rule itself is right. It is the orchestrating session's own tool: the message gives bytes when the tool is next touched, after the rounds at work are in (no product line, no test under next/). THE WHOLE SUITE OF THE JOINED TREE 7cba4d7d954465d4976febffc9f38c70d4e932c9 (co-final-spec-7-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/tools/spec_lint.py (the size rule's message)"
+ }
+]

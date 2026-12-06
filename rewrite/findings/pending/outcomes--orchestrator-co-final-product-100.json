@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-926",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, no product line: the break row on-raw-config-error passed every named test on the base (the broken factory.toml of the old test is refused before the try the row takes out); a new test proves that on() reaches the entries step and, for each class the reader names (ConfigError, OSError, StoreCorrupt), that a fault there leaves FlagsUnmeasured with the sentence on the entries; the row names that test and its why says what the break does; old and new of the row untouched; the table 49 of 49 held. Taken from the journal by the orchestrating session (one pass; confirmed 1 of 1; nothing open; no sources file). THE WHOLE SUITE OF THE JOINED TREE 17bdfb32f92cb5f6e57a72d929913be45d87de41 (co-final-product-100-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_flags_jobs_m.py::test_on_entries_fault; next/tests/unit/flags_jobs_breaks.json (row on-raw-config-error: its tests and why)"
+ }
+]

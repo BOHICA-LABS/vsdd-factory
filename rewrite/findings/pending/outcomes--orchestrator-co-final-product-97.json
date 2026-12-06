@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-84-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Words of a user page and their pin, no product line: the recipe no longer says the factory judges a run against Claude Code's record afterwards (nothing shipped does); it says the origin check reads the session's records while the run goes, that a session that keeps none is refused as origin/platform_unrecognised, and that nothing checks a run again after it ends, as the three sibling pages already say. Two tests in the round's own file, red on the base; one break row that puts the old clause back, held. No lint edited, no landed assertion weakened. Taken from the journal by the orchestrating session (one pass; confirmed 1 of 1; nothing open; no sources file). THE WHOLE SUITE OF THE JOINED TREE 23a76af70268001b7a50015057756a58214b049b (co-final-product-97-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/docs/running-the-pipeline.md (the paragraph on session records in the scheduling recipe); next/tests/unit/test_co_final_product_97_round.py; next/tests/unit/co_final_product_97_breaks.json"
+ }
+]

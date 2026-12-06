@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-709",
+  "outcome": "fixed",
+  "what_was_done": "The specification's packet prints the flag system's line and the record's line only where the toolchain's [flags] table names a source or holds detected = true; with no source and detected not true the packet holds the one sentence that says the approval confirms no flag system. Played by the report's taker in 23 states of the table on the base 5ab7e497 and on the last mark cca96070, the packet built by the survey's own door and `vsdd decide spec approve` typed through the real command with and without flags=: the real command answers alike on both trees in every state (no verdict moves); the packet differs in seven states, in each of which the product's own judgment is 'no flag system' (a plain approve passes, flags= is refused with flags_unasked and its remedy `spec approve` passes): six lose two lines whose values were all empty, and one (a hand-written table that names a decision, a standard and a removal and no source) loses two lines that printed those values; a packet of a project with a flag system (a source named, or detected true) is the base's byte for byte. The doubled '- topology: single' is traced to state/surveys/steps.py::run_findings and left (co-final-product-80-C1-2). Three tests and the row cfp80-709-blank-flag-lines-print-again. THE WHOLE SUITE OF THE JOINED TREE 5fa15ca4f8eb549c44c4401b1a8f3578a21dc997 (co-final-product-80-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::packet_spec; next/tests/unit/test_co_final_product_80_round.py; next/tests/unit/co_final_product_80_breaks.json"
+ },
+ {
+  "id": "ORCH-851",
+  "outcome": "fixed",
+  "what_was_done": "The wave checkpoint's refusal of a member the configuration lost names the member and the run's subject and says what to do ('the member api of this run's subject W-01.api is no [[repo]] entry of the hub's factory.toml: put its entry back, or end the run') where it named --repo, an option the call never typed. Played by the report's taker through the real bin/vsdd on base and mark (the member alone, beside another member, without --subject, the real command called first): only that sentence differs; exit 1, ok false and every key stand; the survey's own refusal of --repo for a lost member, a subject without a member, an integration tree that is gone, a head that moved and the closing control answer alike on both trees. The remedy 'put its entry back' was typed and works (the status names the wave, a new survey, the gate and the new run's checkpoint close the wave); 'or end the run' asks for what the refusal already did (the finding that waits for its number). The door test's sentence turned as the entry rules (old: 'the wave checkpoint could not finish: --repo api is no [[repo]] entry'); the rows fhwc-1 and fhwc-7 moved in `old` and `new` alone; the row cfp80-851-lost-member-names-the-option-again. THE WHOLE SUITE OF THE JOINED TREE 5fa15ca4f8eb549c44c4401b1a8f3578a21dc997 (co-final-product-80-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py::_integration_head, ::_lost_member_words, ::_member_of_subject; next/tests/unit/test_fix_hub_wave_close.py; next/tests/unit/fix_hub_wave_close_breaks.json; next/tests/unit/co_final_product_80_breaks.json"
+ },
+ {
+  "id": "co-final-product-80-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, by the second pass: a test holds that _integration_head re-raises every refusal that is not the lost member's (the hub's own refusal with its code and words, bare and through the run's subject) and the row cfp80-c1-1-other-refusals-swallowed fails it; confirmed by the second confirmer; the table 3 of 3 held by the report's taker. THE WHOLE SUITE OF THE JOINED TREE 5fa15ca4f8eb549c44c4401b1a8f3578a21dc997 (co-final-product-80-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_80_round.py::test_integration_head_reraises_other_refusals; next/tests/unit/co_final_product_80_breaks.json"
+ },
+ {
+  "id": "co-final-product-80-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry, which reached no fixer (the second pass was given co-final-product-80-C1-1 alone): the spec packet's `decided` section prints '- topology: single' twice because run_findings sums data.recommended over every step record of a run, an attempt and its retry alike. Played by the report's taker through the real store on base and mark: one record answers the list once, the record and its retry answer it twice. Not this unit's file; its rider (for-leftovers of the join folder) is cut once team-delivery, which holds state/surveys/steps.py, is stacked. THE WHOLE SUITE OF THE JOINED TREE 5fa15ca4f8eb549c44c4401b1a8f3578a21dc997 (co-final-product-80-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::run_findings (held by team-delivery until it is stacked)"
+ },
+ {
+  "id": "ORCH-941",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report's taker with the remedies played through the real command on base and mark: the refused checkpoint ends its own run, so the sentence's 'or end the run' asks for what is already done and names no command (`vsdd lock release` answers released []), while 'put its entry back' works (status then names the wave; a new survey, the gate and the new run's checkpoint close the wave). Words and one test that plays the remedy; its rider waits in the leftovers and is taken by the close-out's words pass once this unit is stacked. THE WHOLE SUITE OF THE JOINED TREE 5fa15ca4f8eb549c44c4401b1a8f3578a21dc997 (co-final-product-80-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15873, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py::_lost_member_words; next/tests/unit/test_fix_hub_wave_close.py; next/tests/unit/co_final_product_80_breaks.json"
+ }
+]
