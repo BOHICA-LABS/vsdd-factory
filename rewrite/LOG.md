@@ -6944,3 +6944,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-10 taken: closed, sealed 14a78b26868b88f46a067300615661b7d28e431b; fix-git-write-rows-r4 taken: not closed, sealed a94956b04d3e3cdb109b93c9389fb5cee3a7a6fd (ORCH-720: a rename onto .git permitted in the unit); row 73 asked (ORCH-527's shape); ORCH-715 to ORCH-721 numbered Written at 20:54.
 
 - fix-story-kind-words-4 taken: closed, sealed dfabb72e26708d7d3ee7cb72579bbae750549976, joining Written at 20:57.
+
+- fix-git-write-rows-r5 launched (ORCH-720, ORCH-721; task wxzznw7hq) Written at 21:01.
