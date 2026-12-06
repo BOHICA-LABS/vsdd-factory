@@ -5962,3 +5962,15 @@ co-final-product-100  hunk next/tests/unit/test_flags_jobs_m.py
 # Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
 co-final-spec-7  own  rewrite/findings/outcomes/co-final-spec-7*.json
 co-final-spec-7  hunk rewrite/spec/tables/routes.toml
+
+# The round co-final-product-101 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-101  own  rewrite/findings/outcomes/co-final-product-101*.json
+co-final-product-101  own  next/tests/unit/test_co_final_product_101_round.py
+co-final-product-101  own  next/tests/unit/co_final_product_101_breaks.json
+co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py
+co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py
+co-final-product-101  hunk next/tests/unit/test_co_final_product_44_round.py
+co-final-product-101  hunk next/tests/unit/co_final_product_44_breaks.json
+co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/state/preconditions.py
+co-final-product-101  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
