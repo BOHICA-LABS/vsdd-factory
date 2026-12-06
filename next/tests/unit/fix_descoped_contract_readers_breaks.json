@@ -1,0 +1,328 @@
+[
+ {
+  "id": "B1-descoped-counted-as-cover-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "        if _story_descoped(root, story):",
+  "new": "        if False and _story_descoped(root, story):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d01_the_only_story_of_the_contract_descoped",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d02_descoped_beside_a_delivered_story_that_cites_it"
+  ],
+  "why": "with the branch disabled the descoped story is appended to `stories` and its criterion to `criteria` again, so a row of the view counts it as cover and its `descoped` key is gone"
+ },
+ {
+  "id": "B2-uncovered-without-the-descoped-criteria",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    uncovered = [row[\"id\"] for row in contracts if not row[\"criteria\"] and row[\"id\"] not in lost]",
+  "new": "    uncovered = [row[\"id\"] for row in contracts if not row[\"criteria\"]]",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d07_delivered_lists_it_only_the_descoped_criterion_reaches_it",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d01_the_only_story_of_the_contract_descoped"
+  ],
+  "why": "computed without the descoped stories' criteria `uncovered` grows by the contract only a descoped criterion reaches (d07), which turns the release gate's traceability verdict from a pass to a failure: a verdict moves"
+ },
+ {
+  "id": "B3-top-key-written-when-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    if descoped:  # the key stands only where a contract is descoped with its story",
+  "new": "    if True or descoped:  # the key stands only where a contract is descoped with its story",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_n01_the_only_story_of_the_contract_not_delivered",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_n04_two_contracts_two_delivered_stories"
+  ],
+  "why": "written where its list is empty the top key stands in worlds with no descoped story, so the view is no longer the base's object byte for byte and the strict bound breaks"
+ },
+ {
+  "id": "B4-row-key-written-for-every-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            \"status\": status(root, entry, ctx),\n            \"stories\": [],\n            \"criteria\": [],",
+  "new": "            \"status\": status(root, entry, ctx),\n            \"stories\": [],\n            \"criteria\": [],\n            \"descoped\": [],",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_n01_the_only_story_of_the_contract_not_delivered",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d06_descoped_the_only_story_of_two_contracts"
+  ],
+  "why": "with the row's key in every row a world with no descoped story carries the key empty where the base has none, and a reader cannot tell a descoped row from a fresh one"
+ },
+ {
+  "id": "B5-checks-line-made-a-failure",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py",
+  "old": "    named = _descoped_named(scope, view)\n    if not lines:",
+  "new": "    named = _descoped_named(scope, view)\n    lines += [f\"traceability: {one}\" for one in named]\n    if not lines:",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d01_the_only_story_of_the_contract_descoped",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d04_one_contract_descoped_one_covered"
+  ],
+  "why": "named lines swept into the failures turn the check's verdict, so the release gate would fail a cycle the base passes: named, never a failure, is broken"
+ },
+ {
+  "id": "B6-check-names-a-story-of-another-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py",
+  "old": "        stories = [one for one in row.get(\"descoped\") or [] if one in of_cycle]",
+  "new": "        stories = [one for one in row.get(\"descoped\") or []]",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_a_story_descoped_in_another_cycle_than_the_judged_one",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d02_descoped_beside_a_delivered_story_that_cites_it"
+  ],
+  "why": "without the cycle filter the check names a contract whose descoped story belongs to another cycle, a cycle the judged one did not deliver and its release says nothing of"
+ },
+ {
+  "id": "B7-packet-row-for-a-decision-that-is-not-a-release",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    if not isinstance(detail, dict) or str(detail.get(\"_kind\", \"\")) != \"release\":",
+  "new": "    if not isinstance(detail, dict):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_the_packet_rows_of_a_decision_that_is_not_a_release",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d01_the_only_story_of_the_contract_descoped"
+  ],
+  "why": "with the kind gate reduced to the dict check every packet's assessment section gains the heading, so a blocked or verify decision speaks of releases it is not"
+ },
+ {
+  "id": "B8-text-mark-on-a-contract-another-story-covers",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py",
+  "old": "        + (f\"  descoped with its story {', '.join(row['descoped'])}\" if row[\"id\"] in apart else \"\")",
+  "new": "        + (f\"  descoped with its story {', '.join(row['descoped'])}\" if True or row[\"id\"] in apart else \"\")",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_n01_the_only_story_of_the_contract_not_delivered",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d02_descoped_beside_a_delivered_story_that_cites_it"
+  ],
+  "why": "marked regardless of the top key the text names a contract another story's criterion covers, and a world with no descoped story crashes on the row's missing key"
+ },
+ {
+  "id": "B9-the-failing-answer-drops-the-named-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py",
+  "old": "        return treejob.Outcome(failures=lines, findings=[made], metrics={\"descoped\": named})",
+  "new": "        return treejob.Outcome(failures=lines, findings=[made])",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d08_a_failure_for_another_contract_carries_the_named_line"
+  ],
+  "why": "with the metrics dropped from the failing answer the named line stands in the passing answer only, so a cycle the gate fails for an uncovered contract answers with no named contract at all: in the passing answer and in the failing answer alike is broken"
+ },
+ {
+  "id": "B10-the-row-key-from-the-listed-contracts-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            for contract in contracts + [one for _name, idents in story.criteria for one in idents]:",
+  "new": "            for contract in contracts:",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d09_descoped_story_cites_a_contract_it_does_not_list"
+  ],
+  "why": "filled from the listed contracts alone, a descoped story that cites a contract it does not list leaves that contract without the row's `descoped` key, and the command's text and the check drop the citation: for every contract it lists or cites is broken"
+ },
+ {
+  "id": "B11-this-units-packet-row-unregistered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "ROWS = (\n    Row(\"packet\", \"assessment\", \"descoped_contracts\", descoped_contracts),\n)",
+  "new": "ROWS = ()",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_d01_the_only_story_of_the_contract_descoped",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_the_packet_rows_of_a_decision_that_is_not_a_release"
+  ],
+  "why": "with the row out of ROWS the packet's assessment section carries no line of this unit anywhere and the test's named walk is empty: the row the tests name is not there to be asked"
+ },
+ {
+  "id": "B12-the-catch-back-to-the-first-rounds-four-types",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
+  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]"
+  ],
+  "why": "with the catch back at the first round's four types the two damaged forms the second round measured rise out of _story_descoped — the 5,000-digit integer as a plain ValueError, the deep nesting as a RecursionError — so the coverage command answers exit 2, the release gate's traceability check crashes and the whole release gate's verdict moves from the base's: a closure the view cannot read says nothing of a descope is broken"
+ },
+ {
+  "id": "B13-the-digit-limit-rises-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
+  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError, RecursionError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]"
+  ],
+  "why": "the int-digit limit leaves json.loads as a plain ValueError, no JSONDecodeError, and store.py is not this unit's: with ValueError out of the catch the 5,000-digit integer rises out of _story_descoped and the coverage command answers exit 2 where the base answers exit 0"
+ },
+ {
+  "id": "B15-the-recursion-rises-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
+  "new": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, OSError, ValueError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]"
+  ],
+  "why": "a closure nested deeper than the parser climbs leaves json.loads as a RecursionError, and store.py is not this unit's: with RecursionError out of the catch the deep nesting rises out of _story_descoped and the coverage command answers exit 2 where the base answers exit 0"
+ },
+ {
+  "id": "B14-the-changelog-lists-a-descoped-story-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "        # a story a person took out of the cycle was not delivered; a merge\n        # that is recorded wins: merged work is in the release\n        if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+  "new": "        # a story a person took out of the cycle was not delivered; a merge\n        # that is recorded wins: merged work is in the release\n        if False and closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_change_log_names_a_delivered_story_alone",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_a_descoped_story_with_a_delivered_position_and_no_merge_gets_no_line"
+  ],
+  "why": "with the condition disabled the change log's line-maker reads a closed closure as a delivered one: the descoped story is named among the delivered stories again, and so is the descoped story whose position says delivered but whose merge was never recorded, though a person took them out of the cycle"
+ },
+ {
+  "id": "B16-the-recorded-merge-of-a-descoped-story-loses-its-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "        # a story a person took out of the cycle was not delivered; a merge\n        # that is recorded wins: merged work is in the release\n        if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            continue",
+  "new": "        # a story a person took out of the cycle was not delivered; a merge\n        # that is recorded wins: merged work is in the release\n        if closure.get(\"descoped\"):\n            continue",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_a_descoped_story_whose_merge_is_recorded_keeps_its_line",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_a_killed_descope_then_a_typed_delivery_keeps_the_storys_line"
+  ],
+  "why": "with the merged guard out the mark beats a recorded merge, and the story whose delivery the commands recorded loses the line the base gave it: merged work the release holds is hidden from the change log (the ruling the second pass had the other way: a merged delivery wins)"
+ },
+ {
+  "id": "B17-the-catch-reduced-to-store-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,\n            RecursionError, OSError):",
+  "new": "    except StoreRefused:",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[text-that-does-not-parse]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-json-list-no-object]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[an-object-that-fails-the-schema]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[bytes-that-are-not-utf8]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-5000-digit-integer]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[nested-beyond-the-parser]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_judged_cycle_closure_that_does_not_parse_says_nothing_of_a_descope",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_whole_release_gate_passes_when_a_foreign_closure_cannot_be_read[text-that-does-not-parse]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_the_whole_release_gate_passes_when_a_foreign_closure_cannot_be_read[a-5000-digit-integer]"
+  ],
+  "why": "with the catch reduced to StoreRefused every other fault a damaged closure leaves — no parse, a JSON list, a schema fault, bytes that are not UTF-8, the int-digit limit, a nesting the parser cannot climb — rises out of _story_descoped: the coverage command answers exit 2, the release gate's traceability check crashes and the whole gate's verdict moves from the base's (measured: 9 of the test_r2_ tests red)"
+ },
+ {
+  "id": "B18-the-guard-reads-the-position-instead-of-the-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "        if closure.get(\"descoped\") and not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):",
+  "new": "        if closure.get(\"descoped\") and not closure.get(\"position\"):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_a_descoped_story_with_a_delivered_position_and_no_merge_gets_no_line"
+  ],
+  "why": "a delivered position is no merge: read in merged_sha's place it lets a story the person descoped, whose delivery was never recorded, into the change log, and the no-merge world answers two lines where the base answers the cycle-mate's alone"
+ },
+ {
+  "id": "B19-the-regular-file-guard-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "        path = closure_path(root, cycle, \"story\", story.id)\n        if not stat.S_ISREG(os.stat(path).st_mode):\n            return False\n        closure = closure_read(root, cycle, \"story\", story.id)",
+  "new": "        path = closure_path(root, cycle, \"story\", story.id)\n        closure = closure_read(root, cycle, \"story\", story.id)",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-fifo-in-place-of-the-closure]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r2_a_closure_the_view_cannot_read_says_nothing_of_a_descope[a-link-to-a-fifo]"
+  ],
+  "why": "without the regular-file guard the view opens the FIFO and waits for a writer that never comes, so the coverage child is killed by its own timeout and the two FIFO forms turn red by that wait (the break waits twenty seconds)"
+ },
+ {
+  "id": "B20-the-guard-lstats-the-closure-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "        if not stat.S_ISREG(os.stat(path).st_mode):",
+  "new": "        if not stat.S_ISREG(os.lstat(path).st_mode):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_a_link_to_a_sound_closure_that_carries_the_mark"
+  ],
+  "why": "a symlink is no regular file by lstat, so the guard turns away a sound closure that sits behind a link: the link form's descope is never read, C1's row loses S-9.01 under `descoped`, the top key and the packet's row vanish, and the view is no longer the answer the same world gives without the link"
+ },
+ {
+  "id": "B21-the-guard-answers-true-for-a-record-it-turns-away",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "        if not stat.S_ISREG(os.stat(path).st_mode):\n            return False",
+  "new": "        if not stat.S_ISREG(os.stat(path).st_mode):\n            return True",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_a_fifo_for_a_story_that_cites_the_contract"
+  ],
+  "why": "with the guard's answer reversed, a story whose closure cannot be read counts as descoped: the citing story leaves its contract's criteria, the row gains a `descoped` key, and the view is no longer the world's own answer without the record"
+ },
+ {
+  "id": "B22-the-packet-row-lets-a-failed-view-rise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    try:\n        view = coverage(project)\n    except (StoreRefused, StoreCorrupt, ValueError, RecursionError):\n        return []",
+  "new": "    view = coverage(project)",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[text-that-does-not-parse]"
+  ],
+  "why": "with the catch out the damaged closure's fault rises out of the row and the test turns red at its first assertion `_packet_rows(root) == []` — the row's own call raises there, and the frame's fault line and the packet's assertions stand behind it, never reached (measured on the mark 62e34fc9)"
+ },
+ {
+  "id": "B23-the-row-catch-reduced-to-the-store-faults",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    except (StoreRefused, StoreCorrupt, ValueError, RecursionError):",
+  "new": "    except (StoreRefused, StoreCorrupt):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[a-5000-digit-integer]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[nested-beyond-the-parser]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[bytes-that-are-not-utf8]"
+  ],
+  "why": "with the catch reduced to the store's two kinds, the three faults a damaged closure leaves the store does not wrap — the plain ValueError of the int-digit limit, the RecursionError of a nesting the parser cannot climb, the UnicodeDecodeError (a ValueError) of bytes that are not UTF-8 — rise out of the row: the row's own call raises where the frame's `the assessment step returned no assessment` stands. OSError left the catch: the store wraps every OSError of a record's read into StoreCorrupt (state/store.py::read_record), the report's fork measuring a folder, a socket, a link loop and mode 000 into it alike, so no world hands the view a bare OSError"
+ },
+ {
+  "id": "B24-the-rows-mark-check-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    if not any(story_descoped(root, one) for one in stories_of_cycle):\n        return []",
+  "new": "    if False and not any(story_descoped(root, one) for one in stories_of_cycle):\n        return []",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_packet_never_waits_where_the_base_answers[a-fifo-in-place-of-the-closure]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_packet_never_waits_where_the_base_answers[a-link-to-a-fifo]"
+  ],
+  "why": "with the check out the row asks the view in a cycle with no descoped story again, and the view's status read waits on the judged story's closure — a FIFO whose read never ends: the packet child runs past its bound and is killed at its twenty seconds (the break waits twenty seconds)"
+ },
+ {
+  "id": "B25-the-merged-condition-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    return bool(record.get(\"descoped\")\n                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "    return bool(record.get(\"descoped\"))",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_orch921_a_descoped_story_whose_merge_is_recorded_reads_delivered[a02]"
+  ],
+  "why": "with the merged condition out the mark alone sets a story apart, and the story whose delivery the commands recorded loses its place among the delivered: the view's row gains a `descoped` key the base's world does not carry, the top key returns, the traceability check names the contract it judged delivered, and the packet speaks of a contract the change log lists as delivered"
+ },
+ {
+  "id": "B26-the-row-catch-without-store-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    except (StoreRefused, StoreCorrupt, ValueError, RecursionError):",
+  "new": "    except (StoreCorrupt, ValueError, RecursionError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[a-cycle-folder-that-is-no-safe-segment]"
+  ],
+  "why": "the cycle folder whose name is no safe segment (made by hand beside the marked story) is the world that reaches the row's catch by StoreRefused — the view's walk of the cycle directories refuses it before it reads; without the kind in the catch the refusal rises out of the row and the folder parameter turns red at its first assertion `_packet_rows(root) == []`"
+ },
+ {
+  "id": "B27-a-delivery-record-read-as-a-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "                and not record.get(\"delivery\"))",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart[the-delivery-admission-writes]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart[a-stopped-delivery]"
+  ],
+  "why": "any delivery record read as a recorded merge reads every ordinarily descoped story as delivered — the closure an admission writes (run, at, branch, base) and the stopped delivery carry no merged_sha — so the view's row and top key, the check's named line and the packet's two lines vanish in those two parameters"
+ },
+ {
+  "id": "B28-the-position-read-in-place-of-the-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))",
+  "new": "                and str(record.get(\"position\", \"\")) != \"delivered\")",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart[position-delivered]"
+  ],
+  "why": "the position read in merged_sha's place un-set-aparts the story whose position says delivered but whose delivery was never recorded — a typed position is no recorded merge — and the position-delivered parameter loses the view's row and top key, the check's named line and the packet's two lines"
+ },
+ {
+  "id": "B29-the-row-catch-without-store-corrupt",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    except (StoreRefused, StoreCorrupt, ValueError, RecursionError):",
+  "new": "    except (StoreRefused, ValueError, RecursionError):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r3_the_packet_row_says_nothing_when_the_view_cannot_be_read[text-that-does-not-parse]"
+  ],
+  "why": "the parse fault of a damaged closure leaves the store as StoreCorrupt, the one parameter the row's catch reaches by that kind; without it the fault rises out of the row and the text-that-does-not-parse parameter turns red at its first assertion (measured on the mark b7aa1061)"
+ },
+ {
+  "id": "B30-the-mark-check-over-every-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_descoped_contracts.py",
+  "old": "    if not any(story_descoped(root, one) for one in stories_of_cycle):",
+  "new": "    if not any(story_descoped(root, one) for one in entries(project, \"story\")):",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone[a-fifo-beside-a-story-descoped-in-another-cycle]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone[a-link-to-a-fifo-beside-a-story-descoped-in-another-cycle]"
+  ],
+  "why": "with the mark read over every cycle a story descoped in another cycle makes the row ask the view for a cycle that holds no descoped story of its own, and the view's status read waits on the judged story's closure \u2014 a FIFO whose read never ends: the row's lines would be the same, only the wait changes; the packet child runs past its bound and is killed at its twenty seconds (the break waits twenty seconds)"
+ }
+]

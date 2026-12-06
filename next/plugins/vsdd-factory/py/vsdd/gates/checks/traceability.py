@@ -3,7 +3,8 @@ contract the cycle's delivered stories list is missing its link when the
 catalogue's coverage view leaves it uncovered, or when any contract file is
 unreadable. With a baseline record only the contracts it does not list are
 judged; a baseline that cannot be read is strict — every listed contract
-counts (D9). """
+counts (D9). A contract descoped with its story (ORCH-726) is named in the
+check's row, and is never a failure of it. """
 
 from __future__ import annotations
 
@@ -68,8 +69,12 @@ def _judge(scope, ran) -> treejob.Outcome:
             f"traceability: {len(view['unreadable'])} contract files cannot be read: "
             + ", ".join(str(one) for one in view["unreadable"][:5])
         )
+    named = _descoped_named(scope, view)
     if not lines:
-        return treejob.Outcome(metrics={"contracts": len(listed)})
+        metrics = {"contracts": len(listed)}
+        if named:  # ORCH-726: named, never a failure
+            metrics["descoped"] = named
+        return treejob.Outcome(metrics=metrics)
     where = _contract_path(root, missing[0] if missing else "")
     made = treejob.finding(
         scope,
@@ -85,7 +90,29 @@ def _judge(scope, ran) -> treejob.Outcome:
         expected="every contract the cycle's stories list is reached by the artifacts of the catalogue",
         suggestion="give the contract a reaching acceptance criterion, or drop it from the story",
     )
+    if named:  # ORCH-726: the line rides in the failing answer too, a failure for nothing else
+        return treejob.Outcome(failures=lines, findings=[made], metrics={"descoped": named})
     return treejob.Outcome(failures=lines, findings=[made])
+
+
+def _descoped_named(scope, view) -> list:
+    """One line a contract the coverage view reads as descoped with its
+    story where a story of the scope's cycle is among them (ORCH-726): the
+    contract no story of the cycle delivered. A line, never a failure."""
+    from ...state.catalogue import entries
+
+    apart = set(view.get("descoped") or ())
+    if not apart:
+        return []
+    of_cycle = {entry.id for entry in entries(root_of(scope.root), "story")
+                if str((entry.frontmatter or {}).get("cycle", "")) == str(scope.cycle)}
+    named = []
+    for row in view["contracts"]:
+        stories = [one for one in row.get("descoped") or [] if one in of_cycle]
+        if row["id"] in apart and stories:
+            named.append(f"{row['id']}: descoped with its story {', '.join(stories)}: "
+                         "no story of the cycle delivered it")
+    return named
 
 
 def _contract_path(root, ident: str) -> str:

@@ -18,7 +18,12 @@ def _run(inv, args) -> Reply:
     from . import catalogue
 
     found = catalogue.coverage(inv.root, include_walled=args.include_walled)
-    lines = [f"{row['id']}  {row['status']}  {row['path']}" for row in found["contracts"]]
+    apart = set(found.get("descoped") or ())
+    lines = [
+        f"{row['id']}  {row['status']}  {row['path']}"
+        + (f"  descoped with its story {', '.join(row['descoped'])}" if row["id"] in apart else "")
+        for row in found["contracts"]
+    ]
     ok = not found["unreadable"]
     return Reply(
         ok=ok,

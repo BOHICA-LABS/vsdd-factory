@@ -286,6 +286,10 @@ def stories(root, cycle: str, *, repo: str = "") -> list[str]:
         story = str(closure.get("subject", "") or "")
         if not story:
             continue
+        # a story a person took out of the cycle was not delivered; a merge
+        # that is recorded wins: merged work is in the release
+        if closure.get("descoped") and not (closure.get("delivery") or {}).get("merged_sha"):
+            continue
         if str(closure.get("state", "") or "") != "closed" and \
                 str(closure.get("position", "") or "") != "delivered":
             continue

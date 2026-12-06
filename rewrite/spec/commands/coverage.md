@@ -31,5 +31,14 @@ shipped); the hook allows the flag only for a caller whose wall permits the clas
 
 Per contract the stories, criteria (`S-7.03#AC-2`), properties and scenarios that reach it, the
 uncovered contracts, and the capabilities and screens with what reaches them; a retired contract is not
-listed, a dropped story covers nothing. A file that cannot be read is the negative answer (exit 1, with
+listed, a dropped story covers nothing. A story whose own cycle's story closure holds `descoped` and no
+recorded merge (`delivery.merged_sha`) is listed apart under `descoped` in each contract's row, for
+every contract it lists or cites, and never counts as cover; a descoped story whose merge is recorded
+is read as any delivered story and counts as cover — a merged delivery wins, the change log's own
+reading of the pair. A contract no other story's
+criterion reaches is listed under the view's top key
+`descoped` and its line reads `descoped with its story <ids>`. `uncovered` is unchanged by a descope: a
+contract is uncovered when no criterion of any story that is not dropped reaches it, a descoped story's
+included. A story closure that cannot be read says nothing of a descope: the view reads that story as it
+would without the rule. A file that cannot be read is the negative answer (exit 1, with
 the unreadable list), never a guess.

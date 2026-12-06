@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -22,7 +23,7 @@ from pathlib import Path
 
 from . import artifacts
 from .artifacts import ArtifactError, RegistryError  # noqa: F401 (re-exported)
-from .store import StoreRefused, locked, safe_segment, write_via_tmp
+from .store import StoreCorrupt, StoreRefused, locked, safe_segment, write_via_tmp
 
 __all__ = []
 
@@ -715,7 +716,14 @@ def links(root, ident: str, *, include_walled: bool = False) -> dict:
 def coverage(root, *, include_walled: bool = False) -> dict:
     """The derived coverage and traceability view (D8): per contract the
     stories, criteria, properties and scenarios that reach it; the
-    capabilities and screens with what reaches them."""
+    capabilities and screens with what reaches them. A story whose own
+    cycle's story closure holds ``descoped`` and no recorded merge
+    (``delivery.merged_sha``) is listed apart in each contract's row under
+    ``descoped`` and never counts as cover; a descoped story whose merge is
+    recorded is read as any delivered story and counts as cover — a merged
+    delivery wins (ORCH-726; ORCH-921). The contracts no other story's
+    criterion reaches are the view's top key ``descoped``, and
+    ``uncovered`` stays the list it would be without the descope."""
     root = Path(root)
     ctx = Context(root)
     entries = ctx.entries
@@ -735,12 +743,25 @@ def coverage(root, *, include_walled: bool = False) -> dict:
             "properties": [],
             "scenarios": [],
         }
+    lost: dict[str, list] = {}  # contract -> the criteria of descoped stories (ORCH-726)
     for story in entries.values():
         if story.kind != "story" or not visible(story):
             continue
         if str(story.frontmatter.get("status", "")) == "dropped":
             continue  # a dropped story covers nothing
         contracts = [str(c) for c in (story.frontmatter.get("contracts") or [])]
+        if _story_descoped(root, story):
+            # ORCH-726: a descoped story is listed apart and never counts as
+            # cover; its criteria are kept aside, so that `uncovered` stays
+            # the list it was and the contract reads descoped with its story.
+            for contract in contracts + [one for _name, idents in story.criteria for one in idents]:
+                if contract in table and story.id not in table[contract].setdefault("descoped", []):
+                    table[contract]["descoped"].append(story.id)
+            for name, idents in story.criteria:
+                for ident in idents:
+                    if ident in table:
+                        lost.setdefault(ident, []).append(f"{story.id}#{name}")
+            continue
         for contract in contracts:
             if contract in table:
                 table[contract]["stories"].append(story.id)
@@ -756,10 +777,11 @@ def coverage(root, *, include_walled: bool = False) -> dict:
                 if contract in table:
                     table[contract][field_name].append(other.id)
     contracts = [table[ident] for ident in sorted(table, key=_natural)]
-    uncovered = [row["id"] for row in contracts if not row["criteria"]]
+    uncovered = [row["id"] for row in contracts if not row["criteria"] and row["id"] not in lost]
+    descoped = [row["id"] for row in contracts if not row["criteria"] and row["id"] in lost]
     capabilities = _capability_rows(root, entries, visible)
     screens = _screen_rows(root, entries, visible)
-    return {
+    view = {
         "contracts": contracts,
         "uncovered": uncovered,
         "capabilities": capabilities,
@@ -767,6 +789,61 @@ def coverage(root, *, include_walled: bool = False) -> dict:
         "walled": dict(counters),
         "unreadable": _unreadable(entries, visible),
     }
+    if descoped:  # the key stands only where a contract is descoped with its story
+        view["descoped"] = descoped
+    return view
+
+
+def _story_descoped(root, story) -> bool:
+    """Whether the story's closure of its own cycle (the story file's
+    ``cycle``) holds ``descoped`` — the mark the survey's descope writes
+    (ORCH-726) — and its delivery is not recorded: a closure that also holds
+    ``delivery.merged_sha`` sets the story apart not (ORCH-921, a merged
+    delivery wins, the one expression the change log's lister reads the pair
+    by, so the view, the traceability row and the packet's lines tell a
+    descoped-and-merged story as delivered everywhere). A story with no safe
+    cycle, or no closure, is not; a closure
+    that cannot be read is not either — ANY fault the read raises is taken
+    as no (the ruling to ORCH-795: a closure the view cannot read says
+    nothing of a descope), for a damaged record the base's view never read:
+    the view answers as it would without the descope rule, and the story's
+    own readers still refuse on the record as they do on the base. The catch
+    is spelled out because every fault a read of a store record can leave is
+    one the base never met: a :class:`StoreRefused` or
+    :class:`StoreCorrupt`, a decoding error, a JSON the parser refuses (the
+    int-digit limit among them), a nesting it cannot climb, a record it
+    cannot find. And a closure that is not a regular file (a FIFO in its
+    place, a folder, a device, however a link points at them) is turned away
+    before the read, so the view never waits on a record whose read does not
+    end; the path itself is taken inside the same try, where an id that is
+    no safe segment raises."""
+    cycle = _cycle_of(story)
+    if cycle is None:
+        return False
+    from .cycles import closure_path, closure_read
+
+    try:
+        path = closure_path(root, cycle, "story", story.id)
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            return False
+        closure = closure_read(root, cycle, "story", story.id)
+    except (StoreRefused, StoreCorrupt, UnicodeDecodeError, ValueError,
+            RecursionError, OSError):
+        return False
+    record = closure or {}
+    # A merged delivery wins (ORCH-921, the ruling on the third round's
+    # report): the code the merge shipped is in the release, so the mark
+    # sets a story apart only while its delivery is not recorded — the one
+    # expression the change log's lister reads the pair by
+    # (gates/release_files.py::stories).
+    return bool(record.get("descoped")
+                and not (record.get("delivery") or {}).get("merged_sha"))
+
+
+# The public name of the view's guarded read of a story's mark: a reader
+# outside this module (the release packet's row) asks the mark through the
+# same guard and imports no underscore name.
+story_descoped = _story_descoped
 
 
 def _capability_rows(root, entries, visible) -> list[dict]:

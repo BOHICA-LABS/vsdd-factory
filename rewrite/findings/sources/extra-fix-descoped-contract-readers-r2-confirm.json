@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-descoped-contract-readers-r2-C1-1",
+  "origin": "fix-descoped-contract-readers-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "problem": "The fix caused this, and it is the question the ruling of ORCH-761 (c) told the fixer to put under still_open. The fixer wrote it only into its outcome record, where no fixer reads it. The new condition of release_files.stories, `if closure.get(\"descoped\"): continue`, gives no line to a closure that carries the mark, whatever its delivery says. So a story descoped after its merge, or merged after its descope, is merged work that the change log now hides. The factory's other readers treat that pair as a known state and read it the other way: state/status_survey_build.py:116 lists a descoped story only when `not (record.get(\"delivery\") or {}).get(\"merged_sha\")`, and state/cycles.py:418 counts a cycle as all descoped only when no story closure has a merged_sha. The round's test test_r2_a_descoped_story_merged_beforehand_still_gets_no_line builds the pair with `position: delivered` alone, not with `delivery.merged_sha`, the field those two readers read. It holds the hiding. No shipped command was found that makes the pair (the fixer's account; not measured further here). Not on the path of ordinary use.",
+  "proposed_resolution": "A ruling on what the mark means when a merge is recorded, together with ORCH-762's story-status work. If merged work keeps its line, release_files.stories skips a descoped closure only when `not (closure.get(\"delivery\") or {}).get(\"merged_sha\")`, which is how status_survey_build.py:116 and cycles.py:418 read the pair. If the mark wins, the rule goes into rewrite/spec/commands/release.md beside 'one line a delivered story of the cycle'. Either way, test_r2_a_descoped_story_merged_beforehand_still_gets_no_line is rebuilt with delivery.merged_sha set and made to assert the ruling. Its break is the merged guard taken out (or put in): the test turns red.",
+  "packages": ["R1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-descoped-contract-readers-r2-C1-2",
+  "origin": "fix-descoped-contract-readers-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "problem": "This was there before the unit (base b8ec953c); it is not this unit's file, and this unit's change did not cause it. store.read_record's docstring promises that 'A file that does not parse, or that fails its named schema, raises StoreCorrupt naming the path'. It converts only OSError and json.JSONDecodeError. Two kinds of text that cannot be parsed get out as other exceptions, which name no file. (a) An integer of more than 4,300 digits makes json.loads raise a plain ValueError ('Exceeds the limit (4300 digits) for integer string conversion'). (b) Nesting past the parser's depth raises RecursionError: 1,000 levels, 2,000 bytes, on Python 3.11, the floor; 200,000 levels on 3.14. Measured by calling read_record(path, 'closure-record') on such files: ValueError and RecursionError. Every reader of a record therefore tells such a file as 'internal error: ValueError ... a fault of the factory's own code' with no path. Bytes that are not UTF-8 also get out, as UnicodeDecodeError, which the round's fixer reported (the family of ORCH-580).",
+  "proposed_resolution": "In state/store.py::read_record, catch ValueError (JSONDecodeError, UnicodeDecodeError from read_text and the digit limit are all ValueError) and RecursionError around the read and the parse. Raise StoreCorrupt('corrupt', f'{path}: does not parse: {exc}') for each, so that the path is named. Test: one parametrized test in the store's test file over a 5,000-digit integer, a 200,000-deep nesting and bytes that are not UTF-8, each raising StoreCorrupt whose message names the path. Break: the new catch taken out turns all three red.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ }
+]

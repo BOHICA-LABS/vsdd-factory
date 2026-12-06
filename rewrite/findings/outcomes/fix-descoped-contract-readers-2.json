@@ -1,0 +1,20 @@
+[
+ {
+  "id": "fix-descoped-contract-readers-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Added world d08, test_d08_a_failure_for_another_contract_carries_the_named_line, to the unit's test file: contracts C1 and C2 written with rp.write_contract; the descoped S-9.01 lists C1 and C2 and cites only C2 (AC-1 (C2)); the delivered S-9.02 lists C1 with no criterion; _descoped(S-9.01). The world drives the real `vsdd coverage` (JSON and text) and the gate's own traceability check and asserts the check passed False with failures exactly the base's uncovered line of C1 ('traceability: the contract BC-1.00.001 is uncovered: no reaching story, criterion, property or scenario'), uncovered == [C1], the top key == [C2], _named(trace) == ['BC-1.00.002: descoped with its story S-9.01: no story of the cycle delivered it'], and the packet rows name C2 — so the failing-answer branch of traceability.py::_judge (the `if named:` return that writes metrics={'descoped': named}) is reached and guarded, which no test reached before. Added the breaks-table row B9 (old: `        return treejob.Outcome(failures=lines, findings=[made], metrics={\"descoped\": named})`, new: the return without the metrics, tests d08). run_breaks over the whole table: B9 held (1 failed under the break), controls green.",
+  "where": "next/tests/unit/test_fix_descoped_contract_readers.py (test_d08_a_failure_for_another_contract_carries_the_named_line), next/tests/unit/fix_descoped_contract_readers_breaks.json (B9-the-failing-answer-drops-the-named-line)"
+ },
+ {
+  "id": "fix-descoped-contract-readers-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Added world d09, test_d09_descoped_story_cites_a_contract_it_does_not_list: contracts C1 and C2; the descoped S-9.01 lists C1 and cites C1 and C2 (AC-2 (C2)); the delivered S-9.02 lists C2 with no criterion; _descoped(S-9.01). It asserts _row(got, C2)['descoped'] == ['S-9.01'] (cited though not listed), the top key == [C1, C2], the text line of C2 ends in '  descoped with its story S-9.01', the traceability check passes with two named lines (C1 and C2), and the packet rows carry both contracts — the clause 'for every contract it lists or cites' now has a world that fails without it. Added the breaks-table row B10 (old: `            for contract in contracts + [one for _name, idents in story.criteria for one in idents]:`, new: `            for contract in contracts:`, tests d09). run_breaks over the whole table: B10 held (1 failed under the break; under it C2's row loses the `descoped` key and the test's KeyError-free assertion fails), controls green.",
+  "where": "next/tests/unit/test_fix_descoped_contract_readers.py (test_d09_descoped_story_cites_a_contract_it_does_not_list), next/tests/unit/fix_descoped_contract_readers_breaks.json (B10-the-row-key-from-the-listed-contracts-alone)"
+ },
+ {
+  "id": "fix-descoped-contract-readers-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "`_packet_rows` in the unit's test file no longer walks every row of the packet table over all DEFAULT_SECTIONS through packet_mod._asked_rows (seventeen tests then asserted a whole listing of a table later units add to): it asks this unit's row by name — `named = [fn for name, fn in rows_after('packet', 'assessment') if name == 'descoped_contracts']`, `assert len(named) == 1` so the walk is not empty, and returns `named[0](root, CYCLE, {'_kind': kind, '_unit': ''})`, the row's own answer with the same detail. The whole-packet checks of `_release_packet` stay membership checks (`in` / `not in`), as they were. Added the breaks-table row B11 (old: the ROWS tuple with the Row('packet', 'assessment', 'descoped_contracts', ...) entry, new: `ROWS = ()`, tests test_d01 and test_the_packet_rows_of_a_decision_that_is_not_a_release). run_breaks over the whole table: B11 held (1 failed under the break — the len assertion finds no registered row), controls green.",
+  "where": "next/tests/unit/test_fix_descoped_contract_readers.py (_packet_rows), next/tests/unit/fix_descoped_contract_readers_breaks.json (B11-this-units-packet-row-unregistered)"
+ }
+]

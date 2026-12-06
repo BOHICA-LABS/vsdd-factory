@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-descoped-contract-readers-r4-C1-1",
+  "origin": "fix-descoped-contract-readers-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_descoped_contract_readers.py",
+  "problem": "This round's fix of ORCH-921 caused it. The boundary of the new condition in state/catalogue.py::_story_descoped (`descoped and not (delivery or {}).get('merged_sha')`) is pinned by no test. In a clone of the mark b7aa1061 I broke the condition two ways of my own. (a) `and not record.get(\"delivery\")`, which reads any delivery record as a merge: test_fix_descoped_contract_readers.py, test_catalogue_views.py, test_gate_release_trace.py, test_packet_sections_units.py and test_gate_release_rows.py gave 135 passed. (b) `and str(record.get(\"position\", \"\")) != \"delivered\"`, which reads the position in place of the merge: test_fix_descoped_contract_readers.py gave 49 passed. Only B25, which removes the condition, turns a test red. The boundary world test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart (a01) gives the descoped story a closure with no delivery record at all, because the fixture's admission (tests/unit/survey_build_project.py::admit) writes none. Real admission does write one: state/admission.py writes delivery.run and delivery.at, and record_base writes delivery.branch and delivery.base. So under break (a) every descoped story in ordinary use would read as delivered: no `descoped` row, no top key, no named line, no packet line. No test would see it. The product code is right today; this is a gap in its tests.",
+  "proposed_resolution": "In next/tests/unit/test_fix_descoped_contract_readers.py, parametrize test_orch921_a_descoped_story_without_a_recorded_merge_stands_apart over the descoped story's closure, keeping the present form: no delivery record; the delivery record that admission writes (delivery {run, at, branch, base}, no merged_sha); a delivery that stopped (delivery {state: 'ci_failed'}); and position 'delivered' with no merged_sha. In each form the story stands apart: the view's row `descoped` and its top key, the traceability check's named line, the packet's two lines, and no change log line. In next/tests/unit/fix_descoped_contract_readers_breaks.json, add B27-a-delivery-record-read-as-a-merge (new `                and not record.get(\"delivery\"))`) and B28-the-position-read-in-place-of-the-merge (new `                and str(record.get(\"position\", \"\")) != \"delivered\")`). Each takes old `                and not (record.get(\"delivery\") or {}).get(\"merged_sha\"))` and names the parameters that turn red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-descoped-contract-readers-r4-C1-2",
+  "origin": "fix-descoped-contract-readers-r4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/coverage.md",
+  "problem": "This round's fix of ORCH-921 caused it. The page's clause leaves the old sentence standing over the case the fix changed. It still says 'A story whose own cycle's story closure holds `descoped` is listed apart ... and never counts as cover'. The exception it adds says only that a descoped story whose delivery is recorded 'is not listed apart'. But the code counts that story as cover. test_orch921_a_descoped_story_whose_merge_is_recorded_reads_delivered[a02,a03,a04] asserts stories == ['S-9.01'] and criteria == ['S-9.01#AC-1'] for BC-1.00.001, and take3's worlds a02 to a04 are whole-equal to the base's. Read word for word, the page says that a descoped-and-merged story never counts as cover. The docstring of next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::coverage has the same unqualified sentence ('A story its own cycle's story closure holds ``descoped`` for (ORCH-726) is listed apart ... and never counts as cover') and does not mention the merged case.",
+  "proposed_resolution": "In rewrite/spec/commands/coverage.md, write the condition into the rule: 'A story whose own cycle's story closure holds `descoped` and no recorded merge (`delivery.merged_sha`) is listed apart under `descoped` in each contract's row, for every contract it lists or cites, and never counts as cover; a descoped story whose merge is recorded is read as any delivered story and counts as cover — a merged delivery wins, the change log's own reading of the pair.' The page is 1,991 bytes, far under the 16,384 limit. Say the same in the docstring of catalogue.py::coverage. Run spec_lint.py afterwards: 0 problems.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
