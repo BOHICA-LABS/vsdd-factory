@@ -11451,5 +11451,17 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py::sync_refused with next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy (the states blocked and refused, whose remedy is the result's own error)",
   "problem": "THE DELIVERY'S REFUSAL M-SYNC SAYS ITS SENTENCE TWICE when the opening sync ends blocked or refused: sync_refused writes '<...> opening sync ended <state>: <error>. <remedy>' and sync.remedy answers the result's error itself for those two states. Read on the lay in the five red tests of the first finding: 'the delivery's opening sync ended refused: team use cannot be turned on while state.push is false. In your own terminal: vsdd config set state.push true. team use cannot be turned on while state.push is false. In your own terminal: vsdd config set state.push true'. The unit's as built (not made by the sync round); a person on a team whose sync is blocked reads it at a delivery. Words only: the refusal is right.",
   "proposed_resolution": "One condition in sync_refused: the remedy is left out where it equals the error (or is contained in it), with one test that reads a blocked sync's refusal and finds its sentence once, and one break row. No refusal changes, no key of the answer moves."
+ },
+ {
+  "id": "ORCH-894",
+  "origin": "the tests-only repair of team-delivery-a made by a fork of the orchestrating session on 2026-12-06 (U/.orch/team-delivery-a-join/for-the-confirmer-of-the-tests-repair.txt; the rows' outputs: U/.check/team-delivery-a-r1-tests-repair/row-top.txt and breaks-on-the-lay-hand_commits.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "M4"
+  ],
+  "where": "next/tests/unit/hand_commits_breaks.json: the row hc-refused-notutf8 (its break in next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::refused, `except (StoreError, OSError, ValueError)` to `except (StoreError, OSError)`; its test tests/unit/test_hand_commits_rows.py::test_another_run_s_refusal_opens_nothing)",
+  "problem": "A ROW OF A LANDED BREAK TABLE IS NOT HELD ON THE STACK'S TOP: with the break applied its one named test passes. Measured with rewrite/tools/run_breaks.py on a tree at widen/co-final-product-53 97685f2543fa099014fcecaaa6d8d6365736fc87 alone (0 of 1 held) and on a lay of team-delivery-a over it (53 of 54); on team-delivery-a's replay base 8ad6865224d48d0d16490c889e6a545465484540 the row is held (54 of 54). Between the two, 4027f0e4d (04:35 on 2026-12-06) made the store read a record file whose bytes are not UTF-8 as a corrupt record, which is a StoreError: the ValueError the row takes out of handcommits.refused is no longer what a corrupt note raises, so the member is unreachable by that test and the row guards nothing. Not team-delivery-a's and not its tests-only repair's. The product's answer is unchanged (a corrupt note still answers no decision).",
+  "proposed_resolution": "Tests only, at the close-out's last test pass or in hand-commits' sync round: either the row's break is brought level with what now carries the answer (the StoreError member taken out, so the test fails on a note whose bytes are not UTF-8), or, if the ValueError member is ruled dead behind the store's reading, the member and the row go together with the reason said. The table is then read whole on the stack's top."
  }
 ]
