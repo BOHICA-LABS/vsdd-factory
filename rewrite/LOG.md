@@ -7004,3 +7004,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-53 written: the first greenfield leg delivered every feature story and released; ORCH-770 and ORCH-771 numbered Written at 23:07.
 
 - row 79 asked (the blindness of today's shell reader) Written at 23:07.
+
+- fix-shell-variable-targets-r2 launched; ORCH-772 numbered (a command behind a case in a subshell passes the hook) Written at 23:14.
