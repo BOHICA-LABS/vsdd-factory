@@ -122,7 +122,7 @@
  {
   "id": "ORCH-689",
   "outcome": "fixed",
-  "what_was_done": "The dead end's sentence reads `the worktree of <story> stands with files in it; /vsdd-factory:status names it` (170 characters with no request queued, 148 on the sealed commit; the next request named at character 93 as before). PLAYED BY THE TAKER: after the stop `vsdd status` names the problem descoped_worktree with the worktree's path and the fix `run /vsdd-factory:status --fix`, so the sentence sends the person where the product names it; no name of the plan stands in a stop sentence (the round's own case, its row held). Git's own words stand in the answer's errors key alone on the close path (the taker's finding of the second report, not yet numbered). FIXED IN THE SECOND ROUND co-final-product-8-r2 (two passes; its last mark e4e33966aa82), taken by a fork of the orchestrating session on 2026-12-06: the three tables the round changed run whole on the unit's final tree: fix_packet_py311_breaks 10 of 10; fix_feature_dead_end_breaks 16 of 16; co_final_product_8_breaks 1 of 1; the unit's five test files green in the hosted legs' shape under Python 3.11 and 3.15 on the lay; the lay over the newest joined top without a conflict, the lint of break rows green there.",
+  "what_was_done": "The dead end's sentence reads `the worktree of <story> stands with files in it; /vsdd-factory:status names it` (170 characters with no request queued, 148 on the sealed commit; the next request named at character 93 as before). PLAYED BY THE TAKER: after the stop `vsdd status` names the problem descoped_worktree with the worktree's path and the fix `run /vsdd-factory:status --fix`, so the sentence sends the person where the product names it; no name of the plan stands in a stop sentence (the round's own case, its row held). Git's own words stand in the answer's errors key alone on the close path: ORCH-781, left. FIXED IN THE SECOND ROUND co-final-product-8-r2 (two passes; its last mark e4e33966aa82), taken by a fork of the orchestrating session on 2026-12-06: the three tables the round changed run whole on the unit's final tree: fix_packet_py311_breaks 10 of 10; fix_feature_dead_end_breaks 16 of 16; co_final_product_8_breaks 1 of 1; the unit's five test files green in the hosted legs' shape under Python 3.11 and 3.15 on the lay; the lay over the newest joined top without a conflict, the lint of break rows green there.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/tests/unit/test_fix_feature_dead_end.py; next/tests/unit/fix_feature_dead_end_breaks.json"
  },
  {
@@ -148,5 +148,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "Minor, reached no fixer (the first confirmation wrote it; the file is not the unit's): the status line validate_failed prints each problem as the record's repr and counts problems as files (played by the taker: one story with two problems reads `2 changed file(s) fail their checks: Problem(rel=...`). Left: the close-out (the unit is closed by the stop rule: not a blocker, not on the path of ordinary use).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py"
+ },
+ {
+  "id": "ORCH-781",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the remainder ORCH-689's ruling left unruled: at the dead end git's own words (`... contains modified or untracked files, use --force to delete it`) stand in the survey answer's `errors` key alone on the close path; workflows/feature.js reads no such key, the status names the worktree and its fix without them, and config.notes holds them on the merged path only. The sentence states their substance (the worktree stands with files in it). Left: the close-out (the unit is closed by the stop rule: not a blocker, not on the path of ordinary use).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/plugins/vsdd-factory/workflows/feature.js (read)"
  }
 ]
