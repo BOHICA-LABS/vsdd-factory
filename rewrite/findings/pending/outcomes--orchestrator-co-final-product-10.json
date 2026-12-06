@@ -1,0 +1,86 @@
+[
+ {
+  "id": "co-final-product-4-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in two passes and confirmed by the second confirmation. The stages stack is gone: a compound command standing as a pipe stage (if, while, until, for, case) is read as a flattened group is, by one call of the same walk; the carry standing before its head seeds every run inside it, and the compound's end carry is what the stage after its closer reads. Part (1): `if true; then curl …; fi | sh`, `for u in a; do curl …; done | bash`, `until false; do curl …; break; done | sh` and the else arm block (they passed on the base). Part (2), THE ONE SANCTIONED BLOCK-TO-PASS: a head's own download seeds no stage, so `echo hi | if curl -fsS …/health >/dev/null; then sh; fi` passes (the shell reads what echo wrote, not the download). The second pass closed what the first left (a nested head behind then/do, a second word that merely spells a head). MEASURED BY THE REPORT-TAKER (U/.orch/co-final-product-10-join/README-report.txt; U/.orch/co-final-product-10-join/measure/): through the real hook runner, both callers, nothing executed: the eleven tables (884 answers) on the base c669c294, on the pushed trunk d2626eba (it answers as the base in all 884: the first pass over the reader has landed), on the launch-time trunk e0d71713 and on the last mark 16577b7e: against the base 848 equal, 30 from a pass to a block (every one a row an entry names, with `curl -s http://localhost:8000/x | eval \"$FILTER\"` by the parameter clause of -C2-2) and 6 from a block to a pass, the two commands the ruling names (`echo hi | if curl -fsS http://localhost:8000/health >/dev/null; then sh; fi`, `printf x | if curl … >/dev/null; then sh -c 'echo ok'; fi`); against the launch-time trunk the 33 block-to-pass answers are the double dash's operand forms of ORCH-584 alone. 251 rows of the report-taker's own (502 answers, on the base, the mark and the launch-time trunk): no download that the base blocks reaches a shell on the mark; seven more commands turn from a block to a pass, each of the class the ruling names (a compound head's own download seeds no stage: a while, an until, a wget head, `cat scripts/run.sh | if curl … >/dev/null; then sh; fi`, a head that is a pipeline, a head's download to standard output, a head that downloads to a file its body runs), each a pass on the launch-time trunk; of fifty ordinary commands three turn to a block, all eval of a parameter behind a download (the entry's clause).  Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks, ::_compound_members; rewrite/spec/rules/bash-destructive.md; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first pass and confirmed. An eval standing as the stage is read as the command it evaluates: its words are judged as one more level of the walk; with a download in play a command substitution among them or a parameter expansion blocks; `eval \"$(curl …)\"` and `eval \"$(wget …)\"` block as `bash -c \"$(curl …)\"` does, `eval sh < <(curl …)` blocks, and `curl … | while read -r l; do eval \"$l\"; done` blocks. `eval \"$(ssh-agent -s)\"`, `eval \"$(direnv export bash)\"`, `eval \"$(pyenv init -)\"` and `curl -s http://localhost:8000/x | eval jq .` pass as before. WHAT IT COSTS: `curl … | eval \"$FILTER\"` and its like (an eval of a parameter behind a download) are refused where the base passed them; `curl … | $FILTER`, `curl … | jq \"$JQ_FILTER\"` and `curl … -o file; eval \"$FILTER\" < file` pass; no finished leg's record holds an eval at all (54 legs read). MEASURED BY THE REPORT-TAKER (U/.orch/co-final-product-10-join/README-report.txt; U/.orch/co-final-product-10-join/measure/): through the real hook runner, both callers, nothing executed: the eleven tables (884 answers) on the base c669c294, on the pushed trunk d2626eba (it answers as the base in all 884: the first pass over the reader has landed), on the launch-time trunk e0d71713 and on the last mark 16577b7e: against the base 848 equal, 30 from a pass to a block (every one a row an entry names, with `curl -s http://localhost:8000/x | eval \"$FILTER\"` by the parameter clause of -C2-2) and 6 from a block to a pass, the two commands the ruling names (`echo hi | if curl -fsS http://localhost:8000/health >/dev/null; then sh; fi`, `printf x | if curl … >/dev/null; then sh -c 'echo ok'; fi`); against the launch-time trunk the 33 block-to-pass answers are the double dash's operand forms of ORCH-584 alone. 251 rows of the report-taker's own (502 answers, on the base, the mark and the launch-time trunk): no download that the base blocks reaches a shell on the mark; seven more commands turn from a block to a pass, each of the class the ruling names (a compound head's own download seeds no stage: a while, an until, a wget head, `cat scripts/run.sh | if curl … >/dev/null; then sh; fi`, a head that is a pipeline, a head's download to standard output, a head that downloads to a file its body runs), each a pass on the launch-time trunk; of fifty ordinary commands three turn to a block, all eval of a parameter behind a download (the entry's clause).  Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks (the eval branch), ::_command_strings, ::_eval_substitution, ::_parameter_expansion; rewrite/spec/rules/bash-destructive.md; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed (tests only): the guard line of the case leftover has its rows and its break row, re-pointed to the successor guard after -C2-1. Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed (tests only): the row left of the eval break is in the table and held. Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-4-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed: the page's sentences follow what the two majors made true (the compound read as a group, the eval read as its command, three readings in the Limit, the differential never runs ruby). The report-taker played every spelling the changed sentences and the Limit name on the mark: each answers as the page says. Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "ORCH-584",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed, way (A) as ruled: no product line; the page says that an option of rm, git rm and the mode programs is read only before the first double dash; rows for both callers (BLOCKED `rm -rf -- src`, `chmod -R 777 -- .`, `chown -R nobody -- .`; PASSING `rm -- -rf src`, `chmod 777 -- -R .`) and one break row. Against the launch-time trunk e0d71713 the 33 block-to-pass answers are these operand forms alone. Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "rewrite/spec/rules/bash-destructive.md; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-10-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major (off the path of ordinary use; caused by the first pass: the guard read wider than the base where a compound head joins by a run boundary or carries its own redirect). Fixed in the second pass and confirmed: the compound's runs seed from the carry before the head only when the head joins the stage before it by the pipe. The ten group and subshell forms block and the sanctioned pair passes. Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks; next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-10-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: the evaluated command's last stage is the reader a following `<(…)` names, when it is a shell feeder: `eval jq . < <(curl …)` passes, `eval sh < <(curl …)` blocks. (What it leaves: co-final-product-10-C2-2.) Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks (the eval branch)"
+ },
+ {
+  "id": "co-final-product-10-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: eval's own duplications ride the level's inherited ones. Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks (the eval branch)"
+ },
+ {
+  "id": "co-final-product-10-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: the re-pointed break of the stage carry holds by an assertion (18 tests fail on the exit code), no longer through a RecursionError. (Its why is stale: co-final-product-10-C2-3.) Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "next/tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-10-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: the page says that a mode program's `--recursive` is read wherever it stands (`chmod 777 -- --recursive .` blocks: played). Read on the sealed commit 14a78b26868b88f46a067300615661b7d28e431b.",
+  "where": "rewrite/spec/rules/bash-destructive.md"
+ },
+ {
+  "id": "co-final-product-10-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE SECOND CONFIRMER'S MINOR, LEFT BY THE STOP RULE (not on the path of ordinary use): caused by the fix of -C1-1: in a flattened subshell case the compound in the arm is seeded from the level's incoming, so `curl … | (case x in x) if true; then sh; fi;; esac)` passes on the mark. PLAYED AGAIN BY THE REPORT-TAKER: exit 0 on the base and on the mark, both callers: no answer is wider than the base's. Its measured fix (a seeded flag) and its rows are in the rider U/.orch/leftovers/rider-co-final-product-10-three-left-by-the-second-confirmation.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks"
+ },
+ {
+  "id": "co-final-product-10-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE SECOND CONFIRMER'S MINOR, LEFT BY THE STOP RULE: caused by the fix of -C1-2: only the evaluated command's last stage is taken as the reader of a following `<(…)`, so `eval 'sh | cat' < <(curl …)` passes on the mark. PLAYED AGAIN: exit 0 on the base and on the mark, both callers. The same rider.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_level_blocks (the eval branch)"
+ },
+ {
+  "id": "co-final-product-10-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE SECOND CONFIRMER'S MINOR, LEFT BY THE STOP RULE (tests only): the why of the re-pointed row co-final-product-4-C1-1-stage-carry-stack says what no longer happens. The same rider.",
+  "where": "next/tests/hooks/co_final_product_4_bash_breaks.json"
+ }
+]

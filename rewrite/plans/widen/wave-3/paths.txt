@@ -4586,3 +4586,5 @@ fix-wave-frame-fix-stories  hunk rewrite/spec/topics/waves.md
 
 fix-hub-flag-scan  hunk next/tests/unit/flags_plan_breaks.json
 fix-hub-flag-scan  hunk next/tests/unit/hub_gates_breaks.json
+
+co-final-product-10  hunk next/tests/hooks/rules_bash_breaks.json

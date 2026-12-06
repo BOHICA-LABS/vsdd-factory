@@ -6940,3 +6940,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - check/7: the hosted run 47594057177 ended green, 28 jobs, none red Written at 20:34.
 
 - fix-hub-flag-scan: the two rows' repair confirmed independently; sealed and joined as 195cfb5a12424f4684c8f6aac8d58553743d36b8; its suite runs Written at 20:45.
+
+- co-final-product-10 taken: closed, sealed 14a78b26868b88f46a067300615661b7d28e431b; fix-git-write-rows-r4 taken: not closed, sealed a94956b04d3e3cdb109b93c9389fb5cee3a7a6fd (ORCH-720: a rename onto .git permitted in the unit); row 73 asked (ORCH-527's shape); ORCH-715 to ORCH-721 numbered Written at 20:54.
