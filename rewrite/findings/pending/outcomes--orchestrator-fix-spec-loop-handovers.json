@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-735",
+  "outcome": "fixed",
+  "what_was_done": "In both loops of the specification script (the specification loop and the scenario loop) the fix callback reads the rounds used before the run once, beside its converge call, and treats a fix round as the last one where the rounds used plus the pass plus one meets the cap (the round after which only the cap's last pass can run: read against the prelude's converge(), which calls no fix once the cap is met); in that round no advisory finding is handed to a fixer and a row whose findings of the pass are all advisory gets no fixer; every earlier round is the base's. Read by the report's taker: the 27 stored loops replay to the same verdicts on the base and the mark; the stored rehearse-z-green-2 played through the script runs no fix-requirements-l1-p2. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (the two fix callbacks, below the stamped prelude); next/tests/workflows/fix_spec_loop_handovers.test.mjs (the orch-735 cases, the leg cases); next/tests/unit/fix_spec_loop_handovers_breaks.json; rewrite/spec/workflows/spec.md"
+ },
+ {
+  "id": "ORCH-736",
+  "outcome": "fixed",
+  "what_was_done": "In the specification loop's fix callback alone: the row groups run in FIX_ORDER (requirements, domain-spec, architecture, verification-properties, port-assessment, clone-assessment, design-system, ux-spec, the held row's holdout-scenarios last; every method of FIXES stands in it once, held by a test; a group of no named method keeps its place after the named ones), every later fixer of a round is told, as shown paths only, what the round's earlier fix steps wrote, and every fix task carries the changer's-duty sentence. The scenario loop is untouched. LEFT TO THEIR RIDERS: the sentence's move into the five fixer methods, a follow step for a role with no finding in the round, the same hand-overs in feature.js and ingest.js. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (FIX_ORDER in the tables:spec block, the fix callback); next/tests/workflows/spec_scenario.mjs (FIX_ORDER exported); next/tests/workflows/fix_spec_loop_handovers.test.mjs; rewrite/spec/workflows/spec.md"
+ },
+ {
+  "id": "ORCH-737",
+  "outcome": "fixed",
+  "what_was_done": "Part (1), as ruled: a claim handed to a reviewer of the specification loop carries `files`, the shown paths its fix wrote (the artifacts of the fix step of the pass before whose resolutions hold the key, else of the step that was handed the finding, else none); a held claim keeps key and resolution and carries none; one sentence follows the claims only where a claim is handed, so a first pass's review task is the base's byte for byte (read by the report's taker over 84 plays: no first-pass review task differs where both trees ran one). LEFT TO THEIR RIDERS: the review method's step 4, the general page's sentence, the rating a claim tells its reviewer. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (the review callback's claims, loopFixSteps); next/tests/workflows/fix_spec_loop_handovers.test.mjs (the orch-737 and C1-1 cases, the z-green-1 leg case); rewrite/spec/workflows/spec.md"
+ },
+ {
+  "id": "ORCH-685",
+  "outcome": "left-for-builder",
+  "what_was_done": "BUILT FOR spec.js ALONE, AS THE ROUND WAS RULED: both whole-set check relays (the check before the review and the check after a fix round) relay on the gate's own schema as the base did, and only an answer that is ok, passed and without metrics.items is asked again under the same step name, held to a schema whose lost-key error names metrics.items; a refused or failing answer is taken on its first ask; the done summary prints no empty quoted string (saidIn reads two quote characters as silence). PLAYED BY THE REPORT'S TAKER: lost once: asked again and the review runs; lost for ever: three asks ('checks', 'checks', 'checks (retry)') and the run ends 'The clerk's relay lost metrics.items.' (the base ended on its own line after one ask); the failing and the refused shapes are the base's. LEFT, each in the rider rider-orch-685-what-is-left-after-fix-spec-loop-handovers.txt: the same for feature.js's relays; the gate's stored answer read where the second ask still lacks the key (the fixer's answer: a script cannot read it today without a new command or relay); the audit over the ten shipped scripts. The count of asks and its sentences: fix-spec-loop-handovers-C2-1. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (GATE_WITH_ITEMS beside the tables block, the two relay sites, saidIn); next/tests/workflows/fix_spec_loop_handovers.test.mjs (the orch-685 cases); next/tests/unit/fix_spec_loop_handovers_breaks.json; rewrite/spec/workflows/spec.md"
+ },
+ {
+  "id": "fix-spec-loop-handovers-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmation's entry (major, tests only): four guards of the claims' files and of the changed-before-you sentence had no test that failed on their break. The second pass wrote four cases and four break rows; the second confirmation held them; the breaks tool whole on the sealed tree: 21 of 21 held. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/fix_spec_loop_handovers.test.mjs (the four C1-1 cases); next/tests/unit/fix_spec_loop_handovers_breaks.json (four rows)"
+ },
+ {
+  "id": "fix-spec-loop-handovers-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmation's minor: the comment above FIX_ORDER named a test file that holds nothing of it; it now names the round's own test and its case. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (the comment above FIX_ORDER)"
+ },
+ {
+  "id": "fix-spec-loop-handovers-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the last confirmation and so given to no fixer (major by its label; the behaviour is sound and costs one clerk ask more in a miss; not on the path of ordinary use): the second ask of the two check relays goes through relay(), which itself asks once more on a lost key, so a passing answer without metrics.items is asked up to THREE times, while four texts say a second loss ends the run (rewrite/spec/workflows/spec.md's new sentence, the comment above GATE_WITH_ITEMS_STRICT in spec.js, the unit's outcome record of ORCH-685, the name of the test 'twice without the items'). Measured again by the report's taker: lost twice then whole: 'checks', 'checks', 'checks (retry)' and the review runs. A RULING OF THE ORCHESTRATING SESSION IS OWED (three asks ratified and the four texts corrected, or the second ask made on the gate's own schema with the script's own lost-key line so that 'a second loss' is true). The rider: rider-fix-spec-loop-handovers-c2-1-and-c2-2-the-second-asks-count-and-its-two-untested-halves.txt. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/workflows/spec.md (the sentence on the two check relays); next/plugins/vsdd-factory/workflows/spec.js (the comment above GATE_WITH_ITEMS_STRICT); next/tests/workflows/fix_spec_loop_handovers.test.mjs (the case's name)"
+ },
+ {
+  "id": "fix-spec-loop-handovers-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the last confirmation and so given to no fixer (major by its label, tests only, the shipped behaviour right in both halves): no test fails when (1) the `g.passed` half of the guard at the re-check after a fix round is dropped (a failing re-check without the items would then be asked three times and its own failure line replaced by the lost-key line), or (2) the second ask at the 'checks' relay is put back on the gate's own schema (a clerk that keeps losing the items would then end on the script's own line after two asks, not on the lost key's name). Two cases and two break rows are owed in the unit's own test file and table. The same rider as -C2-1. THE WHOLE SUITE OF THE JOINED TREE d1413e4ad294996a9e7a5ea80ccee8c7932b7b1f (fix-spec-loop-handovers-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14489, 'skipped': 50, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/fix_spec_loop_handovers.test.mjs; next/tests/unit/fix_spec_loop_handovers_breaks.json"
+ }
+]
