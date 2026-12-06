@@ -467,11 +467,17 @@ def admissible_row(root, cycle: str, story: str) -> tuple[bool, str]:
 
 
 def _dependencies(root, cycle: str, story: str) -> tuple[bool, str]:
-    """The closure of every ``depends_on`` story holds ``delivery.merged_sha``."""
+    """The closure of every ``depends_on`` story holds ``delivery.merged_sha``.
+
+    The one predicate is ``decisions.story_done`` (WB-catalogue-3): a
+    dependency a cycle closed earlier has delivered meets the stories that
+    name it, as the plan gate and the schedule already hold
+    (WR-gate-plan-4, D11). The import sits in the function beside the
+    file's other row imports."""
     if not cycle:
         return False, "no cycle is open"
     from .artifacts import ArtifactError, load_artifact
-    from .cycles import closure_read
+    from .decisions import story_done
 
     try:
         meta = load_artifact(root, story).frontmatter
@@ -480,8 +486,7 @@ def _dependencies(root, cycle: str, story: str) -> tuple[bool, str]:
     waiting = []
     for dep in meta.get("depends_on") or []:
         dep = str(dep)
-        closure = closure_read(root, cycle, "story", dep)
-        if closure is None or not (closure.get("delivery") or {}).get("merged_sha"):
+        if not story_done(root, dep):
             waiting.append(dep)
     if waiting:
         return False, "waiting on " + ", ".join(waiting)

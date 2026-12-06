@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WB-catalogue-3",
+  "outcome": "fixed",
+  "what_was_done": "state/preconditions.py::_dependencies reads decisions.story_done for each depends_on story (called inside the function, beside the file's other row imports) instead of closure_read for the open cycle alone, so a dependency a cycle closed earlier delivered meets the story, as decisions.story_done, the plan gate's P-GRAPH and the schedule (WR-gate-plan-4, D11) already hold. Measured on the base before the change: story_done(root,'S-9.02') True while preconditions.check gave {'name':'dependencies_delivered','met':False,'detail':'waiting on S-9.02'}; after the change the row is met True with detail ''. Bound held: a dependency the open cycle delivers answers met True (as before), a dependency no cycle delivered answers met False with detail 'waiting on S-9.02' word for word as the base; no other row of preconditions.check touched; state/decisions.py, gates/gate_plan.py and gates/schedule.py unchanged (their fold into one home is for after 1.0). Test next/tests/unit/test_co_final_product_54_round.py (three worlds: delivered in an earlier cycle met; delivered in the open cycle met; delivered nowhere awaited and named), break row cofp54-dependencies-open-cycle-read in next/tests/unit/co_final_product_54_breaks.json (the open-cycle-only read restored) held by run_breaks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_dependencies); next/tests/unit/test_co_final_product_54_round.py; next/tests/unit/co_final_product_54_breaks.json"
+ }
+]

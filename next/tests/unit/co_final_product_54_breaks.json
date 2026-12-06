@@ -1,0 +1,12 @@
+[
+ {
+  "id": "cofp54-dependencies-open-cycle-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    waiting = []\n    for dep in meta.get(\"depends_on\") or []:\n        dep = str(dep)\n        if not story_done(root, dep):\n            waiting.append(dep)\n",
+  "new": "    from .cycles import closure_read\n\n    waiting = []\n    for dep in meta.get(\"depends_on\") or []:\n        dep = str(dep)\n        closure = closure_read(root, cycle, \"story\", dep)\n        if closure is None or not (closure.get(\"delivery\") or {}).get(\"merged_sha\"):\n            waiting.append(dep)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_54_round.py::test_a_dependency_delivered_in_an_earlier_cycle_is_met"
+  ],
+  "why": "the story survey reads the open cycle's closure again: a dependency a cycle closed earlier delivered is named as awaited on every run, although decisions.story_done, the one home, and the plan gate and the schedule accept it (WB-catalogue-3)"
+ }
+]
