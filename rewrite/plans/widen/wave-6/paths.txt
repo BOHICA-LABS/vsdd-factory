@@ -604,3 +604,10 @@ team-delivery-a  own  rewrite/spec/tables/team-branch-checks.toml
 # ORCH-519 taken at the join of flags-duties (repoint_orch_519.py): the lint of break rows is hub-deliver's hunk line; this unit empties one entry of its
 # known-stale list. ONLY IF THE ORCHESTRATING SESSION RULES THAT THE JOIN TAKES ORCH-519: python3 -B U/.orch/add_paths.py 6 <this file>, once.
 flags-duties  hunk next/tests/lint/test_breaks_rows_stand.py
+
+# team-delivery-a, FOUR LINES MORE in wave 6 (written on 2026-12-06 at 09:47 by the fork that took the report of the sync round widen-team-delivery-a-r1; measured as the files of the unit as settled, against its replay's base 8ad68652, that stand under no path line of the unit, record files and generated copies apart; unit.sh scope is no measure while the replay is stopped).
+# Holders at 09:17 by U/.orch/sweeps/holders_of.py: test_proof_team_page.py and test_hand_commits_list.py nobody; hub_deliver_breaks.json hub-deliver's own, landed; registry.d/d33.toml team-delivery holds a hunk line and has it changed in its worktree (its replay meets the new entry [table.team-branch-checks]).
+team-delivery-a  hunk next/tests/lint/test_proof_team_page.py
+team-delivery-a  hunk next/tests/unit/hub_deliver_breaks.json
+team-delivery-a  hunk next/tests/unit/test_hand_commits_list.py
+team-delivery-a  hunk rewrite/spec/registry.d/d33.toml
