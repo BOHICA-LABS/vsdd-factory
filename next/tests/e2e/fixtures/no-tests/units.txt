@@ -1,0 +1,8 @@
+"""Human-readable labels."""
+
+import os
+
+
+def label(value, unit):
+    """One label: the value, one space, the unit; a zero value is left out."""
+    return f"{value} {unit}" if value else unit

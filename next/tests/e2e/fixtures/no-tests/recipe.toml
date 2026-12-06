@@ -5,3 +5,6 @@
 base = "brownfield"
 remove = ["tests", "tools/junit_runner.py", ".github"]
 remote = true
+
+[files]
+"tally/units.py" = "units.txt"

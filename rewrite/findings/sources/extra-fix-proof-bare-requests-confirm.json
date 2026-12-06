@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-proof-bare-requests-C1-1",
+    "origin": "fix-proof-bare-requests, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_bare_requests.py",
+    "problem": "THE ROUND'S SCRIPT TEST PINS THE WHOLE LIST OF THE SCRIPT'S PHASES, WHICH A LATER ROUND MAY ADD TO. test_the_scripts_second_request_names_the_new_defect asserts `list(phases) == [\"ingest\", \"bugfix\", \"second\"]` over next/tests/e2e/proofs/scripts/brown-bare.toml. The round's notes say a test never asserts a whole listing of a table that a later unit adds to: it names the rows it means (ORCH-69). The ruling (5)(d) asks only that the phase second's one row is the request and that the phase bugfix's row is the base's byte for byte. It does not ask for the list of phases. The bare script is open to proof-brown's and proof-drivers' next rounds (the riders of ORCH-595 and ORCH-612 part (3) change it). A phase added there makes this test red for a reason that has nothing to do with ORCH-745. Measured at 4cc0bccc on 2026-12-06: green today, and the assertion is the test's first one, ahead of everything the ruling asks.",
+    "proposed_resolution": "In test_the_scripts_second_request_names_the_new_defect, replace `assert list(phases) == [\"ingest\", \"bugfix\", \"second\"]` with assertions that name the phases the test means: `assert \"bugfix\" in phases and \"second\" in phases`. Optionally also hold the order with `list(phases).index(\"bugfix\") < list(phases).index(\"second\")`. Keep the ruled one-row assertions of the phases second and bugfix as they are. Break: add a fourth phase to a scratch copy of brown-bare.toml after `second`; the test stays green, and the existing break row orch745-second-request-back-to-generator still holds.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

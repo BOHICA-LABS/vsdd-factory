@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-proof-bare-requests-T1",
+  "outcome": "fixed",
+  "what_was_done": "In next/tests/unit/test_fix_proof_bare_requests.py the probe code run in the built project (_READ_CODE) also reads the interpreter's own answer to max([]) (the key `max`), and test_the_bare_recipes_second_defect_is_apart_from_spread asserts `base[\"max\"].startswith(\"ValueError: max() \")` and `base[\"empty\"] == base[\"max\"]` in the place of the literal of Python 3.12's wording: spread([]) raises exactly the message of max() under every Python. No other assertion changed; no product file, no fixture, no instrument touched. One break row added to next/tests/unit/fix_proof_bare_requests_breaks.json (t1-first-defect-repaired-in-the-fixture). Written by the report-taking fork of the orchestrating session on 2026-12-06 as the mark fix-proof-bare-requests-3; it waits for an independent confirmation before the seal.",
+  "where": "next/tests/unit/test_fix_proof_bare_requests.py; next/tests/unit/fix_proof_bare_requests_breaks.json"
+ }
+]

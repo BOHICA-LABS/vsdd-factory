@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-proof-bare-requests-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_the_scripts_second_request_names_the_new_defect the whole-listing assertion `assert list(phases) == [\"ingest\", \"bugfix\", \"second\"]` over brown-bare.toml is replaced by assertions that name the phases the test means: `assert \"bugfix\" in phases and \"second\" in phases` and the order hold `assert list(phases).index(\"bugfix\") < list(phases).index(\"second\")`. The ruled one-row assertions of the phases second and bugfix are unchanged (the phase second's one row is the request word for word with `should`, `label(`, no apostrophe, no control character, no `spread`/`generator`; the phase bugfix's row byte for byte the base's), and the docstring now says the test names the phases it means and does not pin the table's whole list, which a later round may add to (ORCH-69). Green after the change: the file through the queue, 14 passed. Break clause taken: with a fourth phase appended after `second` in a scratch copy of brown-bare.toml the same test function passes (green), and with the request reverted to the generator's (the breaks row orch745-second-request-back-to-generator) the same test function is red; the real script was never edited and its sha256 is unchanged (2e57a1648269a89680273f1e57a581610de144ccf4292103edde76aaeb6577ee). The breaks tool over the round's 13-row table held every row (13 held, 0 not held).",
+    "where": "next/tests/unit/test_fix_proof_bare_requests.py::test_the_scripts_second_request_names_the_new_defect (the assertion and the docstring; no product file, no other test touched)"
+  }
+]

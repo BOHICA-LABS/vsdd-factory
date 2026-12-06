@@ -1,0 +1,146 @@
+[
+  {
+    "id": "orch745-files-table-dropped",
+    "file": "next/tests/e2e/fixtures/no-tests/recipe.toml",
+    "old": "\n[files]\n\"tally/units.py\" = \"units.txt\"",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_bare_recipes_second_defect_is_apart_from_spread"
+    ],
+    "why": "The recipe lays no file of its own: the built project keeps the brownfield base's correct label and answers '0 kg', so the second request's behaviour no longer fails on the base and the readings test is red."
+  },
+  {
+    "id": "orch745-fixture-defect-repaired",
+    "file": "next/tests/e2e/fixtures/no-tests/units.txt",
+    "old": "    return f\"{value} {unit}\" if value else unit",
+    "new": "    return f\"{value} {unit}\"",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_bare_recipes_second_defect_is_apart_from_spread"
+    ],
+    "why": "The planted defect repaired in the fixture: label answers '0 kg' on the base, the second request would be met before it is typed, and the apartness test's '!= 0 kg' guard fails."
+  },
+  {
+    "id": "orch745-defect-into-spreads-module",
+    "file": "next/tests/e2e/fixtures/no-tests/recipe.toml",
+    "old": "\"tally/units.py\" = \"units.txt\"",
+    "new": "\"tally/spread.py\" = \"units.txt\"",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_bare_recipes_second_defect_is_apart_from_spread",
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_bare_recipes_known_lint_failure_stands"
+    ],
+    "why": "The second defect moved into spread's own module: the recipe's file overwrites tally/spread.py, spread is gone from the built project and the known lint finding changes its path, so the apartness and lint readings fail."
+  },
+  {
+    "id": "orch745-lint-line-dropped",
+    "file": "next/tests/e2e/fixtures/no-tests/units.txt",
+    "old": "import os\n\n\ndef label(value, unit):",
+    "new": "def label(value, unit):",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_bare_recipes_known_lint_failure_stands"
+    ],
+    "why": "The recipe's one known lint failure dropped from the fixture: the built project's lint finds nothing and exits 0, so the test that holds the baseline at exactly one finding (tally/units.py:3 unused import) is red."
+  },
+  {
+    "id": "orch745-second-request-back-to-generator",
+    "file": "next/tests/e2e/proofs/scripts/brown-bare.toml",
+    "old": "  text = \"\"\"/vsdd-factory:feature label(0, \"kg\") should return \"0 kg\": a zero value is a value and is not left out intent=bug-fix\"\"\"",
+    "new": "  text = \"\"\"/vsdd-factory:feature spread() of a generator raises ValueError intent=bug-fix\"\"\"",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_scripts_second_request_names_the_new_defect"
+    ],
+    "why": "The second request back to the generator's: it would ask the product to fix what the first cycle's honest fix has already removed, and the script test that holds the request word for word is red."
+  },
+  {
+    "id": "orch745-apostrophe-in-request",
+    "file": "next/tests/e2e/proofs/scripts/brown-bare.toml",
+    "old": "label(0, \"kg\") should return \"0 kg\"",
+    "new": "label(0, 'kg') should return '0 kg'",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_scripts_second_request_names_the_new_defect"
+    ],
+    "why": "An apostrophe in the typed row: the loader's REFUSED_CHARACTERS hold the apostrophe, so the row the script test checks (no apostrophe, no control character) is red."
+  },
+  {
+    "id": "orch745-page-sentence-back",
+    "file": "rewrite/spec/packaging/proof-brownfield.md",
+    "old": "   The recipe plants two defects in two functions of two modules: `spread()` answers an empty input with the\n   builtin's message, and `label()` leaves a zero value out. The first bug fix is asked for the first, the second for\n   the second, and they are apart so that no fix of the first can meet the second request before it is typed. The\n   second cycle schedules no CI story (P3REQ-03).",
+    "new": "   A second bug fix follows; its cycle schedules no CI story (P3REQ-03).",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_pages_say_why_the_two_defects_are_apart"
+    ],
+    "why": "Run 2's paragraph back to the one sentence that does not say the two defects or why they are apart: the page test that reads it through design_path is red."
+  },
+  {
+    "id": "orch744-rule-taken-out",
+    "file": "next/tests/e2e/proofs/driver.py",
+    "old": "            unverified = _release_not_verified(d, decision, status)",
+    "new": "            unverified = \"\"",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_a_release_over_a_not_verified_verify_is_left_to_a_person",
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_stop_reads_back_through_the_record"
+    ],
+    "why": "The rule taken out: the driver types approve on a release decision that says the cycle is not verified, so the stop cases and the record read-back are red."
+  },
+  {
+    "id": "orch744-question-test-dropped",
+    "file": "next/tests/e2e/proofs/driver.py",
+    "old": "    if question.startswith(VERIFIED) and not line:\n        return \"\"",
+    "new": "    if not line:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_a_release_over_a_not_verified_verify_is_left_to_a_person"
+    ],
+    "why": "The question's test dropped, the packet's line alone: a release whose question says NOT verified over a clean packet is approved, and the case that holds the question alone (no line in the packet) is red."
+  },
+  {
+    "id": "orch744-packet-line-dropped",
+    "file": "next/tests/e2e/proofs/driver.py",
+    "old": "    if question.startswith(VERIFIED) and not line:\n        return \"\"",
+    "new": "    if question.startswith(VERIFIED):\n        return \"\"",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_a_release_over_a_not_verified_verify_is_left_to_a_person"
+    ],
+    "why": "The packet's line dropped, the question alone: a release that reads verified over a packet whose review loop did not converge is approved, and the case holding the line (the landed line, a tree without the second round of fix-release-decision-ref) is red."
+  },
+  {
+    "id": "orch744-rule-applied-to-every-kind",
+    "file": "next/tests/e2e/proofs/driver.py",
+    "old": "    if decision.get(\"kind\") != \"release\" \\\n            or not str(decision.get(\"words\") or \"\").startswith(\"approve\"):",
+    "new": "    if not str(decision.get(\"words\") or \"\").startswith(\"approve\"):",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_another_kind_saying_not_verified_is_answered_as_before"
+    ],
+    "why": "The rule applied to every decision kind: a brief decision is held to the release question's shape and stops, so the case that answers another kind as before is red."
+  },
+  {
+    "id": "orch744-stop-no-progress",
+    "file": "next/tests/e2e/proofs/driver.py",
+    "old": "                return \"stopped\", Stop(\"needs_person\", unverified)",
+    "new": "                return \"stopped\", Stop(\"no_progress\", unverified)",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_a_release_over_a_not_verified_verify_is_left_to_a_person",
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_stop_reads_back_through_the_record"
+    ],
+    "why": "The stop's reason changed to no_progress: the loop's stop and the record's stop reason are read and asserted, and both are red."
+  },
+  {
+    "id": "orch744-answer-given-for-say",
+    "file": "next/tests/e2e/proofs/driver.py",
+    "old": "                return \"stopped\", Stop(\"needs_person\", unverified)",
+    "new": "                return \"stopped\", Stop(\"needs_person\", unverified,\n                                       answer=\"/vsdd-factory:decide release approve\")",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_a_release_over_a_not_verified_verify_is_left_to_a_person",
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_stop_reads_back_through_the_record"
+    ],
+    "why": "An answer carried for --say: the script would type the approval again on the resume, so the assertions of the empty stop answer and of the resume line without --say are red."
+  },
+  {
+    "id": "t1-first-defect-repaired-in-the-fixture",
+    "file": "next/tests/e2e/fixtures/brownfield/spread.txt",
+    "old": "    return _MAX(values) - _MIN(values)",
+    "new": "    items = list(values)\n    if not items:\n        raise ValueError(\"spread() requires at least one value\")\n    return _MAX(items) - _MIN(items)",
+    "tests": [
+      "tests/unit/test_fix_proof_bare_requests.py::test_the_bare_recipes_second_defect_is_apart_from_spread"
+    ],
+    "why": "The first defect repaired in the fixture the bare recipe is built on: spread([]) raises the package's own message, the first request would be met before it is typed, and the apartness test's reading of spread([]) against the interpreter's own answer to max([]) fails. It guards the assertion in the form it took for Python 3.11 (fix-proof-bare-requests-T1: no literal of the builtin's message is spelled, the reading holds max([])'s own beside it)."
+  }
+]

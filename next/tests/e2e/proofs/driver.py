@@ -838,6 +838,13 @@ def _play(d: Driver) -> tuple[str, Stop | None]:
             continue
         decision = first_answerable(d, status)
         if decision is not None:
+            unverified = _release_not_verified(d, decision, status)
+            if unverified:
+                # ORCH-744 part (3): a proof never approves a release whose
+                # decision says the cycle is not verified -- on any tree.
+                # The loop stops for a person, types nothing, and the
+                # proof is not passed.
+                return "stopped", Stop("needs_person", unverified)
             if decision["words"] is None:  # an id outside the pattern (5.1)
                 return "stopped", Stop("needs_person",
                                        f"the id of {decision['kind']} cannot be typed")
@@ -891,6 +898,47 @@ def first_answerable(d: Driver, status: dict) -> dict | None:
         return {"id": str(row.get("id", "")), "kind": kind, "words": words,
                 "answer": f"/vsdd-factory:decide {row['id']} {words}"}
     return None
+
+
+#: The sentence a release decision's question begins with when the cycle is
+#: verified -- the product's own,
+#: ``plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_detail``
+#: (a verdict that did not converge reads ``the cycle is NOT verified at
+#: <commit>: ...`` there).
+VERIFIED = "the cycle is verified at "
+
+#: The packet's line for a review loop that did not converge: on a tree
+#: without that second round the summary still says verified over a
+#: blocked verdict, and this line is the only word of it.
+NOT_CONVERGED = "- the review loop did not converge"
+
+
+def _release_not_verified(d: Driver, decision: dict, status: dict) -> str:
+    """Why a ``release`` decision the script would approve is left to a
+    person, else ``""``: its question does not begin with the verified
+    sentence, or the packet it names, read under the project, holds the
+    line of a review loop that did not converge. A packet that cannot be
+    read is no line: the question alone decides. The detail is the
+    question, then that line without its dash; no ``answer`` is carried --
+    a person decides, the script does not."""
+    if decision.get("kind") != "release" \
+            or not str(decision.get("words") or "").startswith("approve"):
+        return ""
+    row = next((one for one in status.get("decisions") or []
+                if str(one.get("id", "")) == decision.get("id")), {})
+    question = str(row.get("question", "") or "")
+    packet = str(row.get("packet", "") or "")
+    line = ""
+    if packet:
+        try:
+            text = (Path(d.project) / packet).read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            text = ""
+        line = next((one for one in text.splitlines()
+                     if one.startswith(NOT_CONVERGED)), "")
+    if question.startswith(VERIFIED) and not line:
+        return ""
+    return "release is not answered: " + question + (f"; {line[2:]}" if line else "")
 
 
 def _failed_expect(expect, status: dict) -> str:

@@ -18,7 +18,10 @@ started as `tests/e2e/proofs/run.py <name>`: `brown-ingest`, `brown-bare`, `brow
    failure: the wave gate of the feature fails on it and passes once it is fixed.
 2. `brown-bare`: the same package with no tests and no CI, where a person types the test command, its report and the
    tests glob before the first run, as in `brown-ingest`: the first run schedules the harness and CI chore stories.
-   A second bug fix follows; its cycle schedules no CI story (P3REQ-03).
+   The recipe plants two defects in two functions of two modules: `spread()` answers an empty input with the
+   builtin's message, and `label()` leaves a zero value out. The first bug fix is asked for the first, the second for
+   the second, and they are apart so that no fix of the first can meet the second request before it is typed. The
+   second cycle schedules no CI story (P3REQ-03).
 3. `brown-import`: an import fixture cut from `vantage` or `opnrynkr`: `vsdd import`, then one feature.
 4. `brown-hub`: a two-repository hub with a change that crosses both. Both repositories exist
    beforehand; one `ingest` run measures a baseline for each (P3REQ-05). Its members deliver locally:

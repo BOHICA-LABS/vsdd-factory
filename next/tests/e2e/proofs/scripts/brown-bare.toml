@@ -89,6 +89,6 @@ caps = "drive"
   [[phase.open]]
   id = "second"
   act = "session"
-  text = """/vsdd-factory:feature spread() of a generator raises ValueError intent=bug-fix"""
+  text = """/vsdd-factory:feature label(0, "kg") should return "0 kg": a zero value is a value and is not left out intent=bug-fix"""
   caps = "drive"
 

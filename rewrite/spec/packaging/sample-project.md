@@ -45,7 +45,7 @@ they hold no `overlay.toml`:
 - `empty`: an empty repository with the brief's copy and no remote (E3, [[packaging:proof-greenfield]]);
 - `brownfield`: the package with its tests, a lint command that writes SARIF, one known lint failure, a remote and
   no factory state (E4, run 1, [[packaging:proof-brownfield]]);
-- `no-tests`: the same with no tests and no CI (E4, run 2);
+- `no-tests`: the same with no tests and no CI, and with a second defect of its own in `tally/units.py` (E4, run 2);
 - `legacy-tally`: the package with pre-1.0 factory state on its state branch (E4, run 3);
 - `hub`: two small repositories under a hub (E4, run 4).
 
