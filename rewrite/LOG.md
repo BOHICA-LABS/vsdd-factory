@@ -6924,3 +6924,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - check/7: macOS unit-4 green at 20:02; fix-hub-scan-listing stacked (twenty-one levels; suite 13,653 passed) Written at 20:03.
 
 - proof-green's sixth round taken: sealed b0f93854a7e9c2123e3a7ce2e46d9519e8d45ed2; one false pass found (ORCH-706): a seventh round before the join Written at 20:05.
+
+- README-47 written; ORCH-708 to ORCH-711 numbered; fix-hub-flag-scan taken: closed, synced, two break rows to anchor again; ORCH-527 by way (A) in preparation Written at 20:17.

@@ -4583,3 +4583,6 @@ fix-wave-frame-fix-stories  own  next/tests/unit/fix_wave_frame_fix_stories_brea
 fix-wave-frame-fix-stories  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py
 fix-wave-frame-fix-stories  hunk next/tests/unit/test_survey_build_frames.py
 fix-wave-frame-fix-stories  hunk rewrite/spec/topics/waves.md
+
+fix-hub-flag-scan  hunk next/tests/unit/flags_plan_breaks.json
+fix-hub-flag-scan  hunk next/tests/unit/hub_gates_breaks.json
