@@ -1,0 +1,271 @@
+[
+  {
+    "id": "FSCP-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    return summary, lines\n",
+    "new": "    return summary, [\"the tool has not recomputed this review\"]\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_spec_says_so_in_one_line",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_plan_says_so_in_one_line"
+    ],
+    "why": "the helper answering the placeholder again: the packets of the spec and the plan must hold the verdict's line and never the placeholder"
+  },
+  {
+    "id": "FSCP-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            read_at, waivers_at = _judge_subject(ctx)\n",
+    "new": "            read_at, waivers_at = ctx.frame.workflow, _judge_subject(ctx)[1]\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_the_close_reads_the_loops_the_stages_row_reads"
+    ],
+    "why": "the read at `unit or kind` (the workflow's name) finds no record of a project run: the capped packet must name the cap, the count and both findings"
+  },
+  {
+    "id": "FSCP-3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=waivers_at)\n",
+    "new": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=\"\")\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_waived_finding_is_not_printed_as_blocking",
+      "tests/unit/test_fix_spec_close_packet.py::test_the_close_reads_the_loops_the_stages_row_reads"
+    ],
+    "why": "the waivers dropped: a finding the person waived on finding.spec must not be printed as blocking nor counted"
+  },
+  {
+    "id": "FSCP-4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if key in walled:\n",
+    "new": "    if key in ():\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_walled_finding_is_its_walled_key_and_severity",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_scenario_loop_names_the_cap_and_masks_its_findings"
+    ],
+    "why": "a walled finding printed in clear: its key, title and holdout path must stand nowhere in the packet"
+  },
+  {
+    "id": "FSCP-5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    return _clip_bytes(f\"{line}: {_scrub(title, root)}\" if title else line)\n",
+    "new": "    return _clip_bytes(line)\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_title_is_scrubbed_and_cut"
+    ],
+    "why": "the title dropped: each open finding must be printed with its key, severity and title"
+  },
+  {
+    "id": "FSCP-6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    elif at_cap:\n        summary = (f\"{noun}'s review stopped at its cap with \"\n                   f\"{_counted(capped, 'finding', 'findings')} open\")\n",
+    "new": "    elif at_cap:\n        summary = f\"{noun} is ready to approve\"\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_ingest_names_the_cap_and_the_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_forty_open_findings_fit_the_packet",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_scenario_loop_names_the_cap_and_masks_its_findings"
+    ],
+    "why": "the cap's summary dropped: a capped review must not be handed over as ready to approve"
+  },
+  {
+    "id": "FSCP-7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            record[\"verdict\"] = stored\n",
+    "new": "            pass\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_spec_says_so_in_one_line",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_ingest_names_the_cap_and_the_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_plan_says_so_in_one_line"
+    ],
+    "why": "the closure's write dropped: the unit's closure must store the verdict as a story's does"
+  },
+  {
+    "id": "FSCP-8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    summary, review = close_review(ctx, \"the specification\")\n    detail: dict = {\"summary\": summary, \"review\": review}\n",
+    "new": "    detail: dict = {\n        \"summary\": \"the specification is ready to approve\",\n        \"review\": [\"the tool has not recomputed this review\"],\n    }\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_spec_says_so_in_one_line"
+    ],
+    "why": "the spec's call taken out, the base's placeholder back: the spec close must carry the tool's verdict"
+  },
+  {
+    "id": "FSCP-9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "old": "    summary, review = close_review(ctx, \"the recovered baseline\")\n    detail: dict = {\"summary\": summary, \"review\": review}\n",
+    "new": "    detail: dict = {\"summary\": \"the recovered baseline is ready to approve\"}\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_ingest_names_the_cap_and_the_finding"
+    ],
+    "why": "the ingest's call taken out: the capped ingest's packet must name the cap, the count and the finding"
+  },
+  {
+    "id": "FSCP-10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "    _summary, review = close_review(ctx, \"the plan\")\n",
+    "new": "    review = None\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_plan_says_so_in_one_line"
+    ],
+    "why": "the plan's call taken out: the plan's packet must hold one line that says the review converged"
+  },
+  {
+    "id": "FSCP-11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    store_review_verdict(ctx)\n",
+    "new": "    return None\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_spec_names_the_cap_the_count_and_each_finding",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_spec_says_so_in_one_line"
+    ],
+    "why": "the spec frame's closure hook does not write: the spec closure must store the verdict"
+  },
+  {
+    "id": "FSCP-12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "old": "    store_review_verdict(ctx)\n",
+    "new": "    return None\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_ingest_names_the_cap_and_the_finding"
+    ],
+    "why": "the ingest frame's closure hook does not write: the ingest closure must store the verdict"
+  },
+  {
+    "id": "FSCP-13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "    store_review_verdict(ctx)\n    try:\n",
+    "new": "    try:\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_converged_plan_says_so_in_one_line"
+    ],
+    "why": "the plan hook's write taken out: the plan closure must store the verdict"
+  },
+  {
+    "id": "FSCP-14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "old": "    (\"review\", \"the recovered baseline has no review pass on record\"),\n",
+    "new": "    (\"review\", \"- the tool has not recomputed this review\"),\n",
+    "tests": [
+      "tests/unit/test_packet_sections_units.py::test_ingest_packet_holds_the_report_in_the_designs_order"
+    ],
+    "why": "the ingest's declared line back to the placeholder: an empty review section says what is true, in the part's own words"
+  },
+  {
+    "id": "FSCP-15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            ctx.errors.append(line)\n",
+    "new": "            pass\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_fault_of_the_read_is_loud_and_the_decision_opens"
+    ],
+    "why": "a fault of the verdict's read swallowed: it must be loud in the answer's error"
+  },
+  {
+    "id": "FSCP-16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    return _clip_bytes(f\"{line}: {_scrub(title, root)}\" if title else line)\n",
+    "new": "    return f\"{line}: {title}\" if title else line\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_title_is_scrubbed_and_cut"
+    ],
+    "why": "the title neither scrubbed nor cut: a machine path must not reach the tracked packet, and a long line is cut with the cut named"
+  },
+  {
+    "id": "FSCP-17",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    \"spec\": ((\"\", None), (\"scenario\", \"scenarios\")),\n",
+    "new": "    \"spec\": ((\"\", None),),\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_scenario_loop_names_the_cap_and_masks_its_findings",
+      "tests/unit/test_fix_spec_close_packet.py::test_both_loops_converged_say_so_each_in_one_line",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_scenario_loop_with_no_pass_is_said_and_counts_for_nothing",
+      "tests/unit/test_fix_spec_close_packet.py::test_the_close_reads_the_loops_the_stages_row_reads"
+    ],
+    "why": "C1-1: the scenarios read dropped: a scenario loop stopped at its cap must name the cap, the count and its walled findings, as the stages row judges the close by it"
+  },
+  {
+    "id": "FSCP-18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if not getattr(ctx, \"closed\", False):\n        return\n    loops = review_loops(ctx)\n",
+    "new": "    loops = review_loops(ctx)\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_held_spec_writes_no_verdict_into_its_open_closure"
+    ],
+    "why": "C1-2: the guard taken out: a close that holds must write no verdict into its open closure"
+  },
+  {
+    "id": "FSCP-19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            walled = set(verdicts.rebuilt(ctx.root, read_at, workflow=workflow)\n",
+    "new": "            walled = set(verdicts.rebuilt(ctx.root, ctx.subject, workflow=workflow)\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_scenario_loop_names_the_cap_and_masks_its_findings",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_loop_neither_converged_nor_capped_is_named_in_the_summary"
+    ],
+    "why": "C1-1: each loop masked by the specification loop's walled set: the scenario loop's findings must be masked by its own"
+  },
+  {
+    "id": "FSCP-20",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            capped += blocking\n",
+    "new": "            capped += 0 if loop else blocking\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_capped_scenario_loop_names_the_cap_and_masks_its_findings"
+    ],
+    "why": "C1-1: the count of the capped scenario loop dropped: the summary counts the blocking findings of every loop stopped at its cap"
+  },
+  {
+    "id": "FSCP-21",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    for loop, subject in REVIEW_LOOPS.get(ctx.frame.workflow, ()):\n",
+    "new": "    for loop, subject in REVIEW_LOOPS.get(ctx.frame.workflow, ((\"\", None),)):\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_the_close_reads_the_loops_the_stages_row_reads"
+    ],
+    "why": "C1-1: a frame of no loop (the hub's multi) reads a review: it must read none, never a verdict of another perimeter"
+  },
+  {
+    "id": "FSCP-22",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if unsettled:\n        summary = unsettled\n",
+    "new": "    if False:\n        summary = unsettled\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_loop_neither_converged_nor_capped_is_named_in_the_summary"
+    ],
+    "why": "C1-4 (c): the summary of a loop that ended neither converged nor at its cap dropped: it must name the loop, its outcome, its reason and its count"
+  },
+  {
+    "id": "FSCP-23",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        if loop and not verdict.get(\"passes\"):\n",
+    "new": "        if False:\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_a_scenario_loop_with_no_pass_is_said_and_counts_for_nothing"
+    ],
+    "why": "C1-1: a scenario loop with no counted pass printed as a failed verdict: it is said in one line and moves no summary"
+  },
+  {
+    "id": "FSCP-24",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "WALL_LINE = \"details are inside the holdout wall\"\n",
+    "new": "WALL_LINE = \"details are walled\"\n",
+    "tests": [
+      "tests/unit/test_fix_spec_close_packet.py::test_the_wall_line_is_the_one_review_show_prints",
+      "tests/unit/test_fix_spec_close_packet.py::test_a_walled_finding_is_its_walled_key_and_severity"
+    ],
+    "why": "C1-4 (2): the wall line drifted from the one vsdd review show prints and topics/walled-findings.md names"
+  },
+  {
+    "id": "FSCP-25",
+    "file": "next/tests/unit/test_hub_run_repos.py",
+    "old": "        SimpleNamespace(root=hub, subject=\"\", errors=[], frame=frame_module.FRAME,\n",
+    "new": "        SimpleNamespace(root=hub, subject=\"\", errors=[],\n",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_remedies"
+    ],
+    "why": "the report's repair: the hub's landed remedy test hands the close a stand-in context; without the frame every real context carries, close_review cannot read the frame's loops (the second pass took the frameless fallback out, C1-4 (1a), and no line of the round ran this file)"
+  }
+]

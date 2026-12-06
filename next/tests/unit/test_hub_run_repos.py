@@ -419,9 +419,12 @@ def _play_flow(hub, tmp_path, name: str, flow: str) -> None:
     assert ingest_frame.FRAME.decision == "spec", name
     assert ingest_frame.decision_kind(SimpleNamespace(subject="")) == "spec", name
     assert spec_frame.FRAME.decision == "spec", name
-    # the close's packet reads the survey's own run's findings
-    detail = (ingest_frame.close_detail if flow == "ingest" else spec_frame.close_detail)(
-        SimpleNamespace(root=hub, subject="", errors=[],
+    # the close's packet reads the survey's own run's findings, and the
+    # tool's verdict of the frame's own review loops (ORCH-686): the stand-in
+    # context carries the frame every real close's context carries
+    frame_module = ingest_frame if flow == "ingest" else spec_frame
+    detail = frame_module.close_detail(
+        SimpleNamespace(root=hub, subject="", errors=[], frame=frame_module.FRAME,
                         run_id=str(answer.get("run_id", "") or "")))
     opened = open_unit_decision(hub, cycle="c-1", kind="spec", unit="",
                               detail=detail)

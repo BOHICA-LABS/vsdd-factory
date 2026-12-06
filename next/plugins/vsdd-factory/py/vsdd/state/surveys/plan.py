@@ -135,13 +135,19 @@ def _approved_after_newest(ctx) -> bool:
 
 
 def close_detail(ctx) -> dict:
-    """The plan decision's packet: the estimate of the measured answer."""
+    """The plan decision's packet: the estimate of the measured answer and
+    the tool's own verdict of the unit's review (ORCH-686). The summary
+    stays the plan's: a plan review blocked at its cap does not close — it
+    holds and opens ``finding.plan``."""
+    from .packet import close_review
+
     answer = (ctx.measured.get("gates") or {}).get("plan") or {}
     metrics = answer.get("metrics") if isinstance(answer.get("metrics"), dict) else {}
     estimate = metrics.get("estimate") if isinstance(metrics.get("estimate"), dict) else {}
+    _summary, review = close_review(ctx, "the plan")
     return {
         "summary": "the plan is ready to approve",
-        "review": ["the tool has not recomputed this review"],
+        "review": review,
         "estimate": estimate or None,
     }
 
@@ -153,11 +159,15 @@ def checkpoint_closure(ctx) -> None:
     opening request and kind (WR-survey-story-1: the story-ready product
     cycle's first plan settles the amendment it caused too, or the route
     answers ``feature --amend`` again). Runs after the built-in closure
-    write; a store fault is loud (5.1), never silent."""
+    write; a store fault is loud (5.1), never silent. First the plan unit's
+    closure stores the tool's verdict of its review, as a story's does
+    (ORCH-686)."""
     from ..cycles import own_spec_status
     from ..requests import amendments_active, request_set
     from ..store import StoreError
+    from .packet import store_review_verdict
 
+    store_review_verdict(ctx)
     try:
         if own_spec_status(ctx.root, ctx.cycle) != "approved":
             return

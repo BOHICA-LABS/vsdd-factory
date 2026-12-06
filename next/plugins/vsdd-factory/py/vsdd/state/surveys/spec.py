@@ -21,7 +21,8 @@ FRAME = Frame(
 
 #: The sections the close's packet holds, in its order (ORCH-112): the
 #: close_detail fills the run's feasibility issues and recommendations, the
-#: toolchain lines planned, and the review line; each names its own line for
+#: toolchain lines planned, and the tool's verdict of the review (ORCH-686);
+#: each names its own line for
 #: a close that fills nothing, and the rest of the first drawing's nine the
 #: frame does not fill.
 PACKET_SECTIONS = (
@@ -80,17 +81,18 @@ def close_rule(ctx) -> bool:
 def close_detail(ctx) -> dict:
     """The close decision's packet: the digest and files of the
     specification set, the accepted ADR ids, the run's feasibility issues
-    and recommendations, the toolchain lines planned, and the review line
-    until survey-build lands (1.3)."""
+    and recommendations, the toolchain lines planned, and the tool's own
+    verdict of the unit's review — a review stopped at its cap names the
+    cap and the count in the summary, and each open finding in the review
+    section (ORCH-686)."""
     from ..store import StoreError
     from ..digests import spec_digest
     from ..toolchain import planned_lines
     from . import steps as shared
+    from .packet import close_review
 
-    detail: dict = {
-        "summary": "the specification is ready to approve",
-        "review": ["the tool has not recomputed this review"],
-    }
+    summary, review = close_review(ctx, "the specification")
+    detail: dict = {"summary": summary, "review": review}
     try:
         digest, files = spec_digest(ctx.root)
         detail["digest"] = digest
@@ -125,6 +127,14 @@ def close_detail(ctx) -> dict:
         ctx.errors.append(f"the toolchain plan could not be read: {exc}")
         detail["toolchain"] = []
     return detail
+
+
+def checkpoint_closure(ctx) -> None:
+    """The specification unit's closure stores the tool's verdict of its
+    review as a story's does (ORCH-686), after the built-in closure write."""
+    from .packet import store_review_verdict
+
+    store_review_verdict(ctx)
 
 
 def _planned_line(row: dict) -> str:

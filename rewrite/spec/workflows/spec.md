@@ -140,7 +140,13 @@ service-clone creation move to `plan` and to ordinary stories.
 - Produces: review data.
 - Done when: `converge()` at the `spec` perimeter, cap 3, once for each loop
   ([[topic:convergence]]). At the cap, open findings go to the packet; a walled finding appears there
-  as its walled key and severity ([[topic:walled-findings]]).
+  as its walled key and severity ([[topic:walled-findings]]). The packet's summary then says that the
+  review stopped at its cap and how many findings are open, each printed with its key, severity and
+  title, and the unit's closure stores the verdict (ORCH-686). The packet reads both loops, each in a
+  line of its own with its outcome, reason, passes and rounds used (the scenario loop's as "the
+  scenario review", a loop with no counted pass said so), each loop's findings masked by its own
+  walled set; the count is of the blocking findings of every loop stopped at its cap, and the
+  closure's verdict is the specification loop's.
 
 - The specification loop runs under the run's subject, the scenario loop second under the subject
   `scenarios`, never beside it. A specification loop stopped at its cap goes on to the scenario

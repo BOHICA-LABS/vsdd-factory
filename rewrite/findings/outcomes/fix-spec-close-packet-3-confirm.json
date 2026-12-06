@@ -1,0 +1,20 @@
+{
+  "unit": "fix-spec-close-packet",
+  "mark": "ac267f641f7a2e8841db4857fcd01d99854e7c99",
+  "confirmed": true,
+  "open": [
+    "Outside this repair: the unit's own records carried in mark 3 still hold open findings of the round, fix-spec-close-packet-C2-1 (major), C2-2 (minor), C2-3 (major, pre-existing), C2-4 (minor, G3) and C1-3 (not-fixed, G3). This confirmation does not judge them.",
+    "Not measured: the whole unit tier (tests/unit) on mark 3. Only the unit's own test files, test_hub_run_repos.py and tests/lint were run."
+  ],
+  "checks": [
+    "(a) diff 9f1af892..ac267f64: M next/tests/unit/fix_spec_close_packet_breaks.json (+FSCP-25 only), M next/tests/unit/test_hub_run_repos.py (+6/-3, inside _play_flow), A rewrite/findings/outcomes/fix-spec-close-packet-confirm-2.json, A rewrite/findings/sources/extra-fix-spec-close-packet-confirm-2.json. Nothing under next/plugins, next/tools, .github or rewrite/spec.",
+    "(b) base..mark 3 of test_hub_run_repos.py: only the comment, a frame_module name for the same ingest/spec choice, and frame=frame_module.FRAME on the stand-in. 112 asserts, 0 skips and 19 tests at base, mark 2 and mark 3; no assert line in the diff. run_checkpoint builds Ctx(frame=FRAMES[workflow]); measured FRAMES['ingest'] is ingest.FRAME True, FRAMES['spec'] is spec.FRAME True. That is the same frame the base's fallback (close_review(ctx, noun, FRAME)) stood in with.",
+    "(c) mark 2, tests/unit/test_hub_run_repos.py: 1 failed, 18 passed in 16.58s; FAILED tests/unit/test_hub_run_repos.py::test_remedies - AttributeError: 'types.SimpleNamespace' object has no attribute 'frame' (packet.py:474, workflow = ctx.frame.workflow).",
+    "(d) mark 3, test_hub_run_repos.py: 19 passed in 29.09s; test_fix_spec_close_packet.py + test_packet_sections_units.py + test_hub_run_repos.py + tests/lint/test_breaks_rows_stand.py: 107 passed in 85.92s.",
+    "(e) mark 2's test_hub_run_repos.py checked out: 1 failed, 18 passed in 15.27s, the same AttributeError in test_remedies; mark 3's file put back: 19 passed in 27.56s.",
+    "(f) run_breaks.py fix-spec-close-packet <worktree>/next/tests/unit/fix_spec_close_packet_breaks.json --timeout 1800: {\"breaks\": 25, \"held\": 25, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. FSCP-25 takes frame=frame_module.FRAME off the stand-in. The test that fails under it is test_hub_run_repos.py::test_remedies, with the same AttributeError (also applied by hand: 1 failed in 2.68s).",
+    "(g) product callers of close_review at mark 3: ingest.close_detail, spec.close_detail, plan.close_detail. Theirs: steps.checkpoint_decide (ctx.module.close_detail(ctx), with the checkpoint's Ctx) and multi.close_detail -> ingest.close_detail (the multi checkpoint's Ctx, frame multi.FRAME, which reads no loop). review_loops is also reached by store_review_verdict, from the ingest, spec and plan checkpoint_closure hooks (the same Ctx). The only frameless Ctx in the product is push_rows.py:32 (frame=None). It runs only checkpoint_push and the rows after push (measured: push_record and sync). decide and closure come before push, so it never reaches close_review. No product caller hands it a context without a frame.",
+    "(h) tests/lint whole on mark 3 in the clone: 1548 passed, 13 skipped in 362.68s; rerun on the clean clone: 1548 passed, 13 skipped in 373.26s; no failure.",
+    "(i) worktree: git status --short shows only the unit's 8 modified and 8 untracked files, each equal to mark 3's blob; build.py --check: 'build --check: all generated copies are current'; spec_lint.py: '0 problem(s)'."
+  ]
+}

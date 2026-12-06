@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-spec-close-packet-C2-1",
+    "origin": "fix-spec-close-packet, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (close_review, the summary at lines 513-519; the REVIEW_LOOPS comment at lines 419-421); rewrite/spec/workflows/spec.md (the review stage); next/tests/unit/test_fix_spec_close_packet.py (module docstring line 20, test docstring line 355)",
+    "problem": "Caused by this round's fix (C1-1, C1-4 (1c)). The summary rule gives another answer than the spec's sentence when one loop stopped at its cap and another loop ended neither converged nor at its cap. spec.md says: at the cap, the summary 'says that the review stopped at its cap and how many findings are open ... the count is of the blocking findings of every loop stopped at its cap'. close_review's own docstring says the same. But the code sets summary = unsettled whenever any loop is unsettled, so the cap and the capped loops' count are dropped.\n(1) Measured on the mark 9f1af892, in a scratch clone, through the real survey and checkpoint (_spec_world): the specification loop capped (3 passes, the two high findings ITER and CLAIM open), and the scenario loop at 2 passes with one walled high finding open. Checkpoint, with or without --outcome failed: exit 0, status needs_human, decision spec opened. Packet line 3: 'the specification's scenario review ended failed (no_result) with 1 finding open'. The review section holds '- the review blocked (cap): 3 passes, 3 rounds used' and both findings, but the summary names no cap and counts 1 of the 3 open blocking findings.\nPath: spec.js runs the scenario loop after a capped specification loop. A scenario pass that fails ends the run through end('failed'), which runs 'vsdd checkpoint spec --run <id> --outcome failed --json'. That checkpoint closes the unit (pre-existing, fix-spec-close-packet-C2-3), so the packet is the person's.\n(2) spec.md's review stage does not say what the summary is for a loop that ended neither converged nor capped, though the code prints one (the unit's spec file does not say what the code does).\n(3) The REVIEW_LOOPS comment and two test docstrings say 'the close is judged by both' loops. Measured: it is not. close_rule needs 'review' (the specification loop's verdict alone) and 'checks', and the unit closes with the scenario loop failed (no_result).",
+    "proposed_resolution": "In packet.py::close_review, build the summary from every part. When any loop stopped at its cap, the summary always says '<noun>'s review stopped at its cap with <n> findings open', counting the capped loops. Each unsettled loop is appended, e.g. '; the scenario review ended failed (no_result) with 1 finding open'. The whole stays inside the 160-character summary cap, with the cut named.\nState that rule in spec.md's review stage, and correct the REVIEW_LOOPS comment and the two test docstrings: the packet reads both loops, and the close is judged by the specification loop and the checks.\nTest in test_fix_spec_close_packet.py, with a stand-in verdict like test_a_loop_neither_converged_nor_capped_is_named_in_the_summary: the specification loop blocked (cap) with 2 blocking, the scenario loop failed (no_result) with 1 blocking. The summary holds both 'stopped at its cap with 2 findings open' and 'the scenario review ended failed (no_result)'. Red on 9f1af892. Break: 'if unsettled: summary = unsettled' restored ahead of the cap clause.",
+    "packages": ["S3", "W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-spec-close-packet-C2-2",
+    "origin": "fix-spec-close-packet, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (store_review_verdict, line 566)",
+    "problem": "Caused by this round's fix. store_review_verdict gained 'loops = review_loops(ctx); if not loops: return', and no caller or test reaches it. Its only callers are the checkpoint_closure hooks of spec, ingest and plan, and all three frames are rows of REVIEW_LOOPS. multi has no checkpoint_closure. A reference ingest (a subject) still yields one loop. Measured on the mark 9f1af892 in a scratch clone: with the return replaced by raise AssertionError, test_fix_spec_close_packet.py, test_packet_sections_units.py, test_survey_build_frames.py, test_survey_plan_close.py and test_survey_decisions.py pass (168 passed).",
+    "proposed_resolution": "Remove the branch, and read loops[0] directly. The three callers are the table's frames, and a test already ties the table to them. Or keep it and test it: a stand-in ctx whose frame is not in REVIEW_LOOPS (e.g. multi's FRAME, closed=True) writes no verdict into its closure. Break: drop the return.",
+    "packages": ["S3", "W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spec-close-packet-C2-3",
+    "origin": "fix-spec-close-packet, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_stages_row); next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py (close_rule)",
+    "problem": "Pre-existing; this round's change did not cause it (close_rule, row_stages and the checkpoint are unchanged since a7f1ae20). A spec unit closes and opens its 'spec' decision while the scenario loop has not ended at convergence or its cap.\nspec.md's review stage says 'Done when: converge() at the spec perimeter, cap 3, once for each loop', and 'the run's ends are read after both'. spec.js ends the run 'failed' or 'blocked' when the scenario loop ends any other way (R9).\nBut row_stages._stages_row marks 'review' done by the specification loop's verdict alone. The scenarios verdict only marks the stage 'scenarios' done, and spec.close_rule does not require that stage: it requires 'review' and its gated stage 'checks'.\nMeasured on 9f1af892 in a scratch clone, through the real survey and checkpoint: the specification loop converged (or capped), and the scenario loop at 2 passes with one high finding open, its verdict failed (no_result). 'vsdd checkpoint spec --run <id> --outcome failed --json' answers exit 0, status needs_human, decisions ['spec'], and the closure is closed. The failed run is handed to the person to approve.\nThe loop table also has two homes. row_stages hard-codes its 'scenarios' read. packet.REVIEW_LOOPS holds the same loops for the close's packet, and test_the_close_reads_the_loops_the_stages_row_reads ties the two until row_stages reads the table.",
+    "proposed_resolution": "In row_stages._stages_row, judge 'review' for a frame by every loop of packet.REVIEW_LOOPS (or packet.review_loops(ctx)), read as close_review reads them. For spec, 'review' is done only when the specification loop's verdict closes and the scenario loop's verdict closes (converged, or blocked at its cap at the spec perimeter). A scenario loop with no counted pass holds, unless the intake claimed the scenarios stage, if that is the spec's intent. That one read replaces the hard-coded 'scenarios' verdict read.\nTest: the world above, checkpoint with and without --outcome failed. Expect exit 1, status partial, no decision, the closure not closed. Break: drop the scenario loop from the review judgement.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-spec-close-packet-C2-4",
+    "origin": "fix-spec-close-packet, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_render_findings, line 120)",
+    "problem": "The other half of fix-spec-close-packet-C1-4 (2), which that finding assigned to the file's owner. It is recorded here so it has an owner in the ledger. The wall line 'details are inside the holdout wall' has two homes: packet.WALL_LINE (this round's constant) and the literal in cmd_review.py::_render_findings ('- {key} [{severity}] details are inside the holdout wall'). They agree today. test_fix_spec_close_packet.py::test_the_wall_line_is_the_one_review_show_prints ties them (break FSCP-24 held).",
+    "proposed_resolution": "In cmd_review.py::_render_findings, print the line from one constant, either packet.WALL_LINE or a constant beside verdicts.walled_key that packet.py also imports, and remove the literal. Keep the tie test. Break: change the constant; review show's walled line and the packet's walled line both change, and the tie test still passes because they move together.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

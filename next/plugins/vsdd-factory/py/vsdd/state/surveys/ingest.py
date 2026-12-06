@@ -31,8 +31,10 @@ FRAME = Frame(
 #: the report's parts first — the low-confidence areas and any critical
 #: security finding — then the recovered contract set, the measured
 #: baseline's parts, the toolchain lines the approval will write, and the
-#: review line last. Each pair's second half is the line the section prints
-#: when neither its field nor its rows hold data, in the part's own words.
+#: tool's verdict of the review last (ORCH-686). Each pair's second half is
+#: the line the section prints when neither its field nor its rows hold
+#: data, in the part's own words — for the review, what is true when no
+#: review pass stands.
 PACKET_SECTIONS = (
     ("confidence", "no low-confidence area and no critical security finding "
                    "is named"),
@@ -40,7 +42,7 @@ PACKET_SECTIONS = (
     ("baseline", "the measured baseline has no part on record"),
     ("toolchain", "the recovered toolchain holds no command the "
                   "configuration lacks"),
-    ("review", "- the tool has not recomputed this review"),
+    ("review", "the recovered baseline has no review pass on record"),
 )
 
 #: ORCH-181: above "## How to decide", the sentence under which the packet
@@ -203,13 +205,20 @@ def close_rule(ctx) -> bool:
 
 
 def close_detail(ctx) -> dict:
+    """The project ingest's ``spec`` packet: the digest and files of the
+    recovered specification set, the accepted ADR ids, and the tool's own
+    verdict of the unit's review — a review stopped at its cap of 2 names
+    the cap and the count in the summary, and each open finding in the
+    review section (ORCH-686). The hub's ``multi`` close borrows this
+    detail: its frame runs no review loop, so its review section is empty
+    and prints the packet's line for an empty section, never a verdict of
+    another perimeter (fix-spec-close-packet-C1-1)."""
     from ..digests import spec_digest
     from . import steps as shared
+    from .packet import close_review
 
-    detail: dict = {
-        "summary": "the recovered baseline is ready to approve",
-        "review": ["the tool has not recomputed this review"],
-    }
+    summary, review = close_review(ctx, "the recovered baseline")
+    detail: dict = {"summary": summary, "review": review}
     if not ctx.subject:
         from ..store import StoreError
 
@@ -221,6 +230,15 @@ def close_detail(ctx) -> dict:
             ctx.errors.append(f"the specification digest could not be taken: {exc}")
         detail["accepted"] = sorted(shared.accepted(ctx.root))
     return detail
+
+
+def checkpoint_closure(ctx) -> None:
+    """The ingest unit's closure stores the tool's verdict of its review as
+    a story's does (ORCH-686), after the built-in closure write; a
+    reference ingest runs no review, and no counted pass writes nothing."""
+    from .packet import store_review_verdict
+
+    store_review_verdict(ctx)
 
 
 def _inventory(root) -> list[dict]:

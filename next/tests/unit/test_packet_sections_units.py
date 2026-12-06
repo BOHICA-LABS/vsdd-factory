@@ -123,7 +123,10 @@ def test_ingest_packet_holds_the_report_in_the_designs_order(tmp_path):
         "- tests:",
         "not measured: [commands] lint is not set",
         "- lint = uv run --no-project python tools/lint_check.py",
-        "- the tool has not recomputed this review",
+        # ORCH-686: the declared line of an empty review section says what
+        # is true when no review pass stands (was the placeholder
+        # "- the tool has not recomputed this review")
+        "the recovered baseline has no review pass on record",
         "Set these before you approve: the baseline is taken again at the "
         "next survey of a cycle.",
         "vsdd config set commands.lint ",

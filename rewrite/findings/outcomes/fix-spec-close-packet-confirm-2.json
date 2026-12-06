@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-spec-close-packet-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, as the fixer reported (not-fixed: the change belongs to state/verdicts.py, held by hand-commits / G3, which this round does not edit). Measured on the mark 9f1af892 in a scratch clone, through the real survey and checkpoint (_spec_world): three capped passes with the two high findings, both waived on finding.spec before the checkpoint. The packet reads 'the specification is ready to approve' (the close judged the verdict with the decision unit's waivers: converged), but the closure stores verdict {outcome blocked, passes 3, rounds_used 3, waived 0}. store_review_verdict reads review_loops(ctx)[0] and discards its third member (the decision unit's waivers) because verdicts.summary takes no waivers_from. Resolution unchanged: G3 adds waivers_from to verdicts.summary (passed to _compute; _closure_form counts waived at waivers_from or subject); then packet.py::store_review_verdict passes waivers_from=<the loop's waivers member>, with the test 'both waived stores outcome converged and waived 2' and a break that drops waivers_from.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (summary, _closure_form; owner G3); next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (store_review_verdict)"
+  }
+]

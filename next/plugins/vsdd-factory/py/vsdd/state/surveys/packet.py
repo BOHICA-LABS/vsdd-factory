@@ -21,6 +21,10 @@ who-settles sentence (:func:`vsdd.state.packets.settle_line`), and the
 ingest's ``spec`` packet names, before the choices, the recovered commands
 to set (:data:`Frame.PACKET_RECOVERY`) and, after them, what an approval
 starts (:data:`Frame.PACKET_AFTER`).
+
+The closes of the frames ``spec``, ``ingest`` and ``plan`` print the tool's
+own verdict of the unit's review (:func:`close_review`), and their closures
+store it (:func:`store_review_verdict`) — ORCH-686.
 """
 
 from __future__ import annotations
@@ -395,6 +399,188 @@ def _scrubbed_summary(summary: str, root) -> str:
     if len(line) > _SUMMARY_CAP:
         return _cut_word(line, _SUMMARY_CAP - 1).rstrip() + "…"
     return line
+
+
+#: The words a walled finding's line carries in place of its title
+#: (topics/walled-findings.md: the walled key and the severity only, with
+#: this line). The packet's one constant of the line; ``vsdd review show``
+#: (state/cmd_review.py::_render_findings, another unit's file) still
+#: spells it as a literal of its own, and a test ties the two until it
+#: reads this name (fix-spec-close-packet-C1-4).
+WALL_LINE = "details are inside the holdout wall"
+
+#: The review loops each judged frame's close reads, in the order they run
+#: (ORCH-686; fix-spec-close-packet-C1-1): ``(loop, subject)`` — the loop's
+#: name as its head line prints it (``""`` for the unit's own review) and
+#: the subject its records carry, ``None`` for the subject rule of
+#: :func:`.row_stages._judge_subject` (the records' subject, with the
+#: decision unit's waivers). A loop of a fixed subject is read as
+#: :func:`.row_stages._stages_row` reads the ``scenarios`` verdict: at that
+#: subject, with that subject's own waivers. The specification's review is
+#: two loops (workflows/spec.md, the review stage), and the close is judged
+#: by both; a frame not named reads no loop — the hub's ``multi``, whose
+#: close borrows the ingest's detail, runs no review of its own
+#: (workflows/multi.md). A test ties this table to the stages row's reads.
+REVIEW_LOOPS = {
+    "spec": (("", None), ("scenario", "scenarios")),
+    "ingest": (("", None),),
+    "plan": (("", None),),
+}
+
+
+def review_loops(ctx) -> list[tuple[str, str, str]]:
+    """``[(loop, read at, waivers at)]``: the frame's review loops of
+    :data:`REVIEW_LOOPS`, each with the subject its verdict is read at and
+    the unit whose ``finding.`` decision carries its waivers (``""``: the
+    subject read)."""
+    from .row_stages import _judge_subject
+
+    loops = []
+    for loop, subject in REVIEW_LOOPS.get(ctx.frame.workflow, ()):
+        if subject is None:
+            read_at, waivers_at = _judge_subject(ctx)
+        else:
+            read_at, waivers_at = subject, ""
+        loops.append((loop, read_at, waivers_at))
+    return loops
+
+
+def close_review(ctx, noun: str) -> tuple[str, list[str]]:
+    """The tool's own verdict of the unit's review, as a close's packet
+    prints it (ORCH-686): ``(summary, lines)``.
+
+    Each loop of the frame (:func:`review_loops`) is read through
+    :mod:`vsdd.state.verdicts` at the subject its records carry, the unit's
+    own review with the decision unit's waivers — the pair
+    :func:`.row_stages._judge_subject` answers. Each loop gives a head line
+    — ``the review`` for the unit's own, ``the <loop> review`` for another
+    — with the outcome, the reason, the passes and the rounds used; then
+    each of its open findings, blocking first, then the deferred, as
+    ``<position>: <key> (<severity>): <title>`` (:func:`_open_line`), a
+    walled finding masked by that loop's own walled set. A loop other than
+    the unit's own that has no counted pass is said in one line and moves
+    no summary (the close rule needs the unit's own loop alone).
+
+    ``summary`` is ``<noun> is ready to approve`` when every loop that ran
+    converged; it names the cap and counts the blocking findings of every
+    loop stopped at its cap; a loop that ended neither way is named with
+    its outcome, its reason and its open count. A fault of a read is loud
+    in ``ctx.errors`` and is the section's last line, no finding of that
+    loop printed, its walled set not being known; the close still opens its
+    decision."""
+    from .. import verdicts
+    from ..store import StoreError
+
+    workflow = ctx.frame.workflow
+    lines: list[str] = []
+    at_cap = False
+    capped = 0
+    unsettled = ""
+    for loop, read_at, waivers_at in review_loops(ctx):
+        named = f"{loop} review" if loop else "review"
+        try:
+            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,
+                                       waivers_from=waivers_at)
+            open_ = [(position, finding) for position in ("blocking", "deferred")
+                     for finding in (verdict.get(position) or [])]
+            walled = set(verdicts.rebuilt(ctx.root, read_at, workflow=workflow)
+                         .get("walled") or []) if open_ else set()
+        except (StoreError, ValueError) as exc:  # 5.1: named, never silent
+            line = f"the {named} verdict could not be read: {exc}"
+            ctx.errors.append(line)
+            return f"{noun}'s review verdict could not be read", lines + [line]
+        if loop and not verdict.get("passes"):
+            lines.append(f"the {named} has no pass on record")
+            continue
+        outcome = str(verdict.get("outcome", "") or "")
+        reason = str(verdict.get("reason", "") or "")
+        why = f" ({reason})" if reason else ""
+        lines.append(
+            f"the {named} {outcome}{why}: "
+            f"{_counted(verdict.get('passes'), 'pass', 'passes')}, "
+            f"{_counted(verdict.get('rounds_used'), 'round', 'rounds')} used")
+        lines += [_open_line(position, finding, walled, ctx.root)
+                  for position, finding in open_]
+        blocking = len(verdict.get("blocking") or [])
+        if outcome == "converged":
+            continue
+        if outcome == "blocked" and reason == "cap":
+            at_cap = True
+            capped += blocking
+        elif not unsettled:
+            unsettled = (f"{noun}'s {named} ended {outcome}{why} with "
+                         f"{_counted(blocking, 'finding', 'findings')} open")
+    if unsettled:
+        summary = unsettled
+    elif at_cap:
+        summary = (f"{noun}'s review stopped at its cap with "
+                   f"{_counted(capped, 'finding', 'findings')} open")
+    else:
+        summary = f"{noun} is ready to approve"
+    return summary, lines
+
+
+def _open_line(position: str, finding: dict, walled: set, root) -> str:
+    """One open finding of a verdict (schema-valid: a mapping) as the
+    packet prints it: ``<position>: <key> (<severity>): <title>``, the
+    title's whitespace joined, scrubbed of machine paths and the line cut as
+    the packet's other lines are. A walled finding is its walled key and its
+    severity with :data:`WALL_LINE`, and nothing of its own
+    (topics/walled-findings.md; :func:`verdicts.walled_key`, the rule of
+    :func:`verdicts.public_verdict`)."""
+    from .. import verdicts
+    from ..packets import _clip_bytes, _scrub
+
+    key = str(finding.get("key", "") or "")
+    severity = str(finding.get("severity", "") or "") or "-"
+    if key in walled:
+        return f"{position}: {verdicts.walled_key(key)} ({severity}): {WALL_LINE}"
+    title = " ".join(str(finding.get("title", "") or "").split())
+    line = f"{position}: {key} ({severity})"
+    return _clip_bytes(f"{line}: {_scrub(title, root)}" if title else line)
+
+
+def _counted(value, one: str, many: str) -> str:
+    """``<n> <noun>``, the noun's number agreeing with the count."""
+    number = value if isinstance(value, int) and not isinstance(value, bool) else 0
+    return f"{number} {one if number == 1 else many}"
+
+
+def store_review_verdict(ctx) -> None:
+    """The unit's closure stores the tool's verdict of its review as a
+    story's does (ORCH-686): when the checkpoint closed the unit and a
+    counted pass stands, the closure's ``verdict`` is
+    :func:`verdicts.summary` of the unit's own loop, read at the subject its
+    records carry (the first loop of :func:`review_loops`); no counted pass
+    writes no null verdict (the verify's rule), and a close that holds
+    writes none (fix-spec-close-packet-C1-2). :func:`verdicts.summary`
+    takes no ``waivers_from``, so the stored form counts the waivers of the
+    subject read, not the decision unit's (fix-spec-close-packet-C1-3:
+    state/verdicts.py's owner adds the parameter, and this call passes the
+    loop's waivers then). Called by the judged frames' own
+    ``checkpoint_closure``, after the built-in closure write. A fault of the
+    read or the write is loud in ``ctx.errors`` (5.1)."""
+    if not getattr(ctx, "closed", False):
+        return
+    loops = review_loops(ctx)
+    if not loops:
+        return
+    from .. import verdicts
+    from ..cycles import closure_update
+    from ..store import StoreError
+
+    _loop, read_at, _waivers_at = loops[0]
+    try:
+        stored = verdicts.summary(ctx.root, read_at, workflow=ctx.frame.workflow)
+        if stored is None:
+            return
+
+        def mutate(record: dict) -> None:
+            record["verdict"] = stored
+
+        closure_update(ctx.root, ctx.cycle, ctx.frame.workflow, ctx.subject, mutate)
+    except (StoreError, ValueError) as exc:  # 5.1: named, never silent
+        ctx.errors.append(f"the review verdict could not be stored in the closure: {exc}")
 
 
 def _verdict_review(root, kind: str, unit: str) -> list | None:
