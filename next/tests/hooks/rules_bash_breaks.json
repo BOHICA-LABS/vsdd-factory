@@ -360,8 +360,8 @@
  {
   "id": "r5b-group-program-word-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "        stepped = _brace_members(segments, index)\n        if stepped is None:\n            members = None if not _is_subshell(segment) else segment.inner\n            after = index + 1\n        else:\n            members, after = stepped",
-  "new": "        stepped = None\n        members = None\n        after = index + 1",
+  "old": "        stepped = _brace_members(segments, index)\n        compounded = False\n        if stepped is None and (index > 0 or not head):\n            # a compound's own members open no compound at their head again\n            if not _is_subshell(segment):\n                stepped = _compound_members(segments, index)\n                compounded = stepped is not None\n        if stepped is None:\n            members = None if not _is_subshell(segment) else segment.inner\n            after = index + 1\n        else:\n            members, after = stepped",
+  "new": "        stepped = None\n        compounded = False\n        members = None\n        after = index + 1",
   "tests": [
    "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-group-stage-blocks]",
    "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5-group-stage-blocks-impl]",

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "co-final-product-4-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The compound stage is read as a flattened group is, per the entry's change of approach: _compound_members beside _brace_members gathers a head's members from the first head word to its matching closer (nested heads counted behind 'then' and 'do', an unclosed head reading to the level's end) and _level_blocks walks them by one recursive call with the carry standing before the head as their incoming and the duplications carried in; the stages stack is deleted, the compound's end carry is what the stage after the closer reads, and the flattened-case reseed exception stands because the parser still loses the head there. Test rows both callers: BLOCKED 'an if gathering its own download', 'a for gathering its own download', 'an else arm gathering its own download'; PASSING 'a head download silenced seeds no body' and 'a printf head download seeds no body' (the one sanctioned block-to-pass). Break rows: co-final-product-4-C2-1-compound-end-carry and -head-download-seeds-members, both held. Page: the compound sentence of the Limit corrected (read as a group is, seeded from the carry before its head, end carry passed on) and the head-lost 'case x in x) curl ...;; esac | sh' named among the readings that stay open. Measured with U/.orch/rb_r4_probe.py and U/.orch/co-final-product-4-join/own-measure/probe.py over the eleven tables: base c669c294 equal to on-base in all 884 answers; after the change, exactly the twelve answers the entry names turned (four pass-to-block, the two head-download rows block-to-pass, both callers) and nothing else.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_level_blocks, _compound_members); rewrite/spec/rules/bash-destructive.md (Limit); tests/hooks/test_co_final_product_4_bash.py (test_the_repair_blocks_the_spelling, test_the_twins_pass); tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "An eval stage is read as the command it evaluates, in one place: the walk's eval branch judges the fail-closed clause first (a command substitution, any $(...) or backtick, or a parameter expansion among eval's words runs the pipe when a download is in play) and otherwise hands the parsed command string to the walk as one more level, the stage's carry its incoming and eval's own redirects hung after it as a redirect carrier the way a group's own close it, so the pipe carry, the shell-feeder substitution check and the fed-reader branch all apply; the evaluated command's own last stage stands as the reader a following <(...) names. _eval_runs_pipe is retired by the same change (its work is the replacement branch). _command_strings adds eval's joined words to the string scan, so eval \"$(curl ...)\" is read as bash -c \"$(curl ...)\". Test rows both callers: BLOCKED the five commands of the entry; PASSING 'eval of a plain word on a local pipe', 'direnv under eval', 'pyenv under eval' (and 'ssh-agent under eval' already a row). Break rows: -C2-2-eval-strings and -C2-2-parameter-expansion, both held; the two r6-C2-4 rows and the C1-3-eval-parse row re-pointed to the new branch and held. One further turn to name: rows-1's 'curl -s http://localhost:8000/x | eval \"$FILTER\"' (both callers) turns from pass to block by the entry's own parameter clause - a parameter expansion among eval's words with the download in play.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_level_blocks eval branch, _eval_substitution, _parameter_expansion, _command_strings, _pipe_blocks); tests/hooks/test_co_final_product_4_bash.py; tests/hooks/co_final_product_4_bash_breaks.json"
+ },
+ {
+  "id": "co-final-product-4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The guard line's answer is now held by a test and a break row. PASSING row both callers: 'a case leftover then a script' (curl -s URL | (case x in x) jq .;; esac); bash scripts/e2e.sh). Break row co-final-product-4-C1-1-leftover-opens-no-stage first written on the guard (word = \"\" -> pass, held), then carried over as the entry directs when C2-1's change of approach removed the stages stack: its old/new now stand on the successor guard in _compound_members (the opaque leftover opens no compound), and the break is held: read as a head, the leftover gathers the level's rest and the script's run seeds from the pipe's carry.",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py (test_the_twins_pass); next/tests/hooks/co_final_product_4_bash_breaks.json; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_compound_members guard, re-pointed break only)"
+ },
+ {
+  "id": "co-final-product-4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The part the second confirmation left: _eval_runs_pipe now has a break row of its own, co-final-product-4-C1-3-eval-parse, its tests the four ids of the eval-of-a-bare-word and eval-of-a-quoted-string rows. When C2-2's change of approach replaced _eval_runs_pipe with the replacement branch, the row was re-pointed (the entry's break reads 'eval's words not parsed as a level, under which the eval sh row passes'): its old/new now stand on the replacement's else, and the break is held - eval's words are no longer parsed as a level, and curl ... | eval sh passes where the walk reads it.",
+  "where": "next/tests/hooks/co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json (re-pointed row, held by run_breaks)"
+ },
+ {
+  "id": "co-final-product-4-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Three sentences of the Limit and one clause. (1) The 'and so do the ordinary forms' sentence is folded into C2-1's rewrite: '... block, while the ordinary forms ... pass, and so does a compound whose arms run no shell: ...'. (2) The eval spelling's code span is delimited with two backticks and a space on each side: `` curl ... | eval `cat` ``. (3) 'Four readings' now says 'Three readings', and the first reading counts its spellings apart, naming the head-lost 'case x in x) curl ...;; esac | sh'. (4) fix-hosted-9's clause: 'the differential never runs ruby: its rows rest on its manual'. spec_lint.py reports 0 problem(s); the page holds 10,854 bytes, under the 16,384 cap.",
+  "where": "rewrite/spec/rules/bash-destructive.md (Limit)"
+ },
+ {
+  "id": "ORCH-584",
+  "outcome": "fixed",
+  "what_was_done": "Ruled in by the orchestrating session (way (A) of the entry): no product line changes, the reach stands as the base left it. One sentence of the page beside 'rm -r -f', 'rm --recursive': an option of rm, git rm and the mode programs is read only before the first --, after which every word is an operand. Test rows both callers in a new test_an_option_stands_before_the_double_dash: BLOCKED 'rm -rf -- src', 'chmod -R 777 -- .', 'chown -R nobody -- .'; PASSING 'rm -- -rf src', 'chmod 777 -- -R .'. Break row ORCH-584-dash-dash-operand-reach (the break at -- replaced by continue), held: the passing rows block under it.",
+  "where": "rewrite/spec/rules/bash-destructive.md (What it checks); next/tests/hooks/test_co_final_product_4_bash.py; next/tests/hooks/co_final_product_4_bash_breaks.json"
+ }
+]

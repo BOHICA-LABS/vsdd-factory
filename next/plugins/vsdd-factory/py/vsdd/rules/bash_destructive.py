@@ -443,13 +443,26 @@ def _pipe_blocks(command):
     found: list[Block] = []
     found.extend(_walk_pipe_levels(command.segments))
     for segment in shell.walk(command.segments):
-        for text in gitcmd.command_strings(segment):
+        for text in _command_strings(segment):
             if _string_feeds(text):
                 found.append(_block(
                     "rce_pipe_to_shell",
                     "the output of the network is run as a shell command.",
                 ))
                 break
+    return found
+
+
+def _command_strings(segment) -> list[str]:
+    """The command strings a segment's program runs: the reader's own
+    (:func:`vsdd.hooks.gitcmd.command_strings`) and, for an ``eval``, its
+    words joined — the command string the shell evaluates there, whose
+    substitutions the scanner reads as ``bash -c``'s are (the finding
+    co-final-product-4-C2-2: ``eval "$(curl …)"`` as
+    ``bash -c "$(curl …)"``)."""
+    found = gitcmd.command_strings(segment)
+    if os.path.basename(segment.program or "") == "eval" and segment.args:
+        found.append(" ".join(segment.args))
     return found
 
 
@@ -630,7 +643,7 @@ def _pipe_level_blocks(segments):
 
 
 def _level_blocks(segments, found, incoming=False,
-                  inherited=frozenset()) -> bool:
+                  inherited=frozenset(), head=False) -> bool:
     """The one loop over a level's segments, its blocks appended to
     ``found``; the answer is the level's own carry at its end — whether a
     run of the level ended with a download still in play, which is what a
@@ -657,14 +670,18 @@ def _level_blocks(segments, found, incoming=False,
     a group holds at the shell feeder too (the finding
     widen-rules-bash-r6-C2-2). A compound command that stands as a pipe
     stage — ``if``, ``while``, ``until``, ``for`` or ``case``, bare or
-    inside a group — is one stage: the carry standing when its head is
-    reached seeds every run inside it, and the carry a run leaves never
-    outlives the run (the finding co-final-product-4-C1-1); where the
-    flattening hides the head, a ``case`` body read as its own command is
-    a reading the Limit names. ``eval`` with a download in play blocks
-    when its words hold a command substitution, any ``$(…)`` or backtick,
-    and when the command string they spell runs the pipe (the finding
-    widen-rules-bash-r6-C2-4, its eval half co-final-product-4-C1-3).
+    inside a group — is read as a flattened group is, by one call of this
+    same walk: the carry standing before its head seeds every run inside
+    it, and the compound's end carry is what the stage after its closer
+    reads (the findings co-final-product-4-C1-1 and co-final-product-4-C2-1);
+    where the flattening hides the head, a ``case`` body read as its own
+    command is a reading the Limit names. ``eval`` standing as the stage is
+    read as the command it evaluates: with a download in play its words'
+    command substitution — any ``$(…)`` or backtick — or a parameter
+    expansion runs the pipe (the finding widen-rules-bash-r6-C2-4, its eval
+    half co-final-product-4-C1-3), and the command string the words spell is
+    judged as one more level of this same walk (the finding
+    co-final-product-4-C2-2).
     The group the substitution feeds
     itself —
     the empty-target ``<`` stands on the group's closing ``}``, or on the
@@ -674,7 +691,9 @@ def _level_blocks(segments, found, incoming=False,
     widen-rules-bash-r6-C1-1). The duplications an enclosing level holds
     ride ``inherited`` and are united with the level's own — the group's
     own closing ``}``, its subshell carrier and its stage segment among
-    them (the same finding)."""
+    them (the same finding). ``head`` marks the call a compound stage's own
+    members walk, whose first segment opens no compound again."""
+
     carry = False
     carried = False
     previous_reader = False
@@ -685,17 +704,17 @@ def _level_blocks(segments, found, incoming=False,
     # subshell carrier and its stage segment among them (the finding
     # widen-rules-bash-r6-C1-1)
     duplicated = _duplicated_descriptors(segments) | inherited
-    # a compound command standing as a pipe stage (the finding
-    # widen-rules-bash-r6-C2-4): the stages stack holds the carry of every
-    # compound stage open as the walk passes — the carry standing when its
-    # head was reached, which the runs inside it seed from (the finding
-    # co-final-product-4-C1-1)
-    stages = []
     index = 0
     count = len(segments)
     while index < count:
         segment = segments[index]
         stepped = _brace_members(segments, index)
+        compounded = False
+        if stepped is None and (index > 0 or not head):
+            # a compound's own members open no compound at their head again
+            if not _is_subshell(segment):
+                stepped = _compound_members(segments, index)
+                compounded = stepped is not None
         if stepped is None:
             members = None if not _is_subshell(segment) else segment.inner
             after = index + 1
@@ -712,10 +731,8 @@ def _level_blocks(segments, found, incoming=False,
             carried = carried or carry
             # the run starts with the incoming carry when its first member
             # reads the group's standard input (the ruling on
-            # widen-rules-bash-r5-C2-1); inside a compound stage the run
-            # seeds from the stage's own carry — the carry standing when
-            # its head was reached — never from the carry a previous run
-            # of the stage left (the finding co-final-product-4-C1-1)
+            # widen-rules-bash-r5-C2-1): the carry a run leaves never
+            # outlives the run (the finding co-final-product-4-C1-1)
             reseed = True
             if segment.joiner == "" and index > 0:
                 left = segments[index - 1]
@@ -728,24 +745,45 @@ def _level_blocks(segments, found, incoming=False,
                     # the flattening is hooks/shell.py's, outside the file)
                     reseed = False
             if reseed:
-                carry = (stages[-1] if stages else incoming) \
-                    and not _stdin_elsewhere(segment, duplicated)
+                carry = incoming and not _stdin_elsewhere(segment, duplicated)
         if members is None:
+            judged = None
             if program in _DOWNLOADERS:
                 carry = True
             elif carry and _runs_pipe_as_program(program, segment):
                 found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
                 carry = False
-            elif carry and program == "eval" and (
-                    _eval_substitution(segment)
-                    or _eval_runs_pipe(segment, carry, duplicated)):
-                # eval runs what its words hold: with the download in play,
-                # a command substitution among them runs the pipe — any
-                # $(…) or backtick counts, failing closed — and so does the
-                # command string the words spell, which the walk reads as
-                # one more level (the finding co-final-product-4-C1-3)
-                found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
-                carry = False
+            elif program == "eval" and segment.args:
+                # eval's own words are the command string the shell
+                # evaluates at this stage (the findings
+                # co-final-product-4-C1-3 and co-final-product-4-C2-2): with
+                # the download in play, a command substitution among them —
+                # any $(…) or backtick — or a parameter expansion runs the
+                # pipe; what the parse can read of the string is judged as
+                # one more level, the stage's carry its incoming (eval's own
+                # duplications ride the level's inherited ones — the finding
+                # co-final-product-10-C1-3)
+                if carry and _eval_substitution(segment):
+                    found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+                    carry = False
+                else:
+                    text = " ".join(segment.args)
+                    deeper = shell.parse(text, segment.where or "")
+                    if deeper.segments \
+                            and not _reads_as_itself(deeper.segments, text):
+                        members = list(deeper.segments)
+                        tail = members[-1]
+                        carry = _level_blocks(members, found, incoming=carry,
+                                              inherited=duplicated, head=True)
+                        # the evaluated command's own last stage is the
+                        # reader a following ``<(...)`` names — when it is
+                        # a shell feeder; any other program (``jq``,
+                        # ``paste``) reads the substitution as data, and
+                        # eval's word is no reader at all (the finding
+                        # co-final-product-10-C1-2)
+                        judged = bool(tail.program) \
+                            and os.path.basename(tail.program) \
+                            in _SHELL_FEEDERS
             elif program in _SHELL_FEEDERS and _substitution_download(segment):
                 found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
             elif not program and previous_reader and _inner_downloads(segment):
@@ -767,26 +805,29 @@ def _level_blocks(segments, found, incoming=False,
                 if not _reads_as_itself(inner, segment.text):
                     carry = _level_blocks(inner, found, incoming=True,
                                           inherited=duplicated)
-            previous_reader = program in _SHELL_FEEDERS
-            # the compound stages' own bookkeeping: a head opens one more
-            # stage, whose carry the runs inside it seed from, and its
-            # closer ends it (the findings widen-rules-bash-r6-C2-4 and
-            # co-final-product-4-C1-1)
-            word = segment.text.split()[0] if segment.text else ""
-            if segment.opaque and not segment.program \
-                    and segment.inner is None:
-                # the flattening's unread leftover — a `case` head it keeps
-                # as one word — opens no stage of the walk's own (the
-                # finding co-final-product-4-C1-1): the body that joins it
-                # keeps the stage's carry at the boundary above, and no
-                # farther
-                word = ""
-            if word in _COMPOUND_HEADS:
-                stages.append(carry if segment.joiner == "|"
-                              else stages[-1] if stages else incoming)
-            elif word in _COMPOUND_CLOSERS and stages:
-                stages.pop()
+            previous_reader = judged if judged is not None \
+                else program in _SHELL_FEEDERS
         else:
+            if compounded:
+                # A compound command that stands as a pipe stage is read as
+                # a flattened group is: one call of this same walk, its
+                # runs seeded from the carry standing before the head when
+                # the head joins the stage before it by the pipe — a head
+                # met at a run boundary or at the level's own head carries
+                # no download, and its own standard-input redirect belongs
+                # to the condition command alone, so there the level's
+                # incoming seeds the runs (the finding
+                # co-final-product-10-C1-1) — and the compound's end carry
+                # — this call's own answer — is what the stage after its
+                # closer reads (the finding co-final-product-4-C2-1)
+                carry = _level_blocks(
+                    members, found,
+                    incoming=carry if index > 0 and segment.joiner == "|"
+                    else incoming,
+                    inherited=duplicated, head=True)
+                previous_reader = False
+                index = after
+                continue
             # A group whose output the reader before it takes through
             # ``<(...)`` feeds that reader's own input, never the pipe: the
             # download is data to the reader, and the group is no stage of
@@ -915,6 +956,59 @@ def _brace_members(segments, index):
     return segments[index:end], end + 1
 
 
+def _compound_members(segments, index):
+    """The members of the compound command the segment at ``index`` opens —
+    a segment whose first word is a head, ``if``, ``while``, ``until``,
+    ``for`` or ``case`` — as ``(members, after)``, the matching closer
+    spent with the compound; when no closer of its own follows, the
+    members run to the level's end. ``None`` when the segment opens no
+    compound. The flattening's unread leftover — a ``case`` head kept as
+    one opaque word — opens none (the finding co-final-product-4-C1-1)."""
+    segment = segments[index]
+    if segment.opaque and not segment.program \
+            and segment.inner is None:
+        # the flattening's unread leftover — a `case` head it keeps as one
+        # word — opens no compound of the walk's own (the finding
+        # co-final-product-4-C1-1)
+        return None
+    if _leading_word(segment) not in _COMPOUND_HEADS:
+        return None
+    depth = 1
+    end = index + 1
+    count = len(segments)
+    while end < count:
+        member = segments[end]
+        # a head behind a keyword that opens a body — `then`, `do`, `else`
+        # or `{` — deepens the nest: `if true; then while true; do :; done;
+        # fi` ends at its `fi`. A second word that merely spells a head
+        # (`echo for`) deepens nothing, or the closer is never matched and
+        # the stage after it is walked inside the compound and reseeded
+        # (the finding co-final-product-4-C2-1)
+        if _leading_word(member) in _COMPOUND_HEADS \
+                or (_leading_word(member) in ("then", "do", "else", "{")
+                    and _second_word(member) in _COMPOUND_HEADS):
+            depth += 1
+        elif _leading_word(member) in _COMPOUND_CLOSERS:
+            depth -= 1
+            if not depth:
+                return segments[index:end + 1], end + 1
+        end += 1
+    return segments[index:count], count
+
+
+def _leading_word(segment) -> str:
+    """The segment text's first word: the head or closer a compound's
+    keyword stands as."""
+    return segment.text.split()[0] if segment.text else ""
+
+
+def _second_word(segment) -> str:
+    """The segment text's second word, where a ``then`` or a ``do`` hides
+    the head of a nested compound from the first."""
+    parts = segment.text.split()
+    return parts[1] if len(parts) > 1 else ""
+
+
 #: The keywords that open a compound command standing as a pipe stage, and
 #: the words that close it (the finding widen-rules-bash-r6-C2-4).
 _COMPOUND_HEADS = frozenset({"if", "while", "until", "for", "case"})
@@ -924,32 +1018,21 @@ _COMPOUND_CLOSERS = frozenset({"fi", "done", "esac"})
 def _eval_substitution(segment) -> bool:
     """Whether an eval stage's words hold a command substitution — any
     ``$(…)`` or backtick text counts, failing closed (the finding
-    widen-rules-bash-r6-C2-4: ``curl … | eval "$(cat)"`` runs the pipe)."""
+    widen-rules-bash-r6-C2-4: ``curl … | eval "$(cat)"`` runs the pipe) —
+    or a parameter expansion (the finding co-final-product-4-C2-2:
+    ``eval "$l"`` after a ``read`` runs every line the pipe brought)."""
     words = list(segment.args)
     words.extend(target.target for target in segment.redirects
                  if target.target)
-    return any(shell.spans(word) for word in words)
+    return any(shell.spans(word) or _parameter_expansion(word)
+               for word in words)
 
 
-def _eval_runs_pipe(segment, carry, duplicated=frozenset()) -> bool:
-    """Whether the command string eval's words spell runs the pipe: joined
-    with blanks they are what the shell evaluates at that stage, so they
-    are parsed as one more level and walked with the stage's carry as its
-    incoming (the finding co-final-product-4-C1-3: ``curl … | eval sh``
-    runs the download as surely as ``curl … | sh`` does, while ``eval
-    jq .`` does not). Blocks and no bookkeeping: the walk judges, the
-    caller appends the stage's own block. A text that reads as itself —
-    the parse gives the same single opaque segment back — is an unread
-    segment and no command string."""
-    if not segment.args:
-        return False
-    text = " ".join(segment.args)
-    deeper = shell.parse(text, segment.where or "")
-    if _reads_as_itself(deeper.segments, text):
-        return False
-    seen: list[Block] = []
-    _level_blocks(deeper.segments, seen, incoming=carry, inherited=duplicated)
-    return bool(seen)
+def _parameter_expansion(word) -> bool:
+    """Whether a word holds a ``$`` the command-substitution spans leave
+    over: ``$l``, ``${l}`` and their kin are command text the shell
+    substitutes at the stage (the finding co-final-product-4-C2-2)."""
+    return "$" in shell.without_spans(word)
 
 
 #: The device words a `<` names the standard input itself by, no file of

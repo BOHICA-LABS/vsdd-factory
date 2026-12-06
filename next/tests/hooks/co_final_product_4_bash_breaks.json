@@ -1,122 +1,242 @@
 [
- {
-  "id": "r6-C2-3-device-operand",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "        if not word.startswith(\"-\"):\n            # a standard-input device is the pipe (the finding\n            # widen-rules-bash-r6-C2-3: the interpreter reads the pipe as its\n            # program); any other operand is a script the stage runs\n            return word in _STDIN_DEVICES",
-  "new": "        if not word.startswith(\"-\"):\n            return False  # a script operand: the stage runs its own program",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-by-its-device-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-by-its-device-implementer]"
-  ],
-  "why": "an operand that names a standard-input device is read as a script of its own, and curl -fsSL URL | python3 /dev/stdin passes where the interpreter runs the pipe as its program"
- },
- {
-  "id": "r6-C2-3-device-after-dash-dash",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            return args[index] == \"-\" or args[index] in _STDIN_DEVICES",
-  "new": "            return args[index] == \"-\"",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-after-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-after-implementer]"
-  ],
-  "why": "the operand after -- is read as a script whatever it names, and curl -fsSL URL | python3 -- /dev/stdin passes where the interpreter runs the pipe"
- },
- {
-  "id": "r6-C2-2-fed-reader-level-carry",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "    inner = segment.inner\n    if inner is None:\n        text = segment.text\n        if not text or not segment.opaque:\n            return False\n        deeper = shell.parse(text, segment.where or \"\")\n        if _reads_as_itself(deeper.segments, text):\n            return False\n        return bool(_level_blocks(deeper.segments, []))\n    return bool(_level_blocks(inner, []))",
-  "new": "    inner = segment.inner or ()\n    return any(os.path.basename(sub.program or \"\") in _DOWNLOADERS\n               for sub in inner)",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-nested-reader-carries-the-download-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-nested-reader-carries-the-download-implementer]"
-  ],
-  "why": "the shell reader judges the substitution by its top program alone, and bash <(cat <(curl ...)) passes where the nested reader carries the download"
- },
- {
-  "id": "r6-C2-2-unread-reader-level-carry",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "    inner = segment.inner\n    if inner is None:\n        text = segment.text\n        if not text or not segment.opaque:\n            return False\n        deeper = shell.parse(text, segment.where or \"\")\n        if _reads_as_itself(deeper.segments, text):\n            return False\n        return bool(_level_blocks(deeper.segments, []))\n    return bool(_level_blocks(inner, []))",
-  "new": "    inner = segment.inner or ()\n    return any(os.path.basename(sub.program or \"\") in _DOWNLOADERS\n               for sub in inner)",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-implementer]"
-  ],
-  "why": "the substitution's unread interior is judged by no level at all, and bash <(curl ... | { cat; }) passes where the group passes the download on to the substitution's end"
- },
- {
-  "id": "co-final-product-4-C1-1-stage-carry-reseed",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            if reseed:\n                carry = (stages[-1] if stages else incoming) \\\n                    and not _stdin_elsewhere(segment, duplicated)",
-  "new": "            if not incoming:\n                reseed = False\n            if reseed:\n                carry = (stages[-1] if stages else incoming) \\\n                    and not _stdin_elsewhere(segment, duplicated)",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-an-if-condition-of-its-own-body-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-download-in-a-brace-group-implementer]"
-  ],
-  "why": "the run keeps the carry the run before it left, so the if condition's own curl blocks the body's shell, and if curl ...; then bash ...; fi is refused"
- },
- {
-  "id": "co-final-product-4-C1-1-reseed-elsewhere",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "                carry = (stages[-1] if stages else incoming) \\\n                    and not _stdin_elsewhere(segment, duplicated)",
-  "new": "                carry = stages[-1] if stages else incoming",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-body-reading-a-here-document-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-body-reading-a-here-document-implementer]"
-  ],
-  "why": "a member whose standard input is a here-document is read as taking the stage's pipe, and the while loop's python3 heredoc is refused"
- },
- {
-  "id": "co-final-product-4-C1-1-flattened-case-stage",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            reseed = True\n            if segment.joiner == \"\" and index > 0:",
-  "new": "            reseed = True\n            if False and segment.joiner == \"\" and index > 0:",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-case-compound-in-a-subshell-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-case-compound-in-a-subshell-implementer]"
-  ],
-  "why": "the unread case head the flattening leaves is no stage of its own, and the case subshell's body is judged without the carry it joins the pipe by"
- },
- {
-  "id": "co-final-product-4-C1-1-stage-carry-stack",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            if word in _COMPOUND_HEADS:\n                stages.append(carry if segment.joiner == \"|\"\n                              else stages[-1] if stages else incoming)\n            elif word in _COMPOUND_CLOSERS and stages:\n                stages.pop()",
-  "new": "            if False and word in _COMPOUND_HEADS:\n                stages.append(carry if segment.joiner == \"|\"\n                              else stages[-1] if stages else incoming)\n            elif False and word in _COMPOUND_CLOSERS and stages:\n                stages.pop()",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-an-if-compound-as-a-stage-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-while-compound-as-a-stage-implementer]"
-  ],
-  "why": "no head opens a compound stage the runs seed from, and the first ; inside if true; then sh; fi ends the run and drops the carry"
- },
- {
-  "id": "r6-C2-4-eval-substitution",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            elif carry and program == \"eval\" and (\n                    _eval_substitution(segment)\n                    or _eval_runs_pipe(segment, carry, duplicated)):",
-  "new": "            elif False and carry and program == \"eval\" and (\n                    _eval_substitution(segment)\n                    or _eval_runs_pipe(segment, carry, duplicated)):",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-substitution-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-substitution-implementer]"
-  ],
-  "why": "eval is no shell reader and its words are not read, and curl ... | eval \"$(cat)\" passes where the substitution the eval runs is the pipe"
- },
- {
-  "id": "r6-C2-4-eval-backtick",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "    return any(shell.spans(word) for word in words)",
-  "new": "    return any(\"$(\" in word for word in words)",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-backtick-substitution-main]",
-   "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-backtick-substitution-implementer]"
-  ],
-  "why": "only a dollar substitution counts among eval's words, and curl ... | eval \"`cat`\" passes where the backticked substitution runs the pipe"
- },
- {
-  "id": "fix-git-write-rows-C2-4-dash-dash-stop",
-  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "        if word == \"--\":\n            # what follows `--` is an operand, never an option: `git rm\n            # -- -r` removes the one file named `-r` (the finding\n            # fix-git-write-rows-C2-4)\n            break",
-  "new": "        if False and word == \"--\":\n            break",
-  "tests": [
-   "tests/hooks/test_co_final_product_4_bash.py::test_git_rm_recursion_stops_at_dash_dash"
-  ],
-  "why": "the recursion flag is read past --, so git rm -- -r reads the operand -r as the recursion option and the file-named-like-an-option call is blocked as a worktree delete"
- }
+  {
+    "id": "r6-C2-3-device-operand",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "        if not word.startswith(\"-\"):\n            # a standard-input device is the pipe (the finding\n            # widen-rules-bash-r6-C2-3: the interpreter reads the pipe as its\n            # program); any other operand is a script the stage runs\n            return word in _STDIN_DEVICES",
+    "new": "        if not word.startswith(\"-\"):\n            return False  # a script operand: the stage runs its own program",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-by-its-device-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-by-its-device-implementer]"
+    ],
+    "why": "an operand that names a standard-input device is read as a script of its own, and curl -fsSL URL | python3 /dev/stdin passes where the interpreter runs the pipe as its program"
+  },
+  {
+    "id": "r6-C2-3-device-after-dash-dash",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            return args[index] == \"-\" or args[index] in _STDIN_DEVICES",
+    "new": "            return args[index] == \"-\"",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-after-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-3-python3-reads-the-pipe-after-implementer]"
+    ],
+    "why": "the operand after -- is read as a script whatever it names, and curl -fsSL URL | python3 -- /dev/stdin passes where the interpreter runs the pipe"
+  },
+  {
+    "id": "r6-C2-2-fed-reader-level-carry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    inner = segment.inner\n    if inner is None:\n        text = segment.text\n        if not text or not segment.opaque:\n            return False\n        deeper = shell.parse(text, segment.where or \"\")\n        if _reads_as_itself(deeper.segments, text):\n            return False\n        return bool(_level_blocks(deeper.segments, []))\n    return bool(_level_blocks(inner, []))",
+    "new": "    inner = segment.inner or ()\n    return any(os.path.basename(sub.program or \"\") in _DOWNLOADERS\n               for sub in inner)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-nested-reader-carries-the-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-nested-reader-carries-the-download-implementer]"
+    ],
+    "why": "the shell reader judges the substitution by its top program alone, and bash <(cat <(curl ...)) passes where the nested reader carries the download"
+  },
+  {
+    "id": "r6-C2-2-unread-reader-level-carry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    inner = segment.inner\n    if inner is None:\n        text = segment.text\n        if not text or not segment.opaque:\n            return False\n        deeper = shell.parse(text, segment.where or \"\")\n        if _reads_as_itself(deeper.segments, text):\n            return False\n        return bool(_level_blocks(deeper.segments, []))\n    return bool(_level_blocks(inner, []))",
+    "new": "    inner = segment.inner or ()\n    return any(os.path.basename(sub.program or \"\") in _DOWNLOADERS\n               for sub in inner)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-implementer]"
+    ],
+    "why": "the substitution's unread interior is judged by no level at all, and bash <(curl ... | { cat; }) passes where the group passes the download on to the substitution's end"
+  },
+  {
+    "id": "co-final-product-4-C1-1-stage-carry-reseed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            if reseed:\n                carry = incoming and not _stdin_elsewhere(segment, duplicated)",
+    "new": "            if not incoming:\n                reseed = False\n            if reseed:\n                carry = incoming and not _stdin_elsewhere(segment, duplicated)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-an-if-condition-of-its-own-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-download-in-a-brace-group-implementer]"
+    ],
+    "why": "the run keeps the carry the run before it left, so the if condition's own curl blocks the body's shell, and if curl ...; then bash ...; fi is refused"
+  },
+  {
+    "id": "co-final-product-4-C1-1-reseed-elsewhere",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            if reseed:\n                carry = incoming and not _stdin_elsewhere(segment, duplicated)",
+    "new": "            if reseed:\n                carry = incoming",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-body-reading-a-here-document-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-body-reading-a-here-document-implementer]"
+    ],
+    "why": "a member whose standard input is a here-document is read as taking the stage's pipe, and the while loop's python3 heredoc is refused"
+  },
+  {
+    "id": "co-final-product-4-C1-1-flattened-case-stage",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            reseed = True\n            if segment.joiner == \"\" and index > 0:",
+    "new": "            reseed = True\n            if False and segment.joiner == \"\" and index > 0:",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-case-compound-in-a-subshell-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-case-compound-in-a-subshell-implementer]"
+    ],
+    "why": "the unread case head the flattening leaves is no stage of its own, and the case subshell's body is judged without the carry it joins the pipe by"
+  },
+  {
+    "id": "co-final-product-4-C1-1-stage-carry-stack",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                stepped = _compound_members(segments, index)\n                compounded = stepped is not None",
+    "new": "                stepped = None\n                compounded = stepped is not None",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-an-if-compound-as-a-stage-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-a-while-compound-as-a-stage-implementer]"
+    ],
+    "why": "no head opens a compound stage the runs seed from: the members go to the group branch, which reopens the same compound with head=False, and the first ; inside if true; then sh; fi ends the run and drops the carry"
+  },
+  {
+    "id": "r6-C2-4-eval-substitution",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            elif program == \"eval\" and segment.args:",
+    "new": "            elif False and program == \"eval\" and segment.args:",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-substitution-implementer]"
+    ],
+    "why": "eval is no shell reader and its words are not read, and curl ... | eval \"$(cat)\" passes where the substitution the eval runs is the pipe"
+  },
+  {
+    "id": "r6-C2-4-eval-backtick",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    return any(shell.spans(word) or _parameter_expansion(word)\n               for word in words)",
+    "new": "    return any(_parameter_expansion(word)\n               for word in words)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-backtick-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-4-eval-of-a-backtick-substitution-implementer]"
+    ],
+    "why": "only a dollar substitution counts among eval's words, and curl ... | eval \"`cat`\" passes where the backticked substitution runs the pipe"
+  },
+  {
+    "id": "fix-git-write-rows-C2-4-dash-dash-stop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "        if word == \"--\":\n            # what follows `--` is an operand, never an option: `git rm\n            # -- -r` removes the one file named `-r` (the finding\n            # fix-git-write-rows-C2-4)\n            break",
+    "new": "        if False and word == \"--\":\n            break",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_git_rm_recursion_stops_at_dash_dash"
+    ],
+    "why": "the recursion flag is read past --, so git rm -- -r reads the operand -r as the recursion option and the file-named-like-an-option call is blocked as a worktree delete"
+  },
+  {
+    "id": "co-final-product-4-C1-1-leftover-opens-no-stage",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    if segment.opaque and not segment.program \\\n            and segment.inner is None:\n        # the flattening's unread leftover — a `case` head it keeps as one\n        # word — opens no compound of the walk's own (the finding\n        # co-final-product-4-C1-1)\n        return None",
+    "new": "    if False and segment.opaque and not segment.program \\\n            and segment.inner is None:\n        # the flattening's unread leftover — a `case` head it keeps as one\n        # word — opens no compound of the walk's own (the finding\n        # co-final-product-4-C1-1)\n        return None",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-case-leftover-then-a-script-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C1-1-a-case-leftover-then-a-script-implementer]"
+    ],
+    "why": "the flattening's unread leftover, a case head kept as one word, opens no compound of the walk's own; read as a head it gathers the level's rest and every later run of the level seeds from the pipe's carry"
+  },
+  {
+    "id": "co-final-product-4-C1-3-eval-parse",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                else:\n                    text = \" \".join(segment.args)\n                    deeper = shell.parse(text, segment.where or \"\")",
+    "new": "                elif False:\n                    text = \" \".join(segment.args)\n                    deeper = shell.parse(text, segment.where or \"\")",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C1-3-eval-of-a-bare-word-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C1-3-eval-of-a-bare-word-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C1-3-eval-of-a-quoted-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C1-3-eval-of-a-quoted-string-implementer]"
+    ],
+    "why": "eval's words are read as the command string the shell evaluates no more, and curl ... | eval sh runs the download as commands where the walk reads it"
+  },
+  {
+    "id": "ORCH-584-dash-dash-operand-reach",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "        if word == \"--\":\n            # what follows `--` is an operand, never an option: `git rm\n            # -- -r` removes the one file named `-r` (the finding\n            # fix-git-write-rows-C2-4)\n            break",
+    "new": "        if word == \"--\":\n            continue",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_an_option_stands_before_the_double_dash[rm-operands-after-dashdash-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_an_option_stands_before_the_double_dash[rm-operands-after-dashdash-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_an_option_stands_before_the_double_dash[chmod-operands-after-dashdash-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_an_option_stands_before_the_double_dash[chmod-operands-after-dashdash-implementer]"
+    ],
+    "why": "the option letters are read past the double dash, and rm -- -rf src recurses nothing yet is blocked as a recursive delete where the ruled reach passes it"
+  },
+  {
+    "id": "co-final-product-4-C2-1-compound-end-carry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "new": "                _level_blocks(\n                    members, found,\n                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-an-if-gathering-its-own-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-an-if-gathering-its-own-download-implementer]"
+    ],
+    "why": "the compound's end carry is dropped at the stage after its closer, and if true; then curl ...; fi | sh passes where the body's own download is read"
+  },
+  {
+    "id": "co-final-product-4-C2-1-head-download-seeds-members",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                carry = _level_blocks(\n                    members, found,\n                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "new": "                carry = _level_blocks(\n                    members, found,\n                    incoming=True,\n                    inherited=duplicated, head=True)\n                previous_reader = False\n                index = after\n                continue",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C2-1-a-head-download-silenced-seeds-no-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-4-C2-1-a-head-download-silenced-seeds-no-body-implementer]"
+    ],
+    "why": "the head's own download is given to the members as their incoming, and echo hi | if curl ... >/dev/null; then sh; fi blocks where the body reads echo's pipe"
+  },
+  {
+    "id": "co-final-product-4-C2-2-eval-strings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    found = gitcmd.command_strings(segment)\n    if os.path.basename(segment.program or \"\") == \"eval\" and segment.args:\n        found.append(\" \".join(segment.args))\n    return found",
+    "new": "    return gitcmd.command_strings(segment)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-2-eval-of-a-curl-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-2-eval-of-a-curl-substitution-implementer]"
+    ],
+    "why": "eval's own words are no command string of the scanner's, and eval \"$(curl ...)\" runs the download as commands where bash -c \"$(curl ...)\" is read"
+  },
+  {
+    "id": "co-final-product-4-C2-2-parameter-expansion",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    return \"$\" in shell.without_spans(word)",
+    "new": "    return False",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-2-eval-of-a-read-line-in-a-loop-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-2-eval-of-a-read-line-in-a-loop-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-2-eval-of-a-read-line-in-a-group-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-2-eval-of-a-read-line-in-a-group-implementer]"
+    ],
+    "why": "a parameter expansion counts for nothing among eval's words, and curl ... | while read -r l; do eval \"$l\"; done runs every line of the download where the walk reads it"
+  },
+  {
+    "id": "co-final-product-10-C1-1-head-joins-by-pipe",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                    incoming=carry if index > 0 and segment.joiner == \"|\"\n                    else incoming,",
+    "new": "                    incoming=carry,",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-group-whose-if-head-reads-a-file-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-group-whose-if-head-reads-a-file-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-subshell-whose-if-head-reads-a-file-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-10-C1-1-a-subshell-whose-if-head-reads-a-file-implementer]"
+    ],
+    "why": "the compound's members seed from the carry the head's own redirect reseeded, and a group or subshell whose if head reads a file passes where its body runs the pipe on the stage's own standard input"
+  },
+  {
+    "id": "co-final-product-4-C2-1-second-word-behind-body-keyword",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "        if _leading_word(member) in _COMPOUND_HEADS \\\n                or (_leading_word(member) in (\"then\", \"do\", \"else\", \"{\")\n                    and _second_word(member) in _COMPOUND_HEADS):",
+    "new": "        if _leading_word(member) in _COMPOUND_HEADS:",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-a-nested-if-gathering-its-own-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-a-nested-if-gathering-its-own-download-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-a-nested-while-gathering-its-own-download-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-4-C2-1-a-nested-while-gathering-its-own-download-implementer]"
+    ],
+    "why": "any second word that spells a head deepens the nest, so the closer never matches and a stage after it is walked inside the compound and reseeded: the nested if and while gather their downloads no more"
+  },
+  {
+    "id": "co-final-product-10-C1-2-eval-tail-feeder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "                        judged = bool(tail.program) \\\n                            and os.path.basename(tail.program) \\\n                            in _SHELL_FEEDERS",
+    "new": "                        judged = os.path.basename(tail.program) \\\n                            if tail.program else \"\"",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-10-C1-2-eval-of-jq-fed-by-a-process-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-10-C1-2-eval-of-jq-fed-by-a-process-substitution-implementer]"
+    ],
+    "why": "the evaluated tail's bare name counts as a shell reader of the following process substitution, and eval jq . < <(curl ...) blocks where jq reads the substitution as data"
+  }
 ]
