@@ -4722,3 +4722,18 @@ fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/state/cata
 fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py
 fix-descoped-contract-readers  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py
 fix-descoped-contract-readers  hunk rewrite/spec/commands/coverage.md
+
+# The round fix-proof-bare-requests (2026-12-05; cut from the stack's top): two entries on the proofs' own instruments,
+# every file proof-drivers' (stacked). ORCH-745 by way (a): the recipe no-tests plants a second defect of
+# its own (tally/units.py, a new fixture file) and the script's second request names it; the two packaging
+# pages say so. ORCH-744 part (3): the proofs' driver never approves a release decision that says the
+# cycle is not verified. No product file, no judge.
+fix-proof-bare-requests  own  rewrite/findings/outcomes/fix-proof-bare-requests*.json
+fix-proof-bare-requests  own  next/tests/unit/test_fix_proof_bare_requests.py
+fix-proof-bare-requests  own  next/tests/unit/fix_proof_bare_requests_breaks.json
+fix-proof-bare-requests  own  next/tests/e2e/fixtures/no-tests/units.txt
+fix-proof-bare-requests  hunk next/tests/e2e/fixtures/no-tests/recipe.toml
+fix-proof-bare-requests  hunk next/tests/e2e/proofs/scripts/brown-bare.toml
+fix-proof-bare-requests  hunk next/tests/e2e/proofs/driver.py
+fix-proof-bare-requests  hunk rewrite/spec/packaging/proof-brownfield.md
+fix-proof-bare-requests  hunk rewrite/spec/packaging/sample-project.md
