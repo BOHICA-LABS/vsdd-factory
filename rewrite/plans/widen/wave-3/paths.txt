@@ -4627,3 +4627,14 @@ fix-story-kind-words-5  hunk next/tests/lint/test_fix_story_kind_words_4.py
 fix-story-kind-words-5  hunk next/tests/lint/fix_story_kind_words_4_breaks.json
 fix-story-kind-words-5  hunk next/tests/lint/test_fix_decompose_story_cuts.py
 fix-story-kind-words-5  hunk next/tests/lint/fix_decompose_story_cuts_breaks.json
+
+# The round fix-blocked-step-opens (2026-12-05; cut from the stack's top): one entry on landed code, point (1) of the
+# ruling on ORCH-637: a story's step that returns blocked, kind conflict, behind the red gate's 'no red test'
+# or 'red by removal' opens blocked.<story> at the first run, with the step's reason and question in the
+# packet. Two hunk lines: state/unit_outcome.py (one row and its reader) and topics/human-stops.md (two
+# sentences); no gate, no packet builder, no decision kind or reason, no survey, no workflow script.
+fix-blocked-step-opens  own  rewrite/findings/outcomes/fix-blocked-step-opens*.json
+fix-blocked-step-opens  own  next/tests/unit/test_fix_blocked_step_opens.py
+fix-blocked-step-opens  own  next/tests/unit/fix_blocked_step_opens_breaks.json
+fix-blocked-step-opens  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
+fix-blocked-step-opens  hunk rewrite/spec/topics/human-stops.md
