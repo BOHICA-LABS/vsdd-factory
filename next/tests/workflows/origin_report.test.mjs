@@ -19,14 +19,30 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
-// The whole file's leak watch (WR-origin-report-C1-3): the temporary
-// folders of the prefix this file makes, listed once at module load and
-// compared in the file's last test, over every test of the file at once.
-// The watched prefix is this file's alone, so another test file's parallel
-// run stays out of it.
-const OC_TMP_AT_LOAD = fs
-  .readdirSync(os.tmpdir())
-  .filter((name) => name.startsWith('origin-report-oc-'))
+// The whole file's leak watch (WR-origin-report-C1-3, CO-FINAL-PRODUCT-28-C1-2 /
+// CO-FINAL-PRODUCT-21-C1-3): the watch knows the folders this file made and
+// no others. tmp(), the one maker of the prefix in this file, records every
+// path it made in SCRATCH_DIRS; the oc::refused tests call the watch at the
+// file's end, and the watch judges the recorded paths alone, by their exact
+// paths. It never lists the temporary folder for the prefix, so a folder
+// another run of this same file makes in the same temporary folder at the
+// same moment — this file's watch cannot tell it from its own by a listing,
+// only by the record — is neither failed on nor removed by this run.
+const SCRATCH_DIRS = new Set()
+
+function watchScratchDirs() {
+  // Each recorded path that still stands is a leak: the watch asserts that
+  // none stands and removes every one it found by its exact path, so a
+  // measured break leaves nothing on the machine.
+  const standing = [...SCRATCH_DIRS].filter((dir) => fs.existsSync(dir))
+  try {
+    assert.deepEqual(standing, [])
+  } finally {
+    for (const dir of standing) {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  }
+}
 
 // The two tables of ``oc::forms`` (plan 7): every good form a shipped script
 // may spell, and every bad form a break tries. Each bad form carries the
@@ -364,7 +380,9 @@ return { status: 'blocked', summary: String(s.error || '').slice(0, ${cut}), nex
 `
 
 function tmp() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'origin-report-oc-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'origin-report-oc-'))
+  SCRATCH_DIRS.add(dir)
+  return dir
 }
 
 test('oc::refused: the script that returns as the rule says gives no problem', async () => {
@@ -481,9 +499,8 @@ return { status: 'blocked', summary: String(s.error || '').slice(0, 600), next: 
 test('oc::refused: no scratch folder of the temporary scripts is left behind', async () => {
   // The file's last test, and the whole file's leak watch
   // (WR-origin-report-C1-3): every oc::refused case removes the folder it
-  // made, whatever the run answered — the listing of the temporary root
-  // gained no oc folder since the module loaded, over every test of the
-  // file at once.
+  // made, whatever the run answered — every path tmp() recorded stands
+  // gone when the watch runs, over every test of the file at once.
   const dir = tmp()
   try {
     const file = stampedTempWorkflow(dir, 'refused-clean', BODY_HEADER + BLOCKED(600))
@@ -492,17 +509,21 @@ test('oc::refused: no scratch folder of the temporary scripts is left behind', a
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
-  const leaked = fs
-    .readdirSync(os.tmpdir())
-    .filter((name) => name.startsWith('origin-report-oc-') && !OC_TMP_AT_LOAD.includes(name))
+  watchScratchDirs()
+})
+
+test('oc::refused: the leak watch leaves a folder it did not make alone', () => {
+  // A folder of the prefix that this module did not record — another run
+  // of this same file, working in the same temporary folder at the same
+  // moment, makes exactly such a folder — stands outside the watch: the
+  // watch neither fails on it nor removes it. The test removes it by its
+  // own path, as its own run would.
+  const foreign = fs.mkdtempSync(path.join(os.tmpdir(), 'origin-report-oc-'))
   try {
-    assert.deepEqual(leaked, [])
+    assert.doesNotThrow(() => watchScratchDirs())
+    assert.ok(fs.existsSync(foreign), 'the watch removed a folder it did not make')
   } finally {
-    // A leak the break demonstrated is removed by the exact path it
-    // printed, so a measured break leaves nothing on the machine.
-    for (const name of leaked) {
-      fs.rmSync(path.join(os.tmpdir(), name), { recursive: true, force: true })
-    }
+    fs.rmSync(foreign, { recursive: true, force: true })
   }
 })
 

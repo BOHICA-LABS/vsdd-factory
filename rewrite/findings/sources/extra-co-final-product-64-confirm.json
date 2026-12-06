@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-64-C1-1",
+  "origin": "co-final-product-64, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/origin_report_breaks.json",
+  "problem": "The new break row B75 (added by this round's fix) brings back, for the length of its own measurement, the delete this round removes. Its `new` text makes watchScratchDirs() list os.tmpdir() for origin-report-oc-* and, in its finally, rmSync every folder that listing found. Under the break both the leak-watch test and the new test 'oc::refused: the leak watch leaves a folder it did not make alone' call that watch. run_breaks.py hands the caller's environment to the tests it runs (env = dict(os.environ, ...)), so a breaks run whose TMPDIR is the shared /tmp removes the live scratch folders of any other run of this file working there at that moment. That other run then fails with ENOENT or on its own watch: the cross-run red the round set out to end. Measured in a clone of refs/widen/co-final-product-64/last (b72f88a6) with B75 applied: the file was started under a TMPDIR of my own, and one second after load a stranger's folder origin-report-oc-STRNGR holding a live file was made there, as another run would make it. Result: exit 1, 13 passed and 2 failed (the leak watch and the new test), and the stranger's folder was REMOVED. The fixer's and the notes' rule that every breaks run sets a private TMPDIR keeps the round's own runs safe, but the row itself does not.",
+  "proposed_resolution": "In next/tests/unit/origin_report_breaks.json, row B75, keep the restored prefix listing for the judgment and have the finally remove only the listed paths that SCRATCH_DIRS records: `for (const dir of standing.filter((found) => SCRATCH_DIRS.has(found))) { fs.rmSync(dir, { recursive: true, force: true }) }` in place of `for (const dir of standing)`. The row's `old` is unchanged. Measured with that `new` in the same clone: alone under a private TMPDIR the file gives 14 passed and 1 failed, the failure being 'oc::refused: the leak watch leaves a folder it did not make alone' (so the row still holds), and nothing of the prefix is left. Beside a stranger's live folder made after load, the stranger's folder stands after the run. Adjust the row's `why` to say the break judges by the listing and removes only what this module made. Test: run_breaks.py over the whole table with B75 held and B45 held, then the stranger rig (a folder of the prefix made one second after the file starts, under the same TMPDIR) under B75: the folder stands.",
+  "packages": [
+   "P5"
+  ],
+  "on_slice_path": false
+ }
+]

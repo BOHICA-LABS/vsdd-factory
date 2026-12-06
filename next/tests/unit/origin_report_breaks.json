@@ -759,5 +759,16 @@
    "tests/cross/test_team_sync__flags_plan.py::test_x2_over_the_bound_a_sections_counted_list_gives_first"
   ],
   "why": "the bound is the printed object's: the command's own keys join it before the last fit; taking that fit out prints 8,209 bytes, over the 8,192 bound (ORCH-415)"
+ },
+ {
+  "id": "B75",
+  "file": "next/tests/workflows/origin_report.test.mjs",
+  "old": "function watchScratchDirs() {\n  // Each recorded path that still stands is a leak: the watch asserts that\n  // none stands and removes every one it found by its exact path, so a\n  // measured break leaves nothing on the machine.\n  const standing = [...SCRATCH_DIRS].filter((dir) => fs.existsSync(dir))\n  try {\n    assert.deepEqual(standing, [])\n  } finally {\n    for (const dir of standing) {\n      fs.rmSync(dir, { recursive: true, force: true })\n    }\n  }\n}",
+  "new": "function watchScratchDirs() {\n  // Each recorded path that still stands is a leak: the watch asserts that\n  // none stands and removes every one it found by its exact path, so a\n  // measured break leaves nothing on the machine.\n  const standing = fs\n    .readdirSync(os.tmpdir())\n    .filter((name) => name.startsWith('origin-report-oc-'))\n    .map((name) => path.join(os.tmpdir(), name))\n  try {\n    assert.deepEqual(standing, [])\n  } finally {\n    for (const dir of standing.filter((found) => SCRATCH_DIRS.has(found))) { fs.rmSync(dir, { recursive: true, force: true }) }\n  }\n}",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the watch judges the folders this file recorded, by their exact paths, and never lists the temporary folder for the prefix (CO-FINAL-PRODUCT-28-C1-2, CO-FINAL-PRODUCT-21-C1-3): the listing brought back is the judgment — it fails on a folder another run of the same file made at the same moment, so the watch test that holds the stranger's folder turns red — while the finally removes only the paths this module recorded (CO-FINAL-PRODUCT-64-C1-1): a measured break deletes no stranger's live folder"
  }
 ]
