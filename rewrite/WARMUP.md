@@ -1,7 +1,7 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 23:24 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-06 at 02:04 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the check
@@ -10,6 +10,15 @@ for the push, how a run's report is taken, the forks, the background tasks, the 
 stays the owner's own, what I owe in order, my errors); the statement of 14:07 with its bracketed updates and
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
+
+Where things stood at 02:04 on 2026-12-06, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT THE
+COMPACTION OF 02:04 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING OLDER; updates since it stand in brackets directly before
+the bracket that names that hour. The trunk is pushed at `60e8eeea` (02:02) after two landings in the night (28 levels and 12 levels,
+every check green, the hosted run of the first green in every job). One level is stacked and not yet on the pushed trunk. The writer
+rule is local first by the owner's words of 01:46 and 01:56 (rows 84 and 88). Three ended rounds wait for a fork, two repair marks
+and the chain's head wait for independent confirmations, one build stood on a model answer and is started again, and the close-out's
+scope is answered (row 86, way (a), six terms) with rows owed for the 33 severe entries, the new estimate and a sample of the rest.
+Every USER row is answered; the next is 89. NO PROOF IS PASSED.
 
 Where things stood at 23:24 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
 BEGINS WITH "THE STATE AT THE COMPACTION OF 23:24 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER; updates
