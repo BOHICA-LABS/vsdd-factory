@@ -6883,3 +6883,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-hosted-13 marked and under independent confirmation; co-final-spec-5 sealed (two riders for what it leaves). Written at 18:30.
 
 - The early long checks: linked-temp green, hosted shape red by ORCH-642 and by two tests under 3.11 read alone now; team-handoff sealed and joining with co-final-spec-5. Written at 18:33.
+
+- check/6's hosted run: only macOS unit-4 red, by the five known tests; row 66 appended. Written at 18:38.
