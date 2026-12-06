@@ -356,6 +356,7 @@ def test_refused(tmp_path, monkeypatch):
     remote unchanged; then the remedy — the remote back — and the same act
     passes."""
     from vsdd.flags import lifecycle as LC
+    from vsdd.state import claims
 
     ns = _ready_pair(tmp_path, monkeypatch)
     root = ns.origin
@@ -374,6 +375,9 @@ def test_refused(tmp_path, monkeypatch):
     assert _story_path(root, "removeme") is None, "no story written"
     assert _remote_head(ns) == head_before, "a refused mint pushes nothing"
     monkeypatch.undo()
+    # the undo put back the take's deadline as it stood before this test,
+    # an earlier test file's (ORCH-824): it starts anew, as in _ready_pair
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
 
     # busy: five rounds each lose the race; the line again
     from vsdd.state import sync_push
@@ -389,6 +393,7 @@ def test_refused(tmp_path, monkeypatch):
     assert _story_path(root, "removeme") is None
     assert _remote_head(ns) == head_before
     monkeypatch.undo()
+    monkeypatch.setattr(claims, "_budget_until", 0.0)  # anew, as above
 
     # offline: the remote gone, the line; then the remedy — the remote
     # back — and the same act passes

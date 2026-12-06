@@ -66,6 +66,12 @@ def test_q_callers(mint_pair, monkeypatch):
     assert new_cycle == "" and error, (new_cycle, error)
     assert "no id was taken" in error, error
     monkeypatch.undo()
+    # the cycle's opening below takes a claim in this process, and the
+    # take's deadline is one a process (ORCH-159): it starts anew here,
+    # whatever an earlier test file left of it (ORCH-824)
+    from vsdd.state import claims
+
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     cycle_id, error = newfix._maintain_cycle(root, "r-maintain")
     assert error == "", cycle_id
     assert cycle_id, cycle_id

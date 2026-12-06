@@ -38,6 +38,7 @@ import ast
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -1028,6 +1029,27 @@ def test_the_teams_descope_keeps_a_story_held_elsewhere(tmp_path, monkeypatch):
     assert closure_file.read_bytes() == closure_bytes, "the closure moved"
     assert claim_file.read_bytes() == claim_bytes, "the claim moved"
     assert story_path(root, STORY).exists(), "the worktree stands"
+
+
+def test_a_deadline_an_earlier_test_file_spent_does_not_reach_the_survey(
+        tmp_path, monkeypatch):
+    """ORCH-824's guard, in no order but its own: the take's deadline is
+    one a process, and a test file that ran earlier in the same pytest
+    process may have spent it. The world of the test above, then the
+    deadline set a second into the past by hand, as such a file leaves it:
+    the survey still exits 1 with the claim's own refusal, because every
+    in-process run of ``vsdd`` in this file starts the deadline anew
+    (``_each_run_of_vsdd_is_a_fresh_process``). Red without that fixture's
+    wrapper: the survey answers 'the take budget of 30 s is spent'."""
+    root, cid, state_dir = _pr_world(tmp_path, monkeypatch, route="bugfix",
+                                     pulled=(STORY,), with_frame="descope")
+    _team(root, cid, state_dir, {STORY: "elsewhere"})
+    from vsdd.state import claims
+
+    claims._budget_until = time.monotonic() - 1.0
+    code, data, err = _survey(root)
+    assert code == 1, (code, data, err)
+    assert data.get("error") == _held_answer(root, cid, STORY), (data, err)
 
 
 def test_the_teams_descope_two_stories_the_second_held_elsewhere(

@@ -117,5 +117,25 @@
    "tests/unit/test_fix_frame_descope_pr.py::test_the_page_states_the_predicates_frame_case"
   ],
   "why": "the page no longer states that a story another clone holds is not descoped and the host is not asked: the page case that reads the clause is red"
+ },
+ {
+  "id": "orch-824-the-wrapper-taken-out",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "    monkeypatch.setattr(dispatch, \"main\", main)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_deadline_an_earlier_test_file_spent_does_not_reach_the_survey"
+  ],
+  "why": "the file's autouse fixture no longer wraps the dispatcher, so an in-process run of vsdd meets the deadline an earlier test file spent: the survey answers 'the take budget of 30 s is spent' and not the claim's own refusal"
+ },
+ {
+  "id": "orch-824-the-wrapper-starts-no-deadline",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "        claims._budget_until = 0.0\n        return real(*args, **keywords)\n",
+  "new": "        return real(*args, **keywords)\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_a_deadline_an_earlier_test_file_spent_does_not_reach_the_survey"
+  ],
+  "why": "the wrapper stands and no longer starts the take's deadline anew before a run through the dispatcher: the spent deadline reaches the survey's take"
  }
 ]
