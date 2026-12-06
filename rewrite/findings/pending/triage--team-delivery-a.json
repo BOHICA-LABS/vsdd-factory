@@ -4,39 +4,7 @@
   "unit": "team-delivery-a"
  },
  {
-  "id": "WR-team-delivery-a-10",
-  "unit": "team-delivery-a"
- },
- {
-  "id": "WR-team-delivery-a-C2-1",
-  "unit": "team-delivery-a"
- },
- {
-  "id": "WR-team-delivery-a-C2-2",
-  "unit": "team-delivery-a"
- },
- {
-  "id": "WR-team-delivery-a-C2-4",
-  "unit": "team-delivery-a"
- },
- {
-  "id": "WR-team-delivery-a-C2-5",
-  "unit": "team-delivery-a"
- },
- {
-  "id": "WR-team-delivery-a-22",
-  "unit": "team-delivery-a"
- },
- {
-  "id": "WR-team-delivery-a-1",
-  "unit": "close-out"
- },
- {
   "id": "WR-team-delivery-a-C1-2",
-  "unit": "close-out"
- },
- {
-  "id": "WR-team-delivery-a-C2-3",
   "unit": "close-out"
  },
  {
@@ -46,5 +14,9 @@
  {
   "id": "D33-17",
   "unit": "team-delivery"
+ },
+ {
+  "id": "ORCH-695",
+  "unit": "close-out"
  }
 ]
