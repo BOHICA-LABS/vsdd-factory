@@ -12,6 +12,16 @@ The arms are held by the break rows ``cfp21-repo-arm-emptiness-dropped``
 next/tests/unit/co_final_product_21_breaks.json, and by
 ``ps-green-silent-tables-no-key`` in next/tests/unit/
 packet_sections_breaks.json, re-anchored on the top-level arm's new line.
+The grid's two-deep row — a table two deep that holds no key — is held by
+``cfp92-helper-counts-non-empty-sub-table`` in the same table (ORCH-918):
+with the helper's recursion put to the value's plain truthiness, a
+sub-table that holds anything, that row is the red which says the helper
+still judges the keys and not the tables.
+Its twin — a table two deep that holds a value — is held by
+``cfp92-helper-keys-one-level-only`` (co-final-product-92-C1-1): with the
+helper's recursion stopped after one level, a key two deep is not
+counted, and that row is the red which says the helper must still walk
+past one sub-table.
 
 Measured on the base b2e87baa and on the round's tree (2026-12-06): the
 eight original cases below answer as pinned, through
@@ -68,10 +78,23 @@ WHOLE_CASES = (
 #: ``[paths.extra]`` templates are refused whole by the shape's own check
 #: (an unknown key, D9); the oracle judges them the absent file's case
 #: beside that refusal, which is the worlds-22-and-23 movement.
+#:
+#: The two-deep rows are the shapes that tell the keys apart one level
+#: down (ORCH-918, co-final-product-92-C1-1): a sub-table that holds
+#: anything must not count as a key, so a table two deep that holds no key
+#: still holds none, and a sub-table must not stop the walk either, so a
+#: table two deep that holds a value still holds one — at the top and in
+#: a ``[[repo]]`` entry alike; break rows
+#: ``cfp92-helper-counts-non-empty-sub-table`` and
+#: ``cfp92-helper-keys-one-level-only``.
 GRID = (
     ("no_table", "", "", False),
     ("empty_table", "[{T}]\n", "[{T}]\n", False),
     ("empty_sub_table", "[{T}.env]\n", "[{T}.extra]\n", False),
+    ("sub_table_two_deep_no_key", "[{T}.env.inner]\n",
+     "[{T}.extra.inner]\n", False),
+    ("sub_table_two_deep_holding_a_value", '[{T}.env.inner]\nFOO = "1"\n',
+     '[{T}.extra.inner]\nBAR = "2"\n', True),
     ("sub_table_holding_a_value", '[{T}.env]\nFOO = "1"\n',
      '[{T}.extra]\nBAR = "2"\n', True),
     ("direct_value", '[{T}]\nlint = "echo hi"\n',

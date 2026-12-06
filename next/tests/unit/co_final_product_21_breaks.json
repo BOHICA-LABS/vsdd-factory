@@ -33,5 +33,27 @@
     ],
     "runner": "pytest",
     "why": "co-final-product-21-C1-1: the helper replaced by the table's plain truthiness, a table that holds a sub-table and no key — an empty [commands.env] at the top level or in a member's entry — is read as a stated command again, and the absent-case rows of the class test and of the differential grid are red."
+  },
+  {
+    "id": "cfp92-helper-counts-non-empty-sub-table",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "not isinstance(value, dict) or _holds_a_key(value)",
+    "new": "not isinstance(value, dict) or bool(value)",
+    "tests": [
+      "tests/unit/test_packet_sections_architecture.py::test_the_grid_judges_keys_not_tables"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-918 (round co-final-product-92, tests only): the helper's recursion put to the value's plain truthiness, a sub-table that holds anything counted as a key. The shape that tells the two apart is a table two deep that holds no key ([commands.env.inner]): the grid's row sub_table_two_deep_no_key turns red at the top and in a [[repo]] entry alike, and the file is green on the base without the row — measured 2026-12-06 on 9e620b07. The row's old is the smallest text of the helper that stands exactly once, so it still applies when round co-final-product-71 is stacked."
+  },
+  {
+    "id": "cfp92-helper-keys-one-level-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "not isinstance(value, dict) or _holds_a_key(value)",
+    "new": "not isinstance(value, dict) or any(not isinstance(v, dict) for v in value.values())",
+    "tests": [
+      "tests/unit/test_packet_sections_architecture.py::test_the_grid_judges_keys_not_tables"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-92-C1-1 (the class's other direction, tests only): the helper's recursion stopped after one level, a key that stands two deep no longer counted. The shape that tells the two apart is a table two deep that holds a value ([commands.env.inner] with FOO = \"1\"): the grid's row sub_table_two_deep_holding_a_value turns red at the top and in a [[repo]] entry alike — the close's absent hold names 'states no command and no path' beside the shape's own refusal for a file that states a value — and the file is green on the mark without the row (measured 2026-12-06 on 162729e9: 24 passed). The row's old is the same smallest text of the helper, so it still applies when round co-final-product-71 is stacked."
   }
 ]
