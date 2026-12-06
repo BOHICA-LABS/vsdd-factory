@@ -6972,3 +6972,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-shell-variable-targets taken: not closed, ORCH-746 numbered, way (A) ruled, its next round in preparation Written at 22:00.
 
 - three rounds launched (the specification loop's hand-overs, the domain files, the frame descope's second round); the scout leg released under pull-request delivery; ORCH-747 numbered; the disk at 1,069 GiB in the peak Written at 22:14.
+
+- fix-harness-lack-r2 launched; five finished suite temp roots removed, the disk at 1,080 GiB at the peak Written at 22:19.
