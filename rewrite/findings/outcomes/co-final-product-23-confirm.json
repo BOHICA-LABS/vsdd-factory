@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-692",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed in part (b) and in part (1)'s 'a hole is {}'. These parts are made and measured in a clone of the mark aeb6727a: (a), (b) in its named form, (c) at the least the entry allows, (2), (3) and (5). The base's walk lets both new table rows and the (c) reproduction through. The fixed walk turns them red, and run_breaks held 18 of 18. The gap: _literal_parts makes an unresolved part the hole '{}' only as a factor of a '+' or an f-string. As a member of a union (an if-expression's branch, a boolean operator's value, a name's several assignments) it returns [] and the branch is dropped, so a shared prefix never reaches that branch. This contradicts the module docstring ('a part the walk cannot resolve is the hole {}'). Measured: artifacts.py line 347 broken to `return Block(code, why, \"Write it in the plugin's repository\" + (\", or tell the person.\" if facts else _fold_fact(facts)))` emits a sending with no actor when facts is empty, yet all 6 tests of the file pass. The walk yields only the branch that names the person.",
+    "where": "next/tests/lint/test_fix_session_hand_remedies.py"
+  }
+]

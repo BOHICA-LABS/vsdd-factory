@@ -168,5 +168,55 @@
       "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
     ],
     "why": "each branch of a conditional remedy is its own text (ORCH-617): a branch that sends the caller to the plugin's repository with no actor named must not be cleared by the actor word of the other branch."
+  },
+  {
+    "id": "orch-692-interpolation-branches-split",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "            \"Give the file's text as content.\" if tool == \"Write\" else \"Write the whole file with the Write tool.\",",
+    "new": "            f\"Write it in the plugin's repository{', or tell the person' if tool == 'Write' else ''}.\",",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "each branch of an interpolation inside an f-string is its own alternative text (ORCH-692 (a)): a branch that sends the caller to the plugin's repository with no actor named must not share the actor word of the other branch, so the class must turn red on the branch the walk once stitched into its neighbour."
+  },
+  {
+    "id": "orch-692-prefix-reaches-every-branch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "        return Block(code, why, \"Correct that and write the file again.\" + _fold_fact(facts))",
+    "new": "        return Block(code, why, \"Write it in the plugin's repository\" + (\", or tell the person.\" if facts else \".\"))",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "a shared prefix enters every branch's text (ORCH-692 (b)): the branch without the actor word still carries the prefix's sending, so the class must turn red on it, where the old walk heard the prefix on the first branch only."
+  },
+  {
+    "id": "orch-692-unresolved-branch-is-a-hole",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "        return Block(code, why, \"Correct that and write the file again.\" + _fold_fact(facts))",
+    "new": "        return Block(code, why, \"Write it in the plugin's repository\" + (\", or tell the person.\" if facts else _fold_fact(facts)))",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "every member of a union that resolves to nothing stands as the hole {} (ORCH-692): a shared prefix joined to an if-expression whose branch the walk cannot resolve must leave the hole's alternative in the pool, so the sender-without-actor branch turns the class red instead of escaping as a dropped branch."
+  },
+  {
+    "id": "orch-692-origin-do-part-heard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "        \"`vsdd doctor`, and report the fault. Then the start line, in a new \"",
+    "new": "        \"`vsdd doctor`, then rebuild it elsewhere. Then the start line, in a new \"",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the walk hears the do-part of every row of CODES and WORDINGS of state/origin_refusal.py (ORCH-692 (c), the gate's side of step_results' tuple binding): a gate do-line that sends the caller elsewhere with no actor named must turn the class red through the gate's own walked do-part."
+  },
+  {
+    "id": "orch-692-emitted-instead-line-heard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "    \"Do not copy or edit the plugin's script, resume this run from a file, \"",
+    "new": "    \"Copy the plugin's script elsewhere and resume this run from a file, \"",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_emitted_instead_lines_of_the_case_corpus_keep_the_class"
+    ],
+    "why": "the remedies are also read as they are emitted (ORCH-692 (2)): the PART3 sentence every origin message carries, broken to a sending elsewhere, must turn the as-emitted corpus test red as the Instead: line leaves the runner, where the static walk passes it."
   }
 ]

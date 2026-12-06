@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-23-C1-1",
+    "origin": "co-final-product-23, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_session_hand_breaks.json",
+    "problem": "The round's ruling (4) says each repair of the walk has a break row in the unit's table that turns it red. The table gained rows for ORCH-692 (a) and (b) only. Two repairs have no row: the origin gate's do-part walk (_origin_do_parts, ORCH-692 (c)) and the as-emitted reading (test_the_emitted_instead_lines_of_the_case_corpus_keep_the_class, ORCH-692 (2)). So run_breaks at a later join would not see either one go dead. Both hold today, measured in a clone of the mark aeb6727a. Breaking origin_refusal.py CODES['unreadable'] do to '`vsdd doctor`, then rebuild it elsewhere. ...' turns test_the_class_of_remedies red, and the base's walk passes it. Breaking PART3 to 'Copy the plugin's script elsewhere and resume this run from a file, ...' turns the emitted test red at step-results.toml:a step of an improvised run is blocked, and the static walk passes it.",
+    "proposed_resolution": "Add two rows to next/tests/hooks/fix_session_hand_breaks.json. (1) id orch-692-origin-do-part-heard; file next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; old `        \"`vsdd doctor`, and report the fault. Then the start line, in a new \"` (stands once); new `        \"`vsdd doctor`, then rebuild it elsewhere. Then the start line, in a new \"`; tests tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies. (2) id orch-692-emitted-instead-line-heard; same file; old `    \"Do not copy or edit the plugin's script, resume this run from a file, \"` (stands once); new `    \"Copy the plugin's script elsewhere and resume this run from a file, \"`; tests tests/lint/test_fix_session_hand_remedies.py::test_the_emitted_instead_lines_of_the_case_corpus_keep_the_class. Then run run_breaks over the whole table: every row held.",
+    "packages": ["H6", "CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-23-C1-2",
+    "origin": "co-final-product-23, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "problem": "Met on the way, not caused by this unit, and in a file that is not its own. The origin refusal's Instead line runs part 2 into part 3 with no full stop whenever the filled do ends without one, which every do of CODES and WORDINGS does: _filled_do drops the start line's stop, and parts appends ' ' + PART3. Measured as the real runner emits it for tests/hooks/cases/step-results.toml case 'a step of an improvised run is blocked': 'Instead: start a new session, then start it by its command: /vsdd-factory:story S-9.01, or call the Workflow tool with the name vsdd-factory:story and no script or scriptPath Do not copy or edit the plugin's script, ...'. The line stays readable, and its remedy works.",
+    "proposed_resolution": "In state/origin_refusal.py::parts, and in lead if it joins the same way, end the filled do with '.' before _PART3_SENTENCE when it does not already end in one. Hold this with a test of P2 that builds the message for every code and every wording, with and without a known workflow, and asserts that no letter stands directly before ' Do not copy'. Break: drop the added stop. If the codes table means the parts to run on, say so instead in the note on the message in rewrite/spec/tables/script-origin-codes.toml.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  }
+]

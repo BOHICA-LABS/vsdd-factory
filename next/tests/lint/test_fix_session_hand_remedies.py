@@ -1,16 +1,40 @@
-"""The remedies' class, by the syntax tree (ORCH-592 with ORCH-617; the round
-fix-session-hand). Every remedy expression of the shipped rules and of the
-runner is walked the way the round's fork walked it — every ``Block(...)`` and
-``*_block(...)`` call with its remedy argument, every module constant a remedy
-is built from, the second member of each ``_BLOCK_TEXT`` row of
-``write_scopes.py``, and the ``route`` values of ``policy/classes.toml`` — and
-held to the class the round ruled: a remedy names what the caller itself may
-do, or who acts in its place and that the caller reports; it never sends the
-caller to make the refused change in another place or by another channel. The
-three remedies the round changed are read word for word, and the literals the
-ruling leaves are named here with their reason and holder, each held to stand
-as named so the list cannot outlive its cause. The walk is structural: no
-count, no line number, no hash."""
+"""The remedies' class, by the syntax tree and as emitted (ORCH-592 with
+ORCH-617; the walk's alternatives and the as-emitted reading are the
+close-out's ORCH-692). Every remedy expression of the shipped rules, of the
+runner, of the workflow manifest and of the origin gate is walked the way the
+round's fork walked it and held to the class the round ruled: a remedy names
+what the caller itself may do, or who acts in its place and that the caller
+reports; it never sends the caller to make the refused change in another
+place or by another channel.
+
+WHAT THE WALK READS: every ``Block(...)`` and ``*_block(...)`` call with its
+remedy argument — by keyword, by the maker's own ``fix`` position, or as
+``Block``'s third positional — every module constant whose name carries FIX
+or REMEDY, the second member of each ``_BLOCK_TEXT`` row of
+``write_scopes.py``, the do-part of every row of ``CODES`` and ``WORDINGS``
+of ``state/origin_refusal.py`` (the message the gate builds and
+``step_results`` binds), the ``route`` values of ``policy/classes.toml``.
+One remedy expression resolves to a list of ALTERNATIVE TEXTS — the texts it
+can emit: a constant is its text; an f-string and a ``+`` give the product
+of their parts' alternatives, capped (``_CAP``, surplus dropped); an ``if``
+expression, a boolean operator, a name with several assignments and a
+table's values give the union of their branches; a part the walk cannot
+resolve is the hole ``{}``. Each alternative is held to the class on its
+own: an actor word clears only the branch that carries it (ORCH-692 (a),
+(b)). AS EMITTED, every blocking case of the rule-case corpus
+(``tests/hooks/cases``, ``tests/hooks/fixture_cases``) is run through the
+real runner in process, and each ``Instead:`` line of the answer is held to
+the same class (ORCH-692 (2)).
+
+WHAT THE WALK DOES NOT READ: a remedy carried between modules by a local
+alias and tuple unpacking (``step_results._origin_refusal`` takes ``why,
+instead = RF.parts(...)`` — the gate's side is heard through
+``origin_refusal``'s own walked do-parts, not through the rule's local
+names), a string a call builds at run time whose parts resolve to no
+constant, and the values substituted into a hole at run time. The literals
+the ruling leaves stand named in ``NAMED_LEAVES`` with their reason and
+holder, each held to be heard so the list cannot outlive its cause. The walk
+is structural: no count, no line number, no hash."""
 
 from __future__ import annotations
 
@@ -18,11 +42,28 @@ import ast
 import tomllib
 from pathlib import Path
 
+import pytest
+
+from tests.hooks import runner_helpers
+from tests.hooks import test_rule_tables
+from tests.hooks.test_runner import base_env
+
 NEXT = Path(__file__).resolve().parents[2]
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 RULES_DIR = PLUGIN / "py" / "vsdd" / "rules"
 RUNNER_PATH = PLUGIN / "py" / "vsdd" / "hooks" / "main.py"
+MANIFEST_PATH = PLUGIN / "py" / "vsdd" / "hooks" / "workflow_manifest.py"
+ORIGIN_PATH = PLUGIN / "py" / "vsdd" / "state" / "origin_refusal.py"
 CLASSES_PATH = PLUGIN / "py" / "vsdd" / "policy" / "classes.toml"
+CASE_DIRS = (
+    NEXT / "tests" / "hooks" / "cases",
+    NEXT / "tests" / "hooks" / "fixture_cases",
+)
+
+#: The cap of a product of alternatives: an f-string or a ``+`` of parts
+#: whose branches multiply past it is truncated. No shipped remedy
+#: approaches the cap; it bounds a pathological expression only.
+_CAP = 256
 
 #: The row main's remedy (ORCH-592): the session's own, in place of the
 #: builder's sentence, naming the command a person types, ending in what the
@@ -97,7 +138,8 @@ NAMED_LEAVES = {
         "hooks/main.py _QUARANTINE_FIX",
         "a person's switch, read when Claude Code starts; a decision and the "
         "pages of the script-origin gate hold its words",
-        "decision D36's family and the script-origin pages",
+        "decision D36's family, the script-origin pages and the "
+        "ruling-asked file (ruling-asked-orch-617-more-remedies-of-the-class.txt)",
     ),
     THE_BUILDER_SENTENCE: (
         "merge_guard _block's own fix assignment",
@@ -108,6 +150,25 @@ NAMED_LEAVES = {
         "hooks/main.py runner_bad_input",
         "the runner's own instruction for a payload it cannot read; its words "
         "wait with the rest of the ruling-asked remedies of the class",
+        "the orchestrating session's ruling-asked file "
+        "(ruling-asked-orch-617-more-remedies-of-the-class.txt)",
+    ),
+    "Reinstall the plugin, or in the plugin's source repository run the build.": (
+        "state/origin_refusal.py CODES['no_reference'] do",
+        "a damaged install is a person's to repair; the ruling leaves the "
+        "line for 1.0, one clause in front wanted after the proofs' line",
+        "the orchestrating session's ruling-asked file "
+        "(ruling-asked-orch-617-more-remedies-of-the-class.txt)",
+    ),
+    "reinstall the plugin, or in the plugin's source repository run the build": (
+        "state/origin_refusal.py WORDINGS['install'] do",
+        "the same ruled line in its not_shipped spelling, lower-case, for 1.0",
+        "the orchestrating session's ruling-asked file "
+        "(ruling-asked-orch-617-more-remedies-of-the-class.txt)",
+    ),
+    "Reinstall the plugin, or in the plugin's source repository run:": (
+        "hooks/workflow_manifest.py FIX",
+        "the manifest's own spelling of the ruled line, for 1.0",
         "the orchestrating session's ruling-asked file "
         "(ruling-asked-orch-617-more-remedies-of-the-class.txt)",
     ),
@@ -137,9 +198,7 @@ class _Module:
         self.current_locals: dict[str, list[ast.expr]] = {}
 
     def constant_texts(self, name: str) -> list[str]:
-        return _pieces_to_texts(
-            _literal_parts(self.constants[name], self, seen=frozenset({name}))
-        )
+        return _literal_parts(self.constants[name], self, seen=frozenset({name}))
 
     def walked(self) -> list[str]:
         self.current_locals = {}
@@ -198,50 +257,74 @@ def _local_assignments(function: ast.FunctionDef) -> dict[str, list[ast.expr]]:
     return locals_
 
 
+def _product(left: list[str], right: list[str]) -> list[str]:
+    """The alternatives of two joined parts: every pairing, the branch texts
+    kept distinct, capped at ``_CAP`` pairings (the surplus is dropped)."""
+    out: list[str] = []
+    for head in left:
+        for tail in right:
+            out.append(head + tail)
+            if len(out) >= _CAP:
+                return out
+    return out
+
+
 def _literal_parts(node, module: _Module, depth: int = 0, seen: frozenset = frozenset()):
-    """The pieces of one remedy expression: ("const", text) and ("hole",)."""
-    if node is None or depth > 5:
+    """The alternative texts one remedy expression can emit.
+
+    A constant is ``[text]``; a JoinedStr and a ``+`` give the product of
+    their parts' alternatives, capped; an ``if`` expression, a boolean
+    operator, a name with several assignments and a table's values give the
+    union of their branches' alternatives; a part the walk cannot resolve is
+    the hole ``{}``. A member of a union that resolves to nothing stands as
+    the hole, so a shared prefix joined to it stands on the hole's
+    alternative as well (ORCH-692: the branches are read separately, never
+    stitched together by a separator, and no branch is dropped)."""
+    if node is None:
         return []
+    if depth > 5:
+        return ["{}"]
     if isinstance(node, ast.Constant):
-        return [("const", node.value)] if isinstance(node.value, str) else []
+        return [node.value] if isinstance(node.value, str) else []
     if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
-        parts: list = []
+        parts: list[str] = []
         for value in ast.iter_child_nodes(node):
-            parts.extend(_literal_parts(value, module, depth + 1, seen))
+            parts.extend(_literal_parts(value, module, depth + 1, seen) or ["{}"])
         return parts
     if isinstance(node, ast.BoolOp):
         # Each value its own text: an actor word in one branch must not clear
-        # a sender word in the other.
+        # a sender word in the other. A value that resolves to nothing is the
+        # hole, never a dropped branch (ORCH-692).
         parts = []
         for value in node.values:
-            parts.extend(_literal_parts(value, module, depth + 1, seen))
-            parts.append(("sep",))
+            parts.extend(_literal_parts(value, module, depth + 1, seen) or ["{}"])
         return parts
     if isinstance(node, ast.IfExp):
+        # A branch that resolves to nothing is the hole, never a dropped
+        # branch (ORCH-692): a shared prefix joined to the expression must
+        # reach the hole's alternative too.
         return (
-            _literal_parts(node.body, module, depth + 1, seen)
-            + [("sep",)]
-            + _literal_parts(node.orelse, module, depth + 1, seen)
+            _literal_parts(node.body, module, depth + 1, seen) or ["{}"]
+        ) + (
+            _literal_parts(node.orelse, module, depth + 1, seen) or ["{}"]
         )
     if isinstance(node, ast.JoinedStr):
-        parts = []
+        texts: list[str] = [""]
         for value in node.values:
             if isinstance(value, ast.Constant):
-                parts.append(("const", value.value))
+                got = [value.value] if isinstance(value.value, str) else ["{}"]
             elif isinstance(value, ast.FormattedValue):
-                # One interpolation stays inside its text: the sub-expansion's
-                # separations are not the f-string's.
-                inner = [
-                    piece
-                    for piece in _literal_parts(value.value, module, depth + 1, seen)
-                    if piece[0] != "sep"
-                ]
-                parts.extend(inner or [("hole",)])
-        return parts
+                # One interpolation expands on its own: each of its
+                # alternative texts is tried at the position it holds.
+                got = _literal_parts(value.value, module, depth + 1, seen) or ["{}"]
+            else:
+                got = ["{}"]
+            texts = _product(texts, got)
+        return texts
     if isinstance(node, ast.BinOp):
-        return _literal_parts(node.left, module, depth + 1, seen) + _literal_parts(
-            node.right, module, depth + 1, seen
-        )
+        left = _literal_parts(node.left, module, depth + 1, seen) or ["{}"]
+        right = _literal_parts(node.right, module, depth + 1, seen) or ["{}"]
+        return _product(left, right)
     if isinstance(node, (ast.Attribute, ast.Starred)):
         return _literal_parts(node.value, module, depth + 1, seen)
     if isinstance(node, ast.Name):
@@ -253,8 +336,7 @@ def _literal_parts(node, module: _Module, depth: int = 0, seen: frozenset = froz
             return _literal_parts(module.constants[name], module, depth + 1, mark)
         parts = []
         for assignment in module.current_locals.get(name, ()):
-            parts.extend(_literal_parts(assignment, module, depth + 1, mark))
-            parts.append(("sep",))
+            parts.extend(_literal_parts(assignment, module, depth + 1, mark) or ["{}"])
         return parts
     if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
         container = module.constants.get(node.value.id)
@@ -269,7 +351,7 @@ def _literal_parts(node, module: _Module, depth: int = 0, seen: frozenset = froz
                 ]
             parts = []
             for _key, value in pairs:
-                parts.extend(_literal_parts(value, module, depth + 1, seen))
+                parts.extend(_literal_parts(value, module, depth + 1, seen) or ["{}"])
             return parts
         if isinstance(container, (ast.Tuple, ast.List)) and isinstance(wanted, int):
             return _literal_parts(container.elts[wanted], module, depth + 1, seen)
@@ -281,8 +363,7 @@ def _literal_parts(node, module: _Module, depth: int = 0, seen: frozenset = froz
         ):
             parts = []
             for returned in module.functions.get(func.id, ()):
-                parts.extend(_literal_parts(returned, module, depth + 1, seen))
-                parts.append(("sep",))
+                parts.extend(_literal_parts(returned, module, depth + 1, seen) or ["{}"])
             return parts
         if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
             return _literal_parts(func.value, module, depth + 1, seen)
@@ -290,29 +371,13 @@ def _literal_parts(node, module: _Module, depth: int = 0, seen: frozenset = froz
     return []
 
 
-def _pieces_to_texts(pieces) -> list[str]:
-    """Each expansion assembled, one text per part separated by ("sep",): its
-    constants with ``{}`` at a hole."""
-    texts, text = [], ""
-    for kind, *rest in pieces:
-        if kind == "sep":
-            if text:
-                texts.append(text)
-            text = ""
-            continue
-        text += rest[0] if kind == "const" else "{}"
-    if text:
-        texts.append(text)
-    return texts
-
-
 def _remedy_literals(module: _Module) -> dict[str, list[str]]:
     """Every remedy expression of one module, walked, keyed by where."""
     found: dict[str, list[str]] = {}
     for name, value in module.constants.items():
         if "FIX" in name.upper() or "REMEDY" in name.upper():
-            found[f"{module.path.stem} {name}"] = _pieces_to_texts(
-                _literal_parts(value, module, seen=frozenset({name}))
+            found[f"{module.path.stem} {name}"] = _literal_parts(
+                value, module, seen=frozenset({name})
             )
     for function in module.tree.body:
         if not isinstance(function, ast.FunctionDef):
@@ -338,7 +403,7 @@ def _remedy_literals(module: _Module) -> dict[str, list[str]]:
             # built from enter the pool by their names.
             if remedy is not None:
                 found.setdefault(f"{module.path.stem} remedy", []).extend(
-                    _pieces_to_texts(_literal_parts(remedy, module))
+                    _literal_parts(remedy, module)
                 )
     for name, value in module.constants.items():
         # A table of (reason, fix) makers, read by its values: the second
@@ -346,18 +411,14 @@ def _remedy_literals(module: _Module) -> dict[str, list[str]]:
         if not name.endswith("_BLOCK_TEXT") or not isinstance(value, ast.Dict):
             continue
         module.current_locals = {}
-        parts: list = []
         for row in value.values:
             if isinstance(row, ast.Lambda) and isinstance(row.body, ast.Tuple):
                 if len(row.body.elts) >= 2:
                     # Each row its own text: a sender word in one row is not
                     # cleared by the actor word of another.
-                    parts.extend(_literal_parts(row.body.elts[1], module))
-                    parts.append(("sep",))
-        if parts:
-            found.setdefault(f"{module.path.stem} remedy", []).extend(
-                _pieces_to_texts(parts)
-            )
+                    found.setdefault(f"{module.path.stem} remedy", []).extend(
+                        _literal_parts(row.body.elts[1], module)
+                    )
     return found
 
 
@@ -371,13 +432,40 @@ def _fix_position(module: _Module, maker: str) -> int | None:
     return parameters.index("fix")
 
 
+def _origin_do_parts() -> dict[str, list[str]]:
+    """The origin gate's remedies as the rules bind them: the do-part of
+    every row of ``CODES`` and ``WORDINGS`` of state/origin_refusal.py,
+    walked row by row (ORCH-692 (c): ``step_results`` takes the gate's
+    ``why, instead = RF.parts(...)``, which a walk of the rule's own tree
+    cannot hear)."""
+    module = _Module(ORIGIN_PATH)
+    found: dict[str, list[str]] = {}
+    for const in ("CODES", "WORDINGS"):
+        table = module.constants.get(const)
+        if not isinstance(table, ast.Dict):
+            continue
+        for key, row in zip(table.keys, table.values):
+            if not (
+                isinstance(key, ast.Constant)
+                and isinstance(row, ast.Tuple)
+                and len(row.elts) >= 2
+            ):
+                continue
+            found[f"origin_refusal do[{key.value}]"] = _literal_parts(
+                row.elts[1], module
+            )
+    return found
+
+
 def collect_remedies() -> dict[str, list[str]]:
-    """Every walked remedy of the shipped rules and of the runner."""
+    """Every walked remedy of the shipped rules, of the runner, of the
+    workflow manifest, and of the origin gate's codes and wordings."""
     pool: dict[str, list[str]] = {}
-    for path in sorted(RULES_DIR.glob("*.py")) + [RUNNER_PATH]:
+    for path in (*sorted(RULES_DIR.glob("*.py")), RUNNER_PATH, MANIFEST_PATH):
         module = _Module(path)
         for key, texts in _remedy_literals(module).items():
             pool.setdefault(key, []).extend(texts)
+    pool.update(_origin_do_parts())
     return pool
 
 
@@ -403,6 +491,22 @@ def _gather_routes(node, found: list[str]):
 
 def _merge_guard_module() -> _Module:
     return _Module(RULES_DIR / "merge_guard.py")
+
+
+def _offenders(where_texts) -> dict[str, str]:
+    """The ``(where, text)`` pairs whose text carries a word that sends the
+    caller elsewhere and names no actor, the leaves the ruling names aside."""
+    offenders: dict[str, str] = {}
+    for where, text in where_texts:
+        lowered = text.lower()
+        if not any(word in lowered for word in SENDER_WORDS):
+            continue
+        if any(word in lowered for word in ACTOR_WORDS):
+            continue
+        if any(fragment in text for fragment in NAMED_LEAVES):
+            continue
+        offenders[f"{where}: {text}"] = "a sender with no actor named"
+    return offenders
 
 
 def test_the_merge_guards_main_row_remedy_is_the_sessions_own():
@@ -440,9 +544,7 @@ def test_the_merge_guards_main_row_remedy_is_the_sessions_own():
         and node.value.func.id == "Block"
     )
     module.current_locals = _local_assignments(block)
-    walked_fix = _pieces_to_texts(
-        _literal_parts(block_return.value.args[2], module)
-    )
+    walked_fix = _literal_parts(block_return.value.args[2], module)
     builders = [text for text in walked_fix if "story worktree" in text]
     assert builders == [THE_BUILDER_SENTENCE], builders
     walked = module.walked()
@@ -486,21 +588,55 @@ def test_the_class_of_remedies():
     # the texts the table's breaks are laid on.
     for fragment in THE_WALK_HEARS:
         assert any(fragment in text for _where, text in walked), fragment
-    offenders = {}
-    for where, text in walked:
-        lowered = text.lower()
-        if not any(word in lowered for word in SENDER_WORDS):
-            continue
-        if any(word in lowered for word in ACTOR_WORDS):
-            continue
-        if any(fragment in text for fragment in NAMED_LEAVES):
-            continue
-        offenders[f"{where}: {text}"] = "a sender with no actor named"
+    offenders = _offenders(walked)
     assert not offenders, offenders
     for route in collect_routes():
         lowered = route.lower()
         if any(word in lowered for word in SENDER_WORDS):
             assert any(word in lowered for word in ACTOR_WORDS), route
+
+
+@pytest.mark.origin_refused
+def test_the_emitted_instead_lines_of_the_case_corpus_keep_the_class(tmp_path):
+    """Every blocking case of the rule-case corpus, run through the real
+    runner in process: each ``Instead:`` line of the answer is held to the
+    class, with the same exemptions by name (ORCH-692 (2): the remedies are
+    also read as they are emitted, not only as their source stands)."""
+    cases: list[dict] = []
+    for directory in CASE_DIRS:
+        for path in sorted(directory.glob("*.toml")):
+            for case in tomllib.loads(path.read_text(encoding="utf-8")).get("case", []):
+                case = dict(case)
+                case["file"] = path.name
+                if case.get("expect", {}).get("outcome") == "block":
+                    cases.append(case)
+    assert cases, "no blocking case found in the rule-case corpus"
+    emitted: list[tuple[str, str]] = []
+    for index, case in enumerate(cases):
+        # Each case its own directory: the fixtures the cases name are made
+        # afresh, as the corpus' own parametrized run gives each case its
+        # own tmp_path.
+        home = tmp_path / f"case-{index}"
+        home.mkdir(exist_ok=False)
+        if case.get("payload") == "broken":
+            # The probe table's broken-payload case: the runner's rule_error
+            # path, whose remedy is the named leaf of the runner.
+            project = runner_helpers.make_project(home)
+            payload_text, body, mode = "garbage{", {}, "gate"
+        else:
+            payload_text, project, body = test_rule_tables.case_payload(home, case)
+            mode = test_rule_tables.case_mode(body)
+        _code, _out, err = runner_helpers.run_hook(
+            payload_text, mode, env=base_env(project)
+        )
+        emitted.extend(
+            (f"{case['file']}:{case['name']}", line[len("Instead: ") :])
+            for line in err.splitlines()
+            if line.startswith("Instead: ")
+        )
+    assert emitted, "the corpus emitted no Instead: line"
+    offenders = _offenders(emitted)
+    assert not offenders, offenders
 
 
 def test_the_literals_the_ruling_leaves_stand_as_named():
