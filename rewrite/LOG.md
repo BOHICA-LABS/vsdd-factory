@@ -6889,3 +6889,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-release-gate-baseline not closed (guard rule); its second round launched; ORCH-682 and ORCH-683 numbered. Written at 18:43.
 
 - proof-drivers stacked (fourteen levels); the two extra hosted-shape reds were this worker's load. Written at 18:44.
+
+- README-46: the fresh leg's plan and first wave passed with no rescue; ORCH-684 (blocker) is its stop; row 68 asked; the leg resumed past it. Written at 18:46.
