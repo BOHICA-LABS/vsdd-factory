@@ -1298,5 +1298,125 @@
  {
   "id": "widen-wf-ingest-r3-C1-1",
   "unit": "after-1.0"
+ },
+ {
+  "id": "DC-F1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "OR-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "OR-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "ORCH-154",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "ORCH-416",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "ORCH-98",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "ORP-7",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "RB-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WB-config-set-5",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WB-rules-bash-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WB-rules-bash-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WB-rules-bash-4",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WR-flags-duties-a-C1-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WR-hub-state-C2-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WR-lint-first-C2-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-claims-adoption-C1-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-delta-bug-report-C2-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-delta-bug-report-C2-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-harness-grant-C1-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-hosted-12-C2-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-hub-head-C1-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-review-data-C1-6",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-spec-files-C1-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-verify-close-subject-C2-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "flags-duties-a-r3-C1-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "widen-hand-commits-1-r3-C2-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "widen-origin-proof-r4-C2-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "widen-origin-report-r2-C1-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "widen-proof-drivers-r7-C1-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "widen-spec-round-2-C1-5",
+  "unit": "after-1.0"
  }
 ]
