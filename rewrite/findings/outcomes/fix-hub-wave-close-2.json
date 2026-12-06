@@ -1,0 +1,20 @@
+[
+ {
+  "id": "fix-hub-wave-close-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The mark's words are kept, per the orchestrating session's recommendation: for a wave checkpoint whose run's subject names a member the configuration no longer holds, '--repo api is no [[repo]] entry' is the true sentence (the call names its member; the base's 'the integration worktree of a hub names a member: integration_path takes the member's repo' does not), with the same keys and exit in the lone-member shape. THE DEPARTURE FROM RULING (c) OF ORCH-791 ('if it differs, bring it level with the base's words') IS RECORDED HERE: the words stay the mark's, not the base's. Added test_checkpoint_of_a_member_the_configuration_lost to next/tests/unit/test_fix_hub_wave_close.py: after the passed round and a converged verdict stood at the round's head, api's [[repo]] stanza is cut from the hub's factory.toml (helper _cut_member_entry), and the test holds exit 1, ok false, the 'the wave checkpoint could not finish: --repo api is no [[repo]] entry' error and the absence of the base's hub sentence, first with api alone and again with web's S-2.01 of W-01 admitted and open beside it (the shape where the base answered 0/partial). Added break row fhwc-7 to next/tests/unit/fix_hub_wave_close_breaks.json: in _integration_head, 'tree = worktrees.integration_path(root, repo)' -> 'tree = worktrees.integration_path(root)', which returns the base's hub sentence in both shapes and turns the test red; the breaks tool holds it (7 of 7 rows held, run_breaks.py).",
+  "where": "next/tests/unit/test_fix_hub_wave_close.py (test_checkpoint_of_a_member_the_configuration_lost, _cut_member_entry); next/tests/unit/fix_hub_wave_close_breaks.json (row fhwc-7); no product change in next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py"
+ },
+ {
+  "id": "fix-hub-wave-close-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "In perf.reference's detached call the member is read plainly: repo=scope.repo replaces repo=str(getattr(scope, \"repo\", \"\") or \"\"). Verified the ruling's premise again before the change: every scope that reaches the call is a treejob.Scope, whose repo field defaults to \"\" — the one product caller gates/gate_release.py:976 passes the release scope built as Scope(..., repo=repo) at gate_release.py:547 (_scope) and :841, all six landed callers in tests/unit/test_gate_release_perf.py (lines 34, 131, 172, 209, 266, 333) build treejob.Scope, and the unit's own test_benchmark_reference_at_a_member does too. Row fhwc-6's old in next/tests/unit/fix_hub_wave_close_breaks.json is brought level with the changed line word for word (its new — the memberless call — stands, once and compiling). test_benchmark_reference_at_a_member and tests/unit/test_gate_release_perf.py pass unedited, and the breaks tool holds fhwc-6 (7 of 7 rows held, run_breaks.py). Behaviour is unchanged; ruff (default rules and F821,F822) is clean on the file.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py (reference, the one detached call); next/tests/unit/fix_hub_wave_close_breaks.json (row fhwc-6's old)"
+ },
+ {
+  "id": "fix-hub-wave-close-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The docstring of test_members_own_open_story_holds_its_close now says what the case does: 'ORCH-791 case 4 (guard, green on the base too): the member's own story, its delivery taken back after the round passed, keeps the wave open: the open-unit check stands (the member filter is case 3's).' No assertion changed; the case is green, and green under the break of row fhwc-3 (measured by the confirmer; the breaks tool held fhwc-3 again in this round's run).",
+  "where": "next/tests/unit/test_fix_hub_wave_close.py (test_members_own_open_story_holds_its_close docstring)"
+ }
+]

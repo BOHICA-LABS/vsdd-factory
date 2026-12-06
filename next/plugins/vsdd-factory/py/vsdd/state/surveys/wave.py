@@ -136,6 +136,7 @@ def close_rule(ctx) -> bool:
     the integration head; the verdict converged there (3.2). At a hub the
     run's member's stories only (hub-state 3.6)."""
     from .. import verdicts
+    from ...hub import split_subject
     from ...gates.gate_wave import review_rounds
     from .units import cycle_units
     from . import held
@@ -143,13 +144,16 @@ def close_rule(ctx) -> bool:
     if held(ctx):
         return False
     repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+    if not repo:
+        # the checkpoint sets no site: a member's wave names it in its subject
+        repo = split_subject(str(ctx.subject or ""))[1]
     if cycle_units(ctx.root, ctx.cycle, "wave", ctx.subject, repo=repo):
         return False
     rounds = review_rounds(ctx.root, ctx.subject)
     if not rounds or not rounds[-1].get("passed"):
         return False
     head = str(rounds[-1].get("sha", "") or "")
-    if not head or head != _integration_head(ctx.root):
+    if not head or head != _integration_head(ctx.root, repo):
         return False
     verdict = verdicts.verdict(ctx.root, ctx.subject, workflow="wave")
     if verdict.get("outcome") != "converged":
@@ -178,11 +182,11 @@ def checkpoint_closure(ctx) -> None:
         evidence_drop(ctx.root, ctx.subject)
 
 
-def _integration_head(root) -> str:
+def _integration_head(root, repo: str = "") -> str:
     from .. import worktrees
     from ..gitrun import GitError
 
-    tree = worktrees.integration_path(root)
+    tree = worktrees.integration_path(root, repo)
     if not (tree / ".git").exists():
         return ""
     try:

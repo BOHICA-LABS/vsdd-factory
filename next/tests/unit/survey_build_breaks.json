@@ -341,7 +341,7 @@
  {
   "id": "c1-2-wave-head",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
-  "old": "    if not head or head != _integration_head(ctx.root):",
+  "old": "    if not head or head != _integration_head(ctx.root, repo):",
   "new": "    if not head:",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_the_wave_close_needs_the_round_at_the_integration_head"

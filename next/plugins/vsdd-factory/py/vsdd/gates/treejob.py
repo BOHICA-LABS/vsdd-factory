@@ -277,7 +277,8 @@ def _plan_of(stack: ExitStack, scope: Scope, checks, commands):
         if own_commands:
             name = f"{safe_segment(check.name)}-{scope.key}"
             tree = stack.enter_context(
-                worktrees.detached(root_of(scope.root), scope.head, name)
+                worktrees.detached(root_of(scope.root), scope.head, name,
+                                   repo=scope.repo)
             )
             lane = [
                 {

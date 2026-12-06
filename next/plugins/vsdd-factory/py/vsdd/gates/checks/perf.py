@@ -59,7 +59,8 @@ def reference(ctx, scope) -> dict:
             return bench.read(kept)
         except bench.BenchError:
             pass  # a kept report outside the grammar: measure again
-    with worktrees.detached(root, scope.base, f"bench-{safe_segment(scope.key)}") as tree:
+    with worktrees.detached(root, scope.base, f"bench-{safe_segment(scope.key)}",
+                            repo=scope.repo) as tree:
         report = Path(tree) / _TMP / f"{safe_segment(scope.key)}.bench.json"
         report.parent.mkdir(parents=True, exist_ok=True)  # the detached tree is fresh
         output = root / _TMP / f"{safe_segment(scope.key)}.bench-base.out"

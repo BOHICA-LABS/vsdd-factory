@@ -1,0 +1,72 @@
+[
+ {
+  "id": "fhwc-1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        repo = split_subject(str(ctx.subject or \"\"))[1]",
+  "new": "        repo = \"\"",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_member_wave_closes_after_passed_round_and_verdict"
+  ],
+  "why": "ORCH-791 clause 1: the subject's member not read at the checkpoint — the rule falls back to the empty member and the checkpoint dies on the hub's own integration worktree, as on the base"
+ },
+ {
+  "id": "fhwc-2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    if not head or head != _integration_head(ctx.root, repo):",
+  "new": "    if not head or head != _integration_head(ctx.root):",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_member_wave_closes_after_passed_round_and_verdict"
+  ],
+  "why": "ORCH-791 clause 2: the member not passed to _integration_head — the memberless call asks the hub's integration worktree and the checkpoint fails with the base's error"
+ },
+ {
+  "id": "fhwc-3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject, repo=repo):",
+  "new": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject, repo=\"\"):",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_another_members_open_story_does_not_hold_the_close"
+  ],
+  "why": "ORCH-791 clause 3: the member not passed to cycle_units — another member's open story of the same wave holds this member's close, against the rule's own docstring (hub-state 3.6)"
+ },
+ {
+  "id": "fhwc-4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    repo = str(getattr(getattr(ctx, \"site\", None), \"name\", \"\") or \"\")\n    if not repo:",
+  "new": "    repo = split_subject(str(ctx.subject or \"\"))[1]\n    if not repo:",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_close_rule_names_the_site_where_a_survey_set_one"
+  ],
+  "why": "ORCH-791 clause 4: the site's name no longer preferred where a survey set it — the close rule must ask the open units with the survey's member, not the subject's member part"
+ },
+ {
+  "id": "fhwc-5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py",
+  "old": "                worktrees.detached(root_of(scope.root), scope.head, name,\n                                   repo=scope.repo)",
+  "new": "                worktrees.detached(root_of(scope.root), scope.head, name)",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_mutation_own_tree_belongs_to_the_member"
+  ],
+  "why": "ORCH-792 clause 5: the check's own tree made with no member at a hub — the gate job crashes with 'delivery at a hub is not built in this release' though its scope holds the member"
+ },
+ {
+  "id": "fhwc-6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py",
+  "old": "    with worktrees.detached(root, scope.base, f\"bench-{safe_segment(scope.key)}\",\n                            repo=scope.repo) as tree:",
+  "new": "    with worktrees.detached(root, scope.base, f\"bench-{safe_segment(scope.key)}\") as tree:",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_benchmark_reference_at_a_member"
+  ],
+  "why": "ORCH-792 clause 6: the benchmark reference's base tree made with no member at a hub — the release's reference run refuses though the scope carries the member"
+ },
+ {
+  "id": "fhwc-7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    tree = worktrees.integration_path(root, repo)",
+  "new": "    tree = worktrees.integration_path(root)",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_checkpoint_of_a_member_the_configuration_lost"
+  ],
+  "why": "ORCH-791 ruling (c): the checkpoint's words for a run whose subject names a member the configuration lost — with the member dropped in _integration_head the hub sentence returns in both shapes instead of the --repo words the departure keeps"
+ }
+]

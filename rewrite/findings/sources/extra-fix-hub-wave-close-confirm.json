@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-hub-wave-close-C1-1",
+  "origin": "fix-hub-wave-close, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py (close_rule, _integration_head); next/tests/unit/test_fix_hub_wave_close.py",
+  "problem": "THE FIX CHANGED THE ANSWER FOR A WAVE CHECKPOINT WHOSE RUN'S SUBJECT NAMES A MEMBER THE CONFIGURATION NO LONGER HOLDS. The fixer did not carry out ruling (c) of ORCH-791 ('say ... on the base and after; if it differs, bring it level with the base's words'): it measured the difference and kept the new words. The confirmer measured it in process, through the real survey, gate and checkpoint with the hub builders, on the base b2e87baa and the mark 0bbd8a05. After the member's passed round and a converged verdict at the round's head, api's [[repo]] entry was cut from .factory/factory.toml and `vsdd checkpoint wave --run <run> --subject W-01.api --json` was run. (1) API ALONE: base exit 1 with \"ok\": false, \"error\": \"the wave checkpoint could not finish: the integration worktree of a hub names a member: integration_path takes the member's repo\"; mark exit 1 with \"the wave checkpoint could not finish: --repo api is no [[repo]] entry\" (same keys, same status, same exit). (2) API AND WEB, with web's S-2.01 of W-01 admitted and open: base exit 0, \"ok\": true, \"status\": \"partial\", next a human step with the reason 'the route could not be computed' (web's open story held the close: the entry's own clause (2)); mark exit 1 with the --repo words and the error answer's keys (run_id added, status empty). The fixer's account names shape (1) only. No test holds the answer in either shape. The sentence on the mark is true and the base's is false for a call that names its member; only the orchestrating session can accept a departure from its ruling.",
+  "proposed_resolution": "The orchestrating session rules on the words. Recommended: keep the mark's words. Add test_checkpoint_of_a_member_the_configuration_lost to next/tests/unit/test_fix_hub_wave_close.py: survey, deliver and pass the gate of W-01.api, stand a converged verdict at the round's head, cut api's [[repo]] entry, then hold the checkpoint's answer (exit 1, ok false, error 'the wave checkpoint could not finish: --repo api is no [[repo]] entry') with api alone and with web's story of W-01 open beside it. Add a row to next/tests/unit/fix_hub_wave_close_breaks.json that makes it red, e.g. in _integration_head `tree = worktrees.integration_path(root, repo)` -> `tree = worktrees.integration_path(root)`, which gives the hub sentence. Record the departure from ruling (c) in the unit's outcome. If the ruling's words stand instead, close_rule would have to re-raise the WorktreeError of integration_path for a member the configuration does not hold with the base's sentence, which names a fault the call does not have: not recommended.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-wave-close-C1-2",
+  "origin": "fix-hub-wave-close, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py (reference: the worktrees.detached call)",
+  "problem": "Ruling (b) of ORCH-792 said: 'say in your return whether every scope that reaches the call is a treejob.Scope; if so, read the attribute plainly'. Every scope that reaches perf.reference is a treejob.Scope. The one product caller, gates/gate_release.py:976, passes the release's scope, built as Scope(..., repo=repo) at gate_release.py:547 (_scope) and :841. Every landed caller (tests/unit/test_gate_release_perf.py lines 34, 131, 172, 209, 266, 333) builds treejob.Scope, and so does the unit's own test_benchmark_reference_at_a_member. The fixer kept `repo=str(getattr(scope, \"repo\", \"\") or \"\")`, giving the reason 'perf.reference is also handed hand-built scopes in tests'; a grep of next/ for every call of perf.reference does not bear that out. Behaviour is the same; the code departs from the ruling, and the reason in the account is not true.",
+  "proposed_resolution": "In perf.reference, make the base tree with `repo=scope.repo`. Bring the `old` and `new` of row fhwc-6 in next/tests/unit/fix_hub_wave_close_breaks.json level with the changed line (each still standing once and compiling). test_benchmark_reference_at_a_member and tests/unit/test_gate_release_perf.py then pass unedited, and the breaks tool holds fhwc-6.",
+  "packages": ["G6a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hub-wave-close-C1-3",
+  "origin": "fix-hub-wave-close, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_hub_wave_close.py (test_members_own_open_story_holds_its_close)",
+  "problem": "The case's docstring says 'a second story of the member's own, admitted with the wave and reopened after the round passed'. The case admits no second story: it reopens S-1.01, the member's only story, by popping its delivery. Measured by the confirmer: the case is green on the base and green under the break of row fhwc-3 (cycle_units asked with repo=\"\"). So it guards that the open-unit check stands, not the member filter, which case 3 and row fhwc-3 hold. The docstring misleads a reader about what the case holds.",
+  "proposed_resolution": "Change the docstring to what the case does, e.g. 'ORCH-791 case 4 (guard, green on the base too): the member's own story, its delivery taken back after the round passed, keeps the wave open: the open-unit check stands (the member filter is case 3's)'. No assertion changes.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
