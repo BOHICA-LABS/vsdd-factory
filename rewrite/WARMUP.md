@@ -12,7 +12,7 @@ the older ones follow it in the same row and are read for a command, not for the
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
 Where things stood at 19:05 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 19:05 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER; updates
+BEGINS WITH "THE STATE AT THE COMPACTION OF 19:04 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER; updates
 since it stand in brackets directly before the bracket that says so, newest last. The trunk stands pushed as `d2626eba`
 (13:11); the throwaway branch check/6 was pushed at 17:38 and its hosted run failed by one job, macOS unit-4, by exactly
 five known tests (row 66). THE STACK HOLDS SIXTEEN LEVELS; its top is a spec-only level. THE LANDING WAITS FOR THREE
