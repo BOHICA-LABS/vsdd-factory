@@ -1,0 +1,161 @@
+{
+  "name": "l25-a-second-fall-names-the-standing-rating",
+  "about": "A second fall names the standing rating: pass 2 falls critical to high in silence (case C), pass 3 falls to medium with the sentence (case D). fell_from is the rating the rule left standing - critical - not the lowered high of the pass that fell in silence.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "spec",
+    "subject": "spec",
+    "cap": 3,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": [
+            {
+              "key": "spec:k-1",
+              "resolution": "fixed",
+              "commit": "h2"
+            }
+          ]
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h2",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h3",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "medium",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved",
+              "note": "the demand shrank"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "spec",
+      "head": "h3",
+      "passes": 3,
+      "rounds_used": 3,
+      "outcome": "converged",
+      "reason": "clean",
+      "blocking": [],
+      "advisory": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "medium",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it",
+          "fell_from": "critical",
+          "fell_note": "the demand shrank"
+        }
+      ],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    }
+  }
+}

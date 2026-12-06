@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-spec-severity-reading-r2-C2-1",
+    "origin": "fix-spec-severity-reading-r2, confirmation",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js::converge (the comment above `const calmed`); next/plugins/vsdd-factory/py/vsdd/state/convergence.py::replay (the comment above `calmed: set = set()`); rewrite/spec/topics/prelude-converge.md (the listing, line 66, which follows the function)",
+    "problem": "Round r2-1 rewrote the rule's comment for ORCH-829, and its first clause still contradicts the struck half. This pass fixed the same contradiction in the pages' prose (C2-2), not here. Both copies' comments say 'a claim of the pass before that the review leaves unresolved is open as rated now at its rating or a higher one, blocking or not (A: a key that lost its anchor has not fallen, and stays open as the pass before rated it)'. In l25-unanchored-above-its-rating-stays-open (high with its anchor, then critical without it), the key stays open at high, the pass before's rating, not as rated now. Only the parenthesis says so. The listing of prelude-converge.md carries the comment word for word, so the page now says one thing in its prose (fixed by C2-2: 'open as rated now while it still blocks at its rating or a higher one ... A key raised again at the same or a higher severity that no longer blocks has not fallen: the earlier rating stands') and the opposite five lines below. No code line is wrong: both runners agree on all 760 sequences and on 65 of the confirmer's own. Not on the path of ordinary use.",
+    "proposed_resolution": "Inside converge() of next/workflow-lib/prelude.js, reword the comment's first clause in place, with no line added (the prelude stands at its 400-line cap): 'is open as rated now while it still blocks at its rating or a higher one (A); raised again at its rating or a higher one where it no longer blocks (no anchor, no place or no grounding), it has not fallen and stays open as the pass before rated it'. Put the same words into replay()'s comment in next/plugins/vsdd-factory/py/vsdd/state/convergence.py. Then run `uv run --no-sync python -B tools/build.py` from next/: the twelve scripts, the three toys and workflow-scripts.toml follow, and the listing of rewrite/spec/topics/prelude-converge.md is brought level so that tests/lint/test_prelude_spec_listings.py holds it to the function. Run spec_lint (0 problems).",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  }
+]

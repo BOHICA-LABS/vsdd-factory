@@ -1,0 +1,135 @@
+{
+  "name": "l27-unanchored-at-its-rating-at-the-perimeter-story",
+  "about": "The same unanchored raise at the rating the pass before gave, at the perimeter `story` (ORCH-829): the small rule is read at the perimeter `spec` and at no other, so the raised-again claim is open as the pass before rated it, with no fell_from, and the loop, at its cap, is blocked -- the base's answer, on the struck form too. Green before and after the round.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "story",
+    "subject": "spec",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "",
+              "repro": ""
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved",
+              "note": "changed"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "story",
+      "subject": "spec",
+      "head": "h",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "blocked",
+      "reason": "cap",
+      "blocking": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        }
+      ],
+      "advisory": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "",
+          "repro": ""
+        }
+      ],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    }
+  }
+}

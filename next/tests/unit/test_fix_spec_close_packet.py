@@ -74,7 +74,8 @@ def _passing(root, subject, run, wait=0, retry=""):
 
 def _review(run_id: str, head: str, *, workflow: str, pass_: int,
             findings: list, coverage: list, method: str = "review-specs",
-            subject: str = "", name: str = "review-adversary") -> dict:
+            subject: str = "", name: str = "review-adversary",
+            claim_checks: list | None = None) -> dict:
     return {
         "step": {"run": run_id, "name": f"{name}-l1-p{pass_}",
                  "workflow": workflow, "subject": subject, "method": method,
@@ -82,11 +83,13 @@ def _review(run_id: str, head: str, *, workflow: str, pass_: int,
         "status": "done", "summary": "", "head": head, "artifacts": [],
         "gates": [],
         "data": {"reviewed_sha": head, "findings": list(findings),
-                 "claim_checks": [], "coverage": list(coverage)},
+                 "claim_checks": list(claim_checks or []),
+                 "coverage": list(coverage)},
     }
 
 
-def _spec_world(tmp_path, monkeypatch, passes, *, scenarios=(), before_checkpoint=None):
+def _spec_world(tmp_path, monkeypatch, passes, *, scenarios=(), before_checkpoint=None,
+                claim_checks=None):
     """A real spec survey and checkpoint: the spec gate passing, the
     greenfield toolchain whole and every key it sets already set (no
     planned line, no absent-file hold), the architecture stage done, and
@@ -96,6 +99,9 @@ def _spec_world(tmp_path, monkeypatch, passes, *, scenarios=(), before_checkpoin
     records, the scenario-reviewer's at the subject ``scenarios`` (spec.js's
     second converge; every finding of that reviewer is walled).
     ``before_checkpoint(root, run_id)`` runs after the records are stored.
+    ``claim_checks`` — one list a pass of ``passes``, aligned in order — is
+    each pass's ``claim_checks`` (fix-spec-severity-reading: the reviewer's
+    sentence of the small rule; ``None`` stores ``[]``, as the base did).
     Answers ``(root, exit code, the checkpoint's answer)``."""
     from vsdd.gates import gate_spec
     from vsdd.hooks.gitfs import head_sha
@@ -124,10 +130,12 @@ def _spec_world(tmp_path, monkeypatch, passes, *, scenarios=(), before_checkpoin
     coverage = [{"item": one, "state": "checked", "note": "shown"}
                 for one in live if isinstance(one, str)]
     head = head_sha(root)
-    for pass_, findings in passes:
+    for index, (pass_, findings) in enumerate(passes):
+        checks = (claim_checks or [])[index] if claim_checks else []
         steps_store.store_step(
             root, _review(run_id, head, workflow="spec", pass_=pass_,
-                          findings=findings, coverage=coverage),
+                          findings=findings, coverage=coverage,
+                          claim_checks=checks),
             "vsdd-factory:adversary", head)
     scenario_items = gate_spec.items(root, "spec", "scenarios") or []
     scenario_coverage = [{"item": one, "state": "checked", "note": "shown"}

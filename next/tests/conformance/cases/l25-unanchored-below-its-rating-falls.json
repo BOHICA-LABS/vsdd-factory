@@ -1,0 +1,119 @@
+{
+  "name": "l25-unanchored-below-its-rating-falls",
+  "about": "A lower severity without an anchor stays a fall (case D as launched; ORCH-829): pass 2 raises the key again at `high`, a lower severity, with the reviewer's sentence but without its anchor. It is not open; it stands in the advisory list as rated now, carrying fell_from critical and the sentence, and the loop converges. Green before and after the round: the ruling strikes only the same-or-higher half of case D.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "spec",
+    "subject": "spec",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "",
+              "repro": ""
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved",
+              "note": "the fix landed in VP-006; the demand is smaller now"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "spec",
+      "head": "h",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "converged",
+      "reason": "clean",
+      "blocking": [],
+      "advisory": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "",
+          "repro": "",
+          "fell_from": "critical",
+          "fell_note": "the fix landed in VP-006; the demand is smaller now"
+        }
+      ],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    }
+  }
+}

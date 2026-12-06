@@ -1,0 +1,135 @@
+{
+  "name": "l27-silence-u001b",
+  "about": "ONE BLANK NOTE OF THE WIDENED CLASS (ORCH-908, the ruling of 2026-12-06): a note of U+001B alone is blanks, controls or invisible characters only, so it is no sentence. The key falls from critical to medium, which no longer blocks: case E of the small rule, the pass before's rating stands in the blocking list and the medium entry stays in the advisory list. Red on the tree of the second round, whose class is the ruled thirty: there the note is a sentence and the fall counts.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "spec",
+    "subject": "spec",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "read it",
+              "observed": "wrong",
+              "expected": "right"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h2",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "medium",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "read it",
+              "observed": "wrong",
+              "expected": "right"
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved",
+              "note": "\u001b"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "spec",
+      "head": "h2",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "blocked",
+      "reason": "cap",
+      "blocking": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "read it",
+          "observed": "wrong",
+          "expected": "right"
+        }
+      ],
+      "advisory": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "medium",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "read it",
+          "observed": "wrong",
+          "expected": "right"
+        }
+      ],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    }
+  }
+}

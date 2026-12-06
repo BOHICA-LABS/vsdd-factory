@@ -1,0 +1,125 @@
+{
+  "name": "l22-a-fallen-rating-with-its-sentence",
+  "about": "CASE B of the small rule (row 74 term ii; ORCH-737 part (2)): the claim of the pass before is checked not resolved and the key is raised again at a LOWER severity that still blocks (critical to high), with the claim check's sentence. It is open as rated now, and the entry carries fell_from and fell_note. On the base the entry carries no fell_from: red there.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "spec",
+    "subject": "spec",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "read it",
+              "observed": "wrong",
+              "expected": "right"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": [
+            {
+              "key": "spec:k-1",
+              "resolution": "fixed",
+              "commit": "h2"
+            }
+          ]
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h2",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "read it",
+              "observed": "wrong",
+              "expected": "right"
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved",
+              "note": "rewritten in VP-006 and VP-007"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "spec",
+      "head": "h2",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "blocked",
+      "reason": "cap",
+      "blocking": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "read it",
+          "observed": "wrong",
+          "expected": "right",
+          "fell_from": "critical",
+          "fell_note": "rewritten in VP-006 and VP-007"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    }
+  }
+}

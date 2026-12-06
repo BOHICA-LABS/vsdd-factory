@@ -24,6 +24,7 @@ Three differences from the script, per the plan:
 from __future__ import annotations
 
 import math
+import re
 from decimal import Decimal, ROUND_HALF_UP
 
 __all__ = []  # the facade lists only state-api names
@@ -71,17 +72,13 @@ def judge(findings, perimeter, waived) -> dict:
     return v
 
 
-def _walled(finding: dict) -> bool:
-    """The prelude's ``walled()`` (topics/walled-findings.md): the category
-    ``holdout``, or a location under a ``.factory/holdout/`` tree, the path
-    read as text — backslashes are slashes and ``..`` collapses, so an
-    absolute path is walled too. Never raises."""
-    if not isinstance(finding, dict):
-        return False
-    if finding.get("category") == "holdout":
-        return True
-    location = finding.get("location")
-    raw = location.get("path", "") if isinstance(location, dict) else ""
+def placed(place) -> str:
+    """A finding's place as the tool's readers of a finding's place read it
+    (topics/walled-findings.md's reading): backslashes are slashes and
+    ``..`` collapses, so an absolute path folds into the state tree, cut at
+    its last ``/.factory/``; a leading ``.factory/`` is taken off. Never
+    raises."""
+    raw = place.get("path", "") if isinstance(place, dict) else ""
     path = str(raw) if raw else ""  # String(x || ''): a null or numeric path reads as ''
     segments: list = []
     for seg in path.replace("\\", "/").split("/"):
@@ -95,6 +92,19 @@ def _walled(finding: dict) -> bool:
         joined = joined[at + len("/.factory/") :]
     elif joined.startswith(".factory/"):
         joined = joined[len(".factory/") :]
+    return joined
+
+
+def _walled(finding: dict) -> bool:
+    """The prelude's ``walled()`` (topics/walled-findings.md): the category
+    ``holdout``, or a location under a ``.factory/holdout/`` tree, the path
+    read as text — backslashes are slashes and ``..`` collapses, so an
+    absolute path is walled too. Never raises."""
+    if not isinstance(finding, dict):
+        return False
+    if finding.get("category") == "holdout":
+        return True
+    joined = placed(finding.get("location"))
     return joined == "holdout" or joined.startswith("holdout/")
 
 
@@ -212,18 +222,78 @@ def replay(loop, trace=None) -> dict:
         else:
             head = review.get("head", "")
             j = judge(review.get("findings"), perimeter, waived)
+            before = {k["key"]: raised.get(k["key"]) for k in claims}
             for f in j["blocking"]:
                 raised[f["key"]] = f
             checked = {k["key"]: k.get("outcome") for k in review.get("claim_checks") or []}
+            said = {
+                k["key"]: k["note"] if isinstance(k.get("note"), str) else ""
+                for k in review.get("claim_checks") or []
+            }
             for k in claims:
                 if checked.get(k["key"]) == "withdrawn":
                     dismissed.append(
                         {"key": k["key"], "by": "reviewer", "reason": "Withdrawn on re-review."}
                     )
+            # The small rule (topics/convergence.md; row 74 term ii), statement for
+            # statement the prelude's: at the perimeter `spec`, a claim of the pass
+            # before that the review leaves unresolved is open as rated now while it
+            # still blocks at its rating or a higher one (A); raised again at its
+            # rating or a higher one where it no longer blocks (no anchor, no place
+            # or no grounding), it has not fallen and stays open as the pass before
+            # rated it. A rating falls only at a lower severity, still blocking (B)
+            # or out of the loop where it no longer blocks (D), and then only with
+            # the claim check's sentence; without it the pass before's rating stands
+            # (C, E). F, another perimeter, or a key not raised again, answers as
+            # before. `raised` is kept in step with the rule (ORCH-737 part 2): C
+            # holds the standing rating, B and D the stamped entry, so a later pass
+            # that does not raise the key reads the rating the rule left, never the
+            # lowered one.
+            calmed: set = set()
+            if perimeter == "spec":
+                levels = ("critical", "high", "medium", "low")
+
+                def rank(severity):
+                    return levels.index(severity) if severity in levels else -1
+
+                for k in claims:
+                    if checked.get(k["key"]) in ("resolved", "withdrawn"):
+                        continue
+                    was = before.get(k["key"])
+                    at = next(
+                        (i for i, f in enumerate(j["blocking"]) if f.get("key") == k["key"]), -1
+                    )
+                    spot = (
+                        next(
+                            (i for i, f in enumerate(j["advisory"]) if f.get("key") == k["key"]),
+                            -1,
+                        )
+                        if at < 0
+                        else -1
+                    )
+                    if was is None or (at < 0 and spot < 0):
+                        continue  # not raised again (F): the pass before's rating stands
+                    now = j["blocking"][at] if at >= 0 else j["advisory"][spot]
+                    if rank(now.get("severity")) <= rank(was.get("severity")):
+                        continue  # A: at its rating or a higher one, blocking or not — a lost anchor is no fall (ORCH-829)
+                    note = said.get(k["key"]) or ""
+                    if not re.search("[^\x00-\x20\x7f-\xa0\xad\u034f\u061c\u115f-\u1160\u1680\u17b4-\u17b5\u180b-\u180f\u2000-\u200f\u2028-\u202f\u205f-\u206f\u2800\u3000\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff]", note):
+                        if at >= 0:
+                            j["blocking"][at] = was  # C: a rating does not fall in silence
+                            raised[k["key"]] = was
+                        continue  # E likewise: the pass before's rating stands (still)
+                    stamped = dict(now, fell_from=was.get("severity"), fell_note=note)
+                    if at >= 0:
+                        j["blocking"][at] = stamped  # B
+                    else:
+                        j["advisory"][spot] = stamped  # D: not open; both ratings carried
+                        calmed.add(k["key"])
+                    raised[k["key"]] = stamped  # a later pass keeps what the rule left
             still = [
                 raised.get(k["key"])
                 for k in claims
                 if checked.get(k["key"]) not in ("resolved", "withdrawn")
+                and k["key"] not in calmed
             ]
             gaps = [
                 item

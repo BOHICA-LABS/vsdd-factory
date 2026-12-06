@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-spec-severity-reading-r2-C1-1",
+    "origin": "fix-spec-severity-reading-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/fix_spec_severity_reading_breaks.json",
+    "problem": "CAUSED BY THIS ROUND'S FIX. Two break rows of round 1 were deleted with no successor, and the fixer's account does not report it ('every other row keeping its id'). The notes' rule is 'no row goes without its successor'. rewrite/findings/outcomes/fix-spec-severity-reading-2.json records both rows as the breaks of round 1's confirmed fixes. (1) packet-break-walled-mask-rides-on-open-again: its `old` (`.get(\"walled\") or []) if (open_ or verdict.get(\"advisory\")) else set()`) still stands once in packet.py (line 520). Applied by hand at the mark it turns test_a_walled_advisory_finding_is_masked_when_the_loop_converged and test_a_walled_fallen_finding_is_masked_with_both_ratings red. (2) packet-break-fallen-lines-under-the-sentence: its `old` `        if domain:` became ORCH-828's line. Re-anchored by hand (`        if domain and workflow in SPEC_FRAMES:` -> `        if (domain or fallen) and workflow in SPEC_FRAMES:`), it turns test_the_packet_names_a_fallen_advisory_rating_outside_the_domain red. The tests still hold; only the table lost its guard rows (sealed 20 rows, mark 25: 4 dropped, 9 added, 2 of the dropped with a successor).",
+    "proposed_resolution": "Restore both rows in next/tests/unit/fix_spec_severity_reading_breaks.json with their ids, `why` and `tests` unchanged: (1) verbatim; (2) with `old` `        if domain and workflow in SPEC_FRAMES:` and `new` `        if (domain or fallen) and workflow in SPEC_FRAMES:`. Each `old` stands once in packet.py (tests/lint/test_breaks_rows_stand.py). Say in the outcome that the two rows were restored.",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spec-severity-reading-r2-C1-2",
+    "origin": "fix-spec-severity-reading-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::close_review; next/tests/unit/test_fix_spec_severity_reading.py",
+    "problem": "The ingest's half of ORCH-828's new condition has no test that turns red. The ruling keeps the domain block at the ingest's close (a specification's decision), and assumed that landed tests hold it; none does. Measured in a clone of the mark: replacing `if domain and workflow in SPEC_FRAMES:` with `if domain and workflow == \"spec\":` leaves every test green (test_fix_spec_severity_reading.py 21 passed, test_fix_spec_close_packet.py 18, test_survey_plan_close.py 18, test_packet_sections_units.py 66). test_the_frames_of_a_specifications_decision holds the set, not the condition that reads it. Only the report-taker's outside reader (measure 3: 'the ingest's close: holds the block') sees the break. The code is right today.",
+    "proposed_resolution": "In next/tests/unit/test_fix_spec_severity_reading.py, add a world through the real ingest survey and checkpoint, with the landed builders: a project ingest whose review leaves one advisory finding placed in .factory/specs/product/domain/, as the report-taker's ingest world of measure (3) arranges it. The recovered baseline's packet holds `- {DOMAIN_SENTENCE}` once and the `- advisory: <key> (medium): <title>` line. Add a break row `        if domain and workflow in SPEC_FRAMES:` -> `        if domain and workflow == \"spec\":` held by that test.",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spec-severity-reading-r2-C1-3",
+    "origin": "fix-spec-severity-reading-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/conformance/cases/l27-a-note-of-control-characters.json; next/workflow-lib/prelude.js::converge; next/plugins/vsdd-factory/py/vsdd/state/convergence.py::replay",
+    "problem": "C2-1's one blank class is the same in both copies at the mark. A differential over every code point found 30 blank code points, the same set from the prelude's regex and the mirror's. But the class is held only by a case of four characters (U+001F, U+0085, U+FEFF, U+00A0). Taking U+2028 and U+2029 out of the mirror's class, or U+3000 out of the prelude's, turns no test red (measured: test_conformance.py 107 passed, test_fix_spec_severity_reading.py 21 passed, conformance.test.mjs 61 passed). So the two copies can divide again on 26 of the 30 characters without any test noticing, which is C2-1's own class of fault.",
+    "proposed_resolution": "Hold the whole class under both runners. Either one conformance case under l27-*.json, with one key per character of the class (thirty one-character notes, each a lower severity that still blocks: C) plus U+200B and U+180E (a sentence: B); or a unit test that extracts the class text from converge() and replay(), runs every code point through both (node and python3 -B), and holds the blank sets equal to each other and to the thirty. Add a break row per copy that drops one character the present case lacks (U+3000 from the prelude, build true; U+2028 from the mirror).",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spec-severity-reading-r2-C1-4",
+    "origin": "fix-spec-severity-reading-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_spec_severity_reading.py; rewrite/spec/workflows/spec.md",
+    "problem": "Three parts of the round's own tests and page. (1) test_the_frames_of_a_specifications_decision asserts `SPEC_FRAMES == frozenset({\"spec\", \"ingest\", \"feature\"})`. That is a whole listing of a set whose own comment says a later frame joins by name, against the ORCH-69 rule (name the rows meant). (2) test_two_passes_of_three_leave_no_packet asserts only that no packet file exists. Measured at the mark, the checkpoint answers exit 1 with `the review verdict is failed (no_result)`, status partial, next workflow spec. Any other refusal of the checkpoint would pass the test too. (3) spec.md now reads 'at the `spec` and `ingest` frames (the stacked feature frame's close among them)', but the feature frame is not one of those two. The sentence then runs on with '— (the tool names', a dash before a parenthesis.",
+    "proposed_resolution": "(1) Assert `{\"spec\", \"ingest\", \"feature\"} <= SPEC_FRAMES` and `\"plan\" not in SPEC_FRAMES`. (2) Assert the checkpoint's code and answer as measured (code 1, `ok` false, the error `the review verdict is failed (no_result)`, next `{kind: workflow, command: spec}`) beside the absent packet. (3) In rewrite/spec/workflows/spec.md say 'at the `spec` and `ingest` frames and at the stacked `feature` frame, never at the plan's (ORCH-828)', and close the dash before the parenthesis; spec_lint 0.",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-spec-severity-reading-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Both pages' new sentence limits a fall out of the loop to 'where the finding no longer blocks for want of an anchor, a place or its grounding'. That leaves out the ordinary case D: a fall to a severity that does not block, with the anchor and the sentence. The landed case l25-fallen-out-of-the-loop-with-its-sentence (critical anchored, then medium anchored with the sentence) converges with the finding advisory at medium, fell_from critical, and the pages no longer describe it; its silent form E (l26-fallen-out-of-the-loop-in-silence) is not covered either. The first clause, 'open as rated now while its rating holds or rises', also contradicts the struck half. In l25-unanchored-above-its-rating-stays-open (high anchored, then critical without the anchor) the key stays open at high, the pass before's rating, and only the sentence's last clause corrects this. test_the_design_pages_say_the_rule_the_code_holds pins both sentences word for word, so the test holds the misstatement.",
+    "where": "rewrite/spec/topics/convergence.md; rewrite/spec/topics/prelude-converge.md; next/tests/unit/test_fix_spec_severity_reading.py (CONVERGENCE_RULE_PAGE, PRELUDE_CONVERGE_RULE_PAGE); next/tests/unit/fix_spec_severity_reading_breaks.json (spec-break-*-page-sentence-reverted)"
+  },
+  {
+    "id": "ORCH-831",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) The table lacks the break row the ruling names: `domain_said = True` inside close_review's `if not domain_said:` put to False. packet-break-domain-said-always breaks the initialisation instead (`domain_said = False` -> True: the sentence is never printed). Measured by hand in a clone of the mark: the ruled break does turn test_the_sentence_is_printed_once_across_two_loops red (1 failed, 20 passed), so only the row is missing. (2) The `about` of l27-a-note-that-is-no-string.json and the `why` of rule-break-note-guard-dropped-prelude both say converge() 'dies on note.trim of a number'. The mark's prelude has no trim: with the guard out, the number 7 reaches the class test, `.test(7)` reads '7' as a sentence, and the case answers B (fell_from critical, fell_note 7). The Node runner fails on deepEqual, not on a throw.",
+    "where": "next/tests/unit/fix_spec_severity_reading_breaks.json; next/tests/conformance/cases/l27-a-note-that-is-no-string.json"
+  }
+]

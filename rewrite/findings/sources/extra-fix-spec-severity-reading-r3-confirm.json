@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-spec-severity-reading-r3-C1-1",
+    "origin": "fix-spec-severity-reading-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/conformance/cases/l27-sentence-around-one-letter-not-blocking.json",
+    "problem": "NEW, made by this round's fix of ORCH-908. The case's name says the letter stands 'around' the blanks, and its `about` says 'the note holds one letter inside every one of the thirty ruled blanks'. The note it plays, in the input's claim check and in the expected fell_note alike, is twelve code points: U+2000 to U+200A and then 'x'. That is eleven of the thirty, all of them before the letter and none after it. The case was meant to stand for the report's sequence spec-all-thirty-around-one-letter-not-blocking, whose note is every one of the thirty, then 'x', then the thirty again (my_sequences.py line 108). The verdict it expects is right: converged, with the fall carried on the advisory entry. Only the reproduction is weaker than the case says, and its description misleads. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/conformance/cases/l27-sentence-around-one-letter-not-blocking.json, write the note as the report's sequence: the thirty (tab, line feed, vertical tab, form feed, carriage return, space, U+001C to U+001F, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF), then 'x', then the thirty again, in JSON escapes only. Put the same string into the expected advisory entry's fell_note. Under the widened class it is stronger to write the first and last code point of each of the 22 ruled ranges on both sides of the letter. Otherwise reword the `about` and the name to what the note holds. The test is test_conformance.py::test_case[l27-sentence-around-one-letter-not-blocking] and test_node_agrees. Its break is a copy whose class takes 'x' in, for example `x` added inside the mirror's class: the case turns red.",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  }
+]

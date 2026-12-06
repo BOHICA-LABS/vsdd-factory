@@ -495,6 +495,14 @@ _WALLED_SUBJECTS = frozenset(
     if subject
 )
 
+#: The frames whose close is a specification's decision (row 74 term i): the
+#: ``spec`` frame closes the specification, the ``ingest`` frame a recovered
+#: one, and the stacked feature frame's close is a specification's too
+#: (fix-feature-close-packet). The plan's decision is not one, so its close
+#: prints no domain block (ORCH-828, ruling b). A frame added later joins
+#: this set by name; the block is never granted by not being the plan.
+SPEC_FRAMES = frozenset({"spec", "ingest", "feature"})
+
 
 def review_loops(ctx) -> list[tuple[str, str, str]]:
     """``[(loop, read at, waivers at)]``: the frame's review loops of
@@ -513,6 +521,19 @@ def review_loops(ctx) -> list[tuple[str, str, str]]:
     return loops
 
 
+#: The one sentence under which the packet names the advisory findings left
+#: open in the domain files (row 74 term i, ORCH-738).
+DOMAIN_SENTENCE = (
+    "advisory findings left open in the domain files; where a domain file and "
+    "a contract disagree, the contract is what a builder follows:"
+)
+
+#: The product part's domain directory under the state root: the places whose
+#: advisory findings the close's packet names (the place read as
+#: :func:`vsdd.state.convergence.placed` reads it).
+DOMAIN_DIR = "specs/product/domain/"
+
+
 def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     """The tool's own verdict of the unit's review, as a close's packet
     prints it (ORCH-686): ``(summary, lines)``.
@@ -525,7 +546,14 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     — with the outcome, the reason, the passes and the rounds used; then
     each of its open findings, blocking first, then the deferred, as
     ``<position>: <key> (<severity>): <title>`` (:func:`_open_line`), a
-    walled finding masked by that loop's own walled set. A loop other than
+    walled finding masked by that loop's own walled set. Beside them, the
+    loop's advisory findings left open in the product domain files stand
+    under one sentence (:data:`DOMAIN_SENTENCE`) at a specification's
+    decision — the frame's workflow in :data:`SPEC_FRAMES` (ORCH-828) — and
+    an advisory finding whose rating fell from the pass before is named with
+    both ratings and the reviewer's sentence
+    (:func:`_advisory_lines`; row 74 as answered).
+    A loop other than
     the unit's own that has no counted pass is said in one line and moves
     no summary (the loop is not owed its end: the close's gate, ORCH-754,
     would have held for a loop that is).
@@ -545,6 +573,7 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     at_cap = False
     capped = 0
     unsettled = ""
+    domain_said = False
     for loop, read_at, waivers_at in review_loops(ctx):
         named = f"{loop} review" if loop else "review"
         try:
@@ -552,8 +581,12 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
                                        waivers_from=waivers_at)
             open_ = [(position, finding) for position in ("blocking", "deferred")
                      for finding in (verdict.get(position) or [])]
+            # The loop's own mask for every finding line the loop prints
+            # (fix-spec-severity-reading-C1-1): the open findings and the
+            # advisory lines alike — on `open_` alone a loop with no open
+            # finding printed its walled advisory findings in clear.
             walled = set(verdicts.rebuilt(ctx.root, read_at, workflow=workflow)
-                         .get("walled") or []) if open_ else set()
+                         .get("walled") or []) if (open_ or verdict.get("advisory")) else set()
         except (StoreError, ValueError) as exc:  # 5.1: named, never silent
             line = f"the {named} verdict could not be read: {exc}"
             ctx.errors.append(line)
@@ -570,6 +603,21 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
             f"{_counted(verdict.get('rounds_used'), 'round', 'rounds')} used")
         lines += [_open_line(position, finding, walled, ctx.root)
                   for position, finding in open_]
+        # The two kinds of line of the specification's packet (row 74 as
+        # answered, ORCH-738 and ORCH-737 part (2)): a finding whose rating
+        # fell from the pass before, named with both ratings and the
+        # reviewer's sentence on its own line after the open findings, and
+        # the advisory findings left open in the product domain files under
+        # the one sentence that the contract is what a builder follows —
+        # the sentence only where such a finding stands (ORCH-738: a fallen
+        # finding outside the domain files does not ride under it).
+        fallen, domain = _advisory_lines(verdict, walled, ctx.root)
+        lines += fallen
+        if domain and workflow in SPEC_FRAMES:
+            if not domain_said:
+                lines.append(DOMAIN_SENTENCE)
+                domain_said = True
+            lines += domain
         blocking = len(verdict.get("blocking") or [])
         if outcome == "converged":
             continue
@@ -591,6 +639,31 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     return summary, lines
 
 
+def _advisory_lines(verdict: dict, walled: set, root) -> tuple[list[str], list[str]]:
+    """The advisory block of one loop's verdict (fix-spec-severity-reading)
+    as two groups, ``(fallen, domain)``: the advisory findings that lie
+    outside a domain file of the product part and carry ``fell_from`` — a
+    fallen rating is named with both ratings wherever it stands — and every
+    advisory finding left open in a domain file (:data:`DOMAIN_DIR`), the
+    lines that stand under the one sentence. The tool cannot read whether a
+    finding says that a domain file disagrees with a contract: it names
+    every advisory finding left open in a domain file, which never misses
+    one the term means."""
+    from .. import convergence
+
+    fallen: list[str] = []
+    domain: list[str] = []
+    for finding in verdict.get("advisory") or []:
+        if not isinstance(finding, dict):
+            continue
+        in_domain = convergence.placed(finding.get("location")).startswith(DOMAIN_DIR)
+        if not in_domain and finding.get("fell_from") is None:
+            continue
+        line = _open_line("advisory", finding, walled, root)
+        (domain if in_domain else fallen).append(line)
+    return fallen, domain
+
+
 def _open_line(position: str, finding: dict, walled: set, root) -> str:
     """One open finding of a verdict (schema-valid: a mapping) as the
     packet prints it: ``<position>: <key> (<severity>): <title>``, the
@@ -600,13 +673,25 @@ def _open_line(position: str, finding: dict, walled: set, root) -> str:
     (topics/walled-findings.md; :func:`verdicts.walled_key`, the rule of
     :func:`verdicts.public_verdict`)."""
     from .. import verdicts
-    from ..packets import _clip_bytes, _scrub
+    from ..packets import _clip, _clip_bytes, _scrub
 
     key = str(finding.get("key", "") or "")
     severity = str(finding.get("severity", "") or "") or "-"
+    fell = finding.get("fell_from")
     if key in walled:
-        return f"{position}: {verdicts.walled_key(key)} ({severity}): {WALL_LINE}"
+        head = f"{position}: {verdicts.walled_key(key)} ({severity})"
+        if fell:  # both ratings, and no sentence (a walled finding carries none)
+            head = (f"{position}: {verdicts.walled_key(key)} "
+                    f"({severity}, rated {fell} by the pass before)")
+        return _clip_bytes(f"{head}: {WALL_LINE}")
     title = " ".join(str(finding.get("title", "") or "").split())
+    if fell:
+        line = f"{position}: {key} ({severity}, rated {fell} by the pass before)"
+        tail = f": {_scrub(title, root)}" if title else ""
+        note = str(finding.get("fell_note") or "")
+        if note:
+            tail += f"; the reviewer's sentence: {_scrub(_clip(note, 300), root)}"
+        return _clip_bytes(f"{line}{tail}")
     line = f"{position}: {key} ({severity})"
     return _clip_bytes(f"{line}: {_scrub(title, root)}" if title else line)
 

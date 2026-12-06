@@ -146,7 +146,16 @@ service-clone creation move to `plan` and to ordinary stories.
   line of its own with its outcome, reason, passes and rounds used (the scenario loop's as "the
   scenario review", a loop with no counted pass said so), each loop's findings masked by its own
   walled set; the count is of the blocking findings of every loop stopped at its cap, and the
-  closure's verdict is the specification loop's.
+  closure's verdict is the specification loop's. The packet also names two things beside the open
+  findings: the advisory findings the verdict leaves open in a domain file of the product part,
+  under one sentence that says that where a domain file and a contract disagree, the contract is
+  what a builder follows — a block a specification's decision carries, at the `spec` and `ingest`
+  frames and at the stacked `feature` frame, never at the plan's (ORCH-828); the tool names every
+  advisory finding left open in a domain file, which never misses one the term means; and a finding
+  whose rating fell from the pass before is named
+  with both ratings and the reviewer's sentence, wherever it stands. That a rate of capped loops
+  stays near one in twenty is an estimate until three legs stopped before the plan have measured
+  it.
 
 - The specification loop runs under the run's subject, the scenario loop second under the subject
   `scenarios`, never beside it. A specification loop stopped at its cap goes on to the scenario

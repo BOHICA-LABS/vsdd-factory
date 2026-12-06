@@ -43,7 +43,14 @@ repair, each contract at the specification) is marked `checked`, or `not_checkab
 another evidence route covers it; there is no blocking finding (an item left `skipped` is itself a
 finding of category `coverage`, routed to the test-writer, so the fixer is called and the loop can
 end); and every claim from the previous pass ("this was fixed", "this is disputed") was checked and
-came back resolved or withdrawn.
+came back resolved or withdrawn. At the specification a claim not resolved whose key the reviewer
+raises again is open as rated now while it still blocks at its rating or a higher one. A rating
+falls only at a lower severity, still blocking or out of the loop where it no longer blocks (by
+that severity itself, or for want of an anchor, a place or its grounding), and then only with the
+reviewer's sentence, which names it with both ratings; without the sentence the earlier rating
+stands and the finding stays open. A key raised again at the same or a higher severity that no
+longer blocks has not fallen: the earlier rating stands and the finding stays open. A note of
+blanks, controls or invisible characters alone is no sentence.
 
 ## Converged
 

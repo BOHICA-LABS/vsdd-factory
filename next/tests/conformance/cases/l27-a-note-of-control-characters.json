@@ -1,0 +1,599 @@
+{
+  "name": "l27-a-note-of-control-characters",
+  "about": "ONE DEFINITION OF A BLANK NOTE (ORCH-737 part 3, fix-spec-severity-reading-C2-1; the union class of the launch's ruling): a note of U+001F, of U+0085, of U+FEFF or of U+00A0 alone is blank in both copies, the prelude and the tool. The keys k-1 to k-4 still block at a lower severity with such a note: case C, the pass before's rating stands. The keys k-1-e to k-4-e are raised again unanchored at a lower severity with such a note: case E, the advisory entry as rated now. On the unit as sealed the runners divide (trim and strip disagree on U+001F, U+0085 and U+FEFF): red there.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "spec",
+    "subject": "spec",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-2",
+              "title": "no invariant names the empty edge",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-3",
+              "title": "the glossary contradicts the prd's tally",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-4",
+              "title": "the decision's choice is unaccounted",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-1-e",
+              "title": "no property pins the TypeError rule",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-2-e",
+              "title": "no invariant names the empty edge",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-3-e",
+              "title": "the glossary contradicts the prd's tally",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-4-e",
+              "title": "the decision's choice is unaccounted",
+              "severity": "critical",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": [
+            {
+              "key": "spec:k-1",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-2",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-3",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-4",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-1-e",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-2-e",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-3-e",
+              "resolution": "fixed",
+              "commit": "h2"
+            },
+            {
+              "key": "spec:k-4-e",
+              "resolution": "fixed",
+              "commit": "h2"
+            }
+          ]
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h",
+          "findings": [
+            {
+              "key": "spec:k-1",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-2",
+              "title": "no invariant names the empty edge",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-3",
+              "title": "the glossary contradicts the prd's tally",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-4",
+              "title": "the decision's choice is unaccounted",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "BC-1",
+              "repro": "read it"
+            },
+            {
+              "key": "spec:k-1-e",
+              "title": "no property pins the TypeError rule",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "",
+              "repro": ""
+            },
+            {
+              "key": "spec:k-2-e",
+              "title": "no invariant names the empty edge",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "",
+              "repro": ""
+            },
+            {
+              "key": "spec:k-3-e",
+              "title": "the glossary contradicts the prd's tally",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "",
+              "repro": ""
+            },
+            {
+              "key": "spec:k-4-e",
+              "title": "the decision's choice is unaccounted",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": {
+                "path": ".factory/specs/product/prd.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "observed": "wrong",
+              "expected": "right",
+              "spec_ref": "",
+              "repro": ""
+            }
+          ],
+          "claim_checks": [
+            {
+              "key": "spec:k-1",
+              "outcome": "not_resolved",
+              "note": "\u001f"
+            },
+            {
+              "key": "spec:k-2",
+              "outcome": "not_resolved",
+              "note": "\u0085"
+            },
+            {
+              "key": "spec:k-3",
+              "outcome": "not_resolved",
+              "note": "\ufeff"
+            },
+            {
+              "key": "spec:k-4",
+              "outcome": "not_resolved",
+              "note": "\u00a0"
+            }
+          ],
+          "coverage_missing": []
+        },
+        "fix": {
+          "ok": true,
+          "resolutions": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "spec",
+      "head": "h",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "blocked",
+      "reason": "cap",
+      "blocking": [
+        {
+          "key": "spec:k-1",
+          "title": "no property pins the TypeError rule",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-2",
+          "title": "no invariant names the empty edge",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-3",
+          "title": "the glossary contradicts the prd's tally",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-4",
+          "title": "the decision's choice is unaccounted",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-1-e",
+          "title": "no property pins the TypeError rule",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-2-e",
+          "title": "no invariant names the empty edge",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-3-e",
+          "title": "the glossary contradicts the prd's tally",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        },
+        {
+          "key": "spec:k-4-e",
+          "title": "the decision's choice is unaccounted",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "BC-1",
+          "repro": "read it"
+        }
+      ],
+      "advisory": [
+        {
+          "key": "spec:k-1-e",
+          "title": "no property pins the TypeError rule",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "",
+          "repro": ""
+        },
+        {
+          "key": "spec:k-2-e",
+          "title": "no invariant names the empty edge",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "",
+          "repro": ""
+        },
+        {
+          "key": "spec:k-3-e",
+          "title": "the glossary contradicts the prd's tally",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "",
+          "repro": ""
+        },
+        {
+          "key": "spec:k-4-e",
+          "title": "the decision's choice is unaccounted",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ".factory/specs/product/prd.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "observed": "wrong",
+          "expected": "right",
+          "spec_ref": "",
+          "repro": ""
+        }
+      ],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    }
+  }
+}

@@ -1,0 +1,335 @@
+[
+  {
+    "id": "reading-break-step-4-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/methods/review-specs.md",
+    "old": " A `not_resolved` claim whose key you raise again carries a `note`: one sentence on what changed since it was raised; without it a lower rating does not count.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_method_step_4_asks_the_reviewers_sentence"
+    ],
+    "why": "Without step 4's sentence the reviewer is never asked for the one sentence on what changed, and the round's test of the method fails."
+  },
+  {
+    "id": "reading-break-reading-shortened",
+    "file": "next/plugins/vsdd-factory/methods/review-specs.md",
+    "old": " a property, a decision's choice), behaviour",
+    "new": " a decision's choice), behaviour",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_method_holds_the_reading_whole_in_step_3"
+    ],
+    "why": "The reading shortened by one clause of the high definition is no longer row 74's sentence word for word, and the test that holds the row's string fails."
+  },
+  {
+    "id": "rule-break-perimeter-guard-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "if (c.perimeter === 'spec') for (const k of claims) {",
+    "new": "if (true) for (const k of claims) {",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "With the perimeter guard out the rule reaches a story, the story case of the conformance runners answers stamped where it must answer as the base, and the Node runner turns red."
+  },
+  {
+    "id": "rule-break-perimeter-guard-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "if perimeter == \"spec\":",
+    "new": "if True:",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l27-the-same-input-at-the-perimeter-story]"
+    ],
+    "why": "The rule read at a story stamps fell_from on the story case's finding where the case expects the base's answer, and the conformance case turns red."
+  },
+  {
+    "id": "rule-break-rule-gone-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "if (c.perimeter === 'spec') for (const k of claims) {",
+    "new": "if (false) for (const k of claims) {",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "With the small rule gone the prelude answers the fallen cases B, C, D and E as the base did, and the Node conformance runner disagrees with the cases' verdicts."
+  },
+  {
+    "id": "rule-break-rule-gone-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "if perimeter == \"spec\":",
+    "new": "if False:",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l22-a-fallen-rating-with-its-sentence]"
+    ],
+    "why": "With the small rule gone the tool's replay keeps the finding open at the pass before's rating, and case B's expected verdict (open as rated now, fell_from carried) fails."
+  },
+  {
+    "id": "rule-break-note-not-required-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: no fall in silence; C holds the standing rating",
+    "new": "      if (false) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E broken: a fall counts without the sentence",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "With the note check out, case E's silent fall is stamped and stands in the advisory list, where the case expects the pass before's rating to stand open."
+  },
+  {
+    "id": "rule-break-note-not-required-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "new": "                    if False:",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l26-fallen-out-of-the-loop-in-silence]"
+    ],
+    "why": "With the note check out, case E takes the fall in silence: the finding is stamped and leaves the blocking list, where the case expects it open at the pass before's rating."
+  },
+  {
+    "id": "rule-break-fell-from-dropped-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      const stamped = { ...now, fell_from: was.severity, fell_note: note }; raised.set(k.key, stamped) // B, D: open as rated now, both ratings carried",
+    "new": "      const stamped = { ...now, fell_note: note }; raised.set(k.key, stamped) // B, D broken: fell_from dropped",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "Without fell_from the verdict's stamped entry names the note but not the rating the pass before gave, and the cases' expected verdicts fail in the Node runner."
+  },
+  {
+    "id": "rule-break-fell-from-dropped-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "stamped = dict(now, fell_from=was.get(\"severity\"), fell_note=note)",
+    "new": "stamped = dict(now, fell_note=note)",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l22-a-fallen-rating-with-its-sentence]"
+    ],
+    "why": "Without fell_from the tool's verdict carries only the note, and case B's expected verdict, which names both ratings, fails."
+  },
+  {
+    "id": "packet-break-builder-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    \"advisory findings left open in the domain files; where a domain file and \"",
+    "new": "    \"advisory findings left open; where a domain file and \"",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_packet_names_advisory_domain_findings_under_the_sentence"
+    ],
+    "why": "The packet's sentence no longer says that the contract is what a builder follows, which is the director's term (i), and the round's packet test fails on the missing sentence."
+  },
+  {
+    "id": "packet-break-domain-test-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        if not in_domain and finding.get(\"fell_from\") is None:",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_packet_names_advisory_domain_findings_under_the_sentence"
+    ],
+    "why": "Named wide, the packet prints every advisory finding of the verdict, and the test that holds the contract-file advisory unprinted fails: the packet would say more than the tool reads."
+  },
+  {
+    "id": "packet-break-both-ratings-line-earlier-rating-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        line = f\"{position}: {key} ({severity}, rated {fell} by the pass before)\"",
+    "new": "        line = f\"{position}: {key} ({severity})\"",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_packet_names_a_fallen_rating_among_the_blocking_lines"
+    ],
+    "why": "Without the earlier rating in the line, a fallen rating is named with one rating, and the round's case-B packet test fails on the missing words."
+  },
+  {
+    "id": "packet-break-both-ratings-line-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            tail += f\"; the reviewer's sentence: {_scrub(_clip(note, 300), root)}\"",
+    "new": "            pass",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_packet_names_a_fallen_rating_among_the_blocking_lines"
+    ],
+    "why": "Without the reviewer's sentence in the line the packet names both ratings but stays silent on what changed, and the round's case-B packet test fails."
+  },
+  {
+    "id": "packet-break-walled-mask-rides-on-open-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "                         .get(\"walled\") or []) if (open_ or verdict.get(\"advisory\")) else set()",
+    "new": "                         .get(\"walled\") or []) if open_ else set()",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_a_walled_advisory_finding_is_masked_when_the_loop_converged",
+      "tests/unit/test_fix_spec_severity_reading.py::test_a_walled_fallen_finding_is_masked_with_both_ratings"
+    ],
+    "why": "With the mask riding on the open findings alone, a loop with no open finding prints its walled advisory findings in clear, and the two walled-advisory packet tests fail on the key and the title standing in the packet."
+  },
+  {
+    "id": "packet-break-fallen-lines-under-the-sentence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        if domain and workflow in SPEC_FRAMES:",
+    "new": "        if (domain or fallen) and workflow in SPEC_FRAMES:",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_packet_names_a_fallen_advisory_rating_outside_the_domain"
+    ],
+    "why": "Printing the builder's sentence for any advisory line puts it where no domain finding stands, and the test that holds the sentence absent in a fallen-only world fails."
+  },
+  {
+    "id": "rule-break-raised-update-dropped-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "                            raised[k[\"key\"]] = was",
+    "new": "                            # the raised update dropped (ORCH-737 part 2): the next pass reads the lowered rating",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l24-a-fall-in-silence-holds-a-third-pass]"
+    ],
+    "why": "With the case-C update out, the pass after a fall in silence reads the lowered entry from `raised`, and the across-passes case that holds critical through a third pass fails."
+  },
+  {
+    "id": "rule-break-raised-update-dropped-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: no fall in silence; C holds the standing rating",
+    "new": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was } continue } // C, E: no fall in silence; C holds the standing rating",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "With the case-C update out the prelude keeps the lowered entry in `raised`, the across-passes case answers high where it must answer critical, and the Node runner turns red."
+  },
+  {
+    "id": "rule-break-at-guard-restored-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "                    if rank(now.get(\"severity\")) <= rank(was.get(\"severity\")):\n                        continue  # A: at its rating or a higher one, blocking or not — a lost anchor is no fall (ORCH-829)",
+    "new": "                    if at >= 0 and rank(now.get(\"severity\")) <= rank(was.get(\"severity\")):\n                        continue  # A: it still blocks, at its rating or a higher one",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l25-unanchored-at-its-rating-stays-open]",
+      "tests/conformance/test_conformance.py::test_case[l25-unanchored-above-its-rating-stays-open]"
+    ],
+    "why": "The guard that a raise still blocks, put back, sends a key raised again at its rating or above without its anchor out of the loop with both ratings — the struck half of case D that ORCH-829 ruled out — and the unanchored-at-its-rating and above-its-rating cases turn red. Replaces rule-break-at-guard-dropped-mirror, whose fault this round made the rule."
+  },
+  {
+    "id": "rule-break-at-guard-restored-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      if (!now || rank(now.severity) <= rank(was.severity)) continue // F, or A: at its rating or a higher one, blocking or not — a lost anchor is no fall (ORCH-829)",
+    "new": "      if (!now || (at >= 0 && rank(now.severity) <= rank(was.severity))) continue // F, or A: it still blocks, at its rating or a higher one",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "The guard that a raise still blocks, put back, lets an unanchored raise at its rating leave the loop again in the prelude, and the Node runner turns red on the brought-level and above-its-rating cases. Replaces rule-break-at-guard-dropped-prelude, whose fault this round made the rule."
+  },
+  {
+    "id": "rule-break-blank-note-trim-back-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: no fall in silence; C holds the standing rating",
+    "new": "      if (!note.trim()) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: a rating does not fall in silence; C holds the standing rating",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "With trim back in place of the one explicit character class, a note of U+001F or U+0085 alone counts as the reviewer's sentence in the prelude and not in the tool, the control-character case divides the runners, and the Node runner turns red."
+  },
+  {
+    "id": "rule-break-blank-note-strip-back-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "new": "                    if not note.strip():",
+    "tests": [
+      "tests/conformance/test_conformance.py::test_case[l27-a-note-of-control-characters]"
+    ],
+    "why": "With strip back in place of the one explicit character class, a note of U+FEFF alone counts as the reviewer's sentence in the tool and not in the prelude, and the control-character case's expected verdict fails."
+  },
+  {
+    "id": "rule-break-blank-3000-dropped-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: no fall in silence; C holds the standing rating",
+    "new": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: no fall in silence; C holds the standing rating",
+    "build": true,
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_blank_classes_agree_over_every_code_point"
+    ],
+    "why": "U+3000 dropped from the prelude's class, a note of the ideographic space alone reads as the reviewer's sentence in the prelude and as silence in the tool: the code-point test that holds both copies' blank sets at the ruled thirty turns red (fix-spec-severity-reading-r2-C1-3)."
+  },
+  {
+    "id": "rule-break-blank-2028-dropped-mirror",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "old": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "new": "                    if not re.search(\"[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2029-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]\", note):",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_blank_classes_agree_over_every_code_point"
+    ],
+    "why": "U+2028 dropped from the mirror's class, a note of the line separator alone reads as the reviewer's sentence in the tool and as silence in the prelude: the code-point test turns red (fix-spec-severity-reading-r2-C1-3)."
+  },
+  {
+    "id": "packet-break-domain-block-at-any-frame",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        if domain and workflow in SPEC_FRAMES:",
+    "new": "        if domain:",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_plans_close_carries_no_domain_block"
+    ],
+    "why": "With the frame test out, the plan's close prints the domain block too, and the test that holds the plan's packet the same whatever the finding's place fails (ORCH-828)."
+  },
+  {
+    "id": "packet-break-domain-test-narrowed-to-spec",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        if domain and workflow in SPEC_FRAMES:",
+    "new": "        if domain and workflow == \"spec\":",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_ingests_close_carries_the_domain_block"
+    ],
+    "why": "Narrowed to the `spec` frame alone, the ingest's close — a recovered specification's decision (ORCH-828) — prints no domain block, and the ingest world that holds the sentence and the advisory line fails (fix-spec-severity-reading-r2-C1-2)."
+  },
+  {
+    "id": "packet-break-domain-said-always",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    domain_said = False",
+    "new": "    domain_said = True",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_sentence_is_printed_once_across_two_loops"
+    ],
+    "why": "Started true, the builder's sentence is printed for no loop, and the two-loop test that holds the sentence once in the packet fails (ORCH-831)."
+  },
+  {
+    "id": "packet-break-domain-said-left-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "                domain_said = True",
+    "new": "                domain_said = False",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_sentence_is_printed_once_across_two_loops"
+    ],
+    "why": "Inside the guard the flag never rises: a second loop with a domain finding prints the builder's sentence again, and the two-loop test that holds the sentence once in the packet fails (ORCH-831, the ruled row)."
+  },
+  {
+    "id": "rule-break-note-guard-dropped-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "const said = new Map((r.claim_checks || []).map((k) => [k.key, typeof k.note === 'string' ? k.note : '']))",
+    "new": "const said = new Map((r.claim_checks || []).map((k) => [k.key, k.note]))",
+    "runner": "node",
+    "build": true,
+    "tests": [
+      "tests/conformance/conformance.test.mjs"
+    ],
+    "why": "With the prelude's guard on the note that is no string out, the number reaches the blank class as its text and reads as the reviewer's sentence, so the fall is stamped (B) where the case expects the silence of C, and the Node runner turns red (ORCH-831)."
+  },
+  {
+    "id": "spec-break-convergence-page-sentence-reverted",
+    "file": "rewrite/spec/topics/convergence.md",
+    "old": "At the specification a claim not resolved whose key the reviewer\nraises again is open as rated now while it still blocks at its rating or a higher one. A rating\nfalls only at a lower severity, still blocking or out of the loop where it no longer blocks (by\nthat severity itself, or for want of an anchor, a place or its grounding), and then only with the\nreviewer's sentence, which names it with both ratings; without the sentence the earlier rating\nstands and the finding stays open. A key raised again at the same or a higher severity that no\nlonger blocks has not fallen: the earlier rating stands and the finding stays open.",
+    "new": "At the specification a claim not resolved whose key the reviewer\nraises again is open as rated now while it still blocks; raised again where it no longer blocks, it\nleaves the loop with both ratings when the reviewer's sentence says what changed, else the earlier\nrating stands.",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_design_pages_say_the_rule_the_code_holds"
+    ],
+    "why": "Round 1's sentence put back, the clean-pass paragraph again says that a key raised again while it still blocks is open as rated now, which misstates case C, and the test that holds the round's sentence whole fails."
+  },
+  {
+    "id": "spec-break-prelude-converge-page-sentence-reverted",
+    "file": "rewrite/spec/topics/prelude-converge.md",
+    "old": "At the specification perimeter alone, a claim the review leaves\nunresolved is open as the reviewer rates it now while it still blocks at its rating or a higher one.\nA rating falls only at a lower severity, still blocking or out of the loop where it no longer blocks\n(by that severity itself, or for want of an anchor, a place or its grounding), and then only with\nthe claim check's sentence, which names it with both ratings; without the sentence the earlier\nrating stands and the finding stays open. A key raised again at the same or a higher severity that\nno longer blocks has not fallen: the earlier rating stands and the finding stays open — a rating\nnever falls in silence.",
+    "new": "At the specification perimeter alone, a claim the review leaves\nunresolved is open as the reviewer rates it now while it still blocks, and falls out of the loop with\nboth ratings only when the claim check's sentence says what changed — a rating never falls in\nsilence.",
+    "tests": [
+      "tests/unit/test_fix_spec_severity_reading.py::test_the_design_pages_say_the_rule_the_code_holds"
+    ],
+    "why": "Round 1's sentence put back above the listing, the prose is silent on case B's two ratings and says that a key raised again while it still blocks is open as rated now, and the test that holds the round's sentence whole fails."
+  },
+  {
+    "id": "rule-break-blank-class-back-to-the-thirty-prelude",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "      if (!/[^\\x00-\\x20\\x7f-\\xa0\\xad\\u034f\\u061c\\u115f\\u1160\\u1680\\u17b4\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}]/u.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: no fall in silence; C holds the standing rating",
+    "new": "      if (!/[^\\t\\n\\v\\f\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]/.test(note)) { if (at >= 0) { j.blocking[at] = was; raised.set(k.key, was) } continue } // C, E: a rating does not fall in silence; C holds the standing rating",
+    "build": true,
+    "tests": [
+      "tests/conformance/test_conformance.py::test_node_agrees"
+    ],
+    "why": "With the class back to the ruled thirty, a note of U+200B alone counts as the reviewer's sentence in the prelude and not in the tool: the case of the thirteen invisible notes, l27-silence-u200b, expects the loop still open at the cap, and the Node runner turns red (ORCH-908)."
+  }
+]
