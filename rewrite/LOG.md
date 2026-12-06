@@ -6988,3 +6988,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - check/8's hosted run ended with one macOS job red, told in row 76; fix-hosted-14 cut for its repair; fix-descoped-contract-readers launched; the first greenfield leg released and stopped on a spec gap in its feature phase Written at 22:46.
 
 - fix-proof-bare-requests launched; widen-proof-brown-r4 and fix-release-decision-ref-r2 prepared; ORCH-758 numbered Written at 22:47.
+
+- fix-worktree-own-pointer launched (ORCH-750, ORCH-705) Written at 22:48.

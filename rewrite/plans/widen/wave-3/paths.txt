@@ -4737,3 +4737,23 @@ fix-proof-bare-requests  hunk next/tests/e2e/proofs/scripts/brown-bare.toml
 fix-proof-bare-requests  hunk next/tests/e2e/proofs/driver.py
 fix-proof-bare-requests  hunk rewrite/spec/packaging/proof-brownfield.md
 fix-proof-bare-requests  hunk rewrite/spec/packaging/sample-project.md
+
+# The round fix-worktree-own-pointer (2026-12-05; a unit of its own, cut from the stack's top above fix-worktree-by-place;
+# stacked before fix-git-write-rows joins): three entries.
+# ORCH-750 (blocker): a story worktree whose OWN .git entry names another story's git directory, a git folder
+# of the forger's making, the project's .git, or is a link to another worktree's pointer still gets every
+# permit; the permit's worktree finder now asks the project module's test of a real linked worktree, which
+# learns a hub's member repositories from the configuration.
+# ORCH-705's back pointer: one line of the landed hooks helper (git's back pointer); fix-worktree-by-place-C2-1 rides.
+# Hunks: vsdd/project.py, the end of one function of rules/auto_allow.py (fix-git-write-rows holds other
+# functions: measured, no conflict), the helper, one topic page, and the earlier unit's test file and table
+# (two ruled cells; two break rows anchored again).
+fix-worktree-own-pointer  own  rewrite/findings/outcomes/fix-worktree-own-pointer*.json
+fix-worktree-own-pointer  own  next/tests/hooks/test_fix_worktree_own_pointer.py
+fix-worktree-own-pointer  own  next/tests/hooks/fix_worktree_own_pointer_breaks.json
+fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+fix-worktree-own-pointer  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+fix-worktree-own-pointer  hunk next/tests/hooks/runner_helpers.py
+fix-worktree-own-pointer  hunk rewrite/spec/topics/tool-call-approval.md
+fix-worktree-own-pointer  hunk next/tests/hooks/test_fix_worktree_by_place.py
+fix-worktree-own-pointer  hunk next/tests/hooks/fix_worktree_by_place_breaks.json
