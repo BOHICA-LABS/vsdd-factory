@@ -6998,3 +6998,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-52 written; ORCH-761 to ORCH-765 numbered; row 75's entry written; row 78 asked (the plan gate and a fast route's own story) Written at 22:55.
 
 - the landing's case-folding suite green; one linked-temp part red on hub-run's racing split test, being read alone; co-final-product-12 closed and sealed Written at 22:56.
+
+- the landing of b8ec953c stopped on a macOS-shape regression of fix-worktree-by-place (ORCH-766); the unit off the stack; the landing replanned on the twenty-seven levels 35cd0690; ORCH-767 to ORCH-769 numbered Written at 23:02.
