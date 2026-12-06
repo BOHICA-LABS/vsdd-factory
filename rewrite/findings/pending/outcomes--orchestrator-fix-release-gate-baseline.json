@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-596",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE ENTRY'S OWN CASE IS MADE AND CONFIRMED TWICE, and measured again by the report's fork through the real release worker on scratch clones of the base c669c294, the first mark 20081a78 and the second mark 1e73e9dc: under a served record an inherited lint finding (L1) and an inherited failing test (S1) no longer fail the gate, and what is new against the record still does (L2, S2, W2: the baseline's sentence); a part no take has measured, no baseline and a baseline the registry serves nothing of are judged as on the base, word for word (L3, L4, S3, S3b, S5, S6, W6); gate_wave.py gained the one public name prime_baseline; ROWS, _measure_joined and _measure_one are untouched. NOT CLOSED BY THE GUARD RULE: ruling R5 said that what failed on the base and passes on the mark is exactly L1, L6, S1, S4. The first mark let four more projects pass (XS1, XS1b, XS1c, XL1: a command's non-zero exit that nothing in its report accounts for); the second pass restored the base's own line for them (both confirmed and measured again: FAIL on the base and on the second mark, PASS on the first mark, which is what proof tree 12 and the second team tree hold). STILL PASSING ON THE SECOND MARK WHERE THE BASE FAILS, measured by the second confirmer and again by the fork: a lint whose lane records no result (code -1; h1 and h3 played: the base says 'lint did not run', the mark passes), in every mode of the part. The second round makes the one rule the confirmer proposed: a lint that did not run answers the base's own line whatever the part's mode. The table of breaks, run by the fork: 10 of 10 held.",
+  "where": "the unit's next round (fix-release-gate-baseline-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_restore_exit_line; next/tests/unit/test_fix_release_gate_baseline.py"
+ },
+ {
+  "id": "fix-release-gate-baseline-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: a standing record whose closure does not parse no longer leaves the worker by an exception; _prime_cycle_baseline catches the store's fault and the wave gate's reader answers it loud ('the baseline could not be applied'); a case and a break row (store-fault-read-as-nothing) hold it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_prime_cycle_baseline; next/tests/unit/test_fix_release_gate_baseline.py::test_storecorrupt_in_the_standing_record_answers_loud"
+ },
+ {
+  "id": "fix-release-gate-baseline-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: a member's case through the real command line (--repo api --only baseline) reaches the member's read of the record; the break that drops repo turns it red (member-repo-dropped, held in the fork's run of the table).",
+  "where": "next/tests/unit/test_fix_release_gate_baseline.py::test_member_served_record_drives_the_lint_row; next/tests/unit/fix_release_gate_baseline_breaks.json"
+ },
+ {
+  "id": "fix-release-gate-baseline-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: the page's sentence says what the gate does with a served record that cannot be applied (the suite row fails loud; the lint row is judged as without the baseline, metrics.baseline_error naming it).",
+  "where": "rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "fix-release-gate-baseline-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Held by a case and no product change, confirmed in the second pass: a lint part in mode ids whose report is gone while the command exits 0 (XL2) passed on the base and fails on the mark ('0 new, True failed'): a departure from R5's second half that is strict and named. THE FORK MEASURED ONE MORE OF ITS KIND (W18: the key commands.lint_report not configured at all, the command exiting 0: PASS on the base, FAIL on both marks): the orchestrating session confirms the strictness; the second round gives it its sentence on the page and its case.",
+  "where": "next/tests/unit/test_fix_release_gate_baseline.py::test_xl2_report_gone_exit_zero_fails_on_the_mark; the page's sentence: the unit's next round (fix-release-gate-baseline-r2), on the unit as sealed"
+ },
+ {
+  "id": "fix-release-gate-baseline-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (it stood in the first confirmer's sources file alone; the rulings name the stamp as not this entry's): a minor, off the path of ordinary use: _stamp hashes only the rows' due answers, so a pass of the suite or lint row recorded under one baseline record is served after the record changes at the same head. A rider for the holder of _stamp: U/.orch/fix-release-gate-baseline-join/for-leftovers/rider-fix-release-gate-baseline-c1-5-the-served-repeat-after-a-record-changed.txt (moved to U/.orch/leftovers/ by the orchestrating session).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_stamp (hub-deliver and hand-commits hold other hunks of the file)"
+ },
+ {
+  "id": "fix-release-gate-baseline-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Measured again by the fork (P4: the tests part in mode exit with exit 1 at the baseline, every case passes, the command exits 1: FAIL on the base, PASS on both marks): right by R3 and of S4's kind, and held by a branch no test reaches (the confirmer's break B5 turned none of the unit's tests). The second round adds the case and the break row and names P4 beside S4 as what the gate lets pass.",
+  "where": "the unit's next round (fix-release-gate-baseline-r2), on the unit as sealed: next/tests/unit/test_fix_release_gate_baseline.py; next/tests/unit/fix_release_gate_baseline_breaks.json"
+ },
+ {
+  "id": "fix-release-gate-baseline-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The page's sentence on the two rows does not say the release gate's own rule since the second pass (the command's own exit line kept where nothing in its report accounts for the exit). One clause, with the second round's 'did not run' rule.",
+  "where": "the unit's next round (fix-release-gate-baseline-r2), on the unit as sealed: rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "fix-release-gate-baseline-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (not caused by the unit and not on its lines): once a baseline is applied the WAVE gate's judges drop the command's own line, so a suite whose every case passes with a non-zero exit and a lint with an empty report and a non-zero exit pass the wave gate and fail the release gate at one commit. A ruling is owed (which gate is right) and then a round on the judges of gate_wave.py: the rider U/.orch/fix-release-gate-baseline-join/for-leftovers/rider-fix-release-gate-baseline-c2-3-the-wave-gate-drops-the-commands-own-line.txt.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out): next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_judge and ::_lint_judge (the judges are nobody's hunk today)"
+ },
+ {
+  "id": "ORCH-682",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's own finding, played through the real worker on the base and both marks: the excuse of a part that failed at the baseline stands at the release gate in its status-blind form: a lint with 1 at the baseline that exits 3, cannot start (127) or is not executable (126) passes (E1, E2, E3: through the wave gate's judge and gates/baseline.py::judge_findings, the function ORCH-662 and ORCH-663 are repaired in), a suite with 1 at the baseline whose every case passes and whose command exits 2 passes (E6: THE RELEASE GATE'S OWN BRANCH). The second round holds the suite's own line to the record's status and pins that the lint row answers as the wave gate's judge does; the lint rule itself is made once, by fix-baseline-exit's second round, and THE JOIN ORDER IS RULED: this unit is stacked above that round.",
+  "where": "the unit's next round (fix-release-gate-baseline-r2), on the unit as sealed: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_restore_exit_line; the lint rule: fix-baseline-exit-r2, next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::judge_findings"
+ }
+]
