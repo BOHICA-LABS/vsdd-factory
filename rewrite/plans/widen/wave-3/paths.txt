@@ -4936,3 +4936,27 @@ fix-holdout-git-wall  hunk rewrite/spec/rules/read-walls.md
 fix-holdout-git-wall  hunk rewrite/spec/topics/information-walls.md
 fix-holdout-git-wall  hunk next/tests/hooks/cases/ordinary-commands.toml
 fix-holdout-git-wall  hunk next/tests/hooks/test_merge_guard.py
+
+# The round fix-evaluation-name (2026-12-06; cut from the stack's top above fix-claims-sync-holder): one entry, ORCH-782
+# (fix-claims-sync-holder-C1-2): the writer names a story's holdout evaluation by its unit's key,
+# story.<id>-<n>.json (a wave's wave.<id>-<n>.json), as the claims' scope table and the identifiers table
+# name it; the pinned names of one landed test file move with it. No pattern of a scope is edited.
+fix-evaluation-name  own  rewrite/findings/outcomes/fix-evaluation-name*.json
+fix-evaluation-name  own  next/tests/unit/test_fix_evaluation_name.py
+fix-evaluation-name  own  next/tests/unit/fix_evaluation_name_breaks.json
+fix-evaluation-name  hunk next/plugins/vsdd-factory/py/vsdd/state/evaluations.py
+fix-evaluation-name  hunk next/tests/unit/test_verdicts_rest_eval.py
+fix-evaluation-name  hunk rewrite/spec/records/holdout-evaluation.md
+fix-evaluation-name  hunk rewrite/spec/tables/identifiers.toml
+
+# The round fix-claims-removal-switch (2026-12-06; cut from the stack's top above fix-claims-sync-holder): state/claims_sync.py.
+# ORCH-776: a removal of a covers_paths path under another clone's claim is set aside as a modification
+# is (one rule for the three scopes). One clause of the check table's row T-HOLD.
+# ORCH-713: team use is not turned on while state.push is false (T-SWITCH's first refusal); the one landed
+# test that plays the switch's moment with state.push false is brought level by ruling (FCRS_SWITCH=level).
+fix-claims-removal-switch  own  rewrite/findings/outcomes/fix-claims-removal-switch*.json
+fix-claims-removal-switch  own  next/tests/unit/test_fix_claims_removal_switch.py
+fix-claims-removal-switch  own  next/tests/unit/fix_claims_removal_switch_breaks.json
+fix-claims-removal-switch  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
+fix-claims-removal-switch  hunk rewrite/spec/tables/work-claim-checks.toml
+fix-claims-removal-switch  hunk next/tests/unit/test_team_core_config.py
