@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-23-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The parts half is fixed and confirmed. The finding's own case (tests/hooks/cases/step-results.toml 'a step of an improvised run is blocked', played through the real runner in a clone) emits '...and no script or scriptPath. Do not copy...' on the mark f9cb3204, where the base 5ab7e497 emitted '...scriptPath Do not copy...'. All 60 messages measured (15 verdict routes x 2 workflow forms x store on and off) differ from the base by exactly one full stop before ' Do not copy', with no letter and no doubled stop there. The round's row and a break of the confirmer's own (endswith((\".\", \"h\"))) turn the round test red. STILL WRONG: lead. The finding says 'and in lead if it joins the same way', and lead does join the same way: f\"[origin/{code}] {filled} {told}...\" puts the filled do, which has no full stop, directly before told's first word. Measured on the mark: in all 30 leads (15 routes x 2 workflow forms) a letter stands directly before told's first word. Example from the survey error that row_origin._error writes on every refused open: 'shipped_script: [origin/main_session] Start it by its command: /vsdd-factory:story S-9.01, or call the Workflow tool with the name vsdd-factory:story and no script or scriptPath A command that works for a factory run was called by the main session...'. The fixer's reason for leaving lead alone (its junction before part 3 is told's own stop) looks at the wrong junction.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py::lead"
+  }
+]

@@ -313,6 +313,14 @@ def _filled_do(do: str, workflow: str, subject: str) -> str:
     return do.replace("The start line", capital).replace("the start line", lowered)
 
 
+def _sentence(text: str) -> str:
+    """A part of the message runs into the sentence that follows it: it ends
+    in a full stop, once, before the next part begins (plan 3.2)."""
+    if not text.endswith("."):
+        text += "."  # part 2 is a sentence: it ends before part 3 begins
+    return text
+
+
 def _tested(text: str) -> str:
     """``(<tested>)`` filled with the version the plugin was tested through,
     or dropped with its space while that is ``""`` (plan 3.2)."""
@@ -335,7 +343,7 @@ def parts(origin, *, workflow: str = "", subject: str = "", store: bool = False)
     else:
         told, do = CODES[code]
     told = _tested(told)
-    filled = _filled_do(_tested(do), workflow, subject)
+    filled = _sentence(_filled_do(_tested(do), workflow, subject))
     why = f"[origin/{code}] {told}"
     instead = filled + _PART3_SENTENCE
     if store:
@@ -361,7 +369,7 @@ def lead(origin, *, workflow: str = "", subject: str = "") -> str:
     else:
         told, do = CODES[code]
     told = _tested(told)
-    filled = _filled_do(_tested(do), workflow, subject)
+    filled = _sentence(_filled_do(_tested(do), workflow, subject))
     return (
         f"[origin/{code}] {filled} {told}{_PART3_SENTENCE} "
         + _DOCUMENTS.format(code=code)

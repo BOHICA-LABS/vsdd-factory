@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-88-C2-1",
+    "origin": "co-final-product-88, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_88_round.py",
+    "problem": "The round's measurement record, which the ruling asked to be stated, still says something other than what is measured, in the table of junction kinds directly under the count that co-final-product-88-C1-2 corrected (module docstring, lines 19-23; written in pass 1 and restated by pass 2 as 'the same four kinds' at lines 26-28). Two of its four rows are wrong. (1) Row 'n' lists '…(<tested>)' among its endings, but checks_origin.TESTED_THROUGH is '' on this tree, so _tested drops ' (<tested>)' with its space and records_disagree's do ends '…plugin was tested through': its junction character is 'h', in both workflow forms. (2) Row 'f' is marked (wf=\"\") only, but launch_not_seen and unjudged end '…failing or switched off' in both workflow forms. Measured on the base 5ab7e497 with the walk's 28 combinations: 'e' 8 (the blind start line, wf=\"\"), 'h' 10 (the named start line, wf=story, 8; records_disagree '…tested through', both forms, 2), 'n' 6 (platform_unrecognised and unreadable '…in a new session', resumed_elsewhere '…done again', both forms), 'f' 4 (launch_not_seen and unjudged, both forms). These are the counts the pass-2 outcome record gives (e x 8, h x 10, n x 6, f x 4); only the docstring's mapping is wrong. No assertion is affected.",
+    "proposed_resolution": "In the module docstring of next/tests/unit/test_co_final_product_88_round.py, rewrite the kinds table from the measurement: 'e' the blind start line, '…gives the next one' (wf=\"\", 8); 'h' the named start line, '…no script or scriptPath' (wf=story, 8) and records_disagree '…tested through', the (<tested>) mark dropped while TESTED_THROUGH is '' (both forms, 2); 'f' '…failing or switched off' (launch_not_seen and unjudged, both forms, 4); 'n' '…in a new session', '…done again' (platform_unrecognised, unreadable, resumed_elsewhere, both forms, 6). Name the commit 5ab7e497 and the date with the counts. No assertion and no product line changes; no break row is needed (the text is documentation).",
+    "packages": ["P2"],
+    "on_slice_path": false
+  }
+]

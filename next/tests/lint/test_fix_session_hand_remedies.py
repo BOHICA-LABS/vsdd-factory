@@ -287,8 +287,12 @@ def _literal_parts(node, module: _Module, depth: int = 0, seen: frozenset = froz
     if isinstance(node, ast.Constant):
         return [node.value] if isinstance(node.value, str) else []
     if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        # A member's own alternatives, and the hole for a member the walk
+        # cannot resolve: the node's context is not a member, and keeping it
+        # would stand one alternative more than the code can emit
+        # (co-final-product-23-C2-2).
         parts: list[str] = []
-        for value in ast.iter_child_nodes(node):
+        for value in node.elts:
             parts.extend(_literal_parts(value, module, depth + 1, seen) or ["{}"])
         return parts
     if isinstance(node, ast.BoolOp):
@@ -649,6 +653,73 @@ def test_the_literals_the_ruling_leaves_stand_as_named():
     assert builder.startswith(
         "Run the git command by itself, plainly, from the story worktree; or "
     ), builder
+
+
+def test_tuple_elements_are_walked_without_their_context():
+    """The tuple, list and set walk reads the node's elements alone
+    (co-final-product-23-C2-2): a pair of literals gives the two texts, and
+    a literal beside a call it cannot resolve gives the text and the hole —
+    never one alternative more for the node's own context."""
+    module = _merge_guard_module()
+    pair = ast.parse('("a", "b")', mode="eval").body
+    assert _literal_parts(pair, module) == ["a", "b"]
+    literal_with_call = ast.parse('("a", g(x))', mode="eval").body
+    assert _literal_parts(literal_with_call, module) == ["a", "{}"]
+
+
+def test_the_walk_keeps_a_hole_at_the_maker_dict_and_tuple_sites(tmp_path):
+    """The union sites of the walk keep the hole for a member they cannot
+    resolve (co-final-product-23-C2-1): a fix-maker's return, a dict value
+    and a tuple member, each joined after a shared prefix, stand on the
+    prefix's hole alternative as well. Each form carries a resolved sibling
+    beside its unresolved member — a site whose members resolve to nothing
+    at all is re-holed by the expression that joins it, so its own
+    hole-keeping would not be measurable."""
+    source = (
+        "def _tail_fix(facts):\n"
+        "    if facts:\n"
+        "        return _fold_fact(facts)\n"
+        "    return \", or tell the person.\"\n"
+        "\n"
+        "_TAILS = {\"id_mismatch\": \", or tell the person.\", \"other\": None}\n"
+        "\n"
+        "_PAIR = (\"kept\", unknown())\n"
+        "\n"
+        "\n"
+        "def _maker_block(code, facts):\n"
+        "    return Block(code, \"why\","
+        " \"Write it in the plugin's repository\" + _tail_fix(facts))\n"
+        "\n"
+        "\n"
+        "def _dict_block(code, key):\n"
+        "    return Block(code, \"why\","
+        " \"Write it in the plugin's repository\" + _TAILS[key])\n"
+        "\n"
+        "\n"
+        "def _tuple_block(code):\n"
+        "    return Block(code, \"why\","
+        " \"Write it in the plugin's repository\" + _PAIR)\n"
+    )
+    path = tmp_path / "remedy_union_sites.py"
+    path.write_text(source, encoding="utf-8")
+    module = _Module(path)
+    remedies: dict[str, list[str]] = {}
+    for function in module.tree.body:
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        module.current_locals = _local_assignments(function)
+        for node in ast.walk(function):
+            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+                continue
+            if node.func.id == "Block":
+                remedies[function.name] = _literal_parts(node.args[2], module)
+    assert sorted(remedies) == [
+        "_dict_block",
+        "_maker_block",
+        "_tuple_block",
+    ], sorted(remedies)
+    for name, texts in remedies.items():
+        assert "Write it in the plugin's repository{}" in texts, (name, texts)
 
 
 def _main_row_branch(block: ast.FunctionDef) -> ast.stmt:

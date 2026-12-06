@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-88-C1-1",
+    "origin": "co-final-product-88, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_88_round.py",
+    "problem": "Caused by this round's fix: the round test checks less than its docstring and its break's why say. Both say part 2 'ends in a full stop' before part 3, but _hold only asserts that the character before ' Do not copy' is not a letter. Measured in a clone of the mark f9cb3204, from its next/, with the unit's interpreter, over tests/unit/test_co_final_product_88_round.py, tests/unit/test_origin_refusals_message.py and tests/unit/test_origin_report_lines.py: (1) origin_refusal.py::parts with `filled += \",\"` in place of `filled += \".\"` gives '...scriptPath, Do not copy...' and the run is green (23 passed); (2) the guard's other branch (a filled do that already ends in '.') is reached by no input of CODES or WORDINGS and by no test: `if True:` in place of `if not filled.endswith(\".\"):` is green (23 passed), so a doubled stop would pass unseen.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_88_round.py::_hold, assert that text[index - 1] == '.' and text[index - 2] != '.' (one full stop, not two). Add a case that monkeypatches one RF.CODES row so its do ends in '.' (for example direct_dispatch's do as 'The start line.'), builds message() for both workflow forms, and asserts exactly one stop before ' Do not copy'. Add two break rows to next/tests/unit/co_final_product_88_breaks.json, each measured red: the stop replaced by a comma, and the guard replaced by `if True:`. No product line changes.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-88-C1-2",
+    "origin": "co-final-product-88, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_88_round.py",
+    "problem": "Caused by this round's fix: the recorded measurement count is wrong. The module docstring (lines 10-12) says '30 messages on each side (nine codes through the states that tell them, unjudged, four wordings of not_shipped, two workflow forms)' and 'All 30 instead lines differ'. The outcome rewrite/findings/outcomes/co-final-product-88.json says '30 messages per tree (14 code/wording combos x 2 workflow forms)'. But (9 + 1 + 4) x 2 = 28, and the test's own walk builds 28: every_combo() yields 28 (measured), the number its own `built == 2 * (len(RF.CODES) + len(RF.WORDINGS))` computes. The round's ruling asked for this count to be stated. The confirmer's measurement, base 5ab7e497 against the mark f9cb3204: 28 messages from the 14 code/wording combinations; 30 when the route of no_saved_copy with scriptPath (told as not_shipped/file) is added; 60 with store on and off. Every one differs by exactly one full stop before ' Do not copy'.",
+    "proposed_resolution": "Correct the count in the docstring of next/tests/unit/test_co_final_product_88_round.py to what its walk builds (28, with the commit and the date), or name the routes that make 30. Make the outcome record's sentence agree. No assertion changes.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  }
+]

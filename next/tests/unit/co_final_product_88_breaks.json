@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-23-c1-2-part2-ends-before-part3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "    filled = _sentence(_filled_do(_tested(do), workflow, subject))\n    why = f\"[origin/{code}] {told}\"",
+    "new": "    filled = _filled_do(_tested(do), workflow, subject)\n    why = f\"[origin/{code}] {told}\"",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_no_letter_stands_directly_before_part3"
+    ],
+    "why": "the second part of the refusal is a sentence and ends in a full stop before the third part begins (co-final-product-23-C1-2): the stop dropped at the parts site, the letter the filled do ends on stands directly before 'Do not copy' and the round's walk turns red. (Re-anchored from the pass-one guard lines when the rule moved into the shared helper _sentence.)"
+  },
+  {
+    "id": "co-final-product-23-c1-2-lead-ends-before-told",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "    filled = _sentence(_filled_do(_tested(do), workflow, subject))\n    return (",
+    "new": "    filled = _filled_do(_tested(do), workflow, subject)\n    return (",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_lead_joins_filled_to_told_with_a_stop"
+    ],
+    "why": "in lead the filled do runs into the told sentence (co-final-product-23-C1-2, the lead half): the stop dropped there, the letter the filled do ends on stands directly before told's first word and the lead walk turns red."
+  },
+  {
+    "id": "co-final-product-88-c1-1-stop-becomes-comma",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "        text += \".\"  # part 2 is a sentence: it ends before part 3 begins",
+    "new": "        text += \",\"  # part 2 is a sentence: it ends before part 3 begins",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_no_letter_stands_directly_before_part3"
+    ],
+    "why": "the shared helper adds a full stop (co-final-product-88-C1-1, measured: a comma in its place passed the pass-one test green): the comma leaves text[index-1] != '.' and the round's walk turns red in parts and in lead."
+  },
+  {
+    "id": "co-final-product-88-c1-1-guard-adds-another-stop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "    if not text.endswith(\".\"):",
+    "new": "    if True:",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_a_do_that_already_ends_in_a_stop_holds_one"
+    ],
+    "why": "the guard's other arm (co-final-product-88-C1-1, measured: the branch is reached by no shipped do, and the pass-one test had no case for it): a guard that always appends doubles the stop of a do that already ends in one and the monkeypatched row turns red."
+  }
+]

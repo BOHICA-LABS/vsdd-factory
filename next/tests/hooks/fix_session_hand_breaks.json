@@ -218,5 +218,65 @@
       "tests/lint/test_fix_session_hand_remedies.py::test_the_emitted_instead_lines_of_the_case_corpus_keep_the_class"
     ],
     "why": "the remedies are also read as they are emitted (ORCH-692 (2)): the PART3 sentence every origin message carries, broken to a sending elsewhere, must turn the as-emitted corpus test red as the Instead: line leaves the runner, where the static walk passes it."
+  },
+  {
+    "id": "orch-692-boolop-unresolved-value-is-a-hole",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    return Block(code, reason, fix or _fix_line(code))",
+    "new": "    return Block(code, reason, \"Write it in the plugin's repository\" + (fix or \", or tell the person.\"))",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "the boolean operator's unresolved value keeps the hole (ORCH-692): a remedy whose one branch the walk cannot resolve, broken to carry a sender word on that branch, must turn the class red as 'Write it in the plugin's repository{}'."
+  },
+  {
+    "id": "orch-692-name-unresolved-assignment-is-a-hole",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "        return Block(code, why, \"Correct that and write the file again.\" + _fold_fact(facts))",
+    "new": "        tail = \", or tell the person.\"\n        if not facts:\n            tail = _fold_fact(facts)\n        return Block(code, why, \"Write it in the plugin's repository\" + tail)",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_class_of_remedies"
+    ],
+    "why": "a name's several assignments keep the hole for the assignment the walk cannot resolve (ORCH-692): the remedy broken onto a name whose second assignment is unresolved must turn the class red as 'Write it in the plugin's repository{}'."
+  },
+  {
+    "id": "orch-692-maker-unresolved-return-is-a-hole",
+    "file": "next/tests/lint/test_fix_session_hand_remedies.py",
+    "old": "            for returned in module.functions.get(func.id, ()):\n                parts.extend(_literal_parts(returned, module, depth + 1, seen) or [\"{}\"])",
+    "new": "            for returned in module.functions.get(func.id, ()):\n                parts.extend(_literal_parts(returned, module, depth + 1, seen))",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_walk_keeps_a_hole_at_the_maker_dict_and_tuple_sites"
+    ],
+    "why": "a fix-maker's unresolved return keeps the hole (ORCH-692): the walk broken to drop it must turn the maker form of the walk test red, where a single replacement cannot lay the break on the product side."
+  },
+  {
+    "id": "orch-692-dict-unresolved-value-is-a-hole",
+    "file": "next/tests/lint/test_fix_session_hand_remedies.py",
+    "old": "            for _key, value in pairs:\n                parts.extend(_literal_parts(value, module, depth + 1, seen) or [\"{}\"])",
+    "new": "            for _key, value in pairs:\n                parts.extend(_literal_parts(value, module, depth + 1, seen))",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_walk_keeps_a_hole_at_the_maker_dict_and_tuple_sites"
+    ],
+    "why": "a table value the walk cannot resolve keeps the hole (ORCH-692): the walk broken to drop it must turn the dict form of the walk test red, where a single replacement cannot lay the break on the product side."
+  },
+  {
+    "id": "orch-692-tuple-unresolved-member-is-a-hole",
+    "file": "next/tests/lint/test_fix_session_hand_remedies.py",
+    "old": "        for value in node.elts:\n            parts.extend(_literal_parts(value, module, depth + 1, seen) or [\"{}\"])",
+    "new": "        for value in node.elts:\n            parts.extend(_literal_parts(value, module, depth + 1, seen))",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_the_walk_keeps_a_hole_at_the_maker_dict_and_tuple_sites"
+    ],
+    "why": "a tuple member the walk cannot resolve keeps the hole (ORCH-692): the walk broken to drop it must turn the tuple form of the walk test red."
+  },
+  {
+    "id": "orch-692-tuple-walk-yields-node-context",
+    "file": "next/tests/lint/test_fix_session_hand_remedies.py",
+    "old": "        for value in node.elts:",
+    "new": "        for value in ast.iter_child_nodes(node):",
+    "tests": [
+      "tests/lint/test_fix_session_hand_remedies.py::test_tuple_elements_are_walked_without_their_context"
+    ],
+    "why": "the tuple, list and set walk reads the node's elements alone (co-final-product-23-C2-2): the old child-node walk, which yields the node's context after its elements, must turn the walk test red with one alternative more than the code can emit."
   }
 ]
