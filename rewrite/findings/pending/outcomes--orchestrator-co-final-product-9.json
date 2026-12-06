@@ -1,0 +1,86 @@
+[
+ {
+  "id": "fix-hosted-7-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Docstrings only: the module docstring of the hosted-7 tables test says which cases run in a fresh interpreter ((i), (ii) and (iv)) and that case (iii) reads the guard's own judging in the suite's process; the docstring of the root conftest's policy_tables_standing says what a lawful bearer is, as the comment block above the pair says. No code line changed (the diff of next/tests/conftest.py is docstring lines alone). Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/hooks/test_fix_hosted_7_tables.py (module docstring); next/tests/conftest.py (policy_tables_standing, docstring)"
+ },
+ {
+  "id": "ORCH-520",
+  "outcome": "fixed",
+  "what_was_done": "The last row of the staging lint's ledger came out with the line that climbed above the tree's root: REPO and its pathlib import are gone from tests/unit/test_state_decisions.py (the name was used nowhere), OWED is empty and the lint's docstring says so, and the break row staging-paths-6 is re-pointed a third time, to the ledger's opening line with the planted stale row under it (held). The walk of the unit's tree finds no file; the walk of the tree of the join in flight (34a3afae, 965 modules) finds this one line alone, so the joined tree is level. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/test_state_decisions.py; next/tests/lint/test_staging_paths.py (OWED, the module docstring); next/tests/lint/staging_paths_breaks.json (staging-paths-6)"
+ },
+ {
+  "id": "WB-release-tools-4",
+  "outcome": "fixed",
+  "what_was_done": "The class RT-F5 as the records of fix-staging-paths ruled it (fixed when the walk finds no file and the ledger is empty): with ORCH-520's change the ledger OWED of the staging lint is empty and the lint's own test that every found file is level or owed passes with no row; measured by the report's taker on the unit's tree (938 modules walked, no offending file) and on the tree of the join in flight with this unit's one line taken out. A file a later unit brings is found by the lint at that unit's own join. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_staging_paths.py (OWED = {}); next/tests/unit/test_state_decisions.py"
+ },
+ {
+  "id": "fix-packet-sections-r4-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: test_open_beside_a_live_product_run now opens a reserved hotfix-1.2.1 id that has no cycle record through steps.survey_begin beside the live product run and asserts that the opening succeeds, that its lock names hotfix/1.2.1 and that no scope names develop; the break row su-hf-project-lock-scope, which the base's test did not hold, is held. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/test_survey_upkeep_hotfix.py::test_open_beside_a_live_product_run; next/tests/unit/survey_upkeep_breaks.json (su-hf-project-lock-scope, unchanged)"
+ },
+ {
+  "id": "fix-smoke-identity-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The smoke probe's reader of a survey call lost the branch no command can reach (a command that begins with -C); the relay's pair after vsdd is read as before. Measured by the report's taker on the base and on the mark over eighteen commands: only the two that begin with -C (bare, and after a NAME=value word) turned, from a survey call to none; every other answer is the same. A test of the round's own asserts both sides and its break row is held; the transcript key of test_survey_exit_reads_a_platform_agents_transcript has the platform's form (a and sixteen hex digits). Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/e2e/smoke/probes/p10_identity.py (_is_survey_call); next/tests/unit/test_fix_smoke_identity.py; next/tests/unit/test_co_final_product_9_round.py; next/tests/unit/co_final_product_9_breaks.json"
+ },
+ {
+  "id": "fix-staging-paths-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The staging lint's walk gives a comprehension a scope without the enclosing declared set (the nested def and class had it on the base); cases (33) and (34) hold the class half and the comprehension, rows staging-paths-34 and -35 are held. MEASURED AGAINST THE BASE by the report's taker with inputs of its own: a comprehension's target (list, generator, dict) inside a def that declares the same name global was bound into the module on the base and gave a false above-root at the reader's line; on the mark it gives none, as Python scopes it. Nothing else turned: the def's own global binding still reaches the module, a climb read or made inside a comprehension is still found, the two inputs of the entry answer [] on both sides. Narrower by exactly the false positive the entry names. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_staging_paths.py (_Place._comprehension; cases 33, 34); next/tests/lint/staging_paths_breaks.json (staging-paths-34, -35); the measure: U/.orch/co-final-product-9-join/measure/differential-base-against-mark.out"
+ },
+ {
+  "id": "fix-staging-paths-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The staging lint's walk judges the value of a target that binds nothing: a final else of _bind_target for an Attribute, a Subscript or a Starred target, and an else of the position-wise branch for a position that is none of a name, a tuple and a list; case (32) asserts the entry's nine inputs each at its line and the level control; rows staging-paths-32 and -33 are held, row -29's old was widened to hold the new else and makes the same break. MEASURED AGAINST THE BASE by the report's taker with inputs of its own: ten spellings not found on the base are found on the mark, each at the line where the offence stands (an attribute chain, a starred first target, an attribute in a tuple assignment, a nested position, a subscript with parents[0], a with-as subscript, an annotated attribute, a comprehension's attribute target, the entry's starred position, and a join of next in an attribute's value under the rule next-join); nine level controls answer [] on both sides; nothing found on the base is lost. The wider walk finds no new file on the unit's tree nor on the tree of the join in flight. What the walk still does not read is a finding of its own (the target's own expressions; a walrus): not caused. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_staging_paths.py (_bind_target; case 32; the module docstring); next/tests/lint/staging_paths_breaks.json (staging-paths-29, -32, -33); the measure: U/.orch/co-final-product-9-join/measure/"
+ },
+ {
+  "id": "fix-scaffold-lack-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: test_t20_chore_without_repo_meets_nothing writes a draft chore of the method repo-setup with no repo: line and asserts that the plan gate still holds the P-READY:no_chore finding keyed 'lack: twin: scaffold' and that _missing keeps the need; row hg-63 (the member check let pass a chore with no repo:) is held. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/test_gate_plan_route.py::test_t20_chore_without_repo_meets_nothing; next/tests/unit/hub_gates_breaks.json (hg-63)"
+ },
+ {
+  "id": "widen-hub-gates-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, the two fault regions of the flags plan check: the configuration read raising OSError answers F-REQUIRE:unmeasured, the scan's read raising GitError answers F-CHOICE:unmeasured 'the scan cannot run'; rows plan-config-catch-narrowed and scan-counts-catch-narrowed are held. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/test_flags_plan_require.py::test_plan_configuration_load_fault_is_unmeasured; next/tests/unit/test_flags_plan_scan.py::test_choice_scan_fault_is_unmeasured; next/tests/unit/flags_plan_breaks.json"
+ },
+ {
+  "id": "widen-hub-gates-r2-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The one validate of test_t18_the_four_writes whose answer was discarded is asserted == []; it is green on the base, so no xfail was needed (the item outside the schema's enum of widen-hub-gates-r2-C1-1 does not show in this route's data). The confirmer played the entry's break and a schema-only break: the second fails only through the asserted line. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/test_gate_plan_route.py::test_t18_the_four_writes"
+ },
+ {
+  "id": "ORCH-447",
+  "outcome": "fixed",
+  "what_was_done": "hub_project.make_hub gained the keyword ui (default False: every hub as built is unchanged); a new seam test builds a hub whose [project] says ui = true and asserts that every member's view answers ui true and that the accessibility sweep is due for each member, the branch no member reached. A DEPARTURE FROM THE RIDER, READ AND KEPT: the landed assertion that exactly one member has a UI cannot come back, because a member's view takes [project] from the hub's own table (vsdd.hub.view lifts no project override), so the members of one hub cannot differ in ui. The first confirmer did not confirm it for its break row, which was pointed at the test file; the second pass pointed the row hs-maintain-member-view-ignored at the product line (_due_accessibility answering 'no UI product' always), the second confirmer played it and the report's taker ran the table whole: held. Confirmed by the round's confirmer; the report's taker ran the round's six tables of breaks whole before the seal and read the change against its base: no assertion deleted or weakened. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/unit/hub_project.py (make_hub); next/tests/cross/test_hub_state__wf_maintain.py::test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep; next/tests/unit/hub_state_breaks.json (hs-maintain-member-view-ignored)"
+ },
+ {
+  "id": "co-final-product-9-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the first pass's edit for ORCH-520: the staging lint's docstring had lost the sentence that introduces its table of offences; the second pass put 'The walk knows three offences:' back and took the fragment out; the second confirmer read it. Docstring only. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_staging_paths.py (module docstring)"
+ },
+ {
+  "id": "co-final-product-9-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the first pass's edit for fix-hosted-7-C2-1: two sentences of the hosted-7 tables test's docstring disagreed about which cases run in a fresh interpreter; the second pass made the first say cases (i), (ii) and (iv), which is what the code does; the second confirmer read it against the code. Docstring only. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/hooks/test_fix_hosted_7_tables.py (module docstring)"
+ },
+ {
+  "id": "ORCH-667",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's taker's own finding, not caused by the round: the staging lint's walk still does not judge the expressions a non-binding target itself holds (a Subscript's index, an Attribute's object) and binds a walrus only into the environment it is evaluated in. Minor, not on the path of ordinary use (a variant of the walk that reads both finds over the tree exactly the files the walk finds). By the stop rule it gets no round of its own: the close-out's last test pass, by the rider that stands in the unit's join folder until the id is in it. THE WHOLE SUITE OF THE JOINED TREE 006316d80afb1c18c55e197bd31b7d057830fa52 (co-final-product-9-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13258, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_staging_paths.py (_bind_target; _Place.eval, NamedExpr; _comprehension); U/.orch/co-final-product-9-join/rider-FOR-LEFTOVERS-staging-walk-targets-and-walrus.txt"
+ }
+]

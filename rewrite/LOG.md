@@ -6877,3 +6877,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rehearse-z-green-1 ended in its second wave (plan and W-01 passed with no rescue); the case-folding suite green on 9917bd8b. Written at 18:20.
 
 - README-44: the release under pull-request delivery stops on REL-5, a named limit below team-delivery; co-final-product-13 launched; ORCH-679 to ORCH-681 numbered. Written at 18:24.
+
+- co-final-product-9 stacked (thirteen levels); proof-drivers sealed and joining; co-final-product-12 launched. Written at 18:28.
