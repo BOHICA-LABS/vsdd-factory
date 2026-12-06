@@ -32,8 +32,11 @@ refused here too (`toolchain_refused`), by the apply's own check, the refusal na
 that exist. For an empty repository — no baseline and no test command in `factory.toml`; the minimum
 is not asked during an ingest or import that has not closed, nor in an open cycle whose record stores
 a baseline ([[artifact:toolchain]]) — a `toolchain`
-file that stands but supplies less than `[commands].test`, `[commands].test_report` and a
-`[paths].tests` glob is its own error here (`toolchain_green_refused`), the report `vsdd status` and the
+file that stands but supplies less than `[commands].test`, `[commands].test_report`, a
+`[paths].tests` glob and `[paths].manifests` with at least one name or glob is its own error here
+(`toolchain_green_refused`; the fourth key counts as supplied where the configuration's own
+`[paths].manifests` holds a name or glob, the apply leaving a class the configuration holds as it
+stands), the report `vsdd status` and the
 spec gate's S-VALID carry beside it and never a state flush's refusal of the file; a file that states no
 command and no path — the skeleton `vsdd new` stamps — is the absent file's case, and the tool stamps
 what validates: the minimum is asked at the specification's close, and the answer here says nothing of

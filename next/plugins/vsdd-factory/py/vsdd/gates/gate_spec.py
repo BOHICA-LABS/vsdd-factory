@@ -3,9 +3,9 @@ specification, whole with ``--full`` or one part with ``--only`` (plan
 widen/wave-2/gate-plan.md 3.2, D3, D4).
 
 One module, one gate: the records' registry imports ``gate_<name>.py`` by
-file name and calls what it registers here. The checks are the two rows of
-:data:`CHECKS` — the files' own validity and the tree problems — over a
-scope that is the specification file set and the scenario files, whole or
+file name and calls what it registers here. The checks are the rows of
+:data:`CHECKS` — S-VALID, S-ITEMS, S-METHOD and F-CHOICE — over a scope
+that is the specification file set and the scenario files, whole or
 delta since the cycle opened. A finding under ``.factory/holdout/`` is
 printed only to a caller the wall rule admits; the gate still fails, and
 says who may see the findings.
@@ -139,7 +139,7 @@ def part_of(files: list[str], config) -> dict[str, list[str]]:
 
 
 # --------------------------------------------------------------------------
-# The checks (S-VALID, S-ITEMS)
+# The checks (S-VALID, S-ITEMS, S-METHOD, F-CHOICE)
 
 
 def _s_valid(scope: dict) -> list:
@@ -159,6 +159,111 @@ def _s_valid(scope: dict) -> list:
             problems.append(
                 Problem(TOOLCHAIN_REL, "toolchain_green_refused", green, "error")
             )
+    return problems
+
+
+def _s_method_set(config, table: str, key: str, supplied: dict) -> bool:
+    """A key counts as set when the loaded configuration holds a value for
+    it, or the toolchain file supplies one. At a hub the top level or any
+    ``[[repo]]`` entry — configured or proposed — may hold it."""
+    return _s_method_configured(config, table, key) or key in supplied
+
+
+def _s_method_configured(config, table: str, key: str) -> bool:
+    """Whether the loaded configuration holds a value: a command not empty,
+    a path class not ``[]`` — the top level, or at a hub any ``[[repo]]``
+    entry, the entries read through :func:`hub.entries`, their one home."""
+    from ..hub import entries as hub_entries
+
+    section = config.data.get(table)
+    if isinstance(section, dict) and _s_method_holds(section.get(key)):
+        return True
+    for row in hub_entries(config):
+        section = row.get(table)
+        if isinstance(section, dict) and _s_method_holds(section.get(key)):
+            return True
+    return False
+
+
+def _s_method_holds(value) -> bool:
+    """Set, for a command (a non-empty string) or a path class (a non-empty
+    list)."""
+    return bool(value) if isinstance(value, (str, list)) else False
+
+
+def _s_method(scope: dict) -> list:
+    """S-METHOD (ORCH-553): every verification property of the gate's scope
+    whose status is neither ``withdrawn`` nor ``retired`` and whose method is
+    one the release gate measures (``checks/properties.py::METHODS``: proof,
+    model-check, fuzz — never a list of this gate's own) stands only where
+    its command is set — ``commands.fuzz`` for fuzz, ``commands.proofs`` for
+    proof and model-check, the same keys the release gate's formal check
+    runs — and the harness class ``paths.harness`` with it: in the loaded
+    configuration, or in the toolchain file of the same specification. Each
+    property still missing one is one error on its own file, the architect's
+    by the file's class: at the release gate the formal check would fail
+    where no fix story of the verify loop cures it. The check reads; it runs
+    no command and writes nothing."""
+    from ..state.artifacts import Problem
+    from ..state.catalogue import ArtifactError, entries
+    from ..state.toolchain import TOOLCHAIN_REL, planned_lines
+    from .checks.formal import FUZZ, PROOFS
+    from .checks.properties import LISTED, METHODS
+
+    try:
+        listed = entries(scope["root"], "verification-property")
+    except ArtifactError:
+        return []  # the catalogue cannot be listed: another check's finding
+    files = set(scope["files"])
+    # ORCH-599: the toolchain file's supply is read whenever the file stands
+    # in the specification — planned_lines answers ``none`` for a project
+    # whose toolchain file is not of the specification — so the delta and
+    # the full scope give one answer for one project. A file refused whole
+    # supplies nothing: where the file stands in the gate's file set S-VALID
+    # names the refusal, and this row's finding stands with its own
+    # sentence.
+    supplied_commands: dict = {}
+    supplied_paths: dict = {}
+    plan = planned_lines(scope["root"])
+    for line in plan.get("lines") or []:
+        value = line.get("value")
+        if line.get("table") == "commands" and isinstance(value, str) and value:
+            supplied_commands[str(line["key"])] = value
+        elif line.get("table") == "paths" and isinstance(value, list) and value:
+            supplied_paths[str(line["key"])] = value
+    config = scope["config"]
+    fuzz_key, proofs_key = FUZZ.name, PROOFS.name
+    cures = f"({', '.join(LISTED[:-1])} or {LISTED[-1]})"
+    problems: list = []
+    for entry in listed:
+        if entry.rel not in files or not entry.readable:
+            continue  # a part judges what it holds; an unreadable file is another check's
+        meta = entry.frontmatter if isinstance(entry.frontmatter, dict) else {}
+        ident = str(meta.get("id", "") or entry.id or "")
+        method = str(meta.get("method", ""))
+        if not ident or method not in METHODS:
+            continue  # the listed methods, and an unknown word, are not measured here
+        if str(meta.get("status", "")) in ("withdrawn", "retired"):
+            continue
+        key = fuzz_key if method == fuzz_key else proofs_key
+        missing = []
+        if not _s_method_set(config, "commands", key, supplied_commands):
+            missing.append(f"[commands].{key}")
+        if not _s_method_set(config, "paths", "harness", supplied_paths):
+            missing.append("[paths].harness")
+        if not missing:
+            continue
+        if len(missing) == 2:
+            clause = f"sets neither {missing[0]} nor {missing[1]}"
+            again = f"both {missing[0]} and {missing[1]}"
+        else:
+            clause = f"sets no {missing[0]}"
+            again = missing[0]
+        message = (
+            f"property {ident} of method {method} {clause}: set {again} in "
+            f"{TOOLCHAIN_REL}, or give the property a method the project can run {cures}"
+        )
+        problems.append(Problem(entry.rel, "method_command_unset", message, "error"))
     return problems
 
 
@@ -221,7 +326,7 @@ def _hub_names(scope: dict) -> list | None:
 #: problem, of every severity; the measure sorts errors from warnings. The
 #: F-CHOICE row is last (plan widen/wave-3/flags-plan.md 3.1): it runs over
 #: the whole scope and no class part runs it.
-CHECKS = (("S-VALID", _s_valid), ("S-ITEMS", _s_items), ("F-CHOICE", _f_choice))
+CHECKS = (("S-VALID", _s_valid), ("S-ITEMS", _s_items), ("S-METHOD", _s_method), ("F-CHOICE", _f_choice))
 
 
 # --------------------------------------------------------------------------

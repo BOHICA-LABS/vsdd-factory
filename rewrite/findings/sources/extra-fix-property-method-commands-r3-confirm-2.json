@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-property-method-commands-r3-C2-1",
+    "origin": "fix-property-method-commands-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/status.md",
+    "problem": "Caused by the fix of r3-C1-2. To stay inside the 7,695-byte cap, the folded readiness paragraph dropped the words \"the toolchain file's\" from \"the toolchain file's plan\". It also turned \"it asks the plan's own facts\" into \"the plan's facts\". The page now reads: \"A class the configuration or the plan supplies counts as held — a check of the command, not the object. The row starts no network call and writes nothing: the file reads come first; where neither can stand it asks nothing more; where one can, the plan's facts over the integration branch's locally tracked files, never fetched.\" So \"the plan\" means two things in two sentences side by side. First it is the toolchain file's apply plan (state/toolchain.py::planned_lines, read by status_readiness._planned). Then it is the plan gate's facts (gates/planlib.py::_has_remote, _ci_required, _has_source_file, _scaffold_done). The page no longer says that the toolchain file is what supplies the class; at 12be99fd8357 it said \"the toolchain file's plan supplies one\". The fold also attaches \"a check of the command, not the object\" to the sentence about held classes, though it describes the whole row, and \"neither\" has lost its noun (\"neither row\"). No fact is wrong; the page is less exact than the code it describes. Not on the path of ordinary use.",
+    "proposed_resolution": "In rewrite/spec/commands/status.md, replace that passage and the next sentence's opening with: \"A class the configuration or the toolchain's plan supplies counts as held. The row, a check of the command, not the object, starts no network call and writes nothing: the file reads come first; where neither row can stand it asks nothing more; where one can, the plan gate's facts over the integration branch's locally tracked files, never fetched. It names the class and why the write is refused; the fix is the person's line, ...\" (the rest of the sentence stays). Measured in memory on the page as it stands: 7,691 bytes before, 7,692 after, inside the 7,695 cap. python3 -B rewrite/tools/spec_lint.py must report 0 problem(s). No test, since this is wording on a page.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

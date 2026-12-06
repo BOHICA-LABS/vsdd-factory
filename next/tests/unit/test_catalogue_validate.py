@@ -70,7 +70,8 @@ SAMPLES = {
         ".factory/specs/architecture/toolchain.toml",
         "[commands]\nbuild = \"make\"\ntest = \"make test\"\n"
         "test_report = \"junit:build/junit.xml\"\n"
-        "[paths]\ntests = [\"tests/**\"]\nsource = [\"src\"]\n",
+        "[paths]\ntests = [\"tests/**\"]\nsource = [\"src\"]\n"
+        "manifests = [\"pyproject.toml\"]\n",
     ),
     "assessment": (
         ".factory/specs/architecture/assessments/verification.md",

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-property-method-commands-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, the code of the rewritten checks() being right today, as the finding says: (a) test_the_ci_row_stays_silent_where_ci_is_arranged — the gitlab leg as init leaves it (remote and .gitlab-ci.yml, paths.ci = [], delivery.ci = \"required\") carries no readiness_class_empty, and with delivery.ci set to none one row naming ci stands; its break row B27 drops the `and not planlib._ci_required(root, config)` conjunct. (b) test_an_unmeasurable_source_class_is_silent — an approved, unapplied empty repository with [paths].source = [] carries no readiness_class_empty; break row B28 turns `return False` into `return True`. (c) test_the_scaffold_row_is_silent_where_no_remote_resolves — an approved, unapplied empty repository in pr mode with two remotes, no branch.develop.remote and refs/remotes/origin/develop present is silent; break row B29 reads refs/remotes/origin/<integration> where no remote resolves. All three measured on the unchanged tree first (worlds A, B, C of measure.py in the round's temp root): A gave the scaffold row and, with ci none, both rows; B and C gave no row. Red-first held for every new test against its break's spelling, each break measured by the breaks tool.",
+    "where": "tests test_the_ci_row_stays_silent_where_ci_is_arranged, test_an_unmeasurable_source_class_is_silent, test_the_scaffold_row_is_silent_where_no_remote_resolves in next/tests/unit/test_fix_property_method_commands.py; breaks B27, B28, B29 in next/tests/unit/fix_property_method_commands_breaks.json"
+  },
+  {
+    "id": "fix-property-method-commands-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/commands/status.md: restored (1) the 'commands not configured' sentence quoting \"a gate with no command still never reads as a pass\" (the words state/toolchain.py still ends the commands_unset fix with) and (2) toolchain_refused's reason '(the key and the keys that exist, the file refused whole, D9)'; mended (3) the broken sentence to '`toolchain_green_refused`, which `vsdd validate` and the spec gate's S-VALID carry too; a file that states no command and no path is the absent file's case, silent here.' The 7,695-byte cap kept by shortening the readiness paragraph as directed: 'A class counts as held ...' and 'A check of the command, not of the status object' folded into 'A class the configuration or the plan supplies counts as held — a check of the command, not the object.', and the naming clause shortened to 'naming a manifest only where the ecosystem is known'. Bytes 7,695 before, 7,691 after; spec_lint reports 0 problems.",
+    "where": "rewrite/spec/commands/status.md (7,695 -> 7,691 bytes)"
+  },
+  {
+    "id": "fix-property-method-commands-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "(1) _tracked_locally's docstring gained the sentence naming state.worktrees.target_head as the rule it copies until that module's owner gives the integration target one home (state/worktrees.py itself untouched — another unit holds it). (2) GitError dropped from _tracked_locally's except tuple — nothing in the try raises it; branch_remote stands outside as before. (3) checks()'s handler comment now names what the handler catches: 'a configuration, a store or a closure that cannot be read'. (4) test_the_status_object_starts_no_subprocess rewritten to measure what it names: a subprocess.Popen spy (the file's _install_popen_spy) around status(root), hearing the object's own read (`git ls-files`, one call, measured on the unchanged tree) and nothing beyond it; the former `asked == []` spy on planlib.lacks — measuring nothing — and the 'git home' docstring wording are gone. Break row B30 renames checks to problems (B17's form), and the object test fails under it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; test test_the_status_object_starts_no_subprocess in next/tests/unit/test_fix_property_method_commands.py; break B30 in next/tests/unit/fix_property_method_commands_breaks.json"
+  }
+]

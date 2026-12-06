@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fix-property-method-commands-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "state/status_readiness.py::checks no longer calls gates.planlib.lacks: the file reads come first (the toolchain file's plan via _planned, the classes via _empty, the approval, _green_scoping) and where neither row can stand the verb returns [] and asks nothing more; where a row can stand it asks the plan's own facts — planlib._has_remote and planlib._ci_required for the ci row (neither needs the head; delivery/checks.ci_required reads files alone) and, for the scaffold row, planlib._has_source_file and planlib._scaffold_done over the files tracked at the integration branch as it stands locally (_tracked_locally: git ls-tree at the local branch, in pr mode at the tracking ref chosen by state.remotes.branch_remote, never fetched; None where no ref resolves, so the row is silent; [paths].source unset likewise silent). No line of gates/planlib.py or state/worktrees.py changed. Measured on the unchanged tree first (measure-red.json in the round's temp root): 12 subprocesses with one `git -c core.askPass= -c credential.interactive=false fetch origin +refs/heads/develop:refs/remotes/origin/develop` and the tracking ref written back after deletion, in all three states of a pr-mode remote project, and 60.12 s against a silent origin; after the fix the new test passes fetch-free in the three states, the ref stays deleted, the ci row still stands in the second state, the manifests row stands on an approved unapplied toolchain and goes silent with the tracking ref deleted, and the status answers in under ten seconds against a listening port that never answers. Module and verb docstrings rewritten to the new asking. Break rows B20 (lacks asked again by the verb) and B21 (the file reads moved back below the ask) added to the unit's table.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; tests test_the_status_command_starts_no_fetch_and_writes_no_ref and test_the_status_answers_within_ten_seconds_against_a_silent_origin in next/tests/unit/test_fix_property_method_commands.py; breaks B20, B21 in next/tests/unit/fix_property_method_commands_breaks.json"
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "status_readiness._manifests_problem builds the fix line with json.dumps over the names, so rust reads `vsdd config set paths.manifests '[\"Cargo.toml\", \"Cargo.lock\"]'` — two elements, not one comma inside the quotes; _known_manifests drops the configuration's test command as witness (the minimum's scoping is false wherever it is set) and keeps the toolchain file's test command, whose hint gets its test. Measured on the unchanged tree first: the old line ' [\"Cargo.toml, Cargo.lock\"]' followed as a person would — config set — exits 2 and path_class answers None; after the fix the exact line is emitted, followed in process (config set with stdin_tty, no caller key, then toolchain_apply answered applied) path_class('Cargo.toml') == 'manifests'. Break rows B22 (the ', '.join spelling) and B23 (hinted = \"\", the toolchain file's test command no witness) added.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; test test_the_fix_line_names_each_manifest in next/tests/unit/test_fix_property_method_commands.py; breaks B22, B23 in next/tests/unit/fix_property_method_commands_breaks.json"
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, the code being right today: test_the_explicit_empty_manifest_list_is_refused holds the explicit `manifests = []` refused by the minimum — in process (green_minimum_refusal naming [paths].manifests with the scaffold chore's sentence), at `vsdd validate` (exit 1, toolchain_green_refused) and as S-VALID at the specification's gate (one finding S-VALID:toolchain_green_refused on the toolchain file, the gate project's test command emptied so the scoping holds) — all three measured red-refused on the unchanged tree before the round's product. Break row B26 (the condition that asks only for the absent key, `if manifests is None:`) added; the test fails under it.",
+    "where": "test test_the_explicit_empty_manifest_list_is_refused in next/tests/unit/test_fix_property_method_commands.py; break B26 in next/tests/unit/fix_property_method_commands_breaks.json"
+  },
+  {
+    "id": "fix-property-method-commands-r2-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The second part alone: a test that fails when the narrowed handler is widened back. test_the_narrowed_handler_carries_a_stranger_error monkeypatches status_readiness._planned to raise RuntimeError and asserts `vsdd status --json` carries one check_failed naming the readiness section, then to raise planlib.PlanRefused and asserts no readiness or check_failed problem stands; the handler's form is the ruling of the entry -C2-2 (one `except (*REFUSALS, ConfigError):` around the reordered body). Green today by design; red under the break. Break row B24 (`except Exception:`) added.",
+    "where": "test test_the_narrowed_handler_carries_a_stranger_error in next/tests/unit/test_fix_property_method_commands.py; break B24 in next/tests/unit/fix_property_method_commands_breaks.json"
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/commands/status.md rewritten to 7,695 bytes at the round's end (8,105 before; 7,095 at the first round's seal plus the 600 the ruling gave): the readiness paragraph's facts kept, with the r2-C2-2 sentence among them (the row starts no network call and writes nothing, the file reads come first, where neither row can stand it asks nothing more, the plan's own facts over the integration branch's locally tracked files, never fetched) and the r2-C1-1 facts (the ecosystem witnesses), the C1-4 clause folded to 'A check of the command, not of the status object.' The empty-repository scoping detail and the loader-refusal detail now live by their links ([[artifact:toolchain]] and the loader's own refusal naming them), the minimum's four keys are named by the link where the page repeated the enumeration, and the doctrine aside 'a gate with no command never reads as a pass' is cut as no fact of the status command; every code name, remedy line and condition of the two readiness rows stands unchanged. spec_lint answers 0 problems.",
+    "where": "rewrite/spec/commands/status.md (8,105 -> 7,695 bytes)"
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "One sentence appended to the ORCH-585 entry of rewrite/findings/outcomes/fix-property-method-commands-r2.json, naming the revisions of (d) by r2-C1-1, r2-C1-4 and this round's r2-C2-2; nothing else of the second round's records changed.",
+    "where": "rewrite/findings/outcomes/fix-property-method-commands-r2.json (ORCH-585 entry, what_was_done tail)"
+  },
+  {
+    "id": "ORCH-671",
+    "outcome": "fixed",
+    "what_was_done": "Way (A): state/toolchain.py::green_minimum_refusal counts the fourth key as supplied where the toolchain file names a manifest or the loaded configuration's [paths].manifests holds a name or glob (new _configured_manifests, the reading status_readiness._empty makes), the refusal and its sentence standing where neither names one; the docstring says it. Measured on the unchanged tree first: the repository with a detected manifest (init's paths.manifests = [\"pyproject.toml\"], never ingested) refused at validate and in the status; after the fix `vsdd validate` answers 0, the status carries no toolchain_green_refused, and the file's own `manifests = []` is equally held where the configuration names the class, while the empty repository's file — key absent and empty list — is refused as before (measured and after). One clause of rewrite/spec/commands/validate.md and one of rewrite/spec/artifacts/toolchain.md (5,141 -> 5,311 and 4,501 -> 4,633 bytes). Break row B25 (the configuration's class no longer read) added.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py; test test_the_minimum_counts_the_configuration_s_manifest_class in next/tests/unit/test_fix_property_method_commands.py; break B25 in next/tests/unit/fix_property_method_commands_breaks.json; rewrite/spec/commands/validate.md; rewrite/spec/artifacts/toolchain.md"
+  }
+]

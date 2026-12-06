@@ -74,21 +74,30 @@ terminal remedy `mv .factory .factory.old && git worktree prune && vsdd init`, t
 `.factory.old/local` to `.factory/local` to keep this machine's run records, which a person runs: the
 tool never moves a person's state directory by itself.
 
-On the `partial` condition (broken mount) the briefing names `/vsdd-factory:status --fix`, which remounts;
-uncommitted files in the old directory are kept and reported. It reports "commands not configured" when
-`[commands]` keys are unset — "a gate with no command still never reads as a pass" — naming every unset
-key a recovered toolchain line exists for and printing that line as the `vsdd config set commands.<name>`
-command to set it. A toolchain file the apply would refuse is `toolchain_refused`: the reason (the key
-and the keys that exist, the file refused whole, D9), the file, and the `vsdd config set` commands for
-the lines that are valid. In an empty repository — no baseline and no test command in `factory.toml`;
-the minimum is not asked during an ingest or import that has not closed, nor in an open cycle whose
-record stores a baseline ([[artifact:toolchain]]) —
-a toolchain file that supplies less than `[commands].test`, `[commands].test_report` and a
-`[paths].tests` glob is its own problem, `toolchain_green_refused`, the same report `vsdd validate` and
-the spec gate's S-VALID carry; a file that states no command and no path is the absent file's case and
-is silent here. It reports a waived
-cap file count and each missing member repository. After a hard crash it names `/vsdd-factory:status
---fix` (and, for a terminal, `vsdd lock release`), or the lock lapses after 20 minutes.
+On the `partial` condition (broken mount) the briefing names `/vsdd-factory:status --fix`, which remounts,
+keeping and reporting the old directory's uncommitted files. It reports "commands not configured" when
+`[commands]` keys are unset — every unset key a recovered toolchain line exists for, as its
+`vsdd config set commands.<name>` command; "a gate with no command still never reads as a pass". A toolchain file the apply would refuse is `toolchain_refused`: reason (the key and the keys that exist, the file refused whole, D9), file, and the valid
+lines' `vsdd config set` commands; in an empty repository (the
+minimum's own scoping, [[artifact:toolchain]]) a file short of the minimum's four keys is its own problem,
+`toolchain_green_refused`, which `vsdd validate` and
+the spec gate's S-VALID carry too; a file that states no command and no path is the absent file's case,
+silent here. It reports a waived
+cap file count and each missing member repository. A section (`readiness_class_empty`) names
+a path class a readiness
+chore's method writes in while it holds no glob: the CI chore's `ci`
+class where a remote stands and CI is not arranged, and the scaffold's `manifests` class where the
+specification is approved and the minimum's scoping holds — before
+the approval the minimum names `[paths].manifests`. A class the configuration or the plan
+supplies counts as held — a check of the command, not the object. The row starts no network call and
+writes nothing: the file reads come first; where neither can stand it asks nothing more; where one
+can, the plan's facts over the integration branch's locally tracked files, never fetched.
+Its text names the class and why a chore's write is refused there; the fix is the
+person's line, `vsdd config set paths.ci '[".github/**"]'`, naming a manifest only where the ecosystem
+is known, else the ask to
+name the file. After a hard
+crash it names `/vsdd-factory:status --fix` (for a terminal, `vsdd lock release`); the lock lapses
+after 20 minutes.
 
 ## Team use (decision D33; built when the build widens)
 

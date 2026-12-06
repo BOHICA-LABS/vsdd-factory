@@ -18,15 +18,20 @@ else; a file that carries any other key is refused whole (D9), by the apply's ow
 keys that exist. In every project's file a `*_report` value holds its report's form — `junit:<path>`
 for `test_report`, `sarif:<path>` for the others, the path relative inside the worktree, a bare
 directory's `[paths].tests` name matching no file — refused with its own sentence, the report key's
-for a command under the key and the path's for a path outside the worktree. For an empty repository —
+for a command under the key and the path's for a path outside the worktree — and a non-empty `fuzz`
+command holds the `{seconds}` hole of `limits.fuzz_seconds`, refused by the loader's own sentence
+where the file is read. For an empty repository —
 no baseline stands, no standing ingest or import is in progress (its standing closure, written at its
 first survey, stands unclosed), no open cycle's record stores a baseline, and `factory.toml` holds no
 test command — the file states `[commands].test`,
-`[commands].test_report` and a `[paths].tests` glob, with `test` and `test_report` together or not at
-all; short of that, `vsdd validate`, `vsdd status` and the spec gate's S-VALID report the missing keys
+`[commands].test_report`, a `[paths].tests` glob and `[paths].manifests` with at least one name or
+glob — the first manifest the scaffold chore writes —, or the configuration's own
+`[paths].manifests` holds one (ORCH-671: the apply leaves a class the configuration holds as it
+stands), with `test` and `test_report` together or not
+at all; short of that, `vsdd validate`, `vsdd status` and the spec gate's S-VALID report the missing keys
 (`toolchain_green_refused`), and the `spec` close is held while the file stands absent. A file that
 states no command and no path — every line a comment, or tables with no key, the skeleton `vsdd new`
-stamps — is the absent file's case: those three say nothing of it until a key is written, and the
+stamps — is the absent file's case: those keys say nothing of it until a key is written, and the
 close is held. A project
 outside the scope is not asked the pair. The first
 survey after that approval writes those values into the keys of `factory.toml` that are still unset, and the

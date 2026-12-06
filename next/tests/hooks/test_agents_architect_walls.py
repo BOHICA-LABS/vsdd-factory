@@ -62,7 +62,7 @@ CONTENT: dict[str, str] = {
     "adr": "---\nid: ADR-001\ntitle: Queue\nstatus: proposed\n---\nOne queue.\n",
     "dependencies": "[[edge]]\nfrom = \"a\"\nto = \"b\"\n",
     "toolchain": ('[commands]\ntest = "pytest"\ntest_report = "junit:report.xml"\n'
-                  '\n[paths]\ntests = ["tests/**"]\n'),
+                  '\n[paths]\ntests = ["tests/**"]\nmanifests = ["pyproject.toml"]\n'),
     "verification-property": "---\nid: VP-001\ntitle: Balance\nstatus: draft\ncontracts: []\nmethod: manual\n---\nThe balance holds.\n",
     "assessment-service-clones": "---\ntitle: Clones\nkind: service-clones\n---\nNone.\n",
     "assessment-clone": "---\ntitle: Ledger clone\nkind: clone\n---\nFacade.\n",

@@ -34,7 +34,10 @@ The same cross-set check reappears as the `spec coherence` check inside [[comman
 
 The checks are S-VALID (the artifacts library's file checks over the scope, references included)
 and S-ITEMS (the tree problems: an item defined twice, a register over its limit); they return
-every problem, of every severity. A problem whose severity is not `error` is a warning: it counts
+every problem, of every severity. S-METHOD judges every verification property whose method is
+`fuzz`, `model-check` or `proof` where its `[commands].fuzz` or `[commands].proofs` or
+`[paths].harness` is unset, on the property's own file, and its finding is the architect's.
+A problem whose severity is not `error` is a warning: it counts
 in `metrics.warnings` and does not fail the gate. With no file in scope the gate answers
 "nothing to check" and writes no record.
 

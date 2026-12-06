@@ -140,7 +140,16 @@ def detect_values(root: Path) -> tuple[dict, list[str]]:
     detected["delivery.mode"] = "pr" if has_remote else "local"
     detected["delivery.ci"] = "required" if _has_ci(root) else "none"
     detected["state.push"] = has_remote
-    for section, globs in _paths(root).items():
+    classes = _paths(root)
+    if not _has_ci(root) and has_remote:
+        # ORCH-585, the ci class of a project with no pipeline: no pipeline
+        # file stands, so detection gives the class no glob, and the CI
+        # chore's own files would match no class and be refused at the
+        # write. Init writes the glob the write hook's own refusal names;
+        # ``delivery.ci`` stays ``none`` and a class that matches no file
+        # costs nothing.
+        classes["ci"] = [".github/**"]
+    for section, globs in classes.items():
         detected[f"paths.{section}"] = globs
     undetected = [f"commands.{key}" for key in SPECS["commands"]]
     return detected, undetected

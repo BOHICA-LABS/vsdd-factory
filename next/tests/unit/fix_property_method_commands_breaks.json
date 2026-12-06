@@ -1,0 +1,242 @@
+[
+  {
+    "id": "B1-row-out-of-checks",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "(\"S-METHOD\", _s_method), ",
+    "new": "",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_form1_three_measured_properties_without_command_or_harness"],
+    "why": "With the S-METHOD row out of CHECKS the gate never judges a property's command and harness path, and form (1) passes again; the form-(1) test must notice."
+  },
+  {
+    "id": "B2-toolchain-supply-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "    plan = planned_lines(scope[\"root\"])",
+    "new": "    plan = {\"lines\": []}  # break: the toolchain file's supply is never read",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_form3_toolchain_supplies_command_and_harness"],
+    "why": "With the toolchain file's supply never read, form (3) — the toolchain file supplying proofs, fuzz and [paths].harness — is judged unset and fails; the form-(3) test must notice. (Amended in round r2, ORCH-599: the supply is read unconditionally now, so the break is the read reduced to nothing.)"
+  },
+  {
+    "id": "B3-harness-class-not-asked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "            missing.append(\"[paths].harness\")",
+    "new": "            pass  # break: the harness class is not asked",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_form7_fuzz_command_set_harness_missing"],
+    "why": "With the harness class not asked, form (7) — commands.fuzz set, paths.harness empty — has no missing key and passes; the form-(7) test must notice."
+  },
+  {
+    "id": "B4-withdrawn-property-judged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "        if str(meta.get(\"status\", \"\")) in (\"withdrawn\", \"retired\"):",
+    "new": "        if False and str(meta.get(\"status\", \"\")) in (\"withdrawn\", \"retired\"):",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_form6_withdrawn_property_not_judged"],
+    "why": "With the status filter dropped a withdrawn property is judged and form (6) fails; the form-(6) test must notice."
+  },
+  {
+    "id": "B5-hub-repo-loop-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "    for row in hub_entries(config):",
+    "new": "    for row in []:  # break: the [[repo]] loop is emptied",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_hub_repo_entry_sets_the_keys"],
+    "why": "With the loop over the configuration's [[repo]] entries emptied, a hub's configured entry no longer supplies the keys and the first hub case finds three S-METHOD findings; the hub test must notice."
+  },
+  {
+    "id": "B6-those-three-back",
+    "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
+    "old": "A property of `fuzz`, `model-check` or `proof` stands",
+    "new": "A property of those three stands",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_methods_bind_the_keys_by_name"],
+    "why": "With 'those three' back, the gate sentence of step 1 follows the listed methods' sentence and names no measured method; the methods' lint must notice."
+  },
+  {
+    "id": "B7-delta-scope-gated-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "    plan = planned_lines(scope[\"root\"])",
+    "new": "    plan = ({\"lines\": []} if TOOLCHAIN_REL not in files else planned_lines(scope[\"root\"]))  # break: the delta's file set gates the supply again",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_delta_scope_reads_the_toolchain_supply_outside_its_files"],
+    "why": "ORCH-599: with the test on the gate's file set back, the delta scope reads no supply from a toolchain file outside its files, and the measured form finds S-METHOD again; the delta test must notice."
+  },
+  {
+    "id": "B8-fuzz-hole-not-asked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    _check_fuzz_hole(given)",
+    "new": "    pass  # break: the file's fuzz hole is never asked",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_a_fuzz_command_without_the_seconds_hole_is_refused_at_the_read"],
+    "why": "C1-1: with the file's fuzz hole never asked at the read, a fuzz command without {seconds} passes validate and the gate again; the read-level test must notice."
+  },
+  {
+    "id": "B9-manifest-key-not-asked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        missing.append(\"[paths].manifests\")",
+    "new": "        pass  # break: the minimum's manifest key is not asked",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_minimum_names_the_manifest_class"],
+    "why": "ORCH-585 part 1 (b): with the manifest key never added to the minimum's missing list, the empty repository's file without a manifest class passes; the minimum's test must notice."
+  },
+  {
+    "id": "B10-init-ci-class-unwritten",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "        classes[\"ci\"] = [\".github/**\"]",
+    "new": "        pass  # break: init writes no ci class where no pipeline is found",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_init_writes_the_ci_class_where_a_remote_stands"],
+    "why": "ORCH-585 part 2 (c): with the forced glob out, init on a project with a remote and no pipeline leaves the ci class empty again; the init test must notice."
+  },
+  {
+    "id": "B11-readiness-row-unregistered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "    # ORCH-585: the last row names the path class a readiness chore's\n    # method writes in while the class holds no glob.\n    Section(\"readiness\", \"vsdd.state.status_readiness\"),",
+    "new": "",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_status_problem_names_the_empty_ci_class"],
+    "why": "ORCH-585 part 2 (d): with the section's row out of SECTIONS, no status problem names the empty class; the problem's test must notice."
+  },
+  {
+    "id": "B12-architecture-clause-dropped",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "; an empty repository names under `[paths].manifests` the first manifest the scaffold chore writes (`manifests = [\"pyproject.toml\"]`): a class that matches no file costs nothing, and a file at the worktree's root that no class names can be written by no agent — and",
+    "new": " — and",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_architecture_method_says_what_an_empty_manifest_list_costs"],
+    "why": "ORCH-585 part 1 (a): with the clause out of step 6, the method no longer says what an empty manifest list costs; the method's lint must notice."
+  },
+  {
+    "id": "B13-gate-docstring-two-rows-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "The checks are the rows of\n:data:`CHECKS` — S-VALID, S-ITEMS, S-METHOD and F-CHOICE — over a scope",
+    "new": "The checks are the two rows of\n:data:`CHECKS` — the files' own validity and the tree problems — over a scope",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_gate_docstring_names_the_rows"],
+    "why": "C1-2: with the false count and the two-names spelling back in the module docstring, the docstring names the checks wrong again; the docstring test must notice."
+  },
+  {
+    "id": "B14-gate-comment-two-rows-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "# The checks (S-VALID, S-ITEMS, S-METHOD, F-CHOICE)",
+    "new": "# The checks (S-VALID, S-ITEMS)",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_gate_docstring_names_the_rows"],
+    "why": "C1-2: with the section comment naming the first two rows only, the comment is out of step with CHECKS again; the docstring test must notice."
+  },
+  {
+    "id": "B15-supply-unread-in-readiness",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        planned, planned_test = _planned(root)",
+    "new": "        planned, planned_test = set(), \"\"  # break: the toolchain file's supply is never read",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_toolchains_supply_holds_the_rows_silent"],
+    "why": "C1-1: with the toolchain file's plan unread, a class is held by the configuration alone — the ci row names a class the committed toolchain supplies, and the approved toolchain naming Cargo.toml and Cargo.lock gets the pyproject fix; the supply test must notice."
+  },
+  {
+    "id": "B16-approval-not-asked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "            and \"manifests\" not in planned\n            and _approved(root)",
+    "new": "            and \"manifests\" not in planned  # break: the approval is never asked",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_a_fresh_init_is_silent_on_the_readiness_classes"],
+    "why": "C1-1: with the approval not asked, the manifests row stands on every fresh init of an empty repository, where the minimum is what names [paths].manifests; the fresh-init test must notice. (Amended in round r3, r2-C2-2: the row's conditions are one conjunction now, so the break drops the approval conjunct from it.)"
+  },
+  {
+    "id": "B17-problems-verb-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "def checks(root, obj, inv) -> list[dict]:",
+    "new": "def problems(root, obj, inv) -> list[dict]:  # break: the row is a problem of the object again",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_status_problem_names_the_empty_ci_class"],
+    "why": "C1-4: with the verb named problems again the command's checks loop finds no checks and the status object's problems loop runs the git rows on every status() call — vsdd status --json carries no readiness_class_empty; the command test must notice."
+  },
+  {
+    "id": "B18-forced-glob-over-pipeline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "    if not _has_ci(root) and has_remote:",
+    "new": "    if has_remote:  # break: the glob is forced though a pipeline stands",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_init_keeps_the_detection_where_a_pipeline_outside_github_stands"],
+    "why": "C1-2: with the forcing asked of every project with a remote, a GitLab or Jenkins project's .gitlab-ci.yml or Jenkinsfile pipeline gets .github/** written over the detection's empty class; the pipeline test must notice."
+  },
+  {
+    "id": "B19-skeleton-sentence-three-keys",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        \"[commands].test_report, [paths].tests and [paths].manifests, and \"",
+    "new": "        \"[commands].test_report, [paths].tests, and \"",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_minimum_names_the_manifest_class"],
+    "why": "C1-2: with the stamped skeleton's sentence turned back to three keys, the absent-file's twin no longer names [paths].manifests; the minimum's test must notice."
+  },
+  {
+    "id": "B20-lacks-asked-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        if not ci_open and not scaffold_open:\n            return []",
+    "new": "        from ..gates.planlib import lacks  # break: the verb asks the plan's lacks again\n        wanted = lacks(root, config)\n        if (not ci_open or \"ci\" not in wanted) and (\n            not scaffold_open or \"scaffold\" not in wanted\n        ):\n            return []",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_status_command_starts_no_fetch_and_writes_no_ref"],
+    "why": "r2-C2-2: with the verb asking the plan's lacks again, every `vsdd status` of a pr-mode project with a remote reaches worktrees.target_head and fetches — and writes the tracking ref back after it was deleted; the fetch-free test must notice."
+  },
+  {
+    "id": "B21-file-reads-below-the-ask",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        planned, planned_test = _planned(root)",
+    "new": "        from ..gates.planlib import lacks  # break: the file reads moved back below the ask\n        wanted = lacks(root, config)\n        planned, planned_test = _planned(root)",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_status_command_starts_no_fetch_and_writes_no_ref"],
+    "why": "r2-C2-2: with the file reads moved back below the ask, the classes are read after the status has already fetched, in every state — the ask is paid where no row can stand; the fetch-free test must notice."
+  },
+  {
+    "id": "B22-json-one-string-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "    listed = json.dumps(list(names))",
+    "new": "    listed = \", \".join(names)  # break: the names are joined inside one string",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_fix_line_names_each_manifest"],
+    "why": "r2-C2-1: with the ', '.join spelling back, a two-manifest ecosystem's fix line is one broken JSON string, ' [\"Cargo.toml, Cargo.lock\"]', that config set refuses; the exact-line test must notice."
+  },
+  {
+    "id": "B23-hinted-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        hinted = _hinted_language(planned_test)",
+    "new": "        hinted = \"\"  # break: the toolchain file's test command is no witness",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_fix_line_names_each_manifest"],
+    "why": "r2-C2-1: with the hint answering nothing, an ecosystem named by no language is unknown and the fix asks for the file the scaffold chore writes instead of naming the manifests; the exact-line test must notice."
+  },
+  {
+    "id": "B24-handler-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "    except (*REFUSALS, ConfigError):",
+    "new": "    except Exception:  # break: the handler is widened back",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_narrowed_handler_carries_a_stranger_error"],
+    "why": "r2-C1-4: with the handler widened back, a stranger error is swallowed and the sections' loop carries no check_failed naming the readiness section; the narrowed-handler test must notice."
+  },
+  {
+    "id": "B25-config-class-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if not file_names_one and not _configured_manifests(project):",
+    "new": "    if not file_names_one:  # break: the configuration's class is no longer read",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_minimum_counts_the_configuration_s_manifest_class"],
+    "why": "ORCH-671, way (A): with the configuration's [paths].manifests unread, the project whose init named the manifest is refused for a class it holds again; the detected-manifest test must notice."
+  },
+  {
+    "id": "B26-only-absent-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if not file_names_one and not _configured_manifests(project):",
+    "new": "    if manifests is None:  # break: only the absent key is asked",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_explicit_empty_manifest_list_is_refused"],
+    "why": "r2-C2-3: with the condition asking only for the absent key, an explicit `manifests = []` passes the minimum and the refusal vanishes at validate and at the gate; the empty-list test must notice."
+  },
+  {
+    "id": "B27-ci-required-conjunct-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        if (ci_open and planlib._has_remote(root)\n                and not planlib._ci_required(root, config)):",
+    "new": "        if ci_open and planlib._has_remote(root):  # break: the ci row never asks _ci_required",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_ci_row_stays_silent_where_ci_is_arranged"],
+    "why": "r3-C1-1: with the _ci_required conjunct dropped, every remote project whose ci class is empty gets the row — a project whose CI is arranged (init's gitlab leg, delivery.ci required) reads a false readiness_class_empty; the gitlab-leg test must notice."
+  },
+  {
+    "id": "B28-unmeasurable-source-reports",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "    if not source_globs:\n        return False",
+    "new": "    if not source_globs:\n        return True  # break: an unmeasurable source class reports the lack",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_an_unmeasurable_source_class_is_silent"],
+    "why": "r3-C1-1: with the unmeasurable case answering True, an approved unapplied empty repository whose [paths].source names no glob gets the scaffold row though nothing can be measured; the source-empty test must notice."
+  },
+  {
+    "id": "B29-origin-read-where-no-remote-resolves",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        if not choice.ok:\n            return None\n        ref = f\"refs/remotes/{choice.remote}/{integration}\"",
+    "new": "        if not choice.ok:\n            ref = f\"refs/remotes/origin/{integration}\"  # break: the origin read where no remote resolves\n        else:\n            ref = f\"refs/remotes/{choice.remote}/{integration}\"",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_scaffold_row_is_silent_where_no_remote_resolves"],
+    "why": "r3-C1-1: with the tracking ref of origin read where no remote resolves, a pr-mode project with two remotes and no branch.<integration>.remote is measured at origin because the name is there; the no-remote-resolves test must notice."
+  },
+  {
+    "id": "B30-readiness-checks-in-the-object",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "def checks(root, obj, inv) -> list[dict]:",
+    "new": "def problems(root, obj, inv=None) -> list[dict]:  # break: the row is a problem of the object again",
+    "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_status_object_starts_no_subprocess"],
+    "why": "r3-C1-3: with the verb named problems again (B17's form), the object's problems loop calls it (a two-argument call, hence the defaulted third) and the readiness facts run on every status() call — the subprocess spy hears git beyond the object's own ls-files; the object test must notice."
+  }
+]

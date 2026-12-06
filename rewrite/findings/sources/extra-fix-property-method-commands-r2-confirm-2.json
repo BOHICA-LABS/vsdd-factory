@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-property-method-commands-r2-C2-2",
+    "origin": "fix-property-method-commands-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "problem": "Caused by ORCH-585 (d) in r2-1 and kept by the C1-4 move. The section's checks verb calls gates.planlib.lacks(root, config) on every `vsdd status` of a project whose configuration loads. Nothing is filtered first. In pr mode, init's default where a remote stands, lacks -> _head_files -> state.worktrees.target_head -> _remote_head runs `git -c core.askPass= -c credential.interactive=false fetch origin +refs/heads/develop:refs/remotes/origin/develop` with a 60 s timeout. That is a network call, and it writes the remote-tracking ref. rewrite/spec/commands/status.md says 'Read-only: it computes the report and writes nothing', and the ruling of (d) says the row 'reads the configuration and the detection's own facts, runs no command'. Measured in process with a spy on subprocess.Popen (`vsdd status --json`). (1) The fetch runs on a freshly initialised remote project whose ci class holds .github/** (no readiness problem can stand there) and on a project with a GitHub pipeline. On since 97370e4b neither starts a fetch (5 subprocesses, against 12 now). (2) With refs/remotes/origin/develop deleted first, the ref is written again by `vsdd status` on the last mark, and on since it stays absent. (3) With origin pointed at a local port that accepts and never answers, `vsdd status --json` took 60.8 s on the last mark and 0.58 s on since.",
+    "proposed_resolution": "In state/status_readiness.py::checks, do the file reads first and ask lacks last, only where a row can stand. ci_open = _empty(config, 'ci') and 'ci' not in planned. manifests_open = _empty(config, 'manifests') and 'manifests' not in planned and _approved(root) and _green_scoping(root). When neither holds, return [] before lacks is called. Then an initialised project with a remote (ci = .github/**) starts no git at all from this row. The state where a row can stand still reaches the fetch. There, either the plan's reading gains a local-head form (gates/planlib.py::lacks, held by hub-gates: a keyword that reads the local integration branch by rev-parse and does not fetch), or rewrite/spec/commands/status.md names that one network read, with its bound, as a limit. Test in the unit's file: `vsdd status --json` on a pr-mode project with a remote and ci = ['.github/**'] starts no `git fetch` (a spy on subprocess.Popen or on vsdd.state.worktrees._remote_head), and refs/remotes/origin/develop is unchanged afterwards. Break row: move `wanted = lacks(root, config)` back above the filter.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-1",
+    "origin": "fix-property-method-commands-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "problem": "Caused by the fix of r2-C1-1 part (3). _manifests_problem builds the fix line as f\"vsdd config set paths.manifests '[\\\"{listed}\\\"]'\" with listed = ', '.join(names). Every ecosystem that has two manifests therefore gets one quoted string that holds a comma: rust gives '[\"Cargo.toml, Cargo.lock\"]', go gives '[\"go.mod, go.sum\"]' and typescript gives '[\"package.json, package-lock.json\"]'. Only python's single name comes out right. Measured through the launcher of the last mark 966c47ae. The project is a README-only repository after init. Its approved toolchain file states test = \"cargo test\", the pair, tests and source = ['pkg/**'], and no manifests. `vsdd status --json` answers that fix line. I followed it as a person would, through the dispatcher with a terminal, and config set answered state set with value ['Cargo.toml, Cargo.lock']. toolchain_apply answered applied (source becomes ['pkg/**']), and project.path_class answers None for both Cargo.toml and Cargo.lock. The row is then silent because the class is no longer empty, the scaffold's real manifest is in no class, and its write is refused. That is ORCH-585's own failure, and status says nothing of it. Related parts: the witness of the test command has no test. My break `hinted = \"\"` passes all 80 tests of the unit's file and the status files, because the tests reach only project.languages = ['python']. The second witness, config.command('test'), is dead code: the row asks _green_scoping, which is false whenever factory.toml holds a test command, so that witness only ever reads ''.",
+    "proposed_resolution": "In state/status_readiness.py::_manifests_problem, build the JSON list from the names, for example json.dumps(names) inside the single quotes, so that rust gives '[\"Cargo.toml\", \"Cargo.lock\"]'. Drop the config.command('test') witness from _known_manifests, or say in its docstring why it can matter. Tests in the unit's file: an approved, unapplied toolchain with test = \"cargo test\" and no manifests gives exactly `vsdd config set paths.manifests '[\"Cargo.toml\", \"Cargo.lock\"]'`. Following that line (config set in process with stdin_tty=True, then toolchain_apply) leaves path_class('Cargo.toml') == 'manifests'. Break rows: the ', '.join spelling back, and `hinted = \"\"`.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-3",
+    "origin": "fix-property-method-commands-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_property_method_commands.py",
+    "problem": "ORCH-585 (b): the minimum's refusal of the sighting's own form has no test. The architect's toolchain.toml in rehearse-x-green-1 held an explicit `manifests = []`. Every test of the minimum leaves the key absent: MINIMUM_BODY has no manifests line, and the repository's tests hold no `manifests = []`. I made a break of my own in a clone of the last mark, in state/toolchain.py::green_minimum_refusal: `if not (isinstance(manifests, list) and any(...)):` became `if manifests is None:`, so an explicit empty list passes the minimum. All 108 tests of test_fix_property_method_commands.py, test_packet_sections_units.py, test_cycles_toolchain.py and test_catalogue_validate.py still passed. The code is right today. Only the guard of the sighting's form is missing.",
+    "proposed_resolution": "In test_the_minimum_names_the_manifest_class, also write MINIMUM_BODY + 'manifests = []\\n' and assert that green_minimum_refusal names [paths].manifests with the scaffold chore's sentence. Do the same once through `vsdd validate`, or `gate spec` with S-VALID, on an empty repository's project. Break row: the `manifests is None` spelling of the condition.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-4",
+    "origin": "fix-property-method-commands-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/status.md",
+    "problem": "The ruling of ORCH-585 allows rewrite/spec/commands/status.md at most 600 bytes more (part (d): 'each at most 600 bytes more'). The page is 7,095 bytes at since 97370e4b, 7,663 at r2-1 and 8,105 now: 1,010 bytes more. The paragraph added for C1-1 and C1-4 carries the excess.",
+    "proposed_resolution": "Shorten the readiness paragraph of rewrite/spec/commands/status.md to at most 7,695 bytes for the whole page, keeping its facts. For example, fold 'before the approval the minimum is what names `[paths].manifests`' and 'The row is a check of the command, not a part of the object: the object and the briefing say nothing of it' into one short clause each. Give the page's bytes before and after in the outcome.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-property-method-commands-r2-C2-5",
+    "origin": "fix-property-method-commands-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/fix-property-method-commands-r2.json",
+    "problem": "The ORCH-585 entry, which this pass edited for C1-3, still describes part (d) as it stood at r2-1. It says the manifests row answers 'where the scaffold lack stands and the project is an empty repository by _green_scoping', with the fix line vsdd config set paths.manifests '[\"pyproject.toml\"]'. The tree now asks the approval and reads the toolchain file's supply. It names a manifest only for a known ecosystem, and otherwise asks the person. The row is a check of the command, not of the object. The ledger's text for ORCH-585 therefore says what the tree no longer does.",
+    "proposed_resolution": "Append one sentence to the ORCH-585 entry of rewrite/findings/outcomes/fix-property-method-commands-r2.json: part (d) was revised in the second pass by fix-property-method-commands-r2-C1-1 (the approval, the toolchain's supply, the fix line by ecosystem) and r2-C1-4 (a check of the `vsdd status` command, not of the status object). Change nothing else.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

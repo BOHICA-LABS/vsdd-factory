@@ -33,7 +33,10 @@ whether there is a remote and whether there is CI) and then runs each detected c
 starts. It detects the globs of the seven product classes and lists any tracked file that falls in none. It
 detects a JUnit report for the test command (nextest, `pytest --junitxml`, jest-junit, go-junit-report). It
 checks that `commands.run`, when set, takes its port from `{port}` or `$VSDD_PORT`. A command it cannot
-detect is left empty and listed in the briefing." Missing commands are a state, not an error. It also lists
+detect is left empty and listed in the briefing." Missing commands are a state, not an error. Where a
+remote stands and no pipeline file is found, init writes `ci = [".github/**"]` — the value the write
+hook's own refusal names; `delivery.ci` stays `none`, and with a pipeline the detected glob stands.
+It also lists
 every file those trial runs left untracked and not ignored, because a story gate refuses a worktree that
 holds one ([[topic:gates]]). The release configuration is not detected; it is set by hand (D39, question 4).
 

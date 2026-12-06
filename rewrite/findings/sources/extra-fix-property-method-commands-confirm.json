@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-property-method-commands-C1-1",
+    "origin": "fix-property-method-commands, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "problem": "A toolchain file whose [commands].fuzz has no {seconds} passes the specification's gate and is refused only when the approval applies it. Measured through the launcher with the same answer on the base 50855ab5 and on the mark e1ee9659. The toolchain file (.factory/specs/architecture/toolchain.toml) holds test, test_report, proofs = \"true\", fuzz = \"true\" and [paths].harness = [\"proofs/**\"], beside one fuzz property. `vsdd gate spec` answers exit 0, passed true, no finding. planned_lines answers state pending with the line {table: commands, key: fuzz, value: 'true'}, so S-METHOD counts the key as supplied, as its ruling says. The loader refuses such a value (config.py::_check_placeholders: '[commands].fuzz must hold {seconds} for limits.fuzz_seconds; an unbounded fuzz run never ends'), so toolchain_apply's measurement ends with 'the placed text does not load ... set them by hand'. The toolchain file's own shape check (_validate_commands, file_refusal) checks the report forms but not the fuzz command's {seconds}. This round did not cause it.",
+    "proposed_resolution": "Make state/toolchain.py::_validate_commands refuse the whole file when its [commands].fuzz, or a [[repo]] entry's commands.fuzz, is not empty and holds no {seconds}. Use the loader's own sentence from config.py::_check_placeholders, shared so there is one home and not a copy. S-VALID's toolchain check then names it at the specification's gate, where the architect can still cure it, and planned_lines answers refused. Test: a toolchain file with fuzz = \"true\" fails `gate spec` with an S-VALID finding on the toolchain file, and the same file with fuzz = \"true {seconds}\" passes. Break: drop the new rule, and the first case passes again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-property-method-commands-C1-2",
+    "origin": "fix-property-method-commands, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "problem": "The comments of the gate module no longer match its CHECKS. The module docstring says 'The checks are the two rows of :data:`CHECKS` — the files' own validity and the tree problems', and the section comment reads '# The checks (S-VALID, S-ITEMS)'. CHECKS now holds four rows: S-VALID, S-ITEMS, S-METHOD and F-CHOICE. The docstring was already out of date on the base, which had three rows. This round could not correct it, because its ruling (6) allows only two hunks in the file.",
+    "proposed_resolution": "Once hub-gates has joined, rewrite both comments. The docstring says 'The checks are the rows of :data:`CHECKS` — S-VALID (the files' own validity), S-ITEMS (the tree problems), S-METHOD (a measured property's command and harness class) and F-CHOICE (the flag proposal)', and the section comment names all four. The change is to comments only, so no test is needed.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

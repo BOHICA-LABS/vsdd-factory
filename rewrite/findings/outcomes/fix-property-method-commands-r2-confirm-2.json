@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-property-method-commands-r2-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 is fixed. The verb is checks(root, obj, inv), run by cmd_status._section_checks. status_report.status(root) on a remote project with ci = [] starts one subprocess, git ls-files -z, the same one since 97370e4b starts; on r2-1 it started 8. The spy test holds, and so does a break of my own that renames the verb to `problems(root, obj, inv=None)`, which the object's loop can call. Part 2, the narrowed handler, has no test that fails on its break. In a clone of the last mark 966c47ae I widened `except (*REFUSALS, ConfigError):` back to `except Exception:`. All 80 tests of test_fix_property_method_commands.py, test_status_cmd.py and test_status_report.py still passed. No test makes the row raise a fault outside the refusals and asserts check_failed. Still to do: in the unit's test file, monkeypatch vsdd.gates.planlib.lacks (or status_readiness._planned) to raise RuntimeError and assert that `vsdd status --json` carries code check_failed naming the readiness section. Make it raise planlib.PlanRefused and assert that no readiness or check_failed problem stands. Add the break row `except Exception:`.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py (checks, the handler); next/tests/unit/test_fix_property_method_commands.py; next/tests/unit/fix_property_method_commands_breaks.json"
+  }
+]

@@ -42,7 +42,7 @@ def file_refusal(text: str) -> str:
     read this one. Shape only (ORCH-450): the pair — ``test`` with
     ``test_report`` — is the empty repository's ask,
     :func:`green_minimum_refusal`, and every project's file is asked the
-    report forms here."""
+    report forms and the fuzz command's ``{seconds}`` hole (C1-1) here."""
     try:
         given = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
@@ -118,8 +118,13 @@ def green_minimum_refusal(project) -> str:
     or refused whole (the shape's own check already names that fault), it
     states no command and no path — the stamped skeleton, the absent file's
     case (ORCH-484's ruling, way (A), :func:`_states_command_or_path`) — or
-    it supplies the three: ``[commands].test``, ``[commands].test_report``
-    and a ``[paths].tests`` glob. Else the refusal: the pair's sentence when
+    it supplies the four: ``[commands].test``, ``[commands].test_report``,
+    a ``[paths].tests`` glob and a ``[paths].manifests`` name or glob
+    (ORCH-585: the scaffold chore writes the first manifest, so an empty
+    repository's file names it; ORCH-671, way (A): the fourth key counts as
+    supplied where the configuration's own ``[paths].manifests`` holds a
+    name or glob — the apply leaves a class the configuration holds as it
+    stands). Else the refusal: the pair's sentence when
     one of the pair stands without the other — ORCH-450 moved the pair here,
     the empty repository's scope, out of the shape every project's file is
     asked — else the minimum naming the keys the file supplies less
@@ -168,12 +173,42 @@ def green_minimum_refusal(project) -> str:
         and any(isinstance(one, str) and one and ("*" in one or "." in one) for one in tests)
     ):
         missing.append("[paths].tests")
+    manifests = (given.get("paths") or {}).get("manifests")
+    file_names_one = (
+        isinstance(manifests, list)
+        and any(isinstance(one, str) and one for one in manifests)
+    )
+    if not file_names_one and not _configured_manifests(project):
+        missing.append("[paths].manifests")
     if not missing:
         return ""
+    why = ""
+    if "[paths].manifests" in missing:
+        why = ("; the scaffold chore writes the first manifest: "
+               "name it under [paths].manifests")
     return (
         f"{TOOLCHAIN_REL} supplies less than an empty repository needs: "
-        f"{', '.join(missing)}; a project at its specification does not "
+        f"{', '.join(missing)}{why}; a project at its specification does not "
         "converge without them"
+    )
+
+
+def _configured_manifests(project) -> bool:
+    """ORCH-671, way (A): whether the loaded configuration's
+    ``[paths].manifests`` holds a name or glob — the reading
+    :func:`state.status_readiness._empty` makes of a held class — beside the
+    toolchain file's own fourth key. Where the configuration cannot be read,
+    the class is held by nothing of it."""
+    try:
+        from ..config import ConfigError, load as load_config
+
+        data = getattr(load_config(_factory_path(project)), "data", {})
+    except (ConfigError, OSError, ValueError):
+        return False
+    section = data.get("paths") if isinstance(data, dict) else None
+    held = section.get("manifests") if isinstance(section, dict) else None
+    return isinstance(held, list) and any(
+        isinstance(one, str) and one for one in held
     )
 
 
@@ -190,8 +225,9 @@ def green_minimum_absent_refusal(project) -> str:
     if not path.exists():
         return (
             f"{TOOLCHAIN_REL} is absent: an empty repository's toolchain file "
-            "states [commands].test, [commands].test_report and [paths].tests, "
-            "and the specification does not converge without them"
+            "states [commands].test, [commands].test_report, [paths].tests "
+            "and [paths].manifests, and the specification does not converge "
+            "without them"
         )
     try:
         given = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -202,8 +238,8 @@ def green_minimum_absent_refusal(project) -> str:
     return (
         f"{TOOLCHAIN_REL} states no command and no path: an empty "
         "repository's toolchain file states [commands].test, "
-        "[commands].test_report and [paths].tests, and the specification "
-        "does not converge without them"
+        "[commands].test_report, [paths].tests and [paths].manifests, and "
+        "the specification does not converge without them"
     )
 
 
@@ -572,6 +608,7 @@ def _validate(given: dict, SPECS: dict) -> None:
         if key not in ("commands", "paths", "flags", "repo"):
             raise _Refused(f"the toolchain file carries the top-level key {key!r}")
     _validate_commands(given.get("commands") or {})
+    _check_fuzz_hole(given)
     tests = (given.get("paths") or {}).get("tests")
     if isinstance(tests, list):
         for value in tests:
@@ -636,6 +673,29 @@ def _validate_commands(commands: dict) -> None:
                 f"[commands].{key} holds {value}: the report's path must be "
                 "relative inside the worktree; the file is refused whole (D9)"
             )
+
+
+def _check_fuzz_hole(given: dict) -> None:
+    """C1-1: the loader's one rule over the file's own fuzz commands, read
+    where the file is read, so that ``vsdd validate`` and the
+    specification's gate answer what the apply would. The rule's one home is
+    ``config._check_placeholders`` — its placeholder sentence, the list
+    never copied here — and it is asked of the top level and of every
+    ``[[repo]]`` entry, the places the loader reads them. A non-empty
+    ``fuzz`` without the ``{seconds}`` hole refuses the file whole (D9)."""
+    from ..config import ConfigError, _check_placeholders
+
+    data = {
+        "commands": given.get("commands") or {},
+        "component": [],
+        "repo": [
+            entry for entry in (given.get("repo") or []) if isinstance(entry, dict)
+        ],
+    }
+    try:
+        _check_placeholders(data)
+    except ConfigError as exc:
+        raise _Refused(f"{exc}; the file is refused whole (D9)") from exc
 
 
 def _check_table(table: str, section, SPECS: dict) -> None:

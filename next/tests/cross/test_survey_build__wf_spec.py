@@ -153,7 +153,7 @@ def test_stage_done_reading(spec_run, tmp_path: Path) -> None:
     toolchain.write_text(
         '[commands]\ntest = "python -m pytest -q"\n'
         'test_report = "junit:report.xml"\n'
-        '[paths]\ntests = ["tests/**"]\n',
+        '[paths]\ntests = ["tests/**"]\nmanifests = ["pyproject.toml"]\n',
         encoding="utf-8",
     )
 
