@@ -5422,3 +5422,22 @@ co-final-product-64  hunk next/tests/unit/origin_report_breaks.json
 # Nobody else holds either file (U/.orch/sweeps/holders_of.py at 06:40). ADD ONLY IF THE ORCHESTRATING SESSION RULES THE PASS: python3 -B U/.orch/add_paths.py 3 <this file>, once.
 co-final-product-27  hunk rewrite/spec/topics/decisions-built.md
 co-final-product-27  hunk rewrite/spec/registry.d/d36.toml
+
+# co-final-product-15, ONE LINE MORE (2026-12-06 06:56, written by the fork that takes the round's report; the first confirmer's entry co-final-product-15-C1-2, fixed in the second pass): the fixes of ORCH-600 point (3) and ORCH-648 changed what the status's plan-less listing holds, and item 2 of the page that owns that fact was brought level (a fast route's feature cycle; the position descoped; the keys delivery and pr of a delivery that awaits a merge).
+# Nobody else holds the file (U/.orch/sweeps/holders_of.py at 06:56).
+co-final-product-15  hunk rewrite/spec/commands/status.md
+
+# co-final-product-40, TWO LINES MORE (2026-12-06 06:58, written by the fork that takes the round's report; the confirmers' entry co-final-product-40-C1-1): the round split the section 'Files over their cap' out of rewrite/spec/topics/importer.md, which stood 13 bytes under the design's cap of 16,384 bytes (the limit's sentence is 489 bytes; a 66-byte pointer alone would be 53 over): the section moved byte for byte (measured: equal once the limit's sentence is taken out) to a new topic page, registered in a registry.d file as the lint asks of an addition.
+# Nobody else holds either file (U/.orch/sweeps/holders_of.py at 06:58). The two precedents (fix-walls-anchor, fix-walls-paths) carry such a pair as two own lines.
+co-final-product-40  own  rewrite/spec/topics/importer-caps.md
+co-final-product-40  own  rewrite/spec/registry.d/co-final-product-40.toml
+
+# co-final-product-32, ONE LINE MORE (2026-12-06 07:01, written by the fork that takes the round's report): the fix of ORCH-49 gave the refusals of a settled and of a stale decision remedies of their own, and the refusals paragraph of the rule's page, which owns that fact ("`not_open` adds the choice and moment of the earlier settlement"), gained the sentence that says so (7,229 bytes, 266 more than the base's; nothing else of the page moved).
+# Holders (U/.orch/sweeps/holders_of.py at 07:01): no path line of a unit that stands or is to be cut; co-final-product-48 (at work) changed the same page in its worktree, another paragraph (the settlement's list, lines 91 to 95 of its tree; this unit's hunk is lines 53 to 56): two hunks of one file that do not touch, so a hunk line each.
+co-final-product-32  hunk rewrite/spec/rules/decisions.md
+
+# co-final-product-20, THREE LINES MORE (2026-12-06 07:09, written by the fork that takes the round's report). (1) The spec page that owns the fact 'what a plain vsdd call is': both passes rewrote its paragraph on the program word (the walls' basename law and the permit's narrower law, ORCH-701 and co-final-product-20-C1-1); the first confirmer names it as changed and not in paths.txt. (2) and (3): the two landed test files that pin the permit ORCH-701 rules wrong and are red on the last mark 64850bf8 (co-final-product-20-C1-2, measured by the fork at 07:04: 3 failed, 3 passed on the mark, 6 passed on the base): the fork's small tests-only repair by U/.orch/speed-push-20261205/fork_small_test_repair.txt changes these two and no other landed file (tests/hooks/test_gate_guard_bash.py::test_b3 reads test_caller.py's tables and is not changed).
+# Nobody else holds any of the three (U/.orch/sweeps/holders_of.py at 07:02: no worktree changes them but this unit's, no path line of a unit that stands or is to be cut).
+co-final-product-20  hunk rewrite/spec/topics/caller-identity.md
+co-final-product-20  hunk next/tests/hooks/test_caller.py
+co-final-product-20  hunk next/tests/hooks/test_auto_allow_inputs.py
