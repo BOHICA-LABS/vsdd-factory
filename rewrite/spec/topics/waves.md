@@ -27,8 +27,11 @@ wave schedule by topological layering with priority and the stories-per-wave lim
 and agents.
 
 What a wave's closure record holds is [[record:closure]]. A story's closure record holds `admitted_by`
-and its gate evidence identities ([[record:closure]], [[topic:status-report]]). Whether a story is in
-progress is derived: its wave is open and it is not done ([[topic:stored-and-derived]]).
+and its gate evidence identities ([[record:closure]], [[topic:status-report]]). The wave's survey names
+the wave's own fix stories in `config.frame.fix_stories` ([[command:survey]], D5): one `{id, decision}`
+for each open story a run of this wave admitted, with the decision it waits on or the empty string, the
+empty list where there is none; a plan member is never listed; [[workflow:wave]] reads it. Whether a
+story is in progress is derived: its wave is open and it is not done ([[topic:stored-and-derived]]).
 
 Scenarios for a wave: there is no separate wave scenario kind; the scenarios for a wave are those whose
 contracts the wave's stories implement, and the rotation sample is drawn by `vsdd` from a recorded seed

@@ -43,13 +43,64 @@ def survey_request(ctx) -> None:
 
 
 def frame_config(ctx) -> dict:
-    """The wave id and the run's member (D4; WR-hub-state-1, WR-hub-state-10):
-    at a member the subject is the part ``W-NN.<repo>`` and ``wave`` is the
-    wave it belongs to."""
+    """The wave id, the run's member and the wave's own fix stories (D4;
+    WR-hub-state-1, WR-hub-state-10; ORCH-597): at a member the subject is
+    the part ``W-NN.<repo>`` and ``wave`` is the wave it belongs to.
+    ``fix_stories`` is always there, the empty list where there is none
+    (:func:`_own_fix_stories`): the wave script stops before the gate while
+    a listed story's unit waits, and it trusts the list."""
     from ...hub import split_subject
 
     wave_id, repo = split_subject(str(ctx.subject or ""))
-    return {"wave": wave_id, "repo": repo}
+    return {"wave": wave_id, "repo": repo, "fix_stories": _own_fix_stories(ctx)}
+
+
+def _own_fix_stories(ctx) -> list[dict]:
+    """The wave's own fix stories (ORCH-597 part (2), the survey's half):
+    one ``{id, decision}`` for each unit the survey's own reader answers
+    (``cycle_units``: an open story of this wave, neither delivered nor
+    descoped, at a member the member's alone), in its order, whose story
+    closure's ``admitted_by`` is a run of this wave: its run record says
+    ``workflow`` ``wave`` and ``subject`` the survey's subject (at a member
+    the part). The kind of the story file is not read: the mark of a
+    wave's own fix story is who admitted it. A plan member is never listed,
+    nor a story a run of another workflow, of another wave or of another
+    member's part admitted, nor one whose admitting run has no run record
+    in this clone. ``decision`` is the story's blocking decision as the
+    unit's own ``blocked`` field names it (``unit_decisions``, any of the
+    unit's kinds) while it is open, else ``""``. The reading adds no
+    refusal: an ``admitted_by`` that is no path segment names no run, and a
+    run record is read as the survey reads every run record (``runs_list``:
+    without the schema), so one that does not parse refuses the survey with
+    the store's own words, as it does before this step."""
+    from ..cycles import closure_read
+    from ..runs import run_path
+    from ..store import StoreRefused, read_record
+    from ..story_unit import unit_decisions
+    from .units import cycle_units
+
+    subject = str(ctx.subject or "")
+    repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+    listed: list[dict] = []
+    for story in cycle_units(ctx.root, ctx.cycle, "wave", subject, repo=repo):
+        closure = closure_read(ctx.root, ctx.cycle, "story", story) or {}
+        by = str(closure.get("admitted_by", "") or "")
+        if not by or by == "plan":
+            continue
+        try:
+            run = read_record(run_path(ctx.root, by))
+        except StoreRefused:  # no path segment: it names no run
+            continue
+        if run is None:  # no run record in this clone
+            continue
+        if str(run.get("workflow", "") or "") != "wave":
+            continue
+        if str(run.get("subject", "") or "") != subject:
+            continue
+        blocking = unit_decisions(ctx.root, ctx.cycle, story)["blocking"]
+        waits = blocking is not None and blocking["status"] == "open"
+        listed.append({"id": story, "decision": blocking["id"] if waits else ""})
+    return listed
 
 
 def units(ctx) -> list:

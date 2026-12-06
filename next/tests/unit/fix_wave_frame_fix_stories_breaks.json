@@ -1,0 +1,127 @@
+[
+ {
+  "id": "frame-two-keys",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    return {\"wave\": wave_id, \"repo\": repo, \"fix_stories\": _own_fix_stories(ctx)}",
+  "new": "    return {\"wave\": wave_id, \"repo\": repo}",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w1_own_fix_story_waits_is_listed_with_the_units_decision",
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w6_no_such_story_the_key_is_present_and_empty"
+  ],
+  "why": "frame_config back to the base's two-key answer: the key is absent, so the leg's own fix story (W1) is not named and the frame of a wave with none (W6) lacks the key the script reads."
+ },
+ {
+  "id": "admitted-by-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        by = str(closure.get(\"admitted_by\", \"\") or \"\")\n        if not by or by == \"plan\":\n            continue\n        try:\n            run = read_record(run_path(ctx.root, by))\n        except StoreRefused:  # no path segment: it names no run\n            continue\n        if run is None:  # no run record in this clone\n            continue\n        if str(run.get(\"workflow\", \"\") or \"\") != \"wave\":\n            continue\n        if str(run.get(\"subject\", \"\") or \"\") != subject:\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w4_a_plan_member_that_waits_is_never_listed"
+  ],
+  "why": "The admitted_by clause dropped, every open unit of the survey listed: the plan member that waits (W4) is named as the wave's own fix story."
+ },
+ {
+  "id": "run-workflow-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        if str(run.get(\"workflow\", \"\") or \"\") != \"wave\":\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w5c_another_workflows_run_of_the_waves_subject_is_not_listed"
+  ],
+  "why": "The run's workflow clause dropped: a story run whose record carries the wave's id as its subject (W5c) is read as a run of this wave and its story is listed."
+ },
+ {
+  "id": "run-subject-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        if str(run.get(\"subject\", \"\") or \"\") != subject:\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w10_another_waves_run_is_not_listed",
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w7_hub_member_lists_its_own_parts_story_alone"
+  ],
+  "why": "The run's subject clause dropped: a story another wave's run admitted (W10) and, at a hub, the web member's story the api part's run admitted (W7c) are listed."
+ },
+ {
+  "id": "no-run-record-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        if run is None:  # no run record in this clone\n            continue\n",
+  "new": "        if run is None:  # no run record in this clone\n            run = {\"workflow\": \"wave\", \"subject\": subject}\n",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w9_no_run_record_is_not_listed_with_or_without_a_round"
+  ],
+  "why": "A story whose admitting run has no run record here read as this wave's: W9a and W9b list it where the rule leaves it out."
+ },
+ {
+  "id": "decision-open-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        waits = blocking is not None and blocking[\"status\"] == \"open\"",
+  "new": "        waits = blocking is not None",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w16_a_settled_blocking_decision_is_not_named"
+  ],
+  "why": "The open clause of the decision dropped: the blocking decision the closure names, settled retry (W16), is named though the unit's blocked.open is false."
+ },
+ {
+  "id": "decision-of-kind-blocked-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        waits = blocking is not None and blocking[\"status\"] == \"open\"",
+  "new": "        waits = blocking is not None and blocking[\"status\"] == \"open\" and blocking[\"kind\"] == \"blocked\"",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w12_a_spec_gap_decision_is_named"
+  ],
+  "why": "The decision read of the kind blocked alone: the open spec-gap decision the unit waits on (W12) is answered with the empty string."
+ },
+ {
+  "id": "cycle-units-every-closure",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    for story in cycle_units(ctx.root, ctx.cycle, \"wave\", subject, repo=repo):",
+  "new": "    from ..cycles import closures_list\n\n    for story in [str(one.get(\"subject\", \"\")) for one in closures_list(ctx.root, ctx.cycle) if one.get(\"workflow\") == \"story\"]:",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w2_delivered_is_not_listed",
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w3a_descoped_by_the_closures_mark_is_not_listed"
+  ],
+  "why": "cycle_units replaced by every story closure of the cycle: the delivered story (W2) and the descoped one (W3a) are listed."
+ },
+ {
+  "id": "no-segment-catch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        try:\n            run = read_record(run_path(ctx.root, by))\n        except StoreRefused:  # no path segment: it names no run\n            continue\n",
+  "new": "        run = read_record(run_path(ctx.root, by))\n",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w15_an_admitted_by_that_is_no_path_segment_names_no_run",
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_the_rest_is_the_bases[W15]"
+  ],
+  "why": "The catch of an admitted_by that is no path segment dropped: W15 exits 1 (the store's unsafe_id refusal) where the base exits 0."
+ },
+ {
+  "id": "run-record-read-with-its-schema",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "            run = read_record(run_path(ctx.root, by))",
+  "new": "            run = read_record(run_path(ctx.root, by), \"run-record\")",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w18_a_run_record_that_fails_its_schema_is_read_as_the_base_reads_it",
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_the_rest_is_the_bases[W18]"
+  ],
+  "why": "The run record read with its schema, as run_read reads it: a record that parses and fails the schema (W18) refuses the survey, exit 1, where the base, which reads every run record without it, exits 0."
+ },
+ {
+  "id": "kind-fix-clause-added",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "        blocking = unit_decisions(ctx.root, ctx.cycle, story)[\"blocking\"]",
+  "new": "        from ..story_unit import story_kind\n\n        if story_kind(ctx.root, story) != \"fix\":\n            continue\n        blocking = unit_decisions(ctx.root, ctx.cycle, story)[\"blocking\"]",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w8_the_kind_is_not_read_a_docs_story_is_listed"
+  ],
+  "why": "A clause story_kind(...) == 'fix' added before the listing: the wave's own fix story cut in the kind docs (W8) reads the empty list, the leg's case spinning again."
+ },
+ {
+  "id": "reader-order-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    return listed\n",
+  "new": "    return sorted(listed, key=lambda entry: entry[\"id\"], reverse=True)\n",
+  "tests": [
+   "tests/unit/test_fix_wave_frame_fix_stories.py::test_w11_open_and_not_waiting_is_listed_with_the_empty_decision"
+  ],
+  "why": "The listing out of the survey's reader order: the two stories of W11b come back reversed."
+ }
+]

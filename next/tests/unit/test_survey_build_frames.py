@@ -48,7 +48,7 @@ def test_wave_surveys_and_reports_units(tmp_path, monkeypatch):
     assert code == 0, err
     assert data["workflow"] == "wave"
     assert data["subject"] == WAVE
-    assert data["config"]["frame"] == {"wave": WAVE, "repo": ""}
+    assert data["config"]["frame"] == {"wave": WAVE, "repo": "", "fix_stories": []}
     assert [unit["id"] for unit in data["units"]] == [STORY]
 
     code, _out, err = _survey(root, "wave", "--subject", "w-99")
