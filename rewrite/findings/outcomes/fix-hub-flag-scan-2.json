@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-hub-flag-scan-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_the_members_view_classes_the_scan the two recorders now keep the real reader's result: reads_rec and bypasses_rec call the unwrapped SCK.reads/SCK.bypasses, return that result unchanged, and record [item.path for item in result.items] per repo beside the configuration they already kept. After the classed list is computed for each member the test asserts that every recorded path, reads and bypasses alike, is in that member's PC._head_class_files(hub, head, PC._member_config(hub, <member>), \"source\", repo=<member>) list — the glob clause's own source answers; web's is ['src/i.py'] with 'lib/x.py' absent, held by the standing negative assertion on 'outside'. The docstring needed no cutting: its promise is now held. Catch verified as the finding prescribes, by a scratch plugin kept outside the tree: with story_checks._files_of_class answering the commit's files whose class is NOT the one asked for when 'web' is in str(tree), the test fails at the new assertion alone (AssertionError: ('web', 'lib/x.py', ['src/i.py'])) while the preceding counts assertion still holds {keyed 1, unkeyed 0, bypasses 0} and api's iteration passes untouched; without the break the file answers 7 passed. The change is confined to the one test; no product file, no other test and no table row was touched in this round.",
+    "where": "next/tests/unit/test_fix_hub_flag_scan.py::test_the_members_view_classes_the_scan"
+  }
+]

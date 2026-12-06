@@ -769,8 +769,8 @@
  {
   "id": "scan-counts-catch-narrowed",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "        found = SCK.reads(root, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)\n    except _faults() as exc:",
-  "new": "        found = SCK.reads(root, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)\n    except KeyError as exc:",
+  "old": "        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)\n    except _faults() as exc:",
+  "new": "        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)\n    except KeyError as exc:",
   "tests": [
    "tests/unit/test_flags_plan_scan.py::test_choice_scan_fault_is_unmeasured"
   ],

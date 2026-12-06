@@ -1,0 +1,46 @@
+[
+  {
+    "id": "ORCH-631-T1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "    try:\n        tree = _git_at(root, repo)\n        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)",
+    "new": "    try:\n        tree = root\n        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)",
+    "tests": [
+      "tests/unit/test_fix_hub_flag_scan.py::test_valid_members_measure_their_own_counts",
+      "tests/unit/test_fix_hub_flag_scan.py::test_the_members_view_classes_the_scan",
+      "tests/unit/test_fix_hub_flag_scan.py::test_nothing_matched_is_the_proposals_finding",
+      "tests/unit/test_fix_hub_flag_scan.py::test_the_readers_are_handed_the_members_git",
+      "tests/unit/test_hub_gates.py::test_flag_choice_member_threading"
+    ],
+    "why": "The scan's tree turned back to the hub's root hands the readers a repository in which the member's head is no object: every member reads the cannot-measure unmeasured lines again, the counts fall to null, and the landed function's new assertions see unmeasured lines instead of numbers."
+  },
+  {
+    "id": "ORCH-631-T2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)",
+    "new": "        found = SCK.reads(tree, proposal_config, repo=repo)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo)",
+    "tests": [
+      "tests/unit/test_fix_hub_flag_scan.py::test_the_scan_reads_the_head_not_the_checkout"
+    ],
+    "why": "``rev=head`` dropped: the scan reads the checkout's tracked files, so a member whose checkout holds one more uncommitted read counts it, and the head-not-the-checkout world answers keyed 2 where the head holds one read."
+  },
+  {
+    "id": "ORCH-631-T3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "    proposal_config = _ProposalConfig(config, cleaned)",
+    "new": "    proposal_config = _ProposalConfig(_load(root), cleaned)",
+    "tests": [
+      "tests/unit/test_fix_hub_flag_scan.py::test_the_members_view_classes_the_scan"
+    ],
+    "why": "The proposal's configuration built from the hub's own configuration is no member's view: it keeps the hub's layout and its [[repo]] entries and the hub's top-level [paths], which the view world asserts away (one project, no repo, the member's own paths) — the classing alone would not notice, since path_class reads the [[repo]] entries by the tree's location."
+  },
+  {
+    "id": "ORCH-631-T4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)",
+    "new": "        found = SCK.reads(tree, proposal_config, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, rev=head)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_flag_choice_member_threading"
+    ],
+    "why": "``repo=repo`` dropped from the two calls: the readers are no longer asked with the member's name, and the landed function's ``recorded`` assertion, which holds the threading of the ``repo`` keyword, answers empty names."
+  }
+]

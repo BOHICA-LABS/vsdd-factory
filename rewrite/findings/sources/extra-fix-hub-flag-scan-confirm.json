@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-hub-flag-scan-C1-1",
+    "origin": "fix-hub-flag-scan, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_hub_flag_scan.py::test_the_members_view_classes_the_scan",
+    "problem": "The test's docstring, and the entry's case (b) it answers, say that 'the file every counted read stands in is one of the glob clause's own source answers for that member'. The test does not hold that: its recorders capture only the configuration handed to SCK.reads and SCK.bypasses, never the Found items, so no assertion compares the path of a counted read with PC._head_class_files(...). It asserts only that 'src/i.py' is in the class list, that 'lib/x.py' is not in web's list, and that the counts are {keyed 1, unkeyed 0, bypasses 0}. Measured on the mark 932c50c2: no plausible break slips through today, because a scan that classed web's files under any other view counts 2 or 0 and the counts assertion fails. But the docstring promises an assertion that is not there, which is the same kind of gap ORCH-631 found in the landed test's docstring.",
+    "proposed_resolution": "In test_the_members_view_classes_the_scan, have reads_rec and bypasses_rec keep the result of the real reader (result = real_reads(...); captured_paths[repo] = [item.path for item in result.items]; return result). After the classed list is computed for each member, assert that every recorded path is in it (for web: ['src/i.py'], with 'lib/x.py' absent). Break to check it: in a scratch clone, make story_checks._files_of_class answer the commit's files whose class is NOT class_name when 'web' is in str(tree). web then counts the one read of lib/x.py, its counts stay {keyed 1, unkeyed 0, bypasses 0}, api is untouched, and only the new path assertion fails. Otherwise, shorten the docstring to what the test holds.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  }
+]

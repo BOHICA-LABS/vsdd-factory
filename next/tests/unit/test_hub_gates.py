@@ -1466,6 +1466,12 @@ def test_flag_choice_member_threading(tmp_path, monkeypatch):
     assert not any("head's files cannot be read" in one
                    for one in out_api.metrics["unmeasured"]), out_api.metrics
     assert recorded == [("reads", "api"), ("bypasses", "api")], recorded
+    # ORCH-631: the scan MEASURED api's head in api's own repository: no
+    # unmeasured line at all, and counts that are numbers. This world's line
+    # `FLAG("api-key")` is no read by the proposal's patterns: zeros.
+    assert out_api.metrics["unmeasured"] == [], out_api.metrics
+    assert out_api.metrics["counts"] == {"keyed": 0, "unkeyed": 0,
+                                         "bypasses": 0}, out_api.metrics
 
     out_web = PC.choice(hub, repo="web")
     assert out_web.metrics["head"] == _git(web, "rev-parse", "HEAD").strip(), \

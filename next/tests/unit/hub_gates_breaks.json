@@ -607,8 +607,8 @@
   {
     "id": "hg-61",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-    "old": "        found = SCK.reads(root, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)",
-    "new": "        found = SCK.reads(root, proposal_config, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, rev=head)",
+    "old": "        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)",
+    "new": "        found = SCK.reads(tree, proposal_config, rev=head)\n        bypassed = SCK.bypasses(tree, proposal_config, rev=head)",
     "tests": [
       "tests/unit/test_hub_gates.py::test_flag_choice_member_threading"
     ],

@@ -809,15 +809,17 @@ def _scan_counts(root, config, head, detected: bool, cleaned, findings, unmeasur
     """D6: the counts over the head's ``source`` files, keyed and unkeyed
     from ``SCK.reads``, ``bypasses`` from ``SCK.bypasses``, each with
     ``rev`` the head. The patterns are the proposal's (plan 5.4.1: the
-    table is a grant; the project's configuration may lag it)."""
+    table is a grant; the project's configuration may lag it). At a member
+    the commit is listed and read in the member's own repository."""
     from . import story_checks as SCK
 
     if not head:
         return {"keyed": 0, "unkeyed": 0, "bypasses": 0}
     proposal_config = _ProposalConfig(config, cleaned)
     try:
-        found = SCK.reads(root, proposal_config, repo=repo, rev=head)
-        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)
+        tree = _git_at(root, repo)
+        found = SCK.reads(tree, proposal_config, repo=repo, rev=head)
+        bypassed = SCK.bypasses(tree, proposal_config, repo=repo, rev=head)
     except _faults() as exc:
         _say(unmeasured, "F-CHOICE", f"the scan cannot run: {exc}",
              subject="the scan")
