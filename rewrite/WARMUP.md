@@ -11,7 +11,20 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 11:51 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 08:50 below it): THE FIRST
+Where things stood at 14:19 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 11:51 below it): THE FIRST
+OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 14:19 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
+in brackets directly before the bracket that names 14:19. In short: the trunk is pushed at `8682c0ce` (10:00, row 98) and nothing was pushed since;
+the stack list holds twenty-six levels on the pushed trunk, each read green by a whole suite, the top co-final-product-48; THE NEXT LANDING TAKES
+THE FIRST TWENTY-THREE, up to co-final-product-44, whose checks run (the case-folding suite green; five of seven linked-temp parts green; the
+hosted-shape lines still running); team-delivery (the chain's fifth link) and fix-spec-severity-reading stand in stopped replays with their sync
+rounds at work; about forty-five rounds are at work on the local writer, among them three fourth rounds and two further passes that I ruled each
+unit's last of its own; six forks take reports or prepare a round; co-final-product-73 and co-final-product-76 are sealed under their labels,
+not closed, each with a further pass ruled or owed. Findings are numbered to ORCH-939 (next free ORCH-940); USER rows stand to 100 (the next is 101);
+row 99 is answered by the director on the owner's behalf (the narrowing of co-final-product-61 stands, one pass, the limit otherwise). Four named
+limits were ruled today (H5 to H8). Row 100 tells the owner that plays of my agents ran the real claude program for its version (no session; stopped).
+No proof is passed.
+
+Where things stood at 11:51 on 2026-12-06 (an older statement; the one above wins over it; it wins over the one of 08:50 below it): THE FIRST
 OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 11:51 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
 in brackets directly before the bracket that names 11:51. In short: the trunk is pushed at `8682c0ce` (10:00, row 98: thirty-two levels landed at
 09:46, the hosted run green in 28 jobs); the stack list holds nine levels on the pushed trunk, the top team-delivery-a, the chain's fourth link;
