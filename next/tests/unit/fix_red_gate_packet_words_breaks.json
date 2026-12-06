@@ -1,0 +1,157 @@
+[
+  {
+    "id": "fgpw-bracket-behind-the-instruction",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        f\"red by removal: {place}: the tests step took out what the story's \"\n        f\"base holds{delivered_mod.wrote(ctx.root, tree, base, place, took.get(place, ()))}\"\n        \"; a stub adds and takes nothing out; a story whose new tests all \"\n        \"pass on its base is delivered already: return blocked, kind \"\n        \"conflict, saying which behaviour stands on the base; do not \"\n        \"search the history for its story\"",
+    "new": "        f\"red by removal: {place}: the tests step took out what the story's \"\n        \"base holds; a stub adds and takes nothing out; a story whose new \"\n        \"tests all pass on its base is delivered already: return blocked, \"\n        \"kind conflict, saying which behaviour stands on the base; do not \"\n        \"search the history for its story\"\n        f\"{delivered_mod.wrote(ctx.root, tree, base, place, took.get(place, ()))}\"",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w13_the_cap_a_place_of_200_characters"
+    ],
+    "runner": "pytest",
+    "why": "the bracket moved behind the instruction: the cap of 400 characters then cuts the name of a long place, and the line no longer holds the bracket directly after its first clause"
+  },
+  {
+    "id": "fgpw-log-1-instead-of-blame",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    raw = gitrun.git_bytes(tree, \"blame\", \"--no-ignore-revs-file\",\n                           \"--porcelain\", base, \"--\", place)",
+    "new": "    raw = gitrun.git_bytes(tree, \"log\", \"-1\", \"--format=%H\", base, \"--\", place)",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w06_another_story_changed_the_file_last"
+    ],
+    "runner": "pytest",
+    "why": "git log -1 in the blame's place: it names the last story that changed the file (S-1.01), not the story that wrote the lines taken out (S-4.01) -- the leg's own error"
+  },
+  {
+    "id": "fgpw-first-parent-test-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "        if len(row) >= 3 and _under(commit, merged) and not _under(commit, row[1]):",
+    "new": "        if len(row) >= 3 and _under(commit, merged):",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w05_a_hand_commit_before_a_merge_delivery"
+    ],
+    "runner": "pytest",
+    "why": "the first-parent test dropped: a hand commit that lies on the integration branch before a later story's merge is named as that later story's (S-5.01)"
+  },
+  {
+    "id": "fgpw-landed-list-not-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "            landed = ([str(one) for one in landed if one]\n                      if isinstance(landed, list) else [])",
+    "new": "            landed = []",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w14_the_landed_list_holds_the_commit"
+    ],
+    "runner": "pytest",
+    "why": "the landed list not read: a delivery that lands more commits than its merged one (a rebase on the host) loses the story's name"
+  },
+  {
+    "id": "fgpw-other-repository-commit-a-fault",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "        except gitrun.GitError:\n            continue  # a commit of another repository (a hub's other member)",
+    "new": "        except gitrun.GitError:\n            raise",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_merged_sha_the_repository_does_not_hold_is_skipped"
+    ],
+    "runner": "pytest",
+    "why": "another repository's commit made a fault: a merged_sha the repository does not hold (a hub's other member) raises into the gate instead of being skipped"
+  },
+  {
+    "id": "fgpw-reader-fault-let-through",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    try:\n        deliveries = _deliveries(root)\n    except (StoreCorrupt, OSError, ValueError, RecursionError):\n        deliveries = None",
+    "new": "    deliveries = _deliveries(root)",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w10_a_closure_that_cannot_be_read"
+    ],
+    "runner": "pytest",
+    "why": "a reader's fault let through: a closure record that cannot be read raises into the gate and the gate's answer becomes an error instead of saying what it could not read"
+  },
+  {
+    "id": "fgpw-more-than-two-named",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "NAMED = 2",
+    "new": "NAMED = 3",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w09_three_commits_wrote_the_lines"
+    ],
+    "runner": "pytest",
+    "why": "more than two commits named: the line with three writers no longer counts the rest, and the cap of 400 characters can cut a name"
+  },
+  {
+    "id": "fgpw-old-instruction-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        \"conflict, saying which behaviour stands on the base; do not \"\n        \"search the history for its story\"",
+    "new": "        \"conflict, naming the story that delivered the behaviour\"",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_w01_a_squash_delivery_wrote_the_lines"
+    ],
+    "runner": "pytest",
+    "why": "the old instruction put back: the line asks the step to name the story again, the ask the writer cannot answer honestly without the refused history search"
+  },
+  {
+    "id": "fgpw-reader-called-on-no-removal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    from . import delivered as delivered_mod\n    removal_lines = [",
+    "new": "    from . import delivered as delivered_mod\n    delivered_mod.wrote(ctx.root, tree, base, \"\", ())\n    removal_lines = [",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_where_nothing_is_taken_out_the_reader_starts_no_git_child"
+    ],
+    "runner": "pytest",
+    "why": "the reader called where nothing was taken out: a world with no removal starts a blame child it never needed, against the bound that nothing is consulted when nothing was taken out"
+  },
+  {
+    "id": "fgpw-narrow-catch-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    except (StoreCorrupt, OSError, ValueError, RecursionError):",
+    "new": "    except (StoreCorrupt, OSError):",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_closure_of_unreadable_bytes_is_said",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_deeply_nested_closure_is_said"
+    ],
+    "runner": "pytest",
+    "why": "the catch narrowed back: a closure file that is no UTF-8 (UnicodeDecodeError, a ValueError) or of 200000 nested brackets (RecursionError) raises out of the store and into the gate, whose answer becomes the job-crashed error instead of the base's verdict"
+  },
+  {
+    "id": "fgpw-under-every-error-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "        except gitrun.GitError as exc:\n            if exc.returncode == 1:\n                return False  # merge-base's own answer: not an ancestor\n            raise  # a fault (128, a timeout): the caller is told",
+    "new": "        except gitrun.GitError:\n            return False",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_merge_base_is_said"
+    ],
+    "runner": "pytest",
+    "why": "the ancestry read swallows every fault as not-an-ancestor: a merge-base fault (exit 128, or a timeout) reads as a fact ('no story's delivery record holds') although the merged delivery holds the commit"
+  },
+  {
+    "id": "fgpw-ignore-revs-option-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "gitrun.git_bytes(tree, \"blame\", \"--no-ignore-revs-file\",\n                           \"--porcelain\", base, \"--\", place)",
+    "new": "gitrun.git_bytes(tree, \"blame\", \"--porcelain\", base, \"--\", place)",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_global_ignore_revs_file_does_not_reach_the_blame"
+    ],
+    "runner": "pytest",
+    "why": "the option dropped: the person's global blame.ignoreRevsFile naming a file the repository does not hold fails the blame on git 2.43, and every removal line says the gate could not read which commit wrote them"
+  },
+  {
+    "id": "fgpw-deliveries-from-member-tree",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "        deliveries = _deliveries(root)",
+    "new": "        deliveries = _deliveries(tree)",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_hub_members_story_names_its_own_members_delivery"
+    ],
+    "runner": "pytest",
+    "why": "the closures read from the story worktree instead of the project root: at a hub the member's worktree holds no cycles store, so every commit loses its story's name"
+  },
+  {
+    "id": "fgpw-empty-blame-silent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    if not commits:\n        return _COULD_NOT_READ",
+    "new": "    if not commits:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_blame_that_names_no_commit_is_said"
+    ],
+    "runner": "pytest",
+    "why": "a blame that names no commit answered with silence: the line then states nothing of who wrote the lines, against the ruling that what the reader cannot read it says"
+  }
+]

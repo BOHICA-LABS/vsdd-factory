@@ -902,6 +902,7 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         tree, "diff", "--name-status", "-z", "--no-renames", base, head
     ).split(b"\0")
     per_file: dict = {}
+    starts: dict = {}  # ORCH-740: the base line each hunk of a source file starts at
     changed_paths: set[str] = set()  # every file the step's diff names, any status
     index = 0
     while index < len(records):
@@ -936,6 +937,7 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                 new_left = int(hunk.group(4)) if hunk.group(4) is not None else 1
                 taken, added = [], []
                 pairs.append((taken, added))
+                starts.setdefault(name, []).append(int(hunk.group(1)))  # ORCH-740
             else:
                 mark, text = raw[:1], raw[1:].decode("utf-8", "surrogateescape")
                 if text.endswith("\r"):
@@ -954,13 +956,17 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                 # else b"\\": "No newline at end of file", neither side's line
         per_file[name] = pairs
     removals: list[str] = []
+    took: dict = {}  # ORCH-740: the base lines, blanks aside, the removing hunks took out
     for changed, pairs in per_file.items():
-        for taken, added in pairs:
+        for at, (taken, added) in enumerate(pairs):
             take = "".join(one for one in taken if one.strip())
             give = "".join(one for one in added if one.strip())
             if take and not _stands_in(take, give):
-                removals.append(changed)
-                break
+                if changed not in removals:
+                    removals.append(changed)
+                took.setdefault(changed, []).extend(
+                    starts[changed][at] + offset
+                    for offset, one in enumerate(taken) if one.strip())
     gone: list[str] = []
     # The tests-class files of the base tree: the file that held a base test
     # is read as the gate reads a head case's file, against the base tree's
@@ -1021,11 +1027,18 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
             continue
         gone.append(identity)
     metrics["removed"] = len(removals) + len(gone)
+    # ORCH-740: the removal line names, directly after its first clause and
+    # before the instruction, who wrote the lines taken out -- so the cap of
+    # 400 characters cuts the instruction and never a name -- and no step
+    # searches the history for the delivering story.
+    from . import delivered as delivered_mod
     removal_lines = [
         f"red by removal: {place}: the tests step took out what the story's "
-        "base holds; a stub adds and takes nothing out; a story whose new "
-        "tests all pass on its base is delivered already: return blocked, "
-        "kind conflict, naming the story that delivered the behaviour"
+        f"base holds{delivered_mod.wrote(ctx.root, tree, base, place, took.get(place, ()))}"
+        "; a stub adds and takes nothing out; a story whose new tests all "
+        "pass on its base is delivered already: return blocked, kind "
+        "conflict, saying which behaviour stands on the base; do not "
+        "search the history for its story"
         for place in sorted(removals)
     ] + [
         f"red by removal: {identity}: a test of the story's base is gone; "

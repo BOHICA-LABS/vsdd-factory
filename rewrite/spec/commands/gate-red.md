@@ -55,7 +55,14 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   file holds, at the head, a red new test of the step in its place: a fix story's regression test takes
   the base test's place in its own file. A flag story's moved test is not gone. The removal lines come
   after the build or harness errors, the half rule and `no red test`. A stub only adds; a story whose new
-  tests pass on its base is delivered: blocked, kind `conflict`, naming the delivering story.
+  tests pass on its base is delivered: blocked, kind `conflict`, saying which behaviour stands on the
+  base. The removal line of a path names, directly after its first clause, who wrote the lines taken
+  out: each commit by its first twelve characters and, where exactly one story's delivery record holds
+  it (its `merged_sha`, a commit of its `landed`, or a commit a merged delivery brought in), that
+  story; a commit no record holds is named as such; at most two commits are named and the rest are
+  counted; what the gate cannot read it says. The blame of those lines reads with the person's
+  `blame.ignoreRevsFile` set aside, and a fault of an ancestry read is said, never read as a fact of
+  ancestry. No step searches the history for the delivering story.
   Neither the re-freeze nor a withdrawal's early answer ([[table:flag-story-checks]]) reads it.
 - **The file of a test.** The `file` attribute of its `<testcase>` when the report has one; otherwise the
   longest prefix of the classname (`.` and `::` read as `/`) that equals, or ends, the extension-less path
