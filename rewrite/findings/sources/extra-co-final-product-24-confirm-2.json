@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-24-C2-1",
+    "origin": "co-final-product-24, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_staging_paths.py",
+    "problem": "PRE-EXISTING; this round's fix did not cause it. Met beside the fix's Lambda branch. _Place.eval_call never evaluates a callee that is neither an ast.Name nor an ast.Attribute: for any other func it sets receiver = None and name = None and goes on. So the body and defaults of a lambda that is called where it stands are never read, and neither is the slice of a subscript callee. Measured under the header 'from pathlib import Path\\nimport os\\nNEXT = Path(__file__).resolve().parents[2]\\n' on the base b2e87baa and on the mark 37bb8828 alike. 'x = (lambda: NEXT.parent)()', 'x = (lambda p=NEXT.parent: p)()' and 'x = (lambda p=NEXT: p.parent)()' each answer [] where [('above-root', 4)] is right. 'D = {}\\nx = D[NEXT.parent]()' answers [] where [('above-root', 5)] is right. Each is a silent pass. Not on the path of ordinary use: the lint is tests-only, and the whole-tree walk judges 1019 modules and flags 0.",
+    "proposed_resolution": "In next/tests/lint/test_staging_paths.py, _Place.eval_call: in the branch where func is neither an Attribute nor a Name, add 'self.eval(func, env)'. A Lambda callee then goes through the Lambda branch, and a Subscript callee has its slice judged. Measured in a clone of the mark: the four inputs then answer [('above-root', 4)] three times and [('above-root', 5)], and the whole-tree walk still judges 1019 modules and flags 0. Case (35) of test_the_walk_finds_the_other_spellings gains the four inputs, each asserted at its line. A break row in next/tests/lint/staging_paths_breaks.json takes the new line out and must fail that test.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

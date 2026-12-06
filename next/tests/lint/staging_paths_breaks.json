@@ -4,7 +4,9 @@
     "file": "next/tests/unit/test_dated_tests_table.py",
     "old": "        path = tree_path(entry[\"file\"])\n        assert path.is_file(), entry[\"id\"]",
     "new": "        path = Path(__file__).resolve().parents[3] / entry[\"file\"]\n        assert path.is_file(), entry[\"id\"]",
-    "tests": ["tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"
+    ],
     "why": "ORCH-317, the table-row kind: the row's path built by the module's own place again reads a row through the staging folder, and the file the walk finds is level and owed by nobody, so the lint's first test fails."
   },
   {
@@ -12,7 +14,9 @@
     "file": "next/tests/unit/test_observe_event_types.py",
     "old": "PLUGIN = ROOT / \"plugins\" / \"vsdd-factory\"",
     "new": "PLUGIN = ROOT / \"next\" / \"plugins\" / \"vsdd-factory\"",
-    "tests": ["tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"
+    ],
     "why": "ORCH-317, the plugin's place: the plugin reached through a join of the constant next breaks the promoted tree, where no next/ stands beside the plugins, and the walk finds the file again."
   },
   {
@@ -20,7 +24,9 @@
     "file": "next/tests/cross/test_gate_guard__auto_allow.py",
     "old": "    top, prefix = repository()",
     "new": "    top = Path(__file__).resolve().parents[3]\n    prefix = \"next/\"",
-    "tests": ["tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed"
+    ],
     "why": "ORCH-317, the git call: the repository's place climbed from the module's own place is above the repository after the promotion (fatal: not a git repository), and the walk finds the file again."
   },
   {
@@ -28,7 +34,9 @@
     "file": "next/tests/tree.py",
     "old": "    if row == \"next\" or row.startswith(\"next/\"):\n        return ROOT / row[len(\"next/\"):]",
     "new": "    if row == \"next\" or row.startswith(\"next/\"):\n        return ROOT / row",
-    "tests": ["tests/lint/test_staging_paths.py::test_tree_path_strips_the_staging_part"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_tree_path_strips_the_staging_part"
+    ],
     "why": "ORCH-317: the resolver that keeps the staging part of a row answers a path through a folder the promotion removes; its own test holds the stripped entry and fails."
   },
   {
@@ -36,7 +44,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "            function_env = {k: v for k, v in env.items() if k is not _GLOBALS}\n            _scan(walker, node.body, function_env, functions)",
     "new": "            function_env = dict(env)\n            pass",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walks_own_cases"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walks_own_cases"
+    ],
     "why": "ORCH-317: the walk blind to a name bound inside a function misses that class of offence, and the case 'a binding inside a function is found' fails."
   },
   {
@@ -44,7 +54,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "OWED = {",
     "new": "OWED = {\n    \"tests/unit/test_dated_tests_table.py\": \"nobody\",",
-    "tests": ["tests/lint/test_staging_paths.py::test_owed_rows_are_found_and_live"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_owed_rows_are_found_and_live"
+    ],
     "why": "ORCH-317: an OWED row whose file is level is a stale row; the test that every owed file is still found fails the day the holder is done, and the row comes out. Re-pointed three times: when the holder's label was widened to 'co-tests-a-owed, fix-review-data' (C2-1), the holders holders_of.py prints, and when the second sync round brought test_co_methods_texts.py level and its row out (ORCH-452), and the third here (ORCH-520): test_state_decisions.py was brought level and its row came out, leaving the ledger empty, so the planted stale row for a level file -- 'tests/unit/test_dated_tests_table.py', owed by nobody -- now stands beside the ledger's opening line."
   },
   {
@@ -52,7 +64,9 @@
     "file": "next/tests/unit/release_tools_layout.py",
     "old": "# staging-only: the promotion commit deletes this file",
     "new": "# the promotion keeps this proof's helper: see the deletions page",
-    "tests": ["tests/lint/test_staging_only.py::test_the_marked_files_are_exactly_the_pages_list"],
+    "tests": [
+      "tests/lint/test_staging_only.py::test_the_marked_files_are_exactly_the_pages_list"
+    ],
     "why": "ORCH-318: the mark taken off the layout helper leaves the tree's marked set short of the page's list, and the list test fails."
   },
   {
@@ -60,7 +74,9 @@
     "file": "rewrite/spec/packaging/cutover-deletions.md",
     "old": "- `next/tests/unit/release_tools_layout.py`",
     "new": "- the layout helper, kept: see the steps page",
-    "tests": ["tests/lint/test_staging_only.py::test_the_marked_files_are_exactly_the_pages_list"],
+    "tests": [
+      "tests/lint/test_staging_only.py::test_the_marked_files_are_exactly_the_pages_list"
+    ],
     "why": "ORCH-318: a bullet taken off the page leaves a marked file no page lists; the promotion commit would keep a file that exists only while the tree is staged, and the list test fails."
   },
   {
@@ -68,7 +84,9 @@
     "file": "next/tests/cross/test_origin_proof__release_tools.py",
     "old": "    from tests.tree import copy_tree",
     "new": "    from tests.unit.release_tools_layout import lay_out",
-    "tests": ["tests/lint/test_staging_only.py::test_no_survivor_imports_a_marked_module"],
+    "tests": [
+      "tests/lint/test_staging_only.py::test_no_survivor_imports_a_marked_module"
+    ],
     "why": "ORCH-318: test_remedy that imports lay_out again names a staging-only module from a file the promotion keeps, and the survivor test fails."
   },
   {
@@ -76,7 +94,9 @@
     "file": "next/tests/tree.py",
     "old": "         \"add\", \"-A\", \"-f\")",
     "new": "         \"add\", \"-A\")",
-    "tests": ["tests/unit/test_release_tools_x3.py::test_the_laid_files_are_the_trees_plus_the_kept_workflow"],
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_laid_files_are_the_trees_plus_the_kept_workflow"
+    ],
     "why": "ORCH-323 part 1: without the helper's forced add, the tracked file tests/e2e/sample-project/.factory/factory.toml, which the sample project's own .gitignore covers, is dropped from the laid tree, and the proof's file-list test fails by one file."
   },
   {
@@ -84,7 +104,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        for kw in node.keywords:\n            self.eval(kw.value, env)",
     "new": "        # the keywords of a call are not reached",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-317: the walk blind to a call's keyword arguments misses the class -- a place passed as cwd= or any keyword -- and the spellings case of the keyword argument fails."
   },
   {
@@ -92,7 +114,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        if name == \"dirname\":\n            return self.climb(\n                self.eval(node.args[0], env) if node.args else None, node, 0)",
     "new": "        if False:\n            return None",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-317: the walk without the os.path.dirname step reads no chain of dirnames as a place that climbs, and the os.path case of the spellings test fails."
   },
   {
@@ -100,7 +124,9 @@
     "file": "next/tests/lint/test_staging_only.py",
     "old": "            joined = f\"{node.module}.{alias.name}\" if node.module else alias.name",
     "new": "            joined = node.module or alias.name",
-    "tests": ["tests/lint/test_staging_only.py::test_the_import_reader_judges_the_package_spellings"],
+    "tests": [
+      "tests/lint/test_staging_only.py::test_the_import_reader_judges_the_package_spellings"
+    ],
     "why": "ORCH-318: the reader of imports that reads no alias name misses the package import -- 'from tests.unit import release_tools_layout' -- which is then the spelling a survivor writes without being caught, and the reader's own judgment fails."
   },
   {
@@ -108,7 +134,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        missing_ok = not staged_now and _row_rel(entry[\"file\"]) in staging_only",
     "new": "        missing_ok = not staged_now",
-    "tests": ["tests/lint/test_staging_paths.py::test_a_missing_path_fails_unless_the_page_lists_it"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_a_missing_path_fails_unless_the_page_lists_it"
+    ],
     "why": "C1-1: the row judge without the page's list tolerates any missing path once promoted, and the judgment's stranger case -- a missing file off the list -- passes when it must fail."
   },
   {
@@ -116,7 +144,9 @@
     "file": "next/tests/unit/release_tools_layout.py",
     "old": "    if not kept.is_file():",
     "new": "    if False:",
-    "tests": ["tests/unit/test_release_tools_x3.py::test_the_kept_workflow_is_demanded"],
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_kept_workflow_is_demanded"
+    ],
     "why": "ORCH-323 part 1: the guard gone, lay_out does not insist on the workflow the promotion keeps -- the copy's FileNotFoundError fails in the guard's stead, and the kept-workflow test fails."
   },
   {
@@ -124,7 +154,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "            assert not staged_now and module_path in staging_only, (entry[\"id\"], test_id)",
     "new": "            assert not staged_now, (entry[\"id\"], test_id)",
-    "tests": ["tests/lint/test_staging_paths.py::test_a_missing_path_fails_unless_the_page_lists_it"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_a_missing_path_fails_unless_the_page_lists_it"
+    ],
     "why": "C1-1: the row judge without the page's list on the module branch tolerates a named module missing while staged, and the judgment's module case passes when it must fail."
   },
   {
@@ -132,7 +164,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "    _scan(walker, tree.body, module_env, functions=False)",
     "new": "    pass  # the module's names bound as the walk meets them",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-317 (9): without the module's names bound over the whole body first, a function that reads a module-level place bound below the def is judged blind, and the late-module-binding case fails."
   },
   {
@@ -140,7 +174,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        _bind_target(walker, node.target, node.iter, env, iterated=True)",
     "new": "        walker.eval(node.iter, env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-317 (10): without the for target bound to the iterated place, a climb read through the loop variable is missed, and the for-target case fails. Re-pointed when the literal rules were narrowed to an iteration target (C2-2 (1)): the call now passes the iterated flag."
   },
   {
@@ -148,7 +184,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                    if segment in (\"..\", os.pardir):\n                        level -= 1\n                        if level < 0:\n                            rule = \"imported-place\" if base[2] else \"above-root\"\n                            self.offences.append((rule, node.lineno))",
     "new": "                    if segment in (\"..\", os.pardir):\n                        level += 1",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-317 (13): a .. or os.pardir segment read as a step down hides the climb, and the .. case fails. Re-pointed when the join learned to split a constant part on '/' (C1-1 (5)): the climb of one segment now stands in the split loop."
   },
   {
@@ -156,7 +194,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "    if key in _BEING_BOUND:\n        return {}  # a cycle: the module answers half-read, no recursion",
     "new": "    if False:\n        return {}  # a cycle: the module answers half-read, no recursion",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_import_cases_cycle_and_relative"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_import_cases_cycle_and_relative"
+    ],
     "why": "C2-1: without the in-progress guard, two modules that import each other recurse to a RecursionError, and the cycle case errors instead of finding the third module's offence."
   },
   {
@@ -164,7 +204,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                base = \".\".join(parts)",
     "new": "                base = \"\"",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_import_cases_cycle_and_relative"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_import_cases_cycle_and_relative"
+    ],
     "why": "C2-1: the relative import whose module is None read with an empty base binds nothing, and both relative cases of the import-cases test fail."
   },
   {
@@ -172,7 +214,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        if (iterated and isinstance(value_node, (ast.Tuple, ast.List))\n                and len(value_node.elts) > 1):\n            value = _lowest([walker.eval(elt, env) for elt in value_node.elts])",
     "new": "        if False:\n            value = None",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C1-1 (1), (2): a name bound from a literal of several places, and the lowest of them not read, leaves the loop-variable and comprehension spellings blind, and the multi-literal case fails. Re-pointed when the literal rules were narrowed to an iteration target and the lowest place gathered by one helper (C2-2 (1))."
   },
   {
@@ -180,7 +224,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "    for node in tree.body:\n        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):\n            _first_pass_globals(walker, node.body, module_env, set())",
     "new": "    for node in tree.body:\n        pass",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C1-1 (4): the first pass gathering the module binding of a name a function declares global taken out leaves a def above its binder blind, and the global-below-the-reader case fails."
   },
   {
@@ -188,7 +234,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                level = base[1]\n                for segment in part.split(\"/\"):",
     "new": "                level = base[1]\n                for segment in [part]:",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C1-1 (5): a constant part read as one segment, its '..' spellings not split off, hides a climb of several steps, and the ../../.. case fails."
   },
   {
@@ -196,7 +244,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                and iterated and value_node.elts",
     "new": "                and False and value_node.elts",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C1-1 (3): the position-wise rule over a literal of several tuples taken out, a tuple target over ((NEXT, 1), (NEXT, 2)) binds no place, and the several-tuples cases fail."
   },
   {
@@ -204,7 +254,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "            merged[name] = _merged_ns(other, place)",
     "new": "            merged[name] = place",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C2-2 (3) (a): the branch union of _merged_ns not recursive, a second bare import under one top package replaces the first import's leaf, and the merged-recursion case finds nothing."
   },
   {
@@ -212,7 +264,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                    if not segment or segment == \".\":\n                        continue",
     "new": "                    if False:\n                        continue",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C2-2 (3) (d): a dot segment read as a step down balances the climbs of '././../../..' against it, and the dot-segments case finds nothing."
   },
   {
@@ -220,7 +274,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "def _bind_target(walker, target, value_node, env: dict,\n                 iterated: bool = False) -> None:",
     "new": "def _bind_target(walker, target, value_node, env: dict,\n                 iterated: bool = True) -> None:",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C2-2 (1): the literal rules read as an iteration target's alone; with the flag no longer defaulting to false, an assigned literal of places binds its lowest element again, a later subscript is read as a climb, and the assigned-literal level case fails."
   },
   {
@@ -228,7 +284,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "            for position, element_target in enumerate(target.elts):\n                if isinstance(element_target, ast.Name):\n                    places = [walker.eval(element.elts[position], env)\n                              for element in value_node.elts]\n                    _bind_name(walker, element_target, _lowest(places), env)\n                elif isinstance(element_target, (ast.Tuple, ast.List)):\n                    column = ast.Tuple(\n                        elts=[element.elts[position]\n                              for element in value_node.elts],\n                        ctx=ast.Load())\n                    _bind_target(walker, element_target, column, env,\n                                 iterated=True)\n                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands, and the expressions the\n                    # position itself holds are judged beside it (r3-C2-1,\n                    # ORCH-667)\n                    for element in value_node.elts:\n                        walker.eval(element.elts[position], env)\n                    _eval_target_parts(walker, element_target, env)",
     "new": "            for position, element_target in enumerate(target.elts):\n                places = [walker.eval(element.elts[position], env)\n                          for element in value_node.elts]\n                _bind_name(walker, element_target, _lowest(places), env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C1-1: every target position routed through _bind_name again, a position that is a nested tuple, a Starred, an Attribute or a Subscript dies on its missing id -- AttributeError, not a judgment -- and the position-kinds case errors instead of answering. Re-pointed by the round co-final-product-12-2 to the branch as the second round of ORCH-667 leaves it: the position's own expressions are judged beside its column."
   },
   {
@@ -236,7 +294,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        elif (iterated and isinstance(value_node, (ast.Tuple, ast.List))\n                and len(value_node.elts) == 1):",
     "new": "        elif (isinstance(value_node, (ast.Tuple, ast.List))\n                and len(value_node.elts) == 1):",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C2-2 (1): the one-element literal rule reads as an assignment's too -- ONE = (NEXT,) binds the place, the later subscript ONE[0] is read as a climb -- and the assigned-one-element level case fails."
   },
   {
@@ -244,7 +304,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "            function_env = {k: v for k, v in env.items() if k is not _GLOBALS}",
     "new": "            function_env = dict(env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "C1-2: the second pass hands a nested def the enclosing scope's declared set again, so a nested def's `global` declares the enclosing def's names global and the enclosing def's globals the nested def's, and both nested-scope level cases answer above-root."
   },
   {
@@ -252,7 +314,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands, and the expressions the\n                    # position itself holds are judged beside it (r3-C2-1,\n                    # ORCH-667)\n                    for element in value_node.elts:\n                        walker.eval(element.elts[position], env)\n                    _eval_target_parts(walker, element_target, env)",
     "new": "                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands, and the expressions the\n                    # position itself holds are judged beside it (r3-C2-1,\n                    # ORCH-667)\n                    _eval_target_parts(walker, element_target, env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "r3-C2-1 (a): a position of a position-wise target that binds nothing -- a Starred, an Attribute or a Subscript -- leaves its column unevaluated again, and the Starred-position probe (probe 1: `for a, *b in ((1, NEXT.parent), (3, 4))`) answers no offence where the case asserts one at line 4. Re-pointed by the round co-final-product-12-2 to the else as the second round of ORCH-667 leaves it: the break takes the column's evaluation out alone, the position's own expressions still judged."
   },
   {
@@ -260,7 +324,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "    else:\n        # a target that binds nothing -- an Attribute, a Subscript or a\n        # Starred -- still has its value judged where it stands, and the\n        # expressions the target itself holds are judged beside it: a\n        # Subscript's value and slice, an Attribute's value, a Starred's\n        # inner target (ORCH-667); a repeat evaluation reports nothing\n        # twice, the offences are de-duplicated by sorted(set(...)) (r3-C2-1)\n        walker.eval(value_node, env)\n        _eval_target_parts(walker, target, env)",
     "new": "    else:\n        pass",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "r3-C2-1 (b): a target that binds nothing -- an Attribute, a Subscript or a Starred -- leaves its value unevaluated again, and the self.root probe (probe 7: `self.root = Path(__file__).resolve().parents[3]`) answers no offence where the case asserts one at line 6. Re-pointed by co-final-product-12 to the branch as ORCH-667 left it: the target's own expressions are judged beside its value, and the break takes both out."
   },
   {
@@ -268,7 +334,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        class_env = {k: v for k, v in env.items() if k is not _GLOBALS}",
     "new": "        class_env = dict(env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "r3-C1-2: the second pass hands a nested class the enclosing scope's declared set again, so a class's `global` declares the enclosing def's names global and the enclosing def's globals the class's, and both nested-class level cases answer above-root."
   },
   {
@@ -276,7 +344,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        scope = {k: v for k, v in env.items() if k is not _GLOBALS}",
     "new": "        scope = dict(env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "r3-C1-2: a comprehension's scope copies the enclosing declared set again, so a comprehension target that the enclosing def declares global is bound into the module, and the comprehension level case answers above-root at the reader's line."
   },
   {
@@ -284,7 +354,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "    else:\n        # a target that binds nothing -- an Attribute, a Subscript or a\n        # Starred -- still has its value judged where it stands, and the\n        # expressions the target itself holds are judged beside it: a\n        # Subscript's value and slice, an Attribute's value, a Starred's\n        # inner target (ORCH-667); a repeat evaluation reports nothing\n        # twice, the offences are de-duplicated by sorted(set(...)) (r3-C2-1)\n        walker.eval(value_node, env)\n        _eval_target_parts(walker, target, env)\n",
     "new": "    else:\n        # a target that binds nothing -- an Attribute, a Subscript or a\n        # Starred -- still has its value judged where it stands; a repeat\n        # evaluation reports nothing twice, the offences are de-duplicated\n        # by sorted(set(...)) (r3-C2-1)\n        walker.eval(value_node, env)\n",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-667 (1): a target that binds nothing leaves the expressions it holds unevaluated again -- a Subscript's value and slice, an Attribute's value -- so the assignment, for, with-as and augmented-assignment cases answer no offence where the case asserts one at its line."
   },
   {
@@ -292,15 +364,19 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        if isinstance(node, ast.NamedExpr):\n            got = self.eval(node.value, env)\n            if isinstance(node.target, ast.Name):\n                # through _bind_name, never by writing the environment\n                # directly: a `global`-declared name a walrus binds reaches\n                # the scope the def was met in (ORCH-667); inside a\n                # comprehension the binding is recorded in the bag the\n                # comprehension's scope carries, carried out when it ends\n                bag = env.get(_WALRUS)\n                if isinstance(bag, dict):\n                    bag[node.target.id] = got\n                _bind_name(self, node.target, got, env)\n            return got\n        if isinstance(node, ast.IfExp):\n            self.eval(node.test, env)\n            return self.eval(node.body, env) or self.eval(node.orelse, env)\n        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):\n            return self._comprehension(node, env)\n        for child in ast.iter_child_nodes(node):\n            self.eval(child, env)\n        return None\n\n    def _comprehension(self, node, env):\n        \"\"\"A comprehension's own scope: each generator's target bound to the\n        place its iterable holds, every condition and the element itself\n        evaluated in that scope (ORCH-317 (10)).\"\"\"\n        # a scope of declarations of its own: the comprehension's env\n        # carries no enclosing declared set, so its Global branch makes\n        # its own (r3-C1-2)\n        scope = {k: v for k, v in env.items() if k is not _GLOBALS}\n        # the bag the names a walrus binds here are recorded in, carried\n        # out into the enclosing environment when the comprehension ends\n        # (ORCH-667)\n        scope[_WALRUS] = {}\n        for generator in node.generators:\n            _bind_target(self, generator.target, generator.iter, scope,\n                         iterated=True)\n            for condition in generator.ifs:\n                self.eval(condition, scope)\n        if isinstance(node, ast.DictComp):\n            self.eval(node.key, scope)\n            self.eval(node.value, scope)\n        else:\n            self.eval(node.elt, scope)\n        # a walrus binds in the scope enclosing the comprehension: every\n        # name its evaluation bound is carried out through _bind_name\n        # (ORCH-667); the enclosing env is itself a comprehension's scope\n        # when its _WALRUS bag stands -- the name enters that bag too, so\n        # the name a comprehension nested inside another binds survives\n        # the enclosing comprehension's end (ORCH-667)\n        enclosing = env.get(_WALRUS)\n        for name, value in scope[_WALRUS].items():\n            _bind_name(self, ast.Name(id=name, ctx=ast.Store()), value, env)\n            if isinstance(enclosing, dict):\n                enclosing[name] = value\n        return None",
     "new": "        if isinstance(node, ast.NamedExpr):\n            got = self.eval(node.value, env)\n            if isinstance(node.target, ast.Name):\n                env[node.target.id] = got\n            return got\n        if isinstance(node, ast.IfExp):\n            self.eval(node.test, env)\n            return self.eval(node.body, env) or self.eval(node.orelse, env)\n        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):\n            return self._comprehension(node, env)\n        for child in ast.iter_child_nodes(node):\n            self.eval(child, env)\n        return None\n\n    def _comprehension(self, node, env):\n        \"\"\"A comprehension's own scope: each generator's target bound to the\n        place its iterable holds, every condition and the element itself\n        evaluated in that scope (ORCH-317 (10)).\"\"\"\n        # a scope of declarations of its own: the comprehension's env\n        # carries no enclosing declared set, so its Global branch makes\n        # its own (r3-C1-2)\n        scope = {k: v for k, v in env.items() if k is not _GLOBALS}\n        for generator in node.generators:\n            _bind_target(self, generator.target, generator.iter, scope,\n                         iterated=True)\n            for condition in generator.ifs:\n                self.eval(condition, scope)\n        if isinstance(node, ast.DictComp):\n            self.eval(node.key, scope)\n            self.eval(node.value, scope)\n        else:\n            self.eval(node.elt, scope)\n        return None",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
-        "why": "ORCH-667 (2): a walrus binds the environment it is evaluated in again -- a global-declared name it binds stays in the def's own scope, and a comprehension's walrus is lost with its scope's copy -- so the three walrus cases answer no offence where the case asserts one at its line. Re-pointed by the round co-final-product-12-2 to the branch as the second round of ORCH-667 leaves it: the carry-out enters the enclosing comprehension's bag when its _WALRUS bag stands, and the break takes the bag and the chain out with the rest."
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "ORCH-667 (2): a walrus binds the environment it is evaluated in again -- a global-declared name it binds stays in the def's own scope, and a comprehension's walrus is lost with its scope's copy -- so the three walrus cases answer no offence where the case asserts one at its line. Re-pointed by the round co-final-product-12-2 to the branch as the second round of ORCH-667 leaves it: the carry-out enters the enclosing comprehension's bag when its _WALRUS bag stands, and the break takes the bag and the chain out with the rest."
   },
   {
     "id": "staging-paths-38",
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands, and the expressions the\n                    # position itself holds are judged beside it (r3-C2-1,\n                    # ORCH-667)\n                    for element in value_node.elts:\n                        walker.eval(element.elts[position], env)\n                    _eval_target_parts(walker, element_target, env)",
     "new": "                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands, and the expressions the\n                    # position itself holds are judged beside it (r3-C2-1,\n                    # ORCH-667)\n                    for element in value_node.elts:\n                        walker.eval(element.elts[position], env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-667 (1), second round: the iterated position's else judges the column again but never calls _eval_target_parts, so the expressions a position that binds nothing holds -- a Subscript's value and slice -- are unevaluated, and the for and comprehension position cases answer no offence where the case asserts one at its line."
   },
   {
@@ -308,7 +384,9 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        enclosing = env.get(_WALRUS)\n        for name, value in scope[_WALRUS].items():\n            _bind_name(self, ast.Name(id=name, ctx=ast.Store()), value, env)\n            if isinstance(enclosing, dict):\n                enclosing[name] = value",
     "new": "        for name, value in scope[_WALRUS].items():\n            _bind_name(self, ast.Name(id=name, ctx=ast.Store()), value, env)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-667 (2), second round: the carry-out of a comprehension nested inside another writes the name into the enclosing comprehension's scope but enters no bag, so the name is lost when the enclosing comprehension ends, and the nested-comprehension case answers no offence where the case asserts one at its line."
   },
   {
@@ -316,7 +394,109 @@
     "file": "next/tests/lint/test_staging_paths.py",
     "old": "        else:\n            _walrus_globals(walker, node, module_env, declared)\n            _globals_blocks(walker, node, module_env, declared)",
     "new": "        else:\n            _globals_blocks(walker, node, module_env, declared)",
-    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
     "why": "ORCH-667 (2), second round: the first pass reads Assign and AnnAssign only again, so a global-declared name a walrus binds in a def standing below its reader is gathered by no pass, and the def-above case answers no offence where the case asserts one at its line."
+  },
+  {
+    "id": "staging-paths-41",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):\n        return\n    if isinstance(node, ast.Lambda):\n        # the defaults are judged in the scope the lambda stands in; the\n        # body is a scope of its own and is not entered\n        for default in node.args.defaults:\n            _walrus_globals(walker, default, module_env, declared)\n        for default in node.args.kw_defaults:\n            if default is not None:\n                _walrus_globals(walker, default, module_env, declared)\n        return\n",
+    "new": "    # every scope is walked into, the walruses gathered however deep they stand\n",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-12-C2-1 (1), re-pointed by the round co-final-product-24 to the stop as its fix of co-final-product-24-C1-1 leaves it -- a lambda's defaults walked with the scope's declared set, the body not entered: the stop gone, the nested def's walrus is gathered with the enclosing def's declared names -- g's Y read as the module's -- and the nested-def probe (probe 1) answers above-root at the reader's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-42",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "        if (isinstance(node.target, ast.Name)\n                and node.target.id in declared):",
+    "new": "        if isinstance(node.target, ast.Name):",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-12-C2-1 (2): the declared-name condition gone, a walrus of a name the scope does not declare global is gathered for the module -- outer's own Y read as the module's -- and the undeclared probe (probe 2) answers above-root at the reader's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-43",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "    for _field, value in ast.iter_fields(node):\n        if isinstance(value, ast.AST):\n            _walrus_globals(walker, value, module_env, declared)\n        elif isinstance(value, list):\n            for item in value:\n                if isinstance(item, ast.AST):\n                    _walrus_globals(walker, item, module_env, declared)",
+    "new": "    for _field, value in ast.iter_fields(node):\n        if isinstance(value, ast.AST):\n            _walrus_globals(walker, value, module_env, declared)",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-12-C2-1 (3): the list descent gone, a statement's list-held fields -- a for's body among them -- are not walked for walruses, so the loop's walrus is gathered by no pass in time and the loop probe (probe 3) answers none where the case asserts above-root at the reader's line."
+  },
+  {
+    "id": "staging-paths-44",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "        if isinstance(node, ast.Lambda):\n            # a lambda is a scope of its own (co-final-product-12-C2-1): its\n            # defaults are evaluated in the environment it stands in -- Python\n            # judges them there, and the offence a default holds is this\n            # statement's (co-final-product-24-C1-1) -- its body in a scope of\n            # its own: without the enclosing declared set, each parameter\n            # bound to the place its default evaluated to (None without one),\n            # and a bag of its own for the names a walrus binds, not carried\n            # out: the lambda binds nothing outside itself\n            positional = (*node.args.posonlyargs, *node.args.args)\n            # the defaults line up with the last len(defaults) parameters of\n            # posonlyargs + args, and with the kw-only parameters one by one\n            places: dict = {}\n            for argument, default in zip(\n                    positional[len(positional) - len(node.args.defaults):],\n                    node.args.defaults):\n                places[argument.arg] = self.eval(default, env)\n            for argument, default in zip(node.args.kwonlyargs,\n                                         node.args.kw_defaults):\n                if default is not None:\n                    places[argument.arg] = self.eval(default, env)\n            body_env = {k: v for k, v in env.items() if k is not _GLOBALS}\n            body_env[_WALRUS] = {}\n            for argument in (*positional, *node.args.kwonlyargs):\n                body_env[argument.arg] = None\n            for argument, place in places.items():\n                body_env[argument] = place\n            if node.args.vararg is not None:\n                body_env[node.args.vararg.arg] = None\n            if node.args.kwarg is not None:\n                body_env[node.args.kwarg.arg] = None\n            self.eval(node.body, body_env)\n            return None\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-12-C2-1 (4), re-pointed by the round co-final-product-24 to the lambda's own scope as the fix of co-final-product-24-C1-1 leaves it -- each parameter bound to the place its default evaluated to: the branch gone, the lambda's body is walked in the environment it stands in -- a module-level lambda's walrus binds the module, a def's lambda the def's globals -- and the module-level probe (probe 6) and the def-above probe (probe 5) answer above-root at the reader's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-45",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "            body_env[_WALRUS] = {}\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-24-C1-1 (3a): the lambda's own bag gone, a walrus in the body writes the bag the lambda stands in -- inside a comprehension the comprehension's bag carries the name out -- and the comprehension-lambda probe of case (35) answers above-root at the reader's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-46",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "            for argument in (*positional, *node.args.kwonlyargs):\n                body_env[argument.arg] = None\n            for argument, place in places.items():\n                body_env[argument] = place\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-24-C1-1 (3b): the parameter binding gone, a parameter's name reads the module's binding -- f = lambda NEXT: NEXT.parent climbs the module's NEXT -- and the bare-parameter probes of case (35) answer above-root at the lambda's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-47",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "            places: dict = {}\n            for argument, default in zip(\n                    positional[len(positional) - len(node.args.defaults):],\n                    node.args.defaults):\n                places[argument.arg] = self.eval(default, env)\n            for argument, default in zip(node.args.kwonlyargs,\n                                         node.args.kw_defaults):\n                if default is not None:\n                    places[argument.arg] = self.eval(default, env)\n",
+    "new": "            places: dict = {}\n",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-24-C1-1 (3c): the defaults judged nowhere, a parameter with a default binds None again -- the offence the default holds is lost with it -- and the default probes of case (35) answer none where the case asserts above-root at the lambda's line."
+  },
+  {
+    "id": "staging-paths-48",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "            if node.args.vararg is not None:\n                body_env[node.args.vararg.arg] = None\n            if node.args.kwarg is not None:\n                body_env[node.args.kwarg.arg] = None\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-24-C1-1 (3d): the vararg and kwarg unbound, f = lambda *NEXT: NEXT.parent and its ** spelling read the module's NEXT -- and the vararg probes of case (35) answer above-root at the lambda's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-49",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):\n        return\n",
+    "new": "    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n        return\n",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-24-C1-1 (4): the first pass walks a class body as part of the scope it stands in again, so the walrus of a `global`-declared name inside the class is gathered for the def -- and the nested-class probe of case (35) answers above-root at the reader's line where the case asserts none."
+  },
+  {
+    "id": "staging-paths-50",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "        for default in node.args.defaults:\n            _walrus_globals(walker, default, module_env, declared)\n        for default in node.args.kw_defaults:\n            if default is not None:\n                _walrus_globals(walker, default, module_env, declared)\n        return\n",
+    "new": "        return\n",
+    "tests": [
+      "tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"
+    ],
+    "why": "co-final-product-24-C1-1 (1): the lambda's defaults walked by no pass, a walrus in a default of a lambda standing below its reader is gathered late -- the lambda-default probe of case (35) answers none where the case asserts above-root at the reader's line, a silent pass the walk's own symtable differential reads too."
   }
 ]

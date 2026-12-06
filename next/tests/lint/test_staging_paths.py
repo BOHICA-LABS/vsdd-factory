@@ -38,7 +38,13 @@ name a walrus binds reaches the scope the def was met in, its binding
 gathered with the first pass's bindings, and a walrus inside a
 comprehension binds in the scope enclosing the comprehension -- a name
 a comprehension nested inside another binds chains through the enclosing
-comprehension's bag (ORCH-667). An iteration target -- a ``for``'s or a comprehension
+comprehension's bag (ORCH-667). A lambda is a scope of its own: a walrus in
+its body binds in the lambda, and the ``global`` declarations of the scope
+it stands in are not the lambda's; the lambda's defaults are no part of that
+scope -- Python judges them where the lambda stands -- and a parameter holds
+the place its default gives it, None without one
+(co-final-product-12-C2-1, co-final-product-24-C1-1). An iteration
+target -- a ``for``'s or a comprehension
 generator's, and no other (C2-2) -- over a Tuple or List literal is bound
 to each element of it -- a bare name among them to the lowest place, the
 one whose climbs bite first (C1-1 (1), (2)) -- and a tuple target against
@@ -71,6 +77,7 @@ this file, and their honesty is judged here too.
 import ast
 import json
 import os
+import symtable
 from pathlib import Path
 
 from tests.design import design_path
@@ -156,6 +163,39 @@ class _Place:
             if node.id == "__file__":
                 return ("path", self.file_b, False)
             return env.get(node.id)
+        if isinstance(node, ast.Lambda):
+            # a lambda is a scope of its own (co-final-product-12-C2-1): its
+            # defaults are evaluated in the environment it stands in -- Python
+            # judges them there, and the offence a default holds is this
+            # statement's (co-final-product-24-C1-1) -- its body in a scope of
+            # its own: without the enclosing declared set, each parameter
+            # bound to the place its default evaluated to (None without one),
+            # and a bag of its own for the names a walrus binds, not carried
+            # out: the lambda binds nothing outside itself
+            positional = (*node.args.posonlyargs, *node.args.args)
+            # the defaults line up with the last len(defaults) parameters of
+            # posonlyargs + args, and with the kw-only parameters one by one
+            places: dict = {}
+            for argument, default in zip(
+                    positional[len(positional) - len(node.args.defaults):],
+                    node.args.defaults):
+                places[argument.arg] = self.eval(default, env)
+            for argument, default in zip(node.args.kwonlyargs,
+                                         node.args.kw_defaults):
+                if default is not None:
+                    places[argument.arg] = self.eval(default, env)
+            body_env = {k: v for k, v in env.items() if k is not _GLOBALS}
+            body_env[_WALRUS] = {}
+            for argument in (*positional, *node.args.kwonlyargs):
+                body_env[argument.arg] = None
+            for argument, place in places.items():
+                body_env[argument] = place
+            if node.args.vararg is not None:
+                body_env[node.args.vararg.arg] = None
+            if node.args.kwarg is not None:
+                body_env[node.args.kwarg.arg] = None
+            self.eval(node.body, body_env)
+            return None
         if isinstance(node, ast.NamedExpr):
             got = self.eval(node.value, env)
             if isinstance(node.target, ast.Name):
@@ -547,9 +587,24 @@ def _walrus_globals(walker, node, module_env: dict, declared: set) -> None:
     blocks, whose name the scope declares ``global``: the binding lands in
     the module's environment in the first pass, as an assignment's does,
     the value judged where it stands (ORCH-667). A nested def or class body
-    is a scope of its own (C2-2); its walruses are gathered with its own
-    declarations, by its own first pass."""
+    is a scope of its own (C2-2), and a lambda's body too: a ``global`` the
+    enclosing def declares is not the body's, so the lambda's walrus binds
+    in the lambda (co-final-product-12-C2-1); the walruses of a def or class
+    are gathered with their own declarations, by their own first pass. A
+    lambda's defaults are no part of the lambda's scope -- Python judges
+    them in the scope the lambda stands in -- so their walruses are walked
+    with the scope's declared set, and the body is not entered
+    (co-final-product-24-C1-1)."""
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return
+    if isinstance(node, ast.Lambda):
+        # the defaults are judged in the scope the lambda stands in; the
+        # body is a scope of its own and is not entered
+        for default in node.args.defaults:
+            _walrus_globals(walker, default, module_env, declared)
+        for default in node.args.kw_defaults:
+            if default is not None:
+                _walrus_globals(walker, default, module_env, declared)
         return
     if isinstance(node, ast.NamedExpr):
         if (isinstance(node.target, ast.Name)
@@ -771,6 +826,102 @@ def walked() -> dict:
             if found:
                 _WALKED[path.relative_to(ROOT).as_posix()] = found
     return _WALKED
+
+
+#: The header every case-(35) probe stands under: ``NEXT`` holds the tree's
+#: root, one climb above it reads as ``above-root``.
+CASE_HEADER = ("from pathlib import Path\n"
+               "import os\n"
+               "NEXT = Path(__file__).resolve().parents[2]\n")
+
+#: The class of co-final-product-24-C1-1: every branch of the lambda scope
+#: the walk reads. Each body stands under :data:`CASE_HEADER` and is
+#: paired with the answer the walk owes; a break of any branch flips its
+#: probe, and each branch of the code has its row in
+#: ``staging_paths_breaks.json``.
+C1_PROBES = [
+    # the walrus in a lambda default: judged in the scope the lambda stands
+    # in, a `global Y` there the walrus's, so the reader below is flagged
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    (lambda p=(Y := NEXT): p)\n", [("above-root", 5)]),
+    # a parameter carries the place its default holds
+    ("f = lambda NEXT=NEXT: NEXT.parent\n", [("above-root", 4)]),
+    # the lambda's own bag: the walrus of its body binds in the lambda,
+    # inside a comprehension's too, so the reader reads nothing
+    ("L = [(lambda: (Y := NEXT)) for _ in (1,)]\n"
+     "def test_r():\n    return Y.parent\n", []),
+    # a parameter without a default binds None: the module's NEXT is not read
+    ("f = lambda NEXT: NEXT.parent\n", []),
+    ("f = lambda NEXT, /: NEXT.parent\n", []),
+    ("f = lambda *, NEXT: NEXT.parent\n", []),
+    # a default is judged in the environment: its own climb is this line's
+    ("f = lambda p=NEXT.parent: p\n", [("above-root", 4)]),
+    ("f = lambda *, p=NEXT.parent: p\n", [("above-root", 4)]),
+    # the vararg and kwarg are bound, so the body reads them, not the module
+    ("f = lambda *NEXT: NEXT.parent\n", []),
+    ("f = lambda **NEXT: NEXT.parent\n", []),
+    # a class body is spared as a def's is: the walrus of K binds in K
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    class K:\n        (Y := NEXT)\n", []),
+]
+
+#: The walrus inputs of case (35) the differential judges, each the body
+#: under :data:`CASE_HEADER` and the line its reader stands on: the walk
+#: must flag the reader exactly when Python's :mod:`symtable` binds ``Y`` at
+#: module scope (co-final-product-24-C1-1). The comprehension-carried walrus
+#: of case (35) is not among them: symtable keeps its binding in the
+#: comprehension's own table, so no table has it assigned, and the case is
+#: held by the probe lists of the case itself and their break rows.
+C1_SYMTABLE_PROBES = [
+    # the nested def
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    def g():\n        (Y := NEXT)\n", 5),
+    # the undeclared walrus
+    ("def test_r():\n    return Y.parent\ndef outer():\n"
+     "    (Y := NEXT)\n", 5),
+    # the loop body under a global
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    for _ in (1,):\n        x = (Y := NEXT)\n", 5),
+    # the lambda body under a global
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    (lambda: (Y := NEXT))\n", 5),
+    # the same, the def above its reader
+    ("def outer():\n    global Y\n    (lambda: (Y := NEXT))\n"
+     "def test_r():\n    return Y.parent\n", 8),
+    # the module-level lambda
+    ("f = lambda: (Y := NEXT)\n"
+     "def test_r():\n    return Y.parent\n", 6),
+    # the lambda default under a global
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    (lambda p=(Y := NEXT): p)\n", 5),
+    # the lambda inside a comprehension
+    ("L = [(lambda: (Y := NEXT)) for _ in (1,)]\n"
+     "def test_r():\n    return Y.parent\n", 6),
+    # the nested class
+    ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+     "    class K:\n        (Y := NEXT)\n", 5),
+    # the module-level walrus
+    ("(Y := NEXT)\n"
+     "def test_r():\n    return Y.parent\n", 6),
+]
+
+
+def _escapes_to_module(source: str, name: str) -> bool:
+    """Whether Python binds ``name`` at module scope by ``source``'s own
+    symbol table: the name ``is_assigned()`` in some table, and that table
+    is the module's or the name ``is_declared_global()`` there
+    (co-final-product-24-C1-1)."""
+    table = symtable.symtable(source, "<case>", "exec")
+
+    def escapes(current) -> bool:
+        for symbol in current.get_symbols():
+            if symbol.get_name() == name and symbol.is_assigned():
+                if (current.get_type() == "module"
+                        or symbol.is_declared_global()):
+                    return True
+        return any(escapes(child) for child in current.get_children())
+
+    return escapes(table)
 
 
 # --------------------------------------------------------------------- tests
@@ -1514,6 +1665,65 @@ def test_the_walk_finds_the_other_spellings(tmp_path: Path):
         orch_header + "(Y := Path(__file__).resolve().parents[2])\n"
         "def test_r():\n    return Y.parent\n", encoding="utf-8")
     assert collect_offences(orch_walrus, root) == [("above-root", 6)]
+
+    # the second confirmer's probes (co-final-product-12-C2-1): each branch
+    # of _walrus_globals stands for a case -- a nested def's walrus belongs
+    # to the def, a walrus of a name the scope declares not global belongs
+    # to its scope, a walrus inside a loop's body is reached through the
+    # block's list -- and a lambda is a scope of its own, its walrus
+    # binding in the lambda whichever side the def stands on, or at the
+    # module
+    c2_probes = [
+        ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+         "    def g():\n"
+         "        (Y := Path(__file__).resolve().parents[2])\n", []),
+        ("def test_r():\n    return Y.parent\ndef outer():\n"
+         "    (Y := Path(__file__).resolve().parents[2])\n", []),
+        ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+         "    for _ in (1,):\n"
+         "        x = (Y := Path(__file__).resolve().parents[2])\n",
+         [("above-root", 5)]),
+        ("def test_r():\n    return Y.parent\ndef outer():\n    global Y\n"
+         "    (lambda: (Y := Path(__file__).resolve().parents[2]))\n", []),
+        ("def outer():\n    global Y\n"
+         "    (lambda: (Y := Path(__file__).resolve().parents[2]))\n"
+         "def test_r():\n    return Y.parent\n", []),
+        ("f = lambda: (Y := Path(__file__).resolve().parents[2])\n"
+         "def test_r():\n    return Y.parent\n", []),
+    ]
+    for c2_number, (c2_body, c2_want) in enumerate(c2_probes, start=1):
+        c2_probe = root / "tests" / "unit" / f"test_c2_1_{c2_number}.py"
+        c2_probe.write_text(orch_header + c2_body, encoding="utf-8")
+        c2_found = collect_offences(c2_probe, root)
+        assert c2_found == c2_want, (c2_number, c2_found)
+
+    # the class closer (co-final-product-24-C1-1): a lambda's defaults are
+    # judged in the scope the lambda stands in, a parameter carries the
+    # place its default holds (None without one), the vararg and kwarg are
+    # bound, the walrus bag of the body is the lambda's own, and a class
+    # body is spared as a def's is
+    for c1_number, (c1_body, c1_want) in enumerate(C1_PROBES, start=1):
+        c1_probe = root / "tests" / "unit" / f"test_c1_1_{c1_number}.py"
+        c1_probe.write_text(CASE_HEADER + c1_body, encoding="utf-8")
+        c1_found = collect_offences(c1_probe, root)
+        assert c1_found == c1_want, (c1_number, c1_found)
+
+
+def test_the_module_binding_of_case_35_matches_symtable(tmp_path: Path):
+    """The change of approach that closes the class (co-final-product-24-C1-1):
+    the standard library's :mod:`symtable` decides, for every walrus input of
+    case (35), whether Python binds the read name at module scope -- the name
+    ``is_assigned()`` in some table, and that table is the module's or the
+    name ``is_declared_global()`` there -- and the walk flags the reader's
+    line exactly when symtable says so."""
+    root = _case_root(tmp_path)
+    for number, (body, reader) in enumerate(C1_SYMTABLE_PROBES, start=1):
+        probe = root / "tests" / "unit" / f"test_sym_{number}.py"
+        source = CASE_HEADER + body
+        probe.write_text(source, encoding="utf-8")
+        found = collect_offences(probe, root)
+        bound = _escapes_to_module(source, "Y")
+        assert (found == [("above-root", reader)]) == bound, (number, found, bound)
 
 
 def test_the_import_cases_cycle_and_relative(tmp_path: Path):
