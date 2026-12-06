@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-18-r2-C1-1",
+  "origin": "co-final-product-18-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds",
+  "problem": "THE CLASS OF ORCH-855 IS NOT CLOSED, IN A CELL THE ROUND'S RULING FENCES OUT. NOT CAUSED BY THIS ROUND: the same answer on the round's base 8ad68652, on since e05734db and on the mark a4ea70de. Not on the path of ordinary use (it needs a base that tracks a link whose target is absent). The create-only question for a name at which a link stands is asked of where the link LANDS whenever its target exists, never of the name where the link stands. So a dangling link the base tracks (tally/baselink.py -> gone.py, mode 120000) stops being a base entry as soon as the caller makes its target, which is a free name: `printf x > tally/gone.py` is allowed. After that, `rm tally/baselink.py`, `rm -f`, `git rm -f`, `mv tally/baselink.py tools/moved-away.py`, `mv tools/runner.py tally/baselink.py` and `ln -sf other.py tally/baselink.py` all answer exit 0, as do the Write, the Edit, the redirect, tee and cp through the link. Measured through the real hook runner as devops under source:create@toolchain / tests:create@toolchain and under @repo-setup (equal), on all three trees (the confirmer's world W2). The first six remove, move or re-point an entry of the codebase, which is ORCH-855's harm, now reached in two plain steps. The ruling of this round keeps 'a link whose target exists' as it was, so this cell asks for a ruling of the orchestrating session.",
+  "proposed_resolution": "In rules/write_scopes.py::_story_base_holds, wherever a link stands at the name (not only a dangling one), ask the base in the same one cat-file batch about BOTH places: the name where the link stands (its directory resolved, its last component not followed) and the place it lands. When the base holds an entry at either, answer True: create_only with the base-held words. This also refuses a write through a base-held link whose target the story made. That cell moves from allowed to refused on every tree, so the orchestrating session rules on it first (a change of approach for the class: the same class found twice on one mechanism). Test test_r3_a_base_held_link_whose_target_the_story_made_is_refused, through the real hook runner: the base tracks tally/baselink.py -> gone.py, and the story writes tally/gone.py. Then rm, git rm -f, mv away, mv onto and ln -sf of tally/baselink.py answer create_only with the base-held words. Break row: the name question limited to dangling links again.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-18-r2-C1-2",
+  "origin": "co-final-product-18-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_listing_paths (beside ::_story_base_holds)",
+  "problem": "CAUSED BY THE FIX OF ORCH-855. Fail-closed, equal to the round's base 8ad68652, not on the path of ordinary use. (R3) makes the story's own dangling link a free name 'in every spelling the story's own file has'. On the mark a4ea70de it is refused create_only (without the base-held words) in every shell call that also names another project target. Measured as devops, under @toolchain and @repo-setup alike: `rm tools/d1.py tools/d2.py` (two own dangling links), `printf x > tools/d1.py; printf y > tools/d2.py`, `rm tools/f1.py tools/d2.py` (an own file and an own link), `mv tools/runner.py tools/committed.py` (onto the story's own committed link), and `mv tools/runner.py tools/x.py`. All exit 0 on since e05734db. `rm tools/d2.py` alone and `rm tools/f1.py tools/f2.py` (two own files) exit 0 on the mark. Cause: _listing_paths lists os.path.realpath(form.path), which for a dangling link is its absent target and not the name where the link stands. The link's name therefore misses the call's one cat-file batch, and its question needs a second git call, which gitfs.git refuses (one git subprocess a rule a call). The answer is None. The same cause takes the base-held words off base_link_probe's mv_onto cell (still create_only).",
+  "proposed_resolution": "Give the name that the base question is asked of one home: a helper that returns realpath(parent) joined with the name where a dangling link stands, and realpath(path) otherwise. Use it in both _listing_paths and _story_base_holds, so that every target of a call rides the one batch. Test test_r2_the_storys_own_dangling_link_rides_the_one_batch, through the real hook runner: the four commands above answer exit 0 for devops in its story's worktree, and a base-held dangling link named beside an own file is still create_only with the base-held words. Break row: _listing_paths back to realpath(form.path).",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-18-r2-C1-3",
+  "origin": "co-final-product-18-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds (the dangling branch's `if st.st_nlink != 1: return None`)",
+  "problem": "A NEW CONDITION OF THE FIX THAT NO TEST REACHES. The confirmer replaced the dangling branch's link-count guard with `pass` in a clone of the mark. tests/hooks/test_fix_create_own_file.py stayed green (51 passed, 1 skipped, 2 xfailed). So did the eleven walls-write hook files of the round's line (294 passed, 2 skipped, 2 xfailed). No break row of fix_create_own_file_breaks.json names the guard.",
+  "proposed_resolution": "Add test_r2_a_hard_link_to_a_dangling_link_is_answered_by_the_block to tests/hooks/test_fix_create_own_file.py. It hard-links the base-held tally/baselink.py under a name of the story's own with os.link(src, dst, follow_symlinks=False), then judges the Write and `rm` of that name through the real hook runner: create_only. Add a break row in fix_create_own_file_breaks.json that drops the guard. Or, if the orchestrating session rules the guard unneeded (a link's inode cannot be written in place, so only its name matters), remove the guard and its docstring clause.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-18-r2-C1-4",
+  "origin": "co-final-product-18-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_merged_paths_line, ::_unclassified_fix",
+  "problem": "CAUSED BY THE FIX OF co-final-product-18-C2-1. Not on the path of ordinary use. The refusal's printed list is not TOML for every name, and the add branch's quoting is not tested. (1) json.dumps with its default ensure_ascii writes a character outside the Basic Multilingual Plane as a surrogate-pair escape, which TOML refuses. Measured through the real hook runner for the implementer and for devops: a root file named 😀.cfg prints `source = [\"src/**\", \"\\ud83d\\ude00.cfg\"]`, which tomllib refuses ('Escaped character is not a Unicode scalar value'). The printed command, run through bin/vsdd under a pty as a person, exits 2, and the Write stays refused as unclassified. On since e05734db the same line parsed, the command exited 0 and the Write passed afterwards. So this cell went from working to broken. (2) Every non-ASCII name now prints escaped, though still valid: café.cfg prints \"caf\\u00e9.cfg\". The words changed from since's, which the docstring's 'a name without such characters prints exactly as before' does not cover. (3) Neither of the add branch's two new quotings is reached by a test: the printed add line `[{json.dumps(pattern)}]` and its command `shlex.quote(json.dumps([pattern]))`. Each was put back to the plain f'\"{pattern}\"' interpolation in a clone of the mark, and tests/hooks/test_orch_587_unclassified_hint.py (13 passed) and the eleven walls-write hook files (294 passed) stayed green.",
+  "proposed_resolution": "In rules/write_scopes.py, write every item of both branches with one TOML basic-string writer: json.dumps(item, ensure_ascii=False), plus an explicit \\u007f escape, since TOML also refuses a raw DEL. _merged_paths_line and the add branch (its line and its command's list) call that one writer. Tests in tests/hooks/test_orch_587_unclassified_hint.py: test_r2_a_name_outside_the_bmp_prints_toml, through the real hook runner, for 😀.cfg and café.cfg: the printed line parses with tomllib to the name itself, the command splits to one word and exits 0 through bin/vsdd under a pty, and the Write then passes. Add the add branch for it's.cfg and a\"b.cfg through _unclassified_fix with a bare-string key, as test_a_key_with_no_list_takes_the_add_line does: the printed add line parses and the command splits to one word. Break rows in orch_587_breaks.json: ensure_ascii back to its default, and the add line and the add command back to the plain interpolation.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-18-r2-C1-5",
+  "origin": "co-final-product-18-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/write-scopes.md step 3; rewrite/findings/outcomes/co-final-product-18-r2.json",
+  "problem": "(R5)'s clause departs from the notes' terms for the page. The page grew from 13,272 to 13,534 bytes (wc -c), 262 bytes. That is within the 16,239 the notes allow but misses the aim of 13,272 or fewer. Two cuts paid for part of the clause. Check 2's round sentence lost 12 bytes ('set to the same merged list the line reads' became 'the merged list the line reads'). Step 3's older sentence lost 6 bytes ('edit it, move it or remove it' became 'edit, move or remove it'). That sentence is not the round's own, and the notes say 'No other sentence of the page changes'. The outcome record gives neither the before and after figures nor the words that paid, which the notes ask for.",
+  "proposed_resolution": "Put step 3's sentence back word for word ('may write it again, edit it, move it or remove it', 13,540 bytes), or have the orchestrating session accept the 6-byte tightening. Write into rewrite/findings/outcomes/co-final-product-18-r2.json the page's wc -c before and after (13,272 and 13,534 or 13,540) and the words that paid.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

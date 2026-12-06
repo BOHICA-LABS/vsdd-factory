@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-18-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The test does not hold what the finding says is wrong. The finding: 'No test holds the two lists equal, so a manifest name that detection adds later goes unseen by the hint.' test_every_detection_manifest_name_is_in_the_hints_set touches nine names that it spells itself and asks state/detection.py::_paths which of them it classes. A name added to detection's tuple later is in neither the test's list nor _MANIFEST_BASENAMES, so the test stays green: it is a third copy of the list. Measured in a clone of the mark 5c31f815 (2026-12-06): with \"bun.lock\" added to detection._paths's manifests tuple the test still passes (1 passed), and the rule's set lacks bun.lock. Break O7 (one name removed from the rule's set) holds, so drift in the other direction is caught; only the drift the finding names goes unseen. The outcome record's sentence 'so a name detection adds later cannot go unseen by the hint' is false. A form that does not spell the names was measured in the same clone: detection._paths(tmp_path) with pathlib.Path.is_file patched to answer True. It passes on the mark and fails with AssertionError {'bun.lock'} when the name is added. Not on the path of ordinary use.",
+    "where": "next/tests/hooks/test_orch_587_unclassified_hint.py::test_every_detection_manifest_name_is_in_the_hints_set; next/tests/hooks/orch_587_breaks.json; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_MANIFEST_BASENAMES"
+  }
+]

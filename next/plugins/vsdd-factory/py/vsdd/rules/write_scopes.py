@@ -28,8 +28,10 @@ list of what the shell reader does not measure is ledger entry WW-6
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
+import shlex
 import stat
 import subprocess
 from collections.abc import Callable
@@ -321,16 +323,23 @@ _CHECKS = (
 
 def _on_disk(path) -> bool:
     """Whether ``path`` answers as an existing entry of the file system
-    (finding fix-create-own-file-r3-C1-2): ``False`` only when the file
-    system itself says the name is free — no entry, or a walk over a
-    component that is no directory. A path the call cannot measure — a
-    directory the caller may not search, a loop, a name too long — answers
-    ``True``, the doubtful case: the question becomes the base's, and the
-    doubtful answers of the base keep the block (fail closed). Asked with
-    ``lstat``: an entry behind an unsearchable directory is the case in
-    point, and ``stat`` of it cannot be told from a miss."""
+    (findings fix-create-own-file-r3-C1-2, fix-create-own-file-r3-C2-1):
+    ``False`` only when the file system itself says the name is free — no
+    entry behind the links the name holds, or a walk over a component that
+    is no directory. A path the call cannot measure — a directory the
+    caller may not search, a loop, a name too long — answers ``True``, the
+    doubtful case: the question becomes the base's, and the doubtful
+    answers of the base keep the block (fail closed). Asked with ``stat``,
+    which follows links as the ``os.path.exists`` before it did: a link
+    whose target is absent reads as a free name here, and a write through
+    it makes the target (finding fix-create-own-file-r3-C2-1) — yet the
+    free name is owed the create-only question where a link stands at the
+    name itself: that question is asked of the name where the link stands,
+    so the name is a new one only as the story's own link (finding
+    ORCH-855). ``stat`` of an entry behind an unsearchable directory
+    raises, as ``lstat``'s does."""
     try:
-        os.lstat(path)
+        os.stat(path)
     except (FileNotFoundError, NotADirectoryError):
         return False
     except OSError:
@@ -338,18 +347,48 @@ def _on_disk(path) -> bool:
     return True
 
 
+def _link_stands(path) -> bool:
+    """Whether a symbolic link stands at the name itself — asked with
+    ``lstat``, the last component not followed (finding ORCH-855). A name
+    ``stat`` refuses and ``lstat`` resolves is a link whose target the file
+    system cannot reach; the create-only question is then asked of the name
+    where the link stands, never of the link's target."""
+    try:
+        return stat.S_ISLNK(os.lstat(path).st_mode)
+    except (OSError, ValueError):
+        return False
+
+
+def _base_question_path(path) -> Path:
+    """The one name the create-only base question is asked of (finding
+    co-final-product-18-r2-C1-2): for a link whose target is absent, the
+    name where the link stands — its directory resolved, its last component
+    not followed, never the link's target; for every other entry the path
+    resolved, the place a link whose target exists lands. One name a form,
+    so every target of the call rides the one ``cat-file --batch`` and no
+    second git call is spent on a link the listing spelled by its target."""
+    if _link_stands(path) and not _on_disk(path):
+        return Path(os.path.realpath(str(Path(path).parent))) / Path(path).name
+    return Path(os.path.realpath(str(path)))
+
+
 def _grants_verdict(ctx, form: paths.Form, grants):
     """Checks 2 and 3 over one form's classes: any matched class grants
     (P3SEAM-23), ``:create`` holds for a new file and, by the story's-own
     clause (finding ORCH-534), for a file the story's base does not hold
-    when the grant covers the caller's stage by its method; an ``@<method>``
+    when the grant covers the caller's stage by its method; a link whose
+    target is absent is asked as for an existing file, of the name where
+    the link stands, so the name is free only as the story's own link
+    (finding ORCH-855); an ``@<method>``
     grant holds only when the stage the caller's story kind gives the agent
     is that method (decision D5, finding WB-walls-write-2); when no covering
     grant holds, the class is not granted."""
     p = form.path
     covering = [grant for grant in grants if grant.cls in form.classes]
     if covering:
-        if _on_disk(p) and all(grant.create for grant in covering):
+        if (_on_disk(p) or _link_stands(p)) and all(
+            grant.create for grant in covering
+        ):
             holds = _create_grant_holds(ctx, form, covering)
             if holds is not False:
                 # The base question was answered (a file of the base: the
@@ -427,7 +466,9 @@ def _listing_paths(ctx, worktree: Path) -> list[str]:
     """Every project-region path of the call that reads into this story
     worktree, relative to its root (finding fix-create-own-file-C1-5): one
     ``cat-file --batch`` answers them all, so the second target of a shell
-    call is not lost to the one-subprocess budget. A target the listing is
+    call is not lost to the one-subprocess budget. A link whose target is
+    absent is listed by the name where it stands, never by its absent
+    target (finding co-final-product-18-r2-C1-2). A target the listing is
     not asked for answers through no cache and fails closed."""
     raw = _raw_file_field(ctx) if ctx.tool in _FILE_TOOLS else None
     if ctx.tool in _FILE_TOOLS:
@@ -448,12 +489,24 @@ def _listing_paths(ctx, worktree: Path) -> list[str]:
                 continue
             try:
                 names.append(
-                    Path(os.path.realpath(str(form.path)))
-                    .relative_to(root)
-                    .as_posix()
+                    _base_question_path(form.path).relative_to(root).as_posix()
                 )
             except ValueError:
                 continue  # a link that leaves the worktree
+            if _link_stands(form.path):
+                # A link stands at the name: the base is asked both at the
+                # name where it stands and at the place it lands (finding
+                # co-final-product-18-r2-C1-1), and every name of every
+                # form's question rides the one batch.
+                landing = Path(os.path.realpath(str(form.path)))
+                standing = (
+                    Path(os.path.realpath(str(form.path.parent))) / form.path.name
+                )
+                for place in (landing, standing):
+                    try:
+                        names.append(place.relative_to(root).as_posix())
+                    except ValueError:
+                        continue  # a place outside the worktree is asked through no batch
     seen: set[str] = set()
     return [name for name in names if not (name in seen or seen.add(name))]
 
@@ -471,6 +524,17 @@ def _story_base_holds(ctx, form: paths.Form) -> bool | None:
     whose stat is not a regular file of one link — a directory, a FIFO, a
     hard link whose write would reach the base's inode under a name of the
     story's own (finding fix-create-own-file-C1-2, fix-create-own-file-C1-4).
+    A link whose target is absent is asked as for an existing file, of the
+    name where the link stands — its directory resolved, its last component
+    not followed, never of the link's target (finding ORCH-855): the base
+    provably holds no entry at that name, the link is the story's own; the
+    base holds an entry there, a link or a file, and the block keeps it.
+    Wherever a link stands, the one batch asks the base both at the name
+    where the link stands and at the place it lands, and an entry at either
+    holds — also where the link's target exists, its name having been made
+    by the story since (finding co-final-product-18-r2-C1-1) — and every
+    place asked rides the same batch as the listing's names (finding
+    co-final-product-18-r2-C1-2).
     The path question is answered only from the objects of one read-only git
     call, no replace objects, no optional locks, bounded as the rule's other
     git reads are: one ``cat-file --batch`` with no pathspec, asked for the
@@ -504,12 +568,33 @@ def _story_base_holds(ctx, form: paths.Form) -> bool | None:
         str(worktree)
     ):
         return None  # a .git entry stands between the path and the story worktree
-    resolved = Path(os.path.realpath(str(form.path)))
+    # A link whose target is absent stands at the name (finding ORCH-855):
+    # the question is asked of the name where the link stands — its
+    # directory resolved, its last component not followed — never of the
+    # link's target alone; wherever a link stands, the same batch asks the
+    # base both at the name where the link stands and at the place it
+    # lands, and a base entry at either holds (finding
+    # co-final-product-18-r2-C1-1). A proven miss at every place asked is
+    # the story's own, and no answer keeps the block.
+    dangling = _link_stands(form.path) and not _on_disk(form.path)
+    resolved = _base_question_path(form.path)
     root_dir = Path(os.path.realpath(str(worktree)))
     try:
         relative = resolved.relative_to(root_dir)
     except ValueError:
         return None  # a link that leaves the worktree
+    others: list[str] = []
+    if _link_stands(form.path):
+        standing = Path(os.path.realpath(str(form.path.parent))) / form.path.name
+        for place in (standing, Path(os.path.realpath(str(form.path)))):
+            if place == resolved:
+                continue
+            try:
+                other = place.relative_to(root_dir).as_posix()
+            except ValueError:
+                continue  # a place outside the worktree is asked through no batch
+            if other not in others:
+                others.append(other)
 
     def same(level: list[str], entry: str, component: str) -> bool | None:
         """The identity question (finding ORCH-657): whether the base's
@@ -540,15 +625,32 @@ def _story_base_holds(ctx, form: paths.Form) -> bool | None:
 
     owned: dict[tuple, object] = {}
     try:
-        st = os.stat(form.path)
+        st = os.lstat(form.path) if dangling else os.stat(form.path)
     except OSError:
         return None
-    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+    if dangling:
+        if st.st_nlink != 1:
+            return None  # a link of more than one name: not a file of one link
+    elif not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
         return None  # a directory, a FIFO or a hard link: not a file of one link
+
+    def with_others(get, verdict: bool | None) -> bool | None:
+        """The question's answer beside the places the one batch asked for
+        the link's sake: a proven miss at the place the question fell is no
+        story's own while the base holds an entry at another place asked
+        (finding co-final-product-18-r2-C1-1)."""
+        if verdict is False and others:
+            if any(get(other) is True for other in others):
+                return True
+        return verdict
+
     key = ("create-base", str(worktree), relative.as_posix())
     cached = ctx._cache.get(key)
     if cached is not None:
-        return cached
+        return with_others(
+            lambda name: ctx._cache.get(("create-base", str(worktree), name)),
+            cached,
+        )
     from ..state import cycles
 
     try:
@@ -560,8 +662,9 @@ def _story_base_holds(ctx, form: paths.Form) -> bool | None:
     if not _base_id_shape(base):
         return None  # a base in no object-id shape answers nothing
     targets = _listing_paths(ctx, worktree)
-    if relative.as_posix() not in targets:
-        targets.insert(0, relative.as_posix())
+    for mine in (relative.as_posix(), *others):
+        if mine not in targets:
+            targets.insert(0, mine)
     asked = _batch_requests(base, targets)
     if asked is None:
         return None  # a prefix the batch framing cannot carry
@@ -584,7 +687,7 @@ def _story_base_holds(ctx, form: paths.Form) -> bool | None:
     for name, verdict in verdicts.items():
         if verdict is not None:
             ctx._cache[("create-base", str(worktree), name)] = verdict
-    return verdicts.get(relative.as_posix())
+    return with_others(verdicts.get, verdicts.get(relative.as_posix()))
 
 
 # --- the hashed reading of the base (finding fix-create-own-file-C2-1) --------
@@ -909,33 +1012,111 @@ def _unclassified_glob(p: Path, project) -> str:
     return f"{relative.parts[0]}/**"
 
 
+#: The manifest basenames the product classes as ``manifests`` (finding
+#: ORCH-587): the names state/detection.py's ``_paths`` spells — the tuple
+#: is local to it, so the names are spelled here once — beside every basename
+#: delivery/dependencies.py keeps a reader for, asked through its own table.
+_MANIFEST_BASENAMES = frozenset((
+    "package.json", "package-lock.json", "Cargo.toml", "Cargo.lock",
+    "pyproject.toml", "uv.lock", "poetry.lock", "go.mod", "go.sum",
+))
+
+#: The doc names detection always puts in ``paths.docs`` (VSA-17), and the
+#: directory the docs globs hang from.
+_DOC_BASENAMES = frozenset(("README.md", "CLAUDE.md"))
+
+
+def _known_class(p: Path, project) -> str | None:
+    """The class the product knows the file by, from the homes that read such
+    files (finding ORCH-587): ``manifests`` when the basename is one of
+    state/detection.py's manifest names or one delivery/dependencies.py has
+    a reader for; ``docs`` when the name is a readme's. The class is named
+    only where the printed pattern answers it — the file's own name for a
+    path of one component, the root docs directory's ``docs/**`` for a path
+    whose first component is ``docs`` (finding co-final-product-18-C1-2): a
+    deeper readme, docs folder or manifest is offered no whole top directory
+    of a class it does not belong to, and answers ``None``, the caller's
+    first product grant deciding, as the hint always said. The names are
+    read below the worktree root, never above it; ``p`` stands under
+    ``worktree_root(p)`` or the project root exactly as
+    :func:`_unclassified_glob` is entered after it."""
+    from ..delivery import dependencies
+    from ..hooks.gitfs import worktree_root
+
+    base = worktree_root(p) or Path(_project_root(project))
+    relative = Path(p).relative_to(Path(base))
+    parts = relative.parts
+    if len(parts) == 1:
+        name = relative.name
+        if name in _MANIFEST_BASENAMES or dependencies._reader_of(name) is not None:
+            return "manifests"
+        if name in _DOC_BASENAMES:
+            return "docs"
+    elif parts and parts[0] == "docs":
+        return "docs"
+    return None
+
+
 def _unclassified_fix(p: Path, project, grants) -> str:
     """The ``unclassified`` fix: the [paths] line that classes ``p``,
     merging the class's existing globs so the printed line can replace them
-    (finding WR-walls-write-4)."""
-    key = _first_product_grant(grants)
+    (finding WR-walls-write-4); the class is the one the product knows the
+    file by where it does (finding ORCH-587, and
+    co-final-product-18-C1-2 for where), else the caller's first product
+    grant as before; and the sentence names the person's command beside the
+    file — ``vsdd config set paths.<class> ...``, typed at a terminal. The
+    command sets the same list the printed line reads: ``vsdd config set``
+    replaces the key's whole value, so where the key holds globs the
+    command carries the merged list and the pattern alone would lose them
+    (finding co-final-product-18-C1-1). Each item is a TOML basic string
+    and the command's value is one shell word, so a name that holds a quote
+    prints as TOML and splits to one word (finding
+    co-final-product-18-C2-1)."""
+    key = _known_class(p, project) or _first_product_grant(grants)
     pattern = _unclassified_glob(p, project)
     merged = _merged_paths_line(project, key, pattern)
     if merged is not None:
+        # Every item is a TOML basic string (quote and backslash escaped)
+        # and the command's value is one shell word (finding
+        # co-final-product-18-C2-1): a file name that holds a quote or a
+        # backslash still reads as TOML and still splits to one word.
+        command = f"vsdd config set paths.{key} {shlex.quote(f'[{merged}]')}"
         return (
             f"Ask the person to make the [paths] line in .factory/factory.toml "
-            f"read {key} = [{merged}]; scratch files go under {paths.tmp_root()}."
+            f"read {key} = [{merged}]; scratch files go under {paths.tmp_root()}; "
+            f"or the person runs {command}."
         )
+    value = "[" + _toml_string(pattern) + "]"
+    command = f"vsdd config set paths.{key} {shlex.quote(value)}"
     return (
-        f"Ask the person to add {key} = [\"{pattern}\"] to [paths] in "
-        f".factory/factory.toml; scratch files go under {paths.tmp_root()}."
+        f"Ask the person to add {key} = [{_toml_string(pattern)}] to [paths] in "
+        f".factory/factory.toml; scratch files go under {paths.tmp_root()}; "
+        f"or the person runs {command}."
     )
+
+
+def _toml_string(item: str) -> str:
+    """The item as one TOML basic string (finding co-final-product-18-C2-1
+    and its round-two rider co-final-product-18-r2-C1-4): the quote and the
+    backslash escaped, every control character but tab escaped with it, and
+    every other character itself — ``ensure_ascii=False``, for TOML refuses
+    the surrogate-pair escapes a default ``json.dumps`` writes for a
+    character outside the Basic Multilingual Plane, and the raw DEL
+    (``\\u007f``) it leaves beside them."""
+    return json.dumps(item, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def _merged_paths_line(project, key: str, pattern: str) -> str | None:
     """The class's existing [paths] globs with ``pattern`` merged in, as the
-    inside of a TOML list; ``None`` when the key holds no list of strings."""
+    inside of a TOML list, each item a TOML basic string with its quote and
+    backslash escaped (finding co-final-product-18-C2-1); ``None`` when the
+    key holds no list of strings."""
     existing = project.config.get("paths", key) if project is not None else None
     if not isinstance(existing, list) or any(
         not isinstance(item, str) for item in existing
     ):
         return None
-    return ", ".join(f'"{item}"' for item in [*existing, pattern])
+    return ", ".join(_toml_string(item) for item in [*existing, pattern])
 
 
 def _outside_fix(p) -> str:

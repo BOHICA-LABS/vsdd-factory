@@ -65,6 +65,15 @@ of the walk no test reached are held by one table-driven test over
 synthetic answers, a row for every ``None`` the walk's docstring lists; a
 story's own fold twin stays blocked on every file system, and the page
 says so.
+
+Round two of the unit (2026-12-06, finding ORCH-855): a link whose target
+is absent is a new name only as the story's own. Where ``stat`` says the
+name is free and a link stands at it, the create-only question is asked of
+the name where the link stands — its directory resolved, its last
+component not followed — so a dangling link the story's base tracks is a
+file of the base again in every spelling, a reviewer's write through a
+dangling link is refused, and the story's own dangling link, committed or
+not, stays allowed.
 """
 
 from __future__ import annotations
@@ -1682,3 +1691,195 @@ def test_the_walk_answers_every_none_its_docstring_lists():
     )
     assert verdicts["tools/own.py"] is None
     assert verdicts["tally/units.py"] is True
+
+
+# --- (xi) round six: the existence question follows links ---------------------
+
+
+def test_a_write_through_the_storys_dangling_link_answers_as_the_base(tmp_path):
+    """A dangling link the story made — ``tools/dangle.py ->
+    nothere.py`` — names a free entry, and a write through it is a write of
+    a free name: the Write of the link and a redirect through it answer
+    exit 0 as on the base and the second round (finding
+    fix-create-own-file-r3-C2-1; on the mark the ``lstat`` of the link
+    itself read an existing entry and both calls answered ``create_only``
+    where no ruling gave a refusal — break row B34 puts ``lstat`` back)."""
+    p = _project(tmp_path, "toolchain")
+    tools = p.worktree / "tools"
+    tools.mkdir(parents=True, exist_ok=True)
+    os.symlink("nothere.py", tools / "dangle.py")
+    _allow(*_judged(p, "tools/dangle.py"))
+    _allow(*_judged_bash(p, "printf x > tools/dangle.py"))
+
+
+def test_a_write_below_a_regular_file_answers_as_the_base(tmp_path):
+    """A path below a regular file is a free name — a walk over a component
+    that is no directory: the Write of ``tally/units.py/x.py`` and of
+    ``tools/runner.py/x.py`` answers exit 0 as on the mark and on the base
+    (finding fix-create-own-file-r3-C2-1, part 2: the
+    ``NotADirectoryError`` half of the free set, reached by no test before;
+    dropping it blocks both — break row B35)."""
+    p = _project(tmp_path, "toolchain")
+    _allow(*_judged(p, "tally/units.py/x.py"))
+    _put(p, _RUNNER)  # the tool wrote what the grant allowed
+    _allow(*_judged(p, "tools/runner.py/x.py"))
+
+
+# --- (xiii) round two of the unit: a link whose target is absent --------------
+
+
+def _product_with_base_link(root: Path) -> None:
+    """The sample product, and a base that tracks a link whose target is
+    absent: ``tally/baselink.py -> gone.py`` committed, ``gone.py`` never
+    made (finding ORCH-855)."""
+    _product(root)
+    (root / "tally" / "baselink.py").symlink_to("gone.py")
+
+
+def test_r2_a_base_held_dangling_link_is_refused_in_every_spelling(tmp_path):
+    """A dangling link the story's BASE tracks — ``tally/baselink.py ->
+    gone.py``, a 120000 entry of the base — is no free name because ``stat``
+    cannot resolve it: the create-only question is asked of the name where
+    the link stands, and the base holds an entry there. The Write, the
+    redirect, ``rm``, ``git rm -f``, ``mv`` onto the name and ``ln -sf``
+    answer ``create_only`` with the base-held words (exit 0 on the mark,
+    the first round's reading; finding ORCH-855, ruling (R3); red on the
+    mark in every spelling)."""
+    p = _project(tmp_path, "toolchain", product=_product_with_base_link)
+    assert (p.worktree / "tally" / "baselink.py").is_symlink()
+    code, _out, err = _judged(p, "tally/baselink.py")
+    _blocked(code, _out, err)
+    assert "is a file the story's base holds" in err, err
+    _blocked(*_judged_bash(p, "printf x > tally/baselink.py"))
+    _blocked(*_judged_bash(p, "rm tally/baselink.py"))
+    _blocked(*_judged_bash(p, "git rm -f tally/baselink.py"))
+    _put(p, _RUNNER)  # the story's own mover: a file of its own to move
+    _blocked(*_judged_bash(p, "mv tools/runner.py tally/baselink.py"))
+    _blocked(*_judged_bash(p, "ln -sf units.py tally/baselink.py"))
+
+
+def test_r2_a_reviewers_write_through_a_dangling_link_is_refused(tmp_path):
+    """A dangling link in the state directory, written through by a holder
+    of ``reviews:create``: no story answers the link's name, so the
+    question has no answer and the block keeps it — ``create_only`` where
+    the mark allowed the write (finding ORCH-855, ruling (R3): no story, no
+    recorded base, no answer; the fourteen reviewer cells go back)."""
+    p = _project(tmp_path, "toolchain")
+    reviews = p.root / ".factory" / "reviews"
+    reviews.mkdir(parents=True, exist_ok=True)
+    os.symlink("nowhere.md", reviews / "R-2.md")
+    payload = helpers.payload("PreToolUse/walls-write-write.json")
+    payload["cwd"] = str(p.root)
+    payload["agent_type"] = "vsdd-factory:adversary"
+    payload["tool_input"]["file_path"] = str(reviews / "R-2.md")
+    _blocked(
+        *helpers.run_hook(payload, "gate", entries=(_rule_row(),), env=base_env(p.root))
+    )
+
+
+def test_r2_the_storys_committed_dangling_link_stays_allowed(tmp_path):
+    """The story's own dangling link, committed in the story's branch, is
+    still the story's own: the base recorded is the commit the worktree was
+    cut from, and it holds no entry at the link's name — the Write answers
+    exit 0 after the commit as before it (ruling (R3) keeping (R2)'s
+    cell)."""
+    p = _project(tmp_path, "toolchain")
+    tools = p.worktree / "tools"
+    tools.mkdir(parents=True, exist_ok=True)
+    os.symlink("nothere.py", tools / "dangle.py")
+    _allow(*_judged(p, "tools/dangle.py"))
+    _git(p, "add", "-A")
+    _git(p, "commit", "-qm", "the story's own link")
+    _allow(*_judged(p, "tools/dangle.py", tool="Edit"))
+    _allow(*_judged_bash(p, "printf x > tools/dangle.py"))
+
+
+def test_r3_a_base_held_link_whose_target_the_story_made_is_refused(tmp_path):
+    """A link the story's base tracks, whose target the story has made
+    since — ``tally/baselink.py -> gone.py`` in the base, ``gone.py`` a
+    file of the story's own — is no free name at the link's name: the base
+    question is asked of the name where the link stands AND of the place it
+    lands, and an entry at either holds. The Write, the redirect, ``rm``,
+    ``git rm -f``, ``mv`` away, ``mv`` onto the name and ``ln -sf`` answer
+    ``create_only`` with the base-held words (exit 0 on the mark; finding
+    co-final-product-18-r2-C1-1: after ``printf x > tally/gone.py`` the
+    mark's reading asked the base at the target alone, the entry at the
+    link's name was missed, and a create-only caller could remove, move or
+    re-point it — ORCH-855's harm in two steps; break row B39 limits the
+    question to dangling links again)."""
+    p = _project(tmp_path, "toolchain", product=_product_with_base_link)
+    _put(p, "tally/gone.py")
+    assert (p.worktree / "tally" / "baselink.py").is_symlink()
+    code, _out, err = _judged(p, "tally/baselink.py")
+    _blocked(code, _out, err)
+    assert "is a file the story's base holds" in err, err
+    _blocked(*_judged_bash(p, "printf x > tally/baselink.py"))
+    _blocked(*_judged_bash(p, "rm tally/baselink.py"))
+    _blocked(*_judged_bash(p, "git rm -f tally/baselink.py"))
+    _put(p, _RUNNER)  # the story's own mover: a file of its own to move
+    _blocked(*_judged_bash(p, "mv tally/baselink.py tools/moved-away.py"))
+    _blocked(*_judged_bash(p, "mv tools/runner.py tally/baselink.py"))
+    _blocked(*_judged_bash(p, "ln -sf units.py tally/baselink.py"))
+
+
+def test_r2_the_storys_own_dangling_link_rides_the_one_batch(tmp_path):
+    """The story's own dangling link rides the call's one batch by the name
+    where it stands: beside another target of the story's own, every
+    spelling answers exit 0 — two own links named by one ``rm``, two
+    redirects through own links, an own file and an own link, ``mv`` onto
+    the own link the story committed — and a base-held dangling link named
+    beside an own file keeps the base-held words (finding
+    co-final-product-18-r2-C1-2; on the mark the listing spelled the link
+    by its absent target, the name missed the one batch, the second git
+    call spent the budget, and the answer was ``None`` — refused; break row
+    B40 lists the link by its target again)."""
+    p = _project(tmp_path / "own", "toolchain")
+    tools = p.worktree / "tools"
+    tools.mkdir(parents=True, exist_ok=True)
+    os.symlink("nothere1.py", tools / "d1.py")
+    os.symlink("nothere2.py", tools / "d2.py")
+    _allow(*_judged_bash(p, "rm tools/d1.py tools/d2.py"))
+    _allow(*_judged_bash(p, "printf x > tools/d1.py; printf y > tools/d2.py"))
+    _put(p, "tools/f1.py")
+    _allow(*_judged_bash(p, "rm tools/f1.py tools/d2.py"))
+    _put(p, _RUNNER)
+    os.symlink("nothere3.py", tools / "committed.py")
+    _git(p, "add", "-A")
+    _git(p, "commit", "-qm", "the story's own link, committed")
+    _allow(*_judged_bash(p, "mv tools/runner.py tools/committed.py"))
+    q = _project(tmp_path / "held", "toolchain", product=_product_with_base_link)
+    _put(q, "tally/own.py")
+    code, _out, err = _judged_bash(q, "rm tally/own.py tally/baselink.py")
+    _blocked(code, _out, err)
+    assert "is a file the story's base holds" in err, err
+
+
+def test_r2_a_hard_link_to_a_dangling_link_is_answered_by_the_block(tmp_path):
+    """A hard link to the base-held link, under a name of the story's own:
+    the two names share one link of the file system, and the answer is the
+    block — ``create_only`` — for a link of more than one name is no file
+    of one link. Beside the base's own name (``tally/twinlink.py``, whose
+    level the identity question already answers ``None``) the story's own
+    name in a directory the base holds nothing at — ``tools/sunklink.py``,
+    whose link to ``gone.py`` dangles one directory higher — is answered by
+    the block only where the link-count guard stands: the ``rm`` of it
+    answers ``create_only`` under the guard and exit 0 without it (finding
+    co-final-product-18-r2-C1-3; break row B41 drops the guard)."""
+    p = _project(tmp_path, "toolchain", product=_product_with_base_link)
+    os.link(
+        p.worktree / "tally" / "baselink.py",
+        p.worktree / "tally" / "twinlink.py",
+        follow_symlinks=False,
+    )
+    code, _out, err = _judged(p, "tally/twinlink.py")
+    _blocked(code, _out, err)
+    _blocked(*_judged_bash(p, "rm tally/twinlink.py"))
+    (p.worktree / "tools").mkdir(parents=True, exist_ok=True)
+    os.link(
+        p.worktree / "tally" / "baselink.py",
+        p.worktree / "tools" / "sunklink.py",
+        follow_symlinks=False,
+    )
+    code, _out, err = _judged(p, "tools/sunklink.py")
+    _blocked(code, _out, err)
+    _blocked(*_judged_bash(p, "rm tools/sunklink.py"))

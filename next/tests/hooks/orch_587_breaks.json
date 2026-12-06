@@ -1,0 +1,146 @@
+[
+  {
+    "id": "O1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    key = _known_class(p, project) or _first_product_grant(grants)",
+    "new": "    key = _first_product_grant(grants)",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_devops_refused_a_manifest_read_manifests",
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_implementer_refused_a_manifest_read_manifests",
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_doc_is_named_docs"
+    ],
+    "why": "The hint names the class by the caller's first product grant again, whatever the file is (finding ORCH-587): a manifest written by devops reads ci and a manifest the implementer wrote reads source, so the manifest and docs cases fail."
+  },
+  {
+    "id": "O2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    value = \"[\" + _toml_string(pattern) + \"]\"\n    command = f\"vsdd config set paths.{key} {shlex.quote(value)}\"",
+    "new": "    command = \"\"",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_key_with_no_list_takes_the_add_line"
+    ],
+    "why": "The add branch's command is dropped from the printed sentence (finding ORCH-587): where the [paths] table holds no line for the class, the hint names the file alone and no longer says vsdd config set paths.<class>, so the add-line case fails."
+  },
+  {
+    "id": "O3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if name in _MANIFEST_BASENAMES or dependencies._reader_of(name) is not None:",
+    "new": "        if name in _MANIFEST_BASENAMES:",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_requirements_txt_reads_manifests_by_the_reader"
+    ],
+    "why": "The dependencies-reader half of the manifest question is dropped (finding ORCH-587): requirements-dev.txt is no detection manifest name, so a devops refusal of it reads the caller's first grant ci instead of manifests, and the reader case fails."
+  },
+  {
+    "id": "O4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if name in _DOC_BASENAMES:",
+    "new": "        if False:",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_root_readme_is_named_docs_when_outside_the_class"
+    ],
+    "why": "The readme-name half of the docs question is dropped (finding ORCH-587): a root README.md outside the seeded docs globs reads the caller's first grant source instead of docs, and the readme case fails."
+  },
+  {
+    "id": "O5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    elif parts and parts[0] == \"docs\":",
+    "new": "    elif \"docs\" in parts:",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_deeper_readme_and_doc_folder_read_the_first_grant"
+    ],
+    "why": "The docs component is matched at any depth again (finding co-final-product-18-C1-2): lib/docs/x.py is offered the whole top directory lib/** as docs, so the deeper-path case fails."
+  },
+  {
+    "id": "O6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if len(parts) == 1:",
+    "new": "    if True:",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_deeper_manifest_reads_the_first_grant",
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_deeper_readme_and_doc_folder_read_the_first_grant"
+    ],
+    "why": "The class is named at any depth again, whatever the printed pattern (finding co-final-product-18-C1-2): lib/package.json is offered manifests = [\"lib/**\"] and lib/README.md docs = [\"lib/**\"], so the deeper-path cases fail."
+  },
+  {
+    "id": "O7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    \"pyproject.toml\", \"uv.lock\", \"poetry.lock\", \"go.mod\", \"go.sum\",",
+    "new": "    \"uv.lock\", \"poetry.lock\", \"go.mod\", \"go.sum\",",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_every_detection_manifest_name_is_in_the_hints_set"
+    ],
+    "why": "One manifest name is taken out of the rule's set, so the set no longer holds every name state/detection.py classes as manifests (finding co-final-product-18-C1-3), and the agreement test fails."
+  },
+  {
+    "id": "O8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        command = f\"vsdd config set paths.{key} {shlex.quote(f'[{merged}]')}\"",
+    "new": "        command = f\"vsdd config set paths.{key} {shlex.quote(json.dumps([pattern]))}\"",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_the_printed_command_sets_the_merged_class",
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_a_merged_line_keeps_the_command"
+    ],
+    "why": "The command carries the new pattern alone again (finding co-final-product-18-C1-1): typing it through vsdd config set replaces the key's whole value, src/new.rs comes out unclassified and the merged-command assertions fail."
+  },
+  {
+    "id": "O9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        command = f\"vsdd config set paths.{key} {shlex.quote(f'[{merged}]')}\"",
+    "new": "        command = f\"vsdd config set paths.{key} '[{merged}]'\"",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_r2_a_name_that_holds_a_quote_prints_toml_and_one_shell_word"
+    ],
+    "why": "The bare interpolated command is put back (finding co-final-product-18-C2-1): for a name that holds a quote the printed command is no one shell word — for it's.cfg shlex.split answers No closing quotation, for a\"b.cfg the config set refuses the value — and the round-two case fails."
+  },
+  {
+    "id": "O10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    return \", \".join(_toml_string(item) for item in [*existing, pattern])",
+    "new": "    return \", \".join(f'\"{item}\"' for item in [*existing, pattern])",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_r2_a_name_that_holds_a_quote_prints_toml_and_one_shell_word"
+    ],
+    "why": "The unescaped interpolation of the list's items is put back (finding co-final-product-18-C2-1): a name that holds a double quote breaks the printed TOML — tomllib answers Unclosed array — and the round-two case fails."
+  },
+  {
+    "id": "O11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "        \"pyproject.toml\", \"uv.lock\", \"poetry.lock\", \"go.mod\", \"go.sum\",\n    )",
+    "new": "        \"pyproject.toml\", \"uv.lock\", \"poetry.lock\", \"go.mod\", \"go.sum\", \"bun.lock\",\n    )",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_every_detection_manifest_name_is_in_the_hints_set"
+    ],
+    "why": "A manifest name is added to detection's own tuple (finding co-final-product-18-C1-3): the rule's set no longer holds every name detection classes as manifests, so the agreement test fails with AssertionError {'bun.lock'} - the drift the first round's self-spelled test could not see."
+  },
+  {
+    "id": "O12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    return json.dumps(item, ensure_ascii=False).replace(\"\\x7f\", \"\\\\u007f\")",
+    "new": "    return json.dumps(item)",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_r2_a_name_outside_the_bmp_prints_toml"
+    ],
+    "why": "ensure_ascii is back to its default (finding co-final-product-18-r2-C1-4): a character outside the Basic Multilingual Plane prints as the surrogate-pair escape TOML refuses, the printed line parses no more and the command through bin/vsdd exits 2."
+  },
+  {
+    "id": "O13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        f\"Ask the person to add {key} = [{_toml_string(pattern)}] to [paths] in \"",
+    "new": "        f\"Ask the person to add {key} = [\\\"{pattern}\\\"] to [paths] in \"",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_r2_the_add_branch_prints_toml_and_one_shell_word"
+    ],
+    "why": "The add branch's line is back to the plain interpolation (finding co-final-product-18-r2-C1-4): a name that holds a double quote prints a line that is no TOML."
+  },
+  {
+    "id": "O14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    value = \"[\" + _toml_string(pattern) + \"]\"\n    command = f\"vsdd config set paths.{key} {shlex.quote(value)}\"",
+    "new": "    command = f\"vsdd config set paths.{key} '[\\\"{pattern}\\\"]'\"",
+    "tests": [
+      "tests/hooks/test_orch_587_unclassified_hint.py::test_r2_the_add_branch_prints_toml_and_one_shell_word"
+    ],
+    "why": "The add branch's command is back to the plain interpolation (finding co-final-product-18-r2-C1-4): a name that holds an apostrophe prints a command that is no one shell word."
+  }
+]

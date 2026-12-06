@@ -44,8 +44,12 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    the precedence of [[table:path-classes]] gives it, not every class whose globs match. So
    `src/parser/tests.rs` is in `tests`: the test-writer may write it, before and after red, and the
    implementer, whose row grants `source` and `manifests`, may not. A product path in no class is
-   blocked, with the `[paths]` line to add, for a row that grants a product class; a row that grants
-   neither a product class nor a region is refused the class. A readable shell write to an
+   blocked, with the `[paths]` line to add — the class named by the file where the product knows it, a
+   manifest or a doc, named only where the printed pattern answers it: the file's own name or the root
+   docs directory; else the caller's first product grant — and the person's command
+   (`vsdd config set paths.<class> ...`, the merged list the line reads) named beside it,
+   for a row that grants a product class; a row
+   that grants neither a product class nor a region is refused the class. A readable shell write to an
    unclassified target is not measured — the spike row's alone is, refused unless a form of the
    target lies in the row's own worktrees or the tmp region (finding WR-spike-bounds-8) (see "What
    the rule reads in a Bash call"). A grant with
@@ -55,7 +59,10 @@ Enforces the write half of the information walls, keyed on the calling agent's t
 3. The grant is `:create` and P already exists: block — unless a covering grant carries the caller's
    stage by its method and the story's base, the commit the story's worktree was cut from, provably
    does not hold P: then P is the story's own, and the row
-   that may create it may write it again, edit it, move it or remove it.
+   that may create it may write it again, edit it, move it or remove it. A link
+   whose target is absent is an existing P, asked of the name where the link stands and of the place
+   it lands — directory resolved, last component not followed — free only as the story's own link,
+   refused where the base holds an entry at either name or no story, base or answer can be read.
    Where no story, no base or no git answer can be read, P is not a file of one link inside the
    story's own worktree, a name of the base's directory equals P's own under the walls' fold (case
    or Unicode normalisation) on any file system, or the file system resolves a name of the base's

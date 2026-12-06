@@ -77,8 +77,8 @@
   {
     "id": "B8",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
-    "old": "    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:",
-    "new": "    if not stat.S_ISREG(st.st_mode):",
+    "old": "    elif not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:",
+    "new": "    elif not stat.S_ISREG(st.st_mode):",
     "tests": [
       "tests/hooks/test_fix_create_own_file.py::test_a_hard_link_to_a_base_file_is_answered_by_the_block"
     ],
@@ -117,7 +117,7 @@
   {
     "id": "B12",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
-    "old": "    asked = _batch_requests(base, targets)\n    if asked is None:\n        return None  # a prefix the batch framing cannot carry\n    payload, prefixes = asked\n    try:\n        done = gitfs.git(\n            ctx,\n            (\"--no-replace-objects\", \"--no-optional-locks\", \"cat-file\", \"--batch\"),\n            cwd=worktree,\n            stdin=payload,\n        )\n    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return None\n    if done.returncode != 0 or not isinstance(done.stdout, bytes):\n        return None\n    answers = _batch_objects(done.stdout, 2 + len(prefixes))\n    if answers is None:\n        return None\n    verdicts = _walk_base_answers(answers, base, prefixes, targets, same)\n    for name, verdict in verdicts.items():\n        if verdict is not None:\n            ctx._cache[(\"create-base\", str(worktree), name)] = verdict\n    return verdicts.get(relative.as_posix())",
+    "old": "    asked = _batch_requests(base, targets)\n    if asked is None:\n        return None  # a prefix the batch framing cannot carry\n    payload, prefixes = asked\n    try:\n        done = gitfs.git(\n            ctx,\n            (\"--no-replace-objects\", \"--no-optional-locks\", \"cat-file\", \"--batch\"),\n            cwd=worktree,\n            stdin=payload,\n        )\n    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return None\n    if done.returncode != 0 or not isinstance(done.stdout, bytes):\n        return None\n    answers = _batch_objects(done.stdout, 2 + len(prefixes))\n    if answers is None:\n        return None\n    verdicts = _walk_base_answers(answers, base, prefixes, targets, same)\n    for name, verdict in verdicts.items():\n        if verdict is not None:\n            ctx._cache[(\"create-base\", str(worktree), name)] = verdict\n    return with_others(verdicts.get, verdicts.get(relative.as_posix()))",
     "new": "    try:\n        done = gitfs.git(\n            ctx,\n            (\"--no-optional-locks\", \"ls-tree\", \"-z\", base, \"--\", *targets),\n            cwd=worktree,\n        )\n    except (RuntimeError, subprocess.TimeoutExpired, OSError):\n        return None\n    if done.returncode != 0:\n        return None\n    listed = {\n        entry.rsplit(\"\\t\", 1)[-1]\n        for entry in done.stdout.split(\"\\0\")\n        if entry.strip()\n    }\n    for name in targets:\n        ctx._cache[(\"create-base\", str(worktree), name)] = name in listed\n    return ctx._cache[key]",
     "tests": [
       "tests/hooks/test_fix_create_own_file.py::test_a_loose_replace_ref_is_not_believed",
@@ -141,12 +141,12 @@
   {
     "id": "B14",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
-    "old": "    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:",
-    "new": "    if st.st_nlink != 1:",
+    "old": "    elif not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:",
+    "new": "    elif st.st_nlink != 1:",
     "tests": [
       "tests/hooks/test_fix_create_own_file.py::test_a_fifo_the_story_made_is_answered_by_the_block"
     ],
-    "why": "The S_ISREG half of the folded stat is dropped (finding fix-create-own-file-C1-4), so a FIFO of one link \u2014 not a regular file \u2014 reaches the base question and reads as the story's own, and the FIFO case fails. The directory case is not held by this row: on this machine's file system a directory has two links or more, so the link-count half answers first and that test passes under the break."
+    "why": "The S_ISREG half of the folded stat is dropped (finding fix-create-own-file-C1-4), so a FIFO of one link — not a regular file — reaches the base question and reads as the story's own, and the FIFO case fails. The directory case is not held by this row: on this machine's file system a directory has two links or more, so the link-count half answers first and that test passes under the break."
   },
   {
     "id": "B15",
@@ -188,7 +188,7 @@
     "tests": [
       "tests/hooks/test_fix_create_own_file.py::test_a_base_directory_whose_name_holds_a_newline_fails_closed"
     ],
-    "why": "The newline refusal of the batch framing is dropped (finding fix-create-own-file-r2-C1-2): the prefix holding a newline rides the payload as two lines, the answers misalign, and the walk believes the tree object the shifted answer shares with the newline directory's own \u2014 the file of the base answers with the base-held words and the story's own file reads as new, so the newline-directory case fails."
+    "why": "The newline refusal of the batch framing is dropped (finding fix-create-own-file-r2-C1-2): the prefix holding a newline rides the payload as two lines, the answers misalign, and the walk believes the tree object the shifted answer shares with the newline directory's own — the file of the base answers with the base-held words and the story's own file reads as new, so the newline-directory case fails."
   },
   {
     "id": "B19",
@@ -337,11 +337,93 @@
   {
     "id": "B33",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
-    "old": "        if _on_disk(p) and all(grant.create for grant in covering):",
-    "new": "        if os.path.exists(p) and all(grant.create for grant in covering):",
+    "old": "        if (_on_disk(p) or _link_stands(p)) and all(",
+    "new": "        if (os.path.exists(p) or _link_stands(p)) and all(",
     "tests": [
       "tests/hooks/test_fix_create_own_file.py::test_an_unsearchable_directory_is_answered_by_the_block"
     ],
     "why": "The existence question is asked with os.path.exists again (finding fix-create-own-file-r3-C1-2): a base file behind a directory the caller may not search reads as new, so the unsearchable-directory case is allowed and fails."
+  },
+  {
+    "id": "B34",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    try:\n        os.stat(path)\n    except (FileNotFoundError, NotADirectoryError):\n        return False",
+    "new": "    try:\n        os.lstat(path)\n    except (FileNotFoundError, NotADirectoryError):\n        return False",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_write_through_the_storys_dangling_link_answers_as_the_base"
+    ],
+    "why": "The existence question is asked with lstat again, which does not follow links (finding fix-create-own-file-r3-C2-1): the story's own dangling link reads as an existing entry, the Write and the redirect through it answer create_only where the base allows them, and the dangling-link case fails."
+  },
+  {
+    "id": "B35",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    except (FileNotFoundError, NotADirectoryError):\n        return False",
+    "new": "    except FileNotFoundError:\n        return False",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_a_write_below_a_regular_file_answers_as_the_base"
+    ],
+    "why": "The NotADirectoryError half of the free set is dropped (finding fix-create-own-file-r3-C2-1, part 2): a path below a regular file is the doubtful case, the base question cannot be asked and the Write is blocked create_only where the base answers exit 0, so the path-below-a-file case fails."
+  },
+  {
+    "id": "B36",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if (_on_disk(p) or _link_stands(p)) and all(\n            grant.create for grant in covering\n        ):",
+    "new": "        if _on_disk(p) and all(grant.create for grant in covering):",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_r2_a_base_held_dangling_link_is_refused_in_every_spelling",
+      "tests/hooks/test_fix_create_own_file.py::test_r2_a_reviewers_write_through_a_dangling_link_is_refused"
+    ],
+    "why": "The link question is dropped again (finding ORCH-855): a name stat cannot resolve reads as free, so a create-only caller may remove, move or re-point a dangling link the story's base tracks, and the base-held spellings and the reviewer's cell answer exit 0 where the round refuses them."
+  },
+  {
+    "id": "B37",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if verdict is False and others:",
+    "new": "        if False and others:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_r3_a_base_held_link_whose_target_the_story_made_is_refused"
+    ],
+    "why": "The other place's answer is not honored: only the place the question fell answers, so the base entry at the name where the link stands, whose target the story made, is missed again and the target-made spellings answer exit 0 where the rule refuses them (refreshed 2026-12-06: the round's both-places ask absorbed this row's earlier form, the base asked of the link's target in place of its name; finding co-final-product-18-r2-C1-1)."
+  },
+  {
+    "id": "B38",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            holds = _create_grant_holds(ctx, form, covering)\n            if holds is not False:",
+    "new": "            holds = _create_grant_holds(ctx, form, covering)\n            if holds is True:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_r2_a_reviewers_write_through_a_dangling_link_is_refused",
+      "tests/hooks/test_fix_create_own_file.py::test_fail_closed_without_a_readable_base"
+    ],
+    "why": "The None answer is read as free (finding ORCH-855): the doubtful cases — no story, no recorded base, no readable answer — lose the block, and the reviewer's dangling link and the unreadable-base case answer exit 0 where the rule refuses them."
+  },
+  {
+    "id": "B39",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    others: list[str] = []\n    if _link_stands(form.path):",
+    "new": "    others: list[str] = []\n    if _link_stands(form.path) and dangling:",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_r3_a_base_held_link_whose_target_the_story_made_is_refused"
+    ],
+    "why": "The name question is limited to dangling links again (finding co-final-product-18-r2-C1-1): where a link stands and its target the story has made, the base is asked of the landing alone, the entry at the name where the link stands is missed, and the link of the base reads as the story's own."
+  },
+  {
+    "id": "B40",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            try:\n                names.append(\n                    _base_question_path(form.path).relative_to(root).as_posix()\n                )\n            except ValueError:\n                continue  # a link that leaves the worktree\n            if _link_stands(form.path):\n                # A link stands at the name: the base is asked both at the\n                # name where it stands and at the place it lands (finding\n                # co-final-product-18-r2-C1-1), and every name of every\n                # form's question rides the one batch.\n                landing = Path(os.path.realpath(str(form.path)))\n                standing = (\n                    Path(os.path.realpath(str(form.path.parent))) / form.path.name\n                )\n                for place in (landing, standing):\n                    try:\n                        names.append(place.relative_to(root).as_posix())\n                    except ValueError:\n                        continue  # a place outside the worktree is asked through no batch\n",
+    "new": "            try:\n                names.append(\n                    Path(os.path.realpath(str(form.path))).relative_to(root).as_posix()\n                )\n            except ValueError:\n                continue  # a link that leaves the worktree\n",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_r2_the_storys_own_dangling_link_rides_the_one_batch"
+    ],
+    "why": "The listing is back to the path resolved, which for a dangling link is its absent target (finding co-final-product-18-r2-C1-2): the link's name misses the one cat-file batch, the second git call spends the budget, and the answer is None, refused where the story's own spellings answer exit 0."
+  },
+  {
+    "id": "B41",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if dangling:\n        if st.st_nlink != 1:\n            return None  # a link of more than one name: not a file of one link",
+    "new": "    if dangling:\n        pass",
+    "tests": [
+      "tests/hooks/test_fix_create_own_file.py::test_r2_a_hard_link_to_a_dangling_link_is_answered_by_the_block"
+    ],
+    "why": "The link-count guard of the dangling branch is dropped (finding co-final-product-18-r2-C1-3): a hard link to a base-held link under a name of the story's own is no longer answered by the block, and the Write and rm of that name answer exit 0 where the rule refuses them."
   }
 ]

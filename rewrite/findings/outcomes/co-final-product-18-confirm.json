@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-587",
+    "outcome": "not-fixed",
+    "what_was_done": "The manifest part is made and held: devops and the implementer refused pyproject.toml read manifests, a docs/ path reads docs, an unknown name reads the first grant, and rows O1 and O2 hold, as do my breaks that drop the manifests return and the docs return. Three parts of the fix are reached by no test. I measured each by a break in a clone of the mark 3c281e1f. (1) The dependencies-reader half of _known_class (`or dependencies._reader_of(name) is not None`) is the only way requirements*.txt reads manifests; I measured requirements-dev.txt for devops printing manifests = [\"requirements-dev.txt\"]. Dropping the half leaves tests/hooks/test_orch_587_unclassified_hint.py green (5 passed). (2) The readme half (`name in _DOC_BASENAMES`) can be dropped and the same file stays green (5 passed). (3) The command in the add branch of _unclassified_fix ('Ask the person to add ... to [paths] ...; or the person runs ...') can be dropped and test_orch_587_unclassified_hint.py plus tests/hooks/test_walls_write_rule.py stay green (24 passed, 1 skipped). No test reaches the add branch, because a key that holds an empty list takes the merged branch. The docstring of test_an_unknown_name_reads_the_first_grant calls devops's ci 'a fresh add line', but the printed text is the merged form 'make the [paths] line in .factory/factory.toml read ci = [\"setup.cfg\"]'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_known_class, ::_unclassified_fix; next/tests/hooks/test_orch_587_unclassified_hint.py; next/tests/hooks/orch_587_breaks.json"
+  }
+]

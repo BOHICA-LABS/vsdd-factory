@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-18-C2-1",
+    "origin": "co-final-product-18, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "The unclassified refusal builds its printed [paths] line and the person's command by plain interpolation. Nothing quotes the file's name or the class's globs they carry. Not on the path of ordinary use: it needs an unclassified path whose name, or one of the class's globs, holds a quote character. Measured on the mark 5c31f815 through the real hook runner, in a story project, for the implementer. (1) A root file it's.cfg prints `read source = [\"src/**\", \"it's.cfg\"]`, which parses as TOML, and `or the person runs vsdd config set paths.source '[\"src/**\", \"it's.cfg\"]'`, which is not one shell word: shlex.split answers 'No closing quotation', and a shell leaves the quote open. The command came in with the ORCH-587 fix (rules/write_scopes.py::_unclassified_fix), and the C1-1 fix now carries every existing glob of the class into it as well. (2) A root file a\"b.cfg prints `read source = [\"src/**\", \"a\"b.cfg\"]`, which is not TOML (tomllib: Unclosed array). The printed command, run through bin/vsdd under a pty, exits 2 with 'is not one TOML value'. Part (2) is in _merged_paths_line (WR-walls-write-4) and stands on the base 8ad68652 as well.",
+    "proposed_resolution": "In rules/write_scopes.py::_merged_paths_line and ::_unclassified_fix, write each item as a TOML basic string with its quote and backslash escaped (json.dumps(item) gives that spelling). Build the command's value word with shlex.quote(f\"[{merged}]\"), and with shlex.quote of the add branch's list. A name without such characters then prints exactly as today. Add tests to tests/hooks/test_orch_587_unclassified_hint.py through the real hook runner: for it's.cfg and a\"b.cfg refused for the implementer, the printed line parses with tomllib; shlex.split of the printed command succeeds; that command, run through bin/vsdd under a pty as in test_the_printed_command_sets_the_merged_class, exits 0; and the Write of the file then exits 0. Add break rows in tests/hooks/orch_587_breaks.json: one puts the bare '[...]' command back, one puts the unescaped f'\"{item}\"' back.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]
