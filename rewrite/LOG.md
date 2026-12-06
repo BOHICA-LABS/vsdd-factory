@@ -6926,3 +6926,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-green's sixth round taken: sealed b0f93854a7e9c2123e3a7ce2e46d9519e8d45ed2; one false pass found (ORCH-706): a seventh round before the join Written at 20:05.
 
 - README-47 written; ORCH-708 to ORCH-711 numbered; fix-hub-flag-scan taken: closed, synced, two break rows to anchor again; ORCH-527 by way (A) in preparation Written at 20:17.
+
+- rows 69 and 71 answered by the director on the owner's behalf; ORCH-712 numbered (approve on a capped specification needs a note); fix-git-write-rows-r4 ended, a fork takes it Written at 20:19.
