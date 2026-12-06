@@ -259,5 +259,55 @@
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_a_red_exempt_new_test_is_gone"
   ],
   "why": "The exempt part of Way (B) dropped (fix-red-by-removal-r2-C1-2 part 5): a red exempt new test of the file rescues the base test's deletion, though a wiring test asserts no behaviour of the story."
+ },
+ {
+  "id": "fixredbyremoval-absolute-ends-from-the-heads-files",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                ends = [one for one in base_tests_files\n                        if raw.endswith(\"/\" + one)]\n                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, base_tests_files)",
+  "new": "                ends = [one for one in tests_files\n                        if raw.endswith(\"/\" + one)]\n                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, tests_files)",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_names_a_whole_deleted_base_test_file"
+  ],
+  "why": "The absolute attribute's ending read against the head's files (fix-red-by-removal-r2-C2-1 part 1): a base test file the step deletes outright is in no head file, no ending is found and the classname rule reads the head too, so the whole-file deletion passes."
+ },
+ {
+  "id": "fixredbyremoval-absolute-classname-fallback-emptied",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                holder = ends[0] if len(ends) == 1 else file_from_classname(\n                    base_case.classname, base_tests_files)",
+  "new": "                holder = ends[0] if len(ends) == 1 else \"\"",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_that_ends_no_base_file_reads_the_classname"
+  ],
+  "why": "The classname fallback of an absolute attribute emptied (fix-red-by-removal-r2-C2-1 part 2): an attribute no base test file's path ends tells no holder, and a base test the step deletes from tests/test_stats.py goes unnamed."
+ },
+ {
+  "id": "fixredbyremoval-absolute-first-ending-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                holder = ends[0] if len(ends) == 1 else file_from_classname(",
+  "new": "                holder = ends[0] if ends else file_from_classname(",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_that_ends_two_base_files_reads_the_classname"
+  ],
+  "why": "The first ending taken wherever the path ends any file (fix-red-by-removal-r2-C2-1 part 3): a nested test file's absolute path ends the plain tests/test_stats.py too, the holder is read there, a file the step did not change, and the nested deletion goes unnamed."
+ },
+ {
+  "id": "fixredbyremoval-absolute-ends-alone-from-the-heads-files",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                ends = [one for one in base_tests_files\n",
+  "new": "                ends = [one for one in tests_files\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_with_a_bare_classname_names_a_whole_deleted_base_test_file"
+  ],
+  "why": "The ending list alone read against the head's files (co-final-product-22-C1-1 part 1): the classnames of the bare form give the classname rule nothing to read, the whole-deleted base test file is in no head file and no ending is found, so the deletion passes unnamed when the ending list alone is broken."
+ },
+ {
+  "id": "fixredbyremoval-absolute-fallback-alone-from-the-heads-files",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                    base_case.classname, base_tests_files)",
+  "new": "                    base_case.classname, tests_files)",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_absolute_file_attribute_abroad_names_a_whole_deleted_base_test_file"
+  ],
+  "why": "The classname fallback alone read against the head's files (co-final-product-22-C1-1 part 2): an attribute abroad ends no base test file's path, the ending list is empty, and the whole-deleted base test file is named only when the fallback reads the base tree's own files."
  }
 ]

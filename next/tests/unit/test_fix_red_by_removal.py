@@ -1043,3 +1043,250 @@ def test_a_base_test_deleted_beside_a_red_exempt_new_test_is_gone(
     code, result, err = _gate(root, run)
     assert code == 1 and result["passed"] is False, (result, err)
     assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+# ------------------------------------------- the third round's confirms -----
+# An absolute `file` attribute of a base case names its holder out of the
+# base tree's own files: the one base test file the path ends with, else the
+# classname rule (fix-red-by-removal-r2-C2-1). Three conditions of that
+# reading, each with a break row in fix_red_by_removal_breaks.json.
+
+ABSOLUTE_ATTRIBUTE = (
+    '        attributes = {"classname": parts[0], "name": parts[1], '
+    '"time": f"{record[\'seconds\']:.6f}"}\n'
+    '        if record.get("file"):\n'
+    '            attributes["file"] = str(PROJECT_ROOT / record["file"])\n'
+)
+ABROAD_ATTRIBUTE = (
+    '        attributes = {"classname": parts[0], "name": parts[1], '
+    '"time": f"{record[\'seconds\']:.6f}"}\n'
+    '        if record.get("file"):\n'
+    '            attributes["file"] = "/elsewhere/" + Path(record["file"]).name\n'
+)
+NESTED_TESTS = '''import unittest
+
+
+class TestNested(unittest.TestCase):
+    def test_nested_one(self):
+        self.assertTrue(True)
+
+    def test_nested_two(self):
+        self.assertTrue(True)
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+NESTED_IDENTITY = "tests.x.tests.test_stats.TestNested::test_nested_two"
+
+
+def test_an_absolute_file_attribute_names_a_whole_deleted_base_test_file(
+        tmp_path, monkeypatch):
+    """C2-1 (1): the holder is read against the base tree's own files: a
+    base test file the step deletes outright is named by the identity it
+    lost, though no file of that path remains at the head for a holder to
+    be read against."""
+    product = _sample_with(
+        tmp_path, "product-absolute-whole-file",
+        binaries=[("tests/test_extra.py", EXTRA_TESTS.encode("utf-8"))])
+    _report_attributes(product, ABSOLUTE_ATTRIBUTE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    (gate_project.worktree_of(root) / "tests" / "test_extra.py").unlink()
+    gate_project.commit_story(root, {},
+                              "the base test file deleted, the report absolute")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, EXTRA_IDENTITY), result["failures"]
+
+
+def test_an_absolute_file_attribute_that_ends_no_base_file_reads_the_classname(
+        tmp_path, monkeypatch):
+    """C2-1 (2): an absolute attribute no base test file's path ends names
+    its holder by the classname rule: a base test the step deletes from
+    tests/test_stats.py is named by its identity."""
+    product = _sample_with(tmp_path, "product-absolute-abroad")
+    _report_attributes(product, ABROAD_ATTRIBUTE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    gate_project.commit_story(root, {},
+                              "a base test deleted, its attribute abroad")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+
+
+def test_an_absolute_file_attribute_that_ends_two_base_files_reads_the_classname(
+        tmp_path, monkeypatch):
+    """C2-1 (3): an absolute attribute two base test files' paths end —
+    tests/test_stats.py beside tests/x/tests/test_stats.py — names its
+    holder by the classname rule: the nested file's base test the step
+    deletes is named, the plain file the step did not change is not read
+    for it."""
+    product = _sample_with(
+        tmp_path, "product-absolute-nested",
+        binaries=[("tests/x/__init__.py", b""),
+                  ("tests/x/tests/__init__.py", b""),
+                  ("tests/x/tests/test_stats.py", NESTED_TESTS.encode("utf-8"))])
+    _report_attributes(product, ABSOLUTE_ATTRIBUTE)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path, monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    _edit(root, "tests/x/tests/test_stats.py",
+          "    def test_nested_two(self):\n        self.assertTrue(True)\n", "")
+    gate_project.commit_story(root, {}, "the nested base test deleted")
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, NESTED_IDENTITY), result["failures"]
+
+
+# -------------------------------------------- the close-out's confirms ------
+# The class of fix-red-by-removal-r2-C2-1 closed whole (co-final-product-22
+# -C1-1): the reading of an absolute `file` attribute argues from two places
+# — the ending list and the classname fallback — and each alone must read
+# the base tree's own files. The reading is measured as one table crossed
+# over the attribute form, the classname form and the deletion, each cell
+# one gate run that states the removal line the reading gives; breaking
+# either argument alone turns a cell red (the rows
+# fixredbyremoval-absolute-*-alone-from-the-heads-files).
+
+
+def _bare_classnames(body: str) -> str:
+    """The same runner body with classnames of the bare form jest-junit
+    writes: the class alone, the module path split off."""
+    return body.replace('"classname": parts[0]',
+                        '"classname": parts[0].rsplit(".", 1)[-1]')
+
+
+RELATIVE_ATTRIBUTE = SHIPPED_ATTRIBUTES
+EXTRA_BINARIES = (("tests/test_extra.py", EXTRA_TESTS.encode("utf-8")),)
+NESTED_BINARIES = (("tests/x/__init__.py", b""),
+                   ("tests/x/tests/__init__.py", b""),
+                   ("tests/x/tests/test_stats.py", NESTED_TESTS.encode("utf-8")))
+BARE_MEAN_IDENTITY = "TestMean::test_mean_empty_raises"
+BARE_EXTRA_IDENTITY = "TestExtra::test_extra_passes"
+BARE_NESTED_IDENTITY = "TestNested::test_nested_two"
+_PRISTINE_SAMPLE = gate_project.SAMPLE
+
+#: The cells of the holder reading, crossed: (key, the runner's attribute
+#: body, the base files beside the sample's own, the deletion the tests step
+#: makes beside its red commit, the removal line the reading gives — None
+#: when no argument of the reading can tell the holder and no removal is
+#: named). A deletion of a `stats-one` or `nested-one` kind takes one test
+#: out of a file still at the head; an `extra-whole` or `nested-whole` kind
+#: takes the base test file out whole.
+_HOLDER_CELLS = (
+    ("relative-module-stats-one", RELATIVE_ATTRIBUTE, (),
+     "stats-one", MEAN_EMPTY_IDENTITY),
+    ("relative-module-extra-whole", RELATIVE_ATTRIBUTE, EXTRA_BINARIES,
+     "extra-whole", EXTRA_IDENTITY),
+    ("relative-bare-stats-one", _bare_classnames(RELATIVE_ATTRIBUTE), (),
+     "stats-one", BARE_MEAN_IDENTITY),
+    ("relative-bare-extra-whole", _bare_classnames(RELATIVE_ATTRIBUTE),
+     EXTRA_BINARIES, "extra-whole", BARE_EXTRA_IDENTITY),
+    ("absolute-module-stats-one", ABSOLUTE_ATTRIBUTE, (),
+     "stats-one", MEAN_EMPTY_IDENTITY),
+    ("absolute-module-extra-whole", ABSOLUTE_ATTRIBUTE, EXTRA_BINARIES,
+     "extra-whole", EXTRA_IDENTITY),
+    ("absolute-bare-stats-one", _bare_classnames(ABSOLUTE_ATTRIBUTE), (),
+     "stats-one", BARE_MEAN_IDENTITY),
+    ("absolute-bare-extra-whole", _bare_classnames(ABSOLUTE_ATTRIBUTE),
+     EXTRA_BINARIES, "extra-whole", BARE_EXTRA_IDENTITY),
+    ("abroad-module-stats-one", ABROAD_ATTRIBUTE, (),
+     "stats-one", MEAN_EMPTY_IDENTITY),
+    ("abroad-module-extra-whole", ABROAD_ATTRIBUTE, EXTRA_BINARIES,
+     "extra-whole", EXTRA_IDENTITY),
+    ("abroad-bare-stats-one", _bare_classnames(ABROAD_ATTRIBUTE), (),
+     "stats-one", None),
+    ("abroad-bare-extra-whole", _bare_classnames(ABROAD_ATTRIBUTE),
+     EXTRA_BINARIES, "extra-whole", None),
+    ("two-endings-module-nested-one", ABSOLUTE_ATTRIBUTE, NESTED_BINARIES,
+     "nested-one", NESTED_IDENTITY),
+    ("two-endings-module-nested-whole", ABSOLUTE_ATTRIBUTE, NESTED_BINARIES,
+     "nested-whole", NESTED_IDENTITY),
+    ("two-endings-bare-nested-one", _bare_classnames(ABSOLUTE_ATTRIBUTE),
+     NESTED_BINARIES, "nested-one", None),
+    ("two-endings-bare-nested-whole", _bare_classnames(ABSOLUTE_ATTRIBUTE),
+     NESTED_BINARIES, "nested-whole", None),
+)
+
+#: The two cells the close-out names as tests of their own; the crossed
+#: table runs the rest.
+_NAMED_CELLS = ("absolute-bare-extra-whole", "abroad-module-extra-whole")
+
+
+def _holder_cell(tmp_path, monkeypatch, cell) -> None:
+    """One cell of the crossing, one gate run: the sample copy's runner
+    writes the case attributes as the cell's body gives them, the base
+    carries the cell's files, the tests step makes the cell's deletion
+    beside its red commit, and the answer is the cell's removal line —
+    named, or none at all."""
+    key, body, binaries, delete, expect = cell
+    monkeypatch.setattr(gate_project, "SAMPLE", _PRISTINE_SAMPLE)
+    product = _sample_with(tmp_path, "product-" + key, binaries=binaries)
+    _report_attributes(product, body)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    root, run = _project(tmp_path / "project", monkeypatch, leg=False)
+    gate_project.red_commit(root)
+    tree = gate_project.worktree_of(root)
+    if delete == "stats-one":
+        _edit(root, "tests/test_stats.py", DEFECT_TEST, "")
+    elif delete == "extra-whole":
+        (tree / "tests" / "test_extra.py").unlink()
+    elif delete == "nested-one":
+        _edit(root, "tests/x/tests/test_stats.py",
+              "    def test_nested_two(self):\n        self.assertTrue(True)\n", "")
+    else:
+        (tree / "tests" / "x" / "tests" / "test_stats.py").unlink()
+    gate_project.commit_story(root, {}, "the deletion of the crossing")
+    code, result, err = _gate(root, run)
+    if expect:
+        assert code == 1 and result["passed"] is False, (key, result, err)
+        assert _named(result, expect), (key, result["failures"])
+    else:
+        assert code == 0 and result["passed"] is True, (key, result, err)
+        assert not _removals(result), (key, result["failures"])
+
+
+def test_an_absolute_file_attribute_with_a_bare_classname_names_a_whole_deleted_base_test_file(
+        tmp_path, monkeypatch):
+    """C1-1 (1): the ending list alone must read the base tree's files. A
+    runner whose classnames are the bare class — jest-junit's form, no
+    module path for the classname rule to read — writes the `file`
+    absolutely; the base's tests/test_extra.py is deleted whole. The holder
+    is told by the ending list alone: the deletion is named by the bare
+    identity, so a break of the ending list alone is red here."""
+    cell = next(one for one in _HOLDER_CELLS
+                if one[0] == "absolute-bare-extra-whole")
+    _holder_cell(tmp_path, monkeypatch, cell)
+
+
+def test_an_absolute_file_attribute_abroad_names_a_whole_deleted_base_test_file(
+        tmp_path, monkeypatch):
+    """C1-1 (2): the classname fallback alone must read the base tree's
+    files. An attribute abroad ends no base test file's path, so the
+    ending list is empty and the holder is the fallback's answer: the
+    base's tests/test_extra.py, deleted whole, is named by its
+    module-qualified identity, so a break of the fallback alone is red
+    here."""
+    cell = next(one for one in _HOLDER_CELLS
+                if one[0] == "abroad-module-extra-whole")
+    _holder_cell(tmp_path, monkeypatch, cell)
+
+
+def test_the_holder_reading_of_an_absolute_file_attribute_crossed(
+        tmp_path, monkeypatch):
+    """C1-1: the whole crossing of the holder reading — the attribute form
+    (relative; absolute in the base worktree; abroad; a path two base test
+    files end) with the classname form (module-qualified; bare class) and
+    the deletion (one test out of a file still at the head; the base test
+    file gone whole). Each cell runs the gate once and states its removal
+    line; a bare class abroad or over two endings tells no holder, and no
+    removal is named."""
+    for cell in _HOLDER_CELLS:
+        if cell[0] in _NAMED_CELLS:
+            continue  # the two named tests run their own cells
+        _holder_cell(tmp_path / cell[0], monkeypatch, cell)
