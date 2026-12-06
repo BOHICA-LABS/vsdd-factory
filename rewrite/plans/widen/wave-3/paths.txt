@@ -5210,3 +5210,9 @@ fix-plan-cover-claim  hunk next/tests/lint/test_fix_spec_domain_level.py
 # co-final-product-8, which is stacked (five rows added at the table's end): the unit's two lines lay three-way over the
 # stack's top with hub-deliver joined with no conflict (16 rows there; the lint of break rows 4 passed).
 fix-frame-descope-pr  hunk next/tests/unit/fix_feature_dead_end_breaks.json
+
+# The third round of fix-baseline-exit (2026-12-06; U/.orch/fix_baseline_exit_r3.py): the landed row
+# hub_gates_breaks.json::hg-38 anchors on the hub branch's take call of gatelib.py::_baseline_prepare, which the
+# unit's second round changed (the call gained remeasure_excused=True): the row's old and new are anchored again,
+# the same break and the same test; no other byte of hub-gates' table.
+fix-baseline-exit  hunk next/tests/unit/hub_gates_breaks.json
