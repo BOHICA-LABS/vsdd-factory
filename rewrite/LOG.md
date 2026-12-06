@@ -7006,3 +7006,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - row 79 asked (the blindness of today's shell reader) Written at 23:07.
 
 - fix-shell-variable-targets-r2 launched; ORCH-772 numbered (a command behind a case in a subshell passes the hook) Written at 23:14.
+
+- row 78 answered (a); the round for ORCH-763 and the row on feature_delta are being prepared Written at 23:17.
