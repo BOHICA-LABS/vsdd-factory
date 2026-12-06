@@ -411,8 +411,11 @@ def test_the_drivers_edit_lands_once(tmp_path, plain_dir, monkeypatch):
 
     tomllib.loads(manifest.read_text(encoding="utf-8"))  # whole, end to end
     assert not list(manifest.parent.glob("*.tmp")), list(manifest.parent.glob("*.tmp"))
-    # the rename itself: <manifest>.tmp replaced onto <manifest>
-    landed = (f"{manifest}.tmp", str(manifest))
+    # the rename itself: <manifest>.tmp replaced onto <manifest>, named as
+    # the command names it, below the --dir resolved once (ORCH-658: where
+    # /tmp is a link the unresolved root stands in no call the driver makes)
+    named = directory.resolve() / manifest.relative_to(directory)
+    landed = (f"{named}.tmp", str(named))
     assert landed in replaced, replaced[:6]
 
 
@@ -664,7 +667,10 @@ def test_the_interactive_play_waits_for_the_resumes_record(tmp_path, plain_dir, 
     lines = launches_mod.read(project, sid)
     run = str(lines[-1].get("run") or "")
     assert run, lines
-    run_record = (tmp_path / "home-wait" / "projects" / project_slug(project) / sid
+    # the session's folder is named from the project below the --dir
+    # resolved once, as the driver names it (ORCH-658)
+    run_record = (tmp_path / "home-wait" / "projects"
+                  / project_slug(directory.resolve() / "interactive.1" / "project") / sid
                   / "workflows" / f"{run}.json")
     data = json.loads(run_record.read_text(encoding="utf-8"))
     assert data.get("result", {}).get("ledger_id") == "SP-004", data
@@ -1038,8 +1044,10 @@ def test_the_interactive_leg_plays_with_a_fresh_home_and_zsh(tmp_path, monkeypat
 
     json.loads((directory / "interactive.1" / "run.json")
                .read_text(encoding="utf-8"))["attempts"][0]["session_id"]
+    # (the folder is named from the project below the --dir resolved once,
+    # as the driver names it: ORCH-658)
     witness = json.loads((tmp_path / "home-zsh" / "projects"
-                          / project_slug(directory / "interactive.1" / "project")
+                          / project_slug(directory.resolve() / "interactive.1" / "project")
                           / "session-process.json").read_text(encoding="utf-8"))
     assert "zsh" not in witness["parent"].lower(), witness
     assert witness["argv"][-1].endswith("origin_proof_world.py") or \

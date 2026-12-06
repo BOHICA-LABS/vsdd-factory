@@ -663,8 +663,9 @@ def test_a_symlinked_dir_resolves(tmp_path, monkeypatch, plain_dir):
     closed = next(one for one in item["tries"][0]["checks"] if one["name"] == "run_closed")
     assert closed["ok"] is True, closed
     # the row's dir is the resolved path (WR-origin-proof-14): the slug and
-    # the run record are read through it, never through the link.
-    assert item["tries"][0]["dir"] == str(real / "shipped.1"), item
+    # the run record are read through it, never through the link -- nor
+    # through a link above the root (ORCH-658: /tmp itself on macOS).
+    assert item["tries"][0]["dir"] == str(real.resolve() / "shipped.1"), item
 
 
 WORLD = NEXT / "tests" / "unit" / "origin_proof_world.py"

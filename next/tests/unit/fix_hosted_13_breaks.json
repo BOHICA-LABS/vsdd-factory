@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ORCH-658-B1",
+    "file": "next/tests/unit/test_origin_proof_legs.py",
+    "old": "    named = directory.resolve() / manifest.relative_to(directory)",
+    "new": "    named = manifest",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_four_hold_on_a_root_reached_through_a_link[test_the_drivers_edit_lands_once]"
+    ],
+    "why": "the repair taken out of test_the_drivers_edit_lands_once: the expected pair is built from the unresolved root again, and on a root reached through a link no call the driver made carries it"
+  },
+  {
+    "id": "ORCH-658-B2",
+    "file": "next/tests/unit/test_origin_proof_runner.py",
+    "old": "    assert item[\"tries\"][0][\"dir\"] == str(real.resolve() / \"shipped.1\"), item",
+    "new": "    assert item[\"tries\"][0][\"dir\"] == str(real / \"shipped.1\"), item",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_four_hold_on_a_root_reached_through_a_link[test_a_symlinked_dir_resolves]"
+    ],
+    "why": "the repair taken out of test_a_symlinked_dir_resolves: the row's dir is compared with the unresolved tree again, and on a root reached through a link the command's resolved answer differs from it"
+  },
+  {
+    "id": "ORCH-658-B3",
+    "file": "next/tests/unit/test_fix_hosted_13.py",
+    "old": "    root = base / \"through\" / \"root\"",
+    "new": "    root = base / \"real\" / \"root\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_root_is_reached_through_a_link"
+    ],
+    "why": "the link taken out of the instrument: the root handed out is its own resolved form, the play measures nothing a plain /tmp does not, and case (a) says so"
+  },
+  {
+    "id": "ORCH-658-B4",
+    "file": "next/tests/e2e/origin/runner.py",
+    "old": "    return Path(raw).expanduser().resolve()",
+    "new": "    return Path(raw).expanduser()",
+    "tests": [
+      "tests/unit/test_origin_proof_runner.py::test_a_symlinked_dir_resolves"
+    ],
+    "why": "the repaired comparison is still exact (the landed row RN-RESOLVE-DROPPED's own pair): the command no longer resolves --dir, and the landed test, on its plain root, is red"
+  },
+  {
+    "id": "ORCH-658-B5",
+    "file": "next/tests/e2e/origin/runner.py",
+    "old": "    return Path(raw).expanduser().resolve()",
+    "new": "    return Path(raw).expanduser()",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_four_hold_on_a_root_reached_through_a_link[test_a_symlinked_dir_resolves]"
+    ],
+    "why": "the same break played on the root reached through a link: the command answers the unresolved path and the play is red"
+  },
+  {
+    "id": "ORCH-658-B6",
+    "file": "next/tests/e2e/origin/player.py",
+    "old": "    tmp = manifest.with_name(manifest.name + \".tmp\")\n    tmp.write_text(wm.render(entries), encoding=\"utf-8\")\n    os.replace(tmp, manifest)",
+    "new": "    manifest.write_text(wm.render(entries), encoding=\"utf-8\")",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_four_hold_on_a_root_reached_through_a_link[test_the_drivers_edit_lands_once]"
+    ],
+    "why": "the repaired comparison is still exact (the landed row PL-MANIFEST-TORN's own pair): the manifest written in its place with no rename, and the play on the linked root finds no such pair among the watched calls"
+  },
+  {
+    "id": "ORCH-658-B7",
+    "file": "next/tests/unit/test_origin_proof_legs.py",
+    "old": "                  / project_slug(directory.resolve() / \"interactive.1\" / \"project\") / sid",
+    "new": "                  / project_slug(directory / \"interactive.1\" / \"project\") / sid",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_four_hold_on_a_root_reached_through_a_link[test_the_interactive_play_waits_for_the_resumes_record]"
+    ],
+    "why": "the repair taken out of test_the_interactive_play_waits_for_the_resumes_record: the session's folder is looked for under the name of the unresolved project, and on a root reached through a link the run's record does not stand there (the play needs tmux, as the landed test does: where there is none the case skips and this row measures nothing)"
+  },
+  {
+    "id": "ORCH-658-B8",
+    "file": "next/tests/unit/test_origin_proof_legs.py",
+    "old": "                          / project_slug(directory.resolve() / \"interactive.1\" / \"project\")\n                          / \"session-process.json\")",
+    "new": "                          / project_slug(directory / \"interactive.1\" / \"project\")\n                          / \"session-process.json\")",
+    "tests": [
+      "tests/unit/test_fix_hosted_13.py::test_the_four_hold_on_a_root_reached_through_a_link[test_the_interactive_leg_plays_with_a_fresh_home_and_zsh]"
+    ],
+    "why": "the repair taken out of test_the_interactive_leg_plays_with_a_fresh_home_and_zsh: the session's witness is looked for under the name of the unresolved project and is not found on a root reached through a link (the play needs tmux and /usr/bin/zsh, as the landed test does: without them the case skips and this row measures nothing)"
+  }
+]
