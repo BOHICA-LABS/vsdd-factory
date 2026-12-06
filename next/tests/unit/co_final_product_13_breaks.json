@@ -1,7 +1,7 @@
 [
   {
     "id": "cfp13-release-owns-its-files-unclassed-again",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
     "old": "    written = {posixpath.normpath(name) for name in release_files(config)}",
     "new": "    written = set()",
     "tests": [

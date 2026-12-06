@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-16-C1-1",
+  "origin": "co-final-product-16, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_13_breaks.json",
+  "problem": "The fix caused this, as ruling (4) ordered: the subtraction in state/status_checks.py::_check_unclassed was removed. That leaves the landed break row cfp13-release-owns-its-files-unclassed-again (old '    written = {posixpath.normpath(name) for name in release_files(config)}', file next/plugins/vsdd-factory/py/vsdd/state/status_checks.py) standing 0 times. The landed lint is now red in this unit's own pytest line and in tools/check.py static: tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once says 'co_final_product_13_breaks.json::cfp13-release-owns-its-files-unclassed-again: its old stands 0 times in next/plugins/vsdd-factory/py/vsdd/state/status_checks.py, the row proves nothing (ORCH-554: re-anchor it or own it in the record)'. Measured: the same lint passes 4 of 4 on a clone of the base b2e87baa and fails 1 of 4 in the worktree. The row guarded ORCH-638 and now guards nothing. The fixer named this in its outcome but could not repair it, because the file is not on the round's lines. Off the path of ordinary use.",
+  "proposed_resolution": "Re-anchor the row to where the rule now lives. In next/tests/unit/co_final_product_13_breaks.json, row cfp13-release-owns-its-files-unclassed-again, set `file` to next/plugins/vsdd-factory/py/vsdd/state/detection.py and keep `old`, `new` ('    written = set()') and `tests` unchanged. Measured in a clone of the mark: that old line stands exactly once in detection.py, and with the break applied there, tests/unit/test_co_final_product_13_round.py::test_a_release_leaves_no_unclassed_problem fails (1 failed). The file is not on co-final-product-16's lines. The orchestrating session either gives the next pass a hunk line on it or makes the one-field edit at the join. Either way the lint and check.py static then go green.",
+  "packages": ["T1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-16-C1-2",
+  "origin": "co-final-product-16, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_16_round.py",
+  "problem": "The round's two doctor tests (test_doctors_path_classes_names_a_persons_file_alone and test_doctors_path_classes_is_ok_without_a_persons_file) run the whole doctor with make_home(tmp_path) and no stand-ins. The PATH they hand it is '<home>/standins:/Users/jmagady/.local/bin:/usr/bin:/bin' (printed by a probe through the queue). On this machine /Users/jmagady/.local/bin holds the real claude beside uv, and doctor/proc.py::claude_version always runs ['claude', '--version'] when PATH is not empty, and the host-tool row runs gh. Through the queue the line reads 'no Claude Code version to read: claude is not on PATH'. Outside the queue the test would start the person's real claude. The round's notes rule this out: 'a test of yours that plays a driver or a command which could start `claude` hands it a stand-in of its own (a script under tmp_path) and never the default of PATH'. The landed tests/unit/test_doctor_project.py stands in gh, and these tests do not.",
+  "proposed_resolution": "In both tests, after make_home(tmp_path), call tests.unit._doctor_support.standins(home, claude=\"echo '2.1.0 (Claude Code)'\", gh=<the landed test_doctor_project.py home fixture's gh stand-in>). The stand-ins dir is first on base_environ's PATH, so neither the real claude nor the real gh is reachable. Then assert that the machine.claude line's summary does not read 'claude is not on PATH', which shows the stand-in answered. The path-classes assertions stay as they are.",
+  "packages": ["T1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-16-C1-3",
+  "origin": "co-final-product-16, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_16_round.py",
+  "problem": "Beside the fix of co-final-product-8-r2-O1, two parts of state/status_checks.py::_check_validate are held by no test. Breaks of my own in a clone of the mark: (1) the line's bound, `for item in problems[:5])` changed to `for item in problems)`: 5 passed. The rider asks for the problems 'inside the status line's own length bound', and no test has more than four problems. (2) the count of the files that fail, `len({item.rel for item in problems})` changed to `len(rels)` (every changed file, failing or not): 5 passed, because in both test worlds every changed file has a problem. The finding's own breaks (the repr back, problems counted as files) do fail the tests.",
+  "proposed_resolution": "Add to next/tests/unit/test_co_final_product_16_round.py: (a) three changed stories with two problems each (six problems): the text starts '3 changed file(s) fail their checks: ' and holds exactly five '; '-separated problem items; and (b) one story with problems beside one changed file of the state tree that passes its checks: the text starts '1 changed file(s)'. Add the break rows to next/tests/unit/co_final_product_16_breaks.json: old 'for item in problems[:5])' new 'for item in problems)', and old 'len({item.rel for item in problems})' new 'len(rels)'. Each fails its new test.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-16-O1",
+  "origin": "co-final-product-16, confirmation (met on the way; not this unit's file, not caused by it)",
+  "severity": "minor",
+  "where": "next/tests/unit/_doctor_support.py",
+  "problem": "tests/unit/_doctor_support.py::base_environ puts uv_bin_dir() (the folder of `which uv`) on every doctor test's PATH. On this machine that folder is /Users/jmagady/.local/bin, which also holds the real claude, as Claude Code's own installer places it. doctor/proc.py::claude_version runs ['claude', '--version'] whenever PATH is not empty. So every landed doctor test that stands in no claude (for example the run_doctor tests of tests/unit/test_doctor_project.py, whose home fixture stands in gh only) runs the person's real claude whenever it runs outside the queue. That is the class of ORCH-417.",
+  "proposed_resolution": "In tests/unit/_doctor_support.py, make_home writes a stand-in claude (echo '2.1.0 (Claude Code)') into <home>/standins, which base_environ already puts first on PATH. A test that wants claude absent removes it or passes path=. Add a lint or test that runs the doctor through base_environ with a sentinel claude in a temp dir on PATH and asserts that the sentinel never ran.",
+  "packages": ["T1"],
+  "on_slice_path": false
+ }
+]

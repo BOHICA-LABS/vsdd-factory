@@ -125,11 +125,15 @@ def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
     problems = check_paths(root, rels, config=getattr(config, "data", config))
     if not problems:
         return []
-    detail = "; ".join(str(item) for item in problems[:5])
+    # One line per problem, as `vsdd validate` prints it (never the dataclass's
+    # repr), and the count is of the distinct files (co-final-product-8-r2-O1):
+    # two problems on one file are one file to fix.
+    detail = "; ".join(f"{item.rel}: {item.code}: {item.message}" for item in problems[:5])
     return [
         _problem(
             "validate_failed",
-            f"{len(problems)} changed file(s) fail their checks: {detail}",
+            f"{len({item.rel for item in problems})} changed file(s) fail their "
+            f"checks: {detail}",
             "vsdd validate names each one; fix or waive the files, then flush",
         )
     ]
@@ -325,19 +329,15 @@ def _check_caps(root, obj, inv) -> list[dict]:  # noqa: ARG001
 
 
 def _check_unclassed(root, obj, inv) -> list[dict]:  # noqa: ARG001
-    import posixpath
-
     from ..config import load
-    from ..gates.release_files import release_files
-    from .detection import unclassed_files
+    from .detection import unclassed_person_files
 
     config = load(root / ".factory" / "factory.toml")
-    files = unclassed_files(root, getattr(config, "data", config))
     # The release writes the change log and the configured version files
-    # itself (ORCH-638): a person reads a standing problem for a file no
-    # agent may class, so the problem leaves the factory's own files out.
-    written = {posixpath.normpath(name) for name in release_files(config)}
-    files = [name for name in files if posixpath.normpath(name) not in written]
+    # itself (ORCH-638): the rule's one home is
+    # detection.unclassed_person_files, which the doctor's and ``init``'s
+    # path-classes check read too, so status and doctor agree.
+    files = unclassed_person_files(root, config)
     if not files:
         return []
     detail = ", ".join(str(item) for item in files[:5])

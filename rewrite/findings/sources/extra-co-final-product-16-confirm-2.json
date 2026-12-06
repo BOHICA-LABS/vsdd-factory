@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-16-C2-1",
+  "origin": "co-final-product-16, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_16_round.py",
+  "problem": "The fix of co-final-product-16-C1-2 caused this. The new assertion in test_doctors_path_classes_names_a_persons_file_alone (line 178) and test_doctors_path_classes_is_ok_without_a_persons_file (line 204), `assert \"claude is not on PATH\" not in claude_line[\"summary\"]`, is meant to show that the stand-in answered. It shows that only inside the queue (rewrite/tools/test_slot.py), where the real claude cannot be executed. Outside the queue, if the stand-in were lost, the real claude in ~/.local/bin (on base_environ's PATH through uv_bin_dir) would answer, and the assertion would still pass. The PATH order does keep the real claude out today: the stand-ins directory is first. Measured through the queue: with the stand-in, the line reads 'Claude Code 2.1.332 meets the floor 2.1.331'; with the standins call taken out in a clone of the mark, the test fails on 'no Claude C... not on PATH'. Off the path of ordinary use.",
+  "proposed_resolution": "In both tests, also assert that the stand-in's own version is in the summary: `assert \"2.1.332\" in claude_line[\"summary\"], claude_line`. base_environ builds the environment from nothing, so the session's version does not reach the line. No product line changes, and no break row is owed. The check, through the queue only: take the standins call out in a clone and both tests fail.",
+  "packages": ["T1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-16-C2-2",
+  "origin": "co-final-product-16, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_16_round.py",
+  "problem": "The fix of co-final-product-16-C1-3 caused this. The docstring of test_validate_failed_counts_a_passing_changed_file_out (lines 303-305) says 'One failing story beside one changed story that passes its checks (the language the flush itself accepted)'. The passing changed file is not a story. It is the epic artifact .factory/stories/E-9/epic.md, which the helper _story_problem_project(passing_epic=True) writes, as the helper's own docstring and the fixer's account both say. The parenthesis names nothing the test builds. The test itself is right: the break `len(rels)` makes it fail (held by run_breaks.py).",
+  "proposed_resolution": "Change the docstring to 'One failing story beside one changed artifact that passes its checks (the epic file of the story's directory): the count is of the files that fail, one, never of every changed file.' Only the docstring changes, so no break row is owed.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ }
+]

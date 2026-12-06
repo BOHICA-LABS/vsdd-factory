@@ -764,6 +764,27 @@ def unclassed_files(root, config) -> list[str]:
     return out
 
 
+def unclassed_person_files(root, config) -> list[str]:
+    """The tracked files of ``root`` in no path class that are a person's to
+    class or waive: the unclassed list with the files the factory itself
+    writes at a release left out (ORCH-638's rule, with its one home here).
+    A release writes the change log and the configured version files itself,
+    so naming them sends the person to ``factory.toml`` for a file no agent
+    may class. The paths are compared normalised as posix paths, and the
+    doctor, ``init`` and the status check all read this one answer. Raises
+    like :func:`unclassed_files`."""
+    import posixpath
+
+    from ..gates.release_files import release_files
+
+    written = {posixpath.normpath(name) for name in release_files(config)}
+    return [
+        name
+        for name in unclassed_files(root, config)
+        if posixpath.normpath(name) not in written
+    ]
+
+
 _CHECK_IDS = ("test-report", "run-port", "path-classes", "trial-leftovers")
 
 
@@ -842,7 +863,7 @@ def check_fields(root, *, config=None, problem="", detection=None) -> dict:
                 f"write PORT=$VSDD_PORT {run_cmd} or {run_cmd} --port {{port}}"
             )
         try:
-            unclassed = unclassed_files(root, config)
+            unclassed = unclassed_person_files(root, config)
             class_status = "unclassed" if unclassed else "ok"
             class_message = "" if not unclassed else (
                 f"{len(unclassed)} tracked file(s) fall in no path class"

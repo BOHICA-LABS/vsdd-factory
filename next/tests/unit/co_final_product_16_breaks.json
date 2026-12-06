@@ -1,0 +1,75 @@
+[
+ {
+  "id": "cfp16-check-fields-unclasses-the-releases-own-files-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+  "old": "            unclassed = unclassed_person_files(root, config)",
+  "new": "            unclassed = unclassed_files(root, config)",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_doctors_path_classes_names_a_persons_file_alone",
+   "tests/unit/test_co_final_product_16_round.py::test_doctors_path_classes_is_ok_without_a_persons_file"
+  ],
+  "why": "the doctor's (and init's) path-classes check names the release's own files again: the tests fail, doctor and status disagree as co-final-product-13-C1-3 measured (co-final-product-13-C1-3)"
+ },
+ {
+  "id": "cfp16-status-drops-the-shared-person-files-answer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    config = load(root / \".factory\" / \"factory.toml\")\n    # The release writes the change log and the configured version files\n    # itself (ORCH-638): the rule's one home is\n    # detection.unclassed_person_files, which the doctor's and ``init``'s\n    # path-classes check read too, so status and doctor agree.\n    files = unclassed_person_files(root, config)",
+  "new": "    from .detection import unclassed_files\n\n    config = load(root / \".factory\" / \"factory.toml\")\n    files = unclassed_files(root, getattr(config, \"data\", config))",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_status_unclassed_leaves_the_releases_own_files_out"
+  ],
+  "why": "the status check leaves the shared one home and unclasses without the subtraction: the test fails, the released empty project reads as a standing problem again (co-final-product-13-C1-3)"
+ },
+ {
+  "id": "cfp16-validate-line-prints-the-record-repr-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    detail = \"; \".join(f\"{item.rel}: {item.code}: {item.message}\" for item in problems[:5])",
+  "new": "    detail = \"; \".join(str(item) for item in problems[:5])",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_files_and_prints_each_problem",
+   "tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_two_files_as_two"
+  ],
+  "why": "each problem prints as the dataclass's repr again: the tests fail, the person reads Problem(rel=...) where the form vsdd validate prints was owed (co-final-product-8-r2-O1)"
+ },
+ {
+  "id": "cfp16-validate-line-counts-problems-as-files-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "            f\"{len({item.rel for item in problems})} changed file(s) fail their \"\n            f\"checks: {detail}\",",
+  "new": "            f\"{len(problems)} changed file(s) fail their checks: {detail}\",",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_files_and_prints_each_problem",
+   "tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_two_files_as_two"
+  ],
+  "why": "problems are counted as files again: the tests fail, two problems of one file read as two changed files (co-final-product-8-r2-O1)"
+ },
+ {
+  "id": "cfp16-person-files-compared-unnormalised-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+  "old": "    written = {posixpath.normpath(name) for name in release_files(config)}",
+  "new": "    written = set(release_files(config))",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_a_dotted_spelling_release_leaves_no_unclassed_problem"
+  ],
+  "why": "the comparison of the release's own paths loses its normalisation: the test fails, a release configured as ./VERSION and ./CHANGELOG.md reads as two unclassed files of the person's (co-final-product-13-C1-3)"
+ },
+ {
+  "id": "cfp16-validate-bound-shows-every-problem-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "for item in problems[:5])",
+  "new": "for item in problems)",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_validate_failed_holds_the_problems_inside_the_line_bound"
+  ],
+  "why": "the status line drops its own length bound: the test fails, six problems stand in the line where five are owed (co-final-product-16-C1-3)"
+ },
+ {
+  "id": "cfp16-validate-counts-every-changed-file-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "len({item.rel for item in problems})",
+  "new": "len(rels)",
+  "tests": [
+   "tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_a_passing_changed_file_out"
+  ],
+  "why": "the count takes every changed file, failing or not, instead of the distinct files with problems: the test fails, a passing changed story is counted into the file(s) that fail their checks (co-final-product-16-C1-3)"
+ }
+]
