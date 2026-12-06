@@ -6990,3 +6990,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-proof-bare-requests launched; widen-proof-brown-r4 and fix-release-decision-ref-r2 prepared; ORCH-758 numbered Written at 22:47.
 
 - fix-worktree-own-pointer launched (ORCH-750, ORCH-705) Written at 22:48.
+
+- fix-session-link-attribution taken: not closed, narrowed to the director's words; ORCH-759 and ORCH-760 numbered Written at 22:49.
