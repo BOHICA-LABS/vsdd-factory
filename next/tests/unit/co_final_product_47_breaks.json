@@ -42,5 +42,15 @@
       "tests/unit/test_co_final_product_47_round.py::test_latin1_crlf_world_gits_bytes_are_kept"
     ],
     "why": "C2-1: the text reader's newline rule is applied where the diff is not UTF-8 too: the bytes survive the surrogateescape round trip, but the CRs of the Latin-1 CRLF world are translated although the base could write no file at all, so the file is not git's bytes and the Latin-1 CRLF test fails."
+  },
+  {
+    "id": "r2-c1-2-else-arm",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+    "old": "        diff = raw[:-1] if raw.endswith(b\"\\n\") else raw",
+    "new": "        diff = raw[:-1]",
+    "tests": [
+      "tests/unit/test_co_final_product_47_round.py::test_a_non_utf8_diff_without_a_final_newline_is_kept_whole"
+    ],
+    "why": "r2-C1-2: the guard's other arm keeps a diff that carries no final newline whole - no output of git diff reaches it (a non-UTF-8 diff is not empty and git ends every line it prints with a newline), and cut blind the last byte goes with it, b'caf' where b'caf\\xe9' was git's whole answer."
   }
 ]

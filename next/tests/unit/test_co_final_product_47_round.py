@@ -34,9 +34,10 @@ LATIN1_LINE = b"caf\xe9 cr\xe8me"
 _DIFF = ("diff", "--no-color", "--no-ext-diff")
 
 
-def _base_patch_bytes(tree, base: str, head: str) -> bytes:
-    """The patch bytes the base's writer wrote: ``gitrun.git_bytes`` under
-    ``gitrun.git``'s trailing-newline rule — one final newline off."""
+def _git_bytes_less_one_newline(tree, base: str, head: str) -> bytes:
+    """Git's bytes under ``gitrun.git``'s trailing-newline rule — one final
+    newline off: the file for a diff that is not UTF-8; the base's file only
+    for a UTF-8 diff that holds no CR."""
     raw = gitrun.git_bytes(tree, *_DIFF, base, head)
     return raw[:-1] if raw.endswith(b"\n") else raw
 
@@ -70,7 +71,7 @@ def test_green_gate_writes_gits_bytes_for_a_latin1_diff(tmp_path):
     assert patch.name == f"diff.{head[:12]}.patch"  # the name does not change
     assert patch.is_absolute() and patch.is_file()  # nor the returned path
     base = _git_out(tree, "merge-base", "develop", "HEAD")
-    expected = _base_patch_bytes(tree, base, head)
+    expected = _git_bytes_less_one_newline(tree, base, head)
     data = patch.read_bytes()
     assert data == expected  # git's bytes, unchanged, the final newline off
     assert LATIN1_LINE in data  # the Latin-1 line, undecoded
@@ -90,7 +91,7 @@ def test_review_prepare_writes_gits_bytes_for_a_latin1_diff(tmp_path):
     assert reply["base"] == base and reply["head"] == head
     patch = Path(reply["patch"])
     assert patch.is_file()
-    expected = _base_patch_bytes(tree, base, head)
+    expected = _git_bytes_less_one_newline(tree, base, head)
     data = patch.read_bytes()
     assert data == expected  # git's bytes, unchanged, the final newline off
     assert LATIN1_LINE in data  # the Latin-1 line, undecoded
@@ -111,7 +112,7 @@ def test_utf8_world_the_patch_file_is_gits_bytes(tmp_path):
     whole = write_patch(root, STORY, base, head, tree=tree)
     assert whole.endswith(f"diff.{head[:12]}.patch")
     assert Path(whole).is_absolute() and Path(whole).is_file()
-    expected = _base_patch_bytes(tree, base, head)
+    expected = _git_bytes_less_one_newline(tree, base, head)
     data = Path(whole).read_bytes()
     assert data == expected  # git's bytes, the final newline off
     # The bound: for a UTF-8 diff the file is byte for byte the base's — the
@@ -147,6 +148,9 @@ def test_green_gate_writes_the_bases_file_for_a_crlf_diff(tmp_path):
     data = patch.read_bytes()
     assert b"\r" not in data  # the text read translated every CR away
     assert data == gitrun.git(tree, *_DIFF, base, head).encode("utf-8")  # the base's file
+    # the docstring's pin (co-final-product-47-r2-C1-1): a text read of this
+    # file gives exactly ``gitrun.git(...)``'s text, final CRLF included.
+    assert patch.read_text(encoding="utf-8") == gitrun.git(tree, *_DIFF, base, head)
     # write_patch itself: the same bytes through the writer's own door.
     again = write_patch(root, STORY, base, head, tree=tree)
     assert Path(again).read_bytes() == data
@@ -211,3 +215,18 @@ def test_latin1_crlf_world_gits_bytes_are_kept(tmp_path):
     data = Path(whole).read_bytes()
     assert data == (raw[:-1] if raw.endswith(b"\n") else raw)  # one final newline off
     assert b"caf\xe9 cr\xe8me\r\n" in data  # the Latin-1 line and its CRLF, undecoded
+
+
+def test_a_non_utf8_diff_without_a_final_newline_is_kept_whole(tmp_path, monkeypatch):
+    """The other arm of the non-UTF-8 strip's guard (r2-C1-2): the rule --
+    one final newline off, when there is one -- holds whole either way.
+    ``gitrun.git_bytes`` made to answer ``b'caf\\xe9'`` (a diff that is not
+    UTF-8 and carries no final newline), the patch file is those bytes,
+    nothing taken off the end."""
+    root, _run = gate_project.make_project(tmp_path)
+    tree = gate_project.worktree_of(root)
+    head = gate_project.red_commit(root)
+    base = _git_out(tree, "merge-base", "develop", "HEAD")
+    monkeypatch.setattr(gitrun, "git_bytes", lambda *a, **k: b"caf\xe9")
+    whole = write_patch(root, STORY, base, head, tree=tree)
+    assert Path(whole).read_bytes() == b"caf\xe9"

@@ -26,14 +26,14 @@ def write_patch(project, subject: str, base: str, head: str, *, tree, since: str
     text — every ``\\r\\n`` and every lone ``\\r`` a ``\\n``, then one final
     newline off — encoded as UTF-8, so the file is byte for byte
     ``gitrun.git(...).encode("utf-8")`` and a ``\\r`` git gave does not stay
-    a ``\\r`` byte here: the departure from git's bytes (a text read of the
-    file gives the same text either way). A diff that does not decode as
-    UTF-8 (a Latin-1 legacy source, a cp1252 fixture) still passes green
-    instead of dying in the writer: where the base's writer crashed, git's
-    bytes are kept, with one final newline off. An empty diff is an empty
-    file; :class:`GitError` for an unknown commit. Two writers at once never
-    collide: the temporary file is the store's, unique per writer, and the
-    rename is atomic."""
+    a ``\\r`` byte here: the departure from git's bytes (a text read of this
+    file gives exactly ``gitrun.git(...)``'s text). A diff that does not
+    decode as UTF-8 (a Latin-1 legacy source, a cp1252 fixture) still passes
+    green instead of dying in the writer: where the base's writer crashed,
+    git's bytes are kept, with one final newline off. An empty diff is an
+    empty file; :class:`GitError` for an unknown commit. Two writers at once
+    never collide: the temporary file is the store's, unique per writer, and
+    the rename is atomic."""
     from ..state import gitrun
     from ..state.store import write_via_tmp
 

@@ -41,5 +41,8 @@ and, for a product's log, whenever a job or `env` command of the project finds i
 bounds what is kept, not how fast a process writes. A cut killed between its write and its truncate can
 leave stale bytes behind the kept ones. What an appending writer adds while a cut writes its payload is
 carried behind the kept bytes, pass after pass, until a read finds nothing more (64 passes at most); only
-what it adds between the cut's last read and its truncate can be lost; nothing decides from a log. Kept 7
+what it adds between the cut's last read and its truncate can be lost; nothing decides from a log. In a log
+a few bytes over its cap, cut with no `over` - the header longer than the bytes dropped - the cut returns
+before any carry, and a line an appending writer adds between the late read and the payload write may be
+torn there, its first bytes overwritten by the payload's end. Kept 7
 days.

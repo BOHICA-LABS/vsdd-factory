@@ -112,5 +112,15 @@
       "tests/unit/test_fix_job_log_tail.py::test_the_agent_count_writes_nothing_when_the_attempt_s_entry_is_gone"
     ],
     "why": "when no entry of the attempt's n stands the count writes nothing; a fallback to the last entry pins agent_count and result_agents on another child's entry (ORCH-823)"
+  },
+  {
+    "id": "JLT-12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    unreadable or unwritable is left as it is.\n    In a log a few bytes over its cap, cut with no ``over`` (the header is\n    longer than the bytes dropped), the early return keeps no carry: a line\n    an appending writer adds between the late read and the payload write may\n    be torn there, its first bytes overwritten by the payload's end.\n    \"\"\"",
+    "new": "    unreadable or unwritable is left as it is.\n    \"\"\"",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_docstring_names_the_corner_of_the_early_return"
+    ],
+    "why": "ORCH-888, ruled way (A): the words are the fix - with the corner sentence out of the docstring the pin test reads a cut_log whose docstring no longer says the corner"
   }
 ]

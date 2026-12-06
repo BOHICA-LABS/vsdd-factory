@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-product-47-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Part (1), the docstring: write_patch's false parenthetical '(a text read of the file gives the same text either way)' now reads '(a text read of this file gives exactly ``gitrun.git(...)``'s text)' — measured on the base in three scratch-git worlds (last line CRLF, CR inside a line, plain LF): the old sentence is false in the last-line-CRLF world, the corrected claim holds in all three. Pinned with `assert patch.read_text(encoding='utf-8') == gitrun.git(tree, *_DIFF, base, head)` in test_green_gate_writes_the_bases_file_for_a_crlf_diff; its break is the landed row c2-1-gits-bytes-for-every-diff, as the entry names. Not one line of code of write_patch moved (git diff of diffpatch.py shows docstring lines 28-36 alone). Part (2), the rename: _base_patch_bytes is _git_bytes_less_one_newline now, its three call sites with it, and its docstring is the entry's words ('git's bytes under gitrun.git's trailing-newline rule — one final newline off: the file for a diff that is not UTF-8; the base's file only for a UTF-8 diff that holds no CR.'); no assertion changed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (docstring only); next/tests/unit/test_co_final_product_47_round.py (pin in test_green_gate_writes_the_bases_file_for_a_crlf_diff; rename in _git_bytes_less_one_newline)"
+  },
+  {
+    "id": "co-final-product-47-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Taken the first of the two ways the entry and its rider give: gitrun.git's rule kept whole, its other arm tested. Added test_a_non_utf8_diff_without_a_final_newline_is_kept_whole — gitrun.git_bytes monkeypatched to answer b'caf\\xe9' (a non-UTF-8 diff with no final newline), write_patch called on a gate_project tree, the file's bytes asserted b'caf\\xe9' — and the row r2-c1-2-else-arm in co_final_product_47_breaks.json, whose old is the guarded line (it stands once) and whose new is `diff = raw[:-1]`; the new test fails under it (b'caf' where b'caf\\xe9' was git's whole answer). Reason for this way, not the comment way: the rule 'one final newline off, when there is one' stays whole, and no line of write_patch's code moves. No landed assertion changed.",
+    "where": "next/tests/unit/test_co_final_product_47_round.py (test_a_non_utf8_diff_without_a_final_newline_is_kept_whole); next/tests/unit/co_final_product_47_breaks.json (row r2-c1-2-else-arm); no change in next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py"
+  },
+  {
+    "id": "ORCH-888",
+    "outcome": "fixed",
+    "what_was_done": "Way (A), the words, as the orchestrating session ruled in the rider: one clause stating the corner stands in cut_log's docstring ('In a log a few bytes over its cap, cut with no ``over`` (the header is longer than the bytes dropped), the early return keeps no carry: a line an appending writer adds between the late read and the payload write may be torn there, its first bytes overwritten by the payload's end.') and the same corner in rewrite/spec/records/job.md before 'Kept 7 days.'. Insertion only: every line the fix-job-log-tail round put in the docstring stands byte for byte (the clause is spliced after 'unreadable or unwritable is left as it is.', the last docstring line). No code of the cut moved: git diff of gates/jobs.py shows docstring lines 270-277 alone, so no replay of the corner was owed and none was run. The clause is pinned: test_the_docstring_names_the_corner_of_the_early_return reads the docstring and the design page through tests.design.design_path('records/job.md'), and the row JLT-12 in fix_job_log_tail_breaks.json takes the sentence out — the pin test fails under it. The spec page is 3,339 bytes (under the 16,384 cap) and the spec lint reads 0 problems.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log docstring, lines 272-275); rewrite/spec/records/job.md; next/tests/unit/test_fix_job_log_tail.py (test_the_docstring_names_the_corner_of_the_early_return); next/tests/unit/fix_job_log_tail_breaks.json (row JLT-12)"
+  }
+]

@@ -269,6 +269,10 @@ def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
     line the writer adds after the cut lands after it (the append writes at
     the new end). Never raises: a log that is absent, a directory,
     unreadable or unwritable is left as it is.
+    In a log a few bytes over its cap, cut with no ``over`` (the header is
+    longer than the bytes dropped), the early return keeps no carry: a line
+    an appending writer adds between the late read and the payload write may
+    be torn there, its first bytes overwritten by the payload's end.
     """
     try:
         with open(path, "r+b") as handle:

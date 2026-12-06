@@ -19,6 +19,7 @@ import json
 import os
 from pathlib import Path
 
+from tests.design import design_path
 from vsdd.gates import gate_release as gr
 from vsdd.gates import jobs
 from vsdd.gates.jobs import LOG_CAP, cut_log
@@ -267,6 +268,18 @@ def test_a_log_no_writer_touches_is_cut_byte_for_byte(tmp_path):
         dropped, expected = _expected_cut(body, LOG_CAP, over)
         assert cut_log(log_path, over=over) == dropped
         assert log_path.read_bytes() == expected, size
+
+
+def test_the_docstring_names_the_corner_of_the_early_return():
+    """ORCH-888, ruled way (A), the words: the cut's docstring and the
+    design page name the early return's corner -- a log a few bytes over its
+    cap, cut with no ``over``, where a line an appending writer adds between
+    the late read and the payload write may be torn."""
+    doc = " ".join((cut_log.__doc__ or "").split())
+    assert "few bytes over its cap" in doc, doc
+    assert "may be torn" in doc, doc
+    page = " ".join(design_path("records/job.md").read_text(encoding="utf-8").split())
+    assert "few bytes over its cap" in page and "may be torn" in page, page
 
 
 def test_the_wait_is_not_over_while_a_design_check_is_missing(monkeypatch):
