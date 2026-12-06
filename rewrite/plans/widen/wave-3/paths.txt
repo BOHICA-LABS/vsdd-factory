@@ -5409,3 +5409,16 @@ co-final-product-16  hunk next/tests/unit/co_final_product_13_breaks.json
 # Other holders (U/.orch/sweeps/holders_of.py at 06:25): write-scopes.md: co-final-product-18 (at work), fix-walls-paths (not landed in 1.0); read-walls.md: fix-holdout-git-wall (ended, at its report), fix-vsdd-dir-wall (sealed, not stacked), fix-walls-paths. Hunk lines; the pages meet at the join (the report says how).
 co-final-product-19  hunk rewrite/spec/rules/write-scopes.md
 co-final-product-19  hunk rewrite/spec/rules/read-walls.md
+
+# The round co-final-product-64 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-64  own  rewrite/findings/outcomes/co-final-product-64*.json
+co-final-product-64  own  next/tests/unit/test_co_final_product_64_round.py
+co-final-product-64  own  next/tests/unit/co_final_product_64_breaks.json
+co-final-product-64  hunk next/tests/workflows/origin_report.test.mjs
+co-final-product-64  hunk next/tests/unit/origin_report_breaks.json
+
+# co-final-product-27, TWO LINES MORE FOR ITS FURTHER PASS (2026-12-06, written by the fork that took the round's report; D36R-F-1, entry (2) of entry-for-a-further-pass.txt): two design sentences off the round's lines still call the backstop of D36's clause 2 open; both confirmers named them.
+# Nobody else holds either file (U/.orch/sweeps/holders_of.py at 06:40). ADD ONLY IF THE ORCHESTRATING SESSION RULES THE PASS: python3 -B U/.orch/add_paths.py 3 <this file>, once.
+co-final-product-27  hunk rewrite/spec/topics/decisions-built.md
+co-final-product-27  hunk rewrite/spec/registry.d/d36.toml
