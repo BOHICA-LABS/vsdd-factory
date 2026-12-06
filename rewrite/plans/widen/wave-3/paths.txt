@@ -4483,3 +4483,13 @@ fix-claims-sync-holder  own  rewrite/findings/outcomes/fix-claims-sync-holder*.j
 fix-claims-sync-holder  own  next/tests/unit/test_fix_claims_sync_holder.py
 fix-claims-sync-holder  own  next/tests/unit/fix_claims_sync_holder_breaks.json
 fix-claims-sync-holder  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
+
+# The round co-final-product-13 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-13  own  rewrite/findings/outcomes/co-final-product-13*.json
+co-final-product-13  own  next/tests/unit/test_co_final_product_13_round.py
+co-final-product-13  own  next/tests/unit/co_final_product_13_breaks.json
+co-final-product-13  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-13  hunk next/plugins/vsdd-factory/methods/toolchain.md
+co-final-product-13  hunk next/tests/lint/method_command_spelling_owed.json
+co-final-product-13  hunk next/plugins/vsdd-factory/methods/design-system.md
