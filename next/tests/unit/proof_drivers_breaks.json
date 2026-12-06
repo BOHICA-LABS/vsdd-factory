@@ -979,5 +979,15 @@
    "tests/unit/test_proof_drivers_projects.py::test_hub_members"
   ],
   "why": "widen-proof-drivers-r7: the member `web` is renamed in the hub recipe, so the hub holds a member the tests do not name (plan 7, pj::hub and test_hub_members)."
+ },
+ {
+  "id": "xp-seam-gate-run-word",
+  "file": "next/tests/cross/test_proof_drivers__origin_api_error.py",
+  "old": "    if word == \"skip\":",
+  "new": "    if word != \"fail\":",
+  "tests": [
+   "tests/cross/test_proof_drivers__origin_api_error.py::test_the_gate_speaks_every_word_of_the_seam[run]"
+  ],
+  "why": "widen-proof-drivers-r6-C2-1: the gate skips on the word `run` too, so the real seam test skips on every tree -- ORCH-513's own symptom, with every test green; the gate trio's run case reads the kind it caught and turns red instead of slipping past as a skip."
  }
 ]

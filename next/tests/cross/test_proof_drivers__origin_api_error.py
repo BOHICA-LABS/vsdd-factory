@@ -218,3 +218,62 @@ def test_the_gate_fails_when_a_result_fold_answers_otherwise(monkeypatch):
         _seam_gate()
     assert "no_record" in str(caught.value)
     assert isinstance(caught.value, pytest.fail.Exception), caught.value
+
+
+def _gate_fold_run(reference, records, *, killed, expects_run, result=None):
+    """The sealed signature: the probe's api_error question answered
+    ``unmeasured``, ``api_error`` -- the word ``run``."""
+    assert killed is False and expects_run is True
+    if isinstance(result, dict) and result.get("terminal_reason") == "api_error" \
+            and result.get("is_error"):
+        return {"state": "unmeasured", "reason": "api_error",
+                "records": [], "text": ""}
+    return {"state": "passed", "reason": "held", "records": [], "text": ""}
+
+
+def _gate_fold_fail(reference, records, *, killed, expects_run, result=None):
+    """The sealed signature answering anything else: the word ``fail``."""
+    return {"state": "failed", "reason": "no_record", "records": [],
+            "text": "the session started no workflow: no run record"}
+
+
+def _gate_fold_skip(reference, records, *, killed, expects_run):
+    """The builder's signature, no ``result``: the word ``skip``."""
+    return {"state": "passed", "reason": "held", "records": [], "text": ""}
+
+
+# The gate over all three words under one rule, a parametrized trio on the
+# same stand-in folds: each case calls the gate and reads the kind it
+# caught -- none, Failed, Skipped -- out of the exception itself, so that
+# no case can pass as a skip of the test that holds it.
+
+
+@pytest.mark.parametrize(
+    "fold,kind,words",
+    [
+        pytest.param(_gate_fold_run, None, (), id="run"),
+        pytest.param(_gate_fold_fail, pytest.fail.Exception, ("no_record",),
+                     id="fail"),
+        pytest.param(_gate_fold_skip, pytest.skip.Exception,
+                     ("origin-proof", "ORCH-370"), id="skip"),
+    ],
+)
+def test_the_gate_speaks_every_word_of_the_seam(monkeypatch, fold, kind, words):
+    """The gate's quiet return on ``run`` is held beside its ``fail`` and
+    its ``skip``: a gate turned skip in the run case skips the real seam
+    test on every tree -- ORCH-513's own symptom, with every test green --
+    and the run case reads red instead."""
+    from tests.e2e import origin_driver
+
+    monkeypatch.setattr(origin_driver, "after", fold)
+    caught = None
+    try:
+        _seam_gate()
+    except BaseException as exc:  # the gate's Outcomes are BaseExceptions
+        caught = exc
+    if kind is None:
+        assert caught is None, caught
+    else:
+        assert isinstance(caught, kind), caught
+    for word in words:
+        assert word in str(caught), (word, caught)
