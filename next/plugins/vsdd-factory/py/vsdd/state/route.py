@@ -599,6 +599,13 @@ def _held_by_decision(root, answer: dict) -> dict:
 
         unit = open_wave(root, cycle) or command
     waiting = waiting_decision(root, frame.decision, cycle, unit)
+    if not waiting and frame.workflow in ("feature", "verify"):
+        # ORCH-600: a child of the frame's runs whose merge decision is open
+        # is the stop — the survey answers for it and the person's word is
+        # what waits, as the wave's rows answer its stories'.
+        from .surveys.row_units import waiting_child
+
+        waiting = waiting_child(root, cycle, frame.workflow)
     if not waiting:
         return answer
     held = _human("the decisions: " + waiting)

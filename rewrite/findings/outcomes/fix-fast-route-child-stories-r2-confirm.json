@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-fast-route-child-stories-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a), (b) and (e) confirmed: each has its test and its break row, and the rows held when applied by hand. Part (f) is the close-out's, as ruled. Two parts are still open. (c) Only four of the five held breaks the second confirmer named became rows: route.py's verify clause, _child_waits' pointer clause, the approved branch and child_merges_hold's error note. The fifth, child_merges_wait's `except StoreRefused: continue`, has no row. The row C1-3-the-refused-read-raises breaks waiting_child, which is part (b). Measured in a clone of the mark 1efab617: with that `continue` changed to `raise`, test_the_features_waiting_child_answers_and_the_refused_read_passes and test_a_delivered_child_closes_under_its_own_closure fail. So the test exists and only the row is missing. (d) The docstring of test_the_features_waiting_child_answers_and_the_refused_read_passes still says the refused read is '(5.1: named, never a silent pass)', but the test asserts `not ctx2.errors`: nothing is named, so the pass is silent. The last sentence of C2-2's ruling names the same docstring.",
+    "where": "next/tests/unit/fix_fast_route_child_stories_breaks.json; next/tests/unit/test_fix_fast_route_child_stories.py::test_the_features_waiting_child_answers_and_the_refused_read_passes"
+  }
+]

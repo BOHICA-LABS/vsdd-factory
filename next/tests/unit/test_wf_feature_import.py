@@ -79,10 +79,28 @@ def _delta_file(tmp_path: Path) -> Path:
 
 
 def _deliver(root, cycle: str, story: str) -> None:
+    """The child's delivery, level with a real one: the delivery's own facts
+    and the passing gate records the checkpoint's assessment reads a real
+    delivery's stages from (ORCH-600: the row assesses the fast route's
+    children since it serves the frame; a stand-in that leaves no passing
+    record makes the delivered story's close loud, and rightly so)."""
+    from vsdd.state import story_unit
     from vsdd.state.cycles import closure_update
+    from vsdd.state.gate_evidence import evidence_write
+
+    sha = "1" * 40
+    if story_unit.kind_has_red_gate(story_unit.story_kind(root, story)):
+        evidence_write(root, {"gate": "red", "subject": story, "sha": sha,
+                              "passed": True, "frozen": [], "tests": [],
+                              "criteria": {}})
+    evidence_write(root, {"gate": "green", "subject": story, "sha": sha,
+                          "passed": True})
 
     def deliver(record: dict) -> None:
-        record.setdefault("delivery", {})["merged_sha"] = "1" * 40
+        delivery = record.setdefault("delivery", {})
+        delivery["merged_sha"] = sha
+        delivery["head"] = sha
+        delivery["patch_id"] = "patch-1"
 
     closure_update(root, cycle, "story", story, deliver)
 

@@ -103,6 +103,11 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 - Produces: story result.
 - Gate: every child `done`; a child that is not `done` ends the run, for every later pass builds
   on it (D4).
+- Assessment: the checkpoint's `child_stories` row assesses each child as the wave's are (ORCH-600):
+  a delivery that waits for a person opens `merge.<story>` with the delivery's patch id,
+  dependencies and pull request, and a delivered child's own closure closes with its stages; a
+  child whose step would open its own stop's decision stays the frame's one decision
+  ([[command:checkpoint]], [[topic:governed-delivery]]).
 
 ### evolve (standard route)
 
@@ -148,7 +153,10 @@ part of this workflow by default; `discover` in `assess` mode can be run on the 
 
 ## Where it stops for a person, and what it returns
 
-Ends: fast routes end with nothing to decide; the standard route ends at decision `spec`
+Ends: on a fast route a child's governed delivery is the stop — a delivery that waits for a person
+holds the open `merge.<story>`, the survey names it and nothing runs until it is settled
+([[topic:governed-delivery]]) — else fast routes end with nothing to decide; the standard route
+ends at decision `spec`
 ([[topic:human-stops]], [[topic:amendments]]). A person's `descope` on the frame's `blocked.feature`
 decision, stored `rejected`, takes the cycle's undelivered stories out by the story rule on a fast
 route, or where the route was never written; a cycle with no story left that is neither merged nor

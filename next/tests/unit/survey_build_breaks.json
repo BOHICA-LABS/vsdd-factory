@@ -75,8 +75,8 @@
  {
   "id": "orch-43-checkpoint-row",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
-  "old": "    Row(\"checkpoint\", \"answer\", \"story_less_merges\", story_less_merges),\n)",
-  "new": ")",
+  "old": "    Row(\"checkpoint\", \"answer\", \"story_less_merges\", story_less_merges),\n    # The frame's answer and the survey's stop while a child's merge\n",
+  "new": "    # The frame's answer and the survey's stop while a child's merge\n",
   "tests": [
    "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_merge_back_holds_the_release_checkpoint",
    "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_holds_the_maintain_checkpoint"

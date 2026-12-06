@@ -1,0 +1,249 @@
+[
+ {
+  "id": "ORCH-600-serves-without-feature",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "_SERVES = (\"story\", \"wave\", \"maintain\", \"feature\", \"verify\")",
+  "new": "_SERVES = (\"story\", \"wave\", \"maintain\", \"verify\")",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_childs_wait_opens_its_merge_decision"
+  ],
+  "why": "the row serves the feature frame no more, so a fast-route child whose delivery awaits a merge opens no merge.<story> decision and the checkpoint answers as on the base"
+ },
+ {
+  "id": "ORCH-600-serves-without-verify",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "_SERVES = (\"story\", \"wave\", \"maintain\", \"feature\", \"verify\")",
+  "new": "_SERVES = (\"story\", \"wave\", \"maintain\", \"feature\")",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_verify_frames_fix_story_closes"
+  ],
+  "why": "the row serves the verify frame no more, so a delivered fix story's closure stays open with no stage, as on the base (ORCH-594's second sighting)"
+ },
+ {
+  "id": "ORCH-600-stuck-rule-without-the-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    progress = (\n        any(name not in stored for name in measured)\n        or (frame.workflow in CHILD_STORY_FRAMES\n            and _child_waits(root, cycle, run))\n    )",
+  "new": "    progress = any(name not in stored for name in measured)",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_second_run_opens_no_blocked_frame"
+  ],
+  "why": "the frame's stuck rule counts a run whose child holds an open merge decision, so the second checkpoint opens blocked.feature beside the waiting child's decision"
+ },
+ {
+  "id": "ORCH-600-the-second-decision-let-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "        if ctx.frame.workflow in _LEAVES_STOP_TO_FRAME and _stops_itself(ctx, story):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_childs_blocked_step_opens_the_frames_one_decision"
+  ],
+  "why": "the row applies the story assessment to the frame's children whatever it answers, so a child's stop opens the child's own decision beside the frame's blocked.<frame>: two decisions for one stop"
+ },
+ {
+  "id": "ORCH-600-needs-human-answer-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "    ctx.output[\"decisions\"] = rows\n    ctx.output[\"status\"] = \"needs_human\"",
+  "new": "    ctx.output[\"decisions\"] = rows",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_childs_wait_opens_its_merge_decision",
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_second_run_opens_no_blocked_frame"
+  ],
+  "why": "the frame's answer keeps the machine's blocked or partial word while a child's merge decision waits, and no longer tells the person the wait is theirs"
+ },
+ {
+  "id": "C1-1-the-descoped-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        if closure.get(\"descoped\") or str(closure.get(\"state\", \"\")) == \"closed\":\n            continue  # C1-1: a descoped or closed child is no live waiter",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_rejected_child_leaves_the_frame_free_to_stop"
+  ],
+  "why": "a descoped child's delivery keeps awaiting_merge for ever, so the spare never lifts and blocked.<frame> opens for nothing while the person has nothing left to decide"
+ },
+ {
+  "id": "C2-2-maintain-wait-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "    if ctx.frame.workflow not in (\"feature\", \"verify\"):\n        return\n    run = getattr(ctx, \"run\", {}) or {}",
+  "new": "    if ctx.frame.workflow not in (\"feature\", \"verify\", \"maintain\"):\n        return\n    run = getattr(ctx, \"run\", {}) or {}",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_maintains_waiting_fix_answers_the_batch_alone",
+   "tests/unit/test_wf_maintain_batch.py::test_mb_states_none_and_open"
+  ],
+  "why": "the maintain run's waiting fixes answer through the row again and the answer names the story's merge.<story> beside the batch's merge.maintain — two decisions where D3 of plan widen/wave-4/wf-maintain.md 3.6 batches one (the sealed round's C2-2: the landed test_mb_states_none_and_open and the round's maintain case both turn)"
+ },
+ {
+  "id": "C1-2-wave-hold-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "    if ctx.frame.workflow not in (\"feature\", \"verify\"):\n        return\n    try:\n        waiting = waiting_child(ctx.root, ctx.cycle, ctx.frame.workflow)",
+  "new": "    if ctx.frame.workflow not in (\"feature\", \"verify\", \"wave\"):\n        return\n    try:\n        waiting = waiting_child(ctx.root, ctx.cycle, ctx.frame.workflow)",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_wave_answers_as_on_the_base"
+  ],
+  "why": "the wave's survey stops for one story's open merge before a run opens and holds a later wave too (the sealed round's C2-1, measured): the second wave survey exits 1 where the ruling of way (b) has it admit the wave's stories"
+ },
+ {
+  "id": "C1-2-wave-wait-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "    if ctx.frame.workflow not in (\"feature\", \"verify\"):\n        return\n    run = getattr(ctx, \"run\", {}) or {}",
+  "new": "    if ctx.frame.workflow not in (\"feature\", \"verify\", \"wave\"):\n        return\n    run = getattr(ctx, \"run\", {}) or {}",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_wave_answers_as_on_the_base"
+  ],
+  "why": "the wave checkpoint's answer names a decision the checkpoint did not open (case 3's second run lists the earlier merge.S-9.01 beside the opened blocked.w1): the answer row turns the wave's answer, which the ruling leaves as on the base"
+ },
+ {
+  "id": "C1-2-the-spares-frame-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        or (frame.workflow in CHILD_STORY_FRAMES\n            and _child_waits(root, cycle, run))",
+  "new": "        or _child_waits(root, cycle, run)",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_wave_answers_as_on_the_base"
+  ],
+  "why": "the spare reaches the wave again, so a wave whose story waits is never counted and blocked.<wave> opens nowhere (case 3 wants it open at the second run, as on the base)"
+ },
+ {
+  "id": "ORCH-665-the-childs-entry-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if count and frame.workflow in CHILD_STORY_FRAMES:\n        count = min(count, _child_streak(root, frame, cycle, run, now, subject))",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_run_after_the_approval_answers_done",
+   "tests/unit/test_fix_fast_route_child_stories.py::test_each_childs_merge_after_its_own_approval_is_progress",
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_reopened_merge_is_progress_at_its_second_approval",
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_verify_frames_merged_fix_story_does_not_block"
+  ],
+  "why": "the run that merges the child after the person's approval is counted again when the wait ends, so the checkpoint answers blocked with blocked.<frame> in place of done (ORCH-665's defect, on all four worlds)"
+ },
+ {
+  "id": "ORCH-665-the-helper-always-zero",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "            stamps.extend(_entry_stamps_frame(closure))\n    count = 0\n    for record in reversed(candidates):\n        start = str(record.get(\"start\", \"\"))\n        end = str(record.get(\"ended\", \"\") or \"\") or now\n        if any(start <= stamp <= end for stamp in stamps):\n            break\n        count += 1\n    return count",
+  "new": "            stamps.extend(_entry_stamps_frame(closure))\n    return 0",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_streak_counts_from_the_run_after_the_childs_entry",
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_childs_blocked_step_opens_the_frames_one_decision"
+  ],
+  "why": "a helper that never counts leaves the frame's stuck rule toothless: a frame whose child gains an entry and that itself gains nothing never opens blocked.<frame>, and the two-run bound is gone (test 4's last round and test 5's first test turn)"
+ },
+ {
+  "id": "ORCH-665-the-clauses-frame-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if count and frame.workflow in CHILD_STORY_FRAMES:",
+  "new": "    if count:",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_wave_answers_as_on_the_base"
+  ],
+  "why": "the children's entries bound a wave's streak too (case 4: a wave whose story merges in the second run would spare that round, where the base counts it and opens blocked.w1): the ruling counts a wave as on the base, whose rule reads the wave's own closures alone"
+ },
+ {
+  "id": "C1-3-route-verify-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "    if not waiting and frame.workflow in (\"feature\", \"verify\"):",
+  "new": "    if not waiting and frame.workflow in (\"feature\",):",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_verify_frames_open_merge_and_its_ready_stop"
+  ],
+  "why": "the route's child-wait reading no longer names a fix story's waiting merge for the verify frame, and vsdd status next answers the survey's own refusal instead of the held human step"
+ },
+ {
+  "id": "C1-3-the-pointer-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        for bare in (f\"merge.{story}\", str(closure.get(\"decision\", \"\") or \"\")):",
+  "new": "        for bare in (f\"merge.{story}\",):",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_frame_spares_a_run_while_the_childs_pointer_holds"
+  ],
+  "why": "a child whose closure names an open decision of its own no longer spares the frame's stuck rule, and blocked.<frame> opens beside the child's own one stop"
+ },
+ {
+  "id": "C1-3-the-approved-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "        if status == \"approved\" and patch:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_commit_after_the_approval_reopens_the_merge"
+  ],
+  "why": "a merge approved and then reopened by one more commit is not opened afresh with the new patch's digest, so the person approves a decision that no longer names the wait"
+ },
+ {
+  "id": "C1-3-the-refused-read-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "        except StoreRefused:\n            continue\n    return \"\"",
+  "new": "        except StoreRefused:\n            raise\n    return \"\"",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_vanished_record_in_the_stops_walk_is_passed_over"
+  ],
+  "why": "a story whose merge record is gone stops the stop's walk instead of being passed over, and the survey's answer carries the waiting children's error note"
+ },
+ {
+  "id": "C1-3-the-holds-error-note-silenced",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "    except StoreError as exc:  # 5.1: named, the answer flows\n        ctx.errors.append(f\"the waiting children cannot be read: {exc}\")\n        return",
+  "new": "    except StoreError:\n        return",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_features_waiting_child_answers_and_the_refused_read_passes"
+  ],
+  "why": "a failed read of the waiting children flows unnamed (5.1 wants it named, the answer flowing)"
+ },
+ {
+  "id": "C1-3-leaves-stop-without-verify",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "_LEAVES_STOP_TO_FRAME = (\"feature\", \"verify\")",
+  "new": "_LEAVES_STOP_TO_FRAME = (\"feature\",)",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_verify_run_that_gains_nothing_opens_blocked_verify_alone"
+  ],
+  "why": "the verify frame leaves the child's stop to the child no more: the fix story's own blocked.<story> decision opens beside the frame's blocked.verify, two decisions for one stop"
+ },
+ {
+  "id": "C2-3-the-closed-half-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        if closure.get(\"descoped\") or str(closure.get(\"state\", \"\")) == \"closed\":\n            continue  # C1-1: a descoped or closed child is no live waiter",
+  "new": "        if closure.get(\"descoped\"):\n            continue  # C1-1: a descoped or closed child is no live waiter",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_closed_child_that_is_not_descoped_is_no_waiter"
+  ],
+  "why": "a closed child that is not descoped, its delivery still awaiting_merge, spares the frame's stuck rule for ever while the person has nothing left to decide: the second half of the clause is its own rule (C2-3)"
+ },
+ {
+  "id": "C1-3-the-waits-refused-read-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "        except StoreRefused:\n            continue\n        waited = True",
+  "new": "        except StoreRefused:\n            raise\n        waited = True",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_features_waiting_child_answers_and_the_refused_read_passes",
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_delivered_child_closes_under_its_own_closure"
+  ],
+  "why": "the answer row's refused read stops the checkpoint instead of passing the story over: the store's refusal of a child's merge-status read leaves no answer at all (the fifth of the second confirmer's held breaks, the one the row C1-3-the-refused-read-raises does not cover, which breaks waiting_child; measured at the mark: both tests fail)"
+ },
+ {
+  "id": "r2-C1-1-the-min-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    if count and frame.workflow in CHILD_STORY_FRAMES:\n        count = min(count, _child_streak(root, frame, cycle, run, now, subject))",
+  "new": "    if count and frame.workflow in CHILD_STORY_FRAMES:\n        count = _child_streak(root, frame, cycle, run, now, subject)",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_min_counts_the_runs_after_the_persons_retry"
+  ],
+  "why": "the children's walk replaces the frame's count instead of bounding it: failed_runs' own bounds, the newest settled decision among them, are lost, the runs before the person's retry are counted again, and blocked.<frame> reopens at the first round after the retry, where the mark answers partial"
+ },
+ {
+  "id": "r2-C1-1-the-spares-verify-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "        or (frame.workflow in CHILD_STORY_FRAMES\n            and _child_waits(root, cycle, run))",
+  "new": "        or (frame.workflow in (\"feature\",)\n            and _child_waits(root, cycle, run))",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_the_verify_frames_waiting_fix_is_spared"
+  ],
+  "why": "the spare stops holding for the verify frame: a verify run whose fix story's delivery awaits its merge is counted, and the second and third checkpoint open blocked.verify beside the open merge where the mark answers needs_human with the merge alone"
+ },
+ {
+  "id": "r2-C1-1-the-newest-run-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+  "old": "    stamps: list[str] = []\n    for record in candidates:",
+  "new": "    stamps: list[str] = []\n    for record in candidates[-1:]:",
+  "tests": [
+   "tests/unit/test_fix_fast_route_child_stories.py::test_a_childs_entry_in_an_older_run_breaks_the_streak"
+  ],
+  "why": "only the newest run's stories bound the walk: an older run's child and its stage entry are missed, so the streak runs past the merge and blocked.<frame> opens one run early, at run 3 of the world whose run 4 opens it on the mark"
+ }
+]

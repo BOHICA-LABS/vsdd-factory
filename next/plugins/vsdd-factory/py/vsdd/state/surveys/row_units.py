@@ -3,11 +3,19 @@ widen/wave-3/survey-build.md 3.2, 3.3; RS P3 a, P9 c; D8).
 
 ``child_stories`` (after ``run``) applies the story checkpoint's assessment
 to each story of the run and opens the ``merge.<story>`` decision by the
-states of 5.2 — for ``story``, and for ``maintain``, whose waiting stories
-each get their own decision (RS P3 d). ``evaluation`` (after ``closure``)
+states of 5.2 — for ``story``, for ``wave``, and for ``maintain``, whose
+waiting stories each get their own decision (RS P3 d); since ORCH-600 also
+for ``feature`` on a fast route and for ``verify``, whose runs admit the
+cycle's stories and the fix stories as their children, where a delivered
+child's closure closes and a waiting one's ``merge`` decision opens as a
+story's does. ``evaluation`` (after ``closure``)
 writes the holdout evaluation of the run's units, the path
 ``evaluation_write`` returns. ``retire`` (after ``closure``) retires each
-path of a done record's ``data.superseded`` (D8). The rows are no-ops in
+path of a done record's ``data.superseded`` (D8). ``child_merges_wait``
+(after ``answer``) and ``child_merges_hold`` (after the survey's ``waits``)
+give the feature frame of a fast route and the verify frame the answer and
+the survey's stop while a child's ``merge``
+decision is open (ORCH-600). The rows are no-ops in
 the frames they do not serve.
 """
 
@@ -15,13 +23,23 @@ from __future__ import annotations
 
 __all__: list[str] = []
 
-from ..store import StoreError  # noqa: E402
+from ..store import StoreError, root_of  # noqa: E402
 from . import Row  # noqa: E402
 
 #: The frames whose run admits stories (plan 3.2): ``story``, ``wave`` and
 #: ``maintain`` — the wave run admits the wave's stories through
-#: ``admit_units``, the maintain run the fixes (WR-survey-build-6).
-_SERVES = ("story", "wave", "maintain")
+#: ``admit_units``, the maintain run the fixes (WR-survey-build-6) — and,
+#: since ORCH-600, ``feature`` on a fast route and ``verify``: the run
+#: admits the cycle's stories (:func:`surveys.feature.units`) and the fix
+#: stories (``delivery.newfix``) as its children, and the row assesses them
+#: where the delivery is governed.
+_SERVES = ("story", "wave", "maintain", "feature", "verify")
+
+#: The frames whose children the frame's own assessment answers (ORCH-600's
+#: ruling): a child whose assessment would open the child's own ``blocked``,
+#: ``finding`` or ``spec-gap`` decision for a step of this run is left to
+#: the frame — one stop, one decision, the frame's ``blocked.<frame>``.
+_LEAVES_STOP_TO_FRAME = ("feature", "verify")
 
 
 def child_stories(ctx) -> None:
@@ -43,6 +61,10 @@ def child_stories(ctx) -> None:
         except (OSError, StoreError) as exc:
             # the products' fault is the run's, loud
             ctx.errors.append(f"the product of {story} could not be stopped: {exc}")
+        if ctx.frame.workflow in _LEAVES_STOP_TO_FRAME and _stops_itself(ctx, story):
+            # ORCH-600: the child's stop is the frame's one decision for this
+            # run; the row opens nothing of the child's and writes no stages.
+            continue
         changed, opened, notes = apply_assessment(
             ctx.root, ctx.cycle, story, ctx.run_id)
         ctx.errors.extend(notes)
@@ -98,6 +120,116 @@ def child_stories(ctx) -> None:
         ))
         _delivered(ctx.root, ctx.cycle, story)  # the statuses read it afresh
     ctx.child_progress = progress or getattr(ctx, "child_progress", False)
+
+
+def _stops_itself(ctx, story: str) -> bool:
+    """Whether the story's own assessment would open the story's decision
+    for a step of this run — asked first, read only, through the reader
+    ``checkpoint.apply_assessment`` itself assesses with (ORCH-600): the
+    child's ``blocked``, ``finding`` and ``spec-gap`` decisions stay the
+    frame's one decision, its ``merge`` decision the row's own."""
+    from ..unit_outcome import assess as story_assess
+
+    assessed = story_assess(ctx.root, run=ctx.run_id, cycle=ctx.cycle, story=story)
+    return assessed.get("decision") is not None
+
+
+def waiting_child(root, cycle: str, workflow: str) -> str:
+    """The bare id of the first open ``merge`` decision a child of the
+    workflow's runs in the cycle holds, ``""`` when none waits (ORCH-600):
+    the one reading the survey's stop and the route's wrap share, as
+    :func:`surveys.steps.waiting_decision` is the one the frames' own
+    decisions read. The ids are read in the story's alphabetical order, so
+    the answer names the same wait twice in a row."""
+    root = root_of(root)
+    from ..decisions import decision_status
+    from ..runs import runs_list
+    from ..store import StoreRefused
+
+    stories: list[str] = []
+    for record in runs_list(root, workflow=workflow):
+        if str(record.get("cycle", "")) != cycle:
+            continue
+        for story in [str(item) for item in record.get("stories", [])]:
+            if story not in stories:
+                stories.append(story)
+    for story in sorted(stories):
+        try:
+            if decision_status(root, f"merge.{story}@{cycle}") == "open":
+                return f"merge.{story}"
+        except StoreRefused:
+            continue
+    return ""
+
+
+def child_merges_hold(ctx) -> None:
+    """ORCH-600, bounded to its ruling: while a child of the frame's runs
+    holds an open ``merge`` decision, the survey stops for it in M1's form,
+    before any run opens — the person's word is what waits, as the frame's
+    own decision stops the unit (:func:`surveys.steps.survey_waits`). The
+    stop serves the feature frame of a fast route and the verify frame
+    alone: a wave and a maintain run answer as on the base, their surveys
+    unchecked here. The verify frame's own ``verify_ready`` row answers
+    first when a fix story is admitted and neither delivered nor
+    descoped."""
+    from ..store import StoreError
+    from . import Stop
+
+    if ctx.frame.workflow not in ("feature", "verify"):
+        return
+    try:
+        waiting = waiting_child(ctx.root, ctx.cycle, ctx.frame.workflow)
+    except StoreError as exc:  # 5.1: named, the answer flows
+        ctx.errors.append(f"the waiting children cannot be read: {exc}")
+        return
+    if not waiting:
+        return
+    from ..cycles import cycle_dir
+    from ..packets import settle_line
+
+    packet = cycle_dir(ctx.root, ctx.cycle) / "decisions" / f"{waiting}.md"
+    raise Stop(
+        f"{waiting.split('.', 1)[1]} waits on decision {waiting}: "
+        f"`vsdd decide {waiting} <choice> [key=value ...] [-- note]`; "
+        f"the packet is {packet}. " + settle_line(waiting),
+        fields={"decisions": [waiting]},
+    )
+
+
+def child_merges_wait(ctx) -> None:
+    """ORCH-600, bounded to its ruling: while a child of the run holds an
+    open ``merge`` decision the frame's answer is ``needs_human`` and the
+    decision is listed once among the answer's rows, as
+    ``story_less_merges`` answers the release's and the maintain run's.
+    The row serves the feature frame of a fast route and the verify frame
+    alone: the maintain run's answer names its batch ``merge.maintain``
+    alone (D3 of plan widen/wave-4/wf-maintain.md 3.6), and a wave answers
+    as on the base."""
+    from ..decisions import decision_status
+    from ..store import StoreRefused
+    from .steps import _row_fields
+
+    if ctx.frame.workflow not in ("feature", "verify"):
+        return
+    run = getattr(ctx, "run", {}) or {}
+    rows = list(ctx.output.get("decisions") or [])
+    ids = {str(row.get("id", "")) for row in rows}
+    waited = False
+    for story in [str(item) for item in run.get("stories", [])]:
+        ident = f"merge.{story}"
+        try:
+            if decision_status(ctx.root, f"{ident}@{ctx.cycle}") != "open":
+                continue
+        except StoreRefused:
+            continue
+        waited = True
+        if ident not in ids:
+            rows.append({"id": ident, "kind": "merge",
+                         "summary": _row_fields(ctx.root, {"id": ident}, ctx.cycle)[1]})
+    if not waited:
+        return
+    ctx.output["decisions"] = rows
+    ctx.output["status"] = "needs_human"
 
 
 def _config(root):
@@ -213,4 +345,8 @@ ROWS = (
     Row("checkpoint", "closure", "evaluation", evaluation),
     Row("checkpoint", "closure", "retire", retire),
     Row("checkpoint", "answer", "story_less_merges", story_less_merges),
+    # The frame's answer and the survey's stop while a child's merge
+    # decision is open (ORCH-600).
+    Row("checkpoint", "answer", "child_merges_wait", child_merges_wait),
+    Row("survey", "waits", "child_merges_hold", child_merges_hold),
 )

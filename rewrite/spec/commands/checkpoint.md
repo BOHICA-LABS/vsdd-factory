@@ -18,7 +18,9 @@ releases the lock and returns next.
 ## Frames (3.2, D4, D8)
 
 Every built workflow, the story included, is a frame of `vsdd.state.surveys`; the story checkpoint's
-per-story assessment is `checkpoint.apply_assessment`, called by the `child_stories` row, and the
+per-story assessment is `checkpoint.apply_assessment`, called by the `child_stories` row for every
+frame whose run admits stories — `story`, `wave`, `maintain`, `feature` on a fast route and
+`verify` — and the
 `review_verdict` row holds a close by `ctx.hold` (RS P15). The tool's verdict judges `review` in
 the frames with a perimeter — the `review_verdict` and `stages` rows read it by
 `unit_outcome.verdict_closes` in `spec`, `plan`, `ingest` and `feature` (`row_stages.JUDGED`;
@@ -34,7 +36,11 @@ and drops the run's sweep data (RS P9 c). `status` is `needs_human` also while a
 has an open `merge` (D4). The evaluation row writes each run unit's holdout evaluation; the retire
 row retires each path of a done record's `data.superseded` — the `maintain` run's and the `release`
 run's retro (D8). A path of `data.superseded` that is not absolute is read against the project the
-command names (`-C`), never against the directory the command was typed in.
+command names (`-C`), never against the directory the command was typed in. The frame's stuck rule
+(`outcome.assess`) spares a run whose child holds an open decision or whose child's delivery awaits
+a merge on the feature frame of a fast route and on the verify frame — the merge decision governs,
+as the story's own rule spares it — and a descoped or closed child is no live waiter; and a run in
+which a child gained a stage entry is not counted, nor any run before it.
 
 ## What it does
 

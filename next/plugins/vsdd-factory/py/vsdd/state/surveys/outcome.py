@@ -19,8 +19,13 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
     """``{decision, stuck}``: ``decision`` the row to open as
     ``{kind, unit, detail}``, or ``None``; ``stuck`` the runless count.
     A run that adds a stage is progress: the count is 0, as the story
-    rule counts it (``unit_outcome.assess``). ``unit`` only names the
-    decision; the records, closure and runs are read under ``subject`` —
+    rule counts it (``unit_outcome.assess``) — and a run whose child holds
+    an open decision or whose child's delivery awaits a merge is not
+    counted, as the story's rule spares it (ORCH-600), on the feature frame
+    of a fast route and on the verify frame alone; a child's own stage
+    entry bounds the count on those frames, as the frame's entry bounds it
+    (ORCH-665). ``unit`` only names the decision; the records, closure and
+    runs are read under ``subject`` —
     the run subject, which is ``""`` for a subjectless run (D7;
     WR-survey-plan-C1-2). Without a ``subject``, a locking frame reads
     under ``""`` and a lock-free one under the unit."""
@@ -54,9 +59,15 @@ def assess(root, frame, cycle: str, unit: str, *, run: str, now: str,
         if isinstance(entry, dict) and entry.get("state", "") == "done"
     }
     measured = _final_done(root, run, steps_list)
-    progress = any(name not in stored for name in measured)
+    progress = (
+        any(name not in stored for name in measured)
+        or (frame.workflow in CHILD_STORY_FRAMES
+            and _child_waits(root, cycle, run))
+    )
     count = 0 if progress else failed_runs(root, frame, cycle, unit, run, now,
                                            subject=subject)
+    if count and frame.workflow in CHILD_STORY_FRAMES:
+        count = min(count, _child_streak(root, frame, cycle, run, now, subject))
     if count >= _stuck_limit(root):
         return {
             "decision": {
@@ -156,3 +167,97 @@ def _stuck_limit(root) -> int:
     from ..unit_outcome import stuck_limit
 
     return stuck_limit(root)
+
+
+def _child_waits(root, cycle: str, run: str) -> bool:
+    """ORCH-600's spare, the story rule's own (``unit_outcome._decision``: a
+    delivery that awaits its merge opens no stuck decision — the merge
+    decision governs): a run whose child holds an open decision — the
+    ``merge.<story>`` the child-stories row opens, or the one the child's
+    closure names — or whose child's delivery awaits a merge, is not counted
+    toward ``blocked.<frame>``. Only a live child's wait spares the run:
+    a descoped child, and a closed one, wait for nothing (C1-1) — the
+    descope and the close leave the delivery's ``awaiting_merge`` standing,
+    and a spare that read them would hold every later run out of the
+    frame's stuck rule with nothing left to decide."""
+    from ..cycles import closure_read
+    from ..decisions import decision_status
+    from ..runs import run_read
+    from ..store import StoreRefused
+
+    record = run_read(root, run) or {}
+    for story in [str(item) for item in record.get("stories", [])]:
+        closure = closure_read(root, cycle, "story", story) or {}
+        if closure.get("descoped") or str(closure.get("state", "")) == "closed":
+            continue  # C1-1: a descoped or closed child is no live waiter
+        if str((closure.get("delivery") or {}).get("state", "")) == "awaiting_merge":
+            return True
+        for bare in (f"merge.{story}", str(closure.get("decision", "") or "")):
+            if not bare:
+                continue
+            try:
+                if decision_status(root, f"{bare}@{cycle}") == "open":
+                    return True
+            except StoreRefused:
+                continue
+    return False
+
+
+#: The frames whose children the child-stories row assesses for the frame
+#: (ORCH-600's ruling): ``feature`` on a fast route and ``verify`` — the
+#: runs that admit the cycle's stories and the fix stories as their
+#: children. The spare of the frame's stuck rule and the children's bound
+#: of the count (ORCH-665) hold on these frames alone: a wave, a maintain
+#: and a story run answer as they did before the row existed. The row's
+#: own tables keep :data:`row_units._LEAVES_STOP_TO_FRAME`.
+CHILD_STORY_FRAMES = ("feature", "verify")
+
+
+def _child_streak(root, frame, cycle: str, run: str, now: str,
+                  subject: str) -> int:
+    """ORCH-665: the frame's runless streak as the children's own stage
+    entries bound it — the same walk :func:`failed_runs` makes over the
+    frame's closure entries, made over the closures of the stories of the
+    frame's runs of this cycle. The frame's runs under the run subject
+    (the run itself added from ``run_read`` when the list lacks it), oldest
+    last, are walked from the newest back; a run in whose window (its
+    start to its end, ``now`` where it has not ended) lies the ``at`` of a
+    stage entry of the closure of a story of any of those runs ends the
+    walk and is not counted; the answer is the number of runs walked
+    before it. ``assess`` takes it with ``min``, so the children's entries
+    bound the count once more and never raise it: the run that was spared
+    while a child waited is not counted when the wait ends by a merge that
+    files the child's stage, and the streak counts from the next run. The
+    run added from ``run_read`` when the list lacks it, and the window's
+    end (``ended``, else ``now``), mirror :func:`failed_runs`'s own reads;
+    no checkpoint of the round's tests reaches either — breaking the
+    branch with ``if False`` and the end with ``end = now`` each left all
+    30 tests of ``test_fix_fast_route_child_stories.py`` green (measured
+    2026-12-05 on the mark's tree) — so the two ride on
+    :func:`failed_runs`'s own coverage."""
+    from ..cycles import closure_read
+    from ..runs import run_read, runs_list
+
+    candidates = [
+        record
+        for record in runs_list(root, workflow=frame.workflow, subject=subject)
+        if str(record.get("cycle", "")) == cycle
+    ]
+    if all(record.get("id", "") != run for record in candidates):
+        mine = run_read(root, run)
+        if mine is not None:
+            candidates.append(mine)
+    candidates.sort(key=lambda record: (record.get("start", ""), record.get("id", "")))
+    stamps: list[str] = []
+    for record in candidates:
+        for story in [str(item) for item in record.get("stories", [])]:
+            closure = closure_read(root, cycle, "story", story) or {}
+            stamps.extend(_entry_stamps_frame(closure))
+    count = 0
+    for record in reversed(candidates):
+        start = str(record.get("start", ""))
+        end = str(record.get("ended", "") or "") or now
+        if any(start <= stamp <= end for stamp in stamps):
+            break
+        count += 1
+    return count
