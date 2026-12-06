@@ -3,4 +3,4 @@
 # step X8, and design_path reads a copy first. Additive: a unit whose test
 # reads a design file under a directory this list does not hold adds the
 # directory's name, and nothing else (wave-5 paths.txt, note 30).
-dirs = ["tables", "schemas", "commands", "topics", "packaging", "workflows", "artifacts"]
+dirs = ["tables", "schemas", "commands", "topics", "packaging", "workflows", "artifacts", "records"]

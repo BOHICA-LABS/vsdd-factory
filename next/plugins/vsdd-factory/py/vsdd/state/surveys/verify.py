@@ -7,7 +7,9 @@ whose head is the commit — with ``GR.standing`` at that commit giving
 empty (``trivial``: no review is launched, so no verdict can ever count,
 ORDER.md 9.4) the close reads ``GR.standing`` alone: ``ok`` and ``complete``
 true and ``out_of_date`` empty, then decision ``release`` opens. The
-decision's ``ref`` is the integration branch, its digest the commit.
+decision's ``ref`` is the ref its digest was measured on — the integration
+branch in local delivery, the remote-tracking ref in pr delivery
+(records/decision.md) — and its digest the commit.
 """
 
 from __future__ import annotations
@@ -112,6 +114,67 @@ def _target(root, cycle: str) -> tuple:
     return worktrees.target_head(root, config)
 
 
+def _bound_ref(root, cycle: str, branch: str) -> str:
+    """The ref the release decision binds: the one its digest was measured
+    on (records/decision.md). For a hotfix cycle the commit is read from the
+    local hotfix branch by ``worktrees.target_of`` and at a hub the branch
+    is named unchanged with the hub head as the commit, so both keep
+    ``refs/heads/<branch>``; a plain cycle binds the integration branch in
+    local delivery and, in pr delivery, the remote-tracking ref the fetch
+    made — the remote chosen by ``remotes.branch_remote`` exactly as
+    ``worktrees._remote_head`` reads it (the person's own branch is not
+    moved). The mode is read as ``target_head`` reads it: the key absent
+    means ``pr``."""
+    from ... import hub as vh
+    from ...config import load
+    from .. import worktrees
+    from ..cycles import cycle_read
+
+    config = load(root / ".factory" / "factory.toml")
+    record = cycle_read(root, cycle) or {}
+    if record.get("kind", "") == "hotfix" or vh.is_hub(config):
+        return f"refs/heads/{branch}"
+    data = getattr(config, "data", config)
+    if not isinstance(data, dict):
+        data = {}
+    delivery = data.get("delivery", {}) if isinstance(data.get("delivery", {}),
+                                                      dict) else {}
+    mode = delivery.get("mode", "pr")
+    if mode != "pr":
+        return f"refs/heads/{branch}"
+    from ..remotes import branch_remote
+
+    choice = branch_remote(root, branch)
+    if not choice.ok:
+        raise worktrees.WorktreeError("git", choice.message)
+    return f"refs/remotes/{choice.remote}/{branch}"
+
+
+def _binding_slip(root, ref: str, commit: str) -> str:
+    """What keeps a release decision that would read stale at its opening
+    from being written (records/decision.md): empty while ``ref`` names the
+    commit the cycle was verified at, and at a hub — there the decision's
+    staleness is measured by the hub head (RESOLUTIONS-hub.md P2), never by
+    the branch, so no check holds."""
+    from ... import hub as vh
+    from ...config import load
+    from ..digests import release_digest
+
+    if vh.is_hub(load(root / ".factory" / "factory.toml")):
+        return ""
+    try:
+        named = release_digest(root, ref)
+    except StoreRefused as exc:
+        named, why = "", f" ({exc.code})"
+    else:
+        why = ""
+    if named == commit:
+        return ""
+    return (f"the release decision is not opened: {ref} names "
+            f"{named[:12] or 'no commit'}{why}, the cycle was verified at "
+            f"{commit[:12]}")
+
+
 def _standing(root, cycle: str, head: str) -> dict:
     """``GR.standing`` at the commit of ``ref``; while ``gate-release`` is
     not on the tree the answer is the empty-ok of the promise, which proves
@@ -207,6 +270,7 @@ def close_rule(ctx) -> bool:
     stayed away). Failing facts are lines in ``ctx.hold`` (RS P15)."""
     from .. import verdicts
     from ..gitrun import GitError
+    from ..worktrees import WorktreeError
     from ...hub import HubError
     from . import held
 
@@ -223,8 +287,26 @@ def close_rule(ctx) -> bool:
         if line not in ctx.errors:
             ctx.errors.append(line)
         return False
-    ctx.texts["ref"] = f"refs/heads/{branch}"
+    try:
+        ref = _bound_ref(ctx.root, ctx.cycle, branch)
+    except (HubError, GitError, OSError, WorktreeError) as exc:
+        # the remote's choice is the person's to make: the hold carries the
+        # remedy and the close stands down
+        line = f"the target commit cannot be read: {exc}"
+        ctx.hold.append(line)
+        if line not in ctx.errors:
+            ctx.errors.append(line)
+        return False
+    ctx.texts["ref"] = ref
     ctx.texts["commit"] = commit
+    slip = _binding_slip(ctx.root, ref, commit)
+    if slip:
+        # a decision stale at its opening is never written: the close holds
+        # with the line, the closure stays open and the route names verify
+        ctx.hold.append(slip)
+        if slip not in ctx.errors:
+            ctx.errors.append(slip)
+        return False
     route = ctx.texts.get("route", "standard")
     steps = VERIFY_REQUIRED[_route_of(route, ctx.texts.get("kind", ""),
                                       ctx.texts.get("first_release", False))]
@@ -268,18 +350,65 @@ def decision_kind(ctx) -> str:
     return RELEASE
 
 
+#: The words a walled finding's line carries in place of its own
+#: (topics/walled-findings.md: the walled key and the severity only, with
+#: this line): ``state/surveys/packet.py``'s ``WALL_LINE`` where that module
+#: holds the name, and a test ties the two.
+_WALL_LINE = "details are inside the holdout wall"
+
+
+def _blocking_line(finding: dict, walled, root, cites: bool) -> str:
+    """One blocking finding of the verdict as the release packet prints it
+    (workflows/verify.md, Ends): ``blocking: <key> (<severity>): <title>
+    [owner: <owner>]`` — the title's whitespace joined, machine paths
+    scrubbed, no colon for a finding with no title, the whole line cut by
+    the packet's length rule — with, for a specification gap (``cites``),
+    the pages the finding cites in the note. A finding whose key is in
+    ``walled`` is its walled key and its severity with the wall's line, and
+    nothing of its own (the rule of ``verdicts.public_verdict``). The line
+    is ``state/surveys/packet.py``'s ``_open_line`` for the position
+    ``blocking`` with the note after it."""
+    from .. import verdicts
+    from ..packets import _clip_bytes, _scrub
+
+    key = str(finding.get("key", "") or "")
+    severity = str(finding.get("severity", "") or "") or "-"
+    if key in walled:
+        return f"blocking: {verdicts.walled_key(key)} ({severity}): {_WALL_LINE}"
+    title = " ".join(str(finding.get("title", "") or "").split())
+    line = f"blocking: {key} ({severity})"
+    if title:
+        line = f"{line}: {_scrub(title, root)}"
+    notes = [f"owner: {str(finding.get('owner', '') or '') or '-'}"]
+    pages = " ".join(str(finding.get("spec_ref", "") or "").split())
+    if cites and pages:
+        notes.append(f"cites: {_scrub(pages, root)}")
+    return _clip_bytes(f"{line} [{'; '.join(notes)}]")
+
+
 def close_detail(ctx) -> dict:
     """The release decision's packet: what stands, what is proven — the
     verification-property registry's ids, with the closures' proven ones;
     each other id named as no entry — and the verdict that did not
     converge (WR-survey-build-11: a property of the registry is proven,
     whether or not an earlier cycle proved it). The decision binds ``ref``
-    to the commit."""
+    to the commit.
+
+    The summary follows the verdict (workflows/verify.md, Ends): for a loop
+    that did not converge it says NOT verified, with the loop's outcome,
+    its reason and the count of what blocks, and after the line of keys
+    the review lists each blocking finding (:func:`_blocking_line`), for a
+    specification gap with the pages it cites and the line that no builder
+    can fix it. A walled finding is its walled key in every line; where
+    the store cannot give the walled set every finding is: the wall fails
+    closed."""
+    from .. import verdicts
     from ..catalogue import entries
     from ..decisions import proven_properties
 
     standing = ctx.measured.get("standing") or {}
     verdict = ctx.measured.get("verdict")
+    unverified = verdict is not None and verdict.get("outcome") != "converged"
     review: list = []
     known = proven_properties(ctx.root) | {
         str(entry.id) for entry in entries(ctx.root, "verification-property")
@@ -295,17 +424,42 @@ def close_detail(ctx) -> dict:
     for check, state in sorted((standing.get("checks") or {}).items()):
         if state != "passed":
             review.append(f"the {check} check is {state}")
-    if verdict is not None and verdict.get("outcome") != "converged":
+    blocking = list(verdict.get("blocking", [])) if unverified else []
+    if unverified:
+        try:
+            walled = set(verdicts.rebuilt(ctx.root, ctx.subject,
+                                          workflow="verify")["walled"])
+        except (StoreError, ValueError):
+            # a store fault (ruling T3): the unread wall fails closed and
+            # every key is walled; any other fault is the checkpoint's path
+            # H, which writes no packet (5.1: never a silent default)
+            walled = {str(finding.get("key", "")) for finding in blocking}
         review.append(
             "the review loop did not converge: "
             + "; ".join(
-                str(finding.get("key", "")) for finding in verdict.get("blocking", [])
+                verdicts.walled_key(key) if key in walled else key
+                for key in (str(finding.get("key", "")) for finding in blocking)
             )
         )
+        gap = verdict.get("reason") == "spec_gap"
+        review += [_blocking_line(finding, walled, ctx.root, gap)
+                   for finding in blocking]
+        if gap:
+            review.append("no builder can fix a finding of scope spec")
     if standing.get("ok"):
         ctx.measured["proven"] = proven
     # a standing that does not stand proves nothing: proven is unwritten
     # (5.1, WR-survey-build-11) — the packet's review lines say so
+    if unverified:
+        # the decision's question never says verified over a loop that did
+        # not converge: the same digest, ref and choices, other words
+        commit = str(ctx.texts.get("commit", ""))
+        summary = (f"the cycle is NOT verified at {commit[:12]}: the review "
+                   f"loop ended {verdict.get('outcome', '')} "
+                   f"({verdict.get('reason', '')}), "
+                   f"{len(blocking)} finding(s) block")
+        return {"summary": summary, "review": review, "digest": commit,
+                "ref": str(ctx.texts.get("ref", ""))}
     return {
         "summary": f"the cycle is verified at {str(ctx.texts.get('commit', ''))[:12]}",
         "review": review,

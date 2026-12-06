@@ -31,7 +31,16 @@ The digest's own file set is the truth for the specification set, and a `spec` d
 by recomputing the digest over the set as it stands. A record written before the list was dropped may still
 hold `files`; nothing reads it. A `merge` decision
 holds `dependencies` (the names and versions it approved). A `release` decision holds `ref`, the ref
-(`refs/...`) the digest was measured on. `vsdd checkpoint` computes the digest of what is
+(`refs/...`) the digest was measured on. In local delivery the ref is the target branch,
+`refs/heads/<branch>`; in pull-request delivery it is the remote-tracking ref the verify close fetched the
+target to, `refs/remotes/<remote>/<branch>` — the person's own branch is not read and not moved; a hotfix
+cycle binds its own branch, and at a hub the branch named, the staleness measured by the hub head. Outside
+a hub, the verify close opens no `release` decision whose `ref` does not name the digest at that moment:
+it holds with one line instead. Under pull-request delivery a move of the remote branch after the close
+is read at the next fetch, which the release's own survey makes: the decision then reads stale and
+verify is named. A `release` decision's summary says whether the cycle is verified at the digest: for
+a review loop that did not converge it says NOT verified, with the outcome, the reason and the count of
+the findings that block. `vsdd checkpoint` computes the digest of what is
 being decided (the specification file set for `spec`, the commit for `release`), over the files exactly as
 they are. The survey recomputes the digest, and a decision whose digest no longer matches reads as `stale`
 and cannot be settled. See [[topic:digests]].

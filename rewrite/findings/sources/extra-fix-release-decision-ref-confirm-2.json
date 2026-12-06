@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-release-decision-ref-C2-1",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_prime_target (lines 255-258; called from survey_request line 206); next/tests/unit/test_fix_release_decision_ref.py",
+  "problem": "Caused by the fix of C1-4: no test reaches the survey-time refusal that the fix added. (1) The refusal is `except (HubError, GitError, OSError, WorktreeError) as exc: raise Stop(f\"the target commit cannot be read: {exc}\")`. Two breaks were applied in a clone of the mark 278c801d, and each leaves test_fix_release_decision_ref.py, test_fix_verify_close_subject.py, test_survey_build_frames.py and test_fix_hub_head.py green (88 passed): the Stop replaced by `pass`, and WorktreeError dropped from the except. Both NOT HELD. The real product reaches the refusal. Two remotes and no upstream, pr delivery: `vsdd survey verify --json` answers exit 1, ok false, run_id '', 'the target commit cannot be read: branch develop has no upstream and 2 remotes (fork, origin): run git config branch.develop.remote <name>'. The bare remote removed: 'the target commit cannot be read: git fetch origin +refs/heads/develop:refs/remotes/origin/develop exited 128: fatal: ... does not appear to be a git repository ...'. (2) The refusal runs before the preconditions, so it hides an unmet one. With wave w1 open and the remote gone, the mark answers the fetch line (next {workflow wave}). The base answers 'verify_ready: wave w1 is open'. Not on the path of ordinary use: it needs an unreadable remote or an unchosen one.",
+  "proposed_resolution": "(1) In next/tests/unit/test_fix_release_decision_ref.py, play the survey through `vsdd survey verify` in _ambiguous_world. Assert exit 1, ok false, run_id '', the exact line above, and no run lock held. Play it again with the bare remote removed after _pr_world, and assert that the error begins 'the target commit cannot be read: git fetch '. Add two break rows to fix_release_decision_ref_breaks.json: the Stop swallowed (`pass`), and WorktreeError dropped from _prime_target's except. (2) In verify.py, have _prime_target keep the line in ctx.texts['target_fault'] instead of raising. A module hook survey_preconditions(ctx) raises Stop with it once the built-in rows are met (_survey_step runs the module hook after the built-in step). Test: wave open with the remote gone answers 'verify_ready: wave w1 is open', and with the wave closed it answers the fetch line. Break row: the hook removed.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-C2-2",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_prime_target; state/surveys/steps.py::survey_marker line 99 (read, team-delivery's)",
+  "problem": "Caused by the fix of C1-4: the survey's own answer mixes two readings. survey_marker sets `ctx.output[\"next\"] = route_next(ctx.root)` before the request step. The prime's fetch then changes what the release decision reads, and `next` is not computed again. Measured on the mark. (a) Through the shipped bin/vsdd: close, approve, one commit pushed to the bare remote. `vsdd survey verify --json` answers ok true with a run id and next {workflow release}, and the decision then reads stale. (b) After the close, refs/remotes/origin/develop is deleted by hand. The survey answers ok false, 'verify_ready: the release decision is open', next {workflow verify}, and the status read next names human 'the decisions: release'. (c) After the close the remote is force-pushed back to the local head. The survey answers ok with a run and next human 'the decisions: release', while the decision reads stale. verify.js (4737-4741) hands back s.next when the survey refuses. So in (b) the workflow's answer names verify next to a refusal of verify. The next call heals it. On the base no fetch came between the marker's route_next and the preconditions.",
+  "proposed_resolution": "In verify.py::_prime_target, after `_target(ctx.root, ctx.cycle)` succeeds, set `ctx.output[\"next\"] = route_next(ctx.root)` (from .steps import route_next). The change is in this unit's file only; steps.py is not edited. Test in test_fix_release_decision_ref.py: in world (b), and in the world of test_the_request_step_fetches_before_the_preconditions, the survey answer's next equals the next of `vsdd status --json` read right after the survey. Break row: the refresh removed.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-C2-3",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_prime_target (line 247, the unguarded load) and ::_bound_ref (the same reading of hotfix, hub and mode)",
+  "problem": "Caused by the fix of C1-4. (1) _prime_target calls config.load(factory.toml) before it reads the mode, with no guard. So in every delivery mode a configuration that does not load turns the verify survey's named refusal into path H. Measured with a duplicated [delivery] table, in local and in pr delivery. The base 71a383bc answers exit 1 'factory.toml does not load; the files refused: .factory/factory.toml'. The mark answers exit 1 'the verify survey could not finish: <path>/.factory/factory.toml: invalid TOML: Cannot declare ('delivery',) twice (at line 142, column 10)'. No landed test surveys verify with a configuration that does not load, so nothing turned red. (2) _prime_target reads hotfix, hub and the mode's pr default a second time beside _bound_ref (the second reading agrees today, the one-home rule [K8]).",
+  "proposed_resolution": "(1) In _prime_target, wrap the load in `try: ... except (ConfigError, OSError): return`, which leaves the configuration's fault to the rows that report it. Test in test_fix_release_decision_ref.py, in local and in pr delivery, with a factory.toml that does not load: the survey's error equals the base's line 'factory.toml does not load; the files refused: .factory/factory.toml'. Break row: the guard removed. (2) Read the plain-pr question in one helper of verify.py (cycle record, config -> bool). Both _bound_ref and _prime_target call it, so the existing break rows of the hub, hotfix and mode readings guard both.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

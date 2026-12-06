@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-release-decision-ref-r2-C2-1",
+  "origin": "fix-release-decision-ref-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_detail (the read of the walled set: `except (StoreError, ValueError):`); next/tests/unit/test_fix_release_decision_ref.py::test_the_wall_fails_closed_when_the_walled_set_cannot_be_read",
+  "problem": "Caused by the fix of fix-release-decision-ref-r2-C1-2. No test reaches the ValueError half of the new catch. The break was applied by hand in a scratch clone of the last mark 28c63bcd: `except (StoreError, ValueError):` was changed to `except StoreError:`, and tests/unit/test_fix_release_decision_ref.py was run whole. Exit 0, 26 passed. The only fault test of the wall raises StoreCorrupt, which is a StoreError. The new TypeError test is caught by neither half. REVIEW-CHECKLIST step 7 says that a branch no test reaches is tested or removed.",
+  "proposed_resolution": "Keep the pair, which matches close_rule's own read of the same verdict. In test_the_wall_fails_closed_when_the_walled_set_cannot_be_read, run the fault twice: once as StoreCorrupt('corrupt', ...) and once as a ValueError (for example json.JSONDecodeError or ValueError('...')) raised from verdicts.rebuilt for workflow 'verify'. Each must give the same masked lines: the walled key in the landed line and in the finding's line, and the key, title and owner nowhere. Add the break row frdr-r2-wall-catches-store-error-only, which puts `except StoreError:` in place of `except (StoreError, ValueError):` and names the ValueError case. It must hold.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

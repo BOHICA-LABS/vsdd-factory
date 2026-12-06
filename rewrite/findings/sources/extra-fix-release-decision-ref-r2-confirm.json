@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-release-decision-ref-r2-C1-1",
+  "origin": "fix-release-decision-ref-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_blocking_line; next/tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line",
+  "problem": "Two conditions of the new _blocking_line can be broken with no test failing (caused by the fix of ORCH-744). Breaks applied by hand in a clone of the last mark 549e3f62, with the nine new word tests run each time: (1) `if cites and pages:` changed to `if cites:`: all nine pass (exit 0). The `pages` half can be reached through the real close: convergence.py::judge counts a high finding of scope spec as a gap when it has a repro and no spec_ref (hard = severity in HARD and (holdout or spec_ref or repro) and placed), and that gap's line would then end '[owner: architect; cites: ]'. (2) the owner default `... or '-'` dropped: all nine pass (exit 0); no test gives a finding with an empty owner.",
+  "proposed_resolution": "In test_the_blocking_line_is_the_packets_open_line add two cases. (a) A gap finding (cites=True) with spec_ref '' and a repro: the line is 'blocking: <key> (high): <title> [owner: architect]' with no 'cites:'. (b) A finding with owner '': the line ends '[owner: -]', or the default is removed if the ruling does not want it (the fork's prototype printed no owner note for an empty owner). Add two break rows to fix_release_decision_ref_breaks.json, `if cites:` for `if cites and pages:` and the owner default dropped. Each must hold.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-r2-C1-2",
+  "origin": "fix-release-decision-ref-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_detail (the walled set's read: `except Exception:  # an unread wall fails closed`)",
+  "problem": "The walled set's read catches every exception and returns a default (every blocking key walled). A programming error is swallowed in silence, for example a KeyError when rebuilt's shape changes or a TypeError, and every finding of the packet is then shown behind the wall with nothing saying that the wall could not be read. REVIEW-CHECKLIST step 9 says each `except Exception` that returns a default is a row of 5.1 or a finding. The ruling (T3) names a store fault. The fork's prototype (prototype-close-detail.patch) catches `(StoreError, ValueError)`, and so does close_rule's own read of the same verdict in the same module.",
+  "proposed_resolution": "In close_detail, catch `(StoreError, ValueError)` and keep the fail-closed set. StoreCorrupt is a StoreError, so test_the_wall_fails_closed_when_the_walled_set_cannot_be_read stays green. Any other error then reaches the checkpoint's path H, and no packet is written, so nothing leaks. Add a break row that narrows the catch to `ValueError` alone; it must turn the fault test red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-r2-C1-3",
+  "origin": "fix-release-decision-ref-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/decision.md; next/tests/unit/test_fix_release_decision_ref.py::test_the_pages_say_what_the_close_prints; next/tests/design/MANIFEST.toml",
+  "problem": "No test reads the two sentences this round added to records/decision.md: ORCH-744 part (2) / ruling (T7), 'A `release` decision's summary says whether the cycle is verified at the digest: ...', and ORCH-780 (e), 'Under pull-request delivery a move of the remote branch after the close is read at the next fetch, ...'. ORCH-744's test (h) asks for each sentence of (T7) read through design_path. Only workflows/verify.md is read. The reason, as the fixer reported it and as confirmed here: MANIFEST.toml's dirs are tables, schemas, commands, topics, packaging, workflows and artifacts, with no 'records', and tests/lint/test_release_tools_design.py::test_static refuses a design_path argument outside them. The manifest's own header says that a unit whose test reads a design file under an unlisted directory adds the directory's name. That file is not in this unit's lines in wave-3/paths.txt.",
+  "proposed_resolution": "The orchestrating session puts next/tests/design/MANIFEST.toml in fix-release-decision-ref's lines, as an additive change of 'records' added to dirs, or has the manifest's owner add it. Then test_the_pages_say_what_the_close_prints reads design_path('records/decision.md') and asserts both sentences (whitespace flattened, as it does for verify.md). Break: remove either sentence from the page and the test turns red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-r2-C1-4",
+  "origin": "fix-release-decision-ref-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines",
+  "problem": "A stuck unit's packet prints walled finding keys in clear. ORCH-758's class is at work in another unit's file, and this round's change did not cause it. _stuck_lines takes the keys of the highest review pass's findings straight from the step records and prints '- the last review pass left open: <first eight keys>'. It reads neither verdicts.rebuilt(...)['walled'] nor verdicts.is_walled, and calls no verdicts.walled_key, as the code at the confirmed tree shows (the loop over steps_list in which key = str(one.get('key', '')) is appended to ids). This round's fixer played it in a scratch clone (the w04 world, every pass holding a finding under .factory/holdout/): blocked.verify.md reads '- the last review pass left open: holdout:HS-005:quokka-of-a-generator'. The walled-findings topic allows a decision packet only the walled key and the severity. Not on a proof's path in 1.0, because no holdout scenario is evaluated at verify there (ORCH-427). It is on the path of any project whose hidden scenario's finding keeps a unit stuck.",
+  "proposed_resolution": "In packet.py::_stuck_lines, read the walled set for the run's workflow and subject (verdicts.rebuilt(project, subject, workflow=workflow)['walled']). If that read raises a store fault, take every key as walled. Print verdicts.walled_key(key) for each walled key, the way the fix of ORCH-758 does in verify.py::close_detail and fix-spec-close-packet's _open_line do. Test: a stuck verify unit whose last pass holds a finding located under .factory/holdout/ gives a blocked packet that holds its walled key and not its key, title or location. Break: drop the masking and the test turns red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

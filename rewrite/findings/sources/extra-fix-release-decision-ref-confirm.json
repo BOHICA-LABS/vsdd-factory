@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fix-release-decision-ref-C1-1",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_binding_slip; next/tests/unit/test_fix_release_decision_ref.py",
+  "problem": "The hold of ORCH-659 (c) has two forms: the ref names ANOTHER commit, and the ref names NO commit (release_digest refuses: digest_missing_ref or bad_ref), which the ruling names ('or the ref cannot be read', 'the commit it names (or that it names none)'). No test reaches the second form. Break, applied in a clone of the mark 43470402: in _binding_slip, `named, why = \"\", f\" ({exc.code})\"` replaced by `named, why = commit, f\" ({exc.code})\"` (an unreadable ref taken as naming the commit): tests/unit/test_fix_release_decision_ref.py 9 passed, test_fix_verify_close_subject.py 7 passed, test_survey_build_frames.py 55 passed, test_fix_hub_head.py 13 passed: NOT HELD. The form is reachable through the real product: pr delivery with the upstream remote named `fork+1` (git accepts the name; the decision store's grammar digests.RELEASE_REF_RE does not): on the mark `vsdd checkpoint verify` answers exit 1, ok false, status partial, decisions [], error 'the release decision is not opened: refs/remotes/fork+1/develop names no commit (bad_ref), the cycle was verified at 9659d3ca6a7d', no record; on the base 71a383bc the same world opens release bound to refs/heads/develop that reads stale at once. With the break the close would go on to decision_open with a ref the store refuses.",
+  "proposed_resolution": "Add a case to next/tests/unit/test_fix_release_decision_ref.py: the pr-mode world of _pr_world with upstream_name='fork+1' (or local delivery whose refs/heads/<integration> is absent while a tag of that name stands): after the close, exit 1, ok false, status partial, decisions [], the error equal to 'the release decision is not opened: refs/remotes/fork+1/develop names no commit (bad_ref), the cycle was verified at <12 hex>', no decision record (decision_status raises StoreRefused), the closure not closed. Add the row to next/tests/unit/fix_release_decision_ref_breaks.json: old `        named, why = \"\", f\" ({exc.code})\"`, new `        named, why = commit, f\" ({exc.code})\"`, naming the new case. Not on the path of ordinary use (it needs a remote or branch name outside the refs grammar, or a ref git cannot resolve at the close).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-C1-2",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_bound_ref and ::close_rule (the second try, WorktreeError in its except); rewrite/findings/outcomes/fix-release-decision-ref.json",
+  "problem": "The not-ok branch of _bound_ref (`if not choice.ok: raise worktrees.WorktreeError(\"git\", choice.message)`) and the WorktreeError added to close_rule's second except are reached by no test and by no real world: _target reads the same choice first, through worktrees.target_head -> _remote_head, whose WorktreeError is not among the three exceptions close_rule's first try catches. Break in a clone of the mark: `if not choice.ok:` -> `if False:`: the four test files above all pass, NOT HELD. Played on base and mark alike (two remotes `origin` and `fork`, no upstream, delivery.mode pr): `vsdd checkpoint verify` exits 1 with ok false, status '' and error 'the verify checkpoint could not finish: branch develop has no upstream and 2 remotes (fork, origin): run git config branch.develop.remote <name>', no record, status next verify. So the outcome's sentence that a remote whose choice is not ok 'holds the close with the target commit cannot be read: ...' is not what a person sees. That fault in _target is the one the ruling leaves; the dead guard and the sentence are this round's.",
+  "proposed_resolution": "Either remove the guard's dead path or test it: in next/tests/unit/test_fix_release_decision_ref.py, (a) call verify._bound_ref(root, CYCLE, 'develop') in a pr-mode project with two remotes and no upstream and assert WorktreeError carrying the choice's message; (b) drive close_rule with _target monkeypatched to answer ('develop', <the head>) in that world and assert close_rule False with ctx.hold == ['the target commit cannot be read: branch develop has no upstream and 2 remotes (fork, origin): run git config branch.develop.remote <name>']; add a break row dropping WorktreeError from the second except. Correct the outcome's what_was_done: in the real world a not-ok remote leaves _target first and the checkpoint answers 'the verify checkpoint could not finish: <the choice's message>', as on the base.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-C1-3",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/decision.md (the two sentences after 'A `release` decision holds `ref`')",
+  "problem": "The second new sentence, 'The verify close opens no `release` decision whose `ref` does not name the digest at that moment: it holds with one line instead.', has no hub qualifier, while the code (verify._binding_slip returns '' at a hub, ruling (4) NOT AT A HUB) opens a hub's release decision bound to refs/heads/<branch> with the hub head as its digest, which that ref never names (asserted by test_a_hub_binds_the_named_branch_and_makes_no_check: rev-parse refs/heads/develop != the hub head). The clause before ('at a hub the branch named, the staleness measured by the hub head') carries the exception only by implication, and on this tree decisions._stale has no hub reading yet (hub-deliver's change).",
+  "proposed_resolution": "In rewrite/spec/records/decision.md write the second sentence as 'Outside a hub, the verify close opens no `release` decision whose `ref` does not name the digest at that moment: it holds with one line instead.' Keep the page under its cap (4,614 bytes on the mark) and run python3 -B rewrite/tools/spec_lint.py (0 problems).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-C1-4",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::survey_request (the verify side); the release frame's survey and state/preconditions.py rows verify_ready and release_approved (read, held by others)",
+  "problem": "With the tracking ref bound, a remote move after the approval is invisible to every reader that does not fetch until something fetches. The notes' check (4), last step, does not hold as worded on the mark. Played through the real bin/vsdd of a clone of the mark (scratch HOME, person's decide at a pty): after the close, status lists release with next {kind human, 'the decisions: release'}, `vsdd decide release approve` is taken, status names {workflow release}; then one commit is pushed to the bare remote and `vsdd survey verify --json` answers exit 1 'verify_ready: the release decision is approved', decision_status reads approved, and status still names {workflow release}. `vsdd survey release --json` then starts a run (ok, run id, the lock held), and only after it does decision_status read stale. The remedy works: gates/release.py::approval fetches through _target_at and refuses 'release@c-1 is stale: run /vsdd-factory:verify'. In local delivery the same move reads stale at once. Not a regression: on the base pr delivery never reached an approval.",
+  "proposed_resolution": "In verify.py::survey_request (the request step runs before preconditions, surveys/__init__.py SURVEY_STEPS), in pr delivery and outside a hub or hotfix, read the target through _target (the one fetch target_head makes) before the preconditions are asked, so verify_ready sees a decision the remote moved past as stale; an unreadable remote answers as close_rule's hold does. Test in next/tests/unit/test_fix_release_decision_ref.py: after the approval, push one commit to the bare remote, then `vsdd survey verify --json` alone (no hand fetch) answers ok with a run id, decision_status reads stale, and `vsdd status --json` names verify; break row: the fetch taken out. The release survey's like reading (a run started on an approval that is stale at the remote) is for the holders of gates/release.py and the release frame (hub-deliver, team-delivery).",
+  "packages": ["S3", "W7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-release-decision-ref-C1-5",
+  "origin": "fix-release-decision-ref, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/digests.py (RELEASE_REF_RE) — not this unit's file and not caused by it",
+  "problem": "The decision store's ref grammar `^refs/[A-Za-z0-9][A-Za-z0-9._/-]*$` is narrower than git's refname rules (git check-ref-format): a remote or branch name git accepts with `+`, `@` or a non-ASCII letter makes the release decision unbindable. Under pr delivery the bound ref now carries the remote's name: a project whose upstream remote is `fork+1` can never open its release decision; the close holds on every run with 'the release decision is not opened: refs/remotes/fork+1/develop names no commit (bad_ref), the cycle was verified at <12 hex>', which names no remedy. On the base the same world opened a decision that read stale at once (worse); the grammar is older than this round.",
+  "proposed_resolution": "In state/digests.py let release_digest and decision_open accept every ref `git check-ref-format` accepts under refs/ (keep the refusal of `..` and of a leading dash), or, if the narrow grammar is kept, have the verify close's hold line name the remedy for bad_ref (rename the remote or branch to the grammar's letters). Test: a pr-mode project whose upstream remote is `fork+1` opens release bound to refs/remotes/fork+1/<branch>, decision_status open; break: the grammar narrowed back.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ }
+]

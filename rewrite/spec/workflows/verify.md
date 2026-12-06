@@ -139,9 +139,13 @@ routine human stop ([[topic:human-stops]]). When the checkpoint's word is neithe
 the checkpoint's answer is quoted. A close that refuses — `ok` false with a reason and no status — is
 an answer and not silence: the run ends `failed` with the checkpoint's reason kept whole after the
 summary (on a converged loop, after the word that the loop converged but is not closed), and the
-close is asked again only when it printed nothing. If the loop did not converge the packet says so
-and lists what is
-open, and the person can hold or accept the risk. The return value is a workflow result
+close is asked again only when it printed nothing. If the loop did not converge, the decision's
+summary says that the cycle is NOT verified at the commit, with the loop's outcome, its reason and the
+count of the findings that block. The packet lists what is open: one line for each blocking finding,
+with its key, severity, title and owner; for a specification gap also the pages it cites, and the
+sentence that no builder can fix it. A walled finding shows its walled key and its severity alone
+([[topic:walled-findings]]). The choices stay approve and hold: the person can hold, or accept the
+risk. The return value is a workflow result
 ([[schema:workflow-result]]), whose `verdicts` entry carries the loop's outcome, reason, passes,
 rounds used, head, coverage and the keys of the findings still blocking (`blocking`, the loop's
 blocking set the tool rebuilds) — the tool rebuilds it from the stored records.

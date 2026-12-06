@@ -1,0 +1,320 @@
+[
+ {
+  "id": "frdr-old-ref-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    try:\n        ref = _bound_ref(ctx.root, ctx.cycle, branch)\n    except (HubError, GitError, OSError, WorktreeError) as exc:\n        # the remote's choice is the person's to make: the hold carries the\n        # remedy and the close stands down\n        line = f\"the target commit cannot be read: {exc}\"\n        ctx.hold.append(line)\n        if line not in ctx.errors:\n            ctx.errors.append(line)\n        return False\n    ctx.texts[\"ref\"] = ref",
+  "new": "    ctx.texts[\"ref\"] = f\"refs/heads/{branch}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_pr_close_binds_the_remote_tracking_ref",
+   "tests/unit/test_fix_release_decision_ref.py::test_an_old_form_decision_is_opened_anew_by_the_next_close"
+  ],
+  "why": "The old line back: the close binds the local branch whatever ref the commit was read from, the decision reads stale at once and the answer asks for verify (ORCH-659) — the first case fails on `stale`."
+ },
+ {
+  "id": "frdr-literal-origin",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return f\"refs/remotes/{choice.remote}/{branch}\"",
+  "new": "    return f\"refs/remotes/origin/{branch}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_upstreams_remote_is_bound"
+  ],
+  "why": "The remote taken from a literal `origin` in place of remotes.branch_remote's choice: a second remote of another name changes the binding (ORCH-659 e3)."
+ },
+ {
+  "id": "frdr-mode-default-local",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    mode = delivery.get(\"mode\", \"pr\")",
+  "new": "    mode = \"local\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_single_remote_binds_without_the_delivery_key"
+  ],
+  "why": "The mode read as local: a project whose factory.toml carries no [delivery] table is answered pr by the configuration (the same default target_head reads) and binds the tracking ref — read as local, the close binds the local branch and holds (ORCH-659 e3)."
+ },
+ {
+  "id": "frdr-hub-exception-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if record.get(\"kind\", \"\") == \"hotfix\" or vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
+  "new": "    if record.get(\"kind\", \"\") == \"hotfix\":\n        return f\"refs/heads/{branch}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_hub_binds_the_named_branch_and_makes_no_check"
+  ],
+  "why": "The hub's exception dropped: at a hub the binding leaves refs/heads/<branch> (the commit is the hub head, the branch named unchanged) even when the project's own delivery reads pr — read through the delivery's choice instead, the hub's close no longer binds the named branch."
+ },
+ {
+  "id": "frdr-hotfix-exception-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if record.get(\"kind\", \"\") == \"hotfix\" or vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
+  "new": "    if vh.is_hub(config):\n        return f\"refs/heads/{branch}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_hotfix_cycle_binds_its_own_branch"
+  ],
+  "why": "The hotfix's exception dropped: a hotfix cycle's commit is read from the local hotfix branch by worktrees.target_of, so pr delivery's tracking ref is not the ref the digest was measured on (ORCH-659 e5)."
+ },
+ {
+  "id": "frdr-no-opening-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    slip = _binding_slip(ctx.root, ref, commit)",
+  "new": "    slip = \"\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_close_holds_when_the_ref_does_not_name_the_commit"
+  ],
+  "why": "The opening's check taken out: a release decision that would read stale at its opening is opened again and the leg's loop returns (ORCH-659 c, the close's part of ORCH-660)."
+ },
+ {
+  "id": "frdr-hold-line-no-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return (f\"the release decision is not opened: {ref} names \"\n            f\"{named[:12] or 'no commit'}{why}, the cycle was verified at \"\n            f\"{commit[:12]}\")",
+  "new": "    return (f\"the release decision is not opened: {ref} names \"\n            f\"{named[:12] or 'no commit'}{why}\")",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_close_holds_when_the_ref_does_not_name_the_commit"
+  ],
+  "why": "The hold's line written without the commit that was verified: the person no longer reads what to judge the sentence against (ORCH-659 c)."
+ },
+ {
+  "id": "frdr-check-at-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if vh.is_hub(load(root / \".factory\" / \"factory.toml\")):\n        return \"\"",
+  "new": "    if False:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_hub_binds_the_named_branch_and_makes_no_check",
+   "tests/unit/test_fix_hub_head.py::test_the_verify_close_counts_at_the_hub_head"
+  ],
+  "why": "The opening's check made at a hub: the branch never names the hub head (a hash over the members' heads), so the close would hold at every hub (RESOLUTIONS-hub.md P2)."
+ },
+ {
+  "id": "frdr-refused-ref-carries-the-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        named, why = \"\", f\" ({exc.code})\"",
+  "new": "        named, why = commit, f\" ({exc.code})\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_ref_the_digest_reader_refuses_holds_the_close"
+  ],
+  "why": "The 'names no commit' form of the opening's hold (the digest reader refuses the ref, digests.py's RELEASE_REF_RE: the remote named fork+1): with the commit taken for the refusal's answer the slip reads empty, the close proceeds and opens the decision the reader cannot judge (the round's C1-1)."
+ },
+ {
+  "id": "frdr-bound-ref-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if not choice.ok:\n        raise worktrees.WorktreeError(\"git\", choice.message)",
+  "new": "    if False:\n        raise worktrees.WorktreeError(\"git\", choice.message)",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_bound_ref_answers_the_remote_choices_fault"
+  ],
+  "why": "The guard over the remote's choice taken out of _bound_ref: the not-ok choice answers an empty remote name and a ref of 'refs/remotes//<branch>' instead of the choice's message (the round's C1-2 a)."
+ },
+ {
+  "id": "frdr-except-drops-worktree-error",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    except (HubError, GitError, OSError, WorktreeError) as exc:\n        # the remote's choice is the person's to make: the hold carries the\n        # remedy and the close stands down",
+  "new": "    except (HubError, GitError, OSError) as exc:\n        # the remote's choice is the person's to make: the hold carries the\n        # remedy and the close stands down",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_close_rule_holds_when_the_remote_choice_fails"
+  ],
+  "why": "WorktreeError dropped from the close's second except: the fault of the remote's choice leaves close_rule as an exception and the checkpoint's path H answers, where the round's close stands down with the hold line (the round's C1-2 c)."
+ },
+ {
+  "id": "frdr-request-step-fetches",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        # unmet, widen-survey-build-r5-C1-6): an empty pick reads no record\n        record = cycle_read(ctx.root, ctx.cycle) or {}",
+  "new": "        # unmet, widen-survey-build-r5-C1-6): an empty pick reads no record\n        record = cycle_read(ctx.root, ctx.cycle) or {}\n        _target(ctx.root, ctx.cycle)",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_remote_move_after_the_approval_is_read_at_the_releases_fetch"
+  ],
+  "why": "A fetch put back into the survey's request step (ORCH-780, the second pass's _prime_target): after the person's approval the survey moves the tracking ref past the approved digest, the decision reads stale and the survey begins a run, where the ruling has it refuse 'verify_ready: the release decision is approved' until the release's own fetch reads the move."
+ },
+ {
+  "id": "frdr-r2-fixed-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        summary = (f\"the cycle is NOT verified at {commit[:12]}: the review \"\n                   f\"loop ended {verdict.get('outcome', '')} \"\n                   f\"({verdict.get('reason', '')}), \"\n                   f\"{len(blocking)} finding(s) block\")",
+  "new": "        summary = f\"the cycle is verified at {commit[:12]}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_specification_gap_is_not_verified_and_lists_what_blocks",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_cap_names_the_owner_and_no_page",
+   "tests/unit/test_fix_release_decision_ref.py::test_a_walled_finding_at_the_cap_is_masked_in_every_line"
+  ],
+  "why": "The fixed sentence back for a verdict that did not converge: the release decision is asked under 'the cycle is verified at <commit>' over a blocked loop (ORCH-744 (1), ruling T1)."
+ },
+ {
+  "id": "frdr-r2-count-every-finding",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                   f\"{len(blocking)} finding(s) block\")",
+  "new": "                   f\"{len(blocking) + len(verdict.get('advisory', [])) + len(verdict.get('deferred', []))} finding(s) block\")",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_two_gaps_are_listed_in_the_verdicts_order"
+  ],
+  "why": "<n> counted over every finding of the pass in place of the blocking ones: an advisory finding is counted as one that blocks (ruling T1: the count of the verdict's blocking findings)."
+ },
+ {
+  "id": "frdr-r2-reason-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                   f\"loop ended {verdict.get('outcome', '')} \"\n                   f\"({verdict.get('reason', '')}), \"",
+  "new": "                   f\"loop ended {verdict.get('outcome', '')}, \"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_specification_gap_is_not_verified_and_lists_what_blocks",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_cap_names_the_owner_and_no_page"
+  ],
+  "why": "The reason dropped from the summary: a specification gap and the cap read alike, and the person does not read which one blocks (ruling T1)."
+ },
+ {
+  "id": "frdr-r2-keys-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        review += [_blocking_line(finding, walled, ctx.root, gap)\n                   for finding in blocking]",
+  "new": "        review += []",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_specification_gap_is_not_verified_and_lists_what_blocks",
+   "tests/unit/test_fix_release_decision_ref.py::test_two_gaps_are_listed_in_the_verdicts_order",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_cap_names_the_owner_and_no_page",
+   "tests/unit/test_fix_release_decision_ref.py::test_a_walled_finding_at_the_cap_is_masked_in_every_line"
+  ],
+  "why": "The finding's line dropped: what blocks is the landed line of keys alone again, with no severity, title or owner a person can judge from (ORCH-744 (1), ruling T2)."
+ },
+ {
+  "id": "frdr-r2-owner-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    notes = [f\"owner: {str(finding.get('owner', '') or '') or '-'}\"]",
+  "new": "    notes = []",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_specification_gap_is_not_verified_and_lists_what_blocks",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_cap_names_the_owner_and_no_page",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line"
+  ],
+  "why": "The owner dropped from the finding's line: the person no longer reads who fixes it (ruling T2)."
+ },
+ {
+  "id": "frdr-r2-cites-every-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if cites and pages:",
+  "new": "    if pages:",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_cap_names_the_owner_and_no_page",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line"
+  ],
+  "why": "The cited pages printed for every reason: a finding of the code at the cap names its contract as pages it cites, where only a specification gap's line names them (ruling T2)."
+ },
+ {
+  "id": "frdr-r2-cites-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        notes.append(f\"cites: {_scrub(pages, root)}\")",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_specification_gap_is_not_verified_and_lists_what_blocks",
+   "tests/unit/test_fix_release_decision_ref.py::test_two_gaps_are_listed_in_the_verdicts_order",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line"
+  ],
+  "why": "The cited pages dropped for a specification gap: the person no longer reads which pages contradict one another (ruling T2)."
+ },
+ {
+  "id": "frdr-r2-gap-sentence-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        review.append(\"no builder can fix a finding of scope spec\")",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_specification_gap_is_not_verified_and_lists_what_blocks",
+   "tests/unit/test_fix_release_decision_ref.py::test_two_gaps_are_listed_in_the_verdicts_order"
+  ],
+  "why": "The gap's sentence dropped: nothing says that no builder can fix a finding of scope spec, and approving reads as a release a builder could have mended (ruling T2)."
+ },
+ {
+  "id": "frdr-r2-wall-in-the-finding-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if key in walled:\n        return f\"blocking: {verdicts.walled_key(key)} ({severity}): {_WALL_LINE}\"",
+  "new": "    if False:\n        return f\"blocking: {verdicts.walled_key(key)} ({severity}): {_WALL_LINE}\"",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_walled_finding_at_the_cap_is_masked_in_every_line",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_wall_fails_closed_when_the_walled_set_cannot_be_read",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line"
+  ],
+  "why": "The wall's masking dropped in the finding's line: a walled finding's key, title and owner stand in clear in a packet the state branch keeps (ORCH-758, ruling T3)."
+ },
+ {
+  "id": "frdr-r2-wall-in-the-line-of-keys",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                verdicts.walled_key(key) if key in walled else key",
+  "new": "                key",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_walled_finding_at_the_cap_is_masked_in_every_line",
+   "tests/unit/test_fix_release_decision_ref.py::test_the_wall_fails_closed_when_the_walled_set_cannot_be_read"
+  ],
+  "why": "The wall's masking dropped in the landed line of keys: 'the review loop did not converge: holdout:HS-005:...' again, the scenario named in clear (ORCH-758, rulings T3 and T4)."
+ },
+ {
+  "id": "frdr-r2-fault-in-clear",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            walled = {str(finding.get(\"key\", \"\")) for finding in blocking}",
+  "new": "            walled = set()",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_wall_fails_closed_when_the_walled_set_cannot_be_read"
+  ],
+  "why": "The store fault's branch printing in clear: where the walled set cannot be read every finding is taken as not walled, so the wall fails open (ruling T3: it fails closed)."
+ },
+ {
+  "id": "frdr-r2-converged-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        \"summary\": f\"the cycle is verified at {str(ctx.texts.get('commit', ''))[:12]}\",",
+  "new": "        \"summary\": f\"the cycle is checked at {str(ctx.texts.get('commit', ''))[:12]}\",",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_converged_close_keeps_the_bases_words"
+  ],
+  "why": "The converged sentence changed: a converged close's summary is the base's sentence byte for byte (ruling T1)."
+ },
+ {
+  "id": "frdr-r2-cites-without-pages",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if cites and pages:",
+  "new": "    if cites:",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line",
+   "tests/unit/test_fix_release_decision_ref.py::test_a_gap_that_cites_no_page_names_its_owner_alone"
+  ],
+  "why": "The pages' half of the note's condition dropped: a specification gap that cites no page (a repro and an empty spec_ref, which convergence.py::judge counts as a gap) prints an empty note, '[owner: architect; cites: ]' (fix-release-decision-ref-r2-C1-1 (1))."
+ },
+ {
+  "id": "frdr-r2-owner-default-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    notes = [f\"owner: {str(finding.get('owner', '') or '') or '-'}\"]",
+  "new": "    notes = [f\"owner: {str(finding.get('owner', '') or '')}\"]",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_blocking_line_is_the_packets_open_line"
+  ],
+  "why": "The owner's default dropped: a finding with no owner prints '[owner: ]', where an empty severity prints '-' (fix-release-decision-ref-r2-C1-1 (2))."
+ },
+ {
+  "id": "frdr-r2-wall-catches-value-error-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        except (StoreError, ValueError):\n            # a store fault (ruling T3): the unread wall fails closed and",
+  "new": "        except ValueError:\n            # a store fault (ruling T3): the unread wall fails closed and",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_wall_fails_closed_when_the_walled_set_cannot_be_read"
+  ],
+  "why": "The wall's catch narrowed to ValueError: the store's corrupt error, a StoreError, is no longer the unread wall that fails closed; it reaches the checkpoint's path H and no release decision opens (ruling T3; fix-release-decision-ref-r2-C1-2)."
+ },
+ {
+  "id": "frdr-r2-wall-catches-every-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        except (StoreError, ValueError):\n            # a store fault (ruling T3): the unread wall fails closed and",
+  "new": "        except Exception:\n            # a store fault (ruling T3): the unread wall fails closed and",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_a_fault_that_is_not_the_stores_is_not_taken_for_the_wall"
+  ],
+  "why": "The wall's catch widened back to every exception: a programming error in the read of the walled set is swallowed, and the packet shows every finding behind the wall with nothing saying that the wall could not be read (REVIEW-CHECKLIST step 9; fix-release-decision-ref-r2-C1-2)."
+ },
+ {
+  "id": "frdr-r2-page-summary-sentence-dropped",
+  "file": "rewrite/spec/records/decision.md",
+  "old": "A `release` decision's summary says whether the cycle is verified at the digest: for\na review loop that did not converge it says NOT verified, with the outcome, the reason and the count of\nthe findings that block. ",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_pages_say_what_the_close_prints"
+  ],
+  "why": "The record's page loses the summary's sentence (ruling T7): nothing on records/decision.md says that a release decision over a loop that did not converge says NOT verified (fix-release-decision-ref-r2-C1-3)."
+ },
+ {
+  "id": "frdr-r2-page-fetch-sentence-dropped",
+  "file": "rewrite/spec/records/decision.md",
+  "old": "Under pull-request delivery a move of the remote branch after the close\nis read at the next fetch, which the release's own survey makes: the decision then reads stale and\nverify is named. ",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_release_decision_ref.py::test_the_pages_say_what_the_close_prints"
+  ],
+  "why": "The record's page loses ORCH-780 (e)'s sentence: nothing on records/decision.md says that a move of the remote after the close is read at the release's own fetch (fix-release-decision-ref-r2-C1-3)."
+ }
+]
