@@ -1,0 +1,38 @@
+[
+ {
+  "id": "cfp49-runs-list-stray-file-guard-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "    for entry in sorted(directory.iterdir()):\n        try:\n            mode = os.lstat(entry).st_mode\n        except OSError:\n            mode = None  # cannot be told: read as before, the read's own fault rises\n        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):\n            continue  # a stray file among the runs (.DS_Store) is no run\n        record = read_record(entry / \"run.json\")",
+  "new": "    for entry in sorted(directory.iterdir()):\n        record = read_record(entry / \"run.json\")",
+  "tests": [
+   "tests/unit/test_co_final_product_49_round.py::test_runs_list_answers_the_real_runs_with_a_stray_file_among_them",
+   "tests/unit/test_co_final_product_49_round.py::test_a_run_directory_whose_record_does_not_parse_still_raises",
+   "tests/unit/test_co_final_product_49_round.py::test_the_survey_answers_ok_with_a_stray_file_among_the_runs",
+   "tests/unit/test_run_leftovers_row.py::test_a_stray_file_among_the_runs_stands_nothing_down",
+   "tests/hooks/test_run_leftovers_rule.py::test_a_stray_file_among_the_runs_leaves_the_measured_case_named"
+  ],
+  "why": "the stray-file guard of fix-run-leftovers-r3-C2-3 is gone: runs_list reads <entry>/run.json for every entry again, a .DS_Store among the runs raises StoreCorrupt ('cannot be read: [Errno 20] Not a directory') and the real survey answers 'the ingest survey could not finish'"
+ },
+ {
+  "id": "cfp49-runs-list-lstat-except-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "        try:\n            mode = os.lstat(entry).st_mode\n        except OSError:\n            mode = None  # cannot be told: read as before, the read's own fault rises\n        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):\n            continue  # a stray file among the runs (.DS_Store) is no run",
+  "new": "        mode = os.lstat(entry).st_mode\n        if not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):\n            continue  # a stray file among the runs (.DS_Store) is no run",
+  "tests": [
+   "tests/unit/test_co_final_product_49_round.py::test_runs_list_raises_when_the_runs_folder_cannot_be_entered",
+   "tests/unit/test_co_final_product_49_round.py::test_the_whole_flush_stands_its_selection_down",
+   "tests/unit/test_co_final_product_49_round.py::test_the_rows_contest_raises_for_a_frame_without_a_lock"
+  ],
+  "why": "the except that reads 'cannot be told' as 'read as before' is gone (ORCH-877): an entry whose lstat fails (the runs' folder listed, mode 0444, not enterable) raises a bare OSError out of runs_list, past the row's contest and the whole flush's selection, where the fix's read rises as StoreCorrupt and the row stands down"
+ },
+ {
+  "id": "cfp49-runs-list-lstat-except-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "        except OSError:\n            mode = None  # cannot be told",
+  "new": "        except PermissionError:\n            mode = None  # cannot be told",
+  "tests": [
+   "tests/unit/test_co_final_product_49_round.py::test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before"
+  ],
+  "why": "the except is narrowed to PermissionError: an entry whose lstat fails for another reason than a mode (an I/O error, a stale handle) escapes runs_list as a bare OSError, where ruling (T1) reads any OSError of the entry's own lstat as the base read it — the new test holds both answers (both run ids while the stat alone is lost, and StoreCorrupt 'cannot be read: [Errno 5]' when the record's read fails EIO too)"
+ }
+]

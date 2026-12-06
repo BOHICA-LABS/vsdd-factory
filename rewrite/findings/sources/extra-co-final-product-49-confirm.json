@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-49-C1-1",
+  "origin": "co-final-product-49, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_run_leftovers_row.py; next/tests/hooks/test_run_leftovers_rule.py (caused by this round's hunk in next/plugins/vsdd-factory/py/vsdd/state/runs.py::runs_list)",
+  "problem": "CAUSED BY THIS ROUND'S FIX, AND IT STOPS THE LANDING. Three landed guards of fix-run-leftovers make the runs tree unreadable by putting a `.DS_Store` among the runs. The fix of fix-run-leftovers-r3-C2-3 now skips that file, as it should, so the three guards no longer reach the fault they test. Measured in a clone of refs/widen/co-final-product-49/last (0e815838), each test also run with the base runs.py of f2ccd35e: (1) tests/unit/test_run_leftovers_row.py::test_the_store_fault_stands_the_selection_down FAILS with the fix at line 609 `assert \"stood down\" in result[\"error\"]`, and passes on the base. (2) tests/hooks/test_run_leftovers_rule.py::test_an_unreadable_runs_tree_names_the_records_fault FAILS with the fix at line 661 `assert \"the step records could not be read\" in block.reason`: the reason is now the 'a person committed by hand' text. It passes on the base. (3) Break row rl-walk-before-classified of next/tests/unit/run_leftovers_breaks.json is NO LONGER HELD. With the row applied, tests/unit/test_run_leftovers_row.py::test_a_stray_file_and_an_unreadable_run_entry_do_not_fail gives '1 passed' on the fixed code and '1 failed' (held) on the base. Rows rl-selection-fault-raised and rl-records-catch-removed still 'fail', but only because their tests are red without the break. The fixer could not see this: the round's pytest line holds only the round's own test file and tests/lint. Without a change, the full check of the commit that lands is red on (1) and (2).",
+  "proposed_resolution": "In each of the three tests, replace the `.DS_Store` among the runs with a run directory whose record does not parse: `.factory/local/runs/r-20261206-0000-zz/run.json` holding `{not json`. After the fix, runs_list still raises StoreCorrupt 'does not parse' for that file (measured). Reword the docstrings to match ('a plain file under .factory/local/runs makes the done-record walk unreadable' becomes 'a run record that does not parse makes ...'). No assertion changes. Measured in a scratch clone with the fix: with that change, tests/unit/test_run_leftovers_row.py and tests/hooks/test_run_leftovers_rule.py pass whole (42 passed), and row rl-walk-before-classified is held again ('1 failed' under the row). These files are outside co-final-product-49's lines. So the orchestrating session either grants hunks of next/tests/unit/test_run_leftovers_row.py and next/tests/hooks/test_run_leftovers_rule.py to this round's second pass, or lands this test change in the same commit as the runs.py hunk. Then: the round's pytest line adds both files, and the breaks tool runs over tests/unit/run_leftovers_breaks.json (rows rl-walk-before-classified, rl-selection-fault-raised, rl-records-catch-removed held, control 0 failed). If neither is granted, the runs.py hunk cannot land alone.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-49-C1-2",
+  "origin": "co-final-product-49, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_49_round.py",
+  "problem": "Dead code and a docstring that misleads, in the round's new test file. The helper `_seed(runs_folder, run_id, session, start)` (lines 24-43) is never called: every test seeds its run through runs.run_open (`grep -n _seed` finds only the definition). The docstring of `_project` says 'A scratch root whose runs' directory exists, with one real run', but `_project` makes no run.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_49_round.py, delete `_seed`. `json` stays imported, because the symlink and survey tests use it. Change `_project`'s docstring to 'A scratch root whose runs' directory exists.' This is test hygiene only: no assertion changes and no break row is needed. The round's pytest line must still pass whole.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ }
+]

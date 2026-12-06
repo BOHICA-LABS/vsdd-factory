@@ -540,12 +540,13 @@ def test_the_store_fault_stands_the_row_down(tmp_path: Path, monkeypatch) -> Non
 
 def test_a_stray_file_and_an_unreadable_run_entry_do_not_fail(tmp_path: Path) -> None:
     """A stray untracked file outside the create-only classes beside an
-    unreadable entry under ``.factory/local/runs`` — a plain file where a
-    run directory stands — fails neither the row nor a whole flush: with
+    unreadable entry under ``.factory/local/runs`` — a run directory whose
+    record does not parse — fails neither the row nor a whole flush: with
     nothing of the classes untracked the record walk is never woken, and
     the classifying half alone already keeps the selection empty
-    (fix-run-leftovers-r3-C1-1, the confirmed shape: the plain file's read
-    raises, so the woken walk fails the test — the row is held). The row
+    (fix-run-leftovers-r3-C1-1, the confirmed shape: the record's read
+    raises, so the woken walk fails the test — the row is held; a plain
+    file among the runs is passed over, fix-run-leftovers-r3-C2-3). The row
     drives directly, as the unit's planted-fault tests do: a corrupt record
     read rises through the survey's own stage walks (5.1), which are not
     this row's to stand."""
@@ -556,9 +557,9 @@ def test_a_stray_file_and_an_unreadable_run_entry_do_not_fail(tmp_path: Path) ->
         "---\nid: SS-92\ntitle: A stray note\nstatus: active\n---\n# SS-92\n",
         encoding="utf-8",
     )
-    stray = root / ".factory" / "local" / "runs" / ".DS_Store"
+    stray = root / ".factory" / "local" / "runs" / "r-20261206-0000-zz" / "run.json"
     stray.parent.mkdir(parents=True, exist_ok=True)
-    stray.write_bytes(b"junk")
+    stray.write_text("{not json", encoding="utf-8")
 
     from vsdd.state.surveys.row_leftovers import set_aside
 
@@ -581,7 +582,7 @@ def test_a_stray_file_and_an_unreadable_run_entry_do_not_fail(tmp_path: Path) ->
 
 
 def test_the_store_fault_stands_the_selection_down(tmp_path: Path) -> None:
-    """A stray ``.DS_Store`` beside the run records makes the done-record
+    """A run record that does not parse makes the done-record
     walk unreadable (a whole flush fails on it no more,
     fix-run-leftovers-r3-C1-2): the flush stands the selection down to its
     classified half, commits the rest — the person's spec file — and names
@@ -598,10 +599,9 @@ def test_the_store_fault_stands_the_selection_down(tmp_path: Path) -> None:
         "---\nid: SS-91\ntitle: A person's note\nstatus: active\n---\n# SS-91\n",
         encoding="utf-8",
     )
-    (root / ".factory" / "local" / "runs" / ".DS_Store").parent.mkdir(
-        parents=True, exist_ok=True
-    )
-    (root / ".factory" / "local" / "runs" / ".DS_Store").write_bytes(b"junk\n")
+    corrupt = root / ".factory" / "local" / "runs" / "r-20261206-0000-zz" / "run.json"
+    corrupt.parent.mkdir(parents=True, exist_ok=True)
+    corrupt.write_text("{not json", encoding="utf-8")
 
     result = flush(root, "probe")
 
@@ -637,6 +637,39 @@ def test_the_store_fault_stands_the_selection_down(tmp_path: Path) -> None:
         ["git", "-C", str(root / ".factory"), "status", "--porcelain=v1", "-uall"],
         capture_output=True, text=True, check=True,
     ).stdout
+    assert audit.is_file()
+
+
+def test_a_stray_file_among_the_runs_stands_nothing_down(tmp_path: Path) -> None:
+    """A plain file among the run records — Finder's ``.DS_Store`` — is no
+    store fault (fix-run-leftovers-r3-C2-3): the walk passes it over, so a
+    whole flush keeps its full selection and names no fault. The file a
+    done record names is committed, which the stood-down classified half
+    would have left out; the unrecorded attempt file stays untracked."""
+    from vsdd.state import runs as runs_store
+    from vsdd.state import steps
+    from vsdd.state.commits import flush
+
+    root = state_fixtures.make_project(tmp_path)
+    audit = _write_audit(root)
+    named = audit.with_name("named.md")
+    named.write_text("# named by a done record\n", encoding="utf-8")
+    run = runs_store.run_open(root, workflow="ingest", cycle="", session=spp.SESSION_ID)
+    steps.store_step(root, {
+        "step": {"run": run["id"], "name": "synthesize", "workflow": "ingest",
+                 "subject": "", "attempt": 1, "method": "tdd"},
+        "status": "done", "summary": "the file stood", "head": "",
+        "artifacts": [".factory/analysis/codebase/named.md"], "gates": [], "data": {},
+    }, "clerk", "")
+    (root / ".factory" / "local" / "runs" / ".DS_Store").write_bytes(b"junk\n")
+
+    result = flush(root, "probe")
+
+    assert result["state"] == "committed", result
+    assert result["error"] == "", result
+    tree = _state_tree(root)
+    assert "analysis/codebase/named.md" in tree, tree
+    assert SECURITY_MD.removeprefix(".factory/") not in tree, tree
     assert audit.is_file()
 
 

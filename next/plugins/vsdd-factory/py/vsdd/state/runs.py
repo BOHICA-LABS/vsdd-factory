@@ -7,6 +7,8 @@ every gate makes: :func:`run_require`.
 
 from __future__ import annotations
 
+import os
+import stat
 from pathlib import Path
 
 from .store import (
@@ -252,12 +254,26 @@ def run_end(
 
 
 def runs_list(project, *, live: bool | None = None, workflow=None, subject=None) -> list[dict]:
-    """Every run record, by ``start``; the filters narrow."""
+    """Every run record, by ``start``; the filters narrow.
+
+    An entry of the runs' directory that is neither a directory nor a
+    symlink (a Finder ``.DS_Store``) is passed over, as ``run_children``
+    passes over a record it cannot read; the telling is the entry's own
+    ``lstat``, and an entry whose ``lstat`` fails is read as before, so
+    the read's own fault rises; a run directory's own damaged record
+    still raises, and a symlinked entry is read through, as before.
+    """
     records: list[dict] = []
     directory = runs_dir(project)
     if not directory.is_dir():
         return records
     for entry in sorted(directory.iterdir()):
+        try:
+            mode = os.lstat(entry).st_mode
+        except OSError:
+            mode = None  # cannot be told: read as before, the read's own fault rises
+        if mode is not None and not stat.S_ISDIR(mode) and not stat.S_ISLNK(mode):
+            continue  # a stray file among the runs (.DS_Store) is no run
         record = read_record(entry / "run.json")
         if record is None:
             continue

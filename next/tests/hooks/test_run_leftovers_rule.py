@@ -640,14 +640,14 @@ def test_a_failed_record_naming_the_file_answers_the_hand_case(p):
 
 
 def test_an_unreadable_runs_tree_names_the_records_fault(p):
-    """A plain file under ``.factory/local/runs`` makes the done-record
+    """A run record that does not parse makes the done-record
     walk unreadable: the refusal says the step records could not be read —
     it claims no person's hand without having measured the case — and keeps
     the hand-case fix (fix-run-leftovers-r3-C2-1)."""
     plant_tracked(p.root)
-    strays = p.root / ".factory" / "local" / "runs" / ".DS_Store"
-    strays.parent.mkdir(parents=True, exist_ok=True)
-    strays.write_bytes(b"junk")
+    corrupt = p.root / ".factory" / "local" / "runs" / "r-20261206-0000-zz" / "run.json"
+    corrupt.parent.mkdir(parents=True, exist_ok=True)
+    corrupt.write_text("{not json", encoding="utf-8")
 
     from vsdd.hooks.model import RuleConfig
 
@@ -660,4 +660,28 @@ def test_an_unreadable_runs_tree_names_the_records_fault(p):
     assert block.code == "artifact_not_written", block.code
     assert "the step records could not be read" in block.reason, block.reason
     assert "a person committed by hand" not in block.reason, block.reason
+    assert "a tracked file is never set aside" in block.fix, block.fix
+
+
+def test_a_stray_file_among_the_runs_leaves_the_measured_case_named(p):
+    """A plain file under ``.factory/local/runs`` — Finder's ``.DS_Store``
+    — is no store fault (fix-run-leftovers-r3-C2-3): the done-record walk
+    passes it over, and the refusal names the case it measured, a person's
+    hand, not records it could not read."""
+    plant_tracked(p.root)
+    stray = p.root / ".factory" / "local" / "runs" / ".DS_Store"
+    stray.parent.mkdir(parents=True, exist_ok=True)
+    stray.write_bytes(b"junk")
+
+    from vsdd.hooks.model import RuleConfig
+
+    ctx = rule_ctx(p, a_result(p))
+    answered = STEP_RESULTS.load()(ctx, RuleConfig())
+    blocks = answered if isinstance(answered, list) else [answered]
+
+    assert blocks, "the rule refused nothing"
+    block = blocks[0]
+    assert block.code == "artifact_not_written", block.code
+    assert "a person committed by hand" in block.reason, block.reason
+    assert "the step records could not be read" not in block.reason, block.reason
     assert "a tracked file is never set aside" in block.fix, block.fix
