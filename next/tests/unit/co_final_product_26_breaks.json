@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cfp26-skeleton-plain-sentence-back",
+    "file": "next/plugins/vsdd-factory/templates/research-report.md",
+    "old": "<!-- One line saying what the report found. -->",
+    "new": "One line saying what the report found.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_skeleton_marks_every_place_to_fill_and_ships_no_plain_sentence"
+    ],
+    "why": "the old line is put back: the skeleton's place to fill is again an instruction written as a plain sentence, the writer keeps it as the report's first words, and the form lint fails (ORCH-753)"
+  },
+  {
+    "id": "cfp26-retrospective-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/retrospective.md",
+    "old": "`question`; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none; at most 32,000 bytes.",
+    "new": "`question`; at most 32,000 bytes.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept"
+    ],
+    "why": "the clause is taken out: retrospective's step 4 no longer says that every marker line the skeleton carries is replaced and none is kept, and the writer-methods test fails with 'AssertionError: retrospective' (ORCH-753)"
+  },
+  {
+    "id": "cfp26-research-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/research.md",
+    "old": "`question`; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none; at most 32,000 bytes.",
+    "new": "`question`; at most 32,000 bytes.",
+    "tests": [
+      "tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept"
+    ],
+    "why": "the clause is taken out: research's step 4 no longer says that every marker line the skeleton carries is replaced and none is kept, and the writer-methods test fails with 'AssertionError: research' (ORCH-753)"
+  }
+]

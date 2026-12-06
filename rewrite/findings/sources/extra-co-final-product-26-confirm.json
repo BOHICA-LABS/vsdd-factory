@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-26-C1-1",
+  "origin": "co-final-product-26, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_26_breaks.json",
+  "problem": "Not caused by a defect in the product text; a gap in the round's own record. The round's ruling (5) says every product line the round changes has a test that fails without it AND a row of breaks. The fix of ORCH-753 changed three product lines and the table holds a row for one of them: (1) next/plugins/vsdd-factory/methods/research.md step 4 (the added clause '; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none') has no break row; (2) next/plugins/vsdd-factory/methods/retrospective.md step 4 (the same clause) has no break row. The guard exists and holds: measured in a scratch clone of refs/widen/co-final-product-26/last (5c79e0ca), removing the clause from retrospective.md fails tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept with 'AssertionError: retrospective', and removing it from research.md fails it with 'AssertionError: research' (1 failed, 1 passed each). Only the rows that make the breaks tool measure it are missing.",
+  "proposed_resolution": "Add two rows to next/tests/unit/co_final_product_26_breaks.json: id cfp26-retrospective-marker-clause-out, file next/plugins/vsdd-factory/methods/retrospective.md, old '`question`; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none; at most 32,000 bytes.' (stands once), new '`question`; at most 32,000 bytes.'; and id cfp26-research-marker-clause-out, the same old and new in next/plugins/vsdd-factory/methods/research.md (stands once there too); each naming tests/unit/test_co_final_product_26_round.py::test_writer_methods_say_every_marker_line_is_replaced_and_none_is_kept. Run rewrite/tools/run_breaks.py co-final-product-26 over the table: three rows held.",
+  "packages": ["A6a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-26-C1-2",
+  "origin": "co-final-product-26, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/methods/market-intel.md",
+  "problem": "Not caused by this round, and outside its lines (ruling (2): the entry names retrospective.md and research.md only, so the fixer rightly left them). The researcher's agent file lists five methods (research, market-intel, discovery, risk-sweep, retrospective), and all five write their report 'from the skeleton templates/research-report.md'. After ORCH-753 the skeleton's one body line is the HTML comment '<!-- One line saying what the report found. -->', and only research.md and retrospective.md say that every such comment line is a place to fill that the report replaces and keeps none. Three writers of the same skeleton say nothing of it, so a report they write may keep the marker line: (1) next/plugins/vsdd-factory/methods/market-intel.md step 5; (2) next/plugins/vsdd-factory/methods/discovery.md step 6; (3) next/plugins/vsdd-factory/methods/risk-sweep.md step 4. Measured by grep for 'templates/research-report.md' under next/plugins/vsdd-factory/methods on the mark 5c79e0ca. The comment form makes a kept line less harmful than the old plain sentence (it does not render), so this is the class of ORCH-753 left open on three callers, not a regression.",
+  "proposed_resolution": "In each of the three methods' write step, after '`title`, `kind`, `question`' (risk-sweep: '`kind` `domain`, `question`'), add the same clause the round gave the other two: '; every line the skeleton carries as an HTML comment is a place to fill, and the report replaces each and keeps none'. Widen WRITER_METHODS in next/tests/unit/test_co_final_product_26_round.py (or a test of the package that owns the methods) to every method that names templates/research-report.md, found by a walk of methods/*.md that holds by name that it is not empty, rather than a fixed list; one break row per method removing the clause.",
+  "packages": ["A3"],
+  "on_slice_path": false
+ }
+]
