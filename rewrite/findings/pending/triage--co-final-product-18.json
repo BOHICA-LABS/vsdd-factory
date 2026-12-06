@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-856",
+  "unit": "fix-shell-variable-targets"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-954",
+  "unit": "fix-shell-variable-targets"
+ }
+]

@@ -6032,3 +6032,17 @@ co-final-spec-8  hunk rewrite/spec/commands/feature-route.md
 
 # co-final-product-78, ONE LINE MORE in wave 3 (written at 15:53 on 2026-12-06 by the fork that took the round's report): the second pass changed one sentence of the gate's page, which is on no line of the unit; `unit.sh scope co-final-product-78` reads OUTSIDE rewrite/spec/commands/gate-spec.md. The page is held by no unit that stands and no round at work (holders_of.py). A SECOND LINE IS OWED ONLY WITH (G3) WAY (A) OF THE PROPOSED PASS AND IS NOT IN THIS FILE: co-final-product-78  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
 co-final-product-78  hunk rewrite/spec/commands/gate-spec.md
+
+# fix-worktree-own-pointer, ONE LINE MORE at its second round's report, written on 2026-12-06 at 16:11 by the orchestrating session (README-r2-report.txt point 11 (2): the round re-anchored rows of the hub state's table of breaks).
+fix-worktree-own-pointer  hunk next/tests/unit/hub_state_breaks.json
+
+# The round co-final-product-107 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-107  own  rewrite/findings/outcomes/co-final-product-107*.json
+co-final-product-107  own  next/tests/unit/test_co_final_product_107_round.py
+co-final-product-107  own  next/tests/unit/co_final_product_107_breaks.json
+co-final-product-107  hunk next/tests/unit/test_co_final_product_42_round.py
+co-final-product-107  hunk next/tests/unit/test_co_final_product_30_round.py
+co-final-product-107  hunk next/tests/unit/co_final_product_42_breaks.json
+co-final-product-107  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+co-final-product-107  hunk next/tests/hooks/test_walls_read_rule.py

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "fix-create-own-file-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "rules/write_scopes.py::_on_disk asks existence with os.stat in place of os.lstat (FileNotFoundError or NotADirectoryError: the name is free; every other OSError stays the doubtful case and keeps the block; the docstring says so): a Write and a redirect through the story's own dangling link answer exit 0 again as on the unit's base, and a path below a base file is allowed (its NotADirectoryError half is now reached by a test). Played by the report-taker: of the third round's forge only D1's two cells move against the round's base 8ad68652 (36 cells; the unsearchable directory and the too-long name stay blocked, every hard link and link to a base file stays create_only); the twin play under the lookup-folding emulation is equal. NOT CLOSED BY THIS ROW ALONE: the same change makes a dangling link THE BASE HOLDS a free name (nineteen spellings, rm and mv among them, move from create_only to exit 0): the report's finding, entry 1 of the unit's proposed second round (entry-r2-proposed-by-the-report.txt). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_on_disk; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json"
+ },
+ {
+  "id": "ORCH-587",
+  "outcome": "fixed",
+  "what_was_done": "The unclassified refusal names the class the product knows the file by (a manifest name of state/detection.py's list or one delivery/dependencies.py has a reader for: manifests; README.md, CLAUDE.md and the root docs directory: docs; else the caller's first product grant, as before) and the person's command `vsdd config set paths.<class> '[...]'` beside the [paths] line. Played by the report-taker at the five callers that meet the refusal (test-writer, implementer, verifier, technical-writer, devops), fifteen names, two projects: 150 refusals, every exit and every code equal to the base's; the printed line applies by the landed parser and the printed command runs through bin/vsdd as a person (exit 0), after which the refused Write passes or meets the true class_not_granted of a caller that may not write that class; the class's earlier globs are kept. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_known_class, ::_unclassified_fix; next/tests/hooks/test_orch_587_unclassified_hint.py; next/tests/hooks/orch_587_breaks.json; rewrite/spec/rules/write-scopes.md check 2"
+ },
+ {
+  "id": "co-final-product-18-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: where the class's key holds globs the printed command carries the merged list the printed line reads (`vsdd config set` replaces the key's whole value); a test types the command through bin/vsdd and writes both the new file and a file of an earlier glob; a break row; confirmed, and played again by the report-taker (the class's earlier globs stay writable after the command in every play). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unclassified_fix; next/tests/hooks/test_orch_587_unclassified_hint.py"
+ },
+ {
+  "id": "co-final-product-18-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: the class is named only where the printed pattern answers it (a path of one component, or a path whose first component is docs); a deeper manifest, readme or docs folder reads the caller's first product grant as before; two tests and a break row; confirmed. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_known_class; next/tests/hooks/test_orch_587_unclassified_hint.py"
+ },
+ {
+  "id": "co-final-product-18-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Second round (co-final-product-18-r2): the test that holds the rule's manifest set against detection's no longer spells the names itself: it reads them from state/detection.py's own table (detection._paths with every name answering as a file) and asserts each classed name is in the rule's set; its break row adds a name to detection's tuple in the breaks tool's copy (state/detection.py is read, never edited). After the first round the entry stood NOT FIXED (the second confirmer; read by the report-taker): a third copy of the list, so a name detection adds later went unseen. Confirmed by the second round's two confirmers and played by its report's fork (the break row held; the printed line and command for six names: U/.check/co-final-product-18-r2-report/entries-final.json). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_orch_587_unclassified_hint.py::test_every_detection_manifest_name_is_in_the_hints_set; next/tests/hooks/orch_587_breaks.json"
+ },
+ {
+  "id": "co-final-product-18-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Second round (co-final-product-18-r2): each item of the printed [paths] line is written as a TOML basic string and the argument of the person's command is quoted for a shell, so a file named it's.cfg prints one shell word and a file named q\"q.cfg prints a line that is TOML; a test each (the printed line through the landed parser, the command through bin/vsdd as a person); verdict and code unchanged, and a name without such characters prints exactly as before. After the first round the entry had reached no fixer (the last confirmer's; minor, off the path of ordinary use). Confirmed by the second round's two confirmers and played by its report's fork (the break row held; the printed line and command for six names: U/.check/co-final-product-18-r2-report/entries-final.json). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unclassified_fix, ::_merged_paths_line; next/tests/hooks/test_orch_587_unclassified_hint.py; next/tests/hooks/orch_587_breaks.json"
+ },
+ {
+  "id": "ORCH-855",
+  "outcome": "fixed",
+  "what_was_done": "Second round (co-final-product-18-r2), on the orchestrating session's ruling of 08:01 on 2026-12-06 ((R3) to (R5)): a link whose target is absent is a free name ONLY AS THE STORY'S OWN: the create-only question is asked of the name where the link stands; the base holds an entry there: create_only with the base-held words, in every spelling (Write, Edit, redirect, tee, cp, mv, rm, mv away, ln -sf, git rm, and the base-held link reached through a folder link or by a hard link); no story, no base, no answer: create_only (the reviewers' cells through a dangling link are refused again). PLAYED BY THE REPORT'S FORK ON THE LAST MARK 31433ba4: the kept plays (ii) to (viii) answer as ruled (the forge 144 leaves equal; 81 cases same; the steerings 0 faults; the twin plays; the deciding cell create_only for its six commands and the Write; ORCH-587's 150 refusals equal in exit and code); the fork's own grid (2,632 cells a tree over both grants, and 198 case cells): NO CELL IS ALLOWED THAT THE FIRST MARK REFUSED, and against the round's base only the story's own dangling link is newly allowed. THE BOUND (R4) AS r2/own_bound.py READS IT DOES NOT HOLD IN TWO CELLS, BOTH TO THE STRICTER SIDE: the story's own dangling link whose target is a base name the worktree lost is refused (co-final-product-18-r2-C2-1, left with a rider); and the second pass also refuses a link at a base-held name whose target exists (co-final-product-18-r2-C1-1), a strict move the ruling had fenced out: the orchestrating session's word on it is recorded with this unit's join. Break rows B36 to B41 held (41 of 41). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_on_disk, ::_grants_verdict, ::_story_base_holds; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json; rewrite/spec/rules/write-scopes.md step 3"
+ },
+ {
+  "id": "ORCH-856",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S, by the orchestrating session's ruling of 08:01 on 2026-12-06 (met on the way by the first round's report; the same on the round's base 8ad68652 and on its mark 5c31f815; not on the path of ordinary use: an agent deletes with rm): the shell reader of writes reads neither `unlink <path>` nor `shred -u <path>`: `unlink .factory/factory.toml` and `unlink` of a story file answer exit 0 for the main session, devops, the implementer and the adversary where `rm` answers sot_delete and shell_state_write, and devops under a create-only grant passes `unlink tally/units.py` where `rm` is create_only (U/.check/co-final-product-18-report/unlink-unit.txt, unlink-mark.txt). It goes to the round on the write walls' reader (hooks/writes.py, held by fix-shell-variable-targets) behind that unit's join, with ORCH-625 and the write by a relative path after pushd. The rider: U/.orch/leftovers/rider-orch-856-the-shell-reader-does-not-read-unlink-or-shred.txt. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the shell reader's list of commands that write); rewrite/spec/rules/write-scopes.md check 4"
+ },
+ {
+  "id": "co-final-product-18-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Second pass of the second round: wherever a link stands at a name, the one batch asks the base both at the name where the link stands and at the place it lands, and an entry at either answers create_only with the base-held words: a base-held dangling link stays the base's after the story made its target (rm, git rm, mv, ln -sf, the Write and the redirect: refused where the round's base and both earlier marks allowed them). A STRICT MOVE THE ROUND'S RULING HAD FENCED OUT ('no change of what a link whose target EXISTS answers'): played by the report's fork (forms A3, B4, B5 of its grid: 27 cells a grant, all refused; under the folding emulation with realpath folded every spelling refused); it stands by the orchestrating session's word at the join. Test test_r3_a_base_held_link_whose_target_the_story_made_is_refused; break row held. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds, ::_listing_paths; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json (B39)"
+ },
+ {
+  "id": "co-final-product-18-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: one helper owns the name the base question is asked of, so the story's own dangling link rides the call's one batch: `rm tools/d1.py tools/d2.py`, `printf x > tools/d1.py; printf y > tools/d2.py`, `rm tools/f1.py tools/d2.py`, `mv tools/runner.py tools/committed.py` and `mv tools/runner.py tools/x.py` answer exit 0 again, and a base-held dangling link named beside an own file keeps create_only with the base-held words (played by the report's fork: U/.check/co-final-product-18-r2-report/entries-final.json). Break row held. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_base_question_path, ::_listing_paths; next/tests/hooks/test_fix_create_own_file.py; fix_create_own_file_breaks.json (B40)"
+ },
+ {
+  "id": "co-final-product-18-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Second pass, tests only: the link-count guard of the dangling branch is reached by a test at two names (beside the base's own name, and in a directory the base holds nothing at) and by a break row that drops it (held); the report's grid: a hard link to the base-held dangling link is refused under both names in nine spellings. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_fix_create_own_file.py::test_r2_a_hard_link_to_a_dangling_link_is_answered_by_the_block; fix_create_own_file_breaks.json (B41)"
+ },
+ {
+  "id": "co-final-product-18-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: one TOML basic-string writer for both branches (the item itself, quote and backslash escaped, a raw DEL escaped): a name outside the Basic Multilingual Plane and an accented name print as themselves and parse to the name; the add branch's line and command are tested. Played by the report's fork for six names (the emoji, an accented name, a name holding DEL, it's.cfg, a name holding a double quote, a plain name): each printed line parses to the name and each command's value is one shell word. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_toml_string, ::_merged_paths_line, ::_unclassified_fix; next/tests/hooks/test_orch_587_unclassified_hint.py; orch_587_breaks.json (O12 to O14)"
+ },
+ {
+  "id": "co-final-product-18-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: step 3's older sentence is back word for word; the outcome record gives the page's size before and after and the words that paid (check 2's own sentence, 12 bytes). The page stands at 13,568 bytes (13,272 at the round's start; the aim of 13,272 or fewer is missed by 296 bytes; the notes' ceiling of 16,239 holds; 13,795 with co-final-product-19's working page laid beside it, no stop). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/rules/write-scopes.md step 3; rewrite/findings/outcomes/co-final-product-18-r2.json"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER. Major by its label, fail-closed, equal to the round's base, off the path of ordinary use: the story's own dangling link whose target is a base name the worktree lost is refused create_only in nine spellings where (R3) frees it; r2/own_bound.py --forge reads THE BOUND DOES NOT HOLD for its two cells of the kept forms. Reproduced by the report's fork (form A4 of its grid). A false refusal, no hole: it goes to the rider rider-co-final-product-18-r2-c2-1-... (with -C2-2 and -C2-3), which also serves as a third round's entry if the orchestrating session overturns the seal. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds (the other place asked for a link whose target is absent)"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER. Minor, words: the clause says a link whose target is absent is asked of the name where it stands and of the place it lands: true of the code as it stands, narrower than (R3), and silent on the link whose target exists. It rides the rider of -C2-1. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/rules/write-scopes.md step 3 (the round's link clause)"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER. Minor, tests: with `*others` dropped the unit's test file stays green (played by the report's fork in a scratch clone of the last mark: 54 passed, 1 skipped, 2 xfailed): the listing already carries both names. It rides the rider of -C2-1, which also names what the fork read in ::with_others (no answer at another place asked is read as no objection; not played to a passing cell). THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_story_base_holds (`for mine in (relative.as_posix(), *others):`)"
+ },
+ {
+  "id": "co-final-product-18-r2-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER. Minor, off the path of ordinary use, no regression: the DEL escape turns no test (dropped in a scratch clone: 34 passed, 1 skipped), and for a name holding U+007F the printed command cannot work (the product's own writer refuses the value; played by the report's fork). Its rider: rider-co-final-product-18-r2-c2-4-.... THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_toml_string, ::_unclassified_fix"
+ },
+ {
+  "id": "ORCH-954",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S AND NOT CAUSED BY IT (the round's base 8ad68652 and the last mark 31433ba4 answer alike; met by the second round's report; off the path of ordinary use): `ln -s <a base file> <a new name> && ... > <the new name>` is judged as a write of a new name: devops under a create-only grant rewrites a base file with one command, and the implementer, whose row says never tests, rewrites a test of the base (each judged allow and then run in a scratch worktree by the report's fork: U/.check/co-final-product-18-r2-report/same_cmd_probe.py, same_cmd_probe2.py); in two calls both walls hold. It goes to the round on the write walls' reader behind fix-shell-variable-targets' join, with ORCH-856: its rider rider-orch-NNN-a-link-made-and-written-through-in-one-command-rewrites-a-base-file.txt. THE WHOLE SUITE OF THE JOINED TREE 00b9acd348bd11aa9cc9eae13e449890e037ca3d (co-final-product-18-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15929, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py with rules/write_scopes.py (a link made by the same command that then writes through it)"
+ }
+]
