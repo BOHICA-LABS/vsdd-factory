@@ -1,0 +1,9 @@
+# Registrations of the round co-final-product-40 (fix-import-unkeyed-C2-1): 'Files over
+# their cap' left topics/importer.md, whose size the design caps at 16 KB (README rule 4,
+# spec_lint). Same format as rewrite/spec/registry.toml.
+
+[topic.importer-caps]
+summary = "The files an import waives past their cap: the row they are listed in, what may read it, and the limits of 1.0 around them."
+package = "S5"
+group = "state"
+sources = ["state.md#2.15", "BLUEPRINT.md#5.2", "BLUEPRINT.md#2.1"]

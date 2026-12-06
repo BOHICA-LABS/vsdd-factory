@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-40-C1-1",
+    "origin": "co-final-product-40, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/importer-caps.md; rewrite/spec/registry.d/co-final-product-40.toml",
+    "problem": "Caused by this round's fix, and reported in its account. The round changed two files that are not on its lines (wave-3/paths.txt lines 5280-5285 hold only the outcome record, the two own test files and hunks of topics/importer.md, commands/import.md and docs/migrating-from-rc.md). It created rewrite/spec/topics/importer-caps.md, a new page, and rewrite/spec/registry.d/co-final-product-40.toml, which registers that page. The launch notes said a file outside the lines that an entry needs is 'named in your return, with the reason, and left', and ruling (4) said 'no other page is yours'. The fixer named both files and gave the reason, but did not leave them. The reason is measured and holds. topics/importer.md was 16371 bytes at f0009f0e, and spec_lint's cap is 16384. spec_lint's message for a file over the cap is 'split it'. The spec README (rule 2 and spec_lint line 108) makes registry.d/<name>.toml the place for registrations added while agents work at once. The section moved verbatim: I compared it whitespace-normalised against the base, and the only addition is the limit's sentence. Two generated files do not yet name the new page: packages/S5.md (generated; it lists [[topic:importer]] only) and source-index.json. Both are written by gen_packages.py and sections.py --write-index, which only the orchestrating session runs. spec_lint gives 0 problems, sections.py coverage gives 0 uncovered, and the X3 proof passes.",
+    "proposed_resolution": "No change to product code or pages by a fixer. The orchestrating session rules on the split. If it accepts the split (the course spec_lint itself directs), it adds `co-final-product-40  own  rewrite/spec/topics/importer-caps.md` and `co-final-product-40  own  rewrite/spec/registry.d/co-final-product-40.toml` to the unit's lines before the join. At the join it then runs gen_packages.py and sections.py --write-index, so that packages/S5.md lists [[topic:importer-caps]] and source-index.json cites topics/importer-caps.md under state.md#2.15, BLUEPRINT.md#5.2 and BLUEPRINT.md#2.1. If it does not accept the split, a later S5 round folds the section back into topics/importer.md and makes room under the 16 KB cap by shortening that same section. The section repeats one fact ('the check, with the file's own path waived, does not test the cap' and 'The size check does not test a waived file at all'), and folding those two into one sentence makes room. That round also removes the two files and keeps the four pins of test_co_final_product_40_round.py green (the caps-page test then reads topics/importer.md).",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-40-C1-2",
+    "origin": "co-final-product-40, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_40_round.py",
+    "problem": "The pin of the import command page does not pin the clause that carries the limit: that the waived row holds the NEW path, whole. That clause is the reason the name crosses the wall (a new path keeps the old basename, fix-import-titles-C1-1). I made a break of my own, beside row C40-command-sentence, in a clone of refs/widen/co-final-product-40/last. It replaced \"over-cap file's new path, whole, into\" with \"over-cap file's old path, whole, into\" in rewrite/spec/commands/import.md. tests/unit/test_co_final_product_40_round.py::test_import_command_page_names_the_waived_configuration_limit stayed green ('1 passed in 0.38s'). The other two pages pin this clause: the caps page through \"the waived entry is the file's new path, whole\" and the migration page through \"listed by its new path, whole\".",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_40_round.py::test_import_command_page_names_the_waived_configuration_limit, add `assert \"the import writes each over-cap file's new path, whole, into\" in text`. Add a row to next/tests/unit/co_final_product_40_breaks.json: file rewrite/spec/commands/import.md, old \"over-cap file's new path, whole, into\", new \"over-cap file's old path, whole, into\", naming that test. Run it with run_breaks: it must be held.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

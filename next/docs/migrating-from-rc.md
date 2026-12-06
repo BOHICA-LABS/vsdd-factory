@@ -45,7 +45,12 @@ vsdd import
 
 Your stories, cycles and requests come across; the clean story worktrees
 under `.worktrees/` are removed, their branches kept and listed in the
-report. Where the project holds no state at all — a fresh clone, say —
+report. One thing to know: a file imported over its size cap is listed by
+its new path, whole, under `[caps] waived` in `.factory/factory.toml`. That
+file is configuration, which every role that reads configuration may read, so
+the file's name (not its contents) can be read by a role denied the file's
+own class. This is a named limit of 1.0. Where the project holds no state at
+all — a fresh clone, say —
 `/vsdd-factory:setup` tells you so and you initialise instead of importing:
 
 ```sh

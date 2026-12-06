@@ -1,0 +1,52 @@
+[
+  {
+    "id": "C40-topic-pointer",
+    "file": "rewrite/spec/topics/importer.md",
+    "old": "The rules of the waived paths, their glob spellings, their remediation and the limits of 1.0\naround them are on [[topic:importer-caps]].",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_40_round.py::test_importer_page_still_points_at_the_caps_material"
+    ],
+    "why": "Without the pointer the importer topic's 'Files over their cap' heading no longer tells the reader where the waived-path rules went after the split, and the pin goes red."
+  },
+  {
+    "id": "C40-caps-sentence",
+    "file": "rewrite/spec/topics/importer-caps.md",
+    "old": " One limit stands beside\nthat one: the waived entry is the file's new path, whole, and the row it rides in is configuration —\n`.factory/factory.toml` is of the `config` class, which a role reads unless its wall row denies\n`config` — so a role denied the waived file's own class (the holdout evaluator or the scenario reviewer\nfor a `spec-ux` file, say) can read the file's name from the row. The name travels, never the contents:\nthat is a named limit of 1.0 (fix-import-unkeyed-C2-1).",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_40_round.py::test_caps_page_names_the_waived_configuration_limit"
+    ],
+    "why": "Without the sentence the caps page no longer says that the waived entry is the file's new path whole in a config-class row a role denied the file's class may read, and the pin goes red."
+  },
+  {
+    "id": "C40-command-sentence",
+    "file": "rewrite/spec/commands/import.md",
+    "old": " One\npath escapes those digests: the import writes each over-cap file's new path, whole, into\n`[caps] waived` of `factory.toml`, which is configuration ([[topic:project-configuration]]) every\nwall row that reads configuration may read, so the file's name -- never its contents -- can be read\nby a role denied the file's own class. That is a named limit of 1.0 (fix-import-unkeyed-C2-1). ",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_40_round.py::test_import_command_page_names_the_waived_configuration_limit"
+    ],
+    "why": "Without the sentence the import command page again leaves the reader with the report's digests alone and no word that [caps] waived of factory.toml carries the new path a configuration-reading row may read, and the pin goes red."
+  },
+  {
+    "id": "C40-command-new-path-word",
+    "file": "rewrite/spec/commands/import.md",
+    "old": "over-cap file's new path, whole, into",
+    "new": "over-cap file's old path, whole, into",
+    "tests": [
+      "tests/unit/test_co_final_product_40_round.py::test_import_command_page_names_the_waived_configuration_limit"
+    ],
+    "why": "With 'new' read as 'old' the page keeps every other pinned clause but names the over-cap file's OLD path in [caps] waived, which the code does not do (state/imports/apply.py::_factory_toml writes each waived entry's new path, whole); the pin must notice the word."
+  },
+  {
+    "id": "C40-migration-sentence",
+    "file": "next/docs/migrating-from-rc.md",
+    "old": " One thing to know: a file imported over its size cap is listed by\nits new path, whole, under `[caps] waived` in `.factory/factory.toml`. That\nfile is configuration, which every role that reads configuration may read, so\nthe file's name (not its contents) can be read by a role denied the file's\nown class. This is a named limit of 1.0. ",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_40_round.py::test_migration_page_tells_the_person_the_waived_limit"
+    ],
+    "why": "Without the paragraph the migration page no longer tells the person importing that the waived file's name is readable in the configuration by a role denied its class, and the pin goes red."
+  }
+]

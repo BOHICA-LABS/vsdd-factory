@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-40-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, as the finding's own proposed_fix says it must be: no fixer can settle it, and the orchestrating session has to rule on the split. Measured at the mark 8c8cd859, which is the same as the worktree file for file. rewrite/spec/topics/importer-caps.md (1899 bytes) and rewrite/spec/registry.d/co-final-product-40.toml are present and untracked. Neither is on the unit's lines in wave-3/paths.txt (5280-5285). topics/importer.md was 16371 bytes at f0009f0e, against spec_lint's MAX_BYTES = 16 * 1024 ('split it'), and is 15222 bytes now. A whitespace-normalised comparison shows the section moved word for word: the base's 'Files over their cap' text equals the new page's body once the limit's sentence is taken out. packages/S5.md and source-index.json still do not name importer-caps (grep count 0 in each). spec_lint reports 0 problems with 113 topics. The X3 proof passes (tests/unit/test_release_tools_x3.py with the round's file: 17 passed, 1 skipped, 1 xfailed). One more point for the ruling: the section's last sentence ('The import does not use a model, so it is deterministic, testable against synthetic fixtures ... and has a `--dry-run` that writes only the report.') is not about caps, but it moved to the caps page with the rest. topics/importer.md keeps a sentence close to it at line 79. Under (a) that sentence goes back into topics/importer.md after the pointer. Under (b) it comes back with the fold.",
+    "where": "rewrite/spec/topics/importer-caps.md; rewrite/spec/registry.d/co-final-product-40.toml"
+  }
+]

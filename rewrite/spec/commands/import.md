@@ -40,7 +40,11 @@ Pending, cached: none. The report file `local/import-report.json` holds the whol
 the conversion as its digest -- a converted entry under `from_digest` and `to_digest`, a left-out or
 not-imported one under `path_digest`, and the path of a `defaults`, `nonconforming` or `waived` entry
 likewise -- so the record names a file by nothing its name can carry, old name or new
-(fix-import-titles-C1-1): a new path that keeps the old basename carries the old name's words. The
+(fix-import-titles-C1-1): a new path that keeps the old basename carries the old name's words. One
+path escapes those digests: the import writes each over-cap file's new path, whole, into
+`[caps] waived` of `factory.toml`, which is configuration ([[topic:project-configuration]]) every
+wall row that reads configuration may read, so the file's name -- never its contents -- can be read
+by a role denied the file's own class. That is a named limit of 1.0 (fix-import-unkeyed-C2-1). The
 printed object keeps the old paths, cut to fifty, for a person's own call -- the person's route is the
 tool's own check (`Invocation.require_person`): no caller key and a terminal on standard input
 (ORCH-195). Every other call is not provably a person's. A call that carries a caller key -- read the
