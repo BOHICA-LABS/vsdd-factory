@@ -5593,3 +5593,15 @@ co-final-product-69  own  next/tests/unit/co_final_product_69_breaks.json
 co-final-product-69  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
 co-final-product-69  hunk next/tests/unit/test_co_final_product_15_round.py
 co-final-product-69  hunk next/tests/unit/co_final_product_15_breaks.json
+
+# co-final-product-48, FOUR LINES MORE (2026-12-06 08:53, written by the fork that takes the round's report). (1) and (2): two pages that own the fact the repair changes: rewrite/spec/rules/decisions.md (the team-use paragraph gained the take-back's sentence, 7 lines after 'every reader treats the decision as open') and rewrite/spec/records/clone.md ('Written by' says the take-back and what decides it). (3) and (4): two landed tables of breaks of other units, each with ONE row whose old and new were anchored again because the repair moved the lines they stand on (ORCH-554's remedy, ORCH-647's precedent): team_records_breaks.json::tr-record-before-list and flags_approve_breaks.json::fa-row-run-after-the-list; no row's break or tests changed.
+# Holders (U/.orch/sweeps/holders_of.py at 08:53): rules/decisions.md also carries co-final-product-32's hunk line (stacked; another paragraph, its lines 53 to 56; this unit's hunk is lines 94 to 100): two hunks that do not touch. Nobody else holds the other three.
+co-final-product-48  hunk rewrite/spec/rules/decisions.md
+co-final-product-48  hunk rewrite/spec/records/clone.md
+co-final-product-48  hunk next/tests/unit/team_records_breaks.json
+co-final-product-48  hunk next/tests/unit/flags_approve_breaks.json
+
+# co-final-product-44-r2, TWO LINES MORE (written on 2026-12-06 at 08:17 by the fork that took the round's report; owed only if the orchestrating session rules the further pass: (M3) changes one assertion of a landed test whose line the maintain opener's stored baseline moves, (M5) one docstring sentence the unit's own change made stale).
+# Nobody else holds either file (U/.orch/sweeps/holders_of.py at 08:14: no worktree changes them, no path line of a unit that stands or is to be cut).
+co-final-product-44  hunk next/tests/unit/test_flags_duties_real.py
+co-final-product-44  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
