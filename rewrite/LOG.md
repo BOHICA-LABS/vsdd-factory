@@ -6938,3 +6938,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rehearse-z-green-2 ended: needs_person in its third wave (two blocked stories); a fork reads it Written at 20:33.
 
 - check/7: the hosted run 47594057177 ended green, 28 jobs, none red Written at 20:34.
+
+- fix-hub-flag-scan: the two rows' repair confirmed independently; sealed and joined as 195cfb5a12424f4684c8f6aac8d58553743d36b8; its suite runs Written at 20:45.
