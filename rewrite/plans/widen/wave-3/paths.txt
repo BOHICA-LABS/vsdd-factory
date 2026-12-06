@@ -5283,3 +5283,19 @@ co-final-product-40  own  next/tests/unit/co_final_product_40_breaks.json
 co-final-product-40  hunk rewrite/spec/topics/importer.md
 co-final-product-40  hunk rewrite/spec/commands/import.md
 co-final-product-40  hunk next/docs/migrating-from-rc.md
+
+# The round fix-push-rewind (FOUR ENTRIES, one file of the product, state/commits.py; brought level on 2026-12-06 with
+# WB-team-core-2 and co-spec-delivery-team-C1-1, the two entries of the retired round co-final-product-34); it must
+# land before the proofs' commit. ORCH-101: the push at flush judges a rewound state branch
+# by the head the tool itself recorded (sync.remote_head of the clone record), not by git's tracking ref; the landed
+# test of the rewind asks twice. ORCH-95: the refusal of a state push no longer names the line that turns team use
+# on. tables/sync-checks.toml gets no line: T-PUSH and T-HISTORY say it already, and the page stands four bytes under
+# the size a page may have.
+fix-push-rewind  own  rewrite/findings/outcomes/fix-push-rewind*.json
+fix-push-rewind  own  rewrite/findings/sources/extra-fix-push-rewind*.json
+fix-push-rewind  own  next/tests/unit/test_fix_push_rewind*.py
+fix-push-rewind  own  next/tests/unit/fix_push_rewind_breaks.json
+fix-push-rewind  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+fix-push-rewind  hunk next/tests/unit/test_records_locks_push.py
+fix-push-rewind  hunk next/tests/unit/test_team_core_remotes.py
+fix-push-rewind  hunk next/tests/unit/test_team_sync_flush.py
