@@ -5400,3 +5400,7 @@ co-final-product-14  hunk next/tests/unit/test_grounding.py
 fix-spec-closes-on-failed-scenarios  hunk next/tests/unit/fix_spec_close_packet_breaks.json
 fix-spec-closes-on-failed-scenarios  hunk next/tests/unit/packet_sections_breaks.json
 fix-spec-closes-on-failed-scenarios  hunk next/tests/unit/survey_build_breaks.json
+
+# co-final-product-16, ONE LINE MORE (2026-12-06, written by the fork that takes the round's report; co-final-product-16-C1-1): the round's ruling (4) moved the subtraction of the release's own files out of state/status_checks.py::_check_unclassed into state/detection.py::unclassed_person_files, so the landed row cfp13-release-owns-its-files-unclassed-again of co-final-product-13's table stood zero times; the second pass anchored it again by its one field 'file' (old, new and tests unchanged), as the lint tests/lint/test_breaks_rows_stand.py asks of the fixer whose change moves an anchored line.
+# fix-toolchain-method-sentences (stacked) holds a hunk of the same table on other rows; nobody in flight holds it (U/.orch/sweeps/holders_of.py at 06:14).
+co-final-product-16  hunk next/tests/unit/co_final_product_13_breaks.json

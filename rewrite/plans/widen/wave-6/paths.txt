@@ -600,3 +600,7 @@ hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
 # the join's finding moves the table T-BRANCH out of rewrite/spec/tables/team-delivery-checks.toml, which passes the
 # 16,384-byte limit on the joined tree, into a file of its own beside it. Nobody holds the new file.
 team-delivery-a  own  rewrite/spec/tables/team-branch-checks.toml
+
+# ORCH-519 taken at the join of flags-duties (repoint_orch_519.py): the lint of break rows is hub-deliver's hunk line; this unit empties one entry of its
+# known-stale list. ONLY IF THE ORCHESTRATING SESSION RULES THAT THE JOIN TAKES ORCH-519: python3 -B U/.orch/add_paths.py 6 <this file>, once.
+flags-duties  hunk next/tests/lint/test_breaks_rows_stand.py
