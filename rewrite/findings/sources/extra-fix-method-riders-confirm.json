@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-method-riders-C1-1",
+    "origin": "fix-method-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/ui-tests.md",
+    "problem": "Caused by the ORCH-668 fix. In step 3 (line 12) the inserted naming clause now stands between 'one component test or more in the tests glob' and the colon that lists what those tests cover. The line reads '... and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects: each state the criterion or its screen names, and what a keyboard or a screen reader meets where the criterion says so; ...'. The coverage list now hangs on 'the way the runner collects', so a ui test-writer can read it as 'one file a state' or as 'the runner collects each state'. In the base the list followed the naming words too, but the clause between them was short.",
+    "proposed_resolution": "Reorder inside the same line, adding no line: '3. Per criterion one component test or more in the tests glob: each state the criterion or its screen names, and what a keyboard or a screen reader meets where the criterion says so; each TEST (the function or case, not the file) is named with `ac<N>` then a non-digit, and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects; one that passes by design carries `green_by_design` or `wiring`.' Set the `old` of row fmr-668-ui-tests-file-name-back in next/tests/lint/fix_method_riders_breaks.json to the new line; its `new` stays the base's line. TestOrch668TheTestAndTheFileAreNamedApart::test_ui_tests then holds, in the line form of fix-method-riders-C1-2, that the coverage list comes before the naming clause.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-method-riders-C1-2",
+    "origin": "fix-method-riders, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_method_riders.py",
+    "problem": "TestOrch668TheTestAndTheFileAreNamedApart (lines 153-191) checks four fragments anywhere in each method file: 'the function or case, not the file', 'FILE is named as the existing test files', 'the way the runner collects' and '`ac<N>`'. It does not check that `ac<N>` is bound to the TEST, or that the clause stands in the naming step. The ruling asked that 'the line names the test and the file apart'. Reproduction, in a scratch clone of the mark 274e193c: in failing-tests.md step 2, replace 'each TEST (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and each FILE is named as the existing test files' with 'each FILE (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and each TEST: the FILE is named as the existing test files'. That is the very misreading ORCH-668 is about. Result: '1 failed, 15 passed'. All five ORCH-668 cases pass. The one failure is TestTheBreaksTable::test_each_old_stands_exactly_once, only because the row's `old` no longer matches, and any edit of the line fails that check. Moving e2e-tests.md's clause out of step 2 into Do not gives the same result. A smaller point: the module docstring says 'Every case here is red on the round's base', but the two table-shape cases pass on the base (measured: 14 failed, 2 passed).",
+    "proposed_resolution": "In each of the five ORCH-668 cases, find the one numbered step line of the method that holds `ac<N>` and check two things inside that line: (a) the whole clause in the method's own form, '(each |the )TEST \\(the function or case, not the file\\) is named with `ac<N>`' together with 'FILE is named as the existing test files' and 'the way the runner collects', and (b) that no line of the method has 'FILE' (or a file) followed by 'is named with `ac<N>`'. Add the two breaks above as rows of next/tests/lint/fix_method_riders_breaks.json: the failing-tests reversal, which must turn test_failing_tests red, and the e2e-tests move, which must turn test_e2e_tests red. Correct the docstring: the sentence cases are red on the base and the table-shape cases are not.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-method-riders-C1-3",
+    "origin": "fix-method-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "problem": "ORCH-637's Do-not bullet (line 24) limits a red test to 'the public names the interfaces supplement and the architecture give'. The method gives no place for either. Its Inputs name neither file and allow a search under `.factory/specs` 'for contracts only'. The ruling told the fixer to use the words the base already uses for these. The base says `supplements/interfaces.md` under the product directory (methods/intake.md line 11, methods/requirements.md lines 12-13) and 'the decision record' (failing-tests.md line 20 itself, tdd.md line 16). The phrase 'the interfaces supplement' appears nowhere else in the plugin, and 'the architecture' names no file. The delivered stop in the same bullet still covers the leg (rehearse-x-green-2 S-4.01: every test of AC-1 passes on the base, so the writer returns blocked, conflict). The limit on public names is needed alone in a story where some criterion is not yet delivered. There a test-writer has no named place to read the public names, and may fall back to a contract invariant ('every call path') as the leg's second writer did.",
+    "proposed_resolution": "Change the same bullet in the base's words, adding no line: '... on the public names that `supplements/interfaces.md` under the product directory and the architecture's decision records give; a name, a path or a behaviour beyond them is not written to get a red. ...'. Update RED_ASSERTS in next/tests/lint/test_fix_method_riders.py and the `old` of row fmr-637-red-bound-gone to match. It stays a limit on what a red test may require, not an order to read every decision record.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  }
+]

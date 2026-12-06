@@ -1,0 +1,202 @@
+[
+  {
+    "id": "fmr-668-failing-tests-file-name-back",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "2. Write one or more tests per criterion, in files matching `paths.tests`; each TEST (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and each FILE is named as the existing test files under `paths.tests` are named, the way the runner collects; a test that passes by design carries `green_by_design` or `wiring` in its name.",
+    "new": "2. Write one or more tests per criterion, in files matching `paths.tests`, named with `ac<N>` followed by a non-digit; a test that passes by design carries `green_by_design` or `wiring` in its name.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_failing_tests"],
+    "why": "step 2 back to the ambiguous sentence the test-writer of rehearse-i-team-1 read as a rule for the FILE's name: the lint fails, the test and the file are named apart no more (ORCH-668)"
+  },
+  {
+    "id": "fmr-668-regression-test-file-name-back",
+    "file": "next/plugins/vsdd-factory/methods/regression-test.md",
+    "old": "2. Write the test that reproduces the defect and fails for that reason, in a file of `paths.tests`; the TEST (the function or case, not the file) is named with `ac<N>` for the criterion it carries, and the FILE is named as the existing test files under `paths.tests` are named, the way the runner collects.",
+    "new": "2. Write the test that reproduces the defect and fails for that reason, in a file of `paths.tests`, named with `ac<N>` for the criterion it carries.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_regression_test"],
+    "why": "step 2 back to the ambiguous sentence: the lint fails, a fix story's test-writer is left to guess which thing carries ac<N> (ORCH-668)"
+  },
+  {
+    "id": "fmr-668-equivalence-tests-file-name-back",
+    "file": "next/plugins/vsdd-factory/methods/equivalence-tests.md",
+    "old": "3. Write the test that the port equals the reference for that criterion, in a file of `paths.tests`; the TEST (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and the FILE is named as the existing test files under `paths.tests` are named, the way the runner collects.",
+    "new": "3. Write the test that the port equals the reference for that criterion, in a file of `paths.tests`, named with `ac<N>` followed by a non-digit.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_equivalence_tests"],
+    "why": "step 3 back to the ambiguous sentence: the lint fails, the port story's test-writer reads the name as the file's (ORCH-668)"
+  },
+  {
+    "id": "fmr-668-e2e-tests-file-name-back",
+    "file": "next/plugins/vsdd-factory/methods/e2e-tests.md",
+    "old": "2. Per criterion the journey it states, through the product's own surface: the start, the steps and the end a user can observe; in files matching the tests glob; each TEST (the function or case, not the file) is named with `ac<N>` then a non-digit, and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects; a test that passes by design carries `green_by_design` or `wiring`.",
+    "new": "2. Per criterion the journey it states, through the product's own surface: the start, the steps and the end a user can observe; in files matching the tests glob, named with `ac<N>` then a non-digit; a test that passes by design carries `green_by_design` or `wiring`.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_e2e_tests"],
+    "why": "step 2 back to the ambiguous sentence: the lint fails, the e2e test-writer names the file ac1_... and the runner collects nothing (ORCH-668)"
+  },
+  {
+    "id": "fmr-668-ui-tests-file-name-back",
+    "file": "next/plugins/vsdd-factory/methods/ui-tests.md",
+    "old": "3. Per criterion one component test or more in the tests glob: each state the criterion or its screen names, and what a keyboard or a screen reader meets where the criterion says so; each TEST (the function or case, not the file) is named with `ac<N>` then a non-digit, and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects; one that passes by design carries `green_by_design` or `wiring`.",
+    "new": "3. Per criterion one component test or more in the tests glob, named with `ac<N>` then a non-digit: each state the criterion or its screen names, and what a keyboard or a screen reader meets where the criterion says so; one that passes by design carries `green_by_design` or `wiring`.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_ui_tests"],
+    "why": "step 3 back to the ambiguous sentence: the lint fails, the ui test-writer is left the same guess (ORCH-668, the sibling the ruling added)"
+  },
+  {
+    "id": "fmr-668-failing-tests-test-and-file-swapped",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "2. Write one or more tests per criterion, in files matching `paths.tests`; each TEST (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and each FILE is named as the existing test files under `paths.tests` are named, the way the runner collects; a test that passes by design carries `green_by_design` or `wiring` in its name.",
+    "new": "2. Write one or more tests per criterion, in files matching `paths.tests`; each FILE (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and each TEST: the FILE is named as the existing test files, the way the runner collects; a test that passes by design carries `green_by_design` or `wiring` in its name.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_failing_tests"],
+    "why": "step 2 with TEST and FILE swapped, the very misreading ORCH-668 is about: the lint fails, the step line no longer names the TEST with `ac<N>` and a FILE carries the ac name (ORCH-668)"
+  },
+  {
+    "id": "fmr-668-e2e-tests-naming-clause-moved",
+    "file": "next/plugins/vsdd-factory/methods/e2e-tests.md",
+    "old": "2. Per criterion the journey it states, through the product's own surface: the start, the steps and the end a user can observe; in files matching the tests glob; each TEST (the function or case, not the file) is named with `ac<N>` then a non-digit, and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects; a test that passes by design carries `green_by_design` or `wiring`.\n3. The tests start the product in a fixture: the run command with a free port in `VSDD_PORT`, waited for with a bound, stopped when the run ends; `vsdd env start` is not yours.\n4. Write the stubs the tests need: a new symbol's signature, a body raising the language's not-implemented error, or a `VSDD-STUB` comment, in the file where the symbol belongs. Existing behaviour does not change. The product builds and starts.\n5. Run the suite: each new test is in the report and fails on an assertion or the stub's error, none on a build error; a product that did not start is a build error; one the report lacks is a command missing. Commit.\nA command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.\n\n## Feature flags\n\nOnly when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: write tests in the three states `on`, `off` and `default`, each named with its state token and a criterion, and set a flag only through the test double the decision record names; never reach the flag service. A test the on state breaks is moved, never dropped, and an `off` or `default` test is named for the `flag off` criterion alone. A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`; a moved test is its own name with `__flag_old_<k>` or `__flag_pending_<k>` added; `<k>` is the key in lower case, each run outside `a-z0-9` one `_`, none at the ends.\n\n## Do not\n- Write outside `paths.tests`, but for a stub in `paths.source` before the red gate (enforced).\n",
+    "new": "2. Per criterion the journey it states, through the product's own surface: the start, the steps and the end a user can observe; in files matching the tests glob, named with `ac<N>` then a non-digit; a test that passes by design carries `green_by_design` or `wiring`.\n3. The tests start the product in a fixture: the run command with a free port in `VSDD_PORT`, waited for with a bound, stopped when the run ends; `vsdd env start` is not yours.\n4. Write the stubs the tests need: a new symbol's signature, a body raising the language's not-implemented error, or a `VSDD-STUB` comment, in the file where the symbol belongs. Existing behaviour does not change. The product builds and starts.\n5. Run the suite: each new test is in the report and fails on an assertion or the stub's error, none on a build error; a product that did not start is a build error; one the report lacks is a command missing. Commit.\nA command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.\n\n## Feature flags\n\nOnly when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: write tests in the three states `on`, `off` and `default`, each named with its state token and a criterion, and set a flag only through the test double the decision record names; never reach the flag service. A test the on state breaks is moved, never dropped, and an `off` or `default` test is named for the `flag off` criterion alone. A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`; a moved test is its own name with `__flag_old_<k>` or `__flag_pending_<k>` added; `<k>` is the key in lower case, each run outside `a-z0-9` one `_`, none at the ends.\n\n## Do not\n- Write outside `paths.tests`, but for a stub in `paths.source` before the red gate (enforced).\n- Each TEST (the function or case, not the file) is named with `ac<N>` then a non-digit, and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects.\n",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_e2e_tests"],
+    "why": "step 2's naming clause carried out of the step into Do not, the repair the old anywhere-in-the-file lint let pass: the lint fails, the step no longer names the test and the file apart (ORCH-668)"
+  },
+  {
+    "id": "fmr-538-failing-tests-stub-clause-gone",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": " A stub adds what is missing and never takes out or changes what the story's base holds (a symbol, an export, a test).",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_failing_tests_stub_clause"],
+    "why": "the stub clause taken out of step 3: the lint fails, the test-writer of S-1.02 is taught no bound and may take the base's export and test out again (ORCH-538)"
+  },
+  {
+    "id": "fmr-538-regression-delivered-bullet-gone",
+    "file": "next/plugins/vsdd-factory/methods/regression-test.md",
+    "old": "- A story whose new tests all pass on its base is delivered already: change no source and no existing test to make a test fail. Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time. Return `blocked`, kind `conflict`, naming the story that delivered the behaviour; `gates` holds that output.\n",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_regression_test_delivered_on_base"],
+    "why": "the delivered-on-base bullet taken out of the Do not, anchored on the round's cut of it: the lint fails, all green on the base sends the test-writer hunting a red instead of running the gate once and returning blocked, conflict (ORCH-538)"
+  },
+  {
+    "id": "fmr-528-failing-tests-tool-skip-gone",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "A test that needs a tool the configured test command does not bring is not written with a skip: return `blocked`, kind `environment`, naming the tool, at the tests step.\n\n",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch528ToolGapStopsAtTheTestsStep::test_failing_tests_tool_skip"],
+    "why": "the tool-gap stop taken out: the lint fails, the mypy leg's skipped test is frozen again and the story stops one step later, after the code (ORCH-528)"
+  },
+  {
+    "id": "fmr-528-regression-tool-skip-gone",
+    "file": "next/plugins/vsdd-factory/methods/regression-test.md",
+    "old": "A test that needs a tool the configured test command does not bring is not written with a skip: return `blocked`, kind `environment`, naming the tool, at the tests step.\n\n",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch528ToolGapStopsAtTheTestsStep::test_regression_test_tool_skip"],
+    "why": "the tool-gap stop taken out of the fix-story method: the lint fails, the two test methods teach the skip road again (ORCH-528)"
+  },
+  {
+    "id": "fmr-532-facade-stop-gone",
+    "file": "next/plugins/vsdd-factory/methods/service-clone.md",
+    "old": " A story that names no external service, or gives no recording, is not a facade: return `blocked`, kind `spec_gap`; the story's kind is wrong (a story of the product's own behaviour is feature, fix or port), and nothing was built.",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch532FacadeStopInStepsAndDoNot::test_the_facade_stop_is_in_steps_and_do_not"],
+    "why": "the stop taken back out of step 1, the Inputs clause alone again: the lint fails, the implementer of rehearse-u-green-1's S-1.01 builds the product's own behaviour from the contracts (ORCH-532)"
+  },
+  {
+    "id": "fmr-637-red-bound-gone",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "- A red test asserts what a criterion of the story and the contract it cites state, on the public names that `supplements/interfaces.md` under the product directory and the architecture's decision records give; a name, a path or a behaviour beyond them is not written to get a red.\n",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch637ARedAssertsTheCriterionOnThePublicNames::test_a_red_asserts_the_criterion_on_the_public_names"],
+    "why": "the red-asserts bullet taken out, anchored after ORCH-749 took its last sentence away: the lint fails, a blind retry may make its red from a package-root re-export the accepted architecture forbids (ORCH-637)"
+  },
+  {
+    "id": "fmr2-748-failing-tests-gate-run-gone",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": " Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time.",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_failing_tests_delivered_stop_carries_the_gate_record"],
+    "why": "the gate-run clause taken out of the delivered bullet: the lint fails, the writer returns blocked, conflict from its own suite run, with no red entry in gates for the decision to open on (ORCH-748)"
+  },
+  {
+    "id": "fmr2-748-regression-gate-run-gone",
+    "file": "next/plugins/vsdd-factory/methods/regression-test.md",
+    "old": " Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time.",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_regression_test_delivered_stop_carries_the_gate_record"],
+    "why": "the gate-run clause taken out of the fix-story method's delivered bullet: the lint fails, the gate's own no-red-test record is lost (ORCH-748)"
+  },
+  {
+    "id": "fmr2-748-failing-tests-second-run-allowed",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": " and do not run the command a second time",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_failing_tests_delivered_stop_carries_the_gate_record"],
+    "why": "the once-only bound taken out of the gate-run clause: the lint fails, a writer may read the clause as a licence to chase a red by measuring again (ORCH-748)"
+  },
+  {
+    "id": "fmr2-748-regression-gates-output-gone",
+    "file": "next/plugins/vsdd-factory/methods/regression-test.md",
+    "old": "; `gates` holds that output",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_regression_test_delivered_stop_carries_the_gate_record"],
+    "why": "the `gates` clause taken out of the delivered bullet: the lint fails, the blocked result need not carry the gate's failed output (ORCH-748)"
+  },
+  {
+    "id": "fmr2-538-failing-tests-delivered-bullet-gone",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "- A story whose new tests all pass on its base is delivered already: change no source and no existing test to make a test fail. Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time. Return `blocked`, kind `conflict`, naming the story that delivered the behaviour; `gates` holds that output.\n",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_failing_tests_delivered_on_base"],
+    "why": "the delivered-on-base bullet taken out of the Do not of failing-tests too, which the first round's table did not cover: the lint fails, the feature-story writer hunts a red on delivered behaviour (ORCH-538, ORCH-748)"
+  },
+  {
+    "id": "fmr2-749-failing-tests-second-wording-back",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "- A red test asserts what a criterion of the story and the contract it cites state, on the public names that `supplements/interfaces.md` under the product directory and the architecture's decision records give; a name, a path or a behaviour beyond them is not written to get a red.\n",
+    "new": "- A red test asserts what a criterion of the story and the contract it cites state, on the public names that `supplements/interfaces.md` under the product directory and the architecture's decision records give; a name, a path or a behaviour beyond them is not written to get a red. When every test of the criteria passes on the base, the behaviour is delivered: return `blocked`, kind `conflict`, naming the stories that delivered it.\n",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch538StubAddsAndDeliveryIsReported::test_failing_tests_delivered_on_base"],
+    "why": "the second wording put back at the red bullet's end, the double statement ORCH-749 struck out: the lint fails, the method holds the delivered stop twice in two wordings (ORCH-749)"
+  },
+  {
+    "id": "fmr2-c12-failing-tests-file-form-as-an-unnumbered-line",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "4. Run the suite: every new test fails on an assertion or the stub's error, none on a build error. Commit the tests and the stubs.\n",
+    "new": "4. Run the suite: every new test fails on an assertion or the stub's error, none on a build error. Commit the tests and the stubs.\nTests go in files matching `paths.tests`, named with `ac<N>` followed by a non-digit.\n",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_failing_tests"],
+    "why": "the base's own ambiguous sentence put back as an unnumbered line after step 4, which the round's AC_ON_A_FILE scan passed and the line count does not: the lint fails, a second line carries `ac<N>` (C1-2)"
+  },
+  {
+    "id": "fmr2-c12-ui-tests-file-form-in-do-not",
+    "file": "next/plugins/vsdd-factory/methods/ui-tests.md",
+    "old": "- Implement a component.\n",
+    "new": "- Implement a component.\n- Each test file is named with `ac<N>` then a non-digit.\n",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_ui_tests"],
+    "why": "a lower-case FILE sentence hung on `ac<N>` put into the Do not, which the upper-case-only scan passed: the lint fails, a second line carries `ac<N>` (C1-2)"
+  },
+  {
+    "id": "fmr2-c12-second-ac-clause-in-the-naming-line",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "the way the runner collects; a test that passes by design carries `green_by_design` or `wiring` in its name.",
+    "new": "the way the runner collects, and each FILE is named with `ac<N>` too; a test that passes by design carries `green_by_design` or `wiring` in its name.",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_failing_tests"],
+    "why": "a second `ac<N>` clause hung on the FILE inside the naming step line itself, which the line-wise holders check passes: the lint fails, the method holds `ac<N>` twice, the naming line included (fix-method-riders-r2-C1-2)"
+  },
+  {
+    "id": "fmr2-c12-file-before-the-test-clause",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "; each TEST (the function or case, not the file) is named with",
+    "new": "; each FILE and each TEST (the function or case, not the file) is named with",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_failing_tests"],
+    "why": "a FILE put before the TEST clause of the naming step line, so that the one `ac<N>` names both: the count stays at one and the TEST clause still matches, which the count alone passed and the unit's sealed lint refused: the lint fails by the scan for an `ac<N>` naming hung on a FILE, held beside the count (fix-method-riders-r2-C1-2, the second confirmation's spelling (1))"
+  },
+  {
+    "id": "fmr2-c12-the-scan-for-a-file-taken-out",
+    "file": "next/tests/lint/test_fix_method_riders.py",
+    "old": "                AC_ON_A_FILE.search(ln),\n",
+    "new": "                None,\n",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestOrch668TheTestAndTheFileAreNamedApart::test_a_file_that_shares_the_tests_ac_is_refused"],
+    "why": "the repair taken out: the scan for an `ac<N>` naming hung on a FILE no longer searches a line, so the count alone judges, and the four spellings of a FILE that shares the one `ac<N>` with the TEST clause are no longer refused: the case fails, the weakening of the second round is heard (fix-method-riders-r2-C1-2)"
+  },
+  {
+    "id": "fmr2-c21-a-row-of-the-table-renamed",
+    "file": "next/tests/lint/fix_method_riders_breaks.json",
+    "old": "fmr-668\u002dfailing-tests-test-and-file-swapped",
+    "new": "fmr-668\u002dfailing-tests-test-and-file-swapped-renamed",
+    "tests": ["tests/lint/test_fix_method_riders.py::TestTheBreaksTable::test_each_old_stands_exactly_once"],
+    "why": "one row id renamed inside this table's text (the anchor's own copy above is spelt with a \\u002d escape so it stands once here, and the new keeps the old as its prefix, so the count above is not what catches the rename): the set of expected ids no longer holds, the lint fails, a renamed guard is heard (C2-1, fix-method-riders-r2-C1-1)"
+  }
+]

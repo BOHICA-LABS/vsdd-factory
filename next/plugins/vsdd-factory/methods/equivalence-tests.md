@@ -9,7 +9,7 @@ The story path; the worktree path; the reference's path, as the story file gives
 ## Steps
 1. Read the story, each `AC-<N>`, and the reference.
 2. Per criterion, keep the reference's behaviour as fixtures: recorded inputs and outputs, checked into the tests directory.
-3. Write the test that the port equals the reference for that criterion, in a file of `paths.tests`, named with `ac<N>` followed by a non-digit.
+3. Write the test that the port equals the reference for that criterion, in a file of `paths.tests`; the TEST (the function or case, not the file) is named with `ac<N>` followed by a non-digit, and the FILE is named as the existing test files under `paths.tests` are named, the way the runner collects.
 4. Write the stubs for the port's entry points: signatures, not-implemented bodies, `VSDD-STUB` comments.
 5. Run the suite: every new test fails on the stub's error or an assertion, none on a build error. Commit.
 

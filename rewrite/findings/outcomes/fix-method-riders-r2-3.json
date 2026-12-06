@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-method-riders-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The weakening is taken back by the report's fork (a small tests-only repair, by the owner's word of 2026-12-05): in next/tests/lint/test_fix_method_riders.py the sealed lint's constant AC_ON_A_FILE stands again, word for word as at 577d3369, and _check_test_and_file_named_apart runs its scan over every line of the method BESIDE the count the round added, so the lint refuses what the sealed lint refused and what the count refuses. The two helpers take the method's text as an optional argument; the new case test_a_file_that_shares_the_tests_ac_is_refused puts each of the second confirmation's four spellings ((1) to (4): a FILE before the TEST clause that shares the one `ac<N>`) into its method's text and asserts the check refuses it. Two rows are added to the table and to EXPECTED_IDS (25 rows): fmr2-c12-file-before-the-test-clause (spelling (1) put into the method: the lint fails) and fmr2-c12-the-scan-for-a-file-taken-out (the repair taken out of the lint: the new case fails). Measured in a scratch clone of the last mark a48240d6 before the change: spellings (1) to (4) '1 passed' under the round's lint and '1 failed' under the sealed lint; after it each is '1 failed'. No assertion that stood is weakened, skipped or deleted. What is left of the entry's class (two spellings that pass the sealed lint too) is fix-method-riders-r2-T1.",
+  "where": "next/tests/lint/test_fix_method_riders.py; next/tests/lint/fix_method_riders_breaks.json"
+ },
+ {
+  "id": "fix-method-riders-r2-T1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Named and left for the close-out's tests round: the exact naming clause of the five methods is not held, so two spellings of the ORCH-668 misreading (the second confirmation's (5) and (6)) pass this lint as they passed the sealed one. Tests only, not a weakening, not on the path of ordinary use; the rider carries the second confirmation's part (b).",
+  "where": "next/tests/lint/test_fix_method_riders.py"
+ }
+]

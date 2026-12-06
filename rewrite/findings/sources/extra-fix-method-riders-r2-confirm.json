@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-method-riders-r2-C1-1",
+    "origin": "fix-method-riders-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/fix_method_riders_breaks.json",
+    "problem": "Caused by the fix of fix-method-riders-C2-1. The row fmr2-c21-a-row-of-the-table-renamed does not measure the id set it was written to prove. Its `old` is the id 'fmr-668-failing-tests-test-and-file-swapped' and its `new` is a different id with no copy of the old, so once the row is applied its own `old` stands 0 times in the table. The loop of test_each_old_stands_exactly_once (assertEqual(text.count(row['old']), 1, row['id'])) then fails on the row itself, whether EXPECTED_IDS is there or not. Measured in a scratch clone of the mark 97b85d7a: with the assertLessEqual(EXPECTED_IDS, ...) replaced by the old floor assertGreaterEqual(len(rows), 11), applying the row still gives '1 failed' (held), and the row's old counts 0 after its own break. The set itself works: dropping row fmr-668-e2e-tests-naming-clause-moved from the table turns the case red (1 failed, 2 passed). But no row of the table guards the set: if a later edit takes the set out, the breaks tool still reports 22/22 held.",
+    "proposed_resolution": "In fix_method_riders_breaks.json, make the row's `new` keep its `old` as a prefix, escaped like the anchor's own copy so that the raw table holds the old exactly once before the break: \"new\": \"fmr-668\\u002dfailing-tests-test-and-file-swapped-renamed\". Then only the set catches the rename. Measured in a scratch clone of the mark: the file gives 18 passed; with the set the row is held (1 failed); with the set replaced by the old floor the row is not held (1 passed). Run run_breaks.py over the table whole: 22 held.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-method-riders-r2-C1-2",
+    "origin": "fix-method-riders-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_method_riders.py",
+    "problem": "Caused by the fix of fix-method-riders-C1-2, and a weakening under part (c) of the round's bound. TestOrch668TheTestAndTheFileAreNamedApart::_check_test_and_file_named_apart no longer guards the naming step line itself against the ORCH-668 misreading. The removed AC_ON_A_FILE scan ('FILE\\b.*?is named with `ac<N>`') ran over every line of the method, the naming line included. The new check (holders == [line]) only counts the lines that hold `ac<N>`, and the in-line checks (TEST_IS_NAMED_WITH_AC, FILE_NAMED_AS, RUNNER_COLLECTS) only look for phrases that must be there, never for a second clause. So a naming line that keeps its TEST clause and also hangs `ac<N>` on the FILE passes. Break, measured in a scratch clone of the mark 97b85d7a: in failing-tests.md, 'the way the runner collects; a test that passes' -> 'the way the runner collects, and each FILE is named with `ac<N>` too; a test that passes'. The lint as sealed at 577d3369 fails it (test_failing_tests '1 failed'). The lint at the mark passes it (test_failing_tests '1 passed').",
+    "proposed_resolution": "In _check_test_and_file_named_apart, after the holders assertion, add self.assertEqual(method(name).count(AC_NAME), 1, f\"{name}: `ac<N>` stands once, in the TEST clause\"). Each of the five methods holds `ac<N>` exactly once today (grep -o gives 1 each). A second mention is then a break in any wording, on any line, the naming line included. Add a row of the table that makes the break above (file next/plugins/vsdd-factory/methods/failing-tests.md, test ...::TestOrch668TheTestAndTheFileAreNamedApart::test_failing_tests), and add its id to EXPECTED_IDS. Measured in a scratch clone: the file gives 18 passed, the break is held (1 failed), and every one of the 22 rows stays held. Make the class docstring say that `ac<N>` stands once in the method.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  }
+]

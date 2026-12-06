@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-method-riders-T1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair written by the report-taking fork under the owner's rule for the push of 2026-12-05 (a fork writes a small tests-only repair itself; U/.orch/speed-push-20261205/fork_small_test_repair.txt), at 22:12 on 2026-12-05, on the sealed unit e90204003b1544d6406e5e859e4527ba4854d05b. next/tests/lint/test_fix_method_riders.py::TestTheBreaksTable::test_each_old_stands_exactly_once now reads each row's file as `(NEXT / row[\"file\"].removeprefix(\"next/\"))`, after `self.assertTrue(row[\"file\"].startswith(\"next/\"), row[\"id\"])`; it read `(NEXT.parent / row[\"file\"])`, a climb above the staging root. One file, two lines in, one out; no other file of next/ or rewrite/spec; no assertion weakened, skipped or deleted (the same file is read, the same count asserted; one assertion added). RED FIRST, on the lay (the stack's top 35cd0690, fix-git-write-rows a94956b0, then the unit as sealed): tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed FAILED naming this file's line 230 `above-root`. AFTER, on the same lay with the repair: tests/lint/test_staging_paths.py and tests/lint/test_fix_method_riders.py: 24 passed. The staging lint does not stand on the unit's own base (20094bd4), so no row of the unit's table can name it there: the guard is the landed lint itself on the joined tree (the repair taken out turns it red there: the red-first measure). The other checks and their last lines: the report's README (U/.orch/fix-method-riders-join/README-report.txt). IT WAITS FOR THE ORCHESTRATING SESSION'S INDEPENDENT CONFIRMATION BEFORE THE SEAL.",
+  "where": "next/tests/lint/test_fix_method_riders.py lines 230 and 231"
+ }
+]

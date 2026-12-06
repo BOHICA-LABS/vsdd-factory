@@ -1,0 +1,15 @@
+[
+ {
+  "id": "fix-method-riders-T1",
+  "origin": "the fork of the orchestrating session that took the report of the round fix-method-riders (task wawnq2w0d) on 2026-12-05; met on the trial lay of the sealed unit e90204003b1544d6406e5e859e4527ba4854d05b over the stack's top co-final-product-10 35cd0690f5ebc063735228bfe6bc57c234e70432 with fix-git-write-rows a94956b04d3e3cdb109b93c9389fb5cee3a7a6fd laid under it (a scratch clone; tests/lint whole: 3 failed, 1618 passed, 13 skipped; two of the three are fix-git-write-rows' own meeting with fix-wave-prompt-words, the third is this entry)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "A2b",
+   "E3"
+  ],
+  "where": "next/tests/lint/test_fix_method_riders.py::TestTheBreaksTable::test_each_old_stands_exactly_once (line 230 at the sealed commit: `text = (NEXT.parent / row[\"file\"]).read_text(encoding=\"utf-8\")`), judged by next/tests/lint/test_staging_paths.py::test_every_found_file_is_level_or_owed, a lint the stack holds since co-final-product-9 (006316d8) and the unit's base 20094bd4 does not",
+  "problem": "THE UNIT'S OWN TEST FILE IS RED ON THE TREE IT WILL BE JOINED ON: IT READS A BREAK ROW'S FILE BY CLIMBING ABOVE THE STAGING ROOT. Each row of fix_method_riders_breaks.json names its file from the repository's root (next/plugins/...), and the test reads it as NEXT.parent / row['file']: a path derived from the module's own place that climbs above the tree's root, the offence `above-root` of the staging lint (after the cutover next/ is the repository's root and nothing stands above it). On the lay: 'tests/lint/test_fix_method_riders.py line 230: above-root: not level and held by nobody: owed by nobody'. The unit's own line was green because its base is older than that lint. A red test on a tree that is to be stacked is never left.",
+  "proposed_resolution": "Tests only, one line and a guard: read the file as the stacked lints do (tests/lint/test_wave_prompt_words.py line 354): `(NEXT / row[\"file\"].removeprefix(\"next/\"))`, with an assertion before it that every row's file begins with next/ (all 13 do). No assertion weakened: the same file is read and the same count is asserted."
+ }
+]

@@ -8,7 +8,7 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 
 ## Steps
 1. Read the story, each `AC-<N>`, and its contract.
-2. Per criterion the journey it states, through the product's own surface: the start, the steps and the end a user can observe; in files matching the tests glob, named with `ac<N>` then a non-digit; a test that passes by design carries `green_by_design` or `wiring`.
+2. Per criterion the journey it states, through the product's own surface: the start, the steps and the end a user can observe; in files matching the tests glob; each TEST (the function or case, not the file) is named with `ac<N>` then a non-digit, and each FILE is named as the existing test files the tests glob holds are named, the way the runner collects; a test that passes by design carries `green_by_design` or `wiring`.
 3. The tests start the product in a fixture: the run command with a free port in `VSDD_PORT`, waited for with a bound, stopped when the run ends; `vsdd env start` is not yours.
 4. Write the stubs the tests need: a new symbol's signature, a body raising the language's not-implemented error, or a `VSDD-STUB` comment, in the file where the symbol belongs. Existing behaviour does not change. The product builds and starts.
 5. Run the suite: each new test is in the report and fails on an assertion or the stub's error, none on a build error; a product that did not start is a build error; one the report lacks is a command missing. Commit.

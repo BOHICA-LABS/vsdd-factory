@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-method-riders-C2-1",
+    "origin": "fix-method-riders, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_method_riders.py",
+    "problem": "Caused by the fix of fix-method-riders-C1-2. TestTheBreaksTable::test_each_old_stands_exactly_once (lines 224-231) now has the comment 'Measured 13 after the round's second pass ...; a later unit may grow the table, never shrink it'. The assertion below it is still assertGreaterEqual(len(rows), 11). So the two rows this pass added to hold C1-2 can be dropped and no test notices: fmr-668-failing-tests-test-and-file-swapped and fmr-668-e2e-tests-naming-clause-moved. Measured in a scratch clone of the mark 9f41f254: with those two rows removed from next/tests/lint/fix_method_riders_breaks.json, TestTheBreaksTable gives '3 passed'.",
+    "proposed_resolution": "In test_each_old_stands_exactly_once, hold the 13 row ids as a set that the table must contain: `self.assertLessEqual(EXPECTED_IDS, {r['id'] for r in rows})`. That covers a row swapped for another as well as a row dropped. The minimum is to raise the floor to 13. Break: remove the row fmr-668-e2e-tests-naming-clause-moved from fix_method_riders_breaks.json; test_each_old_stands_exactly_once must fail.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  }
+]

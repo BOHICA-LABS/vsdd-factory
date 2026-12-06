@@ -8,9 +8,11 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 
 ## Steps
 1. Read the story and the defect it answers; reproduce the defect once by hand to know it.
-2. Write the test that reproduces the defect and fails for that reason, in a file of `paths.tests`, named with `ac<N>` for the criterion it carries.
-3. Write a stub for a new symbol only: the signature, a not-implemented body, a `VSDD-STUB` comment.
+2. Write the test that reproduces the defect and fails for that reason, in a file of `paths.tests`; the TEST (the function or case, not the file) is named with `ac<N>` for the criterion it carries, and the FILE is named as the existing test files under `paths.tests` are named, the way the runner collects.
+3. Write a stub for a new symbol only: the signature, a not-implemented body, a `VSDD-STUB` comment. A stub adds what is missing and never takes out or changes what the story's base holds (a symbol, an export, a test).
 4. Run the suite: the new test fails on the defect, none on a build error. Commit.
+
+A test that needs a tool the configured test command does not bring is not written with a skip: return `blocked`, kind `environment`, naming the tool, at the tests step.
 
 ## Feature flags
 
@@ -18,6 +20,7 @@ Only when the story names `flag` with `flag_change: remove` or `flag_change: wit
 
 ## Do not
 - Fix the defect.
+- A story whose new tests all pass on its base is delivered already: change no source and no existing test to make a test fail. Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time. Return `blocked`, kind `conflict`, naming the story that delivered the behaviour; `gates` holds that output.
 - Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish

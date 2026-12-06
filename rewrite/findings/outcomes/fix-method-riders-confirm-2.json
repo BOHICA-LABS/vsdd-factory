@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-method-riders-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The main part holds: each case now finds the one numbered step line holding `ac<N>` and checks the TEST clause, the FILE clause and 'the way the runner collects' inside it, and both new rows are held (measured in a scratch clone of the mark 9f41f254: the finding's swap and the e2e move each turn their case red). Two parts are still wrong. (1) The class is not closed. The guard for the other lines, AC_ON_A_FILE = 'FILE\\b.*?is named with `ac<N>`', matches only an upper-case FILE followed by 'is named with'. The base's own ambiguous sentence, the one the ORCH-668 legs misread, put back as an unnumbered line after step 4 of failing-tests.md ('Tests go in files matching `paths.tests`, named with `ac<N>` followed by a non-digit.') passes test_failing_tests (measured: '1 passed'). So does 'Each test file is named with `ac<N>` then a non-digit.' in the Do not of ui-tests.md ('1 passed'). Only the upper-case form 'Each FILE is named with `ac<N>` ...' is caught. The class docstring says 'no line of the method hangs the `ac<N>` naming on a FILE'. (2) The corrected module docstring is still wrong by one case. It says the cases of TestTheBreaksTable are not red on the base and 'check only the table's own shape'. But TestTheBreaksTable::test_each_old_stands_exactly_once reads the method files, and it is red on the base. Measured with the base's methods (20094bd4) under the mark's tests: '14 failed, 2 passed'. The two that pass are test_each_row_names_a_proof and test_the_rows_target_this_files_cases.",
+    "where": "next/tests/lint/test_fix_method_riders.py"
+  }
+]
