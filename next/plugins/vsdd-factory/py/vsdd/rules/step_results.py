@@ -3,8 +3,10 @@
 Delivery-order gate H7: the result a workflow step returns is checked — every
 passing gate entry against the evidence store, every review finding against
 the reviewed tree — and then stored, before the call completes. The rule is
-locked: a step result that is not on disk breaks resume, and an ungrounded
-finding must go back to its author once, marked, before it is stored.
+locked: a step result that is not on disk breaks resume, an ungrounded
+finding must go back to its author once, marked, before it is stored, and a
+critical or high finding with no anchor is asked for its anchor once (ORCH-722),
+the second return stored as it stands.
 
 The one grounding decision of the project lives here and in
 :mod:`vsdd.grounding`: an agent's own ``grounded`` key is never stored, and a
@@ -28,6 +30,12 @@ _UNGROUNDED_FIX = (
     "Correct the location or the quote of each finding and return again; the "
     "next return is stored, the still-ungrounded findings marked advisory "
     "(grounded: false)."
+)
+
+_UNANCHORED_FIX = (
+    "Anchor each: `spec_ref` names the clause it breaks, or `repro` gives a "
+    "command or the lines that show it; or lower its severity. Return again; "
+    "the next return is stored as it stands."
 )
 
 
@@ -90,23 +98,30 @@ def check(ctx, cfg):
     blocks.extend(_pre_run_artifact_blocks(project, ctx, step, result))
 
     failing = _grounding(project, result, step, blocks, ctx.agent_type)
+    unanchored = _unanchored(step, result, ctx.agent_type)
     marker = _marker_path(ctx, step)
-    if failing:
+    if failing or unanchored:
         if marker.exists():
-            pass  # the second return: the findings are stored marked
+            pass  # the second return: stored as it stands, the ungrounded marked
         else:
             fault = _write_marker(marker, step)
             if fault is not None:
                 ctx.log(_REJECTED, "warn", code="marker_unwritable", **_identity(step))
                 return [fault]
-            ctx.log(_REJECTED, "warn", code="findings_ungrounded", **_identity(step))
+            first = "findings_ungrounded" if failing else "findings_unanchored"
+            ctx.log(_REJECTED, "warn", code=first, **_identity(step))
             logged = True
             # Beside the other blocks, never instead of them: the agent gets
             # the whole picture in one return, and the marker stands so the
             # next return is stored (plan 3.4; S4R-rules-9).
-            blocks.append(
-                _block("findings_ungrounded", _ungrounded_lines(failing), _UNGROUNDED_FIX)
-            )
+            if failing:
+                blocks.append(
+                    _block("findings_ungrounded", _ungrounded_lines(failing), _UNGROUNDED_FIX)
+                )
+            if unanchored:
+                blocks.append(
+                    _block("findings_unanchored", _unanchored_lines(unanchored), _UNANCHORED_FIX)
+                )
 
     if blocks:
         if not logged:
@@ -325,11 +340,27 @@ def _gate_blocks(project, result):
             and record.get("passed") is True
         )
         if not matches:
-            blocks.append(_mismatch(gate, subject, sha))
+            blocks.append(_mismatch(gate, subject, sha, record))
     return blocks
 
 
-def _mismatch(gate, subject, sha):
+def _mismatch(gate, subject, sha, record=None):
+    stored = str((record or {}).get("sha", "") or "")
+    if stored and stored != sha and (record or {}).get("gate", "") == gate \
+            and (record or {}).get("subject", "") == subject:
+        # ORCH-725: a record of the same gate and subject stands under the
+        # returned id's first twelve characters and its commit is another —
+        # both ids are named whole, so a copy slip in a repeated part of the
+        # id is seen. Nothing more is taken: no prefix is accepted.
+        shape = "" if re.fullmatch(r"[0-9a-f]{40}", str(sha)) \
+            else ", which is not forty hexadecimal characters"
+        return _block(
+            "gate_result_mismatch",
+            f"the gate result {gate} for {subject}: the sha you returned "
+            f"({len(str(sha))} characters: {sha}{shape}) is not the stored "
+            f"record's ({stored}).",
+            "Return the gate's output unchanged.",
+        )
     shown = f"{gate or '?'}/{str(sha or '?')[:12]}"
     return _block(
         "gate_result_mismatch",
@@ -407,6 +438,54 @@ def _walled_key(key: str) -> str:
 
 def _ungrounded_lines(failing) -> str:
     return "\n".join(f"finding {key}: {why}" for _position, key, why in failing)
+
+
+def _unanchored(step, result, agent_type) -> list[tuple[str, str]]:
+    """The findings a counted review returns with no anchor (ORCH-722): a
+    result of a review method of the workflow's perimeter row (the pass
+    identity's own source, state/verdicts.py), status ``done`` — a blocked
+    review is judged by its stop, never by its findings — whose findings are
+    of the convergence rule's own ``HARD`` severity, of a category other than
+    ``holdout`` (a holdout finding needs no anchor), and carrying neither a
+    truthy ``spec_ref`` nor a truthy ``repro``: the rule's own test of an
+    anchor, read from :mod:`vsdd.state.convergence` and typed nowhere else.
+    A walled finding is named by its walled key, as the ungrounded lines name
+    it. ``(key, severity)`` pairs, in the findings' own order; nothing here
+    decides the verdict — the convergence rule does (topics/convergence.md
+    point 2: a severe finding with no anchor is advisory)."""
+    from ..state import convergence, verdicts
+
+    row = verdicts.PERIMETERS.get(verdicts.WORKFLOW_PERIMETER.get(step.get("workflow"), ""))
+    if row is None or str(step.get("method", "") or "") not in row.methods:
+        return []
+    if str(result.get("status", "")) != "done":
+        return []
+    walled = _walled_pred()
+    out: list[tuple[str, str]] = []
+    for node in _finding_nodes(result):
+        if not isinstance(node, dict):
+            continue
+        if node.get("severity") not in convergence.HARD or node.get("category") == "holdout":
+            continue
+        if node.get("spec_ref") or node.get("repro"):
+            continue
+        key = str(node.get("key", "?"))
+        if walled is not None and walled(agent_type, node):
+            key = _walled_key(key)
+        out.append((key, str(node.get("severity"))))
+    return out
+
+
+def _unanchored_lines(unanchored) -> str:
+    lines = [
+        f"finding {key} ({severity}) carries neither `spec_ref` nor `repro`"
+        for key, severity in unanchored
+    ]
+    lines.append(
+        "a critical or high finding with no anchor is read as advisory: it "
+        "blocks nothing and starts no fix."
+    )
+    return "\n".join(lines)
 
 
 # --- the pass identity (ORCH-31) -----------------------------------------------------

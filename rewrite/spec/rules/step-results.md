@@ -14,7 +14,7 @@ hook does it (`pipeline.md` needs H1 and H2).
 |---|---|
 | Kind | gate |
 | Runs on | `PreToolUse` for `StructuredOutput`. A call that carries no step identity passes untouched. |
-| Result | `Block` (once per step on ungrounded findings; always on a gate result with no matching evidence), then stores |
+| Result | `Block` (once per step on ungrounded findings; once per step on unanchored severe findings beside them; always on a gate result with no matching evidence), then stores |
 | Fails | closed — "a step result that is not on disk breaks resume, and an ungrounded finding must go back to its author. The platform's retry limit bounds the loop." |
 | Relax | locked (decision D12) |
 
@@ -49,7 +49,13 @@ hook does it (`pipeline.md` needs H1 and H2).
    carries, which an agent could forge — and blocks (`gate_result_mismatch`) unless the record exists
    and its gate, subject, commit and `passed` equal the entry's. The fix line says to run the step's
    closing command and return its output unchanged. A gate result an agent wrote itself is therefore
-   never stored.
+   never stored. Where the lookup does find a record of the same gate and subject under the returned
+   id's first twelve characters and its commit is another, the block names both ids whole — `the sha
+   you returned (<n> characters: <as returned>) is not the stored record's (<the record's sha>).`,
+   with `, which is not forty hexadecimal characters` after the returned id when that is so, and the
+   fix `Return the gate's output unchanged.` — so a copy slip in a repeated part of the id is seen
+   (ORCH-725); every other mismatch keeps the sentence above word for word, and the result is refused
+   in every case exactly as before: no prefix is accepted.
 5. **Grounding.** For each finding in a review result, the rule checks `location`. The path is relative
    to the root of the reviewed tree, which the rule gets from the state design's
    `unit_tree(project, workflow, subject)` ([[topic:state-api]]): the story's worktree, the
@@ -75,6 +81,20 @@ hook does it (`pipeline.md` needs H1 and H2).
    the runner's own fields (`agent_type`, `worktree_head`, `agent_id`) beside what the agent sent — and
    the rule returns it whenever it differs from the input, so an agent cannot declare its own finding
    grounded.
+
+   A result of a review method of the workflow's perimeter row whose status is `done` is also asked
+   once about anchoring (ORCH-722): where its findings carry a critical or high one — the convergence
+   rule's own `HARD` — of a category other than `holdout`, and that finding carries neither a truthy
+   `spec_ref` nor a truthy `repro` (the convergence rule's own test of an anchor, read from the state
+   design's convergence module and typed nowhere else), the rule refuses the call once per step with
+   the code `findings_unanchored`, beside the grounding block and beside every other block: one line a
+   finding, `finding <key> (<severity>) carries neither 'spec_ref' nor 'repro'`, a walled finding
+   named by its walled key alone, then the sentence that a critical or high finding with no anchor is
+   read as advisory: it blocks nothing and starts no fix. The marker is the grounding's own and
+   shared — one soft refusal a step, whatever the two blocks name — and on the next return the result
+   is stored as it stands: an unanchored finding is stored untouched, with no mark and no new key, and
+   the convergence rule decides, as its point 2 says: a severe finding with no anchor is advisory
+   ([[topic:convergence]]; no reviewer is held in a loop).
 6. **Storing.** The rule writes the step record through the state design's store function
    ([[topic:state-api]]), keyed by run, workflow, subject, name and attempt, before the call
    completes. It logs `step.recorded`. The store validates the record against the step-result schema

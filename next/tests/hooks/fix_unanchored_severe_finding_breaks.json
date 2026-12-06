@@ -1,0 +1,114 @@
+[
+  {
+    "id": "unanchored-block-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "            if unanchored:\n                blocks.append(\n                    _block(\"findings_unanchored\", _unanchored_lines(unanchored), _UNANCHORED_FIX)\n                )",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_high_no_anchor_refused_once_then_stored",
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_leg_shape_through_real_plan"
+    ],
+    "why": "ORCH-722: the findings_unanchored block is not appended, so a done review result whose critical or high finding carries neither spec_ref nor repro is stored at its first return and nobody is asked to anchor it."
+  },
+  {
+    "id": "marker-not-consulted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        if marker.exists():",
+    "new": "        if False:  # break: the marker is not consulted",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_high_no_anchor_refused_once_then_stored",
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_marker_shared_across_kinds"
+    ],
+    "why": "The once-per-step marker is not consulted, so the soft refusal is answered at every return and a reviewer is held in a loop instead of being stored at the second return."
+  },
+  {
+    "id": "done-condition-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    if str(result.get(\"status\", \"\")) != \"done\":\n        return []",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_blocked_review_not_asked"
+    ],
+    "why": "ORCH-722 ruling (5): only a done result is asked. With the done condition dropped, a blocked review whose data carries a high finding with no anchor is refused for the finding instead of being judged by its stop."
+  },
+  {
+    "id": "perimeter-method-condition-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    if row is None or str(step.get(\"method\", \"\") or \"\") not in row.methods:\n        return []",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_implement_step_not_asked"
+    ],
+    "why": "ORCH-722 ruling (5): only a review method of the workflow's perimeter row is asked. With the condition dropped, an implement step whose data carries a high finding with no anchor is refused too."
+  },
+  {
+    "id": "holdout-exception-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        if node.get(\"severity\") not in convergence.HARD or node.get(\"category\") == \"holdout\":",
+    "new": "        if node.get(\"severity\") not in convergence.HARD:",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_holdout_category_not_asked"
+    ],
+    "why": "A holdout finding needs no anchor (the convergence rule reads it blocking through its own holdout clause), so the reader must not ask; without the exception the hook refuses a review that reports one."
+  },
+  {
+    "id": "hard-widened-to-medium",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        if node.get(\"severity\") not in convergence.HARD or node.get(\"category\") == \"holdout\":",
+    "new": "        if node.get(\"severity\") not in convergence.HARD + (\"medium\",) or node.get(\"category\") == \"holdout\":",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_medium_and_low_not_asked"
+    ],
+    "why": "The reader's severities are the convergence rule's own HARD pair, typed nowhere else; widening it to medium asks where the verdict never changes, and the demotion is no longer the anchor's alone."
+  },
+  {
+    "id": "repro-not-taken-as-anchor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        if node.get(\"spec_ref\") or node.get(\"repro\"):",
+    "new": "        if node.get(\"spec_ref\"):",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_high_with_repro_stored"
+    ],
+    "why": "ORCH-722: repro is an anchor as much as spec_ref is — the convergence rule's own test reads both. Taking only spec_ref refuses a result the rule would read blocking."
+  },
+  {
+    "id": "walled-key-not-dressed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        key = str(node.get(\"key\", \"?\"))\n        if walled is not None and walled(agent_type, node):\n            key = _walled_key(key)\n        out.append((key, str(node.get(\"severity\"))))",
+    "new": "        key = str(node.get(\"key\", \"?\"))\n        out.append((key, str(node.get(\"severity\"))))",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_walled_finding_named_by_its_walled_key"
+    ],
+    "why": "A walled finding is named by its walled key in the rule's own block lines (decision D8); undressed, the refusal names the hidden scenario's key itself."
+  },
+  {
+    "id": "mismatch-sentence-old-where-record-stands",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        return _block(\n            \"gate_result_mismatch\",\n            f\"the gate result {gate} for {subject}: the sha you returned \"\n            f\"({len(str(sha))} characters: {sha}{shape}) is not the stored \"\n            f\"record's ({stored}).\",\n            \"Return the gate's output unchanged.\",\n        )",
+    "new": "        return _block(\n            \"gate_result_mismatch\",\n            f\"the gate result {gate or '?'}/{str(sha or '?')[:12]} for \"\n            f\"{subject or '?'} has no matching record in the evidence store: \"\n            \"a gate result is stored by the tool that ran it, and this one is \"\n            \"not there.\",\n            \"Run the step's closing command (vsdd gate ...) and return its \"\n            \"output unchanged.\",\n        )",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_mismatch_names_both_ids"
+    ],
+    "why": "ORCH-725: where a record of the same gate and subject stands under the id's first twelve characters, the old sentence shows only the twelve right characters and says the record is not there — the copy slip the agent could not see for five returns."
+  },
+  {
+    "id": "both-ids-named-where-no-record-stands",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        if record is None:\n            blocks.append(_mismatch(gate, subject, sha))",
+    "new": "        if record is None:\n            blocks.append(_mismatch(gate, subject, sha, {\"gate\": gate, \"subject\": subject, \"sha\": \"cd\" * 20}))",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_mismatch_no_record_keeps_old_sentence"
+    ],
+    "why": "ORCH-725: the both-ids sentence is only for a record standing under the returned id's prefix; where no record at all stands there is nothing to name and today's sentence must keep its words."
+  },
+  {
+    "id": "first-event-code-always-ungrounded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "            first = \"findings_ungrounded\" if failing else \"findings_unanchored\"",
+    "new": "            first = \"findings_ungrounded\"",
+    "tests": [
+      "tests/hooks/test_fix_unanchored_severe_finding.py::test_one_step_rejected_event_per_refused_call"
+    ],
+    "why": "The step.rejected event names the block that answers first; hardcoding the grounding code mislabels every purely-unanchored refusal the journal holds."
+  }
+]
