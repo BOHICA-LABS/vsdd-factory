@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-proof-drivers-r6-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the seam gate's quiet return on the word `run` is held by a parametrized test over the three words (run, fail, skip), each case reading the kind it caught out of the exception itself, so no case can pass as a skip of the test that holds it; one break row xp-seam-gate-run-word in the drivers' table (98 of 98 held). Fixed and confirmed in one pass of co-final-product-25; no product line changed; read from the round's journal by the orchestrating session (a clean tests-only round). THE WHOLE SUITE OF THE JOINED TREE f2ccd35e7f0da7d32275623410a619ca745f86a9 (co-final-product-25-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/cross/test_proof_drivers__origin_api_error.py::test_the_gate_speaks_every_word_of_the_seam; next/tests/unit/proof_drivers_breaks.json::xp-seam-gate-run-word"
+ }
+]

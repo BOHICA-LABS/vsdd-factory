@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-776",
+  "outcome": "fixed",
+  "what_was_done": "As ruled on 2026-12-06 (one rule for the three scopes): in state/claims_sync.py::_set_asides a removal of a covers_paths path whose claim at the fetched head names another clone is set aside claim_held_elsewhere as a modification is: it leaves the plan's removals, the remote's version stands and the sync restores the file in this clone's mount; a covers_new removal, this clone's own claim, a path under no claim and a path both sides removed stay the combine's. One clause of the row T-HOLD of rewrite/spec/tables/work-claim-checks.toml. READ BY THE REPORT-TAKER: the probes as written 684 and 798 cells, breaches 0, nothing set aside becomes published; with every path of the tables standing on the remote 38 and 20 removals move (story, cycle and spec scopes), none else; the play R and eight worlds of the report-taker through the real sync on the base, the mark and the lay over the stack's top; 7 of 7 breaks held. THE WHOLE SUITE OF THE JOINED TREE 41990358e885fb4f754744d22ccf074b0d553396 (fix-claims-removal-switch-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/tests/unit/test_fix_claims_removal_switch.py; next/tests/unit/fix_claims_removal_switch_breaks.json; rewrite/spec/tables/work-claim-checks.toml"
+ },
+ {
+  "id": "ORCH-713",
+  "outcome": "fixed",
+  "what_was_done": "Way (A), FCRS_SWITCH=level: state/claims_sync.py::switch_refusal refuses first, in the M-SWITCH form, while state.push is a boolean false ('team use cannot be turned on while state.push is false. In your own terminal: vsdd config set state.push true'); a project that never set the key is not refused; a clone already on the team that sets state.push false still syncs. The one landed test that played the switch's moment with state.push false (test_team_core_config.py::TestPushTeam::test_team_beats_state_push_off) was brought level by ruling: its clone is on the team first, every assertion stands, one is added. READ BY THE REPORT-TAKER through the real command line: 48 rows, one moves (W4: `vsdd status --fix` exit 0 to exit 1 with the sentence); the remote's state branch does not move and no clone record is written; after `vsdd config set state.push true` the same call ends synced and the record says switched. THE WHOLE SUITE OF THE JOINED TREE 41990358e885fb4f754744d22ccf074b0d553396 (fix-claims-removal-switch-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/tests/unit/test_fix_claims_removal_switch.py; next/tests/unit/fix_claims_removal_switch_breaks.json; next/tests/unit/test_team_core_config.py"
+ },
+ {
+  "id": "fix-claims-removal-switch-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The both-sides check of _set_asides reads the fetched head alone (`git rev-parse --verify --quiet <theirs>:<path>`, check=False); a git that cannot answer withholds the removal; two tests on two real clones and two break rows; confirmed by the second confirmation. (Its effect on the launch fork's table probes, whose fed removals name files the fetched head does not hold, is said in the report: U/.orch/fix-claims-removal-switch-join/README-report.txt.) THE WHOLE SUITE OF THE JOINED TREE 41990358e885fb4f754744d22ccf074b0d553396 (fix-claims-removal-switch-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/tests/unit/test_fix_claims_removal_switch.py; next/tests/unit/fix_claims_removal_switch_breaks.json"
+ },
+ {
+  "id": "fix-claims-removal-switch-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, minor, off the path of ordinary use, left by both passes as the launch ruling (c) orders (name the key, do not build it): the kept copy of a removal that was set aside is an EMPTY file and nothing in the entry says that this clone's version was a removal, so a person who restores 'this clone's version' writes an empty unit record. The report-taker recommends the key (`removed: true` on the aside item, set by _set_asides on its own entry; the schema's aside item gains an optional boolean; one clause on the record's page); state/sync.py and schemas/clone.schema.json are held by no unit on 2026-12-06. The rider: U/.orch/leftovers/rider-fix-claims-removal-switch-c1-1-a-set-aside-removal-says-that-it-is-one.txt. THE WHOLE SUITE OF THE JOINED TREE 41990358e885fb4f754744d22ccf074b0d553396 (fix-claims-removal-switch-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_set_asides; next/plugins/vsdd-factory/schemas/clone.schema.json (the aside item)"
+ },
+ {
+  "id": "ORCH-816",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-claims-removal-switch (minor, the base's own, off the path of a single project): the plain answers of `vsdd sync` and `vsdd status` tell a person the count of what a sync set aside and never the path, and the fix line the status names leaves the entry standing. Not this unit's change; it weighs more since ORCH-776, because a removed file now comes back. The rider: U/.orch/leftovers/rider-orch-816-the-plain-sync-and-status-name-no-set-aside-path.txt. THE WHOLE SUITE OF THE JOINED TREE 41990358e885fb4f754744d22ccf074b0d553396 (fix-claims-removal-switch-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py::_reply; next/plugins/vsdd-factory/py/vsdd/state/status_team.py"
+ },
+ {
+  "id": "ORCH-817",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding the orchestrating session numbered from the report of fix-claims-removal-switch (minor, off the path of a single project; read in the code, never played): the cycle's close under another clone's standing story claim. Ruled: the withholding stands in 1.0 and the claim wall learns no exception for the close; owed are tests only (the world on real clones, and what clears the entry once the claim is gone). The rider: U/.orch/leftovers/rider-orch-817-the-cycles-close-under-another-clones-claim.txt. THE WHOLE SUITE OF THE JOINED TREE 41990358e885fb4f754744d22ccf074b0d553396 (fix-claims-removal-switch-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 14633, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::_prune_tree_dirs; next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_set_asides"
+ }
+]
