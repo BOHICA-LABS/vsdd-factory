@@ -6159,3 +6159,26 @@ co-final-product-115  hunk next/tests/hooks/orch_701_breaks.json
 
 # co-final-product-85, ONE LINE MORE in wave 3 (written at 16:45 on 2026-12-06 by the fork of the orchestrating session that took the round's report): the round's first pass anchored again two landed rows of next/tests/unit/flags_plan_breaks.json (c1-counts-when-not-scanned, q3-integration-head-answers-empty: their `old` and `new` alone; id, why and tests stand; the text they were anchored on is the text ORCH-710 ordered changed). The confirmers' entry co-final-product-85-C1-2 left the choice to the orchestrating session; its way (a) is this line. `unit.sh scope co-final-product-85` names that file alone. Measured by the fork: the table whole 77 of 77 held on the unit's tree; every row of every table anchored on flags/plan_checks.py (61 rows in 6 tables) stands exactly once. Holders (U/.orch/sweeps/holders_of.py at 16:40 on 2026-12-06): this unit's worktree alone; no path line of any unit names the file.
 co-final-product-85  hunk next/tests/unit/flags_plan_breaks.json
+
+# The round co-final-product-116 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-116  own  rewrite/findings/outcomes/co-final-product-116*.json
+co-final-product-116  own  next/tests/unit/test_co_final_product_116_round.py
+co-final-product-116  own  next/tests/unit/co_final_product_116_breaks.json
+co-final-product-116  hunk next/tests/hooks/runner_helpers.py
+
+# The round co-final-spec-10 (2026-12-06; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-10  own  rewrite/findings/outcomes/co-final-spec-10*.json
+co-final-spec-10  hunk rewrite/spec/commands/gate-plan.md
+
+# The round co-final-product-119 (2026-12-06; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-119  own  rewrite/findings/outcomes/co-final-product-119*.json
+co-final-product-119  own  next/tests/unit/test_co_final_product_119_round.py
+co-final-product-119  own  next/tests/unit/co_final_product_119_breaks.json
+co-final-product-119  hunk rewrite/spec/commands/gate-sweep.md
+co-final-product-119  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_sweep.py
+co-final-product-119  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py
+co-final-product-119  hunk next/tests/unit/test_gate_sweep_cli.py
+co-final-product-119  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py
