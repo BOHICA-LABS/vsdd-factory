@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-hand-commits-r1-C1-1",
+    "origin": "widen-hand-commits-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/story_resume.test.mjs",
+    "problem": "These two node tests are red on hand-commits' base c1d4680e itself, so they are not this unit's: 'a resumed delivered story whose read-back names no merge claims none' (line 58: 'The script stopped on an error: result of S-1.01 · deliver-1: missing required property \"hand_items\"') and 'a child whose delivered read-back names no merge ends done with empty fields' (line 82: 'failed' !== 'done'). The cause: team-delivery's early probe 9f842f1c6 made hand_items a required property of next/plugins/vsdd-factory/schemas/delivery-data.schema.json, but the deliver read-backs these tests feed to workflows/story.js carry no hand_items. Measured with node --test in a scratch clone at c1d4680e: 4 passed, 2 failed. The worktree measures the same, 356 of 358 passed in tests/workflows/*.test.mjs tests/conformance/*.test.mjs. hand-commits' build and this round change neither file, nor any schema or workflow.",
+    "proposed_resolution": "At team-delivery's sync or join, give each deliver read-back in story_resume.test.mjs (the two tests at lines 58 and 82) the hand_items: [] that the schema now requires. Alternatively, if the schema's required list is the slip, take hand_items out of it. The break: drop the property from either fixture and the two tests turn red again.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r1-C1-2",
+    "origin": "widen-hand-commits-r1, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "python3 -B rewrite/tools/spec_lint.py reports '1 problem(s)': 'commands/story-deliver.md: 16 KB is over the 16 KB limit; split it'. The page is 16,643 bytes and the limit is 16,384. It was 16,381 bytes before team-delivery-a's early probe d58cb51d6 and is 16,643 from that commit on, the base c1d4680e included. hand-commits never touches the page, so the lint is red on the base, on since 8e995bcd and on the mark alike.",
+    "proposed_resolution": "team-delivery-a (the hunk that grew the page) moves at least 260 bytes of commands/story-deliver.md to the topic or table page that owns the fact, keeping the page under 16,384 bytes without changing the lint's limit. spec_lint then prints 0 problems on that unit's tree.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

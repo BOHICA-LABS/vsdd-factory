@@ -125,6 +125,7 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
     from ..store import now as now_stamp
     from ..worktrees import WorktreeError as _WorktreeError
     from ..cycles import closure_read, closure_update
+    from .. import handcommits as HC
     from ..remeasure import settle
     from ..story_unit import build, unit_decisions
 
@@ -207,6 +208,7 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
         except (AdmissionError, _WorktreeError, _StoreError) as exc:
             notes.append(f"story {story} could not be admitted: {exc}")
             continue
+        HC.note_at_begin(root, cycle, story, run)
         try:
             measured = settle(root, cycle=cycle, story=story, run=run,
                               wait=wait, retry=retry)

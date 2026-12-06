@@ -106,7 +106,8 @@ The job gains one check, `flags`: the rows of [[table:flag-story-checks]] whose 
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. Wherever the target branch has an upstream, with team use on or off, the
-gate lists the hand commits in the wave's range as `hand_commits`, each with its patch, and fails with
+Not on the thin slice path. Where T-NOTICE's `runs` cell has it act ([[table:team-delivery-checks]]),
+with team use on or off, the gate lists the hand commits in the wave's range as `metrics.hand_commits`,
+each with its patch, and fails with
 `history_rewritten` or `history_unmeasured` when it cannot measure that range. With team use on it puts
 a story another clone holds in `pending` ([[table:team-delivery-checks]], T-NOTICE; [[table:team-delivery-more-checks]], T-WAVE).

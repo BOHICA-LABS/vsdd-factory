@@ -508,6 +508,7 @@ def rebuild(
     rounds=None,
     holdout=None,
     extra=None,
+    hand=None,
 ) -> dict:
     """The pure core: the same result :func:`rebuilt` returns, from step
     records in stored order. ``changed(since, head)`` returns a list or
@@ -516,7 +517,9 @@ def rebuild(
     given, must be one of the row's workflows. ``acs`` carries the loop-1
     items — ``None`` when they cannot be said, which makes the loop's passes
     not ok; ``rounds`` the measured rounds of N1 for a measured row;
-    ``holdout`` the three thresholds. ``problems`` is ``[]`` here: the whys
+    ``holdout`` the three thresholds. ``hand(head)`` answers the pass's hand
+    items as ``(items | None, why)`` (T-ITEMS; plan widen/wave-6/
+    hand-commits.md 3.4). ``problems`` is ``[]`` here: the whys
     of missing sources are the store layer's (:func:`rebuilt`)."""
     if perimeter not in PERIMETERS:
         from .store import StoreRefused
@@ -548,6 +551,7 @@ def rebuild(
         rounds=rounds,
         holdout=holdout,
         extra=extra,
+        hand=hand,
     )
 
 
@@ -566,7 +570,7 @@ def _waived_expanded(waived, walled_keys) -> list:
 
 
 def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds=None, holdout=None,
-             extra=None, given=None):
+             extra=None, given=None, hand=None):
     from .convergence import replay
 
     row = row or PERIMETERS["story"]
@@ -734,6 +738,13 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
                 )
                 if flag_problem:
                     problems.append(flag_problem)
+            if hand is not None and review.get("ok") and (
+                round_entry is None or round_entry.get("passed")
+            ):
+                # T-ITEMS (D5, H3): the hand items are judged pass by pass,
+                # in each round whose range holds the commit — a pass whose
+                # round failed adds nothing, as the scripts do.
+                review = _hand_review(review, hand, winners, problems)
             if round_entry is not None and not round_entry.get("passed"):
                 # R7: the pass's own reviewer records are skipped when the
                 # round they belong to failed.
@@ -777,6 +788,64 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
         "walled": classified["walled"],
         "problems": problems,
     }
+
+
+def _hand_source(project, workflow: str, subject: str, row: str = ""):
+    """The hand items of one pass at its head (T-ITEMS, plan
+    widen/wave-6/hand-commits.md 3.4): ``HC.review_items`` for this
+    perimeter, answered once per head and remembered — the pass loop asks
+    for the same head twice when a verdict is re-read. The row the closure
+    serves rides on the callable: it is the row the ``no hand items``
+    problem line names (3.4's ``<row>``, the perimeter, never the
+    workflow). At a hub no member's items are presented (T-ITEMS'
+    ``unmeasured`` cell, HC-6): the callable answers ``([], "")``."""
+    from .handcommits import at_hub
+    from .store import root_of
+
+    if at_hub(root_of(project)):
+        def at_hub(head: str) -> tuple:
+            return ([], "")
+
+        return at_hub
+
+    def hand(head: str) -> tuple:
+        from .handcommits import review_items as hc_review_items
+
+        key = str(head or "")
+        if key not in items_by_head:
+            items_by_head[key] = hc_review_items(project, workflow, subject, key)
+        return items_by_head[key]
+
+    items_by_head: dict = {}
+    hand.row = row or workflow
+    return hand
+
+
+def _hand_review(review, hand, winners, problems):
+    """The pass's hand items (T-ITEMS, D5; plan widen/wave-6/hand-commits.md
+    3.4): each item that no winner of the pass with state ``ok``, of any
+    method, marks ``checked``, added to the pass's ``coverage_missing`` —
+    the rule the shipped scripts apply. Items that cannot be said
+    (``None``) make the pass not ok and say why: ``not_checkable`` accounts
+    for none of them. Answers the review; a problem line goes to
+    ``problems``."""
+    items, why = hand(str(review.get("head", "") or ""))
+    if items is None:
+        problems.append(f"no hand items for {getattr(hand, 'row', '')}: {why}")
+        return {"ok": False}
+    covered: set = set()
+    for winner in winners:
+        if winner["state"] != "ok":
+            continue
+        for entry in winner["data"].get("coverage") or []:
+            if entry.get("state") == "checked":
+                covered.add(entry.get("item"))
+    missing = [item for item in items if item not in covered]
+    if not missing:
+        return review
+    built = dict(review)
+    built["coverage_missing"] = list(review.get("coverage_missing") or []) + missing
+    return built
 
 
 def _extra_review(review, extra, loop_no, previous_head, winners):
@@ -1406,6 +1475,7 @@ def _compute(project, subject: str, workflow: str = "story",
         holdout=_holdout_thresholds(root),
         extra=_flag_extra(project, subject) if row.name == "story" else None,
         given=_rounds_given(project, subject),
+        hand=_hand_source(project, workflow, subject, row=row.name),
     )
     rebuilt_["problems"] = (
         list(item_problems) + list(round_problems) + list(rebuilt_.get("problems") or [])

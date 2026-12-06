@@ -745,8 +745,8 @@
   {
     "id": "vdg-not-checkable-covers",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
-    "old": "            if entry.get(\"state\") == \"checked\":",
-    "new": "            if entry.get(\"state\") in (\"checked\", \"not_checkable\"):",
+    "old": "            if entry.get(\"state\") == \"checked\":\n                covered.add(entry.get(\"item\"))\n    missing = [item for item in items if item not in covered]\n    if not missing:\n        return review, None",
+    "new": "            if entry.get(\"state\") in (\"checked\", \"not_checkable\"):\n                covered.add(entry.get(\"item\"))\n    missing = [item for item in items if item not in covered]\n    if not missing:\n        return review, None",
     "tests": [
       "tests/unit/test_flags_story_item.py::test_verdict_extra",
       "tests/unit/test_flags_story_item.py::test_converges"

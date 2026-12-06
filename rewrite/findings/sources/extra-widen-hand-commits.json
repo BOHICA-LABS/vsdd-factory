@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WB-hand-commits-1",
+  "origin": "widening hand-commits, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_ancestor, the base's own code)",
+  "problem": "In a shallow clone the wave gate's own base check (GW._wave_base's _ancestor, a broad except that reads every git error as 'no') refuses with 'the head is not a descendant of the base' before T-NOTICE's listing is reached, so the person sees a remedy (a merge of the base) that is wrong for the shallow case, where the remedy is git fetch --unshallow. hg::shallow had to arrange a base the shallow history still holds, so the listing itself answers M-SHALLOW.",
+  "proposed_resolution": "Let _ancestor distinguish 'no' from 'unknown' (T5's three answers) and, for unknown, refuse with history_unmeasured and the fetch --unshallow remedy; or name the shallow case in the descent refusal's message. A product hunk of the gate's own file, one line plus its test.",
+  "packages": [
+   "G6a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-hand-commits-2",
+  "origin": "widening hand-commits, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/release_cmd_project.py (and the delivery fixtures it builds on)",
+  "problem": "The release test builder's delivery writes delivery.merged_sha as the placeholder 'merged-1', which fails the id grammar every hand-commit reader enforces (RT P1): any listing over a release_cmd_project cycle answers history_unmeasured naming the key, so a cross test of the real release had to rewrite the placeholder to the real head first. A fixture that writes a real 40-hex id (the checkout's head) would spare every later reader the alignment.",
+  "proposed_resolution": "In release_cmd_project._deliver_story, pass sb.deliver(merged_sha=head) (the checkout's head it already computed), or document the placeholder at the builder's head; the change is tests only.",
+  "packages": [
+   "release"
+  ],
+  "on_slice_path": false
+ }
+]

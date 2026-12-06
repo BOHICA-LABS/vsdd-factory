@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-hand-commits-5",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (a) is built and held: HC.listing and HC.entry take git_at (row hc5-git-at-gone held). Parts (b) and (c) are built but no test fails on their break, measured in a clone of refs/widen/hand-commits/last. (b) Replacing `git_at = site.git if (site is not None and site.name) else None` with `git_at = None` in gate_wave._measure leaves test_hand_commits_gates.py, test_hub_gates.py and test_hub_run_gates.py at 44 passed; the same break in gate_release._measure_one also leaves 44 passed. test_hand_of_passes_the_members_git calls GW.hand_of directly and never a gate. (c) Replacing `if HC_AT_HUB(root_of(project)):` with `if False:` in verdicts._hand_source leaves test_hand_source_at_a_hub_presents_no_items and test_hand_commits_items.py at 12 passed: the fixture's subject 'w1' has no closure, so HC.review_items answers ([], '') with or without the branch. No test runs a hub member's gate wave or gate release with a teammate's commit, which the finding asked for.",
+  "where": "next/tests/unit/test_hand_commits_gates.py (test_hand_of_passes_the_members_git, test_hand_source_at_a_hub_presents_no_items); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, gate_release.py, state/verdicts.py"
+ },
+ {
+  "id": "WR-hand-commits-6",
+  "outcome": "not-fixed",
+  "what_was_done": "D33-17, D33-34, D33-27 and D33-5 are now left-for-builder 'Built here: the readers'. Two things are still wrong. (1) D33-17's entry names team-delivery-a as the holder, but wave-6/ORDER.md line 248 gives D33-17 to team-delivery; team-delivery-a only records parts 1 to 4 and the table of 5 (line 247). (2) D33-23 stays fixed and its part 6 cites 'team use on and off (hg::green)'. But hg::green calls delivery.branch.bring_in directly, and bring_in reads no team setting (branch.py names team only in its docstring). So the test's team on/off parametrisation never reaches the team-dependent selection of the survey row (claims state 'here' with team on, 'none' with team off; row_team_delivery.py). See WR-hand-commits-10 part 3.",
+  "where": "rewrite/findings/outcomes/widen-hand-commits.json"
+ },
+ {
+  "id": "WR-hand-commits-8",
+  "outcome": "not-fixed",
+  "what_was_done": "Most of the finding is fixed: hand_of, hand_stamp, HandListing and HC.EDGES are public, both gates import them by those names, and each patch is written once. The class is not closed, because the fix added a new import of another module's underscore name: verdicts.HC_AT_HUB does `from .handcommits import _at_hub`. Also, the aliases gate_wave._Hand and gate_wave._hand_stamp have no reader anywhere under next/ (searched), so they are dead code.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (HC_AT_HUB); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_Hand, _hand_stamp)"
+ },
+ {
+  "id": "WR-hand-commits-9",
+  "outcome": "not-fixed",
+  "what_was_done": "(1) hand_of's docstring calls before='' 'a release's whole range', while HC._start begins at the last done round of the last closed wave. The account says the docstring states the true start; it does not. (2) The row in the problem line is not held by any test. Dropping row=row.name from _compute's call leaves test_hand_commits_items.py and test_hand_commits_gates.py at 33 passed. Replacing `hand.row = row or workflow` with `hand.row = workflow` also leaves 33 passed. The new assertion builds the callable by hand (_hand_of(..., row='release')) and never goes through _compute. (3) The new sentence of gate-green.md (lines 73 to 75) calls the _failed answers (a dirty worktree, a head that moved, refused evidence) 'the static checks' failures'. The same page (line 39) defines the static checks as the red record, the frozen files, the stub marker and the required checks. Those checks are recorded failures that H9 does name: hg::green asserts 'frozen test changed: ...' first and the hand line second. So the sentence the finding was about is still misstated.",
+  "where": "rewrite/spec/commands/gate-green.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (hand_of docstring); next/tests/unit/test_hand_commits_items.py::test_unmeasured_items_fail_the_pass_loudly"
+ },
+ {
+  "id": "WR-hand-commits-10",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 2, 5, 6 and 7 are done. The new break rows of part 1 are held, but 'drop THO's given' is still absent. Measured: dropping `given=_rounds_given(project, subject),` from _compute's call fails tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed, which passes unbroken, so a row can name it. (3) hg::green still calls bring_in directly. The fixer's reason holds only for the test's default caller key. With the run's own environment, the real `vsdd survey story --subject S-9.01` answers ok with team on and off. But it brings nothing in (the closure's hand_commits stays [], and gate green then passes). The fixture gives the story branch only branch.<b>.remote, with no upstream merge and no delivery.pushed, and with team on it takes no claim. So T-BRANCH's selection (_asked, and the claims state) skips the story. (4) hg::release_real runs the survey but asserts only its exit code. (8) hg::off, hg::patch and hi::presented are test_wave_off_has_the_keys_empty, test_wave_patch_bytes and test_items_at_each_presented_perimeter_and_none_for_multi, not test_off, test_patch and test_presented.",
+  "where": "next/tests/unit/test_hand_commits_gates.py (test_green_names_the_hand_commit_beside_the_failure, _story_branch_ready, test_release_real_commits_are_recorded); next/tests/unit/hand_commits_breaks.json; next/tests/unit/test_hand_commits_items.py"
+ }
+]

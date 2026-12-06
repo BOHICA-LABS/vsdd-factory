@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-hand-commits-r2-C1-1",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+    "problem": "Caused by this round's fix: three guards of the new code whose break turns no test (REVIEW-CHECKLIST reviewer step 7: a branch no test reaches is tested or removed). Each was broken by hand in a scratch clone of the mark 00292f23 and the tests run: (1) next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::note_hand_commits, `if ctx.frame.workflow != \"story\": return` dropped: tests/unit/test_hand_commits_items.py passes whole; the only failures of the frame tests run with it (tests/unit/test_hub_state_frames.py::test_f_ingest, ::test_f_multi, tests/unit/test_survey_build_frames.py::test_survey_refuses_repo_and_takes_no_lock) fail unbroken too (the tree's own reds); (2) handcommits.py::_note_at_begin_of, `if not (tree / \".git\").exists(): return []` dropped: 44 passed; (3) handcommits.py::note_at_begin, `WorktreeError` taken out of its except tuple: 44 passed. With every shipped frame (1) is unobservable today (no locking frame but story has a story-shaped subject), (2) is caught by the git edge when the tree is missing but reads the project's own HEAD when an empty directory stands at the tree's path, and (3) is reached only when (1) is broken.",
+    "proposed_resolution": "In next/tests/unit/test_hand_commits_items.py: (1) call surveys/story.py::note_hand_commits with a ctx whose frame.workflow is 'wave' and whose subject is the story's id, the run begun new and a commit by hand above the recorded head: no delivery.hand_commits (break row hc626-row-every-frame drops the condition); (2) a story whose worktree is removed while its branch holds a commit by hand, HC.git spied: note_at_begin answers [] and runs no git at the tree's path (break row hc626-no-worktree-read drops the check); (3) HC.note_at_begin(root, 'c-1', 'not a story', <a begun run>) answers [] (break row hc626-worktree-error-unguarded takes WorktreeError out of the tuple). Or remove (2) and (3) if the round judges them dead, keeping (1) with its test.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C1-2",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/story_resume.test.mjs",
+    "problem": "Not this unit's and not caused by this round (the file, workflows/story.js, workflow-lib/ and schemas/delivery-data.schema.json are byte for byte the same on the base c1d4680e, on since fbed34cb and on the mark 00292f23). `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` from next/ reads 358 tests, 356 pass, 2 fail, on since and on the mark alike: story_resume.test.mjs:58 'a resumed delivered story whose read-back names no merge claims none' (The script stopped on an error: result of S-1.01 · deliver-1: missing required property \"hand_items\") and story_resume.test.mjs:82 'a child whose delivered read-back names no merge ends done with empty fields' ('failed' !== 'done'). The test's delivered read-back stand-in carries no hand_items, which delivery-data.schema.json requires.",
+    "proposed_resolution": "The owner of the test (team-delivery's hunk of next/tests/workflows/story_resume.test.mjs, wave-6 paths.txt) gives the two deliver read-backs of the test the hand_items field the schema requires (an empty list), or the schema's owner rules the field optional on a read-back that names no merge; check: the node line above reads 0 failed.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C1-3",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "Not this unit's and not caused by this round: `python3 -B rewrite/tools/spec_lint.py` from the worktree's root reads 1 problem, 'commands/story-deliver.md: 16 KB is over the 16 KB limit; split it' (16,643 bytes), on since and on the mark alike; the page's last change is team-delivery-a's early probe d58cb51d6, below this unit's base; this unit never touched it.",
+    "proposed_resolution": "team-delivery-a (its hunk of rewrite/spec/commands/story-deliver.md, wave-6 paths.txt) brings the page under 16,384 bytes by moving a section to the topic page that owns it, without splitting the page or touching the lint's limit; check: spec_lint reads 0 problems.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C1-4",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_hub_state__wf_wave.py",
+    "problem": "Not this unit's and not caused by this round (the file is unchanged since the base's preview-team-delivery commit 270dd6d6b). The cross test writes next/tests/cross/_hub_refusal_overlay.json INTO THE TREE (line 75-76) and its finally clause calls `overlay_file.unlink(missing=True)` (line 85): Path.unlink has no keyword `missing` (it is `missing_ok`), so the call raises TypeError ('Path.unlink() got an unexpected keyword argument 'missing'. Did you mean 'missing_ok'?'), the test test_survey_wave_refuses_repo_in_a_single_project fails, and the file is left untracked in the worktree: the measured pytest line left it in this unit's worktree and in my scratch clone of since alike (removed by its exact path after the run). A seal that stages everything would commit it.",
+    "proposed_resolution": "In next/tests/cross/test_hub_state__wf_wave.py write the overlay under tmp_path (never into the tree) and remove it with unlink(missing_ok=True); check: the test runs, and `git status --porcelain` in the tree is the same before and after the file's run.",
+    "packages": ["W3"],
+    "on_slice_path": false
+  }
+]

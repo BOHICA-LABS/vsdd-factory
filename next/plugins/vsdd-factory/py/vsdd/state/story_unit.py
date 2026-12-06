@@ -334,8 +334,34 @@ def _passes_cap(root: Path) -> int:
 # ------------------------------------------------------------------ build ---
 
 
-def build(root, cycle: str, story: str) -> dict:
-    """The story unit, valid against ``story-unit.schema.json``."""
+def build(root, cycle: str, story: str, *, note_unrecorded: str = "") -> dict:
+    """The story unit, valid against ``story-unit.schema.json``.
+
+    ``note_unrecorded`` is the id of the run that runs the story, passed by
+    the units steps whose admission and build stand with no measure between
+    (ORCH-626): ``surveys/story.py::units``, ``surveys/feature.py::units``
+    (a fast route) and ``surveys/maintain.py::units`` — which passes none
+    while its survey is report-only: the run it opens takes no lock, and
+    the session's live locking run it may resume would read as begun.
+    Through the writer's one switch (``HC.note_in_run``), the commits on the
+    story's branch that no step of the story recorded are written once into
+    the closure's hand commits before the unit's items are read: all of them
+    when the survey began that run (``HC.run_begun``: new or taken over),
+    those made before the run began when it re-entered it — a first call
+    that stopped pending or died before its write leaves them to the call
+    that re-enters the run; a stage's commit made since is never named. The
+    story's own survey and the wave's admission write first, in the call
+    that begins the run and before the story is measured again
+    (``HC.note_at_begin``); a second call here finds nothing new and
+    rewrites nothing. ``""``, the default, calls no writer: the wave's build
+    after its re-measure, a free story's, admission's and the gates' builds
+    stand while a stage's own commits, made and not yet recorded, may
+    stand, and those are never named. The limits that stay: a commit made
+    between two steps of a live run, or by hand after the run began while
+    no step of it is recorded; a merge's own conflict resolution; the lock's
+    whole-second stamps (a re-entry within the take's own second reads as
+    begun) and a committer time set back; a hub presents no member's
+    item."""
     root = root_of(root)
     from . import verdicts
     from .cycles import closure_read
@@ -407,6 +433,21 @@ def build(root, cycle: str, story: str) -> dict:
         "fixes": [str(meta["source"])] if meta.get("source") else [],
     }
     unit["review_items"] = _flag_items(root, story, head if (tree / ".git").exists() else "")
+    # ORCH-626: the survey of the run that runs the story writes the commits
+    # no step of the story recorded, before the closure's hand items are read.
+    from . import handcommits as HC
+
+    if note_unrecorded:
+        HC.note_in_run(root, cycle, story, head, note_unrecorded)
+    if not delivery.get("merged_sha"):
+        # T-ITEMS (H4): a story not yet delivered owes the hand items its
+        # closure records, patch and all — a delivered story, all a gate
+        # builds, costs no git call and no file (D6).
+        from . import handcommits as HC
+
+        unit["review_items"] = list(unit.get("review_items") or []) + HC.unit_items(
+            root, cycle, story, head, write=True
+        )
     _validate(unit)
     return unit
 

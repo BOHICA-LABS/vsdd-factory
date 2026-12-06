@@ -1,0 +1,52 @@
+[
+ {
+  "id": "WR-hand-commits-C1-1",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (hand_of: `if HC.refused(root, run): HC.refuse(root, run, workflow, subject, \"\")`)",
+  "problem": "Caused by the fix of WR-hand-commits-3. hand_of withdraws any refusal noted for the run, whatever its subject. Measured in a clone of the last mark: HC.refuse(root, run, 'wave', 'W-01.api', 'history_rewritten: ...'), then GW.hand_of(..., subject='W-01.web') on a range that measures, leaves HC.refused(root, run) == ''. At a hub, a wave run gates each member's part (W-NN.<repo>) under one run, and gate release's _measure_joined measures every member under one run. So a refused member's note is withdrawn by the next member that measures, and the run's checkpoint opens no blocked/environment decision for the member that was refused (D4, RT P3).",
+  "proposed_resolution": "Withdraw only the run's own note for this subject. Give HC.refused a keyword subject='' (with the default, today's answer): with a subject, it answers '' unless the record's subject equals it. hand_of then withdraws only when HC.refused(root, run, subject=subject) is not empty. Test: two subjects of one run, the first refused and the second measuring; the first's note stands and the checkpoint answers blocked. Break row: drop the subject= argument.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-C1-2",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/hand_commits_breaks.json (rows hc2-no-refusal, hc-shallow-no-remedy, hc3-no-hand-kwarg)",
+  "problem": "Caused by the fix. Three rows of the unit's table no longer measure. The fixer renamed test_shallow_names_the_fetch_remedy to test_shallow_and_remedies_run_the_fetch_remedy, and rows hc2-no-refusal and hc-shallow-no-remedy still name the old test (CONTROL FAILED, exit 4). Row hc-shallow-no-remedy's old text `if _is_shallow(root):` also became `_is_shallow(where)`. Row hc3-no-hand-kwarg's old text lost its line when row=row.name was added (CANNOT APPLY). run_breaks.py hand-commits over the table: 77 breaks, 65 held, 0 not held, 11 control_failed (9 on the base-red test_hand_commits_list.py::test_faults and ::test_items, 2 on the renamed test), 1 cannot_apply. This is against the account's 'the whole 77-row table holds'. With the rows corrected in a clone, all three breaks are held. The table also has no row on gate_release's own hand_of call or its refusal (the rows WR-hand-commits-2 asked for), although measured breaks there are held by the hg::release tests.",
+  "proposed_resolution": "Point hc2-no-refusal and hc-shallow-no-remedy at test_shallow_and_remedies_run_the_fetch_remedy. Give hc-shallow-no-remedy the old text `        if _is_shallow(where):`. Give hc3-no-hand-kwarg the old text with `hand=_hand_source(project, workflow, subject, row=row.name),`. Add rows on gate_release._measure_one: workflow=\"release\" changed to \"wave\" (held by test_release_rewritten_refuses_and_the_checkpoint_opens_blocked), and evidence=cycle changed to \"\" (held by test_release_lists_the_teammates_commit). Run the table whole again.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-C1-3",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_hand_commits_gates.py::test_changelog_row",
+  "problem": "Not caused by the fix; met while reading. The test asserts names == ['stories', 'flags', 'hand'] over RF.SECTIONS, which pins the listing of a table that later units add rows to. The wave's lines (E11) say a test never pins a count or a listing of such a table: a later unit's row turns this test red.",
+  "proposed_resolution": "Assert that 'hand' is in the names and stands after 'flags' (names.index('hand') > names.index('flags')), and that its row resolves to HC.changelog. Do not assert the whole list.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-C1-4",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/team_handoff_breaks.json (row cb-rebuild-ignores-given)",
+  "problem": "Not this unit's; it stands at the base c1d4680e. The row's old text `        holdout=_holdout_thresholds(root),\\n        given=_rounds_given(project, subject),` stands 0 times in state/verdicts.py at the base, at the built mark and at the last mark. flags-story's `extra=` line now stands between the two lines, so the row cannot apply. The guard itself is held: dropping `given=` from _compute's call fails test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed.",
+  "proposed_resolution": "Give the row the old text `        given=_rounds_given(project, subject),\\n` alone (it stands once), and the new text ''.",
+  "packages": ["M3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-C1-5",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "minor",
+  "where": "next/tests/workflows/story_resume.test.mjs; next/tests/unit/team_delivery_breaks.json",
+  "problem": "Not this unit's; it stands at the base c1d4680e, team-delivery's early cut. Two tests of story_resume.test.mjs fail at the base and at the last mark alike: 'a resumed delivered story whose read-back names no merge claims none' and 'a child whose delivered read-back names no merge ends done with empty fields' (actual 'failed', expected 'done'). Four rows of team_delivery_breaks.json do not apply at the base, because their old text stands 0 times: BR-records-holder-commits, BR-merges-into-rebased and BR-pushed-before-merge in delivery/branch.py, and DL-items-not-stamped in delivery/deliver.py. The notes say team-delivery's builder changed story_resume.test.mjs after the snapshot, so this is expected to change at that unit's close.",
+  "proposed_resolution": "team-delivery's review measures both on its closed tree. The node tests pass, and every row of its table applies once.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ }
+]

@@ -748,7 +748,7 @@ def units(ctx) -> list:
             raise Stop(
                 f"story {story} could not be admitted to the run: {exc}"
             ) from exc
-        out.append(build(ctx.root, ctx.cycle, story))
+        out.append(build(ctx.root, ctx.cycle, story, note_unrecorded=ctx.run_id))
     return out
 
 

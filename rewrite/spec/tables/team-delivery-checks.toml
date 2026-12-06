@@ -49,7 +49,9 @@ runs = "Where `branch_remote` of the target branch answers `ok`: an upstream, or
 reads = """
 The first-parent line of the target branch from the head the cycle's previous perimeter covered to the
 head in hand. For a cycle's first perimeter that start is the baseline's head, or with no baseline the
-base of the cycle's stories that is an ancestor of all the others. Also `delivery.merged_sha` and
+base of the cycle's stories that is an ancestor of all the others. At a hub member's part every one of
+those inputs is the member's own: that member's stories, wave closures and baseline, the ancestry of
+the bases read in the member's repository. Also `delivery.merged_sha` and
 `delivery.landed` of every story closure not marked `unreviewed`, and the commits and pull requests
 `vsdd release` recorded in its closure"""
 refuses = """
@@ -85,16 +87,16 @@ anybody writes hide one"""
 
 [T-ITEMS]
 form = "Items of the verdict: the tool adds them to the items a review must account for ([[topic:verdicts]])"
-runs = "At the story perimeter, in the loop that reviews the commits a story's hand commits arrived with; at the wave and release perimeters, in the first round"
+runs = "At the story perimeter, in the loop that reviews the story's hand commits; at the wave and release perimeters, in each round whose range holds the commit"
 reads = "`delivery.hand_commits` of the story; `hand_commits` of the wave or release gate result; the patch file of each"
 refuses = """
 A converged verdict, and so a delivery, a closed wave or a release decision, while an item
-`hand:<12 hex>` is not marked `checked`. Each item is given to the reviewer with the path of that
-commit's patch, which is how a reviewer without a shell reads it. `not_checkable` does not account for
+`hand:<12 hex>` is not marked `checked`. Each item reaches the reviewer with that
+commit's patch path, which is how a reviewer without a shell reads it. `not_checkable` does not account for
 one: no other evidence covers a commit nobody reviewed. What the item asks of the reviewer that accounts
 for it is in [[agent:adversary]]. At a wave's cap an item still open is an uncovered item, which opens
-`finding` for a person as any uncovered item does ([[topic:human-stops]])."""
-unmeasured = "Nothing: an item no reviewer accounts for keeps the verdict open"
+`finding` as any uncovered item does ([[topic:human-stops]])."""
+unmeasured = "Nothing: an item no reviewer accounts for keeps the verdict open. At a hub no member's items are presented (HC-6)."
 
 [T-GAP]
 form = "A blocked result of kind `spec_gap` from the reviewer that accounts for a `hand:` item"

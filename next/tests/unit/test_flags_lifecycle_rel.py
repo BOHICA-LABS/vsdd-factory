@@ -233,8 +233,10 @@ def test_changelog(tmp_path):
 
     from vsdd.gates import release_files
 
-    assert release_files.SECTIONS[-1].name == "flags"
-    assert release_files.SECTIONS[-1].work == "vsdd.flags.lifecycle:changelog"
+    # the flags section by name: the sections' order is not this test's
+    # (a hand-commit section stands last on this tree, ORCH-1069 e3)
+    flags = next(one for one in release_files.SECTIONS if one.name == "flags")
+    assert flags.work == "vsdd.flags.lifecycle:changelog"
     lines = release_files.section_lines(root, CYCLE)
     assert "- Flag checkout-v2 turned on (S-1.01)" in lines
     assert "- Flag checkout-v2 removed (S-1.02)" in lines

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-hand-commits-r3-C2-1",
+    "origin": "widen-hand-commits-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (the Gate phase: const W = safe(s.subject) and gateCmd's --wave ${W}); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_check_wave",
+    "problem": "Met while confirming. It is not hand-commits' file and not caused by it. At a hub member, the shipped wave.js asks the wave gate for the part's subject, and the gate refuses it before measuring. The wave survey at a member answers the subject W-NN.<repo> (state/surveys/row_hub.py::hub_wave_subject; tests/cross/test_hub_state__wf_wave.py asserts '.api' in the subject). wave.js takes W = safe(s.subject) (line 4766) and gates with `vsdd gate wave --wave ${W} --run ${RUN.id}` (lines 4852-4853). I measured it through the real CLI in a scratch clone of the hand-commits mark fa174b14, with a wave run begun with repository 'api' at the release hub of tests/unit/hub_run_project. `vsdd gate wave --wave W-01.api --run <that run> --wait 120 --json` exits 1: 'the plan closure of c-1 places no wave 'W-01.api' (.factory/cycles/c-1/units/plan.json has no such key)'. `--wave W-01` measures the part. No test runs wave.js's gate at a hub with a part subject: tests/workflows/*.mjs holds no such line.",
+    "proposed_resolution": "Gate with the plain wave id. In wave.js, use `((s.config || {}).frame || {}).wave || W` for the gate's --wave: frame_config already gives the plain id in `wave` and the member in `repo`. Alternatively, gate_wave._measure can split a part subject with hub.split_subject when its member is the site's. Test in tests/workflows/wave.test.mjs: a hub survey answer with subject 'W-01.api' and config.frame.wave 'W-01' gives the clerk line `gate wave --wave W-01 --run <id> ...`. Add a real-CLI seam row in tests/unit/test_wf_wave_seam.py for a member's run. Break: gate with s.subject again.",
+    "packages": ["W12"],
+    "on_slice_path": true
+  }
+]

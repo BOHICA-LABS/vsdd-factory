@@ -1,0 +1,62 @@
+[
+  {
+    "id": "widen-hand-commits-r2-C2-1",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+    "problem": "Left by the change of approach for widen-hand-commits-r1-C2-1; the fix did not cause it, because the run_begun switch named none of these cases either. The switch's re-entered half (handcommits.py::_switch and ::_committed_before) is bounded by time, not by whether a call of the run has answered its units. So a commit by hand that a re-entering survey cannot place before the run's begin is still lost when a first call stops pending or dies before its write. Three parts. (1) Measured in a scratch clone of the mark bb83e959, through the real `vsdd survey wave` (in-process, as the fixer's tests run it), with the baseline take standing in as pending once (the fixer's _baseline_take_pending_once). The first call answers pending. Then a commit by hand is made in the story's worktree, 1.1 s later. The second call (same run, re-entered) writes nothing: entries None, items []. After the child's step records the commit as its head, a third run (taken over, a new run id) names nothing: entries None, items []. (2) A commit by hand in the begin's own second, just before the begin, when the first call stops before its write. The strict `<` reads it as the run's own, and the fixer's test_unrecorded_a_reentered_run_names_what_stood_before_it_began pins that second as the run's own. An agent that runs `git commit ... && vsdd survey ...` lands the two in one second. (3) A committer time set back by a second or more reads as made before the run, so a stage's commit could be named. All three are named as bounds in the docstrings of run_begun, note_unrecorded and story_unit.build. They are in no spec page. Not on the path of ordinary use: each needs a first call that answers pending (a baseline take slower than --wait, with a part's command just set) or dies, plus a commit in that window.",
+    "proposed_resolution": "Either (a) build the check's own mechanism, which needs the user's word: it adds a field to the run record, another package's schema, and a line in surveys/steps.py::survey_answer (team-delivery's). The answer step marks the run when it hands its units over, for example runs.run_set(ctx.run_id, units_answered=<stamp>) after units(ctx) returns. handcommits.py::_switch then answers '' (the whole range) while the run carries no such mark, and the committed-before bound only once the mark stands. That closes parts (1) to (3). Test in next/tests/unit/test_hand_commits_items.py: test_unrecorded_a_commit_in_the_pending_window_still_names. It plays the wave with the baseline take pending once and a commit by hand made between the two calls, then asserts the entry and the item after the second call and the entry after the child's step and a third run. Break: _switch back to the time bound. Or (b) keep the time bound as a limit the build ships with: write parts (1) to (3) into the list of the writer's limits in rewrite/spec/topics/team-delivery.md, under the hand commits, together with widen-hand-commits-r1-C2-3 (4), whose list names 'the case of widen-hand-commits-r1-C2-1'. The user then sees the limit before cutover.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C2-2",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+    "problem": "Caused by this round's fix. handcommits.py::_switch answers min(str(one.get('taken', '')) ...). When an entry naming a re-entered run holds taken '' (lock.schema.json types taken as a string, with no pattern and no minLength), the min is '' and the caller writes THE WHOLE RANGE (before='' is the default 'whole range'). A stamp that does not read otherwise writes nothing: parse_time gives 0.0, and _committed_before's docstring says 'a stamp that does not read is no second: nothing stands before it'. Measured in a scratch clone of the mark bb83e959 with a probe built on the test module's helpers. A story run is begun and re-entered (run_begun False), and a stage's commit is made after the begin and not recorded. Then every lock entry's taken is rewritten. With 'garbage', _switch answers 'garbage' and HC.note_in_run writes []. With '', _switch answers '' and note_in_run writes [{'commit': <the stage's commit>, 'author': 'Stage Agent <stage@example.test>'}] into delivery.hand_commits: a stage's own commit, at work, becomes a hand item. Reachable only through a lock entry that no writer of locks.py produces (store.now never answers ''). Not on the path of ordinary use.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_switch, read an empty taken as no stamp: collect the takens of the entries naming the run; answer None when there are none, and None when the oldest is '' (for example `stamps = [...]; return (min(stamps) or None) if stamps else None`), so nothing is written. Test in next/tests/unit/test_hand_commits_items.py: test_unrecorded_a_reentered_run_with_an_empty_taken_writes_nothing. It begins and re-enters a run, makes a stage's commit after the begin, sets every naming entry's taken to '', and asserts that HC.note_in_run and HC.note_at_begin answer [] and that the closure holds no delivery.hand_commits. Break row hc626-empty-taken-whole-range in next/tests/unit/hand_commits_breaks.json drops the `or None`.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C2-3",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_claims_adoption_states.py",
+    "problem": "Not this unit's, and not caused by it: red in the measured pytest set in the worktree, red at the base c1d4680e in a scratch clone (the same set, the same run), and red again alone in the worktree. Three tests: test_here_story_the_adopting_row_adopts (line 235: two commit ids asserted equal differ), test_here_story_the_conflict_row_writes_the_key (line 260: `assert False`, no row wrote the key) and test_the_rows_are_tied_and_elsewhere_answers_none (line 334: the tied rule is 'held_here' where 'no_remote_head' is expected). Found in no sources file of the ledger.",
+    "proposed_resolution": "team-claims (M2), the owner of the claims rows, brings the three tests and the stacked rows level. The rule order of the adoption rows: held_here comes before no_remote_head. The adopting row's head and the conflict row's key are measured against the stacked product. Check: the three tests pass alone and in the set above.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C2-4",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_baseline__survey_plan.py",
+    "problem": "Not this unit's, and not caused by it: red in the measured set in the worktree, at the base c1d4680e, and alone. Two cross tests get exit 2 '[origin/unjudged] This call carried no verdict on which script it belongs to ...' where they expect 0: tests/cross/test_baseline__survey_plan.py::test_ingest_gate_measured_under_empty_subject (line 48) and tests/cross/test_gate_plan__survey_plan.py::test_registered_gates_measure_the_frames (line 65). This is the class of widen-hand-commits-r1-C2-4 (22 unit tests), in two cross tests that entry does not list.",
+    "proposed_resolution": "With widen-hand-commits-r1-C2-4: the package whose level of the stack turned the origin check on for these calls (P2's origin refusal) gives the cross tests' CLI calls the shipped-script verdict the way the suite's other CLI tests get it, or exempts the test entry point. Check: both tests pass alone and in the set.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C2-5",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_delivery_governed__survey_upkeep.py",
+    "problem": "Not this unit's, and not caused by it: red in the measured set in the worktree, at the base c1d4680e, and alone. test_hotfix_delivery_puts_the_branch_on_the_remote (line 59, from line 91) gets exit 1 from the feature survey, which answers 'the lock is held by a live run: workflow 'story', subject 'S-9.01', run 'r-...', session 'sess-1234-5678' ...', where it expects 0. The test's world leaves a live story run's lock entry standing before the hotfix survey.",
+    "proposed_resolution": "survey-upkeep (S3), owner of the cross test: end the story run (or release its lock) in the test's world before the hotfix's feature survey, or make the hotfix opening's survey take the lock as the stacked lock rules allow. Check: the test passes alone and in the set.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hand-commits-r2-C2-6",
+    "origin": "widen-hand-commits-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_hub_state__wf_verify.py",
+    "problem": "Not this unit's, and not caused by it: red in the measured set in the worktree, at the base c1d4680e, and alone. tests/cross/test_hub_state__wf_verify.py::test_verify_relays_the_repo_refusals (line 31) and tests/cross/test_hub_state__wf_wave.py::test_survey_wave_at_a_hub_requires_and_accepts_repo (line 101) raise AttributeError: module 'tests.unit.hub_project' has no attribute 'make'. The hub fixture next/tests/unit/hub_project.py (hub-state's) defines make_hub, make_seed, clone_member and admitted_story, and no make.",
+    "proposed_resolution": "The cross tests' owners, wf-verify (W7) and wf-wave (W3), call hub_project.make_hub(tmp_path) and read what it answers, or hub-state adds the `make` its promise names. Check: both tests pass alone and in the set.",
+    "packages": ["W7", "W3"],
+    "on_slice_path": false
+  }
+]

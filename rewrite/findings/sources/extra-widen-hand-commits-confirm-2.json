@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-hand-commits-C2-1",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (at_hub, formerly _at_hub)",
+  "problem": "Caused by the fix of WR-hand-commits-8. The fix renamed hand-commits-1's _at_hub to at_hub and left no alias. git diff 1e950a48..8c5a6e0c shows 'def _at_hub(root)' becoming 'def at_hub(root)', and _packet_of's call changed with it. The launch notes list HC._at_hub as part of hand-commits-1's interface at its meeting (point 3 of meeting-hand-commits-1-r3). The account says handcommits 'gained the public at_hub(root)'; it does not say that HC._at_hub is gone. Nothing on this tree reads HC._at_hub (searched next/plugins, next/tests and next/tools; the other _at_hub is worktrees' own). But a reader on the stack's hand-commits-1, as it stands after its fourth round, would raise AttributeError at the sync.",
+  "proposed_resolution": "Name the rename HC._at_hub -> HC.at_hub in the unit's return, under OWED AT THE MEETING, as a departure from hand-commits-1's interface. At the sync, search the synced tree for readers of handcommits._at_hub (code, tests, monkeypatch targets and break tables' old texts) and point them at at_hub. Keep no alias, since an underscore alias read from another module is the class WR-hand-commits-8 closed. Break: none needed. A reader left on the old name fails with AttributeError in the synced tree's own tests.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-C2-2",
+  "origin": "widening hand-commits, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured, hub-gates' statements)",
+  "problem": "Not caused by this unit; this round's fixer repaired it with a hunk outside H1. At the base c1d4680e, hub-gates' _measured read `tree = _worktrees.integration_path(root)` before its `if repo:` branch. At a hub that call raises WorktreeError('hub'), because the hub level names no integration worktree of its own (worktrees.integration_path's docstring). So every member's `vsdd gate wave --wave W --run R --repo <member>` job answers not attempted, exit 1. Measured in a clone of refs/widen/hand-commits/last: with the base's two statements put back, test_hand_commits_gates.py::test_hub_member_gates_list_the_members_commit fails at its first assertion ('gate wave --repo api' exits 1). The fixer's account names its change: one call `integration_path(root, repo)` before `if repo:`. That change is outside the H1 statements that wave-6/paths.txt names for gate_wave.py, in a function of hub-gates. Before this round's test, no test on this tree held the member's wave gate through its job.",
+  "proposed_resolution": "The orchestrating session rules whether this hunk stays with hand-commits. The defect belongs to hub-gates (ORDER.md row 187). Its round, or its sync with this unit, carries the same change in gate_wave._measured: `tree = _worktrees.integration_path(root, repo)` once, before `if repo:`. A hub-gates test should hold it: it runs a member's `gate wave --repo <member>` through its job at a hub (hub_run_project.release_hub, with the member's [[repo]] commands set) and asserts exit 0. Break: the two base statements put back; the test fails with exit 1.",
+  "packages": ["G1", "G2"],
+  "on_slice_path": false
+ }
+]

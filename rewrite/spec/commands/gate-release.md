@@ -117,6 +117,7 @@ The job gains one check, `flags`, and the baseline check gains F-RUNBOOK: the ro
 
 ## Team use (decision D33; built when the build widens)
 
-Wherever the target branch has an upstream, with team use on or off, the gate lists the hand commits
-since the last wave as `hand_commits`, each with its patch, and fails when it cannot measure that range,
+Where T-NOTICE's `runs` cell has it act ([[table:team-delivery-checks]]), with team use on or off, the
+gate lists the hand commits
+since the last wave as `metrics.hand_commits`, each with its patch, and fails when it cannot measure that range,
 as the wave gate does ([[table:team-delivery-checks]], T-NOTICE).

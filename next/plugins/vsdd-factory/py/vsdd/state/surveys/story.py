@@ -156,7 +156,7 @@ def units(ctx) -> list:
     from ..worktrees import WorktreeError
 
     try:
-        unit = build(ctx.root, ctx.cycle, ctx.subject)
+        unit = build(ctx.root, ctx.cycle, ctx.subject, note_unrecorded=ctx.run_id)
     except Stop:
         raise
     except (GitError, OSError, StoreError, ValueError, WorktreeError) as exc:
@@ -441,6 +441,23 @@ def run_check(ctx) -> None:
         )
 
 
+def note_hand_commits(ctx) -> None:
+    """The row after ``begin`` (ORCH-626): in the call that begins the
+    story's own run, the commits on its branch that no step of the story
+    recorded are written into the closure's hand commits — after the claim
+    and T-BRANCH's bring-in rows, before ``settle`` measures the story
+    again — so a first call that answers pending has written, and the same
+    command run again finds the entries (widen-hand-commits-r1-C2-1). A row
+    runs after its step in every frame's survey: the story's alone writes
+    here; a wave writes at its admission, a fast route and a maintain run
+    through ``build``'s keyword. Never raises (``HC.note_at_begin``)."""
+    if ctx.frame.workflow != "story":
+        return
+    from .. import handcommits as HC
+
+    HC.note_at_begin(ctx.root, ctx.cycle, ctx.subject, ctx.run_id)
+
+
 FRAME = Frame(
     workflow="story",
     lock=True,
@@ -467,4 +484,5 @@ FRAME = Frame(
 ROWS = (
     Row("survey", "preconditions", "settlement", settle_hold),
     Row("checkpoint", "flush", "story_agents", count_agents),
+    Row("survey", "begin", "unrecorded_hand_commits", note_hand_commits),
 )

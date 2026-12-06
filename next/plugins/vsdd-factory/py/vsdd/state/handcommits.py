@@ -5,11 +5,18 @@ by hand"; the definition is [[table:team-delivery-checks]]'s head).
 
 Everything here reads; only the patch files ``hand.<12>.patch`` and the
 two records ``noticed.json`` and ``refused.json`` beside the ``_hand``
-evidence are written, each one rename (5.2, 5.3). Every public function
-but four answers through its 5.1 edge and never raises — ``listing``
-answers ``unmeasured``, ``packet`` and ``changelog`` the one fault line,
-``review_items`` ``(None, why)``, ``unit_items`` ``[]``,
-``failure_line`` ``hand commits: not measurable: <why>``. The four:
+evidence are written, each one rename (5.2, 5.3), and — by
+:func:`note_unrecorded`, for the survey of the run that runs the story
+(ORCH-626: its own, or the wave's, the fast-route feature's or the
+maintain run's that admitted it; a run begun new or taken over writes the
+whole range, a re-entered one only the commits made before it began) — the
+story closure's ``delivery.hand_commits``, through T-BRANCH's writer. Every
+public function but four answers through its 5.1 edge and never raises —
+``listing`` answers ``unmeasured``, ``packet`` and ``changelog`` the one
+fault line, ``review_items`` ``(None, why)``, ``unit_items``,
+``note_unrecorded``, ``note_in_run`` and ``note_at_begin`` ``[]``,
+``run_begun`` ``False``, ``failure_line``
+``hand commits: not measurable: <why>``. The four:
 ``entry`` raises (:class:`GitError`, and :class:`ConfigError` when the
 project's configuration cannot be read), ``noticed`` raises on a record
 that does not read (``StoreCorrupt``; its callers wrap it),
@@ -100,6 +107,11 @@ class _Fault(Exception):
 #: error is a red to be read, not a row.
 _EDGES = (StoreError, GitError, ConfigError, OSError, ValueError, _Fault)
 
+#: The public spelling of the same tuple (the widening's review): the
+#: gates' reader of the entry faults names it here, never as another
+#: module's underscore name.
+EDGES = _EDGES
+
 
 @dataclass(frozen=True)
 class Listing:
@@ -150,24 +162,32 @@ def target_branch(root, config, cycle_record) -> str:
     return str(branches.get("integration", "develop"))
 
 
-def listing(root, cycle, *, branch, head, before="", evidence="") -> Listing:
+def listing(root, cycle, *, branch, head, before="", evidence="",
+            git_at=None, member="") -> Listing:
     """The hand commits of ``branch`` in ``cycle`` (3.2). ``head`` is the
     commit measured at — the caller's, never fetched here (D6). ``before``
     narrows the start to the waves closed before that wave; ``""`` for a
     release and a survey. With ``evidence``, each listed commit's patch is
     written into that subject's evidence folder as ``hand.<12>.patch``.
-    Every 5.1 fault answers ``unmeasured``, its reason in ``error``; it
-    never raises."""
+    ``git_at`` names the tree the git reads run in — the member's own
+    repository at a hub, whose branch and commits the records' root cannot
+    see (the widening's H2 fix); the records always read and write at
+    ``root``. ``member`` narrows the start's base to that member's stories
+    at a hub part, as the release gate's own base reads there (the
+    widening's WR-hub-gates-2). Every 5.1 fault answers ``unmeasured``, its
+    reason in ``error``; it never raises."""
     branch = str(branch or "")
     head = str(head or "")
     try:
         return _listing_of(root_of(root), cycle, branch=branch, head=head,
-                           before=before, evidence=evidence)
+                           before=before, evidence=evidence, git_at=git_at,
+                           member=str(member or ""))
     except _EDGES as exc:
         return _unmeasured(branch, head, "", str(exc))
 
 
-def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing:
+def _listing_of(root, cycle, *, branch, head, before="", evidence="",
+                git_at=None, member="") -> Listing:
     """The measurement :func:`listing` guards: every fault of the records,
     of git and of the store is a 5.1 row here."""
     cycle = str(cycle or "")
@@ -175,10 +195,11 @@ def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing
     head = str(head or "")
     if not cycle or not branch:
         return Listing("off", "", branch, "", head, (), 0)
+    where = git_at if git_at else root
     from .remotes import branch_remote
 
     try:
-        choice = branch_remote(root, branch)
+        choice = branch_remote(where, branch)
     except GitError as exc:
         return _unmeasured(branch, head, "",
                            f"the remote of {branch} cannot be read: {exc}")
@@ -204,14 +225,15 @@ def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing
     except _Fault as fault:
         return _unmeasured(branch, head, "", fault.what)
     try:
-        start = _start(root, cycle, str(before or ""), head)
+        start = _start(root, cycle, str(before or ""), head, member=member,
+                       where=where)
     except _Fault as fault:
         return _unmeasured(branch, head, "", fault.what)
     except StoreCorrupt as exc:
         return _unmeasured(branch, head, "", str(exc))
     if start == head:
         return Listing("listed", "", branch, start, head, (), 0)
-    code, message = _ancestry(root, start, head)
+    code, message = _ancestry(where, start, head)
     if code == 1:
         return Listing(
             "rewritten",
@@ -220,7 +242,7 @@ def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing
             branch, start, head, (), 0,
         )
     if code != 0:
-        if _is_shallow(root):
+        if _is_shallow(where):
             return _unmeasured(
                 branch, head, start,
                 _M_SHALLOW.format(branch=branch, start12=start[:12]),
@@ -230,7 +252,7 @@ def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing
             f"the ancestry of {branch} cannot be read: {message}",
         )
     try:
-        rows = _log_range(root, start, head)
+        rows = _log_range(where, start, head)
     except GitError as exc:
         return _unmeasured(branch, head, start, str(exc))
     except _Fault as fault:
@@ -242,7 +264,7 @@ def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing
         # a listing whose patches are missing is not a measured one.
         try:
             for row in hand[:LISTED]:
-                _write_patch(root, row["commit"], evidence)
+                _write_patch(root, row["commit"], evidence, git_at=where)
         except (GitError, OSError, StoreError) as exc:
             return _unmeasured(
                 branch, head, start,
@@ -252,25 +274,28 @@ def _listing_of(root, cycle, *, branch, head, before="", evidence="") -> Listing
                    max(0, len(hand) - LISTED))
 
 
-def entry(root, commit: str, *, evidence: str = "") -> dict:
+def entry(root, commit: str, *, evidence: str = "", git_at=None) -> dict:
     """One commit's own record: ``{commit, author, subject, files, patch}``
     (3.1). ``author`` is ``Name <email>``; ``subject`` is cut at 120;
     ``files`` maps a class of ``project.path_class`` (``other`` for none)
     to at most 20 paths. ``patch`` is ``""`` without ``evidence``; with
     it, the patch is written into that subject's evidence folder and its
-    path is the value. Raises :class:`GitError`, and
+    path is the value. ``git_at`` names the tree the git reads run in (the
+    member's repository at a hub); the classes read the configuration at
+    ``root``. Raises :class:`GitError`, and
     :class:`ConfigError` when the project's configuration cannot be read
     (the 5.1 row of ``entry``)."""
     root = root_of(root)
+    where = git_at if git_at else root
     commit = str(commit)
-    line = git(root, "show", "-s", "--format=%H%x00%an%x00%ae%x00%s", commit)
+    line = git(where, "show", "-s", "--format=%H%x00%an%x00%ae%x00%s", commit)
     fields = (line.split("\0") + ["", "", ""])[:4]
     files: dict = {}
-    raw_paths = _changed_paths(root, commit)
+    raw_paths = _changed_paths(where, commit)
     for path in (part for part in raw_paths.split("\0") if part):
         files.setdefault(_class_of(root, path) or "other", []).append(path)
     files = {name: paths[:_FILES_LISTED] for name, paths in files.items()}
-    patch = _write_patch(root, commit, evidence) if evidence else ""
+    patch = _write_patch(root, commit, evidence, git_at=where) if evidence else ""
     return {
         "commit": commit,
         "author": f"{fields[1]} <{fields[2]}>",
@@ -347,6 +372,281 @@ def _unit_items_of(root, cycle: str, story: str, head: str, *,
     return items
 
 
+def run_begun(root, run: str) -> bool:
+    """Whether the run ``run`` that runs a story — the story's own, or the
+    wave's, the fast-route feature's or the maintain run's that admitted it
+    — was begun by the survey that reads it now: new or taken over
+    (ORCH-626). Every lock entry naming the run holds ``taken`` equal to
+    ``seen``. ``locks.run_begin`` stamps both for a new run and for a
+    takeover, and refreshes ``seen`` alone when it hands the same session a
+    live run with no step record again (re-entered: a run whose first step,
+    or a child's, may be at work). ``False`` when no entry names the run — a
+    report-only ``maintain`` run takes no lock — or when the lock cannot be
+    read; never raises.
+
+    It is the first half of the writer's one switch (:func:`_switch`, read
+    by :func:`note_at_begin` and :func:`note_in_run`): a run it reads as
+    begun writes the whole range of :func:`note_unrecorded`; a run a lock
+    entry names that it does not read as begun — re-entered, or its
+    ``seen`` refreshed by a subagent before the read — writes only the
+    commits committed before the second the run began (the entry's
+    ``taken``), which no step of that run can have made: a run's steps, its
+    children's among them, start only after a call of the run has answered
+    its units, and every call comes after the begin
+    (widen-hand-commits-r1-C2-1, its second round). So a first call that
+    stops before its write — a re-measure or a baseline take that answers
+    pending (``row_baseline.baseline_take``, a row after ``settle``, stops
+    before the units step where the wave's admission and the fast route's
+    build write), or a call that dies after ``begin`` — leaves the commit to
+    the same command run again, which re-enters the run and names it; and a
+    stage's commit made after the run began is named by no re-entered
+    survey. The bounds, the stamps being whole seconds: a commit made by
+    hand in the run's first second, just before the begin, is not named by
+    a re-entered survey (it reads as the run's own); a re-entry within the
+    take's own second reads as begun, so the whole range is written — a
+    report-taker's play named a step at work when its second call came
+    0.02 s after the first; a commit whose committer time was set back by a
+    second or more (a clock stepped back, ``GIT_COMMITTER_DATE``, a rebase
+    with ``--committer-date-is-author-date``) reads as made before the run.
+    A report-only ``maintain`` survey that resumes the same session's live
+    locking run with no step record (D11) refreshes no ``seen``, so that run
+    reads as begun — the maintain survey passes no run while it is
+    report-only, so nothing is written then."""
+    from .locks import lock_entries
+
+    try:
+        mine = [one for one in lock_entries(root)
+                if one.get("run", "") == str(run or "")]
+    except _EDGES:
+        return False
+    return bool(mine) and all(
+        one.get("taken") == one.get("seen") for one in mine)
+
+
+def note_unrecorded(root, cycle: str, story: str, head: str, *,
+                    before: str = "") -> list:
+    """Write into the story closure's ``delivery.hand_commits`` the commits
+    of the story's branch that no step of the story recorded (ORCH-626,
+    T-ITEMS): from the head the story's newest step record names, over
+    every run, to ``head``, oldest first, each with its author line —
+    through T-BRANCH's writer (``delivery.branch._record_hand_commits``, one
+    ``closure_update``), so each id stands once and an id T-BRANCH recorded
+    is not written again. Answers the entries written. With ``before`` — a
+    stamp, ISO 8601 whole seconds ending ``Z``, as the lock's ``taken`` —
+    only the commits of the range whose committer time is earlier than that
+    second are written (a re-entered run's, :func:`_switch`); ``""``, the
+    default, writes the whole range.
+
+    The range is ``git log --reverse --no-merges <recorded>..<head> --not
+    <target>``, read in the story's own repository (``hub.unit_site``'s
+    ``git``: the project's, a member's at a hub, whose branch and target the
+    member's configuration names; the records stay at ``root``): no merge
+    is named — T-BRANCH's
+    bring-in merge, the delivery's merge-in (D10), a merge of the target by
+    hand — and no commit the target branch holds, at its own head or at its
+    remote-tracking one. Nothing is written when no step record of the
+    story names a head (the first step's own commits are a stage's); when
+    the newest one names no commit id, or one that is no ancestor of
+    ``head`` (a rebase or a reset); when the story is delivered or has no
+    closure; when the target branch resolves to no commit; or when the
+    range holds nothing new — the closure is not rewritten then. A closure,
+    a step record or a run record that does not read, a write the store
+    refuses, and any other fault of the store or of git (:data:`EDGES`, and
+    the site's and the story file's own errors) leave the unit as it is
+    without the call: it never raises.
+
+    A run that starts after a killed step, or takes over a run whose step
+    was still at work, finds that step's commits unrecorded: they are
+    named, rightly — no step record covers them, and a reviewer looks at
+    them. A merge's own conflict resolution is not named: the merge commit
+    is passed over. A commit made while a run is live, between two of its
+    steps, is recorded as the next step's head and is not named; closing
+    that needs ``workflows/story.js`` to read the head before each step.
+
+    The callers write for the survey of the run that runs the story, each
+    through the one switch (:func:`_switch`: the whole range for a run
+    :func:`run_begun` reads as begun, the commits made before the run began
+    for a re-entered one, nothing for a run no lock entry names):
+    :func:`note_at_begin`, in the call that begins the run and before the
+    story is measured again — the story frame's row after ``begin`` and the
+    wave's admission (``surveys/units.py::admit_units``, between ``admit``
+    and ``settle``) — and :func:`note_in_run`, ``story_unit.build``'s
+    keyword, for the story's own units step and for the fast-route
+    feature's and the maintain run's, whose admission and build stand with
+    no measure between. A stage's own commits, made and not yet recorded,
+    are never named: no survey of a re-entered run names a commit made
+    after the run began, and no build of a free story, no admission and no
+    gate writes. The limits that stay: a commit between two steps of a
+    live run, or one made by hand after the run began while no step of it
+    is recorded (a re-entered survey cannot tell it from a stage's); a
+    merge's own conflict resolution; the stamps' whole seconds and a
+    committer time set back (:func:`run_begun`); a hub presents no member's
+    item."""
+    from ..hub import HubError
+    from .artifacts import ArtifactError
+
+    try:
+        return _note_unrecorded_of(root_of(root), str(cycle or ""),
+                                   str(story or ""), str(head or ""),
+                                   str(before or ""))
+    except _EDGES + (ArtifactError, HubError):
+        return []
+
+
+def _note_unrecorded_of(root, cycle: str, story: str, head: str,
+                        before: str = "") -> list:
+    """The writing :func:`note_unrecorded` guards."""
+    from . import hub as SH
+    from .cycles import closure_read
+
+    if not ID.fullmatch(head):
+        return []  # a head that is no commit id is not read
+    closure = closure_read(root, cycle, "story", story)
+    if closure is None:
+        return []  # no closure: the writer makes none of its own
+    delivery = closure.get("delivery") or {}
+    if delivery.get("merged_sha"):
+        return []  # delivered: what landed is the delivery's own record
+    # The closure's schema holds every entry to {commit, author}: the read
+    # above refuses any other, so each entry here names its id.
+    known = {str(one.get("commit", "")) for one in delivery.get("hand_commits") or []}
+    recorded = _newest_recorded_head(root, story)
+    if not ID.fullmatch(recorded):
+        return []  # no step record names a commit: a stage's own commits
+    # The story's own repository — the project's, a member's at a hub — holds
+    # the story's branch, the worktree's commits and the target's refs.
+    site = SH.unit_site(root, "story", story)
+    where = site.git
+    if _ancestry(where, recorded, head)[0] != 0:
+        return []  # a rebase or a reset: the recorded head is off the line
+    targets = _target_heads(where, root, site.config, cycle)
+    if not targets:
+        return []  # the target's own commits cannot be told apart
+    rows = _unrecorded_rows(where, recorded, head, targets)
+    fresh = [(commit, author) for commit, author in rows if commit not in known]
+    if not fresh:
+        return []  # nothing new: the closure is not rewritten
+    if before:
+        # A re-entered run: only what stood before the run began, which no
+        # step of the run can have made (widen-hand-commits-r1-C2-1).
+        rows = fresh = _committed_before(where, fresh, before)
+        if not fresh:
+            return []  # all made since the run began: nothing is written
+    from ..delivery.branch import _record_hand_commits
+
+    _record_hand_commits(root, cycle, story, rows)
+    return [{"commit": commit, "author": author} for commit, author in fresh]
+
+
+def note_at_begin(root, cycle: str, story: str, run: str) -> list:
+    """The write of :func:`note_unrecorded` in the call that begins the run
+    that runs ``story``, before the story is measured again (ORCH-626, the
+    ruling's way (A)): when a lock entry names ``run``, the head of the
+    story's worktree is read as ``story_unit.build`` reads it —
+    ``worktrees.story_path``, then ``git rev-parse HEAD`` where its ``.git``
+    stands — and the commits on the story's branch that no step of the
+    story recorded are written up to it, through the one switch
+    (:func:`_switch`): all of them for a run begun by this call, those made
+    before the run began for a re-entered one. Two callers: the story
+    frame's survey row after ``begin`` (after the claim and T-BRANCH's
+    bring-in, before ``settle``), and the wave's admission
+    (``surveys/units.py::admit_units``, directly after ``admit`` and before
+    ``settle``; never for a free story, one another clone holds or one
+    descoped). A first call whose re-measure answers pending has then
+    written; the same command run again re-enters the run and finds the
+    entries in the closure. A first call that stops or dies before this
+    write — a baseline take that answers pending before the wave's units
+    step, a call killed in the claim's or T-BRANCH's row or while the wave
+    re-measures an earlier story — leaves the commits made before the run
+    began to the call that re-enters it (widen-hand-commits-r1-C2-1).
+    Answers the entries written: ``[]`` when no lock entry names the run,
+    when no worktree stands or when nothing is new. The edges of
+    :func:`note_unrecorded` hold here too, and a story id the worktrees
+    refuse: a fault of the store, of git or of the site leaves the survey
+    as without the call; it never raises."""
+    from .worktrees import WorktreeError
+
+    try:
+        return _note_at_begin_of(root_of(root), str(cycle or ""),
+                                 str(story or ""), str(run or ""))
+    except _EDGES + (WorktreeError,):
+        return []
+
+
+def _note_at_begin_of(root, cycle: str, story: str, run: str) -> list:
+    """The reading :func:`note_at_begin` guards: the switch first, the
+    worktree after it."""
+    from . import worktrees
+
+    since = _switch(root, run)
+    if since is None:
+        return []  # no lock entry names the run: no survey of it began it
+    tree = worktrees.story_path(root, story)
+    if not (tree / ".git").exists():
+        return []  # no worktree stands: nothing is read
+    return note_unrecorded(root, cycle, story, git(tree, "rev-parse", "HEAD"),
+                           before=since)
+
+
+def note_in_run(root, cycle: str, story: str, head: str, run: str) -> list:
+    """``story_unit.build``'s keyword (ORCH-626): the commits on the story's
+    branch up to ``head`` that no step of the story recorded, written for
+    the run ``run`` through the one switch (:func:`_switch`) — the whole
+    range when the survey that reads it began the run, the commits made
+    before the run began when it re-entered it, nothing when no lock entry
+    names it. The units steps whose admission and build stand with no
+    measure between pass it: the story's own survey, a fast-route
+    feature's, a maintain run's. Answers the entries written; a lock that
+    does not read, and every edge of :func:`note_unrecorded`, is ``[]``: it
+    never raises."""
+    try:
+        since = _switch(root_of(root), str(run or ""))
+    except _EDGES:
+        return []  # a lock that does not read switches nothing on
+    if since is None:
+        return []  # no lock entry names the run: no survey of it began it
+    return note_unrecorded(root, cycle, story, head, before=since)
+
+
+def _switch(root, run: str):
+    """The writer's one switch for the run ``run`` (ORCH-626;
+    widen-hand-commits-r1-C2-1): ``""`` — the whole range — when
+    :func:`run_begun` reads the run as begun by this call; the run's own
+    begin, the oldest ``taken`` of the lock entries naming it, when one
+    names it and it reads otherwise (re-entered, or ``seen`` refreshed):
+    only the commits made before that second are written, which no step of
+    the run can have made; ``None`` — nothing written — when no lock entry
+    names the run (a run of no survey, a lock-free run such as a report-only
+    ``maintain`` run's, ``""``), and when the oldest stamp is the empty
+    string: an empty stamp is no stamp, nothing stands before it and
+    nothing is written (widen-hand-commits-r2-C2-2 — ``""`` is the whole
+    range's answer, never an entry's). A lock that does not read raises the
+    store's error (the callers' edge)."""
+    from .locks import lock_entries
+
+    if run_begun(root, run):
+        return ""
+    stamps = [str(one.get("taken", "")) for one in lock_entries(root)
+              if one.get("run", "") == str(run or "")]
+    return (min(stamps) or None) if stamps else None
+
+
+def _committed_before(where, pairs: list, before: str) -> list:
+    """The ``(commit, author)`` pairs whose commit's committer time is
+    earlier than the second ``before`` names, in their order (a re-entered
+    run's, :func:`_switch`): one ``git log --no-walk=unsorted``, a time a
+    pair, read in the story's own repository. A stamp that does not read
+    is no second: nothing stands before it. An answer of another length,
+    or a time that is no number, is a fault (5.4 (2), the caller's edge)."""
+    from .store import parse_time
+
+    limit = parse_time(before)
+    stamps = git(where, "log", "--no-walk=unsorted", "--format=%ct",
+                 *(commit for commit, _author in pairs)).split()
+    return [pair for pair, stamp in zip(pairs, stamps, strict=True)
+            if int(stamp) < limit]
+
+
 def refuse(root, run: str, workflow: str, subject: str, error: str) -> None:
     """Note a gate's refusal of the measurement, for this ``run`` alone
     (3.3, RT P3): one rename of ``refused.json``. Raises ``StoreError``
@@ -364,12 +664,14 @@ def refuse(root, run: str, workflow: str, subject: str, error: str) -> None:
     _write_record(_hand_dir(root) / "refused.json", record)
 
 
-def refused(root, run: str) -> str:
+def refused(root, run: str, subject: str = "") -> str:
     """The error of a noted refusal whose ``run`` is this run (3.3):
     ``""`` when the record is absent, unreadable, or another run's — a
     fault of the read, the store's, the filesystem's or bytes that are
     not utf-8 (:class:`ValueError`), is this function's 5.1 row, never a
-    raise."""
+    raise. With ``subject``, ``""`` unless the noted record's subject is
+    this subject too: one run gates subject after subject at a hub, and a
+    subject's note stands until that subject's own gate withdraws it."""
     try:
         record = _read_hand_record(root, "refused.json")
     except (StoreError, OSError, ValueError):
@@ -377,6 +679,8 @@ def refused(root, run: str) -> str:
     if not record:
         return ""
     if str(record.get("run", "")) != str(run or ""):
+        return ""
+    if subject and str(record.get("subject", "")) != str(subject):
         return ""
     return str(record.get("error", ""))
 
@@ -452,7 +756,7 @@ def _packet_of(root, cycle: str, detail) -> list:
         wave = str(unit or "")
         if not wave or not _is_wave_of_plan(root, cycle, wave):
             return []
-    if _at_hub(root):
+    if at_hub(root):
         return ["- hand commits of the members are listed by each member's "
                 "gate and reviewed at no perimeter"]
     wanted = _cycle_listing(root, cycle, wave=wave)
@@ -551,13 +855,21 @@ def _is_shallow(root) -> bool:
         return False
 
 
-def _start(root, cycle: str, before: str, head: str) -> str:
+def _start(root, cycle: str, before: str, head: str, member: str = "",
+           where=None) -> str:
     """The commit the cycle's next perimeter measures from (3.2): the
     highest-numbered ``done`` round of the last closed wave before
     ``before``, else the baseline's head, else the cycle's stories' base,
-    else the head in hand."""
+    else the head in hand. At a hub member's part every input is the
+    member's own — the part's wave closures under
+    :func:`hub.unit_subject`'s ``<wave>.<member>``, the member's baseline
+    (workflow ``ingest``, subject ``<member>``), the member's stories, and
+    the ancestry of their bases read in ``where``, the member's repository
+    (ORCH-1069; in a single project ``where`` is ``root`` and no answer
+    moves by a byte)."""
     from .cycles import closure_read
 
+    where = where if where is not None else root
     plan = closure_read(root, cycle, "plan", "") or {}
     waves = plan.get("waves")
     if waves is not None and not isinstance(waves, dict):
@@ -566,7 +878,7 @@ def _start(root, cycle: str, before: str, head: str) -> str:
     for wave in sorted((str(one) for one in waves), key=str) if waves else []:
         if before and wave >= before:
             continue
-        closure = closure_read(root, cycle, "wave", wave)
+        closure = closure_read(root, cycle, "wave", _part_of(wave, member))
         if closure is None or closure.get("state", "") != "closed":
             continue
         start = _round_sha(root, closure, wave, cycle) or start
@@ -576,7 +888,7 @@ def _start(root, cycle: str, before: str, head: str) -> str:
     from ..gates.baseline import load as _load
 
     try:
-        baseline = _load(root, cycle)
+        baseline = _load(root, cycle, repo=member)
     except BaselineError as exc:
         if exc.code != "no_record":
             raise _Fault(str(exc))
@@ -586,7 +898,17 @@ def _start(root, cycle: str, before: str, head: str) -> str:
         if not sha:
             raise _Fault("the baseline record names no head")
         return sha
-    return _stories_base(root, cycle) or head
+    return _stories_base(root, cycle, member=member, where=where) or head
+
+
+def _part_of(wave: str, member: str) -> str:
+    """The closure subject of ``wave``: ``<wave>.<member>`` at a hub
+    member's part — the gate records its rounds there — else ``wave``."""
+    if not member:
+        return wave
+    from ..hub import unit_subject
+
+    return unit_subject(wave, member)
 
 
 def _round_sha(root, closure, wave: str, cycle: str) -> str:
@@ -615,16 +937,35 @@ def _round_sha(root, closure, wave: str, cycle: str) -> str:
     return best[1]
 
 
-def _stories_base(root, cycle: str) -> str:
+def _stories_base(root, cycle: str, member: str = "", where=None) -> str:
     """The ``delivery.base`` among the cycle's story closures that lies
     under all the others (3.2; ``GR._base_of``'s last clause without its
-    head check); ``""`` with no story — the head in hand stands."""
+    head check); ``""`` with no story — the head in hand stands. At a
+    member, that member's stories alone count — read once through
+    :func:`gates.planlib.stories_of`, the one home of the cycle's stories
+    filter, kept whose ``repo`` frontmatter names the member, as
+    ``gate_release._delivered_closures`` reads them (the round's C1-1) —
+    and the ancestry of the bases is read in ``where``, the member's own
+    repository, where a git fault is unmeasured and never a silent
+    ``False`` (ORCH-1069; the widening's WR-hub-gates-2, WR-hub-gates-18):
+    another member's base is no commit of this member's repository."""
     from .cycles import closures_list
-    from .worktrees import is_ancestor
 
+    where = where if where is not None else root
+    member_stories = None
+    if member:
+        from ..gates.planlib import stories_of
+
+        member_stories = {
+            one["id"] for one in stories_of(root, cycle)
+            if str((one["meta"] or {}).get("repo", "") or "") == member
+        }
     bases = []
     for closure in closures_list(root, cycle):
         if str(closure.get("workflow", "")) != "story":
+            continue
+        if member_stories is not None and str(
+                closure.get("subject", "")) not in member_stories:
             continue
         delivery = closure.get("delivery")
         value = delivery.get("base", "") if isinstance(delivery, dict) else ""
@@ -633,8 +974,16 @@ def _stories_base(root, cycle: str) -> str:
     unique = sorted(set(bases))
     if not unique:
         return ""
+    if member:
+        from ..gates import hubgate
+
+        is_ancestor_among = hubgate.is_ancestor
+    else:
+        from .worktrees import is_ancestor as is_ancestor_among
+
+        where = root
     for candidate in unique:
-        if all(one == candidate or is_ancestor(root, candidate, one)
+        if all(one == candidate or is_ancestor_among(where, candidate, one)
                for one in unique):
             return candidate
     raise _Fault(
@@ -749,6 +1098,66 @@ def _log_range(root, start: str, head: str) -> list:
             )
         rows.append({"commit": fields[0], "author": fields[1],
                      "subject": fields[2][:SUBJECT_CHARS]})
+    return rows
+
+
+def _newest_recorded_head(root, story: str) -> str:
+    """The ``head`` of the story's newest step record over every run, read
+    at the steps' own path with the store's reader (records/step.md): the
+    newest by its own time — its file's — then its run's start, then its
+    path. A record whose head is empty (a step with no worktree) is passed
+    over; ``""`` when none names one. A record that does not read raises
+    the store's ``StoreCorrupt`` (the caller's 5.1 edge)."""
+    from .runs import runs_list
+    from .steps import step_key, step_path
+    from .store import read_record
+
+    found = []
+    key = step_key("story", story, "x", 1)
+    for run in runs_list(root):
+        folder = step_path(root, str(run.get("id", "")), key).parent
+        for path in folder.glob("*.json"):
+            record = read_record(path, "step-record") or {}
+            named = str(record.get("head", "") or "")
+            if named:
+                found.append((path.stat().st_mtime_ns, str(run.get("start", "")),
+                              str(path), named))
+    return max(found)[-1] if found else ""
+
+
+def _target_heads(where, root, config, cycle: str) -> list:
+    """The heads of the target branch the story's range leaves out, as
+    ``where`` holds them: the branch's own (``refs/heads/<branch>``) and
+    every remote's tracking ref of it (``refs/remotes/<remote>/<branch>``,
+    so a story that merged the remote's head names none of its commits);
+    ``[]`` when none stands."""
+    from .cycles import cycle_read
+
+    branch = target_branch(root, config, cycle_read(root, cycle) or {})
+    return git(where, "for-each-ref", "--format=%(objectname)",
+               f"refs/heads/{branch}", f"refs/remotes/*/{branch}").split()
+
+
+def _unrecorded_rows(where, recorded: str, head: str, targets: list) -> list:
+    """The ``(commit, author)`` pairs of ``recorded..head``, oldest first,
+    no merge among them and nothing a head of ``targets`` holds (ORCH-626).
+    The author is ``Name <email>``, read with ``-z`` as T-BRANCH reads it;
+    another shape is a fault (5.4 (2))."""
+    raw = git(where, "log", "--reverse", "--no-merges", "-z",
+              "--format=%H%x1f%an <%ae>", f"{recorded}..{head}",
+              "--not", *targets)
+    rows = []
+    for record in raw.split("\0"):
+        record = record.strip()
+        if not record:
+            continue
+        commit, mark, author = record.partition("\x1f")
+        if not mark or not ID.fullmatch(commit):
+            raise GitError(
+                "git log answered a shape this tool does not read (5.4): "
+                + record[:80], 0, ""
+            )
+        rows.append((commit, author.strip()))
     return rows
 
 
@@ -932,7 +1341,7 @@ def _is_wave_of_plan(root, cycle: str, wave: str) -> bool:
     return isinstance(waves, dict) and wave in waves
 
 
-def _at_hub(root) -> bool:
+def at_hub(root) -> bool:
     """Whether this project is a hub (HC-6): ``vsdd.hub.is_hub`` imported
     inside — hub-state's module beside ``vsdd.state``, not inside it —
     and absent means no hub. The promise answers from the project's
@@ -1066,28 +1475,34 @@ def _changed_paths(root, commit: str) -> str:
                "--name-only", "-z", commit)
 
 
-def _write_patch(root, commit: str, evidence: str) -> str:
+def _write_patch(root, commit: str, evidence: str, git_at=None) -> str:
     """The commit's patch, in the subject's evidence folder (D7, T5): the
     commit, author, date and subject lines, then the diff against the
     first parent — ``diff-tree --root`` for a commit with none — by
-    rename. Answers the path."""
+    rename. ``git_at`` names the tree the git reads run in. A patch the
+    folder already holds is kept: every write of one commit's patch has
+    the same bytes (the id, author and content are the commit's), so the
+    listing's write and the entry's read agree and each patch is written
+    once. Answers the path."""
     from .gate_evidence import evidence_dir
     from .store import write_via_tmp
 
     root = root_of(root)
+    where = git_at if git_at else root
     commit = str(commit)
-    parent = _parent_of(root, commit)
-    head_lines = git(root, "show", "-s", "--format="
+    parent = _parent_of(where, commit)
+    head_lines = git(where, "show", "-s", "--format="
                      "commit %H%nauthor %an <%ae>%ndate %aI%nsubject %s",
                      commit)
     if parent:
-        diff = git(root, "diff", "--no-color", "--no-ext-diff", parent,
+        diff = git(where, "diff", "--no-color", "--no-ext-diff", parent,
                    commit)
     else:
-        diff = git(root, "diff-tree", "--root", "-p", "--no-commit-id",
+        diff = git(where, "diff-tree", "--root", "-p", "--no-commit-id",
                    "--no-color", commit)
     target = evidence_dir(root, evidence) / f"hand.{commit[:12]}.patch"
-    write_via_tmp(target, (head_lines + "\n" + diff + "\n").encode("utf-8"))
+    if not target.exists():
+        write_via_tmp(target, (head_lines + "\n" + diff + "\n").encode("utf-8"))
     return str(target)
 
 

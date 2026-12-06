@@ -1,0 +1,102 @@
+[
+ {
+  "id": "WR-hand-commits-1",
+  "origin": "widening hand-commits, review",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measure line 210; _hand line 269)",
+  "problem": "H1 calls `_hand(root, run, cycle, subject, part, branch, head)` with seven arguments, and `def _hand(root, run, cycle, subject, branch, head)` takes six. Every `vsdd gate wave` call whose stories are delivered (every path past C: measured, served, refused) ends `internal error: TypeError: _hand() takes 6 positional arguments but 7 were given`, exit 2, in every project, team use on or off; wave.js runs this gate. Measured at the mark 691befa1 (the tree equals it): (1) the review line `pytest tests/unit/test_hand_commits_gates.py tests/unit/test_hand_commits_items.py tests/cross/test_team_delivery__hand_commits.py tests/cross/test_flags_lifecycle__hand_commits.py` answers `7 failed, 20 passed`, the seven being every wave test of hg (test_wave_lists_the_teammates_commit, test_wave_patch_bytes, test_wave_failed_result_names_the_commit, test_wave_off_has_the_keys_empty, test_wave_served_answer_keeps_the_keys, test_rewritten_refuses_and_the_checkpoint_opens_blocked, test_shallow_names_the_fetch_remedy), each with that TypeError; (2) regressions of tests green at the base c1d4680e (same six files run on a clone of each): test_gate_wave_fix.py x7 (test_failed_gate_units, test_group_one_story, test_story_valid, test_served_to_another_run, test_served_done_but_uncollected, test_long_path_group_carried, test_long_key_source) and test_gate_wave_cli.py x5 (test_cached_record_is_served, test_cached_table_changed_measures_again, test_cached_keeps_skipped_reasons, test_cached_refuses_loud_without_the_schedule, test_bad_row_refuses_loud): base 7 failed/65 passed, mark 19 failed/53 passed; (3) run_breaks.py over this unit's 16 rows: 12 held, 4 control_failed (hc2-no-stamp-cached, hc2-no-refusal, hc2-no-refused-json, hc-shallow-no-remedy); (4) so D33-23 parts 1 (the wave half), 2 and 5 are not fixed at the mark. The builder's account (every hg test passed; 38 failures, all base reds; 0 control failures beyond part 1's nine) is not true of this tree. With the parameter added in a scratch clone the 24 tests of the two unit files pass, also under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a folder with a space, and the four control-failed rows hold.",
+  "proposed_resolution": "Give `_hand` the parameter its call passes: `def _hand(root, run, cycle, subject, part, branch, head)`, listing with `before=subject` and writing the patches with `evidence=part` (the gate's evidence folder, which is `part` at a hub member), and naming `part` in `HC.refuse(..., \"wave\", part, ...)` and `_not_attempted(part, ...)` as every other refusal of `_measure` does. Then run the unit's line, the six wave gate test files above and the whole breaks table again; the account's numbers are measured again on the tree that is marked.",
+  "packages": ["M4"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hand-commits-2",
+  "origin": "widening hand-commits, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_hand); next/tests/unit/test_hand_commits_gates.py",
+  "problem": "The release gate's half of H2 has no test that fails for it. Plan 1.4 row 2 (`vsdd gate release --run R`, `--only baseline` too: 3.3, the patch beside the evidence, a failed result names the commit; test `hg::release`) and the No row for the release gate have no test: the one release test, test_release_real_commits_are_recorded, asserts only `hand_commits == []` on a range with no hand commit. Measured: in a clone of the mark, replacing GR._hand's refusal (`if listing.state in (\"rewritten\", \"unmeasured\"): HC.refuse(...); raise _Refused(...)`) by `pass` and its entries by `()` leaves `pytest tests/unit/test_hand_commits_gates.py -k \"release or changelog\"` at `2 passed`. Parts: (1) no test lists a hand commit through the release gate, its entry keys and its patch under the cycle's evidence; (2) no test of a failed release result naming the commit; (3) no test of the release gate's history_rewritten/history_unmeasured refusal, its refused.json and the verify run's checkpoint opening blocked; (4) the breaks table has hc2-no-stamp-gr alone for H2.",
+  "proposed_resolution": "Add hg::release (test_release_*): on rcp.make with a bare remote and a teammate's commit after the last closed wave, `vsdd gate release --run R --only baseline` answers the commit in metrics.hand_commits with {commit, author, subject, files, patch}, the patch under .factory/local/evidence/<cycle>/; with a failing check the failures hold `hand commits in ` after the first failure; on a rewritten range exit 1, metrics {}, error `history_rewritten:`, refused.json naming the verify run, `vsdd checkpoint verify --run R` blocked with reason environment. Rows in hand_commits_breaks.json: drop the release refusal; list no entries.",
+  "packages": ["M4"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hand-commits-3",
+  "origin": "widening hand-commits, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py and gate_release.py (_hand); with next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (refuse, refused)",
+  "problem": "A noted refusal is never withdrawn, so a run whose gate refused once stays blocked after the remedy. The gates write refused.json for the run on a rewritten or unmeasured range and nothing clears it when a later call of the same run measures. Reproduction (scratch clone, arity of WR-1 fixed; the test's own helpers): `_ready`, `_rewritten`, a wave run R; `vsdd gate wave --run R` exits 1 (history_rewritten); `git merge <start>` and push, the message's remedy; `vsdd gate wave --run R` again answers `0 True True` (measured, passed); `vsdd checkpoint wave --run R --json` answers `blocked` with decision `blocked.W-01`. Control, the same project with the start restored before any refusal: the checkpoint answers `partial` with no decision. The message says `then the command again`, and the retry is the same run: 1.4's No row and T6's `hg::remedies` (the remedy, then the gate lists) end in a run that cannot finish. test_rewritten_refuses_... runs its remedy call with another run, so it cannot see this.",
+  "proposed_resolution": "In each gate's `_hand`, when the listing measures (`listed` or `off`) and `HC.refused(root, run)` is not empty, overwrite the run's note with an empty error by the same rename (`HC.refuse(root, run, <workflow>, <subject>, \"\")`), so part 1's checkpoint row reads nothing; no delete is added. Extend hg::rewritten: the remedy call uses the refused run, and `vsdd checkpoint wave --run R` then answers no `blocked.` decision; a break row removes the withdrawal.",
+  "packages": ["M4"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hand-commits-4",
+  "origin": "widening hand-commits, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_hand_stamp)",
+  "problem": "The T6 line is appended after a list that is already capped, then capped again: at the cap the line is dropped and the cap's own `and <n> more` line is counted as a failure, so the count goes wrong. Measured with the module: a result whose failures are `gatelib.capped_failures` of 24 lines (19 lines and `and 5 more`) stamped with one listed hand commit comes back with 20 lines ending `and 2 more` and no `hand commits in ` line. A failed wave or release gate with 19 or more failures does not name the commit (1.4 row 2: a failed result names the commit) and misstates how many failures it cut.",
+  "proposed_resolution": "Place the line as H9 places its own, inside the cap: `failures[:1] + [line] + failures[1:]` before the one cap, and never re-cap a list that holds `and <n> more` (rebuild from the uncapped failures, or keep the gate's last line and insert before it). Test: a wave gate failing with 25 failures and one listed hand commit holds `hand commits in ` as its second line and its last line counts the cut failures right; a break row that appends after the cap.",
+  "packages": ["M4"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hand-commits-5",
+  "origin": "widening hand-commits, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py and gate_release.py (_hand at a member); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_hand_source at a hub)",
+  "problem": "At a hub member the listing reads the hub's repository with the member's branch and head. Both gates read a member's head in `site.git` (F2), but `_hand(root, ...)` passes the hub root, and HC.listing runs git there. Plan 1.3 says a member's gate runs H1, H2 on its root. Measured (scratch clone, tests.unit.hub_project.make_hub + admitted_story, a teammate's commit on the member api's `main`): `HC.listing(hub, 'c-1', branch='main', head=<member head>)` answers `off`, so the teammate's commit is silently not listed, while the hub's repository has no upstream for that branch name; once it has one (a hub cloned from a host), it answers `unmeasured: history_unmeasured: the ancestry of main cannot be read: ... fatal: Not a valid commit name <member base>`, so the member's wave and release gates refuse with exit 1 and note a refusal that blocks the run. Part 2: the verdict side does the same. `_hand_source` → `HC.review_items(hub, 'wave', ...)` lists at the hub root, so with that upstream every wave pass at a hub is not ok (`no hand items for wave: history_unmeasured ...`) and the wave never converges, against T-ITEMS' new `unmeasured` sentence `At a hub no member's items are presented (HC-6)`. gate_wave._ancestor's own docstring states the fact: a member's commit is an invalid reference in the hub's own repository.",
+  "proposed_resolution": "Give HC.listing and HC.entry a keyword for the repository git reads (`git_at`, default the project root) and pass `site.git` from both gates at a member. Records stay read at the hub. Or, until the hub is designed (HC-6), answer at a member the `off` keys and a line that names the member, never a refusal. In `_hand_source`, at a hub (`HC._at_hub` or `vsdd.hub.is_hub`) answer `([], '')`, as T-ITEMS now says. Tests: a hub whose repository tracks a remote under the member's branch name and a member with a teammate's commit; the member's `gate wave --repo api` lists it, or at least does not refuse; the hub's wave verdict converges with no hand item.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-6",
+  "origin": "widening hand-commits, review",
+  "severity": "major",
+  "where": "rewrite/findings/outcomes/widen-hand-commits.json",
+  "problem": "Outcomes marked `fixed` that are not, or that the unit does not hold. ORDER.md (findings table) gives `hand-commits` the ids D33-23 and d33-fix-2-C2-2, and for D33-17, D33-34, D33-27 part 5 and D33-5 only `the readers in the gates and the story unit`. Plan section 6 says `this unit's outcome file: built`, and hand-commits-1 recorded the same readers as left-for-builder (`Built here: ...`). Parts: (1) D33-23 `fixed` while parts 1 (the wave half; the release half untested, WR-hand-commits-2), 2 and 5 fail at the mark (WR-hand-commits-1); (2) D33-5 `fixed`, an M2 finding (team-claims), whose checkpoint keys are the open blocker ORCH-133 on this very base (`vsdd checkpoint brief` exits 2); (3) D33-17 and D33-34 `fixed`, which team-delivery holds; (4) D33-27 `fixed`, release's (G7) with M4's scenario, while the reading of a `pr` release's records was not tested here: hg::release_real runs a local-mode release (rcp.make's default) with the remote added after it, and the launch notes (2) say it is written for `pr` mode's Landing.commit, the host's merge commit. Confirmed: d33-fix-2-C2-2 (the three D33 passages now link T-NOTICE's runs cell; no `Wherever the target branch has an upstream` remains under rewrite/spec).",
+  "proposed_resolution": "Record D33-17, D33-34, D33-27 and D33-5 as left-for-builder, `Built here: the readers in the gates and the story unit`, naming the holder (team-delivery; release with team-delivery's scenario; team-claims), as hand-commits-1 did. Keep D33-23 `fixed` only once WR-hand-commits-1 and -2 are repaired and their tests pass. For D33-27 either run hg::release_real on `rcp.make(tmp_path, mode=\"pr\")` (the gh double), asserting that the listing after the release lists nothing, or leave that part to team-delivery's rl:protected scenario by name.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-7",
+  "origin": "widening hand-commits, review",
+  "severity": "minor",
+  "where": "next/tests/cross/test_team_delivery__hand_commits.py; next/tests/unit/test_hand_commits_gates.py; next/tests/unit/test_hand_commits_items.py",
+  "problem": "The default ruff rule set finds 9 findings in the unit's new files (checklist step 3: a finding in a new file is a finding): test_team_delivery__hand_commits.py:17 F401 `pytest`, :43 F401 `delivery_pr_fixtures` (imported twice under two names), F811 `world` redefined at :31, :80, :86, :124, :130 (the helpers take a parameter named like the imported fixture); test_hand_commits_gates.py:333 F841 `junit` assigned and unused; test_hand_commits_items.py:308 F541 f-string without placeholders. Product files gain none (gate_wave.py 1 and gate_release.py 3, all at the base).",
+  "proposed_resolution": "Drop the unused imports and the variable, rename the helpers' parameter (`w`) or keep the fixture import with `# noqa: F401` alone, make the f-string a plain string; `uv run --no-sync ruff check --no-cache` over the four files then answers clean.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-8",
+  "origin": "widening hand-commits, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py and gate_release.py (_hand, _Hand, _hand_stamp)",
+  "problem": "One home (K8). (1) gate_release._hand is a near copy of gate_wave._hand: the same listing, refusal, entry loop and `_Hand` build, differing in `before`, the workflow word and the evidence subject. (2) Imports of another module's underscore names: gate_release imports `gate_wave._hand_stamp` and `gate_wave._Hand`; both gates catch `HC._EDGES`. (3) Each listed patch is written twice: `HC.listing(..., evidence=...)` writes every listed commit's patch, then `HC.entry(..., evidence=...)` writes it again, two more git calls a commit on every gate call, served ones included.",
+  "proposed_resolution": "One helper with the differences as parameters, e.g. `handlist.gate_hand(root, run, workflow, cycle, *, before, evidence, branch, head)` and `stamp(hand, output)` in a small public module of vsdd.gates (or in HC), imported by both gates; a public name for the faults the entry raises in HC; and call `HC.listing` without `evidence` (the entries write the patches) or `HC.entry` without it (the listing did).",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-9",
+  "origin": "widening hand-commits, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_hand docstring); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_hand_review); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_measured); rewrite/spec/commands/gate-green.md",
+  "problem": "Texts that say something the code does not. (1) GR._hand's docstring says `HC.listing over the whole cycle — no before`, but with `before=''` HC._start takes the last closed wave's highest done round: the gate lists since the last wave, as gate-release.md says; the whole cycle is the change log's range (`_first_wave`). (2) Plan 3.4's problem line is `no hand items for <row>: <why>`; the code names the workflow, so the release row's line reads `no hand items for verify`. (3) gate-green.md now says `A result that did not pass names, in the line after its first failure, each hand commit ...`, but the green gate's failures raised through `_failed` (a dirty worktree, a head that moved, a refused evidence record) return before H9 and name none.",
+  "proposed_resolution": "(1) Reword the docstring: `since the last closed wave (before='')`. (2) Pass the row's name to `_hand_source` (`row.name`) for the line, or amend 3.4 to say the workflow. (3) Narrow the sentence to `A result that measured and did not pass ...`, or apply `_hand_beside` in `_failed`'s path too. A test pins (2).",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hand-commits-10",
+  "origin": "widening hand-commits, review",
+  "severity": "minor",
+  "where": "next/tests/unit/hand_commits_breaks.json; next/tests/unit/test_hand_commits_gates.py; next/tests/unit/test_hand_commits_items.py; next/tests/workflows/hand_commits.test.mjs; next/tests/cross/test_team_delivery__hand_commits.py; next/tests/cross/test_flags_lifecycle__hand_commits.py",
+  "problem": "Tests and breaks short of plan 7 and ORDER 6.1. (1) Break rows the plan names are missing: drop H4 whole (only its guard is broken), drop THO's `given` from `_compute`'s call (measured: held only by tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed, outside the unit's table), write the patch in place, drop the T6 line of `_hand_stamp` (measured: held by test_wave_failed_result_names_the_commit once WR-1 is fixed). Removing `before=subject` from GW._hand fails no test (measured, 7 passed). (2) ORDER 6.1 row 4 and plan 7 ask for the real gate answer given to wave.js and verify.js; hw feeds hand-written `metrics` (waveMetrics), so a drift between the gate's entries and the scripts' reading meets no test. (3) 1.4 row 7 says through the real `survey story`; hg::green calls `vsdd.delivery.branch.bring_in` directly. (4) hg::release_real rewrites the delivery record by hand (`align_delivery`) and runs no survey (row 6: `vsdd release`, then a survey and a gate). (5) The cross test holds T7's legs 1 and 2 of four. Leg 3 is reported as deferred; leg 4 (five held stories, a slow remote, the survey inside BR.REMOTE_BUDGET, RH no remote call, noticed.json `unreachable`) is named in the docstring only, absent from the return's deferred list. (6) test_flags_lifecycle__hand_commits's docstring says the flags section stands beside the hand line, and nothing asserts it. (7) test_items_at_each_presented_perimeter_and_none_for_multi assigns HC.PRESENTED directly (try/finally), not with monkeypatch (E11). (8) Plan 1 says `hg::x is test_x`: there is no test_release, test_remedies, test_off, test_patch, test_schema, test_presented under those names.",
+  "proposed_resolution": "(1) Add the four rows, and one that drops `before=subject` with a test where a later wave is closed. (2) Write the gate's real answer to a fixture the node test reads (a pytest that runs `vsdd gate wave --json` and saves it under tmp, or a checked-in fixture regenerated by a test that compares), and feed that to runWave/runVerify. (3) Run the real `vsdd survey story` in hg::green before the gate. (4) Run a survey before the listing. (5) Name leg 4 in the return's deferred list with its owner (team-delivery's sv::budget). (6) Assert the flags section's line or drop the claim. (7) Use monkeypatch.setattr. (8) Rename or alias the tests to the plan's names.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ }
+]

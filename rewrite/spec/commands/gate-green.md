@@ -86,7 +86,10 @@ written again on every call, a cached result included.
 
 ## Output and failure cases
 
-The gate result with `diff_patch` ([[schema:gate-result]]). The flaky rule is stated once, in
+The gate result with `diff_patch` ([[schema:gate-result]]). A result that did not pass names, in the
+line after its first failure, each hand commit the story's closure records and the head holds
+([[table:team-delivery-checks]]); the answers that end the measurement early (`_failed`: a dirty
+worktree, a head that moved, refused evidence) name none. The flaky rule is stated once, in
 [[record:baseline]]; the gate result lists the flaky tests in `flaky`, and the list reaches the unit's
 closure record with the evidence.
 

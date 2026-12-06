@@ -673,6 +673,10 @@ def _measured(ctx: jobs.JobContext, spec: dict) -> dict:
         if baseline and not record.get("passed"):
             failures.append("the cycle has a baseline, and the comparison is not built: "
                             "every failure counts")
+    if gate == "green" and not record.get("passed"):
+        # HC-4 (D10, H9): the story's hand commits beside the failure —
+        # information, never a second failure of its own.
+        failures = _hand_beside(ctx.root, spec, failures)
     built = result(
         gate,
         spec["story"],
@@ -685,6 +689,21 @@ def _measured(ctx: jobs.JobContext, spec: dict) -> dict:
     )
     built.update(extra)
     return built
+
+
+def _hand_beside(root, spec: dict, failures) -> list:
+    """The story's hand commits beside a failed green result (3.8, HC-4):
+    ``HC.failure_line``'s one line, placed second, so ``error`` stays the
+    gate's first failure and the list stays inside the cap of 20. An empty
+    line — no hand commit the closure records and the head holds — leaves
+    the failures as they were; the result's ``passed``, ``metrics`` and
+    record are untouched, and a gate that passed gains nothing."""
+    from ..state.handcommits import failure_line
+
+    line = failure_line(root, spec["cycle"], spec["story"], spec["head"])
+    if not line:
+        return failures
+    return failures[:1] + [line] + failures[1:]
 
 
 def _commit_made_event(ctx, spec: dict) -> None:

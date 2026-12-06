@@ -33,7 +33,7 @@
  {
   "id": "hc-ancestry-128-as-rewritten",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
-  "old": "    code, message = _ancestry(root, start, head)\n    if code == 1:",
+  "old": "    code, message = _ancestry(where, start, head)\n    if code == 1:",
   "new": "    code, message = _ancestry(root, start, head)\n    if code in (1, 128):\n        code = 1\n    if code == 1:",
   "tests": [
    "tests/unit/test_hand_commits_list.py::test_a_shallow_clone_names_the_remedy"
@@ -335,8 +335,8 @@
  {
   "id": "hc-edge-of-listing",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
-  "old": "    try:\n        return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                           before=before, evidence=evidence)\n    except _EDGES as exc:\n        return _unmeasured(branch, head, \"\", str(exc))",
-  "new": "    return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                       before=before, evidence=evidence)",
+  "old": "    try:\n        return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                           before=before, evidence=evidence, git_at=git_at,\n                           member=str(member or \"\"))\n    except _EDGES as exc:\n        return _unmeasured(branch, head, \"\", str(exc))",
+  "new": "    return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                       before=before, evidence=evidence, git_at=git_at,\n                       member=str(member or \"\"))",
   "tests": [
    "tests/unit/test_hand_commits_list.py::test_edges_of_listing[StoreError]"
   ],
@@ -544,5 +544,766 @@
    "tests/unit/test_hand_commits_list.py::test_no_broad_except"
   ],
   "why": "The source check resolves the names a handler's type stands for (widen-hand-commits-1-r2-C2-2): a broad member inside the module tuple _EDGES makes six handlers broad at one stroke, none of them read as broad by the names alone."
+ },
+ {
+  "id": "hc2-no-stamp-cached",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        return hand_stamp(hand, cached)",
+  "new": "        return cached",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_wave_served_answer_keeps_the_keys"
+  ],
+  "why": "H1: a served record is stamped again at its serve; without the stamp the served answer loses the three keys."
+ },
+ {
+  "id": "hc2-no-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    if listing.state in (\"rewritten\", \"unmeasured\"):\n        HC.refuse(root, run, workflow, subject, listing.error)\n        raise refusal(subject, listing.error)",
+  "new": "    if False:\n        pass",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_rewritten_refuses_and_the_checkpoint_opens_blocked",
+   "tests/unit/test_hand_commits_gates.py::test_shallow_and_remedies_run_the_fetch_remedy"
+  ],
+  "why": "H1: a range that cannot be measured is refused, M-text and exit 1; listing on instead sells an answer the gate cannot have."
+ },
+ {
+  "id": "hc2-no-refused-json",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        HC.refuse(root, run, workflow, subject, listing.error)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_rewritten_refuses_and_the_checkpoint_opens_blocked"
+  ],
+  "why": "RT P3: the refusal is noted for the run before the gate raises; unnoted, the run's checkpoint opens nothing."
+ },
+ {
+  "id": "hc2-no-stamp-gr",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    return hand_stamp(hand, _finish(root, cycle, route, run, head, base,\n                                    output, selected, only, site,\n                                    part=cycle_for_subject))",
+  "new": "    return _finish(root, cycle, route, run, head, base, output, selected,\n                   only, site, part=cycle_for_subject)",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_release_real_commits_are_recorded"
+  ],
+  "why": "H2: the release gate stamps the same three keys; the row keeps the two gates to one shape."
+ },
+ {
+  "id": "hc3-not-checkable",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    items, why = hand(str(review.get(\"head\", \"\") or \"\"))\n    if items is None:\n        problems.append(f\"no hand items for {getattr(hand, 'row', '')}: {why}\")\n        return {\"ok\": False}\n    covered: set = set()\n    for winner in winners:\n        if winner[\"state\"] != \"ok\":\n            continue\n        for entry in winner[\"data\"].get(\"coverage\") or []:\n            if entry.get(\"state\") == \"checked\":",
+  "new": "    items, why = hand(str(review.get(\"head\", \"\") or \"\"))\n    if items is None:\n        problems.append(f\"no hand items for {getattr(hand, 'row', '')}: {why}\")\n        return {\"ok\": False}\n    covered: set = set()\n    for winner in winners:\n        if winner[\"state\"] != \"ok\":\n            continue\n        for entry in winner[\"data\"].get(\"coverage\") or []:\n            if entry.get(\"state\") in (\"checked\", \"not_checkable\"):",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_verdict_item_open_not_checkable_and_absent"
+  ],
+  "why": "T-ITEMS: not_checkable does not account for an item; accepting it closes the pass without a reader."
+ },
+ {
+  "id": "hc3-no-hand-kwarg",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        given=_rounds_given(project, subject),\n        hand=_hand_source(project, workflow, subject, row=row.name),\n    )",
+  "new": "        given=_rounds_given(project, subject),\n    )",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_verdict_item_open_not_checkable_and_absent",
+   "tests/unit/test_hand_commits_items.py::test_verdict_items_checked_converges",
+   "tests/unit/test_hand_commits_items.py::test_compute_reads_the_story_closure_items"
+  ],
+  "why": "H3: the verdict reads the hand items of each pass; without the source the items are never asked."
+ },
+ {
+  "id": "hc3-no-round-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "            if hand is not None and review.get(\"ok\") and (\n                round_entry is None or round_entry.get(\"passed\")\n            ):",
+  "new": "            if hand is not None and review.get(\"ok\"):",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_failed_round_adds_nothing"
+  ],
+  "why": "D5: a failed round adds no hand items; the guard keeps the failed round's own review shape."
+ },
+ {
+  "id": "hc4-always-items",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    if not delivery.get(\"merged_sha\"):\n        # T-ITEMS (H4): a story not yet delivered owes the hand items its",
+  "new": "    if True:\n        # T-ITEMS (H4): a story not yet delivered owes the hand items its",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unit_items_held_undelivered_not_delivered"
+  ],
+  "why": "H4, its guard: a delivered story costs no git call and no patch (D6); unconditional items spend both."
+ },
+ {
+  "id": "hc5-no-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "    SectionRow(\"hand\", \"vsdd.state.handcommits:changelog\"),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_changelog_row"
+  ],
+  "why": "H5: the change log's hand section is a row of RF.SECTIONS; without the row the release writes no hand lines."
+ },
+ {
+  "id": "hc9-drop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "    if gate == \"green\" and not record.get(\"passed\"):\n        # HC-4 (D10, H9): the story's hand commits beside the failure \u2014\n        # information, never a second failure of its own.\n        failures = _hand_beside(ctx.root, spec, failures)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure"
+  ],
+  "why": "HC-4: the green gate names the hand commits beside the failure; dropped, a person reads the diff blind."
+ },
+ {
+  "id": "hc9-line-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "    return failures[:1] + [line] + failures[1:]",
+  "new": "    return [line] + list(failures)",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure"
+  ],
+  "why": "D10: the line is second, so error stays the gate's first failure; first, every caller that reads failures[0] changes."
+ },
+ {
+  "id": "hc9-passing-gains",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "    if gate == \"green\" and not record.get(\"passed\"):",
+  "new": "    if gate == \"green\":",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_green_without_hand_commits_gains_nothing"
+  ],
+  "why": "D10: a gate that passed gains nothing; the line on a passing result changes every caller that reads failures."
+ },
+ {
+  "id": "hc-shallow-no-remedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if _is_shallow(where):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_shallow_and_remedies_run_the_fetch_remedy"
+  ],
+  "why": "5.1: a shallow clone is unmeasured with the remedy in the message; without the branch the remedy is lost."
+ },
+ {
+  "id": "hc-release-closure-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    elif workflow == \"release\":\n        release = record.get(\"release\")",
+  "new": "    elif workflow == \"release-record\":\n        release = record.get(\"release\")",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_release_real_commits_are_recorded",
+   "tests/unit/test_hand_commits_gates.py::test_changelog_row"
+  ],
+  "why": "D33-23 part 4: the release's own commits are in the records; unread, the gate lists a release as hand commits."
+ },
+ {
+  "id": "hc-presented-verify",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "PRESENTED = (\"story\", \"wave\", \"verify\")",
+  "new": "PRESENTED = (\"story\", \"wave\")",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_presented"
+  ],
+  "why": "RT P2: the verify perimeter presents the items; out of the tuple, the release's reviews run blind."
+ },
+ {
+  "id": "hcw-wave-checked-filter",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "          && r.data.coverage.some((c) => c && c.item === item && c.state === 'checked')))",
+  "new": "          && r.data.coverage.some((c) => c && c.item === item)))",
+  "tests": [
+   "tests/workflows/hand_commits.test.mjs"
+  ],
+  "why": "RT P2: only a checked mark accounts for a hand item in the shipped script; any mark would close it unread.",
+  "runner": "node"
+ },
+ {
+  "id": "hc2-drop-before",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        before=subject, evidence=part, workflow=\"wave\", subject=part,",
+  "new": "        before=\"\", evidence=part, workflow=\"wave\", subject=part,",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_wave_before_limits_the_start"
+  ],
+  "why": "H1: the listing's before is the wave \u2014 a wave's own stale round does not narrow its own range; without it the range starts at the wave's own closure."
+ },
+ {
+  "id": "hc2-withdraw-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    if HC.refused(root, run, subject=subject):\n        HC.refuse(root, run, workflow, subject, \"\")\n    return HandListing(",
+  "new": "    return HandListing(",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_rewritten_refuses_and_the_checkpoint_opens_blocked"
+  ],
+  "why": "3.3: a note an earlier refused call wrote is withdrawn when the listing measures; unwithdrawn, the remedied run's checkpoint still answers blocked."
+ },
+ {
+  "id": "hc2-stamp-cap",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            hidden = 0\n            if failures:\n                found = _MORE_LINE.fullmatch(failures[-1])\n                if found:\n                    hidden = int(found.group(1))\n                    failures = failures[:-1]\n            built = failures[:1] + [line] + failures[1:]\n            if len(built) > gatelib.FAILURES_MAX - 1:\n                hidden += len(built) - (gatelib.FAILURES_MAX - 1)\n                built = built[:gatelib.FAILURES_MAX - 1]\n            if hidden:\n                built.append(f\"and {hidden} more\")\n            output[\"failures\"] = built",
+  "new": "            output[\"failures\"] = gatelib.capped_failures(failures + [line])",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_hand_stamp_inserts_the_line_inside_one_cap"
+  ],
+  "why": "3.3: the line is inserted second, inside the one cap, built from the uncapped failures; appended to a capped list and capped again, the line is lost at the cap and the tail line is counted as a failure."
+ },
+ {
+  "id": "hc2-t6-line-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    if output.get(\"passed\") is False and listed and hand.entries:",
+  "new": "    if False and output.get(\"passed\") is False and listed and hand.entries:",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_wave_failed_result_names_the_commit"
+  ],
+  "why": "RT T6: a failed gate names the hand commits beside its failures; dropped, a person reads the wave's failures blind."
+ },
+ {
+  "id": "hc4-drop-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    if not delivery.get(\"merged_sha\"):\n        # T-ITEMS (H4): a story not yet delivered owes the hand items its\n        # closure records, patch and all \u2014 a delivered story, all a gate\n        # builds, costs no git call and no file (D6).\n        from . import handcommits as HC\n\n        unit[\"review_items\"] = list(unit.get(\"review_items\") or []) + HC.unit_items(\n            root, cycle, story, head, write=True\n        )\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unit_items_held_undelivered_not_delivered"
+  ],
+  "why": "H4 whole: the story unit of an undelivered story carries the hand items and writes their patches; dropped, the reviewer reads the story with no item and no patch."
+ },
+ {
+  "id": "hc-patch-in-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    target = evidence_dir(root, evidence) / f\"hand.{commit[:12]}.patch\"",
+  "new": "    target = _hand_dir(root) / f\"hand.{commit[:12]}.patch\"",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_wave_lists_the_teammates_commit"
+  ],
+  "why": "D7: each patch is written beside the subject's evidence; written in the _hand folder's own place, the subject's evidence folder holds no patch and every reader of the evidence is misled."
+ },
+ {
+  "id": "hc5-git-at-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                           before=before, evidence=evidence, git_at=git_at,\n                           member=str(member or \"\"))",
+  "new": "        return _listing_of(root_of(root), cycle, branch=branch, head=head,\n                           before=before, evidence=evidence)",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_listing_reads_the_site_git_at_a_member"
+  ],
+  "why": "H2 at a member: the listing and the entry read the git of git_at \u2014 the member's own repository; without it the hub's git answers for a branch it cannot see."
+ },
+ {
+  "id": "hc2-git-at-gone-gw",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    git_at = site.git if (site is not None and site.name) else None",
+  "new": "    git_at = None",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_hub_member_gates_list_the_members_commit"
+  ],
+  "why": "H1 at a member (F2): the git reads run in the member's own repository; a blind git_at leaves the hub's listing unmeasured."
+ },
+ {
+  "id": "hc2-git-at-gone-gr",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    git_at = site.git if (site is not None and site.name) else None",
+  "new": "    git_at = None",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_hub_member_gates_list_the_members_commit"
+  ],
+  "why": "H2 at a member (F2): as the wave gate's, for the release gate's own call."
+ },
+ {
+  "id": "hc-hub-branch-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    if at_hub(root_of(project)):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_hand_source_at_a_hub_presents_no_items"
+  ],
+  "why": "T-ITEMS at a hub (HC-6): no member's items are presented; without the branch the callable answers the member's items."
+ },
+ {
+  "id": "hc2-subject-withdraw",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    if HC.refused(root, run, subject=subject):",
+  "new": "    if HC.refused(root, run):",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_refusal_of_one_part_stands_while_another_measures"
+  ],
+  "why": "One run gates subject after subject: the withdrawal is the subject's own, or the next measuring part wipes another part's note (RT P3)."
+ },
+ {
+  "id": "hc3-row-kwarg-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        hand=_hand_source(project, workflow, subject, row=row.name),",
+  "new": "        hand=_hand_source(project, workflow, subject),",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_compute_release_row_names_the_row_in_the_problem"
+  ],
+  "why": "H3's changed statement: _compute passes the row the closure serves, so the problem line names release, not verify."
+ },
+ {
+  "id": "hc3-row-field-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    hand.row = row or workflow",
+  "new": "    hand.row = workflow",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_compute_release_row_names_the_row_in_the_problem"
+  ],
+  "why": "The row rides on the callable: the workflow alone would name the verify workflow release's line wrong."
+ },
+ {
+  "id": "hc3-given-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        given=_rounds_given(project, subject),\n        hand=_hand_source(",
+  "new": "        hand=_hand_source(",
+  "tests": [
+   "tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed"
+  ],
+  "why": "H3 keeps the keywords _compute's call already carried (team-handoff's given): the plan's break, held at last."
+ },
+ {
+  "id": "hc2-gr-workflow-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        before=\"\", evidence=cycle_for_subject, workflow=\"release\",",
+  "new": "        before=\"\", evidence=cycle_for_subject, workflow=\"wave\",",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_release_rewritten_refuses_and_the_checkpoint_opens_blocked"
+  ],
+  "why": "H2: the release gate's refusal is noted for the release workflow; the record's workflow names it."
+ },
+ {
+  "id": "hc2-gr-evidence-blank",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        before=\"\", evidence=cycle_for_subject, workflow=\"release\",\n        subject=cycle_for_subject,",
+  "new": "        before=\"\", evidence=\"\", workflow=\"release\",\n        subject=cycle_for_subject,",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_release_lists_the_teammates_commit"
+  ],
+  "why": "H2: the patch is written beside the cycle's evidence; with no evidence subject no patch is written."
+ },
+ {
+  "id": "hc626-call-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    if note_unrecorded:\n        HC.note_in_run(root, cycle, story, head, note_unrecorded)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_legs_shape"
+  ],
+  "why": "ORCH-626 (2): the one call of the writer in build, before HC.unit_items: without it the main session's commit on the story's branch is read by nobody (the leg's 4aa074a)."
+ },
+ {
+  "id": "hc626-keyword-always-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    if note_unrecorded:\n        HC.note_in_run(",
+  "new": "    if True:\n        HC.note_in_run(",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_off_by_default_names_nothing"
+  ],
+  "why": "ORCH-626 (2): the keyword is off by default; read as on, a wave's survey, admission or a gate would run the writer and name a stage's commit made and not yet recorded."
+ },
+ {
+  "id": "hc626-range-from-the-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    rows = _unrecorded_rows(where, recorded, head, targets)\n",
+  "new": "    rows = _unrecorded_rows(where, str(delivery.get(\"base\", \"\")), head, targets)\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_recorded_commit_is_never_named"
+  ],
+  "why": "ORCH-626 (1): the range starts at the head the story's newest step record names; read from the story's base, every commit a step recorded is named."
+ },
+ {
+  "id": "hc626-each-id-twice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "            if identifier in known:\n                continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_t_branch_commit_stands_once"
+  ],
+  "why": "ORCH-626 (1): the writer is T-BRANCH's _record_hand_commits, whose skip of known ids keeps each id once: without it a survey that finds a new commit writes the commit T-BRANCH recorded a second time."
+ },
+ {
+  "id": "hc626-reentered-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    return bool(mine) and all(\n        one.get(\"taken\") == one.get(\"seen\") for one in mine)\n",
+  "new": "    return bool(mine)\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_writes_nothing"
+  ],
+  "why": "ORCH-626, the switch: a re-entered run (seen refreshed, taken kept) may have its first step at work; read as begun, its unrecorded commits would be named from an earlier run's newest recorded head."
+ },
+ {
+  "id": "hc626-merges-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    raw = git(where, \"log\", \"--reverse\", \"--no-merges\", \"-z\",\n",
+  "new": "    raw = git(where, \"log\", \"--reverse\", \"-z\",\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_tools_merges_are_not_named",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_target_merged_in_names_none_of_its_commits"
+  ],
+  "why": "ORCH-626, the range: --no-merges leaves out T-BRANCH's bring-in merge, the D10 merge-in and a merge of the target by hand; without it each merge commit is named."
+ },
+ {
+  "id": "hc626-target-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "              \"--format=%H%x1f%an <%ae>\", f\"{recorded}..{head}\",\n              \"--not\", *targets)\n",
+  "new": "              \"--format=%H%x1f%an <%ae>\", f\"{recorded}..{head}\")\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_target_merged_in_names_none_of_its_commits",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_remotes_target_merged_in_names_none"
+  ],
+  "why": "ORCH-626, the range: --not <target> leaves out the target's commits a merge brought in; without it other stories' deliveries and the target's own commits are named."
+ },
+ {
+  "id": "hc626-remote-target-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "               f\"refs/heads/{branch}\", f\"refs/remotes/*/{branch}\").split()\n",
+  "new": "               f\"refs/heads/{branch}\").split()\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_remotes_target_merged_in_names_none"
+  ],
+  "why": "ORCH-626, the range: the remote's tracking ref of the target is left out too; without it a story that merged the remote's head, ahead of the local branch, names the commits it brought."
+ },
+ {
+  "id": "hc626-rewrites-when-known",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not fresh:\n        return []  # nothing new: the closure is not rewritten\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_legs_shape"
+  ],
+  "why": "ORCH-626 (1): a survey that finds nothing new writes nothing; without the check every later survey rewrites the closure."
+ },
+ {
+  "id": "hc626-newest-is-oldest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    return max(found)[-1] if found else \"\"\n",
+  "new": "    return min(found)[-1] if found else \"\"\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_legs_shape"
+  ],
+  "why": "ORCH-626 (1): the newest step record by its time bounds the range; the oldest would name the commits later steps recorded."
+ },
+ {
+  "id": "hc626-empty-head-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            if named:\n",
+  "new": "            if True:\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_an_empty_head_is_passed_over"
+  ],
+  "why": "ORCH-626 (1): a step record with an empty head is passed over; counted, it hides the newest head and the commit by hand is not named."
+ },
+ {
+  "id": "hc626-no-target-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not targets:\n        return []  # the target's own commits cannot be told apart\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_an_unreadable_target_writes_nothing"
+  ],
+  "why": "ORCH-626 (1): with no target head to leave out, the target's commits merged in cannot be told apart: nothing is written; without the check they are named."
+ },
+ {
+  "id": "hc626-delivered-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if delivery.get(\"merged_sha\"):\n        return []  # delivered: what landed is the delivery's own record\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_delivered_story_notes_nothing"
+  ],
+  "why": "ORCH-626 (1): a delivered story is written nothing; without the check the writer itself names commits of a delivered story."
+ },
+ {
+  "id": "hc626-rewritten-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if _ancestry(where, recorded, head)[0] != 0:\n        return []  # a rebase or a reset: the recorded head is off the line\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_rewritten_branch_writes_nothing"
+  ],
+  "why": "ORCH-626 (1): a newest recorded head that is no ancestor of the head (a rebase or a reset) writes nothing; without the check the rewritten commits are named."
+ },
+ {
+  "id": "hc626-ref-head-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not ID.fullmatch(recorded):\n",
+  "new": "    if not recorded:\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_rewritten_branch_writes_nothing"
+  ],
+  "why": "ORCH-626 (1): a recorded head that is no commit id is not read; read as a ref, a record naming the target makes every commit of the story a hand commit."
+ },
+ {
+  "id": "hc626-closure-made",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if closure is None:\n        return []  # no closure: the writer makes none of its own\n",
+  "new": "    if closure is None:\n        closure = {}\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_no_closure_and_no_head_id_write_nothing"
+  ],
+  "why": "ORCH-626 (1): a story with no closure is written nothing; without the check the writer makes a closure of its own."
+ },
+ {
+  "id": "hc626-head-not-id-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not ID.fullmatch(head):\n        return []  # a head that is no commit id is not read\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_no_closure_and_no_head_id_write_nothing"
+  ],
+  "why": "ORCH-626 (1): the head is the worktree's commit id; a ref in its place is not read."
+ },
+ {
+  "id": "hc626-no-entry-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    return bool(mine) and all(\n",
+  "new": "    return all(\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_off_by_default_names_nothing"
+  ],
+  "why": "ORCH-626, the switch: a run no lock entry names was begun by no survey; without the check any run id switches the writer on."
+ },
+ {
+  "id": "hc626-edge-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except _EDGES + (ArtifactError, HubError):\n        return []\n",
+  "new": "    except (ArtifactError, HubError):\n        return []\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_fault_leaves_the_unit_as_off"
+  ],
+  "why": "ORCH-626 (1): a fault of git or of the store leaves the unit as without the writer; without the edge it raises out of the story's survey."
+ },
+ {
+  "id": "hc626-wave-write-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "        HC.note_at_begin(root, cycle, story, run)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_new_wave_run_names_the_childs_hand_commit",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_pending_first_wave_call_still_names",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_switched_on_by_the_story_survey_alone"
+  ],
+  "why": "ORCH-626, the wave (the second round ahead): a story that runs as a wave's child runs no survey of its own; the wave's admission writes for it, between admit and settle. Without the write the main session's commit on the child's branch is named by nobody, and a first call that answers pending has written nothing."
+ },
+ {
+  "id": "hc626-free-story-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+  "old": "        if state == \"free\":\n            units.append(build(root, cycle, story))\n",
+  "new": "        if state == \"free\":\n            HC.note_at_begin(root, cycle, story, run)\n            units.append(build(root, cycle, story))\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_free_story_is_never_written",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_switched_on_by_the_story_survey_alone"
+  ],
+  "why": "ORCH-626, the bound: a free story is listed and not admitted, so it is not this run's and its build writes nothing; given the write, the run's survey names commits of a story no run of this clone runs."
+ },
+ {
+  "id": "hc626-feature-keyword-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        out.append(build(ctx.root, ctx.cycle, story, note_unrecorded=ctx.run_id))\n",
+  "new": "        out.append(build(ctx.root, ctx.cycle, story))\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_fast_route_names_at_a_new_run_not_at_a_reentry",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_legs_shape_as_a_child_of_a_fast_route"
+  ],
+  "why": "ORCH-626, the fast route: the leg's story ran as a child of feature runs; the feature survey admits and builds it with no measure between, so the write is build's keyword. Without it the main session's commit 4aa074a of the leg reaches the integration branch unread."
+ },
+ {
+  "id": "hc626-maintain-keyword-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    return [build(ctx.root, ctx.cycle, story, note_unrecorded=\"\" if ctx.texts.get(\"report_only\") else ctx.run_id)\n",
+  "new": "    return [build(ctx.root, ctx.cycle, story)\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_maintain_run_names_at_a_new_run_not_at_a_reentry"
+  ],
+  "why": "ORCH-626, the maintain run: its units step builds the run's stories with no measure between, so the write is build's keyword; without it a commit by hand on a maintain run's story is named by nobody."
+ },
+ {
+  "id": "hc626-maintain-report-only-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    return [build(ctx.root, ctx.cycle, story, note_unrecorded=\"\" if ctx.texts.get(\"report_only\") else ctx.run_id)\n",
+  "new": "    return [build(ctx.root, ctx.cycle, story, note_unrecorded=ctx.run_id)\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_bound_a_report_only_survey_resuming_a_locking_run_writes_nothing"
+  ],
+  "why": "ORCH-626, the bound: a report-only maintain survey resumes the same session's live locking run with no step record (D11) and refreshes no seen, so run_begun reads it as begun; given the run's id, its build names a child's stage commit made and not yet recorded."
+ },
+ {
+  "id": "hc626-story-row-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    Row(\"survey\", \"begin\", \"unrecorded_hand_commits\", note_hand_commits),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_pending_first_call_still_names",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_switched_on_by_the_story_survey_alone"
+  ],
+  "why": "widen-hand-commits-r1-C2-1: the story's own survey writes in a row after begin, before settle measures the story again; with the write left at the units step alone, a first call that answers pending writes nothing and the same command run again re-enters the run: the commit is never named."
+ },
+ {
+  "id": "hc626-begin-ignores-the-switch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    since = _switch(root, run)\n",
+  "new": "    since = \"\"\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_new_wave_run_names_the_childs_hand_commit"
+  ],
+  "why": "ORCH-626, the switch at the begin: a re-entered run (seen refreshed, taken kept) may have a child's first step at work; read as begun, the wave's admission names that stage's commit, made and not yet recorded."
+ },
+ {
+  "id": "hc626-shape-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if not mark or not ID.fullmatch(commit):\n            raise GitError(\n                \"git log answered a shape this tool does not read (5.4): \"\n                + record[:80], 0, \"\"\n            )\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_record_with_no_author_field_is_not_read",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_record_that_names_no_commit_id_is_not_read"
+  ],
+  "why": "widen-hand-commits-r1-C2-2: a record of the writer's range in a shape it does not read (no author field, or no commit id first) is git's fault (5.4 (2)); without the check a record of 40 hex with no author writes an entry with an empty author, which the closure's schema accepts."
+ },
+ {
+  "id": "hc626-reentered-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    stamps = [str(one.get(\"taken\", \"\")) for one in lock_entries(root)\n              if one.get(\"run\", \"\") == str(run or \"\")]\n    return (min(stamps) or None) if stamps else None\n",
+  "new": "    return None\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_names_what_stood_before_it_began",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_pending_baseline_take_first_call_still_names_on_the_fast_route",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_pending_baseline_take_first_call_still_names_on_the_wave",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_first_wave_call_killed_before_its_write_still_names",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_first_story_call_killed_before_its_write_still_names"
+  ],
+  "why": "widen-hand-commits-r1-C2-1, its second round: the switch back to run_begun alone. A first call that stops before its write (a baseline take pending before the units step, a call killed after begin) leaves the commit by hand to the call that re-enters the run; read as off, that call writes nothing and, once a step records a head above the commit, no survey names it."
+ },
+ {
+  "id": "hc626-reentered-whole-range",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if before:\n        # A re-entered run: only what stood before the run began, which no\n        # step of the run can have made (widen-hand-commits-r1-C2-1).\n        rows = fresh = _committed_before(where, fresh, before)\n        if not fresh:\n            return []  # all made since the run began: nothing is written\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_writes_nothing",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_names_what_stood_before_it_began",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_new_wave_run_names_the_childs_hand_commit",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_fast_route_names_at_a_new_run_not_at_a_reentry",
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_maintain_run_names_at_a_new_run_not_at_a_reentry"
+  ],
+  "why": "ORCH-626, the bound: a re-entered run may have a step at work, so it writes only the commits made before the run began; given the whole range, the re-entered survey names that stage's commit, made and not yet recorded."
+ },
+ {
+  "id": "hc626-reentered-empty-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        if not fresh:\n            return []  # all made since the run began: nothing is written\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_writes_nothing"
+  ],
+  "why": "widen-hand-commits-r1-C2-1: a re-entered run whose unrecorded commits were all made since it began writes nothing; without the check T-BRANCH's writer is called with no pair and writes an empty hand_commits into the closure."
+ },
+ {
+  "id": "hc626-first-second-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "            if int(stamp) < limit]\n",
+  "new": "            if int(stamp) <= limit]\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_names_what_stood_before_it_began"
+  ],
+  "why": "widen-hand-commits-r1-C2-1: the stamps are whole seconds, so the run's first second is the run's own: a stage's commit made in it is no commit that stood before the run; read as before it, a re-entered survey names it."
+ },
+ {
+  "id": "hc626-times-length-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "zip(pairs, stamps, strict=True)",
+  "new": "zip(pairs, stamps)",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_reads_no_times_of_another_shape"
+  ],
+  "why": "widen-hand-commits-r1-C2-1, 5.4 (2): the committer times are read one a commit of the range; an answer of another length is git's fault, never a pairing: zipped short, the times are matched to the wrong commits and a commit is written on another's time."
+ },
+ {
+  "id": "hc626-in-run-no-entry-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if since is None:\n        return []  # no lock entry names the run: no survey of it began it\n    return note_unrecorded(root, cycle, story, head, before=since)\n",
+  "new": "    return note_unrecorded(root, cycle, story, head, before=since)\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_off_by_default_names_nothing"
+  ],
+  "why": "ORCH-626, the switch at the build: a run no lock entry names was begun by no survey; without the check build's keyword writes the whole range for any run id."
+ },
+ {
+  "id": "hc626-at-begin-no-entry-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if since is None:\n        return []  # no lock entry names the run: no survey of it began it\n    tree = worktrees.story_path(root, story)\n",
+  "new": "    tree = worktrees.story_path(root, story)\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_off_by_default_names_nothing"
+  ],
+  "why": "ORCH-626, the switch at the begin: a run no lock entry names was begun by no survey; without the check the begin's write names the whole range for any run id."
+ },
+ {
+  "id": "hc626-in-run-edge-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    try:\n        since = _switch(root_of(root), str(run or \"\"))\n    except _EDGES:\n        return []  # a lock that does not read switches nothing on\n",
+  "new": "    since = _switch(root_of(root), str(run or \"\"))\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_fault_leaves_the_unit_as_off"
+  ],
+  "why": "ORCH-626 (5.1): a lock that does not read switches nothing on; without the edge the store's error raises out of build and out of the survey."
+ },
+ {
+  "id": "hc626-at-begin-edge-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except _EDGES + (WorktreeError,):\n        return []\n",
+  "new": "    except (WorktreeError,):\n        return []\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_fault_leaves_the_unit_as_off"
+  ],
+  "why": "ORCH-626 (5.1): the begin's write never raises; without its edges a lock that does not read raises out of the wave's admission and out of the story's row."
+ },
+ {
+  "id": "hc626-row-every-frame",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if ctx.frame.workflow != \"story\":\n        return\n    from .. import handcommits as HC\n",
+  "new": "    from .. import handcommits as HC\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_the_story_row_writes_in_the_story_frame_alone"
+  ],
+  "why": "widen-hand-commits-r2-C1-1 (1): a row after begin runs in every frame's survey; the story's writes in the story frame alone, the wave writing at its admission. Without the check another frame's survey whose subject is a story's id writes for it."
+ },
+ {
+  "id": "hc626-no-worktree-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    if not (tree / \".git\").exists():\n        return []  # no worktree stands: nothing is read\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_at_begin_reads_no_folder_that_is_not_a_worktree"
+  ],
+  "why": "widen-hand-commits-r2-C1-1 (2): the begin's write reads the head where the worktree's .git stands; without the check git runs in whatever folder stands at the path, and in an empty one it reads the project's own head."
+ },
+ {
+  "id": "hc626-worktree-error-unguarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    except _EDGES + (WorktreeError,):\n        return []\n",
+  "new": "    except _EDGES:\n        return []\n",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_at_begin_a_story_id_the_worktrees_refuse_writes_nothing"
+  ],
+  "why": "widen-hand-commits-r2-C1-1 (3): a story id the worktrees refuse (WorktreeError) is the begin's edge; without it the refusal raises out of the wave's admission."
+ },
+ {
+  "id": "hc626-empty-taken-whole-range",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "    return (min(stamps) or None) if stamps else None",
+  "new": "    return min(stamps) if stamps else None",
+  "tests": [
+   "tests/unit/test_hand_commits_items.py::test_unrecorded_a_reentered_run_with_an_empty_taken_writes_nothing"
+  ],
+  "why": "widen-hand-commits-r2-C2-2: an empty oldest stamp is no stamp and nothing is written; read as the whole range's answer, an entry whose taken is the empty string names a stage's own commit a hand item."
+ },
+ {
+  "id": "hcr5-member-cli-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        git_at=git_at, member=site.name,",
+  "new": "        git_at=git_at, member=repo,",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_hub_member_child_run_gates_without_repo"
+  ],
+  "why": "ORCH-1069 (6): the listing's member is the part's site's name - the named member, else the run's repository - as every other read of the part; the command line's --repo handed on, a member's part gated with no --repo reads the hub's own records and git again and is refused history_unmeasured."
+ },
+ {
+  "id": "hcr5-baseline-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        baseline = _load(root, cycle, repo=member)",
+  "new": "        baseline = None if member else _load(root, cycle, repo=member)",
+  "tests": [
+   "tests/unit/test_hand_commits_gates.py::test_hub_member_baseline_limits_the_start"
+  ],
+  "why": "ORCH-1069 (3b): at a member's part the baseline read is the member's own record; unread, the start falls to the stories' base and the commit between it and the member baseline's head is listed."
  }
 ]

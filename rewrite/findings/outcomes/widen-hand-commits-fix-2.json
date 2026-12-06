@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-hand-commits-5",
+  "outcome": "fixed",
+  "what_was_done": "(b) New test_hub_member_gates_list_the_members_commit runs `vsdd gate wave --wave W-01 --run R --repo api` and `vsdd gate release --run R --repo api --only baseline` on hub_run_project.release_hub, with the member's branch pushed to its bare remote as its upstream and a teammate's commit above the delivered head. It asserts the member's commit is the one listed entry with its patch beside the hub's evidence (W-01.api, c-1), both answers validated. It fails with git_at = None in either gate (break rows hc2-git-at-gone-gw and hc2-git-at-gone-gr, both held). To make the test run at all, two defects on its path were fixed, both in files this unit holds hunks in: gate_wave._measured called _worktrees.integration_path(root) before the member branch, which raises WorktreeError at a hub (the hub level names no integration worktree of its own) and crashed the job - it now calls integration_path(root, repo) once, the member's; and the member's [[repo]] entry needed its own commands override (the entry's tables replace the hub's sections whole, D2). (c) test_hand_source_at_a_hub_presents_no_items now builds a hub wave whose closure has a done round and whose target branch has a remote and a hand commit, asserts first that review_items WITHOUT the hub branch answers the items, then that _hand_source's callable answers ([], '') for every head; it fails on `if False:` in place of the hub branch (break row hc-hub-branch-gone, held). The verifying half of (b), a run of a member's gate with the fixture's subject w1 having no closure, is superseded by the real member-gate test.",
+  "where": "next/tests/unit/test_hand_commits_gates.py (test_hub_member_gates_list_the_members_commit, test_hand_source_at_a_hub_presents_no_items); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured's tree statement); next/tests/unit/hand_commits_breaks.json (hc2-git-at-gone-gw, hc2-git-at-gone-gr, hc-hub-branch-gone)"
+ },
+ {
+  "id": "WR-hand-commits-6",
+  "outcome": "fixed",
+  "what_was_done": "(1) D33-17's entry in rewrite/findings/outcomes/widen-hand-commits.json now names team-delivery as the holder (wave-6/ORDER.md line 248), recording that team-delivery-a holds parts 1 to 4 and the table of 5 (line 247). (2) D33-23's entry no longer cites 'team use on and off (hg::green)' as standing through a bring_in call: its part 6 now names what holds it - hg::green runs the real `vsdd survey story` with team on and off (fix round 2), whose T-BRANCH row selects the story with team on (claim taken, upstream set) and off (state none) and runs the real bring-in that writes delivery.hand_commits; asserted for both parametrisations in test_green_names_the_hand_commit_beside_the_failure (hands recorded, the green gate's line names the commit).",
+  "where": "rewrite/findings/outcomes/widen-hand-commits.json (D33-17, D33-23); next/tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure"
+ },
+ {
+  "id": "WR-hand-commits-8",
+  "outcome": "fixed",
+  "what_was_done": "handcommits gained the public at_hub(root) (_at_hub's body, the docstring with it); verdicts._hand_source calls it directly and the HC_AT_HUB wrapper - the import of another module's underscore name - is deleted. The dead aliases gate_wave._Hand and gate_wave._hand_stamp are deleted (no reader anywhere under next/; searched). No break row named the aliases, so no break text needed re-pointing; the table was verified row by row against the changed files.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (at_hub); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_hand_source); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_Hand, _hand_stamp removed)"
+ },
+ {
+  "id": "WR-hand-commits-9",
+  "outcome": "fixed",
+  "what_was_done": "(3) gate-green.md's sentence is rewound: 'A result that did not pass names, in the line after its first failure, each hand commit the story's closure records and the head holds; the answers that end the measurement early (_failed: a dirty worktree, a head that moved, refused evidence) name none.' The static checks (line 39's definition) are not called a failure-holder any more; the page is 4,849 bytes, under the cap, and sits more than three unchanged lines from fix-baseline-exit's bullet at line 31-32 (the nearest changed line is 73; the bullet ends line 32). (1) hand_of's docstring now states the start HC._start computes: 'the range's start is the last closed wave's done round before it, else the baseline's head, else the stories' base'. (2) New test_compute_release_row_names_the_row_in_the_problem goes through the real _compute on a release row (verify workflow, review-system record, stood-in round, HC.review_items monkeypatched to answer None) and asserts the problems line 'no hand items for release: the listing cannot be read'; break rows hc3-row-kwarg-gone (row=row.name dropped from _compute's call) and hc3-row-field-gone (hand.row = workflow) are held on it.",
+  "where": "rewrite/spec/commands/gate-green.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (hand_of docstring); next/tests/unit/test_hand_commits_items.py::test_compute_release_row_names_the_row_in_the_problem; next/tests/unit/hand_commits_breaks.json (hc3-row-kwarg-gone, hc3-row-field-gone)"
+ },
+ {
+  "id": "WR-hand-commits-10",
+  "outcome": "fixed",
+  "what_was_done": "(1) Break row hc3-given-gone added, dropping THO's given from _compute's call, held by tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed (the plan's break, absent through two rounds). (3) hg::green no longer calls bring_in directly: _story_branch_ready sets the story branch's upstream (git branch --set-upstream-to=origin/story/<id>), with team on it takes the claim (clone_new's record, then claims.take with a fresh _budget_until), and the test runs the real `vsdd survey story --subject S-9.01` with the run's own environment; it asserts the closure's delivery.hand_commits (the survey's T-BRANCH row selected the story with team on and off alike and its bring-in recorded the teammate's commit) before the green gate is run. The whole survey-plus-green now holds with team on and team off. (4) hg::release_real asserts what the survey wrote: HC.noticed is read and its state, cycle, count and head are asserted (the T-NOTICE record). (8) The three tests are renamed test_off, test_patch and test_presented, and every break row re-pointed (hc2-no-refusal, hc-shallow-no-remedy, hc-presented-verify).",
+  "where": "next/tests/unit/test_hand_commits_gates.py (test_green_names_the_hand_commit_beside_the_failure, _story_branch_ready, test_release_real_commits_are_recorded, test_off, test_patch); next/tests/unit/test_hand_commits_items.py::test_presented; next/tests/unit/hand_commits_breaks.json (hc3-given-gone and the re-pointed rows)"
+ },
+ {
+  "id": "WR-hand-commits-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "HC.refused gained the keyword subject='' (the default answers today's value, the run's note whatever its subject); with a subject it answers '' unless the noted record's subject equals it. hand_of withdraws only when HC.refused(root, run, subject=subject) is not empty, so a refused member's note stands while the next member of the same run measures. New test_refusal_of_one_part_stands_while_another_measures: two subjects of one run (W-01.api refused, W-01.web measuring through hand_of), the api note stands after the web listing, and the run's checkpoint answers blocked for the refused part. Break row hc2-subject-withdraw drops subject= and is held on that test. hand_of's docstring says the other subject's note stands.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (refused); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (hand_of's withdrawal); next/tests/unit/test_hand_commits_gates.py::test_refusal_of_one_part_stands_while_another_measures; next/tests/unit/hand_commits_breaks.json (hc2-subject-withdraw, re-pointed hc2-withdraw-gone)"
+ },
+ {
+  "id": "WR-hand-commits-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "hc2-no-refusal and hc-shallow-no-remedy re-pointed at test_shallow_and_remedies_run_the_fetch_remedy; hc-shallow-no-remedy's old text is now '        if _is_shallow(where):' (the renamed helper's line); hc3-no-hand-kwarg's old text carries the row kwarg the call gained ('hand=_hand_source(project, workflow, subject, row=row.name),'). New rows on gate_release._measure_one: hc2-gr-workflow-word (workflow=\"release\" changed to \"wave\", held by the release rewritten test's refusal record) and hc2-gr-evidence-blank (evidence=cycle changed to \"\", held by test_release_lists_the_teammates_commit) - the gap WR-hand-commits-2's ask left. The whole table was run again with run_breaks.py (86 rows; the base-red and the foreign-schema rows among the controls are named in the return).",
+  "where": "next/tests/unit/hand_commits_breaks.json"
+ },
+ {
+  "id": "WR-hand-commits-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_changelog_row no longer pins RF.SECTIONS' whole listing: it asserts 'hand' in names, names.index('hand') > names.index('flags'), and that the hand row resolves to a handcommits callable; the functional half (the change log's line) is unchanged. A later unit's row cannot turn it red any more (the wave's rule E11).",
+  "where": "next/tests/unit/test_hand_commits_gates.py::test_changelog_row"
+ }
+]

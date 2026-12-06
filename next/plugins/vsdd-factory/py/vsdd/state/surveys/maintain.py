@@ -137,7 +137,7 @@ def units(ctx) -> list:
     from .units import cycle_units
 
     repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
-    return [build(ctx.root, ctx.cycle, story)
+    return [build(ctx.root, ctx.cycle, story, note_unrecorded="" if ctx.texts.get("report_only") else ctx.run_id)
             for story in cycle_units(ctx.root, ctx.cycle, "maintain", "", repo=repo)]
 
 

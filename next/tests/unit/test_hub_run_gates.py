@@ -177,12 +177,38 @@ def _edit_api_contract(hub: Path, sentence: str) -> None:
 
 def _deliver(root: Path, story_id: str) -> None:
     """The story delivered: its ``story`` closure holds
-    ``delivery.merged_sha`` (the ladder's delivery rung reads it)."""
+    ``delivery.merged_sha`` (the ladder's delivery rung reads it) — a real
+    commit id where one can be read, the story's own member's head first:
+    the hand-commits reader refuses a value that is no commit id, and the
+    wave gate's listing walks the records (ORCH-1069 e2)."""
+    import subprocess as sp
+
     from vsdd.state.cycles import closure_update
+
+    letter = story_id.split(".", 1)[0][2:]
+    story_file = (root / ".factory" / "stories" / f"E-{letter}"
+                  / f"{story_id}.md")
+    names: list[str] = []
+    if story_file.exists():
+        for line in story_file.read_text(encoding="utf-8").splitlines():
+            if line.startswith("repo:"):
+                names.append(line.split(":", 1)[1].strip())
+                break
+    names.extend(sorted(one.name for one in (root / "repos").iterdir()
+                        if one.is_dir() and one.name not in names))
+    head = ""
+    for name in names:
+        done = sp.run(["git", "-C", str(root / "repos" / name),
+                       "rev-parse", "HEAD"], capture_output=True, text=True)
+        if done.returncode == 0:
+            head = done.stdout.strip()
+            break
+    if not head:
+        head = "m" * 40  # no member holds a commit: an id-shaped filler
 
     def mutate(record: dict) -> None:
         delivery = dict(record.get("delivery") or {})
-        delivery["merged_sha"] = "m" * 40
+        delivery["merged_sha"] = head
         record["delivery"] = delivery
 
     closure_update(root, "c-1", "story", story_id, mutate)

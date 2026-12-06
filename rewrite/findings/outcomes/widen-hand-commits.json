@@ -1,0 +1,38 @@
+[
+ {
+  "id": "D33-23",
+  "outcome": "fixed",
+  "what_was_done": "Parts 1 to 7 of part 2 (this unit): the gates' listing with a patch each and the two refusals (hand_of, the one home both gates call; H1 in gate_wave._measure, H2 ruled into gate_release._measure_one, shared HandListing/hand_stamp); the verdict's items at the three presented perimeters (H3, hand=None + _hand_source/_hand_review); the story unit's review_items (H4); the change log's row (H5 in RF.SECTIONS); the green gate's line beside a failure (H9 in gatelib._measured with HC.failure_line); team use on and off (hg::green, since fix round 2 through the real `vsdd survey story` at the run's own environment, the story branch's upstream set and the claim taken with team on: the survey's T-BRANCH row runs the bring-in and writes delivery.hand_commits with team use on and off alike); a scenario a perimeter (tests/workflows/hand_commits.test.mjs over the recorded real gate answer). Part 1 (the library, the rows, the schema keys) stood on the base. The fixer round WR-hand-commits-1 and WR-hand-commits-2 passed before this stays fixed: the seven-argument _hand call was red on the marked tree with the TypeError in every gate wave call past path C, and the release half of H2 had no test; hg::release (row 2, the failed-result line, the rewritten refusal with the verify checkpoint and the withdrawal of the note) now exists and the unit line is green.",
+  "where": "next/tests/unit/test_hand_commits_gates.py (hg::wave, ::off, ::patch, ::schema, ::served, ::rewritten, ::shallow, ::remedies, ::release, ::release_real, ::green, changelog_row); next/tests/unit/test_hand_commits_items.py (hi::unit, ::verdict, ::unmeasured, ::presented); next/tests/workflows/hand_commits.test.mjs (hw::story, ::wave, ::release, ::presented)"
+ },
+ {
+  "id": "d33-fix-2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The spec text: the D33 passages of rewrite/spec/commands/gate-wave.md and gate-release.md now state the condition as T-NOTICE's runs cell and the key metrics.hand_commits; gate-green.md carries the one sentence of the line beside a failure, narrowed to the measured result (the static checks' _failed paths name no hand commits); T-ITEMS in rewrite/spec/tables/team-delivery-checks.toml reads 'in each round whose range holds the commit' and its unmeasured cell names the hub (HC-6).",
+  "where": "rewrite/spec/commands/gate-wave.md, rewrite/spec/commands/gate-release.md, rewrite/spec/commands/gate-green.md, rewrite/spec/tables/team-delivery-checks.toml (T-ITEMS); held by rewrite/tools/spec_lint.py and the size guard in the return"
+ },
+ {
+  "id": "D33-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: the readers. The gates' _hand listing and the story unit's items read the closure's delivery.hand_commits as the team-delivery writer produces it (hi::unit). The holder of the finding is team-delivery (wave-6/ORDER.md 248), whose writer of delivery.hand_commits, records and table these are; team-delivery-a records parts 1 to 4 and the table of 5 of it (wave-6/ORDER.md 247). This unit holds the reading side only.",
+  "where": "next/tests/unit/test_hand_commits_items.py::test_unit_items_held_undelivered_not_delivered; next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (H4). Holder: team-delivery (parts 1 to 4 and the table of 5: team-delivery-a, ORDER 247)"
+ },
+ {
+  "id": "D33-34",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: the readers. The gates read the listing without a second fetch (the caller's head, HC.listing never fetches) and stamp the three metrics keys. The holder of the finding is team-delivery: its one-remote-budget measurement (sv) and its own fetch discipline are theirs; this unit's gates fetch nothing.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (hand_of's pass-through), next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/tests/unit/test_hand_commits_gates.py. Holder: team-delivery"
+ },
+ {
+  "id": "D33-27",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: part 5's readers. hg::release_real runs the real vsdd release and the real survey story, and the release gate's measured answer carries the keys on the released cycle with the release's own commits recorded out. The pr-mode part of part 5 (which commit Landing.commit holds in pr mode — the host's merge commit, per the cut's notes) is untested here: hg::release_real runs local mode; the scenario belongs to team-delivery's rl:protected row, which exercises the pr landing this unit's reader reads. Holder: release (the records side) and team-delivery (the rl:protected scenario).",
+  "where": "next/tests/unit/test_hand_commits_gates.py::test_release_real_commits_are_recorded. Holder: release; the pr-mode scenario: team-delivery's rl:protected"
+ },
+ {
+  "id": "D33-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: the readers. The story unit's review_items and the verdict's hand source read the survey's delivery.hand_commits entries as team-claims' survey schema and team-delivery's bring-in write them (team use on and off, hg::green). The holder of the finding is team-claims: its survey schema makes the hand_commits key required (ORCH-133 names its checkpoint brief refusal); this unit reads what that schema requires.",
+  "where": "next/tests/unit/test_hand_commits_items.py; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (H3), next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (H4). Holder: team-claims"
+ }
+]

@@ -19,7 +19,9 @@ are ``suite``, ``lint`` and ``build``; ``wave-checks`` adds ``mutation``,
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
+import re
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -218,13 +220,21 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id, repo="") ->
         )
     branch, head = _target(root, config, part, site)
     base = _wave_base(root, cycle, subject, head, part=part, site=site)
+    git_at = site.git if (site is not None and site.name) else None
+    hand = hand_of(
+        root, run, cycle=cycle, branch=branch, head=head,
+        before=subject, evidence=part, workflow="wave", subject=part,
+        refusal=lambda part_, error: _Refused(
+            _not_attempted(part_, error, sha=head)),
+        git_at=git_at, member=site.name,
+    )
     try:
         _table()  # a broken row is path H here, before anything is measured
         cached = _cached(root, cycle, part, run, head, base, moved)
     except treejob.TreeJobError as exc:  # a broken row: path H (5.1 h)
         raise _Refused(_not_attempted(part, str(exc), sha=head))
     if cached is not None:
-        return cached
+        return hand_stamp(hand, cached)
     spec = JobSpec(
         command=COMMAND_WORDS,
         subject=part,
@@ -259,7 +269,115 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id, repo="") ->
         # A job-layer failure (limit, crash, lost twice): the gate shape (H).
         error = str(output.get("error", "the gate job failed"))
         raise _Refused(_not_attempted(part, error, sha=head))
-    return _finish(root, cycle, part, run, head, output)
+    return hand_stamp(hand, _finish(root, cycle, part, run, head, output))
+
+
+@dataclasses.dataclass(frozen=True)
+class HandListing:
+    """The hand commits of one gate's range (plan
+    widen/wave-6/hand-commits.md 3.3, H1): the listing's state and range
+    with the whole entry of each listed commit, patch included."""
+
+    state: str
+    error: str
+    start: str
+    head: str
+    entries: tuple
+    more: int
+
+
+def hand_of(root, run: str, *, cycle: str, branch: str, head: str,
+            before: str, evidence: str, workflow: str, subject: str,
+            refusal, git_at=None, member: str = "") -> HandListing:
+    """The hand commits one gate measures, both gates' one home (3.3, H1
+    and H2; the widening's review WR-hand-commits-8). ``HC.listing`` with
+    ``before`` the wave — the range's start is the last closed wave's done
+    round before it, else the baseline's head, else the stories' base — or
+    ``""`` for a release: the range starts at the last closed wave's
+    highest done round, else the baseline's head, else the stories' base;
+    and the patches written beside ``evidence`` — the subject's evidence
+    folder, whose records stay at ``root`` while the git reads run in
+    ``git_at`` (a member's own repository at a hub). ``member`` narrows the
+    start's base to that member's stories at a hub part. A range that is
+    ``rewritten`` or ``unmeasured`` is refused for the run — noted first,
+    then the gate's ``_Refused`` through ``refusal`` — as is a listed
+    commit whose entry cannot be read (5.1). A note the run carries from an
+    earlier refused call of this subject is withdrawn here: once the
+    subject's listing measures, the record's error is emptied by the same
+    rename, so the run's checkpoint opens no blocked decision (3.3, RT P3);
+    another subject's note stands."""
+    from ..state import handcommits as HC
+
+    listing = HC.listing(root, cycle, branch=branch, head=head,
+                         before=before, evidence=evidence, git_at=git_at,
+                         member=member)
+    if listing.state in ("rewritten", "unmeasured"):
+        HC.refuse(root, run, workflow, subject, listing.error)
+        raise refusal(subject, listing.error)
+    try:
+        entries = tuple(
+            HC.entry(root, one["commit"], evidence=evidence, git_at=git_at)
+            for one in listing.commits
+        )
+    except HC.EDGES as exc:
+        HC.refuse(root, run, workflow, subject, str(exc))
+        raise refusal(subject, str(exc))
+    if HC.refused(root, run, subject=subject):
+        HC.refuse(root, run, workflow, subject, "")
+    return HandListing(state=listing.state, error=listing.error,
+                       start=listing.start, head=listing.head,
+                       entries=entries, more=listing.more)
+
+
+def hand_stamp(hand: HandListing, output: dict) -> dict:
+    """The three metrics keys on a measured answer (3.3): the entries,
+    the range's start and the count beyond the fifty listed — ``[]``, ``""``
+    and 0 where the answer is the ``off`` state's. A result that did not
+    pass and lists commits gains T6's line beside its failures, cut at
+    400: the line is inserted second, inside the one cap, and a tail the
+    answer's earlier cap hid is counted again — the line is never lost at
+    the cap, and no ``and <n> more`` line stands twice. Only a dict with
+    ``ok`` true and a ``metrics`` dict is changed: the other paths keep
+    their bytes."""
+    if not isinstance(output, dict) or output.get("ok") is not True:
+        return output
+    metrics = output.get("metrics")
+    if not isinstance(metrics, dict):
+        return output
+    listed = hand.state == "listed"
+    metrics["hand_commits"] = list(hand.entries) if listed else []
+    metrics["hand_start"] = hand.start if listed else ""
+    metrics["hand_more"] = hand.more if listed else 0
+    if output.get("passed") is False and listed and hand.entries:
+        line = "hand commits in {}..{}: {}".format(
+            hand.start[:12], hand.head[:12],
+            ", ".join("{} ({})".format(one["commit"][:12], one["author"])
+                      for one in hand.entries),
+        )[:400]
+        failures = [str(one) for one in (output.get("failures") or [])]
+        if not any(one.startswith("hand commits in ") for one in failures):
+            # One cap: the tail an earlier cap hid (an ``and <n> more``
+            # line) is stripped and counted again over the inserted line,
+            # as _measured's H9 insertion is, built from the uncapped
+            # failures.
+            hidden = 0
+            if failures:
+                found = _MORE_LINE.fullmatch(failures[-1])
+                if found:
+                    hidden = int(found.group(1))
+                    failures = failures[:-1]
+            built = failures[:1] + [line] + failures[1:]
+            if len(built) > gatelib.FAILURES_MAX - 1:
+                hidden += len(built) - (gatelib.FAILURES_MAX - 1)
+                built = built[:gatelib.FAILURES_MAX - 1]
+            if hidden:
+                built.append(f"and {hidden} more")
+            output["failures"] = built
+    return output
+
+
+#: T6's tail line of :func:`capped_failures`, read for its count.
+_MORE_LINE = re.compile(r"^and (\d+) more$")
 
 
 def _part_repo(subject: str) -> str:
@@ -815,7 +933,9 @@ def _measured(ctx) -> dict:
     tree = None
     if repo:
         # a member's part: the member's view governs and the tree is the
-        # member's own integration worktree (D3)
+        # member's own integration worktree (D3). The member's path is the
+        # one integration_path reads — at a hub the hub level names no
+        # integration worktree of its own (the widening's F2).
         from ..state import hub as SH
 
         site = SH.site(root, repo)

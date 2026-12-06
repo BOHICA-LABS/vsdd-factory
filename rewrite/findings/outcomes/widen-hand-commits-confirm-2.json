@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-hand-commits-9",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (2) and (3) are fixed. (2) test_compute_release_row_names_the_row_in_the_problem goes through _compute, and the break rows hc3-row-kwarg-gone and hc3-row-field-gone are held (run_breaks.py). (3) gate-green.md lines 73 to 76 no longer call the _failed answers the static checks' failures. The page is 4,849 bytes, and the sentence stands about forty lines from the bullet at lines 31 and 32. Part (1) is still wrong. hand_of's docstring still says that `\"\"` means 'the cycle's whole range (a release)'. HC._start with before='' starts at the last closed wave's done round (any wave), else at the baseline's head, else at the stories' base. Measured in a clone of refs/widen/hand-commits/last: _ready, then W-01 planned and closed with its round at R, then a hand commit above R. HC.listing(root, cycle, branch='develop', head=head, before='') answered state 'listed' with start == R, and the commits held only the commit after R. The earlier hand commit, below R, was not listed. gate-release.md line 111 ('since the last wave') is right. Only the docstring misstates it, so the remainder is minor.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (hand_of's docstring)"
+ },
+ {
+  "id": "WR-hand-commits-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The wave half is fixed. HC.refused(root, run, subject=) answers '' for another subject's note. hand_of withdraws only its own subject's note. test_refusal_of_one_part_stands_while_another_measures holds it, and the break row hc2-subject-withdraw is held. The release half, which the finding names ('gate release's _measure_joined measures every member under one run'), is still open. gate_release._measure_one passes subject=cycle to hand_of for every member (gate_release.py lines 310 to 316). It does so on the joined path (_measure_joined, line 264) and on per-member --repo calls under one run alike. So the next member's measuring call reads HC.refused(root, run, subject=cycle) as the refused member's note and withdraws it. Measured in a clone of the mark: HC.refuse(root, run, 'release', 'c-1', 'history_rewritten: ...'), as the refused member's _measure_one notes it, then GW.hand_of(..., before='', evidence='c-1', workflow='release', subject='c-1') on a measuring range. The listing state was 'listed' and HC.refused(root, run) answered ''. The run's checkpoint then opens no blocked/environment decision for the refused member (D4, RT P3). This is not on the path of ordinary use (a hub).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measure_one's hand_of call)"
+ }
+]

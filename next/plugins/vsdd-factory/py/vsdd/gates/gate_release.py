@@ -19,6 +19,7 @@ from ..cli.dispatch import empty_of
 from ..state.gate_evidence import evidence_read, evidence_write, register_gate
 from ..state.store import locked, root_of
 from . import gatelib, treejob
+from .gate_wave import hand_of, hand_stamp
 from .treejob import Scope
 
 __all__ = [
@@ -348,6 +349,15 @@ def _measure_one(root, run: str, *, wait, retry, only, session_id, repo="") -> d
     require_commands(config)
     branch, head = _target(root, config, record_cycles, site)
     base = _base_of(root, cycle, head, site, repo=repo)
+    git_at = site.git if (site is not None and site.name) else None
+    hand = hand_of(
+        root, run, cycle=cycle, branch=branch, head=head,
+        before="", evidence=cycle_for_subject, workflow="release",
+        subject=cycle_for_subject,
+        refusal=lambda cycle_, error: _Refused(
+            _not_attempted(cycle_, error, sha=head)),
+        git_at=git_at, member=repo,
+    )
     stories = _delivered_units(root, cycle, repo=repo)
     scope = _scope(root, config, cycle, base, head, stories, repo=repo)
     selected = _selected(route, only)
@@ -384,8 +394,9 @@ def _measure_one(root, run: str, *, wait, retry, only, session_id, repo="") -> d
             # A job-layer failure (limit, crash, lost twice): the gate shape (H).
             error = str(output.get("error", "the gate job failed"))
             raise _Refused(_not_attempted(cycle_for_subject, error, sha=head))
-    return _finish(root, cycle, route, run, head, base, output, selected, only,
-                   site, part=cycle_for_subject)
+    return hand_stamp(hand, _finish(root, cycle, route, run, head, base,
+                                    output, selected, only, site,
+                                    part=cycle_for_subject))
 
 
 def _cycle_of(root, run: str) -> str:
