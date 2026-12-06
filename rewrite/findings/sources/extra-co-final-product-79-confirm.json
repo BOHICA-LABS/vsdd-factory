@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-79-C1-1",
+  "origin": "co-final-product-79, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_recombined_load_problem)",
+  "problem": "Three branches the fix added are reached by no test: the broad `except Exception` around _merge_one_file, the `merged is None` return, and the `or \"the loader's reason was not measured\"` fallback after _config_load_problem. Each yields the words 'the loader's reason was not measured' inside the diverged answer. No test plays any of them. The confirmer's own break, which made the function always return that fallback, was caught only because the happy-path test asserts 'Cannot declare'. If the fallback text or the except branch were changed, no test would fail. The fix introduced this (new code of this round).",
+  "proposed_resolution": "In next/tests/unit/test_team_sync_combine.py, test_the_conflict_words_name_a_record_and_spare_a_plain_conflict (or a sibling test) calls _conflict_words({\"path\": \"factory.toml\", \"reason\": \"merged_factory_toml_does_not_load\"}, None, \"\", \"o\"*40, \"t\"*40). _merge_one_file then raises on root None, and the test asserts the exact words \"the two sides' edits of factory.toml merge into a file that does not load (the loader's reason was not measured)\". Add a row to next/tests/unit/team_sync_breaks.json that makes the except branch re-raise, so this test fails. Alternatively, remove the unreachable `merged is None` and empty-reason fallbacks: decide judged the same three blobs, so neither can occur.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ }
+]

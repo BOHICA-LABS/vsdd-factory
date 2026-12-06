@@ -1295,13 +1295,16 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                             plan.take.append(path)
                 if plan.conflicts:
                     names, count = _both_authors(root, head, listed, base)
+                    first = plan.conflicts[0]
+                    words = _conflict_words(first, root, base, head, listed)
                     return _result(
                         "diverged", remote=remote, head=head, remote_head=listed,
                         aside=[e for e in aside_entries],
                         hand_edits=hand_edits, settled=settled,
                         error=(
-                            f"a path both sides changed does not combine ({plan.conflicts[0]['path']}): "
-                            f"the mount's head {head[:12]} and the fetched head {listed[:12]} "
+                            f"a path both sides changed does not combine ({first['path']}): "
+                            + (f"{words}: " if words else "")
+                            + f"the mount's head {head[:12]} and the fetched head {listed[:12]} "
                             f"({count} commits by {', '.join(names) or 'unknown authors'}). "
                             f"Merge in .factory/ with git, then run vsdd sync"
                         ),
@@ -1927,6 +1930,54 @@ def stamp(root, cfg) -> str:
     return ""
 
 
+def _conflict_words(conflict: dict, root, base: str, ours_head: str, theirs_head: str) -> str:
+    """The first conflict's reason in words, where the reason is not a
+    plain merge conflict (ORCH-873): for the configuration, that the two
+    sides' edits merge into a file that does not load, with the loader's
+    own reason as :func:`sync_combine._config_load_problem` returns it; for
+    a record, that they merge into text that does not parse. ``""`` for a
+    plain conflict, whose answer and remedy stay the base's, byte for
+    byte."""
+    reason = str(conflict.get("reason", ""))
+    path = str(conflict.get("path", ""))
+    if reason == "merged_factory_toml_does_not_load":
+        problem = _recombined_load_problem(root, base, ours_head, theirs_head, path)
+        return (f"the two sides' edits of {path} merge into a file that "
+                f"does not load ({problem})")
+    if reason == "merged_record_does_not_parse":
+        return f"the two sides' edits of {path} merge into text that does not parse"
+    return ""
+
+
+def _recombined_load_problem(root, base: str, ours_head: str, theirs_head: str,
+                             path: str) -> str:
+    """The loader's reason for the merge the combine already made: the same
+    three-way merge run again — the sides and the base are the commits the
+    combine decided over, so the merged text and the reason are the ones
+    that were judged (reading :func:`sync_combine._config_load_problem`,
+    never a second loader)."""
+    from .sync_combine import _config_load_problem, _merge_one_file
+
+    try:
+        merged = _merge_one_file(root, base, ours_head, theirs_head, path)
+    except Exception:  # a fault here was no fault in the combine's own run
+        return "the loader's reason was not measured"
+    if merged is None:
+        return "the loader's reason was not measured"
+    return _config_load_problem(merged) or "the loader's reason was not measured"
+
+
+def _aside_repair_path(error: str) -> str:
+    """The path the diverged answer's reason words name ('the two sides'
+    edits of <path> merge into ...'), ``""`` for a plain merge conflict."""
+    marker = "the two sides' edits of "
+    if marker not in error:
+        return ""
+    body = error.split(marker, 1)[1]
+    end = body.find(" merge into")
+    return body[:end] if end > 0 else ""
+
+
 def remedy(result: dict) -> str:
     """What a person does about a sync outcome (command:sync, "Output and
     failure cases"); ``""`` for ``synced`` and the quiet team-off states."""
@@ -1954,6 +2005,13 @@ def remedy(result: dict) -> str:
             f"or git -C .factory reset --hard refs/remotes/{remote}/{STATE_BRANCH}; then vsdd sync"
         )
     if state == "diverged":
+        named = _aside_repair_path(str(result.get("error", "")))
+        if named:
+            # The combine refused a merge git itself makes cleanly (ORCH-873):
+            # the person's git merge succeeds, the merged file does not load
+            # or parse, and the remedy says what follows the merge.
+            return (f"git -C .factory merge refs/remotes/{remote}/{STATE_BRANCH}, "
+                    f"then repair {named}, commit, then vsdd sync")
         return f"git -C .factory merge refs/remotes/{remote}/{STATE_BRANCH}, then vsdd sync"
     if state == "blocked":
         return str(result.get("error", ""))

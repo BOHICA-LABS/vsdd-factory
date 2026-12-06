@@ -1066,5 +1066,65 @@
    "tests/unit/test_team_sync_outcomes.py::test_a_record_that_stands_names_where_factory_toml_went"
   ],
   "why": "The with-record arm for a fetched head without factory.toml keeps its own sentence, which names the branch, the remote, the head and a remedy made there; folding the old refusal back over it unnames both (finding co-final-product-33-C1-1)."
+ },
+ {
+  "id": "orch873-config-load-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                            + (f\"{words}: \" if words else \"\")",
+  "new": "                            + \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_diverged_answer_says_why_a_merged_config_does_not_load"
+  ],
+  "why": "ORCH-873: where the combine refuses a merge git itself makes cleanly, the diverged answer names the reason — the two sides' edits that merge into a file that does not load, with the loader's own reason."
+ },
+ {
+  "id": "orch873-record-parse-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if reason == \"merged_record_does_not_parse\":\n        return f\"the two sides' edits of {path} merge into text that does not parse\"",
+  "new": "    if reason == \"merged_record_does_not_parse\":\n        return \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_conflict_words_name_a_record_and_spare_a_plain_conflict"
+  ],
+  "why": "ORCH-873: a record the two sides' edits merge into text that does not parse is named as such in the diverged answer, not left to a second refusal."
+ },
+ {
+  "id": "orch873-remedy-repair",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        named = _aside_repair_path(str(result.get(\"error\", \"\")))\n        if named:",
+  "new": "        named = \"\"\n        if named:",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_diverged_answer_says_why_a_merged_config_does_not_load"
+  ],
+  "why": "ORCH-873: the diverged remedy for a refused clean merge says what follows the git merge — repair the file named, commit, then vsdd sync."
+ },
+ {
+  "id": "orch873-loader-reason-fault-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    try:\n        merged = _merge_one_file(root, base, ours_head, theirs_head, path)\n    except Exception:  # a fault here was no fault in the combine's own run\n        return \"the loader's reason was not measured\"",
+  "new": "    try:\n        merged = _merge_one_file(root, base, ours_head, theirs_head, path)\n    except Exception:  # a fault here was no fault in the combine's own run\n        raise",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_loader_reason_falls_back_to_unmeasured_on_each_dead_arm"
+  ],
+  "why": "ORCH-873 (co-final-product-79-C1-1): a fault in the re-run of the judged merge is answered with the unmeasured reason in the diverged words, not by crashing the whole answer."
+ },
+ {
+  "id": "orch873-loader-reason-none-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if merged is None:\n        return \"the loader's reason was not measured\"",
+  "new": "    if merged is None:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_loader_reason_falls_back_to_unmeasured_on_each_dead_arm"
+  ],
+  "why": "ORCH-873 (co-final-product-79-C1-1): a side the re-run cannot show leaves the loader unmeasured, and the diverged words say so instead of going silent."
+ },
+ {
+  "id": "orch873-loader-reason-silent-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    return _config_load_problem(merged) or \"the loader's reason was not measured\"",
+  "new": "    return _config_load_problem(merged)",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_loader_reason_falls_back_to_unmeasured_on_each_dead_arm"
+  ],
+  "why": "ORCH-873 (co-final-product-79-C1-1): a re-run whose merged file loads leaves the loader silent, and the diverged words answer the unmeasured reason, not an empty bracket."
  }
 ]

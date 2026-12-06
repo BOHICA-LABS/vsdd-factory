@@ -113,6 +113,16 @@ reports), `settled` and `error`. `settled` lists each commit whose push had got 
 sync measured: the claim or the minted file it carried, and whether the remote had taken it. The clone
 record keeps the list, so `vsdd status` and the briefing show it too ([[record:clone]]).
 
+The answer that is not `--json` names what the sync set aside: one line each set-aside entry of that
+sync, with the path, the reason in words (`held by <clone>` where another clone's claim held the path,
+`a removal` where this clone's version was none, a change or a decision on both sides otherwise) and
+where the kept copy lies under `.factory/local/aside/`. The `sync_aside` problem of `vsdd status` names
+the first three paths beside the count, and its fix line says what in fact clears an entry: the entry
+stands until the retention ends, `vsdd status --fix` then removing the kept copy and dropping it, and
+nothing typed there clears a fresh one. Where an entry stands because another clone's claim held the
+path, a copy restored by hand is set aside again while that claim holds; `vsdd claim take` is the way
+back.
+
 | `state` | Meaning | What a person does |
 |---|---|---|
 | `synced` | The clone and the remote hold the same state | Nothing |
@@ -120,7 +130,7 @@ record keeps the list, so `vsdd status` and the briefing show it too ([[record:c
 | `unreachable` | The listing or the fetch failed or ran out of time; nothing changed | Restore the network or the credential; `vsdd sync` for a clone far behind |
 | `missing` | The remote has no state branch; nothing changed | Restore the branch with the push the message gives |
 | `rewritten` | The remote's state branch lost commits this clone built on; nothing changed | Push the old head back, or move the mount onto the remote's history |
-| `diverged` | A text conflict, or a combined file that fails its check; nothing changed | Merge in `.factory/` with git, then run it again |
+| `diverged` | A text conflict, or a combined file that fails its check; nothing changed | Merge in `.factory/` with git, then run it again; where a git merge itself succeeds and the merged file does not load or parse, the answer says which and the remedy names the file to repair first |
 | `blocked` | The mount could not move without overwriting an uncommitted file, which is named | Correct or remove that file |
 | `refused` | The preflight, T-SOLO or T-SWITCH refused, or the remote did not take the push though nobody else had moved the branch; `error` names which, with the line to change or git's own line | Change that line, or the rule of the remote |
 | `busy` | Five pushes in a row lost to other clones, or another sync of this clone held the lock until this call's time ran out | Run it again; `vsdd sync` attaches to a sync that is running |

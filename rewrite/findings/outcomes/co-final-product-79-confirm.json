@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-816",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) and (3) hold: the plain `vsdd sync` names each set-aside entry (`aside: <path> (held by <clone>): kept at .factory/local/aside/...`, `(a removal, held by <clone>)` for a removal), the two launcher tests are red on the base 5ab7e497 and green on the mark, and the 3 break rows plus 3 breaks of the confirmer's own beside them all held in a scratch clone of refs/widen/co-final-product-79/last. Part (2) does not hold: the new sync_aside fix line of status_team._aside_problem ends 'restore the kept copy under .factory/local/aside/ by hand to keep this clone's version'. In the finding's own world, a claim held by another clone, that is false. Played on the mark through the shipped launcher: A's modification is set aside under B's take-over; A copies the kept copy back over .factory/cycles/1.0/units/story.S-1.01.json, commits it, and runs `vsdd sync`. The answer is `sync: synced` with a second `aside: cycles/1.0/units/story.S-1.01.json (held by <B>): kept at ...` line, the mount keeps the remote's version, and `vsdd status` then prints 'the clone record lists 2 aside entries: cycles/1.0/units/story.S-1.01.json, cycles/1.0/units/story.S-1.01.json' with the same fix line. So the status still names an action that keeps nothing and leaves the entry standing, which is the class this finding is about. The fixer's account says it measured that 'a hand-restored kept copy keeps this clone's version'; for this reason it does not.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (_aside_problem, the fix line)"
+ }
+]

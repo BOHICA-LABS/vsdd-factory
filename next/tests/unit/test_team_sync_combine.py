@@ -735,3 +735,150 @@ def test_a_combined_factory_toml_that_loads_still_combines(tmp_path):
     assert remote_text.count("[hooks.rules.read-walls]") == 1, remote_text
     assert remote_text.count("[hooks.rules.auto-allow]") == 1, remote_text
     assert "# b's own remark" in remote_text, remote_text
+
+
+def test_the_diverged_answer_says_why_a_merged_config_does_not_load(tmp_path):
+    """ORCH-873 — where the combine refuses a merge that git itself makes
+    without a conflict, the diverged answer names the reason: the two
+    sides' edits of factory.toml that merge into a file that does not
+    load, with the loader's own reason as ``_config_load_problem`` returns
+    it, and the remedy says what follows the git merge — repair the file
+    named, commit, then vsdd sync. Red on the base, whose answer named
+    only 'a path both sides changed does not combine' and sent the person
+    through a clean git merge to a second refusal."""
+    from vsdd.config import loads
+
+    ns = _joined_pair(tmp_path)
+    fa = ns.origin / ".factory" / "factory.toml"
+    fb = ns.clone / ".factory" / "factory.toml"
+    base = fa.read_text(encoding="utf-8")
+    lines = base.splitlines()
+    at = lines.index("[hooks.rules.auto-allow]") + 2
+    ours = "\n".join(lines[:at] + ["", "[hooks.rules.read-walls]", 'scope = "core"'] + lines[at:]) + "\n"
+    theirs = base.rstrip("\n") + "\n\n[hooks.rules.read-walls]\nscope = \"extended\"\n"
+    loads(ours)  # each edit loads on its own
+    loads(theirs)
+    fa.write_text(ours, encoding="utf-8")
+    fb.write_text(theirs, encoding="utf-8")
+    assert sync(ns.origin, "sync")["state"] == "synced"
+
+    answer = sync(ns.clone, "sync")
+    assert answer["state"] == "diverged", answer
+    error = answer["error"]
+    assert ("does not combine (factory.toml): the two sides' edits of factory.toml "
+            "merge into a file that does not load (") in error, error
+    assert "Cannot declare" in error, error  # the loader's own reason rides along
+    assert error.endswith("Merge in .factory/ with git, then run vsdd sync"), error
+    assert answer["remedy"] == (
+        "git -C .factory merge refs/remotes/upstream/factory-artifacts, "
+        "then repair factory.toml, commit, then vsdd sync"
+    ), answer["remedy"]
+    assert answer["ok"] is False, answer
+
+
+def test_a_plain_merge_conflicts_answer_and_remedy_stand(tmp_path):
+    """ORCH-873's bound — a plain merge conflict's diverged answer and
+    remedy are byte for byte the base's: no reason words, the base
+    remedy."""
+    from vsdd.config import loads
+    from vsdd.state.sync import _both_authors
+
+    ns = _joined_pair(tmp_path)
+    fa = ns.origin / ".factory" / "factory.toml"
+    fb = ns.clone / ".factory" / "factory.toml"
+    base = fa.read_text(encoding="utf-8")
+    lines = base.splitlines()
+    at = lines.index("[hooks.rules.auto-allow]") + 2
+    ours = "\n".join(lines[:at] + ["[hooks.rules.read-walls]", 'scope = "core"'] + lines[at:]) + "\n"
+    theirs = "\n".join(lines[:at] + ["[hooks.rules.read-walls]", 'scope = "extended"'] + lines[at:]) + "\n"
+    loads(ours)  # each edit loads on its own
+    loads(theirs)
+    fa.write_text(ours, encoding="utf-8")
+    fb.write_text(theirs, encoding="utf-8")
+    assert sync(ns.origin, "sync")["state"] == "synced"
+
+    answer = sync(ns.clone, "sync")
+    assert answer["state"] == "diverged", answer
+    mount = ns.clone / ".factory"
+    mb = _git(mount, "merge-base", answer["head"], answer["remote_head"])
+    names, count = _both_authors(ns.clone, answer["head"], answer["remote_head"], mb)
+    assert answer["error"] == (
+        f"a path both sides changed does not combine (factory.toml): "
+        f"the mount's head {answer['head'][:12]} and the fetched head "
+        f"{answer['remote_head'][:12]} "
+        f"({count} commits by {', '.join(names) or 'unknown authors'}). "
+        f"Merge in .factory/ with git, then run vsdd sync"
+    ), answer["error"]
+    assert answer["remedy"] == (
+        "git -C .factory merge refs/remotes/upstream/factory-artifacts, then vsdd sync"
+    ), answer["remedy"]
+
+
+def test_the_conflict_words_name_a_record_and_spare_a_plain_conflict():
+    """ORCH-873 — the words of a ``merged_record_does_not_parse`` conflict,
+    and the plain conflict's silence: the words are '' there, so the
+    answer and the remedy stay the base's (proved on the pair by the bound
+    test above). A record whose two sides merge into text that does not
+    parse is reached at the answer layer: on a real pair both sides' own
+    flushes judge their own records, and a clean line merge of two
+    documents that each parse parses too — measured while landing this
+    round (the arm's own decision is covered, on the base, by
+    test_the_parse_arm_diverges_a_clean_merge). A configuration the
+    re-run's loader cannot be measured for answers the unmeasured words
+    (co-final-product-79-C1-1; a root of ``None`` leaves
+    ``_merge_one_file`` answering ``None`` — its ``git show`` faults —
+    measured by the probe of 2026-12-06)."""
+    from vsdd.state.sync import _conflict_words
+
+    words = _conflict_words(
+        {"path": "cycles/1.0/cycle.json", "reason": "merged_record_does_not_parse"},
+        None, "", "o" * 40, "t" * 40,
+    )
+    assert words == (
+        "the two sides' edits of cycles/1.0/cycle.json merge into text that does not parse"
+    ), words
+    unfixed = _conflict_words(
+        {"path": "factory.toml", "reason": "merged_factory_toml_does_not_load"},
+        None, "", "o" * 40, "t" * 40,
+    )
+    assert unfixed == (
+        "the two sides' edits of factory.toml merge into a file that does not load"
+        " (the loader's reason was not measured)"
+    ), unfixed
+    for plain in ("merge_conflict", "merge_failed", ""):
+        assert _conflict_words(
+            {"path": "x", "reason": plain}, None, "", "o" * 40, "t" * 40
+        ) == ""
+
+
+def test_the_loader_reason_falls_back_to_unmeasured_on_each_dead_arm(tmp_path):
+    """co-final-product-79-C1-1 — the three dead arms of
+    ``_recombined_load_problem``, each measured against this tree's code on
+    2026-12-06, answer ``the loader's reason was not measured`` in the
+    diverged words: the re-run of the judged merge faults (``git show``
+    succeeds, then ``.factory/local/tmp`` — the merge's own temp folder —
+    sits where a file is, and the ``mkdir`` faults), the sides cannot be
+    shown again (heads git does not know, ``_merge_one_file`` answers
+    ``None``), and the re-run merges cleanly into a configuration that
+    loads, leaving the loader silent (``or ""`` fires)."""
+    from tests.unit._fresh_repo import repo
+    from vsdd.state.gitrun import git
+    from vsdd.state.sync import _conflict_words
+
+    reason = {"path": "factory.toml", "reason": "merged_factory_toml_does_not_load"}
+    exact = (
+        "the two sides' edits of factory.toml merge into a file that does not load"
+        " (the loader's reason was not measured)"
+    )
+
+    fault = repo(tmp_path, "fault", files={"factory.toml": "schema = 1\n"})
+    (fault / ".factory" / "local").mkdir(parents=True, exist_ok=True)
+    (fault / ".factory" / "local" / "tmp").write_text("", encoding="utf-8")
+    assert _conflict_words(dict(reason), fault, "", "HEAD", "HEAD") == exact
+
+    unknowable = repo(tmp_path, "unknowable")
+    assert _conflict_words(dict(reason), unknowable, "", "o" * 40, "t" * 40) == exact
+
+    silent = repo(tmp_path, "silent", files={"factory.toml": "schema = 1\n"})
+    head = git(silent, "rev-parse", "HEAD")
+    assert _conflict_words(dict(reason), silent, "", head, head) == exact

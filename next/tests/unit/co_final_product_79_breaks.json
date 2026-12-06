@@ -1,0 +1,76 @@
+[
+ {
+  "id": "orch816-plain-aside-lines",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+  "old": "        for line in _aside_lines(full, root):\n            text += f\"\\n{line}\"",
+  "new": "        for line in ():\n            text += f\"\\n{line}\"",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_a_modification_set_aside_is_named_by_the_plain_answers",
+   "tests/unit/test_co_final_product_79_round.py::test_a_removal_set_aside_is_named_a_removal_by_the_plain_answers"
+  ],
+  "why": "ORCH-816: the plain answer of `vsdd sync` names each set-aside path, reason and kept copy; the base's one line `sync: synced` tells no path."
+ },
+ {
+  "id": "orch816-removal-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+  "old": "    if _kept_is_empty(entry, root):\n        return f\" (a removal, {words})\" if words else \" (a removal)\"",
+  "new": "    if False:\n        return f\" (a removal, {words})\" if words else \" (a removal)\"",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_a_removal_set_aside_is_named_a_removal_by_the_plain_answers"
+  ],
+  "why": "ORCH-816: a set-aside removal says that it is one (the empty kept copy the tree itself writes, fix-claims-removal-switch-C1-1's marker)."
+ },
+ {
+  "id": "orch816-status-aside-paths",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "            if name == \"aside\":\n                out.append(_aside_problem(key))\n                continue",
+  "new": "            if name == \"aside\":\n                out.append(\n                    {\n                        \"code\": \"sync_aside\",\n                        \"text\": f\"the clone record lists {len(key.get('aside') or [])} aside entries\",\n                        \"fix\": \"vsdd status --fix\",\n                    }\n                )\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_a_modification_set_aside_is_named_by_the_plain_answers",
+   "tests/unit/test_co_final_product_79_round.py::test_a_removal_set_aside_is_named_a_removal_by_the_plain_answers"
+  ],
+  "why": "ORCH-816: the sync_aside problem names the paths and a fix line that says what in fact clears an entry, not a `vsdd status --fix` that changes nothing."
+ },
+ {
+  "id": "orch816-claim-hand-restore-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "    if any(str(entry.get(\"reason\", \"\")) == \"claim_held_elsewhere\" for entry in listed):\n        fix += (\n            \"; a copy restored by hand is set aside again while the other \"\n            \"clone's claim holds: vsdd claim take is the way back\"\n        )",
+  "new": "    if any(str(entry.get(\"reason\", \"\")) == \"claim_held_elsewhere\" for entry in listed):\n        fix += (\n            \" — restore the kept copy under .factory/local/aside/ by hand to \"\n            \"keep this clone's version\"\n        )",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_a_hand_restore_under_a_standing_claim_is_set_aside_again"
+  ],
+  "why": "ORCH-816: under another clone's standing claim the fix line says that a restored copy is set aside again and names `vsdd claim take` as the way back — the hand-restore advice the old clause gave is measured to keep nothing."
+ },
+ {
+  "id": "cfp79-c2-1-claim-clause-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "    if any(str(entry.get(\"reason\", \"\")) == \"claim_held_elsewhere\" for entry in listed):\n",
+  "new": "    if True:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_the_aside_problem_counts_every_entry_and_names_the_first_three"
+  ],
+  "why": "co-final-product-79-C2-1, part (1): the claim clause is printed only where a listed entry stands because another clone's claim held its path; with the condition always true the fix line tells a person to take a claim back for entries no claim was involved in."
+ },
+ {
+  "id": "cfp79-c2-1-count-of-the-listed-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "    total = len(listed) + int(key.get(\"aside_more\") or 0)\n",
+  "new": "    total = len(listed)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_the_aside_problem_counts_every_entry_and_names_the_first_three",
+   "tests/unit/test_co_final_product_79_round.py::test_the_claim_clause_stands_only_where_a_listed_entry_is_under_a_claim"
+  ],
+  "why": "co-final-product-79-C2-1, part (2): the problem counts every entry of the record, the five the status lists and the ones its aside_more counts; the listed alone says five where seven stand."
+ },
+ {
+  "id": "cfp79-c2-1-cut-at-three-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "for entry in listed[:_ASIDE_LISTED])\n",
+  "new": "for entry in listed)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_79_round.py::test_the_aside_problem_counts_every_entry_and_names_the_first_three",
+   "tests/unit/test_co_final_product_79_round.py::test_the_claim_clause_stands_only_where_a_listed_entry_is_under_a_claim"
+  ],
+  "why": "co-final-product-79-C2-1, part (2): the problem names the first three paths and no fourth; without the cut it names all five the status lists."
+ }
+]

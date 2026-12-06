@@ -24,6 +24,9 @@ _ERROR_CHARS = 200
 #: Each list of the record is cut to five, beside a ``<name>_more`` count.
 _LISTED = 5
 
+#: The paths the ``sync_aside`` problem names (ORCH-816): the first three.
+_ASIDE_LISTED = 3
+
 
 def _record(root: Path) -> dict | None:
     from .clone import clone_read
@@ -138,6 +141,35 @@ def _newer_plugin(record: dict) -> str:
     return str(record.get("newer_plugin", "") or "")
 
 
+def _aside_problem(key: dict) -> dict:
+    """The ``sync_aside`` problem (ORCH-816): the paths — the first three
+    — beside the count, and a fix line that says what in fact clears an
+    entry. Measured on the base (5ab7e497): a fresh entry stands until the
+    retention ends, ``vsdd status --fix`` answering ``nothing`` before
+    then; past it, the repair removes the kept copy and drops the entry.
+    Under another clone's claim (reason ``claim_held_elsewhere``, measured
+    by this round's restore test): a kept copy restored by hand is set
+    aside again at the next sync while the claim holds, and ``vsdd claim
+    take`` — the claim_lost problems' remedy — is the way back."""
+    listed = [entry for entry in (key.get("aside") or []) if isinstance(entry, dict)]
+    total = len(listed) + int(key.get("aside_more") or 0)
+    paths = ", ".join(str(entry.get("path", "")) for entry in listed[:_ASIDE_LISTED])
+    text = f"the clone record lists {total} aside entries"
+    if paths:
+        text = f"{text}: {paths}"
+    fix = (
+        "an entry stands until the retention ends: vsdd status --fix then "
+        "removes the kept copy and drops it; nothing typed there clears a "
+        "fresh entry"
+    )
+    if any(str(entry.get("reason", "")) == "claim_held_elsewhere" for entry in listed):
+        fix += (
+            "; a copy restored by hand is set aside again while the other "
+            "clone's claim holds: vsdd claim take is the way back"
+        )
+    return {"code": "sync_aside", "text": text, "fix": fix}
+
+
 def problems(root, obj: dict) -> list[dict]:
     """``sync_<state>`` with the remedy, for every state that is not
     ``synced``; one for each list that holds entries; ``newer_plugin``
@@ -184,6 +216,9 @@ def problems(root, obj: dict) -> list[dict]:
         )
     for name in ("unpublished", "unknown", "aside", "settled"):
         if key.get(name):
+            if name == "aside":
+                out.append(_aside_problem(key))
+                continue
             out.append(
                 {
                     "code": f"sync_{name}",

@@ -39,7 +39,7 @@ def run(inv, args) -> Reply:
     if not _team_on(root):
         if label:
             raise Refuse("--label needs team use on: the label is shared with the team")
-        return _reply(sync(root, "sync"), args)
+        return _reply(sync(root, "sync"), args, root)
     from ..gates.jobs import attach, clamp_wait
 
     wait = getattr(inv, "wait", None)
@@ -53,7 +53,7 @@ def run(inv, args) -> Reply:
     )
     if outcome.pending:
         return Reply.of({"ok": True, "state": "pending", "retry": "vsdd sync"}, code=0)
-    return _reply(dict(outcome.output), args)
+    return _reply(dict(outcome.output), args, root)
 
 
 def _session_of(inv):
@@ -78,7 +78,7 @@ def _team_on(root) -> bool:
     return team_on(data if isinstance(data, dict) else {})
 
 
-def _reply(result: dict, args) -> Reply:
+def _reply(result: dict, args, root=None) -> Reply:
     from .sync import result as result_of
 
     full = result_of(str(result.get("state", "failed")))
@@ -90,8 +90,63 @@ def _reply(result: dict, args) -> Reply:
             text += f"\nerror: {full['error']}"
         if full.get("remedy"):
             text += f"\nremedy: {full['remedy']}"
+        for line in _aside_lines(full, root):
+            text += f"\n{line}"
         return Reply(ok=bool(full.get("ok")), data={}, text=text, code=code)
     return Reply.of(full, code=code)
+
+
+def _aside_lines(full: dict, root) -> list[str]:
+    """One line a set-aside entry of this sync, in the answer that is not
+    JSON (ORCH-816): the path, the reason in words and where the kept copy
+    lies. The JSON answer does not move."""
+    lines: list[str] = []
+    for entry in full.get("aside") or []:
+        if not isinstance(entry, dict) or not str(entry.get("path", "")):
+            continue
+        words = _aside_words(entry, root)
+        kept = str(entry.get("kept", ""))
+        kept_words = f": kept at .factory/{kept}" if kept else ""
+        lines.append(f"aside: {entry['path']}{words}{kept_words}")
+    return lines
+
+
+def _aside_words(entry: dict, root) -> str:
+    """The entry's reason in words (ORCH-816): ``held by <holder>`` where
+    another clone's claim held the path; ``a removal`` where this clone's
+    version was none — a removal's kept copy is an empty file, the marker
+    the tree itself writes (finding fix-claims-removal-switch-C1-1); the
+    combine's own reasons, named."""
+    reason = str(entry.get("reason", ""))
+    holder = str(entry.get("theirs_by", "") or entry.get("who", "") or "")
+    if reason == "claim_held_elsewhere":
+        words = f"held by {holder}" if holder else "held elsewhere"
+    elif reason == "decision_settled_first":
+        words = "a decision settled first"
+    elif reason:
+        words = "changed on both sides"
+    else:
+        words = ""
+    if _kept_is_empty(entry, root):
+        return f" (a removal, {words})" if words else " (a removal)"
+    return f" ({words})" if words else ""
+
+
+def _kept_is_empty(entry: dict, root) -> bool:
+    """Whether the entry's kept copy holds no bytes — this clone's version
+    was a removal (finding fix-claims-removal-switch-C1-1)."""
+    if root is None:
+        return False
+    kept = str(entry.get("kept", ""))
+    if not kept:
+        return False
+    from .store import state_dir_of
+
+    try:
+        data = (state_dir_of(root_of(root)) / kept).read_bytes()
+    except (OSError, ValueError):
+        return False
+    return data == b""
 
 
 COMMANDS = (
