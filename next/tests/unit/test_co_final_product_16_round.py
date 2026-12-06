@@ -176,6 +176,9 @@ def test_doctors_path_classes_names_a_persons_file_alone(tmp_path):
     assert out.strip(), err
     claude_line = find_line(json.loads(out), "machine.claude")
     assert "claude is not on PATH" not in claude_line["summary"], claude_line
+    # co-final-product-16-C2-1: the stand-in answered — outside the queue the
+    # person's real claude would satisfy the line above were the stand-in lost
+    assert "2.1.332" in claude_line["summary"], claude_line
     line = find_line(json.loads(out), "project.detect.path-classes")
     assert line["status"] == "warn", line
     assert "notes/tally.md" in line["summary"], line
@@ -202,6 +205,9 @@ def test_doctors_path_classes_is_ok_without_a_persons_file(tmp_path):
     assert out.strip(), err
     claude_line = find_line(json.loads(out), "machine.claude")
     assert "claude is not on PATH" not in claude_line["summary"], claude_line
+    # co-final-product-16-C2-1: the stand-in answered — outside the queue the
+    # person's real claude would satisfy the line above were the stand-in lost
+    assert "2.1.332" in claude_line["summary"], claude_line
     line = find_line(json.loads(out), "project.detect.path-classes")
     assert line["status"] == "ok", line
 
@@ -300,8 +306,8 @@ def test_validate_failed_holds_the_problems_inside_the_line_bound(tmp_path):
 
 
 def test_validate_failed_counts_a_passing_changed_file_out(tmp_path):
-    """One failing story beside one changed story that passes its checks
-    (the language the flush itself accepted): the count is of the files that
+    """One failing story beside one changed artifact that passes its checks
+    (the epic file of the story's directory): the count is of the files that
     fail, one, never of every changed file."""
     from vsdd.state.status_checks import _check_validate
 

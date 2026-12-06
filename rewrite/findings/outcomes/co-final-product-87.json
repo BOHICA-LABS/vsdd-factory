@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-16-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Added `assert \"2.1.332\" in claude_line[\"summary\"], claude_line` to both doctor tests (test_doctors_path_classes_names_a_persons_file_alone and test_doctors_path_classes_is_ok_without_a_persons_file), directly after the standing assertion `assert \"claude is not on PATH\" not in claude_line[\"summary\"], claude_line` (old assertion kept whole: nothing weakened, skipped or deleted). The version reaches the line only from the test's own stand-in (base_environ builds the environment from nothing), so the pair now fails wherever the stand-in is lost, not only inside the queue. No product line changed and no break row owed (the rider says so). Measured: on the base, through the queue, both tests passed with the fix (2 passed, 16.1 s). In a scratch clone of the worktree (local clone at 5ab7e497 with the uncommitted diff applied) with the standins call taken out, both tests failed through the queue on 'no Claude Code version to read: claude is not on PATH'. With a foreign-version stand-in ('9.9.999 (Claude Code)') — the class of miss the finding describes, the person's real claude answering outside the queue — both tests failed at the new assertion: assert '2.1.332' in 'Claude Code 9.9.999 meets the floor 2.1.331', where the old assertion alone passes.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py::test_doctors_path_classes_names_a_persons_file_alone and ::test_doctors_path_classes_is_ok_without_a_persons_file"
+ },
+ {
+  "id": "co-final-product-16-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Changed the docstring of test_validate_failed_counts_a_passing_changed_file_out to the rider's words: 'One failing story beside one changed artifact that passes its checks (the epic file of the story's directory): the count is of the files that fail, one, never of every changed file.' Verified the wording against the fixture: _story_problem_project(passing_epic=True) writes .factory/stories/E-9/epic.md, the epic artifact of the story's directory, which passes its checks. Only the docstring changed — no product line, no break row owed (the rider says so). The test passes unchanged in the round's pytest line; the landed break cfp16-validate-counts-every-changed-file-again still anchors on product text in status_checks.py and still applies (run whole: every row of next/tests/unit/co_final_product_16_breaks.json anchors there, none on the text this round moved).",
+  "where": "next/tests/unit/test_co_final_product_16_round.py::test_validate_failed_counts_a_passing_changed_file_out"
+ }
+]
