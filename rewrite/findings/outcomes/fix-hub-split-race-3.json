@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-hub-split-race-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "THE REPORT'S REPAIR, TESTS ONLY (a fork of the orchestrating session, 2026-12-06, by U/.orch/speed-push-20261205/fork_small_test_repair.txt; it waits for an independent confirmation). Measured first in a scratch clone of the round's last mark 79cadb4c: with the generic refusal after the `rev-parse --absolute-git-dir` question replaced by `return None`, tests/unit/test_fix_hub_split_race.py and tests/unit/test_hub_run_repos.py answered 34 passed: no test failed. Added test_a_failed_locate_is_no_no_commit to next/tests/unit/test_fix_hub_split_race.py: a member that holds a commit, a stand-in on vsdd.state.gitrun.git that raises GitError(124) for the call in the member's folder that holds --absolute-git-dir and hands every other call to the real git; the command answers exit 1, ok false, 'git could not read the member app' and 'run the same command again', the member is not among the answer's repos, its head is the commit it held and it holds one commit. Added the row fhsr-locate-failure-none to next/tests/unit/fix_hub_split_race_breaks.json (nine rows): its old is the generic refusal through the following `    if Path(located)` (it stands once), its new is `return None`; it names that test. On the unit: 35 passed. Under the break in the scratch clone: 1 failed (the new test: exit 0, ok true, app appended), 34 passed. No product line, no page and no other test changed; no assertion that stood was changed.",
+  "where": "next/tests/unit/test_fix_hub_split_race.py::test_a_failed_locate_is_no_no_commit; next/tests/unit/fix_hub_split_race_breaks.json::fhsr-locate-failure-none"
+ }
+]

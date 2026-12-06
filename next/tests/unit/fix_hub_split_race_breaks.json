@@ -1,0 +1,95 @@
+[
+  {
+    "id": "fhsr-ceiling-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        head = gitrun.git(directory, \"rev-parse\", \"--verify\", \"--quiet\", \"HEAD\",\n                          env=_member_ceiling(root)).strip()",
+    "new": "        head = gitrun.git(directory, \"rev-parse\", \"--verify\", \"--quiet\", \"HEAD\").strip()",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_world_b_the_command_answers_exit_1",
+      "tests/unit/test_fix_hub_split_race.py::test_world_c_a_folder_that_never_becomes_a_repository",
+      "tests/unit/test_fix_hub_split_race.py::test_the_ceiling_on_every_member_call"
+    ],
+    "why": "ORCH-767, the ceiling dropped from the head's read: git's search climbs out of the member's half-made .git folder into the hub's repository, the hub's head answers for the member, and the empty folder is appended as a member instead of refused"
+  },
+  {
+    "id": "fhsr-ceiling-commit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "                       \"member repository: made by vsdd repos split\",\n                       env=_member_ceiling(root))",
+    "new": "                       \"member repository: made by vsdd repos split\")",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_ceiling_on_every_member_call"
+    ],
+    "why": "ORCH-767, the ceiling dropped from the first commit: where the hub's head is unborn the commit's search climbs into the hub and the split's first commit lands in the hub's repository"
+  },
+  {
+    "id": "fhsr-failed-read-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except gitrun.GitError as exc:\n        stderr = str(exc.stderr or \"\")",
+    "new": "    except gitrun.GitError as exc:\n        return None  # the break: every failed read is 'no commit' again\n        stderr = str(exc.stderr or \"\")",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_failed_read_is_no_no_commit"
+    ],
+    "why": "ORCH-767, a failed read taken for 'no commit' again: a member whose head cannot be read is committed into as if it had none, instead of refused with the read's sentence"
+  },
+  {
+    "id": "fhsr-two-reads",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    head = None if fresh else _head_commit(root, path, name)\n    identity = None\n    if head is None:\n        identity = _identity(root)\n        if identity is None:\n            raise _Refused(\n                \"repos split: git has no identity (user.email, user.name); \"\n                \"configure it in your own terminal\"\n            )\n    if fresh:",
+    "new": "    head = None if fresh else _head_commit(root, path, name)\n    identity = None\n    if head is None:\n        identity = _identity(root)\n        if identity is None:\n            raise _Refused(\n                \"repos split: git has no identity (user.email, user.name); \"\n                \"configure it in your own terminal\"\n            )\n    if not fresh:\n        head = _head_commit(root, path, name)\n    if fresh:",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_one_read_never_a_none_subscripted"
+    ],
+    "why": "ORCH-767, the base's two reads restored for a repository that stood: the identity is asked from an earlier read and the commit decided by a later one, so a disagreeing pair of answers reaches identity[0] with None"
+  },
+  {
+    "id": "fhsr-validate-probe-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if (path / \".git\").is_dir():\n        # ORCH-767, before anything is made (5.1: a refusal of one member\n        # leaves the others unmade): a .git directory git does not read as\n        # a repository — another vsdd repos split may be making the member\n        # — is refused here, untouched; git init is never run on it. The\n        # read raises the refusal where git cannot answer held to the\n        # member's folder.\n        _head_commit(root, path, name)",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_validated_before_anything_is_made"
+    ],
+    "why": "ORCH-767, the refusal dropped from _validate_free's place: the validation passes a half-made folder, the first new members are made, and the refusal no longer comes before anything is made (5.1)"
+  },
+  {
+    "id": "fhsr-make-refuse-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    head = None if fresh else _head_commit(root, path, name)\n    identity = None",
+    "new": "    head = None\n    if not fresh:\n        try:\n            head = _head_commit(root, path, name)\n        except _Refused:\n            head = None  # the break: the making's refusal is dropped\n    identity = None",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_folder_may_arrive_after_the_validation"
+    ],
+    "why": "ORCH-767, the refusal dropped where the making reads the head: a .git folder that arrives after the validation is not refused at the making, and the split commits into it"
+  },
+  {
+    "id": "fhsr-read-after-init",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        # After the init the head is read once and that read decides the\n        # commit: another process may have committed meanwhile, then none\n        # is made.\n        head = _head_commit(root, path, name)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_read_after_init_decides_the_commit"
+    ],
+    "why": "ORCH-767 clause (c)(4), the deciding read after the init dropped: the split commits although another process committed into the member while the init ran, and the member ends with two commits"
+  },
+  {
+    "id": "fhsr-colon-identity",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if Path(located) != (directory / \".git\").resolve():\n        # the ceiling could not hold git to this folder (a root that holds\n        # ':', say): another repository — the hub's own, say — answered in\n        # the member's stead\n        raise _not_a_repository(root, directory)",
+    "new": "    if False:\n        raise _not_a_repository(root, directory)",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_colon_root_world_c",
+      "tests/unit/test_fix_hub_split_race.py::test_a_colon_root_world_d"
+    ],
+    "why": "ORCH-767 round 2, the identity check dropped: on a hub root that holds ':' the ceiling's one entry splits into pieces that are not the hub's root, git's search climbs into the hub's repository, the empty folder is appended as a member (world c) and the split's first commit is written into the hub's unborn branch (world d)"
+  },
+  {
+    "id": "fhsr-locate-failure-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        raise _Refused(\n            f\"repos split: git could not read the member {name}: {exc} — \"\n            \"run the same command again\"\n        ) from exc\n    if Path(located)",
+    "new": "        return None\n    if Path(located)",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_failed_locate_is_no_no_commit"
+    ],
+    "why": "fix-hub-split-race-C2-1, the report's repair: the question that names the member's own .git, asked before the head is read, fails with anything other than 'not a git repository' (a timeout, a git that cannot run): taken for 'no commit' again, the split commits into an adopted repository that holds a commit and answers exit 0; the row fhsr-failed-read-none guards the same fault on the head's own read only"
+  }
+]

@@ -13,8 +13,11 @@ A member made here has no remote and the tool makes none: its ``url`` is
 its path (decision D4, a question open with the user). Nothing is deleted:
 a directory that holds something and no ``.git`` directory is refused,
 untouched; a repository already there is adopted, never re-initialised
-(5.3). A kill between the first commit and the append leaves a repository
-and no entry, which the next run adopts (5.2).
+(5.3). A ``.git`` directory that git does not read as a repository is
+refused, untouched, and every git call made for a member is held to the
+member's own folder, never answered by — or written into — the hub's own
+repository (ORCH-767). A kill between the first commit and the append
+leaves a repository and no entry, which the next run adopts (5.2).
 """
 
 from __future__ import annotations
@@ -96,6 +99,14 @@ def _validate_free(root: Path, name: str) -> None:
             f"repos split: {path} holds files and is no git repository:"
             " move them or name another member"
         )
+    if (path / ".git").is_dir():
+        # ORCH-767, before anything is made (5.1: a refusal of one member
+        # leaves the others unmade): a .git directory git does not read as
+        # a repository — another vsdd repos split may be making the member
+        # — is refused here, untouched; git init is never run on it. The
+        # read raises the refusal where git cannot answer held to the
+        # member's folder.
+        _head_commit(root, path, name)
 
 
 # ---------------------------------------------------------- the subsystems ---
@@ -332,38 +343,58 @@ def _make_member(root: Path, config, name: str) -> dict:
     """One new member: the repository, its first commit, its exclude line.
     An existing repository at the path is adopted (5.3); a directory that
     holds something and no ``.git`` directory was refused before the making
-    (``_validate_free``), an empty one is git init's to fill. The identity
-    is checked first, with ``init``'s line, so a member without one is
-    refused before anything stands and git's multi-page hint is never
-    dumped."""
+    (``_validate_free``), an empty one is git init's to fill, and a ``.git``
+    directory that is no repository is refused, untouched — at the making
+    too: the folder may arrive after the validation, another process's
+    ``init``. The identity is asked where a commit is owed, and one read of
+    the member's head decides the commit, so ``identity`` is never ``None``
+    where the commit's call runs (ORCH-767: the base read the head twice
+    with nothing that held git to the member's folder, the two reads
+    disagreed under a racing ``git init``, and the commit's call
+    subscripted an identity that was never asked)."""
     from ..state import gitrun
     from ..state import hub as SH
 
     branch = SH.site(root, "").branch  # the hub's integration branch
     path = root / "repos" / name
-    needs_commit = not (path / ".git").is_dir() or _head_commit(path) is None
-    identity = _identity(root) if needs_commit else None
-    if needs_commit and identity is None:
-        raise _Refused(
-            "repos split: git has no identity (user.email, user.name); "
-            "configure it in your own terminal"
-        )
-    if not (path / ".git").is_dir():
+    fresh = not (path / ".git").is_dir()
+    # A repository that stood is read once, held to the member's own
+    # folder: a commit, nothing owed; no commit, the identity is asked
+    # then. A path with no .git directory owes a commit for certain, so its
+    # identity is checked BEFORE anything stands, with init's one line (the
+    # landed rule).
+    head = None if fresh else _head_commit(root, path, name)
+    identity = None
+    if head is None:
+        identity = _identity(root)
+        if identity is None:
+            raise _Refused(
+                "repos split: git has no identity (user.email, user.name); "
+                "configure it in your own terminal"
+            )
+    if fresh:
         try:
             gitrun.git(root, "init", "-b", branch, str(path))
         except gitrun.GitError as exc:
             raise _Refused(f"repos split: git refused the member {name}: {exc}") from exc
-    if _head_commit(path) is None:
+        # After the init the head is read once and that read decides the
+        # commit: another process may have committed meanwhile, then none
+        # is made.
+        head = _head_commit(root, path, name)
+    if head is None:
         # F1: a fresh repository answers no HEAD until its first commit; a
         # kill after the commit, before the append, is adopted here (5.2).
         # The commit carries the identity the check found — the member's own
         # repository inherits nothing of the hub's local configuration
-        # (WR-hub-run-12), so the pair is passed with ``-c``.
+        # (WR-hub-run-12), so the pair is passed with ``-c``. The call is
+        # held to the member's own folder: git's search never climbs out of
+        # the member into the hub's repository.
         try:
             gitrun.git(path, "-c", f"user.name={identity[0]}",
                        "-c", f"user.email={identity[1]}",
                        "commit", "--allow-empty", "--message",
-                       "member repository: made by vsdd repos split")
+                       "member repository: made by vsdd repos split",
+                       env=_member_ceiling(root))
         except gitrun.GitError as exc:
             raise _Refused(f"repos split: git refused the first commit of {name}: {exc}") from exc
     _exclude_line(root, path)
@@ -400,13 +431,82 @@ def _identity(root: Path) -> tuple[str, str] | None:
     return name, email
 
 
-def _head_commit(directory: Path) -> str | None:
+def _member_ceiling(root: Path) -> dict:
+    """The environment that holds git to a member's own folder:
+    ``GIT_CEILING_DIRECTORIES`` naming the hub's root, resolved, so git's
+    search for a repository stops at the hub and a member's half-made
+    ``.git`` directory is never answered by — or a commit written into —
+    the hub's own repository (ORCH-767). Given through
+    :func:`vsdd.state.gitrun.git`'s ``env``, which wins over the stripping
+    of the repository-locating variables; git's own search keeps its
+    checks, where an explicit ``--git-dir`` would leave it. The ceiling is
+    a colon-separated list in which a colon cannot be escaped, so a root
+    that holds one leaves the list in pieces — the read is held by
+    identity as well (:func:`_head_commit`)."""
+    return {"GIT_CEILING_DIRECTORIES": str(Path(root).resolve())}
+
+
+def _not_a_repository(root: Path, directory: Path) -> _Refused:
+    """The one refusal for a ``.git`` directory git does not read as a
+    repository, one sentence naming both remedies (run the same command
+    again, or complete the member by hand). Raised, never swallowed."""
+    from ..state import hub as SH
+
+    branch = SH.site(root, "").branch
+    return _Refused(
+        f"repos split: {directory / '.git'} is not a git repository: "
+        "another vsdd repos split may be making the member — run the "
+        "same command again; if the folder stays so, complete it "
+        f"yourself: git init -b {branch} {directory}"
+    )
+
+
+def _head_commit(root: Path, directory: Path, name: str) -> str | None:
+    """The member's own head, read held to the member's folder
+    (:func:`_member_ceiling`) and held by identity too: before the head is
+    read, ``git rev-parse --absolute-git-dir`` is asked under the same
+    ceiling and the not-a-repository refusal is answered unless it names
+    this member's own ``.git`` — the ceiling is a colon-separated list in
+    which a colon cannot be escaped, so a hub root that holds one leaves
+    the list in pieces and git's search climbs (ORCH-767). It answers
+    three ways: a commit id; ``None`` where git answers exit 1 with
+    nothing on standard error — a repository with no commit yet (F1); and
+    a refusal for every other answer, so a failed read is never taken for
+    'no commit': a ``.git`` directory git does not read as a repository
+    (another ``repos split`` may be making the member, or an interrupted
+    ``git init`` left it) and any other failure — a timeout, a git that
+    cannot run, a broken repository."""
     from ..state import gitrun
 
     try:
-        head = gitrun.git(directory, "rev-parse", "--verify", "--quiet", "HEAD").strip()
-    except gitrun.GitError:
-        return None
+        located = gitrun.git(
+            directory, "rev-parse", "--absolute-git-dir",
+            env=_member_ceiling(root)).strip()
+    except gitrun.GitError as exc:
+        if "not a git repository" in str(exc.stderr or ""):
+            raise _not_a_repository(root, directory) from exc
+        raise _Refused(
+            f"repos split: git could not read the member {name}: {exc} — "
+            "run the same command again"
+        ) from exc
+    if Path(located) != (directory / ".git").resolve():
+        # the ceiling could not hold git to this folder (a root that holds
+        # ':', say): another repository — the hub's own, say — answered in
+        # the member's stead
+        raise _not_a_repository(root, directory)
+    try:
+        head = gitrun.git(directory, "rev-parse", "--verify", "--quiet", "HEAD",
+                          env=_member_ceiling(root)).strip()
+    except gitrun.GitError as exc:
+        stderr = str(exc.stderr or "")
+        if exc.returncode == 1 and not stderr.strip():
+            return None  # F1: a repository with no commit yet
+        if "not a git repository" in stderr:
+            raise _not_a_repository(root, directory) from exc
+        raise _Refused(
+            f"repos split: git could not read the member {name}: {exc} — "
+            "run the same command again"
+        ) from exc
     return head or None
 
 

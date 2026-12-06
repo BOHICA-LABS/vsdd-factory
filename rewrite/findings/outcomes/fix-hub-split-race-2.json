@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-hub-split-race-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Added test_the_read_after_init_decides_the_commit to next/tests/unit/test_fix_hub_split_race.py: the hub from make_with_split(tmp_path, third=True); a stand-in on vsdd.state.gitrun.git that calls the real git and, when the call is the init naming repos/app, runs 'git commit -q --allow-empty -m other' in repos/app (the other process's commit, no sleep, no wall clock); then vsdd repos split --json must answer exit 0, ok true, and 'git rev-list --count HEAD' in repos/app == '1' — the deciding read after the init saw the other process's commit and made none. Green on the mark; with the break applied the member ends with two commits. Added the row fhsr-read-after-init to next/tests/unit/fix_hub_split_race_breaks.json, which deletes the four lines from '# After the init the head is read once' to 'head = _head_commit(root, path, name)' and names that test; run_breaks.py reports it held (8 held of 8).",
+    "where": "next/tests/unit/test_fix_hub_split_race.py::test_the_read_after_init_decides_the_commit; next/tests/unit/fix_hub_split_race_breaks.json row fhsr-read-after-init"
+  },
+  {
+    "id": "fix-hub-split-race-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the stand-in of test_one_read_never_a_none_subscripted to pick the faked read by its caller, not by count: it answers a commit id to the first member head read where sys._getframe(2).f_code.co_name == '_make_member' (the making's deciding read, on the base and on the mark alike, both read through a _head_commit the making calls) and lets every other read, the validation's probe included, reach git. Measured in a git-archive copy of the base 1a74df77 with this test file: the test is red there with exit 2, 'internal error: TypeError: NoneType object is not subscriptable' (the base's first read of the making faked, its second read git's own None, no identity asked); green on the mark; and the row fhsr-two-reads still holds (run_breaks.py, its restored second read is git's own None with no identity asked: TypeError). The docstring now states the mechanism truly.",
+    "where": "next/tests/unit/test_fix_hub_split_race.py::test_one_read_never_a_none_subscripted"
+  },
+  {
+    "id": "fix-hub-split-race-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Took the finding's first option, in next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_head_commit: before reading HEAD the function asks, under the same ceiling, 'git rev-parse --absolute-git-dir' from the member's folder, answers the not-a-repository refusal (the same one sentence, now built by the helper _not_a_repository) unless the answer names (directory / '.git').resolve(), and reads the head only after such a verification — so a hub root that holds ':' (the ceiling is a colon list and the colon cannot be escaped) is refused like any folder git does not read as the member's repository, and the first commit follows only such a read. The page's ORCH-767 sentence is thereby true for such paths, so the spec page needed no word. Added tests test_a_colon_root_world_c and test_a_colon_root_world_d (the hub under tmp_path/'co:lon'): both answer exit 1 with the sentence, the .git folder stays empty, factory.toml byte-equal, and the hub's refs, HEAD and git write-tree equal before and after; both red on the base. Added the row fhsr-colon-identity, which drops the check, to next/tests/unit/fix_hub_split_race_breaks.json; run_breaks.py reports it held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_head_commit,::_not_a_repository; next/tests/unit/test_fix_hub_split_race.py::test_a_colon_root_world_c,::test_a_colon_root_world_d; next/tests/unit/fix_hub_split_race_breaks.json row fhsr-colon-identity"
+  }
+]

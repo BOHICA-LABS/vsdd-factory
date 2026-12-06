@@ -54,7 +54,11 @@ written under `flush.lock` the way the toolchain write is measured: the new text
 data plus these entries, passes the loader and keeps the old text as its prefix. A kill between the
 first commit and the append leaves a repository and no entry, which the next run adopts, commits if
 it holds no commit, and appends. A repository already at the path is adopted, never re-initialised;
-a directory that holds files and no `.git` directory is refused, untouched.
+a directory that holds files and no `.git` directory is refused, untouched. A `.git` directory at
+the path that git does not read as a repository (another `repos split` is making the member, or an
+interrupted `git init` left it) is refused, untouched, and the refusal names both remedies; every
+git call the command makes for a member is held to the member's own folder and never answered by,
+or written into, the hub's repository (ORCH-767).
 
 Appended entries carry `name`, `path` and `url`, with `url` the member's path: a member made by
 `repos split` has no remote and the tool makes none (a question open with the user); another clone
@@ -63,8 +67,9 @@ cannot fetch it until a person gives the member a remote and writes its `url` in
 ## Output and failure cases
 
 `{ok, error, repos}` ([[schema:repos-split-result]]), exit 0; a refusal answers `ok` false, exit 1,
-`repos` as they stand: a name outside `[[config:repo]]`'s name grammar, an occupied path, a git
-refusal, a missing git identity, the text not measured, the flush lock busy. Every name and path is
+`repos` as they stand: a name outside `[[config:repo]]`'s name grammar, an occupied path, a `.git`
+directory that is no repository, a member git could not read, a git refusal, a missing git
+identity, the text not measured, the flush lock busy. Every name and path is
 validated before anything is made: a refusal of one member leaves the others unmade. Every refusal
 names its remedy; the remedy that is a command is run as typed by the tests
 (`vsdd decide spec approve topology=split`), each of M4's remedies played to its close
