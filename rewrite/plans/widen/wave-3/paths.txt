@@ -5182,3 +5182,24 @@ co-final-product-31  own  rewrite/findings/outcomes/co-final-product-31*.json
 co-final-product-31  own  next/tests/unit/test_co_final_product_31_round.py
 co-final-product-31  own  next/tests/unit/co_final_product_31_breaks.json
 co-final-product-31  hunk next/docs/concepts.md
+
+# fix-plan-cover-claim: the generated copies tools/build.py writes again when schemas/fix-data.schema.json changes (the
+# schema stands in the stamped prelude of every workflow script, of the three toy scripts and of workflow-lib/prelude.js).
+# Found by `unit.sh scope` at the report of 2026-12-06 (fifteen OUTSIDE files; workflows/feature.js had its line). No hand
+# edit stands in any of them: the join's sync writes them again with tools/build.py.
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/discover.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/ingest.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/maintain.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/multi.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/plan.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/release.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/spec.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/spike.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/story.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/verify.js
+fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/wave.js
+fix-plan-cover-claim  hunk next/tests/workflows/toys/toy-build.js
+fix-plan-cover-claim  hunk next/tests/workflows/toys/toy-story.js
+fix-plan-cover-claim  hunk next/tests/workflows/toys/toy-verdict.js
+fix-plan-cover-claim  hunk next/workflow-lib/prelude.js
+fix-plan-cover-claim  hunk next/tests/lint/test_fix_spec_domain_level.py
