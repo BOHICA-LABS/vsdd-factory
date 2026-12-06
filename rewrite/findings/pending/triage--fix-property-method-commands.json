@@ -1,30 +1,6 @@
 [
  {
-  "id": "fix-property-method-commands-r2-C2-2",
-  "unit": "fix-property-method-commands"
- },
- {
-  "id": "fix-property-method-commands-r2-C2-1",
-  "unit": "fix-property-method-commands"
- },
- {
-  "id": "fix-property-method-commands-r2-C2-3",
-  "unit": "fix-property-method-commands"
- },
- {
-  "id": "fix-property-method-commands-r2-C1-4",
-  "unit": "fix-property-method-commands"
- },
- {
-  "id": "fix-property-method-commands-r2-C2-4",
-  "unit": "fix-property-method-commands"
- },
- {
-  "id": "fix-property-method-commands-r2-C2-5",
-  "unit": "fix-property-method-commands"
- },
- {
-  "id": "ORCH-671",
-  "unit": "fix-property-method-commands"
+  "id": "fix-property-method-commands-r3-C2-1",
+  "unit": "close-out"
  }
 ]

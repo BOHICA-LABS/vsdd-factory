@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-persons-word-C1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-persons-word-C1-4",
+  "unit": "flags-approve"
+ },
+ {
+  "id": "fix-persons-word-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-persons-word-C2-2",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "fix-persons-word-C2-3",
+  "unit": "team-delivery"
+ }
+]
