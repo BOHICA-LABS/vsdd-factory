@@ -12,12 +12,72 @@
   {
     "id": "orch601-grounding-reason-names-the-line",
     "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
-    "old": "        whole, where = _folded_with_lines(text)\n        at = whole.find(_normalise(quote))\n        if at >= 0:\n            return f\"the quote stands at line {where[at]} of {path}, not at the lines cited\"\n        return f\"quote not found in {path}\"",
+    "old": "        size, stamp = _stat_stamp(resolved)\n        if size > _WHOLE_FILE_SEARCH_CAP:\n            return f\"quote not found in {path}\"\n        whole, where = _fold_for(resolved, size, stamp, text)\n        at = whole.find(needle)\n        if at >= 0:\n            first = where[at]\n            last = where[at + len(needle) - 1]\n            if last == first:\n                return f\"the quote stands at line {first} of {path}, not at the lines cited\"\n            return f\"the quote stands at lines {first}-{last} of {path}, not at the lines cited\"\n        return f\"quote not found in {path}\"",
     "new": "        return f\"quote not found in {path}\"",
     "tests": [
       "tests/unit/test_co_final_product_14_round.py::TestGroundingReasonNamesTheQuoteLine::test_quote_found_outside_the_window_names_its_line"
     ],
     "why": "ORCH-601: the reason stops naming the line the quote stands on, and the guard fails."
+  },
+  {
+    "id": "orch833-reason-names-the-first-and-last-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        at = whole.find(needle)\n        if at >= 0:\n            first = where[at]\n            last = where[at + len(needle) - 1]\n            if last == first:\n                return f\"the quote stands at line {first} of {path}, not at the lines cited\"\n            return f\"the quote stands at lines {first}-{last} of {path}, not at the lines cited\"",
+    "new": "        at = whole.find(needle)\n        if at >= 0:\n            return f\"the quote stands at line {where[at]} of {path}, not at the lines cited\"",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestTheReasonNamesTheFirstAndLastLine::test_seven_line_quote_cited_at_its_first_line_names_both"
+    ],
+    "why": "ORCH-833: the reason names the quote's first line alone, and a quote that runs more than three lines past the cited end, cited at the named line, is refused again with the same sentence."
+  },
+  {
+    "id": "orch834-fold-cache-across-one-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    key = (str(resolved), size, mtime_ns)\n    folded = _FOLD_CACHE.get(key)\n    if folded is None:\n        folded = _folded_with_lines(text)\n        _FOLD_CACHE[key] = folded\n        while len(_FOLD_CACHE) > _FOLD_CACHE_LIMIT:\n            _FOLD_CACHE.popitem(last=False)\n    else:\n        _FOLD_CACHE.move_to_end(key)\n    return folded",
+    "new": "    return _folded_with_lines(text)",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass::test_thirty_findings_on_one_file_fold_it_once"
+    ],
+    "why": "ORCH-834: nothing is kept between two findings of one file, and the whole-file search walks the fold again for every refused finding of the pass."
+  },
+  {
+    "id": "orch834-whole-file-search-cap",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        size, stamp = _stat_stamp(resolved)\n        if size > _WHOLE_FILE_SEARCH_CAP:\n            return f\"quote not found in {path}\"",
+    "new": "        size, stamp = _stat_stamp(resolved)",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestTheWholeFileSearchStopsAtAMegabyte::test_one_byte_each_way_of_the_ceiling"
+    ],
+    "why": "ORCH-834: the ceiling is gone, and a cited file of any size pays the whole-file search."
+  },
+  {
+    "id": "orch834-fold-key-carries-the-size",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    key = (str(resolved), size, mtime_ns)",
+    "new": "    key = (str(resolved), mtime_ns)",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass::test_thirty_findings_on_one_file_fold_it_once"
+    ],
+    "why": "ORCH-834: the size is not in the fold cache's key, so a file rewritten to another size within one timestamp tick — its mtime put back — is not folded again, and the reason names the stale file's line."
+  },
+  {
+    "id": "orch834-fold-cache-eviction",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        while len(_FOLD_CACHE) > _FOLD_CACHE_LIMIT:\n            _FOLD_CACHE.popitem(last=False)",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass::test_the_cache_stays_bounded_and_the_evicted_file_is_folded_again"
+    ],
+    "why": "ORCH-834: the cache's bound is gone — more files' folds are kept than the limit holds, and the evicted first file is never folded again."
+  },
+  {
+    "id": "orch834-ceiling-is-above-one-megabyte",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        if size > _WHOLE_FILE_SEARCH_CAP:",
+    "new": "        if size >= _WHOLE_FILE_SEARCH_CAP:",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestTheWholeFileSearchStopsAtAMegabyte::test_one_byte_each_way_of_the_ceiling"
+    ],
+    "why": "ORCH-834: the ceiling reads at the size instead of above it, and a cited file of exactly 1,048,576 bytes is refused the search the ruling keeps."
   },
   {
     "id": "orch601-review-story-diff-location-lines",
@@ -68,5 +128,45 @@
       "tests/unit/test_co_final_product_14_round.py::TestFoldedLinesUseTheWindowsSplit::test_reason_names_the_windows_line_number"
     ],
     "why": "co-final-product-14-C1-1: the fold's line table goes back to counting with split(\"\\n\") while the window counts with splitlines, so on a file with lone form-feed lines the reason names a line the window does not hold, and the guard fails."
+  },
+  {
+    "id": "orch834-fold-key-carries-the-mtime",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    key = (str(resolved), size, mtime_ns)",
+    "new": "    key = (str(resolved), size)",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass::test_a_rewrite_of_the_same_size_at_a_later_mtime_is_folded_again"
+    ],
+    "why": "co-final-product-68-C2-1: the mtime is not in the fold cache's key, so a file rewritten to the same byte size at a later mtime is not folded again, and the reason names the stale file's line."
+  },
+  {
+    "id": "orch834-fold-cache-lru-refresh",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "    else:\n        _FOLD_CACHE.move_to_end(key)",
+    "new": "    else:\n        pass",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass::test_a_file_cited_again_stays_among_the_last_few"
+    ],
+    "why": "co-final-product-68-C2-1: a hit no longer refreshes the file's place, so a file cited again is evicted in the order it was first cited and not as one of the last few files cited."
+  },
+  {
+    "id": "orch834-ceiling-is-the-rulings-megabyte",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "_WHOLE_FILE_SEARCH_CAP = 1_048_576  # bytes",
+    "new": "_WHOLE_FILE_SEARCH_CAP = 2_097_152  # bytes",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestTheWholeFileSearchStopsAtAMegabyte::test_one_byte_each_way_of_the_ceiling"
+    ],
+    "why": "ORCH-834: the ceiling's figure moves away from the ruling's 1,048,576 bytes, and a cited file one byte over the megabyte is searched whole again."
+  },
+  {
+    "id": "orch834-a-fault-of-the-stamp-grounds-by-accident",
+    "file": "next/plugins/vsdd-factory/py/vsdd/grounding.py",
+    "old": "        size, stamp = _stat_stamp(resolved)",
+    "new": "        try:\n            size, stamp = _stat_stamp(resolved)\n        except OSError:\n            return \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_14_round.py::TestAFaultOfTheStampIsNamed::test_a_fault_of_the_stamp_refuses_and_is_named"
+    ],
+    "why": "ORCH-834: a fault while the cited file's size and mtime are read answers the empty reason, and a finding whose quote is not at the lines cited is grounded by accident."
   }
 ]

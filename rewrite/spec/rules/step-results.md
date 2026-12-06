@@ -66,7 +66,12 @@ hook does it (`pipeline.md` needs H1 and H2).
    (`pipeline.md` 2.7). A fault while the cited file is read is answered — never `""`, which would
    ground the finding by accident — with `location cannot be checked: <exception type>`.
    If any finding fails, the rule blocks the call once per step, with one line per
-   finding (`finding <key>: quote not found in <path>`), so the reviewer can correct it. On the next
+   finding (`finding <key>: quote not found in <path>`, or, when the quote stands elsewhere in the
+   cited file, `finding <key>: the quote stands at lines <n>-<m> of <path>, not at the lines cited`
+   — `at line <n>` when the quote stands on one line — so the author can cite the file's own lines;
+   on a cited file over 1,048,576 bytes the file is not searched beyond the window, and the reason
+   is the first of the two, `quote not found in <path>`, however the quote stands in it),
+   so the reviewer can correct it. On the next
    return it does not block again: it stores the result with each still-ungrounded finding marked
    `grounded: false`, which makes it advisory. One bad citation therefore cannot use up the platform's
    retries and lose the pass. On that second return the rule also returns `updatedInput` for the call,

@@ -14,16 +14,30 @@ way; (2) the four review methods whose task hands a diff patch
 (review-story-diff, review-diff, review-system, review-wave) close with the
 line that says whose lines are meant: the file's own, never the patch's.
 
+ORCH-833: the reason names the quote's first AND last line -- for a quote
+that runs more than the window's three lines past the cited end, the first
+line alone, cited, was refused again with the same sentence -- while a
+quote of one line keeps the one-line sentence.
+
+ORCH-834: the whole-file search is made at most once a file a grounding
+pass (its fold is kept for the next finding that cites the same file, so
+thirty refused findings of one result on one file no longer fold it thirty
+times), and above a megabyte of the cited file the search is not made at
+all -- the reason is the base's ``quote not found in <path>``.
+
 Every test names the sentence it holds and asserts no count (ORCH-69).
 """
 
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.tree import tree_path
+from vsdd import grounding
 from vsdd.grounding import ground
 
 # ORCH-466: the step-1 clause as co-final-product-14 wrote it, and the
@@ -211,6 +225,308 @@ def _rm(path: Path) -> None:
     import shutil
 
     shutil.rmtree(path, ignore_errors=True)
+
+
+def _span_tree() -> tuple[Path, Path]:
+    """A reviewed tree holding the two shapes the finding was measured on:
+    ``seven.txt`` with a seven-line block at lines 10-16 (cases-mark.json:
+    a seven-line quote cited at its own first line 10), and ``legs.cfg``
+    with a six-line block at lines 6-11 (the legs' shape: cited 2-7,
+    rehearse-z-green-1's shape of a quote running past the cited end)."""
+    base = Path(tempfile.mkdtemp(prefix="co-final-product-68-span."))
+    tree = base / "tree"
+    tree.mkdir(parents=True)
+    seven = [f"# filler {i}" for i in range(1, 10)]
+    seven += ["alpha", "beta words", "gamma", "delta", "epsilon", "zeta", "eta"]  # lines 10-16
+    seven += [f"# tail {i}" for i in range(17, 40)]
+    (tree / "seven.txt").write_text("\n".join(seven) + "\n", encoding="utf-8")
+    legs = [f"# head {i}" for i in range(1, 6)]  # lines 1-5
+    legs += ["jobs:", "  build:", "  steps:", "    - run: make", "    - run: test", "  needs: build"]  # 6-11
+    legs += [f"# tail {i}" for i in range(12, 40)]
+    (tree / "legs.cfg").write_text("\n".join(legs) + "\n", encoding="utf-8")
+    return tree, base
+
+
+SEVEN = "alpha beta words gamma delta epsilon zeta eta"
+SIX = "jobs: build: steps: - run: make - run: test needs: build"
+
+
+class TestTheReasonNamesTheFirstAndLastLine(unittest.TestCase):
+    """ORCH-833: the reason names the quote's first and last line.
+
+    A quote that runs more than three lines past the cited end is not in
+    the widened window even when the cited line is its first, so the first
+    line alone, cited, was refused again with the same sentence and spent
+    the rule's one retry. Measured on base 92fe6a4b on 2026-12-06: a
+    seven-line quote cited at its own first line answered the one-line
+    reason, and citing the named line answered the same sentence again.
+    """
+
+    def test_seven_line_quote_cited_at_its_first_line_names_both(self):
+        tree, base = _span_tree()
+        try:
+            finding = {"category": "code", "location": {
+                "path": "seven.txt", "line_start": 10, "line_end": 10, "quote": SEVEN,
+            }}
+            # The reason names the quote's first AND last line.
+            self.assertEqual(
+                ground(finding, tree=tree, project_root=tree),
+                "the quote stands at lines 10-16 of seven.txt, not at the lines cited",
+            )
+            # Following the reason and citing those lines grounds the
+            # finding: the retry is not spent on the same sentence.
+            finding = {"category": "code", "location": {
+                "path": "seven.txt", "line_start": 10, "line_end": 16, "quote": SEVEN,
+            }}
+            self.assertEqual(ground(finding, tree=tree, project_root=tree), "")
+        finally:
+            _rm(base)
+
+    def test_the_legs_shape_cited_past_the_quoted_end(self):
+        tree, base = _span_tree()
+        try:
+            # Cited 2-7, the quote stands at 6-11: the named lines ground it.
+            finding = {"category": "code", "location": {
+                "path": "legs.cfg", "line_start": 2, "line_end": 7, "quote": SIX,
+            }}
+            self.assertEqual(
+                ground(finding, tree=tree, project_root=tree),
+                "the quote stands at lines 6-11 of legs.cfg, not at the lines cited",
+            )
+            finding = {"category": "code", "location": {
+                "path": "legs.cfg", "line_start": 6, "line_end": 11, "quote": SIX,
+            }}
+            self.assertEqual(ground(finding, tree=tree, project_root=tree), "")
+        finally:
+            _rm(base)
+
+
+def _fold_cache_tree() -> tuple[Path, Path]:
+    """A reviewed tree of two files whose ``needle here`` stands at the last
+    line, far from any line a finding cites."""
+    base = Path(tempfile.mkdtemp(prefix="co-final-product-68-fold."))
+    tree = base / "tree"
+    tree.mkdir(parents=True)
+    for name in ("one.txt", "two.txt"):
+        (tree / name).write_text("".join(f"filler line {i}\n" for i in range(1, 200)) + "needle here\n", encoding="utf-8")
+    return tree, base
+
+
+def _five_file_tree() -> tuple[Path, Path]:
+    """A reviewed tree of five distinct files (one more than the fold
+    cache's bound holds: :data:`vsdd.grounding._FOLD_CACHE_LIMIT`), each
+    with its ``needle here`` at the last line."""
+    base = Path(tempfile.mkdtemp(prefix="co-final-product-68-five."))
+    tree = base / "tree"
+    tree.mkdir(parents=True)
+    for name in ("one.txt", "two.txt", "three.txt", "four.txt", "five.txt"):
+        (tree / name).write_text("".join(f"filler line {i}\n" for i in range(1, 200)) + "needle here\n", encoding="utf-8")
+    return tree, base
+
+
+class TestOneFoldPerFilePerPass(unittest.TestCase):
+    """ORCH-834: the fold is made once a file a grounding pass.
+
+    A pass is one process (the hook runs once a call and asks ``ground()``
+    for each finding of one result), so the fold of a cited file is kept
+    for the next finding that cites it, keyed by the resolved path with
+    its size and its mtime in nanoseconds and bounded to the last few
+    files cited. Counted reads, not clocks, so the test cannot fail under
+    the machine's load; the timings themselves are time_fold.py's.
+    """
+
+    def test_thirty_findings_on_one_file_fold_it_once(self):
+        tree, base = _fold_cache_tree()
+        try:
+            first = {"category": "code", "location": {
+                "path": "one.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            second = {"category": "code", "location": {
+                "path": "two.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            with mock.patch.object(grounding, "_folded_with_lines", wraps=grounding._folded_with_lines) as folds:
+                grounding._FOLD_CACHE.clear()
+                for _ in range(30):
+                    self.assertNotEqual(ground(first, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, 1, "thirty refused findings on one file fold it once")
+                # A second file is folded on its own.
+                self.assertNotEqual(ground(second, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, 2, "a second file is folded on its own")
+                # A file changed between two asks is folded again: the fold
+                # is keyed by the file's size and its mtime in nanoseconds.
+                # The rewrite changes the size, and os.utime puts the old
+                # mtime back, so the key moves because of the size alone --
+                # on a host whose clock keeps the mtime over an immediate
+                # rewrite too (the round's confirm: 134 of 200 immediate
+                # rewrites kept st_mtime_ns on this worker).
+                stamp = (tree / "one.txt").stat()
+                (tree / "one.txt").write_text(
+                    "now smaller\n" + "".join(f"filler {i}\n" for i in range(1, 100)) + "needle here\n",
+                    encoding="utf-8",
+                )
+                os.utime(tree / "one.txt", ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+                self.assertNotEqual(ground(first, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, 3, "a file changed between two asks is folded again")
+                # The stale fold would name the old file's line 200; the new
+                # fold names the rewritten file's line.
+                self.assertEqual(
+                    ground(first, tree=tree, project_root=tree),
+                    "the quote stands at line 101 of one.txt, not at the lines cited",
+                )
+        finally:
+            _rm(base)
+
+    def test_the_cache_stays_bounded_and_the_evicted_file_is_folded_again(self):
+        tree, base = _five_file_tree()
+        try:
+            with mock.patch.object(grounding, "_folded_with_lines", wraps=grounding._folded_with_lines) as folds:
+                grounding._FOLD_CACHE.clear()
+                for name in ("one.txt", "two.txt", "three.txt", "four.txt", "five.txt"):
+                    finding = {"category": "code", "location": {
+                        "path": name, "line_start": 3, "line_end": 3, "quote": "needle here",
+                    }}
+                    self.assertNotEqual(ground(finding, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, 5, "five distinct files are folded five times")
+                # The cache holds no more than the bound's files' folds.
+                self.assertLessEqual(len(grounding._FOLD_CACHE), grounding._FOLD_CACHE_LIMIT)
+                # The first file's fold was evicted: asking for it again
+                # folds it again.
+                first = {"category": "code", "location": {
+                    "path": "one.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+                }}
+                before = folds.call_count
+                self.assertNotEqual(ground(first, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, before + 1, "the evicted first file is folded again")
+        finally:
+            _rm(base)
+
+    def test_a_rewrite_of_the_same_size_at_a_later_mtime_is_folded_again(self):
+        """co-final-product-68-C2-1 (1): the key carries the mtime."""
+        tree, base = _fold_cache_tree()
+        try:
+            one = tree / "one.txt"
+            finding = {"category": "code", "location": {
+                "path": "one.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            grounding._FOLD_CACHE.clear()
+            self.assertEqual(
+                ground(finding, tree=tree, project_root=tree),
+                "the quote stands at line 200 of one.txt, not at the lines cited",
+            )
+            stamp = one.stat()
+            lines = one.read_text(encoding="utf-8").splitlines(keepends=True)
+            lines[149], lines[199] = lines[199], lines[149]  # the needle to line 150: the same bytes
+            one.write_text("".join(lines), encoding="utf-8")
+            os.utime(one, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 1_000_000_000))
+            self.assertEqual(one.stat().st_size, stamp.st_size)
+            self.assertEqual(
+                ground(finding, tree=tree, project_root=tree),
+                "the quote stands at line 150 of one.txt, not at the lines cited",
+            )
+        finally:
+            _rm(base)
+
+    def test_a_file_cited_again_stays_among_the_last_few(self):
+        """co-final-product-68-C2-1 (2): a hit refreshes the file's place."""
+        tree, base = _five_file_tree()
+        try:
+            with mock.patch.object(grounding, "_folded_with_lines", wraps=grounding._folded_with_lines) as folds:
+                grounding._FOLD_CACHE.clear()
+                for name in ("one.txt", "two.txt", "three.txt", "four.txt", "one.txt", "five.txt", "one.txt"):
+                    finding = {"category": "code", "location": {
+                        "path": name, "line_start": 3, "line_end": 3, "quote": "needle here",
+                    }}
+                    self.assertNotEqual(ground(finding, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, 5, "one.txt, cited again before five.txt, kept its fold")
+                finding["location"]["path"] = "two.txt"
+                self.assertNotEqual(ground(finding, tree=tree, project_root=tree), "")
+                self.assertEqual(folds.call_count, 6, "two.txt, the least lately cited, lost its fold")
+        finally:
+            _rm(base)
+
+
+class TestAFaultOfTheStampIsNamed(unittest.TestCase):
+    """ORCH-834: the cited file's size and mtime are read after its text; a
+    fault of that read is named and never answers ``""``, which would
+    ground the finding by accident. A finding grounded at its lines never
+    asks for them."""
+
+    def test_a_fault_of_the_stamp_refuses_and_is_named(self):
+        tree, base = _fold_cache_tree()
+        try:
+            finding = {"category": "code", "location": {
+                "path": "one.txt", "line_start": 3, "line_end": 3, "quote": "needle here",
+            }}
+            grounding._FOLD_CACHE.clear()
+            with mock.patch.object(grounding, "_stat_stamp", side_effect=PermissionError("denied")) as stamp:
+                self.assertEqual(
+                    ground(finding, tree=tree, project_root=tree),
+                    "location cannot be checked: PermissionError",
+                )
+                finding["location"].update(line_start=200, line_end=200)
+                self.assertEqual(ground(finding, tree=tree, project_root=tree), "")
+                self.assertEqual(stamp.call_count, 1, "the grounded finding never asks for the stamp")
+        finally:
+            _rm(base)
+
+
+def _exact_sized_tree() -> tuple[Path, Path]:
+    """A reviewed tree holding ``under.txt`` (one byte under the whole-file
+    search's ceiling), ``exact.txt`` (exactly the ceiling) and ``over.txt``
+    (one byte over it), twin files whose ``needle here`` stands at the last
+    line."""
+    base = Path(tempfile.mkdtemp(prefix="co-final-product-68-cap."))
+    tree = base / "tree"
+    tree.mkdir(parents=True)
+    cap = 1_048_576  # the ruling's figure, not the module's constant: a moved ceiling fails the test
+    needle = "needle here\n"
+    unit = "filler line with words\n"
+    for name, size in (("under.txt", cap - 1), ("exact.txt", cap), ("over.txt", cap + 1)):
+        count, rest = divmod(size - len(needle), len(unit))
+        (tree / name).write_text("z" * rest + unit * count + needle, encoding="utf-8")
+    return tree, base
+
+
+class TestTheWholeFileSearchStopsAtAMegabyte(unittest.TestCase):
+    """ORCH-834: above a megabyte of the cited file -- 1,048,576 bytes --
+    the whole-file search is not made and the reason is the base's; a file
+    one byte under it, and a file of exactly that size, still name the line
+    the quote stands on."""
+
+    def test_one_byte_each_way_of_the_ceiling(self):
+        tree, base = _exact_sized_tree()
+        try:
+            # One byte under the ceiling: the search is made and names the
+            # line (the needle is a one-line quote -- the one-line words).
+            under = {"category": "code", "location": {
+                "path": "under.txt", "line_start": 5, "line_end": 5, "quote": "needle here",
+            }}
+            n = len((tree / "under.txt").read_text(encoding="utf-8").splitlines())
+            self.assertEqual(
+                ground(under, tree=tree, project_root=tree),
+                f"the quote stands at line {n} of under.txt, not at the lines cited",
+            )
+            # Exactly the ceiling (1,048,576 bytes): the ruling reads
+            # ``above 1,048,576 bytes``, so the search is made here too.
+            exact = {"category": "code", "location": {
+                "path": "exact.txt", "line_start": 5, "line_end": 5, "quote": "needle here",
+            }}
+            n = len((tree / "exact.txt").read_text(encoding="utf-8").splitlines())
+            self.assertEqual(
+                ground(exact, tree=tree, project_root=tree),
+                f"the quote stands at line {n} of exact.txt, not at the lines cited",
+            )
+            # One byte over the ceiling: the search is not made and the
+            # reason is the base's.
+            over = {"category": "code", "location": {
+                "path": "over.txt", "line_start": 5, "line_end": 5, "quote": "needle here",
+            }}
+            self.assertEqual(
+                ground(over, tree=tree, project_root=tree),
+                "quote not found in over.txt",
+            )
+        finally:
+            _rm(base)
 
 
 if __name__ == "__main__":

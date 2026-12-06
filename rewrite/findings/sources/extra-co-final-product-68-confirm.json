@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-68-C1-1",
+    "origin": "co-final-product-68, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/step-results.md (rule 5, Grounding, lines 68-72); next/plugins/vsdd-factory/py/vsdd/grounding.py (module docstring, line 13)",
+    "problem": "ORCH-834's fix left two sentences stale. (1) The page says the reason is `quote not found in <path>`, 'or, when the quote stands elsewhere in the cited file, `finding <key>: the quote stands at lines <n>-<m> of <path>, not at the lines cited`'. On a cited file over 1,048,576 bytes the whole-file search is no longer made and the reason is `quote not found in <path>` even where the quote stands elsewhere in the file. Measured: probe_cases 'big: needle at 150000 cited at 10' (big.txt, about 9 MB) answers 'quote not found in big.txt' on the mark, where the base named line 150000. The page does not state this limit, and the build ships with it. (2) The module docstring still says 'The module imports pathlib only', but the module now also imports collections.OrderedDict for the fold cache.",
+    "proposed_resolution": "In rewrite/spec/rules/step-results.md rule 5, after the two reasons, add one clause: on a cited file over 1,048,576 bytes the file is not searched beyond the window, and the reason is `quote not found in <path>` (the page is 15,567 of 16,384 bytes, so the clause fits). In grounding.py, make the docstring say 'imports the standard library only (pathlib, collections), and nothing of the plugin'. Words only: no test or break row is owed beyond spec_lint and the size cap of the page.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]
