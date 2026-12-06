@@ -1,0 +1,73 @@
+[
+  {
+    "id": "req-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": " A point of the brief that this step's contracts, the requirements or a supplement now decide is closed in the domain files in the same step, and again when a feasibility issue revises a contract: Grep `domain/` for the point's words; each item that calls it open, undecided or provisional says what was decided and cites the contract. They are your role's files.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_requirements_step_three_levels_the_domain_files"
+    ],
+    "why": "ORCH-739: without the sentence nothing brings the domain files level with what the contracts and the requirements decided, the largest single class of the review's findings; the lint must fail"
+  },
+  {
+    "id": "req-sentence-moved-to-step-4",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": "items as headings. A point of the brief that this step's contracts, the requirements or a supplement now decide is closed in the domain files in the same step, and again when a feasibility issue revises a contract: Grep `domain/` for the point's words; each item that calls it open, undecided or provisional says what was decided and cites the contract. They are your role's files.\n4. Per feasibility issue: revise the contract, or say in `summary` why the contract stands.",
+    "new": "items as headings.\n4. Per feasibility issue: revise the contract, or say in `summary` why the contract stands. A point of the brief that this step's contracts, the requirements or a supplement now decide is closed in the domain files in the same step, and again when a feasibility issue revises a contract: Grep `domain/` for the point's words; each item that calls it open, undecided or provisional says what was decided and cites the contract. They are your role's files.",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_requirements_step_three_levels_the_domain_files",
+      "tests/lint/test_fix_spec_domain_level.py::test_requirements_steps_four_and_five_keep_their_base_bytes"
+    ],
+    "why": "ORCH-739: the duty is the contract step's; moved to the feasibility step it comes too late for the first writing of the contracts, and the step-4 pin bites the moved words; the lints must fail"
+  },
+  {
+    "id": "req-no-feasibility-clause",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": "in the same step, and again when a feasibility issue revises a contract: Grep",
+    "new": "in the same step: Grep",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_requirements_step_three_covers_the_feasibility_revision"
+    ],
+    "why": "ORCH-739: without the feasibility clause a contract a feasibility issue revises leaves the domain files stale again, exactly the rehearse-z-green-2 relapse; the lint must fail"
+  },
+  {
+    "id": "req-no-cites",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": "says what was decided and cites the contract. They are your role's files.",
+    "new": "says what was decided. They are your role's files.",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_requirements_step_three_names_the_citation_duty"
+    ],
+    "why": "ORCH-739: the citation of the deciding contract is what the review's 34 findings asked for by name; without it the closure is unverifiable at the next review; the lint must fail"
+  },
+  {
+    "id": "dom-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+    "old": " A finding that a statement is stale against a decision is fixed for every item of the domain files that calls the decided point open, not for the cited one alone.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_domain_spec_step_three_widens_the_stale_statement_fix"
+    ],
+    "why": "ORCH-739: without the widening sentence the domain method fixes the one cited item and the review's next pass finds the sibling files again, as rehearses v, w, x and z showed; the lint must fail"
+  },
+  {
+    "id": "dom-no-not-for-cited-alone",
+    "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+    "old": "calls the decided point open, not for the cited one alone.",
+    "new": "calls the decided point open.",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_domain_spec_step_three_goes_beyond_the_cited_item"
+    ],
+    "why": "ORCH-739: the clause is the widening's substance -- every stale item, not the cited one alone; without it the second and third passes keep finding new files; the lint must fail"
+  },
+  {
+    "id": "req-step-four-word",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": "4. Per feasibility issue: revise the contract, or say in `summary` why the contract stands.",
+    "new": "4. Per feasibility issue: revise the contract, or say in `summary` why the contract stood.",
+    "tests": [
+      "tests/lint/test_fix_spec_domain_level.py::test_requirements_steps_four_and_five_keep_their_base_bytes"
+    ],
+    "why": "ORCH-739: step 4 stays byte for byte on this round (fix-plan-cover-claim is at work in step 5 beside it); a changed step-4 line must be loud; the pin lint must fail"
+  }
+]
