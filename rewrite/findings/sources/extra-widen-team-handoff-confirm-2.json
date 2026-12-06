@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-team-handoff-C2-1",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/tests/unit/conftest.py",
+    "problem": "Caused by this round's fixes: two files outside the unit's lines in rewrite/plans/widen/wave-5/paths.txt. The fixer's account names both. (1) gates/gatelib.py::dirty_files (WR-team-handoff-13) now takes its records from vsdd.state.handoff.uncommitted_records. gatelib.py is hub-gates' file in this wave (paths.txt line 77), and this change makes the gates' measure path import the hand-off module. The behaviour is unchanged or better: tests/unit/test_gate_green.py, test_baseline_green.py, test_gate_sweep_rows.py and test_doctor_project.py give 70 passed, and no break table anchors on the removed lines. (2) next/tests/unit/conftest.py is new (WR-team-handoff-15). It applies to every module of tests/unit and imports tests.unit._team_sync and tests.unit.test_team_handoff_support at each collection, and through the latter tests.unit.test_team_claims_take. `pytest --collect-only tests/unit` collects 4654 tests, exit 0.",
+    "proposed_resolution": "The orchestrating session rules on each hunk. If it is accepted, add `team-handoff hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py` (dirty_files' body only) and `team-handoff own next/tests/unit/conftest.py` to paths.txt, and tell hub-gates of the gatelib hunk at its join. If it is refused, dirty_files keeps its own loop with the R/C first-column rule, the one -z parser moves to a state module this unit's lines grant (or the two copies stay as left-for-builder for the package that owns gatelib), and the conftest is replaced by `# noqa: F811` on the parametrized test lines of the five modules. Either way, run ruff and the gate consumers again.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-handoff-C2-2",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "problem": "Caused by the WR-team-handoff-12 fix. _push_remedy(cycle, story) hard-codes `git push <remote> story/{story}`, while hand_off pushes the branch _branch_of reads from [branches].story (config/branches.md: the story branch pattern is configurable). Measured: branch_name({'branches': {'story': 'feat/{id}'}}, 'S-9.01') gives 'feat/S-9.01', but _push_remedy('c-1', 'S-9.01') gives 'git push <remote> story/S-9.01, then vsdd claim release story.S-9.01 --cycle c-1'. As typed in such a project, the push names a branch that does not exist. The answer already carries `branch`, and `remote` too when branch_remote named one.",
+    "proposed_resolution": "_push_remedy(cycle, story, branch, remote) names `git push <remote or the placeholder> <branch>`. Both not_pushed returns in hand_off pass the branch and remote they hold. Test: h:not_pushed with [branches].story = 'feat/{id}' asserts the remedy names feat/S-9.01, and the push runs as typed. Break: the remedy back to story/{story}.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-handoff-C2-3",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "problem": "Caused by the WR-team-handoff-6 and C1-1 fixes: two new `except Exception` handlers that return a default, both reached by no test. (1) handoff.release's team-off leg: `except Exception: holding = []`. (2) cmd_claim_release._busy: `except Exception: found = \"\"`. Both guard _cycles_holding. By the time they run, the scope has already passed parse_scope, and claims.rel is a string replacement, so the only real fault is an OSError of the walk (iterdir or is_file). The broad catch hides anything else.",
+    "proposed_resolution": "Narrow both to `except OSError`, the one fault the walk can raise there, or drop the try where the caller already answers a fault. Test: monkeypatch handoff._cycles_holding to raise OSError, under team use off (the off answer, cycle empty, exit 1) and under a held sync.lock (busy, cycle empty, remedy without --cycle). Break: each except removed.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-handoff-C2-4",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "problem": "Class not closed (WR-team-handoff-6 part 1 covered the busy example). The command's other fault answer, _fault for StoreCorrupt and StoreRefused, still carries only the typed cycle. Run without --cycle on a corrupt closure, it prints 'story.S-9.01 of : failed', although release's _cycle_of found c-1 before hand_off raised. test_r_busy_and_corrupt_through_the_command asserts the cycle for busy only.",
+    "proposed_resolution": "One builder of the command's fault answers that names the typed or found cycle, as _busy does (or release attaches the found cycle and answers the store fault itself). The corrupt leg of the test asserts f'of {CYCLE}'. Break: _fault's cycle back to the typed one.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-handoff-C2-5",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_handoff_release.py",
+    "problem": "A test bounded by a fixed time (launch notes: a test holds on a slow machine and on a fast one). The new test_r_busy_and_corrupt_through_the_command, like the older test_m_busy_when_a_child_holds_the_sync_lock (test_team_handoff_mint.py:474), has its child hold sync.lock for `time.sleep(6)`. The parent waits for 'held' (an event) but must reach the lock and finish its 1 s wait inside those six seconds, or the release takes the lock and the test fails. It passed here at load 280 to 400.",
+    "proposed_resolution": "The child holds the lock until the parent closes its stdin (`sys.stdin.read()` after printing 'held'), and the parent closes it, then waits, in the finally. Do this in both tests.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

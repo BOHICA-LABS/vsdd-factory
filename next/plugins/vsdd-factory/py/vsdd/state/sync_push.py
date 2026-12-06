@@ -80,9 +80,13 @@ def push_commit(root, commit: str, *, built_on: str, remote: str, timeout: int) 
             "remote_head": listed_now,
             "error": f"the state branch on {remote} no longer contains {built_on[:12]}",
         }
-    if listed_now == (listed or ""):
-        # The remote's head is unchanged: the push was not taken and nobody
-        # else moved the branch — git's own line says why (fact 1).
+    if built_on and listed_now == built_on:
+        # The remote's head is where this push was built on: it did not
+        # move, so the push was not taken and nobody else moved the branch
+        # — git's own line says why (fact 1). A head the first listing
+        # already held is no evidence of stillness: the other clone's push
+        # may land between this mint's sync and this listing, and that
+        # race is a lost race, not a refusal (WR-team-handoff-2).
         return {
             "verdict": "refused",
             "remote_head": listed_now,

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-team-handoff-r2-C1-1",
+    "origin": "widen-team-handoff-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "CAUSED BY THE WB-team-handoff-3 FIX. The stem reader `story = story_of(Path(relative).stem)` in _guard_free misreads the holdout covers path `holdout/evaluations/<cycle>/story.<id>-*.json`: the stem `story.S-9.01-a` gives the story `S-9.01-a`, which is neither the bound run's subject nor in its stories, so the guard returns quietly and the bound run's own story escapes D4 case 2. Measured with a probe (team use on, a clone record, a story run S-9.01 bound with run_open and claims.bind, no claim standing): `holdout/evaluations/c1/story.S-9.01-a.json` is refused claim_not_held on the base 8d872b13 and WRITTEN on the tree. Another story's evaluation `story.S-0.02-a.json` is quiet on the tree by the same misreading, not by the rule. No test covers case 2 on the holdout path; the round's line passed. Not on the path of ordinary use: case 2 fires only for a bound run that never took its claim.",
+    "proposed_resolution": "The same change that closes WB-team-handoff-3's class. In claims.guard, pass the scope_id its loop already holds (`story.<matched id>` from _guard_targets: story.S-9.01 for this path) to _guard_free, and read `story = story_of(scope_id)` there, or call `_matched_story(relative, kind)`, so every covers path has one reader. Test in tests/unit/test_team_claims_store.py beside test_guard_bound_story_run_writes_another_storys_unit: a bound run's own holdout evaluation is refused with no claim (case 2), and another story's evaluation is quiet with no claim and refused with that story's claim held elsewhere. Break row in tests/unit/team_claims_breaks.json: the stem reader back; the own-story case fails.",
+    "packages": ["M3", "M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-handoff-r2-C1-2",
+    "origin": "widen-team-handoff-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/team_claims_breaks.json",
+    "problem": "CAUSED BY THE JOIN, where the unit's M-HELD sentence stands in place of team-claims'. Two rows of team-claims' table of breaks still name team-claims' replaced sentence as their `old` and cannot apply on the joined tree. `run_breaks.py team-handoff next/tests/unit/team_claims_breaks.json --only tc-mheld-ways --only tc-remedy-nosuch` prints 'tc-remedy-nosuch CANNOT APPLY: the old text stands 0 times in next/plugins/vsdd-factory/py/vsdd/state/claims.py, not once' and the same for tc-mheld-ways. Their tests still guard the sentence that stands: the same breaks written on the lines that stand hold (test_team_claims_survey.py::test_admission_of_a_story_another_clone_holds_refuses fails; test_team_claims_publish.py::test_take_of_a_scope_another_clone_holds_answers_elsewhere fails).",
+    "proposed_resolution": "In next/tests/unit/team_claims_breaks.json: for tc-mheld-ways, `old` becomes the two standing lines `        f\"since {claim.get('at', '')}. Wait for that run to end; ask the holder \"\\n        f\"to run: vsdd claim release {scope_id} --cycle {cycle}; or, if that clone \"` and `new` becomes `        f\"since {claim.get('at', '')}. Wait for that run to end; or, if that clone \"`; for tc-remedy-nosuch, `old` becomes `        f\"vsdd claim take {scope_id} --cycle {cycle}\"` and `new` becomes `        f\"vsdd nosuch {scope_id} --cycle {cycle}\"`. Run the table with --only on both rows: both held.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-handoff-r2-C1-3",
+    "origin": "widen-team-handoff-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "PRE-EXISTING ON THE STACK'S TOP AND NOT CAUSED BY THIS UNIT (team-claims' matcher, met while confirming WB-team-handoff-3). The story scope's covers_new matcher for `cycles/<cycle>/decisions/*.<id>.json` and `*.<id>.md` binds the wrong id for a dotted story id. The star is greedy, so `review.S-1.01.json` binds `01`: _guard_targets('cycles/c1/decisions/review.S-1.01.md') gives [('story.01', 'c1', 'new')], and 'cycles/c1/decisions/x.S-0.02.json' gives story.02. Every story id of the form S-N.MM has a dot. So the write-path guard's case 1 reads the claim of story.01, finds none, and lets through a decision file of a story another clone holds. Measured on the base 8d872b13 and on the tree alike (team use on, a clone record, story.S-0.01 held by clone ffffffffffffffff, nothing bound): cycles/c1/units/story.S-0.01.json and cycles/c1/red/S-0.01.json are refused claim_not_held; cycles/c1/decisions/review.S-0.01.json is WRITTEN.",
+    "proposed_resolution": "In claims.py, build the covers_new star so that `<id>` takes the whole story id: the star matches one dot-free segment (a decision's kind), or the star is non-greedy and `<id>` takes the longest tail the story-id grammar accepts. Then _matched_story, _guard_targets and covering bind story.S-1.01. Test in tests/unit/test_team_claims_store.py: covering and _guard_targets of `cycles/c1/decisions/review.S-1.01.json` and `.md` bind story.S-1.01, and a write of that file under another clone's claim on story.S-1.01 is refused claim_not_held. Break row in tests/unit/team_claims_breaks.json: the greedy star back; the test fails.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

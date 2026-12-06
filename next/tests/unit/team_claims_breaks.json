@@ -12,7 +12,7 @@
  {
   "id": "tc-star-crosses",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
-  "old": "            out.append(\"[^/]*\")",
+  "old": "            out.append(\"[^./]*\" if glob.startswith(\"*.<id>\", index)\n                       else \"[^/]*\")",
   "new": "            out.append(\".*\")",
   "tests": [
    "tests/unit/test_team_claims_store.py::test_covering_star_stays_in_a_segment"
@@ -134,8 +134,8 @@
  {
   "id": "tc-remedy-nosuch",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
-  "old": "f\"agrees, a person runs vsdd claim take {scope_id} --cycle {cycle}\"",
-  "new": "f\"agrees, a person runs vsdd nosuch {scope_id} --cycle {cycle}\"",
+  "old": "        f\"vsdd claim take {scope_id} --cycle {cycle}\"",
+  "new": "        f\"vsdd nosuch {scope_id} --cycle {cycle}\"",
   "tests": [
    "tests/unit/test_team_claims_publish.py::test_take_of_a_scope_another_clone_holds_answers_elsewhere"
   ],
@@ -334,8 +334,8 @@
  {
   "id": "tc-mheld-ways",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
-  "old": "        f\"since {claim.get('at', '')}. Wait for that run to end; or ask the holder \"",
-  "new": "        f\"since {claim.get('at', '')}. Wait for that run to end; or \"",
+  "old": "        f\"since {claim.get('at', '')}. Wait for that run to end; ask the holder \"\n        f\"to run: vsdd claim release {scope_id} --cycle {cycle}; or, if that clone \"",
+  "new": "        f\"since {claim.get('at', '')}. Wait for that run to end; or, if that clone \"",
   "tests": [
    "tests/unit/test_team_claims_survey.py::test_admission_of_a_story_another_clone_holds_refuses"
   ],
@@ -625,5 +625,89 @@
    "tests/unit/test_release_tools_x3.py::test_the_readers_pass_in_the_layout"
   ],
   "why": "ORCH-385: the store's test reads the design through the one reader (tests.design.design_path), so the read holds on the staging layout and on the promoted one; the staging spelling put back raises FileNotFoundError under the walker's tree and the layout test fails."
+ },
+ {
+  "id": "wb3-guard-stem-reader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        story = story_of(scope_id)",
+  "new": "        story = story_of(Path(relative).stem)",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_bound_run_story_matrix_over_the_covers_paths"
+  ],
+  "why": "WB-team-handoff-3: the story of case 2 is read from the covering match, which names the story on every covers path; the stem reader answers '' off the units file, so a bound story run's write of another story's red record, demo page or decision packet is refused where no claim stands"
+ },
+ {
+  "id": "c11-guard-stem-reader-holdout",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        story = story_of(scope_id)",
+  "new": "        story = story_of(Path(relative).stem)",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_bound_run_holdout_evaluation_story_matches"
+  ],
+  "why": "widen-team-handoff-r2-C1-1: the stem of holdout/evaluations/c1/story.S-9.01-a.json reads as story S-9.01-a, neither the bound run's subject nor in its stories, so the bound run's own evaluation escaped the case 2 refusal"
+ },
+ {
+  "id": "r2c21-decision-star-greedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            out.append(\"[^./]*\" if glob.startswith(\"*.<id>\", index)\n                       else \"[^/]*\")",
+  "new": "            out.append(\"[^/]*\")",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_bound_run_story_matrix_over_the_decision_names",
+   "tests/unit/test_team_claims_store.py::test_guard_nothing_bound_decision_of_a_held_story_refused"
+  ],
+  "why": "widen-team-handoff-r2-C2-1 and -C1-3: a star directly before .<id> is the decision's kind, one run without a dot and without a slash, so <id> takes the whole dotted story id; the greedy star back binds past the story's dot (x.S-9.01.json reads story.01), a bound story run's own decision is written where no claim stands, and another clone's held story's decision escapes case 1"
+ },
+ {
+  "id": "wb3-guard-whole-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        story = story_of(scope_id)",
+  "new": "        story = story_of(relative)",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_bound_story_run_writes_another_storys_unit",
+   "tests/unit/test_team_handoff_mint.py::test_m_bound_run_writes_a_different_story"
+  ],
+  "why": "widen-team-handoff-r2-C2-2: the row back on the standing line \u2014 the whole-path reader feeds story_of the whole relative, whose prefix is never story., so the check never runs and every story write of a bound run is refused where no claim stands (the test comment at test_team_claims_store.py names this row again)"
+ },
+ {
+  "id": "r3c11-decision-star-no-hyphen",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            out.append(\"[^./]*\" if glob.startswith(\"*.<id>\", index)\n                       else \"[^/]*\")",
+  "new": "            out.append(\"[^./-]*\" if glob.startswith(\"*.<id>\", index)\n                       else \"[^/]*\")",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_bound_run_story_matrix_over_the_decision_names"
+  ],
+  "why": "widen-team-handoff-r3-C1-1: the run a star before .<id> compiles to keeps the hyphen; denying it leaves the shipped kind spec-gap's decision (settle.py writes blocked.<story> and spec-gap.<story>; spec-gap is the one shipped kind whose name holds a hyphen) covered by no scope \u2014 the story glob cannot bind the kind and the cycle scope's not_new *.S-* takes the name out \u2014 so a spec-gap decision of a story another clone holds is written; the matrix's decisions-spec-gap leg and the three shipped-kind _guard_targets assertions fail"
+ },
+ {
+  "id": "r4-passover-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "new": "        if False and stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_standing_decision_of_a_held_story_written",
+   "tests/unit/test_team_claims_store.py::test_guard_standing_decision_of_a_held_story_bound_run",
+   "tests/unit/test_team_claims_store.py::test_product_settlement_of_a_held_storys_decision"
+  ],
+  "why": "widen-team-handoff-r4 (ORCH-571): a covers_new match judges a creation only \u2014 taken out, a change of a standing decision file of a held story is refused again and the product's settlement by a clone that does not hold the story fails."
+ },
+ {
+  "id": "r4-passover-reaches-paths",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "new": "        if stands and template.id == \"story.<id>\":\n            continue\n",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_standing_kind_paths_of_a_held_story_still_refused"
+  ],
+  "why": "widen-team-handoff-r4 (ORCH-571): the pass-over reads the story scope's covers_new alone \u2014 reaching the covers_paths matches too, a standing unit, red record, demo page or holdout evaluation of the held story would be written by any clone."
+ },
+ {
+  "id": "r4-passover-reaches-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "new": "        if stands and kind == \"new\":\n            continue\n",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decision_of_a_held_cycle_refused"
+  ],
+  "why": "widen-team-handoff-r4 (ORCH-571): a guard does not land wider than it stood on its base \u2014 reaching the cycle scope, a standing cycle decision would no longer be refused while another clone holds the cycle's claim."
  }
 ]

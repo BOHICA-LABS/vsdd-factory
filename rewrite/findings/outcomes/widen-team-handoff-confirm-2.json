@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-team-handoff-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 3 and 13 are confirmed (breaks wr10-mint-five-rounds-minted and wr10-rounds-row-gone held). Part 14 is still open on its live_run leg. test_r_remedies_run_as_typed runs `vsdd lock release` against the fixture's run, which has no lock entry, so the command exits 0 and releases nothing. The test then ends the run itself with runs.run_end, so the remedy's effect on the next release is asserted nowhere. Measured break, in a clone of refs/widen/team-handoff/last: state/cmd_lock.py::_release with `released = lock_release(inv.root, session=session or None, stale=True)` turned into `released = []`. The test still passes (1 passed in 7.11s). The behaviour itself is right, measured by a scratch probe. With a run begun by locks.run_begin (session s-probe) holding the claim, the release answers live_run. `vsdd lock release` typed by a person answers exit 1 and names `vsdd lock release --force`. `--force` answers exit 0 and releases the entry, and the next release is `released`. Resolution: in r:remedies, begin the live run with locks.run_begin so it has a lock entry, under a session that is not the caller's, and take the claim with it. Run the remedy text as typed (shlex.split(answer['remedy'])[1:] through dispatch.main), then the --force its answer names. Assert the next release is `released`, with no run_end. Add a break that changes the live_run remedy to `vsdd lock status`.",
+    "where": "next/tests/unit/test_team_handoff_release.py"
+  }
+]

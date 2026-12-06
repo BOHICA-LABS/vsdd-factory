@@ -24,6 +24,14 @@ open the cycle and the brief decision when the draft is ready (no run)
 - needs: initialised
 - output: checkpoint-result
 
+## vsdd claim release
+
+give up a work claim this clone holds, after publishing the work it covers
+
+- needs: mounted
+- `scope` (required): the scope of the claim, story.S-7.03 or cycle or spec
+- `--cycle <id>`: the cycle whose claim it is; else the one cycle holding it
+
 ## vsdd claim take
 
 take over a work claim another clone holds: person only, in a terminal

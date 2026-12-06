@@ -63,6 +63,17 @@
       "items": { "type": "string" },
       "description": "The identities of inherited tests a gate recorded as flaky, copied from the gate's evidence by the command that writes this record."
     },
+    "stuck": {
+      "type": "object",
+      "description": "Optional, a story's record on a team clone (D33-15): the runless streak the checkpoint stores, so no time is compared and the count travels with the unit. count is the stored streak; run the run it was stored under; stages and settled are progress marks (digests of the (stage, state, sha) entries and of the settled decision ids of the unit), so a stage re-stored at a new sha is the progress it is (WR-team-handoff-4).",
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "run": { "type": "string" },
+        "stages": { "type": "string" },
+        "settled": { "type": "string" }
+      },
+      "required": ["count", "run", "stages", "settled"]
+    },
     "admitted_by": { "type": "string", "description": "How the story became ready: plan, or the run that admitted it through vsdd gate plan --story or vsdd story new-fix." }
   },
   "required": ["schema", "workflow", "subject", "cycle", "state", "stages"]

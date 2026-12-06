@@ -75,8 +75,31 @@ def cycles_open(project) -> list[dict]:
         if record is None or record.get("closed"):
             continue
         records.append(record)
+    from .stuck import travels
+
+    if travels(project):
+        # D33-7 part 4: two clones' clocks need not agree, so where a clone
+        # record exists the open cycles are ordered by the place of their
+        # kind in the cycle schema's enum, then by id — never by `opened`.
+        order = _kind_places()
+        records.sort(key=lambda record: (order(record.get("kind", "")),
+                                         record.get("id", "")))
+        return records
     records.sort(key=lambda record: (record.get("opened", ""), record.get("id", "")))
     return records
+
+
+def _kind_places():
+    """The place of each cycle kind in the shipped schema's enum — the one
+    reading of the order; a kind outside the enum orders last."""
+    from .store import schema_of
+
+    try:
+        enum = [str(one) for one in schema_of("cycle-record")["properties"]["kind"]["enum"]]
+    except (KeyError, TypeError):
+        return lambda kind: (1, str(kind))
+    places = {kind: (0, index) for index, kind in enumerate(enum)}
+    return lambda kind: places.get(str(kind), (0, len(enum)))
 
 
 # ---------------------------------------------------------------- closures ---

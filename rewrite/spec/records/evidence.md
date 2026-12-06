@@ -46,4 +46,5 @@ Evidence stays on the clone. One part travels. The checkpoint and `vsdd claim re
 latest passing red or re-freeze record to `cycles/<cycle>/red/<story>.json`: tracked, written only by
 code, with the fields, the schema and the cap of the record above, so a red record that exists can
 always travel. The flush checks it as it checks any tracked record. A clone with no local red record
-reads that copy ([[table:work-claim-checks]], T-HANDOFF).
+reads that copy, under the same rule a local record is read under — its commit lies between the
+story's base and its head ([[table:work-claim-checks]], T-HANDOFF).

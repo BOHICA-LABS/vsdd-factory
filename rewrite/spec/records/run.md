@@ -37,5 +37,11 @@ Cap 2,000 bytes. Kept 30 days, or until the cycle closes.
 ## Team use (decision D33; built when the build widens)
 
 A run record never leaves its clone, and a run does not move between machines
-([[topic:team-records]]). The id is unique on one clone only, so tracked state names a run together with
-the clone.
+([[topic:team-records]]). With a clone record the id carries the clone id's first eight characters
+(`r-<date>-<minute>-<clone>-<2 of [0-9a-z]>`), so two clones cannot mint one id in one minute and
+tracked state names a run together with the clone. The survey stores, as `rounds_given`, the
+`rounds_used` figure it handed the script for each story, one map entry per story id; the verdict's
+replay reads it (S4R-verdicts-15). A record the figure pushes past the record's 2,000-byte cap is
+refused whole and nothing is written: the survey's rounds row names the fault on the context and in
+the result's `config.notes`, and the replay falls back to rule 9's count for that run — the figure
+of a capped record is lost, not truncated. `rounds_given` is optional in [[schema:run-record]].

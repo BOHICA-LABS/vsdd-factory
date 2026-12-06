@@ -10,7 +10,7 @@
     },
     "id": {
       "type": "string",
-      "description": "The run id, for example r-20261126-1402-7q."
+      "description": "The run id, for example r-20261126-1402-7q without a clone record, r-20261203-1012-a1b2c3d4-zz with one (D33-10): the clone part is the clone id's first eight characters."
     },
     "workflow": {
       "type": "string"
@@ -46,6 +46,14 @@
     "parent": {
       "type": "string",
       "description": "The parent run's id; empty for a top-level run."
+    },
+    "rounds_given": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "Optional. The rounds_used figure the survey handed the script, one entry per story id (S4R-verdicts-15); the verdict's replay reads it. A record the figure pushes past the record's cap is refused whole, and the figure is lost, not truncated."
     },
     "stories": {
       "type": "array",

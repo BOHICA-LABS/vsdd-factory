@@ -35,8 +35,15 @@ def runs_dir(project) -> Path:
     return root_of(project) / ".factory" / "local" / "runs"
 
 
-def _new_id(stamped: str) -> str:
-    return f"{_RUN_ID_PREFIX}{stamped[:10].replace('-', '')}-{stamped[11:16].replace(':', '')}-{random_suffix(2)}"
+def _new_id(stamped: str, clone: str = "") -> str:
+    """The run id (D33-10 by the id): with a clone record, the clone's
+    first eight characters stand between the minute and the suffix, so two
+    clones cannot mint the same id in one minute and every tracked field
+    that names a run names the clone with it."""
+    stem = f"{stamped[:10].replace('-', '')}-{stamped[11:16].replace(':', '')}"
+    if clone:
+        return f"{_RUN_ID_PREFIX}{stem}-{str(clone)[:8]}-{random_suffix(2)}"
+    return f"{_RUN_ID_PREFIX}{stem}-{random_suffix(2)}"
 
 
 def run_open(
@@ -56,6 +63,7 @@ def run_open(
     """A new run record; only a workflow that takes no lock calls this
     directly — everything else goes through ``vsdd.state.locks.run_begin``."""
     stamped = now or now_stamp()
+    clone = _clone_of(project)
     if not workflow:
         raise StoreRefused("bad_identity", "a run needs a workflow")
     if not session:
@@ -77,7 +85,7 @@ def run_open(
     directory = runs_dir(project)
     directory.mkdir(parents=True, exist_ok=True)
     while True:  # colliding ids are near-impossible; the loop makes it certain
-        run_id = _new_id(stamped)
+        run_id = _new_id(stamped, clone)
         path = run_path(project, run_id)
         try:
             path.parent.mkdir(exist_ok=False)  # the race-proof exists-then-write
@@ -91,6 +99,14 @@ def run_open(
 def run_read(project, run_id: str) -> dict | None:
     """The run record, or ``None`` for a run that does not exist."""
     return read_record(run_path(project, run_id), "run-record")
+
+
+def _clone_of(project) -> str:
+    """This clone's record id, ``""`` without a readable one (D33-10: the
+    id's clone part; the one home of the question is claims.clone_id)."""
+    from .claims import clone_id
+
+    return clone_id(project)
 
 
 def run_live(project, run_id: str) -> bool:
@@ -175,15 +191,21 @@ def run_admit(project, run_id: str, story: str) -> dict:
 
 
 def run_set(project, run_id: str, *, agents=None, amendment=None, request=None, push=None,
-            cycle=None) -> dict:
+            cycle=None, rounds_given=None) -> dict:
     """Update the mutable fields of a live run: the agent count, the amendment
-    flag, the request or question, the state push the checkpoint made, or the
-    cycle a run joined after its opening (Q9: ``new-fix --maintain``). Under
-    ``flush.lock`` (decision D1). With ``cycle``: the record's cycle must be
-    empty, ``_standing``, or already this value, and the value must be a safe
-    path segment; else ``StoreRefused`` and nothing is written."""
+    flag, the request or question, the state push the checkpoint made, the
+    cycle a run joined after its opening (Q9: ``new-fix --maintain``), or the
+    rounds the survey handed the script per story (S4R-verdicts-15:
+    ``{story: count}``, merged into the record's map). Under ``flush.lock``
+    (decision D1). With ``cycle``: the record's cycle must be empty,
+    ``_standing``, or already this value, and the value must be a safe path
+    segment; else ``StoreRefused`` and nothing is written."""
     with locked(project, "flush.lock"):
         record = run_require(project, run_id)
+        if rounds_given is not None:
+            given = record.setdefault("rounds_given", {})
+            for story, count in dict(rounds_given).items():
+                given[str(story)] = int(count)
         if cycle is not None:
             try:
                 safe_segment(str(cycle))

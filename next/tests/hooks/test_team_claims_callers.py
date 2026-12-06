@@ -1,8 +1,9 @@
 """The caller rows the claims unit owns (D33-4's part by name; plan
 widen/wave-4/team-claims.md 3.7, the ``g`` row of section 7):
 ``claim take`` is person-only for every caller, ``vsdd status`` passing
-first; ``claim release`` passes the main session's author grant, not an
-implementer. And the spec table's tie with the tool's rows."""
+first; and the tie of ``claim take`` with the design's person-only list.
+``claim release``'s caller rows and the wall table's tie are the hand-off
+unit's (``tests/hooks/test_team_handoff_callers.py``; WR-team-handoff-15)."""
 
 from __future__ import annotations
 
@@ -56,25 +57,11 @@ def test_claim_take_is_person_only_for_every_caller(agent_type, project):
     assert "person" in err.lower() or "human" in err.lower()
 
 
-def test_claim_release_passes_main(project):
-    # claim release is in the author row's list: the main session passes
-    code, err = run("vsdd claim release spec", project=project)
-    assert code == 0, err
-
-
-def test_implementer_cannot_claim_release(project):
-    code, err = run("vsdd claim release spec", "impl-1", project=project)
-    assert code != 0, err
-
-
-def test_callers_spec_table_holds_the_two_rows():
+def test_callers_spec_table_holds_claim_take():
     # the spec's tables/callers.toml is the design copy of the shipped
     # rows, held equal here (the s4 tie of the gate-guard plan): the
-    # person-only list names claim take; the author row of the wall table
-    # names claim release
+    # person-only list names claim take. The author row's tie with claim
+    # release is the hand-off unit's (test_team_handoff_callers.py).
     with open(SPEC_CALLERS, "rb") as handle:
         spec = tomllib.load(handle)
     assert "claim take" in spec["HUMAN_ONLY"]
-    from vsdd.policy import load as load_policy
-
-    assert "claim release" in load_policy("walls")["callers"]["author"]

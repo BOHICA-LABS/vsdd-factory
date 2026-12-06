@@ -566,7 +566,7 @@ def _waived_expanded(waived, walled_keys) -> list:
 
 
 def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds=None, holdout=None,
-             extra=None):
+             extra=None, given=None):
     from .convergence import replay
 
     row = row or PERIMETERS["story"]
@@ -648,6 +648,11 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
             arbitration = classified["arbitrations"].get(loop_key)
             if arbitration is not None and isinstance(arbitration.get("pass"), int):
                 used = max(0, cap - arbitration["pass"])
+            elif given and run in given:
+                # S4R-verdicts-15: the figure the survey handed the script
+                # for this run, recorded on the run record — rule 9's count
+                # only for a run without it.
+                used = given[run]
             else:
                 used = len(
                     {
@@ -1268,13 +1273,16 @@ def _closure_rounds_used(project, subject: str, workflow: str = "story") -> int:
 
 def rounds_used(project, subject: str, *, workflow: str = "story") -> int:
     """The largest of :func:`passes_used` (a round counts as a pass), the
-    stored closure verdict's ``rounds_used``, and each loop-1 verdict's
-    ``rounds_used``, so a clone with no run records never lowers it and a
-    capped arbitration tells its extra pass. The figure the script is handed
-    as ``used`` (decision D13, D4)."""
+    stored closure verdict's ``rounds_used``, each loop-1 verdict's
+    ``rounds_used``, and a figure a survey recorded on a run record plus
+    that run's own passes (S4R-verdicts-15: the count travels over a
+    hand-off), so a clone with no run records never lowers it and a capped
+    arbitration tells its extra pass. The figure the script is handed as
+    ``used`` (decision D13, D4)."""
     largest = max(
         passes_used(project, subject, workflow=workflow),
         _closure_rounds_used(project, subject, workflow),
+        _given_plus_own(project, subject, workflow),
     )
     from .artifacts import ArtifactError
 
@@ -1290,6 +1298,53 @@ def rounds_used(project, subject: str, *, workflow: str = "story") -> int:
         value = loop["verdict"].get("rounds_used")
         if isinstance(value, int) and not isinstance(value, bool) and value > largest:
             largest = value
+    return largest
+
+
+def _rounds_given(project, subject: str) -> dict:
+    """The figure each run record carries for ``subject`` (S4R-verdicts-15):
+    ``{run id: the rounds_used the survey handed the script for it}``."""
+    from .runs import runs_list
+    from .store import root_of
+
+    out: dict = {}
+    for record in runs_list(root_of(project)):
+        given = (record.get("rounds_given") or {}).get(subject) \
+            if isinstance(record.get("rounds_given"), dict) else None
+        if isinstance(given, int) and not isinstance(given, bool) and given > 0:
+            out[str(record.get("id", ""))] = given
+    return out
+
+
+def _given_plus_own(project, subject: str, workflow: str) -> int:
+    """The largest recorded figure plus that run's own loop-1 passes
+    (S4R-verdicts-15's ``rounds_used`` half): a run whose survey recorded
+    ``used`` replayed with it, its passes counted after, so the figure
+    never drops when the records of the run before the hand-off are
+    missing."""
+    from .runs import runs_list
+    from .steps import steps_list
+    from .store import root_of
+
+    root = root_of(project)
+    row = _row_of(workflow)
+    classified = _classify(
+        steps_list(root, workflow=workflow, subject=subject), subject,
+        workflows=row.workflows, fix_mode=row.fix, scores=row.scores,
+        arbiter=row.arbiter,
+    )
+    per_run: dict = {}
+    for key in classified["reviews"]:
+        if key[1] == 1:
+            per_run.setdefault(str(key[0]), set()).add(key[2])
+    largest = 0
+    for record in runs_list(root):
+        given_map = record.get("rounds_given") or {}
+        given = given_map.get(subject) if isinstance(given_map, dict) else None
+        if not isinstance(given, int) or isinstance(given, bool) or given <= 0:
+            continue
+        own = per_run.get(str(record.get("id", "")), ())
+        largest = max(largest, given + len(own))
     return largest
 
 
@@ -1350,6 +1405,7 @@ def _compute(project, subject: str, workflow: str = "story",
         rounds=rounds,
         holdout=_holdout_thresholds(root),
         extra=_flag_extra(project, subject) if row.name == "story" else None,
+        given=_rounds_given(project, subject),
     )
     rebuilt_["problems"] = (
         list(item_problems) + list(round_problems) + list(rebuilt_.get("problems") or [])

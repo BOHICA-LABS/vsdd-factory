@@ -262,6 +262,7 @@ ARGUMENTS = {
     ("status",): (),
     ("sync",): (),
     ("validate",): (),
+    ("claim", "release"): ("cycle",),
 }
 
 #: Every registered command the battery does not run, keyed by family prefix,
@@ -303,6 +304,7 @@ SKIPPED = {
 EXIT_ONE = {
     ("validate",): "answers 1 on the scratch project's own problems",
     ("review", "show"): "answers 1 with no result: no review pass is stored for S-1.01",
+    ("claim", "release"): "answers 1 with team use off: the state `off` is a state of the claim",
 }
 
 #: The target each lens's run takes beside the lens itself (the diff lens's

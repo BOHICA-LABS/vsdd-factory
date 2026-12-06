@@ -329,6 +329,14 @@ def locked(project, name: str = "flush.lock", wait: float = 3.0):
 _held_locks: dict[tuple, list] = {}
 
 
+def holds(project, name: str = "flush.lock") -> bool:
+    """Whether this thread holds the named file lock (the mint's guard,
+    plan widen/wave-5/team-handoff.md 3.3): one read of the table
+    :func:`locked` keeps."""
+    path = state_dir_of(project) / "local" / name
+    return _held_locks.get((str(path), threading.get_ident())) is not None
+
+
 # -------------------------------------------------------------------- git ---
 
 

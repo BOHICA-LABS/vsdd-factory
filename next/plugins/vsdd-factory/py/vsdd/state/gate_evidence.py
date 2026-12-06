@@ -79,7 +79,7 @@ def evidence_drop(project, subject: str) -> None:
         shutil.rmtree(directory)
 
 
-def _evidence_records(project, subject: str, gate: str | None = None) -> list[dict]:
+def evidence_records(project, subject: str, gate: str | None = None) -> list[dict]:
     directory = evidence_dir(project, subject)
     if not directory.is_dir():
         return []
@@ -93,6 +93,11 @@ def _evidence_records(project, subject: str, gate: str | None = None) -> list[di
         key=lambda pair: (pair[1].get("seq", 0), pair[1].get("at", ""), pair[0]),
     )
     return [record for _, record in found]
+
+
+#: The former private name of :func:`evidence_records` (WR-team-handoff-13:
+#: the reader the hand-off and the unit's outcome read is public).
+_evidence_records = evidence_records
 
 
 def evidence_write(project, record: dict, *, log: str | None = None, report=None) -> dict:
@@ -130,7 +135,7 @@ def evidence_write(project, record: dict, *, log: str | None = None, report=None
             raise StoreRefused("refreeze_incomplete", "a frozen file is listed twice")
     if gate == "red" and record.get("refreeze"):
         frozen_files = {entry.get("file") for entry in record.get("frozen", [])}
-        for earlier in reversed(_evidence_records(project, subject, "red")):
+        for earlier in reversed(evidence_records(project, subject, "red")):
             if not (earlier.get("passed") or earlier.get("refreeze")):
                 continue  # a failing red froze nothing to re-freeze
             for entry in earlier.get("frozen", []):
@@ -319,7 +324,13 @@ def evidence(project, gate: str, subject: str) -> dict | None:
     if not base:
         return None
     tree = _worktree_of(project, subject)
-    records = _evidence_records(project, subject, gate)
+    records = evidence_records(project, subject, gate)
+    if gate == "red" and not records:
+        # D33-11: a clone with no local red record reads the tracked copy
+        # the hand-off wrote, under the rule a local record is read under.
+        from . import handoff
+
+        records = handoff.travelled(project, subject)
     if gate == "red":
         for record in reversed(records):
             if not (record.get("passed") or record.get("refreeze")):

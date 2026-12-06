@@ -1,0 +1,643 @@
+[
+  {
+    "id": "c1-off-cycle-display-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "            \"cycle\": str(cycle or (holding[0] if holding else \"\")),",
+    "new": "            \"cycle\": str(cycle or \"\"),",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    ],
+    "why": "the off answer carries the cycle the one reader found; empty, the answer names no cycle though the claim files hold it (WR-team-handoff-C1-1)"
+  },
+  {
+    "id": "c1-walk-swallows-faults",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "            except ClaimError:\n                continue",
+    "new": "            except Exception:\n                continue",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_a_store_fault_of_the_walk_is_not_swallowed"
+    ],
+    "why": "the one reader catches only a scope that cannot be parsed; a store fault met on the walk is answered failed by the command, not swallowed into the usage exit 2 (WR-team-handoff-6 part 2)"
+  },
+  {
+    "id": "cb-count-from-run-times",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py",
+    "old": "    if _progressed(stored, stages_now, settled_now):",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_stuck_the_table"
+    ],
+    "why": "D33-15: progress restarts the stored count at 1; without the check a settled decision or a stored stage after the stored mark inflates the streak"
+  },
+  {
+    "id": "cb-no-clone-part",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+    "old": "    if clone:\n        return f\"{_RUN_ID_PREFIX}{stem}-{str(clone)[:8]}-{random_suffix(2)}\"",
+    "new": "    if False:\n        return f\"{_RUN_ID_PREFIX}{stem}-{str(clone)[:8]}-{random_suffix(2)}\"",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_run_ids_name_the_clone"
+    ],
+    "why": "D33-10 by the id: the clone's first eight characters stand in the run id, so two clones cannot mint one id in one minute"
+  },
+  {
+    "id": "cb-rebuild-ignores-given",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "        holdout=_holdout_thresholds(root),\n        extra=_flag_extra(project, subject) if row.name == \"story\" else None,\n        given=_rounds_given(project, subject),",
+    "new": "        holdout=_holdout_thresholds(root),\n        extra=_flag_extra(project, subject) if row.name == \"story\" else None,",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed"
+    ],
+    "why": "the replay of the recorded run's loop 1 uses the recorded figure; without it the tool contradicts the script at the arbitration pass"
+  },
+  {
+    "id": "cb-rounds-given-unrecorded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+    "old": "        if rounds_given is not None:",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed"
+    ],
+    "why": "S4R-verdicts-15: the survey records the figure it handed the script on the run; unrecorded, the replay asks for what the script was never given"
+  },
+  {
+    "id": "cb-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if travels(project):",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_cycles_ordered_by_kind_where_a_clone_is"
+    ],
+    "why": "D33-7 part 4: where a clone record exists the open cycles are ordered by kind and id, never by the clocks' opened stamps"
+  },
+  {
+    "id": "gb-out-of-author",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "\"sync\", \"claim release\"]",
+    "new": "\"sync\"]",
+    "tests": [
+      "tests/hooks/test_team_handoff_callers.py::test_claim_release_by_caller[]"
+    ],
+    "why": "D33-4: claim release is the main session's author grant; out of the row every call is refused at the wall"
+  },
+  {
+    "id": "hb-copy-inverted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    if record is not None:\n        try:\n            red = _copy_red(root, cycle, story, record)",
+    "new": "    if record is None:\n        try:\n            red = _copy_red(root, cycle, story, record)",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_checkpoint_hands_the_story_on"
+    ],
+    "why": "the copy is written from the story's red record; inverted, the hand-off fails or writes nothing and the checkpoint's copy is absent"
+  },
+  {
+    "id": "hb-fallback-inverted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+    "old": "    if gate == \"red\" and not records:\n        # D33-11: a clone with no local red record reads the tracked copy",
+    "new": "    if gate == \"red\" and records:\n        # D33-11: a clone with no local red record reads the tracked copy",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_reader_reads_the_copy_without_local_records"
+    ],
+    "why": "the tracked copy answers only without local records; inverted, the clone with no local record reads nothing and the hand-off's red is lost"
+  },
+  {
+    "id": "hb-nothing-for-any-missing-worktree",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    if not ahead:",
+    "new": "    if True or not ahead:",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_paths_the_t1_case_and_typed_scopes"
+    ],
+    "why": "T1: the branch-ahead-with-no-worktree case is handed over by reading the branch's head; answering nothing for every missing worktree loses those commits"
+  },
+  {
+    "id": "hb-sync-row-unconditional",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+    "old": "    if not _team_on(ctx.root):\n        return\n    from ..handoff import sync_keys\n\n    ctx.output[\"sync\"] = sync_keys(ctx.push)",
+    "new": "    from ..handoff import sync_keys\n\n    ctx.output[\"sync\"] = sync_keys(ctx.push)",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_off_the_rows_are_absent_and_the_mint_says_off"
+    ],
+    "why": "the three keys are absent with team use off; an unconditional sync row invents an empty answer where the schema's contract says the key stays absent"
+  },
+  {
+    "id": "hb-target-moved",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        state, detail = story_remote.push(\n            _Site(root), tree if has_worktree else root, remote, branch, head,\n        )",
+    "new": "        state, detail = story_remote.push(\n            _Site(root), tree if has_worktree else root, remote, \"develop\", head,\n        )",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_target_pushes_the_story_branch_alone"
+    ],
+    "why": "the branch is pushed under its own name and no target branch moves; aimed at the integration branch the push lands unreviewed commits there"
+  },
+  {
+    "id": "mb-id-after-unknown",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "                return _result(\n                    \"unpushed\", commit=commit,",
+    "new": "                return _result(\n                    \"unpushed\", id=ident, commit=commit,",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_lost_the_same_request_is_answered_once"
+    ],
+    "why": "T-MINT: after an answer that was lost the command answers no id; an id here is one the remote has not accepted"
+  },
+  {
+    "id": "mb-render-drops-an-argument",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    def render(ident: str):\n        _kind, rel = path_for(ident)\n        text = (_frontmatter(ident, title, cycle, criticality, source, kind, repo)\n                + _body(origin, group, findings, kind))",
+    "new": "    def render(ident: str):\n        _kind, rel = path_for(ident)\n        text = (_frontmatter(ident, title, cycle, source, kind, repo)\n                + _body(origin, group, findings, kind))",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_same_text_the_tie_with_write_story"
+    ],
+    "why": "the minted story is rendered by the two calls _write_story makes, argument for argument; a dropped argument drifts the team file from the single-clone file"
+  },
+  {
+    "id": "mb-sync-under-flush-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "    if holds(root, \"flush.lock\"):",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_render_refuses_and_lock_order"
+    ],
+    "why": "the lock order is sync.lock then flush.lock; a mint that runs under the caller's flush.lock inverts it silently"
+  },
+  {
+    "id": "mb-written-in-the-mount-first",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "            if path.exists():\n                return _result(\"refused\", id=ident, path=rel,\n                               error=f\"{rel} exists already\")",
+    "new": "            if False:\n                return _result(\"refused\", id=ident, path=rel,\n                               error=f\"{rel} exists already\")",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_paths_the_refusals"
+    ],
+    "why": "the minted file travels by commit, never written in the mount first; with the guard gone the second mint overwrites the file in the mount and answers minted"
+  },
+  {
+    "id": "rb-handoff-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        story = _story_of_scope(scope_text)\n        if story:",
+    "new": "        story = _story_of_scope(scope_text)\n        if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_story_releases_and_the_next_clone_takes_it"
+    ],
+    "why": "the release removes the claim only after the hand-off is ok; with the hand-off skipped the claim is unlinked before the work is published"
+  },
+  {
+    "id": "rb-live-run-untested",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        run_name = str(claim.get(\"run\", \"\") or \"\")\n        if run_name:",
+    "new": "        run_name = str(claim.get(\"run\", \"\") or \"\")\n        if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    ],
+    "why": "a claim whose run is live here is refused before anything moves; without the check the release would unlink a working clone's claim"
+  },
+  {
+    "id": "rb-m-held-loses-the-release-way",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "        f\"since {claim.get('at', '')}. Wait for that run to end; ask the holder \"\n        f\"to run: vsdd claim release {scope_id} --cycle {cycle}; or, if that clone \"",
+    "new": "        f\"since {claim.get('at', '')}. Wait for that run to end; or, if that clone \"",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    ],
+    "why": "TC-1: M-HELD names the release as the second way; without it the refused caller is not told the remedy this unit ships"
+  },
+  {
+    "id": "wb-callers-human-only-claim-take",
+    "file": "rewrite/spec/tables/callers.toml",
+    "old": "HUMAN_ONLY = [\"decide\", \"config set\", \"cycle close\", \"lock release --force\", \"init --fresh\", \"import\", \"obs up --adopt\", \"claim take\"]",
+    "new": "HUMAN_ONLY = [\"decide\", \"config set\", \"cycle close\", \"lock release --force\", \"init --fresh\", \"import\", \"obs up --adopt\"]",
+    "tests": [
+      "tests/hooks/test_team_claims_callers.py::test_callers_spec_table_holds_claim_take"
+    ],
+    "why": "ORCH-296's second part: the design's person-only list names claim take, and the tie is held in the claims unit's callers test through design_path; the name lost from the list breaks the tie and the test fails"
+  },
+  {
+    "id": "wr-c2-2-remedy-hardcodes-branch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    return (f\"git push {where} {branch}, then \"",
+    "new": "    return (f\"git push <remote> story/{story}, then \"",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_not_pushed_remedy_names_the_configured_branch"
+    ],
+    "why": "the push remedy names the branch the configuration gives; hard-coded to the story/ pattern again, a project whose [branches].story is feat/{id} is told to push a branch that does not exist (WR-team-handoff-C2-2)"
+  },
+  {
+    "id": "wr-c2-3-busy-swallows-faults",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "old": "        except OSError:\n            found = \"\"",
+    "new": "        except Exception:  # noqa: BLE001\n            found = \"\"",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_the_walks_fault_is_caught_by_kind"
+    ],
+    "why": "the command's display reader catches the walk's OSError alone; the broad catch back hides every other fault of the reader (WR-team-handoff-C2-3)"
+  },
+  {
+    "id": "wr-c2-3-off-swallows-faults",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        try:  # the cycle beside the answer is a display, never a refusal\n            holding = _cycles_holding(root, scope_text)\n        except OSError:  # the walk's own fault; the rest rises\n            holding = []",
+    "new": "        try:  # the cycle beside the answer is a display, never a refusal\n            holding = _cycles_holding(root, scope_text)\n        except Exception:  # noqa: BLE001\n            holding = []",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_the_walks_fault_is_caught_by_kind"
+    ],
+    "why": "the off answer's display catches the walk's OSError alone; the broad catch back hides every other fault of the reader (WR-team-handoff-C2-3)"
+  },
+  {
+    "id": "wr-c2-4-fault-typed-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "old": "    try:\n        found = _display_cycle(root, scope, typed)\n    except (StoreCorrupt, StoreRefused):\n        found = str(typed or \"\")",
+    "new": "    found = str(typed or \"\")",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_busy_and_corrupt_through_the_command"
+    ],
+    "why": "the fault answer names the cycle the caller typed or the claim files name, as _busy does; back to the typed one alone, the corrupt answer prints 'of :' although the walk found the cycle (WR-team-handoff-C2-4)"
+  },
+  {
+    "id": "wr1-covered-always-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    for changed in changed_paths(root):\n        prefix = \".factory/\"",
+    "new": "    return out\n    for changed in changed_paths(root):\n        prefix = \".factory/\"",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_story_releases_and_the_next_clone_takes_it"
+    ],
+    "why": "the release's sync carries the claim and every path the scope covers; an empty _covered publishes the claim alone, the remote keeps no red copy and B's evidence answers nothing (WR-team-handoff-1)"
+  },
+  {
+    "id": "wr1-git-fault-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        try:\n            covered = _covered(root, scope_text, cycle)\n        except GitError as exc:\n            return _release_result(out, \"failed\", error=str(exc),\n                                   remedy=\"vsdd status\")",
+    "new": "        try:\n            covered = _covered(root, scope_text, cycle)\n        except GitError as exc:\n            covered = []",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_when_the_mount_cannot_be_read"
+    ],
+    "why": "a git fault reading the mount's changed paths refuses the release before the unlink; swallowed, the release goes on and unlinks a claim whose grounds never published (WR-team-handoff-1)"
+  },
+  {
+    "id": "wr10-battery-arguments-entry",
+    "file": "next/tests/unit/test_index_wall_markers.py",
+    "old": "    (\"claim\", \"release\"): (\"cycle\",),\n}",
+    "new": "}",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_battery_entries_hold_the_command"
+    ],
+    "why": "the battery entry is held by the unit's own test (RR T2, the launch notes' held test); gone, the battery cannot run the command's scope (WR-team-handoff-10 part 15)"
+  },
+  {
+    "id": "wr10-first-sync-fault-passed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        if str(answer.get(\"state\", \"\")) != \"synced\":\n            return _release_result(out, str(answer.get(\"state\", \"failed\")),\n                                   error=str(answer.get(\"error\", \"\")),\n                                   remedy=str(answer.get(\"remedy\", \"\")))",
+    "new": "        if False:\n            return _release_result(out, str(answer.get(\"state\", \"failed\")),\n                                   error=str(answer.get(\"error\", \"\")),\n                                   remedy=str(answer.get(\"remedy\", \"\")))",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_release_refused_when_the_first_sync_fails"
+    ],
+    "why": "D2: nothing is removed when the first sync fails; a release that goes on unlinks a claim whose grounds never published (WR-team-handoff-10 part 7)"
+  },
+  {
+    "id": "wr10-given-plus-own-term",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "        _given_plus_own(project, subject, workflow),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_rounds_given_plus_own_is_counted"
+    ],
+    "why": "C6: the recorded figure plus the run's own passes is one of the largest's terms; without it the recorded figure drops when the closure verdict is absent (WR-team-handoff-10 part 12)"
+  },
+  {
+    "id": "wr10-live-run-remedy-status",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "                    remedy=\"vsdd lock release\",",
+    "new": "                    remedy=\"vsdd lock status\",",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_remedies_run_as_typed"
+    ],
+    "why": "the live_run remedy is `vsdd lock release` and the test runs it as typed and asserts the next release; named as `lock status` the act frees no lock and the next release is not `released` (WR-team-handoff-10 part 14)"
+  },
+  {
+    "id": "wr10-mint-five-rounds-minted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "    return _result(\"busy\", error=\"five rounds of mints lost to other clones\")",
+    "new": "    return _result(\"minted\", ok=True)",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_busy_after_five_lost_rounds"
+    ],
+    "why": "after five lost rounds nothing was taken; answering minted tells the caller a file stands in the mount when none does (WR-team-handoff-10 part 3)"
+  },
+  {
+    "id": "wr10-mint-off-done",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "    if not on(root):\n        return _result(\"off\", error=\"team use is off: the caller mints as built\")",
+    "new": "    if False:\n        return _result(\"off\", error=\"team use is off: the caller mints as built\")",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_off_answers_off_and_does_nothing"
+    ],
+    "why": "with team use off the caller mints as built; a mint that runs on answers a state the caller does not read (WR-team-handoff-10 part 2)"
+  },
+  {
+    "id": "wr10-reader-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+    "old": "    if gate == \"red\" and not records:",
+    "new": "    if gate == \"red\":",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_reader_prefers_the_local_record"
+    ],
+    "why": "the tracked copy answers only without local records; read first, it would shadow the local record the lookup's rule prefers (the plan's break; WR-team-handoff-10 part 11)"
+  },
+  {
+    "id": "wr10-remedy-take-untyped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "                remedy=f\"vsdd claim take {scope_text} --cycle {cycle}\",",
+    "new": "                remedy=\"vsdd status\",",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_remedies_run_as_typed"
+    ],
+    "why": "the elsewhere refusal's remedy is the take, run as a person types it; vsdd status names no act (WR-team-handoff-10 part 14)"
+  },
+  {
+    "id": "wr10-rounds-row-errors",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+    "old": "        ctx.errors.append(fault)",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_rounds_row_through_a_survey_ctx"
+    ],
+    "why": "a run record the figure pushes past its cap loses the figure silently when the fault is not named on the context (WR-team-handoff-10 part 13)"
+  },
+  {
+    "id": "wr10-rounds-row-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+    "old": "    Row(\"survey\", \"answer\", \"rounds\", survey_rounds),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_rounds_row_through_a_whole_survey"
+    ],
+    "why": "the row runs inside a whole survey; gone from the table, no survey records the figure and the replay asks for what the script was never given (WR-team-handoff-10 part 13)"
+  },
+  {
+    "id": "wr10-row-not-pushed-append",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+    "old": "        if not answer.get(\"ok\"):",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_row_lists_not_pushed_and_uncommitted"
+    ],
+    "why": "D33-5's not_pushed listing: a hand-off the remote did not take is named on the checkpoint, not swallowed (WR-team-handoff-10 part 10)"
+  },
+  {
+    "id": "wr10-row-uncommitted-append",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+    "old": "        if answer.get(\"uncommitted\"):",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_row_lists_not_pushed_and_uncommitted"
+    ],
+    "why": "D33-5's uncommitted listing: the paths a story's worktree holds are named on the checkpoint (WR-team-handoff-10 part 10)"
+  },
+  {
+    "id": "wr10-several-cycles-usage",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    if len(holding) > 1:\n        raise ClaimError(",
+    "new": "    if False:\n        raise ClaimError(",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_usage_no_cycle_and_several_cycles"
+    ],
+    "why": "a scope several cycles hold is the command's usage, exit 2 with the naming remedy; silent first-pick releases an unnamed cycle's claim (WR-team-handoff-10 part 8)"
+  },
+  {
+    "id": "wr10-take-in-check-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "            if not path.exists():\n                return _result(\"failed\", id=ident, path=rel, commit=commit,\n                               error=\"the mount does not hold the minted file \"\n                                     \"after the taking-in sync\")",
+    "new": "            if False:\n                return _result(\"failed\", id=ident, path=rel, commit=commit,\n                               error=\"the mount does not hold the minted file \"\n                                     \"after the taking-in sync\")",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_take_in_check_names_a_mount_without_the_file"
+    ],
+    "why": "the take-in check holds minted to the file standing in the mount; without it minted is answered for a file the clone does not hold (WR-team-handoff-10 part 5)"
+  },
+  {
+    "id": "wr10-upstream-choice-unjudged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    if not choice.ok:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_not_pushed_when_the_upstream_is_refused"
+    ],
+    "why": "a refusing branch_remote is the not_pushed state with git's line; unjudged, the hand-off pushes at whatever the naming resolves to (WR-team-handoff-10 part 9)"
+  },
+  {
+    "id": "wr10-verdict-map-flat",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "                    {\"missing\": \"missing\", \"rewritten\": \"rewritten\"}.get(\n                        verdict, \"refused\"),",
+    "new": "                    \"refused\",",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_verdict_states_are_mapped"
+    ],
+    "why": "the missing and rewritten verdicts name the mint's states; a flat refused folds them together (WR-team-handoff-10 part 4)"
+  },
+  {
+    "id": "wr12-off-has-no-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "            \"error\": \"team use is off in this clone: no claim is held, \"\n                     \"so nothing can be released\",",
+    "new": "            \"error\": \"\",",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    ],
+    "why": "every refusal names an error and a remedy ([E11]); a mute off answer tells the caller nothing about the switch (WR-team-handoff-12)"
+  },
+  {
+    "id": "wr12-parse-after-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    parse_scope(scope_text)  # ClaimError: the command's usage\n    if not team_on(root):",
+    "new": "    if not team_on(root):",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    ],
+    "why": "the scope's grammar is read before the team use is: a scope that does not parse is the usage exit 2 whatever team use says (WR-team-handoff-12 part 2)"
+  },
+  {
+    "id": "wr12-remedy-names-no-act",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    return (f\"git push {where} {branch}, then \"\n            f\"vsdd claim release story.{story} --cycle {cycle}\")",
+    "new": "    return \"vsdd status\"",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_not_pushed_when_the_upstream_is_refused"
+    ],
+    "why": "a remedy names the act that moves the work; vsdd status names none (WR-team-handoff-12)"
+  },
+  {
+    "id": "wr13-rename-pair-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "        if record[0] in (\"R\", \"C\") and index < len(records):",
+    "new": "        if record[:2] in (\"R \", \"C \") and index < len(records):",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_proofs_of_the_destructive_actions"
+    ],
+    "why": "the rename rule is read on the flag's first column; the two-column test misses RM, leaks the paired original path and lists a truncated name (WR-team-handoff-13)"
+  },
+  {
+    "id": "wr2-refused-reads-own-listing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py",
+    "old": "    if built_on and listed_now == built_on:",
+    "new": "    if listed_now == (listed or \"\"):",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_push_commit_answers_lost_race_when_the_head_moved_before_the_call",
+      "tests/unit/test_team_handoff_mint.py::test_m_race_gives_two_ids_on_two_clones"
+    ],
+    "why": "the verdict is measured against built_on, not against the listing this call took: a head the other clone moved in the race window is a lost race, and read against the own listing it is answered refused, which leaves the group unserved (WR-team-handoff-2)"
+  },
+  {
+    "id": "wr3-nothing-skips-the-copy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "old": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, red=red,\n                       pushed=head)",
+    "new": "    if not ahead:\n        return _result(\"nothing\", story, ok=True, branch=branch, pushed=head)",
+    "tests": [
+      "tests/unit/test_team_handoff_push.py::test_h_red_after_the_push_still_travels"
+    ],
+    "why": "the red copy is written before the nothing short-circuit, so a record made after the push travels; skipping the copy loses it (WR-team-handoff-3)"
+  },
+  {
+    "id": "wr4-stage-mark-ignores-the-sha",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py",
+    "old": "                parts.append(f\"{name}\\0{entry.get('state', '')}\"\n                             f\"\\0{entry.get('sha', '')}\")",
+    "new": "                parts.append(f\"{name}\")",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_stuck_the_table"
+    ],
+    "why": "the mark moves when a stage is re-stored at a new sha; a mark of the stage names alone is len(stages) again and counts the re-store as no progress, so stuck opens against D33-15's rule (WR-team-handoff-4)"
+  },
+  {
+    "id": "wr5-mint-raises-when-busy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "    except StoreBusy as exc:",
+    "new": "    except KeyError as exc:",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_busy_when_a_child_holds_the_sync_lock"
+    ],
+    "why": "the mint is promised never to raise; with the catch dropped the StoreBusy from the hold escapes and the command crashes (WR-team-handoff-5)"
+  },
+  {
+    "id": "wr6-busy-names-no-act",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "old": "        return _busy(root, scope, cycle, exc)",
+    "new": "        return _fault(scope, cycle, \"busy\", exc)",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_busy_and_corrupt_through_the_command"
+    ],
+    "why": "the busy answer names the cycle and the act to repeat; the bare fault names `vsdd status`, no act, and prints an empty cycle (WR-team-handoff-6 part 1)"
+  },
+  {
+    "id": "wr6-fault-is-usage",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "old": "    except StoreCorrupt as exc:\n        return _fault(root, scope, cycle, \"failed\", exc)\n    except StoreRefused as exc:\n        return _fault(root, scope, cycle, \"failed\", exc)",
+    "new": "    except (StoreCorrupt, StoreRefused) as exc:\n        raise Refuse(f\"claim release: {exc} (the scopes are story.<id>, \"\n                     \"cycle, spec, open and open.hotfix)\") from exc",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_busy_and_corrupt_through_the_command"
+    ],
+    "why": "a corrupt closure is the state failed at exit 1, the file named; mapped to the usage refusal it answers exit 2 with the scopes hint, which is no answer about the store (WR-team-handoff-6 part 1)"
+  },
+  {
+    "id": "wr6-real-recorder-lied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "    except (StoreBusy, StoreCorrupt, StoreRefused, OSError, ValueError,\n            TypeError):\n        return False",
+    "new": "    except (StoreBusy, StoreCorrupt, StoreRefused, OSError, ValueError,\n            TypeError):\n        return True",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_unrecorded_lost_answer_by_the_real_recorder"
+    ],
+    "why": "the real recorder's refusal is answered `failed`, never `unpushed`; lying, one request can mint two files (WR-team-handoff-6 part 4)"
+  },
+  {
+    "id": "wr6-rounds-notes-missing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+    "old": "        config = ctx.output.get(\"config\")\n        if isinstance(config, dict):\n            config.setdefault(\"notes\", []).append(fault)",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_team_handoff_counts.py::test_c_rounds_row_through_a_whole_survey"
+    ],
+    "why": "the fault appended after survey_answer copied ctx.errors reaches no answer; named in the copied notes it does (WR-team-handoff-6 part 5)"
+  },
+  {
+    "id": "wr7-mint-bare-title",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "    return state_message(root, \"mint\", run=run)",
+    "new": "    return \"factory: mint\"",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_mint_commit_carries_the_trailers"
+    ],
+    "why": "the bare title carries no trailers, so every other clone reads the mint's commit as a hand edit (WR-team-handoff-7)"
+  },
+  {
+    "id": "wr8-claims-bare-title",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "state_message(root, \"work claims\", run=run),",
+    "new": "                        \"factory: work claims\",",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_take_commit_is_not_a_hand_edit"
+    ],
+    "why": "the claim's commit carries no trailers, so every other clone reads every take as a hand edit (WR-team-handoff-8)"
+  },
+  {
+    "id": "wr8-opening-bare-title",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "                message=state_message(root, \"work claims\"),",
+    "new": "                message=COMMIT_TITLE,",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_the_opening_claim_commit_is_not_a_hand_edit"
+    ],
+    "why": "the opening's standing-claim commit carries no trailers, so every other clone reads it as a hand edit (WR-team-handoff-8)"
+  },
+  {
+    "id": "wr9-check-without-references",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+    "old": "            problems = check_text(rel, data.decode(\"utf-8\", \"replace\"),\n                                  config=config, references=root)",
+    "new": "            problems = check_text(rel, data.decode(\"utf-8\", \"replace\"),\n                                  config=config)",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_refuses_a_dangling_reference"
+    ],
+    "why": "the mint's check is the single-clone writer's; without the references the check never reports a dangling reference and the story is minted and pushed (WR-team-handoff-9)"
+  },
+  {
+    "id": "r2c23-take-sentence-names-the-scope",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "        f\"vsdd claim take {scope_id} --cycle {cycle}\"",
+    "new": "        f\"vsdd claim take {cycle}\"",
+    "tests": [
+      "tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    ],
+    "why": "widen-team-handoff-r2-C2-3: M-HELD names its third way whole \u2014 the take sentence names the scope and the cycle; the untyped sentence offers the cycle as a scope and the test that reads the sentence whole fails"
+  },
+  {
+    "id": "r5-render-drops-repo",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    def render(ident: str):\n        _kind, rel = path_for(ident)\n        text = (_frontmatter(ident, title, cycle, criticality, source, kind, repo)",
+    "new": "    def render(ident: str):\n        _kind, rel = path_for(ident)\n        text = (_frontmatter(ident, title, cycle, criticality, source, kind)",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_same_text_the_tie_with_write_story"
+    ],
+    "why": "widen-team-handoff-r5 (ORCH-621, RESOLUTIONS-records.md P4): the render carries repo argument for argument with the locked block; without it the member's leg mints a team file with no repo: line and the same bytes are gone"
+  },
+  {
+    "id": "r5-call-drops-repo",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        return _minted(root, cycle, origin, group, findings, criticality, source,\n                       kind, repo)",
+    "new": "        return _minted(root, cycle, origin, group, findings, criticality, source,\n                       kind)",
+    "tests": [
+      "tests/unit/test_team_handoff_mint.py::test_m_same_text_the_tie_with_write_story"
+    ],
+    "why": "widen-team-handoff-r5 (ORCH-621, RESOLUTIONS-records.md P4): the call in _write_story hands the member to the mint; without it the mint on a team clone is served no member and the member's leg turns red"
+  },
+  {
+    "id": "r5-lint-example-names-a-registered-command",
+    "file": "next/tests/lint/test_lint_xref.py",
+    "old": "        name = (\"ghost\", \"command\")\n",
+    "new": "        name = (\"claim\", \"release\")\n",
+    "tests": [
+      "tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone"
+    ],
+    "why": "widen-team-handoff-r5 (ORCH-622; re-anchored on the name line by r5-C1-1): the example's made-up name is swapped for ('claim', 'release'), the command the unit registers, so the guard before the two standing assertions fires with its own message (a registered command now: the example must take another made-up name) and the test turns red on a tree that registers vsdd claim release"
+  },
+  {
+    "id": "r5-lint-example-design-and-mention-disagree",
+    "file": "next/tests/lint/test_lint_xref.py",
+    "old": "        SL.command_names_design = lambda: {name}",
+    "new": "        SL.command_names_design = lambda: {(\"claim\", \"release\")}",
+    "tests": [
+      "tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone"
+    ],
+    "why": "widen-team-handoff-r5 (ORCH-622; the earlier anchoring, kept by r5-C1-1): the mention is built from name, so the design stand-in and the mention must agree; with the stand-in holding ('claim', 'release') while the name stays made up, the build-alone assertion fails on the mention it can no longer match"
+  }
+]

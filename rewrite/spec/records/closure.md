@@ -37,6 +37,13 @@ validation; no command writes the record file itself.
   `tag`, written by the command's last part alone: on them the `release` checkpoint closes the cycle.
   At a hub the keys under `release` are a member's, under `release.repos.<name>`, and the top level
   is written once, after the last member: [[command:release]], 'At a hub'.
+- A story's record carries the stuck count while the story is in flight on a team
+  ([[topic:team-records]]): `stuck`, `{count, run, stages, settled}` — the runs without a stage entry
+  and without a settled decision of the unit, stored by the checkpoint, added to for a new run and
+  set to one on progress or on a settlement, so no time is compared and the count travels with the
+  unit (D33-15). `stages` and `settled` are progress marks, not counts: digests of the closure's
+  `(stage, state, sha)` entries and of the settled decision ids of the unit, so a stage re-stored at
+  a new sha is the progress it is (WR-team-handoff-4). Optional in [[schema:closure-record]].
 - A story's record, a wave's record and `verify.json` also hold `flaky`, the identities of inherited tests a
   gate recorded as flaky; the command that writes the record copies them from the gate's evidence, which is
   not kept. A story's `admitted_by` says how it became ready: `plan`, or the run that admitted it through

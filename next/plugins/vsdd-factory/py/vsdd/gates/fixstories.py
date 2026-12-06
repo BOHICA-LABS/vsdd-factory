@@ -98,7 +98,14 @@ def _write_story(root, cycle: str, origin: str, group: str, findings: list,
                  criticality: str, source: str, kind: str, repo: str = "") -> str:
     """The fix story's id and file under one ``locked(root)`` (5.2): minted,
     checked and written by rename inside the lock, so two writers at once
-    mint different ids and a kill mid-write leaves no truncated story."""
+    mint different ids and a kill mid-write leaves no truncated story.
+    On a team clone the id is minted inside a sync instead (T-MINT,
+    team-handoff's hunk): the same file, minted by ``_minted``."""
+    from ..state import minting as _minting_mod
+
+    if _minting_mod.on(root):
+        return _minted(root, cycle, origin, group, findings, criticality, source,
+                       kind, repo)
     from ..state.artifacts import check_text, next_id, path_for
     from ..state.store import write_via_tmp
 
@@ -118,6 +125,43 @@ def _write_story(root, cycle: str, origin: str, group: str, findings: list,
         path.parent.mkdir(parents=True, exist_ok=True)
         write_via_tmp(path, text.encode("utf-8"))
     return ident
+
+
+def _minted(root, cycle: str, origin: str, group: str, findings: list,
+            criticality: str, source: str, kind: str, repo: str = "") -> str:
+    """The fix story's id and file, minted inside a sync (T-MINT, D33-16's
+    part 4; the first caller of ``MT.mint``). Renders by the two calls the
+    locked block makes, ``_frontmatter`` and ``_body``, argument for
+    argument, so a team clone's story file is byte for byte the one a
+    single clone writes. Met at the meeting with ``hub-run`` (by
+    RESOLUTIONS-records.md P4, the unit synced second): the call in
+    ``_write_story``, this signature and the ``_frontmatter`` call carry
+    ``repo``, argument for argument with the locked block. A refused mint
+    raises ``_Refusal``, like every group-not-served fault here."""
+    from ..state import minting
+    from ..state.artifacts import path_for
+
+    title = f"Fix {origin} integration findings ({group})"
+
+    def render(ident: str):
+        _kind, rel = path_for(ident)
+        text = (_frontmatter(ident, title, cycle, criticality, source, kind, repo)
+                + _body(origin, group, findings, kind))
+        return rel, text.encode("utf-8")
+
+    values = {
+        "cycle": cycle,
+        "origin": origin,
+        "group": group,
+        "criticality": criticality,
+        "source": source,
+        "kind": kind,
+        "findings": [dict(one) for one in findings],
+    }
+    answer = minting.mint(root, "story", "0", values, render)
+    if not answer.get("ok"):
+        raise _Refusal(str(answer.get("error", "the mint was refused")))
+    return str(answer.get("id", ""))
 
 
 def _undelivered_with_source(root, cycle: str, source: str) -> str | None:

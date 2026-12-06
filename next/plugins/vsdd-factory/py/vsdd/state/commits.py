@@ -427,6 +427,7 @@ def record_kinds() -> list[dict]:
     from .claims import CLAIM_CAP
     from .cycles import CLOSURE_CAP
     from .decisions import PACKET_CAP, RECORD_CAP
+    from .gate_evidence import EVIDENCE_CAP
 
     def under(name: str, marker: str) -> bool:
         return name.startswith("cycles/") and marker in name
@@ -475,6 +476,16 @@ def record_kinds() -> list[dict]:
             ),
             "schema": "work-claim",
             "cap": CLAIM_CAP,
+            "parse": True,
+        },
+        {
+            "kind": "red-copy",
+            "claim": lambda name: (
+                name.startswith("cycles/") and "/red/" in name
+                and name.endswith(".json")
+            ),
+            "schema": "evidence-record",
+            "cap": EVIDENCE_CAP,
             "parse": True,
         },
     ]

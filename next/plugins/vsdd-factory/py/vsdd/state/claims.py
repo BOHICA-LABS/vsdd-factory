@@ -82,7 +82,10 @@ class Scope:
 def _compile(glob: str) -> re.Pattern:
     """One glob of a covers field to a compiled pattern (D1): ``*`` stays
     inside one segment, ``**`` crosses them, ``<cycle>`` and ``<id>`` are
-    named groups."""
+    named groups. A ``*`` that stands directly before ``.<id>`` names a
+    decision's kind (state/decisions.py: the record's ident is the kind,
+    or the kind, a dot and the subject) and compiles to one run without a
+    dot and without a slash, so ``<id>`` takes the whole dotted story id."""
     out: list[str] = []
     index = 0
     while index < len(glob):
@@ -92,7 +95,8 @@ def _compile(glob: str) -> re.Pattern:
             continue
         char = glob[index]
         if char == "*":
-            out.append("[^/]*")
+            out.append("[^./]*" if glob.startswith("*.<id>", index)
+                       else "[^/]*")
         elif char == "<":
             end = glob.find(">", index)
             out.append(f"(?P<{glob[index + 1:end]}>[^/]+)")
@@ -514,7 +518,10 @@ def bound_run(root) -> dict:
 def guard(path) -> None:
     """The store's write-path half of T-CLAIM (plan 3.1, D4): a refusal
     when the path lies under a claim's covers and this clone may not
-    write it. Raises ``StoreRefused("claim_not_held", ...)``; returns
+    write it. A covers_new match judges a creation only: a story scope's
+    match passes over when a regular file already stands at the path, so
+    a decision is opened by the holder and settled by any person.
+    Raises ``StoreRefused("claim_not_held", ...)``; returns
     quietly everywhere else."""
     path = Path(path)
     root = _root_of_path(path)
@@ -534,11 +541,20 @@ def guard(path) -> None:
         return
     mine = clone_id(root)
     bound = bound_run(root)
-    for scope_id, cycle, _kind in covered:
+    stands = path.is_file()
+    for scope_id, cycle, kind in covered:
         template = _TEMPLATES.get(scope_id) or _TEMPLATES["story.<id>"]
+        # ORCH-571: covers_new is "globs of files only the holder may
+        # create; anyone may change them afterwards" — in both of the
+        # guard's cases a story scope's covers_new match passes a file
+        # that already stands over. The story scope alone: a guard does
+        # not land wider than it stood on its base, so the cycle scope's
+        # covers_new keeps judging a standing file as before.
+        if stands and kind == "new" and template.id == "story.<id>":
+            continue
         claim = read(root, cycle, scope_id)
         if claim is None:
-            _guard_free(root, template, relative, bound)
+            _guard_free(root, template, relative, bound, scope_id)
             continue
         if claim.get("unreadable"):
             raise StoreRefused("claim_not_held", not_held_message(
@@ -576,14 +592,24 @@ def _matched_story(relative: str, kind: str) -> str:
     return ""
 
 
-def _guard_free(root, template: Scope, relative: str, bound: dict) -> None:
+#: The public reader of the ``<id>`` a state-relative path carries for the
+#: story scope (WR-team-handoff-13: no reader of the underscore name).
+matched_story = _matched_story
+
+
+def _guard_free(root, template: Scope, relative: str, bound: dict,
+                scope_id: str) -> None:
     """Case 2 of D4: no claim stands, the bound run's workflow takes the
     scope, and the run is this clone's own team-era work — refused, so a
     code path that skipped the survey cannot write another clone's unit.
     ``spec``'s files are the agents' to write and the ``open`` scopes
     cannot be told apart by path, so neither is judged here. Team use is
     the caller's question: :func:`guard` returns before both cases when
-    it is off (finding WR-team-claims-8)."""
+    it is off (finding WR-team-claims-8). The story is read from
+    ``scope_id``, the covering match the caller already holds
+    (WB-team-handoff-3): every covers path of the story scope names its
+    story in the match, which the path's stem does not (a red record, a
+    demo page, a holdout evaluation)."""
     if not bound or bound.get("workflow", "") not in template.workflows:
         return
     if template.held not in ("unit", "run"):
@@ -596,7 +622,7 @@ def _guard_free(root, template: Scope, relative: str, bound: dict) -> None:
     if str(bound.get("start", "")) < created:
         return
     if template.id == "story.<id>":
-        story = story_of(_story_path(relative))
+        story = story_of(scope_id)
         if story and story not in bound.get("stories", ()) \
                 and bound.get("subject", "") != story:
             return
@@ -604,12 +630,6 @@ def _guard_free(root, template: Scope, relative: str, bound: dict) -> None:
         "claim_not_held",
         not_held_message(relative, template.id, "no clone"),
     )
-
-
-def _story_path(relative: str) -> str:
-    """The path with ``units/`` spelled as the claim folder, so
-    ``story_of`` reads a ``story.<id>`` stem out of a units path."""
-    return relative.replace("/units/", "/claims/")
 
 
 def _clone_created(root) -> str:
@@ -667,7 +687,8 @@ def not_held_message(path: str, scope_id: str, holder: str) -> str:
 
 def m_held(scope_id: str, cycle: str, claim: dict) -> str:
     """M-HELD (plan 3.7): the refusal every holder-but-this-clone answer
-    carries. ``WAYS`` names its ways on."""
+    carries. ``WAYS`` names its ways on. The second way is TC-1's: the
+    holder is asked to release."""
     holder = (claim or {}).get("holder") or {}
     if (claim or {}).get("unreadable"):
         holder = {"name": "an unreadable claim", "email": "", "clone": "", "label": ""}
@@ -675,16 +696,17 @@ def m_held(scope_id: str, cycle: str, claim: dict) -> str:
         f"{scope_id} of {cycle} is held on another clone: "
         f"{holder.get('name', '')} {holder.get('email', '')}, "
         f"{holder.get('label', '')} ({holder.get('clone', '')}), "
-        f"since {claim.get('at', '')}. Wait for that run to end; or ask the holder "
-        f"to run vsdd claim release; or, if that clone is gone or its holder "
-        f"agrees, a person runs vsdd claim take {scope_id} --cycle {cycle}"
+        f"since {claim.get('at', '')}. Wait for that run to end; ask the holder "
+        f"to run: vsdd claim release {scope_id} --cycle {cycle}; or, if that clone "
+        f"is gone or its holder agrees, a person runs: "
+        f"vsdd claim take {scope_id} --cycle {cycle}"
     )
 
 
 #: The three ways on M-HELD names, in its own words (plan 3.7).
 WAYS = ("wait for that run to end",
-        "ask the holder to run vsdd claim release",
-        "a person runs vsdd claim take")
+        "ask the holder to run: vsdd claim release",
+        "a person runs: vsdd claim take")
 
 
 def m_switch(cause: str, key: str, value: str) -> str:
@@ -984,9 +1006,10 @@ def _mount_head(root) -> str:
         return ""
 
 
-def _remote_of(root) -> str:
+def remote_of(root) -> str:
     """The remote the state branch travels over: the clone record's, else
-    the T-REMOTE reading of the branch."""
+    the T-REMOTE reading of the branch. The one public reader (the mint's
+    and the opening's calls read it here; WR-team-handoff-13's one home)."""
     from .clone import clone_read
     from .mount import STATE_BRANCH
     from .store import StoreCorrupt
@@ -1005,6 +1028,10 @@ def _remote_of(root) -> str:
     except (GitError, OSError, ValueError):
         return ""
     return str(getattr(choice, "remote", "")) if getattr(choice, "ok", False) else ""
+
+
+#: The former private name of :func:`remote_of`.
+_remote_of = remote_of
 
 
 def _identity(root) -> dict:

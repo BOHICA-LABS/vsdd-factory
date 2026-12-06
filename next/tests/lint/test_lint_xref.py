@@ -100,14 +100,23 @@ class TestMentionExamples(unittest.TestCase):
         # D5, WR-lint-1: while the build runs a design command is a real
         # subcommand; sealed, only the registered ones are, so the same
         # mention is a problem -- an unregistered design promise, to build.
-        # (repos scan shipped with wave 5's hub-run and is registered now;
-        # the example stands in a design name of its own, patched in, since
-        # every other design command is one.)
+        # The example is made up on purpose: a two-word name no unit
+        # registers, so it reads as a design command on every tree ('claim
+        # release' stood here until wave 5's team-handoff registered
+        # `vsdd claim release`, and the mention was a registered command's
+        # then; repos scan went the same way before it).
+        name = ("ghost", "command")
+        self.assertFalse(
+            name in SL.command_names_registered(),
+            "the example %s is a registered command now: the example must "
+            "take another made-up name that no page of "
+            "rewrite/spec/commands/ heads" % (name,))
+        mention = f"Try `vsdd {name[0]} {name[1]}`.\n"
         original = SL.command_names_design
-        SL.command_names_design = lambda: {("claim", "release")}
+        SL.command_names_design = lambda: {name}
         try:
-            self.assertEqual(self._problems("Try `vsdd claim release`.\n", SL.command_names(False)), [])
-            self.assertTrue(self._problems("Try `vsdd claim release`.\n", SL.command_names(True)))
+            self.assertEqual(self._problems(mention, SL.command_names(False)), [])
+            self.assertTrue(self._problems(mention, SL.command_names(True)))
         finally:
             SL.command_names_design = original
 

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-team-handoff-C1-1",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py::_holding_cycle, ::_cycle_of",
+    "problem": "Caused by the fix of WR-team-handoff-12: _holding_cycle (handoff.py:457-478), added to name the cycle in the `off` answer, is a second copy of _cycle_of's walk over .factory/cycles/*/claims (handoff.py:511-545): the same loop, the same standing-scope skip and the same file test, differing only in the except clause (ClaimError in the copy, a broad `except Exception` still in _cycle_of) and in what is done with several holders. Two homes of one reading ([K8]); a later change to one (the claims layout, the standing scopes) leaves the other behind.",
+    "proposed_resolution": "One reader in handoff.py, _cycles_holding(root, scope_text) -> list[str], catching ClaimError only; _cycle_of raises on none or several of its answer, the off answer takes its first or ''. Test: r:refused's off leg and r:usage both pass through it; break: the standing-scope skip removed in the one reader fails test_r_usage_no_cycle_and_several_cycles.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-handoff-C1-2",
+    "origin": "widening team-handoff, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/team_claims_breaks.json (team-claims' table): tc-star-crosses (state/claims.py), tc-drop-lost-one-path (state/claims.py), tc-claim-after-admission (state/surveys/units.py)",
+    "problem": "Not caused by team-handoff: three breaks of team-claims' own table are NOT HELD, measured by rewrite/tools/run_breaks.py both on team-handoff's mark 9cb07b68 and on a clone of the base 22cc1b44 (team-records' built tree) with the same result: tc-star-crosses (`out.append(\"[^/]*\")` -> `out.append(\".*\")`) passes tests/unit/test_team_claims_store.py::test_covering_star_stays_in_a_segment; tc-drop-lost-one-path (the lost append turned `if False`) passes tests/unit/test_team_claims_publish.py::test_optional_held_elsewhere_joins_lost; tc-claim-after-admission (state forced to `none`) passes both tests/unit/test_team_claims_survey.py::test_elsewhere_story_leaves_the_units_and_names_its_holder and ::test_the_claim_precedes_the_admission_sv_wave. A glob star that crosses a segment, a lost optional claim and the survey's claim reading are held by no test.",
+    "proposed_resolution": "In team-claims' round: make each named test fail on its break (a covering test with a path that has a slash under the star; a publish test whose optional scope is held by another clone and asserts the lost entry; a survey test whose story another clone holds and asserts the unit is left out with its holder), then rerun the table to 19 of 19 held.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WR-team-handoff-1",
+    "outcome": "fixed",
+    "what_was_done": "_covered strips '.factory/' off each of artifacts.changed_paths' project-relative paths and keeps each state-relative path whose claims.covering triple names this scope's template, this cycle and — for a story scope, through the public claims.matched_story — the same story; the private _MATCHERS import is gone. The covered paths are read before the unlink and a git fault (GitError from changed_paths) is answered 'failed' with the fault named, the release refused whole before anything is removed. r:story lost its hand flush and push by hand and now asserts the red copy and the closure's delivery.pushed on the remote's state head after the release, and B's red evidence answering from the copy; the fixture publishes the hand-made cycle record the way an opening does, so cycles_open on B is real. Break wr1-covered-always-empty (the old `return []`) fails r:story.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py (_covered, release); next/tests/unit/test_team_handoff_release.py::test_r_story_releases_and_the_next_clone_takes_it; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-2",
+    "outcome": "fixed",
+    "what_was_done": "push_commit's post-push judgment no longer compares its post-push listing with its own first listing: accepted when the remote holds the commit; rewritten when built_on is gone from the remote's head; refused only when the remote's head equals built_on; any other head that contains built_on is lost_race. m:race is now a real two-clone race with no stub — the second clone's render performs the first clone's whole real mint inside the race window — asserting distinct minted ids and both files on the remote; plus the M2 test of the rule: a head moved before the call answers lost_race, a push refused while the head stands at built_on answers refused. Break wr2-refused-reads-own-listing restores the `listed_now == listed` rule and fails both. sync_push.py is team-sync's file: this edit is a hunk named in the return.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (hunk, owner team-sync/M1); next/tests/unit/test_team_handoff_mint.py (test_m_race_gives_two_ids_on_two_clones rewritten, test_push_commit_answers_lost_race_when_the_head_moved_before_the_call); next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-3",
+    "outcome": "fixed",
+    "what_was_done": "hand_off writes or refreshes the red copy before every `nothing` short-circuit, with a worktree and without one: the branch/head reading converged, the copy step runs, and the nothing answer carries red and pushed. Test: a red record made after the push gets red 'written', state nothing, and the copy equals the record. Break wr3-nothing-skips-the-copy drops red from the nothing answer and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py (hand_off); next/tests/unit/test_team_handoff_push.py::test_h_red_after_the_push_still_travels; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-4",
+    "outcome": "fixed",
+    "what_was_done": "next_count's progress mark is now a digest that changes with any progress: stages is the SHA-256 of the closure's (stage, state, sha) entries and settled the digest of the settled decision ids of the unit; _progressed judges the inequality of the marks. A stage re-stored at a new sha counts as the progress it is, so the time rule's answer holds. c:stuck gained the row 'a stage re-stored at a new sha | no progress | 1'. Break wr4-stage-mark-ignores-the-sha reduces the mark to the names and fails it. The closure's stuck record keeps the keys {count, run, stages, settled}, stages/settled now digests; records/closure.md says so.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py; next/tests/unit/test_team_handoff_counts.py::test_c_stuck_the_table; next/tests/unit/team_handoff_breaks.json; rewrite/spec/records/closure.md"
+  },
+  {
+    "id": "WR-team-handoff-5",
+    "outcome": "fixed",
+    "what_was_done": "mint catches StoreBusy around the hold (and _recover's clone_read/clone_update now catch StoreBusy beside StoreRefused and StoreCorrupt) and answers the state 'busy' with the lock named in the error and a remedy; mint raises nothing. The mint loop moved into _rounds under the hold. Test: sync.lock held by a child process (a real flock of another process), MINT_WAIT shortened, gives no exception, state busy, nothing pushed. Break wr5-mint-raises-when-busy re-raises and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py (mint, _rounds, _recover); next/tests/unit/test_team_handoff_mint.py::test_m_busy_when_a_child_holds_the_sync_lock; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) cmd run maps ClaimError to the usage Refuse (exit 2) alone; StoreBusy answers exit 1 state busy; StoreCorrupt and StoreRefused answer exit 1 state failed, the fault (and its file) named. (2) _cycle_of catches ClaimError only. (3) _covered no longer swallows anything: the git fault rises to release, which refuses before the unlink (WR-1). (4) _record_unknown answers whether the entry was written; mint answers 'failed' with a remedy when it was not, 'unpushed' only when it was. (5) survey_rounds adds the store fault to ctx.errors instead of swallowing it. Tests: the command's busy and corrupt answers, the usage legs, the refused entry write, and the rounds row's ctx.errors. Breaks: wr10-first-sync-fault-passed (adjacent), wr10-several-cycles-usage, wr10-rounds-row-errors, plus each broad except's own break below.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py; next/plugins/vsdd-factory/py/vsdd/state/handoff.py (_cycle_of, _covered); next/plugins/vsdd-factory/py/vsdd/state/minting.py (_record_unknown, mint); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py (survey_rounds); next/tests/unit/test_team_handoff_release.py, test_team_handoff_counts.py, test_team_handoff_mint.py"
+  },
+  {
+    "id": "WR-team-handoff-7",
+    "outcome": "fixed",
+    "what_was_done": "The mint's commit message is built by commits.state_message(root, 'mint', run=run) — Run, Code-Head, Clone and Plugin trailers — and _file_commit takes the message as its fifth argument. Test: the mint's commit message starts 'factory: mint' and carries 'Run:' and 'Clone:', and B's sync after A's idea mint answers no outside_factory hand edit. Break wr7-mint-bare-title restores the bare title and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py (_message_of, _file_commit); next/tests/unit/test_team_handoff_mint.py::test_m_mint_commit_carries_the_trailers; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-8",
+    "outcome": "fixed",
+    "what_was_done": "claims._claim_commit takes the whole message and both its callers (take and the opening) build it with commits.state_message(root, 'claim', run=run); COMMIT_TITLE stands only for the break. Test: B's first sync after A's take answers no outside_factory hand edit. Break wr8-claims-bare-title restores the bare title and fails it. claims.py is team-claims' file: these edits are hunks named in the return.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_claim_commit, take, _opening; hunk, owner team-claims/M2); next/tests/unit/test_team_handoff_release.py::test_r_take_commit_is_not_a_hand_edit; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-9",
+    "outcome": "fixed",
+    "what_was_done": "The mint's check calls check_text with references=root, so dangling_reference is reported and the mint is refused, nothing pushed; and a configuration that does not load is answered 'refused' (factory.toml does not load) instead of skipping the check — _config_of raises and mint turns ConfigError, OSError, ValueError and TypeError into the refusal. m:paths gained the dangling-reference case and the check_text-error case (a monkeypatched loader, the check's own branch). Break wr9-check-without-references drops references=root and fails the dangling-reference test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py (mint step 4, _config_of); next/tests/unit/test_team_handoff_mint.py::test_m_refuses_a_dangling_reference and ::test_m_refused_when_the_configuration_does_not_load; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-10",
+    "outcome": "fixed",
+    "what_was_done": "One test per part, each with its break in the table (next/tests/unit/team_handoff_breaks.json, run with rewrite/tools/run_breaks.py, exit 0): (1) test_m_refuses_a_dangling_reference with wr9-check-without-references; (2) test_m_off_answers_off_and_does_nothing with wr10-mint-off-done; (3) the busy child test with wr5-mint-raises-when-busy; (4) test_m_verdict_states_are_mapped (missing and rewritten by name, else refused) with wr10-verdict-map-flat; (5) test_m_take_in_check_names_a_mount_without_the_file with wr10-take-in-check-gone; (6) _recover's dead not-taken branch removed (the sync writes a settled entry only with accepted true, verified at the one writer) — removal, per the finding's 'remove or test'; (7) test_r_release_refused_when_the_first_sync_fails with wr10-first-sync-fault-passed; (8) test_r_usage_no_cycle_and_several_cycles with wr10-several-cycles-usage; (9) test_h_not_pushed_when_the_upstream_is_refused (RR T1's refusing remote with no worktree included) with wr10-upstream-choice-unjudged; (10) test_h_row_lists_not_pushed_and_uncommitted with wr10-row-not-pushed-append and wr10-row-uncommitted-append; (11) test_h_reader_prefers_the_local_record with wr10-reader-order (the plan's 'read the copy first' break); (12) test_c_rounds_given_plus_own_is_counted with wr10-given-plus-own-term; (13) test_c_rounds_row_through_a_survey_ctx (figures recorded; the fault named on ctx.errors) with wr10-rounds-row-errors; (14) test_r_remedies_run_as_typed with wr12-remedy-names-no-act; (15) test_r_battery_entries_hold_the_command (reads the battery's ARGUMENTS and EXIT_ONE rows and runs vsdd claim release in a scratch project with team use off, exit 1, the state off) with wr10-battery-arguments-entry. Stale entries rewritten for the fix round's code (hb-nothing-for-any-missing-worktree, hb-sync-row-unconditional, gb-out-of-author's test name).",
+    "where": "next/tests/unit/test_team_handoff_push.py, test_team_handoff_release.py, test_team_handoff_mint.py, test_team_handoff_counts.py; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-11",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-team-handoff.json corrected: D33-7 opens 'Built here: 4; the id is whole' with team-records named for the finding whole; D33-16 opens 'Built here: 1 to 4; the five other minting sites: team-mint (through 3.3)'; TR-4 is outcome left-for-builder for M2's close-out, its body saying what stands (two builders to one shape, both on the flush message builder since this round). D33-11 (WR-1, WR-3), D33-15 (WR-4) and S4R-verdicts-15 (WR-10 parts 12-13) read fixed now that this round's fixes and tests close them; the linkage is this file's WR-1, WR-3, WR-4 and WR-10 entries.",
+    "where": "rewrite/findings/outcomes/widen-team-handoff.json; rewrite/findings/outcomes/widen-team-handoff-fix.json"
+  },
+  {
+    "id": "WR-team-handoff-12",
+    "outcome": "fixed",
+    "what_was_done": "The scope's grammar is parsed before the team-use reading, so a scope that does not parse is the usage exit 2 whatever team use says (matching the page); with team use off the answer carries an error ('team use is off in this clone...') and a remedy ('vsdd config set team.enabled true') and the cycle the claim's file names, best effort, by _holding_cycle (never a refusal). not_pushed's remedy names the acts: 'vsdd story deliver story.<id>, then vsdd claim release story.<id> --cycle <cycle>'. Tests in r:refused (the off answer's error, remedy and cycle) and r:paths/h (the '*' leg is r:paths'; the remedy legs in the upstream test and r:remedies). Breaks wr12-off-has-no-word and wr12-remedy-names-no-act.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py (release, _holding_cycle, _push_remedy); next/tests/unit/test_team_handoff_release.py, test_team_handoff_push.py; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-13",
+    "outcome": "fixed",
+    "what_was_done": "One public reader each: gate_evidence.evidence_records (former _evidence_records, aliased for the readers already in the tree), claims.remote_of (former _remote_of, minting's copy deleted, minting reads claims.remote_of), claims.matched_story (former _matched_story), and handoff.sync_keys as the one builder of the checkpoint's six sync keys, read by the sync row. _uncommitted applies the rename rule to the flag's first column, so an RM record consumes its paired original path: r:proofs gained the RM case (a staged rename changed again in the worktree lists moved.txt once and whole). Breaks: wr13-rename-pair-lost (the 'R ' test restored) fails r:proofs. _file_commit beside _claim_commit stays for TR-4's close-out (WR-11). The remaining hunks in gate_evidence.py, claims.py and unit_outcome.py are named in the return.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py, minting.py, gate_evidence.py, claims.py, unit_outcome.py; next/tests/unit/test_team_handoff_release.py::test_r_proofs_of_the_destructive_actions; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-14",
+    "outcome": "fixed",
+    "what_was_done": "checkpoint.md now says what run_checkpoint writes with team use off — the three keys carried, sync null and the two lists empty — per ORCH-133's ruling, instead of claiming the keys stay absent. The shipped run-record schema gained the optional rounds_given and its id description the clone-bearing form; the shipped closure-record schema gained the optional stuck with its digest marks; both design copies under rewrite/spec/schemas/ were corrected to match, and build.py ran (these two schemas are non-prelude; its generated output is unchanged and --check is clean). records/run.md states the cap's effect: a record the figure pushes past 2,000 bytes is refused whole, the figure lost, not truncated, and the survey's rounds row names the fault in ctx.errors. unit_outcome.assess's docstring now says its one write (the stuck count through failed_runs). records/closure.md describes the digest marks (WR-4).",
+    "where": "rewrite/spec/commands/checkpoint.md; rewrite/spec/records/{closure,run}.md; rewrite/spec/schemas/{run-record,closure-record}.schema.json; next/plugins/vsdd-factory/schemas/{run-record,closure-record}.schema.json; next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py"
+  },
+  {
+    "id": "WR-team-handoff-15",
+    "outcome": "fixed",
+    "what_was_done": "The caller tests are one copy each: test_team_claims_callers.py keeps claim take and the status twin (its release legs went, per the plan's hunk), test_team_handoff_callers.py keeps claim release with both calls parametrized over '', impl-1 and review-1, the status call reading its parameter now. callers.toml is read through tools/check.py's design_path, loaded the way the lint suite loads the module (tests/design does not exist on this base; the cutover import swaps in one line). The fixture imports were cleaned to the ones used, so no F811/F401/F841 remain in the unit's test files. m:kill's test calls fix_units after the taking-in sync and asserts the arrived id is served and only one story stands. tools/check.py static reports no ruff problem in the unit's files.",
+    "where": "next/tests/hooks/test_team_handoff_callers.py; next/tests/hooks/test_team_claims_callers.py; next/tests/unit/test_team_handoff_mint.py::test_m_kill_after_the_accepted_push"
+  }
+]

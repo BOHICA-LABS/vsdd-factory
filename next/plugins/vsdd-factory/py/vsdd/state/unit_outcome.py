@@ -40,10 +40,12 @@ VERDICT_ROWS = {
 
 def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) -> dict:
     """The story's outcome for the checkpoint: ``{position, stages, verdict,
-    flaky, decision, pointer, progress, failed_runs, notes}``. Nothing here
-    writes. ``notes`` names a D35 entry a delivered story's evidence present
-    but incomplete cannot give — the checkpoint repeats it loudly; where the
-    story holds no records of the gate at all, the close is quiet."""
+    flaky, decision, pointer, progress, failed_runs, notes}``. One write:
+    on a team clone ``failed_runs`` stores the closure's ``stuck`` count
+    (D33-15); nothing else here writes. ``notes`` names a D35 entry a
+    delivered story's evidence present but incomplete cannot give — the
+    checkpoint repeats it loudly; where the story holds no records of the
+    gate at all, the close is quiet."""
     root = root_of(root)
     from . import story_unit, verdicts
     from .cycles import closure_read
@@ -110,7 +112,14 @@ def failed_runs(root, cycle: str, story: str, run: str, now: str) -> int:
     which began after the newest ``settled`` time of the unit's decisions,
     newest first, this run included — the number before the first in whose
     time (``start`` to ``ended``, or ``now``) a stored stage entry has its
-    ``at``. A clone without run records starts the count again."""
+    ``at``. A clone without run records starts the count again.
+
+    Where a clone record exists the stored count answers instead (D33-15:
+    no time is compared, and the count travels with the unit)."""
+    from .stuck import next_count, travels
+
+    if travels(root):
+        return next_count(root, cycle, "story", story, story, run)
     from .decisions import decisions_list
     from .runs import run_read, runs_list
     from .story_unit import UNIT_DECISION_KINDS, story_decision_id
@@ -234,7 +243,7 @@ def _delivered_record(root, gate: str, story: str, delivery: dict) -> tuple[dict
     earlier checkpoint stored and none is invented ([[record:closure]]). A
     reason names a record lost while the story's evidence is otherwise
     present: that is the loud case."""
-    from .gate_evidence import _evidence_records
+    from .gate_evidence import evidence_records as _evidence_records
 
     found = _evidence_records(root, story, gate)
     if not found and not _evidence_records(root, story):

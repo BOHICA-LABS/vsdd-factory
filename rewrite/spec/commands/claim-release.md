@@ -42,8 +42,15 @@ The story's closure record ([[record:closure]]) and the tracked copy of its red 
 
 ## Output and failure cases
 
-The released claim and what was pushed. `ok: false`, with nothing removed, when another clone holds the
-claim (a person uses [[command:claim-take]]), when a live run on this clone still works on the unit
-(finish it, or end it with `vsdd lock release`), when the story's worktree holds uncommitted changes,
-which are named, when the story branch is not accepted by the remote, and when the sync does not end
-`synced`.
+The released claim and what was pushed: `state` is `released` at exit 0; every other state exits 1.
+`ok: false`, with nothing removed, when another clone holds the claim (the error is M-HELD, whose
+second way names this command as the remedy the holder can run: `vsdd claim release <scope> --cycle
+<cycle>`; a person uses [[command:claim-take]]), when a live run on this clone still works on the unit
+(`live_run`: finish it, or end it with `vsdd lock release`), when the story's worktree holds
+uncommitted changes (`uncommitted`, and they are named), when the story branch is not accepted by the
+remote (`not_pushed`), and when the sync after the unlink does not end `synced` (`pending`: the removal
+is published by the next `vsdd sync`). With team use off the state is `off`, exit 1: it is a state of
+the claim, as `free` is — nothing is held, so nothing can be released — and not a usage error. Exit 2
+is the usage refusal: a scope that does not parse, or a scope whose claim no cycle holds or that
+several cycles hold without `--cycle`. The state of the claim's sync is answered as the sync answered
+it, with nothing removed.

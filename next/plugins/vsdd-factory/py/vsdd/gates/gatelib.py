@@ -153,16 +153,16 @@ def dirty_files(tree, config) -> list[str]:
     """The worktree's uncommitted files (D5): ``git status --porcelain -z
     --untracked-files=all``, the JUnit report path excepted — it is the one
     untracked file a gate may write. The one copy; delivery's clean check
-    calls it too."""
-    from ..state import gitrun
+    calls it too. The records come from the one -z parser,
+    ``vsdd.state.handoff.uncommitted_records`` (WR-team-handoff-13: one
+    parser of the design's fact, its rename rule read on the flag's first
+    column); the report rule and the sorted, de-duplicated view stay this
+    function's."""
+    from ..state.handoff import uncommitted_records
 
-    raw = gitrun.git(tree, "status", "--porcelain", "-z", "--untracked-files=all")
     report = report_relative(config) if config is not None else ""
     paths: list[str] = []
-    for entry in raw.split("\0"):
-        if len(entry) < 4 or entry[2] != " ":
-            continue  # the second path of a rename pair, or a malformed line
-        status, path = entry[:2], entry[3:]
+    for status, path in uncommitted_records(tree):
         if report and path == report and set(status) <= {"?", "!"}:
             continue  # an untracked (or ignored-marked) report file alone is not dirt
         if path:

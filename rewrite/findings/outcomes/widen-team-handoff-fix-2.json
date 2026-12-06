@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-team-handoff-1",
+    "outcome": "fixed",
+    "what_was_done": "The GitError leg of release (the covered paths read before the unlink) is now held: test_r_refused_when_the_mount_cannot_be_read monkeypatches artifacts.changed_paths to raise GitError on the release's second read (the first is the release's own sync) and asserts state failed with the fault named and the claim file still standing, then restores and releases whole. Break wr1-git-fault-swallowed (the except leg turned into covered = []) makes it fail; run_breaks held.",
+    "where": "next/tests/unit/test_team_handoff_release.py::test_r_refused_when_the_mount_cannot_be_read; next/tests/unit/team_handoff_breaks.json (wr1-git-fault-swallowed)"
+  },
+  {
+    "id": "WR-team-handoff-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_r_busy_and_corrupt_through_the_command drives dispatch.main: a child process holding sync.lock answers exit 1 with state busy, no scopes hint, the found cycle in the answer and the remedy 'run vsdd claim release story.S-9.01 --cycle c-1 again when the other sync ends' — cmd_claim_release.run answers StoreBusy by _busy, which names the typed or found cycle and the act (the old _fault said 'vsdd status' and printed an empty cycle); a corrupt closure record answers exit 1 failed naming story.S-9.01.json. Breaks wr6-busy-names-no-act and wr6-fault-is-usage held. (2) The one reader _cycles_holding catches ClaimError only; break c1-walk-swallows-faults held by test_r_a_store_fault_of_the_walk_is_not_swallowed (a StoreRefused met on the walk surfaces as exit 1 failed, never the usage exit 2). (4) test_m_unrecorded_lost_answer_by_the_real_recorder keeps the real _record_unknown (only the push is stubbed) and makes clone_update raise StoreRefused: the mint answers failed, never unpushed; break wr6-real-recorder-lied held. (5) survey_rounds appends the fault to the copied config.notes as well as ctx.errors; test_c_rounds_row_through_a_whole_survey asserts the fault in the survey result's config.notes through run_survey; break wr6-rounds-notes-missing held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py; next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py; next/tests/unit/test_team_handoff_release.py; next/tests/unit/test_team_handoff_mint.py; next/tests/unit/test_team_handoff_counts.py; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-8",
+    "outcome": "fixed",
+    "what_was_done": "test_r_the_opening_claim_commit_is_not_a_hand_edit queues a change request, opens a hotfix cycle through the real cycle_open (the standing-claim opening), and asserts that every 'factory: work claims' commit on the remote carries the Run/Clone trailers and that B's next sync answers no hand edit. Break wr8-opening-bare-title (the opening's _claim_commit call back to the bare title) held. The second part — making message a required argument of _claim_commit — was NOT taken: team-claims' held test test_team_claims_publish.py::test_kill_after_the_push_leaves_a_claim_the_next_sync_brings_in calls _claim_commit with no message and that test file is not this unit's to edit, so the finding's own alternative stands ('keep the default only until TR-4's one builder'); the shipped callers both pass state_message.",
+    "where": "next/tests/unit/test_team_handoff_release.py::test_r_the_opening_claim_commit_is_not_a_hand_edit; next/tests/unit/team_handoff_breaks.json (wr8-opening-bare-title); next/plugins/vsdd-factory/py/vsdd/state/claims.py (unchanged, the default kept)"
+  },
+  {
+    "id": "WR-team-handoff-10",
+    "outcome": "fixed",
+    "what_was_done": "(3) test_m_busy_after_five_lost_rounds stubs push_commit to answer lost_race every round and asserts the mint answers busy with the five-rounds error and nothing in the mount; break wr10-mint-five-rounds-minted (the loop's fall-through turned minted) held. (13) test_c_rounds_row_through_a_whole_survey runs run_survey with team use on, a unit whose rounds_used is above 0 and the shipped rounds row registration alone, and reads rounds_given == {S-9.01: 2} from the run record; break wr10-rounds-row-gone (the Row removed from ROWS) held. (14) test_r_remedies_run_as_typed now runs each refusal's remedy as typed through dispatch.main: elsewhere's 'vsdd claim take story.S-9.01 --cycle c-1' (after the take's own sync the command takes the claim), live_run's 'vsdd lock release', not_pushed's 'git push <remote> story.S-9.01 ... then vsdd claim release ...' with the remote filled in and the upstream fixed, and free's 'vsdd status'; break wr10-remedy-take-untyped held.",
+    "where": "next/tests/unit/test_team_handoff_mint.py; next/tests/unit/test_team_handoff_counts.py; next/tests/unit/test_team_handoff_release.py; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-11",
+    "outcome": "fixed",
+    "what_was_done": "S4R-verdicts-15's standing 'fixed' now rests on tests through the survey: WR-10 part 13 built test_c_rounds_row_through_a_whole_survey (rounds_given on the run record through run_survey) and WR-6 part 5 built the fault's path to config.notes, both held by their breaks; the outcome entry in rewrite/findings/outcomes/widen-team-handoff.json was annotated with the two tests.",
+    "where": "rewrite/findings/outcomes/widen-team-handoff.json (S4R-verdicts-15); next/tests/unit/test_team_handoff_counts.py::test_c_rounds_row_through_a_whole_survey"
+  },
+  {
+    "id": "WR-team-handoff-12",
+    "outcome": "fixed",
+    "what_was_done": "(2) test_r_refused_elsewhere_live_run_and_off now releases with no typed cycle and team use off: a scope that does not parse ('*') is still the usage exit 2, because parse_scope is read before the team use is; break wr12-parse-after-off (the early parse deleted) held. (3) _push_remedy names acts a person can type: 'git push <remote> story/<id>, then vsdd claim release story.<id> --cycle <cycle>' (the remote named in the answer); test_h_not_pushed_when_the_upstream_is_refused asserts the new text and test_r_remedies_run_as_typed runs the push and the release as typed; break wr12-remedy-names-no-act updated to the new anchor text and held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/tests/unit/test_team_handoff_release.py; next/tests/unit/test_team_handoff_push.py; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-13",
+    "outcome": "fixed",
+    "what_was_done": "One parser of a worktree's `git status --porcelain -z -uall`: handoff.uncommitted_records (the R/C rule read on the flag's first column, the rename's pair consumed) with the thin uncommitted_paths over it, used by hand_off; gates/gatelib.py::dirty_files now delegates its records to it and keeps only its own report exclusion and sorted view — gatelib.py is not this unit's file, so that statement is a named hunk with its reason (the finding's one-parser demand, package M3). The aliases with no caller left were dropped: handoff._sync_keys and minting._remote_of (its one caller reads claims.remote_of directly). The gate_evidence._evidence_records alias STANDS because callers outside this unit remain (tests/unit/delivery_pr_fixtures.py, tests/unit/test_state_gate_evidence.py). Break wr13-rename-pair-lost held unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (hunk); next/plugins/vsdd-factory/py/vsdd/state/minting.py"
+  },
+  {
+    "id": "WR-team-handoff-14",
+    "outcome": "fixed",
+    "what_was_done": "(a) checkpoint.md's parenthetical now words ORCH-133 as the ruling owed by team-claims' round and states that the shipped schema still lists the three keys as required until it lands. (b) row_team_records.py's module docstring no longer says the keys stay absent; it points at ORCH-133 as team-claims' ruling. (c) run.md's sentence was made true together with WR-6 part 5: the fault is named on the context and in the result's config.notes.",
+    "where": "rewrite/spec/commands/checkpoint.md; rewrite/spec/records/run.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py"
+  },
+  {
+    "id": "WR-team-handoff-15",
+    "outcome": "fixed",
+    "what_was_done": "The fixtures are provided by the new next/tests/unit/conftest.py (team_pair from the support module, pair re-exported), so no test module imports the fixture it is parametrized with: the 38 F811 are gone without per-line noqa. The nine F401 and the F841 were removed (unused imports of json, sync, write_record, _claim, wave_story, set_keys, clone, _review_data, row_team_records; the unused `record` in the counted fixture), and the eight print('DEBUG ...') lines are gone from test_r_story_releases_and_the_next_clone_takes_it. `uv run --no-sync ruff check --no-cache` over the unit's five test modules, conftest.py, the callers hook test and the changed product files: all checks passed.",
+    "where": "next/tests/unit/conftest.py (new); next/tests/unit/test_team_handoff_*.py; next/tests/hooks/test_team_handoff_callers.py"
+  },
+  {
+    "id": "WR-team-handoff-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "One reader, _cycles_holding(root, scope_text) -> list[str], catching ClaimError only; _cycle_of validates the named cycle and raises ClaimError when the reader answers none or several; the off answer takes the reader's first entry or ''. _holding_cycle is gone. Two deviations from the confirm's wording, both reasoned: the proposed break (removing the standing-scope skip) is inert for a story scope's walk — the skip fires only for standing scopes, whose rel() is not per-cycle — so the reader's break is c1-off-cycle-display-empty (the off answer's display leg, held by the off test whose release now passes no typed cycle); and the off leg wraps the reader best-effort so a store fault cannot refuse the off answer, which keeps the display's never-refuses promise under the narrowed catch.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/tests/unit/team_handoff_breaks.json (c1-off-cycle-display-empty, c1-walk-swallows-faults)"
+  }
+]

@@ -158,10 +158,17 @@ the flag section of the `release` packet ([[topic:flag-lifecycle]], [[topic:flag
 
 Not on the thin slice path. The checkpoint writes the tracked copy of the red record and pushes the
 branch of each story in flight under the branch's own name (T-HANDOFF), removes the claims its run no
-longer needs (T-RELEASE), and publishes through the sync. Its result gains the sync's outcome, the story
-branches the remote did not accept and the story worktrees that hold uncommitted changes. When the sync
-does not end `synced` the run is ended all the same, and the next sync publishes
-([[table:work-claim-checks]], [[command:sync]]).
+longer needs (T-RELEASE), and publishes through the sync. Its result gains the three keys `sync` (the
+sync's outcome: state, remote, head, remote_head, pushed, error), `not_pushed` (each story whose
+hand-off the remote did not take, with its state and error) and `uncommitted` (each story worktree
+that holds uncommitted changes, with their paths) — the hand-off row after `closure` and the sync row
+after `push` set them, and with team use off the rows answer nothing: the result then carries `sync`
+as `null` and the two lists empty (how the three keys then stand in
+[[schema:checkpoint-result]] — optional, written so by every writer — is ORCH-133's ruling, owed by
+team-claims' round; until it lands, the shipped schema still lists them as required). When the sync
+does not end `synced`
+the run is ended all the same, and the next sync publishes ([[table:work-claim-checks]],
+[[command:sync]]).
 
 ## Shipped scripts only (decision D36; built when the build widens)
 

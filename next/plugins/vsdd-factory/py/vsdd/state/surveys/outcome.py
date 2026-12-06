@@ -78,8 +78,14 @@ def failed_runs(root, frame, cycle: str, unit: str, run: str, now: str,
                 subject: str | None = None) -> int:
     """The runless streak, by the rule of ``unit_outcome.failed_runs`` over
     the frame's run set — this cycle's runs (T20 ties the two). The
-    lookups run under ``subject`` (the run subject, as :func:`assess`)."""
+    lookups run under ``subject`` (the run subject, as :func:`assess`).
+    Where a clone record exists the stored count answers instead (D33-15)."""
     root = root_of(root)
+    from ..stuck import next_count, travels
+
+    if travels(root):
+        subject = ("" if frame.lock else unit) if subject is None else subject
+        return next_count(root, cycle, frame.workflow, subject, unit, run)
     from ..cycles import closure_read
     from ..decisions import decisions_list
     from ..runs import run_read, runs_list

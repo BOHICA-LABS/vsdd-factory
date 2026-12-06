@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-team-handoff-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The blocker itself is closed: through P/bin/vsdd (a probe in a clone of the mark) A's `vsdd claim release story.S-9.01` exits 0 released, the remote then lists cycles/c-1/red/S-9.01.json and no claim, the closure's delivery.pushed is the head, A's mount status is empty, and B's evidence('red') answers from the copy; _covered reads claims.covering and claims.matched_story; the break wr1-covered-always-empty is held. Still open, one part: the git fault that must refuse the release before the unlink (handoff.release, `except GitError` around _covered) is held by no test: turning that branch into `covered = []` (a release that goes on and publishes only the claim) passes all 10 tests of test_team_handoff_release.py. Not on the path of ordinary use (behaviour measured right). To do: r:refused gains a leg where artifacts.changed_paths raises GitError (monkeypatch) and asserts state failed with the claim file still standing; its break, the except turned into `covered = []`, joins team_handoff_breaks.json.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py"
+  },
+  {
+    "id": "WR-team-handoff-6",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) Behaviour right, test missing: through dispatch.main a sync.lock held by a child process answers exit 1 `busy` and a corrupt closure exit 1 `failed` naming story.S-9.01.json (probe), but restoring either to the old Refuse with the scopes hint (exit 2) passes every test of test_team_handoff_release.py and test_team_handoff_callers.py; the busy answer's remedy is `vsdd status`, which names no act, and its cycle prints empty ('story.S-9.01 of : busy'). (2) Not fixed: handoff._cycle_of still holds `except Exception: continue` (handoff.py:531); the account's 'catches ClaimError' is true only of the new _holding_cycle. (4) test_m_unrecorded_lost_answer_is_failed replaces _record_unknown itself, so its own except is held by nothing: `return False` turned `return True` there passes every mint test. (5) Still swallowed in a real survey: survey_rounds appends to ctx.errors, but the row is registered after `answer` (row_team_records.py:127) and survey_answer has already copied the list into config.notes (surveys/steps.py:329); run_survey's loop (surveys/__init__.py:249-251) reads ctx.errors no more, so the fault reaches no answer. To do: (1) tests for busy and corrupt through dispatch.main (exit 1, the state, no scopes hint), busy's remedy 'run vsdd claim release <scope> --cycle <cycle> again when the other sync ends', the typed or found cycle in the answer; (2) `except ClaimError`; (4) a test where clone_update raises StoreRefused inside the real _record_unknown; (5) append the fault to ctx.output['config']['notes'] (or the answer's error) and test it through run_survey; breaks for each.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py; next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/state/minting.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py"
+  },
+  {
+    "id": "WR-team-handoff-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The take's commit carries the trailers and B's sync answers no hand edit (break wr8-claims-bare-title held). The second claim commit the fix changed, claims._opening's (the standing claim of an opening), is held by no test: its state_message(...) turned back into the bare title passes every test of test_team_handoff_release.py; and _claim_commit still falls back to the bare COMMIT_TITLE when no message is given, so a later caller reproduces the defect silently. To do: a test where A opens under a standing claim and B's next sync has no outside_factory row, with that break; make message a required argument of _claim_commit and pass it in team-claims' held direct call, or keep the default only after TR-4's one builder.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+  },
+  {
+    "id": "WR-team-handoff-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 4 to 12 and 15 confirmed (their breaks held, 41 of 41 in the table). Still open: (3) the mint's `busy` after five lost rounds has no test: its return turned `minted` passes every test of test_team_handoff_mint.py (the new busy test is the sync.lock case of WR-5, not this row of 3.3). (13) The rounds row never runs in a survey: removing Row('survey', 'answer', 'rounds', ...) from ROWS passes test_team_handoff_counts.py and test_team_handoff_push.py whole; c:rounds calls survey_rounds on a hand-built Ctx. (14) r:remedies runs no remedy as typed: for elsewhere it unlinks the claim file and calls claims.take, for live_run it calls run_end instead of `vsdd lock release`, free's `vsdd status` is neither asserted nor run, not_pushed's remedy is not run (and fails as typed, WR-12), and the table holds no entry for r:remedies. To do: m:paths with a push_commit stub answering lost_race five times (state busy, nothing in the mount); a test that runs `vsdd survey` (or run_survey) with team use on and a unit whose rounds_used is above 0 and reads rounds_given from the run record; r:remedies runs each remedy through dispatch.main or P/bin/vsdd as the refused caller and asserts the next release answer; each with its break in the table.",
+    "where": "next/tests/unit/test_team_handoff_mint.py; next/tests/unit/test_team_handoff_counts.py; next/tests/unit/test_team_handoff_release.py; next/tests/unit/team_handoff_breaks.json"
+  },
+  {
+    "id": "WR-team-handoff-11",
+    "outcome": "not-fixed",
+    "what_was_done": "D33-7 ('Built here: 4; the id is whole'), D33-16 ('Built here: 1 to 4; the five other minting sites: team-mint'), TR-4 (left-for-builder, M2's close-out), D33-11 and D33-15 are now true of the tree. S4R-verdicts-15 still stands `fixed` while its first part, 'the survey records on the run record, as rounds_given', is held by no test through the survey (unregistering the row fails nothing, WR-10 part 13) and a capped record's fault reaches no answer (WR-6 part 5). To do: mark S4R-verdicts-15 fixed only after those two parts are built and held.",
+    "where": "rewrite/findings/outcomes/widen-team-handoff.json"
+  },
+  {
+    "id": "WR-team-handoff-12",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) off now carries an error and a remedy (break wr12-off-has-no-word held). (2) The scope is parsed before team use is read, but no test holds it: moving parse_scope back after the off answer passes test_team_handoff_release.py and test_team_handoff_push.py whole. (3) not_pushed's new remedy cannot be run as typed: `vsdd story deliver story.S-9.01` answers exit 2 'the following arguments are required: --story, --run' (measured through dispatch.main in a scratch project), and story deliver delivers a finished story under a run, which is not the act for a story in flight whose upstream is refused. To do: name an act a person can type for each not_pushed cause (git's own line plus 'git push <remote> story/<id>' or the upstream fix, then 'vsdd claim release story.<id> --cycle <cycle>'), run it in r:remedies; r:paths with team use off and the scope '*' expects exit 2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py"
+  },
+  {
+    "id": "WR-team-handoff-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: minting._remote_of delegates to claims.remote_of; sync_keys is the one builder of the six keys; the RM record parses (break wr13-rename-pair-lost held); public names replace the underscore imports; _file_commit is left to TR-4. Still open: handoff._uncommitted is still its own parser of a worktree's `git status --porcelain -z`, beside gates/gatelib.py::dirty_files, whose docstring calls itself 'the one copy; delivery's clean check calls it too'; the review asked for one -z parser. The aliases kept for the old names (_evidence_records, _remote_of, _sync_keys) are second names of one function. To do: one parser of a worktree's uncommitted paths with the R/C rule on the flag's first column, called by hand_off and by dirty_files' callers; drop the aliases once no caller uses them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py"
+  },
+  {
+    "id": "WR-team-handoff-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: closure-record and run-record schemas gained stuck and rounds_given and the clone-bearing id (build.py --check current); assess's docstring; run.md states a cap effect. Still stale: (a) checkpoint.md's new parenthetical says the three keys are optional in [[schema:checkpoint-result]] and that the writers ending before closure write them, but the single-source schema (next/plugins/vsdd-factory/schemas/checkpoint-result.schema.json; the spec copy is a pointer) lists sync, not_pushed and uncommitted under required on this tree, and the brief checkpoint does not write them (ORCH-133, open in team-claims); (b) row_team_records.py's module docstring still says the three keys 'stay absent' with team use off; (c) run.md's new sentence 'the survey's rounds row names the fault in its result's errors' is false (WR-6 part 5). To do: word (a) as ORCH-133's ruling owed by team-claims, correct (b), and make (c) true with WR-6 part 5 or drop it.",
+    "where": "rewrite/spec/commands/checkpoint.md; rewrite/spec/records/run.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py"
+  },
+  {
+    "id": "WR-team-handoff-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: callers.toml through design_path, one copy of the caller tests with the status call parametrized, m:kill calls fix_units. Still open: `uv run --no-sync ruff check --no-cache` over the unit's five test modules and the callers file finds 48 problems (38 F811, 9 F401, 1 F841: test_team_handoff_mint.py 18, _push.py 12, _release.py 12, _counts.py 3, _support.py 3); the account says 'ruff clean in the unit's files'. test_r_story_releases_and_the_next_clone_takes_it carries eight `print(\"DEBUG ...\")` lines and an unused import of sync. To do: a conftest.py (or one fixture import per file with `# noqa: F811` on the parameters) for team_pair and pair, the unused names removed, the debug prints removed; ruff clean over the unit's files.",
+    "where": "next/tests/unit/test_team_handoff_release.py; next/tests/unit/test_team_handoff_mint.py; next/tests/unit/test_team_handoff_push.py; next/tests/unit/test_team_handoff_counts.py; next/tests/unit/test_team_handoff_support.py"
+  }
+]

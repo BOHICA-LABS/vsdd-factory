@@ -296,6 +296,386 @@ def test_guard_case_two_bound_run_of_this_process(project):
         claims_mod.unbind(project)
 
 
+def test_guard_bound_story_run_writes_another_storys_unit(project):
+    # case 2's other edge (WB-team-handoff-3): the bound story run's
+    # refusal is tied to the story the path names. Another story's unit
+    # record the run does not name is written where no claim stands on it;
+    # with that other story's claim held elsewhere, case 1 keeps its
+    # refusal. The broken reader fed story_of the whole units path, whose
+    # prefix is never "story.", so the check never ran and every story
+    # write of a bound run was refused (break wb3-guard-whole-path).
+    from tests.unit._team_repo import set_keys
+    from vsdd.state import claims as claims_mod
+    from vsdd.state.runs import run_open
+
+    set_keys(project, "team", enabled=True)
+    from vsdd.state.clone import clone_new
+
+    try:
+        clone_new(project, how="joined", label="lab", remote_head="0" * 64)
+    except StoreRefused as exc:
+        if exc.code != "clone_exists":
+            raise
+    run = run_open(project, workflow="story", cycle="c1", session="s1",
+                   subject="S-9.01", stories=["S-9.01"])
+    claims_mod.bind(project, run["id"])
+    minted = Path(project) / ".factory" / "cycles" / "c1" / "units" \
+        / "story.S-0.01.json"
+    try:
+        # no claim stands on the minted story: the write is quiet
+        write_via_tmp(minted, b"{}\n")
+        # the same story's claim held elsewhere: case 1 refuses, as ever
+        foreign = {
+            "schema": 1, "scope": "story.S-0.01", "cycle": "c1",
+            "workflow": "story", "subject": "S-0.01",
+            "holder": {"name": "B", "email": "b@x.invalid",
+                       "clone": "ffffffffffffffff"},
+            "run": "r-2", "at": "2026-11-26T14:02:11Z", "plugin": "1.0.0",
+        }
+        claim_path = claims_mod.claim_path(project, "c1", "story.S-0.01")
+        claim_path.parent.mkdir(parents=True, exist_ok=True)
+        claim_path.write_text(json.dumps(foreign), encoding="utf-8")
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(minted, b"{}\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to story.S-0.01" in str(exc.value)
+    finally:
+        claims_mod.unbind(project)
+
+
+
+def _bind_story_run(project, subject: str = "S-9.01"):
+    """Team use on, a clone record, and a bound story run for ``subject``;
+    answers the claims module the caller must unbind."""
+    from tests.unit._team_repo import set_keys
+    from vsdd.state import claims as claims_mod
+    from vsdd.state.runs import run_open
+
+    set_keys(project, "team", enabled=True)
+    from vsdd.state.clone import clone_new
+
+    try:
+        clone_new(project, how="joined", label="lab", remote_head="0" * 64)
+    except StoreRefused as exc:
+        if exc.code != "clone_exists":
+            raise
+    run = run_open(project, workflow="story", cycle="c1", session="s1",
+                   subject=subject, stories=[subject])
+    claims_mod.bind(project, run["id"])
+    return claims_mod
+
+
+def _foreign_story_claim(project, story: str) -> Path:
+    """A claim on ``story`` held by another clone, in this clone's mount."""
+    foreign = {
+        "schema": 1, "scope": f"story.{story}", "cycle": "c1",
+        "workflow": "story", "subject": story,
+        "holder": {"name": "B", "email": "b@x.invalid",
+                   "clone": "ffffffffffffffff"},
+        "run": "r-2", "at": "2026-11-26T14:02:11Z", "plugin": "1.0.0",
+    }
+    claim_path = claims.claim_path(project, "c1", f"story.{story}")
+    claim_path.parent.mkdir(parents=True, exist_ok=True)
+    claim_path.write_text(json.dumps(foreign), encoding="utf-8")
+    return claim_path
+
+
+def _guard_free_matrix(project, kinds):
+    """The D4 case 2 matrix over ``kinds`` of the story scope's covers
+    paths (WB-team-handoff-3, widen-team-handoff-r2-C1-1): the bound
+    run's own story is refused with no claim standing, another story is
+    quiet with no claim and refused with its claim held elsewhere."""
+    paths = {
+        "units": ("cycles/c1/units/story.S-9.01.json",
+                  "cycles/c1/units/story.S-0.02.json"),
+        "red": ("cycles/c1/red/S-9.01.json",
+                "cycles/c1/red/S-0.02.json"),
+        "demo": ("demo/c1/S-9.01/page.md",
+                 "demo/c1/S-0.02/page.md"),
+        "holdout": ("holdout/evaluations/c1/story.S-9.01-a.json",
+                    "holdout/evaluations/c1/story.S-0.02-a.json"),
+        "decisions-json": ("cycles/c1/decisions/x.S-9.01.json",
+                           "cycles/c1/decisions/x.S-0.02.json"),
+        "decisions-md": ("cycles/c1/decisions/review.S-9.01.md",
+                         "cycles/c1/decisions/review.S-0.02.md"),
+        "decisions-spec-gap": (
+            "cycles/c1/decisions/spec-gap.S-9.01.json",
+            "cycles/c1/decisions/spec-gap.S-0.02.json"),
+    }
+    factory = Path(project) / ".factory"
+    claims_mod = _bind_story_run(project)
+    try:
+        for kind in kinds:
+            own, other = paths[kind]
+            with pytest.raises(StoreRefused) as exc:
+                write_via_tmp(factory / own, b"{}\n")
+            assert exc.value.code == "claim_not_held", kind
+            assert "held by no clone" in str(exc.value), kind
+            write_via_tmp(factory / other, b"{}\n")
+            # widen-team-handoff-r4 (ORCH-571): that write leaves the file
+            # standing, and a standing covers_new file of the story scope
+            # is anyone's to change — the foreign claim's refusal below is
+            # a creation's, so the file is taken down before it is laid.
+            (factory / other).unlink()
+            claim_path = _foreign_story_claim(project, "S-0.02")
+            with pytest.raises(StoreRefused) as exc:
+                write_via_tmp(factory / other, b"{}\n")
+            assert exc.value.code == "claim_not_held", kind
+            assert "belongs to story.S-0.02" in str(exc.value), kind
+            claim_path.unlink()
+    finally:
+        claims_mod.unbind(project)
+
+
+def test_guard_bound_run_story_matrix_over_the_covers_paths(project):
+    # WB-team-handoff-3: the story of case 2 is read from the covering
+    # match, so the matrix holds over every covers path of the story
+    # scope, not over the units file alone. The broken stem reader
+    # answered '' for a red record, a demo page and a decision packet,
+    # so another story's write under them was refused where no claim
+    # stood.
+    _guard_free_matrix(project, ("units", "red", "demo"))
+
+
+def test_guard_bound_run_holdout_evaluation_story_matches(project):
+    # widen-team-handoff-r2-C1-1: the stem of
+    # holdout/evaluations/c1/story.S-9.01-a.json reads as story
+    # S-9.01-a — neither the bound run's subject nor in its stories —
+    # so the run's own evaluation escaped the case 2 refusal. Read from
+    # the covering match, it is story S-9.01 and the refusal stands.
+    _guard_free_matrix(project, ("holdout",))
+
+
+def test_guard_bound_run_story_matrix_over_the_decision_names(project):
+    # widen-team-handoff-r2-C2-1: the story scope's decision globs read
+    # their star as the decision's kind — one run without a dot and
+    # without a slash — so <id> binds the whole dotted story id there as
+    # it does on the other covers paths. The matrix holds over the
+    # decision names too, and the covering match names story.S-1.01,
+    # not the truncated id a greedy star bound past the story's dot.
+    #
+    # widen-team-handoff-r3-C1-1: the kind run keeps the hyphen. The
+    # shipped kind spec-gap — settle.py writes blocked.<story> and
+    # spec-gap.<story> — is the one shipped kind whose name carries a
+    # hyphen, so the matrix runs over it, and the covering read is
+    # asserted for the shipped kind names; a run that denied the
+    # hyphen would leave a spec-gap decision of a held story covered by
+    # no scope, the cycle scope's not_new *.S-* taking the name out.
+    _guard_free_matrix(project, ("decisions-json", "decisions-md",
+                                 "decisions-spec-gap"))
+    assert claims._guard_targets(
+        "cycles/c1/decisions/review.S-1.01.json") == [
+        ("story.S-1.01", "c1", "new")]
+    assert claims._guard_targets(
+        "cycles/c1/decisions/review.S-1.01.md") == [
+        ("story.S-1.01", "c1", "new")]
+    assert claims._guard_targets(
+        "cycles/c1/decisions/spec-gap.S-1.01.json") == [
+        ("story.S-1.01", "c1", "new")]
+    assert claims._guard_targets(
+        "cycles/c1/decisions/spec-gap.S-1.01.md") == [
+        ("story.S-1.01", "c1", "new")]
+    assert claims._guard_targets(
+        "cycles/c1/decisions/blocked.S-1.01.json") == [
+        ("story.S-1.01", "c1", "new")]
+
+
+def test_guard_nothing_bound_decision_of_a_held_story_refused(project):
+    # widen-team-handoff-r2-C1-3, the matcher's own hole: with nothing
+    # bound and story.S-0.01 held by another clone, a decision of that
+    # story is case 1's refusal once the name binds the whole id; a
+    # decision of the cycle scope beside it answers as before.
+    from tests.unit._team_repo import set_keys
+
+    set_keys(project, "team", enabled=True)
+    from vsdd.state.clone import clone_new
+
+    try:
+        clone_new(project, how="joined", label="lab", remote_head="0" * 64)
+    except StoreRefused as exc:
+        if exc.code != "clone_exists":
+            raise
+    claim_path = _foreign_story_claim(project, "S-0.01")
+    factory = Path(project) / ".factory"
+    try:
+        for name in ("review.S-0.01.json", "review.S-0.01.md"):
+            with pytest.raises(StoreRefused) as exc:
+                write_via_tmp(factory / "cycles" / "c1" / "decisions" / name,
+                              b"{}\n")
+            assert exc.value.code == "claim_not_held", name
+            assert "belongs to story.S-0.01" in str(exc.value), name
+        # a decision of the cycle scope beside it is this clone's to write
+        write_via_tmp(factory / "cycles" / "c1" / "decisions" / "plan.json",
+                      b"{}\n")
+    finally:
+        claim_path.unlink()
+
+
+def _team_mount(project):
+    """Team use on and this clone recorded (the report-taker's mount: a
+    clone record, nothing bound)."""
+    from tests.unit._team_repo import set_keys
+    from vsdd.state.clone import clone_new
+
+    set_keys(project, "team", enabled=True)
+    try:
+        clone_new(project, how="joined", label="lab", remote_head="0" * 64)
+    except StoreRefused as exc:
+        if exc.code != "clone_exists":
+            raise
+
+
+def _laid_claim(project, cycle: str, scope: str, workflow: str,
+                subject: str) -> Path:
+    """A claim of ``scope`` held by another clone, laid on the disk by the
+    caller (the report-taker's probes lay theirs the same way)."""
+    record = {
+        "schema": 1, "scope": scope, "cycle": cycle, "workflow": workflow,
+        "subject": subject,
+        "holder": {"name": "B", "email": "b@x.invalid",
+                   "clone": "ffffffffffffffff"},
+        "run": "r-2", "at": "2026-11-26T14:02:11Z", "plugin": "1.0.0",
+    }
+    claim_path = claims.claim_path(project, cycle, scope)
+    claim_path.parent.mkdir(parents=True, exist_ok=True)
+    claim_path.write_text(json.dumps(record), encoding="utf-8")
+    return claim_path
+
+
+def _standing_story_decision(project, name: str, story: str, body: bytes) -> Path:
+    """A decision file of ``story`` that already stands, laid by the test."""
+    target = Path(project) / ".factory" / "cycles" / "c1" / "decisions" / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(body)
+    return target
+
+
+def test_guard_standing_decision_of_a_held_story_written(project):
+    # widen-team-handoff-r4 (ORCH-571): a covers_new match judges a
+    # creation only. With nothing bound and story.S-0.01 held by another
+    # clone, a decision file of that story that already stands is written
+    # — "anyone may change them afterwards, which is how a decision is
+    # opened by the holder and settled by any person" — and one that does
+    # not stand is still the holder's to create (the r3 test above stays
+    # as it is).
+    _team_mount(project)
+    claim_path = _laid_claim(project, "c1", "story.S-0.01", "story", "S-0.01")
+    try:
+        for name in ("review.S-0.01.json", "review.S-0.01.md",
+                     "blocked.S-0.01.json", "spec-gap.S-0.01.json"):
+            target = _standing_story_decision(project, name, "S-0.01", b"{}\n")
+            write_via_tmp(target, b"changed\n")
+            assert target.read_bytes() == b"changed\n", name
+        fresh = _standing_story_decision(project, "plan.S-0.01.json",
+                                         "S-0.01", b"{}\n")
+        fresh.unlink()
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(fresh, b"{}\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to story.S-0.01" in str(exc.value)
+    finally:
+        claim_path.unlink()
+
+
+def test_guard_standing_decision_of_a_held_story_bound_run(project):
+    # widen-team-handoff-r4 (ORCH-571), with the run bound: a story run
+    # bound to another story changes a decision file of a held story that
+    # stands, and cannot create one that does not.
+    claims_mod = _bind_story_run(project, "S-9.01")
+    claim_path = _laid_claim(project, "c1", "story.S-0.01", "story", "S-0.01")
+    try:
+        for name in ("review.S-0.01.json", "review.S-0.01.md",
+                     "blocked.S-0.01.json", "spec-gap.S-0.01.json"):
+            target = _standing_story_decision(project, name, "S-0.01", b"{}\n")
+            write_via_tmp(target, b"changed\n")
+            assert target.read_bytes() == b"changed\n", name
+        fresh = _standing_story_decision(project, "plan.S-0.01.json",
+                                         "S-0.01", b"{}\n")
+        fresh.unlink()
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(fresh, b"{}\n")
+        assert exc.value.code == "claim_not_held"
+    finally:
+        claim_path.unlink()
+        claims_mod.unbind(project)
+
+
+def test_product_settlement_of_a_held_storys_decision(project):
+    # widen-team-handoff-r4 (ORCH-571) through the product: a decision the
+    # holder opened is settled by a person on a clone that does not hold
+    # the story's claim ("A decision's settlement is covered by no claim:
+    # any person on any clone may settle any open decision"; T-HOLD), and
+    # the record reads approved.
+    from vsdd.state import decisions
+
+    _team_mount(project)
+    names = decisions._cycle_names(project)
+    cycle = names[0] if names else "c1"
+    decisions.decision_open(project, cycle=cycle, kind="blocked",
+                            subject="S-0.01", packet="# blocked",
+                            reason="environment")
+    record_path = (Path(project) / ".factory" / "cycles" / cycle
+                   / "decisions" / "blocked.S-0.01.json")
+    assert record_path.is_file()
+    claim_path = _laid_claim(project, cycle, "story.S-0.01", "story", "S-0.01")
+    try:
+        settled = decisions.settle_decision(
+            project, "blocked.S-0.01", "retry", {}, "", "",
+            person="A <a@x.invalid>", clone=claims.clone_id(project))
+        assert settled["status"] == "approved"
+        assert settled["choice"] == "retry"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        assert record["status"] == "approved"
+        assert record["choice"] == "retry"
+    finally:
+        claim_path.unlink()
+
+
+def test_guard_standing_kind_paths_of_a_held_story_still_refused(project):
+    # widen-team-handoff-r4 (ORCH-571): the pass-over reads the story
+    # scope's covers_new alone. A unit record, a red record, a demo page
+    # and a holdout evaluation of the held story are covers_paths: standing
+    # or not, they are the holder's.
+    _team_mount(project)
+    claim_path = _laid_claim(project, "c1", "story.S-0.01", "story", "S-0.01")
+    standing = ("cycles/c1/units/story.S-0.01.json",
+                "cycles/c1/red/S-0.01.json",
+                "demo/c1/S-0.01/page.md",
+                "holdout/evaluations/c1/story.S-0.01-a.json")
+    factory = Path(project) / ".factory"
+    try:
+        for rel in standing:
+            target = factory / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"{}\n")
+            with pytest.raises(StoreRefused) as exc:
+                write_via_tmp(target, b"changed\n")
+            assert exc.value.code == "claim_not_held", rel
+    finally:
+        claim_path.unlink()
+
+
+def test_guard_standing_cycle_decision_of_a_held_cycle_refused(project):
+    # widen-team-handoff-r4 (ORCH-571): the pass-over lands on the story
+    # scope alone — a guard does not land wider than it stood on its base.
+    # A decision of the cycle scope that stands is still refused while
+    # another clone holds the cycle's claim (that claim is held for one
+    # run, so a person seldom meets it).
+    _team_mount(project)
+    claim_path = _laid_claim(project, "c1", "cycle", "wave", "W-01")
+    target = Path(project) / ".factory" / "cycles" / "c1" / "decisions" \
+        / "spec.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(b"{}\n")
+    try:
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(target, b"changed\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to cycle" in str(exc.value)
+    finally:
+        claim_path.unlink()
+
+
 def test_flush_row_round_trip_and_ten_losses(project):
     from vsdd.state.claims_sync import flush_row, write_flush_row
 

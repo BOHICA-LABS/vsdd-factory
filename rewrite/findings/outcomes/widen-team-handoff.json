@@ -1,0 +1,50 @@
+[
+ {
+  "id": "D33-10",
+  "outcome": "fixed",
+  "what_was_done": "Built here: the run id carries the clone id's first eight characters where a clone record exists (runs._new_id(stamped, clone); r-<date>-<minute>-<clone>-<suffix>), so two clones cannot mint one id in one minute and every tracked field that names a run names the clone with it. No writer or reader changed: every comparison of run ids names the clone through the id itself. Held by tests/unit/test_team_handoff_counts.py::test_c_run_ids_name_the_clone; the three pages records/run.md, records/closure.md, topics/team-records.md say it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/runs.py; next/tests/unit/test_team_handoff_counts.py"
+ },
+ {
+  "id": "D33-11",
+  "outcome": "fixed",
+  "what_was_done": "Built here: the travelling red record cycles/<cycle>/red/<story>.json written by hand_off from the story's latest passing red or re-freeze record; the flush row red-copy in commits.record_kinds (evidence-record's schema and cap, EVIDENCE_CAP 8000); the lookup fallback in gate_evidence.evidence that reads the tracked copy when no local red record exists, under the rule a local record is read under (commit between the story's base and its head). Held by tests/unit/test_team_handoff_push.py (h:checkpoint, h:reader, h:blind, h:target).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py; next/tests/unit/test_team_handoff_push.py"
+ },
+ {
+  "id": "D33-15",
+  "outcome": "fixed",
+  "what_was_done": "Built here: the closure's stuck count, stored on a team clone by vsdd.state.stuck.next_count (one for a new run without progress, the stored count again for its own run, one again after a stage entry or a settled decision), no time compared, so the count travels with the unit (D1: a clone record is the one clock). unit_outcome.failed_runs and surveys/outcome.failed_runs read it where a clone record exists and keep the planned comparison otherwise. Held by tests/unit/test_team_handoff_counts.py::test_c_stuck_the_table and ::test_c_blind_the_corrupt_records.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py; next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py; next/tests/unit/test_team_handoff_counts.py"
+ },
+ {
+  "id": "S4R-verdicts-15",
+  "outcome": "fixed",
+  "what_was_done": "Built here: the survey records on the run record, as rounds_given, the rounds_used figure it handed the script per story (the rounds row of row_team_records.py, after the survey's answer); verdicts._rebuild takes given={run: figure} and replays that run's loop 1 with it, rule 9's count only for a run without it; rounds_used is the recorded figure plus the run's own passes (_given_plus_own). The comment in _rebuild was corrected where it stood. Held by tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed. Fix round 2: the marking now rests on tests through the survey whole \u2014 test_c_rounds_row_through_a_whole_survey runs run_survey with team use on and a unit whose rounds_used is above 0 and reads rounds_given from the run record (the first part the confirm found held by no test through the survey), and the fault of a capped record reaches the answer's config.notes (WR-team-handoff-6 part 5).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/plugins/vsdd-factory/py/vsdd/state/runs.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py; next/tests/unit/test_team_handoff_counts.py"
+ },
+ {
+  "id": "D33-7",
+  "outcome": "fixed",
+  "what_was_done": "Built here: 4; the id is whole. Part 4 only is this unit's: cycles_open orders the open cycles, where a clone record exists, by the place of the cycle's kind in the cycle-record schema's enum and then by id, never by opened; without a clone record the held sort by opened stands. The finding whole is team-records' (its parts 1 to 3: decisions' links and order). Held by tests/unit/test_team_handoff_counts.py::test_c_cycles_ordered_by_kind_where_a_clone_is.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py; next/tests/unit/test_team_handoff_counts.py"
+ },
+ {
+  "id": "D33-16",
+  "outcome": "fixed",
+  "what_was_done": "Built here: 1 to 4; the five other minting sites: team-mint (through 3.3). Part 1, the function vsdd.state.minting.mint (never raises; states off, recovered, minted, refused, busy, unpushed, else a sync state or a push verdict; one loop of five rounds over sync, number, render, one-file commit, push, take-in). Part 2, the request: vsdd.state.minting.request_digest, SHA-256 of the kind and every name=value in the caller's field order, nothing the tool adds in it. Part 3, the lost answer: an unpushed mint records {commit, request} in sync.unknown and answers no id; a later run whose sync settles the commit is answered from the settled entry (its id recovered, the entry removed). Part 4, the stories of E-0: gates/fixstories._write_story calls _minted when team use is on, and _minted renders by _frontmatter and _body, argument for argument. The mint's rules for a caller as built: kind and group are any pair artifacts.next_id takes; values is what the caller was given, in the file's field order; render(id)->(rel, bytes) is called once a round after that round's sync and its exception ends the mint refused with nothing pushed; the whole mint runs under sync.hold, the lock order is sync.lock then flush.lock, and a caller that holds flush.lock is refused (store.holds). Held by tests/unit/test_team_handoff_mint.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py; next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py; next/tests/unit/test_team_handoff_mint.py"
+ },
+ {
+  "id": "TC-1",
+  "outcome": "fixed",
+  "what_was_done": "M-HELD gained its second way: 'ask the holder to run: vsdd claim release <scope> --cycle <cycle>' \u2014 the message in claims.m_held, and WAYS already named three. RR T3's held tests (tests/unit/test_team_claims_take.py, tests/unit/test_team_claims_survey.py) ran unedited and green; the release test asserts the remedy line.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/tests/unit/test_team_handoff_release.py"
+ },
+ {
+  "id": "TR-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left-for-builder for M2's close-out. Recorded as the plan writes it: TC's builder of a claim's commit (claims._claim_commit) and MT's (minting._file_commit) are two, built to one shape (a temporary index, one commit on the head, the mount untouched), and since the fix round both take their whole message from the one flush builder commits.state_message (WR-team-handoff-7, WR-team-handoff-8). One builder is the close-out's to make. Recorded in extra-widen-team-handoff.json as WB-team-handoff-1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py; next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+ }
+]

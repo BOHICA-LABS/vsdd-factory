@@ -1,0 +1,51 @@
+[
+  {
+    "id": "WB-team-handoff-1",
+    "origin": "widening team-handoff, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py; next/plugins/vsdd-factory/py/vsdd/state/claims.py (TR-4, M2)",
+    "problem": "Two builders of one commit on a state head stand in the tree: claims._claim_commit and minting._file_commit. Both build with a temporary index and push nothing, and their shapes agree (read-tree, hash-object, update-index, write-tree, commit-tree), but the code is read twice and can drift.",
+    "proposed_resolution": "One commit builder for the store layer (a claims.Sync commit and a mint's commit are the same act: one commit on a head whose only change is named files), taken by a close-out round; both callers hand it paths and bytes.",
+    "packages": [
+      "M2",
+      "M3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-handoff-2",
+    "origin": "widening team-handoff, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-5/team-handoff.md 3.1",
+    "problem": "The plan's hand_off table says `not_pushed` when 'a head delivery.pushed is no ancestor of' the branch head, but the push it prescribes is judged by D/remote.py::push, which answers accepted for an old head when the fetched head contains it. The refusal's wording assumes a lease-style push that the design also forbids (D4: plain, no lease).",
+    "proposed_resolution": "None needed in code: the built hand-off answers not_pushed from the push's own verdict, which is what T-HANDOFF's row says. The plan's table row could name the verdicts, not the ancestry, at the next correction.",
+    "packages": [
+      "M3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-handoff-3",
+    "origin": "widening team-handoff, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::_guard_free/_story_path (team-claims' file; this unit's hunk there is the M-HELD way only)",
+    "problem": "_guard_free extracts the story of a units path with story_of(_story_path(relative)), but story_of takes the stem ('story.S-0.01') and _story_path returns the whole relative path ('cycles/c-1/claims/story.S-0.01.json'), whose prefix is never 'story.', so story_of answers '' and the story check (`story not in bound stories and subject != story`) is skipped for every story write. With team use on, a clone record present and a bound run of a story workflow past the record's creation, EVERY write to a story unit the bound run does not name is refused (`claim_not_held`, 'held by no clone') — the bound run's own story included when the path names another story, and minted stories (E-0) always. This trips the mint's offline leg on any clone that carries a clone record (claims.unbind notwithstanding: admission binds the run before the closure write).",
+    "proposed_resolution": "Feed story_of the stem: `story = story_of(Path(relative).name)` in _guard_free (or make _story_path return the stem). team-claims' round, with its own guard tests widened by a different-story case; this unit's test_team_handoff_mint.py carries the expected-failure test test_m_bound_run_writes_a_different_story naming this id.",
+    "packages": [
+      "M2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-handoff-4",
+    "origin": "widening team-handoff, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/team_claims_breaks.json (team-claims' table)",
+    "problem": "Three of team-claims' breaks do not hold from this unit's tree and already do not hold on this unit's base (measured both: the breaks pass their named tests with the break applied on the pristine base): tc-star-crosses, tc-drop-lost-one-path, tc-claim-after-admission. Their guarded behavior is covered by other assertions of the same tests, so the breaks measure nothing. Not caused by this unit's hunks (its claims.py hunk is the M-HELD sentence only).",
+    "proposed_resolution": "team-claims' review re-points the three entries at tests that fail when the line is broken, or retires them.",
+    "packages": [
+      "M2"
+    ],
+    "on_slice_path": false
+  }
+]

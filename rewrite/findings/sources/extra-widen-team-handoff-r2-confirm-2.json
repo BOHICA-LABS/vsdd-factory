@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-team-handoff-r2-C2-1",
+    "origin": "widen-team-handoff-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "CAUSED BY THE WB-team-handoff-3 FIX meeting the matcher defect widen-team-handoff-r2-C1-3 (pre-existing, team-claims' covers compiler). Not on the path of ordinary use (case 2 fires only for a bound run without its claim; case 1 here needs a run writing another story's decision). _guard_free now reads the story from the covering match (`story = story_of(scope_id)`), and on the story scope's two covers_new globs `cycles/<cycle>/decisions/*.<id>.json` and `*.<id>.md` that match binds the wrong id for every dotted story id: the star is greedy, so `_guard_targets('cycles/c1/decisions/x.S-9.01.json')` answers `[('story.01', 'c1', 'new')]`. For a bound story run the decision paths therefore went from always refused to always written. Measured with a probe (team use on, a clone record, a story run S-9.01 bound with run_open and claims.bind) in scratch clones of the base 8d872b13 and of the last mark 0449981b: the run's own `cycles/c1/decisions/x.S-9.01.json` and `review.S-9.01.md` with no claim standing: base refused claim_not_held ('held by no clone'), tree WRITTEN (D4 case 2 is lost); another story's `x.S-0.02.json` and `review.S-0.02.md` with story.S-0.02 held by clone ffffffffffffffff: base refused, tree WRITTEN (case 1 reads the claim of story.01, finds none, and case 2 returns quietly for story '01'); the same with no claim: base refused, tree written (right, but by the misreading). The units, red, demo and holdout paths answer as the rule says on the tree. The fixer's account that the bound run's own story's files 'stay refused with no claim' and that 'another story's claim held elsewhere keeps the case 1 refusal' is false on the two decision paths; the matrix test leaves them out, so no test fails.",
+    "proposed_resolution": "Settle the matcher, widen-team-handoff-r2-C1-3's resolution, in claims._compile: a `*` that stands directly before `.<id>` compiles to one dot-free run (`[^/.]*`, the decision's kind), so `<id>` takes the whole dotted story id; covering, _matched_story and _guard_targets then bind story.S-9.01 and story.S-0.02 for these paths, and the cycle scope's globs (no `<id>`) are unchanged. Show the red first: in tests/unit/test_team_claims_store.py add the kinds `decisions-json` (`cycles/c1/decisions/x.S-9.01.json`, `x.S-0.02.json`) and `decisions-md` (`review.S-9.01.md`, `review.S-0.02.md`) to _guard_free_matrix's paths and run them from a test of their own beside test_guard_bound_run_holdout_evaluation_story_matches (own story refused with no claim; another story quiet with no claim and refused with its claim held elsewhere); and assert `_guard_targets('cycles/c1/decisions/review.S-1.01.json') == [('story.S-1.01', 'c1', 'new')]`. Break row in next/tests/unit/team_claims_breaks.json: the greedy star back for that glob; the decision cases fail.",
+    "packages": ["M3", "M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-handoff-r2-C2-2",
+    "origin": "widen-team-handoff-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/team_claims_breaks.json; next/tests/unit/test_team_claims_store.py",
+    "problem": "CAUSED BY THE WB-team-handoff-3 FIX: the break row wb3-guard-whole-path was replaced by wb3-guard-stem-reader, not carried onto the standing line, so the two tests it named are named by no row of either table: tests/unit/test_team_claims_store.py::test_guard_bound_story_run_writes_another_storys_unit (whose comment, line 306, still names 'break wb3-guard-whole-path', a row that no longer exists) and tests/unit/test_team_handoff_mint.py::test_m_bound_run_writes_a_different_story. Both still guard the line: with `story = story_of(relative)` written on the standing `story = story_of(scope_id)` both fail in a scratch clone of 0449981b; under the stem-reader row they pass (the stem reader is right on the units path), so the new row does not stand in for the old one.",
+    "proposed_resolution": "In next/tests/unit/team_claims_breaks.json add the row back on the standing line: id `wb3-guard-whole-path`, file claims.py, old `        story = story_of(scope_id)`, new `        story = story_of(relative)`, tests the two above; run it with --only: held. The comment at test_team_claims_store.py line 306 then names a row that stands.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-handoff-r2-C2-3",
+    "origin": "widen-team-handoff-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_handoff_release.py; next/tests/unit/team_handoff_breaks.json",
+    "problem": "NOT CAUSED BY THIS ROUND'S FIXES; met while judging widen-team-handoff-r2-C1-2 by a break of my own. M-HELD (claims.m_held, the unit's sentence since the join, TC-1) names two commands whole. The release is held whole (test_team_handoff_release.py line 95 asserts `vsdd claim release story.S-9.01 --cycle c-1` in the error; the break `release --cycle {cycle}` fails test_r_refused_elsewhere_live_run_and_off). The take is held only by its words: the break `        f\"vsdd claim take {scope_id} --cycle {cycle}\"` -> `        f\"vsdd claim take {cycle}\"` (the refusal then tells a person to take the cycle as a scope) passes all 189 tests of tests/unit/test_team_claims_*.py, tests/unit/test_team_handoff_*.py, tests/hooks/test_team_handoff_*.py and tests/hooks/test_team_claims_callers.py in a scratch clone of 0449981b (2 skipped). Every test reads only 'claim take' or 'vsdd claim take' in the error; the release answer's separate `remedy` key is held whole (line 312), the sentence is not.",
+    "proposed_resolution": "In tests/unit/test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off, beside line 95, assert `f\"vsdd claim take story.{STORY} --cycle {CYCLE}\"` in answer[\"error\"] (M-HELD's third way whole). Break row in next/tests/unit/team_handoff_breaks.json: file claims.py, old `        f\"vsdd claim take {scope_id} --cycle {cycle}\"`, new `        f\"vsdd claim take {cycle}\"`, the test named; held.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

@@ -80,6 +80,17 @@
       "items": {"type": "string"},
       "description": "In a story's record, a wave's record and verify.json: the identities of inherited tests a gate recorded as flaky, copied from the gate's evidence."
     },
+    "stuck": {
+      "type": "object",
+      "description": "Optional, a story's record on a team clone (D33-15): the runless streak the checkpoint stores, so no time is compared and the count travels with the unit. count is the stored streak; run the run it was stored under; stages and settled are digests of the (stage, state, sha) entries and of the settled decision ids, so a re-stored stage is progress (WR-team-handoff-4).",
+      "properties": {
+        "count": {"type": "integer", "minimum": 1},
+        "run": {"type": "string"},
+        "stages": {"type": "string"},
+        "settled": {"type": "string"}
+      },
+      "required": ["count", "run", "stages", "settled"]
+    },
     "baseline": {
       "description": "In the baseline record, cycles/_standing/units/ingest.json or import.json (state.md#2.8): a baseline object.",
       "$ref": "baseline.schema.json"

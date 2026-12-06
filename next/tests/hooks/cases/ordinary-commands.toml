@@ -2296,3 +2296,9 @@ name = "hub-run-5"
 command = "vsdd checkpoint multi --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "team-handoff-1"
+command = "vsdd claim release story.S-1.01"
+where = "root"
+caller = ""

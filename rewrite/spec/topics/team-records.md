@@ -99,6 +99,18 @@ that could be written can always travel ([[record:evidence]]).
 
 Two clones must not give two files the same id. Inside the `spec` claim, and for the stories of an epic
 that one cycle's run owns, that cannot happen. An id that more than one claim could mint is minted
-inside a sync, and the command returns it only once the remote has accepted the file (T-MINT). A run id
-is local to its clone; where one is written into tracked state it is read together with the clone that
-wrote it.
+inside a sync, and the command returns it only once the remote has accepted the file (T-MINT). The
+mint is one function of the state store, with the request — the digest of what the caller gave for the
+new file — and the recovery of a lost answer beside it; its lock order is `local/sync.lock` then
+`flush.lock`, so a caller holds no `flush.lock` when it calls the mint, and the mint refuses one that
+does. A run id is local to its clone: with a clone record it carries the clone id's first eight
+characters between the minute and the suffix (`r-<date>-<minute>-<clone>-<2>`), so two clones cannot
+mint one id in one minute and every tracked field that names a run names the clone with it; where a
+run id is written into tracked state it is read together with the clone that wrote it.
+
+## The count that travels
+
+The stuck count ([[record:closure]]) and the review rounds a story has used travel with the unit. The
+survey records, on the run record, the `rounds_used` figure it handed the script for each story, and
+the verdict's replay asks a recorded run for that figure; `rounds_used` is the recorded figure plus
+the run's own passes, so a clone with none of the earlier runs' records never lowers it.
