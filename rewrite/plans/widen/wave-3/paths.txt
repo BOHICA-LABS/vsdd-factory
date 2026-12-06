@@ -5829,3 +5829,6 @@ co-final-product-71  hunk next/tests/unit/test_packet_sections_units.py
 
 # co-final-product-69, ONE LINE MORE (2026-12-06, written by the fork that takes the round's report; the round's second pass added one sentence, the limit of an admitting run's record that a clone does not hold, to the row cycle.wave of the status report's topic page; ORCH-854's rider names the same row and has no round yet).
 co-final-product-69  hunk rewrite/spec/topics/status-report.md
+
+# The tests-only repair at the report of co-final-product-55 (2026-12-06): the landed differential's second reader (next/tests/unit/test_flags_jobs_b.py::_regex_headed) is brought level with the walker, as WB-catalogue-1's own text owes; no round held the file (U/.orch/sweeps/holders_of.py, read at the report).
+co-final-product-55  hunk next/tests/unit/test_flags_jobs_b.py
