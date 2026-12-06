@@ -6893,3 +6893,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - README-46: the fresh leg's plan and first wave passed with no rescue; ORCH-684 (blocker) is its stop; row 68 asked; the leg resumed past it. Written at 18:46.
 
 - team-handoff and co-final-spec-5 stacked (sixteen levels); team-mint r3 and flags-approve r2 launched; row 68 answered (the director, on the owner's behalf). Written at 18:52.
+
+- The permit reviewers found 37 real holes, one of them in the stack itself (a forged worktree pointer): the landing waits for its repair; fix-hosted-12 sealed and joining; co-final-product-8 not closed, second round launched; hosted-shape legs to no network (trial running). Written at 19:01.

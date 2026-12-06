@@ -1,0 +1,128 @@
+[
+ {
+  "id": "ORCH-583",
+  "outcome": "fixed",
+  "what_was_done": "The f-string field reader has one home, next/tools/check.py (fstring_fields_needing_floor beside the check L-PY), and the registered check reads the shipped package's fields where the tokenizer makes the f-string tokens; the lint loads the tool by path and keeps no copy. Over the stack's top and the laid tree (1,291 and 1,293 files) the reader names nothing. WHAT THE READER NOW MISSES is co-final-product-8-C2-1, left. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tools/check.py; next/tests/lint/test_fix_packet_py311.py"
+ },
+ {
+  "id": "widen-proof-green-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The same defect's first sighting: made by the one change of ORCH-583. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tools/check.py"
+ },
+ {
+  "id": "fix-packet-py311-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A field nested in a format specification is read as a field of its own and a specification nested past two levels is named; three samples with the real interpreters' answers; the row co-final-product-8-nested-field-opening-off holds the nested opening (second pass). Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tools/check.py; next/tests/lint/test_fix_packet_py311.py; next/tests/lint/fix_packet_py311_breaks.json"
+ },
+ {
+  "id": "fix-packet-py311-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The walk is held by name: every branch must stand and two files must be carried; an empty walk is a red. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/lint/test_fix_packet_py311.py"
+ },
+ {
+  "id": "fix-packet-py311-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The three walks share one reading: the cache keeps each file's source and its two verdicts and drops the parsed tree (second pass, after the first confirmer measured the first form slower and at 803 MiB). The taker's probe: the first walk test 11.3 s, the two others 3.5 s on the cache, 1,251 files; a file rewritten after the first walk is not read again in the same process (no test does that; the breaks tool runs a row in a process of its own). Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/lint/test_fix_packet_py311.py"
+ },
+ {
+  "id": "fix-hosted-8-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The row ORCH-574-cut-back of the UNIT'S OWN table ends its new text with the return line: applied, the rule compiles, and the row is held by a failed test, not by a crash (second pass; the first pass had written the repair into the main checkout's copy, which the orchestrating session restored). Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/hooks/fix_hosted_8_breaks.json"
+ },
+ {
+  "id": "fix-feature-dead-end-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The person's close refuses while a second story of the cycle is not descoped: the two-story case stands with its row. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/unit/test_fix_feature_dead_end.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py"
+ },
+ {
+  "id": "fix-feature-dead-end-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Already made on this base; recorded with its evidence; the sentence was reshaped by C2-2 (one assertion moved with it: the long error's words left the sentence and are asserted in the answer's errors field). Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/unit/test_fix_feature_dead_end.py"
+ },
+ {
+  "id": "fix-feature-dead-end-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The next queued request is named right after the base sentence. Played on the base and on the mark with a worktree that cannot be removed: the base's sentence is 655 characters and names the request from character 612, outside the script's cut at 600; the mark's is 193 characters and names it at character 93. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/tests/unit/test_fix_feature_dead_end.py"
+ },
+ {
+  "id": "fix-feature-dead-end-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The docstring says what the test holds. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/unit/test_fix_feature_dead_end.py"
+ },
+ {
+  "id": "co-spec-riders-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The walker counts class-level and module-level names bound to a design_path call or a rewrite constant (one collector); the instance the entry names is in the reader list; the planted case and its row hold. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/unit/release_tools_layout.py; next/tests/unit/test_release_tools_x3.py; next/tests/unit/release_tools_breaks.json"
+ },
+ {
+  "id": "ORCH-526",
+  "outcome": "fixed",
+  "what_was_done": "The story-method reader is called in state/artifacts.py::check_text, the one home of the write, `vsdd validate` and the plan gate's P-VALID (both scopes); the write rule no longer calls it a second time. MEASURED AGAINST THE BASE by the taker: twelve stories of its own: seven pass on the base and are refused on the mark at validate and by the shared check, each for a method key that names no method of the kind's stage agent or a key for a stage the kind lacks: exactly what the write already refused on the base; five answer alike. THE FOURTEEN STORIES OF TWO ENDED LEGS (rehearse-x-green-1, rehearse-y-brown-ingest-1, fresh clones): no story moves, `vsdd validate` exits 0 on both trees. Nothing the base refused passes. The plan gate's case in both scopes stands in the round's own test file (second pass). WHAT THE MOVE DID BEYOND THE THREE PLACES THE RULING NAMES (the flush reads the keys too, and a landed test file of agents-support is red on the unit's own tree: 2 failed) IS ORCH-688, left. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py; rewrite/spec/commands/validate.md; next/tests/unit/test_co_final_product_8_round.py"
+ },
+ {
+  "id": "widen-rules-bash-r6-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Already made on this base; recorded with its evidence. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "co-final-product-8-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "next/tests/unit/test_artifacts.py stands byte for byte as on the base; the round's own test file holds the moved case and the plan gate's; the launch record's pytest line runs. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/unit/test_co_final_product_8_round.py"
+ },
+ {
+  "id": "co-final-product-8-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The close path's stop carries the whole worktree error in the answer's errors field and the merged path's in config.notes; the break of the append is held. WHAT THE SHORT SENTENCE NOW SAYS IS ORCH-689, left. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/tests/unit/test_fix_feature_dead_end.py; next/tests/unit/fix_feature_dead_end_breaks.json"
+ },
+ {
+  "id": "co-final-product-8-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The format specification's escaped quote is no longer named (no false flag in the taker's 136 shapes against real Python 3.11.17). THE REPAIR CAUSED co-final-product-8-C2-1, left. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tools/check.py; next/tests/lint/test_fix_packet_py311.py"
+ },
+ {
+  "id": "co-final-product-8-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The class-level design_path binding is read by the one collector; its row holds. Read by the report's taker on the second mark c616a5e0b971 (on 309198c18496): the changed tables of breaks run whole on the unit's worktree: fix_feature_dead_end 15 of 15; fix_hosted_8 15 of 15; fix_packet_py311 7 of 7; fix_story_method_names 5 of 5; release_tools 54 of 54; co_final_product_8 1 of 1; the changed and new test files green in the hosted legs' shape under Python 3.11 and 3.15; the lay over the stack's top without a conflict.",
+  "where": "next/tests/unit/release_tools_layout.py"
+ },
+ {
+  "id": "co-final-product-8-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor. Part (1) is fixed (the nested-field row). Part (2) stands: the lint's docstring says 23 shapes accepted and 13 needing 3.12 where the table holds 24 and 13 (37 samples, counted by the taker), and the comment above SAMPLES does not name the C1-3 sample. Left: the round co-final-product-8-r2 holds it.",
+  "where": "next/tests/lint/test_fix_packet_py311.py"
+ },
+ {
+  "id": "co-final-product-8-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, caused by the repair of C1-3, a regression of the reader against its base. THE TAKER'S DIFFERENTIAL (136 shapes, each compiled under real Python 3.11.17, 3.12.15 and 3.15.0rc3): the base's reader agrees with Python 3.11 on 130 (2 false flags, 4 misses), the first mark on 134 (2 false flags), THE SECOND MARK ON 114: 22 MISSES (18 distinct sources: a string in a field that holds the outer quote, the same quote tripled, an f-string nested in a field that holds the outer quote at any depth), every one named by the base's reader and by the first mark. The shipped package holds no such field today and the hosted 3.11 legs compile every file, so nothing lands broken; what is lost is the check's answer on a machine of Python 3.12 or newer before a push. A prototype of the rule (Python 3.11 reads an f-string as one plain string: no token inside a field may hold the open string's own quote, at every open level; the string's own literal text is never asked of itself) agrees with all 136 and with the lint's 37 samples and names nothing on 1,293 files (U/.orch/co-final-product-8-join/py311-compare.py; measure/prototype-reader-rule.patch). Left: the round co-final-product-8-r2 holds it.",
+  "where": "next/tools/check.py; next/tests/lint/test_fix_packet_py311.py; next/tests/lint/fix_packet_py311_breaks.json"
+ },
+ {
+  "id": "ORCH-688",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, caused by the round and seen by neither fixer nor confirmer: tests/unit/test_agents_support_story.py reads 4 passed on the base and 2 failed, 2 passed on the mark, in the unit's worktree as sealed and on the unit laid over the stack's top: the two tests write a chore story with `impl_method: no-such-method` by hand and survey it; on the base the flush commits it and the survey carries the word to a unit (the interim design of agents-support's row 13); on the mark the flush refuses the file and the survey ends exit 1, the file named and not the reason (the status names it). The flush is a fourth reader of the one home, which the rider's words cover and its reason did not. The fourteen stories of two real legs are untouched. WAY (A) (one home; the two tests brought level; one hunk line) is prepared in the unit's second round; way (B) needs a held file. Left: the round co-final-product-8-r2 holds it.",
+  "where": "next/tests/unit/test_agents_support_story.py; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py (read)"
+ },
+ {
+  "id": "ORCH-689",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, caused by the round: the dead end's short sentence says `the worktree of <story> stands: survey-upkeep repairs it`: `survey-upkeep` is a unit of this rewrite's plan and no word of the product, and the only repair the product has (the status repair, never forced) keeps a worktree that holds files, which is the one case the sentence is for; git's own reason stands in the answer's errors key alone, which no shipped script reads. Left: the round co-final-product-8-r2 holds it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/tests/unit/test_fix_feature_dead_end.py"
+ }
+]

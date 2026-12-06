@@ -4506,3 +4506,8 @@ co-final-product-12  hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py
 co-final-product-12  hunk next/tests/unit/test_hub_state_frames.py
 co-final-product-12  hunk next/tests/lint/test_staging_paths.py
 co-final-product-12  hunk next/tests/lint/staging_paths_breaks.json
+
+# The second round co-final-product-8-r2 (2026-12-05), way (A) of the finding the report's taker wrote on the flush: two landed
+# tests of agents-support state the interim design that ORCH-526 ended (a story with an unknown method reaches a survey unit):
+# they are brought level. Nobody holds the file (holders_of.py at 18:52 on 2026-12-05).
+co-final-product-8  hunk next/tests/unit/test_agents_support_story.py
