@@ -82,12 +82,12 @@
  {
   "id": "hs-multi-members",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
-  "old": "    return {\"repos\": repos, \"order\": [row[\"name\"] for row in repos], \"due\": list(SH.DUE)}",
-  "new": "    return {\"repos\": [], \"order\": [], \"due\": list(SH.DUE)}",
+  "old": "    return {\"repos\": repos, \"order\": [row[\"name\"] for row in repos], \"due\": due}",
+  "new": "    return {\"repos\": [], \"order\": [], \"due\": due}",
   "tests": [
    "tests/unit/test_hub_state_frames.py::test_f_multi"
   ],
-  "why": "Row 8: the multi frame answers every member; an empty repos row is the break the multi test notices."
+  "why": "Row 8: the multi frame answers every member; an empty repos row is the break the multi test notices. Re-pointed by co-final-product-12 to the line multi.py stands on in the joined tree ('due': due, never list(SH.DUE)): the row could not apply as it stood."
  },
  {
   "id": "hs-wave-repo-answer",

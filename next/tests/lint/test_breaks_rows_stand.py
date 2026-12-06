@@ -32,14 +32,16 @@ _TESTS = _TREE / "tests"
 
 #: The rows known stale on the unit as joined (d3021f07 on b827dc8a) of
 #: 2026-12-05, each with its rider or its record, the holder and the rider
-#: named above each entry: hs-multi-members and hg-10 (ORCH-647, staled by
+#: named above each entry: hg-10 (ORCH-647, staled by
 #: hub-run c1476a51; the holder takes the row out when it anchors it again);
 #: fd-template-out-of-story (ORCH-519, staled by co-final-product-2).
 #: hs-join-local-check (widen-hub-state-r2-C2-1) left the list: hub-run
-#: anchored it again in state/cmd_init.py (ORCH-647).
+#: anchored it again in state/cmd_init.py (ORCH-647). hs-multi-members left
+#: it too: co-final-product-12 anchored it against state/surveys/multi.py
+#: as the joined tree stands (ORCH-647).
 KNOWN_STALE: dict[str, set[str]] = {
     # held by co-final-product-9: U/.orch/co-final-product-9-join/rider-orch-647-stale-rows.txt
-    "hub_state_breaks.json": {"hs-multi-members"},
+    "hub_state_breaks.json": set(),
     # held by flags-duties: U/.orch/co-final-product-2-join/rider-co-final-product-2-flags-duties-row-template-out-of-story.txt
     "flags_duties_breaks.json": {"fd-template-out-of-story"},
     # held by co-final-product-9 and hub-deliver; the one rider: U/.orch/co-final-product-9-join/rider-orch-647-stale-rows.txt

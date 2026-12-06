@@ -440,9 +440,7 @@ def test_f_remedies(tmp_path):
     assert code in (0, 1), out
     code, out, _err = _survey(hub, "story", "--subject", "S-1.08", tmp=tmp_path)
     data = _data(out)
-    assert code == 0 or (
-        code == 2 and "schema" in data.get("error", "")
-    ), data  # the admission waits for fix-claims-adoption at most
+    assert code == 0, data
 
     # the ingest refusal for a member whose baseline stands: its remedy is
     # the command without --repo

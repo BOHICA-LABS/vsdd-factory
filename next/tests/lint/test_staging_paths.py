@@ -26,11 +26,19 @@ a ``for`` iterator, a ``with`` item, a call's keyword and a module-level
 expression statement are all reached. A binding target that binds nothing
 -- an ``Attribute``, a ``Subscript`` or a ``Starred``, or a position of a
 tuple target that is neither a name nor a tuple nor a list -- still has
-its value judged where it stands (r3-C2-1). The module's names are bound first,
+its value judged where it stands, and the expressions the target itself
+holds -- a Subscript's value and slice, an Attribute's value, a Starred's
+inner target -- are judged beside it (r3-C2-1, ORCH-667). The module's
+names are bound first,
 over the whole body, so a function reads a place the module binds below the
 def; a ``global NAME`` a function binds reaches the module's environment,
 its binding gathered in the first pass, before any body is judged
-(C1-1 (4)). An iteration target -- a ``for``'s or a comprehension
+(C1-1 (4)). A walrus binds through the same one home: a ``global``-declared
+name a walrus binds reaches the scope the def was met in, its binding
+gathered with the first pass's bindings, and a walrus inside a
+comprehension binds in the scope enclosing the comprehension -- a name
+a comprehension nested inside another binds chains through the enclosing
+comprehension's bag (ORCH-667). An iteration target -- a ``for``'s or a comprehension
 generator's, and no other (C2-2) -- over a Tuple or List literal is bound
 to each element of it -- a bare name among them to the lowest place, the
 one whose climbs bite first (C1-1 (1), (2)) -- and a tuple target against
@@ -71,10 +79,13 @@ from tests.tree import ROOT, staged, tree_path
 MARK = "staging-only: the promotion commit deletes this file"
 
 #: Keys of a scope's environment that are no test's name: the names a
-#: ``global`` declaration routes to the enclosing scope, and the enclosing
-#: scope itself (ORCH-317 (11)).
+#: ``global`` declaration routes to the enclosing scope, the enclosing
+#: scope itself (ORCH-317 (11)), and the bag a comprehension's scope carries
+#: for the names a walrus binds while it is the environment of the
+#: evaluation (ORCH-667).
 _GLOBALS = object()
 _MODULE = object()
+_WALRUS = object()
 
 #: The files a run in flight holds; each still offends the walk, each is
 #: brought level by its holder, and the row fails the day the file is
@@ -148,7 +159,15 @@ class _Place:
         if isinstance(node, ast.NamedExpr):
             got = self.eval(node.value, env)
             if isinstance(node.target, ast.Name):
-                env[node.target.id] = got
+                # through _bind_name, never by writing the environment
+                # directly: a `global`-declared name a walrus binds reaches
+                # the scope the def was met in (ORCH-667); inside a
+                # comprehension the binding is recorded in the bag the
+                # comprehension's scope carries, carried out when it ends
+                bag = env.get(_WALRUS)
+                if isinstance(bag, dict):
+                    bag[node.target.id] = got
+                _bind_name(self, node.target, got, env)
             return got
         if isinstance(node, ast.IfExp):
             self.eval(node.test, env)
@@ -167,6 +186,10 @@ class _Place:
         # carries no enclosing declared set, so its Global branch makes
         # its own (r3-C1-2)
         scope = {k: v for k, v in env.items() if k is not _GLOBALS}
+        # the bag the names a walrus binds here are recorded in, carried
+        # out into the enclosing environment when the comprehension ends
+        # (ORCH-667)
+        scope[_WALRUS] = {}
         for generator in node.generators:
             _bind_target(self, generator.target, generator.iter, scope,
                          iterated=True)
@@ -177,6 +200,17 @@ class _Place:
             self.eval(node.value, scope)
         else:
             self.eval(node.elt, scope)
+        # a walrus binds in the scope enclosing the comprehension: every
+        # name its evaluation bound is carried out through _bind_name
+        # (ORCH-667); the enclosing env is itself a comprehension's scope
+        # when its _WALRUS bag stands -- the name enters that bag too, so
+        # the name a comprehension nested inside another binds survives
+        # the enclosing comprehension's end (ORCH-667)
+        enclosing = env.get(_WALRUS)
+        for name, value in scope[_WALRUS].items():
+            _bind_name(self, ast.Name(id=name, ctx=ast.Store()), value, env)
+            if isinstance(enclosing, dict):
+                enclosing[name] = value
         return None
 
     def eval_call(self, node, env):
@@ -449,9 +483,12 @@ def _bind_target(walker, target, value_node, env: dict,
                                  iterated=True)
                 else:
                     # a position that binds nothing still has its column
-                    # judged where it stands (r3-C2-1)
+                    # judged where it stands, and the expressions the
+                    # position itself holds are judged beside it (r3-C2-1,
+                    # ORCH-667)
                     for element in value_node.elts:
                         walker.eval(element.elts[position], env)
+                    _eval_target_parts(walker, element_target, env)
             return
         if (isinstance(value_node, (ast.Tuple, ast.List))
                 and len(target.elts) == len(value_node.elts)):
@@ -462,10 +499,28 @@ def _bind_target(walker, target, value_node, env: dict,
                 _bind_target(walker, elt, value_node, env, iterated)
     else:
         # a target that binds nothing -- an Attribute, a Subscript or a
-        # Starred -- still has its value judged where it stands; a repeat
-        # evaluation reports nothing twice, the offences are de-duplicated
-        # by sorted(set(...)) (r3-C2-1)
+        # Starred -- still has its value judged where it stands, and the
+        # expressions the target itself holds are judged beside it: a
+        # Subscript's value and slice, an Attribute's value, a Starred's
+        # inner target (ORCH-667); a repeat evaluation reports nothing
+        # twice, the offences are de-duplicated by sorted(set(...)) (r3-C2-1)
         walker.eval(value_node, env)
+        _eval_target_parts(walker, target, env)
+
+
+def _eval_target_parts(walker, target, env: dict) -> None:
+    """The expressions a target that binds nothing holds, judged where they
+    stand: a Subscript's value and slice, an Attribute's value, a Starred's
+    inner target the same way (ORCH-667)."""
+    if isinstance(target, ast.Starred):
+        _eval_target_parts(walker, target.value, env)
+        return
+    if isinstance(target, ast.Subscript):
+        walker.eval(target.value, env)
+        walker.eval(target.slice, env)
+        return
+    if isinstance(target, ast.Attribute):
+        walker.eval(target.value, env)
 
 
 def _first_pass_globals(walker, stmts, module_env: dict, declared: set) -> None:
@@ -483,7 +538,31 @@ def _first_pass_globals(walker, stmts, module_env: dict, declared: set) -> None:
         elif isinstance(node, ast.AnnAssign) and node.value is not None:
             _bind_global(walker, node.target, node.value, module_env, declared)
         else:
+            _walrus_globals(walker, node, module_env, declared)
             _globals_blocks(walker, node, module_env, declared)
+
+
+def _walrus_globals(walker, node, module_env: dict, declared: set) -> None:
+    """Every ``NamedExpr`` a statement of the scope holds, however deep its
+    blocks, whose name the scope declares ``global``: the binding lands in
+    the module's environment in the first pass, as an assignment's does,
+    the value judged where it stands (ORCH-667). A nested def or class body
+    is a scope of its own (C2-2); its walruses are gathered with its own
+    declarations, by its own first pass."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return
+    if isinstance(node, ast.NamedExpr):
+        if (isinstance(node.target, ast.Name)
+                and node.target.id in declared):
+            module_env[node.target.id] = walker.eval(node.value, module_env)
+        return
+    for _field, value in ast.iter_fields(node):
+        if isinstance(value, ast.AST):
+            _walrus_globals(walker, value, module_env, declared)
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, ast.AST):
+                    _walrus_globals(walker, item, module_env, declared)
 
 
 def _globals_blocks(walker, node, module_env: dict, declared: set) -> None:
@@ -538,6 +617,9 @@ def _statement(walker: _Place, node, env: dict, functions: bool) -> None:
         return
     if isinstance(node, ast.AugAssign):
         walker.eval(node.value, env)
+        # the target's own expressions are judged beside its value, as an
+        # assignment's are (ORCH-667)
+        _eval_target_parts(walker, node.target, env)
         return
     if isinstance(node, ast.Global):
         # the declared names route this scope's bindings of them to the
@@ -1382,6 +1464,56 @@ def test_the_walk_finds_the_other_spellings(tmp_path: Path):
     )
     comp_scope = collect_offences(root / "tests" / "unit" / "test_comp_scope.py", root)
     assert comp_scope == [], comp_scope
+
+    # (35) the expressions a target that binds nothing holds are judged
+    # beside its value, in an assignment, a for, a with-as and an augmented
+    # assignment, and a walrus binds through _bind_name: a `global`-declared
+    # name it binds reaches the module, and inside a comprehension the scope
+    # enclosing the comprehension -- each climb found at its line (ORCH-667)
+    orch_header = ("from pathlib import Path\n"
+                   "import os\n"
+                   "NEXT = Path(__file__).resolve().parents[2]\n")
+    orch667 = [
+        ("D = {}\nD[NEXT.parent] = 1\n", 5),
+        ("class C:\n    def __init__(self, p):\n        pass\n"
+         "C(NEXT.parent).x = 1\n", 7),
+        ("D = {}\nfor D[NEXT.parent] in (1,):\n    pass\n", 5),
+        ("D = {}\nwith open(NEXT / 'x') as D[NEXT.parent]:\n    pass\n", 5),
+        ("D = {}\nD[NEXT.parent] += 1\n", 5),
+        ("def outer():\n    global Y\n"
+         "    (Y := Path(__file__).resolve().parents[2])\n"
+         "def test_r():\n    return Y.parent\n", 8),
+        ("L = [(Y := p) for p in (NEXT,)]\n"
+         "def test_r():\n    return Y.parent\n", 6),
+        ("def test_r():\n    L = [(y := p) for p in (NEXT,)]\n"
+         "    return y.parent\n", 6),
+        # the second round of ORCH-667: a position of a tuple target that
+        # binds nothing, a walrus carried out of a comprehension nested
+        # inside another, a global-declared walrus gathered by the first
+        # pass in a def standing below its reader
+        ("D = {}\nfor a, D[NEXT.parent] in ((1, 2),):\n    pass\n", 5),
+        ("D = {}\nL = [a for a, D[NEXT.parent] in ((1, 2),)]\n", 5),
+        ("L = [[(Y := p) for p in (NEXT,)] for q in (1,)]\n"
+         "def test_r():\n    return Y.parent\n", 6),
+        ("def test_r():\n    return Y.parent\n"
+         "def outer():\n    global Y\n"
+         "    (Y := Path(__file__).resolve().parents[2])\n", 5),
+    ]
+    for orch_number, (orch_body, orch_line) in enumerate(orch667, start=1):
+        orch_probe = root / "tests" / "unit" / f"test_orch667_{orch_number}.py"
+        orch_probe.write_text(orch_header + orch_body, encoding="utf-8")
+        orch_found = collect_offences(orch_probe, root)
+        assert orch_found == [("above-root", orch_line)], (orch_number, orch_found)
+    # the controls: the walk's own readings that stand beside them
+    orch_delete = root / "tests" / "unit" / "test_orch667_delete.py"
+    orch_delete.write_text(orch_header + "D = {}\ndel D[NEXT.parent]\n",
+                           encoding="utf-8")
+    assert collect_offences(orch_delete, root) == [("above-root", 5)]
+    orch_walrus = root / "tests" / "unit" / "test_orch667_module_walrus.py"
+    orch_walrus.write_text(
+        orch_header + "(Y := Path(__file__).resolve().parents[2])\n"
+        "def test_r():\n    return Y.parent\n", encoding="utf-8")
+    assert collect_offences(orch_walrus, root) == [("above-root", 6)]
 
 
 def test_the_import_cases_cycle_and_relative(tmp_path: Path):

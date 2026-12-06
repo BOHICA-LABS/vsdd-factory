@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-builder-sentence-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Closed as a record with its measure: the base 006316d8 already holds the repair. (1) The helper _no_permit has no caller: grep over next/tests/ finds no definition of it in test_builder_sentence_permits.py (only the test names that contain the word). (2) ONE_LINER_FORMS crosses a template that starts with `cd ` with the standpoints root and worktree alone -- the file carries the crossing and the comment '(fix-builder-sentence-C2-1)'. Count measured on the base: 102 cases collected (the finding's 90 plus the 12 the later node-e template of fix-builder-sentence-C2-2 adds), where the un-deduplicated crossing collects 106 -- the same 4-case drop the finding names. No assertion changed by anyone in this round; nothing to change. The breaks table next/tests/lint/fix_builder_sentence_breaks.json ran whole through run_breaks.py: 10 held of 10, cannot_apply 0, fbs-python-read-row and fbs-mkdir-read-row among them.",
+    "where": "next/tests/hooks/test_builder_sentence_permits.py (unchanged on this base; the test stands in the round's green line: 1663 passed)"
+  },
+  {
+    "id": "widen-hub-state-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The row hs-join-local-check already carries the re-pointed texts on the base 006316d8 (old '        tracked = tracked_local(root, tip)\\n        if tracked:' -- new '        tracked = tracked_local(root, tip)\\n        if False and tracked:'); its tests and its why kept; never made a second time. Measured: the row held through the breaks tool ('1 failed in 1.21s'), and the table whole ends {\"breaks\": 54, \"held\": 54, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Beyond the entry's own row: the table on this base also could not apply hs-multi-members (a row of the ORCH-647 known-stale list, stale against multi.py's joined line '\"due\": due'), which kept the table exiting 1; this round re-pointed that row against the joined text, keeping its test and intent, and -- as the lint's own message prescribes -- had it leave KNOWN_STALE in next/tests/lint/test_breaks_rows_stand.py, a file outside this round's lines, named here with the reason: without that one-list edit two lint tests stay red on the anchored row.",
+    "where": "next/tests/unit/hub_state_breaks.json rows hs-join-local-check (base) and hs-multi-members (re-pointed); table whole green"
+  },
+  {
+    "id": "widen-hub-state-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Part (1) needed no work here: this round's own lines grant the hunk (wave-3/paths.txt: 'co-final-product-12 hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py'). Part (2): the docstring of _travelled_paths now says 'The push and the arrival call it by its own name _travelled_paths; only cmd_init's join reads it through its public name tracked_local', and the comment above 'tracked_local = _travelled_paths' says the push and the arrival call it as _travelled_paths and cmd_init's join through the public alias; the two call lines (sync.py 'travel = _travelled_paths(root, head)' and '_travelled_paths(root, listed)') are NOT changed. Proof of words only: the module's syntax tree with docstrings stripped compares equal on the base and after -- the check's line: docstrings-stripped ast.dump equal: True. Words only: no test and no break; the round's own table next/tests/unit/co_final_product_12_breaks.json stands empty for it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_travelled_paths docstring and the tracked_local alias comment); proof in the return"
+  },
+  {
+    "id": "widen-hub-state-r2-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "In test_f_remedies the tolerance 'assert code == 0 or (code == 2 and \"schema\" in data.get(\"error\", \"\")), data  # the admission waits for fix-claims-adoption at most' is pinned to 'assert code == 0, data' and the comment dropped. Searched the unit's tests for any other tolerance of the fix-claims-adoption refusal ('schema' in an error beside code == 2): none other stands (test_hub_state_frames.py had only this one; test_hub_state_init.py and test_hub_state_trees.py none). No assertion weakened: the pin is stricter than the tolerance it replaces. The file stays green through the round's line (1663 passed, 13 skipped, 0 failed).",
+    "where": "next/tests/unit/test_hub_state_frames.py test_f_remedies"
+  },
+  {
+    "id": "ORCH-667",
+    "outcome": "fixed",
+    "what_was_done": "Made, not named a limit. (1) Where _bind_target meets a target or a position that binds nothing, the target's own expressions are evaluated beside its value -- a Subscript's value and slice, an Attribute's value, a Starred's inner target -- through the new helper _eval_target_parts, and an AugAssign's target the same. (2) _Place.eval binds a NamedExpr's name through _bind_name (a global-declared name a walrus binds reaches the scope the def was met in), and _comprehension carries the names a walrus bound in its scope out into the enclosing environment through _bind_name. Measured before the change on the base: all five inputs of (1) and all three of (2) gave [], the controls 'del D[NEXT.parent]' and the module-level walrus found at their lines; after: every input found at its line. Cases stand beside case (32) of test_the_walk_finds_the_other_spellings as case (35): the five inputs and the three of (2), each asserted at its line, the two controls kept. What the walk flags over the whole tree is unchanged: 0 files before, 0 after (both counts printed). Two break rows after staging-paths-35: staging-paths-36 (the added evaluation taken out) and staging-paths-37 (the walrus bound into env again), each held. The round's edit reworded the lines row staging-paths-33 anchored, so that row is re-pointed to the branch as the fix leaves it -- its break takes the value and the target's own expressions out, its test still fails; the table whole: {\"breaks\": 37, \"held\": 37, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0.",
+    "where": "next/tests/lint/test_staging_paths.py (engine, case 35, module docstring) and next/tests/lint/staging_paths_breaks.json (rows staging-paths-33 re-pointed, staging-paths-36 and staging-paths-37 new)"
+  }
+]

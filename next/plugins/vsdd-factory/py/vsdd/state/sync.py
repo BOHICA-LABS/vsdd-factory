@@ -1366,7 +1366,8 @@ def _travelled_paths(root: Path, head: str) -> str:
     """T-LOCAL's one judge, the push half's reading (finding WR-team-sync-16):
     a path under ``.factory/local/`` the pushed commit tracks never leaves
     the clone. Answers the message, ``""`` when the tree is clean of them.
-    The push, the arrival and ``cmd_init``'s join read it through its
+    The push and the arrival call it by its own name
+    ``_travelled_paths``; only ``cmd_init``'s join reads it through its
     public name :func:`tracked_local` (widen-hub-state-r2-C1-3)."""
     try:
         raw = git(root, "ls-tree", "-r", "--name-only", head)
@@ -1379,9 +1380,10 @@ def _travelled_paths(root: Path, head: str) -> str:
     return ""
 
 
-#: T-LOCAL's reading under its public name: one home, shared by the push,
-#: the arrival and init's join; the historical name stays for team-sync's
-#: landed rows and tests.
+#: T-LOCAL's reading under its public name: one home; the push and the
+#: arrival call it as ``_travelled_paths``, and ``cmd_init``'s join through
+#: this public alias, the historical name staying for team-sync's landed
+#: rows and tests.
 tracked_local = _travelled_paths
 
 
