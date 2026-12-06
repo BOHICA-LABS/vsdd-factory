@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-69-C2-1",
+    "origin": "co-final-product-69, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "problem": "This pass's fix of C1-1 caused it. The fix added a guard to status_report.py::_wave_stories (line 438-441): try: blocking = unit_decisions(...).get('blocking') or {} / except Exception: blocking = {}. No test reaches the guard. The guard can be reached: when a decision record of the cycle does not parse, story_unit.unit_decisions raises StoreCorrupt. Measured in a scratch clone of the mark 903583ed. Start from the leg's state A (tests/unit/test_fix_route_blocked_fix_story.py::_leg) with its run record, then write '{not json' to .factory/cycles/c-1/decisions/blocked.S-0.03.json. unit_decisions(root, 'c-1', 'S-0.03') then raises StoreCorrupt ('... does not parse: Expecting property name enclosed in double quotes'). With the guard, status keeps the cycle: cycle.wave reads {'id': 'W-01', 'stories': 2, 'delivered': 1, 'blocked': 0} and the stories are [S-9.01 delivered, S-0.03 ready], which is the base d847f584's answer. Break 1: replace the try/except with a bare call. The whole cycle section then fails: cycle None, stories [], problem 'the cycle section could not be computed: ...'. Yet tests/unit/test_co_final_product_15_round.py, test_status_report.py, test_fix_route_blocked_fix_story.py, test_status_cmd.py and tests/hooks/test_status_briefing.py stay green (94 passed). Break 2: make the except branch answer {'status': 'rejected'}. 80 tests stay green. The guard is also broader than the fault it names: it catches every exception where the store's errors are StoreError and its subclasses. This is not on the path of ordinary use, because it needs a decision record that does not parse.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_15_round.py, add test_an_unreadable_decision_store_keeps_the_open_waves_counts. Build the leg's state A with _wave_run_record(root), then write '{not json' to vsdd.state.decisions._decisions_dir(root, CYCLE) / 'blocked.S-0.03.json'. Expect status(root)['cycle']['wave'] == {'id': 'W-01', 'stories': 2, 'delivered': 1, 'blocked': 0}, and the Stories block ids [S-9.01, S-0.03] (the base's answer). Add a break row to next/tests/unit/co_final_product_15_breaks.json whose old is the four lines of the try/except and whose new is the bare call `        blocking = unit_decisions(root, cycle_id, story).get(\"blocking\") or {}\\n`; that break turns the cycle section into section_failed. Narrow the except in status_report.py::_wave_stories to the store's errors (StoreError from .store, OSError). Re-anchor any row whose old names the comment line.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-69-C2-2",
+    "origin": "co-final-product-69, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_15_round.py",
+    "problem": "This pass caused it. The docstring of test_the_admitting_runs_workflow_is_the_waves (line 357) records the wrong break value. It says the workflow-check break read {'id': 'W-01', 'stories': 2, 'delivered': 2, 'blocked': 1}. Measured in a scratch clone of the mark 903583ed with the row cofp69-c1-2a-workflow-check-removed applied, the test fails with AssertionError: {'blocked': 0, 'delivered': 2, 'id': 'W-01', 'stories': 2}. The delivered fix story is counted as delivered, not as blocked. The first confirmer's measure on c35741df was the same ({W-01, 2, 2, 0}). The fixer's outcome record repeats the wrong value. The test and its break are right; only the recorded measurement misleads.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_15_round.py::test_the_admitting_runs_workflow_is_the_waves, change the docstring's measured value to ``{'id': 'W-01', 'stories': 2, 'delivered': 2, 'blocked': 0}``. No assertion changes, and no break row anchors on the docstring.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

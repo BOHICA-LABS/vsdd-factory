@@ -49,7 +49,7 @@ The object holds only what the briefing prints and what the hook rules test.
 | `cycle` | The active cycle, or `null` | One |
 | `cycle.units` | State of each non-story unit: `open`, `closed`, `blocked`, `failed` | One entry per workflow |
 | `cycle.waves` | Gate status of each wave: `open`, `gating`, `passed`. A wave is `passed` when its wave closure is closed, `gating` while that closure stands open, `open` with none yet; `passed` is the only passing value. | 60 waves |
-| `cycle.wave` | Counts for the open wave: a blocked story counts as delivered | |
+| `cycle.wave` | Counts for the open wave: a blocked story counts as delivered. A fix story the open wave admitted and delivered is counted only where this clone holds the admitting wave run's record (run records are local) | |
 | `decisions` | Open decisions: identifier, kind, one line, packet path | 12 listed, then a count |
 | `spikes` | Open named spikes | 8 |
 | `others` | One line each for a second cycle in flight (a critical fix), with its qualified decision identifiers | 3 |

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-69-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE REPORT-TAKER'S SMALL TESTS-ONLY REPAIR (U/.orch/speed-push-20261205/fork_small_test_repair.txt; 2026-12-06). MEASURED FIRST on a scratch clone of the mark 903583ed with the row cofp69-c1-2a-workflow-check-removed applied: test_the_admitting_runs_workflow_is_the_waves fails with {'blocked': 0, 'delivered': 2, 'id': 'W-01', 'stories': 2}, as both confirmers read; the docstring recorded 'blocked': 1. The docstring's one value is brought to the measured one; no assertion and no break row moves. The other docstring that records a break value (test_a_descoped_admission_awaiting_merge_stays_out: {'stories': 2, 'delivered': 2, 'blocked': 1}) was measured the same way and is right as it stands.",
+  "where": "next/tests/unit/test_co_final_product_15_round.py::test_the_admitting_runs_workflow_is_the_waves (its docstring)"
+ },
+ {
+  "id": "co-final-product-69-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ITS TESTS HALF IS MADE BY THE REPORT-TAKER'S SMALL TESTS-ONLY REPAIR; ITS PRODUCT HALF IS LEFT. MEASURED FIRST on scratch clones of the base d847f584 and of the mark 903583ed through the real status (the leg's state A with its run record, '{not json' in the fix story's decision record): both read cycle.wave {'id': 'W-01', 'stories': 2, 'delivered': 1, 'blocked': 0} and list S-9.01 and S-0.03; no test reached the guard. MADE: test_an_unreadable_decision_store_keeps_the_open_waves_counts and two break rows, cofp69-c2-1-guard-taken-out (the try/except replaced by the bare call: the cycle section fails) and cofp69-c2-1-unreadable-store-read-as-a-rejection (the except answering a rejection: the story leaves the counts); the table reads whole with them. LEFT, a product line: the guard still catches every exception where the store's own are StoreError and OSError; the narrowing and the re-anchoring of the three rows that hold the line go to the close-out's product pass (the rider in U/.orch/co-final-product-69-join/for-leftovers/).",
+  "where": "next/tests/unit/test_co_final_product_15_round.py::test_an_unreadable_decision_store_keeps_the_open_waves_counts; next/tests/unit/co_final_product_15_breaks.json (two rows); next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories (the guard, unchanged)"
+ }
+]

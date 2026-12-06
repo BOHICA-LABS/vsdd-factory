@@ -8,6 +8,9 @@ maintain run and no command (the product's own close cannot take such a
 cycle), the plan-less listing says ``descoped``, and the two readers of
 ``admitted`` say the same thing; co-final-product-15-C1-1 — the open wave's
 counts and Stories block keep an admitted fix story after its delivery;
+its C2-1 — the delivered ones alone: a descoped admission leaves the
+open wave's counts and Stories block, and an admission whose admitting
+run's record this clone does not hold is not the open wave's;
 ORCH-600's point (3) — the plan-less listing of a fast-route cycle carries
 the delivery's state and the pull request of a delivery that awaits a
 merge; fix-route-blocked-fix-story C1-2 — the open wave's counts and
@@ -33,6 +36,29 @@ from __future__ import annotations
 from vsdd.state.route import next_step
 from vsdd.state.status_checks import brief as core_brief
 from vsdd.state.status_report import status
+
+
+def _wave_run_record(root, *, workflow: str = "wave",
+                     subject: str | None = None) -> None:
+    """The admitting run's record the leg's closures name (``admitted_by``
+    ``r-20261205-1411-80``, a wave run of W-01), written where runs.py
+    keeps it: run records are local and no fixture of the leg writes one
+    (co-final-product-15-C2-1). ``workflow`` and ``subject`` stand for the
+    readings the admission loop holds the record against (this round's
+    C1-2a pins the workflow check)."""
+    from tests.unit.test_fix_route_blocked_fix_story import CYCLE, RUN, WAVE
+    from vsdd.state.runs import RUN_CAP, run_path
+    from vsdd.state.store import write_record
+
+    path = run_path(root, RUN)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_record(path, {
+        "id": RUN, "workflow": workflow, "subject": subject or WAVE,
+        "repository": "",
+        "cycle": CYCLE, "session": "sess-play",
+        "start": "2026-12-05T14:11:00Z", "agents": 0, "parent": "",
+        "stories": [], "request": "", "amendment": False, "ended": "",
+    }, cap=RUN_CAP, schema="run-record")
 
 
 def _descoped_out_maintenance(tmp_path):
@@ -160,7 +186,9 @@ def test_the_open_waves_counts_keep_a_delivered_admission(tmp_path):
     1, 'delivered': 1, 'blocked': 0}`` with the Stories block listing the
     plan's member alone (measured on the mark 7e6d0961). The admission
     stands: the closure's ``admitted_by`` is read the way surveys/wave.py
-    reads it, the delivered ones included."""
+    reads it, the delivered ones alone, and the leg's run record is
+    written first — C2-1: a clone that does not hold the admitting run's
+    record does not count that wave's delivered fix stories."""
     from tests.unit import survey_build_project as sbp
     from tests.unit.test_fix_route_blocked_fix_story import (
         CYCLE,
@@ -171,6 +199,7 @@ def test_the_open_waves_counts_keep_a_delivered_admission(tmp_path):
     )
 
     root = _leg(tmp_path)
+    _wave_run_record(root)
     sbp.deliver(root, CYCLE, FIX)
     obj = status(root)
     assert obj["cycle"]["wave"] == {
@@ -181,3 +210,232 @@ def test_the_open_waves_counts_keep_a_delivered_admission(tmp_path):
     # the briefing's Build line reads the same wave dict
     lines = dict(core_brief(obj, "sess"))
     assert "Build: wave W-01, 2 of 2 stories delivered, 0 blocked." in lines.values(), lines
+
+
+def test_the_open_wave_leaves_an_admission_without_its_run_record(tmp_path):
+    """co-final-product-15-C2-1, part (1): an admission whose admitting
+    run's record this clone does not hold is not the open wave's — the
+    survey skips it (``if run is None: continue``), the status counted it.
+    Run records are local (``.factory/local/runs/<id>/run.json``), so in a
+    clone that did not run the wave a fix story delivered in an earlier
+    wave was counted and listed as the open wave's: the plan
+    {W-01: [S-9.01], W-02: [S-9.02]}, the fix story S-0.03 admitted by the
+    run of W-01 and delivered, W-01 closed — without the record the base
+    read ``{'id': 'W-02', 'stories': 2, 'delivered': 1, 'blocked': 0}`` and
+    listed S-0.03 beside the member (measured 2026-12-06 on this round's
+    base); with the record it reads the one story, and without it, after
+    C2-1, it reads the same."""
+    from tests.unit import survey_build_project as sbp
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        MEMBER,
+        WAVE,
+        _admitted_fix,
+    )
+
+    root = sbp.make(tmp_path)
+    sbp.plan_waves(root, {WAVE: [MEMBER], "W-02": ["S-9.02"]})
+    sbp.wave_closed(root, WAVE)
+    sbp.admit(root)
+    sbp.deliver(root)
+    _admitted_fix(root, FIX)
+    sbp.deliver(root, CYCLE, FIX)
+    want = {"id": "W-02", "stories": 1, "delivered": 0, "blocked": 0}
+    obj = status(root)
+    assert obj["cycle"]["wave"] == want, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == ["S-9.02"], obj["stories"]
+    _wave_run_record(root)
+    obj = status(root)
+    assert obj["cycle"]["wave"] == want, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == ["S-9.02"], obj["stories"]
+    # the admitting run's own wave keeps its delivered admission: read as
+    # the open wave W-01, the counts keep it (C1-1's promise, C2-1's
+    # reading, the same record)
+    sbp.wave_closed(root, WAVE, closed=False)
+    obj = status(root)
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 2, "delivered": 2, "blocked": 0,
+    }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER, FIX], obj["stories"]
+
+
+def test_a_descoped_admission_leaves_the_open_waves_counts(tmp_path):
+    """co-final-product-15-C2-1, part (2): a descoped admission is no story
+    still to deliver — the filter keeps the delivered ones alone, the
+    docstring and the comment with it. On the leg's state A, after the
+    person's ``vsdd decide blocked.S-0.03 descope`` and the wave's survey,
+    the base read ``Build: wave W-01, 1 of 2 stories delivered,
+    0 blocked.`` and listed the descoped story at ``ready``, where the
+    tree before co-final-product-15 read ``1 of 1 stories delivered``
+    (measured 2026-12-06 through the real commands); after C2-1 the
+    story is out of the count and out of the list. The leg's run record is
+    written first: the wave's run is this clone's own."""
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        MEMBER,
+        WAVE,
+        _leg,
+    )
+    from vsdd.state.cycles import closure_update
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+    closure_update(root, CYCLE, "story", FIX,
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-06T09:00:00Z",
+                       "descoped": f"blocked.{FIX}@{CYCLE}"}))
+    obj = status(root)
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 1, "delivered": 1, "blocked": 0,
+    }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER], obj["stories"]
+    assert obj["stories"][0]["position"] == "delivered", obj["stories"]
+    # the briefing's Build line reads the same wave dict
+    lines = dict(core_brief(obj, "sess"))
+    assert "Build: wave W-01, 1 of 1 stories delivered, 0 blocked." in lines.values(), lines
+
+
+def test_a_settled_descope_leaves_the_counts_before_the_survey(tmp_path):
+    """co-final-product-69-C1-1: between the person's ``vsdd decide
+    blocked.S-0.03 descope`` and the wave's next survey the story is out of
+    the wave's counts and Stories block already — the decision's status
+    ``rejected`` is the one the next survey's admit_units descopes on
+    (P11), and until that survey the closure reads neither delivered nor
+    descoped, so ``cycle_units`` kept answering it: on the mark c35741df
+    the plain status printed ``Build: wave W-01, 1 of 2 stories delivered,
+    0 blocked.`` and listed ``S-0.03: ready`` (measured 2026-12-06, this
+    round's measure on the mark; the tree before co-final-product-15 read
+    ``1 of 1``). The route and the surveys are unchanged: the next step
+    stays ``workflow wave``."""
+    from tests.unit import story_ready
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        FIX_DECISION,
+        MEMBER,
+        WAVE,
+        _leg,
+    )
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+    # the person's terminal settle: no caller marker, HOME outside the
+    # project (the way tests/unit/test_fix_persons_word.py plays it)
+    code, out, err = story_ready.run_vsdd(
+        root, "decide", FIX_DECISION, "descope", "--", "not wanted",
+        environ={"HOME": str(root.parent)})
+    assert code == 0, (out, err)
+    from vsdd.state.story_unit import unit_decisions
+
+    blocking = unit_decisions(root, CYCLE, FIX)["blocking"]
+    assert blocking["status"] == "rejected", blocking
+    # the survey has not run: the closure is not marked descoped yet, and
+    # the wave's counts already leave the story out
+    obj = status(root)
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 1, "delivered": 1, "blocked": 0,
+    }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER], obj["stories"]
+    assert obj["stories"][0]["position"] == "delivered", obj["stories"]
+    lines = dict(core_brief(obj, "sess"))
+    assert "Build: wave W-01, 1 of 1 stories delivered, 0 blocked." in lines.values(), lines
+    from vsdd.state.route import next_step
+
+    assert next_step(root) == {
+        "kind": "workflow", "command": "wave", "args": {},
+    }, next_step(root)
+
+
+def test_the_admitting_runs_workflow_is_the_waves(tmp_path):
+    """co-final-product-69-C1-2, part (1): the admission loop holds the
+    admitting run's record against the wave's own — a run record that says
+    workflow ``story`` admits no wave's delivered fix story. Without the
+    workflow check the delivered S-0.03 was counted and listed (measured on
+    the mark c35741df: a break that removes the check read ``{'id': 'W-01',
+    'stories': 2, 'delivered': 2, 'blocked': 0}`` with S-0.03 listed, where
+    the mark reads ``1 of 1``). The subject check is held by
+    test_the_open_wave_leaves_an_admission_without_its_run_record."""
+    from tests.unit import survey_build_project as sbp
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        MEMBER,
+        WAVE,
+        _leg,
+    )
+
+    root = _leg(tmp_path)
+    _wave_run_record(root, workflow="story", subject=WAVE)
+    sbp.deliver(root, CYCLE, FIX)
+    obj = status(root)
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 1, "delivered": 1, "blocked": 0,
+    }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER], obj["stories"]
+
+
+def test_a_descoped_admission_awaiting_merge_stays_out(tmp_path):
+    """co-final-product-69-C1-2, part (2): the delivered-only filter holds
+    a descoped closure whose delivery awaits a merge too — the closure
+    carries a ``delivery``, but no ``merged_sha``, and the wave took the
+    story out. Replacing the filter with one that keeps any delivery
+    counted the story (measured on the mark c35741df: the break read
+    ``{'id': 'W-01', 'stories': 2, 'delivered': 2, 'blocked': 1}`` with
+    S-0.03 listed, where the mark reads ``1 of 1``)."""
+    from tests.unit import survey_build_project as sbp
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        MEMBER,
+        WAVE,
+        _leg,
+    )
+    from vsdd.state.cycles import closure_update
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+    sbp.await_merge(root, CYCLE, FIX, pr=".factory/cycles/feature-1/pr-2.patch")
+    closure_update(root, CYCLE, "story", FIX,
+                   lambda record: record.update({
+                       "state": "closed", "closed": "2026-12-06T10:00:00Z",
+                       "descoped": f"blocked.{FIX}@{CYCLE}"}))
+    obj = status(root)
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 1, "delivered": 1, "blocked": 0,
+    }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER], obj["stories"]
+
+
+def test_an_unreadable_decision_store_keeps_the_open_waves_counts(tmp_path):
+    """co-final-product-69-C2-1, its tests half: the read of a story's
+    blocking decision in the open wave's units is guarded — a decision
+    record of the cycle that does not parse is no rejection, and the wave
+    keeps the answer the tree gave before that read was added. On the leg's
+    state A with its run record, ``{not json`` in the fix story's decision
+    record: the wave reads ``{'id': 'W-01', 'stories': 2, 'delivered': 1,
+    'blocked': 0}`` and lists both stories (measured 2026-12-06 on the
+    round's base d847f584 and on its last mark 903583ed, equal). With the
+    guard taken out the whole cycle section fails (``cycle`` is None); with
+    the guard answering a rejection the fix story leaves the counts: the
+    two break rows cofp69-c2-1-*."""
+    from tests.unit.test_fix_route_blocked_fix_story import (
+        CYCLE,
+        FIX,
+        MEMBER,
+        WAVE,
+        _leg,
+    )
+    from vsdd.state.decisions import _decisions_dir
+
+    root = _leg(tmp_path)
+    _wave_run_record(root)
+    (_decisions_dir(root, CYCLE) / f"blocked.{FIX}.json").write_text(
+        "{not json", encoding="utf-8")
+    obj = status(root)
+    assert obj["cycle"] is not None, obj
+    assert obj["cycle"]["wave"] == {
+        "id": WAVE, "stories": 2, "delivered": 1, "blocked": 0,
+    }, obj["cycle"]["wave"]
+    assert [row["id"] for row in obj["stories"]] == [MEMBER, FIX], obj["stories"]

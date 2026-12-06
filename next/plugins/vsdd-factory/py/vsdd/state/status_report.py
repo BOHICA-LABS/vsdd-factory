@@ -378,9 +378,16 @@ def _wave_stories(root: Path, cycle_id: str, wave: str) -> list[str]:
     """The open wave's units, as :func:`route._wave_state` reads them
     (ORCH-597): the plan's members in plan order, then the wave's own
     admissions whatever their state — every story a run of the wave
-    admitted, the delivered and descoped ones included
-    (co-final-product-15-C1-1) — then the survey's open units, read
-    through the survey's one reader (fix-route-blocked-fix-story-C1-2)."""
+    admitted and delivered (co-final-product-15-C1-1; its C2-1 reading:
+    a descoped admission stays out, the wave took it out) — then the
+    survey's open units, read through the survey's one reader
+    (fix-route-blocked-fix-story-C1-2). A clone that does not hold the
+    admitting run's record does not count that wave's delivered fix
+    stories (the answer the tree gave before co-final-product-15), never
+    a wrong wave. A story whose blocking decision reads ``rejected`` —
+    the person's ``vsdd decide blocked.<story> descope`` — leaves the
+    units already, before the next survey's admit_units marks the
+    closure descoped (co-final-product-69-C1-1)."""
     from .cycles import closure_read, closures_list
 
     plan = closure_read(root, cycle_id, "plan", "") or {}
@@ -389,9 +396,10 @@ def _wave_stories(root: Path, cycle_id: str, wave: str) -> list[str]:
     # C1-1: an admission keeps its wave after `cycle_units` stops answering
     # it — the open units alone stand there. A story closure whose
     # `admitted_by` reads as a wave run of this wave (surveys/wave.py's
-    # reading: `run_path`, `read_record`) is the wave's whatever its state;
-    # the open ones come from `cycle_units` below, a record this clone does
-    # not hold leaving the closure's own word standing.
+    # reading: `run_path`, `read_record`, the delivered ones alone) is the
+    # wave's while its delivery stands; the open ones come from
+    # `cycle_units` below, and a closure whose admitting run's record this
+    # clone does not hold is nobody's wave here (C2-1).
     from .runs import run_path
     from .store import StoreRefused, read_record
 
@@ -402,24 +410,38 @@ def _wave_stories(root: Path, cycle_id: str, wave: str) -> list[str]:
         by = str(record.get("admitted_by", "") or "")
         if not story or story in stories or not by or by == "plan":
             continue
-        if not ((record.get("delivery") or {}).get("merged_sha")
-                or record.get("descoped")):
-            continue  # an open admission: `cycle_units` answers it below
+        if not (record.get("delivery") or {}).get("merged_sha"):
+            continue  # descoped (the wave took it out) or still open
         try:
             run = read_record(run_path(root, by))
         except StoreRefused:  # no path segment: it names no run
             continue
-        if run is not None:  # absent: another clone's or a pruned run
-            if str(run.get("workflow", "") or "") != "wave":
-                continue
-            if str(run.get("subject", "") or "") != wave:
-                continue
+        if run is None:  # no run record in this clone: not this wave's
+            continue
+        if str(run.get("workflow", "") or "") != "wave":
+            continue
+        if str(run.get("subject", "") or "") != wave:
+            continue
         stories.append(story)
+    from .story_unit import unit_decisions
     from .surveys.units import cycle_units
 
     for story in cycle_units(root, cycle_id, "wave", wave):
-        if story not in stories:
-            stories.append(story)
+        if story in stories:
+            continue
+        # A blocking decision the person settled with a descope (its status
+        # `rejected`, `vsdd decide blocked.<story> descope`) names the story
+        # the next survey's admit_units takes out of the wave (P11); the
+        # closure is marked descoped only then, and `cycle_units` answers
+        # the story until then — the wave's units leave it out already
+        # (co-final-product-69-C1-1).
+        try:
+            blocking = unit_decisions(root, cycle_id, story).get("blocking") or {}
+        except Exception:  # an unreadable store is no rejection (C1-1)
+            blocking = {}
+        if str(blocking.get("status", "")) == "rejected":
+            continue
+        stories.append(story)
     return stories
 
 
