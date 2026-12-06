@@ -396,9 +396,9 @@
     "old": "        try:\n            parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"),\n                                 repo)\n        except _reader_classes() as exc:\n            raise SCK.FlagsUnmeasured(\n                f\"the entries of {key} cannot be read: {exc}\") from exc\n",
     "new": "        parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"),\n                             repo)\n",
     "tests": [
-      "tests/unit/test_flags_jobs_m.py::test_on_examples"
+      "tests/unit/test_flags_jobs_m.py::test_on_entries_fault"
     ],
-    "why": "the break of m::on_examples (WR-flags-jobs-10): a broken configuration leaves on() as the raw ConfigError, not FlagsUnmeasured"
+    "why": "the break of m::on_entries_fault (WR-flags-jobs-10): a configuration that loads whose entries step fails leaves on() as the raw error, not FlagsUnmeasured"
   },
   {
     "id": "required-single-string",

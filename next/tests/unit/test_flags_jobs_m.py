@@ -298,6 +298,50 @@ def test_on_examples(tmp_path, pc_standin, monkeypatch):
     assert TC.on(t.root, KEY, entries=parsed.by_key.get(KEY, [])) == (True, True)
 
 
+def test_on_entries_fault(tmp_path, pc_standin, monkeypatch):
+    """m::on_entries_fault — the wrapping of the entries step itself (the
+    landed row on-raw-config-error, WR-flags-jobs-10): a configuration that
+    loads at the first read — `_hub_requires_repo` passes — and an entries
+    step that fails, for each of `_reader_classes`'s classes (ConfigError,
+    OSError, StoreCorrupt), leaves `on` as `FlagsUnmeasured` naming the
+    entries, never the raw class out."""
+    from vsdd.config import ConfigError
+    from vsdd.flags import story_checks as SCK
+    from vsdd.state.store import StoreCorrupt
+
+    t = F.tree(tmp_path, records={KEY: {"story": "S-9.01", "default": "false"}},
+               stories=["S-9.01"])
+    _enable(t.root, KEY, close=False)
+    F.close_cycle(t.root, "c-1")
+    # the reader goes through the entries step when the record stands and
+    # the enable story is released: a fault raised there is translated at
+    # this boundary, never let out raw
+    seen: list[bool] = []
+    original = SCK.entries
+
+    def noting(tree, config, repo=""):
+        seen.append(True)
+        return original(tree, config, repo)
+
+    monkeypatch.setattr(SCK, "entries", noting)
+    try:
+        TC.on(t.root, KEY)
+    finally:
+        monkeypatch.undo()
+    assert seen, "on() never reached the entries step"
+    for klass in (ConfigError, OSError, StoreCorrupt):
+        def boom(tree, config, repo="", _klass=klass):
+            raise _klass(f"the definitions cannot be read ({_klass.__name__})")
+        monkeypatch.setattr(SCK, "entries", boom)
+        try:
+            with pytest.raises(SCK.FlagsUnmeasured) as excinfo:
+                TC.on(t.root, KEY)
+        finally:
+            monkeypatch.undo()
+        assert str(excinfo.value).startswith(
+            f"the entries of {KEY} cannot be read"), str(excinfo.value)
+
+
 def test_findings(tmp_path, pc_standin, monkeypatch):
     """m::findings — F-REMOVE's row: with the lifecycle module
     unimportable nothing is fixable and `unmeasured` says so; with the
