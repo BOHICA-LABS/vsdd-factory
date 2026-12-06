@@ -11,7 +11,18 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 04:42 on 2026-12-06 (the newest statement; it wins over the one of 02:04 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
+Where things stood at 06:11 on 2026-12-06 (THE NEWEST STATEMENT; it wins over the one of 04:42 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
+WITH "THE STATE AT 06:11 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
+before the bracket that names 06:11. In short: the trunk is pushed at `60e8eeea`; the stack list holds sixteen levels (top co-final-product-25,
+`f2ccd35e`); their landing's long checks ended green but for the part unit-2, red by ONE TEST THAT FAILS BY TEST ORDER (a claim's take has one
+deadline of thirty seconds a process; ORCH-824), so SEVENTEEN levels land with a tests-only repair level on top (fix-frame-descope-take-deadline,
+marked, with an independent confirmer; unit-2 alone is read again on its tree); the steps stand in the statement's point (2). Seven more units are
+sealed and join in the batch behind the repair; two units are NOT joined by my ruling until a further round (the write walls' reader; the severity
+reading, USER row 96); eleven rounds went out on the local writer after the third reading (USER row 95, answered: the patch, seven terms); an agent
+wrote one key into the owner's global git configuration and I took it back (USER row 94; a tripwire watches the file). Row 91 is not answered: one
+line is owed to the director when widen-team-delivery-a-r1 is at its join. The next row is 97, the next finding id ORCH-833. No proof is passed.
+
+Where things stood at 04:42 on 2026-12-06 (an older statement; the one of 06:11 above wins over it; it wins over the one of 02:04 below it): THE FIRST OWED ROW OF THE INDEX BEGAN THEN
 WITH "THE STATE AT 04:42 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
 before the bracket that names 04:42. In short: the trunk is pushed at `60e8eeea` (its hosted run green in all 28 jobs); the stack list holds nine
 levels with hub-deliver, the chain's head, among them, and five more units are joined above it and wait for their stack-add in order (flags-approve
