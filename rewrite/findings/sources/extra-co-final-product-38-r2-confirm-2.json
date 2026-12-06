@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-38-r2-C2-1",
+  "origin": "co-final-product-38-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/routes.toml (the comment under the row 'A cycle is open: a wave is open, or a later wave has runnable stories', lines 154-155)",
+  "problem": "Caused by the fix of co-final-product-38-r2-C1-1. When the fixer rewrapped the comment to fit the new fallback sentence, it dropped the words 'baseline (its' from the next sentence, which stood unchanged since the base f0009f0ef. Before (at f0009f0ef and at 110b75cc): 'a member without its baseline (its standing `ingest` closure) answers `ingest`, with `args.repo` once another member's baseline stands.' Now (at the mark ecb17b24 and in the worktree): 'a member without its standing `ingest` closure) answers `ingest`, with `args.repo` once another member's baseline stands.' The comment now has a ')' with no '(' and no longer says what a baseline is, although 'once another member's baseline stands' still uses the word. The fixer's account says only the fallback sentence changed ('comment lines only ... rest of the sentence kept word for word') and does not report this. Seen with git diff 110b75cc8f515cc971135731a685cb5f0a306f29 ecb17b24beb53f9b41f513434003217ebfadecda -- rewrite/spec/tables/routes.toml. spec_lint reports 0 problems, so no check catches it. No product line is touched, and this is not on the path of ordinary use.",
+  "proposed_resolution": "In rewrite/spec/tables/routes.toml, comment lines only, put the dropped words back so that the sentence reads as at the base, word for word: 'With no cycle open and the walk answered done or the brief line, a member without its baseline (its standing `ingest` closure) answers `ingest`, with `args.repo` once another member's baseline stands.' Rewrap lines 154-156 under 100 characters and leave the fallback sentence ('When the first rule names no member, ...') as it now stands. To check: git diff --word-diff f0009f0ef08d600e185815cd9703f50b7b583322 -- rewrite/spec/tables/routes.toml must show no change inside the ingest sentence, and spec_lint must report 0 problems. This is a comment, so no test can be broken on it.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

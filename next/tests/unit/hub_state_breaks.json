@@ -325,7 +325,8 @@
   "old": "    if not owed:\n        return False\n    part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))",
   "new": "    part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))",
   "tests": [
-   "tests/unit/test_hub_state_route.py::test_r_rows"
+   "tests/unit/test_hub_state_route.py::test_r_rows",
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_the_member_that_holds_a_runnable_unit"
   ],
   "why": "WR-hub-state-5: a member with no story in the wave owes no part; the guard dropped, the route names the member that owes nothing."
  },
@@ -538,5 +539,68 @@
    "tests/cross/test_hub_state__wf_maintain.py::test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep"
   ],
   "why": "ORCH-447: the maintain survey's _due_accessibility ignores the member view's ui -- `if True` stands where the project's ui is read, so every member's accessibility sweep answers 'no UI product' -- and the ui-true hub's accessibility sweep is missed, where the ui-true hub's test holds it. (The product's member view takes [project] from the hub's own table -- vh.view lifts no project override -- so on the hub as built the view's answer and the hub's own read are one value; the ui-true arrangement is the keyword make_hub(ui=True) gained.)"
+ },
+ {
+  "id": "hs-wave-repo-runnable",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            names = _names(_config_or_none(root))\n            runnable = _runnable_members(root, cycle)\n            for name in names:\n                if name not in runnable:\n                    continue\n                part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))\n                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    if _part_waits(root, cycle, _unit_subject(wave, name)):\n                        continue  # its wave survey would refuse the run\n                    answer[\"args\"][\"repo\"] = name\n                    return\n",
+  "new": "            names = _names(_config_or_none(root))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_the_member_that_holds_a_runnable_unit",
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_the_runnable_member_when_both_parts_stand"
+  ],
+  "why": "ORCH-654: the widening back to the part alone — the wave answer names the first member that owes a part, whether a unit could run there or not, and never the member that holds the runnable unit."
+ },
+ {
+  "id": "hs-wave-repo-effective",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    from .route import _wave_walk_state\n\n    members: set = set()\n    for story in _wave_walk_state(root, cycle)[4]:",
+  "new": "    from .route import _wave_state\n\n    members: set = set()\n    for story in _wave_state(root, cycle)[2]:",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_no_member_whose_unit_a_request_holds"
+  ],
+  "why": "ORCH-654, the check's part 1: the runnable list still holds the stories an active settlement request holds — a member whose only unit waits on its spike is named again, where the walk itself answers the spike line."
+ },
+ {
+  "id": "hs-wave-repo-file-order",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            for name in names:\n                if name not in runnable:\n                    continue\n",
+  "new": "            for name in reversed(names):\n                if name not in runnable:\n                    continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_takes_the_first_runnable_member_in_file_order"
+  ],
+  "why": "ORCH-654, the check's part 2: the file order of the members that hold a runnable unit is unpinned — the reversed loop names the last such member, web, where the answer is api."
+ },
+ {
+  "id": "hs-wave-repo-part-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "                part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))\n                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    if _part_waits(root, cycle, _unit_subject(wave, name)):\n                        continue  # its wave survey would refuse the run\n                    answer[\"args\"][\"repo\"] = name\n                    return\n",
+  "new": "                answer[\"args\"][\"repo\"] = name\n                return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_skips_a_member_whose_part_is_closed"
+  ],
+  "why": "co-final-product-38-C1-1: the part condition of the ruled rule dropped — the wave answer names the first member that holds a runnable unit whatever its part's closure, where the base names the member whose part is open."
+ },
+ {
+  "id": "hs-wave-repo-part-waits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "                    if _part_waits(root, cycle, _unit_subject(wave, name)):\n                        continue  # its wave survey would refuse the run\n",
+  "new": "                    if False:\n                        continue  # its wave survey would refuse the run\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_passes_a_member_whose_part_waits_on_a_decision",
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_the_member_that_can_run_when_a_part_waits",
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_a_third_member_when_a_part_waits"
+  ],
+  "why": "ORCH-654's second round: a member that holds a story that could run is passed over while a decision that makes its wave survey wait stands open on its part of the wave; the search taken out names web, whose survey refuses, where api (worlds a, b) or ops (world c) can run."
+ },
+ {
+  "id": "hs-wave-repo-part-open-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "                if part is None or part.get(\"state\", \"\") != \"closed\":\n",
+  "new": "                if part is None:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_a_runnable_member_whose_part_is_open"
+  ],
+  "why": "co-final-product-38-C2-1: the part check's second case, a part closure that exists and is not closed (every wave run's first checkpoint writes W-NN.<repo> open), keeps the runnable member named; narrowed to the absent closure, the member whose run has checkpointed once is passed over and the answer falls to the member that owes its part."
  }
 ]

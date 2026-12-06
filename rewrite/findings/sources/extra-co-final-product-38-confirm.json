@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-38-C1-1",
+  "origin": "co-final-product-38, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py::_answer_wave_repo",
+  "problem": "Caused by the fix. The fix drops the part condition of the ruled rule. Ruling (4) of the round and the rider say the wave answer names 'the first member whose part is open and that holds a runnable unit of the walk'. A member with no part counts as open, which is how H4 names api. The fix instead names the first member in file order that holds a runnable story, whatever the state of its part. The account does not report this as a departure. Measured in a scratch clone of the mark with the landed builders: the plan's W-01 lists api's S-1.01 (delivered) and web's S-1.02 (undelivered, able to run), and the part closure W-01.web is set closed with closure_update. owes_part answers True for api and False for web; the walk's runnable list is [S-1.02]. The base answers {wave, repo api}. The fix answers {wave, repo web}, a member whose part is closed. This is not on the path of ordinary use: the state was written by hand, and I did not measure whether an ordinary command can close a part while its member still holds a runnable story.",
+  "proposed_resolution": "In state/hub.py::_answer_wave_repo, inside the runnable loop, take a member only when its part closure closure_read(root, cycle, 'wave', _unit_subject(wave, name)) is absent or its state is not 'closed'. A member with no part, like H4's api, stays eligible. Test in next/tests/unit/test_co_final_product_38_round.py: the world above answers {wave, repo api}. Break row in next/tests/unit/hub_state_breaks.json: the part check dropped, so the test fails. If the fixer instead judges the fix's answer right (web's story could run there), it reports the departure in its return with a measured wave run at web's scope, for the orchestrating session to rule on.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-38-C1-2",
+  "origin": "co-final-product-38, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py::route (docstring, lines 352-354); rewrite/spec/tables/routes.toml lines 147-148",
+  "problem": "Caused by the fix. Two sentences still state the old rule. (1) The docstring of hub.py::route says 'last the walk's answer is widened: a ``wave`` answer names the first member whose part of the open wave is not closed'. (2) The comment under the routes.toml row 'A cycle is open: a wave is open, or a later wave has runnable stories' says '`args.repo` is the first member, in file order, whose part of the open wave is not closed'. Both no longer say what _answer_wave_repo does. routes.toml belongs to round co-final-product-15, and ruling (4) forbids editing it here. The fixer's account says no line of routes.toml changed, but does not name the sentence as stale.",
+  "proposed_resolution": "Rewrite the docstring sentence of hub.py::route to the rule as built: the first member in file order that holds a unit of the open wave that could run, else the first member whose part is not closed. Do not edit routes.toml. Give the replacement comment for routes.toml lines 147-148 word for word in the return, so the orchestrating session can hand it to the round that holds routes.toml (co-final-product-15).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-38-C1-3",
+  "origin": "co-final-product-38, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/hub_state_breaks.json row hs-deliver-m8-text (guards next/plugins/vsdd-factory/py/vsdd/state/worktrees.py; test next/tests/unit/test_hub_state_trees.py::test_t_trees_hub_level_roots)",
+  "problem": "Not caused by this round. The break row hs-deliver-m8-text is NOT HELD. With the M8 text 'delivery at a hub is not built in this release' replaced by 'the hub refusal', test_t_trees_hub_level_roots still passes. The same holds on the base f0009f0ef: in a scratch clone at the base the old text stands once, the control passes, and the break passes (1 passed). The test no longer pins the text the row says it pins (WR-hub-state-13).",
+  "proposed_resolution": "Either test_t_trees_hub_level_roots asserts the whole M8 text of worktrees.py's WorktreeError('hub', ...) again, on the path that still raises it, or the row is moved to the test that now meets that raise. If no path raises it after hub-deliver, remove the raise and the row together. Measure: run_breaks.py co-final-product-38 <table> --only hs-deliver-m8-text is held.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-38-C1-4",
+  "origin": "co-final-product-38, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/hub_state_breaks.json row hs-flags-tree-checks-guard (guards next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; test next/tests/unit/test_flags_jobs_m.py::test_on_examples)",
+  "problem": "Not caused by this round. The break row hs-flags-tree-checks-guard is NOT HELD. With the 'except worktrees.WorktreeError as exc: raise SCK.FlagsUnmeasured(...)' guard of tree_checks.on removed, test_on_examples still passes. The same holds on the base f0009f0ef (control 1 passed, break 1 passed). The loud configuration fault of WR-hub-state-16 is no longer reached by that test.",
+  "proposed_resolution": "In next/tests/unit/test_flags_jobs_m.py, add an example where the integration worktree's read raises WorktreeError (the loud configuration fault), and assert that tree_checks.on answers FlagsUnmeasured with 'the entries of <key> cannot be read'. Or point the row at the test that does. Measure: run_breaks.py co-final-product-38 <table> --only hs-flags-tree-checks-guard is held.",
+  "packages": ["F6"],
+  "on_slice_path": false
+ }
+]

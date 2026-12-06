@@ -350,9 +350,14 @@ def route(root, config, single):
     """The route at a hub: the walk as in a single project first — its
     story-less merge decision passes unchanged (ORCH-43) — then a due stage
     answers ``multi``, and last the walk's answer is widened: a ``wave``
-    answer names the first member whose part of the open wave is not closed;
-    with no cycle open, a member without its baseline answers ``ingest``
-    where the walk answered ``done`` or the brief line."""
+    answer names the first member in file order that holds a unit of the
+    open wave that could run and whose part is not closed, passed over
+    while an open decision on its part makes its wave survey wait (the
+    survey's own search, :func:`_part_waits`; ORCH-654); when no member
+    does, the first member whose part of the open wave is not closed, as
+    before ORCH-654. With no cycle open, a member without its baseline
+    answers ``ingest`` where the walk answered ``done`` or the brief
+    line."""
     from ..hub import names as _names
 
     root = root_of(root)
@@ -407,9 +412,19 @@ _due = due_row
 
 def _answer_wave_repo(root, answer: dict) -> None:
     """The ``wave`` answer's ``args.repo``: the first member in file order
-    that owes its part of the open wave (:func:`owes_part`)."""
+    whose part of the open wave is not closed and that holds a unit of the
+    wave that could run — the walk's effective stories, each read to its
+    member through :func:`unit_site` (ORCH-654: a wave run is not named for
+    a member whose every unit waits — on an open decision or an active
+    settlement request — while another member's story could run). Such a
+    member is passed over while a decision that makes its wave survey wait
+    stands open on its part of the wave, asked of the survey's own search
+    (:func:`_part_waits`), so the route and the survey cannot drift. When
+    no member is named so, the first member in file order that owes its part
+    of the open wave (:func:`owes_part`), as before ORCH-654 — also where
+    that member's part waits, the base's own answer."""
     from .admission import open_wave
-    from .cycles import cycles_open
+    from .cycles import closure_read, cycles_open
     from .store import StoreError
     from ..config import ConfigError
     from ..hub import names as _names
@@ -423,12 +438,56 @@ def _answer_wave_repo(root, answer: dict) -> None:
             cycle = str(open_cycles[0].get("id", ""))
         wave = open_wave(root, cycle)
         if wave:
-            for name in _names(_config_or_none(root)):
+            names = _names(_config_or_none(root))
+            runnable = _runnable_members(root, cycle)
+            for name in names:
+                if name not in runnable:
+                    continue
+                part = closure_read(root, cycle, "wave", _unit_subject(wave, name))
+                if part is None or part.get("state", "") != "closed":
+                    if _part_waits(root, cycle, _unit_subject(wave, name)):
+                        continue  # its wave survey would refuse the run
+                    answer["args"]["repo"] = name
+                    return
+            for name in names:
                 if owes_part(root, cycle, wave, name):
                     answer["args"]["repo"] = name
                     return
     except (HubError, ConfigError, StoreError, OSError):
         return  # a store the route cannot read: the walk answered already
+
+
+def _part_waits(root, cycle: str, subject: str) -> bool:
+    """Whether a decision that makes the member's wave survey wait stands
+    open on its part of the wave: the survey's own search
+    (:func:`vsdd.state.surveys.steps.waiting_decision`, ORCH-165 — the one
+    search the survey's wait step and the route's wrap read, so the two
+    cannot drift) with the wave frame's decision kind and the part's
+    subject ``W-NN.<repo>`` (ORCH-654's second round). A fault rises to
+    :func:`_answer_wave_repo`'s own handler."""
+    from .surveys import FRAMES
+    from .surveys.steps import waiting_decision
+
+    return bool(waiting_decision(root, FRAMES["wave"].decision, cycle, subject))
+
+
+def _runnable_members(root, cycle: str) -> set:
+    """The members that hold a story the walk reads runnable of the open
+    wave (ORCH-654): the walk's effective stories
+    (:func:`vsdd.state.route._wave_walk_state`, the runnable list minus the
+    stories an active settlement request holds — the one list the walk's
+    own wave row is decided on), each read to its member through
+    :func:`unit_site`. A member with no story in the plan's wave is named
+    when a story the wave's run admitted there could run; a story at the
+    hub level names no member."""
+    from .route import _wave_walk_state
+
+    members: set = set()
+    for story in _wave_walk_state(root, cycle)[4]:
+        name = unit_site(root, "", story).name
+        if name:
+            members.add(name)
+    return members
 
 
 def _no_cycle_open(root) -> bool:
