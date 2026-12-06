@@ -6974,3 +6974,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - three rounds launched (the specification loop's hand-overs, the domain files, the frame descope's second round); the scout leg released under pull-request delivery; ORCH-747 numbered; the disk at 1,069 GiB in the peak Written at 22:14.
 
 - fix-harness-lack-r2 launched; five finished suite temp roots removed, the disk at 1,080 GiB at the peak Written at 22:19.
+
+- fix-method-riders taken, its tests-only repair in independent confirmation; ORCH-748 and ORCH-749 numbered; macOS unit-4 green on check/8 Written at 22:23.
