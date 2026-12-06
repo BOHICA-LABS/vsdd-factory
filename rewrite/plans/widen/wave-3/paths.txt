@@ -5826,3 +5826,6 @@ co-final-product-71  hunk next/tests/unit/test_fix_toolchain_source_catch_all.py
 co-final-product-71  hunk next/tests/unit/fix_toolchain_source_catch_all_breaks.json
 co-final-product-71  hunk next/tests/unit/co_final_product_62_breaks.json
 co-final-product-71  hunk next/tests/unit/test_packet_sections_units.py
+
+# co-final-product-69, ONE LINE MORE (2026-12-06, written by the fork that takes the round's report; the round's second pass added one sentence, the limit of an admitting run's record that a clone does not hold, to the row cycle.wave of the status report's topic page; ORCH-854's rider names the same row and has no round yet).
+co-final-product-69  hunk rewrite/spec/topics/status-report.md
