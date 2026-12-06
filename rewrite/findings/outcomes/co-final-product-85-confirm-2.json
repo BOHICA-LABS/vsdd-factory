@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-85-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Nothing in the tree changed for it, and the problem still holds. next/tests/unit/flags_plan_breaks.json is still changed against the base 5ab7e497 (git diff --name-status 5ab7e497 e2b18f5a: M), and it is still not on the round's lines (rewrite/plans/widen/wave-3/paths.txt 5766-5770). The finding left the choice between (a) and (b) to the orchestrating session. The fixer recorded (a), 'accepted at the join', without a ruling, and a fixer cannot accept a file at the join. What the fixer measured is true. In a clone of the mark e2b18f5a, both re-anchored rows hold: c1-counts-when-not-scanned fails tests/unit/test_flags_plan_choice.py::test_c7_unmeasured_never_passes (1 failed), and q3-integration-head-answers-empty fails tests/unit/test_flags_plan_require.py::test_q3_integration_head_raises_on_a_broken_repository (1 failed). The old text of each of the 61 rows on plan_checks.py in every next/tests/**/*breaks*.json occurs exactly once. The second pass did not touch the file. This waits on the orchestrating session's choice, not on a fixer's repair.",
+  "where": "next/tests/unit/flags_plan_breaks.json"
+ }
+]

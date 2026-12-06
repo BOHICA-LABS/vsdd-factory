@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-85-C1-1",
+  "origin": "co-final-product-85, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py::integration_head",
+  "problem": "Caused by the fix. The branch that keeps a symbolic ref apart (`if content and not content.startswith(\"ref: \"):`, so a dangling symbolic ref at refs/heads/<integration> reads as an absent branch) is reached by no test. Break measured in a clone of the mark 47b50463: with the line made `if content:` the 76 tests of tests/unit/test_co_final_product_85_round.py, test_flags_plan_require.py, test_flags_plan_choice.py, test_flags_plan_fill.py and test_flags_plan_ready.py all pass. Probe: a repository whose refs/heads/develop holds 'ref: refs/heads/nowhere' answers '' on the mark.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_85_round.py add a world whose integration ref is a dangling symbolic ref (`git symbolic-ref refs/heads/<b> refs/heads/nowhere` after a detach) and assert the answer the ruling gives it through PC.choice (as built: the absent branch's runbook finding, counts 0 0 0, no unmeasured line). Add a row to next/tests/unit/co_final_product_85_breaks.json whose old is the clause `and not content.startswith(\"ref: \")` and whose test is the new one. If the ruling instead reads a dangling symbolic ref as a ref that does not read, remove the clause and assert the unmeasured line. Best folded into ORCH-710's table of ref spellings.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-85-C1-2",
+  "origin": "co-final-product-85, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/flags_plan_breaks.json",
+  "problem": "Caused by the fix. The round changed a file that is not on its lines. The lines of co-final-product-85 in rewrite/plans/widen/wave-3/paths.txt (5766-5770) name its outcome files, its own test file and breaks table, and a hunk each of plan_checks.py and flag-checks.toml. The round re-anchored the `old` and `new` of two landed rows of flags_plan_breaks.json: c1-counts-when-not-scanned and q3-integration-head-answers-empty. The launch notes treat a row of a table that is not on the lines, and that the new wording leaves unable to apply, as a stop for that wording: keep the anchored text standing, or name the row and its table in the return. The fixer named both rows. The re-anchoring itself is correct: id, why and tests are unchanged, each new old stands once, and each row holds (applied in a clone of the mark: test_flags_plan_choice.py::test_c7_unmeasured_never_passes and test_flags_plan_require.py::test_q3_integration_head_raises_on_a_broken_repository fail on them).",
+  "proposed_resolution": "The orchestrating session chooses one. (a) Accept the two re-anchored rows at the join and record flags_plan_breaks.json as a file of this round. (b) Restore next/tests/unit/flags_plan_breaks.json to the base and reword plan_checks.py so that both base texts stand exactly once again. In _judge_choice, keep `if not findings and not unmeasured:` / `counts = _scan_counts(...)` / `else:` / `counts = None` as they are, followed by `if counts is None and not head and not unmeasured: counts = _scan_counts(...)`. In integration_head, call a helper that raises for a ref that is there before the kept lines `if exc.returncode == 1:` / `return \"\"  # an absent or unborn branch (fact 3)` / `raise`. Then rerun both rows and the round's three rows.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,94 @@
+[
+ {
+  "id": "orch-710-the-detected-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if detected:\n            findings.append(_finding(\n                \"F-CHOICE\", \"nothing_matched\", \"read_patterns\",\n",
+  "new": "        if False and detected:\n            findings.append(_finding(\n                \"F-CHOICE\", \"nothing_matched\", \"read_patterns\",\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_s_nobranch_detected_true_adds_nothing_matched",
+   "tests/unit/test_co_final_product_85_round.py::test_h_nobranch_is_titled_for_the_member"
+  ],
+  "why": "ORCH-710, way (A): with detected = true an empty integration head is judged as the table reads; with the detected clause out the empty head answers the base's bare zeros again and the nothing_matched finding vanishes."
+ },
+ {
+  "id": "orch-710-the-unreadable-ref-absent-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            if not content.startswith(b\"ref: \"):\n",
+  "new": "            if False and not content.startswith(b\"ref: \"):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_s_badref_an_unreadable_ref_is_unmeasured",
+   "tests/unit/test_co_final_product_85_round.py::test_h_badref_is_titled_for_the_member"
+  ],
+  "why": "ORCH-710: a ref that is there and reads no commit id is told apart from the absent branch and is an unmeasured line; with the loose file's byte discriminator out the unreadable loose ref reads as no branch and the pass with nothing measured returns. Re-anchored in the round's second pass: the discriminator now reads the loose file as bytes (ORCH-710's five spellings), the id, why and tests stand."
+ },
+ {
+  "id": "orch-710-the-members-title-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        findings.extend(dict(row, title=f\"{name}: {row.get('title', '')}\")\n",
+  "new": "        findings.extend(dict(row, title=row.get('title', ''))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_h_nobranch_is_titled_for_the_member"
+  ],
+  "why": "ORCH-710: at a hub the member's findings are judged once a member and named for it; with the member's title dropped the hub's command no longer says which member was not measured."
+ },
+ {
+  "id": "orch-710-the-no-peel-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            git(root, \"rev-parse\", \"--verify\", \"--quiet\", ref, check=True)\n",
+  "new": "            git(root, \"rev-parse\", \"--verify\", \"--quiet\", ref + \"^{commit}\", check=True)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_twelve_ref_spellings"
+  ],
+  "why": "ORCH-710, the second pass: the unpeeled verify is what tells a packed ref naming no commit — a tree's id, an id whose object is gone — apart from the absent branch; with the no-peel clause out the packed spellings go back to the absent branch's answer."
+ },
+ {
+  "id": "orch-710-the-bytes-read-back-to-read-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if path.is_file():  # absent or a directory: the absent branch\n            try:\n                content = path.read_bytes()\n            except OSError as read_exc:\n                raise GitError(f\"{ref} is there and reads no commit id\",\n                               1, \"\") from read_exc\n            if not content.startswith(b\"ref: \"):\n",
+  "new": "        try:\n            content = path.read_text(encoding=\"utf-8\").strip()\n        except (OSError, UnicodeDecodeError):\n            content = \"\"\n        if content and not content.startswith(\"ref: \"):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_twelve_ref_spellings"
+  ],
+  "why": "ORCH-710, the second pass: the loose file is read as bytes, so zero bytes, a blank line and a file that is not UTF-8 are a ref that reads no commit id; with the read put back to read_text with `if content` those spellings go back to the absent branch's answer."
+ },
+ {
+  "id": "c1-1-the-symbolic-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            if not content.startswith(b\"ref: \"):\n",
+  "new": "            if content:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_twelve_ref_spellings"
+  ],
+  "why": "Finding co-final-product-85-C1-1: the clause that keeps a symbolic ref apart — a dangling symbolic ref at refs/heads/<integration> is the absent branch, never an unmeasured line — is the one branch no other test reaches; with the clause out the dangling symbolic ref raises and the table's dangling row fails."
+ },
+ {
+  "id": "c2-1-the-third-failure-read-as-absence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            if unpeeled.returncode != 1:\n                raise\n",
+  "new": "            if False:\n                raise\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_third_failure_of_the_unpeeled_verify_is_unmeasured"
+  ],
+  "why": "Finding co-final-product-85-C2-1 (1), the ruled guard: a git call that tells the unreadable ref from the absent branch and fails for a third reason is an unmeasured line, never a pass; with the re-raise out the failed verify is read as the branch's absence and the choice answers the runbook finding at zeros."
+ },
+ {
+  "id": "c2-1-the-unreadable-file-read-as-symbolic",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            except OSError as read_exc:\n                raise GitError(f\"{ref} is there and reads no commit id\",\n                               1, \"\") from read_exc\n",
+  "new": "            except OSError as read_exc:\n                content = b\"ref: \"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_ref_file_that_cannot_be_read_is_unmeasured"
+  ],
+  "why": "Finding co-final-product-85-C2-1 (2): a ref file that is there and cannot be opened is a ref that reads no commit id; with the failed read taken for a symbolic ref the file of mode 000 is read as the absent branch."
+ },
+ {
+  "id": "c2-1-a-folder-read-as-a-ref",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if path.is_file():  # absent or a directory: the absent branch\n",
+  "new": "        if path.exists():  # absent or a directory: the absent branch\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_folder_in_the_refs_place_is_the_absent_branch"
+  ],
+  "why": "Finding co-final-product-85-C2-1 (3): a folder at refs/heads/<integration> (a branch <integration>/x stands) is no ref of that name: the absent branch; with any path taken for a ref file the folder cannot be read and an absent branch becomes an unmeasured line."
+ }
+]

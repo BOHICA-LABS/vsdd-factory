@@ -2,8 +2,8 @@
  {
   "id": "c1-counts-when-not-scanned",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings,\n                              unmeasured, repo=repo)\n    else:\n        counts = None",
-  "new": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings,\n                              unmeasured, repo=repo)\n    else:\n        counts = {\"keyed\": 0, \"unkeyed\": 0, \"bypasses\": 0}",
+  "old": "        counts = _scan_counts(root, config, head, detected, cleaned, findings,\n                              unmeasured, repo=repo)\n    else:\n        counts = None",
+  "new": "        counts = _scan_counts(root, config, head, detected, cleaned, findings,\n                              unmeasured, repo=repo)\n    else:\n        counts = {\"keyed\": 0, \"unkeyed\": 0, \"bypasses\": 0}",
   "tests": [
    "tests/unit/test_flags_plan_choice.py::test_c7_unmeasured_never_passes"
   ],
@@ -393,8 +393,8 @@
  {
   "id": "q3-integration-head-answers-empty",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "        if exc.returncode == 1:\n            return \"\"  # an absent or unborn branch (fact 3)",
-  "new": "        if True:\n            return \"\"  # an absent or unborn branch (fact 3)",
+  "old": "    except GitError as exc:\n        if exc.returncode != 1:\n            raise\n",
+  "new": "    except GitError as exc:\n        if True:\n            return \"\"\n",
   "tests": [
    "tests/unit/test_flags_plan_require.py::test_q3_integration_head_raises_on_a_broken_repository"
   ],

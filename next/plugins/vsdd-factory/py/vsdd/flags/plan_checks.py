@@ -267,13 +267,45 @@ def integration_head(project, config, repo: str = "") -> str:
     integration = "develop"
     if isinstance(branches, dict):
         integration = str(branches.get("integration", "develop") or "develop")
+    ref = f"refs/heads/{integration}"
     try:
         out = git(root, "rev-parse", "--verify", "--quiet",
-                  f"refs/heads/{integration}^{{commit}}", check=True)
+                  f"{ref}^{{commit}}", check=True)
     except GitError as exc:
-        if exc.returncode == 1:
-            return ""  # an absent or unborn branch (fact 3)
-        raise
+        if exc.returncode != 1:
+            raise
+        # exit 1 is the branch's absence and a ref that is there and reads
+        # no commit id alike (ORCH-710): the unpeeled ref and the ref file
+        # tell the two apart. The unpeeled verify exits 0 exactly when the
+        # ref names an object that is no commit — a tree's id, or an id
+        # whose object is gone, loose or packed — and 1 for the absent
+        # branch and for the spellings the loose file settles below.
+        try:
+            git(root, "rev-parse", "--verify", "--quiet", ref, check=True)
+        except GitError as unpeeled:
+            if unpeeled.returncode != 1:
+                raise
+        else:
+            raise GitError(f"{ref} is there and reads no commit id", 1,
+                           "") from exc
+        where = git(root, "rev-parse", "--git-path", ref, check=True).strip()
+        path = Path(where)
+        if not path.is_absolute():
+            path = root / path
+        if path.is_file():  # absent or a directory: the absent branch
+            try:
+                content = path.read_bytes()
+            except OSError as read_exc:
+                raise GitError(f"{ref} is there and reads no commit id",
+                               1, "") from read_exc
+            if not content.startswith(b"ref: "):
+                # zero bytes, a blank line, a file that is not UTF-8 and
+                # text that names no object alike: the branch's ref is
+                # there and reads no commit id (ORCH-710)
+                raise GitError(f"{ref} is there and reads no commit id",
+                               1, "") from exc
+        return ""  # an absent or unborn branch (fact 3); a symbolic ref
+        # that reads no commit stays the absent branch too (C1-1)
     return out or ""
 
 
@@ -581,7 +613,11 @@ def _judge_choice(root, config, state, table, tc_rel, ingested,
     _judge_decision_record(root, cleaned, detected, findings, unmeasured)
     _judge_patterns(cleaned, findings, unmeasured)
     _judge_globs(root, config, cleaned, head, findings, unmeasured, repo=repo)
-    if not findings and not unmeasured:
+    if not unmeasured and (not findings or not head):
+        # ORCH-710: with no integration head the scan answers its zeros and
+        # the nothing_matched clause even where the runbook clause has
+        # spoken — a gate never passes on nothing measured, and an empty
+        # tree measures
         counts = _scan_counts(root, config, head, detected, cleaned, findings,
                               unmeasured, repo=repo)
     else:
@@ -743,7 +779,8 @@ def _judge_globs(root, config, cleaned, head, findings, unmeasured,
                  repo: str = "") -> None:
     """The glob clauses of D3 — the sample check runs with or without a
     head — and the runbook clause: the runbook is judged by its path class
-    always and must exist on the head when there is one (finding
+    always; with a head it must exist on that head, and with no head at
+    all it is judged not on the integration head (finding
     WR-flags-plan-8)."""
     from ..project import path_class
 
@@ -788,6 +825,14 @@ def _judge_globs(root, config, cleaned, head, findings, unmeasured,
                 "F-CHOICE", "runbook", runbook,
                 f"the runbook {runbook!r} is not on the integration head",
                 _OWNER, rel=".factory/specs/architecture/toolchain.toml"))
+        elif not head and not unmeasured:
+            # ORCH-710: with no integration head at all the runbook is not
+            # on it; where the head cannot be read the clause is left to
+            # the unmeasured line and never refuses on a guess
+            findings.append(_finding(
+                "F-CHOICE", "runbook", runbook,
+                f"the runbook {runbook!r} is not on the integration head",
+                _OWNER, rel=".factory/specs/architecture/toolchain.toml"))
 
 
 class _ProposalConfig:
@@ -814,6 +859,15 @@ def _scan_counts(root, config, head, detected: bool, cleaned, findings, unmeasur
     from . import story_checks as SCK
 
     if not head:
+        # ORCH-710: an empty head measures at zeros, and with
+        # ``detected = true`` the nothing_matched clause is judged as the
+        # table reads — the patterns match nothing on an empty tree
+        if detected:
+            findings.append(_finding(
+                "F-CHOICE", "nothing_matched", "read_patterns",
+                "detected = true and the read and bypass patterns match nothing "
+                "on the integration head", _OWNER,
+                rel=".factory/specs/architecture/toolchain.toml"))
         return {"keyed": 0, "unkeyed": 0, "bypasses": 0}
     proposal_config = _ProposalConfig(config, cleaned)
     try:

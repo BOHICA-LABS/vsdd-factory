@@ -66,8 +66,12 @@ no decision record, or one that lacks a heading [[topic:flag-system-choice]] req
 it; a pattern that does not compile; a read, test or definition pattern with no named group `key`; an
 `interface` or `definitions` glob that `[paths]` does not put in `source`; a `runbook` not in `docs`; and,
 with `detected = true`, read and bypass patterns that between them match nothing on the integration head.
-It also counts what the patterns find on the integration head: keyed reads, unkeyed reads and matches of a
-bypass pattern outside the interface. The `spec` packet prints the three numbers."""
+When the project's local integration branch is absent, the head is an empty tree: the runbook is not on it,
+and, with `detected = true`, the patterns match nothing on it — the same findings at counts of zero, and a
+project before its first commit (`detected = false`) keeps its zeros. A branch whose ref is there and reads
+no commit id cannot be measured: the check says so in an unmeasured line, and what cannot be measured never
+passes by default. It also counts what the patterns find on the integration head: keyed reads, unkeyed reads
+and matches of a bypass pattern outside the interface. The `spec` packet prints the three numbers."""
 unmeasured = "Whether the patterns find every read, and whether a reason the record gives holds. The adversary checks both in `review-specs` ([[table:flag-duties]])"
 
 [F-APPROVE]
