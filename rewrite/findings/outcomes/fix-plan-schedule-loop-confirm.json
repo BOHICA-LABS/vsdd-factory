@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-579",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is as the ruling's (a) to (d) ask and the four cases (i) to (iv) of the node file hold, but two paths the ruling's (b) names have no test that fails on their break, measured by the confirmer in a scratch clone of the mark with the whole node line (tests/workflows/*.test.mjs tests/conformance/*.test.mjs): (1) removing `if (report.status === 'failed') return { stop: 'failed', why: report.summary }` from chase (so a failed reporting step ends the run blocked, as on the base) fails no test; (2) removing `if (again.stop) return again` (so a fourth measure that could not run, or that answered an unusable pass, ends the run with an empty M3 sentence in place of its own stop: the vsdd_not_on_path summary or M4's failed) fails no test. Also: cap-done-fail does not assert (v), that the fix steps are exactly schedule-fix-1 and schedule-fix-2, and cap-done-pass does not assert (i)'s 'no step answered blocked' (its done status is the canned close's word); the page's cap sentence (rewrite/spec/workflows/plan.md) says a failing measure after a done report ends the run blocked, and does not say that a measure that could not run ends it by that measure's own stop.",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js"
+  }
+]

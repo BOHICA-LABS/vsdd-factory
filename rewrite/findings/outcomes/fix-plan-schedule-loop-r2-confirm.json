@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-615",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour holds (the bound: THE BOUND HOLDS, exactly 7 of 250; by hand through the shipped launcher the brownfield leg's S-1.01 reads `vsdd validate` exit 0 with the criterion_unread warning, `gate plan --story` passed false with P-CITE:no_criterion and the form, the repaired story passes; the whole plan's P-COVER title names S-1.01, its file and the form). Two parts of the fix have no test that fails without them. (i) The sentence for a story that lists no contract (kind with a tests stage, `contracts: []`, no `### AC-<N>` heading: the greenfield leg's E-5/S-5.02, one of the bound's 7): with criteria_unread's `else:` branch turned `elif False:` in a clone of the mark, test_fix_plan_schedule_loop.py, test_gate_plan_checks.py, test_gate_plan_admit.py and test_catalogue_validate.py give 47 passed. (ii) `vsdd validate`'s kind reading: with cmd_validate's `stage = bool(...)` line turned `stage = True` (every chore or docs story without a heading then warns), test_fix_plan_schedule_loop.py, test_catalogue_validate.py and test_artifacts_rule_validate.py give 40 passed. The gate's own kind reading is guarded (stage = True in _p_cite fails test_a_chore_without_a_tests_stage_passes).",
+    "where": "next/tests/unit/test_fix_plan_schedule_loop.py; next/tests/unit/fix_plan_schedule_loop_breaks.json (guarding next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::criteria_unread and next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run)"
+  },
+  {
+    "id": "ORCH-635",
+    "outcome": "not-fixed",
+    "what_was_done": "The gate holds (by hand through the launcher: the leg's heading answers two P-CITE:not_an_id, no unknown_contract; the bare form is admitted with its unit; a real undefined id beside a remark still answers unknown_contract; on 30 stories of my own the story and whole-plan verdicts of since and the mark agree in every not_an_id case). Still open: (i) point (4), `vsdd validate` saying not_an_id, has no test: with criteria_unread's piece test turned `if False and (...)` in a clone, test_fix_plan_schedule_loop.py, test_artifacts.py, test_catalogue_validate.py, test_gate_plan_checks.py and test_artifacts_rule_validate.py give 68 passed (only the out-of-tree bound play notices); (ii) minor: the not_an_id predicate and its sentence have a second home in gates/gate_plan.py::_p_cite (its own `id_re.fullmatch(ident)` and f-string) beside criteria_unread, the ruled one definition; they agree today; (iii) minor: rewrite/spec/commands/gate-plan.md names the key P-CITE:not_an_id but not the form the entry asks the clause to name (the parenthesis holds contract ids alone; a criterion that traces to no contract is headed `### AC-<N>` alone).",
+    "where": "next/tests/unit/test_fix_plan_schedule_loop.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_p_cite; rewrite/spec/commands/gate-plan.md"
+  }
+]

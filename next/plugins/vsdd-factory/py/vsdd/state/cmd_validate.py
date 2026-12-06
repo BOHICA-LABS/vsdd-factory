@@ -69,6 +69,25 @@ def _run(inv, args) -> Reply:
             problems.append(
                 artifacts.Problem(TOOLCHAIN_REL, "toolchain_green_refused", green, "error")
             )
+    # A story whose criteria the plan gate cannot read (ORCH-615, ORCH-635):
+    # one answer of artifacts.criteria_unread a warning, the definition's own
+    # sentence, nothing refused — a project-level judgement of the command
+    # beside the empty repository's minimum, never a problem of check_text:
+    # the story's own plan gate refuses by it, `vsdd validate` says the form.
+    # The status report and the spec gate's S-VALID are not given it.
+    from .story_unit import _kind_row as _story_kind_row
+
+    for rel in rels:
+        if artifacts.kind_of(rel) != "story":
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+            story_frontmatter, story_body = artifacts.split_frontmatter(text)
+        except Exception:  # noqa: BLE001 — an unreadable story is check_text's answer
+            continue
+        stage = bool(str(_story_kind_row(str((story_frontmatter or {}).get("kind", ""))).get("tests_agent", "") or ""))
+        for _code, sentence in artifacts.criteria_unread(dict(story_frontmatter or {}), story_body, tests_stage=stage):
+            problems.append(artifacts.Problem(rel, "criterion_unread", sentence, "warning"))
     # The tree as a whole: register limits (always as warnings) and an item
     # defined twice (command:validate). A file both scans read is one
     # problem, not two (a finding of the widening): merged on

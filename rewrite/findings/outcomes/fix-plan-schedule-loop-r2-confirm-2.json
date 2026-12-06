@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1), the comment over READINESS_SCHEMA, is right now. Part (2) is not fixed. The new assertion in relay-lost-metrics counts the calls whose label matches `/ · readiness$/`, but relay() labels its own second asking ` · readiness (retry)` (plan.js relay: `label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}``), so a second asking is never counted. Measured in a clone of the mark 095a340c: relay() forced to ask the readiness relay twice (`if (r && !(lost = lostKey(schema, r, '')) && !(name === 'readiness' && n === 1)) return r`). The run's labels then read [' · survey',' · readiness',' · readiness (retry)',' · outline #1',...], the whole second answer is read, and relay-lost-metrics passes (1 pass, 0 fail). The case still measures only what relay-twice-leg measures.",
+    "where": "next/tests/workflows/plan_schedule_loop.test.mjs"
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed for two and three listing stories. Not fixed for four or more: the short form is not bounded, so planlib.finding cuts it at 160 again. Measured through the shipped launcher (`vsdd gate plan --json`, project of tests/unit/gate_plan_project.py, the brownfield leg's S-1.01 written as S-1.01..S-1.0<n>). 1 listing: len 148, whole form with the file. 2 listing: len 150. 3 listing: len 158. 4 listing: len 160, cut: '... S-1.01, S-1.02, S-1.03, S-1.04 list it: write `### AC-<N> (BC-1.01.001)` in each listing story''. From about eight listing stories on, the form `### AC-<N> (<id>)` itself is cut. The new test covers two stories only.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_p_cover"
+  }
+]

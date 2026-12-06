@@ -1501,6 +1501,74 @@ def criteria(body: str) -> list[tuple[str, tuple[str, ...]]]:
     return found
 
 
+def is_contract_id(piece: str) -> bool:
+    """True when *piece* is an identifier of the contract kind: the registry's
+    own id form, a full match (ORCH-635). The one home of the predicate that
+    decides whether a piece of an ``### AC-<N> (...)`` heading's parenthesis
+    is a contract id or a remark — ``criteria_unread`` and the plan gate's
+    citation check (``gates.gate_plan._p_cite``) both read it, so the two
+    answers cannot drift apart."""
+    kind = registry().kinds.get("contract")
+    id_re = getattr(kind, "id_re", None)
+    return bool(id_re is not None and id_re.fullmatch(piece))
+
+
+def criteria_unread(frontmatter: dict, body: str, *, tests_stage: bool) -> list[tuple[str, str]]:
+    """What the plan gate cannot read in a story's criteria, as ``(code,
+    sentence)``: the one definition the story's own gate, ``vsdd validate``
+    and P-COVER's sentence share (ORCH-615, ORCH-635). ``criteria`` above is
+    the reader; this answers when it reads nothing a gate can hold. Reads the
+    headings as ``criteria`` does, by :func:`_headings` and
+    ``_AC_HEADING_RE``; never raises.
+
+    ``no_criterion`` — the story's kind has a tests stage and the body holds
+    no ``### AC-<N>`` heading at all; the sentence names the form that cures
+    it. ``not_an_id`` — a piece of an ``### AC-<N> (...)`` heading's
+    parenthesis (cut as ``criteria`` cuts it, at the comma, stripped) that is
+    no identifier of the contract kind: the parenthesis holds contract ids and
+    nothing else, and a criterion that traces to no contract is headed
+    ``### AC-<N>`` alone."""
+    heads: list = []
+    for level, text in _headings(body):
+        if level != 3:
+            continue
+        match = _AC_HEADING_RE.match(text)
+        if match is not None:
+            heads.append(match)
+    out: list[tuple[str, str]] = []
+    for match in heads:
+        for piece in [one.strip() for one in (match.group(2) or "").split(",") if one.strip()]:
+            if not is_contract_id(piece):
+                out.append((
+                    "not_an_id",
+                    f'the heading of {match.group(1)} holds "{piece}" in its parenthesis, which is '
+                    f"no contract id: write `### {match.group(1)}` alone for a criterion that traces to no contract",
+                ))
+    if tests_stage and not heads:
+        raw = frontmatter.get("contracts")
+        if isinstance(raw, list):
+            listed = [str(one) for one in raw]
+        elif isinstance(raw, str) and raw.strip():
+            # r2-C1-4: a `contracts` given as one string is one id, not a
+            # list of its characters.
+            listed = [raw.strip()]
+        else:
+            listed = []
+        if listed:
+            out.append((
+                "no_criterion",
+                f"the story lists {', '.join(listed)} and holds no criterion heading: a criterion "
+                f"is written `### AC-<N> ({listed[0]})` on a line of its own, its outcome on the lines below",
+            ))
+        else:
+            out.append((
+                "no_criterion",
+                "the story holds no criterion heading: a criterion that traces to no contract is "
+                "written `### AC-<N>` alone on a line of its own, its outcome on the lines below",
+            ))
+    return out
+
+
 def defined_items(text: str, kind: str) -> list[tuple[str, str]]:
     """``(id, title)`` for each item a file body defines: a level-2 heading
     ``## <id>: <title>`` whose item's ``in`` kind is ``kind`` (or whose item

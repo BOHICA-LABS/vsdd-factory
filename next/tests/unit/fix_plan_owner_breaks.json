@@ -38,8 +38,8 @@
   {
     "id": "CAP-REPORT-DROPPED",
     "file": "next/plugins/vsdd-factory/workflows/plan.js",
-    "old": "      await step(who, `schedule-report-${who}`, '',\n        `${where} ${why} No other work is asked: answer blocked (kind spec_gap), the reason naming each open finding's key and its owner.`,\n        { phase: 'Schedule', method: REPORT_METHOD[who] || 'story' })",
-    "new": "      void who; void why",
+    "old": "      const report = await step(who, `schedule-report-${who}`, '',\n        `${where} ${why} No other work is asked: if the tree as it stands cures each finding named here, answer done and name what cures it; else answer blocked (kind spec_gap), the reason naming each open finding's key and its owner.`,\n        { phase: 'Schedule', method: REPORT_METHOD[who] || 'story' })",
+    "new": "      const report = { status: 'blocked', summary: '' } // the reporting step dropped",
     "tests": ["tests/workflows/plan_owner.test.mjs"],
     "runner": "node",
     "why": "The reporting step at the cap dropped: with every fix step done no blocked record stands, and the cap-report case fails for the step that never ran."

@@ -313,6 +313,12 @@ const defaultStep = (sc) => {
         out.data = { rulings: (sc.rulings && sc.rulings[identity.name]) || [] }
       }
       if (/^write-/.test(identity.name)) events.push(`end:${identity.name}`)
+      // ORCH-579: the reporting step answers the word it is asked for - blocked
+      // (kind spec_gap), unless the scenario names that step's own answer.
+      if (/^schedule-report-/.test(identity.name) && !((sc.steps || {})[identity.name])) {
+        out.status = 'blocked'
+        out.blocked = { kind: 'spec_gap', reason: 'the plan gate still fails after 2 fix rounds' }
+      }
       return out
     },
   }
@@ -329,8 +335,12 @@ const clerkAnswer = (sc, stepStub) => (prompt) => {
   // The readiness relay: vsdd gate plan with no --story answers the readiness lacks
   // (open question 2, answered by the gate as built).
   if (/ gate plan --json$/.test(tail.trim())) {
-    return { ok: true, gate: 'plan', subject: 'plan', passed: false, sha: '', evidence: '',
+    const ready = { ok: true, gate: 'plan', subject: 'plan', passed: false, sha: '', evidence: '',
       failures: [], metrics: { lacks: sc.readinessLacks || ['harness'] } }
+    // ORCH-577: the relay answer's own findings, absent by default, so every
+    // landed scenario answers as today.
+    if (sc.readinessFindings) ready.findings = sc.readinessFindings
+    return ready
   }
   if (/plan schedule/.test(tail)) {
     const list = sc.schedules && sc.schedules.length ? sc.schedules : [gate(1)]

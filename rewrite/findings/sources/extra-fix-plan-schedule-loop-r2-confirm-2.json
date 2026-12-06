@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-plan-schedule-loop-r2-C2-1",
+    "origin": "fix-plan-schedule-loop-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_check_criteria (the write judge; not this unit's region, and ruled untouched in this round)",
+    "problem": "Not caused by this unit. Found beside r2-C1-4 and the same class: the write judge reads a `contracts` given as one string as a list of its characters. A feature story with `contracts: BC-1.01.001` and the heading `### AC-1 (BC-1.01.001)` answers P-VALID:criterion_contract \"AC-1 names none of the story's contracts (B, C, -, 1, ., 0, 1, ., 0, 0, 1)\", on `since` 7423b3f0 and on the mark 095a340c alike, both through gate_plan.measure_story and through gate_plan.evaluate. The remedy works: the same answer also carries P-VALID:frontmatter_invalid 'contracts is a list: write contracts: [A, B] on one line, [] for none'. The sentence misleads.",
+    "proposed_resolution": "In state/artifacts.py::_check_criteria, read `contracts` as criteria_unread now reads it: the list when it is a list, one stripped id when it is a non-empty string, and empty otherwise. Better still, one public helper beside criteria_unread that both call. Test: a story with `contracts: BC-1.01.001` and `### AC-1 (BC-1.01.001)` draws no criterion_contract problem, only frontmatter_invalid. Break row: the old `frontmatter.get(\"contracts\") or []` put back. Not this unit's: the round's ruling leaves check_text and _check_criteria untouched.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

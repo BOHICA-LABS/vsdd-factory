@@ -69,7 +69,10 @@ own CI and called by [[command:status]] for files changed since the last flush.
 
 ## Output, exit behaviour and failure cases
 
-One JSON object under `--json` ([[topic:command-conventions]]). A register over its limit is a warning
+One JSON object under `--json` ([[topic:command-conventions]]). A story whose criteria the plan gate
+cannot read — no `### AC-<N>` heading where the kind owes one, or a parenthesis that is no contract
+id — is a warning too (`criterion_unread`, exit 0: the story's own plan gate refuses it with the
+form). A register over its limit is a warning
 with exit 0, in every mode, so it can never turn a project's CI red. A structural defect is the negative
 answer (exit 1); a usage or environment error exits 2. The one exception is the lock's no-mount answer
 and its kin: when the lock cannot be read — the state directory not mounted, a record it must read that

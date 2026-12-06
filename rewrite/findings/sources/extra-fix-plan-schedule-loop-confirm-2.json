@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-plan-schedule-loop-C2-1",
+    "origin": "fix-plan-schedule-loop, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/plan.md",
+    "problem": "Caused by the fix. The page is now 10,120 bytes, up 1,132 from the base's 8,988. The round's notes allow this page at most 1,100 more bytes; at the previous mark d80d9d8b it was 1,041 more. The fix's two clauses ('asked at most once a run' and 'a measure that cannot run ends the run by its own stop') pushed it over. They also left odd line breaks: 'named' / '`schedule-report-<owner>` goes to' / 'the first open finding's owner' are three short lines. The page also does not say what a later cap after a done report does. In the code (chase, reportAsked) such a cap ends the run blocked on that measure's own M3 sentence and open findings, asks no step, and so opens no decision in that run.",
+    "proposed_resolution": "Reflow and trim the cap sentence of rewrite/spec/workflows/plan.md so the page grows by at most 1,100 bytes over the base (at most 10,088 bytes). One way: 'one reporting step `schedule-report-<owner>`, asked at most once a run, goes to the first open finding's owner ...; after a `done` the plan is measured once more: a pass goes on to the review, a fail ends the run `blocked` with what that measure named, a measure that cannot run by its own stop; a later cap ends the run `blocked` with no step asked'. Check: `wc -c` on the page, and python3 -B rewrite/tools/spec_lint.py with 0 problems.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-plan-schedule-loop-C2-2",
+    "origin": "fix-plan-schedule-loop, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Caused by the fix (C1-2). _evaluate_story gained a nested 13-line `_visible`, which is a second Python definition of the holdout-path predicate. That breaks the one-home rule [K8]: vsdd.state.steps.under_holdout says 'One definition: the step-results rule and the verdict read this same predicate'. The two disagree on a path with a prefix before .factory/. Measured: '/abs/proj/.factory/holdout/x' and 'a/.factory/holdout' are walled by _visible but not by under_holdout. _visible copies the location half of the prelude's walled() but not its category clause. No test reaches its subtree clause or its dot-segment collapse: in a clone of the mark I changed `tail == \"holdout\" or tail.startswith(\"holdout/\")` to `tail == \"holdout\"`, and tests/unit/test_fix_plan_schedule_loop.py with tests/unit/test_gate_plan_admit.py still gave 15 passed. The ruling asked for one statement before the function's return. The hunk is now 22 added lines, which makes for a bigger join with hub-gates, whose sealed branch is not in the repository to try.",
+    "proposed_resolution": "In gates/gate_plan.py::_evaluate_story, drop `_visible` and import lazily (`from ..state.steps import under_holdout`), as the other state imports of gate_plan are. Then write the one statement: metrics[\"plan_findings\"] = [{\"key\": one[\"key\"], \"title\": one[\"title\"]} for one in _whole_findings if not under_holdout(str((one.get(\"location\") or {}).get(\"path\") or \"\"))][:20]. Update the 'old' text of the rows GATE-PLAN-FINDINGS-DROPPED, GATE-PLAN-FINDINGS-FAIL-THE-STORY and GATE-PLAN-FINDINGS-WALL-FILTER-DROPPED in next/tests/unit/fix_plan_schedule_loop_breaks.json. Keep test_plan_findings_leaves_out_what_the_wall_holds. Then run the breaks tool over the table whole.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

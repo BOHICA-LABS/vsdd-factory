@@ -4720,10 +4720,23 @@ try {
 
   let head = ''
   let items = []
+  // ORCH-613: the layout the last measure read from metrics.waves, renewed at
+  // every measure; the review task of every pass carries it, so the reviewer
+  // reads the order the schedule stored and measures no wave the gate keeps.
+  let layout = ''
   let waves = 0
   let agentsEstimate = 0
   const scheduleCounter = { n: 0 }
   const fixRounds = { n: 0 }
+  // C1-1: the reporting step's identity carries no round number, so it is
+  // asked at most once a run, kept across this function's calls as fixMemory
+  // is: a later cap after its answer ends the run on the new measure's own
+  // M3 sentence, with no second ask a step store would refuse.
+  const reportAsked = { n: 0 }
+  // ORCH-578: what each schedule fix step of the run answered, kept across this
+  // function's calls (the schedule stage and the review's re-measures share the
+  // two rounds); a story-writer fix step reads the story-writer's rounds only.
+  const fixMemory = []
   // The plan's measure: one relay of vsdd plan schedule, counted over the run (3.4). A pass
   // carries the sha and the waves' story ids; anything else on a pass is unusable (M4).
   const M4 = 'The plan schedule passed, but its result is unusable: it needs a sha and metrics.waves naming at least one story by identifier.'
@@ -4751,6 +4764,7 @@ try {
     if (!usable || !ids.size) return { stop: 'failed', why: M4 }
     items = [...ids].sort()
     waves = Object.keys(map).length
+    layout = Object.keys(map).map((k) => `${k}: ${map[k].join(', ')}`).join('; ')
     const estimate = (g.metrics && g.metrics.estimate) || {}
     agentsEstimate = typeof estimate.agents === 'number' ? estimate.agents : 0
     return { ok: true, sha: g.sha }
@@ -4783,6 +4797,18 @@ try {
   // The report step does no curing work: each owner is reached by its own plan
   // method, the one the step table already gives the workflow.
   const REPORT_METHOD = { 'product-owner': 'holdout-scenarios', 'story-writer': 'story', architect: 'arbitrate' }
+  // ORCH-578: the story-writer's own earlier fix rounds of this run, each
+  // resolution's key, resolution and note; nothing of a product-owner's step
+  // reaches a story-writer's prompt (the holdout wall).
+  const priorRounds = () => {
+    const mine = fixMemory.filter((r) => r.who === 'story-writer')
+    if (!mine.length) return ''
+    const whole = mine.map((r) =>
+      `Round ${r.round} changed: ` + (r.resolutions || []).map((one) =>
+        `${one && one.key ? one.key : '?'} (${one && one.resolution ? one.resolution : 'answered'})` +
+        (one && one.note ? `: ${String(one.note).slice(0, 300)}` : '')).join('; ')).join(' | ').slice(0, 1200)
+    return ` Your earlier fix rounds of this run: ${whole}.`
+  }
   const chase = async (m) => {
     while (!m.ok && !m.stop && fixRounds.n < 2) {
       const scen = Owner(m.findings, 'product-owner')
@@ -4809,6 +4835,7 @@ try {
             stopAsk,
           { phase: 'Schedule', method: 'holdout-scenarios', data: S_FIX_DATA, closing: `gate spec --only scenarios${safe(s.cycle) ? ` --cycle ${safe(s.cycle)}` : ''}` })
         if (f.status !== 'done') return stoppedOn(f)
+        fixMemory.push({ who: 'product-owner', round: fixRounds.n, resolutions: (f.data && f.data.resolutions) || [] })
       }
       // The story-writer stands down only when the measure named findings and
       // none is its: a measure with no findings at all may still name its
@@ -4817,15 +4844,26 @@ try {
         const f = await step('story-writer', `schedule-fix-${fixRounds.n}`, '',
           `${where} ${failures} ` +
             `The gate's findings: ${JSON.stringify(stories.slice(0, 20))}. ` +
-            'Amend the story files it names so the gate passes.' + stopAsk,
+            'Cure each finding as its text says: a finding that names a story file is cured in that file; ' +
+            'a finding that names none (a lack of the project) is cured by adding the story it asks for, in a file of its own; ' +
+            'never change a story that meets another finding. ' +
+            'Your closing gate judges one story: its metrics.plan_findings names the whole-plan findings that still stand ' +
+            '(when the finding you were sent for stands there, it is not cured), and its metrics.lacks names what the project ' +
+            'lacks whether or not a chore meets it, so that list is no finding.' +
+            priorRounds() + stopAsk,
           { phase: 'Schedule', method: 'story', data: S_FIX_DATA, closing: `gate plan --story <id> --run ${RUN.id}`, each: 'story you changed' })
         if (f.status !== 'done') return stoppedOn(f)
+        fixMemory.push({ who: 'story-writer', round: fixRounds.n, resolutions: (f.data && f.data.resolutions) || [] })
       }
       m = await measure()
     }
     if (m.stop) return m
     if (!m.ok) {
       const why = M3([(m.failures || []).join('; '), openOwned(m.findings)].filter(Boolean).join('; '))
+      // C1-1: a second cap after the report answered ends the run here, by
+      // this measure's own sentence and open findings, and no step is asked.
+      if (reportAsked.n) return { stop: 'blocked', why }
+      reportAsked.n = 1
       const first = (m.findings || []).find((f) => f && f.owner)
       const who = (first && first.owner) || 'story-writer'
       // No fix step has returned blocked, so the run's records hold no blocked
@@ -4833,9 +4871,21 @@ try {
       // alone: one reporting step asks the first open finding's owner for the
       // blocked word, naming each finding and its owner, so a person is asked
       // once and the run cannot close twice as partial with no decision.
-      await step(who, `schedule-report-${who}`, '',
-        `${where} ${why} No other work is asked: answer blocked (kind spec_gap), the reason naming each open finding's key and its owner.`,
+      const report = await step(who, `schedule-report-${who}`, '',
+        `${where} ${why} No other work is asked: if the tree as it stands cures each finding named here, answer done and name what cures it; else answer blocked (kind spec_gap), the reason naming each open finding's key and its owner.`,
         { phase: 'Schedule', method: REPORT_METHOD[who] || 'story' })
+      // ORCH-579: a report that says the tree cures the findings buys one more
+      // measure: a pass ends the loop green, with no blocked step in the run's
+      // records; a fail, or a measure that could not run, ends the run by what
+      // that measure named. A report that answered blocked ends the run as
+      // before, with no measure after it.
+      if (report.status === 'done') {
+        const again = await measure()
+        if (again.ok) return again
+        if (again.stop) return again
+        return { stop: 'blocked', why: M3([(again.failures || []).join('; '), openOwned(again.findings)].filter(Boolean).join('; ')) }
+      }
+      if (report.status === 'failed') return { stop: 'failed', why: report.summary }
       return { stop: 'blocked', why }
     }
     return m
@@ -4845,20 +4895,68 @@ try {
     // The outline and the write stage run unless the schedule is done: a passing plan gate
     // proves the stories written (D3). The outline is never skipped alone.
     if (!done.has('schedule')) {
+      // ORCH-614: the readiness relay's own schema: what its reader uses is
+      // required where the answer carries the key - `metrics` with its
+      // `lacks` - and `findings` is declared beside it. The script's own
+      // lost-key check reads the root's required list alone, so it asks
+      // nothing again: a `metrics` without `lacks` is refused by the agent's
+      // schema check, and the run stops on that error. An answer with no
+      // `metrics` at all is refused by nothing - the seven required keys every
+      // answer carries stay required of the root - so the leg's own answer
+      // (the seven keys and `error`, no metrics, no findings) rides whole to
+      // the reader, and the reader's failures fallback below is what cures it.
+      const READINESS_SCHEMA = {
+        ...S_GATE,
+        properties: {
+          ...S_GATE.properties,
+          metrics: {
+            ...S_GATE.properties.metrics,
+            required: ['lacks'],
+            properties: {
+              ...((S_GATE.properties.metrics || {}).properties || {}),
+              lacks: { type: 'array', description: "What the project lacks, in D9's order: the readiness chores the outline and the write stages see." },
+            },
+          },
+        },
+      }
       // One relay before the outline names the readiness chores (open question 2, answered by
       // the gate as built: vsdd gate plan answers metrics.lacks in a cycle with no story), so
       // the outline and the write stage bake them in and the first measure spares a fix round.
       // An unusable answer is no stop: the schedule stage names the same lacks as failures.
-      const readiness = await relay('readiness', '', 'vsdd gate plan --json', S_GATE, 'Outline')
+      const readiness = await relay('readiness', '', 'vsdd gate plan --json', READINESS_SCHEMA, 'Outline')
       const lacks = (readiness.metrics && Array.isArray(readiness.metrics.lacks)) ? readiness.metrics.lacks : []
       const chores = (readiness.ok && lacks.length) ? lacks.join(', ') : 'none yet'
+      // ORCH-577: the gate's own sentence of what meets each lack - the title of
+      // the answer's P-READY:no_chore finding, never retyped here - rides to the
+      // outline and the write steps; where the answer holds no such finding the
+      // bare words stand as they stood.
+      const readinessCures = (readiness.findings && Array.isArray(readiness.findings) ? readiness.findings : [])
+        .filter((f) => f && typeof f.key === 'string' && f.key.startsWith('P-READY:no_chore') && !walled(f))
+        .map((f) => String(f.title || '').slice(0, 160))
+      // ORCH-614: where the answer still carries neither the lacks nor the
+      // findings, the entries of `failures` that begin 'the project lacks' are
+      // the readiness words as the gate wrote them, a walled finding's line
+      // never, and 'Readiness chores named: none yet' is said only when no
+      // such sentence stands either.
+      if (!readinessCures.length && !(readiness.ok && lacks.length)) {
+        const walledTitles = new Set((Array.isArray(readiness.findings) ? readiness.findings : [])
+          .filter((f) => f && walled(f)).map((f) => String(f.title || '')))
+        for (const line of (Array.isArray(readiness.failures) ? readiness.failures : [])) {
+          if (typeof line === 'string' && line.startsWith('the project lacks') && !walledTitles.has(line)) {
+            readinessCures.push(String(line).slice(0, 160))
+          }
+        }
+      }
+      const choresAsk = readinessCures.length
+        ? `Readiness chores to write in E-0, one chore story a lack, each a story of its own: ${readinessCures.join('; ')}`
+        : `Readiness chores named: ${chores}`
       phase('Outline')
       const o = await step('story-writer', 'outline', '',
         `${where} Decompose the approved specification into epics and their stories. ` +
           'Return the epics in data: each with its id and title, its contracts, and its stories, each with id, title and depends_on. ' +
           'Write each epic at .factory/stories/E-<N>/epic.md and its stories at .factory/stories/E-<N>/S-<N>.<NN>.md, ' +
           'every criterion traced to the contract it realizes at .factory/specs/product/contracts/<area>/BC-<ids>.md. ' +
-          `Readiness chores named: ${chores}. ` +
+          `${choresAsk}. ` +
           'A story id is unique and non-empty, and every epic names at least one story.',
         { phase: 'Outline', method: 'decompose', data: S_OUTLINE_DATA, dirty: done.has('outline') })
       if (o.status !== 'done') return end(o.status === 'failed' ? 'failed' : 'blocked', o.summary)
@@ -4890,7 +4988,7 @@ try {
       const written = await parallel(epics.map((e, i) => async () =>
         step('story-writer', `write-${i + 1}`, '',
           `${where} Write the stories of this epic, in its own directory under the stories directory, and commit them. ` +
-            `Readiness chores named: ${chores}; the schedule stage names what the project lacks. ` +
+            `${choresAsk}; the schedule stage names what the project lacks. ` +
             `The epic, as the outline returned it: ${JSON.stringify(e)}`,
           {
             phase: 'Write', method: 'story',
@@ -4922,7 +5020,8 @@ try {
           `${where} Tree root: ${RUN.dir}. The module map is at ${RUN.dir}/.factory/specs/architecture/modules.toml. ` +
             `Commit reviewed: ${head}. Review the story files under ${RUN.dir}/.factory/stories. ` +
             `Review rules: ${s.config.review_rules || 'none'}. Account for each of: ${items.join(', ') || 'nothing'}. ` +
-            `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`,
+            `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}. ` +
+            `Waves as scheduled: ${layout || 'none'}.`,
           { phase: 'Review', method: 'review-stories', data: S_REVIEW_DATA, loop: 1, pass })
         if (r.status === 'blocked') return { ok: false, blocked: true } // a reviewer refused
         if (!r || r.status !== 'done' || (r.data && r.data.reviewed_sha) !== head) return { ok: false }

@@ -31,7 +31,12 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   unusable: <why>.", and no write step starts.
 - Before the outline, while `schedule` is not done, one readiness relay (a clerk, named
   `readiness`) runs `vsdd gate plan`; its `metrics.lacks` names the readiness chores the outline and
-  write stages see, so the first measure spares a fix round.
+  write stages see, so the first measure spares a fix round. The outline's and the write steps' tasks
+  carry, for each lack, the gate's own sentence of what meets it — the title of the relay answer's
+  `P-READY:no_chore` finding (a `chore` story of E-0 with the lack's method, a story of its own) —
+  and the bare words of `metrics.lacks` where the answer holds no such finding. When the answer
+  carries neither, the gate's own failure sentences that begin `the project lacks` are those words;
+  `none yet` is said only when no such sentence stands either.
 - Gate: `r.status == "done"`.
 
 ### write
@@ -58,18 +63,26 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   survey named; gate spec refuses without it when several cycles are open); the story-writer's own
   findings, and a measure whose findings name no owner, by a story-writer step named
   `schedule-fix-<k>`, `k` 1 or 2 over the run, each of its steps ending with
-  `vsdd gate plan --story <id>` for the stories it changed. A finding whose owner has no fix step in
+  `vsdd gate plan --story <id>` for the stories it changed. Such a step is told to cure each finding
+  as its text says (a finding that names no story file asks for the story it names to be added, in a
+  file of its own; no story that meets another finding is changed), is told what the run's earlier
+  story-writer fix rounds answered, and reads in its closing answer's `metrics.plan_findings`
+  whether the finding it was sent for still stands. A finding whose owner has no fix step in
   the plan run — the architect's, the flag rows' `F-*:unmeasured` findings — is sent to no fix step:
   it ends the loop at once, without spending a round, through the close at the cap. A round holds
   both steps when both owners have findings, the product-owner's first, and one measure; the cap
   counts rounds, not steps. On the run's second round the step is asked to return `blocked` (kind
   `spec_gap`) naming the open finding's key and its owner when the finding would still stand, so the
   checkpoint opens its decision for a blocked step and a person is asked once. When the loop leaves
-  at the cap with every fix step done, one reporting step named `schedule-report-<owner>` goes to
-  the first open finding's owner (by that agent's own method) with no work but the same blocked
-  answer, so the decision stands open for a person whatever the fixers answered. The run's reason
-  then names the open findings by key with their owners, beside the gate's failure lines — the
-  close's sentence says what stood, never "the review verdict is failed (no_result)".
+  at the cap with every fix step done, one reporting step, asked at most once a run, named
+  `schedule-report-<owner>`, goes to the first open finding's owner with no work asked: it answers
+  `blocked` (kind `spec_gap`) naming the open findings, or `done` when the tree as it stands cures
+  them; after a `done` the plan is measured once more: a pass goes on to the review, a fail ends the
+  run `blocked` with what that measure named, a measure that cannot run by its own stop; a step that
+  cures the finding and still answers `blocked` stops the run for a person (the known limit: the
+  decision opens from the step's own record); a later cap ends the run `blocked` with no step asked.
+  The run's reason then names the open findings by key with their owners, beside the gate's failure
+  lines — the close's sentence says what stood, never "the review verdict is failed (no_result)".
 - Gate: `gate.passed`. A pass names `sha` and, in `metrics.waves`, the story ids of every wave; a
   pass without a usable sha or waves is unusable and the run ends `failed`, never reviewed.
 
@@ -79,7 +92,9 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   number), method `review-stories`, subject `''`; the fix step is `fix-story-writer-l1-p<p>`
   (story-writer, method `story`).
 - The items are the stories of the schedule's waves; the commit reviewed is the passing schedule's
-  `sha`. After a review fix the plan is measured again, and a changed dependency moves the waves.
+  `sha`. The review task of every pass ends with the waves of the measure before it, `Waves as
+  scheduled: <wave>: <ids>; …` in the schedule answer's own order, renewed after a fix's re-measure.
+  After a review fix the plan is measured again, and a changed dependency moves the waves.
 - Produces: review data.
 - Gate: `converge()` at the `plan` perimeter, cap 2 ([[topic:convergence]]). At the cap the
   architect arbitrates (`arbitrate`, step `arbitrate-l1`); a walled finding (category holdout, or a

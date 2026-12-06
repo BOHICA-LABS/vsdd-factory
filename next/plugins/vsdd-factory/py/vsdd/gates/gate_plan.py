@@ -224,9 +224,36 @@ def _p_cover(ctx) -> list[dict]:
             covered.add(ident)
             break
     for ident in sorted(set(contracts) - covered):
+        # ORCH-615: when a story of the cycle lists the uncovered contract in
+        # its `contracts`, the title names every listing story (in id order),
+        # its file and the form that cures the finding — a schedule fix step
+        # reads the title and knows the file to write the criterion in. The
+        # key, the location, the owner and the category stay as they are.
+        listing = [(story["id"], story["rel"]) for story in ctx["stories"]
+                   if ident in [str(one) for one in (story["meta"].get("contracts") or [])]]
+        title = f"the contract {ident} of the delta has no covering criterion"
+        if listing:
+            verb = "lists" if len(listing) == 1 else "list"
+            ids = ", ".join(sid for sid, _rel in listing)
+            files = ", ".join(rel for _sid, rel in listing)
+            whole = (
+                f"{title}: {ids} {verb} it: "
+                f"write `### AC-<N> ({ident})` in {files}"
+            )
+            short = (
+                f"{title}: {ids} {verb} it: "
+                f"write `### AC-<N> ({ident})` in each listing story's file"
+            )
+            # r2-C1-2: planlib.finding cuts the title at 160 characters —
+            # inside the file list when several stories list the contract, and
+            # the second file is lost for every reader of `title`. Past the
+            # cut the listing stories are named by id alone and the file is
+            # spoken of in the plural: the schedule fix step's task carries
+            # the whole finding in `observed` either way.
+            title = whole if len(whole) <= 160 else short
         findings.append(PL.finding(
             contracts[ident], "P-COVER:uncovered",
-            f"the contract {ident} of the delta has no covering criterion",
+            title,
             owner, category="coverage",
         ))
     return findings
@@ -262,13 +289,58 @@ def _p_cite(ctx) -> list[dict]:
     ``ctx['stories']``, so every citing story's rel is at hand: one finding
     per citing story and unknown id, titled with the story
     (fix-gate-plan-C1-1), located at it and carrying the id as its subject —
-    two cited ids are two findings with two keys (WR-gate-plan-26)."""
+    two cited ids are two findings with two keys (WR-gate-plan-26). A piece
+    of a heading's parenthesis that is no contract id at all is no unknown
+    contract: it answers ``P-CITE:not_an_id`` (ORCH-635). On the story scope
+    the check also answers ``P-CITE:no_criterion`` (ORCH-615): by the one
+    definition ``criteria_unread``, a story of a kind with a tests stage that
+    holds no ``### AC-<N>`` heading at all is refused here, at the writer's
+    own gate, before the whole plan's measure fails on P-COVER."""
+    from ..state.artifacts import (
+        ArtifactError,
+        criteria_unread,
+        is_contract_id,
+        load_artifact,
+    )
+
     defined = ctx["defined_contracts"]
     owner = PL.owner_of("stories")
     rel_of = {story["id"]: story["rel"] for story in ctx["stories"]}
     findings: list[dict] = []
+    bodies: dict[str, str] = {}
+
+    def body_of(story_id: str) -> str:
+        if story_id not in bodies:
+            try:
+                bodies[story_id] = load_artifact(ctx["root"], story_id).body
+            except ArtifactError:
+                bodies[story_id] = ""
+        return bodies[story_id]
+
     for ident in sorted(ctx["citations"]):
         if ident in defined:
+            continue
+        if not is_contract_id(ident):
+            # The parenthesis holds contract ids and nothing else (ORCH-635):
+            # the piece is no id of the contract kind, so it is a remark, and
+            # the answer names the heading and the bare form. One finding a
+            # story and a piece; the key, the location and the subject move
+            # from unknown_contract's in nothing. The sentence is the one
+            # definition's: criteria_unread answers not_an_id for the citing
+            # story's own heading, and the finding is that answer prefixed
+            # with the story — the predicate and the sentence each hold one
+            # home (ORCH-635, second-round point ii).
+            for story_id in sorted(set(ctx["citations"][ident])):
+                sentence = next(
+                    (one for code, one in
+                     criteria_unread({}, body_of(story_id), tests_stage=False)
+                     if code == "not_an_id" and f'"{ident}"' in one),
+                    "")
+                findings.append(PL.finding(
+                    rel_of[story_id],
+                    "P-CITE:not_an_id",
+                    f"{story_id}: {sentence}",
+                    owner, category="coverage", subject=ident))
             continue
         for story_id in sorted(set(ctx["citations"][ident])):
             findings.append(PL.finding(
@@ -277,6 +349,17 @@ def _p_cite(ctx) -> list[dict]:
                 f"{story_id} cites {ident} in a criterion, and no contract of the "
                 "project defines it",
                 owner, category="coverage", subject=ident))
+    story = ctx.get("story")
+    if story is not None:
+        # ORCH-615, the story scope alone: the whole-plan measure gains no
+        # failure by this, so a plan the whole gate passes today passes.
+        kind = PL.kind_row(str(story["meta"].get("kind", "") or ""))
+        stage = bool(str(kind.get("tests_agent", "") or ""))
+        for code, sentence in criteria_unread(dict(story["meta"]), body_of(story["id"]), tests_stage=stage):
+            if code == "no_criterion":
+                findings.append(PL.finding(
+                    story["rel"], "P-CITE:no_criterion", f"{story['id']}: {sentence}",
+                    owner, category="coverage"))
     return findings
 
 
@@ -1145,6 +1228,15 @@ def _evaluate_story(root, cycle: str, chosen: dict, run_record: dict) -> tuple:
     # The flag checks' nine keys for the story measure (plan
     # widen/wave-3/flags-plan.md 3.1), one statement of its own.
     metrics["flags"] = dict(_flags_outcome(ctx).metrics)
+    # Advisory (ORCH-578): the whole-plan findings that still stand, named so
+    # the story's fixer reads whether the finding it was sent for is cured,
+    # at most 20, in the gate's order. A finding the holdout wall holds from
+    # the story's fixer — a location under a .factory/holdout tree, the
+    # P-SCEN rows among them — is left out, by the wall's one predicate
+    # vsdd.state.steps.under_holdout, so the answer agrees with the wall
+    # predicate the workflow reads (fix-plan-schedule-loop-C2-2).
+    from ..state.steps import under_holdout
+    metrics["plan_findings"] = [{"key": one["key"], "title": one["title"]} for one in _whole_findings if not under_holdout(str((one.get("location") or {}).get("path") or ""))][:20]
     return not failures, findings, failures, metrics
 
 

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-1",
+    "origin": "fix-plan-schedule-loop-r2, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/workflows/plan.md",
+    "problem": "Caused by the fix of fix-plan-schedule-loop-C2-1 (a finding marked fixed about this very sentence, so a stale spec sentence is major by the checklist). The reflowed cap paragraph of the schedule stage dropped two clauses: (1) the reporting step's trigger, 'When the loop leaves at the cap with every fix step done,' (on the base's page c3814678, lines 67-68), so the page now reads 'One reporting step, asked at most once a run, named `schedule-report-<owner>`, goes to the first open finding's owner' as if it were always asked; and (2) the first round's known limit, 'a step that cures the finding and still answers `blocked` stops the run for a person (the known limit: the decision opens from the step's own record)'. The code still does both: plan.js chase asks the report only after the loop leaves at the cap with !m.ok and no step stopped (reportAsked), and a fix step that answers blocked stops the run (stoppedOn). Not on the path of ordinary use (a spec page).",
+    "proposed_resolution": "In rewrite/spec/workflows/plan.md's cap paragraph write 'When the loop leaves at the cap with every fix step done, one reporting step, asked at most once a run, named `schedule-report-<owner>`, goes to the first open finding's owner ...' and restore the known-limit clause after the measure-once-more sentence ('; a step that cures the finding and still answers `blocked` stops the run for a person (the known limit: the decision opens from the step's own record)'). About 210 bytes: the page goes from 10,269 to about 10,480 of the round's 10,500; check with wc -c and python3 -B rewrite/tools/spec_lint.py (0 problems).",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-2",
+    "origin": "fix-plan-schedule-loop-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Caused by the fix of ORCH-615 (point 4). _p_cover's new title for a contract that two or more stories list is cut by planlib.finding at 160 characters inside the file list. Measured on the mark (two stories S-1.02 and S-1.03 list BC-1.02.001 in the leg form): 'the contract BC-1.02.001 of the delta has no covering criterion: S-1.02, S-1.03 list it: write `### AC-<N> (BC-1.02.001)` in .factory/stories/E-1/S-1.02.md, .fa' (160 characters). The whole text stands in `observed`, and the schedule fix step's task carries the whole finding objects, so the cure still works; metrics.plan_findings (key and title only) and every reader of `title` lose the second file. With one listing story the title fits.",
+    "proposed_resolution": "In gates/gate_plan.py::_p_cover, when the title with every listing story's file would exceed 160 characters, name the listing story ids and say 'in each listing story's file' (or name the files only while they fit), keeping key, location, owner and category; a test in next/tests/unit/test_fix_plan_schedule_loop.py with two listing stories whose P-COVER title is at most 160 characters and names both ids; a break row that puts back the full file list.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-3",
+    "origin": "fix-plan-schedule-loop-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js",
+    "problem": "Caused by the fix of ORCH-614. The departure on part (1) is right: requiring `metrics` of the root makes the harness refuse the leg's real answer and the round's own measure then reads 'the outline is told: (the step was not reached)'; requiring `findings` turns about 30 landed node tests red (both measured in a clone). But the comment over READINESS_SCHEMA says an answer that presents metrics hollow 'is asked once more and the loss is named': the relay's lostKey reads only what the root requires, so the script asks nothing more; it is the agent's schema check that refuses it (in the harness the run then stops: 'The script stopped on an error: result of  · readiness.metrics: missing required property \"lacks\"', against the landed line beside it, 'An unusable answer is no stop'). And the node case relay-lost-metrics ('the leg's answer once and a whole one after') never reads its second, whole answer (the relay is asked once: the measure's case (b) prints 'asked 1 time(s)'), so it measures what relay-twice-leg measures.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/workflows/plan.js correct the READINESS_SCHEMA comment: a metrics without lacks is refused by the agent's schema check; the script does not ask again; an answer with no metrics rides whole to the reader, whose failures fallback cures it. In next/tests/workflows/plan_schedule_loop.test.mjs make relay-lost-metrics assert that the readiness relay is asked once on the leg's answer (pinning the departure), or fold it into relay-twice-leg. No product behaviour changes.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-4",
+    "origin": "fix-plan-schedule-loop-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "problem": "Caused by the fix of ORCH-615. criteria_unread reads a `contracts` given as a string as a list of its characters. Measured on the mark (a feature story `contracts: BC-1.01.001`, criteria as list lines): 'the story lists B, C, -, 1, ., 0, 1, ., 0, 0, 1 and holds no criterion heading: a criterion is written `### AC-<N> (B)` on a line of its own ...', at `vsdd validate` and at `gate plan --story`. The write judge refuses such a story (check_text answers the field), so the remedy works and no story of the corpus has the form (the bound is unmoved); the sentence misleads.",
+    "proposed_resolution": "In state/artifacts.py::criteria_unread read `listed` as the list when `contracts` is a list, as one id when it is a non-empty string, else empty; a test in next/tests/unit/test_fix_plan_schedule_loop.py that a string `contracts` names the id whole in the sentence; rerun the bound (compare_corpus.py must still say THE BOUND HOLDS).",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

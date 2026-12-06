@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-579",
+    "outcome": "not-fixed",
+    "what_was_done": "The rest of the finding holds. Removing the failed-report line or the `if (again.stop) return again` line now fails cap-report-failed or cap-done-unrunnable (breaks tool: CAP-FAILED-REPORT-DROPPED and CAP-UNRUNNABLE-STOP-DROPPED held). (v) is asserted in cap-done-fail, (i) in cap-done-pass, and the cap sentence of the page is extended. CLASS NOT CLOSED: the stop WORD of the two error paths is still unguarded. The new status assertions read the canned close's word: FAILED_CLOSE answers 'failed' and BLOCKED_CLOSE 'blocked', whatever word the script ended with. The script's own word lives only in the close's command, which carries ' --outcome failed' only when the word is failed (plan.js end(); the landed plan.test.mjs line 51 reads it there). The first confirmation found this same class in cap-done-pass. I broke two lines in a clone of the mark and ran the whole node line after each: 617 pass, 0 fail both times. (A) `if (report.status === 'failed') return { stop: 'failed', why: report.summary }` -> `{ stop: 'blocked', why: report.summary }`. (B) `if (again.stop) return again` -> `if (again.stop) return { stop: 'blocked', why: again.why }`, which makes an unusable fourth pass (M4) end blocked in place of failed. Not on the path of ordinary use: these are error paths.",
+    "where": "next/tests/workflows/plan_schedule_loop.test.mjs (cap-report-failed, cap-done-unrunnable)"
+  },
+  {
+    "id": "fix-plan-schedule-loop-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The G5 half is confirmed. _evaluate_story leaves walled findings out of plan_findings. In my 14 plans the scheduled plans' P-SCEN:uncovered:.factory/holdout:W-01 and W-02 keys stand in the whole-plan answer but in no --story plan_findings. test_plan_findings_leaves_out_what_the_wall_holds fails when the filter is dropped (GATE-PLAN-FINDINGS-WALL-FILTER-DROPPED held). Base and mark gave equal answers in 38 of 38 cells, the only difference being metrics.plan_findings. The A2b half is still open, and the fixer was right to leave it: the ruling makes methods/story.md not this round's file. methods/story.md names neither plan_findings nor lacks. So every write step and fix step that closes on `gate plan --story` still reads an advisory list with no words saying what it is, which is points (a), (b) and the P-WAVES half of (c).",
+    "where": "next/plugins/vsdd-factory/methods/story.md (package A2b)"
+  }
+]

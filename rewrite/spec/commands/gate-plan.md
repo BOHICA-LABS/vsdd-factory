@@ -27,12 +27,18 @@ the commit the cycle opened on, the first parent of the commit that added the cy
 not the commit that first holds the record — or are untracked, D6, with no fallback to the whole set
 when none differ — is covered by a story criterion;
 a done story covers only what
-it closed after, and a done story whose closure carries no readable `closed` stamp covers nothing),
+it closed after, and a done story whose closure carries no readable `closed` stamp covers nothing; when a
+story of the cycle lists the uncovered contract in its `contracts`, the finding's title names the listing
+story, its file and the form that cures it — the key, the location, the owner and the category stay),
 P-STORY (a cycle on the standard route that holds no story does not pass — the cycle has no story: outline it;
 a pass with zero stories cannot stand, for the frame would call the stage `schedule`
 done and the plan workflow would skip the outline; a route that plans no story is no finding),
 P-CITE (a criterion cites a contract no contract of the project defines; both scopes, so the
-fast-route `--story` measure refuses it too), P-GRAPH (no ring in `depends_on`, no dependency
+fast-route `--story` measure refuses it too; a piece of a criterion heading's parenthesis that is no
+contract id answers `P-CITE:not_an_id`, never unknown_contract; the parenthesis holds contract ids
+alone, and a criterion that traces to none is headed `### AC-<N>` alone; and the story scope alone refuses
+`P-CITE:no_criterion` — a story of a kind with a tests stage that holds no `### AC-<N>` heading at all —
+while the whole plan's measure gains no failure by that key), P-GRAPH (no ring in `depends_on`, no dependency
 neither in the cycle nor done), P-SIZE
 (`points` present and at most 13, the gate's constant `STORY_POINTS_MAX` of `gates.planlib` — the size
 the `story` method's step 3 calls the plan gate's size; no configuration key holds it, D8), P-TEXT
@@ -60,7 +66,10 @@ worktree with the worktree library, under the run's lock. Run again for a story 
 the gate again, admits nothing new, and returns the same unit when the story still passes" ([[record:run]],
 [[record:closure]]; CL-R3 part 3). The result's `metrics.missing` lists the needs of the stored route that
 no admitted story answers; a passing gate plan carries the key in both forms — the whole plan's
-measure and `--story` after its admission — an empty list when nothing is left. The commit the branch is cut from,
+measure and `--story` after its admission — an empty list when nothing is left. The `--story` result's
+`metrics.plan_findings` lists the whole plan's findings that still stand, save what the holdout
+wall holds from the story's fixer, each as its key and title,
+at most 20; advisory, for the story's pass is its own. The commit the branch is cut from,
 and where it is recorded, is the base of [[topic:worktrees]]. A parent may
 pass only a unit the tool returned to this run: "every gate and `vsdd story deliver` check that the story is
 recorded in the run they are given, that its worktree exists at the recorded path and that its branch

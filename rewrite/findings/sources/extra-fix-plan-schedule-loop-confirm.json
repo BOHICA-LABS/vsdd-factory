@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-plan-schedule-loop-C1-1",
+    "origin": "fix-plan-schedule-loop, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js",
+    "problem": "CAUSED BY THE FIX (ORCH-579): a run can now reach the cap's reporting step twice, and the second one has the first one's identity. On the base the run always stopped after schedule-report-<owner>; now a done report whose measure passes goes on to the review, and when a review fix's re-measure (chase with fixRounds.n already 2) fails, chase asks schedule-report-<owner> again with the same step identity ({run, workflow plan, name schedule-report-story-writer, subject '', method story, attempt 1}). Played by the confirmer through the landed stand-in (schedules fail, fail, fail, pass, fail, pass; the review's first pass returns one blocking finding; the report answers done): the step list holds schedule-report-story-writer twice with identical identities. state/steps.py::store_step refuses a second record of <name>.1.json by another agent (step_exists), so the second reporter's first answer is blocked at the step_results hook ('the step store refused the result ... the step counts for nothing') and only the prelude's retry (attempt 2) can store it: one agent spent for nothing, and a reporter told to 'answer again ... the identity the prompt gave' that cannot.",
+    "proposed_resolution": "In workflows/plan.js, chase: ask the reporting step at most once a run (a counter beside fixRounds, kept across chase's calls as fixMemory is); a later cap after a done report ends the run by the new measure's M3 sentence and open findings with no second step (no new step name, D5 stands). Test in next/tests/workflows/plan_schedule_loop.test.mjs: the confirmer's scenario above (cap, done report, passing fourth measure, a blocking review finding, a failing fifth measure): exactly one schedule-report- step and the run ends blocked naming the fifth measure's finding. Break: drop the counter; the case fails on the second report step.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-plan-schedule-loop-C1-2",
+    "origin": "fix-plan-schedule-loop, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "CAUSED BY THE FIX (ORCH-578 (c)): metrics.plan_findings rides on EVERY `gate plan --story` answer, but only the schedule-fix task says what it is and that it is advisory. Measured on 18 plans: (a) a write step of any epic, and every step that closes on --story, reads in its answer the readiness findings 'the project lacks harness: add a chore story in E-0 with impl_method: toolchain' while E-0's writer has not yet written them (the write steps run side by side), the very reading of a standing failure ORCH-578 (d) names for metrics.lacks; (b) on a fast route of a feature run (bugfix, a project lacking scaffold and harness) the story's answer lists both P-READY:no_chore findings with the gate's imperative, for a route whose needs metrics.missing already states; (c) on a scheduled plan, after a story change, the answer lists 'P-WAVES:stale: the stored schedule is stale; run vsdd plan schedule again' (a command the story-writer's wall row does not grant) and P-SCEN:uncovered:.factory/holdout:<wave>, a finding the prelude's walled() holds walled by its location (its title names no scenario, and its text reaches the schedule-fix prompt on the base through the failure lines, so no scenario text is shown; but the wall predicate and the answer now disagree). The verdicts are the base's in every cell (73 of 73 equal).",
+    "proposed_resolution": "The words, not the gate: methods/story.md's closing sentence (the rider of fix-story-kind-words' third round, A2b, where ORCH-578's point (2) placed it) says that metrics.plan_findings and metrics.lacks of a --story answer are advisory, that a step cures only the findings its task sends it, and that a P-WAVES or P-SCEN entry there is the schedule's and the product-owner's. Optionally, in gates/gate_plan.py::_evaluate_story, plan_findings omits a finding the tool's wall predicate holds walled (location under .factory/holdout), so the answer and the predicate agree (G5, one statement, a test of the scheduled plan above). Test: the lint of story.md's closing sentence names plan_findings; break: drop the sentence.",
+    "packages": ["A2b", "G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-plan-schedule-loop-C1-3",
+    "origin": "fix-plan-schedule-loop, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_plan_schedule_loop_breaks.json",
+    "problem": "The row GATE-PLAN-FINDINGS-FAIL-THE-STORY names only the round's own file, where ORCH-578's ruling (g) asks that the landed tests of the story measure fail on it and that one be named. Measured by the confirmer: the same break fails tests/unit/test_gate_plan_admit.py::test_t15_plan_run_undelivered_chore_does_not_block, ::test_t15_uncovered_contract_does_not_block_admission, ::test_t15_unrelated_broken_story_does_not_block and tests/unit/test_wf_plan_seam.py::test_s2_plan_schedule_answers_the_measures_of_the_review, so the guard stands; the table does not say it.",
+    "proposed_resolution": "Add tests/unit/test_gate_plan_admit.py to the row's tests (beside the round's file) and say in its why that the landed admission rows fail when plan_findings fails the story; run the breaks tool over the table whole: every row held.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

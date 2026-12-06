@@ -1,0 +1,353 @@
+[
+ {
+  "id": "READY-OUTLINE-BARE-WORDS",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "          `${choresAsk}. ` +",
+  "new": "          `Readiness chores named: ${chores}. ` +",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The outline's task back to the bare words: the ready-sentence case fails on the prompt that carries no gate sentence."
+ },
+ {
+  "id": "READY-WRITE-BARE-WORDS",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "            `${choresAsk}; the schedule stage names what the project lacks. ` +",
+  "new": "            `Readiness chores named: ${chores}; the schedule stage names what the project lacks. ` +",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The write step's task back to the bare words: the ready-sentence case fails on the write prompt."
+ },
+ {
+  "id": "READY-KEY-FILTER-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "        .filter((f) => f && typeof f.key === 'string' && f.key.startsWith('P-READY:no_chore') && !walled(f))",
+  "new": "        .filter((f) => f && typeof f.key === 'string')",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The key filter dropped: a finding of another check's key is carried to the writers, and the ready-other-keys case fails."
+ },
+ {
+  "id": "READY-WALLED-FILTER-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "        .filter((f) => f && typeof f.key === 'string' && f.key.startsWith('P-READY:no_chore') && !walled(f))",
+  "new": "        .filter((f) => f && typeof f.key === 'string' && f.key.startsWith('P-READY:no_chore'))",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The walled filter dropped: a walled finding's text reaches a prompt, and the ready-walled case fails on the marker."
+ },
+ {
+  "id": "FIX-TASK-AMEND-PUT-BACK",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "            'Cure each finding as its text says: a finding that names a story file is cured in that file; ' +",
+  "new": "            'Amend the story files it names so the gate passes. ' +",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The amend verb put back: the fix-rounds case fails on the prompt that orders amending again."
+ },
+ {
+  "id": "FIX-MEMORY-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "            priorRounds() + stopAsk,",
+  "new": "            '' + stopAsk,",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The earlier rounds' answers dropped from the fix step's task: the fix-rounds case fails for the round 1 key and note round 2 never reads."
+ },
+ {
+  "id": "FIX-WALL-OPENED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "    const mine = fixMemory.filter((r) => r.who === 'story-writer')",
+  "new": "    const mine = fixMemory",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The product-owner's step let into the list: the fix-walls case fails on the product-owner note that now reaches the story-writer's prompt."
+ },
+ {
+  "id": "GATE-PLAN-FINDINGS-DROPPED",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    metrics[\"plan_findings\"] = [{\"key\": one[\"key\"], \"title\": one[\"title\"]} for one in _whole_findings if not under_holdout(str((one.get(\"location\") or {}).get(\"path\") or \"\"))][:20]\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "plan_findings dropped from the story measure: its own test fails for the key the metrics no longer hold."
+ },
+ {
+  "id": "GATE-PLAN-FINDINGS-FAIL-THE-STORY",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    metrics[\"plan_findings\"] = [{\"key\": one[\"key\"], \"title\": one[\"title\"]} for one in _whole_findings if not under_holdout(str((one.get(\"location\") or {}).get(\"path\") or \"\"))][:20]\n    return not failures, findings, failures, metrics",
+  "new": "    metrics[\"plan_findings\"] = [{\"key\": one[\"key\"], \"title\": one[\"title\"]} for one in _whole_findings if not under_holdout(str((one.get(\"location\") or {}).get(\"path\") or \"\"))][:20]\n    return not failures and not metrics[\"plan_findings\"], findings, failures, metrics",
+  "tests": [
+   "tests/unit/test_gate_plan_admit.py",
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The metric made to fail the story: plan_findings no longer advisory. The landed admission rows fail on it too (test_t15_plan_run_undelivered_chore_does_not_block, test_t15_uncovered_contract_does_not_block_admission, test_t15_unrelated_broken_story_does_not_block), so the row names that file beside the round's own: the guard is not the round's test alone."
+ },
+ {
+  "id": "GATE-PLAN-FINDINGS-WALL-FILTER-DROPPED",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "for one in _whole_findings if not under_holdout(str((one.get(\"location\") or {}).get(\"path\") or \"\"))][:20]",
+  "new": "for one in _whole_findings][:20]",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The wall filter dropped: a finding the holdout wall holds from the story's fixer (the P-SCEN row) is listed again, and the walled case fails for the key that comes back."
+ },
+ {
+  "id": "CAP-DONE-MEASURE-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      if (report.status === 'done') {",
+  "new": "      if (false) { // the measure after a done report dropped",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The measure after a done report dropped: the cap-done-pass case fails for the fourth measure that never runs."
+ },
+ {
+  "id": "CAP-BLOCKED-MEASURED-TOO",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      if (report.status === 'done') {",
+  "new": "      if (report.status !== 'failed') {",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A blocked report measured too: the cap-blocked case fails for the fourth measure it forbids."
+ },
+ {
+  "id": "CAP-PASS-NOT-RETURNED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "        if (again.ok) return again",
+  "new": "        if (again.ok) return { stop: 'blocked', why: 'the gate passed and the run stopped' }",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A passing fourth measure not returned: the run stops although the gate passes, and the cap-done-pass case fails."
+ },
+ {
+  "id": "REPORT-CURE-CLAUSE-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "if the tree as it stands cures each finding named here, answer done and name what cures it; else ",
+  "new": "",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The cure's clause taken out of the reporting step's task: the cap-report-ask case fails for the words it reads."
+ },
+ {
+  "id": "CAP-FAILED-REPORT-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      if (report.status === 'failed') return { stop: 'failed', why: report.summary }\n",
+  "new": "",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The failed report's own stop dropped: the reporting step's failure then ends the run blocked as on the base, and the cap-report-failed case fails for the word and summary it reads."
+ },
+ {
+  "id": "CAP-UNRUNNABLE-STOP-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "        if (again.stop) return again\n",
+  "new": "",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The measure's own stop dropped: a fourth measure that could not run, or that answered an unusable pass, then ends the run with an empty sentence of the cap, and the cap-done-unrunnable case fails for the summary it reads."
+ },
+ {
+  "id": "REPORT-ONCE-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      if (reportAsked.n) return { stop: 'blocked', why }\n      reportAsked.n = 1\n",
+  "new": "",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The once-per-run counter dropped: a later cap asks the reporting step again with the identity it answered once, and the cap-reported-once case fails on the two calls it counts."
+ },
+ {
+  "id": "DEF-CRITERIA-UNREAD-ANSWERS-NOTHING",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if tests_stage and not heads:",
+  "new": "    if False and tests_stage and not heads:",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The definition answers nothing: no_criterion never fires, and the leg-form stories pass the story gate their refusal test expects refused."
+ },
+ {
+  "id": "STORY-SCOPE-WIDENED-TO-THE-PLAN",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                owner, category=\"coverage\", subject=ident))\n    story = ctx.get(\"story\")\n",
+  "new": "                owner, category=\"coverage\", subject=ident))\n    story = ctx.get(\"story\") or (ctx[\"cycle_stories\"] or [None])[0]\n",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The no_criterion refusal widened to the whole plan's scope: the whole-plan title test fails on the P-CITE:no_criterion row that now rides the plan measure."
+ },
+ {
+  "id": "VALIDATE-SEVERITY-ERROR",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "            problems.append(artifacts.Problem(rel, \"criterion_unread\", sentence, \"warning\"))",
+  "new": "            problems.append(artifacts.Problem(rel, \"criterion_unread\", sentence, \"error\"))",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The warning turned an error: `vsdd validate` refuses what the ruling says it only says, and the validate test fails on the exit code and severity."
+ },
+ {
+  "id": "COVER-TITLE-WITHOUT-THE-STORY",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        title = f\"the contract {ident} of the delta has no covering criterion\"\n        if listing:",
+  "new": "        title = f\"the contract {ident} of the delta has no covering criterion\"\n        if False:",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "P-COVER's title without the listing story: the whole-plan test fails on the title that no longer names the story, its file and the form."
+ },
+ {
+  "id": "NOT-AN-ID-ANSWERED-AS-UNKNOWN",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if not is_contract_id(ident):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "A parenthesis piece that is no contract id answered as an unknown contract again: the remark test fails for the keys it reads."
+ },
+ {
+  "id": "BARE-FORM-REFUSED",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "_AC_HEADING_RE = re.compile(r\"^(AC-\\d+)\\s*(?:\\(([^()]*)\\))?$\")",
+  "new": "_AC_HEADING_RE = re.compile(r\"^(AC-\\d+)\\s*\\(([^()]*)\\)$\")",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The bare form refused: the heading reader takes a bare `### AC-1` for no heading at all, so the definition answers no_criterion for a story of a kind with a tests stage and the bare-form admission test fails."
+ },
+ {
+  "id": "READY-FAILURES-FALLBACK-DROPPED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      if (!readinessCures.length && !(readiness.ok && lacks.length)) {\n        const walledTitles = new Set((Array.isArray(readiness.findings) ? readiness.findings : [])\n          .filter((f) => f && walled(f)).map((f) => String(f.title || '')))\n        for (const line of (Array.isArray(readiness.failures) ? readiness.failures : [])) {\n          if (typeof line === 'string' && line.startsWith('the project lacks') && !walledTitles.has(line)) {\n            readinessCures.push(String(line).slice(0, 160))\n          }\n        }\n      }",
+  "new": "",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The reader's failures fallback dropped: the leg's own answer says 'Readiness chores named: none yet' again, and the relay-twice-leg case fails."
+ },
+ {
+  "id": "READY-RELAY-SCHEMA-NAKED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      const readiness = await relay('readiness', '', 'vsdd gate plan --json', READINESS_SCHEMA, 'Outline')",
+  "new": "      const readiness = await relay('readiness', '', 'vsdd gate plan --json', S_GATE, 'Outline')",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The relay's own schema undone: an answer whose metrics lost lacks is waved through, and the relay-hollow-metrics case fails."
+ },
+ {
+  "id": "WAVES-SENTENCE-TAKEN-OUT",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "            `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}. ` +\n            `Waves as scheduled: ${layout || 'none'}.`,",
+  "new": "            `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`,",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The waves sentence taken out of the review task: the review-waves case fails for the task that ends at 'Not yet covered'."
+ },
+ {
+  "id": "WAVES-LAYOUT-STALE",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "    layout = Object.keys(map).map((k) => `${k}: ${map[k].join(', ')}`).join('; ')",
+  "new": "    layout = layout",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The layout kept stale after a re-measure: the review-waves-renewed case fails on pass 2 that carries pass 1's layout."
+ },
+ {
+  "id": "CAP-FAILED-REPORT-WORD-BLOCKED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "      if (report.status === 'failed') return { stop: 'failed', why: report.summary }",
+  "new": "      if (report.status === 'failed') return { stop: 'blocked', why: report.summary }",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The failed report's word turned blocked: the run's close is asked without ' --outcome failed', and cap-report-failed fails on the command line it reads."
+ },
+ {
+  "id": "CAP-UNRUNNABLE-WORD-BLOCKED",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "        if (again.stop) return again\n",
+  "new": "        if (again.stop) return { stop: 'blocked', why: again.why }\n",
+  "tests": [
+   "tests/workflows/plan_schedule_loop.test.mjs"
+  ],
+  "runner": "node",
+  "why": "An unusable fourth measure's word turned blocked: the close is asked without ' --outcome failed', and cap-done-unrunnable fails on the M4 run's command line."
+ },
+ {
+  "id": "NO-CRITERION-UNLISTED-SILENT",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        else:\n            out.append((\n                \"no_criterion\",\n                \"the story holds no criterion heading: a criterion that traces to no contract is \"",
+  "new": "        elif False:\n            out.append((\n                \"no_criterion\",\n                \"the story holds no criterion heading: a criterion that traces to no contract is \"",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The no_criterion sentence for a story that lists no contract is silenced: the unlisted form (the greenfield leg's S-5.02) passes its own gate and draws no warning at validate, and the unlisted-form test fails."
+ },
+ {
+  "id": "VALIDATE-STAGE-ALWAYS",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "        stage = bool(str(_story_kind_row(str((story_frontmatter or {}).get(\"kind\", \"\"))).get(\"tests_agent\", \"\") or \"\"))",
+  "new": "        stage = True",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "vsdd validate reads the kind no more and holds every story to the criterion heading: a chore without one then draws a criterion_unread warning, and the chore test fails on the empty answer it expects."
+ },
+ {
+  "id": "VALIDATE-NOT-AN-ID-SILENT",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            if not is_contract_id(piece):",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The not_an_id answer silenced: validate says no piece warning and the gate's sentence home answers empty, so the validate remark test fails on the two warnings it counts."
+ },
+ {
+  "id": "COVER-TITLE-FILES-OVER-160",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "            title = whole if len(whole) <= 160 else short",
+  "new": "            title = whole",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py"
+  ],
+  "why": "The full file list put back: with two listing stories the title passes 160 characters and planlib.finding cuts it inside the file list, so the two-listing-stories test fails on the plural phrase it reads."
+ }
+]

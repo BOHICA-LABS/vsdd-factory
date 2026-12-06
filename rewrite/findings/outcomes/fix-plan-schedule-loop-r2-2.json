@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-615",
+    "outcome": "fixed",
+    "what_was_done": "The two missing tests added to next/tests/unit/test_fix_plan_schedule_loop.py. (i) test_the_unlisted_form_warns_at_validate_and_fails_at_its_gate: the greenfield leg's S-5.02 form (a feature story, contracts [], criteria under no heading at all - _story_leg_md's empty-heading form) through gate_plan.measure_story gives passed false and one P-CITE:no_criterion whose title starts 'S-1.01: ' and holds 'traces to no contract' and '`### AC-<N>` alone', and through the shipped launcher's `vsdd validate --json` gives exactly one criterion_unread warning with the same sentence, exit 0, ok true. (ii) test_a_chore_without_a_heading_warns_nothing_at_validate: a chore with no criterion heading, once with contracts [] and once listing the contract, draws no criterion_unread problem at `vsdd validate --json` (exit 0, ok true). Two break rows added to next/tests/unit/fix_plan_schedule_loop_breaks.json, both held by run_breaks.py over the table whole: NO-CRITERION-UNLISTED-SILENT (criteria_unread's `        else:` before the 'the story holds no criterion heading' append becomes `        elif False:`) and VALIDATE-STAGE-ALWAYS (cmd_validate's stage line becomes `        stage = True`). The table: 33 rows, 33 held, 0 not held, 0 control failures.",
+    "where": "next/tests/unit/test_fix_plan_schedule_loop.py; next/tests/unit/fix_plan_schedule_loop_breaks.json"
+  },
+  {
+    "id": "ORCH-635",
+    "outcome": "fixed",
+    "what_was_done": "(i) test_validate_says_not_an_id_piece_by_piece runs `vsdd validate --json` on the leg's remark story (### AC-1 (traceability: CR-001 pyproject homepage, no contract clause), contracts []) through the shipped launcher: two criterion_unread warnings, one per piece, each naming its piece in quotes and '`### AC-1` alone', exit 0, ok true. Break row VALIDATE-NOT-AN-ID-SILENT added (in state/artifacts.py::criteria_unread the predicate line becomes `            if False:`), held. (ii) The predicate has one home: the public helper is_contract_id(piece) in state/artifacts.py beside criteria_unread (registry().kinds['contract'].id_re, full match); criteria_unread and gates/gate_plan.py::_p_cite both call it, and _p_cite no longer builds its own sentence - it takes criteria_unread's not_an_id answer for the citing story's own body, prefixed '<story>: ', so predicate and sentence each hold one home. The hunk stayed inside _p_cite (the body_of helper and the import block only); the landed BC-9.99.001 unknown_contract case of test_gate_plan_checks.py stands unedited and green in the round's pytest line. (iii) One clause added to gate-plan.md's P-CITE clause: '; the parenthesis holds contract ids alone, and a criterion that traces to none is headed `### AC-<N>` alone' - the page stands at 6650 of the 6702 bound; spec_lint reports 0 problems.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (is_contract_id); next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_cite); next/tests/unit/test_fix_plan_schedule_loop.py; next/tests/unit/fix_plan_schedule_loop_breaks.json; rewrite/spec/commands/gate-plan.md"
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/workflows/plan.md's cap paragraph: the reporting step's trigger restored - 'When the loop leaves at the cap with every fix step done, one reporting step, asked at most once a run, named `schedule-report-<owner>`, goes to the first open finding's owner ...' - and the first round's known-limit clause restored after the measure-once-more sentence: '; a step that cures the finding and still answers `blocked` stops the run for a person (the known limit: the decision opens from the step's own record)', both as the base page c3814678 and the first round's page 7423b3f0 held them. The page stands at 10482 bytes of the round's 10500 bound (wc -c); spec_lint reports 0 problems.",
+    "where": "rewrite/spec/workflows/plan.md"
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "gates/gate_plan.py::_p_cover: the whole title with every listing story's file is computed first; when it would pass the 160 characters planlib.finding cuts at, the title names the listing story ids alone and says 'write `### AC-<N> (<id>)` in each listing story's file' instead of a file list cut inside. Key, location, owner and category unchanged; a single listing story whose files fit keeps the full form, as test_the_whole_plan_titles_the_listing_story asserts still. Test test_the_whole_plan_titles_two_listing_stories_within_the_bound: two listing stories, the title at most 160 characters, naming 'S-1.01, S-1.02 list it' and the plural file words, with no file path in it, key/location/owner/category as landed. Break row COVER-TITLE-FILES-OVER-160 puts the full file list back and is held (33rd row of the table whole).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py; next/tests/unit/test_fix_plan_schedule_loop.py; next/tests/unit/fix_plan_schedule_loop_breaks.json"
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "(1) next/plugins/vsdd-factory/workflows/plan.js: the comment over READINESS_SCHEMA now says what happens - the script's own lost-key check reads the root's required list alone and asks nothing again, a `metrics` without `lacks` is refused by the agent's schema check and the run stops on that error, while an answer with no `metrics` at all is refused by nothing and rides whole to the reader, whose failures fallback cures it. No product behaviour changes. (2) next/tests/workflows/plan_schedule_loop.test.mjs: relay-lost-metrics now asserts (from run.calls) that the readiness relay is asked exactly once on the leg's answer - the whole second answer it feeds is documented as never read - and its description says so; relay-twice-leg keeps measuring the answers' words.",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js; next/tests/workflows/plan_schedule_loop.test.mjs"
+  },
+  {
+    "id": "fix-plan-schedule-loop-r2-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "state/artifacts.py::criteria_unread reads `listed` as the list when `contracts` is a list, as one id (stripped) when it is a non-empty string, and as empty otherwise, so the no_criterion sentence carries the id whole instead of the characters. Test test_a_string_contracts_is_one_id_in_the_sentence: a feature story with frontmatter `contracts: BC-1.01.001` (string) and no `### AC-<N>` heading - the gate's P-CITE:no_criterion title holds 'the story lists BC-1.01.001 and holds no criterion heading' and '`### AC-<N> (BC-1.01.001)`' and no 'B, C'. The bound rerun on the round's tree: play_corpus.py over the 250 stories, then compare_corpus.py against answers-sealed-7423b3f0.json, exits 0 and prints 'THE BOUND HOLDS', the definition answering for exactly the same 7 stories.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/tests/unit/test_fix_plan_schedule_loop.py"
+  }
+]
