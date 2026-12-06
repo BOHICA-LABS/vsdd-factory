@@ -63,10 +63,19 @@ cycle" ([[record:cycle]]).
 
 "The route result also lists `readiness`: the chore stories the project still needs — a `scaffold`,
 `harness` and `ci` need per readiness lack (a source file at the integration head; a test command, a
-JUnit report path, a `tests` file and a measured suite; CI when a remote exists and CI is not
-arranged, `delivery.ci = "none"` alone while delivery-pr is not on the stack), each met by a chore
-whose resolved method the lack's; and one `story` need of the kind the route tells the story-writer
-to write: `fix` on `bugfix` and `hotfix`, `feature` on `trivial`. `standard` lists no readiness. At
+JUnit report path, a `tests` file and a measured suite, and while the scaffold is lacking a test command,
+a JUnit report path and a suite not measured `no_report`, the first test and a suite of `none` being
+the scaffold chore's to give, except that a configured build, lint or format-check command keeps the
+harness lack a missing `tests` file or a suite of `none` finds and never adds one (ORCH-684); the
+lift standing only where a scaffold chore can still run for the measured root: at a hub's member,
+and where a chore of the scaffold's method stands done in any cycle or descoped, the harness
+lack is the first clause's (a test command, a JUnit report path, a `tests` file and a measured
+suite), and a test command of blanks alone is no command (ORCH-742, ORCH-743); a limit of 1.0:
+a hub's member is measured in its own checkout, which holds none of the hub's stories and cycles,
+so a hub's empty member is asked its scaffold chore and its harness chore both; CI
+when a remote exists and CI is not arranged, `delivery.ci = "none"` alone while delivery-pr is not
+on the stack), each met by a chore whose resolved method the lack's; and one `story` need of the kind
+the route tells the story-writer to write: `fix` on `bugfix` and `hotfix`, `feature` on `trivial`. `standard` lists no readiness. At
 a hub the readiness lacks are measured once a `[[repo]]` entry: the item's `need` carries the bare
 lack and its `repo` names the member, so the chore that meets the lack carries `repo:` with the
 member's name."

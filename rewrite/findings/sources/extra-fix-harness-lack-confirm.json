@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-harness-lack-C1-1",
+  "origin": "fix-harness-lack, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "problem": "THE CHANGE LANDS WIDER THAN ITS RULING: OUTSIDE W1'S KIND IT ASKS A CHORE THE BASE DID NOT. While the scaffold is lacking, lacks sets harness from a configured commands.build, commands.lint or commands.format_check alone (`harness = (not test_command or not report or measured_suite == \"no_report\" or bool(configured))`), also where the base's clause found no harness lack. The ruling's (d) says: for every world but W1's kind (whose definition includes no build, lint or format_check command) lacks answers as on the base, value for value, and a cell that differs outside that kind is a defect of the change; its (b) says a configured command KEEPS the harness lack, not that it adds one. Measured by the confirmer, the mark 35e0413f against the base a7f1ae20, in scratch clones through planlib.lacks: a repository of one commit holding notes/tally.md and tests/test_x.py, the real init, [commands] test = \"true\", test_report = \"junit:build/junit.xml\", build = \"make\", [paths].tests = [\"tests/**\"]: base ['scaffold'] at the suites unmeasured, passing and failing; final ['scaffold', 'harness'] at those three (both read both at none and no_report). The same with lint = \"ruff check\" and with format_check = \"ruff format --check\" in place of build. Through the real bin/vsdd gate plan --json (scratch HOME, a fresh VSDD_CALLER), on such a repository brought to the plan as test_fix_scaffold_lack._to_the_plan does (toolchain: the test command writing its report, the junit path, build = \"true\") with S-0.01 (chore, repo-setup) and S-1.01 (depends on S-0.01): base passed True, metrics.lacks ['scaffold'], no P-READY finding; final passed False, metrics.lacks ['scaffold', 'harness'], P-READY:no_chore:lack: harness, 'the project lacks harness: add a chore story in E-0 with impl_method: toolchain'. A plan the base passed is refused, and the toolchain chore it asks for may have nothing to change, which is ORCH-684's own failure. No world of the round's table holds this one (W10 configures no other command; W4 to W6 track no tests file), so the account's 'every other cell is the base's' is true of the table only. The docstring of lacks and the readiness sentence of rewrite/spec/commands/feature-route.md state the same wider rule.",
+  "proposed_resolution": "In gates/planlib.py::lacks, the scaffold branch may only lift the base's lack and never add one: while scaffold_lacking, harness = (not test_command or not report or (bool(configured) and (not tests_files or suite_bad)) or measured_suite == \"no_report\"), which is the base's clause AND the ruled clause. Tried by the confirmer in a scratch clone of the mark: test_fix_harness_lack.py, test_fix_scaffold_lack.py and the confirmer's worlds, 101 passed; the three worlds above answer as the base at every suite; every W1-kind cell is as on the mark. Tests in next/tests/unit/test_fix_harness_lack.py: a world W10b in WORLDS (notes and a tracked tests file, test and junit report, and each of build, lint, format_check: three entries) with _cells(S, none=SH, no_report=SH), and a gate case through vsdd gate plan where the scaffold chore and a feature story pass with build configured. A break row in fix_harness_lack_breaks.json that drops the guard (`(bool(configured) and (not tests_files or suite_bad))` to `bool(configured)`): W10b then reads both at unmeasured, passing and failing. The docstring and the feature-route.md sentence then say that a configured build, lint or format-check command keeps the harness lack the base's clause finds.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-harness-lack-C1-2",
+  "origin": "fix-harness-lack, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/workflows/plan.md",
+  "problem": "A stale spec sentence that this round's change made stale, in a page that is not this unit's (the ruling's (6): fix-plan-schedule-loop). Line 102, the Readiness section: 'a test harness with a JUnit report when the project has no suite'. After ORCH-684 (1), an empty repository with no suite whose toolchain names a test command and its JUnit report alone needs no test-harness chore: the scaffold chore writes the first test (measured: bin/vsdd gate plan on such a repository passes with the scaffold chore alone). The ruling says the gate's page is owed a rider in /Users/jmagady/dev2/vsdd-factory-units/.orch/fix-harness-lack-join/for-leftovers/, and that folder was empty when the confirmer looked on 2026-12-05.",
+  "proposed_resolution": "The owner of rewrite/spec/workflows/plan.md (W5; the unit fix-plan-schedule-loop holds the page now) says the harness chore's ground in the Readiness section: a test harness with a JUnit report when the project has no suite, except for an empty repository whose toolchain names a test command and its JUnit report and no build, lint or format-check command, where the scaffold chore's green gate writes the first test (ORCH-684). The same rider names rewrite/spec/commands/gate-plan.md, as the ruling's (h) gives it. spec_lint is the check.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-harness-lack-C1-3",
+  "origin": "fix-harness-lack, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_scaffold_lack_breaks.json",
+  "problem": "A why sentence made untrue by this round's change, in a table that is not this unit's: the row fsl-scaffold-never says 'the recipe test holds that the lack and the harness are named together', and test_the_proofs_recipe_from_init_to_the_plan now asserts lacks == ['scaffold']. The row still holds (the confirmer ran it with run_breaks.py: fsl-documents-counted, fsl-scaffold-never, fsl-scaffold-done-read-out and fsl-scaffold-method-guard-off, 4 of 4 held). The fixer reported this sentence in its outcome; this entry gives it an owner.",
+  "proposed_resolution": "The table's owner rewrites the why of fsl-scaffold-never: 'The lack never found leaves the proof's recipe without its scaffold, and the recipe test holds that the recipe lacks the scaffold alone and that its one chore meets the gate (ORCH-684).' Nothing else in the row changes; tests/lint/test_breaks_rows_stand.py and run_breaks.py --only fsl-scaffold-never are the checks.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

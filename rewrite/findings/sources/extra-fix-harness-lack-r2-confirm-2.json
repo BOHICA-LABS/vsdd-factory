@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-harness-lack-r2-C2-1",
+    "origin": "fix-harness-lack-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py::_a_scaffold_chore_can_run and ::lacks (docstrings and one comment)",
+    "problem": "Not caused by this pass's fix. It comes from the round: three lines from its first pass 7316c9e0 and one from the first round bf184735. Not on the path of ordinary use. C1-3 (1) took the process word 'the base' (the widening's name for commit a7f1ae20) off the page. The same word still stands in the product docstrings and in one comment of the two functions that pass rewrote, as if it named a rule of the product: planlib.py line 530 'so no lift answers at a member and the base's clause asks both chores there'; line 543 'the else branch, the base's clause, keeps the value it reads'; line 600 'the else branch, the base's clause, keeping the value it reads (ORCH-743)'; line 629 '# and adds none: this branch only lifts the base's harness lack.' After cutover no file defines 'the base'. Lines 543 and 600 gloss it as the else branch. Lines 530 and 629 do not, so a maintainer reading the guard's docstring cannot tell which clause asks both chores at a member. Measured with grep -n \"the base\" on the mark d18b3c0f: those four lines and no others in the file. No break row's 'old' quotes any of them (read from fix_harness_lack_breaks.json), so rewording them leaves every row standing.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/gates/planlib.py, at line 530 replace 'the base's clause asks both chores there' with 'the else branch's clause (no test command, no junit: report path, no tests file, or a suite of none or no_report) asks both chores there'. At lines 543 and 600 replace 'the else branch, the base's clause,' with 'the else branch'. At line 629 replace 'lifts the base's harness lack' with 'lifts the harness lack of the else branch'. These are docstrings and a comment only, so no test or break row is needed. The check: grep -n \"the base\" next/plugins/vsdd-factory/py/vsdd/gates/planlib.py prints nothing; tests/lint/test_breaks_rows_stand.py and the unit's table of breaks stay green (23 of 23 held).",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

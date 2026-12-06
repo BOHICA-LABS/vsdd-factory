@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-harness-lack-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again on the mark 132258c8: rewrite/spec/workflows/plan.md line 102 still says the plan gate requires 'a test harness with a JUnit report when the project has no suite', while an empty repository whose toolchain names a test command and its JUnit report, and no build, lint or format-check command, now needs the scaffold chore alone (the real bin/vsdd gate plan on such a repository with S-0.01 repo-setup and S-1.01 depending on it: passed, metrics.lacks ['scaffold']). The page is fix-plan-schedule-loop's (W5), not this unit's, so the fixer rightly left it; the rider folder /Users/jmagady/dev2/vsdd-factory-units/.orch/fix-harness-lack-join/for-leftovers/ is still empty. Left for W5: add the exception to the Readiness section of workflows/plan.md (and the same sentence on commands/gate-plan.md, as the ruling's (h) says): an empty repository whose toolchain names a test command and its JUnit report, and no build, lint or format-check command, needs the scaffold chore alone, whose green gate writes the first test; a configured such command keeps the harness lack the base finds and adds none (ORCH-684). Check: python3 -B rewrite/tools/spec_lint.py, 0 problems.",
+    "where": "rewrite/spec/workflows/plan.md"
+  },
+  {
+    "id": "fix-harness-lack-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again on the mark 132258c8: the why of row fsl-scaffold-never in next/tests/unit/fix_scaffold_lack_breaks.json still says the recipe test holds 'that the lack and the harness are named together', while test_the_proofs_recipe_from_init_to_the_plan asserts lacks == ['scaffold']. The row itself still holds (run_breaks.py fix-harness-lack <that table> --only fsl-scaffold-never: held, 1 of 1). The table is fix-scaffold-lack's (G5), not on this unit's lines, so the fixer rightly left it. Left for G5: re-word the why to say that the recipe test holds that the recipe lacks the scaffold alone and that its one chore meets the gate (ORCH-684). Checks: tests/lint/test_breaks_rows_stand.py and run_breaks.py --only fsl-scaffold-never.",
+    "where": "next/tests/unit/fix_scaffold_lack_breaks.json"
+  }
+]

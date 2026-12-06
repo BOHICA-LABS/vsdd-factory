@@ -1,0 +1,289 @@
+[
+ {
+  "id": "fhl-test-command-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "harness = (not test_command.strip() or not report\n",
+  "new": "harness = (not report\n",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w2_to_w6_through_the_gate_ask_both_chores"
+  ],
+  "runner": "pytest",
+  "why": "With the test-command clause dropped while the scaffold is lacking, W3 (a report path and no test command) reads the scaffold alone and its cases and its gate case fail."
+ },
+ {
+  "id": "fhl-report-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "harness = (not test_command.strip() or not report\n",
+  "new": "harness = (not test_command.strip()\n",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w2_to_w6_through_the_gate_ask_both_chores"
+  ],
+  "runner": "pytest",
+  "why": "With the report clause dropped while the scaffold is lacking, W2 (no report path) and W2b (a report path that is no junit: path) read the scaffold alone and their cases and W2's gate case fail."
+ },
+ {
+  "id": "fhl-no-report-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "                   or measured_suite == \"no_report\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w1_a_suite_that_wrote_no_report_keeps_the_harness",
+   "tests/unit/test_fix_harness_lack.py::test_w11_a_hubs_member_answers_by_the_same_rule"
+  ],
+  "runner": "pytest",
+  "why": "With the no_report clause dropped, a test command that ran and wrote no report no longer keeps the harness lack while the scaffold is lacking: W1 and W10 at no_report read the scaffold alone, the real schedule's no_report baseline passes the gate, and the hub's empty member at no_report loses its harness."
+ },
+ {
+  "id": "fhl-build-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "(\"build\", \"lint\", \"format_check\")",
+  "new": "(\"lint\", \"format_check\")",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w2_to_w6_through_the_gate_ask_both_chores"
+  ],
+  "runner": "pytest",
+  "why": "With commands.build dropped from the clause, W4 (a configured build command beside the test command and its report) reads the scaffold alone and its cases and its gate case fail."
+ },
+ {
+  "id": "fhl-lint-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "(\"build\", \"lint\", \"format_check\")",
+  "new": "(\"build\", \"format_check\")",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w2_to_w6_through_the_gate_ask_both_chores"
+  ],
+  "runner": "pytest",
+  "why": "With commands.lint dropped from the clause, W5 (a configured lint command beside the test command and its report) reads the scaffold alone and its cases and its gate case fail."
+ },
+ {
+  "id": "fhl-format-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "(\"build\", \"lint\", \"format_check\")",
+  "new": "(\"build\", \"lint\")",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w2_to_w6_through_the_gate_ask_both_chores"
+  ],
+  "runner": "pytest",
+  "why": "With commands.format_check dropped from the clause, W6 (a configured format check beside the test command and its report) reads the scaffold alone and its cases and its gate case fail."
+ },
+ {
+  "id": "fhl-scaffold-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if scaffold_lacking and _a_scaffold_chore_can_run(root, config):\n        # ORCH-684",
+  "new": "    if True:\n        # ORCH-684",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w9_a_delivered_scaffold_of_configuration_keeps_the_harness",
+   "tests/unit/test_fix_harness_lack.py::test_w11_a_hubs_member_answers_by_the_same_rule"
+  ],
+  "runner": "pytest",
+  "why": "With the scaffold's answer ignored the new clause serves a project past its scaffold: W7 (a source file and no tests) reads no lack, W8 at a suite of none reads none, the delivered scaffold of configuration (W9) loses its harness and the hub's member with code loses api: harness."
+ },
+ {
+  "id": "fhl-old-clause-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "harness = (not test_command.strip() or not report\n                   or measured_suite == \"no_report\"\n                   or (bool(configured) and (not tests_files or suite_bad)))",
+  "new": "harness = not test_command or not report or not tests_files or suite_bad",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w1_through_the_gate_asks_one_chore",
+   "tests/unit/test_fix_harness_lack.py::test_w1_with_the_one_chore_the_gate_passes_and_the_schedule_layers",
+   "tests/unit/test_fix_harness_lack.py::test_w11_a_hubs_member_answers_by_the_same_rule",
+   "tests/unit/test_fix_harness_lack.py::test_w12_the_fast_routes_readiness",
+   "tests/unit/test_fix_scaffold_lack.py::test_the_proofs_recipe_from_init_to_the_plan"
+  ],
+  "runner": "pytest",
+  "why": "With the base's clause restored while the scaffold is lacking, W1 reads both lacks again: two P-READY findings, the gate failing with the one scaffold chore, the hub's empty member reading web: harness and the fast route listing the harness need."
+ },
+ {
+  "id": "fhl-tests-file-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "                   or measured_suite == \"no_report\"\n",
+  "new": "                   or measured_suite == \"no_report\" or not tests_files\n",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w1_through_the_gate_asks_one_chore"
+  ],
+  "runner": "pytest",
+  "why": "With no tests file counted again while the scaffold is lacking, W1 reads both lacks and the gate asks two chores, though the first test is the scaffold chore's to write."
+ },
+ {
+  "id": "fhl-suite-none-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "                   or measured_suite == \"no_report\"\n",
+  "new": "                   or suite_bad\n",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w9_before_its_scaffold_is_delivered"
+  ],
+  "runner": "pytest",
+  "why": "With a measured suite of none counted again while the scaffold is lacking, W1, W9 before its chore and W10 at the suite none read both lacks, though a suite of none is the scaffold's to cure."
+ },
+ {
+  "id": "fhl-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "or (bool(configured) and (not tests_files or suite_bad)))",
+  "new": "or bool(configured))",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w10b_a_configured_command_beside_a_tracked_test_asks_no_harness"
+  ],
+  "runner": "pytest",
+  "why": "With the guard dropped (a configured command alone asking the harness, the first round's clause, fix-harness-lack-C1-1), W10b (a tracked tests file and a build, lint or format-check command beside the test command and its report) reads both lacks at the suites unmeasured, passing and failing where the base reads the scaffold alone, the grid's notes+tests cells ask more chores than the base, and the real gate fails W10b's plan with P-READY:no_chore:lack: harness."
+ },
+ {
+  "id": "fhl-guard-tests-file-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "or (bool(configured) and (not tests_files or suite_bad)))",
+  "new": "or (bool(configured) and suite_bad))",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations",
+   "tests/unit/test_fix_harness_lack.py::test_w2_to_w6_through_the_gate_ask_both_chores"
+  ],
+  "runner": "pytest",
+  "why": "With no tests file dropped from the guard, a configured command no longer keeps the lack the base finds for no tests file: W4, W5 and W6 (notes alone, a build, lint or format-check command) read the scaffold alone at the suites unmeasured, passing and failing, fewer chores than the base outside W1's kind, and their gate cases fail."
+ },
+ {
+  "id": "fhl-guard-suite-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "or (bool(configured) and (not tests_files or suite_bad)))",
+  "new": "or (bool(configured) and not tests_files))",
+  "tests": [
+   "tests/unit/test_fix_harness_lack.py::test_the_worlds_at_every_suite",
+   "tests/unit/test_fix_harness_lack.py::test_the_bound_over_a_grid_of_configurations"
+  ],
+  "runner": "pytest",
+  "why": "With the measured suite dropped from the guard, a configured command no longer keeps the lack the base finds for a suite of none: W10b at the suite none reads the scaffold alone, fewer chores than the base outside W1's kind, and the grid's notes+tests cells at none differ."
+ },
+ {
+  "id": "fhl-r2-member-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if scaffold_lacking and _a_scaffold_chore_can_run(root, config):\n",
+  "new": "    if scaffold_lacking:\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_w11_a_hubs_member_answers_by_the_same_rule",
+    "tests/unit/test_fix_harness_lack.py::test_the_hubs_empty_member_is_asked_both_chores_before_any_chore",
+    "tests/unit/test_fix_harness_lack.py::test_the_hubs_empty_member_is_asked_the_harness_with_its_scaffold_chore"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (1), the member's guard dropped: the lift answers at a hub's member again, the empty member loses web: harness at the suites unmeasured, none, passing and failing, and W11 and the hub's worlds fail."
+ },
+ {
+  "id": "fhl-r2-done-in-any-cycle-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if story_done(root, story):\n            return False\n",
+  "new": "        if False and story_done(root, story):\n            return False\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_scaffold_chore_done_in_a_closed_cycle_asks_the_harness"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (2), the done-in-any-cycle guard dropped: a scaffold chore done in a closed cycle lifts again, the second cycle reads the scaffold alone and the later-cycle test fails."
+ },
+ {
+  "id": "fhl-r2-descoped-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "            if record.get(\"descoped\"):\n                return False\n",
+  "new": "            if False and record.get(\"descoped\"):\n                return False\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_descoped_scaffold_chore_asks_the_harness",
+    "tests/unit/test_fix_harness_lack.py::test_a_descoped_scaffold_chore_fails_the_gate"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (2), the descoped guard dropped: a descoped scaffold chore lifts again, the descope cases read the scaffold alone and the gate passes with a feature story behind a chore that will not run."
+ },
+ {
+  "id": "fhl-r2-strip-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "harness = (not test_command.strip() or not report\n",
+  "new": "harness = (not test_command or not report\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_blank_test_command_is_no_command_for_the_lift"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-743, the strip dropped: a test command of blanks alone counts as a command, O12's world reads the scaffold alone and the blank cases fail."
+ },
+ {
+  "id": "fhl-r2c-config-file-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    named = getattr(config, \"path\", None)\n",
+  "new": "    named = None\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_members_own_factory_folder_keeps_the_member_at_the_base"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (1), the configuration's own file dropped: a member's checkout that carries a .factory folder of its own lifts again, the empty member loses web: harness at the suites unmeasured, none, passing and failing and the member's own-folder test fails."
+ },
+ {
+  "id": "fhl-r2c-state-dir-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if not state_dir_of(root).is_dir():\n        return False\n",
+  "new": "    if False:\n        return False\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_checkout_without_a_state_tree_lifts_nothing_without_a_path"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (1), the state tree dropped: a checkout without a .factory folder, measured with a configuration built by config.loads whose path is None, lifts again, the checkout reads the scaffold alone at the suites unmeasured, none, passing and failing and the state-tree test fails."
+ },
+ {
+  "id": "fhl-r2c-method-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if impl_method(meta) != READINESS[\"scaffold\"]:\n            continue\n",
+  "new": "        if False:\n            continue\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_toolchain_chore_done_or_descoped_does_not_stop_the_lift"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (2), the method check dropped: a chore of ANOTHER method counts, a delivered or descoped toolchain chore stops the lift beside the draft scaffold chore, O16's world reads both lacks at the suites unmeasured, none, passing and failing and the toolchain-chore test fails."
+ },
+ {
+  "id": "fhl-r2c-kind-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if str(meta.get(\"kind\", \"\")) != \"chore\":\n            continue\n",
+  "new": "        if False:\n            continue\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_delivered_feature_story_is_no_scaffold_chore"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (2), the kind check dropped: a story of ANOTHER kind counts, a delivered feature story carrying impl_method: repo-setup stops the lift, W1's world reads both lacks at the suites unmeasured, none, passing and failing and the feature-story test fails."
+ },
+ {
+  "id": "fhl-r2c-descoped-read-open-cycles",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    names = sorted(one.name for one in directory.iterdir()\n                   if (one / \"cycle.json\").is_file()) if directory.is_dir() else []\n",
+  "new": "    from ..state.cycles import cycles_open as _cycles_open\n\n    names = [str(one.get(\"id\", \"\")) for one in _cycles_open(root)]\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_scaffold_chore_descoped_in_a_closed_cycle_still_stops_the_lift"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-742 (2), the descope read narrowed to the open cycles: a scaffold chore descoped in a closed cycle with a second cycle open lifts again, the second cycle reads the scaffold alone at the suites unmeasured, none, passing and failing and the closed-descope test fails."
+ },
+ {
+  "id": "fhl-r2-strip-on-the-whole-function",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        harness = not test_command or not report or not tests_files or suite_bad\n",
+  "new": "        harness = not test_command.strip() or not report or not tests_files or suite_bad\n",
+  "tests": [
+    "tests/unit/test_fix_harness_lack.py::test_a_blank_test_command_past_the_scaffold_answers_as_the_base"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-743, the strip moved onto the whole function's value: the else branch asks a chore the base does not ask, the past-scaffold blank test reads the harness at the suites unmeasured, passing and failing and fails."
+ }
+]

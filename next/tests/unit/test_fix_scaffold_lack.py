@@ -89,9 +89,25 @@ def _chore(story, method, depends=None):
         "kind: chore", chore).replace("### AC-1\n", "")
 
 
+def _layer(root, stories):
+    rows = {}
+    for sid in stories:
+        meta = PL.story_meta(root, sid)[0]
+        rows[sid] = {"priority": (1, [sid]),
+                     "depends_on": list(meta.get("depends_on") or []),
+                     "kind": meta.get("kind"), "method": PL.impl_method(meta),
+                     "done": False, "placed": ""}
+    return schedule.layer(rows, fixed={}, done=set(), limit=24)
+
+
 def test_the_proofs_recipe_from_init_to_the_plan(tmp_path):
     """The proof's recipe: one commit holding a notes file; the whole way
-    from the real init through the plan gate and its schedule."""
+    from the real init through the plan gate and its schedule. The
+    toolchain names a test command and its report alone, so the project
+    lacks the scaffold alone (ORCH-684: the scaffold chore's green gate
+    writes the first test) and the one chore meets the gate; a toolchain
+    chore a plan carries anyway is taken and placed alone after the
+    scaffold."""
     root = _repo(tmp_path, {"notes/tally.md": "# Tally\n\nA helper.\n"})
     assert _paths(root)["source"] == ["**"]
     survey = _to_the_plan(root, tmp_path)
@@ -101,28 +117,28 @@ def test_the_proofs_recipe_from_init_to_the_plan(tmp_path):
     assert paths["repo_config"] == [".gitignore"]
     assert paths["manifests"] == ["pyproject.toml"]
     lacks = _lacks(root)
-    assert "scaffold" in lacks and "harness" in lacks, lacks
+    assert lacks == ["scaffold"], lacks
     gp.write_story(root, "S-1.01", gp.story_md("S-1.01"))
-    keys, passed, _ = _ready_keys(root)
-    assert len(keys) == 2, keys
-    assert any("scaffold" in one for one in keys), keys
-    assert any("harness" in one for one in keys), keys
-    gp.write_story(root, "S-0.02", _chore("S-0.02", "toolchain"))
     keys, passed, _ = _ready_keys(root)
     assert len(keys) == 1 and "scaffold" in keys[0], keys
     gp.write_story(root, "S-0.01", _chore("S-0.01", "repo-setup"))
     gp.write_story(root, "S-1.01",
+                   gp.story_md("S-1.01", depends_on=["S-0.01"]))
+    keys, passed, failures = _ready_keys(root)
+    assert keys == [] and passed, (keys, passed, failures[:4])
+    waves = _layer(root, ("S-0.01", "S-1.01"))
+    assert waves["W-01"] == ["S-0.01"], waves
+    assert waves["W-02"] == ["S-1.01"], waves
+    # a toolchain chore written anyway is taken, and the layering places it
+    # alone after the scaffold
+    gp.write_story(root, "S-0.02", _chore("S-0.02", "toolchain"))
+    keys, passed, failures = _ready_keys(root)
+    assert keys == [] and passed, (keys, passed, failures[:4])
+    gp.write_story(root, "S-1.01",
                    gp.story_md("S-1.01", depends_on=["S-0.01", "S-0.02"]))
     keys, passed, failures = _ready_keys(root)
     assert keys == [] and passed, (keys, passed, failures[:4])
-    rows = {}
-    for sid in ("S-0.01", "S-0.02", "S-1.01"):
-        meta = PL.story_meta(root, sid)[0]
-        rows[sid] = {"priority": (1, [sid]),
-                     "depends_on": list(meta.get("depends_on") or []),
-                     "kind": meta.get("kind"), "method": PL.impl_method(meta),
-                     "done": False, "placed": ""}
-    waves = schedule.layer(rows, fixed={}, done=set(), limit=24)
+    waves = _layer(root, ("S-0.01", "S-0.02", "S-1.01"))
     assert waves["W-01"] == ["S-0.01"], waves
     assert waves["W-02"] == ["S-0.02"], waves
 

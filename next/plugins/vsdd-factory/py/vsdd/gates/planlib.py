@@ -519,6 +519,63 @@ def _has_source_file(root: Path, config, head_files: set[str],
     return False
 
 
+def _a_scaffold_chore_can_run(root: Path, config) -> bool:
+    """Whether a scaffold chore can still run for the root handed: the lift
+    of ``lacks`` stands nowhere else (ORCH-742, way (A)). Three clauses:
+
+    (1) the state tree stands under the handed root — ``state_dir_of`` — and,
+    where the configuration names its own file, that file under it too. At a
+    hub's member the checkout carries no ``.factory`` of its own and the
+    member's view names the hub's ``factory.toml``, so no lift answers at a
+    member and the base's clause asks both chores there. A LIMIT OF 1.0: a
+    hub's member is measured in its own checkout, which holds none of the
+    hub's stories and cycles, so a hub's empty member is asked its scaffold
+    chore and its harness chore both; a member's checkout that carries a
+    ``.factory`` folder of its own is caught by the configuration's own
+    file.
+    (2) no chore story of the scaffold's method stands done in ANY cycle
+    (``story_done`` reads closed cycles too, and its fact — a closure with a
+    truthy ``delivery.merged_sha`` — is the merged case, taken there before
+    a descope of the same closure could be read) and none stands descoped —
+    its closure carries a truthy ``descoped``, the one mark the state's own
+    descope readers read.
+    (3) the test command is read stripped by the caller's lift, not here:
+    the else branch, the base's clause, keeps the value it reads.
+    """
+    from ..state.catalogue import entries
+    from ..state.cycles import closure_read, cycles_dir
+    from ..state.decisions import story_done
+    from ..state.store import state_dir_of
+
+    if not state_dir_of(root).is_dir():
+        return False
+    named = getattr(config, "path", None)
+    if named is not None:
+        try:
+            Path(named).resolve().relative_to(Path(root).resolve())
+        except ValueError:
+            return False
+    directory = cycles_dir(root)
+    names = sorted(one.name for one in directory.iterdir()
+                   if (one / "cycle.json").is_file()) if directory.is_dir() else []
+    for entry in entries(root, "story"):
+        meta = entry.frontmatter if isinstance(entry.frontmatter, dict) else {}
+        if str(meta.get("kind", "")) != "chore":
+            continue
+        if impl_method(meta) != READINESS["scaffold"]:
+            continue
+        story = str(entry.id or meta.get("id", ""))
+        if story_done(root, story):
+            return False
+        for name in names:
+            record = closure_read(root, name, "story", story)
+            if not isinstance(record, dict):
+                continue
+            if record.get("descoped"):
+                return False
+    return True
+
+
 def lacks(project, config, *, measured_suite: str = "", ci_available: bool | None = None) -> list[str]:
     """What the project still needs, in D9's order (plan gate-plan.md D9):
     ``scaffold`` when ``[paths].source`` is set and no tracked file at the
@@ -527,7 +584,23 @@ def lacks(project, config, *, measured_suite: str = "", ci_available: bool | Non
     file) and the scaffold's repo-setup chore stands undone in the plan of
     the current cycle; ``harness`` when there is no test
     command, no ``junit:`` report path, no ``tests`` file, or the measured
-    suite is ``none`` or ``no_report``; ``ci`` when a remote exists and CI
+    suite is ``none`` or ``no_report``. While ``scaffold`` is lacking,
+    ``harness`` is lacking only for what the scaffold chore cannot give
+    (ORCH-684): no test command, no ``junit:`` report path, or a measured
+    suite of ``no_report``; no ``tests`` file and a measured suite of
+    ``none`` are the scaffold chore's to cure, its green gate needing a
+    first test, except that a configured ``commands.build``,
+    ``commands.lint`` or ``commands.format_check`` keeps the harness lack
+    the clause above finds and never adds one. The lift stands only where a
+    scaffold chore can still run for the root handed (ORCH-742, way (A)):
+    the state tree under that root and, where the configuration names its
+    own file, that file under it too — no lift at a hub's member — and no
+    chore story of the scaffold's method done in any cycle or descoped; the
+    test command is read stripped where the lift reads it, the else branch,
+    the base's clause, keeping the value it reads (ORCH-743). A limit of
+    1.0: a hub's member is measured in its own checkout, which holds none
+    of the hub's stories and cycles, so a hub's empty member is asked its
+    scaffold chore and its harness chore both. ``ci`` when a remote exists and CI
     is not arranged (P11's ``ci_required`` when delivery-pr is on the
     stack, else ``delivery.ci = "none"`` alone, plan 5.1). A
     ``[paths].source`` with no glob, and an integration branch with no
@@ -540,13 +613,32 @@ def lacks(project, config, *, measured_suite: str = "", ci_available: bool | Non
     found: list[str] = []
     if not _has_source_file(root, config, head_files, source_globs) and not _scaffold_done(root):
         found.append("scaffold")
+    scaffold_lacking = "scaffold" in found
     test_command = str(config.command("test") or "")
     report = _report_relative(config)
     tests_files = _tracked_at(
         head_files, [str(one) for one in (config.get("paths", "tests") or [])]
     )
     suite_bad = measured_suite in ("none", "no_report")
-    if not test_command or not report or not tests_files or suite_bad:
+    if scaffold_lacking and _a_scaffold_chore_can_run(root, config):
+        # ORCH-684: the scaffold chore's green gate runs the test command, so
+        # it writes the first test: no tests file and a suite of none are its
+        # to cure. What it cannot give is the toolchain chore's: the command,
+        # the report path and a run that wrote no report. A configured build,
+        # lint or format-check command keeps the lack the clause below finds
+        # and adds none: this branch only lifts the base's harness lack.
+        # ORCH-742, way (A): the branch is entered only where a scaffold
+        # chore can still run for the root handed (the guard above and its
+        # three clauses); the test command is read stripped here (ORCH-743),
+        # and nowhere else.
+        configured = [name for name in ("build", "lint", "format_check")
+                      if str(config.command(name) or "")]
+        harness = (not test_command.strip() or not report
+                   or measured_suite == "no_report"
+                   or (bool(configured) and (not tests_files or suite_bad)))
+    else:
+        harness = not test_command or not report or not tests_files or suite_bad
+    if harness:
         found.append("harness")
     if _has_remote(root):
         if ci_available is None:

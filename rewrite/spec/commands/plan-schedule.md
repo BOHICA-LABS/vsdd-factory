@@ -37,8 +37,11 @@ layout again. The layering
 (D11) copies every wave with a closure record and every story's place in `moved`, then puts each
 unplaced `repo-setup` chore alone, then each `toolchain` chore alone, by id; then a wave takes
 the stories whose dependencies are done or placed earlier, by priority then id, up to
-`limits.stories_per_wave_run`. So the scaffold chore, then the test-harness chore, each in a wave
-of its own. A scenario (D13) belongs to the first wave by which every contract it cites is built;
+`limits.stories_per_wave_run`. So the scaffold chore, then the test-harness chore where the plan
+carries one, each in a wave of its own. An empty repository whose toolchain names a test command and
+its JUnit report alone needs the scaffold chore alone, whose green gate writes the first test, and its
+first feature wave is the second (ORCH-684). A scenario (D13) belongs to the first wave by which
+every contract it cites is built;
 where `[commands] run` is empty the assignment answers no scenario and the stored counts carry the
 reason `nothing to start`; a wave with no scenario is explained when its stories cite no contract or a later wave's scenario
 cites one. The estimate (D5): a story counts 4, 1 for a tests stage, one per pass of the configured
