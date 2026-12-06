@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fwq-pause-plain-comparison-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    at = str(flag.get(\"at\", \"\"))\n    if (str(flag.get(\"state\", \"\")) == \"paused\"\n            and (at == ident or _same_decision(root, at, qualified))\n            and str(flag.get(\"session\", \"\")) == ctx.session_id):\n",
+    "new": "    at = str(flag.get(\"at\", \"\"))\n    if (str(flag.get(\"state\", \"\")) == \"paused\"\n            and at == ident\n            and str(flag.get(\"session\", \"\")) == ctx.session_id):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_32_round.py::test_paused_at_the_routes_qualified_id_and_decided_bare_resumes"
+    ],
+    "why": "the flag's at and the settled decision's id are compared by plain string equality again: a pause at the route's qualified id never fires the resume sentence, the finding's measured wrong context (fix-route-waits-C1-3)"
+  },
+  {
+    "id": "orch49-not-open-remedy-disabled",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    if code == \"not_open\":\n        # ORCH-49: the decision is already settled — the retype the general\n        # line asks for is refused the same way, so the remedy is its own.\n        return (\"The decision is settled; nothing is to be typed; \"\n                \"vsdd status shows what is open.\")\n",
+    "new": "    if code == \"not_open\" and False:\n        # ORCH-49: the decision is already settled — the retype the general\n        # line asks for is refused the same way, so the remedy is its own.\n        return (\"The decision is settled; nothing is to be typed; \"\n                \"vsdd status shows what is open.\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_32_round.py::test_a_settled_decisions_refusal_names_what_to_do"
+    ],
+    "why": "the not_open refusal falls back to the general remedy again: the settled decision's retype is refused the same way and the person is told to type the command again (ORCH-49)"
+  },
+  {
+    "id": "orch49-stale-remedy-disabled",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    if code == \"stale\":\n        # Read with ORCH-49 and measured: the record stays open and the\n        # digest is recomputed live, so the retype is refused ``stale``\n        # again; the step that opened the decision re-opens it.\n        return (\"What the decision approves has changed since it was opened; \"\n                \"typing the command again is refused the same way; the step \"\n                \"that opened the decision re-opens it.\")\n",
+    "new": "    if code == \"stale\" and False:\n        # Read with ORCH-49 and measured: the record stays open and the\n        # digest is recomputed live, so the retype is refused ``stale``\n        # again; the step that opened the decision re-opens it.\n        return (\"What the decision approves has changed since it was opened; \"\n                \"typing the command again is refused the same way; the step \"\n                \"that opened the decision re-opens it.\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_32_round.py::test_stale_refusal_does_not_loop_the_retyping"
+    ],
+    "why": "the stale refusal falls back to the general remedy again, whose retype is refused stale once more (measured twice in the test): the line that says the loop is gone (ORCH-49, the stale pass)"
+  },
+  {
+    "id": "fwq-same-decision-guard-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    try:\n        cycle, bare = resolve_decision(root, at)\n    except Exception:\n        return False\n    return f\"{bare}@{cycle}\" == qualified\n",
+    "new": "    cycle, bare = resolve_decision(root, at)\n    return f\"{bare}@{cycle}\" == qualified\n",
+    "tests": [
+      "tests/unit/test_co_final_product_32_round.py::test_paused_at_an_id_gone_ambiguous_still_records_the_other_decision"
+    ],
+    "why": "the guard of _same_decision is gone: resolve_decision's raise for the flag's paused at — here a bare id become ambiguous — rides out of _paused_line after the settle, and the recorded decision is answered as the rule error, exit 10 [decisions/rule_error ...] (finding co-final-product-32-C1-1, measured)"
+  }
+]

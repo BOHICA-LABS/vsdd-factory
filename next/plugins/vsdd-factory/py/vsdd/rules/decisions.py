@@ -5,7 +5,7 @@ Delivery gate H7: a decision is settled only by a person. The person types
 platform fires ``UserPromptExpansion`` before any model reads the message,
 and this rule settles the decision through the state design's one settle
 function and hands the model the next command as context. Everything else is
-refused, loudly, with the retyping line.
+refused, loudly, with the remedy its code carries.
 
 ``_refuse`` builds every block in the order the paths of plan 3.5 give, and
 logs ``decision.refused`` with the decision, the choice and the code.
@@ -95,7 +95,8 @@ def check(ctx, cfg):
         published_note = _publish(ctx, root, qualified)
     except Exception as exc:
         published_note = _fallback_note(exc)
-    text, system = _context(ctx, root, settled, note, tail_note=published_note)
+    text, system = _context(ctx, root, settled, note, tail_note=published_note,
+                            qualified=qualified)
     ctx.log("decision.recorded", "info",
             decision=str(settled.get("id", "")), choice=str(settled.get("choice", "")))
     return Context(text=text, system=system)
@@ -229,7 +230,8 @@ def _settle(ctx, root, ident, choice, values, note, qualified: str = ""):
                        choice=choice)
 
 
-def _context(ctx, root, settled, note: str = "", tail_note: str = "") -> tuple[str, str]:
+def _context(ctx, root, settled, note: str = "", tail_note: str = "",
+             qualified: str = "") -> tuple[str, str]:
     """The model's context: the decision, the choice and the next command;
     the typed note, held after the recorded sentence; the publish note of a
     settlement on a team clone; the driver's resume line when the flag
@@ -254,7 +256,7 @@ def _context(ctx, root, settled, note: str = "", tail_note: str = "") -> tuple[s
         tail = f"next: {json.dumps(nxt, separators=(',', ':'))}"
     if tail_note:
         tail = f"{tail} {tail_note}"
-    paused = _paused_line(ctx, root, ident)
+    paused = _paused_line(ctx, root, ident, qualified)
     if isinstance(paused, Block):
         tail = f"{tail} {paused.reason}"
     elif paused:
@@ -275,9 +277,14 @@ def _next_command(root):
                          f"({type(exc).__name__}: {exc}).", "")
 
 
-def _paused_line(ctx, root, ident):
+def _paused_line(ctx, root, ident, qualified: str = ""):
     """The resume sentence when the driver flag pauses at this decision in
-    this session; a fault is told (plan 5.1)."""
+    this session; a fault is told (plan 5.1). The flag's ``at`` and the
+    settled decision are read in one form (the finding
+    fix-route-waits-C1-3): the route's rows give the qualified id, the
+    record's own id is bare, and the store's one resolver of an id's two
+    forms reads the flag — a qualified id equals the bare one of the same
+    cycle, a qualified id of another cycle is another decision."""
     from ..state import driver
 
     try:
@@ -285,11 +292,29 @@ def _paused_line(ctx, root, ident):
     except Exception as exc:
         return Block("", f"The driver flag could not be read "
                          f"({type(exc).__name__}: {exc}).", "")
+    at = str(flag.get("at", ""))
     if (str(flag.get("state", "")) == "paused"
-            and str(flag.get("at", "")) == ident
+            and (at == ident or _same_decision(root, at, qualified))
             and str(flag.get("session", "")) == ctx.session_id):
         return _PAUSED_RESUME
     return ""
+
+
+def _same_decision(root, at: str, qualified: str) -> bool:
+    """Whether the flag's ``at`` names the settled decision's qualified id,
+    through the store's resolver of an id's two forms (the finding
+    fix-route-waits-C1-3): ``x@c`` resolves to itself, a bare id to the
+    ``x@c`` of the cycle that holds it; an id that resolves to nothing, or
+    to more than one decision, names none here."""
+    if not qualified:
+        return False
+    from ..state.decisions import resolve_decision
+
+    try:
+        cycle, bare = resolve_decision(root, at)
+    except Exception:
+        return False
+    return f"{bare}@{cycle}" == qualified
 
 
 def _refuse(ctx, ident: str, code: str, reason: str, choice: str = "",
@@ -313,6 +338,18 @@ def _fix_line(code: str) -> str:
         return "Type the command again."
     if code == "no_identity":
         return "Set the two lines git names, then type the command again."
+    if code == "not_open":
+        # ORCH-49: the decision is already settled — the retype the general
+        # line asks for is refused the same way, so the remedy is its own.
+        return ("The decision is settled; nothing is to be typed; "
+                "vsdd status shows what is open.")
+    if code == "stale":
+        # Read with ORCH-49 and measured: the record stays open and the
+        # digest is recomputed live, so the retype is refused ``stale``
+        # again; the step that opened the decision re-opens it.
+        return ("What the decision approves has changed since it was opened; "
+                "typing the command again is refused the same way; the step "
+                "that opened the decision re-opens it.")
     return "Type the command again with the line above in mind."
 
 

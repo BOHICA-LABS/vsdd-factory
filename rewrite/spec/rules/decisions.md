@@ -50,7 +50,10 @@ that has no session id, is `not_typed` ("A person types this command; in a termi
 `/vsdd-factory:decide <id> <choice> [key=value ...] [-- note].`"). A project whose state directory is
 not `ready` is `state_unmounted` ("Run `/vsdd-factory:status --fix`."). The store's refusals pass
 through with their code and message; `ambiguous` and `bad_choice` add the choices ("Type it again with
-one of: …"), `not_open` adds the choice and moment of the earlier settlement. `StoreBusy` is `busy`
+one of: …"), `not_open` adds the choice and moment of the earlier settlement, and a settled decision's
+refusal carries a remedy of its own: nothing is to be typed, `vsdd status` shows what is open, and a
+`stale` decision's says so — the retype is refused the same way, and the step that opened the decision
+re-opens it (the finding ORCH-49). `StoreBusy` is `busy`
 ("Type the command again."), `StoreCorrupt` is `store_corrupt`, another store failure
 `store_failed`. After the record nothing refuses: a fault in the next command or the driver flag
 leaves the exit at 0 and the context ends "The next command could not be computed (…)." or "The driver
