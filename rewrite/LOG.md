@@ -6920,3 +6920,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-wave-frame-fix-stories launched (ORCH-597 part (2), the survey half; task wjog06axu); co-final-product-10 ended, a fork takes it Written at 19:56.
 
 - widen-hand-commits-r2 launched ahead (ORCH-626 for a story that runs as a child; task wssarbjq5) Written at 19:58.
+
+- check/7: macOS unit-4 green at 20:02; fix-hub-scan-listing stacked (twenty-one levels; suite 13,653 passed) Written at 20:03.
