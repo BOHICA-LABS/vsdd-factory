@@ -1,0 +1,106 @@
+[
+  {
+    "id": "wpw-look-taken-out",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "\n- Look at files with your file tools, not through the shell, unless your method names the command: Read a file you know; find files with Glob and search them with Grep, where you have them. The plugin's folder stands outside the project: read there only what your task or your method names.",
+    "new": "",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_three_bullets_stand_in_the_stamping_source", "tests/lint/test_wave_prompt_words.py::test_every_agent_but_the_clerk_carries_the_three_bullets"],
+    "why": "the first bullet taken out of the stamping source, the build re-stamping the agents without it: the lint fails, no agent of a wave is told to look with its file tools and the shell reads of the real wave come back (ORCH-655)"
+  },
+  {
+    "id": "wpw-one-command-taken-out",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "\n- A Bash call is one command, typed as your method spells it: `vsdd` alone as the whole command, no pipe; one git verb a call; a project command exactly as the configuration prints it, never another runner, never that line altered. Join nothing with `;`, redirect nothing to a file your method does not name, and nothing to `/dev/null`. What the approval rule cannot read meets the ordinary prompt.",
+    "new": "",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_three_bullets_stand_in_the_stamping_source", "tests/lint/test_wave_prompt_words.py::test_every_agent_but_the_clerk_carries_the_three_bullets"],
+    "why": "the second bullet taken out of the stamping source, the build re-stamping the agents without it: the lint fails, no agent of a wave is told to type one command a call as the configuration prints it (ORCH-655)"
+  },
+  {
+    "id": "wpw-move-taken-out",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "\n- Do not move, copy or remove a file with `mv`, `cp` or `rm`. Write a file under its right name the first time; where one must still be renamed or removed, do it only as your method's git sentence spells it.",
+    "new": "",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_three_bullets_stand_in_the_stamping_source", "tests/lint/test_wave_prompt_words.py::test_every_agent_but_the_clerk_carries_the_three_bullets"],
+    "why": "the third bullet taken out of the stamping source, the build re-stamping the agents without it: the lint fails, no agent of a wave is told to write a file under its right name instead of moving it (ORCH-655)"
+  },
+  {
+    "id": "wpw-implementer-bullets-taken-out",
+    "file": "next/plugins/vsdd-factory/agents/implementer.md",
+    "old": "\n- Look at files with your file tools, not through the shell, unless your method names the command: Read a file you know; find files with Glob and search them with Grep, where you have them. The plugin's folder stands outside the project: read there only what your task or your method names.\n- A Bash call is one command, typed as your method spells it: `vsdd` alone as the whole command, no pipe; one git verb a call; a project command exactly as the configuration prints it, never another runner, never that line altered. Join nothing with `;`, redirect nothing to a file your method does not name, and nothing to `/dev/null`. What the approval rule cannot read meets the ordinary prompt.\n- Do not move, copy or remove a file with `mv`, `cp` or `rm`. Write a file under its right name the first time; where one must still be renamed or removed, do it only as your method's git sentence spells it.",
+    "new": "",
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_every_agent_but_the_clerk_carries_the_three_bullets"],
+    "why": "the three bullets taken out of one stamped agent file: the lint fails, the block is in the implementer's context from the first token to the last or the words do not travel (ORCH-655)"
+  },
+  {
+    "id": "wpw-look-names-a-tool-no-agent-has",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "find files with Glob and search them with Grep",
+    "new": "find files with Widget and search them with Grep",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_named_tools_exist_for_the_builders"],
+    "why": "the first bullet's Glob exchanged for a tool no agent has, the build re-stamping the agents with it: the lint fails, the words must name only tools that exist (ORCH-655, case c)"
+  },
+  {
+    "id": "wpw-have-them-taken-out",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": ", where you have them. The plugin's folder",
+    "new": ". The plugin's folder",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_named_tools_exist_for_the_builders"],
+    "why": "the qualifier taken out while a carrier (holdout-evaluator at the round's cut) still has no Glob or Grep: the lint fails, the words overpromise the tools an agent carries (ORCH-655, case c)"
+  },
+  {
+    "id": "wpw-move-git-span-in-the-source",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "do it only as your method's git sentence spells it.",
+    "new": "do it only as your method's git sentence spells it: `git mv <old> <new>`.",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_no_span_begins_with_git_and_vsdd_stands_alone"],
+    "why": "a backticked span that begins with `git` laid into the third bullet of the source, the build re-stamping the agents with it: the lint fails, the walker tests/lint/test_agents_support_files.py::TestCommands reads such a span as a concrete call (ORCH-655, case d5)"
+  },
+  {
+    "id": "wpw-move-git-span-in-the-constant",
+    "file": "next/tests/lint/test_wave_prompt_words.py",
+    "old": "do it only as your method's git sentence spells it.",
+    "new": "do it only as your method's git sentence spells it: `git mv <old> <new>`.",
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_no_span_begins_with_git_and_vsdd_stands_alone"],
+    "why": "the same span laid into the lint's own constant: the lint fails on the constant it is the one home of, so a git span can slip into the bullets by neither door (ORCH-655, case d5)"
+  },
+  {
+    "id": "wpw-mv-read-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"wc\": Opt(clusters=\"lwcm\"),\n",
+    "new": "    \"wc\": Opt(clusters=\"lwcm\"),\n    \"mv\": Opt(),\n",
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_forbidden_move_programs_have_no_read_row", "tests/hooks/test_wave_prompt_words_permits.py::test_a_plain_move_gets_never_an_allow"],
+    "why": "the rule taught to answer a read form for a plain `mv`: both tests fail — the third bullet forbids what the rule would then permit, and the permitted way it names (the Write, the git sentence) is not a plain `mv` (ORCH-655, case d1 and the hook's move cell)"
+  },
+  {
+    "id": "wpw-look-method-yield-taken-out",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "not through the shell, unless your method names the command:",
+    "new": "not through the shell:",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_methods_ordered_forms_are_left_standing"],
+    "why": "the first bullet's qualifier taken out, the build re-stamping the agents without it: the lint fails, the bullet then forbids word for word the `git ls-files` listing ingest-broad.md orders the codebase-analyzer (fix-wave-prompt-words-C1-1)"
+  },
+  {
+    "id": "wpw-redirect-method-yield-taken-out",
+    "file": "next/workflow-lib/agent-shared.md",
+    "old": "redirect nothing to a file your method does not name, and nothing to `/dev/null`",
+    "new": "redirect nothing to a file or to `/dev/null`",
+    "build": true,
+    "tests": ["tests/lint/test_wave_prompt_words.py::test_the_methods_ordered_forms_are_left_standing"],
+    "why": "the second bullet's qualifier taken out, the build re-stamping the agents without it: the lint fails, the bullet then forbids word for word the capture into `AC-<k>.txt` demo.md orders the demo-recorder (fix-wave-prompt-words-C1-1)"
+  },
+  {
+    "id": "wpw-git-sentence-denies-the-plain-prompt",
+    "file": "next/tests/lint/test_method_command_spelling.py",
+    "old": "among them, meets the ordinary prompt.",
+    "new": "among them, is refused outright: never rename or remove.",
+    "tests": ["tests/hooks/test_wave_prompt_words_permits.py::test_git_own_way_names_a_true_sentence"],
+    "why": "the git sentence's constant rewritten so the verbs no longer meet the ordinary prompt, the methods' bytes left as they are: the four cells of the hook test's (m3) turn red, for the cell holds the sentence's tail at its boundaries, never its bytes (fix-wave-prompt-words-C1-2)"
+  }
+]

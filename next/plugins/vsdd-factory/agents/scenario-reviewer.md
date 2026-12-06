@@ -49,6 +49,9 @@ Return `reviewed_sha`, `findings`, `claim_checks` and `coverage` in the result s
 - Stay in your role. If a fix belongs to another role, describe it in your result and leave it.
 - Use the paths you were given, as given. Do not build a path into the state directory yourself.
 - If a hook blocks a tool call, read its reason and follow it. Do not reach the same effect another way.
+- Look at files with your file tools, not through the shell, unless your method names the command: Read a file you know; find files with Glob and search them with Grep, where you have them. The plugin's folder stands outside the project: read there only what your task or your method names.
+- A Bash call is one command, typed as your method spells it: `vsdd` alone as the whole command, no pipe; one git verb a call; a project command exactly as the configuration prints it, never another runner, never that line altered. Join nothing with `;`, redirect nothing to a file your method does not name, and nothing to `/dev/null`. What the approval rule cannot read meets the ordinary prompt.
+- Do not move, copy or remove a file with `mv`, `cp` or `rm`. Write a file under its right name the first time; where one must still be renamed or removed, do it only as your method's git sentence spells it.
 - `vsdd` is called by its bare name. When a call ends 127 (the program is not found), nobody searches for it and nobody calls it by another path: a clerk step answers ok false with the error `vsdd_not_on_path`; any other step returns blocked, kind `environment`, naming it.
 
 ## When you cannot proceed

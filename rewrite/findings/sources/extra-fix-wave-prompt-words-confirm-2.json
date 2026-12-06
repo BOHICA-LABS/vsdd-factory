@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-wave-prompt-words-C2-1",
+    "origin": "fix-wave-prompt-words, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_wave_prompt_words_permits.py (lines 349-353, above _sentence_pieces)",
+    "problem": "This round's fix put two stray marks on a helper. The decorators @pytest.mark.parametrize(\"scope\", SCOPES) and @pytest.mark.parametrize(\"verb,form\", ((\"mv\", ...), (\"rm\", ...))) sit on the helper _sentence_pieces(verb), not only on test_git_own_way_names_a_true_sentence below it. They are copies of the test's own decorators. pytest does not collect the helper, because its name begins with an underscore, so the marks do nothing. A reader still meets a helper that looks parametrized over scope and form, which it is not. Measured in the worktree at mark 7153497a: _sentence_pieces.pytestmark == [('parametrize', 'verb,form'), ('parametrize', 'scope')]. Dead code, and it misleads.",
+    "proposed_resolution": "Delete the five decorator lines 349-353 above def _sentence_pieces in next/tests/hooks/test_wave_prompt_words_permits.py. Keep the two decorators on test_git_own_way_names_a_true_sentence. Check: the four (m3) cells stay green, and the breaks row wpw-git-sentence-denies-the-plain-prompt is still held. _sentence_pieces then has no pytestmark attribute. No test reads the marks, so this needs no break of its own.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]
