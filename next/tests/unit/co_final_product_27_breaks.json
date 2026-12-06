@@ -98,5 +98,35 @@
       "tests/unit/test_co_final_product_27_round.py::test_script_origin_pages_carry_the_dated_answer"
     ],
     "why": "the decisions page's sentence restored to open: the test must fail"
+  },
+  {
+    "id": "p84-orch-835-design-limit",
+    "file": "rewrite/spec/packaging/script-origin-docs.md",
+    "old": "The\nfactory's own test runs check a headless run again afterwards, against Claude Code's own record of\nthe script it ran; an interactive session is not.",
+    "new": "A\nheadless run is checked again afterwards, against Claude Code's own record of the script it ran; an\ninteractive session is not.",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_origin_docs_say_whose_run_is_checked_again"
+    ],
+    "why": "the design's limit sentence no longer says whose headless run is checked again (ORCH-835): the test must fail"
+  },
+  {
+    "id": "p84-orch-835-configuration",
+    "file": "next/docs/configuration.md",
+    "old": "The factory's\nown test runs check a headless run again afterwards, against Claude Code's\nown record of the script it ran; an interactive session is not. Nothing\nchecks a run of yours again, headless or interactive.",
+    "new": "A headless\nrun is checked again afterwards, against Claude Code's own record of the\nscript it ran; an interactive session is not.",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_origin_docs_say_whose_run_is_checked_again"
+    ],
+    "why": "the configuration page's sentence restored to the promise that every headless run is checked again (ORCH-835): the test must fail"
+  },
+  {
+    "id": "p84-orch-835-architecture",
+    "file": "next/docs/architecture.md",
+    "old": "and the\n  factory's own test runs check a headless run again afterwards against\n  Claude Code's own record of what it ran. Nothing checks a run of yours\n  again, headless or interactive.",
+    "new": "and a headless\n  run is checked again afterwards against Claude Code's own record of what\n  it ran.",
+    "tests": [
+      "tests/unit/test_co_final_product_27_round.py::test_origin_docs_say_whose_run_is_checked_again"
+    ],
+    "why": "the architecture bullet restored to the promise that every headless run is checked again (ORCH-835): the test must fail"
   }
 ]

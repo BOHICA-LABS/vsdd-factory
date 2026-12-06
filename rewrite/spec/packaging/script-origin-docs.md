@@ -58,9 +58,13 @@ No setting relaxes this rule, and the two emergency switches stop the factory an
 
 "This check stops Claude from improvising its own version of a factory workflow, or editing the
 plugin's, and having the result count. It is not a security boundary. The factory needs Claude Code's
-Bash sandbox off, so a session that set out to forge the records this check reads could do it. A
-headless run is checked again afterwards, against Claude Code's own record of the script it ran; an
-interactive session is not." ([[topic:script-origin-limit]])
+Bash sandbox off, so a session that set out to forge the records this check reads could do it. The
+factory's own test runs check a headless run again afterwards, against Claude Code's own record of
+the script it ran; an interactive session is not." ([[topic:script-origin-limit]])
+
+Whose run, in plain words: the factory's own test tiers — the story tier, the smoke tier, the probe
+and the proofs, whose drivers read the platform's run record once a session has ended (O-DRIVER,
+[[topic:script-origin-limit]]). Nothing checks a run of yours again, headless or interactive.
 
 Wherever a document, a status line or a briefing says what a run was, it says "judged shipped", for
 the same reason ([[table:script-origin-proof-checks]]).

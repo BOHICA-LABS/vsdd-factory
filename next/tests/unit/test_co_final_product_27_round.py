@@ -16,6 +16,12 @@ against the code on b2e87baa:
   built in 1.0 (next/docs/troubleshooting.md; topics/script-origin.md,
   topics/script-origin-limit.md and the D36 entry of decisions-later.md
   carry the dated answer).
+- ORCH-835 (co-final-product-84's close-out round, 2026-12-06): the limit
+  sentence and the user pages say whose headless run the after-the-run
+  check belongs to — the factory's own test runs — and that nothing checks
+  a run of yours again, headless or interactive
+  (packaging/script-origin-docs.md, next/docs/configuration.md,
+  next/docs/architecture.md).
 
 The design's pages and tables are read through ``tests.design.design_path``,
 never by a path built from ``rewrite/spec``.
@@ -154,4 +160,34 @@ def test_script_origin_pages_carry_the_dated_answer():
         "The backstop of clause 2 is not in 1.0, by an answer given on the "
         "user's behalf on 2026-12-06 ([[doc:decisions-later]])."
     ) in built
+
+
+def test_origin_docs_say_whose_run_is_checked_again():
+    """ORCH-835: the limit sentence and the pages that carry it say whose
+    headless run the after-the-run check belongs to — the factory's own
+    test runs (O-DRIVER, next/tests/e2e/origin_driver.py, called by the
+    test tiers' drivers alone) — and that nothing checks a run of yours
+    again, headless or interactive."""
+    pack = _flat(
+        design_path("packaging/script-origin-docs.md").read_text(encoding="utf-8"))
+    assert (
+        "The factory's own test runs check a headless run again afterwards"
+    ) in pack
+    assert (
+        "Nothing checks a run of yours again, headless or interactive."
+    ) in pack
+    config = _flat((DOC / "configuration.md").read_text(encoding="utf-8"))
+    assert (
+        "The factory's own test runs check a headless run again afterwards"
+    ) in config
+    assert (
+        "Nothing checks a run of yours again, headless or interactive."
+    ) in config
+    arch = _flat((DOC / "architecture.md").read_text(encoding="utf-8"))
+    assert (
+        "the factory's own test runs check a headless run again afterwards"
+    ) in arch
+    assert (
+        "Nothing checks a run of yours again, headless or interactive."
+    ) in arch
 

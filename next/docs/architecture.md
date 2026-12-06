@@ -49,9 +49,10 @@ mounted branch.
   data (`hooks/registry.py`), and a project tunes them by strength, with the
   locked ones fixed by design.
 - Scripts of the plugin, not words of a model, open runs: the shipped
-  workflow scripts are the only thing a run can start from, and a headless
-  run is checked again afterwards against Claude Code's own record of what
-  it ran.
+  workflow scripts are the only thing a run can start from, and the
+  factory's own test runs check a headless run again afterwards against
+  Claude Code's own record of what it ran. Nothing checks a run of yours
+  again, headless or interactive.
 - The user's model policy is a roster, and the roster is a failing test: the
   tiers, the agents and the budgets are linted against the table, and the
   generated prelude the workflows stamp in is built from it.

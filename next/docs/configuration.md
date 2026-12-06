@@ -77,6 +77,7 @@ run of a workflow script the plugin ships open a run, act on one or have its
 result stored. This check stops Claude from improvising its own version of a
 factory workflow, or editing the plugin's, and having the result count. It
 is not a security boundary. The factory needs Claude Code's Bash sandbox off, so a session
-that set out to forge the records this check reads could do it. A headless
-run is checked again afterwards, against Claude Code's own record of the
-script it ran; an interactive session is not.
+that set out to forge the records this check reads could do it. The factory's
+own test runs check a headless run again afterwards, against Claude Code's
+own record of the script it ran; an interactive session is not. Nothing
+checks a run of yours again, headless or interactive.

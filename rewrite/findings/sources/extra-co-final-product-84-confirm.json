@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-84-C1-1",
+    "origin": "co-final-product-84, confirmation",
+    "severity": "minor",
+    "where": "next/docs/running-the-pipeline.md",
+    "problem": "ORCH-835's class has one more place, outside co-final-product-84's lines, which neither the finding nor its fixer named. Beside the schedule recipe, which is a person's own headless run, next/docs/running-the-pipeline.md lines 207 to 211 say: 'And session records are kept: the wrapper passes no `--no-session-persistence` and leaves `CLAUDE_CODE_SKIP_PROMPT_HISTORY` unset, so the factory can judge the run against Claude Code's own record of it afterwards.' Nothing the plugin ships judges a run after it has ended. The after-run check (O-DRIVER, next/tests/e2e/origin_driver.py) is called only from the drivers of the test tiers under next/tests/e2e: grep -rln -e origin_driver -e check_origin_driver -e every_session next/plugins finds nothing. The configuration, architecture and design pages now say 'Nothing checks a run of yours again, headless or interactive.', and troubleshooting.md says 'after a run has ended nothing shipped with the plugin measures a step's origin again'. So the recipe's sentence contradicts them and gives the wrong reason for keeping session records. The real reason is that the origin check reads those records while the run goes, and a session without them is refused as platform_unrecognised (troubleshooting.md line 90; tables/script-origin-codes.toml). The sentence came in with commit 2faaed0e2. No test pins it: grep for 'judge the run' and 'own record of it' under next/tests finds nothing.",
+    "proposed_resolution": "Words only, in next/docs/running-the-pipeline.md, the paragraph that begins 'The line rests on the project's settings': replace 'so the factory can judge the run against Claude Code's own record of it afterwards.' with the true reason, for example 'which the factory's origin check reads while the run goes: a session that keeps none is refused as `origin/platform_unrecognised`. Nothing checks your scheduled run again after it ends.' Add a pin beside the docs-user lints (tests/lint/test_docs_user_recipe.py, or the D2 round's own test file) that asserts the new sentence and that 'judge the run against Claude Code's own record of it afterwards' is absent. Add a breaks row that restores the old sentence, so the pin must fail.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]
