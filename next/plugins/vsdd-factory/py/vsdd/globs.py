@@ -31,7 +31,13 @@ def glob_regex(glob: str) -> re.Pattern:
 
     ``**`` spans directories; written as ``**/`` it also matches zero
     directories, so ``**/tests.rs`` matches a root-level ``tests.rs`` and
-    ``a/**/b`` matches ``a/b`` as well as ``a/x/y/b``.
+    ``a/**/b`` matches ``a/b`` as well as ``a/x/y/b``. ``**`` spans every
+    character of a path, a line feed among them (ORCH-939: a pattern
+    compiled without :data:`re.DOTALL` leaves a name holding a line feed
+    unmatched, and a path no glob classes is a path every wall reads past).
+    ``*`` and ``?`` stay within one directory: their ``[^/]`` classes match
+    a line feed already. The flag touches only the two ``.`` forms here —
+    every other character of the glob is escaped.
     """
     parts: list[str] = []
     i = 0
@@ -57,4 +63,4 @@ def glob_regex(glob: str) -> re.Pattern:
         else:
             parts.append(re.escape(char))
             i += 1
-    return re.compile("".join(parts) + r"\Z")
+    return re.compile("".join(parts) + r"\Z", re.DOTALL)

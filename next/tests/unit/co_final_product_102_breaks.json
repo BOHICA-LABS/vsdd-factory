@@ -1,0 +1,18 @@
+[
+  {
+    "id": "orch939-dot-span-narrowed-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/globs.py",
+    "old": "    return re.compile(\"\".join(parts) + r\"\\Z\", re.DOTALL)",
+    "new": "    return re.compile(\"\".join(parts) + r\"\\Z\")",
+    "tests": [
+      "tests/unit/test_co_final_product_102_round.py::test_glob_regex_spans_a_line_feed",
+      "tests/unit/test_co_final_product_102_round.py::test_path_class_classes_measured_names_alike",
+      "tests/unit/test_co_final_product_102_round.py::test_reads_of_line_feed_names_answer_as_their_plain_twins",
+      "tests/unit/test_co_final_product_102_round.py::test_holdout_read_of_a_line_feed_name_is_refused",
+      "tests/unit/test_co_final_product_102_round.py::test_write_cells_of_line_feed_names_answer_as_their_plain_twins",
+      "tests/unit/test_co_final_product_102_round.py::test_tracked_of_class_holds_a_line_feed_name",
+      "tests/unit/test_co_final_product_102_round.py::test_secret_glob_matches_a_line_feed_name_like_the_plain_one"
+    ],
+    "why": "the one glob compiler narrows its dot again (ORCH-939): `**` no longer spans a line feed, a path whose name holds one is in no path class wherever its glob spells `**`, and every wall, write scope, gate file set and secret row of the round's tests answers open or drops the file as the base's did"
+  }
+]
