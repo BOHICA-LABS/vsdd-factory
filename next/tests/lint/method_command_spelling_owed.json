@@ -21,7 +21,7 @@
   },
   {
     "method": "toolchain.md",
-    "holder": "fix-packet-sections",
-    "why": "held by a run in flight when the round fix-method-command-spelling was cut: its holder adds the sentence and takes this row out"
+    "holder": "lint-close",
+    "why": "the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row"
   }
 ]

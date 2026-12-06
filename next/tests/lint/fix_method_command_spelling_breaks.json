@@ -34,8 +34,8 @@
   {
     "id": "mcs-owed-row-on-a-carrier",
     "file": "next/tests/lint/method_command_spelling_owed.json",
-    "old": "    \"why\": \"held by a run in flight when the round fix-method-command-spelling was cut: its holder adds the sentence and takes this row out\"\n  }\n]",
-    "new": "    \"why\": \"held by a run in flight when the round fix-method-command-spelling was cut: its holder adds the sentence and takes this row out\"\n  },\n  {\n    \"method\": \"tdd.md\",\n    \"holder\": \"fixture\",\n    \"why\": \"fixture row: tdd.md already carries the sentence\"\n  }\n]",
+    "old": "    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  }\n]",
+    "new": "    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  },\n  {\n    \"method\": \"tdd.md\",\n    \"holder\": \"fixture\",\n    \"why\": \"fixture row: tdd.md already carries the sentence\"\n  }\n]",
     "tests": ["tests/lint/test_method_command_spelling.py"],
     "why": "a row of the owed list added for a method that already carries the sentence: the lint fails, the list cannot go stale (ORCH-312)"
   },

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "cfp13-release-owns-its-files-unclassed-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    written = {posixpath.normpath(name) for name in release_files(config)}",
+    "new": "    written = set()",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_a_release_leaves_no_unclassed_problem"
+    ],
+    "why": "the unclassed check names the release's own files again: the test fails, a person reads a standing problem for the change log and the version file the factory wrote itself (ORCH-638)"
+  },
+  {
+    "id": "cfp13-toolchain-git-sentence-carried-while-owed",
+    "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+    "old": "naming the Bash sandbox and git's line. Use paths as given.",
+    "new": "naming the Bash sandbox and git's line. Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt. Use paths as given.",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_method_carries_neither_sentence",
+      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_the_owed_row_is_live"
+    ],
+    "why": "the git sentence carried by the owed toolchain method: the lint fails, a row of the owed list and the sentence cannot stand together, and the walker reads the teaching span as a call (ORCH-674)"
+  },
+  {
+    "id": "cfp13-toolchain-command-sentence-carried-while-owed",
+    "file": "next/plugins/vsdd-factory/methods/toolchain.md",
+    "old": "Project commands run as `cd <worktree> && ...`. Git writes:",
+    "new": "Project commands run as `cd <worktree> && ...`. A project command is the whole command of its own Bash call, typed exactly as `cd <worktree> && <the command as the configuration prints it>`: nothing before it, and nothing after it but ` 2>&1` and one filter the approval rule reads (`| tail -n <N>`, `| head -n <N>`, `| wc -l`, `| grep <one pattern>`); no `;`, no `||`, no `echo $?` (the exit code is in the tool's answer), no redirect to a file. Git writes:",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_method_carries_neither_sentence",
+      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_every_carrier_carries_the_spelling"
+    ],
+    "why": "the command sentence carried by the owed toolchain method: the lint fails, the row is stale while the sentence stands (ORCH-674)"
+  },
+  {
+    "id": "cfp13-toolchain-owed-row-dropped",
+    "file": "next/tests/lint/method_command_spelling_owed.json",
+    "old": "    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  },\n  {\n    \"method\": \"toolchain.md\",\n    \"holder\": \"lint-close\",\n    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  }\n]",
+    "new": "    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\n  }\n]",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_toolchain_owed_row_names_its_holder",
+      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_every_carrier_carries_the_spelling"
+    ],
+    "why": "the toolchain row dropped from the owed list while the method carries no sentence: the lint fails, the method then stands in neither set (ORCH-674)"
+  },
+  {
+    "id": "cfp13-design-system-search-order-back",
+    "file": "next/plugins/vsdd-factory/methods/design-system.md",
+    "old": "each a Read of the named path and a Write of it",
+    "new": "with Glob, Read and Write",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_design_system_method_orders_no_search_of_the_plugins_folder"
+    ],
+    "why": "the search of the plugin's folder ordered again: the test fails, a Glob under the plugin's folder meets the ordinary prompt and the shared block's bullet pulls against the method (ORCH-675)"
+  },
+  {
+    "id": "cfp13-design-system-an-asset-gone",
+    "file": "next/plugins/vsdd-factory/methods/design-system.md",
+    "old": "`components/contracts/alert.yaml`, ",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_design_system_method_names_every_asset"
+    ],
+    "why": "an asset file's path taken out of the method's list: the test fails, the named list is no longer the folder and the starter would copy half a design system (ORCH-675)"
+  },
+  {
+    "id": "cfp13-design-system-names-an-asset-the-folder-lacks",
+    "file": "next/plugins/vsdd-factory/methods/design-system.md",
+    "old": "`tokens/typography.json`",
+    "new": "`tokens/typography.json`, `tokens/shadows.json`",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_design_system_method_names_every_asset"
+    ],
+    "why": "a named path the folder lacks added to the method's list: the test fails, the list is no longer the folder and the ux-designer is sent to Read a missing path (ORCH-675)"
+  },
+  {
+    "id": "cfp13-design-system-orders-a-search-again",
+    "file": "next/plugins/vsdd-factory/methods/design-system.md",
+    "old": "each a Read of the named path and a Write of it",
+    "new": "with Grep, Read and Write",
+    "tests": [
+      "tests/unit/test_co_final_product_13_round.py::test_the_design_system_method_orders_no_search_of_the_plugins_folder"
+    ],
+    "why": "the search of the plugin's folder ordered again by another spelling: the test fails, the method's orders and the shared block's bullet pull against each other (ORCH-675)"
+  }
+]

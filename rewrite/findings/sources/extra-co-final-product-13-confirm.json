@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-13-C1-1",
+    "origin": "co-final-product-13, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/fix_method_command_spelling_breaks.json",
+    "problem": "The fix of ORCH-674 caused this. Taking the toolchain.md row out of next/tests/lint/method_command_spelling_owed.json leaves the `old` of the break row mcs-owed-row-on-a-carrier standing 0 times. That `old` is the toolchain row's why, 'held by a run in flight when the round fix-method-command-spelling was cut: its holder adds the sentence and takes this row out', followed by '\\n  }\\n]'. Two lints of the unit's own line are red where the base was green, and tools/check.py static fails: tests/lint/test_method_command_spelling.py::TestTheBreaksTable::test_each_old_stands_exactly_once ('0 != 1 : mcs-owed-row-on-a-carrier') and tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once ('fix_method_command_spelling_breaks.json::mcs-owed-row-on-a-carrier: its old stands 0 times in next/tests/lint/method_command_spelling_owed.json, the row proves nothing (ORCH-554: re-anchor it or own it in the record)'). The table is not on this unit's lines in wave-3/paths.txt; the fixer named it and left it.",
+    "proposed_resolution": "The orchestrating session gives co-final-product-13 a hunk of next/tests/lint/fix_method_command_spelling_breaks.json, or makes the edit at the join. Re-anchor the row mcs-owed-row-on-a-carrier on the owed list's last row as it then stands. Today that is release-notes.md: `old` = '    \"why\": \"the walker tests/lint/test_agents_support_files.py::TestCommands reads every git span as a concrete call and reports the git sentence's teaching span; the method goes owed with ci.md's reason, its holder adds both sentences and retires the row\"\\n  }\\n]', and `new` = the same text with the tdd.md fixture row added before the closing ']', as the row has it now. If ORCH-674 part (2) is settled by putting toolchain.md back on the list, anchor on whichever row is then last. The break keeps its sense. Measured in a scratch clone of the last mark: the re-anchored row stands once (19 passed over the two lints), and applying it turns tests/lint/test_method_command_spelling.py red (4 failed: test_the_owed_row_is_live, test_each_old_stands_exactly_once among them).",
+    "packages": ["B6", "A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-13-C1-2",
+    "origin": "co-final-product-13, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_13_round.py",
+    "problem": "The round's lint case for ORCH-675 holds less than the rider asks ('holds the method's list equal to the folder and that the method orders no search of the plugin's folder'). The outcome's words 'the method's list held equal to the folder by walk' do not describe what the test does. (1) test_the_design_system_method_names_every_asset checks only that every file in the folder is named in the method. It does not check that every named path exists. In a scratch clone, removing assets/design-system/tokens/motion.json while step 1 still names it passed (6 passed); the ux-designer would then be sent to Read a path that does not exist. (2) test_the_design_system_method_orders_no_search_of_the_plugins_folder looks only for the word 'Glob'. In a scratch clone, step 1 rewritten to 'with Grep, Read and Write' passed (6 passed). The shipped method text is right; only the guard is narrow.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_13_round.py, test_the_design_system_method_names_every_asset compares two sets for equality: the backticked relative paths of step 1 (the line that begins '1. When none exists') and _asset_names(). test_the_design_system_method_orders_no_search_of_the_plugins_folder also checks that step 1 names no search tool of the platform ('Glob', 'Grep') and no listing command ('`ls', '`find'), beside COPY_CLAUSE and KEEP_CLAUSE. Two rows go in next/tests/unit/co_final_product_13_breaks.json: one names a path the folder lacks (old '`tokens/typography.json`', new '`tokens/typography.json`, `tokens/shadows.json`'), and one restores a search order (old 'each a Read of the named path and a Write of it', new 'with Grep, Read and Write'). Each fails its test.",
+    "packages": ["A2b", "A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-13-C1-3",
+    "origin": "co-final-product-13, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py",
+    "problem": "This is the class of ORCH-638 on another surface. It is not this unit's file, and this unit's change did not cause it. After a release, `vsdd doctor --json` still warns on the factory's own files and sends the person to factory.toml. Measured through the tree's own bin/vsdd: scripted release on an empty project, then a person's notes/tally.md, with VSDD_CALLER from tests/unit/caller_markers.write and a scratch HOME. The line project.detect.path-classes reads: warn, '3 tracked file(s) fall in no path class (CHANGELOG.md, VERSION, notes/tally.md)', fix 'name the files in [paths] in .factory/factory.toml'. With no [release] table, CHANGELOG.md (the config default) is named in the same way. `vsdd status --json` now names notes/tally.md alone, so status and doctor disagree. The doctor reads state/detection.py::check_fields, which calls unclassed_files without the release's files. The round's ruling kept ORCH-638 in state/status_checks.py alone and left detection.py to its unit.",
+    "proposed_resolution": "Give the rule 'the files the factory itself writes at a release are no person's unclassed files' one home. Add a function in state/detection.py, for example the unclassed list minus gates/release_files.py::release_files(config) normalised as posix paths, and call it from both check_fields (doctor and init) and state/status_checks.py::_check_unclassed. Status, doctor and init then agree. Test: a scripted release on an empty project, then `vsdd doctor --json`; project.detect.path-classes names only a person's file and is ok when there is none. Break: the subtraction taken out of check_fields fails the test.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  }
+]

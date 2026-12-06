@@ -325,11 +325,19 @@ def _check_caps(root, obj, inv) -> list[dict]:  # noqa: ARG001
 
 
 def _check_unclassed(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    import posixpath
+
     from ..config import load
+    from ..gates.release_files import release_files
     from .detection import unclassed_files
 
     config = load(root / ".factory" / "factory.toml")
     files = unclassed_files(root, getattr(config, "data", config))
+    # The release writes the change log and the configured version files
+    # itself (ORCH-638): a person reads a standing problem for a file no
+    # agent may class, so the problem leaves the factory's own files out.
+    written = {posixpath.normpath(name) for name in release_files(config)}
+    files = [name for name in files if posixpath.normpath(name) not in written]
     if not files:
         return []
     detail = ", ".join(str(item) for item in files[:5])
