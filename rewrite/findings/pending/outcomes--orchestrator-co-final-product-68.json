@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-833",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-68 (pass 1, mark 086c7602; both confirmers held it). Words only: the reason of a quote that stands elsewhere in the cited file names its first and its last line ('the quote stands at lines <n>-<m> of <path>, not at the lines cited'); a one-line quote keeps the base's sentence byte for byte. THE REPORT'S FORK MEASURED on the base 92fe6a4b and the last mark: 58 fixed cases, 60,000 random asks in three seeds and 124 worlds of its own: 0 verdicts moved; a finding cited at the lines the reason names is grounded in 4,805 of 4,805 named cases. THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py::_ground; next/tests/unit/test_co_final_product_14_round.py::TestTheReasonNamesTheFirstAndLastLine; rewrite/spec/rules/step-results.md (rule 5)"
+ },
+ {
+  "id": "ORCH-834",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-68 (pass 1 built it, pass 2 closed the three parts its first confirmer left: the size in the cache's key, the ceiling's exact boundary, the bound; the second confirmer held it). The fold of a cited file is kept across the findings of one grounding pass, keyed by the resolved path, the size and the mtime in nanoseconds, bounded to four files; above 1,048,576 bytes the whole-file search is not made and the reason is the base's 'quote not found in <path>'. THE REPORT'S FORK MEASURED: no verdict moves (a quote at the cited lines is grounded at every size, one byte each way of the ceiling and across it; the ceiling stops only the search for where else the quote stands); thirty refused findings on one file of 2 MB: 4,605 ms on the base, 78 ms on the mark, against the gate's four seconds. THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py::_ground, ::_stat_stamp, ::_fold_for; next/tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass, ::TestTheWholeFileSearchStopsAtAMegabyte; next/tests/unit/co_final_product_14_breaks.json"
+ },
+ {
+  "id": "co-final-product-68-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-68 (pass 2): the page's example says that on a cited file over 1,048,576 bytes the file is not searched beyond the window and the reason is 'quote not found in <path>'; the module's docstring names the two standard-library modules it imports. The report's fork read each sentence against the code: true (rewrite/spec/rules/step-results.md stands at 15,755 of 16,384 bytes). THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "rewrite/spec/rules/step-results.md (rule 5); next/plugins/vsdd-factory/py/vsdd/grounding.py (the module's docstring)"
+ },
+ {
+  "id": "co-final-product-68-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY A FORK'S SMALL TESTS-ONLY REPAIR after the round's last confirmation (2026-12-06; no product line): the mtime in the fold cache's key and the LRU refresh each have a test that fails on their break (test_a_rewrite_of_the_same_size_at_a_later_mtime_is_folded_again, test_a_file_cited_again_stays_among_the_last_few; rows orch834-fold-key-carries-the-mtime and orch834-fold-cache-lru-refresh, held; the table whole 17 of 17). IT STANDS ONLY IF the independent confirmation of the repair's mark holds and the unit is sealed on it. THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py::TestOneFoldPerFilePerPass; next/tests/unit/co_final_product_14_breaks.json"
+ },
+ {
+  "id": "ORCH-913",
+  "outcome": "fixed",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-68 (major by its class, tests only, the code right): the ceiling's figure and the naming of a fault of the stamp's read had no test that fails (a break that grounds an ungrounded finding passed every test). FIXED BY THE SAME TESTS-ONLY REPAIR: _exact_sized_tree sizes its files by the literal 1,048,576; TestAFaultOfTheStampIsNamed; rows orch834-ceiling-is-the-rulings-megabyte and orch834-a-fault-of-the-stamp-grounds-by-accident, held. IT STANDS ONLY IF the independent confirmation of the repair's mark holds. THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py::TestTheWholeFileSearchStopsAtAMegabyte, ::TestAFaultOfTheStampIsNamed; next/tests/unit/co_final_product_14_breaks.json"
+ },
+ {
+  "id": "ORCH-914",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-68 (minor, words only, not reached in a real pass): in two worlds the fold cache serves a stale fold and the reason names a line the quote no longer stands at (the same size and mtime put back; a write between a finding's read and its stat); no verdict moves. Left to the close-out's product pass, or said in one docstring sentence, by the orchestrating session's word. THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/grounding.py::_ground, ::_fold_for"
+ },
+ {
+  "id": "ORCH-920",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the orchestrating session from the independent reviewer's remark on the tests-only repair: three breaks of the grounding check turn no test (the megabyte ceiling counted in characters; a read's fault narrowed to a vanished file and answered with an empty text; a fault swallowed inside _stat_stamp). Tests and break rows only; its rider stands in the leftovers and is taken by the close-out's tests pass once this unit is stacked. THE WHOLE SUITE OF THE JOINED TREE 9e620b07adf7a884289a3ad93faf3431fc7f097f (co-final-product-68-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15676, 'xfailed': 6, 'skipped': 49} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_14_round.py and next/tests/unit/co_final_product_14_breaks.json, against next/plugins/vsdd-factory/py/vsdd/grounding.py"
+ }
+]
