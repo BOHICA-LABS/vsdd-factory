@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-47-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Part one: the false parenthesis of write_patch's docstring ('a text read of the file gives the same text either way') now reads 'a text read of this file gives exactly gitrun.git(...)'s text' and is pinned by one assertion added to test_green_gate_writes_the_bases_file_for_a_crlf_diff (patch.read_text == gitrun.git). Part two, tests only: the test helper _base_patch_bytes is named _git_bytes_less_one_newline with its three uses and its docstring says what it is; the old name stands nowhere under next/ or rewrite/spec. No code line of diffpatch.py moved: the syntax trees with docstrings masked are equal, base against mark; the report's fork read the claim true in six UTF-8 worlds of its own (a CRLF last line, an inner lone CR, a lone final CR, CR CR LF) and the patch file byte-equal base against mark in fourteen worlds. THE WHOLE SUITE OF THE JOINED TREE f3ba6a777516f529d30c164ab1850c6912fadef7 (co-final-product-83-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py (docstring lines 28 to 36 of write_patch); next/tests/unit/test_co_final_product_47_round.py"
+ },
+ {
+  "id": "co-final-product-47-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the other arm of the final-newline rule of the branch for a diff that is not UTF-8 has a test (test_a_non_utf8_diff_without_a_final_newline_is_kept_whole: gitrun.git_bytes made to answer b'caf\\xe9', the file is those bytes) and a break row (r2-c1-2-else-arm, held). Not one line of write_patch's code moved. THE WHOLE SUITE OF THE JOINED TREE f3ba6a777516f529d30c164ab1850c6912fadef7 (co-final-product-83-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_47_round.py; next/tests/unit/co_final_product_47_breaks.json"
+ },
+ {
+  "id": "ORCH-888",
+  "outcome": "fixed",
+  "what_was_done": "Ruled way (A), the words: one clause in cut_log's docstring (four lines inserted; every line of the base's docstring stands byte for byte, the two pinned lines among them) and on rewrite/spec/records/job.md names the early return's corner: in a log a few bytes over its cap, cut with no `over`, a line an appending writer adds between the late read and the payload write may be torn. Pinned by test_the_docstring_names_the_corner_of_the_early_return (the docstring and the design page) with the row JLT-12 (held). No code of the cut moved. The report's fork measured the corner: a line longer than the header's excess over the bytes dropped is torn as the clause says; a line no longer than it is overwritten whole, which the clause does not say: written as a finding of the report (it waits for its number). THE WHOLE SUITE OF THE JOINED TREE f3ba6a777516f529d30c164ab1850c6912fadef7 (co-final-product-83-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log's docstring, lines 272 to 275); rewrite/spec/records/job.md; next/tests/unit/test_fix_job_log_tail.py; next/tests/unit/fix_job_log_tail_breaks.json"
+ },
+ {
+  "id": "ORCH-929",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report's finding: in the corner the clause of ORCH-888 names, a line no longer than the header's excess over the bytes this cut dropped (1 to 26 bytes) is overwritten whole, and the clause says only that a line may be torn. Words only; no verdict moves; equal on the round's base and mark. Left to the words pass that next holds jobs.py's docstring and rewrite/spec/records/job.md, or accepted as it stands by the orchestrating session. THE WHOLE SUITE OF THE JOINED TREE f3ba6a777516f529d30c164ab1850c6912fadef7 (co-final-product-83-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::cut_log (docstring) and rewrite/spec/records/job.md"
+ }
+]

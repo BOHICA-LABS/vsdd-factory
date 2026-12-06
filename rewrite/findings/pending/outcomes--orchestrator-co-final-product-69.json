@@ -1,0 +1,38 @@
+[
+ {
+  "id": "co-final-product-15-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED AND CONFIRMED IN THE ROUND co-final-product-69 (two passes; the report taken by a fork on 2026-12-06). The status report's open wave counts a wave run's admission only where it is DELIVERED (a descoped admission no longer counts) and reads the admitting run exactly as the wave survey's own reader does: an admission whose run record this clone does not hold is left out (a named limit: run records are local, so a teammate's clone reads the wave without its delivered fix stories; never a wrong wave). MEASURED BY THE REPORT'S FORK, base d847f584 against the marks, through the real status, the route and the wave survey: twenty worlds of a single project, four of a hub, fourteen finished legs: the route's next step and the survey's answer are equal in every world; of the status only cycle.wave, the Stories block and the Build line move, and only where an admission is descoped, where its decision is settled descope, or where its run record is absent; the fourteen legs with their own run records: 0 differing leaves. THE WHOLE SUITE OF THE JOINED TREE 380b719fcc2585f0f5ef57c297633573bff945b0 (co-final-product-69-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories; next/tests/unit/test_co_final_product_15_round.py; next/tests/unit/co_final_product_15_breaks.json; rewrite/spec/topics/status-report.md (the row cycle.wave)"
+ },
+ {
+  "id": "co-final-product-69-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN THE SECOND PASS AND CONFIRMED: between a person's `vsdd decide blocked.<story> descope` and the next survey the story is out of the wave's counts and Stories block already (the blocking decision's status `rejected` is the one the survey's admit_units descopes on; the route and the surveys are unchanged). Played by the report's fork through the real decide: base `1 of 2 stories delivered` with the story at `ready`, mark `1 of 1`; a decision settled retry or direct keeps the story counted on both. THE WHOLE SUITE OF THE JOINED TREE 380b719fcc2585f0f5ef57c297633573bff945b0 (co-final-product-69-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories; next/tests/unit/test_co_final_product_15_round.py::test_a_settled_descope_leaves_the_counts_before_the_survey"
+ },
+ {
+  "id": "co-final-product-69-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN THE SECOND PASS AND CONFIRMED (tests and one sentence of the design): the workflow check and the delivered-only filter each have a test and a break row; the limit's sentence stands in the row cycle.wave of rewrite/spec/topics/status-report.md. THE WHOLE SUITE OF THE JOINED TREE 380b719fcc2585f0f5ef57c297633573bff945b0 (co-final-product-69-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_15_round.py; next/tests/unit/co_final_product_15_breaks.json; rewrite/spec/topics/status-report.md"
+ },
+ {
+  "id": "co-final-product-69-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE REPORT-TAKER'S SMALL TESTS-ONLY REPAIR, confirmed independently before the seal: the docstring's recorded break value is the measured one ({'id': 'W-01', 'stories': 2, 'delivered': 2, 'blocked': 0}). THE WHOLE SUITE OF THE JOINED TREE 380b719fcc2585f0f5ef57c297633573bff945b0 (co-final-product-69-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_15_round.py::test_the_admitting_runs_workflow_is_the_waves (its docstring)"
+ },
+ {
+  "id": "co-final-product-69-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ITS TESTS HALF IS MADE by the report-taker's small tests-only repair (a test of the guard and two break rows), confirmed independently before the seal; ITS PRODUCT HALF IS LEFT to the close-out's product pass: the guard around the read of a story's blocking decision catches every exception where the store's own are StoreError and OSError. Not on the path of ordinary use. The rider: U/.orch/leftovers/rider-co-final-product-69-c2-1-the-guard-catches-every-exception.txt. THE WHOLE SUITE OF THE JOINED TREE 380b719fcc2585f0f5ef57c297633573bff945b0 (co-final-product-69-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories (the guard)"
+ },
+ {
+  "id": "ORCH-925",
+  "outcome": "left-for-builder",
+  "what_was_done": "A FINDING OF THE REPORT OF co-final-product-69 (minor; the base's own since co-final-product-15; equal on base and mark where the clone holds the run record): at a hub the status never counts a fix story that a member's wave run admitted and delivered, because the open wave's counts hold the admitting run's subject against the bare wave id where a member's run carries the part. Left to the close-out's product pass on state/status_report.py. THE WHOLE SUITE OF THE JOINED TREE 380b719fcc2585f0f5ef57c297633573bff945b0 (co-final-product-69-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15711, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_stories"
+ }
+]
