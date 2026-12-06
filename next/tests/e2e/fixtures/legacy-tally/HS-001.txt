@@ -1,0 +1,7 @@
+---
+id: HS-001
+title: mean of one value
+status: active
+behavioral_contracts: [BC-1.01.001]
+---
+# HS-001: mean of one value

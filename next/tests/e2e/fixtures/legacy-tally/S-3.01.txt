@@ -1,0 +1,12 @@
+---
+document_type: story
+story_id: S-3.01
+status: merged
+behavioral_contracts: [BC-1.01.001, BC-1.01.002]
+---
+# Story S-3.01: mean and variance
+
+## Acceptance Criteria
+
+- mean([1, 2, 3]) is 2
+- variance([1, 3]) is 1

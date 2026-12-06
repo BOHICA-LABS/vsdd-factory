@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-proof-drivers-4",
+  "outcome": "not-fixed",
+  "what_was_done": "The exit code now reaches the detail when the turn's origin verdict passed (the break dr-exit-detail-lost holds). Still open: _after_session reads the origin verdict BEFORE the exit code (driver.py lines 448-451). A session that names a workflow (every drive turn, and an opening row with workflow) and that the guard ends with exit 97 before any run record gets origin failed/no_record from PB, so the stop is 'origin', detail 'no_record': the exit code and the guard's last stderr line are lost, which is the defect the finding named. Measured on the mark's tree by calling Driver._after_session with exit_code 97, result {} and a stderr.txt line: origin passed -> 'session | attempt-1 exited 97: the guard: a protected path appeared: ...'; origin failed/no_record -> 'origin | no_record'. The launch's item (C): exit 97 is a stop session and its exit code and last stderr line reach stop.detail. The only test of the exit-97 case passes origin 'passed'.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "WR-proof-drivers-9",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 1 to 3 are fixed (the watch fault is named, PJ.Failed is raised and asserted, the no-git-checkout and another-proof refusal tests stand). Part 4 is not: of the refusal tests only test_cm_dir_holding_another_proof_runs_the_remedy runs its printed remedy. Not run: unknown proof, a condition outside 3.3, claude missing (test_flags_of_the_command), another tier, an unknown caps name, the foreign --dir (test_cm_dir_refusal_for_a_foreign_directory), drift (test_cm_drift_refusal), the floor (test_cm_claude_floor_refusal), the last pid alive (test_cm_resume_after_a_stop), --assert-only with no record (test_cm_assert_only_without_a_record); and the no-git-checkout refusal (run.py line 254) names no remedy at all, against the launch's E11 'every refusal a command prints names a remedy, and a test runs that remedy'. The account's 'each refusal test runs its printed remedy' is not what the file holds.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "WR-proof-drivers-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed. The three named tests and test_cm_dir_refusal_for_a_foreign_directory now pass the stand-in, but test_flags_of_the_command still calls the driver twice with neither --claude nor --claude-home (lines 194 and 203), safe only while the refusal comes first. Measured in a clone of the mark: with the loader's '/' refusal dropped (the plan's own sc::grammar break), that test started the PATH's default claude: my refusing stand-in on PATH logged '15:21:21 tests/unit/test_proof_drivers_cmd.py::test_flags_of_the_command (call) :: --version'; a real claude answers --version and the driver then plays the script on the person's login (ORCH-417/420). Lines 214, 219 and 1037 pass --claude without --claude-home. The account's census ('every command test but the pure --list one passes --claude/--claude-home') is not true of the file. The change of approach of the 14:31 rider is not built: no lint or assertion over the file's own source that every driver call names --claude, and run.py does not refuse the default binary under pytest (no PYTEST_CURRENT_TEST check).",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "WR-proof-drivers-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "A failing git step is now a stop 'terminal' with the record written and exit 1 (breaks dr-push-failure-stops-session and my removal of the except both held). Still open: the step's exit code is not recorded. The commit turn keeps exit_code null after a failed push: measured through test_cm_push_failure_stops_terminal in a clone with one added line, the turn read ['ship', null, null]. RD 3.1: 'The turn has attempt null, exit_code 0 or the failing step's'; the finding asked 'recording the step's code'. PJ.Failed carries no return code, so the driver cannot record it.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "WR-proof-drivers-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The code is right in all four branches (since=before). The test is not the one asked for: test_cm_total_stop_before_an_opening_row stops 'total' before a loop drive turn (its own comment: 'the next drive's _before_session stops'), not before an opening row, which is the branch the finding measured (an opening row's expect written onto the turn before it). Measured in a clone: changing the opening-row branch back to _settled(d, row) passes that test and the whole driver file (NOT HELD).",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "ORCH-301",
+  "outcome": "not-fixed",
+  "what_was_done": "The stopped, nothing-kept case reads 'not reached', not counted. Still open: (1) red_found comes from which early return _measure takes, not from whether a feature or fix story has a red under kept/evidence: a stopped run with kept evidence, a harness chore planned but not yet delivered, and a fix story with no red is counted and failed, 'not measurable: the story S-9.02 is not delivered' (measured in a clone with the jr helpers, state='stopped'). The rider's rule says not counted, 'not reached'. The undelivered-harness and unreadable-story returns (junit_red.py lines 67, 76, 79) answer red_found True whatever the reds. (2) rc::keys was not extended as the rider asked: test_proof_drivers_record.py is unchanged, and no test runs the state through RC.checks_of, _finish or _assert_only. Measured: dropping state=state in record.checks_of passes the record, junit, cmd and driver files whole (NOT HELD).",
+  "where": "next/tests/e2e/proofs/junit_red.py"
+ }
+]

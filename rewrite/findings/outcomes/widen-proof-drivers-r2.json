@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-proof-drivers-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "All four parts. (1) run.py main() refuses exit 2 with the sentence 'the default claude is not played under a test: a test passes --claude <a stand-in> and --claude-home <a temp folder>' before the script is loaded, before claude_version and before anything is made, when PYTEST_CURRENT_TEST is set and args.claude is the default (DEFAULT_CLAUDE/'claude' in driver.py, one home with the sentence, PYTEST_REFUSAL; no variable switches it off -- no exception added); Driver._session_turn refuses the same way with Stop('terminal', PYTEST_REFUSAL) before run_attempt -- the record is written with the sentence and the command exits 1, while main()'s refusal answers exit 2. Both with tests and rows: run-pytest-refusal-dropped (test_cm_default_claude_refused_under_a_test) and dr-pytest-session-refusal-dropped (test_the_default_claude_is_refused_in_a_session); each test puts a refusing claude stand-in first on the PATH of its call, asserts the sentence AND the empty record/run_dir AND that the stand-in's log holds no call, and the dr test replaces run_attempt besides, so a dropped refusal fails the test, never a real program. (2) Every call of the command in test_proof_drivers_cmd.py now names --claude AND --claude-home, refusal cases and the --list call included (the previously naked calls at the old lines 194/203 and the six --claude-without-home calls; the cross test already did). (3) One test holds the class by reading: test_the_tests_always_name_a_stand_in parses with ast every test file named proof_drivers and fails, naming file and line, on any _run/_parse/run_module.main call whose argv holds no --claude or no --claude-home (literal lists flattened), and on any Driver( built with no claude_bin unless its test replaces the acts (Recorder) or run_attempt; the test's own exemption is spelled: the refusal tests that assert the sentence; its row is cm-naked-call-added. (4) A handful of pytest-era calls that mean to play this driver were sought: none found -- the loader's plays live under run.py/tier.py from a shell, so nothing went under still_open.",
+  "where": "next/tests/e2e/proofs/run.py, next/tests/e2e/proofs/driver.py, next/tests/unit/test_proof_drivers_cmd.py (test_cm_default_claude_refused_under_a_test, test_the_tests_always_name_a_stand_in, every call), next/tests/unit/test_proof_drivers_driver.py (test_the_default_claude_is_refused_in_a_session), next/tests/unit/proof_drivers_breaks.json (run-pytest-refusal-dropped, dr-pytest-session-refusal-dropped, cm-naked-call-added)"
+ },
+ {
+  "id": "WR-proof-drivers-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "done_rows now takes the ruling: a row is done when its NEWEST turn that carries an attempt is no server-error session; it reads undone only while that newest turn is one (the map newest[row]=turn, then the api_error read on newest.values()). The strengthening was shown red first: with the old rule measured under the break, the resumed rows read ['start','start','start'] and the stop was 'session' (attempt-3); test_cm_api_error_stops_the_first_session now asserts rows[:3] == ['start','start','decide'] -- exactly two 'start' turns and then the next row. A judge reads the played-again turn by the record turn's 'attempt' key, keyed into run.json's attempts[].result.terminal_reason / api_error_status, and record['stop']['detail'] names attempt and status outright (ORCH-412's ruling stands, the record keeps the turn). Break row dr-done-rows-any-error-discards puts the old any-turn rule back.",
+  "where": "next/tests/e2e/proofs/driver.py (done_rows), next/tests/unit/test_proof_drivers_cmd.py (test_cm_api_error_stops_the_first_session), next/tests/unit/proof_drivers_breaks.json (dr-done-rows-any-error-discards)"
+ },
+ {
+  "id": "ORCH-301",
+  "outcome": "fixed",
+  "what_was_done": "Part 1: _measure decides red_found FIRST -- a scan over every story of kind feature or fix for a red under kept/evidence runs before any early return -- and every early return now carries that verdict, so a stopped run with kept evidence, a harness chore planned but not delivered and no red answers not counted, 'not reached: the story S-9.02 is not delivered' (was counted and failed); a run with a red and no delivered harness chore stays counted and failed. Held by test_a_stopped_run_with_an_undelivered_harness_and_no_red_is_not_reached (jr, the measured case through the real stores and kept/) and by break row jr-undelivered-counted, which restores the early return's red_found=True. Part 2: test_checks_of_passes_the_record_state_to_the_red_check passes the record's state through RC.checks_of(state='stopped') both ways -- no red gives not counted, ok false, the 'not reached:' text; a red with no harness chore gives counted, failed -- held by break row jr-state-passthrough-dropped, which drops the state passthrough in record.checks_of.",
+  "where": "next/tests/e2e/proofs/junit_red.py (_measure), next/tests/unit/test_proof_drivers_junit.py (test_a_stopped_run_with_an_undelivered_harness_and_no_red_is_not_reached), next/tests/unit/test_proof_drivers_record.py (test_checks_of_passes_the_record_state_to_the_red_check), next/tests/unit/proof_drivers_breaks.json (jr-undelivered-counted, jr-state-passthrough-dropped)"
+ },
+ {
+  "id": "WR-proof-drivers-4",
+  "outcome": "fixed",
+  "what_was_done": "_after_session judges a non-zero exit BEFORE the origin verdict (after the api_error check), keeping the turn's stored origin unchanged: a session the guard ends at exit 97 before any run record -- origin failed/no_record -- stops 'session' with _exit_detail's code and the guard's last stderr line, never 'origin'/no_record. test_a_guard_kill_reads_its_exit_before_the_origin (dr) builds exit 97, result {}, a stderr.txt line, origin failed/no_record and a drive prompt, asserts reason 'session' with '97' and the line in the detail and the origin untouched, and the clean-exit twin still stops 'origin'. Break row dr-origin-before-exit reads the origin first again.",
+  "where": "next/tests/e2e/proofs/driver.py (_after_session), next/tests/unit/test_proof_drivers_driver.py (test_a_guard_kill_reads_its_exit_before_the_origin), next/tests/unit/proof_drivers_breaks.json (dr-origin-before-exit)"
+ },
+ {
+  "id": "WR-proof-drivers-9",
+  "outcome": "fixed",
+  "what_was_done": "Part 4. The no-git-checkout refusal now prints a remedy: 'run from a git checkout of the repository' (run.py). Every refusal test of run.py runs the printed remedy as a person types it and asserts it gets past that refusal: unknown proof (play by the script's path), a condition outside 3.3 (rewrite the goal in the bare-command spelling), claude missing (pass --claude <binary>), another tier (play without --tier), an unknown caps name (raise a caps the script holds), the foreign --dir (an empty new --dir), drift (the drift that then clears), the floor (pass the stand-in binary, which answers for claude and plays), the last pid alive (a new --dir), --assert-only with no record (play without --assert-only first, then --assert-only judges), and the no-git-checkout refusal (the monkeypatch cleared -- the tree is a checkout again -- gets past). Every one of those calls passes the stand-in and the scratch home.",
+  "where": "next/tests/e2e/proofs/run.py (the no-git-checkout remedy), next/tests/unit/test_proof_drivers_cmd.py (test_flags_of_the_command, test_cm_dir_refusal_for_a_foreign_directory, test_cm_drift_refusal, test_cm_claude_floor_refusal, test_cm_resume_after_a_stop, test_cm_assert_only_without_a_record, test_cm_no_git_checkout_refusal)"
+ },
+ {
+  "id": "WR-proof-drivers-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "PJ.Failed carries the failing step's return code ('code', optional third argument, set at the raise in PJ.git), and _commit_turn's except Failed sets turn['exit_code'] to that code before raising Stop('terminal'). test_cm_push_failure_stops_terminal asserts the commit turn's exit_code is the push's non-zero code. Break row dr-commit-exit-code-unset leaves it unset.",
+  "where": "next/tests/e2e/proofs/projects.py (Failed, git), next/tests/e2e/proofs/driver.py (_commit_turn), next/tests/unit/test_proof_drivers_cmd.py (test_cm_push_failure_stops_terminal), next/tests/unit/proof_drivers_breaks.json (dr-commit-exit-code-unset)"
+ },
+ {
+  "id": "WR-proof-drivers-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The missing test stands: test_cm_total_stop_before_the_second_opening_row plays a first opening row and stops 'total' on the resume before the SECOND opening row's session (--total 1.2 then the printed remedy with --total 1.0); it asserts the first turn keeps its own snapshot n (1) and its expect 'held'. It joins the existing row dr-total-stamped-before (the break restores the stamping of the turn before the act), which measured it held; the drive-turn branch keeps its own test on the same row.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py (test_cm_total_stop_before_the_second_opening_row), next/tests/unit/proof_drivers_breaks.json (dr-total-stamped-before, now two tests)"
+ },
+ {
+  "id": "WR-proof-drivers-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The guard's test stands beside the Failed case again: test_build_refuses_a_filled_project_directory makes a <run>/project that holds a file, and PJ.build('brownfield', run_dir) raises PJ.Refused with 'not empty' while the file stands. Break row pj-filled-project-accepted drops directory_problem(project) from PJ.build.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py (test_build_refuses_a_filled_project_directory), next/tests/unit/proof_drivers_breaks.json (pj-filled-project-accepted)"
+ },
+ {
+  "id": "WR-proof-drivers-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The unused local 'done' in test_cm_a_loop_turn_carries_the_phase_caps is used in an added assertion (the turn read is the decide turn); ruff's default set over the unit's files answers no finding.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py (test_cm_a_loop_turn_carries_the_phase_caps)"
+ },
+ {
+  "id": "WR-proof-drivers-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The refused decide's needs_person detail comes from _refusal_text (its one home: the result's own answer, else the last line of the attempt's stderr.txt), never from the result's subtype. test_a_refused_decides_detail_names_the_stderr (dr): is_error, no result text, a stderr line -- the detail carries 'the answer to brief was refused' and the line. Break row dr-decide-detail-subtype restores the subtype fallback.",
+  "where": "next/tests/e2e/proofs/driver.py (_after_session), next/tests/unit/test_proof_drivers_driver.py (test_a_refused_decides_detail_names_the_stderr), next/tests/unit/proof_drivers_breaks.json (dr-decide-detail-subtype)"
+ },
+ {
+  "id": "WR-proof-drivers-C2-5",
+  "outcome": "fixed",
+  "what_was_done": "Each of the three parts got its test and its break row. (1) The commit act's closed stdin: the git child itself is the observer -- a PATH stub 'git' logs the fstat kind of its own fd 0 and execs the real git; the command is handed a pipe, and the act's add/commit/rev-parse/push calls all read 'char' (the DevNull). Held by break row dr-commit-stdin-open, which drops the commit call's stdin=DEVNULL: the caller's pipe reaches it and the test reads red. (2) The quoting of cd NEXT in _resume_line: test_cm_resume_line_quotes_the_tree monkeypatches run_module.NEXT to a path holding a space and a quote and shlex-splits the line; held by run-resume-next-unquoted. (3) main's except Refused (WR-18): test_cm_a_refusal_out_of_the_loop_writes_the_record reaches the branch through a monkeypatched driver check_destination and asserts the written record -- stop 'terminal', the refused detail, the resume line; held by run-main-refused-branch-raises, which makes the branch raise.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py (test_cm_the_commit_act_reads_no_stdin, test_cm_resume_line_quotes_the_tree, test_cm_a_refusal_out_of_the_loop_writes_the_record), next/tests/unit/proof_drivers_breaks.json (dr-commit-stdin-open, run-resume-next-unquoted, run-main-refused-branch-raises)"
+ },
+ {
+  "id": "WR-proof-drivers-C2-6",
+  "outcome": "fixed",
+  "what_was_done": "_finish writes stop.resume only when stop.reason is not empty, so a never-held --until's done record carries stop.resume ''. test_cm_until_never_held_is_reported asserts it. Break row run-stop-resume-on-done writes the resume line for every non-None Stop.",
+  "where": "next/tests/e2e/proofs/run.py (_finish), next/tests/unit/test_proof_drivers_cmd.py (test_cm_until_never_held_is_reported), next/tests/unit/proof_drivers_breaks.json (run-stop-resume-on-done)"
+ }
+]

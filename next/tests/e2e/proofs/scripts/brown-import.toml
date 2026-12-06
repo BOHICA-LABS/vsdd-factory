@@ -1,0 +1,42 @@
+# The brownfield proof (E4; RD 3.1, the launch's caps and corrections).
+proof = "brown-import"
+recipe = "legacy-tally"
+max_turns = 60
+
+[total]
+cheap = 25
+"*" = 80
+
+[caps.setup]
+usd = { cheap = 2.0, "*" = 5.0 }
+minutes = { cheap = 20, "*" = 20 }
+tools = "story"
+
+[caps.brief]
+usd = { cheap = 3.0, "*" = 8.0 }
+minutes = { cheap = 20, "*" = 20 }
+tools = "story"
+
+[caps.drive]
+usd = { cheap = 20.0, "*" = 80.0 }
+minutes = { cheap = 420, "*" = 420 }
+tools = "spike"
+
+[answers]
+brief = "approve"
+spec = "approve"
+plan = "approve"
+release = "approve"
+merge = "approve"
+
+[[phase]]
+name = "import"
+goal = ["next=done"]
+caps = "drive"
+
+  [[phase.open]]
+  id = "import"
+  act = "terminal"
+  text = """vsdd import --auto-allow extended"""
+  expect = ["condition=ready", "next=workflow"]
+

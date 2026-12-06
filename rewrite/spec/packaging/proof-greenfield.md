@@ -12,7 +12,11 @@ proofs; what cutover waits for is in [[packaging:cutover-steps]].
 
 **Runs:** from an empty repository and `tests/e2e/briefs/tally.md`, started by a person and driven by
 `/vsdd-factory:drive`: brief, `spec`, `plan`, the waves, `verify`, `release`. Then one trivial `feature` after the
-release.
+release, an enhancement of the manifests class with no contract change. Driven by
+`tests/e2e/proofs/run.py green`: the recipe `empty`, an empty repository that holds the brief's
+copy and has no remote; the script `tests/e2e/proofs/scripts/green.toml`; and the record `proof.json` in the run
+directory. `/vsdd-factory:drive` is typed once, after the brief conversation, and each decision is typed as
+`/vsdd-factory:decide` into the session that drives.
 
 **Asserts:**
 

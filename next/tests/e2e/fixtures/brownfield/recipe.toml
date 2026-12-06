@@ -1,0 +1,14 @@
+# The brownfield recipe (E4 run 1; RD 3.2): the sample with its tests, a
+# lint command that writes SARIF, one known lint failure, a format check
+# that finds none, a remote and no factory state. The sample's own
+# `.gitignore` and `tools/` stay.
+base = "sample"
+remote = true
+
+[files]
+"tally/spread.py" = "spread.txt"
+"tally/units.py" = "units.txt"
+"tests/test_spread.py" = "test_spread.txt"
+"tests/test_units.py" = "test_units.txt"
+"tools/lint_sarif.py" = "lint_sarif.txt"
+".github/workflows/ci.yml" = "ci.txt"

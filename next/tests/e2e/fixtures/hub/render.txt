@@ -1,0 +1,6 @@
+"""The report renderer of the web repository."""
+
+
+def report(summary):
+    """Lines of the report, one per key of the summary mapping."""
+    return [f"{key}: {value}" for key, value in summary.items()]

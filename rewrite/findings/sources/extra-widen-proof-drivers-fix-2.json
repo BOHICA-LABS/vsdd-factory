@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-proof-drivers-F2-1",
+  "origin": "widening proof-drivers, fixer round 2",
+  "severity": "minor",
+  "where": "next/tests/unit/test_origin_proof_runner.py::test_refusals_exit_2_and_makes_nothing",
+  "problem": "Measured on this worktree through the queue: the test asserts a refused --assert-only --dir call leaves no problems, but one problem stands: '`claude --version` printed no version: pass --claude <binary>'. RN.claude_version runs the caller's real claude, which on this machine answers nothing since the ORCH-417 guard made it non-executable (14:23) -- the same hazard WR-proof-drivers-C1-1 named for this unit's command tests. The test's failure is environmental (it passes where a real claude answers), so it is RED AT THE BASE AND NOT MINE; it is named here because its cure is a stand-in or a monkeypatch of RN.claude_version in origin-proof's own test file, which this unit may not edit.",
+  "proposed_resolution": "In origin-proof's test (or its review), monkeypatch RN.claude_version (as this unit's test_cm_drift_refusal does) or pass a stand-in --claude, so the assertion is the refusal it means to prove, whatever the caller's PATH holds.",
+  "packages": ["origin-proof"],
+  "on_slice_path": false
+ }
+]

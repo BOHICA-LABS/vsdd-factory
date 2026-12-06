@@ -1,0 +1,15 @@
+import unittest
+
+from tally.summary import summary
+
+
+class SummaryTests(unittest.TestCase):
+    def test_summary(self):
+        answer = summary([1, 3])
+        self.assertEqual(2, answer["count"])
+        self.assertEqual(2, answer["mean"])
+        self.assertEqual(2, answer["spread"])
+
+
+if __name__ == "__main__":
+    unittest.main()

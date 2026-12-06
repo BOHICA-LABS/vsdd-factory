@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-proof-drivers-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In test_the_laid_brief_names_the_machines_tools the laid brief's Constraints section is normalised to one line (\" \".join(constraints.split())) and the paragraph's two sentences are asserted whole: 'has Python and uv installed and nothing else: no pytest, no linter, no build tool.' and 'This cycle has no linter, no format check, no build step and no coverage command.'. The former word checks ('no linter', 'no build'), which the paragraph's first sentence satisfied just as well, are gone; the uv-run and JUnit/`build/` assertions stay; no word of the brief changed. New break row brief-cycle-sentence-turned in next/tests/unit/proof_drivers_breaks.json turns the cycle's sentence (old 'This cycle has no linter, no format check, no build\\nstep and no coverage command.' to new 'This cycle has a linter, no format check, a build\\nstep and no coverage command.') and names the test: played through the main checkout's run_breaks.py it reads held (1 failed under the break, control passed), and the whole-paragraph row brief-machine-tools-dropped still names the same test.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py::test_the_laid_brief_names_the_machines_tools; next/tests/unit/proof_drivers_breaks.json::brief-cycle-sentence-turned"
+ },
+ {
+  "id": "widen-proof-drivers-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "main() in next/tests/e2e/proofs/run.py now resolves the parser's None after the under-a-test refusal with 'if args.claude is None: args.claude = DEFAULT_CLAUDE' instead of 'args.claude = args.claude or DEFAULT_CLAUDE': an explicit empty --claude \"\" outside a test keeps its empty value and meets the 'claude is missing' refusal of _refusals (claude_version(['','--version']) answers None) as before the default became None; under a test the empty value is still refused by the '/' rule, so no test reaches the resolution, and the resolution stays behind the refusal. New AST test test_main_resolves_the_default_only_when_claude_is_none in next/tests/unit/test_proof_drivers_cmd.py reads main() in run.py: it collects every assignment of args.claude, asserts none is an or-form (BinOp Or), that exactly one assigns the Name DEFAULT_CLAUDE, and that this one stands in the body of an 'if args.claude is None:' test. New break row run-claude-default-or-form restores 'args.claude = args.claude or DEFAULT_CLAUDE' and names that test: played through the main checkout's run_breaks.py it reads held (1 failed under the break, control passed). No caller outside the unit's files reads DEFAULT_CLAUDE or the resolution (grepped next/tests and next/tools).",
+  "where": "next/tests/e2e/proofs/run.py (main); next/tests/unit/test_proof_drivers_cmd.py::test_main_resolves_the_default_only_when_claude_is_none; next/tests/unit/proof_drivers_breaks.json::run-claude-default-or-form"
+ }
+]

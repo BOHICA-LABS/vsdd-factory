@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-proof-drivers-r7-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Every citation the check named is corrected. (1) The module docstring and the docstring of test_pj_hub_holds_the_hub_commands now say `config/repo.md` in place of the non-existent `commands/config/repo.md` (the page is rewrite/spec/config/repo.md; the xfail reason of test_pj_hub_members_deliver_locally already cited it rightly). (2) The comment above the absolute-word assertion now reads '(hub-state's bad_path, vsdd/hub.py::member_dir: an absolute word is refused; init.md says only 'at or under the root')' in place of '(init.md; hub-state M5's bad_path)': M5 is the bad_name message, not bad_path, and init.md does not carry the refusal. Text only: no behaviour changed, so no break row. Check: grep finds no `commands/config/` and no `M5` in the file.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py (module docstring; test_pj_hub_holds_the_hub_commands docstring; the comment above the absolute-word assertion)"
+ },
+ {
+  "id": "widen-proof-drivers-r7-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Both parts. (1) The inner dispatcher of _hub_built lost its `where` keyword: no caller passed it and every command is typed at the hub's root, so the dispatcher now sends ['-C', str(project), *words] directly. (2) The relative member words are built once, in the new helper _relative_member_words(summary, project), used by test_pj_hub_holds_the_hub_commands and test_pj_hub_members_deliver_locally; the duplicated comprehensions are gone, so the absolute/relative rule the init enforces has one definition. Verified: the two tests as they stand answer 1 passed, 1 xfailed (the strict ORCH-632 mark, as the entry requires); the break -- the shared words made absolute, member['path'] in place of Path(member['path']).relative_to(project) -- turns test_pj_hub_holds_the_hub_commands red at the init's `assert code == 0` (now line 547, the same assertion the confirmer measured at 537 on the duplicated form) with 'is not a relative path inside the project'; the break was then reverted and the tests are green again. Run throughout behind the main checkout's queue with the refusing claude and claude-code stand-ins first on the PATH: the stand-in log stayed at the one line of the setup probe.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py (_hub_built, _relative_member_words, test_pj_hub_holds_the_hub_commands, test_pj_hub_members_deliver_locally)"
+ }
+]

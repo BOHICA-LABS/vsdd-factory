@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""The proof tests' ``--claude`` binary: the scripted platform (RD 3.2, the
+stand-in; plan proof-drivers.md 2, ``W``).
+
+Behind a ``sh`` wrapper -- ``exec <python> -B <W> "$@"`` -- it answers the
+command line ``PB.run_attempt`` builds: it takes the first unused entry of
+``$PROOF_WORLD`` whose ``match`` begins its ``-p`` prompt, plays the entry's
+acts through real code, and prints its ``result`` as ``--output-format
+json`` does. An entry an invocation played is marked taken in the file, so
+the next session takes the next entry.
+
+    {"match": "Setup the project,", "acts": [...], "result": {...},
+     "exit_code": 0}
+
+Acts, each played in order:
+
+- ``{"init": [argv...]}`` -- the plugin copy's real ``vsdd init``, the
+  arguments as given;
+- ``{"open": {"kind": ..., "cycle": ..., "packet": ...}}`` -- the decision
+  is opened and approved as ``LD.make_ready`` approves one;
+- ``{"expand": {"prompt": "/vsdd-factory:decide ...", ...}}`` -- the prompt
+  as ``payload("UserPromptExpansion/decide", ...)`` through
+  ``tests.hooks.runner_helpers.run_hook``: the real ``decisions`` rule,
+  whose refusal is the entry's result;
+- ``{"evidence": {...record...}}`` -- one evidence record through the real
+  store; ``{"drop": "<relative path>"}`` -- one file under
+  ``.factory/local`` gone;
+- ``{"step": {...}}`` -- a step record under ``local/runs/`` through the
+  real store, its verdict the marker writer's (the shipped verdict
+  ``tests/unit/caller_markers`` builds);
+- ``{"pull": {...}}`` -- one pull request in the ``gh`` double's state,
+  which the run's ``control.seed`` prepared;
+- ``{"world": {...plan...}}`` -- a shipped or an improvised launch, through
+  ``tests.unit.fixtures.e2e.fake_claude.write_fake_world``, whose records
+  have the shipped shape;
+- ``{"await": "<path>"}`` -- until the path exists;
+- ``{"sleep": seconds}`` -- as the name says;
+- ``{"exit": code}`` -- the process exits with the code after its acts.
+
+Without ``$PROOF_WORLD`` it answers ``error_no_world`` as the origin world
+does. It refuses the real ``~/.claude`` when it would write there.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import secrets
+import sys
+import time
+from pathlib import Path
+
+PROOFS = Path(__file__).resolve().parent
+E2E = PROOFS.parent
+NEXT = E2E.parent
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(NEXT / "plugins" / "vsdd-factory" / "py"))
+    sys.path.insert(0, str(NEXT))
+
+_NO_RESULT = {"subtype": "error_no_world", "is_error": True, "num_turns": 0}
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--version" in argv:
+        print("proof-world 2.1.332 (the proof tests' scripted platform)")
+        return 0
+    known = _parse(argv)
+    world_path = os.environ.get("PROOF_WORLD", "")
+    if not world_path or not Path(world_path).is_file():
+        print(json.dumps(_NO_RESULT))
+        return 1
+    entries, taken = _world(Path(world_path))
+    prompt = known.prompt or ""
+    index = next(
+        (i for i, entry in enumerate(entries)
+         if i not in taken and prompt.startswith(str(entry.get("match", "")))),
+        None,
+    )
+    if index is None:
+        print(json.dumps({"subtype": "error_no_entry", "is_error": True, "num_turns": 0,
+                          "result": f"no entry matches {prompt[:40]!r}"}))
+        return 1
+    taken.append(index)
+    _save(Path(world_path), entries, taken)
+    entry = entries[index]
+    result = dict(entry.get("result") or {})
+    session_id = str(result.get("session_id") or f"pw-{secrets.token_hex(4)}")
+    result.setdefault("session_id", session_id)
+    result.setdefault("subtype", "success")
+    result.setdefault("is_error", False)
+    result.setdefault("num_turns", 1)
+    result.setdefault("total_cost_usd", 0.05)
+    try:
+        for act in entry.get("acts") or []:
+            if isinstance(act, dict) and "exit" in act:
+                print(json.dumps(result))
+                return int(act["exit"])
+            _play(act, known, result)
+    except Exception as exc:
+        result = {"subtype": "error_act", "is_error": True, "num_turns": 0,
+                  "session_id": session_id, "result": f"{type(exc).__name__}: {exc}"}
+        print(json.dumps(result))
+        return 3
+    print(json.dumps(result))
+    return int(entry.get("exit_code") or 0)
+
+
+def _parse(argv: list[str]):
+    parser = argparse.ArgumentParser(prog="proof_drivers_world")
+    parser.add_argument("-p", "--prompt", dest="prompt", default="")
+    parser.add_argument("--plugin-dir", dest="plugin_dir", default="")
+    for flag in ("--output-format", "--model", "--effort", "--max-budget-usd",
+                 "--permission-mode", "--settings", "--setting-sources",
+                 "--allowedTools", "--resume"):
+        parser.add_argument(flag, default="")
+    parser.add_argument("--strict-mcp-config", action="store_true")
+    known, _rest = parser.parse_known_args(argv)
+    return known
+
+
+def _world(path: Path) -> tuple[list, list]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        return data, []
+    return list(data.get("entries") or []), list(data.get("taken") or [])
+
+
+def _save(path: Path, entries: list, taken: list) -> None:
+    path.write_text(json.dumps({"entries": entries, "taken": taken}, indent=2),
+                    encoding="utf-8")
+
+
+# --------------------------------------------------------------------------
+# The acts
+
+
+def _play(act: dict, known, result: dict) -> None:
+    if not isinstance(act, dict) or len(act) != 1:
+        raise ValueError(f"an act is one pair, not {act!r}")
+    name, value = next(iter(act.items()))
+    home = _home()
+    if name == "init":
+        _init(value)
+    elif name == "open":
+        _open(value)
+    elif name == "expand":
+        _expand(value, result, known)
+    elif name == "evidence":
+        _evidence(value)
+    elif name == "drop":
+        _drop(value)
+    elif name == "step":
+        _step(value)
+    elif name == "pull":
+        _pull(value)
+    elif name == "world":
+        _world_act(value, known, home, result)
+    elif name == "await":
+        _await(value)
+    elif name == "sleep":
+        time.sleep(float(value))
+    else:
+        raise ValueError(f"unknown act {name!r}")
+
+
+def _home() -> Path:
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude")))
+
+
+def _cwd() -> Path:
+    return Path.cwd()
+
+
+def _plugin(known) -> Path:
+    return Path(known.plugin_dir or "plugins/vsdd-factory")
+
+
+def _init(value) -> None:
+    argv = [str(word) for word in (value if isinstance(value, list) else [])]
+    from vsdd.cli import dispatch
+    import io
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(["-C", str(_cwd()), "init", *argv],
+                         stdout=out, stderr=err, stdin_tty=True,
+                         environ={"HOME": str(_home())})
+    if code != 0:
+        raise ValueError(f"vsdd init exited {code}: {err.getvalue().strip()}")
+
+
+def _open(value) -> None:
+    from vsdd.state.cycles import cycle_read, cycle_write
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.store import now
+
+    kind = str((value or {}).get("kind") or "brief")
+    cycle = str((value or {}).get("cycle") or "c-1")
+    packet = str((value or {}).get("packet") or f"# {kind.capitalize()} approved")
+    session = str((value or {}).get("session") or f"world-{secrets.token_hex(3)}")
+    if cycle_read(_cwd(), cycle) is None:
+        # the cycle the decision belongs to, as the loader's recipe writes it
+        cycle_write(_cwd(), {
+            "id": cycle, "kind": "product", "title": "The proof's cycle",
+            "route": "standard", "opened": now(), "baseline": "", "request": "brief",
+        })
+    decision_open(_cwd(), cycle=cycle, kind=kind, packet=packet)
+    if not (value or {}).get("settle", True):
+        return  # the decision stands open for the driver's reply to settle
+    settle_decision(_cwd(), kind, "approve", [], "", session)
+
+
+def _expand(value, result: dict, known=None) -> None:
+    from tests.hooks.runner_helpers import run_hook
+
+    given = dict(value or {})
+    args = str(given.get("args") or "").strip()
+    if not args and known is not None:
+        # what the driver typed: `/vsdd-factory:decide <id> <words>` -- the
+        # act plays the prompt, whose refusal is the entry's result (RD 3.2)
+        prompt = str(getattr(known, "prompt", "") or "").strip()
+        for word in ("/vsdd-factory:decide", "/decide"):
+            if prompt.startswith(word):
+                args = prompt[len(word):].strip()
+                break
+    command = str(given.get("command") or "vsdd-factory:decide")
+    hook_payload = {
+        "hook_event_name": "UserPromptExpansion",
+        "session_id": str(given.get("session_id") or result.get("session_id") or "pw"),
+        "cwd": str(_cwd()),
+        "permission_mode": "default",
+        "expansion_type": "slash_command",
+        "command_name": command,
+        "command_args": args,
+        "prompt": f"/{command} {args}".strip(),
+    }
+    code, out, err = run_hook(hook_payload, "gate", env=_hook_env())
+    result["expansion_exit"] = code
+    result["expansion"] = {"code": code, "out": out[-500:], "err": err[-500:]}
+    if code != 0:
+        # The rule's refusal is the entry's result: the turn answers in error.
+        result["is_error"] = True
+        result["subtype"] = "refused"
+        result["result"] = err.strip() or out.strip()
+
+
+def _hook_env() -> dict:
+    """The hook call's environment: the runner runs only inside a factory
+    project (`_root_usable`), so the root the run drives is named here --
+    without it the call is inert and answers 0 having done nothing."""
+    environment = {
+        "HOME": os.environ.get("HOME", ""),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "VSDD_FACTORY_ROOT": str(_cwd()),
+    }
+    return environment
+
+
+def _evidence(value) -> None:
+    from vsdd.state.gate_evidence import evidence_write
+
+    record = dict(value or {})
+    record.setdefault("gate", "red")
+    record.setdefault("subject", "S-9.01")
+    record.setdefault("sha", secrets.token_hex(20))
+    record.setdefault("passed", True)
+    record.setdefault("tests", ["tests/test_stats.py::test_one"])
+    record.setdefault("frozen", [])
+    record.setdefault("criteria", {})
+    evidence_write(_cwd(), record)
+
+
+def _drop(value) -> None:
+    victim = _cwd() / str(value)
+    if victim.is_dir():
+        import shutil
+
+        shutil.rmtree(victim)
+    elif victim.exists():
+        victim.unlink()
+
+
+def _step(value) -> None:
+    from tests.unit.caller_markers import shipped
+    from vsdd.state import steps as step_store
+
+    fields = dict(value or {})
+    result = {
+        "run_id": str(fields.get("run_id") or "wf_world"),
+        "workflow": str(fields.get("workflow") or "story"),
+        "subject": str(fields.get("subject") or "S-9.01"),
+        "name": str(fields.get("name") or "review"),
+        "attempt": int(fields.get("attempt") or 1),
+        "status": str(fields.get("status") or "done"),
+    }
+    head = str(fields.get("head") or "")
+    step_store.store_step(_cwd(), result, str(fields.get("agent_type") or "clerk"),
+                          head, agent_id=str(fields.get("agent_id") or ""),
+                          origin=shipped())
+
+
+def _pull(value) -> None:
+    from tests.doubles.gh import gh_double
+
+    directory = os.environ.get("GH_DOUBLE_STATE", "")
+    if not directory:
+        raise ValueError("the act pull needs GH_DOUBLE_STATE in the environment")
+    state_path = Path(directory)
+    state = gh_double.read_state(state_path)
+    number = int(state.get("next_number") or 1)
+    fields = dict(value or {})
+    title = str(fields.pop("title", "the proof's pull request"))
+
+    def create(record: dict) -> dict:
+        pulls = list(record.get("pulls") or [])
+        pulls.append({"number": number, "state": "OPEN", "title": title, **fields})
+        record["pulls"] = pulls
+        record["next_number"] = number + 1
+        return record
+
+    gh_double.update_state(state_path, create)
+
+
+def _world_act(value, known, home: Path, result: dict | None = None) -> None:
+    from tests.unit.fixtures.e2e.fake_claude import write_fake_world
+
+    plan = dict(value or {})
+    # The records carry the session id the result announces (WR-9): a
+    # shipped launch's verdict is read from the session's own records, and
+    # another id reads `no_record`.
+    if result and result.get("session_id"):
+        plan.setdefault("session_id", str(result["session_id"]))
+    capture = os.environ.get("VSDD_FACTORY_HOOKS_CAPTURE", "")
+    write_fake_world(
+        home=home,
+        project=_cwd(),
+        capture=Path(capture) if capture else home / "capture-unused",
+        plan=plan,
+        plugin_dir=Path(known.plugin_dir) if known.plugin_dir else None,
+    )
+
+
+def _await(value) -> None:
+    path = Path(str(value))
+    limit = 30.0
+    waited = 0.0
+    while not path.exists() and waited < limit:
+        time.sleep(0.2)
+        waited += 0.2
+    if not path.exists():
+        raise ValueError(f"the awaited path never appeared: {path}")
+
+
+def write_wrapper(directory: Path) -> Path:
+    """The ``sh`` wrapper a test passes as ``--claude``: it execs this world
+    with the interpreter and ``-B``, so no ``__pycache__`` appears under the
+    plugin copy however the suite was started."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    wrapper = directory / "proof-world.sh"
+    wrapper.write_text(
+        "#!/bin/sh\n"
+        f"exec {sys.executable} -B {Path(__file__).resolve()} \"$@\"\n",
+        encoding="utf-8",
+    )
+    wrapper.chmod(0o755)
+    return wrapper
+
+
+if __name__ == "__main__":
+    code = main()
+    sys.exit(code)

@@ -1,0 +1,8 @@
+"""The module a later proof commits by hand (brown-ingest's mark row)."""
+
+import sys
+
+
+def note(text):
+    """One audited note: the text, stamped with the day's audit mark."""
+    return f"[audit] {text}"

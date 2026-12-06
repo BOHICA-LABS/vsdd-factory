@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-proof-drivers-r7-C1-1",
+  "origin": "widen-proof-drivers-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_projects.py",
+  "problem": "Caused by this round's fix. The new hub test's own text cites pages and rules that do not say what it cites, which is the thing ORCH-624's ruling asked the docstrings to get right. (1) The module docstring (line 10) and the docstring of test_pj_hub_holds_the_hub_commands (line 493) name `commands/config/repo.md`; there is no such page: rewrite/spec/commands/ has no config/ folder, and the page is rewrite/spec/config/repo.md ([[config:repo]]). The xfail reason of test_pj_hub_members_deliver_locally cites it rightly as `config/repo.md D2`. (2) The comment above the absolute-word assertion (line 525) reads `(init.md; hub-state M5's bad_path)`. init.md does not say an absolute word is refused (its sentence is 'a directory at or under the root with a .git directory'), and M5 is the bad_name message, not bad_path (rewrite/plans/widen/wave-4/hub-state.md 3.2's table: '`bad_name` M5; `unknown_repo` M6; `bad_path`'; its message list: 'M5 `<x> is not a member name ...`'). The refusal the assertion holds is bad_path in next/plugins/vsdd-factory/py/vsdd/hub.py::member_dir ('an absolute path ... bad_path') and hub-state plan section 5 ('A member's path `../x`, absolute, a symlink out ... `bad_path`'). Reproduction: grep -n 'commands/config/repo.md\\|M5' next/tests/unit/test_proof_drivers_projects.py prints lines 10, 493 and 525; ls rewrite/spec/commands/config fails.",
+  "proposed_resolution": "In next/tests/unit/test_proof_drivers_projects.py: the module docstring and test_pj_hub_holds_the_hub_commands's docstring say `config/repo.md` in place of `commands/config/repo.md`; the comment at line 525 says '(hub-state's bad_path, vsdd/hub.py::member_dir: an absolute word is refused; init.md says only \"at or under the root\")'. Text only: no behaviour changes and no break row is needed; the check is that grep finds no `commands/config/` and no `M5` in the file.",
+  "packages": ["E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-drivers-r7-C1-2",
+  "origin": "widen-proof-drivers-r7, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_projects.py",
+  "problem": "Caused by this round's fix. The helper `_hub_built` (line 468) that both new hub tests share leaves two things beside it: (1) its inner `vsdd(*words, where=project)` (line 480) takes a keyword `where` that no caller passes -- both tests type every command at the hub's root, so the other value is a path no test reaches (dead code); (2) the relative member words, `--member <name>=<path relative to the project>`, are built twice word for word, at line 532 in test_pj_hub_holds_the_hub_commands and at line 567 in test_pj_hub_members_deliver_locally -- a second definition that agrees today, and the one the init's refusal of an absolute word depends on.",
+  "proposed_resolution": "In next/tests/unit/test_proof_drivers_projects.py::_hub_built: drop the `where` keyword (every call is `-C <project>`), and build the relative member words once -- `_hub_built` returns them, or a helper `_relative_member_words(summary, project)` used by both tests. Test: the two tests as they stand; break: the shared words made absolute (`member['path']` in place of `Path(member['path']).relative_to(project)`) turns test_pj_hub_holds_the_hub_commands red at the init's `assert code == 0` (measured by the confirmer on the duplicated form: red at line 537 with 'is not a relative path inside the project').",
+  "packages": ["E4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-drivers-r7-C1-3",
+  "origin": "widen-proof-drivers-r7, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/init.md",
+  "problem": "Not caused by this unit; met while reading the new test's absolute-word assertion against its page. init.md's hub paragraph says `--member [<name>=]<path>` 'adds one member -- a directory at or under the root with a `.git` directory', and nothing of the word's form; the command refuses an absolute word that names exactly such a directory: `vsdd init --hub --member api=<root>/repos/api` exits 2 with 'vsdd init: --member api: the member path <root>/repos/api is not a relative path inside the project: give a relative path at or under the project root, then run init again' (played on c36bf6fd through the fork's play, line PLAY 4; vsdd/hub.py::member_dir refuses a word that starts with '/', bad_path). The page led the proof drivers' plan astray: the test before this round typed the summary's absolute paths. The rule stands in the hub-state plan (section 5: 'A member's path `../x`, absolute, a symlink out ... `bad_path`'; 'a relative path with no `..` that stays in the root') and in the code, not in the spec page that owns the command.",
+  "proposed_resolution": "rewrite/spec/commands/init.md, the `--hub` paragraph: '`--member [<name>=]<path>`, repeated, adds one member -- `<path>` relative to the root, at or under it, with a `.git` directory (an absolute word, a `..` or a path into `.factory`, `.worktrees` or `.git` is refused, exit 2, nothing written)'. Spec text only (the page stays under 16,384 bytes); the refusal's tests stand in hub-state's tests (`v::examples`) and in next/tests/unit/test_proof_drivers_projects.py::test_pj_hub_holds_the_hub_commands. Owner: S1, the page's package (hub-state's hub part); close-out when no unit of S1 is still to be built.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

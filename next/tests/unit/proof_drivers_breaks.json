@@ -1,0 +1,983 @@
+[
+ {
+  "id": "sc-unknown-act-accepted",
+  "file": "next/tests/e2e/proofs/script.py",
+  "old": "        if self.act not in ACTS:",
+  "new": "        if self.act not in (\"__never__\"):",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_grammar_refuses_unknown_condition_and_act"
+  ],
+  "why": "An unknown act is accepted at load (plan 7, sc: each refusal beside the accepted form)."
+ },
+ {
+  "id": "sc-slash-accepted",
+  "file": "next/tests/e2e/proofs/script.py",
+  "old": "        if \"/\" in command or \":\" in command:",
+  "new": "        if \"/\" not in command and \":\" not in command:",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_grammar_refuses_the_bare_command_spelling"
+  ],
+  "why": "A `next` condition spelled with a path or a namespace is accepted, where status prints the bare name (WG6-duties-2)."
+ },
+ {
+  "id": "dr-row5-before-row4",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "    for row in status.get(\"decisions\") or []:\n        kind = str(row.get(\"kind\", \"\"))",
+  "new": "    for row in []:\n        kind = str(row.get(\"kind\", \"\"))",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_loop_answers_decisions_before_driving"
+  ],
+  "why": "Row 5 plays before row 4: the driver drives while an answerable decision stands open (plan 5.2's order)."
+ },
+ {
+  "id": "dr-ge-for-gt",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if len(self.turns) >= self.script.max_turns:",
+  "new": "        if len(self.turns) > self.script.max_turns:",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_guards_before_a_session"
+  ],
+  "why": "`>=` for `>`: a session is started one turn past max_turns (plan 5.2, 'Before a session: turns at max_turns')."
+ },
+ {
+  "id": "dr-another-decide-id",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        text = f\"/vsdd-factory:decide {decision['id']} {decision['words']}\".rstrip()",
+  "new": "        text = f\"/vsdd-factory:decide other {decision['words']}\".rstrip()",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_first_flow_typing_a_real_decision"
+  ],
+  "why": "Another decision's id is typed into the driving session (plan 7, dr::decide_real)."
+ },
+ {
+  "id": "dr-reply-no-extra-argv",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            options[\"extra_argv\"] = (\"--resume\", resume)",
+  "new": "            options[\"extra_argv\"] = ()",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_first_flow_typing_a_real_decision"
+  ],
+  "why": "The reply carries no `--resume`: the answer is typed into a new session, not the driving session (D2)."
+ },
+ {
+  "id": "dr-origin-failed-not-stopping",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if (turn.get(\"origin\") or {}).get(\"state\") == \"failed\":",
+  "new": "        if False and (turn.get(\"origin\") or {}).get(\"state\") == \"failed\":",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_failed_verdict_stops_origin"
+  ],
+  "why": "A failed origin verdict stops nothing, so an improvised launch is played out instead of stopped (plan 5.2, 'After one: origin on a failed verdict')."
+ },
+ {
+  "id": "dr-no-progress-for-needs-person",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "    raise Stop(\"needs_person\", _refusal_text(d, ident),",
+  "new": "    raise Stop(\"no_progress\", _refusal_text(d, ident),",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_needs_person_when_the_fingerpring_repeats_after_a_reply"
+  ],
+  "why": "A repeated fingerprint after a refused answer answers `no_progress` where the rule's refusal is a person's word (WG6-duties-8)."
+ },
+ {
+  "id": "dr-watch-copy-at-the-end",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        for pattern in KEEP:",
+  "new": "        for pattern in ():",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_watch_copies_kept_files_and_answers_passes",
+   "tests/unit/test_proof_drivers_driver.py::test_a_dropped_evidence_file_survives_under_kept"
+  ],
+  "why": "Evidence and step records are copied only after the session ends, and a record the session dropped is lost (plan 7, dr::watch; D4)."
+ },
+ {
+  "id": "rc-reply-kept-in-the-fold",
+  "file": "next/tests/e2e/proofs/record.py",
+  "old": "        if verdict[\"state\"] == \"not_applicable\":\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_proof_drivers_record.py::test_origin_of_folds_the_sessions"
+  ],
+  "why": "The reply is kept in the fold: a reply into a session that launched nothing counts beside its passed session, and the fold reads unmeasured (WG6-duties-6)."
+ },
+ {
+  "id": "rc-key-absent-when-stopped",
+  "file": "next/tests/e2e/proofs/record.py",
+  "old": "    return {\n        \"schema\": SCHEMA,\n        \"proof\": proof,",
+  "new": "    if state != \"done\":\n        return {\"schema\": SCHEMA}\n    return {\n        \"schema\": SCHEMA,\n        \"proof\": proof,",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_after_a_stop",
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_paths_the_plugin_copy_precedes_the_first_act"
+  ],
+  "why": "A key of the record is absent when the run stopped (plan 7, rc::keys: every key of 3.2 on every path of 3.1)."
+ },
+ {
+  "id": "rc-finished-typed-again",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    seen = {turn.get(\"attempt\") for turn in driver.turns if turn.get(\"attempt\") is not None}",
+  "new": "    seen = set()",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_after_a_stop"
+  ],
+  "why": "A finished turn is typed again on the resume: every attempt the run.json holds is recovered, not only the one the record lacks (5.2)."
+ },
+ {
+  "id": "rc-refused-whole-count",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        turn[\"refused_steps\"] = max(refused - earlier, 0)",
+  "new": "        turn[\"refused_steps\"] = refused",
+  "tests": [
+   "tests/unit/test_proof_drivers_record.py::test_a_refusal_in_a_session_resumed_twice_counts_once"
+  ],
+  "why": "The session's whole refusal count lands on the turn: a refusal in a session resumed twice counts twice (WG6-duties-7; e2e-smoke D6)."
+ },
+ {
+  "id": "pj-files-before-remove",
+  "file": "next/tests/e2e/proofs/projects.py",
+  "old": "    for removed in spec[\"remove\"]:\n        victim = project / removed\n        if victim.is_dir():\n            shutil.rmtree(victim)\n        elif victim.exists():\n            victim.unlink()\n    _lay_files(spec[\"dir\"], project, spec[\"files\"])",
+  "new": "    _lay_files(spec[\"dir\"], project, spec[\"files\"])\n    for removed in spec[\"remove\"]:\n        victim = project / removed\n        if victim.is_dir():\n            shutil.rmtree(victim)\n        elif victim.exists():\n            victim.unlink()",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_remove_precedes_files"
+  ],
+  "why": "`[files]` is laid before `remove`, so a file the recipe lays where the base holds one is taken away (RD 3.2's order)."
+ },
+ {
+  "id": "pj-web-dependency-dropped",
+  "file": "next/tests/e2e/fixtures/hub/web_pyproject.txt",
+  "old": "dependencies = [\"tally\"]",
+  "new": "dependencies = []",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_hub_members",
+   "tests/unit/test_proof_drivers_projects.py::test_pj_hub_holds_the_hub_commands"
+  ],
+  "why": "`web`'s dependency on `tally` is dropped from the hub recipe (plan 7, pj::hub: `web`'s dependency dropped)."
+ },
+ {
+  "id": "pj-both-stories-merged",
+  "file": "next/tests/e2e/fixtures/legacy-tally/S-3.02.txt",
+  "old": "status: in-progress",
+  "new": "status: merged",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_import_dry_run_plans_the_legacy_state"
+  ],
+  "why": "Both stories of the legacy fixture read `merged`, and the importer's plan answers differently (plan 7, pj::import_dry_run: both stories `merged`)."
+ },
+ {
+  "id": "jr-any-for-all",
+  "file": "next/tests/e2e/proofs/junit_red.py",
+  "old": "    for one in reds:\n        for held in harness:\n            if not _ancestor(project, held[\"merged_sha\"], str(one[\"red\"].get(\"sha\", \"\"))):",
+  "new": "    for one in reds:\n        if not any(_ancestor(project, held[\"merged_sha\"], str(one[\"red\"].get(\"sha\", \"\")))\n                   for held in harness):",
+  "tests": [
+   "tests/unit/test_proof_drivers_junit.py::test_each_harness_must_ancestor_each_red"
+  ],
+  "why": "`any` for `all`: one harness ancestor per red would do, where 3.5 demands each harness merge be an ancestor of each red (RD 3.2, WG6-duties-10)."
+ },
+ {
+  "id": "jr-lowest-seq",
+  "file": "next/tests/e2e/proofs/junit_red.py",
+  "old": "    records.sort(key=lambda row: (row[0], row[1]))\n    return records[-1][2]",
+  "new": "    records.sort(key=lambda row: (row[0], row[1]))\n    return records[0][2]",
+  "tests": [
+   "tests/unit/test_proof_drivers_junit.py::test_the_newer_of_two_reds_failing"
+  ],
+  "why": "The lowest `seq` is read where the newest red is (plan 3.5: the `red.*.json` of highest `seq`)."
+ },
+ {
+  "id": "jr-every-chore-a-harness",
+  "file": "next/tests/e2e/proofs/junit_red.py",
+  "old": "            if impl_method(meta) == READINESS[\"harness\"]:",
+  "new": "            if True:",
+  "tests": [
+   "tests/unit/test_proof_drivers_junit.py::test_a_ci_chore_merged_after_the_red_still_passes"
+  ],
+  "why": "Every chore is a harness chore, so a `ci` chore a proof may deliver after the fix fails the ancestry for no fault (WG6-duties-10)."
+ },
+ {
+  "id": "cm-exit-code-always-zero",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    return 0 if RC.ok_of(record[\"origin\"], record[\"checks\"]) else 1",
+  "new": "    return 0 if all(bool(c.get(\"ok\")) for c in record[\"checks\"] if c.get(\"counted\")) else 1",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_exit_one_when_nothing_launched",
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_exit_zero_when_done_and_passed"
+  ],
+  "why": "The exit ignores the origin's verdict and reads only the counted checks, where 3.1 demands origin.state passed AND every counted check passed."
+ },
+ {
+  "id": "run-interrupt-reported-as-one",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if stop is not None and stop.reason == \"interrupted\":\n        return 130",
+  "new": "    if False and stop is not None and stop.reason == \"interrupted\":\n        return 130",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_exit_130_records_the_interrupted_turn"
+  ],
+  "why": "Interrupted reads exit 1 with no 130 (3.1's row: interrupted, the record written, 130)."
+ },
+ {
+  "id": "run-until-keeps-the-stop-exit",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if stop is not None and stop.reason and stop.reason != \"until\":",
+  "new": "    if stop is not None and stop.reason:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_until_held_exits_by_the_origin"
+  ],
+  "why": "WR-6: an `until` stop exits 1 although origin passed and the checks are ok (3.1: it takes the done path's exit)."
+ },
+ {
+  "id": "dr-commit-push-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            if upstream.returncode == 0:\n                git(self.project, \"push\", \"-q\", env=clean,\n                    stdin=subprocess.DEVNULL)",
+  "new": "            if False and upstream.returncode == 0:\n                git(self.project, \"push\", \"-q\", env=clean,\n                    stdin=subprocess.DEVNULL)",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_commit_row_through_w"
+  ],
+  "why": "A commit row commits without pushing, where the branch has an upstream (3.3; WR-1's push half)."
+ },
+ {
+  "id": "sc-commit-source-unchecked",
+  "file": "next/tests/e2e/proofs/script.py",
+  "old": "        self._check_commit_sources()",
+  "new": "        pass  # the break: the commit rows are never checked",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_a_commit_row_whose_source_is_missing_is_refused"
+  ],
+  "why": "WR-1: a commit row naming a stem the recipe lacks loads, and the run refuses only when the row is played."
+ },
+ {
+  "id": "dr-loop-cap-star-tier",
+  "file": "next/tests/e2e/proofs/script.py",
+  "old": "    def for_tier(self, table: dict, tier: str):\n        if tier in table:\n            return table[tier]\n        return table.get(\"*\")",
+  "new": "    def for_tier(self, table: dict, tier: str):\n        return table.get(\"*\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_a_loop_turn_carries_the_phase_caps",
+   "tests/unit/test_proof_drivers_driver.py::test_a_loop_turns_session_carries_the_caps"
+  ],
+  "why": "WR-3: the decide turn carries the star tier's cap figure and tools where the run's tier's stand -- the caps a loop turn carries are broken."
+ },
+ {
+  "id": "dr-exit-detail-lost",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if attempt.exit_code not in (0, None):",
+  "new": "        if False and attempt.exit_code not in (0, None):",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_turn_that_answers_in_error_stops_session"
+  ],
+  "why": "WR-4: an attempt that exits 97 with no result reads 'left no result' -- the exit code and the guard's stderr line are lost."
+ },
+ {
+  "id": "pj-commit-source-drops-txt",
+  "file": "next/tests/e2e/proofs/projects.py",
+  "old": "    path = directory / f\"{stem}.txt\"",
+  "new": "    path = directory / stem",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_commit_row_through_w",
+   "tests/unit/test_proof_drivers_script.py::test_shipped_scripts_our_corrections"
+  ],
+  "why": "WR-1: the commit row names the bare stem and the source file carries .txt; dropping the suffix refuses every commit row."
+ },
+ {
+  "id": "dr-pty-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "                text=True, env=clean_environ(), stdin=slave, timeout=STATUS_SECONDS,",
+  "new": "                text=True, env=clean_environ(), stdin=subprocess.DEVNULL, timeout=STATUS_SECONDS,",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_terminal_row_runs_as_the_person"
+  ],
+  "why": "The terminal act runs over a pipe, so a command that answers only a person refuses (3.3 fact 1)."
+ },
+ {
+  "id": "dr-timeout-stop-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if entry.get(\"timed_out\"):",
+  "new": "        if False and entry.get(\"timed_out\"):",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_timed_out_attempt_stops_timeout"
+  ],
+  "why": "A session past its cap is played over, where 5.2 stops `timeout`."
+ },
+ {
+  "id": "dr-kill-stop-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if attempt.killed:\n            raise Stop(\"session\", attempt.kill or f\"attempt-{attempt.n} was ended\")",
+  "new": "        if False and attempt.killed:\n            raise Stop(\"session\", attempt.kill or f\"attempt-{attempt.n} was ended\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_killed_attempt_stops_session"
+  ],
+  "why": "A killed session lets the next row be typed, where 5.2 stops `session` (WR-4)."
+ },
+ {
+  "id": "dr-status-shape-unchecked",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            return (done.returncode, None,\n                    \"status printed no object with next and decisions\", False, stderr)",
+  "new": "            return (done.returncode, status_obj, \"\", False, stderr)",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_status_without_next_or_decisions_is_a_fault"
+  ],
+  "why": "A status object without next and decisions is taken as world, where 5.1 calls it a fault."
+ },
+ {
+  "id": "watch-closed-pulls-passed",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            if str(pull.get(\"state\", \"\")) != \"OPEN\" or pull.get(\"checks\"):",
+  "new": "            if pull.get(\"checks\"):",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_watch_copies_kept_files_and_answers_passes"
+  ],
+  "why": "The watch passes checks on CLOSED pull requests too (D4: each OPEN pull request)."
+ },
+ {
+  "id": "watch-bucket-fail",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "                {\"name\": \"ci\", \"bucket\": \"pass\", \"link\": \"\"}]})",
+  "new": "                {\"name\": \"ci\", \"bucket\": \"fail\", \"link\": \"\"}]})",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_watch_copies_kept_files_and_answers_passes"
+  ],
+  "why": "The watch's answer is a failing bucket, which cannot carry a proof's delivery."
+ },
+ {
+  "id": "run-assert-only-plays-on",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if args.assert_only:\n        if record is None:",
+  "new": "    if args.assert_only and False:\n        if record is None:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_assert_only_without_a_record"
+  ],
+  "why": "WR-8: --assert-only with no record falls through and plays the whole script (3.1: it starts nothing)."
+ },
+ {
+  "id": "run-dir-refusal-dropped",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if args.dir:\n        problem = _directory_problem(run_dir)",
+  "new": "    if False:\n        problem = _directory_problem(run_dir)",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_dir_refusal_for_a_foreign_directory"
+  ],
+  "why": "A --dir that is no run's and holds files is played into (3.1's refusal list)."
+ },
+ {
+  "id": "run-floor-refusal-dropped",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    elif RN.version_tuple(version) < RN.version_tuple(RN.MIN_CLAUDE_CODE):",
+  "new": "    elif False:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_claude_floor_refusal"
+  ],
+  "why": "A claude under the roster's floor is played with (3.1's refusal list)."
+ },
+ {
+  "id": "run-drift-refusal-dropped",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    drifted = RN.build_drift()\n    if drifted:",
+  "new": "    drifted = RN.build_drift()\n    if drifted and False:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_drift_refusal"
+  ],
+  "why": "A drifted build is played with, where 3.1 refuses and names the remedy."
+ },
+ {
+  "id": "rc-kept-count-zero",
+  "file": "next/tests/e2e/proofs/record.py",
+  "old": "    return sum(1 for path in base.rglob(\"*\") if path.is_file())",
+  "new": "    return 0",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_watch_passes_a_pull_through_w",
+   "tests/unit/test_proof_drivers_driver.py::test_watch_copies_kept_files_and_answers_passes"
+  ],
+  "why": "The record's kept count reads 0 whatever the watch copied (3.2's totals)."
+ },
+ {
+  "id": "rc-dirty-reads-old-root",
+  "file": "next/tests/e2e/proofs/record.py",
+  "old": "    tree = Path(plugin_source).resolve().parents[1]",
+  "new": "    tree = Path(plugin_source).resolve().parents[2]",
+  "tests": [
+   "tests/unit/test_proof_drivers_record.py::test_commit_of_reads_next_and_a_changed_clone_is_dirty"
+  ],
+  "why": "WR-10: commit_of measures from the repository root, so a changed next/plugins file reads clean."
+ },
+ {
+  "id": "run-bookkeeper-plain-sum",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "        totals=driver.book.totals(driver.turns),",
+  "new": "        totals={**driver.book.totals(driver.turns), \"cost_usd\": round(sum(float(a.get(\"cost_usd\") or 0.0) for a in pb.run_record(run_dir).get(\"attempts\", [])), 4)},",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_five_attempts_of_one_session"
+  ],
+  "why": "WR-24: the totals are run.json's plain sum of running figures, which books a resumed session thrice (ORCH-189)."
+ },
+ {
+  "id": "sc-phase-caps-optional",
+  "file": "next/tests/e2e/proofs/script.py",
+  "old": "        if not self.caps:",
+  "new": "        if False and not self.caps:",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_a_phase_without_caps_is_refused"
+  ],
+  "why": "WR-3: a phase without caps loads, and its loop rows run with no cap named."
+ },
+ {
+  "id": "rc-snapshots-restart",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    driver.snapshots = int((record or {}).get(\"snapshots\") or 0)",
+  "new": "    driver.snapshots = 0",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state"
+  ],
+  "why": "WR-5: a resume restarts the snapshot count and overwrites the snapshots the first run took."
+ },
+ {
+  "id": "run-resume-line-unquoted",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    base = (f\"cd {shlex.quote(str(NEXT))} && uv run --no-sync python -B \"\n            f\"tests/e2e/proofs/run.py \"\n            f\"{what} --dir {shlex.quote(str(driver.run_dir))}\")",
+  "new": "    base = (f\"cd {shlex.quote(str(NEXT))} && uv run --no-sync python -B \"\n            f\"tests/e2e/proofs/run.py \"\n            f\"{what} --dir {driver.run_dir}\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_line_round_trips"
+  ],
+  "why": "WR-12: the resume line spells the run directory unquoted, so a --dir holding a space prints a line that does not run."
+ },
+ {
+  "id": "dr-say-never-typed",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if d.say and not d.say_typed:",
+  "new": "        if False and d.say and not d.say_typed:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_say_types_into_the_driving_session",
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_say_typed_once_per_call"
+  ],
+  "why": "WR-7: --say is parsed and never typed; the printed needs_person remedy does nothing."
+ },
+ {
+  "id": "dr-say-typed-flag-lost",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            d.say_typed = True",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_say_typed_once_per_call"
+  ],
+  "why": "WR-7: the typed flag never stands, so --say is typed again at every pass of the loop -- once per run is not once per call."
+ },
+ {
+  "id": "run-until-unparsed",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    parsed_until = SC.parse_conditions(until, \"--until\") if until else []",
+  "new": "    parsed_until = None",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_until_held_exits_by_the_origin"
+  ],
+  "why": "WR-6: the driver is handed the raw --until string, so a comma list is judged as one condition and an until that held is missed."
+ },
+ {
+  "id": "dr-api-error-played-over",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        error = _api_error_status(result)\n        if error:",
+  "new": "        error = _api_error_status(result)\n        if False and error:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_api_error_stops_the_first_session",
+   "tests/unit/test_proof_drivers_driver.py::test_an_api_error_session_stops_api_error"
+  ],
+  "why": "ORCH-370: a session the platform ended on a server error before its first model answer is played over -- the origin verdict or the answer's error is what stops, never the api_error of the rider."
+ },
+ {
+  "id": "jr-not-reached-counted",
+  "file": "next/tests/e2e/proofs/junit_red.py",
+  "old": "    if not red_found and str(state) == \"stopped\":",
+  "new": "    if not red_found and False:",
+  "tests": [
+   "tests/unit/test_proof_drivers_junit.py::test_the_stopped_record_before_any_red_is_not_reached"
+  ],
+  "why": "ORCH-301: a stopped record with no red keeps the check counted, where the rider records it not reached and not counted."
+ },
+ {
+  "id": "dr-gh-double-state-absent",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        env=dict(probe_for(\"pr\", Path(run_dir)).env),",
+  "new": "        env={},",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_watch_passes_a_pull_through_w"
+  ],
+  "why": "WR-2: a session gets no GH_DOUBLE_STATE, so its gh calls refuse and no pull request can be opened."
+ },
+ {
+  "id": "det-commands-learned",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+  "old": "    undetected = [f\"commands.{key}\" for key in SPECS[\"commands\"]]\n    return detected, undetected",
+  "new": "    undetected = [f\"commands.{key}\" for key in SPECS[\"commands\"]]\n    detected[\"commands.test\"] = \"uv run --no-project pytest\"\n    return detected, [k for k in undetected if k != \"commands.test\"]",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_detection_leaves_the_sample_commands_unset"
+  ],
+  "why": "WR-16: the test reads the dotted keys detect_values answers, so it turns red the day detection learns the sample's commands."
+ },
+ {
+  "id": "run-total-replay-dropped",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    driver.book.replay([turn for turn in driver.turns\n                        if isinstance(turn, dict)])",
+  "new": "    driver.book.replay([])",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state"
+  ],
+  "why": "WR-5 part 2: a resume rebuilds no Bookkeeper, so the totals restart and a resumed session's running total is booked twice."
+ },
+ {
+  "id": "run-refusal-counts-reset",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    driver._refused_seen = counts",
+  "new": "    driver._refused_seen = {}",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_restore_rebuilds_the_refusal_counts"
+  ],
+  "why": "WR-5 part 3: the refusals already counted are forgotten, so a resumed session's folder counts them again."
+ },
+ {
+  "id": "run-driving-session-lost",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "        if turn.get(\"exit_code\") == 0 and turn.get(\"session_id\"):\n            driver.newest_self_ended = str(turn[\"session_id\"])\n            break",
+  "new": "        if False:\n            driver.newest_self_ended = str(turn[\"session_id\"])\n            break",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state"
+  ],
+  "why": "WR-5 part 4: the restored driving session is dropped, so the resume's first reply opens a new session."
+ },
+ {
+  "id": "run-pid-strings",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    attempts = sorted(run_dir.glob(\"attempt-*/pid\"),\n                      key=lambda path: _attempt_number(path.parent.name))",
+  "new": "    attempts = sorted(run_dir.glob(\"attempt-*/pid\"))",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_after_a_stop"
+  ],
+  "why": "WR-5 part 7: the pid files read as strings, so attempt-9 is read after attempt-10 and a live session slips past the refusal."
+ },
+ {
+  "id": "run-tier-from-flag",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "        tier=args.tier or str((record or {}).get(\"tier\") or stored.get(\"tier\") or \"cheap\"),",
+  "new": "        tier=args.tier or \"cheap\",",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state"
+  ],
+  "why": "WR-5 part 8: a resume without --tier forgets the tier (and with it the total the run started with)."
+ },
+ {
+  "id": "dr-stale-lock-waits-on",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            if \"lock_stale\" in spoken:",
+  "new": "            if False and \"lock_stale\" in spoken:",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_the_stale_lock_wait_ends_when_the_lock_reads_stale"
+  ],
+  "why": "WR-5 part 6: a stale lock is waited on as if it were live, and the wait ends on its ceiling naming no stale lock."
+ },
+ {
+  "id": "run-commit-measured-now",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    stored = pb.run_record(run_dir)\n    commit, dirty = _stored_commit(run_dir)",
+  "new": "    stored = pb.run_record(run_dir)\n    commit, dirty = RC.commit_of(RN.plugin_source())",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state"
+  ],
+  "why": "WR-10: the finish measures HEAD of now, not the commit and dirty pair the copy was made from."
+ },
+ {
+  "id": "dr-stopped-act-no-snapshot",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            try:\n                d.play_decide(decision, phase)\n            except Stop:\n                _settled(d, since=before)\n                raise",
+  "new": "            try:\n                d.play_decide(decision, phase)\n            except Stop:\n                raise",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_decide_stops_session_and_snapshots"
+  ],
+  "why": "WR-11: no snapshot is taken after an act that stops the run, and the stopped turn carries none."
+ },
+ {
+  "id": "dr-open-decisions-unnamed",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        opened = \", \".join(\n            f\"{one.get('id', '')} ({one.get('kind', '')})\"\n            for one in status.get(\"decisions\") or [])",
+  "new": "        opened = \"\"",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_needs_person_names_the_open_decisions"
+  ],
+  "why": "WR-20: row 6 stops needs_person without naming the open decisions, and a blocked assessment is told as nothing."
+ },
+ {
+  "id": "run-interrupt-recover-dropped",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "        _recover(driver)\n        state, stop = \"stopped\", Stop(\"interrupted\")",
+  "new": "        state, stop = \"stopped\", Stop(\"interrupted\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_keyboardinterrupt_recovers"
+  ],
+  "why": "WR-24: the interrupt handler recovers nothing -- the session that was running when the signal landed leaves no turn."
+ },
+ {
+  "id": "dr-push-failure-stops-session",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        except Failed as exc:\n            # WR-C1-2: the turn's exit_code carries the failing step's\n            # return code -- RD 3.1's \"exit_code 0 or the failing step's\".\n            turn[\"exit_code\"] = int(getattr(exc, \"code\", 1) or 1)\n            raise Stop(\"terminal\", f\"the git step failed: {exc}\") from exc",
+  "new": "        except Failed as exc:\n            # WR-C1-2: the turn's exit_code carries the failing step's\n            # return code -- RD 3.1's \"exit_code 0 or the failing step's\".\n            turn[\"exit_code\"] = int(getattr(exc, \"code\", 1) or 1)\n            raise Stop(\"session\", f\"the git step failed: {exc}\") from exc",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_push_failure_stops_terminal"
+  ],
+  "why": "WR-C1-2: a failing git step of a commit row stops session, where 3.3 and RD 3.1 say stop terminal with the failing step's code."
+ },
+ {
+  "id": "dr-total-stamped-before",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "    if d.turns and (since is None or len(d.turns) > since):",
+  "new": "    if d.turns:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_total_stop_before_an_opening_row",
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_total_stop_before_the_second_opening_row"
+  ],
+  "why": "WR-C1-3: a stop before the act stamps its snapshot number onto the turn before it."
+ },
+ {
+  "id": "dr-decide-refusal-played-over",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            if prompt.startswith(\"/vsdd-factory:decide\"):",
+  "new": "            if False:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_expand_refusal_is_the_turns_answer"
+  ],
+  "why": "WR-C1-4: a refused decide turn stops session with a bare resume line, where 5.2's row 4 answers needs_person with the --say remedy."
+ },
+ {
+  "id": "run-pytest-refusal-dropped",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if os.environ.get(\"PYTEST_CURRENT_TEST\") and (\n            args.claude is None or \"/\" not in str(args.claude)\n            or not args.claude_home):\n        return _refused(PYTEST_REFUSAL)",
+  "new": "    if False and os.environ.get(\"PYTEST_CURRENT_TEST\") and (\n            args.claude is None or \"/\" not in str(args.claude)\n            or not args.claude_home):\n        return _refused(PYTEST_REFUSAL)",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_default_claude_refused_under_a_test"
+  ],
+  "why": "ORCH-417/420, WR-C1-1 part 1 (rewritten by widen-proof-drivers-r2-C2-1): under a test the command plays the default claude of the PATH -- a test that names no stand-in starts real sessions on the caller's login."
+ },
+ {
+  "id": "run-claude-default-or-form",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if args.claude is None:\n        args.claude = DEFAULT_CLAUDE",
+  "new": "    args.claude = args.claude or DEFAULT_CLAUDE",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_main_resolves_the_default_only_when_claude_is_none"
+  ],
+  "why": "widen-proof-drivers-r3-C1-2: the resolution joins the given value with an or again, so an explicit empty --claude outside a test plays the default program where 'claude is missing' answers."
+ },
+ {
+  "id": "dr-pytest-session-refusal-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if os.environ.get(\"PYTEST_CURRENT_TEST\") and \"/\" not in str(self.claude_bin):\n            raise Stop(\"terminal\", PYTEST_REFUSAL)",
+  "new": "        if False and os.environ.get(\"PYTEST_CURRENT_TEST\") and \"/\" not in str(self.claude_bin):\n            raise Stop(\"terminal\", PYTEST_REFUSAL)",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_the_default_claude_is_refused_in_a_session"
+  ],
+  "why": "WR-C1-1 part 1 (rewritten by widen-proof-drivers-r2-C2-1): the one place a session starts holds no rule, so a Driver built with a bare program name plays the binary of the PATH under a test."
+ },
+ {
+  "id": "cm-naked-call-added",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "    done = _run(next_tree, [\"--list\", \"--claude\", str(wrapper),\n                            \"--claude-home\", str(home)], {})",
+  "new": "    done = _run(next_tree, [\"--list\", \"--claude\", str(wrapper),\n                            \"--claude-home\", str(home)], {})\n    _run(next_tree, [\"--list\"], {})",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_tests_always_name_a_stand_in"
+  ],
+  "why": "WR-C1-1 part 3: the file's own driver calls are catalogued by reading, and a call that names no --claude/--claude-home pair passes unnoticed."
+ },
+ {
+  "id": "dr-done-rows-any-error-discards",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        for row, turn in newest.items():",
+  "new": "        for row, turn in [(str(t.get(\"row\", \"\")), t) for t in self.turns if t.get(\"attempt\") is not None]:",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_api_error_stops_the_first_session"
+  ],
+  "why": "WR-C2-1: every attempt-turn of a row is read, so one api_error discards the row for good and the resume plays the same row again and again."
+ },
+ {
+  "id": "dr-done-rows-stale-row",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        for row, turn in newest.items():",
+  "new": "        for turn in newest.values():",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_done_rows_judges_the_rows_own_newest_turn"
+  ],
+  "why": "widen-proof-drivers-r2-C1-1: the loop binds no row, so the discard hits the turns loop's leftover row -- the row of the LAST turn -- and the api_error row reads done, played again and again on the resume."
+ },
+ {
+  "id": "jr-undelivered-counted",
+  "file": "next/tests/e2e/proofs/junit_red.py",
+  "old": "                    return False, \\\n                        f\"not measurable: the story {ident} is not delivered\", red_found",
+  "new": "                    return False, \\\n                        f\"not measurable: the story {ident} is not delivered\", True",
+  "tests": [
+   "tests/unit/test_proof_drivers_junit.py::test_a_stopped_run_with_an_undelivered_harness_and_no_red_is_not_reached"
+  ],
+  "why": "ORCH-301: an early return claims a red stands, so a stopped run with no red is counted and failed where the rider records not reached."
+ },
+ {
+  "id": "jr-state-passthrough-dropped",
+  "file": "next/tests/e2e/proofs/record.py",
+  "old": "        result = junit_red.check_fix_red_reads_junit(run_dir, state=state)",
+  "new": "        result = junit_red.check_fix_red_reads_junit(run_dir)",
+  "tests": [
+   "tests/unit/test_proof_drivers_record.py::test_checks_of_passes_the_record_state_to_the_red_check"
+  ],
+  "why": "ORCH-301's rider: checks_of passes no state, so a stopped run's unreached check is counted as a done run's."
+ },
+ {
+  "id": "dr-origin-before-exit",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if attempt.exit_code not in (0, None):\n            raise Stop(\"session\", _exit_detail(self.run_dir, attempt))\n        if (turn.get(\"origin\") or {}).get(\"state\") == \"failed\":\n            raise Stop(\"origin\", turn[\"origin\"].get(\"reason\", \"\"))",
+  "new": "        if (turn.get(\"origin\") or {}).get(\"state\") == \"failed\":\n            raise Stop(\"origin\", turn[\"origin\"].get(\"reason\", \"\"))\n        if attempt.exit_code not in (0, None):\n            raise Stop(\"session\", _exit_detail(self.run_dir, attempt))",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_guard_kill_reads_its_exit_before_the_origin"
+  ],
+  "why": "WR-proof-drivers-4: the origin verdict is read first, so a guard kill of exit 97 with no run record stops origin/no_record and the code and the guard's stderr line are lost."
+ },
+ {
+  "id": "pj-filled-project-accepted",
+  "file": "next/tests/e2e/proofs/projects.py",
+  "old": "    problem = directory_problem(project)\n    if problem:\n        raise Refused(problem)",
+  "new": "    problem = directory_problem(project)\n    if problem and False:\n        raise Refused(problem)",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_build_refuses_a_filled_project_directory"
+  ],
+  "why": "WR-C2-2: PJ.build plays into a filled <run>/project, where 3.4 refuses before anything is made."
+ },
+ {
+  "id": "dr-commit-exit-code-unset",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        except Failed as exc:\n            # WR-C1-2: the turn's exit_code carries the failing step's\n            # return code -- RD 3.1's \"exit_code 0 or the failing step's\".\n            turn[\"exit_code\"] = int(getattr(exc, \"code\", 1) or 1)\n            raise Stop(\"terminal\", f\"the git step failed: {exc}\") from exc",
+  "new": "        except Failed as exc:\n            raise Stop(\"terminal\", f\"the git step failed: {exc}\") from exc",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_push_failure_stops_terminal"
+  ],
+  "why": "WR-C1-2: the commit turn's exit_code stays null -- the failing step's return code never reaches the record."
+ },
+ {
+  "id": "dr-decide-detail-subtype",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            if prompt.startswith(\"/vsdd-factory:decide\"):\n                # One home for the rule (WR-C2-4): plan 5.2 row 4's refusal\n                # text, whose own fallback is the last line of the\n                # attempt's standard error -- never the result's subtype.\n                raise Stop(\"needs_person\",\n                           _refusal_text(self, str((turn.get(\"decision\") or {})\n                                                   .get(\"id\", \"\"))),\n                           answer=prompt)",
+  "new": "            if prompt.startswith(\"/vsdd-factory:decide\"):\n                raise Stop(\"needs_person\",\n                           str(result.get(\"result\") or subtype\n                               or f\"attempt-{attempt.n} answered in error\")[:200],\n                           answer=prompt)",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_refused_decides_detail_names_the_stderr"
+  ],
+  "why": "WR-C2-4: a second rule answers the refused decide with the result's subtype, where plan 5.2 row 4 falls back to the last line of stderr through _refusal_text."
+ },
+ {
+  "id": "dr-commit-stdin-open",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            git(self.project, \"commit\", \"-q\", \"-m\", f\"Add {destination}\",\n                env=clean, stdin=subprocess.DEVNULL)",
+  "new": "            git(self.project, \"commit\", \"-q\", \"-m\", f\"Add {destination}\",\n                env=clean)",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_the_commit_act_reads_no_stdin"
+  ],
+  "why": "WR-22: the commit act's git steps read the caller's standard input -- a hook that reads stdin is fed what the caller typed."
+ },
+ {
+  "id": "run-resume-next-unquoted",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    base = (f\"cd {shlex.quote(str(NEXT))} && uv run --no-sync python -B \"",
+  "new": "    base = (f\"cd {str(NEXT)} && uv run --no-sync python -B \"",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_resume_line_quotes_the_tree"
+  ],
+  "why": "WR-12's other half: the cd of the resume line spells the tree's path unquoted, so a checkout whose name holds a space or a quote prints a line that does not run."
+ },
+ {
+  "id": "run-main-refused-branch-raises",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    except Refused as exc:\n        # WR-18: a refusal out of the loop is a stop with the record",
+  "new": "    except Refused as exc:\n        raise\n        # WR-18: a refusal out of the loop is a stop with the record",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_a_refusal_out_of_the_loop_writes_the_record"
+  ],
+  "why": "WR-18: a refusal out of the loop escapes main -- no final record is written and the command ends in a traceback."
+ },
+ {
+  "id": "run-stop-resume-on-done",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "                 \"resume\": _resume_line(driver, stop)\n                 if stop is not None and stop.reason else \"\"}",
+  "new": "                 \"resume\": _resume_line(driver, stop) if stop else \"\"}",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_until_never_held_is_reported"
+  ],
+  "why": "WR-C2-6: a done row carries a resume line -- a never-held --until's Stop('') is truthy -- where 3.1 prints a resume only for a stop."
+ },
+ {
+  "id": "dr-total-opening-row-since-dropped",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "            except Stop:\n                _settled(d, row, since=before)\n                raise",
+  "new": "            except Stop:\n                _settled(d, row)\n                raise",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_total_stop_before_the_second_opening_row"
+  ],
+  "why": "WR-C1-3: a stop before an OPENING row's act stamps the new snapshot number onto the row's turn -- the turn loses the snapshot it was played with."
+ },
+ {
+  "id": "cross-cmd-call-naked",
+  "file": "next/tests/cross/test_proof_drivers__origin_api_error.py",
+  "old": "            CMD + [str(script), \"--dir\", str(run_dir), \"--claude\", str(wrapper),\n                   \"--claude-home\", str(home)],",
+  "new": "            CMD + [str(script), \"--dir\", str(run_dir)],",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_tests_always_name_a_stand_in"
+  ],
+  "why": "WR-C1-1 part 3: the cross test's subprocess.run(CMD + ...) call names no stand-in -- the reading guard must fail on it."
+ },
+ {
+  "id": "cm-subprocess-call-naked",
+  "file": "next/tests/unit/test_proof_drivers_cmd.py",
+  "old": "        CMD + [str(ship), \"--dir\", str(run_dir), \"--claude\", str(wrapper),\n               \"--claude-home\", str(home)],",
+  "new": "        CMD + [str(ship), \"--dir\", str(run_dir)],",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_the_tests_always_name_a_stand_in"
+  ],
+  "why": "WR-C1-1 part 3: the commit act's subprocess.run(CMD + ...) call names no stand-in -- the reading guard must fail on it."
+ },
+ {
+  "id": "run-claude-default-literal",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    parser.add_argument(\"--claude\", default=None)",
+  "new": "    parser.add_argument(\"--claude\", default=\"claude-code\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_cm_default_claude_refused_under_a_test"
+  ],
+  "why": "widen-proof-drivers-r2-C1-2, widened by widen-proof-drivers-r2-C2-1: the drifted default is a bare program name, and the refusal under a test judges what the call gave -- never a comparison with the default's value, which this drift once slipped past."
+ },
+ {
+  "id": "dr-session-turn-compares-the-default",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if os.environ.get(\"PYTEST_CURRENT_TEST\") and \"/\" not in str(self.claude_bin):",
+  "new": "        if os.environ.get(\"PYTEST_CURRENT_TEST\") and self.claude_bin == DEFAULT_CLAUDE:",
+  "tests": [
+   "tests/unit/test_proof_drivers_driver.py::test_a_drifted_default_literal_is_refused_in_a_session"
+  ],
+  "why": "widen-proof-drivers-r2-C2-1: _session_turn compares the binary with DEFAULT_CLAUDE, so a drifted default literal slips past the refusal and the driver asks the PATH for the bare name -- the drifted-literal test must fail on run_attempt, never on a real program."
+ },
+ {
+  "id": "brief-machine-tools-dropped",
+  "file": "next/tests/e2e/briefs/tally.md",
+  "old": "Python the toolchain already needs.\n\nThe machine this is built on has Python and uv installed and nothing else:\nno pytest, no linter, no build tool. Tests are pytest, brought by uv for\neach run (`uv run --no-project --with pytest ...`), and they write a JUnit\nreport under `build/`. This cycle has no linter, no format check, no build\nstep and no coverage command.",
+  "new": "Python the toolchain already needs.",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_the_laid_brief_names_the_machines_tools"
+  ],
+  "why": "ORCH-463: the brief no longer says which tools the machine holds, and the architect's commands turn on its words alone -- the laid brief's Constraints must name uv, pytest brought by uv and the JUnit report under build/."
+ },
+ {
+  "id": "brief-cycle-sentence-turned",
+  "file": "next/tests/e2e/briefs/tally.md",
+  "old": "This cycle has no linter, no format check, no build\nstep and no coverage command.",
+  "new": "This cycle has a linter, no format check, a build\nstep and no coverage command.",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_the_laid_brief_names_the_machines_tools"
+  ],
+  "why": "ORCH-463 (widen-proof-drivers-r3-C1-1): the cycle's sentence says the opposite and the brief still reads as holding no command of it -- the test asserts the sentence whole, so a turned word is the break it is."
+ },
+ {
+  "id": "legacy-contract-at-the-1-0-path",
+  "file": "next/tests/e2e/fixtures/legacy-tally/recipe.toml",
+  "old": "\"specs/behavioral-contracts/1.03/BC-1.03.001.md\" = \"BC-median.txt\"",
+  "new": "\"specs/product/contracts/1.03/BC-1.03.001.md\" = \"BC-median.txt\"",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_import_the_real_command_imports"
+  ],
+  "why": "ORCH-455 (a): one legacy contract back at its 1.0 path matches no rule of the importer, the file is passed over, and the imported story S-3.02 keeps a dangling reference -- `vsdd validate` answers exit 1 after the real import."
+ },
+ {
+  "id": "fixture-trailing-whitespace-back",
+  "file": "next/tests/e2e/fixtures/brownfield/lint_sarif.txt",
+  "old": "                \"region\": {\"startLine\": line}}}]}\n\nif __name__ == \"__main__\":",
+  "new": "                \"region\": {\"startLine\": line}}}]}\n    \nif __name__ == \"__main__\":",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_the_recipe_sentence_matches_the_samples_commands"
+  ],
+  "why": "ORCH-492: the four spaces return on line 37 of the laid lint_sarif.py, the sample's own format check (`tools/lint.py --format`, as the README names it) exits 1 naming it, and no recipe sentence promised a format failure."
+ },
+ {
+  "id": "cmd-main-or-form-swallows-empty",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if args.claude is None:\n        args.claude = DEFAULT_CLAUDE",
+  "new": "    args.claude = args.claude or DEFAULT_CLAUDE\n    if args.claude is None:\n        args.claude = DEFAULT_CLAUDE",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_main_resolves_the_default_only_when_claude_is_none"
+  ],
+  "why": "widen-proof-drivers-r3-C2-1 (a): the or-form returns before the guard, and an explicit empty --claude outside a test reaches the PATH's claude instead of the 'claude is missing' refusal; the test's or check now matches ast.BoolOp, so it is live."
+ },
+ {
+  "id": "cmd-main-orelse-resolution",
+  "file": "next/tests/e2e/proofs/run.py",
+  "old": "    if args.claude is None:\n        args.claude = DEFAULT_CLAUDE",
+  "new": "    if args.claude is None:\n        pass\n    else:\n        args.claude = DEFAULT_CLAUDE",
+  "tests": [
+   "tests/unit/test_proof_drivers_cmd.py::test_main_resolves_the_default_only_when_claude_is_none"
+  ],
+  "why": "widen-proof-drivers-r3-C2-1 (b): the resolution moves into the orelse of the is None test, off the guard's body; the test reads the Assign in the body of the is None test, never its orelse."
+ },
+ {
+  "id": "sc-green-feature-request-docs-back",
+  "file": "next/tests/e2e/proofs/scripts/green.toml",
+  "old": "  text = \"/vsdd-factory:feature Set the project homepage in pyproject.toml to https://example.org/tally intent=enhancement\"",
+  "new": "  text = \"/vsdd-factory:feature Say in the README which functions the package offers intent=enhancement\"",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_green_feature_request_is_a_manifest_enhancement"
+  ],
+  "why": "ORCH-502: the request names README.md, a file of the proof project's docs class (the unconditional default of py/vsdd/state/detection.py::_paths, VSA-17), which the workflow feature cannot deliver; the test holds the request to the manifest-class enhancement."
+ },
+ {
+  "id": "sc-green-finish-reply-question-back",
+  "file": "next/tests/e2e/proofs/scripts/green.toml",
+  "old": "  text = \"The notes answer every section and the draft is ready: finish the brief, run the product-owner pass and the checkpoint without asking again.\"",
+  "new": "  text = \"The notes answer every section; finish the brief.\"",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_green_finish_reply_states_the_approvals"
+  ],
+  "why": "ORCH-507: the old reply states neither approval, and the brief session may then end its turn with a question the script has no row to answer, instead of running the product-owner pass and the checkpoint."
+ },
+ {
+  "id": "sc-bare-person-lines-absent",
+  "file": "next/tests/e2e/proofs/scripts/brown-bare.toml",
+  "old": "  [[phase.open]]\n  id = \"test-report\"\n  act = \"terminal\"\n  text = \"\"\"vsdd config set commands.test_report junit:build/junit.xml\"\"\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_proof_drivers_script.py::test_bare_script_types_the_persons_configuration"
+  ],
+  "why": "ORCH-521: the bare leg's script drops the report key of the person's configuration, and the leg rests again on what the ingest's architect happens to recover -- the route then asks a person one workflow after the approved specification, for a line this row no longer types."
+ },
+ {
+  "id": "xp-seam-terminal-reason-back",
+  "file": "next/tests/cross/test_proof_drivers__origin_api_error.py",
+  "old": "        result={\"terminal_reason\": \"api_error\", \"is_error\": True})",
+  "new": "        terminal_reason=\"api_error\")",
+  "tests": [
+   "tests/cross/test_proof_drivers__origin_api_error.py::test_the_helper_runs_on_a_sealed_fold_that_answers_api_error"
+  ],
+  "why": "ORCH-513: the probe asks the fold with the keyword the fold does not take again -- the sealed ``after`` answers by raising TypeError, the helper's word is no ``run``, and the stand-in test turns red instead of the seam hiding behind a skip."
+ },
+ {
+  "id": "xp-seam-gate-fail-word",
+  "file": "next/tests/cross/test_proof_drivers__origin_api_error.py",
+  "old": "pytest.fail(",
+  "new": "pytest.skip(",
+  "tests": [
+   "tests/cross/test_proof_drivers__origin_api_error.py::test_the_gate_fails_when_a_result_fold_answers_otherwise"
+  ],
+  "why": "widen-proof-drivers-r6-C1-1: the gate answers skip where a changed shape must fail, and the changed shape hides behind the gate's skip again -- the gate-failing stand-in test reads the exception's kind and turns red instead of slipping past as a skip."
+ },
+ {
+  "id": "r7-hub-member-without-its-remote",
+  "file": "next/tests/e2e/proofs/projects.py",
+  "old": "    git(project, \"clone\", \"-q\", str(bare), str(target))\n    git(target, \"config\", \"user.name\", \"vsdd-factory e2e\")",
+  "new": "    git(project, \"clone\", \"-q\", str(bare), str(target))\n    git(target, \"remote\", \"remove\", \"origin\")\n    git(target, \"config\", \"user.name\", \"vsdd-factory e2e\")",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_pj_hub_holds_the_hub_commands"
+  ],
+  "why": "widen-proof-drivers-r7: the member is cloned and its origin removed, so the list says `no remote` and the init refuses the member (hub-state M7; plan 7, pj::hub)."
+ },
+ {
+  "id": "r7-hub-recipe-loses-a-member",
+  "file": "next/tests/e2e/fixtures/hub/recipe.toml",
+  "old": "name = \"web\"",
+  "new": "name = \"wedo\"",
+  "tests": [
+   "tests/unit/test_proof_drivers_projects.py::test_pj_hub_holds_the_hub_commands",
+   "tests/unit/test_proof_drivers_projects.py::test_hub_members"
+  ],
+  "why": "widen-proof-drivers-r7: the member `web` is renamed in the hub recipe, so the hub holds a member the tests do not name (plan 7, pj::hub and test_hub_members)."
+ }
+]

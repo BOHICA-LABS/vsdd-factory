@@ -1,0 +1,242 @@
+[
+  {
+    "id": "WR-proof-drivers-1",
+    "origin": "widening proof-drivers, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/proofs/driver.py (Driver._commit_turn), next/tests/e2e/proofs/script.py (OpenRow, _check_commit_destination), next/tests/e2e/proofs/scripts/brown-ingest.toml",
+    "problem": "The shipped script brown-ingest cannot play its commit row. RD 3.1: the commit row's source is a stem and 'the recipe's <source>.txt is copied'; the row is `tally/audit.py=audit` and the file is fixtures/brownfield/audit.txt. (1) _commit_turn looks the source up by the bare stem (`RECIPES[recipe] / \"audit\"`), finds no file and raises PJ.Refused. (2) Refused is not a Stop: it escapes play(), and run.py's `except Refused` exits 2 with 'the recipe ... was refused', after the ingest phase has spent its sessions, and the final record is never written (the interim record stays `open`). (3) SC.load checks only the destination of a commit row, never its source, so 5.1's 'a source that is no file: exit 2, nothing made' does not happen at load. (4) No test plays a commit row: plan 7 cm ('a commit turn: attempt null, the branch moved in its snapshot and at the origin') is missing; sc::shipped checks that audit.txt exists, which is not what the driver reads; my break removing the push in _commit_turn passed all 35 tests of cmd, driver and record. Reproduction (scratch clone, PJ.build('brownfield') then Driver.play_row on the feature phase's first row): `RAISED tests.e2e.proofs.projects Refused the commit row mark: the source 'audit' is no file`.",
+    "proposed_resolution": "Add one resolver, PJ.commit_source(recipe, stem) -> Path (the recipe directory / f'{stem}.txt', refused when it is no file), and call it from SC.load (OpenRow for act commit: refuse a row with no '=source' or an unknown source, ScriptError, exit 2) and from Driver._commit_turn. In _commit_turn turn every Refused or OSError into Stop('terminal', ...) and record the failing step's exit_code. Add a cm test that plays `tally/audit.py=audit` on brownfield through C with W and asserts attempt null, exit_code 0, refs/heads/main moved in the turn's snapshot and in origin.git. Breaks: drop the '.txt'; drop the push; drop the load-time source check.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-2",
+    "origin": "widening proof-drivers, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/proofs/driver.py (_probe, Driver._session_turn)",
+    "problem": "No session of a proof reaches the gh double's state. Plan 4.1 reads LG.probe_for(\"pr\", run_dir).env (the double); the driver builds every Probe with env={} and never reads it, and PB's shells.prepare leaves GH_DOUBLE_STATE unset ('in a leg that runs against nothing, GH_DOUBLE_STATE stays unset and the double refuses with its own sentence'). So on every recipe with remote = true (brownfield, no-tests, legacy-tally; delivery.mode is detected pr with a remote) a session's `gh` answers 'GH_DOUBLE_STATE is not set: the test double has no state': no story can open a pull request, delivery fails, and the watch of D4 has nothing to pass. W's `pull` act fails the same way, which is why no test plays it. Measured (scratch clone, recipe brownfield, a W entry with the act pull, through C): attempt-1/stdout.txt holds `{\"subtype\": \"error_act\", ... \"result\": \"ValueError: the act pull needs GH_DOUBLE_STATE in the environment\"}`.",
+    "proposed_resolution": "In _probe (or _session_turn) set the probe's env from LG.probe_for(\"pr\", self.run_dir).env whenever the run directory holds the seeded gh-double (every recipe: control.seed runs for all), so GH_DOUBLE_STATE names <run>/gh-double for every session, as the story legs do; no copy of _double_env. Test: dr::watch through C and W: an entry whose act pull opens a pull request in the double; after the turn control.read shows the pull with the watch's pass entry. Break: env={} put back.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-3",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py (_probe, _session_turn, _before_session, _turn_cap, play_decide, play_drive, play_say); next/tests/e2e/proofs/scripts/*.toml",
+    "problem": "The loop's own turns run without the script's caps. Rows 4 and 5 (and --say) take caps from phase.caps, and no phase of any shipped script names caps (all five scripts, every phase: caps ''). Then: (1) --max-budget-usd is the _probe default 8.0, not [caps.drive] (20 cheap, 80 roster); (2) no --allowedTools, so E4's driving sessions lose ST.SPIKE_TOOLS (D3); (3) no timeout_seconds, so a typed decision or a driven workflow has no time limit at all (RD 3.1 and the launch's (D): 420 minutes); (4) --raise drive=... never reaches them; (5) the total guard reserves the hard-coded 8.0 of _turn_cap, and for an opening row with its own caps it reserves the phase's cap instead of the row's (5.2: 'the booked sum and the turn's cap'); (6) a killed loop turn is charged nothing, since options budget_usd is unset. Measured through C and W (a script whose row caps w = 1.0 dollar, tools story, phase without caps): attempt-1 (the row) `budget 1.0 allowedTools True`; attempt-2 (/vsdd-factory:decide brief approve) and attempt-3 (/vsdd-factory:drive) `budget 8.0 allowedTools False`.",
+    "proposed_resolution": "Give every phase of the five scripts `caps = \"drive\"` (RD 3.1) and make SC.load refuse a phase without caps (the loop types turns in every phase). In the driver one function names the caps of a turn: the row's caps for an opening row, the phase's for rows 4 and 5 and --say; _turn_cap and _session_turn both use it and no default of 8.0 or of no limit remains. sc::shipped asserts each phase names drive; a cm test asserts the decide turn's command.json carries the phase cap's --max-budget-usd and --allowedTools and its run.json entry a timeout; a dr test of the total guard with an opening row whose cap exceeds the phase's. Breaks: phase caps ignored; the row's cap ignored by the guard.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-4",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py (Driver._after_session, Driver._remember)",
+    "problem": "A session that ends by itself in error is not a stop, so the next row is typed over it. _after_session stops only on a failed verdict, timed_out or killed. The launch's (A): 'A turn that ends on its money cap is a stop of the driver (session), never a row typed over'; (C): 'the exit code of the program given as --claude and the last line of its standard error reach stop.detail as they are; exit 97 is a stop session and is never tried again'; rehearsal item (6); plan 5.1: 'no result: unmeasured, stop session'. Measured through C and W with two opening rows, `first` (session) and `second` (reply): (1) `first` answers subtype error_max_budget_usd, is_error true: no stop; `second` is typed into a NEW session (turn 2: act session, into ''); (2) `first` exits 97: no stop; `second` is typed into the same session by --resume. Both runs went on to a third turn and ended only at the origin stop of a drive. The same holds for a session with no result at all and for an entry with no origin (unmeasured).",
+    "proposed_resolution": "In _after_session, after the origin and timeout rows: stop 'session' when the attempt's exit_code is not 0, its result is None, or result.is_error is true or subtype is not 'success'; detail = 'exit <code>: <last non-empty line of stderr.txt>' or the subtype as the session reported it; an exit of 97 is never retried (no reply resumes that session). Tests through C and W: the act exit 97 with a stderr line, a result error_max_budget_usd, an entry with no result line; each asserts stop.reason session, the detail, and that the next row was not played. Breaks: each condition removed.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-5",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/run.py (_driver, _recover, _last_pid_alive), next/tests/e2e/proofs/driver.py (Driver state), next/tests/e2e/proofs/record.py (Bookkeeper)",
+    "problem": "A resume (C <proof> --dir D, 1.4 row 1 'again after a stop') loses the state the driver keeps only in memory. Parts: (1) Driver.snapshots restarts at 0, so the resume overwrites snapshots/1.json (the build's) and the following files, and the record's count falls: measured 3 -> 1 with snapshots/1.json changed (sha 59dfc021 -> 8e66d289, condition none -> ready). (2) The Bookkeeper restarts empty: totals.cost_usd forgets the earlier sessions (measured 0.42 before, 0.3 after, while booked_usd says 0.72), the total guard allows the whole total again, and a reply into an earlier session books that session's whole running total again (ORCH-189). (3) _refused_seen restarts, so a resumed session's earlier refusals are counted again. (4) newest_self_ended is not restored, so a decision or a reply after a resume goes into a new session, not the driving one (D2). (5) watch_faults of the earlier call are dropped. (6) The launch's (G)(4) wait is not built: a resume after a killed session reads `a run lock is held by a live run` and stops needs_person instead of reading status until the lock is stale or gone (25 minutes at most) and recording what it read. (7) _last_pid_alive sorts attempt-*/pid as strings, so from ten attempts on it reads attempt-9's pid, not the newest: the refusal 'the last session alive' fails on every real proof past nine sessions. (8) Without --tier a resumed roster run takes the cheap total (args.tier or 'cheap'). The rehearsals' item (6) also asks that after a kill the driver read the state before typing the next line; on a resume the next opening row is typed by row 2 whatever the state.",
+    "proposed_resolution": "Rebuild the driver from the record and run.json in run._driver: snapshots = the highest n on disk; the Bookkeeper replayed over run.json's attempts in n order; _refused_seen from the turns; newest_self_ended from the newest session turn that ended by itself (keep subtype and is_error in the turn); watch_faults from the record; the tier and the total from run.json. Order attempts numerically (PB's _attempt_dirs or _n_of through a public name, PD-4). Build the lock wait of (G)(4) before the loop's first row of a resumed call, its readings written into the record. Extend cm::resume: stop, resume, and assert the earlier snapshot files unchanged, totals.cost_usd equal to the sum of each session's largest figure over both calls, the reply after the resume carrying --resume <the driving session>, the alive refusal with eleven attempts. One break per restored part.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-6",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/run.py (main, _until_words, _check_until), next/tests/e2e/proofs/driver.py (_play)",
+    "problem": "--until is wrong in three parts. (1) 3.1's second row: '--until held on a snapshot after an act; origin and the checks likewise: exit 0'. main returns 1 for every stop with a reason, until included. Measured through C and W (a shipped launch, origin passed): `state stopped, until, origin {'state': 'passed'}, checks [True]`, exit 1. Every real leg of RD 3.4 is an --until run. (2) A comma list is validated as several conditions (_until_words splits on ',') but the driver is given the raw string and parse_conditions reads it as one condition: `condition=ready,next=workflow` is judged as {'kind': 'condition', 'word': 'ready,next=workflow'}, which never holds, so the run goes past the stop it was asked for. (3) 3.1: 'A script that ends with --until never held says so in stop.detail and on standard error': not built; such a run ends done, exit 0, saying nothing.",
+    "proposed_resolution": "In main, the until stop takes the exit of the done path (0 when RC.ok_of, else 1); the Driver receives the parsed condition list from _check_until, one parse; when the last goal holds while --until was given and never held, stop.detail and standard error say so. cm tests: --until with a passed origin exits 0; a two-condition --until stops on the first snapshot where both hold; an --until never held is reported. Breaks: until back to exit 1; the raw string back.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-7",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py (_play, Driver.play_say), next/tests/e2e/proofs/run.py (_resume_line)",
+    "problem": "--say TEXT does nothing. It is parsed into Driver.say and Driver.play_say exists, but nothing calls play_say (grep: no caller). 3.1: '--say TEXT types TEXT once into the driving session'. The remedy printed after a needs_person stop of row 4 (`--say '/vsdd-factory:decide <id> <answer>'`) therefore does nothing when a person runs it, and 5.1's row '--say text with a quote: stop needs_person; one argv word, no shell' is not built. Measured: C with --say \"hello there\" through W: the record holds no turn of row say.",
+    "proposed_resolution": "In _play, once per call and before the loop's first row, type d.say with play_say into the driving session (newest_self_ended), refusing text with a quote (stop needs_person); the turn's row is say. cm::flags runs the printed needs_person remedy and asserts the say turn, its --resume and the settled decision. Break: the call removed.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-8",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/run.py (main)",
+    "problem": "--assert-only on a directory with no proof.json, or with no --dir, starts a whole run: main tests `record is not None and args.assert_only` and otherwise falls through to build and play. 3.1: '--assert-only judges the record anew and starts nothing'. With the real binary this spends up to the script's total (60 dollars for green). Measured through C and W on a fresh --dir: exit 0, attempt-1, project/, plugin/ and snapshots/ made.",
+    "proposed_resolution": "--assert-only with no record is refused before anything is made (exit 2: 'no proof.json in D to judge: pass --dir of a run'), and it never reaches build or play. cm::flags: the refusal, and nothing made under --dir. Break: the refusal removed.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-9",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_proof_drivers_cmd.py, next/tests/unit/test_proof_drivers_driver.py, next/tests/unit/test_proof_drivers_projects.py, next/tests/unit/proof_drivers_world.py",
+    "problem": "The exits, the stops and the refusals of 3.1 and 5.1 have no test that fails. Of 18 breaks I applied in a clone of the mark, 17 left every named test green: (1) exit 0 whatever the origin; (2) a stop exits 0; (3) an interrupt exits 0; (4) no push in the commit act; (5) the terminal act without a pseudo-terminal; (6) the timeout stop removed; (7) the killed-session stop removed; (8) the watch sets bucket fail; (9) the watch passes CLOSED pulls too; (10) --assert-only always exits 0; (11) a status object without next and decisions accepted; (12) the --until refusal removed; (13) the roster's floor ignored; (14) build drift ignored; (15) the --dir refusal ignored; (16) kept counted 0; (17) dirty always false. Only the total guard held. Causes: no cm test asserts C's exit code (three results unused, ruff F841 at cmd.py:136,192,230); test_cm_exit_paths calls RC functions and never C; W's world act writes its records under write_fake_world's own session id while the session reports another (measured: chome/projects/*/fake-4cb13354 against session pw-7d5a5920, so a shipped launch through C reads failed no_record), and no test uses W's world, evidence, step, pull, await or drop acts; the watch test's fault check `watch_faults == [] or all(isinstance(f, str) ...)` cannot fail; test_failed_build_leaves_the_directory asserts a Refused and never reaches PJ.Failed. The builder's account names cm::flags 'every flag', cm::refusals 'bad --until ... last session alive', dr::stops 'timeout/session paths' and pj::refusals 'Failed leaves the directory' as passed: none is tested as claimed.",
+    "proposed_resolution": "One parametrised cm test per row of 3.1's path table (done 0, until 0/1, origin not passed 1, each stop.reason of 5.2 and 5.1 with exit 1, interrupted 130, --list 0, refused 2) and per refusal of 3.1, each through C and W, asserting exit, state and stop.reason and running the remedy printed. W's world act defaults plan['session_id'] to the result's session id. dr::watch asserts the pass bucket, a CLOSED pull untouched and each 5.1 fault line. A pj test where a build step fails (Failed, exit 1 through C, the directory left). Add the 17 breaks above to next/tests/unit/proof_drivers_breaks.json.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-10",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/record.py (commit_of), next/tests/e2e/proofs/run.py (_finish, _blank)",
+    "problem": "The record's dirty flag measures the wrong tree, so it says clean when it cannot measure. 3.2: 'In next/ of the tree plugin/ was copied from: git rev-parse HEAD; whether git status --porcelain -- plugins/vsdd-factory tests/e2e tests/doubles prints a line'. commit_of takes Path(plugin_source).resolve().parents[2], the repository root, and runs git status there, so the paths name the old system's root plugins/vsdd-factory and tests/, not next/'s. Measured in a clone of the mark: next/plugins/vsdd-factory/README.md changed, `commit_of ('3362951…', False)`. After cutover parents[2] lies above the repository. Also, on a resume _finish reads commit and dirty from the tree as it is then, not from the tree plugin/ was copied from (PB reuses the copy). test_commit_of_the_tree asserts only isinstance(dirty, bool), and my break 'dirty always False' passed every test.",
+    "proposed_resolution": "Measure in the plugin source's own work tree: run git with cwd = plugin_source and the pathspecs ':(top)'-free, relative to next/ (git -C <next> status --porcelain -- plugins/vsdd-factory tests/e2e tests/doubles, next = plugin_source.parents[1]); compute commit and dirty once, when _prepare_run copies the plugin, store them in run.json and reuse them on every later record. Test: a clone with a changed plugin file answers dirty true and a clean clone false; a resume after a new commit keeps the first commit. Break: dirty False.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-11",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py (Driver.snapshot, _turn_from, _play, _session_turn)",
+    "problem": "The snapshots differ from the record promised to wave 7 (3.2: 'snapshots/<n>.json ... taken after turn n (0: the build)'; 5.2: 'After the build and after every act a snapshot is taken ... each atomically'). (1) The build's snapshot is snapshots/1.json and the one after turn k is not k.json. (2) A turn's snapshot field means two things: an opening row's is the snapshot after it, a loop row's (decide, drive) the snapshot it acted on; measured: turns 1 (start) and 2 (decide) both name snapshot 2. (3) No snapshot is taken after a session that stops (origin, timeout, session): the state after the last act is not recorded. (4) The snapshot file is written with write_text, not through a temporary file. (5) The interim record is written inside snapshot(), before _play sets the turn's snapshot and expect, so a kill there leaves them stale.",
+    "proposed_resolution": "Number snapshots as 3.2 says (0 for the build, n after turn n), take one after every act including one that stops, write each through PB's atomic writer, set the turn's snapshot to the one taken after it on every row, and write the record after the turn is complete. rc::keys asserts, on a W run of three turns of all kinds, snapshots/0..3.json and each turn's snapshot equal to its n. Breaks: the build numbered 1; no snapshot after a stopping session.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-12",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/run.py (_resume_line, _finish)",
+    "problem": "The command that goes on is wrong or missing. (1) _resume_line writes --dir only when the person passed --dir; a run in the default directory (`C green`, the form RD 3.4 schedules) prints `tests/e2e/proofs/run.py green`, which starts a new run in a new directory instead of going on. (2) The record's stop.resume is always '' (_finish builds stop with resume ''), so 3.2's {reason, detail, resume} carries no command; measured on every stopped record of my probes. (3) The printed line lacks the `uv run --no-sync python -B` prefix and the `cd next` that C needs.",
+    "proposed_resolution": "_resume_line always names --dir <driver.run_dir> (quoted with shlex.quote) and the full command C; _finish stores that line in stop.resume. cm test: a run without --dir that stops prints and records a line naming its directory, and running that line resumes the same run (the record's turns grow). Break: --dir only when given.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-13",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-proof-drivers.json",
+    "problem": "All four outcomes are marked fixed, and none is confirmed as recorded. (1) P3REQ-03 and P3REQ-05 part 9: plan 6 and wave-6 ORDER.md (findings row of proof-drivers) give 'the fixtures and drivers; the assertions are proof-brown's (7)'; the ledger's resolutions ask for an E4 assertion, and P3REQ-05 is status open with its other parts on G7, S3 and W9. Other units record such a part left-for-builder (widen-origin-proof D36-13, widen-delivery-pr P3REQ-03, widen-gate-plan P3REQ-02). (2) P3REQ-02 part 4: the all-pairs rule is not guarded (WR-proof-drivers-14). (3) D36-13's part 'counted in the exit' has no test that fails (WR-proof-drivers-9: exit 0 whatever the origin passes every test), and the passed path through C and W is unreachable with W's world act as it stands.",
+    "proposed_resolution": "Record P3REQ-03 and P3REQ-05 as left-for-builder, naming proof-brown (7) for the assertion and, for P3REQ-05, the hub packages, with 'Built here: ...' kept in what_was_done. Keep D36-13 and P3REQ-02 fixed only once the tests and breaks of WR-proof-drivers-9 and WR-proof-drivers-14 stand.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-14",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_proof_drivers_junit.py, next/tests/unit/proof_drivers_breaks.json (jr-any-for-all)",
+    "problem": "3.5's rule 'each harness merged_sha is an ancestor of each red sha' has no test that fails for 'any' in place of 'all', the break plan 7 names. Every jr test has one red and one harness chore, so any and all agree. The table's jr-any-for-all replaces _ancestor with True, another break. Worked example of my own: two reds, the first measured before the harness chore merged and the second after: the rule answers not ok. With the loop changed to pass when any pair holds, all ten jr tests passed and my probe test failed (it passed unbroken). Also test_a_fix_with_no_red_and_the_chors_own_red_still_pass holds no fix story without a red, the case its name and plan 7 give.",
+    "proposed_resolution": "Add test_one_red_before_the_harness_merge_fails (two reds, one harness chore, one pair not an ancestor: ok false, 'not an ancestor') and a fix story with no red beside one with a red (passes); replace the table's jr-any-for-all with the true break (`if not any(_ancestor(...) for one in reds for held in harness)`).",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-15",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_proof_drivers_projects.py (test_refused_unknown_recipe_and_keys, test_refused_destinations_and_sources, test_failed_build_leaves_the_directory)",
+    "problem": "Three tests rewrite the shipped next/tests/e2e/fixtures/brownfield/recipe.toml in place and put it back; two of them put it back outside a finally, so a failing assertion or a kill leaves the repository's recipe corrupted ('wat = 1', an absolute destination, a duplicate [files]). While one of them runs, every other test that builds brownfield in another process (the whole suite runs as 32 processes; each test of test_proof_drivers_junit.py, test_brownfield_shape, test_pl_lacks_after_init and test_a_recipe_builds_under_a_space_and_an_accent build it) reads the corrupted file and fails.",
+    "proposed_resolution": "Copy the recipe directory under tmp_path, edit the copy, and monkeypatch.setitem(PJ.RECIPES, 'brownfield', copy), as test_remove_precedes_files already does; no test writes under next/tests/e2e/fixtures.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-16",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_proof_drivers_projects.py (test_detection_leaves_the_sample_commands_unset)",
+    "problem": "The test cannot fail. detection.detect_values answers dotted keys (`commands.*` are in its second value, the undetected list); the test asserts `detected.get(\"test\") is None` and `detected.get(\"test_report\") is None`, always true. The launch's (E)(3) asks exactly for a test that turns red when a detection learns the sample's commands, so that brown-ingest's two config rows are taken out.",
+    "proposed_resolution": "Assert 'commands.test' and 'commands.test_report' in the undetected list and neither key in the detected map. Break: a detect_values wrapper that sets detected['commands.test'].",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-17",
+    "origin": "widening proof-drivers, review",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py",
+    "problem": "The promised shared name DR.ACTS (plan 3.3 'Acts (DR.ACTS)', 4.2's new shared names) does not exist: the acts are SC.ACTS in script.py and driver.py defines no ACTS. The departure is not in the builder's return.",
+    "proposed_resolution": "Export ACTS from driver.py, imported from script.py (one home), and assert DR.ACTS == ('session', 'reply', 'terminal', 'commit') in sc::grammar.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-18",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/script.py (load and the row classes), next/tests/e2e/proofs/run.py (main), next/tests/e2e/proofs/driver.py (Driver.snapshot)",
+    "problem": "Failures outside 5.1 escape or go silent. (1) SC.load raises a plain ValueError for `max_turns = \"lots\"` (TypeError or ValueError for a non-numeric usd or total), which run.py does not catch, so main prints a traceback (3.1: 'main raises nothing'). (2) subprocess.TimeoutExpired from the terminal act, a run.json PB cannot read, and Refused from a commit row escape play(). (3) The snapshot's recorder swallows every exception (`except Exception: pass`, not a row of 5.1): a record that cannot be written is silent. (4) The script grammar accepts, on the closed surface of 5.4: a terminal row whose first word is not vsdd (refused only at run time, after the sessions before it); a terminal row `vsdd -C / config set a b`; a commit row with no '=source'; the same row id in two phases (done_rows is one set, so the second is never played, silently); a next= kind status never prints. Each loaded in my probe.",
+    "proposed_resolution": "SC.load: numbers checked as ScriptError; a terminal row's text parsed by shlex at load (first word vsdd, no -C), a commit row's source checked (with WR-proof-drivers-1), row ids unique across the script, next= kinds from status' kinds. play(): TimeoutExpired, OSError and ValueError become Stop('terminal') or Stop('session') with their text. The recorder's failure is written to standard error and kept as a line of watch_faults. A sc test per refusal.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-19",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/driver.py (Driver._status)",
+    "problem": "For a project with no factory state (every recipe before setup) _status turns `vsdd status`'s exit 2 into a status object of its own making ({schema 1, condition none, next human 'run /vsdd-factory:setup', decisions [], cycle null}) and stores it as the snapshot's status, which 3.2 promises is 'the whole reply of vsdd status --json'. The departure from 5.1 row 1 is needed (row 1 precedes row 2, so no such recipe could start) but is not in the builder's return, and it rests on matching the English text 'not an initialised' of another command.",
+    "proposed_resolution": "Keep status null in the snapshot with a field bare: true and the reply's exit and text, and let the loop read a bare snapshot as no fault with next human; report the departure so the plan's 5.1 row 1 is amended; a dr test on the build snapshot of the empty recipe.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-20",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/driver.py (_play, row 6; _next_reason)",
+    "problem": "A stop at an open decision the script does not answer (the blocked port assessment of ORCH-204 that a real green run meets) is needs_person with the route's reason text; the launch's (G)(2) and the builder's own return say it is told as a stop open with the decision's id in stop.detail. No code builds that: no Stop('open') exists, and the decisions' ids and kinds are in detail only when the route's reason happens to name them.",
+    "proposed_resolution": "In row 6, when the snapshot lists open decisions, detail names each id and kind ('open decisions: blocked.spec (blocked)') and the reason is the one the launch names; a dr test on an injected snapshot with a blocked decision.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-21",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_drivers_projects.py (test_pj_hub_skips_until_the_hub_commands_stand)",
+    "problem": "When its skip lifts, pj::hub runs `vsdd import --dry-run` on the hub instead of what plan 7 and D8 give it (repos scan --list, init --hub on hub, each member's delivery.mode view local), and `\"--hub\" not in (commands.get(\"init\") or \"\")` tests a command entry as text.",
+    "proposed_resolution": "Write the body against the plan now (hub-state 3.3, hub-run 1.4: `vsdd init --hub --member api=<path> --member web=<path>`, `vsdd repos scan --list` with web's edge to api, each member's `delivery.mode` local after the row of D8), still skipped by name until dispatch.commands() holds the commands.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-22",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/driver.py, script.py, projects.py, run.py",
+    "problem": "One home [K8]: second definitions of DECISION_ID_RE (script.py and driver.py), of RESERVED_IDS and LOOP_ROWS, of _heads and _git (driver.py and projects.py), and clean_environ re-implementing PB's _person_setting; imports of underscore names: driver imports projects._check_destination and _check_source, script imports projects._check_destination, run.py calls pb._atomic_write_json. 4.2's tie of PJ.add_remote to what LD.load(..., remote=...) leaves in git's configuration has no test, and cm::paths lacks 'a later command.json names that copy'. The terminal and commit acts keep CLAUDE_CODE_OAUTH_TOKEN and the CLAUDE_CODE_USE_* and _SKIP_*_AUTH variables, where RD 3.1 says no CLAUDE* variable reaches them.",
+    "proposed_resolution": "One definition each, imported where used; public names for the underscore ones (PD-4); a pj::ties test comparing git config --get-regexp '^url\\.|^remote\\.origin|^branch\\.main' after PJ.add_remote and after LD.load(..., remote=...); a cm::paths session after a terminal row whose command.json path_entry names <run>/plugin/bin; clean_environ drops every CLAUDE* variable.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-23",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/projects.py, run.py; next/tests/unit/test_proof_drivers_cmd.py, test_proof_drivers_junit.py, test_proof_drivers_projects.py",
+    "problem": "ruff's default rule set finds 10 problems in the unit's new files: E731 projects.py:365; F401 run.py:44 (RECIPES); F401 test_proof_drivers_cmd.py:15 (sys); F841 test_proof_drivers_cmd.py:136, 192 and 230; F401 test_proof_drivers_junit.py:9 (json) and :15 (pytest); F401 test_proof_drivers_projects.py:12 (shutil) and :20 (load_main). F821/F822: none.",
+    "proposed_resolution": "Fix each (the three F841 by asserting the exit codes of WR-proof-drivers-9); `uv run --no-sync ruff check --no-cache` over the unit's files prints no finding.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-24",
+    "origin": "widening proof-drivers, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_drivers_record.py, next/tests/e2e/proofs/projects.py (_lay_state, _build_member), next/tests/e2e/proofs/record.py (origin_check_result), next/tests/e2e/proofs/run.py (main)",
+    "problem": "(1) The launch's (B) asks for ORCH-189's test on W's records (four attempts of one session id with running totals and one of another, through the driver) with a break that puts the plain sum back; the test drives the Bookkeeper alone and the table holds no plain-sum break. (2) _lay_state leaves <run>/state-<hex>/index and _build_member leaves <run>/members/ behind, and _build_member holds an rmtree that 5.3 ('the driver deletes nothing; PJ.build writes only into a <run>/project that does not exist') does not list. (3) origin_check_result holds dead code after its return. (4) At exit 130 the interrupted session's turn is missing from the record written (run_attempt re-raises before _turn_from); only a resume recovers it.",
+    "proposed_resolution": "A cm test through C and W with the five attempts and the record's totals.cost_usd equal to the two largest figures, and the break 'return figure' in Bookkeeper.spent added to the table; build the state index and the members' staging under a mktemp directory removed by its own path, and drop the rmtree; remove the dead code; on KeyboardInterrupt read the newest attempt from run.json and add its turn before the record is written.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  }
+]

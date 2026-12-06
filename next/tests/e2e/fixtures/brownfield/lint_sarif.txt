@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""The project's lint, reported as SARIF (E4 run 1; RD 3.2)."""
+
+import json
+import sys
+from pathlib import Path
+
+from lint import lint_file, iter_python_files
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main():
+    findings = []
+    for path in iter_python_files():
+        findings.extend(lint_file(path, path.read_text(encoding="utf-8")))
+    for path, line, message in findings:
+        print(f"{Path(path).relative_to(ROOT)}:{line}: {message}")
+    report = {
+        "version": "2.1.0",
+        "runs": [{"tool": {"driver": {"name": "tally-lint"}},
+                  "results": [_result(path, line, message)
+                              for path, line, message in findings]}],
+    }
+    directory = ROOT / "build"
+    directory.mkdir(exist_ok=True)
+    (directory / "lint.sarif").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return 1 if findings else 0
+
+
+def _result(path, line, message):
+    return {"ruleId": "syntax-error" if "syntax" in message else "unused-import",
+            "message": {"text": message},
+            "locations": [{"physicalLocation": {
+                "artifactLocation": {"uri": Path(path).relative_to(ROOT).as_posix()},
+                "region": {"startLine": line}}}]}
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,27 @@
+# The legacy-tally recipe (E4 run 3; RD 3.2): the sample with pre-1.0
+# factory state on its state branch, the directories and frontmatter keys of
+# the old layout the importer's rules read (imports/rules.toml, as
+# importer_layouts.LAYOUTS["in-flight"] keeps its hidden scenarios: legacy
+# contracts under specs/behavioral-contracts/, hidden scenarios under
+# holdout-scenarios/, the capability's domain-spec under specs/domain-spec/
+# so every reference resolves after the import), about tally. ORCH-455 (a):
+# the 1.0 paths specs/product/contracts/ and holdout/ matched no rule, and
+# the imported stories kept three dangling contract references. Synthetic:
+# no content of a real project is committed (RD 3.3, the user's question 3).
+base = "sample"
+remote = true
+
+[state]
+"STATE.md" = "STATE.txt"
+"specs/architecture/SS-01.md" = "SS-01.txt"
+"holdout-scenarios/HS-001.md" = "HS-001.txt"
+"holdout-scenarios/HS-004.md" = "HS-004.txt"
+"research/2026-08-14-rounding.md" = "research-rounding.txt"
+"specs/research/precision-notes.md" = "research-precision.txt"
+"specs/domain-spec/capabilities.md" = "domain-capabilities.txt"
+"specs/behavioral-contracts/1.01/BC-1.01.001.md" = "BC-mean.txt"
+"specs/behavioral-contracts/1.01/BC-1.01.002.md" = "BC-variance.txt"
+"specs/behavioral-contracts/1.03/BC-1.03.001.md" = "BC-median.txt"
+"stories/E-3/epic.md" = "epic.txt"
+"stories/E-3/S-3.01.md" = "S-3.01.txt"
+"stories/E-3/S-3.02.md" = "S-3.02.txt"

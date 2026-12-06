@@ -1,0 +1,15 @@
+import unittest
+
+from tally.spread import spread
+
+
+class SpreadTests(unittest.TestCase):
+    def test_distance(self):
+        self.assertEqual(3, spread([1, 4]))
+
+    def test_single_value(self):
+        self.assertEqual(0, spread([7]))
+
+
+if __name__ == "__main__":
+    unittest.main()

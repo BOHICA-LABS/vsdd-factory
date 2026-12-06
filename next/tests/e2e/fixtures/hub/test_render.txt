@@ -1,0 +1,13 @@
+import unittest
+
+from report.render import report
+
+
+class ReportTests(unittest.TestCase):
+    def test_lines(self):
+        lines = report({"count": 2, "mean": 2})
+        self.assertEqual("count: 2", lines[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

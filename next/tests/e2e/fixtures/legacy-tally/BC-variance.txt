@@ -1,0 +1,27 @@
+---
+id: BC-1.01.002
+title: variance
+status: active
+subsystem: SS-01
+capability: CAP-001
+---
+
+# variance
+
+## Description
+the population variance of a sequence of numbers
+
+## Preconditions
+- the sequence holds at least one number
+
+## Postconditions
+- one number
+
+## Invariants
+- pure
+
+## Edge Cases
+- an empty sequence raises
+
+## Canonical Test Vectors
+- variance([1, 3]) is 1

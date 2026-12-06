@@ -1,0 +1,104 @@
+# The brownfield proof (E4; RD 3.1, the launch's caps and corrections).
+proof = "brown-ingest"
+recipe = "brownfield"
+max_turns = 60
+
+[total]
+cheap = 60
+"*" = 250
+
+[caps.setup]
+usd = { cheap = 2.0, "*" = 5.0 }
+minutes = { cheap = 20, "*" = 20 }
+tools = "story"
+
+[caps.brief]
+usd = { cheap = 3.0, "*" = 8.0 }
+minutes = { cheap = 20, "*" = 20 }
+tools = "story"
+
+[caps.drive]
+usd = { cheap = 20.0, "*" = 80.0 }
+minutes = { cheap = 420, "*" = 420 }
+tools = "spike"
+
+[answers]
+brief = "approve"
+spec = "approve"
+plan = "approve"
+release = "approve"
+merge = "approve"
+
+[[phase]]
+name = "ingest"
+goal = ["next=done"]
+caps = "drive"
+
+  [[phase.open]]
+  id = "setup"
+  act = "session"
+  text = """/vsdd-factory:setup"""
+  caps = "setup"
+
+  [[phase.open]]
+  id = "extended"
+  act = "reply"
+  text = """extended"""
+  caps = "setup"
+
+  [[phase.open]]
+  id = "offers"
+  act = "reply"
+  text = """No to each of the four offers."""
+  caps = "setup"
+  expect = ["condition=ready"]
+
+  [[phase.open]]
+  id = "test"
+  act = "terminal"
+  text = """vsdd config set commands.test 'uv run --no-project python tools/junit_runner.py'"""
+
+  [[phase.open]]
+  id = "test-report"
+  act = "terminal"
+  text = """vsdd config set commands.test_report junit:build/junit.xml"""
+
+  [[phase.open]]
+  id = "lint"
+  act = "terminal"
+  text = """vsdd config set commands.lint 'uv run --no-project python tools/lint_sarif.py'"""
+
+  [[phase.open]]
+  id = "lint-report"
+  act = "terminal"
+  text = """vsdd config set commands.lint_report sarif:build/lint.sarif"""
+
+
+[[phase]]
+name = "feature"
+goal = ["next=done"]
+caps = "drive"
+
+  [[phase.open]]
+  id = "mark"
+  act = "commit"
+  text = """tally/audit.py=audit"""
+
+  [[phase.open]]
+  id = "feature"
+  act = "session"
+  text = """/vsdd-factory:feature Add median(values) to tally/stats.py intent=feature"""
+  caps = "drive"
+
+
+[[phase]]
+name = "bugfix"
+goal = ["next=done"]
+caps = "drive"
+
+  [[phase.open]]
+  id = "bugfix"
+  act = "session"
+  text = """/vsdd-factory:feature spread([]) raises the message of max(), not the package's own intent=bug-fix"""
+  caps = "drive"
+

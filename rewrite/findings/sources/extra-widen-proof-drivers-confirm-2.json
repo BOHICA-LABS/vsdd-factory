@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-proof-drivers-C2-1",
+  "origin": "widening proof-drivers, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/proofs/driver.py",
+  "problem": "Caused by the fix of ORCH-370. Driver.done_rows (line 189) discards a row whenever ANY of its turns was a server-error session, even when a later turn of the same row held. So after the printed --dir resume of an api_error stop replays the row and it succeeds, the row still reads undone and is played again, and again, until max_turns or the total stops the run. Each replay is a new real session (for example `session /vsdd-factory:setup` on a ready project). Measured through C and W in a clone of the mark (test_cm_api_error_stops_the_first_session with one print): the resumed record's rows read ['start', 'start', 'start'] and stopped 'session', 'attempt-3 exited 1' (W had no third entry). The test asserts only rows[:2]. The skipped cross test tests/cross/test_proof_drivers__origin_api_error.py would fail on it once it unskips (it expects state done after one replay).",
+  "proposed_resolution": "In done_rows, a row is done when its NEWEST turn is not a server-error session (or when any of its turns is not one); discard it only while every turn of it is api_error. Make test_cm_api_error_stops_the_first_session assert that the resumed record holds exactly two 'start' turns followed by the next row (decide), and add a break row that keeps the discard for any api_error turn.",
+  "packages": ["proof-drivers"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-proof-drivers-C2-2",
+  "origin": "widening proof-drivers, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_proof_drivers_projects.py",
+  "problem": "Caused by the fix of WR-9 part 2. test_failed_build_leaves_the_directory used to assert that PJ.build refuses a filled <run>/project (3.4: PJ.Refused for a directory PJ.directory_problem names; 5.3: PJ.build writes only into a <run>/project that does not exist). The fix replaced that case with the PJ.Failed case instead of adding it, and no other test covers the guard. Measured in a clone of the mark: replacing `problem = directory_problem(project)` in PJ.build with `problem = None` passes tests/unit/test_proof_drivers_projects.py and test_proof_drivers_junit.py whole, plus the two --dir refusal tests (NOT HELD). This is the guard against building over an existing tree.",
+  "proposed_resolution": "Restore the case beside the Failed one: PJ.build('brownfield', run_dir) with run_dir/project holding a file raises PJ.Refused, the file stands, nothing else is made. Add a break row that drops the directory_problem check in PJ.build.",
+  "packages": ["proof-drivers"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-drivers-C2-3",
+  "origin": "widening proof-drivers, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py",
+  "problem": "A ruff finding of the default rule set in code this round added (wave-2 ORDER.md 7, rule 4): `uv run --no-sync ruff check --no-cache` over the unit's files prints F841 'Local variable `done` is assigned to but never used' at test_proof_drivers_cmd.py:1084 (test_cm_a_loop_turn_carries_the_phase_caps). F821/F822 are clean.",
+  "proposed_resolution": "Use `done` in the test's assertion messages (for example `done.stdout + done.stderr` on the command.json read) or drop the assignment. Rerun the default ruff line over the unit's files until it is clean.",
+  "packages": ["proof-drivers"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-drivers-C2-4",
+  "origin": "widening proof-drivers, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/driver.py",
+  "problem": "Caused by the fix of WR-C1-4. The needs_person detail of a refused decide turn is a second, different rule: _after_session (lines 455-461) takes the result text, else the subtype, else a fixed sentence. Plan 5.2 row 4 and its one home, _refusal_text (line 894), take the result text, else the last line of the attempt's stderr.txt. An is_error result that carries no result text therefore stops with a bare subtype such as 'error_during_execution', never with what the rule printed.",
+  "proposed_resolution": "In the decide branch of _after_session, build the detail with _refusal_text(self, <the decision id>), the helper the repeat guard uses, so one rule answers both. Add a dr test with an is_error result that has no result text and a stderr.txt line, asserting the line in stop.detail, and a break row.",
+  "packages": ["proof-drivers"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-drivers-C2-5",
+  "origin": "widening proof-drivers, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/driver.py",
+  "problem": "Parts of this round's fixes that no test fails on, each measured by a break in a clone of the mark: (1) the commit act's closed standard input (WR-22, RD 3.1): dropping stdin=subprocess.DEVNULL from the commit step passes test_the_commit_act_runs_its_git_steps_clean; (2) `cd {shlex.quote(str(NEXT))}` in run.py's _resume_line (WR-12): back to `cd {NEXT}` passes test_cm_resume_line_round_trips, because no test runs with a checkout path that holds a space; (3) run.py main's `except Refused` after play (WR-18): its only source in the loop is check_destination in _commit_turn, which SC.load already refused, so no test reaches the branch.",
+  "proposed_resolution": "(1) A pre-commit hook in the dr test that reads its standard input (for example `cat > stdin.txt`), with an assertion that the file is empty, and a break row. (2) A cm or rc test that monkeypatches run_module.NEXT to a path holding a space and a quote and shlex.splits the line, with a break row. (3) A test that reaches the branch (monkeypatch check_destination to raise Refused in a commit act) and asserts the written record, stop 'terminal' and exit 1, or remove the branch.",
+  "packages": ["proof-drivers"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-drivers-C2-6",
+  "origin": "widening proof-drivers, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/run.py",
+  "problem": "Caused by the fix of WR-6. A never-held --until now ends as 3.1's done row (state done, reason ''), but _finish writes `\"resume\": _resume_line(driver, stop) if stop else \"\"` (line 519), and the Stop('') object is truthy. So a done record holds a non-empty stop.resume, although 3.1 prints stop.resume only for a stop, and stderr prints none for that run.",
+  "proposed_resolution": "Write the resume line only when stop.reason is not empty. Add an assertion to test_cm_until_never_held_is_reported that record['stop']['resume'] == '' and a break row.",
+  "packages": ["proof-drivers"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,7 @@
+---
+id: HS-004
+title: variance of a pair
+status: active
+behavioral_contracts: [BC-1.01.002]
+---
+# HS-004: variance of a pair

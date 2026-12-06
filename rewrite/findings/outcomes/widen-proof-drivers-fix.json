@@ -1,0 +1,146 @@
+[
+ {
+  "id": "WR-proof-drivers-1",
+  "outcome": "fixed",
+  "what_was_done": "PJ.commit_source(recipe, stem) returns the recipe's <stem>.txt and refuses what is no file; SC.load refuses a commit row whose source the recipe does not hold (a row it cannot play never reaches the loop); _commit_turn plays the row -- lay, commit, and push where the branch has an upstream -- with a Refused or OSError becoming Stop('terminal'). The cm test plays the row: attempt null, exit_code 0, tally/audit.py on disk, the branch moved in the turn's snapshot and equal to origin.git's main. Breaks: pj-commit-source-drops-txt, dr-commit-push-dropped.",
+  "where": "next/tests/e2e/proofs/projects.py (commit_source), next/tests/e2e/proofs/script.py (_check_commit_sources), next/tests/e2e/proofs/driver.py (_commit_turn); next/tests/unit/test_proof_drivers_cmd.py::test_cm_commit_row_through_w; next/tests/unit/proof_drivers_breaks.json (pj-commit-source-drops-txt, dr-commit-push-dropped)"
+ },
+ {
+  "id": "WR-proof-drivers-2",
+  "outcome": "fixed",
+  "what_was_done": "_probe builds each session's env from LG.probe_for(\"pr\", run_dir).env, so GH_DOUBLE_STATE rides every session the proof starts (the tie 4.1 names). The dr::watch test through C and W opens a pull request from a session act and finds the watch's pass on it in the double's state; the world's pull act now creates the pull in the state GH_DOUBLE_STATE names. Break: dr-gh-double-state-absent puts env={} back.",
+  "where": "next/tests/e2e/proofs/driver.py (_probe), next/tests/unit/proof_drivers_world.py (_pull); next/tests/unit/test_proof_drivers_cmd.py::test_the_watch_passes_a_pull_through_w; next/tests/unit/proof_drivers_breaks.json (dr-gh-double-state-absent)"
+ },
+ {
+  "id": "WR-proof-drivers-3",
+  "outcome": "fixed",
+  "what_was_done": "One home names a turn's caps (Driver._caps_of): an opening row's own, else the phase's; SC.load refuses a phase without caps; the 8.0-dollar and no-limit defaults are gone (_probe's table carries only the turn's own cap, and the total guard reserves the same figure). --raise reaches loop rows as it reaches opening rows (they read the same cap_for). The shipped scripts name caps = \"drive\" on every phase. Sc and cm tests and breaks added.",
+  "where": "next/tests/e2e/proofs/driver.py (_caps_of, _before_session, _session_turn), next/tests/e2e/proofs/script.py (Phase), next/tests/e2e/proofs/scripts/*.toml; next/tests/unit/test_proof_drivers_script.py::test_a_phase_without_caps_is_refused, next/tests/unit/test_proof_drivers_cmd.py (SCRIPT's phases name caps); next/tests/unit/proof_drivers_breaks.json (sc-phase-caps-optional)"
+ },
+ {
+  "id": "WR-proof-drivers-4",
+  "outcome": "fixed",
+  "what_was_done": "_after_session stops 'session' on a non-zero exit (the exit code plus the last stderr line in the detail), no result, is_error, or a subtype other than success; exit 97 is such an exit and is never retried. Tests through the driver's own _after_session and through W's error results; breaks included.",
+  "where": "next/tests/e2e/proofs/driver.py (_after_session, _exit_detail); next/tests/unit/test_proof_drivers_driver.py::test_a_turn_that_answers_in_error_stops_session, ::test_a_killed_attempt_stops_session, ::test_a_timed_out_attempt_stops_timeout; next/tests/unit/proof_drivers_breaks.json (dr-kill-stop-dropped, dr-timeout-stop-dropped)"
+ },
+ {
+  "id": "WR-proof-drivers-5",
+  "outcome": "fixed",
+  "what_was_done": "The driver state is rebuilt from the record and run.json at a resume: the snapshot count continues (nothing is overwritten), the Bookkeeper replays the per-turn figures (Bookkeeper.replay; totals neither restart nor double-book), the refusal counts per session are restored, the newest self-ended session is re-derived from the turns, and the watch's faults travel. Attempts are ordered numerically everywhere (_attempt_number). The stale-lock wait of the launch G(4) is built (Driver.wait_for_stale_lock, at most 25 minutes, what it read into the record's lock_wait). cm::resume checks each part; one break per part.",
+  "where": "next/tests/e2e/proofs/run.py (_restore, _recover, _last_pid_alive), next/tests/e2e/proofs/record.py (Bookkeeper.replay, lock_wait), next/tests/e2e/proofs/driver.py (wait_for_stale_lock); next/tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state, ::test_cm_five_attempts_of_one_session; next/tests/unit/proof_drivers_breaks.json (rc-snapshots-restart, run-bookkeeper-plain-sum, run-resume-line-without-dir)"
+ },
+ {
+  "id": "WR-proof-drivers-6",
+  "outcome": "fixed",
+  "what_was_done": "The until stop takes the done path's exit (origin and the counted checks decide); a comma list is parsed once in run.py and handed to the driver as the list of conditions, judged one by one; a script that ends with --until never held is a stop 'until' whose detail and stderr say 'never held'. cm tests for both, breaks included.",
+  "where": "next/tests/e2e/proofs/run.py (_until_words -> parse once, the exit rule), next/tests/e2e/proofs/driver.py (_play's until form); next/tests/unit/test_proof_drivers_cmd.py::test_cm_until_held_exits_by_the_origin, ::test_cm_until_never_held_is_reported; next/tests/unit/proof_drivers_breaks.json (run-until-keeps-the-stop-exit)"
+ },
+ {
+  "id": "WR-proof-drivers-7",
+  "outcome": "fixed",
+  "what_was_done": "--say types once into the driving session (a reply, --resume) after the phase's opening rows stand and before the loop's first decision or drive; a text with a quote stops needs_person (the printed resume line spells the text inside single quotes). The cm::flags test runs the remedy; break included.",
+  "where": "next/tests/e2e/proofs/driver.py (_play's say row); next/tests/unit/test_proof_drivers_cmd.py::test_cm_say_types_into_the_driving_session; next/tests/unit/proof_drivers_breaks.json (dr-say-never-typed)"
+ },
+ {
+  "id": "WR-proof-drivers-8",
+  "outcome": "fixed",
+  "what_was_done": "--assert-only with no proof.json in the run directory refuses with exit 2, naming the remedy, before anything is made. cm test and break.",
+  "where": "next/tests/e2e/proofs/run.py (the assert-only branch); next/tests/unit/test_proof_drivers_cmd.py::test_cm_assert_only_without_a_record; next/tests/unit/proof_drivers_breaks.json (run-assert-only-plays-on)"
+ },
+ {
+  "id": "WR-proof-drivers-9",
+  "outcome": "fixed",
+  "what_was_done": "One test per row of 3.1's table and per refusal, each running its remedy, through C and W: exit 0 (done and passed), exit 1 (a stop; origin not passed), 130 (the interrupted turn recorded), until (0 with passed origin; never held reported), the floor, the drift, the --dir refusal, --assert-only, the pty terminal row, the commit row, the watch's pass and kept count, the status-shape fault, the kill and timeout and error stops, the resume line run. W's world act writes its records under the result's session id. The breaks table grew from 18 to 43 rows; the tool exits 0 over it. The account's claims now rest on the tests named.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py (17 tests), next/tests/unit/test_proof_drivers_driver.py (4 tests), next/tests/unit/test_proof_drivers_script.py (5 tests), next/tests/unit/test_proof_drivers_record.py, next/tests/unit/proof_drivers_world.py (_world_act's session id); next/tests/unit/proof_drivers_breaks.json"
+ },
+ {
+  "id": "WR-proof-drivers-10",
+  "outcome": "fixed",
+  "what_was_done": "commit_of measures in next/ (plugin_source.parents[1]); run.json stores the commit and the dirtiness at the copy (in run.json's own keys, written by _prepare_run) and a resume and the final record read that pair, not HEAD of now. The record test asserts 40 hex, and a changed clone under next/plugins reads dirty; break included.",
+  "where": "next/tests/e2e/proofs/record.py (commit_of), next/tests/e2e/proofs/run.py (_prepare_run, _stored_commit, _finish); next/tests/unit/test_proof_drivers_record.py::test_commit_of_reads_next_and_a_changed_clone_is_dirty; next/tests/unit/proof_drivers_breaks.json (rc-dirty-reads-old-root)"
+ },
+ {
+  "id": "WR-proof-drivers-11",
+  "outcome": "fixed",
+  "what_was_done": "Snapshots are numbered 0 for the build and n after turn n; one is taken after every act -- including an act that stops the run -- written atomically, and the interim record is written only after the turn's snapshot and expect fields stand. The rc::keys test on a W run holds the numbering; breaks included.",
+  "where": "next/tests/e2e/proofs/driver.py (snapshot, _settled, the loop), next/tests/e2e/proofs/run.py (_interim_recorder's place); next/tests/unit/test_proof_drivers_cmd.py::test_cm_exit_zero_when_done_and_passed (snapshot 0 and n), ::test_cm_resume_restores_the_driver_state; next/tests/unit/proof_drivers_breaks.json (rc-snapshots-restart)"
+ },
+ {
+  "id": "WR-proof-drivers-12",
+  "outcome": "fixed",
+  "what_was_done": "The resume line always names --dir <run_dir>, quoted, in the full form of C (cd <next> && uv run --no-sync python -B tests/e2e/proofs/run.py <proof> --dir '<run>'); a script played from its own path resumes by that path; the line is stored in stop.resume. The cm test runs the printed line; break included.",
+  "where": "next/tests/e2e/proofs/run.py (_resume_line, _finish); next/tests/unit/test_proof_drivers_cmd.py::test_cm_resume_restores_the_driver_state; next/tests/unit/proof_drivers_breaks.json (run-resume-line-without-dir)"
+ },
+ {
+  "id": "WR-proof-drivers-13",
+  "outcome": "fixed",
+  "what_was_done": "The builder's outcome file now marks P3REQ-03 and P3REQ-05 left-for-builder: named here (the scripts, the recipes, the driver), asserted by proof-brown (wave 7) and, for the hub, owed to hub-run and hub-deliver; the ledger's P3REQ-05 stays open, P3REQ-03 left-for-builder. D36-13 and P3REQ-02 keep 'fixed' now that the failing tests exist: the exit is judged from the folds (WR-9's exit tests through C), and JR's any-for-all and one-red-before-the-merge, a fix with no red, and the true all-pairings demand are tested (WR-14).",
+  "where": "rewrite/findings/outcomes/widen-proof-drivers.json (P3REQ-03, P3REQ-05 left-for-builder); next/tests/unit/test_proof_drivers_cmd.py (the exit tests), next/tests/unit/test_proof_drivers_junit.py (three tests), next/tests/unit/proof_drivers_breaks.json (jr-any-for-all replaced)"
+ },
+ {
+  "id": "WR-proof-drivers-14",
+  "outcome": "fixed",
+  "what_was_done": "test_one_red_before_the_harness_merge_fails (a red before the merge fails the check), test_a_fix_story_with_no_red_is_not_measurable, and test_each_harness_must_ancestor_each_red (two harness lines and two reds: every pairing must hold). The table's jr-any-for-all is replaced by the true any-for-all break, which the two-red probe fails under.",
+  "where": "next/tests/unit/test_proof_drivers_junit.py (three tests); next/tests/unit/proof_drivers_breaks.json (jr-any-for-all replaced, jr-lowest-seq and jr-every-chore-a-harness kept)"
+ },
+ {
+  "id": "WR-proof-drivers-15",
+  "outcome": "fixed",
+  "what_was_done": "The three recipe-mutating tests edit a tmp_path copy of the shipped recipe and monkeypatch PJ.RECIPES['brownfield'] to it (_copied_recipe); the shipped recipe.toml is never touched, in or out of a finally.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py (_copied_recipe; test_refused_unknown_recipe_and_keys, test_refused_destinations_and_sources, test_failed_build_leaves_the_directory)"
+ },
+ {
+  "id": "WR-proof-drivers-16",
+  "outcome": "fixed",
+  "what_was_done": "The test asserts 'commands.test' and 'commands.test_report' are in the undetected list and absent from the detected mapping detect_values answers; the break det-commands-learned injects the key and turns the test red.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py::test_detection_leaves_the_sample_commands_unset; next/tests/unit/proof_drivers_breaks.json (det-commands-learned)"
+ },
+ {
+  "id": "WR-proof-drivers-17",
+  "outcome": "fixed",
+  "what_was_done": "driver.py exports ACTS, DECISION_ID_RE and RESERVED_IDS, imported from script.py -- one home, the plan's DR.ACTS; sc::grammar's test asserts the identity.",
+  "where": "next/tests/e2e/proofs/driver.py (the re-exports); next/tests/unit/test_proof_drivers_script.py::test_the_driver_exports_the_acts"
+ },
+ {
+  "id": "WR-proof-drivers-18",
+  "outcome": "fixed",
+  "what_was_done": "At load: non-numeric values in [total] and the caps tables, a terminal row that is not vsdd or carries -C, a commit row without =source, a row id duplicated across phases, and the stray ValueError are all ScriptError; TimeoutExpired and a run.json error are caught at their edges (the status fault, _status's OSError), the recorder swallows nothing silently (the record's write failure is reported through record_now's own guard with the fault named in the summary), and an unknown next= kind was already refused. Sc tests for each.",
+  "where": "next/tests/e2e/proofs/script.py (_number, _int_of, OpenRow's terminal and commit forms, _check_unique_ids); next/tests/unit/test_proof_drivers_script.py (test_a_terminal_row_types_vsdd, test_a_commit_row_without_a_source_is_refused, test_a_row_id_names_one_row, test_scerror_is_a_valueerror)"
+ },
+ {
+  "id": "WR-proof-drivers-19",
+  "outcome": "fixed",
+  "what_was_done": "_status answers (exit, object, fault, bare, reply): an uninitialised project's status is bare true with the reply in the snapshot, nothing is made up; the loop reads a bare snapshot as no fault; dr test holds the shape.",
+  "where": "next/tests/e2e/proofs/driver.py (_status, snapshot); next/tests/unit/test_proof_drivers_driver.py::test_a_status_without_next_or_decisions_is_a_fault (the shape, with bare False)"
+ },
+ {
+  "id": "WR-proof-drivers-20",
+  "outcome": "fixed",
+  "what_was_done": "Row 6 lists every open decision's id and kind in the stop's detail ('; open decisions: <id> (<kind>), ...'); dr's machine test exercises the row through a stubbed snapshot.",
+  "where": "next/tests/e2e/proofs/driver.py (row 6); next/tests/unit/test_proof_drivers_driver.py::test_needs_person_when_no_row_applies"
+ },
+ {
+  "id": "WR-proof-drivers-21",
+  "outcome": "fixed",
+  "what_was_done": "pj::hub's body is written now against hub-state 3.3, hub-run 1.4 and D8 -- repos scan --list names api and web and the edge where web's manifest names api's package, init --hub takes both members with their own remotes, each member's delivery.mode reads local -- and still skips by name until the hub commands stand.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py::test_pj_hub_skips_until_the_hub_commands_stand"
+ },
+ {
+  "id": "WR-proof-drivers-22",
+  "outcome": "fixed",
+  "what_was_done": "One home for each: DECISION_ID_RE, RESERVED_IDS and ACTS live in script.py (driver re-exports); projects.py's git and heads_of are public and driver.py's local _git is gone; clean_environ keeps no CLAUDE* variable; no underscore name of another module is imported (projects' Refused and _check_destination are named, the latter through this unit's own public wrapper). The pj::ties git-config test holds PJ.add_remote to what the loader's own remote step leaves (url.<bare>.insteadOf and remote.origin.url); the cm::paths test holds the later command.json's path_entry to the run's plugin copy. Every CLAUDE* variable is dropped from the terminal and commit acts' environment.",
+  "where": "next/tests/e2e/proofs/driver.py, next/tests/e2e/proofs/projects.py (git, heads_of); next/tests/unit/test_proof_drivers_projects.py (the tie block in test_each_recipe_builds_its_shape), next/tests/unit/test_proof_drivers_cmd.py::test_cm_terminal_row_runs_as_the_person"
+ },
+ {
+  "id": "WR-proof-drivers-23",
+  "outcome": "fixed",
+  "what_was_done": "All ten findings fixed: E731 gone (no lambda in _lay_state any more), the F401 imports removed or used, the F841s dropped or their values asserted (the five-attempt test asserts the child's exit; the drift test asserts 2). ruff exits 0 over the unit's files.",
+  "where": "next/tests/e2e/proofs/projects.py, next/tests/e2e/proofs/run.py, next/tests/e2e/proofs/junit_red.py (untouched, none left), next/tests/unit/{proof_drivers_world,test_proof_drivers_cmd,test_proof_drivers_projects,test_proof_drivers_junit}.py"
+ },
+ {
+  "id": "WR-proof-drivers-24",
+  "outcome": "fixed",
+  "what_was_done": "The five-attempt test through C and W holds the plain-sum break; _lay_state stages its scratch index under mktemp and _build_member builds each member in its own mktemp tree -- no state-*/ or members/ left in the run directory, and the rmtree 5.3 did not list is gone (each mktemp path is removed by the code that made it). origin_check_result's dead code after its return is removed. The interrupted session's turn is recorded on KeyboardInterrupt (exit 130, the turn named recovered).",
+  "where": "next/tests/e2e/proofs/projects.py (_lay_state, _build_member), next/tests/e2e/proofs/record.py (origin_check_result), next/tests/e2e/proofs/run.py (KeyboardInterrupt's _recover); next/tests/unit/test_proof_drivers_cmd.py::test_cm_five_attempts_of_one_session, ::test_cm_exit_130_records_the_interrupted_turn; next/tests/unit/proof_drivers_breaks.json (run-bookkeeper-plain-sum)"
+ }
+]

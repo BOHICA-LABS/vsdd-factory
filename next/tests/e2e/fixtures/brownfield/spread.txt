@@ -1,0 +1,13 @@
+"""Distances a sequence of numbers covers."""
+
+_MAX = max
+_MIN = min
+
+
+def spread(values):
+    """The distance the values cover: the largest less the smallest.
+
+    An empty sequence raises the message ``max`` raises, and a generator
+    may be used up exactly once.
+    """
+    return _MAX(values) - _MIN(values)

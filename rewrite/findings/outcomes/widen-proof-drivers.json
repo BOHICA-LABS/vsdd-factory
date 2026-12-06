@@ -1,0 +1,26 @@
+[
+ {
+  "id": "D36-13",
+  "outcome": "fixed",
+  "what_was_done": "Built here, the proofs' driver part: O-DRIVER around each session of a proof -- every session of every script is a PB.run_attempt, the turn carries the attempt's origin verdict and the run records it judged (turns[].origin and turns[].runs), the folded verdict (RC.origin_of over the session turns, the not_applicable ones left out) is stored as origin and judged as the origin_driver check, a failed verdict after a session is a stop of the driver, and the same quantities are counted in the exit. The stored record of a run is what wave 7's checks read.",
+  "where": "next/tests/e2e/proofs/record.py (RC.origin_of, RC.checks_of, RC.ok_of), next/tests/e2e/proofs/driver.py (_turn_from, _after_session, _recover), next/tests/e2e/proofs/run.py (_finish); held by next/tests/unit/test_proof_drivers_record.py::test_origin_of_folds_the_sessions and ::test_checks_of_ties_the_origin_check, next/tests/unit/test_proof_drivers_driver.py::test_a_failed_verdict_stops_origin, next/tests/unit/test_proof_drivers_cmd.py::test_cm_exit_paths"
+ },
+ {
+  "id": "P3REQ-02",
+  "outcome": "fixed",
+  "what_was_done": "Built here: part 4, as code -- the check fix_red_reads_junit over the stories of every cycle (PL.stories_of): harness is the chores whose PL.impl_method is PL.READINESS[harness], each with its story closure's delivery.merged_sha (CY.closure_read); reds are, for each story of kind feature or fix, the red.*.json of highest seq under kept/evidence/<id>/; the check passes when reds is not empty, each passed with a non-empty tests read from the report alone, harness is not empty, and each harness merged_sha is an ancestor of each red sha; it runs on C brown-bare beside origin_driver, enforceable and counted. A ci chore, and a chore's own red, are in neither set. Its assertions on a real run are proof-brown's (wave 7).",
+  "where": "next/tests/e2e/proofs/junit_red.py; held by next/tests/unit/test_proof_drivers_junit.py (ten cases over a real project's real stores, each break of next/tests/unit/proof_drivers_breaks.json held) and next/tests/unit/test_proof_drivers_cmd.py::test_cm_bare_check_runs_on_brown_bare"
+ },
+ {
+  "id": "P3REQ-03",
+  "outcome": "left-for-builder",
+  "what_was_done": "Named, not asserted: the brown-bare run's script (next/tests/e2e/proofs/scripts/brown-bare.toml), the no-tests recipe and the driver that plays it are built here; the second fix's cycle and its assertions on a real run are proof-brown's (wave 7), whose checks read this record.",
+  "where": "next/tests/e2e/proofs/scripts/brown-bare.toml, next/tests/e2e/fixtures/no-tests/, next/tests/e2e/proofs/{projects,driver,run}.py; held by next/tests/unit/test_proof_drivers_script.py::test_shipped_scripts_our_corrections, next/tests/unit/test_proof_drivers_projects.py::test_no_tests_recipe_has_no_test_command, next/tests/unit/test_proof_drivers_projects.py::test_pl_lacks_after_init"
+ },
+ {
+  "id": "P3REQ-05",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part 9's fixtures and drivers only: the hub recipe and the brown-hub script are built here; part 9's assertions on a real hub run are proof-brown's (wave 7), and the hub's gates and scripts are hub-run's and hub-deliver's (pj::hub skips, naming them). The ledger holds P3REQ-05 open.",
+  "where": "next/tests/e2e/fixtures/hub/, next/tests/e2e/proofs/scripts/brown-hub.toml, next/tests/e2e/proofs/projects.py (_build_member); held by next/tests/unit/test_proof_drivers_projects.py::test_hub_members and ::test_pj_hub_skips_until_the_hub_commands_stand, next/tests/unit/test_proof_drivers_script.py::test_shipped_scripts_our_corrections"
+ }
+]

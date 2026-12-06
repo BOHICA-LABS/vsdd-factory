@@ -1,0 +1,7 @@
+---
+title: rounding
+kind: technical
+---
+# Rounding
+
+Half-away-from-zero, everywhere a value is rounded for a report.

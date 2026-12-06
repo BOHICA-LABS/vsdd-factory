@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-proof-drivers-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2 and 4 hold: main() refuses the default claude under PYTEST_CURRENT_TEST with exit 2 before the script loads, Driver._session_turn raises Stop('terminal') with the same sentence before run_attempt, and both refusal tests put a refusing claude first on the PATH and assert its log is empty. The confirmer's four breaks (main's refusal dropped, _session_turn's refusal dropped, the loader's '/' refusal dropped, the --dir refusal dropped) each failed exactly the expected test, and the confirmer's stand-in log held 0 lines. A census by ast of the unit's test files found 64 command calls in test_proof_drivers_cmd.py that name both flags (four of them sh -c resume lines that append both), one deliberate flagless call in the refusal test, and one call in the cross test that names both. Part 3 is incomplete: test_the_tests_always_name_a_stand_in checks only calls named _run, _parse and run_module.main. It never checks a subprocess.run(CMD + [...]) call, which is the cross test's only call form and the form of test_cm_the_commit_act_reads_no_stdin, and it never checks an sh -c resume string. Measured in a clone: with --claude and --claude-home removed from both CMD + calls, the reading test passes (1 passed in 0.54s). The notes named the cross test by name. No current test reaches the PATH's claude, so what is left is major, not a blocker.",
+    "where": "next/tests/unit/test_proof_drivers_cmd.py"
+  },
+  {
+    "id": "WR-proof-drivers-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 4 is still open, and the fixer's account names tests whose bodies the diff 24146685..6b80a283 never touched. Four refusals now run their remedy: unknown proof, another tier, an unknown caps name and the floor. These run none: the foreign --dir (test_cm_dir_refusal_for_a_foreign_directory), drift (test_cm_drift_refusal), the last pid alive (the end of test_cm_resume_after_a_stop), --assert-only with no record (test_cm_assert_only_without_a_record), and no git checkout (test_cm_no_git_checkout_refusal). That last test does not even assert the new remedy text 'run from a git checkout of the repository'. The 3.3 grammar's remedy is not typed as printed: the refusal says 'write next=workflow:wave', but the test reruns the untouched SCRIPT, whose goal is next=done. Claude missing has no remedy run of its own; only the floor test's run with the stand-in covers the same 'pass --claude <binary>' text.",
+    "where": "next/tests/unit/test_proof_drivers_cmd.py"
+  },
+  {
+    "id": "WR-proof-drivers-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The test exists and holds the branch. Measured in a clone: with the opening-row except put back to _settled(d, row), test_cm_total_stop_before_the_second_opening_row fails (snapshot 2 != 1), while test_cm_total_stop_before_an_opening_row passes. But the table gained no row for that break, which the finding and the notes asked for ('a break row puts _settled(d, row) back'). The test was only added to dr-total-stamped-before, whose break is the shared guard inside _settled, not the opening-row branch.",
+    "where": "next/tests/unit/proof_drivers_breaks.json"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-proof-drivers-r2-C1-1",
+    "origin": "widen-proof-drivers-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py",
+    "problem": "The fix of WR-proof-drivers-C2-1 caused this. In Driver.done_rows the second loop, 'for turn in newest.values(): ... done.discard(row)', discards the variable row left over from the first loop. That is the row of the LAST turn in self.turns, not the row of the newest attempt-turn being read. So the ruling ('a row reads undone only while its newest attempt-turn is an api_error session') is applied to the wrong row whenever the api_error turn is not the last turn. Measured with done_rows on hand-made turns and result.json files: turns [start attempt-1 api_error, recovered attempt-2 held] give done {'start'}, though start's newest turn is the api_error; turns [start attempt-1 api_error, mark (no attempt)] also give {'start'}. The cm test passes only because its api_error turn is always the last one. The case occurs after a kill: _recover appends a 'recovered' turn after the row's api_error turn, and the resume then skips the row instead of playing it again. Not on the path of ordinary use.",
+    "proposed_resolution": "In Driver.done_rows iterate 'for row, turn in newest.items():' and discard that row. Add a dr test that calls done_rows directly on the two measured shapes, asserting 'start' not in done for both, plus the cm shape [api_error, held], asserting 'start' in done. Add a break row that goes back to 'for turn in newest.values():' with the stale row, naming that test.",
+    "packages": ["E3", "E4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-drivers-r2-C1-2",
+    "origin": "widen-proof-drivers-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/run.py",
+    "problem": "This round added it. main()'s refusal under a test compares args.claude with driver.DEFAULT_CLAUDE, but _parse still spells the --claude default as the literal 'claude' (parser.add_argument('--claude', default='claude')). That is a second definition that agrees today. If DEFAULT_CLAUDE changes, the refusal silently stops matching the default it exists to catch, and Driver._session_turn's guard would then be the only one left.",
+    "proposed_resolution": "Write parser.add_argument('--claude', default=DEFAULT_CLAUDE) in run._parse. Add an assertion in test_cm_default_claude_refused_under_a_test that run_module._parse(['x']).claude == run_module.DEFAULT_CLAUDE, and a break row that puts the literal back with another value (for example default='claude-code'), naming that test.",
+    "packages": ["E3", "E4"],
+    "on_slice_path": false
+  }
+]

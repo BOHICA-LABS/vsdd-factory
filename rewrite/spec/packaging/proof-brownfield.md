@@ -7,13 +7,23 @@ sources: [packaging.md#layer-4-end-to-end-headless, BLUEPRINT.md#9.6, BLUEPRINT.
 
 # The brownfield proof (E4)
 
-**Four runs** (on the sample project and its fixture overlays, [[packaging:sample-project]]):
+**Four runs** (on the sample project and its fixture overlays, [[packaging:sample-project]]), each
+started as `tests/e2e/proofs/run.py <name>`: `brown-ingest`, `brown-bare`, `brown-import` and
+`brown-hub`:
 
-1. `tally` with its tests and one known lint failure and no factory state: `setup`, `ingest`, approval of the
-   recovered baseline, a standard-route feature through to release, then a bug fix.
-2. The same package with no tests and no CI: the first run schedules the harness and CI chore stories.
-3. An import fixture cut from `vantage` or `opnrynkr`: `vsdd import`, then one feature.
-4. A two-repository hub with a change that crosses both.
+1. `brown-ingest`: `tally` with its tests and one known lint failure and no factory state: `setup`, `ingest`, approval of the
+   recovered baseline, a standard-route feature through to release, then a bug fix. Its lint failure is
+   reported as SARIF: a part measured only as a failed exit status cannot fail a later gate
+   ([[record:baseline]]). After the baseline is approved a person pushes one commit with a new lint
+   failure: the wave gate of the feature fails on it and passes once it is fixed.
+2. `brown-bare`: the same package with no tests and no CI, where a person types the test command, its report and the
+   tests glob before the first run, as in `brown-ingest`: the first run schedules the harness and CI chore stories.
+   A second bug fix follows; its cycle schedules no CI story (P3REQ-03).
+3. `brown-import`: an import fixture cut from `vantage` or `opnrynkr`: `vsdd import`, then one feature.
+4. `brown-hub`: a two-repository hub with a change that crosses both. Both repositories exist
+   beforehand; one `ingest` run measures a baseline for each (P3REQ-05). Its members deliver locally:
+   the pull request double serves one repository, so this run shows the hub's gates and scripts, not a
+   member's pull requests.
 
 **Asserts:**
 
@@ -42,5 +52,6 @@ Delivered by package E4, which depends on E3, W9, W12 and S5 ([[package:E4]]). W
 is in [[packaging:cutover-steps]].
 
 Decision D33, built when the build widens: a repository with a remote also receives commits made by
-hand. That case is proved in [[packaging:proof-team]], in its scenarios of commits made by hand, and none
-of the four runs above changes.
+hand. That case is proved in [[packaging:proof-team]], in its scenarios of commits made by hand, and
+of the four runs above only run 1 holds such a commit, the one that brings its new lint failure, which
+the gates list.

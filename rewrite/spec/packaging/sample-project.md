@@ -29,23 +29,35 @@ builder builds this sample through the story-ready loader and asserts the built 
 `local`, `paths.tests` and `paths.source` as the sample's own `factory.toml` has them — so a regression there is a
 loud failure, not a misread gate.
 
-Its origin is a local bare repository, or, for the story tier, the loader's local form. The sample exists in five
-shapes, as fixture overlays:
+Its origin is a local bare repository, or, for the story tier, the loader's local form. The sample exists in seven
+shapes. Two are fixture overlays, a directory with `overlay.toml` and `factory/**`:
 
 - `story-ready`: the package with its tests, initialised, with one admitted story (E2,
   [[packaging:e2e-story-tier]]), defined below;
-- an empty repository with a brief (E3, [[packaging:proof-greenfield]]);
-- the package with its tests and one known lint failure and no factory state (E4, ingest,
-  [[packaging:proof-brownfield]]);
-- the package with no tests and no CI (E4);
-- two small repositories under a hub (E4).
+- `story-behind-flag`: the same story behind the flag `median`, with the flag system's product files under
+  `product/`. It is loaded by `tests/e2e/fixtures/flag_layer.py <directory> --local | --remote <dir>`, which lays
+  the product files, approves the specification with its flag system and fills the configuration, so the flags are
+  on; `load.py` alone leaves them off (F4; the leg `behind-flag` of [[packaging:e2e-story-tier]]).
+
+Five are built for the proofs by `tests/e2e/proofs/projects.py`, without `load.py`, which refuses them because
+they hold no `overlay.toml`:
+
+- `empty`: an empty repository with the brief's copy and no remote (E3, [[packaging:proof-greenfield]]);
+- `brownfield`: the package with its tests, a lint command that writes SARIF, one known lint failure, a remote and
+  no factory state (E4, run 1, [[packaging:proof-brownfield]]);
+- `no-tests`: the same with no tests and no CI (E4, run 2);
+- `legacy-tally`: the package with pre-1.0 factory state on its state branch (E4, run 3);
+- `hub`: two small repositories under a hub (E4, run 4).
+
+The last four are recipes: `tests/e2e/fixtures/<name>/recipe.toml` (`base`, `remove`, `remote`, `[files]`,
+`[state]`, `[[member]]`; a destination to a source) beside sources named `<name>.txt`.
 
 Pull requests go through `tests/doubles/gh`, a Python stand-in for the `gh` commands the pipeline uses, backed
 by that bare repository and a JSON file. A command it does not implement fails with "unsupported in the test double"
 and is logged, so a gap shows up as a clear failure.
 
 The smoke tier builds `bare`, `ready` and `holdout` (the `story-ready` fixture with one hidden scenario laid over
-it by the loader's `extra`); the other four shapes come with the proofs' drivers. A project of an unattended run
+it by the loader's `extra`); the other shapes come with the proofs' drivers. A project of an unattended run
 lies under `$HOME`: under Claude Code's temporary tree its `CLAUDE.md` is not loaded (`PR3-1`).
 
 ## The fresh-copy script

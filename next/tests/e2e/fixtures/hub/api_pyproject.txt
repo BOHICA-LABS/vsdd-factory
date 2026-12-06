@@ -1,0 +1,3 @@
+[project]
+name = "tally"
+version = "1.0"

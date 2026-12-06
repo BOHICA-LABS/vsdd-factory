@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-proof-drivers-r3-C1-1",
+  "origin": "widen-proof-drivers-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_proof_drivers_projects.py (test_the_laid_brief_names_the_machines_tools)",
+  "problem": "New, left by the fix of ORCH-463 (the test it added): two of the test's four assertions on the cycle's commands are met by the paragraph's FIRST sentence, so the LAST sentence can say the opposite and the test still passes. `assert \"no linter\" in constraints` is met by 'no pytest, no linter, no build tool' and `assert \"no build\" in constraints` by 'no build tool'. The sentence 'This cycle has no linter, no format check, no build\\nstep and no coverage command.' is never checked as a sentence ('no build step' runs over a line break, which is why the test checks 'no build'). Measured in a clone of refs/widen/proof-drivers/last, run through the queue with logging, refusing stand-ins first on the PATH: next/tests/e2e/briefs/tally.md's 'This cycle has no linter, no format check, no build\\nstep' changed to 'This cycle has a linter, no format check, a build\\nstep'. tests/unit/test_proof_drivers_projects.py::test_the_laid_brief_names_the_machines_tools answered '1 passed in 0.55s'. The ruling's break row (brief-machine-tools-dropped: the whole paragraph dropped) is held. Not on the path of ordinary use: the brief's words are word for word as the ruling gives them, and only an edit of them goes unseen.",
+  "proposed_resolution": "In test_the_laid_brief_names_the_machines_tools, normalise the laid Constraints section's whitespace (`flat = \" \".join(constraints.split())`). Assert the two sentences whole: 'has Python and uv installed and nothing else: no pytest, no linter, no build tool.' and 'This cycle has no linter, no format check, no build step and no coverage command.'. Keep the `uv run --no-project --with pytest` and JUnit/`build/` assertions. Add one break row to next/tests/unit/proof_drivers_breaks.json: old 'This cycle has no linter, no format check, no build\\nstep', new 'This cycle has a linter, no format check, a build\\nstep', naming that test. It must read held. Change no word of the brief.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-drivers-r3-C1-2",
+  "origin": "widen-proof-drivers-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/run.py (main, the line after the refusal under a test)",
+  "problem": "New, caused by the fix of widen-proof-drivers-r2-C2-1, part (a). main() resolves the parser's None with `args.claude = args.claude or DEFAULT_CLAUDE`, which also replaces an explicit empty `--claude \"\"` with the default program. Outside a test, a call such as `run.py green --claude \"$CLAUDE_BIN\"` with the variable empty used to meet the refusal of _refusals (exit 2, 'claude is missing:  answered nothing -- pass --claude <binary>'), because tests/e2e/run.py::_claude_version catches the OSError of `['', '--version']` and answers None. Now it plays the `claude` of the PATH. Read, not run: playing it outside a test would reach the real program. Under a test the empty value is still refused by the '/' rule, so no test reaches this line's `or DEFAULT_CLAUDE` branch. Not on the path of ordinary use: no shipped file passes an empty --claude (grep of next/ for callers of tests/e2e/proofs/run.py finds only the unit's own tests).",
+  "proposed_resolution": "In run.main, after the refusal under a test, resolve only the absent value: `if args.claude is None: args.claude = DEFAULT_CLAUDE`. An explicit empty --claude then reaches _refusals' 'claude is missing' as before the round. Test it by reading, since a test may not play the default: an AST test in tests/unit/test_proof_drivers_cmd.py asserts that main assigns DEFAULT_CLAUDE to args.claude only under an `args.claude is None` test. Add a break row restoring `args.claude = args.claude or DEFAULT_CLAUDE` that names it. Under a test the existing refusal still covers `--claude \"\"` (test_cm_default_claude_refused_under_a_test's class).",
+  "packages": ["E3", "E4"],
+  "on_slice_path": false
+ }
+]

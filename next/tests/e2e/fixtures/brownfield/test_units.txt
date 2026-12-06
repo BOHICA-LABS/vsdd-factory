@@ -1,0 +1,12 @@
+import unittest
+
+from tally.units import label
+
+
+class LabelTests(unittest.TestCase):
+    def test_label(self):
+        self.assertEqual("5 kg", label(5, "kg"))
+
+
+if __name__ == "__main__":
+    unittest.main()

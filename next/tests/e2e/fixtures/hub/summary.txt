@@ -1,0 +1,13 @@
+"""One summary mapping of a sequence of numbers."""
+
+from tally import stats
+
+
+def summary(values):
+    """The mapping a report renders: count, mean, spread."""
+    numbers = list(values)
+    return {
+        "count": len(numbers),
+        "mean": stats.mean(numbers),
+        "spread": max(numbers) - min(numbers),
+    }

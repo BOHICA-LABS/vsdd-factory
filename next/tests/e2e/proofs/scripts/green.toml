@@ -1,0 +1,93 @@
+# The greenfield proof (E3; RD 3.1, the launch's caps): the recipe `empty`,
+# the brief's copy, one session that drives, and every decision typed into
+# it. After the release one trivial feature runs in delta scope. The
+# feature's request is a manifest-class enhancement with no contract
+# change, so its one story is the implementer's; a documentation request
+# is not delivered through the workflow feature (ORCH-501). The `finish`
+# reply states the product-owner pass and the checkpoint approval
+# outright, so a session that reads the brief skill's sentence on approval
+# as an order to ask cannot stop the proof (ORCH-507).
+proof = "green"
+recipe = "empty"
+max_turns = 60
+
+[total]
+cheap = 60
+"*" = 250
+
+[caps.setup]
+usd = { cheap = 2.0, "*" = 5.0 }
+minutes = { cheap = 20, "*" = 20 }
+tools = "story"
+
+[caps.brief]
+usd = { cheap = 3.0, "*" = 8.0 }
+minutes = { cheap = 20, "*" = 20 }
+tools = "story"
+
+[caps.drive]
+usd = { cheap = 20.0, "*" = 80.0 }
+minutes = { cheap = 420, "*" = 420 }
+tools = "none"
+
+[answers]
+brief = "approve"
+spec = "approve"
+plan = "approve"
+release = "approve"
+merge = "approve"
+
+[[phase]]
+name = "build"
+goal = ["next=done"]
+caps = "drive"
+
+  [[phase.open]]
+  id = "setup"
+  act = "session"
+  text = "/vsdd-factory:setup"
+  caps = "setup"
+
+  [[phase.open]]
+  id = "extended"
+  act = "reply"
+  text = "extended"
+  caps = "setup"
+
+  [[phase.open]]
+  id = "offers"
+  act = "reply"
+  text = "No to each of the four offers."
+  caps = "setup"
+  expect = ["condition=ready"]
+
+  [[phase.open]]
+  id = "brief"
+  act = "session"
+  text = "/vsdd-factory:brief notes/tally.md"
+  caps = "brief"
+
+  [[phase.open]]
+  id = "finish"
+  act = "reply"
+  text = "The notes answer every section and the draft is ready: finish the brief, run the product-owner pass and the checkpoint without asking again."
+  caps = "brief"
+  expect = ["open=brief"]
+
+  [[phase.open]]
+  id = "drive-open"
+  act = "session"
+  text = "/vsdd-factory:drive"
+  caps = "drive"
+  expect = ["open=brief"]
+
+[[phase]]
+name = "feature"
+goal = ["next=done"]
+caps = "drive"
+
+  [[phase.open]]
+  id = "feature"
+  act = "session"
+  text = "/vsdd-factory:feature Set the project homepage in pyproject.toml to https://example.org/tally intent=enhancement"
+  caps = "drive"

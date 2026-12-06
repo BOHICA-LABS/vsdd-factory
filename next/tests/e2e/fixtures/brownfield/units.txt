@@ -1,0 +1,8 @@
+"""Human-readable labels."""
+
+import os
+
+
+def label(value, unit):
+    """One label: the value, one space, the unit."""
+    return f"{value} {unit}"

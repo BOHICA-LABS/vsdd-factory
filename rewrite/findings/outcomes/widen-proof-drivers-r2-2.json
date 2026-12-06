@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-proof-drivers-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Part 3 closed. test_the_tests_always_name_a_stand_in now also reads the two other call forms: (a) any ast.Call whose first argument is a BinOp with the Name CMD on its left must spell '--claude' and '--claude-home' among the BinOp's string constants (a CMD + <name> helper argument spells no constants and is skipped; its callers are checked as _run calls); (b) a [\"sh\", \"-c\", NAME] call must find the name's f-string assignment in the same function and its joined constant parts must hold '--claude ' and '--claude-home '. Two break rows added to next/tests/unit/proof_drivers_breaks.json, cross-cmd-call-naked (strips both flags from the cross test's CMD + call) and cm-subprocess-call-naked (strips both flags from test_cm_the_commit_act_reads_no_stdin's CMD + call at former line 1752), each naming the guard test; both measured held.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py (test_the_tests_always_name_a_stand_in), next/tests/unit/proof_drivers_breaks.json (cross-cmd-call-naked, cm-subprocess-call-naked)"
+ },
+ {
+  "id": "WR-proof-drivers-9",
+  "outcome": "fixed",
+  "what_was_done": "Part 4's remainder, every named refusal test now runs the remedy it prints and asserts the refusal's own text is gone: foreign --dir runs the same command with a new empty --dir (and proof.json stands); drift clears the monkeypatched RN.build_drift and calls main again; the last pid alive plays in a new --dir (world entries re-armed); --assert-only plays once without the flag on the stand-in world and then judges that --dir with no 'no proof.json'; no git checkout first asserts the printed remedy 'run from a git checkout of the repository' in the refusal, then undoes the commit_of monkeypatch and calls main again with no 'no git checkout'; the 3.3 grammar remedy is typed as printed (the bad script's goal edited to next=workflow:wave, the same file, and the play moves on to the claude-missing refusal); claude missing reruns with --claude <wrapper> and the play moves on. Every remedy call names --claude <stand-in> and --claude-home <temp>.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py (test_cm_dir_refusal_for_a_foreign_directory, test_cm_drift_refusal, test_cm_resume_after_a_stop, test_cm_assert_only_without_a_record, test_cm_no_git_checkout_refusal, test_flags_of_the_command)"
+ },
+ {
+  "id": "WR-proof-drivers-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The missing row added to the table: dr-total-opening-row-since-dropped restores _settled(d, row) in the opening-row branch's except Stop (dropping since=before) and names test_cm_total_stop_before_the_second_opening_row. Measured held through the queue tool.",
+  "where": "next/tests/unit/proof_drivers_breaks.json (dr-total-opening-row-since-dropped)"
+ },
+ {
+  "id": "widen-proof-drivers-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "done_rows's second loop now binds the row it judges: 'for row, turn in newest.items():' -- the ruling is applied to the row whose newest attempt-turn is read, no longer to the turns loop's leftover row. Red shown first (test_done_rows_judges_the_rows_own_newest_turn failed with done {'start'} on the measured shapes), then green; the cm shape [api_error, held] reads 'start' done. New dr test added calling done_rows directly on both measured shapes and on the cm shape. Break rows: dr-done-rows-stale-row restores 'for turn in newest.values():' (names the new test); the existing dr-done-rows-any-error-discards row's old text retargeted to the fixed loop line so the WR-C2-1 break still applies ('every attempt-turn is read' spelled against the new code). Both measured held.",
+  "where": "next/tests/e2e/proofs/driver.py (done_rows), next/tests/unit/test_proof_drivers_driver.py (test_done_rows_judges_the_rows_own_newest_turn), next/tests/unit/proof_drivers_breaks.json (dr-done-rows-stale-row, dr-done-rows-any-error-discards)"
+ },
+ {
+  "id": "widen-proof-drivers-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "run._parse now spells the --claude default as DEFAULT_CLAUDE (no second literal); test_cm_default_claude_refused_under_a_test asserts run_module._parse(['x']).claude == run_module.DEFAULT_CLAUDE; break row run-claude-default-literal sets the literal default='claude-code' and names that test. Measured held.",
+  "where": "next/tests/e2e/proofs/run.py (_parse), next/tests/unit/test_proof_drivers_cmd.py (test_cm_default_claude_refused_under_a_test), next/tests/unit/proof_drivers_breaks.json (run-claude-default-literal)"
+ }
+]

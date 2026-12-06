@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WR-proof-drivers-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The commit row now plays: test_cm_commit_row_through_w passes, and the breaks pj-commit-source-drops-txt and dr-commit-push-dropped hold. Still open: no test covers SC.load refusing a commit row whose source is no file (Script._check_commit_sources, plan 5.1). I removed the call in a clone of the mark and all 46 tests of test_proof_drivers_script.py and test_proof_drivers_cmd.py still passed. A git step that fails now escapes the driver; that is new, filed as WR-proof-drivers-C1-2.",
+    "where": "next/tests/e2e/proofs/script.py"
+  },
+  {
+    "id": "WR-proof-drivers-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Driver._caps_of now gives loop rows the phase's caps, SC.load refuses a phase without caps, and every shipped phase names caps = \"drive\". Still open: (1) No test checks that a decide, drive or say turn carries those caps. With play_decide passing caps=\"\", all 43 tests of cmd and driver passed, and no test reads --max-budget-usd, --allowedTools or the time limit from a loop turn's command.json. (2) The no-limit default remains, now as 1,000,000: a [caps.w] with no usd and no minutes loads (cap_for answers usd None, minutes None), _probe then gives budget_usd 1000000.0, and the total guard reserves 0 for it.",
+    "where": "next/tests/e2e/proofs/driver.py"
+  },
+  {
+    "id": "WR-proof-drivers-4",
+    "outcome": "not-fixed",
+    "what_was_done": "_after_session now stops 'session' on no result, is_error, a subtype other than success and a non-zero exit; all three breaks hold. Still open: the no-result check runs before the exit check. An attempt that exits 97 with no result, which is how the guard's kill ends a session, stops with the detail 'attempt-1 left no result': the exit code and the last stderr line are lost. Measured: exit_code 97, stderr 'guard: ... appeared', result {}. The launch notes, item (C), require both in stop.detail. The test's exit-97 case carries a success result, so it never reaches this path.",
+    "where": "next/tests/e2e/proofs/driver.py"
+  },
+  {
+    "id": "WR-proof-drivers-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Guarded: part 1, the snapshot count (rc-snapshots-restart); and that a replay happens at all (without it the resume test fails, 0.0 >= 0.42). Not guarded; I broke each part in a clone and the cmd tests still passed (24/24, with record 37/37): (2) doubling every replayed maximum passes, because the test only asserts the resumed total is at least the first; (3) driver._refused_seen = {}; (4) dropping the restored newest_self_ended; (7) sorting the pid files as strings; (8) tier=args.tier or \"cheap\", and the resumed total has no test either. (6) No test covers the stale-lock wait (wait_for_stale_lock), and no test reaches its waiting branch. It also writes 'no lock is held' when the lock is stale: status lists lock_stale under problems and next names the workflow.",
+    "where": "next/tests/e2e/proofs/run.py"
+  },
+  {
+    "id": "WR-proof-drivers-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 holds (run-until-keeps-the-stop-exit). Part 2 is not guarded: when main hands the driver the unparsed string (until=None), test_cm_until_held_exits_by_the_origin still passes. The cause is the part 3 fix: an --until that never held stops with reason 'until' and takes the done path's exit, which is 0 when origin passed. That is the same reason and exit as an until that held, so the record cannot tell the two apart and the comma-list break cannot fail.",
+    "where": "next/tests/e2e/proofs/run.py"
+  },
+  {
+    "id": "WR-proof-drivers-7",
+    "outcome": "not-fixed",
+    "what_was_done": "--say is now typed (dr-say-never-typed holds). Still open: (1) It is typed once per run, not once per call. The check `\"say\" not in d.done_rows()` reads every turn in the record, so after one resume has typed a --say, the next printed needs_person remedy `--say '/vsdd-factory:decide <id> <answer>'` is silently skipped and the run stops needs_person again. Measured with the driver tests' machine: the second --say typed nothing, stop needs_person. (2) The quote refusal of 5.1 has no test: with its check made `if False:`, all 43 cmd and driver tests pass. (3) No test runs a printed needs_person line; the test passes --say on the first run.",
+    "where": "next/tests/e2e/proofs/driver.py"
+  },
+  {
+    "id": "WR-proof-drivers-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Exit codes are now asserted, the 43 breaks hold, and W's world act uses the result's session id. Still open: (1) test_watch_copies_kept_files_and_answers_passes still ends with `driver.watch_faults == [] or all(isinstance(f, str) ...)`, which cannot fail. (2) test_failed_build_leaves_the_directory still asserts PJ.Refused (a non-empty project), and no test raises PJ.Failed (3.4: exit 1, the directory left). (3) No test reaches two of 3.1's refusals: a tree that is no git checkout, and a --dir that holds another proof. (4) No refusal test runs its remedy (--claude <binary>, tools/build.py, another --dir), which the finding asked for.",
+    "where": "next/tests/unit/test_proof_drivers_cmd.py"
+  },
+  {
+    "id": "WR-proof-drivers-10",
+    "outcome": "not-fixed",
+    "what_was_done": "commit_of now measures in next/, and the changed-clone test holds (rc-dirty-reads-old-root). Still open: no test covers the resume reusing the commit and dirty pair stored in run.json. When _finish reads RC.commit_of(RN.plugin_source()) again, all 37 cmd and record tests pass.",
+    "where": "next/tests/e2e/proofs/run.py"
+  },
+  {
+    "id": "WR-proof-drivers-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Snapshots are numbered 0 for the build and n after turn n, and that is held. Still open: no test covers the snapshot taken after an act that stops the run. Dropping `_settled(d)` from play_decide's except branch passes all 56 cmd, driver and record tests. The previous-turn overwrite that this except path causes is new, filed as WR-proof-drivers-C1-3.",
+    "where": "next/tests/e2e/proofs/driver.py"
+  },
+  {
+    "id": "WR-proof-drivers-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The printed resume line now always names --dir (run-resume-line-without-dir holds). Still open: (1) No test covers stop.resume in the record: writing `\"resume\": \"\"` passes all 37 cmd and record tests. (2) The line quotes --dir by hand ('...') and leaves `cd {NEXT}` unquoted, so a run directory containing a single quote, or a checkout path with a space, prints a line that does not run.",
+    "where": "next/tests/e2e/proofs/run.py"
+  },
+  {
+    "id": "WR-proof-drivers-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed, as measured: non-numeric values, a terminal row that is not vsdd or carries -C, a commit row without '=' and a duplicated row id are each a ScriptError; recorder failures are reported. Still open: (1) next= of an unknown kind loads (next=nonsense loaded), and the tests use next=never as a goal that never holds. (2) The terminal act's subprocess.run(timeout=120) can raise TimeoutExpired past play(); and PJ.Refused out of play() makes main return 2 without writing the final record. (3) The test the account names, test_a_row_id_names_one_row, does not exist, and no test covers the numeric or duplicate-id refusals.",
+    "where": "next/tests/e2e/proofs/script.py"
+  },
+  {
+    "id": "WR-proof-drivers-20",
+    "outcome": "not-fixed",
+    "what_was_done": "Row 6 now adds '; open decisions: <id> (<kind>)' to the detail, but the test the account cites, test_needs_person_when_no_row_applies, is unchanged and has no open decisions. Dropping the suffix passes all 43 driver and cmd tests.",
+    "where": "next/tests/e2e/proofs/driver.py"
+  },
+  {
+    "id": "WR-proof-drivers-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The new pj::hub body (still skipped) does not hold to hub-state 3.3: (1) It runs `init --hub api=<path> web=<path>` with positional members, where 3.3 gives `--member [<name>=]<path>`, repeated; its own docstring says --member. (2) It reads config_load(...)[\"delivery\"][\"mode\"], but vsdd.config.Config has no __getitem__ (only .get(section, key)), so that line raises TypeError. (3) It asserts each member's delivery.mode is local right after init, but under D8 the terminal row sets it. (4) The skip still treats a command entry as text (`\"--hub\" in commands.get(\"init\")`).",
+    "where": "next/tests/unit/test_proof_drivers_projects.py"
+  },
+  {
+    "id": "WR-proof-drivers-22",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) driver.py line 30 and script.py line 206 still import projects' underscore name _check_destination; the account says no underscore name is imported. (2) Made worse: the commit act's git steps now go through PJ.git with dict(os.environ), so every VSDD_* and CLAUDE* variable reaches them and standard input is inherited. Measured: a pre-commit hook in the project saw VSDD_PROBE and the calling session's CLAUDE_CODE_* variables. RD 3.1 gives those steps a closed standard input and no VSDD_* or CLAUDE* variable; before the fix, the driver's own _git used clean_environ().",
+    "where": "next/tests/e2e/proofs/driver.py"
+  },
+  {
+    "id": "WR-proof-drivers-24",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3 are fixed (the five-attempt test with run-bookkeeper-plain-sum held; no state-*/ or members/ left; the dead code removed). Part 4 is not guarded: test_cm_exit_130_records_the_interrupted_turn removes a turn from the record before the run, so the 'recovered' turn comes from _driver's recovery at startup. With the KeyboardInterrupt handler's _recover(driver) replaced by pass, the test still passes. Also: _lay_state and _build_member now remove their own mkdtemp paths with rmtree, a deletion 5.3 does not list, and leave the folders behind when a git step raises Failed (the removal is not in a finally).",
+    "where": "next/tests/e2e/proofs/run.py"
+  }
+]

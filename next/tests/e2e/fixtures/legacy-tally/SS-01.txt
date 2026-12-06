@@ -1,0 +1,7 @@
+---
+id: SS-01
+title: Tally core
+---
+# Tally core
+
+The statistics helpers: `mean`, `variance` and the draft `median`.

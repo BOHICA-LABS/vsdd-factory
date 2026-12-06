@@ -1,0 +1,11 @@
+---
+document_type: story
+story_id: S-3.02
+status: in-progress
+behavioral_contracts: [BC-1.03.001]
+---
+# Story S-3.02: median
+
+## Acceptance Criteria
+
+- median([1, 2, 3]) is 2

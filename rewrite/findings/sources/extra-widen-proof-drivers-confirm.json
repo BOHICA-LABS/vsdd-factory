@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-proof-drivers-C1-1",
+    "origin": "widening proof-drivers, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_proof_drivers_cmd.py",
+    "problem": "Caused by the fix. Three new tests run C, or main, without --claude: test_cm_commit_row_through_w, test_cm_assert_only_without_a_record and test_cm_drift_refusal. So _refusals runs RN.claude_version('claude'), which starts the caller's real `claude --version` from PATH under the person's HOME. Plan 1.1 says no test starts claude. Measured in a clone of the mark with uv on PATH but no claude: test_cm_commit_row_through_w fails (no proof.json, because C refused 'claude is missing'). The other two pass on that same refusal, whatever --assert-only and the drift check do. So the commit-row test passes only on a machine with claude installed, and the assert-only break can fail only there.",
+    "proposed_resolution": "In each of the three tests, pass --claude <the W wrapper> --claude-home <tmp> (or a fake script that prints a version above the floor). Assert that the refusal's own text ('--assert-only found no proof.json', 'build drifted') is the only problem printed. Rerun the three tests with no claude on PATH.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-C1-2",
+    "origin": "widening proof-drivers, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py",
+    "problem": "Caused by the fix. _commit_turn's git steps moved from the driver's own _git, which raised Stop('terminal'), to PJ.git, which raises PJ.Failed. play() catches only Stop, and main catches only Stop, KeyboardInterrupt and Refused. So a commit row whose add, commit or push fails escapes the driver. Measured, a commit row with an upstream whose bare repository is gone: _commit_turn raised `tests.e2e.proofs.projects.Failed: git: git push -q failed: fatal: '.../gone.git' does not appear to be a git repository`. main then ends in a traceback with no final record; the interim record stays at state 'open'. 3.3 and RD 3.1 say a failed git step is stop 'terminal', with the turn's exit_code set to the failing step's, and 3.1 says main raises nothing.",
+    "proposed_resolution": "In Driver._commit_turn, catch PJ.Failed (and OSError) from each git step and raise Stop('terminal', '<step>: <last stderr line>'), with turn['exit_code'] set to the step's code. Add a cm test of a commit row whose push fails (upstream removed): state stopped, reason terminal, record written, exit 1. Add a break that lets Failed through.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-drivers-C1-3",
+    "origin": "widening proof-drivers, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py",
+    "problem": "Caused by the fix (WR-11). In _play's except branches, `_settled(d, row)` writes the new snapshot's number, and for an opening row the row's expect, onto d.turns[-1], even when the Stop came before the act made any turn (_before_session's 'total' or 'turns'). The previous turn's record is then rewritten. Measured through C and W (total 1.5, cap 1.0; the first session cost 0.6; the second opening row expects condition=nonsense): stop total, and turn 1 'start' now reads snapshot 2 and expect \"{'kind': 'condition', 'word': 'nonsense'}\" (the second row's condition) instead of snapshot 1 and 'held'. A total stop is a row of 3.1's table, and the turns are what wave 7's checks read.",
+    "proposed_resolution": "In _settled, write the snapshot and expect onto the last turn only when the act appended it: compare len(d.turns) before and after the act. Otherwise take the snapshot and leave the earlier turns unchanged. Add a cm test of a total stop before an opening row that asserts the earlier turn keeps its snapshot and expect, and a break that drops the length check.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-drivers-C1-4",
+    "origin": "widening proof-drivers, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/driver.py",
+    "problem": "Caused by the fix (WR-4). When the decisions rule refuses a typed answer, the turn comes back is_error with subtype refused (W's expand act). The new error-answer stop in _after_session catches it first and answers 'session' with a bare --dir resume line. Plan 5.2, row 4, says this stop is needs_person, with the session's result text as detail and resume `--say '/vsdd-factory:decide <id> <answer>'`. Measured through C and W with the answer 'brief approve digest=stale': exit 1, stop session, detail 'vsdd-factory blocked this /vsdd-factory:decide call. [decisions/bad_key ...]', and a resume line with no --say. test_the_expand_refusal_is_the_turns_answer was loosened to accept 'session', although its docstring still says needs_person.",
+    "proposed_resolution": "In _after_session, judge a decide turn whose result is the rule's refusal by 5.2's row-4 rule first: needs_person, the detail the result text, and Stop.answer set so the resume line carries --say '/vsdd-factory:decide <id> <answer>'. Keep 'session' for budget, exit and no-result endings. Make the test assert needs_person and the --say resume again, and add a break that lets the session stop win.",
+    "packages": ["proof-drivers"],
+    "on_slice_path": true
+  }
+]

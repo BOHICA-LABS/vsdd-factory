@@ -1,0 +1,7 @@
+# The no-tests recipe (E4 run 2; RD 3.2): the brownfield package with no
+# tests and no CI. The sample's commands find one known lint failure and a
+# format check that finds none. Its own first run schedules the harness
+# and the CI chores.
+base = "brownfield"
+remove = ["tests", "tools/junit_runner.py", ".github"]
+remote = true

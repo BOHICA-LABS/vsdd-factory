@@ -1,0 +1,27 @@
+---
+id: BC-1.01.001
+title: mean
+status: active
+subsystem: SS-01
+capability: CAP-001
+---
+
+# mean
+
+## Description
+the arithmetic mean of a sequence of numbers
+
+## Preconditions
+- the sequence holds at least one number
+
+## Postconditions
+- one number
+
+## Invariants
+- pure
+
+## Edge Cases
+- an empty sequence raises
+
+## Canonical Test Vectors
+- mean([1, 2, 3]) is 2

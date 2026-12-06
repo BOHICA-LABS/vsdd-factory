@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-proof-drivers-r6-C1-1",
+    "origin": "widen-proof-drivers-r6, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_proof_drivers__origin_api_error.py (test_the_run_passes_after_a_server_error_session, the branch `if word == \"fail\": pytest.fail(...)`)",
+    "problem": "The fix of ORCH-513 holds the helper's three words (_origin_seam answering run, skip, fail) on stand-in folds, but nothing holds what the seam test does with the word `fail`. The branch `if word == \"fail\": pytest.fail(...)` in test_the_run_passes_after_a_server_error_session is reached by no test on any tree: on this unit's tree the real fold takes no `result` (word skip), on the seam tree with origin-proof below it answers unmeasured, api_error (word run). Measured in a clone of refs/widen/proof-drivers/last: the break `pytest.fail(` -> `pytest.skip(` in that branch, run through the queue, reads `3 passed, 1 skipped in 0.29s` (not held). So the same edit that ORCH-513 was about, a changed shape hidden behind a skip, can come back with every test green. The branch itself works when it is reached: with the builder's fold given a `result=None` keyword in the clone, the real test FAILS with `origin-proof: origin_driver.after takes result and answered not unmeasured, api_error: {\"reason\": \"no_record\", ... \"state\": \"failed\" ...}`. It was caused by the fix (the branch is new) and is a gap of the fix's design (the notes asked for the helper's words alone to be held). Off the path of ordinary use: a cross test.",
+    "proposed_resolution": "In next/tests/cross/test_proof_drivers__origin_api_error.py: move the reading of the word into one helper of the file, `_seam_gate()`, which calls `_origin_seam()` and raises `pytest.skip(...)` for skip (the reason it has today, naming origin-proof and ORCH-370) and `pytest.fail(... + answer)` for fail, and returns for run; test_the_run_passes_after_a_server_error_session calls it first. A fourth stand-in test monkeypatches tests.e2e.origin_driver.after with the sealed signature answering failed, no_record and asserts `with pytest.raises(pytest.fail.Exception) as caught: _seam_gate()` and that `no_record` is in str(caught.value); the builder-signature stand-in test also asserts `pytest.raises(pytest.skip.Exception)`. One break row in next/tests/unit/proof_drivers_breaks.json turns the gate's `pytest.fail(` into `pytest.skip(` and names the fourth test: held through rewrite/tools/run_breaks.py.",
+    "packages": ["P3"],
+    "on_slice_path": false
+  }
+]

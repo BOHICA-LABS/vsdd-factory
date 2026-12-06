@@ -1,0 +1,27 @@
+# The hub recipe (E4 run 4; RD 3.2; PD-3 is not built in 1.0): two small
+# repositories under a hub. Both repositories exist beforehand; the members
+# deliver locally (D8).
+base = ""
+remote = false
+
+[files]
+"README.md" = "README.txt"
+
+[[member]]
+name = "api"
+base = "sample"
+
+[member.files]
+"pyproject.toml" = "api_pyproject.txt"
+"tally/summary.py" = "summary.txt"
+"tests/test_summary.py" = "test_summary.txt"
+
+[[member]]
+name = "web"
+base = "sample"
+remove = ["tally", "tests", "README.md"]
+
+[member.files]
+"pyproject.toml" = "web_pyproject.txt"
+"report/render.py" = "render.txt"
+"tests/test_render.py" = "test_render.txt"
