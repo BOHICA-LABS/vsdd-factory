@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-shell-interior-quoting-r2-C2-1",
+    "origin": "fix-shell-interior-quoting-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_fix_shell_interior_quoting.py; next/tests/hooks/fix_shell_interior_quoting_breaks.json",
+    "problem": "CAUSED BY THE FIX. Some branches are reached by no test, and some test comments claim a red that their breaks do not give. (1) In _span_reading_exact, any one of three breaks leaves all 182 tests of the unit's file passing: dropping the check for a ')' at depth 0 inside a \"...\" string, dropping `if depth < 0: return False`, or replacing the last line with `return True`. The last two cannot be reached while both scans agree on the end: inside the slice the quote-aware scan's depth never reaches 0, and the slice ends outside quotes. The `end < size` conjunct in _read_word also leaves 182 passing when dropped; the fixer called it subsumed but left it. (2) The comment over COMMENT_TAIL_FORM and BRANCH_FORMS says 'Red on the break rows that drop one branch alone'. On fsiq-dq-comment-dropped and fsiq-dq-backtick-dropped, test_a_comment_or_backtick_span_never_swallows_the_next_command passes (2 passed) and so does test_refusal_returns_after_a_comment_or_backtick_span (6 passed). The checks for $', '#', backtick and '<<' are each held only by a word-value test. None is held by the run_hook forms, the tail forms or the differential, because the check for a ')' at depth 0 in a '...' string catches those forms by itself. The 'why' of fsiq-dq-ansi-c-dropped says 'the trailing command of the word is lost', and that break loses none.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/hooks/shell.py, remove the unreachable branches: the depth<0 return and the final balance test of _span_reading_exact, and the `end < size` conjunct of _read_word. Otherwise give each one a test that fails when it is dropped. Give the check for ')' in a double-quoted string a test that fails on its drop, or remove it. In next/tests/hooks/test_fix_shell_interior_quoting.py, correct the comment over BRANCH_FORMS to name the tests that hold each branch (test_a_comment_span_never_swallows_the_trailing_commands, test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[backtick]). In fix_shell_interior_quoting_breaks.json, make the 'why' of fsiq-dq-ansi-c-dropped say what its test sees: the word's escapes ride raw. Then run the unit's file on each break.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

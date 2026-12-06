@@ -18,6 +18,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ..hooks.shell import first_reading
+
 __all__ = [
     "EVENT_SPIKE_LABEL_UNREAD",
     "EVENT_SPIKE_START",
@@ -458,7 +460,7 @@ def _bash_kind(ctx) -> str:
     command = ctx.command
     if command is None or not is_vsdd_call(command):
         return "other"
-    segments = command.segments
+    segments = first_reading(command)
     if len(segments) != 1:
         return "other"
     if segments[0].program != "vsdd":
@@ -706,7 +708,7 @@ def _flag_value(ctx, flag: str) -> str:
         return ""
     from ..rules.gate_guard import tool_call
 
-    call = tool_call(command.segments[0]) if len(command.segments) == 1 else None
+    call = tool_call(reading[0]) if len(reading := first_reading(command)) == 1 else None
     if call is None:
         return ""
     assign = flag + "="

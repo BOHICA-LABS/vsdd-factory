@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-shell-interior-quoting-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "CLASS NOT CLOSED (again). The named parts hold on 8dca93e6: forms (a) to (c) and the tag twin are refused with the base's codes at main@story, main@root and the implementer, and (a) exits 2 through sh py/launch.sh hook gate. The comment and backtick tail forms are refused. The differential holds 4,000 forms (326 red on d8cd155f, measured). The four single-branch break rows are held. Still wrong: _span_reading_exact reads two more constructs as plain, so the span is still taken whole where its reading is not exact. (1) A ${...} whose body holds '(': `echo \"$(echo ${x#(})\" ; rm -rf / ; echo \"a)\"` gives base 10 catastrophic_root at all three callers and exit 2 through the launcher; the mark gives 0 at all three and exit 0. bash and dash both run the next command. The same holds for ${x%(*}, ${x:-(} and ${x//(/[}; a reset form, a force-push form (the mark gives opaque_git only) and an attribution form (`git commit -m \"$(echo ${x#(})\" -m \"Co-Authored-By: Claude <noreply@anthropic.com>\" ; echo \"a)\"`: the mark gives 0 at main@story and for the implementer). (2) A $( nested inside a double-quoted string of the span, whose quoted string holds an unbalanced '(': `echo \"$(echo \"$(echo \"(\")\")\" ; rm -rf / ; echo \"a)\"` gives base 10 at all three, mark 0 at all three and exit 0 through the launcher. A differential of the real base 3e88d490 against the mark over 20,000 spellings: 557 lose the marker; bash runs 362 of them (343 with ${...(...}, 19 with a nested \"$(...\"(\"...)\"). The in-repo differential does not see these, because its pools hold neither construct: adding the two fragments makes it fail with 8 of 4,000.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_fix_shell_interior_quoting.py"
+  },
+  {
+    "id": "fix-shell-interior-quoting-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "CLASS NOT CLOSED. Forms (1) and (3) and four readings of form (2) are refused with the base's codes at all three callers. But _read_word records a declined span only when `quoted_end < size`. When the span also holds a construct the quote-aware scan cannot close, that scan returns the text's end and nothing is recorded: a here-document whose body has an apostrophe, $'\\'', a '#' comment with an apostrophe, or ${x#(}. The '(' is then read as typed and the commands after the word are lost. Examples: `echo \"$(# it's\\necho \"(\" ; echo \"it's\")\" ; rm -rf / ; x=')'`, the same with `echo $'\\'' ; `, with `cat <<E\\nit's\\nE\\n` or with `echo ${x#(} ; ` before the echo. Each gives base 10 catastrophic_root at all three callers and exit 2 through the sh launcher; the mark gives 0 at all three and exit 0. A heredoc force-push form gives the base git_push_force at all three; the mark gives 0 / commit_on_guarded / 0. A comment form with a reset gives the base git_reset_hard; the mark gives 0. bash runs the command after the word in each. A combination differential of 5,775 spellings: 480 lose the marker the base reaches, and bash runs all 480. With `and quoted_end < size` dropped in a scratch clone: 0 of the 5,775 are lost and the unit's 182 tests pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+  },
+  {
+    "id": "fix-shell-interior-quoting-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: there is one definition, and the default ruff rules give no error on the file. In part (2) the two named rows are fixed, and each of the 14 rows is held. The rule of the finding (a row names only tests that fail on its break) still fails in two other rows. fsiq-joined-words-again names test_attribution_inside_an_interior_refused_as_its_plain_twin[vsdd-factory:implementer-impl-dq-subst], which passes on that break when run alone (1 passed). fsiq-dq-span-branch-dropped names test_kept_single_quotes_inside_double_quotes_and_backtick_span, which passes on its break when run alone (1 passed).",
+    "where": "next/tests/hooks/fix_shell_interior_quoting_breaks.json"
+  }
+]

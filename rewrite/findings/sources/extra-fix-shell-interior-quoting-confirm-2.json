@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-shell-interior-quoting-C2-1",
+  "origin": "fix-shell-interior-quoting, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "CAUSED BY THE FIX: two branches of the new _span_substitution_quoted guard refusals, and no test fails when either is removed. The branches are the backslash outside quotes (`if char == \"\\\\\": index += 2; continue`) and the backslash escape inside a double-quoted string (`index += 2 if text[index] == \"\\\\\" else 1`). Measured in a clone of mark 7bedc5ef, with test_fix_shell_interior_quoting.py and test_rules_order_inner.py: 108 passed on each break. With the in-string escape removed (`index += 1`), `echo \"$(echo \"a\\\")b\")\" ; rm -rf /` loses its trailing rm, which the base and the mark read. With the outside backslash branch removed, `echo \"$(echo \\\" \")\")\" ; rm -rf /`, `echo \"$(echo \\' \")\")\" ; rm -rf /` and `echo \"$(printf \"%s\\n\" \\\" \")\")\" ; rm -rf /` lose it too. sh, bash and dash run each trailing command (shown with echo stand-ins). The behaviour is right on the mark; only the guard's test is missing.",
+  "proposed_resolution": "In next/tests/hooks/test_fix_shell_interior_quoting.py, add the four forms above to NESTED_QUOTE_FORMS, or to a table beside it. Through parse: the trailing rm segment is read. Through run_hook for main@story, main@root and the implementer: refused bash-destructive/catastrophic_root, as on the base. Add two rows to fix_shell_interior_quoting_breaks.json: one with the in-string escape replaced by `index += 1`, one with the outside backslash branch removed. Each names those tests, and run_breaks.py must report both held. If the next round replaces the approach of C1-1, the new scan's escapes get the same tests and breaks.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-shell-interior-quoting-C2-2",
+  "origin": "fix-shell-interior-quoting, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_gate_guard_depth.py (fix-gate-guard-depth, mark 70469ee9)",
+  "problem": "A meeting at the join, not a defect of either unit. This round's reader was laid over fix-gate-guard-depth's newest mark (refs/widen/fix-gate-guard-depth/last = 70469ee9; its shell.py is the base's) in a scratch clone. There, test_fix_gate_guard_depth.py with test_gate_guard_bash.py gives 1 failed, 217 passed. The failure is test_person_only_reaches_the_uv_runner_at_depth[(uv run bash -c 'vsdd decide D-1 yes')-0]: exit 10 gate-guard/person_only, where the test pins 0. With the base reader all four cases pass; with mark 4e6123d6's reader the same case fails. The test's docstring expects this: the subshell-wrapped form 'passes for now' and 'is refused again when the reader keeps a subshell's interior as source text (the hooks/shell.py _parse hunk, owner H2)'. co-final-product-4's newest mark (8ec1b9f5) with this reader: test_co_final_product_4_bash.py with test_rules_bash_rows.py, 540 passed.",
+  "proposed_resolution": "At the join of fix-gate-guard-depth with fix-shell-interior-quoting, change the fourth parameter of tests/hooks/test_fix_gate_guard_depth.py::test_person_only_reaches_the_uv_runner_at_depth from (\"(uv run bash -c 'vsdd decide D-1 yes')\", 0) to 10, with tags [\"gate-guard/person_only\"] as the other three. Drop the 'passes for now' sentence of its docstring. Whichever of the two lands second makes the edit, and runs that file with test_gate_guard_bash.py on the joined tree.",
+  "packages": ["H6"],
+  "on_slice_path": false
+ }
+]

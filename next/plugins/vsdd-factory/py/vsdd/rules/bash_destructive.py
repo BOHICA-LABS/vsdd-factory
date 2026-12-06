@@ -1667,9 +1667,18 @@ def _measure(ctx, seg, code, measured, pattern):
     """Step 7, the measure (the finding P3OPS-25): one ``git ls-files``
     child lists what the delete would destroy that git does not ignore. A
     target blocks with its form's code when a listed file under it is
-    ``source`` or ``tests``."""
+    ``source`` or ``tests``. Where the command carries the reader's second
+    reading (the union of fix-shell-interior-quoting-r3), the one child of
+    the call lists the second reading's recursive deletes after this
+    measure's own pathspecs, and a delete of the second reading reads the
+    kept listing in place of a child of its own — the union costs the rule
+    no measure. Without a second reading the path is today's to the
+    letter."""
     from ..hooks import gitfs
 
+    kept = _kept_measure(ctx)
+    if kept is not None and _delete_of_second(ctx, seg):
+        return _measure_kept(ctx, seg, code, measured, pattern, kept)
     roots = []
     for target in measured:
         try:
@@ -1682,6 +1691,266 @@ def _measure(ctx, seg, code, measured, pattern):
     if len(set(roots)) > 1:
         return [_unmeasured(code, measured[0], "the targets sit in two "
                                                   "worktrees")]
+    block = _nested_target_block(seg, code, measured)
+    if block is not None:
+        return [block]
+    cwd = roots[0]
+    # one resolution of each target for the whole listing (the finding
+    # WR-rules-bash-C1-5: the measure classifies the listing in one pass —
+    # the class table is compiled once in the policy module and the targets
+    # are resolved once, both in the shared tail below)
+    specs: list[str] = []
+    for target in measured:
+        specs.extend(_specs_of(target, pattern))
+    first = kept is None
+    extras: list[str] = []
+    if first:
+        # the union's cure: this call's first measure hands the one git
+        # child, after its own pathspecs, the pathspecs of the second
+        # reading's recursive forms (empty when the command carries no
+        # second reading: the arguments are today's)
+        extras = _second_specs(ctx, roots[0])
+        specs.extend(extras)
+    try:
+        run = gitfs.git(ctx, ["ls-files", "-z", *_MEASURE_ARGS, "--", *specs],
+                        cwd=cwd)
+    except Exception as error:  # git missing, the budget, the timeout
+        return [_unmeasured(code, measured[0], f"git failed ({error})")]
+    if run.returncode != 0:
+        text = (run.stderr or "").strip()
+        why = text.splitlines()[0] if text else f"exit {run.returncode}"
+        return [_unmeasured(code, measured[0], why)]
+    if first:
+        _keep_measure(ctx, cwd, specs, run.stdout)
+    entries = [entry for entry in run.stdout.split("\0") if entry]
+    if first and extras:
+        # the child was handed more than this delete's own pathspecs: the
+        # delete judges its own entries, narrowed before the cap, the
+        # nested-repository check and the classes — its measure is today's
+        entries = _kept_entries_for(entries, cwd, measured, pattern)
+    return _measure_judged(ctx, seg, code, measured, pattern, cwd, entries)
+
+
+#: The glob characters a target's own spelling may carry
+#: (:func:`_specs_of` takes a globbed target for the target itself).
+_GLOB_CHARACTERS = ("*", "?", "[", "\\")
+
+
+def _kept_measure(ctx):
+    """The measure's listing kept on this hook call's context, or ``None``:
+    the ``(cwd, pathspecs handed, entries)`` the call's first measure read.
+    The listing rides the context object it was read for — never read for
+    another context."""
+    return getattr(ctx, "_bash_destructive_kept", None)
+
+
+def _keep_measure(ctx, cwd, specs, stdout) -> None:
+    """Keep this call's measure on the context for the deletes of the
+    second reading: the one listing the one child read, its cwd and the
+    pathspecs it was handed."""
+    ctx._bash_destructive_kept = (
+        cwd, tuple(specs),
+        tuple(entry for entry in stdout.split("\0") if entry),
+    )
+
+
+def _delete_of_second(ctx, seg) -> bool:
+    """Whether ``seg`` is a delete of the second reading: one of the very
+    segments the union's carrier holds, its own interiors included — the
+    walk yields the carrier's own objects, so a delete of today's reading
+    is never mistaken for one of the second's, however alike the two
+    readings spell it."""
+    try:
+        second = shell.second_reading(ctx.command)
+    except Exception:
+        return False
+    if not second:
+        return False
+    return any(candidate is seg for candidate in shell.walk(second))
+
+
+def _second_specs(ctx, root: str) -> list[str]:
+    """The pathspecs of every recursive form of the second reading (``rm``
+    recursive, ``git rm -r``, ``find`` deleting with its pattern, a
+    recursive mode change), spelled as that form's own measure would spell
+    them (:func:`_specs_of`), for targets that are read — no ``$``, no
+    backtick, a known place — and lie in the same worktree as the listing's
+    (the union's cure: the one git child of the call lists both readings'
+    deletes). Empty when the command carries no second reading."""
+    try:
+        second = shell.second_reading(ctx.command)
+    except Exception:
+        return []
+    if not second:
+        return []
+    from ..hooks import gitfs
+
+    specs: list[str] = []
+    for sub in shell.walk(second):
+        targets, pattern = _second_form(sub)
+        for raw in targets:
+            if "$" in raw or "`" in raw:
+                continue  # unread: the rule blocks what it reads
+            if not os.path.isabs(raw) and not sub.where:
+                continue  # a relative target where the place is unknown
+            target = raw if os.path.isabs(raw) else os.path.join(sub.where, raw)
+            try:
+                seated = gitfs.worktree_root(target)
+            except Exception:
+                seated = None
+            if seated is None \
+                    or os.path.realpath(str(seated)) != os.path.realpath(root):
+                continue  # another worktree: its delete is measured, or
+                          # refused as unmeasured, of its own accord
+            specs.extend(_specs_of(target, pattern))
+    return specs
+
+
+def _second_form(sub):
+    """The recursive delete ``sub`` is, as its own measure reads it: the
+    ``(raw targets, pattern)`` of ``rm`` recursive, ``git rm -r``,
+    ``find`` deleting, a recursive mode change — or ``([], None)``."""
+    program = os.path.basename(sub.program) if sub.program else ""
+    if program == "rm" and _recursive_cluster(sub.args):
+        return _raw_operands(sub), None
+    if program == "git":
+        call = gitcmd.read(sub)
+        if call is not None and call.verb == "rm" \
+                and _recursive_cluster(list(call.rest)) \
+                and not _touches_no_worktree(list(call.rest)):
+            return _raw_operands(sub), None
+    if program == "find":
+        args = list(sub.args)
+        deleting = "-delete" in args
+        exec_rm = any(
+            word in ("-exec", "-execdir", "-ok")
+            and position + 1 < len(args)
+            and os.path.basename(args[position + 1]) == "rm"
+            for position, word in enumerate(args))
+        if deleting or exec_rm:
+            targets: list[str] = []
+            for word in args:
+                if word.startswith("-") or word in ("(", "!", ")"):
+                    break
+                targets.append(word)
+            if targets and targets[0] == "find":
+                targets = targets[1:]
+            if not targets:
+                targets = ["."]
+            return _absolute(sub, targets), _find_pattern(args)
+    if program in ("chmod", "chown", "chgrp") \
+            and (_recursive_cluster(sub.args, letters="R")
+                 or "--recursive" in sub.args):
+        return _raw_operands(sub), None
+    return [], None
+
+
+def _specs_all_handed(measured, pattern, kept) -> bool:
+    """Whether every pathspec this delete's own measure would spell was
+    handed to the call's one child."""
+    _cwd, handed, _entries = kept
+    handed_set = set(handed)
+    for target in measured:
+        if not set(_specs_of(target, pattern)) <= handed_set:
+            return False
+    return True
+
+
+def _measure_kept(ctx, seg, code, measured, pattern, kept):
+    """The measure of a delete of the second reading from the listing the
+    call's one child already read (the union's cure): the delete's own
+    entries are narrowed off the kept listing, and the cap of 2,000, the
+    nested-repository check and the classes are the shared tail's
+    (:func:`_measure_judged`) — an entry stays when it lies
+    under one of the delete's plain targets (with a find pattern, under a
+    hit of it), or under the literal directory of one of its targets that
+    holds a glob character, a superset of the glob's own listing, so the
+    cap and the nested repository are judged on no less. ``None`` when the
+    delete's own pathspecs were not all handed to the child (another
+    worktree, an unread target): the budget is spent by then — a listing is
+    kept only after the call's one child — and the delete is refused as
+    unmeasured, as today."""
+    cwd, _handed, entries = kept
+    if not _specs_all_handed(measured, pattern, kept):
+        return [_unmeasured(code, measured[0],
+                            "the pathspecs were not handed to the "
+                            "measure's child")]
+    stayed = _kept_entries_for(entries, cwd, measured, pattern)
+    return _measure_judged(ctx, seg, code, measured, pattern, cwd, stayed)
+
+
+def _kept_entries_for(entries, cwd, measured, pattern) -> list[str]:
+    """The entries of the kept listing this delete's own measure would have
+    read: what lies under one of its plain targets — with a find pattern,
+    under a hit of it — or under the literal directory of one of its
+    targets that holds a glob character (git's pathspec matching is not
+    emulated: the literal directory is a superset of the glob's own
+    listing). Each target's span is resolved once, before the entries; an
+    entry is tested by its literal path under the listing's resolved root
+    — git prints an entry relative to that root and lists a link as a
+    leaf, so a path below the root crosses no link — and is resolved only
+    where the literal test cannot decide, a leaf that is a link; an entry
+    that lies under no span pays one lstat, so the calls of the narrowing
+    are the entries and a constant besides one resolution a target; and
+    the narrowing stops as soon as the delete's own entries pass the cap,
+    for the answer is then settled (ORCH-872)."""
+    spans = []
+    for target in measured:
+        span = _literal_directory(target)
+        spans.append((target, span, os.path.realpath(span)))
+    stayed: list[str] = []
+    for entry in entries:
+        full = entry if os.path.isabs(entry) else os.path.join(cwd, entry)
+        hit = None
+        for index, (target, span, span_real) in enumerate(spans):
+            if full == span_real or full.startswith(span_real + os.sep):
+                # the literal path decides: git lists a link as a leaf, so
+                # a path below the root crosses no link
+                hit = index
+                break
+        if hit is None and os.path.islink(full):
+            # the literal test cannot decide a leaf that is a link: it is
+            # resolved, once, as the per-entry reading resolved it
+            for index, (target, span, span_real) in enumerate(spans):
+                if _under(full, span):
+                    hit = index
+                    break
+        if hit is None:
+            continue
+        target = spans[hit][0]
+        if pattern and not _pattern_hits(full, target, pattern):
+            continue
+        stayed.append(entry)
+        if len(stayed) > _CAP:
+            return stayed  # the delete's own entries are past the cap
+    return stayed
+
+
+def _literal_directory(target: str) -> str:
+    """A plain target is its own span; the literal directory of a target
+    that holds a glob character is the text before the first glob
+    character, cut back to the last separator — a superset of the glob's
+    own listing."""
+    cut = len(target)
+    for position, character in enumerate(target):
+        if character in _GLOB_CHARACTERS:
+            cut = position
+            break
+    if cut == len(target):
+        return target  # a plain target: the span is the target itself
+    head = target[:cut]
+    separator = head.rfind(os.sep)
+    if separator > 0:
+        return head[:separator]
+    return head or target
+
+
+def _nested_target_block(seg, code, measured):
+    """The nested-repository check on the delete's own targets, one copy for
+    both measure paths (the finding fix-shell-interior-quoting-r4-C1-1):
+    :func:`_measure` calls it before the one git child, where the base had
+    it, and the shared tail calls it for the kept path. Returns the block,
+    or ``None`` when no target is a nested repository."""
     for target in measured:
         # a nested repository: a .git inside the target that is not the
         # worktree's own — the root itself carries one by nature — or a
@@ -1692,32 +1961,27 @@ def _measure(ctx, seg, code, measured, pattern):
 
             own = _gitfs.worktree_root(target)
             if own is None or os.path.realpath(str(own)) != os.path.realpath(target):
-                return [_unmeasured(code, target, "a nested repository")]
+                return _unmeasured(code, target, "a nested repository")
             seat = _gitfs.worktree_root(seg.where) if seg.where else None
             if seat is None or os.path.realpath(str(seat)) != os.path.realpath(target):
-                return [_unmeasured(code, target, "a nested repository")]
-    cwd = roots[0]
-    # one resolution of each target for the whole listing (the finding
-    # WR-rules-bash-C1-5: the measure classifies the listing in one pass —
-    # the class table is compiled once in the policy module, the targets are
-    # resolved once here, and each entry is resolved once below)
-    classify = _entry_classifier(ctx, cwd)
-    measured_real = [(target, os.path.realpath(target)) for target in measured]
-    specs: list[str] = []
-    for target in measured:
-        specs.extend(_specs_of(target, pattern))
-    try:
-        run = gitfs.git(ctx, ["ls-files", "-z", *_MEASURE_ARGS, "--", *specs],
-                        cwd=cwd)
-    except Exception as error:  # git missing, the budget, the timeout
-        return [_unmeasured(code, measured[0], f"git failed ({error})")]
-    if run.returncode != 0:
-        text = (run.stderr or "").strip()
-        why = text.splitlines()[0] if text else f"exit {run.returncode}"
-        return [_unmeasured(code, measured[0], why)]
-    entries = [entry for entry in run.stdout.split("\0") if entry]
+                return _unmeasured(code, target, "a nested repository")
+    return None
+
+
+def _measure_judged(ctx, seg, code, measured, pattern, cwd, entries):
+    """The tail :func:`_measure` and :func:`_measure_kept` share — the cap
+    of 2,000, the nested-repository check on the targets, and the entry
+    loop with its trailing-slash, pattern and class checks (the finding
+    fix-shell-interior-quoting-r3-C2-1: one copy, the two cannot drift).
+    The cap is asked before the entries are resolved (ORCH-872): a listing
+    past the cap answers here, and no file-system call resolves an entry."""
     if len(entries) > _CAP:
         return [_unmeasured(code, measured[0], "over 2,000 paths")]
+    block = _nested_target_block(seg, code, measured)
+    if block is not None:
+        return [block]
+    classify = _entry_classifier(ctx, cwd)
+    measured_real = [(target, os.path.realpath(target)) for target in measured]
     for entry in entries:
         full = entry if os.path.isabs(entry) else os.path.join(cwd, entry)
         if entry.endswith("/"):

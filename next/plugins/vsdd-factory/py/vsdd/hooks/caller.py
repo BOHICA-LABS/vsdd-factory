@@ -24,6 +24,7 @@ from pathlib import Path
 
 from ..events import stamp as _stamp
 from .model import Rewrite, _home
+from .shell import first_reading
 
 __all__ = [
     "ARGUMENT_PATTERN",
@@ -203,7 +204,7 @@ def is_vsdd_call(command) -> bool:
     command that runs ``vsdd``."""
     if not _CALL_TEXT_RE.fullmatch(command.text):
         return False
-    if command.opaque or len(command.segments) != 1:
+    if command.opaque or len(first_reading(command)) != 1:
         return False
     segment = command.segments[0]
     if segment.opaque or segment.redirects or segment.assignments:

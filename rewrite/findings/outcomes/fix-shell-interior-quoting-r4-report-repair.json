@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-shell-interior-quoting-r4-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, by the report's taker (a fork of the orchestrating session, under the small tests-only repair procedure); no product line changed. Measured first through the real hook runner on the round's last mark 8beff4ee and on each of the entry's two breaks: with the literal test's equality dropped, a carrier delete of one listed source file ((rm -rf \"src/x y.py\"), the process substitution and the two-target form) passes at the root where its plain twin is refused protected_path_delete; with a target's span left unresolved, every carrier delete typed where the cwd reaches the project through a link passes there. One test, test_a_carrier_delete_of_one_file_or_through_a_link_answers_as_its_twin (24 cells: six carrier forms at the main session at the root, at a cwd that is a link to the root, in the story worktree, and as the implementer): each answers the code and the tags of its plain twin, which is refused protected_path_delete. Green on the unbroken product; 12 cells red on the first break and 6 on the second. Two break rows, fsiq-narrowing-equality-dropped and fsiq-narrowing-span-unresolved, each naming that test. No assertion that stood was changed.",
+  "where": "next/tests/hooks/test_fix_shell_interior_quoting.py (the section 'one listed file, and a cwd through a link'); next/tests/hooks/fix_shell_interior_quoting_breaks.json (two rows appended)"
+ },
+ {
+  "id": "ORCH-871",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, by the report's taker, for the unit's join: the round's own property test of this entry, test_is_vsdd_call_never_moves_off_the_base_s_reading, was red on a lay of the unit over the landed trunk (the one red of 7,255 tests there): it asserted that every text of the call grammar is a call, with heads `./vsdd` and `/x/plugins/vsdd-factory/bin/vsdd` among them, and ORCH-701 (co-final-product-20, landed beside this unit) lets the runner mark and permit only the bare word or the plugin's own bin/vsdd, so on the joined tree a head spelled by another path is no call for both readings. The property the test holds stands whole (the union's reading answers as today's reading for every text); the second assertion now compares with the plain call of the text's own head on the tree it runs on, and the bare word must be a call on every tree. On the unit's own tree the three heads are calls, so the assertion is the one that stood; on the lay it passes. Under the count's break (the caller's count reads the carrier again) the test is red on both trees. No product line changed.",
+  "where": "next/tests/hooks/test_fix_shell_interior_quoting.py::test_is_vsdd_call_never_moves_off_the_base_s_reading"
+ }
+]

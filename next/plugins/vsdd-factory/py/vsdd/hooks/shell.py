@@ -28,6 +28,20 @@ commands through; a bash-only keyword is read as an ordinary program name,
 which is enough for what a rule may judge about it. ``parse`` never raises: an
 internal fault degrades to one opaque segment carrying the whole text, never
 to a wrong fact.
+
+
+At the top level (depth 0) the parse is the union of the two readings (row 77,
+way (B) with (i), fix-shell-interior-quoting-r3): today's reading — the base's,
+3e88d490, kept whole under the ``_base`` keyword that :func:`_parse` carries
+into ``_lex``, ``_read_word`` and ``_inner_command`` — is made first and is
+never altered afterwards; then, only when the text holds a ``(``, the reader's
+own interior reading is made beside it. Where the two disagree, the rules get
+today's segments, the same objects in the same order, followed by ONE carrier
+segment shaped as the reader shapes a subshell, whose interior is the second
+reading whole: to every rule the command reads as
+``<today's commands> ; ( <the second reading's commands> )``. The carrier only
+adds — today's segments and the command's opaque mark are today's — and
+:func:`second_reading` is the one way a rule reads the second reading.
 """
 
 from __future__ import annotations
@@ -36,7 +50,9 @@ import os
 import re
 from dataclasses import dataclass, replace
 
-__all__ = ["Redirect", "Segment", "Command", "parse", "GIT_GLOBAL_VALUE_OPTIONS",
+__all__ = ["Redirect", "Segment", "Command", "parse", "second_reading",
+           "first_reading",
+           "GIT_GLOBAL_VALUE_OPTIONS",
            "GIT_FREE_TEXT_OPTIONS", "free_text_value_words", "HEREDOC_SHELL_READERS",
            "shell_command_string", "cut_heredocs", "INNER_DEPTH", "spans",
            "without_spans", "data_heredoc_only", "walk"]
@@ -264,11 +280,42 @@ class _Word:
 # --- lexer -------------------------------------------------------------------
 
 
-def _lex(text: str) -> list[tuple[str, object]]:
-    """Tokenise into ``("word", _Word)`` and ``("op", str)``; comments drop."""
-    tokens: list[tuple[str, object]] = []
+class _TrackedTokens(list):
+    """The lexer's token list, with the offset each token began at: ``at`` is
+    the index the lexer had reached when the last token was appended, so a
+    token and its start land together (ORCH-541). The parser reads a
+    top-level subshell's interior as typed from the offsets of its
+    delimiting parentheses."""
+
+    def __init__(self, starts: list[int] | None):
+        super().__init__()
+        self._starts = starts
+        self.at = 0
+
+    def append(self, token):
+        super().append(token)
+        if self._starts is not None:
+            self._starts.append(self.at)
+
+
+def _lex(text: str, starts: list[int] | None = None,
+         declined: list[tuple[int, int]] | None = None,
+         _base: bool = False,
+         ) -> list[tuple[str, object]]:
+    """Tokenise into ``("word", _Word)`` and ``("op", str)``; comments drop.
+    ``starts``, when given, receives the offset each token begins at, tokens
+    in order (ORCH-541). ``declined``, when given, receives an ``(at, end)``
+    pair for every ``$( ... )`` span of a double-quoted word whose whole-span
+    reading was declined: ``end`` the index past the span's ``)`` as the
+    quote-aware scan reads it, so the parser knows a ``(`` that opens inside
+    the span the base's reading takes apart
+    (fix-shell-interior-quoting-r2-C1-1). Under ``_base`` — today's reading
+    (fix-shell-interior-quoting-r3) — the whole-span branch of a
+    double-quoted ``$(`` is never taken and no span is declined."""
+    tokens: list[tuple[str, object]] = _TrackedTokens(starts)
     index, size = 0, len(text)
     while index < size:
+        tokens.at = index
         char = text[index]
         if char in " \t":
             index += 1
@@ -321,7 +368,7 @@ def _lex(text: str) -> list[tuple[str, object]]:
                 tokens.append(("op", char))
                 index += 1
                 continue
-        word, index = _read_word(text, index)
+        word, index = _read_word(text, index, declined, _base)
         tokens.append(("word", word))
     return tokens
 
@@ -355,9 +402,17 @@ def _fd_hugs_redirect(text: str, index: int) -> bool:
     return probe < size and text[probe] in "<>"
 
 
-def _read_word(text: str, index: int) -> tuple[_Word, int]:
+def _read_word(text: str, index: int,
+               declined: list[tuple[int, int]] | None = None,
+               _base: bool = False,
+               ) -> tuple[_Word, int]:
     """One word from ``index``: quotes, escapes and substitution spans read as
-    their as-typed content; the word ends at a boundary character."""
+    their as-typed content; the word ends at a boundary character. ``declined``
+    receives an ``(at, end)`` pair for every ``$( ... )`` span of a
+    double-quoted word whose whole-span reading was declined — see
+    :func:`_lex` (fix-shell-interior-quoting-r2-C1-1). Under ``_base`` —
+    today's reading (fix-shell-interior-quoting-r3) — the substitution rides
+    the word character by character, as the base read it."""
     size = len(text)
     parts: list[str] = []
     expanded = False
@@ -393,7 +448,44 @@ def _read_word(text: str, index: int) -> tuple[_Word, int]:
                         if not _arithmetic_harmless(text, index):
                             subst = True
                     elif text.startswith("$(", index):
+                        # A command substitution is its own quoting context,
+                        # also inside double quotes (ORCH-541): the span
+                        # rides into the word whole, quotes and all, exactly
+                        # as the unquoted branch takes it — the word's own
+                        # closing quote cannot then sit inside the span.
+                        # Whole only where the reading is exact by
+                        # construction (fix-shell-interior-quoting-C1-1):
+                        # both scans close the span with ')' at the same
+                        # index strictly before the end of the text — a scan
+                        # that returns the text's end has not found the
+                        # span's end, and past a stray apostrophe both scans
+                        # agree on nothing but the text's end — and the span
+                        # holds no here-document opener, no backtick, no
+                        # ANSI-C quoting and no '#' that begins a word, whose
+                        # bodies and spans neither scan reads: the exactness
+                        # grammar of _span_reading_exact. Everywhere else the
+                        # word is read character by character, as the text
+                        # outside a double-quoted string's substitutions is:
+                        # never looser than the base read it.
                         subst = True
+                        if not _base:
+                            end = _span_substitution(text, index)
+                            quoted_end = _span_substitution_quoted(text, index)
+                            if (
+                                end < size
+                                and quoted_end == end
+                                and _span_reading_exact(text, index, end)
+                            ):
+                                parts.append(text[index:end])
+                                index = end
+                                continue
+                            if declined is not None and quoted_end < size:
+                                # The span's end as the quote-aware scan gives
+                                # it: a '(' the lexer later opens at an offset
+                                # inside it sat inside the substitution,
+                                # whatever the base's reading of the word made
+                                # of it (fix-shell-interior-quoting-r2-C1-1).
+                                declined.append((index, quoted_end))
                     elif text.startswith("${", index):
                         # The plain-text rule holds inside quotes too: a quote
                         # nested in the span hides its real end from the first
@@ -621,6 +713,108 @@ def _span_substitution(text: str, start: int) -> int:
                 return index + 1
         index += 1
     return size
+
+
+def _span_substitution_quoted(text: str, start: int) -> int:
+    """The index past the ``$(...)`` that opens at ``start``, scanned with
+    quote awareness: a double-quoted string of the span — and a backslash,
+    within it as without — hides its parentheses, as a single-quoted string
+    already does. Where this disagrees with :func:`_span_substitution`, which
+    reads no double quotes, the span's end as that function gives it is not
+    the shell's (fix-shell-interior-quoting-C1-1)."""
+    depth = 0
+    index, size = start, len(text)
+    while index < size:
+        char = text[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "'":
+            close = text.find("'", index + 1)
+            index = size if close < 0 else close + 1
+            continue
+        if char == '"':
+            index += 1
+            while index < size and text[index] != '"':
+                index += 2 if text[index] == "\\" else 1
+            index += 1
+            continue
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index + 1
+        index += 1
+    return size
+
+
+def _span_reading_exact(text: str, start: int, end: int) -> bool:
+    """Whether the ``$( ... )`` span between ``start`` and ``end`` is plain
+    enough for its whole-span reading to be the shell's — exact by
+    construction, a grammar and not a list of cases: everything in it is
+    plain characters, ``'...'`` strings, ``"..."`` strings with backslash
+    escapes, a backslash pair outside quotes and balanced parentheses, with
+    no here-document opener (``<<``), no backtick and no ANSI-C quoting
+    (``$'...'``, where ``\\'`` is an apostrophe neither scan reads so), no
+    ``#`` that begins a word, and no ``)`` at the substitution's own depth
+    inside a quoted string — the telling mark of the quote that jumps across
+    the span's own closer, which is where both scans agree on an end the
+    shell does not mean. Neither span scan reads a here-document's body, a
+    comment's body or a backtick span, where an apostrophe or a parenthesis
+    is data the scans mistake for shell text
+    (fix-shell-interior-quoting-C1-1); a span that fails the grammar is read
+    character by character, as the base read it."""
+    inner = text[start + 2 : end - 1]
+    if "<<" in inner:
+        return False
+    if "`" in inner:
+        return False
+    if "$'" in inner:
+        return False
+    depth = 0
+    quote = ""  # "" plain, then the quote character while inside a string
+    prior = " "  # a '#' first past the '(' opens its comment
+    index, size = 0, len(inner)
+    while index < size:
+        char = inner[index]
+        if quote == "'":
+            if char == ")" and depth == 0:
+                return False
+            if char == "'":
+                quote = ""
+            index += 1
+            continue
+        if quote == '"':
+            if char == ")" and depth == 0:
+                return False
+            if char == "\\":
+                index += 2
+                continue
+            if char == '"':
+                quote = ""
+            index += 1
+            continue
+        if char == "\\":
+            index += 2
+            continue
+        if char == "'" or char == '"':
+            quote = char
+            index += 1
+            continue
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        elif char == "#" and prior in _WORD_END:
+            return False
+        prior = char
+        index += 1
+    # The depth's balance needs no test: both span scans close the span with
+    # the ')' at the same index, so inside the slice the depth never falls
+    # back to 0 — the slice ends outside quotes at the span's own closer
+    # (fix-shell-interior-quoting-r2-C2-1).
+    return quote == ""
 
 
 # --- here-documents -----------------------------------------------------------
@@ -874,17 +1068,116 @@ def _heredoc_end(text: str, after: int, delimiter: str) -> int:
 # --- assembly ------------------------------------------------------------------
 
 
-def parse(text: str, cwd: str, _depth: int = 0) -> Command:
+def parse(text: str, cwd: str, _depth: int = 0, _base: bool = False) -> Command:
     """Split one command; never raises. An internal fault degrades to one
-    opaque segment carrying the whole text."""
+    opaque segment carrying the whole text.
+
+    At depth 0 the parse is the union of the two readings (row 77, way (B)
+    with (i)): today's reading — made under the ``_base`` keyword, whole and
+    first — then, only when the text holds a ``(``, the reader's own reading
+    beside it; where the two disagree, today's segments followed by ONE
+    carrier whose interior is the second reading (:func:`_united`). A
+    reading made for an interior (depth over 0, or the base keyword itself)
+    stays in the mode of the reading that asked for it: the union is made
+    here and nowhere else."""
+    if _depth == 0 and not _base:
+        return _united(text, cwd)
     try:
-        return _parse(text, cwd, _depth)
+        return _parse(text, cwd, _depth, _base)
     except Exception:
-        inert = Segment(
-            text=text, joiner="", assignments=(), program="", args=(),
-            redirects=(), where=os.path.abspath(cwd) if cwd else "", opaque=True,
-        )
-        return Command(text=text, segments=(inert,), opaque=True)
+        return _fault(text, cwd)
+
+
+def second_reading(command: "Command") -> tuple[Segment, ...] | None:
+    """The second reading's segments of a command the union armed, or
+    ``None``: the interior of the carrier that ends the command's segments.
+    The reader owns the carrier's shape — a rule asks this and never looks
+    for the carrier itself."""
+    try:
+        segments = command.segments
+        if segments:
+            last = segments[-1]
+            if (last.text == "" and last.joiner == ";" and last.program == ""
+                    and last.args == () and last.assignments == ()
+                    and last.redirects == () and last.opaque
+                    and last.inner is not None):
+                return last.inner
+    except Exception:
+        return None
+    return None
+
+
+def first_reading(command: "Command") -> tuple[Segment, ...]:
+    """The command's segments but the carrier — the reading the places that
+    COUNT the commands a caller typed count (ORCH-871). When the union
+    armed the carrier (:func:`second_reading` is not ``None``) the carrier
+    is the reader's own reading, no command the caller typed: its segment
+    answers no count, and the segments but it — today's segments, the same
+    objects in the same order — are the first reading. A command that
+    carries no carrier answers its segments as they stand. Never raises: a
+    command it cannot read answers its segments as they stand."""
+    try:
+        if second_reading(command) is not None:
+            return command.segments[:-1]
+    except Exception:
+        pass
+    return command.segments
+
+
+def _fault(text: str, cwd: str) -> Command:
+    """The parse fault's reading: one opaque segment carrying the whole
+    text — the shape rules read by itself."""
+    inert = Segment(
+        text=text, joiner="", assignments=(), program="", args=(),
+        redirects=(), where=os.path.abspath(cwd) if cwd else "", opaque=True,
+    )
+    return Command(text=text, segments=(inert,), opaque=True)
+
+
+def _reading(text: str, cwd: str, base: bool) -> Command:
+    """One guarded reading of ``text``: a fault inside it is the parse
+    fault's single opaque segment, never a raise."""
+    try:
+        return _parse(text, cwd, 0, base)
+    except Exception:
+        return _fault(text, cwd)
+
+
+def _united(text: str, cwd: str) -> Command:
+    """The union of the two readings (the first entry's clauses (a) to (f)).
+    Today's reading is made first and is never altered afterwards; the
+    reader's own is made only when the text holds a ``(`` — a subshell, a
+    process substitution and a double-quoted substitution each need one —
+    and an error in it never drops today's. The result is today's reading
+    itself when the text holds no ``(``, when either reading is the parse
+    fault's single opaque segment, or when the two readings' segment tuples
+    are equal (the dataclass's own equality over every field, the text
+    included). Otherwise today's segments, the same objects in the same
+    order, then ONE carrier shaped as the reader shapes a subshell, its
+    interior the second reading whole: the command reads as
+    ``<today's commands> ; ( <the second reading's commands> )``. The
+    carrier's text is empty so no rule reads it again, its joiner ``;`` so
+    no rule reads today's last segment as piped into it, and the command's
+    opaque mark is today's, never raised."""
+    today = _reading(text, cwd, True)
+    carrier_possible = "(" in text
+    if not carrier_possible:
+        return today
+    try:
+        ours = _parse(text, cwd, 0, False)
+    except Exception:
+        return today  # an error in the new reading never drops today's
+    fault = _fault(text, cwd)
+    if today.segments == fault.segments or ours.segments == fault.segments \
+            or today.segments == ours.segments:
+        return today
+    carrier = Segment(
+        text="", joiner=";", assignments=(), program="", args=(),
+        redirects=(), where=os.path.abspath(cwd) if cwd else "",
+        opaque=True, inner=ours.segments,
+    )
+    return Command(text=text, segments=today.segments + (carrier,),
+                   opaque=today.opaque)
 
 
 def walk(segments):
@@ -903,10 +1196,27 @@ def walk(segments):
         return
 
 
-def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
+def _parse(text: str, cwd: str, _depth: int = 0,
+           _base: bool = False) -> Command:
     cleaned, bodies = _cut_heredocs(text)
-    tokens = _lex(cleaned)
+    starts: list[int] = []
+    declined: list[tuple[int, int]] = []
+    tokens = _lex(cleaned, starts, declined, _base)
     pending = list(bodies)
+    # Where each top-level subshell's interior begins, as typed (ORCH-541):
+    # the offset a `(` opened at, so the text between the delimiters — quotes
+    # and escapes kept, here-documents cut as everywhere — is what its
+    # interior is parsed from.
+    typed: dict[int, str] = {}
+    opened_at = 0
+    # A `(` that opens inside the "$( ... )" span of a double-quoted word the
+    # base's reading takes apart (fix-shell-interior-quoting-r2-C1-1): the
+    # base read that subshell's interior from its rejoined tokens, and the
+    # round never reads a spelling more loosely than the base did — the
+    # group's positions are kept in `joined`, its interior parsed from the
+    # rejoined words as the base read it.
+    joined: set[int] = set()
+    opened_declined = False
 
     # Group the tokens into simple commands at the joiners. A top-level
     # subshell swallows its tokens: its `cd` moves nothing outside it.
@@ -914,7 +1224,7 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
     current: list[object] = []
     joiner = ""
     depth = 0
-    for kind, value in tokens:
+    for number, (kind, value) in enumerate(tokens):
         if kind == "op" and value == "(":
             depth += 1
             if depth == 1:
@@ -922,6 +1232,9 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
                     groups.append((joiner, current, False))
                     current = []
                 groups.append((joiner, [], True))
+                opened_at = starts[number] + 1
+                opened_declined = any(
+                    at <= starts[number] < stop for at, stop in declined)
                 joiner = ""
                 continue
         if kind == "op" and value == ")" and depth == 0:
@@ -947,6 +1260,10 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
                 # whole command's (S4R-rules-3).
                 if groups and groups[-1][2] and not groups[-1][1]:
                     groups[-1] = (groups[-1][0], current, True)
+                    if opened_declined:
+                        joined.add(len(groups) - 1)
+                    else:
+                        typed[len(groups) - 1] = cleaned[opened_at:starts[number]]
                 current = []
                 joiner = ""
                 continue
@@ -988,16 +1305,37 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
                 for kind, value in group
             )
             # What the subshell runs is read as commands of its own, threaded
-            # from the directory before it (decision D2).
+            # from the directory before it (decision D2). The interior is
+            # parsed from the text as typed between the delimiters, quotes
+            # and escapes kept (ORCH-541): the rejoined words would flatten
+            # quoted blanks back into splittable ones. Here-document bodies
+            # ride the text as they always did. Where the as-typed text
+            # cannot be had (an unterminated subshell), the interior is read
+            # as today.
+            if _base:
+                # Today's reading: the interior from the rejoined words, as
+                # the base read it — no as-typed slice, no declined spans
+                # (fix-shell-interior-quoting-r3).
+                as_typed = inner_text
+            else:
+                as_typed = typed.get(position, inner_text)
+                if held:
+                    as_typed = f"{as_typed} {held}" if as_typed else held
+                if position in joined:
+                    # The base's rejoined interior (inner_text carries the
+                    # here-document bodies it consumed) — the as-typed slice
+                    # would lose the commands of the word the base's reading
+                    # took apart (fix-shell-interior-quoting-r2-C1-1).
+                    as_typed = inner_text
             segments.append(
                 Segment(inner_text, joiner, (), "", (), (),
                         "" if moves else where_now, True,
-                        _inner_command(inner_text, where_now, _depth))
+                        _inner_command(as_typed, where_now, _depth, _base))
             )
             fed = inner_text
             continue
         segment, hop, held = _build_segment(joiner, group, where_now, pending, fed,
-                                            _depth)
+                                            _depth, _base)
         # D10: a `cd` — and the directory-stack builtins with it — that is an
         # element of a pipeline moves no later segment when another element
         # follows it, and leaves the directory unknown when it is the last
@@ -1008,7 +1346,7 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
                 hop = None  # another pipeline element follows the cd
             elif joiner == "|":
                 hop = ""  # the pipeline's last element: the directory is unknown
-        segments.append(_with_config_values(segment, _depth))
+        segments.append(_with_config_values(segment, _depth, _base))
         if hop is not None:
             where_now = hop
         fed = " ".join(segment.args)
@@ -1018,7 +1356,8 @@ def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
     return Command(text=text, segments=tuple(segments), opaque=opaque)
 
 
-def _inner_command(text: str, where: str, depth: int) -> tuple[Segment, ...] | None:
+def _inner_command(text: str, where: str, depth: int,
+                   _base: bool = False) -> tuple[Segment, ...] | None:
     """The segments ``text`` runs, read as commands of their own at ``where``,
     or ``None`` when the depth is spent or something inside was not read
     (decision D2). An inner segment opaque with no ``inner`` of its own — its
@@ -1026,7 +1365,7 @@ def _inner_command(text: str, where: str, depth: int) -> tuple[Segment, ...] | N
     excepted — leaves the whole unread."""
     if depth + 1 > INNER_DEPTH:
         return None
-    command = parse(text, where, depth + 1)
+    command = parse(text, where, depth + 1, _base)
     for sub in command.segments:
         if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
                 and depth + 1 < INNER_DEPTH:
@@ -1034,7 +1373,8 @@ def _inner_command(text: str, where: str, depth: int) -> tuple[Segment, ...] | N
     return command.segments
 
 
-def _with_config_values(segment: "Segment", depth: int) -> "Segment":
+def _with_config_values(segment: "Segment", depth: int,
+                        _base: bool = False) -> "Segment":
     """The segment with each command-running configuration key's value
     parsed into its ``inner`` (the finding WR-rules-bash-5): the value is
     what git runs on the call's behalf, so every rule's walk judges it, the
@@ -1056,7 +1396,7 @@ def _with_config_values(segment: "Segment", depth: int) -> "Segment":
             return segment
         extras: list[Segment] = []
         for text in values:
-            command = parse(text, segment.where, depth + 1)
+            command = parse(text, segment.where, depth + 1, _base)
             extras.extend(command.segments)
         if not extras:
             return segment
@@ -1141,7 +1481,7 @@ _RESERVED_WORDS = frozenset(
 
 def _build_segment(joiner: str, tokens: list[object], where: str,
                    pending: list[tuple[str, str]], fed: str = "",
-                   depth: int = 0,
+                   depth: int = 0, _base: bool = False,
                    ) -> tuple[Segment, str | None, str]:
     """Assignments, program, arguments and redirects of one simple command.
     Leading reserved words (``then``, ``!``) are stripped, so a compound
@@ -1293,7 +1633,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             opaque=opaque,
             inner=_own_inner(program, args, assignments, redirects, held,
                              where, depth, joiner, header, body_group,
-                             wrapper_unread, unquoted),
+                             wrapper_unread, unquoted, _base),
         ),
         move,
         held,
@@ -1301,7 +1641,8 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
 
 
 def _own_inner(program, args, assignments, redirects, held, where, depth,
-               joiner, header, body_group, wrapper_unread, unquoted_held=""):
+               joiner, header, body_group, wrapper_unread, unquoted_held="",
+               _base: bool = False):
     """What the segment runs inside itself (decision D2), or ``None``: the
     ``$(...)`` and backtick spans of its words, assignment values and
     redirect targets, and a shell interpreter's command string or
@@ -1344,7 +1685,7 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
         return None
     collected: list[Segment] = []
     for text in texts:
-        command = parse(text, where, depth + 1)
+        command = parse(text, where, depth + 1, _base)
         for sub in command.segments:
             if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
                     and depth + 1 < INNER_DEPTH:

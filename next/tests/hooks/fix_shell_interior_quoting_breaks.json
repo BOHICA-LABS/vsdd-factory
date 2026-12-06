@@ -1,0 +1,486 @@
+[
+ {
+  "id": "fsiq-joined-words-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                        _inner_command(as_typed, where_now, _depth, _base))",
+  "new": "                        _inner_command(inner_text, where_now, _depth, _base))",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_attribution_inside_an_interior_refused_as_its_plain_twin[main-story-subshell]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_three_parentheses_are_read",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_interior_words_match_the_plain_twin[(echo \"a b\" c)]"
+  ],
+  "why": "the subshell's interior is parsed from the tokens' quote-stripped values again: a commit's attribution line typed inside parentheses reads as loose words and passes where the plain call is refused (ORCH-541)."
+ },
+ {
+  "id": "fsiq-dq-span-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                        subst = True\n                        if not _base:\n                            end = _span_substitution(text, index)\n                            quoted_end = _span_substitution_quoted(text, index)\n                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):\n                                parts.append(text[index:end])\n                                index = end\n                                continue\n                            if declined is not None and quoted_end < size:\n                                # The span's end as the quote-aware scan gives\n                                # it: a '(' the lexer later opens at an offset\n                                # inside it sat inside the substitution,\n                                # whatever the base's reading of the word made\n                                # of it (fix-shell-interior-quoting-r2-C1-1).\n                                declined.append((index, quoted_end))\n",
+  "new": "                        subst = True\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_interior_words_match_the_plain_twin[echo \"$(echo \"a b\" c)\"]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_attribution_inside_an_interior_refused_as_its_plain_twin[main-story-dq-subst]"
+  ],
+  "why": "the double-quote loop ends at the first quote of the span again: echo \"$(echo \"a b\" c)\" comes apart into $(echo a and b c) and an attribution inside the substitution passes unnoticed (ORCH-541)."
+ },
+ {
+  "id": "fsiq-as-typed-one-short",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                opened_at = starts[number] + 1",
+  "new": "                opened_at = starts[number] + 2",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_interior_words_match_the_plain_twin[(echo \"a b\" c)]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_attribution_inside_an_interior_refused_as_its_plain_twin[main-story-subshell]"
+  ],
+  "why": "the as-typed interior is lifted one character short: the interior's first word loses its first letter (echo becomes cho) and no reading of the interior survives (ORCH-541)."
+ },
+ {
+  "id": "fsiq-dq-span-agreement-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                            quoted_end = _span_substitution_quoted(text, index)\n                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):\n                                parts.append(text[index:end])\n                                index = end\n                                continue\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_interior_words_match_the_plain_twin[echo \"$(echo \"a b\" c)\"]"
+  ],
+  "why": "the agreement check is dropped again: the span rides whole at whatever end the plain scan gives, the word's closing quote rides with it, and the command after the word is lost (fix-shell-interior-quoting-C1-1)"
+ },
+ {
+  "id": "fsiq-as-typed-heredoc-carry-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                if held:\n                    as_typed = f\"{as_typed} {held}\" if as_typed else held",
+  "new": "                if held:\n                    pass",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_heredoc_s_body_rides_the_carrier_s_interior",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_heredoc_body_inside_a_subshell_is_refused_as_its_plain_twin[main-story-cd-sh-reset]"
+  ],
+  "why": "the here-document's body no longer rides the as-typed interior of a subshell: the reader-level test then finds no body command (rm -rf /, the attribution line, git reset --hard) in the carrier's interior, and the cd form's verdicts part ways where its plain twin is refused — under the union today's reading holds the plain twins' refusals, so the run_hook cases of the sh and attribution forms answer as the base either way (fix-shell-interior-quoting-C1-2)."
+ },
+ {
+  "id": "fsiq-dq-span-exact-end-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if quote == \"'\":\n            if char == \")\" and depth == 0:\n                return False\n            if char == \"'\":",
+  "new": "        if quote == \"'\":\n            if char == \"'\":",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_an_in_string_close_paren_keeps_the_unit_s_span_loose"
+  ],
+  "why": "the exactness grammar's check that a quoted string never runs across the span's own ')' is dropped (the surviving form of fix-shell-interior-quoting-C1-1, condition (a)): both span scans then take the quote that jumps across the span's end for the span, agree on an end the shell does not mean, the word's reading runs to the text's end and the command after the word is lost — the test sees the unit's reading take the word character by character, the escaped quote of the span de-escaped. The whole-span take's own bound, that the span's ')' stands strictly before the text's end, is pinned by fsiq-dq-span-end-bound-dropped, not subsumed (fix-shell-interior-quoting-r2-C2-1)."
+ },
+ {
+  "id": "fsiq-dq-span-end-bound-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):",
+  "new": "                            if (\n                                quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_span_that_runs_to_the_text_s_end_is_never_taken_whole"
+  ],
+  "why": "the whole-span take's bound that the span's ')' stands strictly before the text's end is dropped: where a parameter's parenthesis sends both span scans to the text's end (echo \"$(echo ${x#(})\" ; echo \"x; rm -rf /\"), both scans and the grammar take the span to the text's end and the unit's reading makes $(echo ${x#(})\" ; echo \"x; rm -rf /\" one echo word - no segment echo x; rm -rf / stands beside it (fix-shell-interior-quoting-r2-C2-1)."
+ },
+ {
+  "id": "fsiq-dq-span-plainness-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):",
+  "new": "                            if (\n                                end < size\n                                and quoted_end == end\n                            ):",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_heredoc_span_is_read_as_the_base_reads_it"
+  ],
+  "why": "the plainness condition is dropped (fix-shell-interior-quoting-C1-1, condition (b)): the span scanners read no here-document's body, no comment and no backtick span, so a span that holds one is taken whole though its end may not be the shell's, and the platform's heredoc commit idiom passes where the base refused it."
+ },
+ {
+  "id": "fsiq-dq-instring-escape-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                index += 2 if text[index] == \"\\\\\" else 1",
+  "new": "                index += 1",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[in-string-escape]"
+  ],
+  "why": "the escape inside a double-quoted string of the span is read as an ordinary character (fix-shell-interior-quoting-C2-1): the escaped ')' is seen and the span ends early, the word's closing quote opens a new quoted word and the command after the substitution is lost."
+ },
+ {
+  "id": "fsiq-dq-outside-backslash-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if char == \"\\\\\":\n            index += 2\n            continue\n        if char == \"'\":",
+  "new": "        if char == \"'\":",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[outside-backslash]"
+  ],
+  "why": "the backslash outside quotes of the span is read as an ordinary character (fix-shell-interior-quoting-C2-1): the escapes' hidden parentheses are seen, the span's end moves, and the command after the substitution is lost or its words come apart."
+ },
+ {
+  "id": "fsiq-dq-ansi-c-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    if \"$'\" in inner:\n        return False\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[ansi-c]"
+  ],
+  "why": "the ANSI-C quoting check is dropped (fix-shell-interior-quoting-C1-1, part 1): inside $'...' the escaped \\' is an apostrophe neither span scan reads so; the span is then taken character by character and the word's escapes ride raw where the exact reading would keep the span verbatim (test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[ansi-c])."
+ },
+ {
+  "id": "fsiq-dq-comment-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        elif char == \"#\" and prior in _WORD_END:\n            return False\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_comment_span_never_swallows_the_trailing_commands"
+  ],
+  "why": "the check that refuses a span holding a word-initial '#' is dropped (fix-shell-interior-quoting-C1-1, part 2): a comment's body is data the span scans read as shell text, and the commands after the word are then judged from no reading the shell owns."
+ },
+ {
+  "id": "fsiq-dq-backtick-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    if \"`\" in inner:\n        return False\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[backtick]"
+  ],
+  "why": "the check that refuses a span holding a backtick is dropped (fix-shell-interior-quoting-C1-1, part 2): a backtick span's body is data the span scans read as shell text, and the commands after the word are then judged from no reading the shell owns."
+ },
+ {
+  "id": "fsiq-dq-heredoc-opener-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    if \"<<\" in inner:\n        return False\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_heredoc_span_is_read_as_the_base_reads_it"
+  ],
+  "why": "the check that refuses a span holding a here-document opener is dropped (fix-shell-interior-quoting-C1-1, part 2): the body's text rides the word raw where the base de-escapes it, and the escaped dollar of the body is planted as code the plain-looking reader runs."
+ },
+ {
+  "id": "fsiq-joined-interior-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                    if opened_declined:\n                        joined.add(len(groups) - 1)\n                    else:",
+  "new": "                    if False:\n                        joined.add(len(groups) - 1)\n                    else:",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_joined_interior_reaches_the_command_after_the_word[joined-subshell-rm]"
+  ],
+  "why": "the condition that reads a top-level subshell's interior from the base's rejoined text when its '(' opens inside a declined \"$( ... )\" span is dropped (fix-shell-interior-quoting-r2-C1-1): the as-typed interior loses the commands after the word and a force push, a hard reset or rm -rf / behind such a span passes where the base refused it."
+ },
+ {
+  "id": "fsiq-union-second-reading-not-made-M1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    today = _reading(text, cwd, True)",
+  "new": "    today = _reading(text, cwd, False)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-p-param-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-root-p-param-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[vsdd-factory:implementer-story-p-param-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-p-param-reset]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-p-param-attrib]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-p-param-default-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-p-param-subst-rm]"
+  ],
+  "why": "the union's second reading is never made: the rules get the unit's reading alone, and today's refusal of a parameter whose body holds a '(' passes where the base refused it (fix-shell-interior-quoting-r3, mechanism M1)."
+ },
+ {
+  "id": "fsiq-union-second-reading-not-made-M2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    today = _reading(text, cwd, True)",
+  "new": "    today = _reading(text, cwd, False)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-n-nested-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-n-nested-push]"
+  ],
+  "why": "the union's second reading is never made: a $(' nested in a double-quoted string of the span passes where the base refused it (fix-shell-interior-quoting-r3, mechanism M2)."
+ },
+ {
+  "id": "fsiq-union-second-reading-not-made-M3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    today = _reading(text, cwd, True)",
+  "new": "    today = _reading(text, cwd, False)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-comment-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-ansi-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-heredoc-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-param-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-heredoc-push]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-comment-reset]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-case-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-s-backtick-rm]"
+  ],
+  "why": "the union's second reading is never made: a '(' opening inside a span the quote-aware scan cannot close - a comment, ANSI-C quoting, a here-document, a parameter's parenthesis, a case pattern, a backtick - passes where the base refused it (fix-shell-interior-quoting-r3, mechanism M3)."
+ },
+ {
+  "id": "fsiq-union-second-reading-not-made-M4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    today = _reading(text, cwd, True)",
+  "new": "    today = _reading(text, cwd, False)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-t-after-escaped-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-t-after-nested-rm]",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_refusal_returns_for_every_mechanism_of_the_second_round[main-story-t-after-apos-rm]"
+  ],
+  "why": "the union's second reading is never made: a '(' that opens after the span passes where the base refused it (fix-shell-interior-quoting-r3, mechanism M4)."
+ },
+ {
+  "id": "fsiq-union-handler-drops-todays",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    try:\n        ours = _parse(text, cwd, 0, False)\n    except Exception:\n        return today  # an error in the new reading never drops today's",
+  "new": "    try:\n        ours = _parse(text, cwd, 0, False)\n    except Exception:\n        return _fault(text, cwd)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_an_error_in_the_unit_s_reading_drops_nothing"
+  ],
+  "why": "the handler around the unit's reading returns the parse fault instead of today's reading: an error in the new reading then drops today's segments and today's opaque mark (fix-shell-interior-quoting-r3)."
+ },
+ {
+  "id": "fsiq-union-carrier-joiner-pipe",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    carrier = Segment(\n        text=\"\", joiner=\";\", assignments=(), program=\"\", args=(),",
+  "new": "    carrier = Segment(\n        text=\"\", joiner=\"|\", assignments=(), program=\"\", args=(),",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_differing_readings_add_one_carrier"
+  ],
+  "why": "the carrier's joiner is '|' and not ';': the segment after today's last one reads as piped into the carrier, where no rule may read a lift from a joiner the base never made (fix-shell-interior-quoting-r3; the secrets env_dump lift rides a '|' joiner, rules/secrets.py ::_next_after_pipe)."
+ },
+ {
+  "id": "fsiq-union-opaque-mark-not-todays",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    return Command(text=text, segments=today.segments + (carrier,),\n                   opaque=today.opaque)",
+  "new": "    return Command(text=text, segments=today.segments + (carrier,),\n                   opaque=ours.opaque)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_union_s_opaque_mark_survives_a_differing_second_reading"
+  ],
+  "why": "the command's opaque mark is taken from the unit's reading instead of kept at today's: a carrier rides on a command today's reading leaves unopaque in twelve of the 38,000 differential forms (n=34835 among them, 2026-12-06), and an opaque piece the reads and the writes pass for its targets is then read again as if it were plain (fix-shell-interior-quoting-r3, clause (f)."
+ },
+ {
+  "id": "fsiq-union-today-segments-not-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    return Command(text=text, segments=today.segments + (carrier,),\n                   opaque=today.opaque)",
+  "new": "    return Command(text=text, segments=(carrier,) + today.segments,\n                   opaque=today.opaque)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_differing_readings_add_one_carrier",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_segments_before_the_carrier_are_today_s_reading"
+  ],
+  "why": "today's segments are put after the carrier: the reading the rules walk no longer begins with today's segments in today's order, and the literals of today's reading fail (fix-shell-interior-quoting-r3)."
+ },
+ {
+  "id": "fsiq-cure-second-specs-not-handed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        extras = _second_specs(ctx, roots[0])\n        specs.extend(extras)",
+  "new": "        extras = []\n        specs.extend(extras)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_second_reading_s_deletes_are_measured"
+  ],
+  "why": "the second reading's pathspecs are never handed to the one git child: the carrier's recursive delete finds the budget spent and is refused as unmeasured where today's reader passes (the union costs the rule its measure; fix-shell-interior-quoting-r3, clause (i))."
+ },
+ {
+  "id": "fsiq-cure-todays-delete-reads-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    return any(candidate is seg for candidate in shell.walk(second))",
+  "new": "    return True",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_two_deletes_of_today_s_reading_stay_unmeasured_as_today"
+  ],
+  "why": "a delete of today's reading reads the kept listing in place of a child of its own: the budget refusal of today's second delete turns into a silent pass on a listing gathered for other targets (fix-shell-interior-quoting-r3, clause (i) (3).)"
+ },
+ {
+  "id": "fsiq-cure-narrowing-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    stayed = _kept_entries_for(entries, cwd, measured, pattern)\n    return _measure_judged(ctx, seg, code, measured, pattern, cwd, stayed)",
+  "new": "    stayed = list(entries)\n    return _measure_judged(ctx, seg, code, measured, pattern, cwd, stayed)",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_cure_cap_weights_the_delete_s_own_entries_only"
+  ],
+  "why": "the kept listing is judged whole: the cap of 2,000 and the nested-repository check weigh entries other deletes' pathspecs brought in, where the delete's own measure would have judged only its own (fix-shell-interior-quoting-r3, clause (i) (4).)"
+ },
+ {
+  "id": "fsiq-cure-kept-read-for-another-context",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    ctx._bash_destructive_kept = (",
+  "new": "    type(ctx)._bash_destructive_kept = (",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_kept_listing_answers_its_own_context_only"
+  ],
+  "why": "the kept listing is written onto the context's class instead of the context object: a later hook call reads the listing of another context, whose pathspecs it was never handed (fix-shell-interior-quoting-r3, clause (i) (2).)"
+ },
+ {
+  "id": "fsiq-cure-first-narrowing-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    if first and extras:",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_first_measure_judges_its_own_entries_alone"
+  ],
+  "why": "the first measure judges the combined listing whole: today's delete is capped, nested-checked and classified on the second reading's entries too, and a combined listing over 2,000 entries refuses a call the base passes as over 2,000 paths (fix-shell-interior-quoting-r3, clause (i) (4).)"
+ },
+ {
+  "id": "fsiq-cure-handed-check-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    if not _specs_all_handed(measured, pattern, kept):",
+  "new": "    if False:",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_handed_check_refuses_a_delete_of_another_worktree"
+  ],
+  "why": "the handed check of the kept measure is dropped: a delete of the second reading whose pathspecs were never handed to the child - after cd ../.., in the root worktree - is answered from a listing gathered for other targets, and a spelling the base refuses passes while bash destroys the root worktree's src/sub dir/x.py (fix-shell-interior-quoting-r3, clause (i) (5).)"
+ },
+ {
+  "id": "fsiq-cure-sameworktree-filter-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if seated is None \\\n                    or os.path.realpath(str(seated)) != os.path.realpath(root):\n                continue  # another worktree: its delete is measured, or\n                          # refused as unmeasured, of its own accord",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_delete_of_another_worktree_costs_no_measure"
+  ],
+  "why": "the second reading's pathspecs of another worktree are handed to this worktree's child: git refuses the pathspec outside the repository, the child answers nothing, and a call the base passes at the three callers is refused as unmeasured (fix-shell-interior-quoting-r3, clause (i) (2).)"
+ },
+ {
+  "id": "fsiq-cure-unread-filter-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if \"$\" in raw or \"`\" in raw:\n                continue  # unread: the rule blocks what it reads",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_second_specs_drop_unread_targets"
+  ],
+  "why": "the unread filter of the second reading's pathspecs is dropped: a target holding $ or a backtick - a target the rule reads as blocking, never as measurable - is spelled into the child's pathspecs beside the readable ones (fix-shell-interior-quoting-r3, clause (i) (2).)"
+ },
+ {
+  "id": "fsiq-first-reading-keeps-carrier",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if second_reading(command) is not None:\n            return command.segments[:-1]",
+  "new": "        if second_reading(command) is not None:\n            return command.segments",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_first_reading_is_the_segments_but_the_carrier"
+  ],
+  "why": "the helper answers the segments whole, the carrier among them: the four counts then see the carrier as a second command the caller typed, and the helper's own test finds the base reading lost (ORCH-871)."
+ },
+ {
+  "id": "fsiq-count-caller-reads-carrier",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+  "old": "    if command.opaque or len(first_reading(command)) != 1:",
+  "new": "    if command.opaque or len(command.segments) != 1:",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_is_vsdd_call_never_moves_off_the_base_s_reading",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_plain_call_whose_argument_arms_the_carrier_is_marked"
+  ],
+  "why": "is_vsdd_call counts the carrier again: an honest plain vsdd call whose single-quoted argument arms the carrier is refused for the tool-only callers and passes unmarked and undecided for the main session and the implementer (ORCH-871)."
+ },
+ {
+  "id": "fsiq-count-spike-kind-reads-carrier",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+  "old": "    segments = first_reading(command)",
+  "new": "    segments = command.segments",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_spike_kinds_count_the_first_reading"
+  ],
+  "why": "the spike kinds' count sees the carrier as a second command: the spike runner's granted call whose quoted argument arms the carrier answers other and loses the grant (ORCH-871)."
+ },
+ {
+  "id": "fsiq-count-spike-flag-reads-carrier",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+  "old": "    call = tool_call(reading[0]) if len(reading := first_reading(command)) == 1 else None",
+  "new": "    call = tool_call(command.segments[0]) if len(command.segments) == 1 else None",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_flag_reader_counts_the_first_reading"
+  ],
+  "why": "the flag reader's count sees the carrier as a second command: a --step value behind a carrier-arming argument answers nothing (ORCH-871)."
+ },
+ {
+  "id": "fsiq-count-auto-allow-reads-carrier",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    if command.opaque or len(first_reading(command)) != len(calls):",
+  "new": "    if command.opaque or len(command.segments) != len(calls):",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_auto_allow_agrees_on_the_first_reading",
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_auto_allow_approves_a_carrier_arming_call_in_a_permitting_project"
+  ],
+  "why": "auto-allow's count sees the carrier as a second command: a permitted command whose quoted argument arms the carrier loses its approval (ORCH-871)."
+ },
+ {
+  "id": "fsiq-tail-cap-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    if len(entries) > _CAP:\n        return [_unmeasured(code, measured[0], \"over 2,000 paths\")]",
+  "new": "    if False:\n        return [_unmeasured(code, measured[0], \"over 2,000 paths\")]",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_measure_kept_answers_as_measure_alone"
+  ],
+  "why": "the shared tail's cap is dropped: the over-cap delete answers from the entry loop on both measure paths, and the differential's over-cap row finds no cap's sentence (fix-shell-interior-quoting-r3-C2-1)."
+ },
+ {
+  "id": "fsiq-tail-nested-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if os.path.exists(os.path.join(target, \".git\")):",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_measure_kept_answers_as_measure_alone"
+  ],
+  "why": "the shared tail's nested-repository check on the delete's own targets is dropped: the kept measure then answers from a listing that cannot see past the nested repository, the recorded case (b) - the differential's nested row finds no refusal and the two paths part ways (fix-shell-interior-quoting-r3-C2-1)."
+ },
+ {
+  "id": "fsiq-narrowing-resolves-per-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        for index, (target, span, span_real) in enumerate(spans):\n            if full == span_real or full.startswith(span_real + os.sep):\n                # the literal path decides: git lists a link as a leaf, so\n                # a path below the root crosses no link\n                hit = index\n                break",
+  "new": "        for index, (target, span, span_real) in enumerate(spans):\n            if _under(full, span):\n                hit = index\n                break",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_narrowing_resolves_the_targets_not_the_entries"
+  ],
+  "why": "the narrowing resolves every entry again, per entry, before the cap: 20,000 resolutions where the literal test decides, the file-system-call bound blows, and the rule's time grows with the listing (ORCH-872)."
+ },
+ {
+  "id": "fsiq-nested-check-after-the-child",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    block = _nested_target_block(seg, code, measured)\n    if block is not None:\n        return [block]\n    cwd = roots[0]",
+  "new": "    cwd = roots[0]",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_plain_nested_repository_costs_no_git_child"
+  ],
+  "why": "the nested-repository check on the targets is dropped from before the measure's one git child: the plain delete of a nested repository spends a git ls-files child the base never spent, and the plain path answers from the shared tail after the cap (fix-shell-interior-quoting-r4-C1-1)."
+ },
+ {
+  "id": "fsiq-tail-cap-after-the-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    if len(entries) > _CAP:\n        return [_unmeasured(code, measured[0], \"over 2,000 paths\")]\n    block = _nested_target_block(seg, code, measured)\n    if block is not None:\n        return [block]\n    classify = _entry_classifier(ctx, cwd)\n    measured_real = [(target, os.path.realpath(target)) for target in measured]\n    for entry in entries:\n        full = entry if os.path.isabs(entry) else os.path.join(cwd, entry)\n        if entry.endswith(\"/\"):\n            # a nested repository's own entry — the read cannot see past it\n            # (the finding WR-rules-bash-9: refused, never skipped)\n            target = next((t for t in measured if _under(full, t)),\n                          measured[0])\n            return [_unmeasured(code, target, \"a nested repository\")]\n        resolved = os.path.realpath(full)\n        for target, target_real in measured_real:\n            if not (resolved == target_real\n                    or resolved.startswith(target_real + os.sep)):\n                continue\n            if pattern and not _pattern_hits(full, target, pattern):\n                continue\n            if classify is not None:\n                classes = classify(full)\n            else:\n                classes = ctx.classes_of(full, where=seg.where or None)\n            if \"source\" in classes or \"tests\" in classes:\n                return [_block(\n                    code,\n                    f\"{target} holds {entry}, which the delete would destroy \"\n                    \"and git does not ignore.\",\n                    FIX_DELETE,\n                )]\n    return []",
+  "new": "    block = _nested_target_block(seg, code, measured)\n    if block is not None:\n        return [block]\n    classify = _entry_classifier(ctx, cwd)\n    measured_real = [(target, os.path.realpath(target)) for target in measured]\n    for entry in entries:\n        full = entry if os.path.isabs(entry) else os.path.join(cwd, entry)\n        if entry.endswith(\"/\"):\n            # a nested repository's own entry — the read cannot see past it\n            # (the finding WR-rules-bash-9: refused, never skipped)\n            target = next((t for t in measured if _under(full, t)),\n                          measured[0])\n            return [_unmeasured(code, target, \"a nested repository\")]\n        resolved = os.path.realpath(full)\n        for target, target_real in measured_real:\n            if not (resolved == target_real\n                    or resolved.startswith(target_real + os.sep)):\n                continue\n            if pattern and not _pattern_hits(full, target, pattern):\n                continue\n            if classify is not None:\n                classes = classify(full)\n            else:\n                classes = ctx.classes_of(full, where=seg.where or None)\n            if \"source\" in classes or \"tests\" in classes:\n                return [_block(\n                    code,\n                    f\"{target} holds {entry}, which the delete would destroy \"\n                    \"and git does not ignore.\",\n                    FIX_DELETE,\n                )]\n    if len(entries) > _CAP:\n        return [_unmeasured(code, measured[0], \"over 2,000 paths\")]\n    return []",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_shared_tail_resolves_no_entry_past_the_cap"
+  ],
+  "why": "the shared tail's cap is asked after the entry loop: every listed entry is resolved again although the answer is settled, the spied realpath bound blows, and the hook's time grows with the listing (fix-shell-interior-quoting-r4-C1-2, part 1)."
+ },
+ {
+  "id": "fsiq-narrowing-link-fallback-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if hit is None and os.path.islink(full):",
+  "new": "        if False:",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_link_to_a_folder_answers_as_its_plain_twin"
+  ],
+  "why": "the narrowing's link fallback is dropped: a target that is a link inside src is decided by no literal test, its carrier forms pass where the plain twin is refused protected_path_delete (fix-shell-interior-quoting-r4-C1-2, part 2)."
+ },
+ {
+  "id": "fsiq-narrowing-separator-loose",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if full == span_real or full.startswith(span_real + os.sep):",
+  "new": "            if full == span_real or full.startswith(span_real):",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_narrowing_keeps_each_sibling_its_own_entries"
+  ],
+  "why": "the literal test loses the separator: a sibling target's name that prefixes another ('build' takes in 'build dir') keeps the other's entries, and the reasons gain the sibling's targets (fix-shell-interior-quoting-r4-C1-3, part a)."
+ },
+ {
+  "id": "fsiq-narrowing-pattern-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if pattern and not _pattern_hits(full, target, pattern):\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_the_narrowing_keeps_only_the_patterns_hits"
+  ],
+  "why": "the narrowing's pattern check is dropped: entries the find pattern does not hit stay, and the cap weighs what the delete's own measure would not have read (fix-shell-interior-quoting-r4-C1-3, part b)."
+ },
+ {
+  "id": "fsiq-narrowing-equality-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if full == span_real or full.startswith(span_real + os.sep):",
+  "new": "            if full.startswith(span_real + os.sep):",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_carrier_delete_of_one_file_or_through_a_link_answers_as_its_twin"
+  ],
+  "why": "the literal test's equality is dropped: a target that is one listed file is no longer its own entry, and a carrier delete of one source file passes where its plain twin is refused protected_path_delete (fix-shell-interior-quoting-r4-C2-1, part 1)"
+ },
+ {
+  "id": "fsiq-narrowing-span-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        spans.append((target, span, os.path.realpath(span)))",
+  "new": "        spans.append((target, span, span))",
+  "tests": [
+   "tests/hooks/test_fix_shell_interior_quoting.py::test_a_carrier_delete_of_one_file_or_through_a_link_answers_as_its_twin"
+  ],
+  "why": "a target's span is left unresolved: where the cwd reaches the project through a link no entry lies under the span as typed, and every carrier delete passes there where its plain twin is refused protected_path_delete (fix-shell-interior-quoting-r4-C2-1, part 2)"
+ }
+]

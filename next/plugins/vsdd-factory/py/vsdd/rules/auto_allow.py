@@ -29,6 +29,7 @@ from ..hooks import caller as _caller
 from ..hooks import registry as _registry
 from ..hooks import webcalls as _webcalls
 from ..hooks.model import Permit
+from ..hooks.shell import first_reading
 
 __all__ = [
     "SCOPES",
@@ -1304,7 +1305,7 @@ def _cd_target_fixed(argument: str) -> bool:
 def _agree(command, calls: tuple[Call, ...]) -> bool:
     """The parse as second gate (D3): one segment a call, same program, args
     and joiner, no assignment, and no redirect but a dup's ``2>&1``."""
-    if command.opaque or len(command.segments) != len(calls):
+    if command.opaque or len(first_reading(command)) != len(calls):
         return False
     for segment, call in zip(command.segments, calls):
         if segment.opaque or segment.assignments:
