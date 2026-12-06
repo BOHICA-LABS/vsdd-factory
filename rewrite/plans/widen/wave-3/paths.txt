@@ -5203,3 +5203,10 @@ fix-plan-cover-claim  hunk next/tests/workflows/toys/toy-story.js
 fix-plan-cover-claim  hunk next/tests/workflows/toys/toy-verdict.js
 fix-plan-cover-claim  hunk next/workflow-lib/prelude.js
 fix-plan-cover-claim  hunk next/tests/lint/test_fix_spec_domain_level.py
+
+# fix-frame-descope-pr, for the repair of its second round's report (2026-12-06; the fork that took the report of
+# fix-frame-descope-pr-r2): the round's two page clauses (ruling R5) moved the text two landed rows of fix-feature-dead-end's
+# table anchor on; the rows' `old` alone is re-anchored (fix-frame-descope-pr-r2-T1). The file is changed by
+# co-final-product-8, which is stacked (five rows added at the table's end): the unit's two lines lay three-way over the
+# stack's top with hub-deliver joined with no conflict (16 rows there; the lint of break rows 4 passed).
+fix-frame-descope-pr  hunk next/tests/unit/fix_feature_dead_end_breaks.json
