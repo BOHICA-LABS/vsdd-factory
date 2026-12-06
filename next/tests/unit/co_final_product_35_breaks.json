@@ -2,7 +2,7 @@
  {
   "id": "B1",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "        picked = next(\n            (\n                line.strip()\n                for line in stderr.splitlines()\n                if line.strip().startswith(_LAUNCH_PREFIX)\n            ),\n            None,\n        )\n        carried = (picked or first).strip()\n        if carried.startswith(_LAUNCH_PREFIX):\n            carried = carried[len(_LAUNCH_PREFIX):].strip()\n        detail = \"exit 2 with no block line on stderr\"\n        if carried:\n            return \"launch_failed\", f\"{detail}: {carried[:_DETAIL_CARRY]}\"\n        return \"launch_failed\", detail\n",
+  "old": "        lines = [_clean_carried(line) for line in stderr.split(\"\\n\")]\n        carried = None\n        for line in lines:\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n        if carried is None:\n            carried = next(\n                (\n                    line[len(_LAUNCH_PREFIX):]\n                    for line in lines\n                    if line.startswith(_LAUNCH_PREFIX)\n                ),\n                None,\n            )\n        if carried is None:\n            carried = next((line for line in lines if line), None)\n        detail = \"exit 2 with no block line on stderr\"\n        if carried:\n            cleaned = _clean_carried(carried)\n            if len(cleaned) > _DETAIL_CARRY:\n                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n            return \"launch_failed\", f\"{detail}: {cleaned}\"\n        return \"launch_failed\", detail\n",
   "new": "        return \"launch_failed\", \"exit 2 with no block line on stderr\"\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_sentence",
@@ -16,8 +16,8 @@
  {
   "id": "B2",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "            return \"launch_failed\", f\"{detail}: {carried[:_DETAIL_CARRY]}\"",
-  "new": "            return \"launch_failed\", f\"{detail}: {carried}\"",
+  "old": "            if len(cleaned) > _DETAIL_CARRY:\n                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n",
+  "new": "",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
   ],
@@ -26,13 +26,125 @@
  {
   "id": "B3",
   "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
-  "old": "        picked = next(\n            (\n                line.strip()\n                for line in stderr.splitlines()\n                if line.strip().startswith(_LAUNCH_PREFIX)\n            ),\n            None,\n        )\n        carried = (picked or first).strip()\n",
-  "new": "        carried = first.strip()\n",
+  "old": "        carried = None\n        for line in lines:\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n        if carried is None:\n            carried = next(\n                (\n                    line[len(_LAUNCH_PREFIX):]\n                    for line in lines\n                    if line.startswith(_LAUNCH_PREFIX)\n                ),\n                None,\n            )\n",
+  "new": "        carried = next((line for line in lines if line), None)\n",
   "tests": [
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_line_past_uv_noise",
    "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_runner_line_past_a_traceback",
    "tests/unit/test_co_final_product_35_round.py::test_selftest_py_floor_detail_carries_the_floor_remedy"
   ],
   "why": "the first non-empty line back as the only line source, the launcher-prefixed preference out: on the py_floor path uv's own error line, and on a broken install the runner's traceback, are written before the launcher's sentence and the remedy is dropped again — the second-pass miss the confirmation measured on mark e9e0c6e0 through the real launcher (ORCH-160)"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            carried = next((line for line in lines if line), None)\n",
+  "new": "            carried = None\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_falls_back_to_the_first_non_empty_line"
+  ],
+  "why": "the fall back to the first non-empty line taken out: a launcher's stderr with neither the product's prefix nor the launcher's own sentence form leaves the detail the fixed text alone, and the fallback's test reads the first line carried (co-final-product-35-C2-1, a tests-only entry)"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "        carried = None\n        for line in lines:\n            form = _LAUNCH_LINE.match(line)\n            if form:\n                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n",
+  "new": "        carried = None\n        for line in lines:\n            if line.startswith(_LAUNCH_PREFIX):\n                carried = line[len(_LAUNCH_PREFIX):]\n                break\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_prefers_the_last_launcher_sentence_over_a_prefix_only_runner_line"
+  ],
+  "why": "the first line with the product's prefix taken in place of the last line of the launcher's own sentence form: hook.py's prefixed floor line (the exit-13 path, defence in depth) written before the fail sentence takes the remedy's place again and the remedy is lost (co-final-product-35-C2-2)"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "_DETAIL_CARRY = 300\n",
+  "new": "_DETAIL_CARRY = 200\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_every_fail_sentence_whole"
+  ],
+  "why": "the bound back at 200: the longest sentence launch.sh's fail() writes (210 characters, measured 2026-12-06 on the base) is cut in the middle of a word and its code is lost (ORCH-842)"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK\n",
+  "new": "                cleaned = cleaned[:_DETAIL_CARRY]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
+  ],
+  "why": "the cut mark dropped: a line the bound cuts stops in the middle of a word and nothing says so (ORCH-842)"
+ },
+ {
+  "id": "B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    cleaned = \"\".join(ch if ch.isprintable() else \" \" for ch in carried)\n    return re.sub(\" {2,}\", \" \", cleaned).strip()\n",
+  "new": "    return carried.strip()\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_cleans_control_characters_from_the_carried_line"
+  ],
+  "why": "the cleaning dropped: a colour, a window-title or a clear-screen sequence, a bell, a carriage return or a C1 control in the carried line reaches the person's terminal raw, and a sentence holding such a character is cut in two by the split (ORCH-843)"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            case, run.returncode, run.stderr.decode(\"utf-8\", errors=\"replace\"), environ\n",
+  "new": "            case, run.returncode, run.stderr.decode(\"utf-8\", errors=\"strict\"), environ\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_answers_when_the_launchers_line_is_not_utf8"
+  ],
+  "why": "the strict UTF-8 decoding back: one line on the launcher's standard error that is no UTF-8 ends the whole selftest with an internal error and the doctor says the check crashed (ORCH-844)"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n",
+  "new": "                carried = f\"{form.group('msg')} [{form.group('code')}]\"\n                break\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_takes_the_last_fail_form_line_over_a_forged_one"
+  ],
+  "why": "a break after the first line of the launcher's own fail form: a line of the same form forged before the launcher's sentence takes its place and the real code is lost (co-final-product-35-C2-2, the order of the picks unpinned)"
+ },
+ {
+  "id": "B11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                    for line in lines\n                    if line.startswith(_LAUNCH_PREFIX)\n",
+  "new": "                    for line in reversed(lines)\n                    if line.startswith(_LAUNCH_PREFIX)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_takes_the_first_prefixed_line_over_a_later_one"
+  ],
+  "why": "the prefix fallback walking the lines backwards: the LAST prefixed line is carried where the FIRST is the rule (co-final-product-35-C2-2, the order of the picks unpinned)"
+ },
+ {
+  "id": "B12",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "                input=json.dumps(payload).encode(\"utf-8\"),\n                capture_output=True,\n                timeout=CASE_TIMEOUT,\n                cwd=str(root),\n                env=env,\n            )\n        except subprocess.TimeoutExpired:\n            return \"timeout\", f\"the case ran over {CASE_TIMEOUT} s\"\n        return _judge(\n            case, run.returncode, run.stderr.decode(\"utf-8\", errors=\"replace\"), environ\n        )\n",
+  "new": "                input=json.dumps(payload),\n                capture_output=True,\n                encoding=\"utf-8\",\n                errors=\"replace\",\n                timeout=CASE_TIMEOUT,\n                cwd=str(root),\n                env=env,\n            )\n        except subprocess.TimeoutExpired:\n            return \"timeout\", f\"the case ran over {CASE_TIMEOUT} s\"\n        return _judge(case, run.returncode, run.stderr, environ)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_carries_a_sentence_with_a_carriage_return_whole"
+  ],
+  "why": "the text-mode capture back: its universal-newline translation turns a lone carriage return on the child's stderr into a line break before _judge can split at the newline alone, and the launcher's sentence is judged in two, the remedy and the code lost (ORCH-843)"
+ },
+ {
+  "id": "B13",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "    cleaned = \"\".join(ch if ch.isprintable() else \" \" for ch in carried)\n",
+  "new": "    cleaned = \"\".join(ch if (ch.isprintable() or ch in \"\\u2028\\u2029\") else \" \" for ch in carried)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_cleans_control_characters_from_the_carried_line"
+  ],
+  "why": "U+2028 and U+2029 kept in the cleaning: the rider's own separators ride the detail raw into the FAIL line a terminal renders (ORCH-843)"
+ },
+ {
+  "id": "B14",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "        lines = [_clean_carried(line) for line in stderr.split(\"\\n\")]\n",
+  "new": "        lines = [line.strip() for line in stderr.split(\"\\n\")]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_skips_a_line_that_cleans_to_nothing",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_carries_the_readable_line_behind_a_bare_escape"
+  ],
+  "why": "the cleaning moved back after the picks: a line made only of characters that are not printable is picked and cleans to nothing, the detail ends in a colon and a space, and a readable line behind it is passed over (co-final-product-67-C1-1)"
  }
 ]

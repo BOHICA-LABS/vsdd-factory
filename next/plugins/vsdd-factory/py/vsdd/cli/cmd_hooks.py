@@ -37,11 +37,31 @@ _BLOCK_LINE = re.compile(
 
 #: What a ``launch_failed`` detail carries of the launcher's own stderr
 #: (ORCH-160): the launcher's exit-2 line holds the remedy a person needs
-#: (no Python at the floor, no uv, a broken install), taken without the
-#: product's ``vsdd-factory: `` prefix and bounded, so a chatty stderr
-#: cannot flood the FAIL line.
+#: (no Python at the floor, no uv, a broken install).  The sentence is
+#: identified by the grammar ``launch.sh``'s ``fail()`` writes in gate mode
+#: — ``vsdd-factory: <message> Guarded tool calls are blocked until this is
+#: fixed. [<code>]`` — and the detail carries the message without the fixed
+#: tail, the code in brackets kept (ORCH-842), so a longer sentence is not
+#: cut into a word by the bound; what carries no such sentence is bounded,
+#: so a chatty stderr cannot flood the FAIL line, and a cut line says so.
 _LAUNCH_PREFIX = "vsdd-factory: "
-_DETAIL_CARRY = 200
+_LAUNCH_LINE = re.compile(
+    r"^vsdd-factory: (?P<msg>.+) Guarded tool calls are blocked until this is "
+    r"fixed\. \[(?P<code>[A-Za-z0-9_]+)\]$"
+)
+_DETAIL_CARRY = 300
+_DETAIL_CUT_MARK = " ..."
+
+
+def _clean_carried(carried: str) -> str:
+    """The carried line made printable (ORCH-843): every character that is
+    not printable — the C0 and C1 controls, the escape among them, BEL, a
+    carriage return, U+2028 and U+2029 — becomes one space and runs of
+    spaces fold, for the detail is printed in the FAIL line a person's
+    terminal renders, and a colour, a window-title or a clear-screen
+    sequence must not reach it raw."""
+    cleaned = "".join(ch if ch.isprintable() else " " for ch in carried)
+    return re.sub(" {2,}", " ", cleaned).strip()
 
 
 def _run(inv, args: argparse.Namespace) -> Reply:
@@ -233,18 +253,27 @@ def _run_case(launch: Path, case, environ: dict) -> tuple[str, str]:
         env["VSDD_EVENTS_DIR"] = str(events_dir_default(root))
         env["CLAUDE_PLUGIN_ROOT"] = str(launch.resolve().parents[1])
         try:
+            # The child is captured as bytes and the output decoded with
+            # replacement (ORCH-844): a line that is no UTF-8 — a path in
+            # another encoding a runner or uv names — is that case's
+            # launch_failed, never an internal error of the command. Text
+            # mode would translate a lone carriage return on the child's
+            # stderr to a newline before _judge could split it at the
+            # newline alone, and the launcher's sentence would be cut in
+            # two (ORCH-843).
             run = subprocess.run(
                 ["sh", str(launch), "hook", "gate"],
-                input=json.dumps(payload),
+                input=json.dumps(payload).encode("utf-8"),
                 capture_output=True,
-                text=True,
                 timeout=CASE_TIMEOUT,
                 cwd=str(root),
                 env=env,
             )
         except subprocess.TimeoutExpired:
             return "timeout", f"the case ran over {CASE_TIMEOUT} s"
-        return _judge(case, run.returncode, run.stderr, environ)
+        return _judge(
+            case, run.returncode, run.stderr.decode("utf-8", errors="replace"), environ
+        )
 
 
 def _judge(case, code: int, stderr: str, environ: dict) -> tuple[str, str]:
@@ -252,25 +281,42 @@ def _judge(case, code: int, stderr: str, environ: dict) -> tuple[str, str]:
     match = _BLOCK_LINE.match(first)
     if code == 2 and match is None:
         # The launcher said why it could not start the hook; the detail
-        # carries its own line (ORCH-160): its ``vsdd-factory: `` sentence
-        # when stderr holds one — on the py_floor path uv's own error and
-        # on a broken install the runner's traceback are written before it —
-        # else the first non-empty line, and the fixed text stands only
-        # where the launcher said nothing.
-        picked = next(
-            (
-                line.strip()
-                for line in stderr.splitlines()
-                if line.strip().startswith(_LAUNCH_PREFIX)
-            ),
-            None,
-        )
-        carried = (picked or first).strip()
-        if carried.startswith(_LAUNCH_PREFIX):
-            carried = carried[len(_LAUNCH_PREFIX):].strip()
+        # carries its own line (ORCH-160): the sentence its ``fail`` writes
+        # in gate mode, the LAST line of that form — a prefixed line a
+        # runner wrote before it (hook.py's own floor check on the exit-13
+        # path, uv's error, a traceback) must not take the remedy's place
+        # (co-final-product-35-C2-2) — else the first line with the
+        # product's prefix, else the first non-empty line, and the fixed
+        # text stands only where stderr said nothing.  The lines are
+        # cleaned before the picks, so a line made only of characters that
+        # are not printable is passed over and a readable line behind it is
+        # carried; the picks and the emptiness test run on the cleaned text
+        # (co-final-product-67-C1-1).  Standard error is split at the
+        # newline alone, so a sentence carrying a carriage return or a form
+        # feed is not cut in two (ORCH-843).
+        lines = [_clean_carried(line) for line in stderr.split("\n")]
+        carried = None
+        for line in lines:
+            form = _LAUNCH_LINE.match(line)
+            if form:
+                carried = f"{form.group('msg')} [{form.group('code')}]"
+        if carried is None:
+            carried = next(
+                (
+                    line[len(_LAUNCH_PREFIX):]
+                    for line in lines
+                    if line.startswith(_LAUNCH_PREFIX)
+                ),
+                None,
+            )
+        if carried is None:
+            carried = next((line for line in lines if line), None)
         detail = "exit 2 with no block line on stderr"
         if carried:
-            return "launch_failed", f"{detail}: {carried[:_DETAIL_CARRY]}"
+            cleaned = _clean_carried(carried)
+            if len(cleaned) > _DETAIL_CARRY:
+                cleaned = cleaned[:_DETAIL_CARRY] + _DETAIL_CUT_MARK
+            return "launch_failed", f"{detail}: {cleaned}"
         return "launch_failed", detail
     if code == 2:
         if match.group("rule") == case.rule and match.group("code") == case.code:

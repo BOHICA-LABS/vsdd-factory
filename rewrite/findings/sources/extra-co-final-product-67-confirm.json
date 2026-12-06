@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-67-C1-1",
+  "origin": "co-final-product-67, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge",
+  "problem": "Caused by the fix of ORCH-843. The picks of the carried line and the test `if carried:` run on the RAW line, and _clean_carried runs after them. So a line made only of characters that are not printable is picked and then cleans to nothing, and the detail ends in a colon and a space with nothing after it. A readable line that comes later is passed over. Measured on mark 954a97f2: _judge(case, 2, '\\x07\\n', {}), _judge(case, 2, '\\x1b\\nwarning: real\\n', {}) and _judge(case, 2, 'vsdd-factory: \\x1b\\n', {}) each read ('launch_failed', 'exit 2 with no block line on stderr: '). Base 92fe6a4b carried the raw character (': \\x07', ': \\x1b'). The fixed text should stand alone where stderr says nothing printable, and the first line that holds a printable character should be carried. No test reaches this branch. Off the path of ordinary use: a launcher's stderr whose first line is only control characters.",
+  "proposed_resolution": "In cmd_hooks._judge's exit-2-no-block-line branch, clean each line before the picks: lines = [_clean_carried(line) for line in stderr.split('\\n')]. The _LAUNCH_LINE match, the prefix test and the first-non-empty pick then run on the cleaned lines, and `if carried:` tests the cleaned text (the bound and the cut mark as now). A launcher sentence holds single spaces, so the form still matches after cleaning. Test in next/tests/unit/test_co_final_product_35_round.py: _judge(_case(), 2, '\\x07\\n', {}) == ('launch_failed', STATUS_TEXT) and _judge(_case(), 2, '\\x1b\\nwarning: real\\n', {}) == ('launch_failed', STATUS_TEXT + ': warning: real'). Break row in next/tests/unit/co_final_product_35_breaks.json that moves the cleaning back after the picks; it must turn the test red. Re-anchor B1, B3, B4, B5 and B8 where their old text moves.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-67-C1-2",
+  "origin": "co-final-product-67, confirmation",
+  "severity": "minor",
+  "where": "U/.check/co-final-product-35-report/tools/play.sh (the report's play tool, which the rider of this round tells every fixer and confirmer to play the bound with); next/plugins/vsdd-factory/py/vsdd/doctor/proc.py::claude_version (reads `claude --version` from PATH)",
+  "problem": "The report's play tool can start the person's real claude. play.sh sets PATH=\"$(dirname $(command -v uv)):/usr/bin:/bin\", and on this machine that directory is /Users/jmagady/.local/bin, which also holds the real claude (a link to ~/.local/share/claude/versions/2.1.337). `vsdd doctor` runs `claude --version` from PATH (doctor/proc.py::claude_version), so each doctor call of play.sh starts the real claude binary: two a world a tree, 48 for the twelve worlds on base and mark. The owner's rule forbids that (ORCH-417), and the queue that guards pytest lines does not cover a play run from a shell. HOME is the world's scratch home there, so nothing is written under the person's own Claude Code configuration. This confirmer played with a copy whose PATH holds a directory with a link to uv alone, and the doctor then reads 'claude is not on PATH' alike on base and mark. Not caused by this unit; not a product file.",
+  "proposed_resolution": "Give play.sh (and inproc.py, which derives PATH the same way) a directory of its own holding a link to uv alone, e.g. mkdir \"$T/uvbin\" && ln -s \"$(command -v uv)\" \"$T/uvbin/uv\", and put that on PATH in place of uv's own directory. Or have the rider that sends fixers to these tools say so. Check: with the changed tool, `PATH=<the play PATH> command -v claude` prints nothing, and the doctor's line about Claude Code reads alike on base and mark.",
+  "packages": ["process"],
+  "on_slice_path": false
+ }
+]

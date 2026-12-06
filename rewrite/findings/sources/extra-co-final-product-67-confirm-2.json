@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-67-C2-1",
+  "origin": "co-final-product-67, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge (`cleaned = _clean_carried(carried)` inside `if carried:`)",
+  "problem": "Dead code, caused by the fix of co-final-product-67-C1-1. Since that fix every line goes through _clean_carried before the picks (`lines = [_clean_carried(line) for line in stderr.split(\"\\n\")]`). So each value `carried` can hold is already clean: the fail-form f-string of a cleaned line's msg and code; a cleaned prefixed line with the prefix cut off; a cleaned non-empty line. The second `cleaned = _clean_carried(carried)` before the bound can never change the value. Nothing tests it, and no test can: removing it changes no answer. Measured on mark 3f2ba7c3: every _judge reproduction of this round's findings gives the same answer whether or not the second call is there. The fixer's account calls the call 'idempotent' and keeps it. The comment of the branch says the picks run on the cleaned text, and the call reads as if they did not. Off the path of ordinary use.",
+  "proposed_resolution": "In cmd_hooks._judge replace `cleaned = _clean_carried(carried)` with `cleaned = carried`. Leave the bound and the cut mark as they are, so the old text of break row B7 still stands once. Check: the 19 tests of next/tests/unit/test_co_final_product_35_round.py stay green, and every row of next/tests/unit/co_final_product_35_breaks.json is still held (B1 anchors on the whole branch, so re-anchor B1's old text on the changed line). No new test is needed, since this removes a call that does nothing.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-843",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, no product line: the part the last confirmer left open. Break row B12 of next/tests/unit/co_final_product_35_breaks.json is anchored again by its `old` and `new` alone (its id, why and tests stand word for word), so that it restores the WHOLE text-mode capture of the first mark: `old` is the capture's lines from the bytes input to the decode handed to _judge, `new` the text-mode capture (encoding utf-8, errors replace) with run.stderr handed on as it is. MEASURED BEFORE THE CHANGE in a scratch clone of the mark 3f2ba7c3: with the row as it stood, four tests of the file fail by `AttributeError: 'str' object has no attribute 'decode'` at cmd_hooks.py:277 (every test that runs the selftest), so the row was held only by a crash. AFTER: with the row applied by hand the file reads 1 failed, 18 passed, the one failure test_selftest_carries_a_sentence_with_a_carriage_return_whole on its own assertion ('uv python install 3.12' is not in the carried text, which ends at the carriage return); the breaks tool over the table whole: 14 breaks, 14 held. Made at 12:31 on 2026-12-06 by the fork of the orchestrating session that took the round's report, by the rule for a small tests-only repair; it waits for an independent confirmation before the seal.",
+  "where": "next/tests/unit/co_final_product_35_breaks.json (row B12: `old` and `new`)"
+ }
+]
