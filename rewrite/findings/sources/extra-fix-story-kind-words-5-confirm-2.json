@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-story-kind-words-5-C2-1",
+  "origin": "fix-story-kind-words-5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_story_kind_words_5.py",
+  "problem": "The C1-1 fix made the module docstring's second paragraph stale (lines 12-19). It still says the two finding keys are read 'from the shipped finding schema's properties' and the two story keys 'from the shipped story skeleton'. The code at mark a4661f72 reads all four keys off the review-stories.md step-5 line (_finding_keys, _story_keys) and holds them by membership against the schema and the skeleton (test_the_finding_keys_hold_by_membership_in_the_schema, test_the_story_keys_hold_by_membership_in_the_story_skeleton). The docstring's third paragraph (lines 25-37) says that correctly, so the docstring now contradicts itself. A later editor who trusts paragraph two may put the schema walk back, and with it the count pin that C1-1 removed. No test or method word is wrong.",
+  "proposed_resolution": "In next/tests/lint/test_fix_story_kind_words_5.py, rewrite the clause of the docstring's second paragraph to match the code: 'the two finding keys the step-5 sentence names are read off that line and held by membership against the shipped finding schema's properties (the sentence names no number: the bound is the schema's maxLength, read, not spelled), the owner out of the method's own step 5 as test_fix_story_kind_words.py reads it, and the two story-frontmatter keys off the step-5 parenthesis, held by membership against the shipped story skeleton'. Or fold paragraphs two and three into one. Docstring only. No test changes and no break row is owed.",
+  "packages": ["A2b"],
+  "on_slice_path": false
+ }
+]

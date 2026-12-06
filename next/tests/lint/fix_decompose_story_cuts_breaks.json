@@ -2,7 +2,7 @@
  {
   "id": "B-base-step-three-restored",
   "file": "next/plugins/vsdd-factory/methods/decompose.md",
-  "old": "3. Per epic its stories: `S-<epic>.<NN>`, each with its title, its contracts, `depends_on`, and one builder pass; a clone is a `facade` story, a port a `port` story; a story with a red gate is behaviour with its own tests (its test-writer writes them at its tests stage), so the outline cuts a contract into no story of tests alone and no story whose only work is the export or the wiring of behaviour another story of the outline delivers: that work rides in the story that delivers the behaviour; a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which: a contract that holds for several functions goes to each function's story and to no story of its own after them; stories that write the same module declare an order between them by `depends_on` unless their dependencies already place them in different waves; a bug is one `fix` story.",
+  "old": "3. Per epic its stories: `S-<epic>.<NN>`, each with its title, its contracts, `depends_on`, and one builder pass; a clone is a `facade` story, a port a `port` story; a story with a red gate is behaviour with its own tests (its test-writer writes them at its tests stage), so the outline cuts a contract into no story of tests alone and no story whose only work is the export or the wiring of behaviour another story of the outline delivers: that work rides in the story that delivers the behaviour; a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which: a contract that states one rule over functions, commands or files that other stories create (an error rule, an input rule, a naming rule; any contract that holds for several functions) goes to each of those stories for its own surface and to no story of its own, before them or after them; stories that write the same module declare an order between them by `depends_on` unless their dependencies already place them in different waves; a bug is one `fix` story.",
   "new": "3. Per epic its stories: `S-<epic>.<NN>`, each with its title, its contracts, `depends_on`, and one builder pass; a clone is a `facade` story, a port a `port` story.",
   "tests": [
    "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
@@ -193,7 +193,7 @@
  {
   "id": "B-r4-cross-function-clause-taken-out",
   "file": "next/plugins/vsdd-factory/methods/decompose.md",
-  "old": ": a contract that holds for several functions goes to each function's story and to no story of its own after them",
+  "old": ": a contract that states one rule over functions, commands or files that other stories create (an error rule, an input rule, a naming rule; any contract that holds for several functions) goes to each of those stories for its own surface and to no story of its own, before them or after them",
   "new": "",
   "tests": [
    "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"

@@ -142,7 +142,7 @@
  {
   "id": "B-r4-cross-function-clause-dropped",
   "file": "next/plugins/vsdd-factory/methods/decompose.md",
-  "old": "a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which: a contract that holds for several functions goes to each function's story and to no story of its own after them;",
+  "old": "a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which: a contract that states one rule over functions, commands or files that other stories create (an error rule, an input rule, a naming rule; any contract that holds for several functions) goes to each of those stories for its own surface and to no story of its own, before them or after them;",
   "new": "a contract is given to more than one story only where each delivers a part of it the others do not, and each title says which;",
   "tests": [
    "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
@@ -189,5 +189,26 @@
    "tests/lint/test_fix_story_kind_words_4.py::test_the_bare_form_against_the_criterion_reader"
   ],
   "why": "a reader that drops the pieces holding a blank takes the leg's remark and the id-beside-remark drafts to answers the play no longer gives, so the method's form is tied to this shipped reader and not to a copy of it (fix-story-kind-words-4-C1-1); the holder must fail"
+ },
+ {
+  "id": "B-r5-c2-1-scaffold-path-retyped-back",
+  "file": "next/tests/lint/test_fix_story_kind_words_4.py",
+  "old": "f\"method (the scaffold's, by methods/{scaffold}.md: the layout, \"",
+  "new": "\"method (the scaffold's, by methods/repo-setup.md: the layout, \"",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_no_round4_row_retypes_a_product_fact"
+  ],
+  "why": "the chore-list row's path to the scaffold's method file retyped: with the shipped values exchanged for sentinels the row still carries the shipped name, the class of fix-story-kind-words-4-C2-1; the sentinel test must fail"
+ },
+ {
+  "id": "B-r5-c2-1-scaffold-method-renamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "\"scaffold\": \"repo-setup\"",
+  "new": "\"scaffold\": \"scaffold-setup\"",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_4.py::test_every_round4_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_4.py::test_the_scaffolds_method_is_the_kind_rows_and_the_readiness_table"
+  ],
+  "why": "the scaffold's method renamed in the readiness table: the rows read the value and turn red until the method lines follow, and the measured rename of the whole product (the table, the chore row, the scheduler, the two method lines, the file's own name) leaves the lint green once every row reads the value (fix-story-kind-words-4-C2-1); the holder and the method-word tie must fail"
  }
 ]

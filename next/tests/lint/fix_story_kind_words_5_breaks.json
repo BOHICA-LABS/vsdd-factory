@@ -1,0 +1,108 @@
+[
+ {
+  "id": "B-r5-decomp2-epic-every-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "no epic holds rules alone: a capability whose every contract states one rule over functions, commands or files that other stories create gets no epic, and step 3 gives its contracts to those stories;",
+  "new": "no epic holds rules alone: a capability whose contract states one rule over functions, commands or files that other stories create gets no epic, and step 3 gives its contracts to those stories;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole"
+  ],
+  "why": "the every taken from the exception lets a capability that mixes one rule contract with contracts of its own lose the epic its own contracts need, the leg's CAP-001 beside CAP-004 (ORCH-723); the holder must fail"
+ },
+ {
+  "id": "B-r5-decomp2-title-tail-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "A readiness chore's title names the layout, the manifest or the first run of a configured command; it names no module, function or behaviour that a contract states.",
+  "new": "A readiness chore's title names the layout, the manifest or the first run of a configured command.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_shared_phrases_are_said_by_the_three_methods"
+  ],
+  "why": "the outline's title bound dropped, the scaffold chore's title may name a `tally.stats` module again and the criterion that follows it is drawn there, the leg's S-0.01 (ORCH-724); the holder and the phrase tie must fail"
+ },
+ {
+  "id": "B-r5-decomp3-own-tail-weakened",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "a contract that states one rule over functions, commands or files that other stories create (an error rule, an input rule, a naming rule; any contract that holds for several functions) goes to each of those stories for its own surface and to no story of its own, before them or after them;",
+  "new": "a contract that states one rule over functions, commands or files that other stories create (an error rule, an input rule, a naming rule; any contract that holds for several functions) goes to each of those stories for its own surface and to no story of its own after them;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_shared_phrases_are_said_by_the_three_methods"
+  ],
+  "why": "the fourth round's weaker tail back, a rule story may stand before the stories that create its surfaces again -- the cut that stopped the greenfield leg's fourth wave (ORCH-723); the holder and the phrase tie must fail"
+ },
+ {
+  "id": "B-r5-story1-rule-alone-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "No story is a rule alone: a contract that states one rule over functions, commands or files that other stories create goes to each of those stories for its own surface and to no story of its own, before them or after them.",
+  "new": "A contract that states one rule over functions, commands or files that other stories create goes to each of those stories for its own surface and to no story of its own, before them or after them.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole"
+  ],
+  "why": "the writer's four words of the rule taken out leave the sentence a preference of arrangement, and the writer of the leg's function stories without the word that outranks an outline's rule story (ORCH-723); the holder must fail"
+ },
+ {
+  "id": "B-r5-story1-criterion-any-back",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "A readiness chore's criterion names the layout, the manifest or the first run of a configured command; it names no module, function or behaviour that a contract states (the package the manifest declares, by the name the test command imports, is the layout's).",
+  "new": "A readiness chore's criterion names the layout, the manifest or the first run of a configured command, and any module, function or behaviour that a contract states (the package the manifest declares, by the name the test command imports, is the layout's).",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole"
+  ],
+  "why": "the no turned to an and lets the scaffold chore's criterion demand a working `mean` again, the behaviour of BC-1.01.001 the scaffold's wave delivered unreviewed (ORCH-724); the holder must fail"
+ },
+ {
+  "id": "B-r5-story1-layout-paren-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "it names no module, function or behaviour that a contract states (the package the manifest declares, by the name the test command imports, is the layout's).",
+  "new": "it names no module, function or behaviour that a contract states.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_shared_phrases_are_said_by_the_three_methods"
+  ],
+  "why": "the parenthesis that sets the package's own name outside `module` taken out, a strict reader takes `a package importable as `tally`` for a module a contract states again: the writer leaves the name out of the import step 2 asks for and the reviewer raises a blocking finding on a correct scaffold criterion, a fix round lost (fix-story-kind-words-5-C1-2); the holder and the phrase tie must fail"
+ },
+ {
+  "id": "B-r5-review3-layout-paren-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "a readiness chore's criterion that names a module, function or behaviour that a contract states (the package the manifest declares, by the name the test command imports, is the layout's) are blocking findings",
+  "new": "a readiness chore's criterion that names a module, function or behaviour that a contract states are blocking findings",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_shared_phrases_are_said_by_the_three_methods"
+  ],
+  "why": "the parenthesis gone from the reviewer's clause, the false blocking finding on a correct scaffold criterion is blocking again (fix-story-kind-words-5-C1-2); the holder and the phrase tie must fail"
+ },
+ {
+  "id": "B-r5-schema-repro-renamed",
+  "file": "next/plugins/vsdd-factory/schemas/finding.schema.json",
+  "old": "\"repro\": { \"type\": \"string\", \"maxLength\": 800, \"description\": \"Command or scenario that shows the defect; empty if none.\" },",
+  "new": "\"reproduced_by\": { \"type\": \"string\", \"maxLength\": 800, \"description\": \"Command or scenario that shows the defect; empty if none.\" },",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_finding_keys_hold_by_membership_in_the_schema",
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_step5_sentence_names_no_number"
+  ],
+  "why": "the schema's key renamed alone, the membership test no longer finds the step-5 line's key in the schema and the bound is unread: the schema and the method's words have parted (fix-story-kind-words-5-C1-1); the membership and the bound test must fail"
+ },
+ {
+  "id": "B-r5-review3-whatever-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "are blocking findings, `owner` `story-writer`, whatever `depends_on` declares.",
+  "new": "are blocking findings, `owner` `story-writer`, when the stories' `depends_on` declares them.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole"
+  ],
+  "why": "the whatever narrowed to the declarations lets the leg's rule stories pass because they declare no dependency on the function stories they precede -- the hole the leg fell through (ORCH-723); the holder must fail"
+ },
+ {
+  "id": "B-r5-review5-unanchored-back",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "`spec_ref`, or `repro`, when critical or high: for the plan-level clauses of step 3 (the order within a wave; a criterion that needs what a story depending on it is to deliver; a contract cut across stories) the `repro` is the plan's own evidence, quoted: the two stories' lines that show it (`depends_on`, `contracts`, the criterion) and, where the task gives it, the wave as scheduled.",
+  "new": "`spec_ref`, or `repro`, when critical or high.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words_5.py::test_every_round5_sentence_stands_whole",
+   "tests/lint/test_fix_story_kind_words_5.py::test_the_shared_phrases_are_said_by_the_three_methods"
+  ],
+  "why": "the sentence of the evidence taken out leaves the plan-level finding with nothing the method tells it to cite: the two high findings of the leg's own review carried neither key and were demoted in silence (ORCH-722); the holder and the phrase tie must fail"
+ }
+]

@@ -14,8 +14,13 @@ with this round's rows, not copies of that table's.
 Every word that names a product fact is read from the product, never
 retyped: the manifests class's key from the shipped classes table, the
 scaffold's method from ``vsdd.gates.planlib.READINESS`` and the shipped
-``[[story-kind]]`` chore row, the order rule from the shipped scheduler's
+``[[story-kind]]`` chore row -- the chore list's path to the method file
+among them (fix-story-kind-words-4-C2-1, taken by the fifth round) -- the
+order rule from the shipped scheduler's
 layering and the plan gate's order check, played in both directions. The
+rows are built by one function, ``round_clauses``, called once with the
+values read from the product, and a sentinel test calls it with sentinel
+values and holds that no row still carries a shipped value. The
 bare-form words are held to ``vsdd.state.artifacts.criteria``, the reader
 of a heading's parenthesis, by a play of the greenfield leg's two drafts
 (rehearse-x-green-2's S-5.01, whose parenthesis carried a remark, and
@@ -66,134 +71,152 @@ SCAFFOLD_METHOD = planlib.READINESS["scaffold"]
 HARNESS_METHOD = planlib.READINESS["harness"]
 CI_METHOD = planlib.READINESS["ci"]
 
-#: The round's sentences, one entry a sentence, each whole from its first
-#: word to its separator. A sentence that names a product fact spells it
-#: with the value read from the product above.
-ROUND_CLAUSES = (
-    # story.md step 1: the scaffold's method and the order rule (ORCH-652,
-    # ORCH-613).
-    (
-        STORY_STEP1,
-        f"A scaffold chore's method is the kind's own, `{SCAFFOLD_METHOD}`: "
-        "the key is left empty, and "
-        f"`{SCAFFOLD_METHOD}` written out says the same.",
-    ),
-    (
-        STORY_STEP1,
-        "Stories that write the same module declare an order between them "
-        "by `depends_on` unless their dependencies already place them in "
-        "different waves; no story owes a declared dependency on a "
-        "readiness chore, which stands alone in a wave before every other "
-        "story.",
-    ),
-    # story.md step 2: the heading's one form and the bare form (ORCH-635),
-    # the chore's list tied to its method under the scaffold's possessive
-    # (fix-story-kind-words-r2-C1-1), and the manifest's keys asked only
-    # where the classes hold one (ORCH-586).
-    (
-        STORY_STEP2,
-        "one contract a heading and each contract the story lists in a "
-        "heading, an outcome a test can decide; a criterion that traces to "
-        "no contract (a fast route's story whose change analysis lists "
-        "none; a readiness chore) is headed `### AC-<N>` alone: the "
-        "parenthesis holds contract ids and nothing else, never a remark",
-    ),
-    (
-        STORY_STEP2,
-        "a chore's criteria are what its builder sets up by the chore's "
-        "method (the scaffold's, by methods/repo-setup.md: the layout, the "
-        f"manifests where `{MANIFESTS_KEY}` names a manifest, the first "
-        "source and test file, the CI, the repository configuration).",
-    ),
-    (
-        STORY_STEP2,
-        "and a scaffold chore asks for the layout, the manifest's keys "
-        f"where `{MANIFESTS_KEY}` names a manifest, and an import the test "
-        "command runs.",
-    ),
-    # story.md step 3: the criterion is headed, as step 2 says (ORCH-615);
-    # the scaffold's method in the lack's parenthesis (ORCH-652).
-    (
-        STORY_STEP3,
-        "each criterion headed and within its kind's stages and the "
-        "configured commands, as step 2 says;",
-    ),
-    (
-        STORY_STEP3,
-        f"(the kind's own for the scaffold, empty or `{SCAFFOLD_METHOD}`, "
-        f"`{HARNESS_METHOD}` for the harness, `{CI_METHOD}` for the CI);",
-    ),
-    # story.md step 4: a fast route with no contract is no gap (ORCH-635).
-    (
-        STORY_FAST,
-        "Where the change analysis names no contract the story's "
-        "`contracts` is `[]` and its criteria are headed `### AC-<N>` "
-        "alone: that is no gap; `blocked`, kind `spec_gap`, is for a change "
-        "that needs behaviour a contract must state.",
-    ),
-    # story.md, the Finish line: a failing closing gate is cured before
-    # returning, and no word of it changes (ORCH-615).
-    (
-        STORY_FINISH,
-        "On `passed: false` fix what `failures` names, check again, and run "
-        "it again, twice at most; return the last output.",
-    ),
-    # review-stories.md, the Inputs: the waves as scheduled, where the task
-    # gives them (ORCH-613).
-    (
-        REVIEW_INPUTS,
-        "the items to account for; the claims to verify; the waves as "
-        "scheduled, where the task gives them. Use paths as given.",
-    ),
-    # review-stories.md step 2: the bare form is no finding where the story
-    # lists no contract (ORCH-635); the scaffold's method in either
-    # spelling (ORCH-652).
-    (
-        REVIEW_STEP2,
-        "(one headed `### AC-<N>` alone traces to none: no finding where "
-        "the story lists no contract)",
-    ),
-    (
-        REVIEW_STEP2,
-        "its `impl_method` the lack's method: the kind's own for the "
-        f"scaffold (empty, or `{SCAFFOLD_METHOD}` written out), "
-        f"`{HARNESS_METHOD}` for the harness, `{CI_METHOD}` for the CI,",
-    ),
-    # review-stories.md step 3: the order clause judged wave by wave, with
-    # the schedule's rule in the parenthesis (ORCH-613).
-    (
-        REVIEW_STEP3,
-        "two stories of one wave that write the same files with no order "
-        "declared between them, counted wave by wave: for each wave of two "
-        "or more stories one `coverage` entry, its `item` the wave's id, "
-        "its `note` the files the stories share or the key of the finding "
-        "(a readiness chore stands alone in a wave before every other "
-        "story and no story is admitted before it is delivered: no story "
-        "owes a declared dependency on one);",
-    ),
-    # decompose.md step 2: the readiness chores stand alone, and no story
-    # owes them a declared dependency (ORCH-613).
-    (
-        DECOMP_STEP2,
-        "the readiness chores in `E-0`, each alone in a wave before every "
-        "other story: no story owes a declared dependency on one.",
-    ),
-    # decompose.md step 3: a contract of several functions goes to each
-    # function's story (ORCH-651, rule (A)); the order rule in the
-    # outline's words (ORCH-613).
-    (
-        DECOMP_STEP3,
-        "a contract is given to more than one story only where each "
-        "delivers a part of it the others do not, and each title says "
-        "which: a contract that holds for several functions goes to each "
-        "function's story and to no story of its own after them;",
-    ),
-    (
-        DECOMP_STEP3,
-        "stories that write the same module declare an order between them "
-        "by `depends_on` unless their dependencies already place them in "
-        "different waves;",
-    ),
+def round_clauses(scaffold: str, harness: str, ci: str, manifests: str):
+    """The round's sentences, one entry a sentence, each whole from its
+    first word to its separator. A sentence that names a product fact
+    spells it with the value the caller read from the product: no shipped
+    word is retyped here (fix-story-kind-words-4-C2-1)."""
+    return (
+        # story.md step 1: the scaffold's method and the order rule
+        # (ORCH-652, ORCH-613).
+        (
+            STORY_STEP1,
+            f"A scaffold chore's method is the kind's own, `{scaffold}`: "
+            "the key is left empty, and "
+            f"`{scaffold}` written out says the same.",
+        ),
+        (
+            STORY_STEP1,
+            "Stories that write the same module declare an order between "
+            "them by `depends_on` unless their dependencies already place "
+            "them in different waves; no story owes a declared dependency "
+            "on a readiness chore, which stands alone in a wave before "
+            "every other story.",
+        ),
+        # story.md step 2: the heading's one form and the bare form
+        # (ORCH-635), the chore's list tied to its method under the
+        # scaffold's possessive and to the method file the product ships
+        # (fix-story-kind-words-r2-C1-1, fix-story-kind-words-4-C2-1), and
+        # the manifest's keys asked only where the classes hold one
+        # (ORCH-586).
+        (
+            STORY_STEP2,
+            "one contract a heading and each contract the story lists in a "
+            "heading, an outcome a test can decide; a criterion that traces "
+            "to no contract (a fast route's story whose change analysis "
+            "lists none; a readiness chore) is headed `### AC-<N>` alone: "
+            "the parenthesis holds contract ids and nothing else, never a "
+            "remark",
+        ),
+        (
+            STORY_STEP2,
+            "a chore's criteria are what its builder sets up by the chore's "
+            f"method (the scaffold's, by methods/{scaffold}.md: the layout, "
+            f"the manifests where `{manifests}` names a manifest, the first "
+            "source and test file, the CI, the repository configuration).",
+        ),
+        (
+            STORY_STEP2,
+            "and a scaffold chore asks for the layout, the manifest's keys "
+            f"where `{manifests}` names a manifest, and an import the test "
+            "command runs.",
+        ),
+        # story.md step 3: the criterion is headed, as step 2 says
+        # (ORCH-615); the scaffold's method in the lack's parenthesis
+        # (ORCH-652).
+        (
+            STORY_STEP3,
+            "each criterion headed and within its kind's stages and the "
+            "configured commands, as step 2 says;",
+        ),
+        (
+            STORY_STEP3,
+            f"(the kind's own for the scaffold, empty or `{scaffold}`, "
+            f"`{harness}` for the harness, `{ci}` for the CI);",
+        ),
+        # story.md step 4: a fast route with no contract is no gap
+        # (ORCH-635).
+        (
+            STORY_FAST,
+            "Where the change analysis names no contract the story's "
+            "`contracts` is `[]` and its criteria are headed `### AC-<N>` "
+            "alone: that is no gap; `blocked`, kind `spec_gap`, is for a "
+            "change that needs behaviour a contract must state.",
+        ),
+        # story.md, the Finish line: a failing closing gate is cured before
+        # returning, and no word of it changes (ORCH-615).
+        (
+            STORY_FINISH,
+            "On `passed: false` fix what `failures` names, check again, and "
+            "run it again, twice at most; return the last output.",
+        ),
+        # review-stories.md, the Inputs: the waves as scheduled, where the
+        # task gives them (ORCH-613).
+        (
+            REVIEW_INPUTS,
+            "the items to account for; the claims to verify; the waves as "
+            "scheduled, where the task gives them. Use paths as given.",
+        ),
+        # review-stories.md step 2: the bare form is no finding where the
+        # story lists no contract (ORCH-635); the scaffold's method in
+        # either spelling (ORCH-652).
+        (
+            REVIEW_STEP2,
+            "(one headed `### AC-<N>` alone traces to none: no finding where "
+            "the story lists no contract)",
+        ),
+        (
+            REVIEW_STEP2,
+            "its `impl_method` the lack's method: the kind's own for the "
+            f"scaffold (empty, or `{scaffold}` written out), "
+            f"`{harness}` for the harness, `{ci}` for the CI,",
+        ),
+        # review-stories.md step 3: the order clause judged wave by wave,
+        # with the schedule's rule in the parenthesis (ORCH-613).
+        (
+            REVIEW_STEP3,
+            "two stories of one wave that write the same files with no order "
+            "declared between them, counted wave by wave: for each wave of "
+            "two or more stories one `coverage` entry, its `item` the wave's "
+            "id, its `note` the files the stories share or the key of the "
+            "finding (a readiness chore stands alone in a wave before every "
+            "other story and no story is admitted before it is delivered: "
+            "no story owes a declared dependency on one);",
+        ),
+        # decompose.md step 2: the readiness chores stand alone, and no
+        # story owes them a declared dependency (ORCH-613).
+        (
+            DECOMP_STEP2,
+            "the readiness chores in `E-0`, each alone in a wave before "
+            "every other story: no story owes a declared dependency on one.",
+        ),
+        # decompose.md step 3: a contract stating one rule over functions,
+        # commands or files that other stories create goes to each of those
+        # stories for its own surface, in the fifth round's words
+        # (ORCH-651, ORCH-723); the order rule in the outline's words
+        # (ORCH-613).
+        (
+            DECOMP_STEP3,
+            "a contract is given to more than one story only where each "
+            "delivers a part of it the others do not, and each title says "
+            "which: a contract that states one rule over functions, "
+            "commands or files that other stories create (an error rule, "
+            "an input rule, a naming rule; any contract that holds for "
+            "several functions) goes to each of those stories for its own "
+            "surface and to no story of its own, before them or after them;",
+        ),
+        (
+            DECOMP_STEP3,
+            "stories that write the same module declare an order between "
+            "them by `depends_on` unless their dependencies already place "
+            "them in different waves;",
+        ),
+    )
+
+
+#: The round's sentences, built once from the values read from the product.
+ROUND_CLAUSES = round_clauses(
+    SCAFFOLD_METHOD, HARNESS_METHOD, CI_METHOD, MANIFESTS_KEY
 )
 
 MARKER_LINES = {
@@ -247,6 +270,28 @@ def test_round4_sentences_are_held_by_every_word(marker: str, clause: str):
         assert clause not in mutated, (words[i], clause)
 
 
+def test_no_round4_row_retypes_a_product_fact():
+    """fix-story-kind-words-4-C2-1: the class of a product fact retyped in
+    the lint instead of read. The rows built with sentinel values carry no
+    shipped value -- the scaffold's, the harness's and the CI's method
+    from ``planlib.READINESS`` and the manifests class's key, matched on
+    word boundaries -- so every word that names a product fact came from
+    the product, the method file's own path among them."""
+    sentinel_rows = round_clauses("SD-1", "HR-1", "CN-1", "MF-1")
+    shipped = (
+        SCAFFOLD_METHOD,
+        HARNESS_METHOD,
+        CI_METHOD,
+        MANIFESTS_KEY,
+    )
+    for _, clause in sentinel_rows:
+        for value in shipped:
+            pattern = r"\b%s\b" % re.escape(value)
+            assert re.search(pattern, clause) is None, (value, clause)
+    # The method file the chore-list row cites is the product's own.
+    assert (METHODS / f"{SCAFFOLD_METHOD}.md").is_file()
+
+
 def test_the_bare_heading_form_is_said_alike_by_the_two_units():
     """ORCH-635: the bare form is the one form, said by both units in the
     same words -- the story method's step 2 (the form), its step 4 (a fast
@@ -265,17 +310,22 @@ def test_the_bare_heading_form_is_said_alike_by_the_two_units():
 
 
 def test_the_cross_function_rule_is_said_by_three_methods():
-    """ORCH-651, rule (A): a contract that holds for several functions goes
-    to each function's story -- the outline's method says it, the story
+    """ORCH-651, rule (A), in the fifth round's words (ORCH-723): a
+    contract that states one rule over functions, commands or files that
+    other stories create goes to each of those stories for its own surface
+    -- the outline's method says it, the story
     method keeps its clause, and the review keeps the reading of a story
     against the stories it depends on; the three methods are held to say
-    the same rule."""
+    the same rule, and the outline's parenthesis keeps the fourth round's
+    ``several functions`` that tie it to the story method's clause."""
     decomp3 = _folded(DECOMP_STEP3)
     story3 = _folded(STORY_STEP3)
     review3 = _folded(REVIEW_STEP3)
     assert decomp3.count(
-        "a contract that holds for several functions goes to each "
-        "function's story"
+        "a contract that states one rule over functions, commands or "
+        "files that other stories create (an error rule, an input rule, "
+        "a naming rule; any contract that holds for several functions) "
+        "goes to each of those stories for its own surface"
     ) == 1, decomp3
     assert story3.count(
         "a clause that holds for several functions stands in each "

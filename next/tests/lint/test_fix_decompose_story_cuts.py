@@ -88,8 +88,11 @@ CARRIERS = (
     "a part of it the others do not",
     "each title says which",
     "a bug is one `fix` story",
-    "a contract that holds for several functions goes to each function's "
-    "story and to no story of its own after them",
+    "a contract that states one rule over functions, commands or files "
+    "that other stories create (an error rule, an input rule, a naming "
+    "rule; any contract that holds for several functions) goes to each "
+    "of those stories for its own surface and to no story of its own, "
+    "before them or after them",
     "stories that write the same module declare an order between them by "
     "`depends_on` unless their dependencies already place them in "
     "different waves",
