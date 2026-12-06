@@ -6,10 +6,18 @@ that no test-writer is sent into the history to find it. A reader of git and
 of the closure records only: it judges nothing, changes nothing, and
 whatever it cannot read it says in plain words. Every fault of its reads is
 caught here; none of it ever raises into the gate.
+
+One rule for every git read of the reader (fix-red-gate-packet-words-C2-1):
+each read lists the answers that are its own -- an object the repository
+does not hold answers ``<id> missing`` to ``git cat-file --batch-check``,
+and ``merge-base``'s exit 1 says not an ancestor -- and anything else is a
+fault, said as a read that failed, never stated as a fact of ancestry or of
+absence.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
 import re
 
 _HEAD = re.compile(rb"^([0-9a-f]{40}) \d+ (\d+)")
@@ -20,6 +28,7 @@ NAMED = 2
 
 _COULD_NOT_READ = " (the gate could not read which commit wrote them)"
 _UNREADABLE = ", its delivery record could not be read"
+_CUT = ", this clone's history is cut at it and the writer cannot be read"
 
 
 def _blame(tree, base: str, place: str) -> dict:
@@ -42,6 +51,35 @@ def _blame(tree, base: str, place: str) -> dict:
         if head is not None:
             by_line[int(head.group(2))] = head.group(1).decode("ascii")
     return by_line
+
+
+def _cuts(tree) -> set:
+    """The commits at which this repository's history is cut: the ids the
+    ``shallow`` file names, written there by ``git clone --depth`` (ORCH-825).
+    Read once a call, one child a place: ``rev-parse --path-format=absolute
+    --is-shallow-repository --git-path shallow`` answers the shallowness and
+    the file's absolute path together, in a main and in a linked worktree
+    alike (measured on git 2.43.0). Its answers are listed: ``false`` and a
+    path means no cut; ``true`` and a path names the file to read. Anything
+    else is a fault, raised (a ``GitError`` of the rev-parse, an ``OSError``
+    of the file): the caller says what it could not read, it states no
+    writer, and a file it cannot read is never read as 'no cut'. In a
+    shallow clone git blame gives every line older than the cut to the
+    commit at the cut and says nothing of it in its porcelain form
+    (git 2.43.0), so a commit at the cut is never named as the writer of
+    the lines."""
+    from ..state import gitrun
+
+    answer = gitrun.git(tree, "rev-parse", "--path-format=absolute",
+                        "--is-shallow-repository", "--git-path", "shallow")
+    lines = answer.splitlines()
+    if len(lines) == 2 and lines[0] == "false" and lines[1]:
+        return set()  # the whole history is here: the read's own no answer
+    if len(lines) != 2 or lines[0] != "true" or not lines[1]:
+        raise gitrun.GitError(
+            f"rev-parse --is-shallow-repository answered {answer!r}", 0, answer)
+    text = Path(lines[1]).read_text(encoding="utf-8", errors="replace")
+    return {one for one in text.split() if _ID.fullmatch(one)}
 
 
 def _deliveries(root) -> list:
@@ -78,6 +116,19 @@ def _deliveries(root) -> list:
     return found
 
 
+def _held(tree, merged: str) -> bool:
+    """Whether this repository holds the record's merged commit: the read
+    whose answer decides absence (fix-red-gate-packet-words-C2-1).
+    ``git cat-file --batch-check``, the id on standard input, answers
+    ``<id> missing`` and exits 0 for an object the repository does not hold
+    (measured on git 2.43.0); that answer alone is absence. A fault of the
+    read (exit 128, a timeout) is raised, never read as absence."""
+    from ..state import gitrun
+
+    answer = gitrun.git(tree, "cat-file", "--batch-check", input=merged + "\n")
+    return not answer.endswith(" missing")
+
+
 def _holding(tree, commit: str, deliveries: list) -> set:
     """Every story whose delivery record holds ``commit``: the merged commit
     itself, a commit of ``delivery.landed``, or a commit that came in with a
@@ -86,10 +137,12 @@ def _holding(tree, commit: str, deliveries: list) -> set:
     a hand commit that lies on the integration branch before a later story's
     merge is an ancestor of the first parent and is not that story's). A
     merged commit this repository does not hold (another member of a hub)
-    is skipped, never a fault. A git fault other than ``merge-base``'s own
-    "not an ancestor" answer (its exit 1) is raised: the caller says the
+    is skipped, never a fault: absence is decided by the listed answer of
+    :func:`_held`, ``<id> missing``. A git fault of any read -- the
+    existence read, ``rev-list --parents``, ``merge-base`` (but its own exit
+    1 is the answer not an ancestor) -- is raised: the caller says the
     delivery record could not be read, it does not state a fact of ancestry
-    a fault took away."""
+    or of absence a fault took away."""
     from ..state import gitrun
 
     def _under(a: str, b: str) -> bool:
@@ -106,10 +159,9 @@ def _holding(tree, commit: str, deliveries: list) -> set:
         if commit == merged or commit in landed:
             stories.add(story)
             continue
-        try:
-            row = gitrun.git(tree, "rev-list", "--parents", "-n", "1", merged).split()
-        except gitrun.GitError:
-            continue  # a commit of another repository (a hub's other member)
+        if not _held(tree, merged):
+            continue  # <id> missing, exit 0: the record's own absence answer
+        row = gitrun.git(tree, "rev-list", "--parents", "-n", "1", merged).split()
         if len(row) >= 3 and _under(commit, merged) and not _under(commit, row[1]):
             stories.add(story)
     return stories
@@ -147,6 +199,14 @@ def _answer(root, tree, base: str, place: str, lines) -> str:
             commits.append(commit)
     if not commits:
         return _COULD_NOT_READ
+    try:
+        cuts = _cuts(tree)
+    except (gitrun.GitError, OSError):
+        # the shallowness read faulted (the rev-parse, or the file it named,
+        # unreadable): no commit can be named as the writer (any of them
+        # might stand at an unseen cut), so the bracket says what the
+        # reader could not read
+        return _COULD_NOT_READ
     # A record this reader cannot decode (bytes that are no UTF-8, a nesting
     # no depth of stack parses) says so all the same: the store lets
     # UnicodeDecodeError (a ValueError) and RecursionError out.
@@ -156,6 +216,12 @@ def _answer(root, tree, base: str, place: str, lines) -> str:
         deliveries = None
     parts = []
     for commit in commits[:NAMED]:
+        if commit in cuts:
+            # ORCH-825: in a shallow clone the blame gives the lines older
+            # than the cut to the commit at the cut; the writer cannot be
+            # read there, and no story is named.
+            parts.append(f"{commit[:12]}{_CUT}")
+            continue
         if deliveries is None:
             parts.append(f"{commit[:12]}{_UNREADABLE}")
             continue

@@ -46,8 +46,8 @@
   {
     "id": "fgpw-other-repository-commit-a-fault",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
-    "old": "        except gitrun.GitError:\n            continue  # a commit of another repository (a hub's other member)",
-    "new": "        except gitrun.GitError:\n            raise",
+    "old": "        if not _held(tree, merged):\n            continue  # <id> missing, exit 0: the record's own absence answer",
+    "new": "        if not _held(tree, merged):\n            raise gitrun.GitError(\"missing\", 128, \"missing\")",
     "tests": [
       "tests/unit/test_fix_red_gate_packet_words.py::test_a_merged_sha_the_repository_does_not_hold_is_skipped"
     ],
@@ -153,5 +153,77 @@
     ],
     "runner": "pytest",
     "why": "a blame that names no commit answered with silence: the line then states nothing of who wrote the lines, against the ruling that what the reader cannot read it says"
+  },
+  {
+    "id": "fgpw-absence-answer-skipped-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "        if not _held(tree, merged):\n            continue  # <id> missing, exit 0: the record's own absence answer\n        row = gitrun.git(tree, \"rev-list\", \"--parents\", \"-n\", \"1\", merged).split()",
+    "new": "        try:\n            row = gitrun.git(tree, \"rev-list\", \"--parents\", \"-n\", \"1\", merged).split()\n        except gitrun.GitError:\n            continue  # a commit of another repository (a hub's other member)",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact[existence-128]",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact[existence-124]",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact[rev-list-128]",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact[rev-list-124]"
+    ],
+    "runner": "pytest",
+    "why": "the existence and rev-list reads swallow every fault as a skip again: a fault of the reader's git reads reads as the fact 'a commit no story's delivery record holds' although the delivery holds the commit, the class fix-red-gate-packet-words-C2-1 named"
+  },
+  {
+    "id": "fgpw-last-resort-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    try:\n        return _answer(root, tree, base, place, lines)\n    except Exception:\n        # The reader never raises into the gate (row 75's ruling, clause 7):\n        # a fault here costs the bracket's words, never the gate's verdict.\n        return _COULD_NOT_READ",
+    "new": "    return _answer(root, tree, base, place, lines)",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_the_last_resort_answers_could_not_read"
+    ],
+    "runner": "pytest",
+    "why": "the last resort of wrote dropped: a fault the reads do not name themselves raises out of the reader into the gate, and the gate's answer becomes an error instead of the could-not-read words"
+  },
+  {
+    "id": "fgpw-shallow-read-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    try:\n        cuts = _cuts(tree)\n    except (gitrun.GitError, OSError):",
+    "new": "    try:\n        cuts = set()\n    except (gitrun.GitError, OSError):",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_shallow_history_names_the_cut_and_never_the_writer",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_shallow_history_cut_at_a_hand_commit_says_so"
+    ],
+    "runner": "pytest",
+    "why": "the shallow read dropped: a shallow clone's cut commit is named as the writer again (and, where a delivery record holds it, another story is named with it), against ORCH-825's limit"
+  },
+  {
+    "id": "fgpw-shallow-fault-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    try:\n        cuts = _cuts(tree)\n    except (gitrun.GitError, OSError):\n        # the shallowness read faulted (the rev-parse, or the file it named,\n        # unreadable): no commit can be named as the writer (any of them\n        # might stand at an unseen cut), so the bracket says what the\n        # reader could not read\n        return _COULD_NOT_READ",
+    "new": "    try:\n        cuts = _cuts(tree)\n    except (gitrun.GitError, OSError):\n        cuts = set()",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact[shallow-128]",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_faulting_read_is_said_never_a_fact[shallow-124]",
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_shallow_file_that_cannot_be_read_is_said"
+    ],
+    "runner": "pytest",
+    "why": "the shallowness read's fault swallowed as 'no cut': a rev-parse that faults (exit 128, a timeout) or a shallow file that cannot be read states the fact 'the history is not cut', and the line names a writer and a story that an unseen cut may falsify"
+  },
+  {
+    "id": "fgpw-shallow-oserror-no-cut-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    text = Path(lines[1]).read_text(encoding=\"utf-8\", errors=\"replace\")\n    return {one for one in text.split() if _ID.fullmatch(one)}",
+    "new": "    try:\n        text = Path(lines[1]).read_text(encoding=\"utf-8\", errors=\"replace\")\n    except OSError:\n        return set()\n    return {one for one in text.split() if _ID.fullmatch(one)}",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_a_shallow_file_that_cannot_be_read_is_said"
+    ],
+    "runner": "pytest",
+    "why": "an unreadable shallow file read as 'no cut' again: the cut commit is named as the writer (and, where a delivery record holds it, another story with it), because a file the read could not read is stated as the read's own answer"
+  },
+  {
+    "id": "fgpw-shallow-read-split-in-two",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py",
+    "old": "    answer = gitrun.git(tree, \"rev-parse\", \"--path-format=absolute\",\n                        \"--is-shallow-repository\", \"--git-path\", \"shallow\")\n",
+    "new": "    answer = gitrun.git(tree, \"rev-parse\", \"--path-format=absolute\",\n                        \"--is-shallow-repository\").strip()\n    if answer == \"true\":  # BROKEN: the read is split into two children again\n        answer += \"\\n\" + gitrun.git(tree, \"rev-parse\", \"--path-format=absolute\",\n                                    \"--git-path\", \"shallow\")\n    else:\n        answer += \"\\n-\"\n",
+    "tests": [
+      "tests/unit/test_fix_red_gate_packet_words.py::test_the_shallow_read_is_one_rev_parse_child[a-shallow-clone]"
+    ],
+    "runner": "pytest",
+    "why": "the shallowness read split into two rev-parse children again (the shallowness first, the file's path only where it says true): in a full clone one child still, in a shallow clone two; the read is one child a place (co-final-product-60-C1-1, part 4)"
   }
 ]

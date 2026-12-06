@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-60-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "PART (4), TESTS ONLY, A SMALL REPAIR BY THE FORK OF THE ORCHESTRATING SESSION THAT TOOK THE ROUND'S REPORT (2026-12-06; the owner's word of 2026-12-05 on small test-only repairs; U/.orch/speed-push-20261205/fork_small_test_repair.txt). MEASURED FIRST, in a scratch clone of the round's last mark 158275c5: with delivered.py::_cuts made to read in two rev-parse children again (the shallowness first, the file's path only where it says true) the whole of tests/unit/test_fix_red_gate_packet_words.py read 50 passed: no test failed on the break (the last confirmer's finding, reproduced). THE CHANGE: test_the_shallow_read_is_one_rev_parse_child is parametrised over a full clone and a shallow one (the shallow file written before the logging double goes on the PATH); beside its two standing assertions, which stand word for word, it counts EVERY rev-parse child of the reader however spelled (a helper _verb reads a logged call's verb) and asserts exactly one in both worlds, and in the shallow world it holds the bracket that names the cut and no story. ONE BREAK ROW in the landed table, fgpw-shallow-read-split-in-two (the split read): held by the shallow case. No product line, no page; no assertion that stood is weakened, skipped or deleted.",
+  "where": "next/tests/unit/test_fix_red_gate_packet_words.py::test_the_shallow_read_is_one_rev_parse_child, ::_verb; next/tests/unit/fix_red_gate_packet_words_breaks.json (the row fgpw-shallow-read-split-in-two)"
+ }
+]

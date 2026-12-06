@@ -21,6 +21,7 @@ base line 263 characters for tally/stats.py with no bracket.
 from __future__ import annotations
 
 import json
+import pytest
 import re
 import subprocess
 import sys
@@ -1014,7 +1015,8 @@ def test_a_hub_members_story_names_its_own_members_delivery(tmp_path):
 
 
 def test_the_page_says_the_gate_names_the_delivery():
-    text = Path(design_path("commands/gate-red.md")).read_text(encoding="utf-8")
+    whole = Path(design_path("commands/gate-red.md")).read_text(encoding="utf-8")
+    text = " ".join(whole.split())  # the wrapping of the page never hides a word
     # the old ask is gone from the page
     assert "naming the delivering story" not in text
     assert "naming the story that delivered the behaviour" not in text
@@ -1028,3 +1030,286 @@ def test_the_page_says_the_gate_names_the_delivery():
                   "at most two commits are named",
                   "what the gate cannot read it says"):
         assert words in text, words
+
+
+def test_the_page_says_the_reads_rule_and_the_limits():
+    whole = Path(design_path("commands/gate-red.md")).read_text(encoding="utf-8")
+    text = " ".join(whole.split())  # the wrapping of the page never hides a word
+    # one rule for every git read of the reader (fix-red-gate-packet-words-C2-1)
+    assert "git cat-file --batch-check" in text
+    assert "never read as a fact of ancestry or of absence" in text
+    # the shallow clone's limit (ORCH-825)
+    assert "a commit at the cut is never named as the writer" in text
+    assert "this clone's history is cut at it and the writer cannot be read" in text
+    # the third way's limit, stated (ORCH-826)
+    assert "the third way reads the merged commit's first parent as the integration side" in text
+    # the named limit H4 (riding the round): the project's own ignore list reads too
+    assert (", the project's own ignore list included: a commit that only "
+            "rewrote the lines is named as their writer") in text
+    # the two words of a fault (co-final-product-60-C1-2): the blame and the
+    # shallowness read are said whole, a read about one commit is said of
+    # that commit's part alone
+    assert ("a fault of the blame or of the shallowness read as "
+            "`the gate could not read which commit wrote them`") in text
+    assert ("a fault of a read about one commit as "
+            "`its delivery record could not be read`") in text
+
+
+# --------------------------------------------------------------------------
+# Round 3 (co-final-product-60): one rule for every git read of the reader
+# (fix-red-gate-packet-words-C2-1), the last resort's own test
+# (fix-red-gate-packet-words-C2-2), and the shallow clone's limit (ORCH-825).
+
+
+_READER_DOUBLES = {
+    "blame": '[ "$1" = blame ]',
+    "existence": '[ "$1" = cat-file ] && [ "$2" = --batch-check ]',
+    "rev-list": '[ "$1" = rev-list ] && [ "$5" = "{merged}" ]',
+    "ancestor": ('[ "$1" = merge-base ] && [ "$3" = "{written}" ]'
+                 ' && [ "$4" = "{merged}" ]'),
+    "first-parent": ('[ "$1" = merge-base ] && [ "$3" = "{written}" ]'
+                     ' && [ "$4" = "{parent}" ]'),
+    "shallow": '[ "$1" = rev-parse ] && [ "$2" = --path-format=absolute ]',
+}
+
+_READER_DOUBLE = ('#!/bin/sh\nif {condition}; then\n'
+                  '  echo "git double: {read} broke" >&2\n  exit {code}\nfi\n'
+                  'exec /usr/bin/git "$@"\n')
+
+
+@pytest.mark.parametrize(
+    "read,code",
+    [(read, code) for read in _READER_DOUBLES for code in (128, 124)],
+    ids=[f"{read}-{code}" for read in _READER_DOUBLES for code in (128, 124)])
+def test_a_faulting_read_is_said_never_a_fact(tmp_path, monkeypatch, read, code):
+    """Each of the reader's git reads -- the blame, the existence read, the
+    rev-list of the merged commit, merge-base on the commit, merge-base on
+    its first parent, and the one shallowness read -- faults alone (exit 128,
+    then the timed-out shape 124), through a double that faults that read and
+    nothing else: the gate's verdict is the base's, and under a fault the
+    bracket never states a fact of ancestry ('no story's delivery record
+    holds', 'more than one') that a fault took away."""
+    import os
+
+    made = {}
+
+    def history(root):
+        made["m"], made["x"] = _merged(root, "S-4.01: median",
+                                       appends=[("tally/stats.py", MEDIAN)])
+        _closure(root, "S-4.01", made["m"])
+
+    root, run = _world(tmp_path, history)
+    _stub(root, "tally/stats.py", MEDIAN_BODY, "median")
+    gate_project.commit_story(root, _tests("median"), "the tests step stubs what the base holds")
+    made["parent"] = _git(root, "rev-parse", made["m"] + "^")
+    bindir = Path(tmp_path) / "bin"
+    bindir.mkdir(exist_ok=True)
+    script = bindir / "git"
+    script.write_text(_READER_DOUBLE.format(
+        read=read, code=code,
+        condition=_READER_DOUBLES[read].format(merged=made["m"], written=made["x"],
+                                               parent=made["parent"])),
+        encoding="utf-8")
+    script.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
+    gate_code, result, err = _run_red(root, run)
+    # the blame's and the shallowness read's faults cost the whole bracket;
+    # a fault of any read behind them costs the record's answer and the
+    # commit stays named, unread
+    said_whole = read in ("blame", "shallow")
+    bracket = (COULD_NOT_READ if said_whole
+               else f" (written by {made['x'][:12]}, its delivery record could not be read)")
+    _assert_shapes(result, gate_code,
+                   [_expected_removal_line("tally/stats.py", bracket)], False)
+    _assert_metrics(result)
+    line = result["failures"][0]
+    assert "no story's delivery record holds" not in line, line
+    assert "more than one" not in line, line
+
+
+def test_the_last_resort_answers_could_not_read(monkeypatch, tmp_path):
+    from vsdd.gates import delivered
+
+    def boom(*answer_args):
+        raise TypeError("boom")
+
+    monkeypatch.setattr(delivered, "_answer", boom)
+    # the last resort of the body: a fault the reads do not name themselves
+    # costs the bracket's words and never raises into the gate
+    assert delivered.wrote(tmp_path, tmp_path, "HEAD", "tally/stats.py", [1]) \
+        == COULD_NOT_READ
+
+
+def _write_shallow(root, commit):
+    """The file git reads to know the history is cut, written as
+    ``git clone --depth`` writes it: the commit stands in it, a line."""
+    found = _git(root, "rev-parse", "--git-common-dir")
+    common = Path(found)
+    if not common.is_absolute():
+        common = Path(root) / common
+    (common / "shallow").write_text(commit + "\n", encoding="utf-8")
+    assert _git(root, "rev-parse", "--is-shallow-repository") == "true"
+
+
+def test_a_shallow_history_names_the_cut_and_never_the_writer(tmp_path):
+    made = {}
+
+    def history(root):
+        made["a"] = _commit(root, "S-4.01: median", appends=[("tally/stats.py", MEDIAN)])
+        _closure(root, "S-4.01", made["a"])
+        made["b"] = _commit(root, "S-5.01: spread", appends=[("tally/stats.py", SPREAD)])
+        _closure(root, "S-5.01", made["b"])
+
+    root, run = _world(tmp_path, history)
+    # the clone is cut at S-5.01's delivery: the blame of the base's file
+    # gives every line older than the cut to the commit at the cut, so the
+    # medians' writer is named as S-5.01's commit
+    _write_shallow(root, made["b"])
+    _stub(root, "tally/stats.py", MEDIAN_BODY, "median")
+    gate_project.commit_story(root, _tests("median"), "the tests step stubs what the base holds")
+    exit_code, result, err = _run_red(root, run)
+    # the commit at the cut is never named as the writer and no story is
+    # named, S-5.01's record holding that very commit
+    line = _expected_removal_line(
+        "tally/stats.py",
+        f" (written by {made['b'][:12]}, this clone's history is cut at it "
+        "and the writer cannot be read)")
+    _assert_shapes(result, exit_code, [line], False)
+    _assert_metrics(result)
+    assert "S-4.01" not in result["failures"][0], result["failures"]
+    assert "S-5.01" not in result["failures"][0], result["failures"]
+
+
+def test_a_shallow_history_cut_at_a_hand_commit_says_so(tmp_path):
+    made = {}
+
+    def history(root):
+        made["a"] = _commit(root, "S-4.01: median", appends=[("tally/stats.py", MEDIAN)])
+        _closure(root, "S-4.01", made["a"])
+        made["h"] = _commit(root, "a hand commit", writes=[("notes.txt", "by hand\n")])
+
+    root, run = _world(tmp_path, history)
+    _write_shallow(root, made["h"])
+    _stub(root, "tally/stats.py", MEDIAN_BODY, "median")
+    gate_project.commit_story(root, _tests("median"), "the tests step stubs what the base holds")
+    exit_code, result, err = _run_red(root, run)
+    # the cut hides S-4.01's commit behind the hand commit: without the
+    # shallow read the line said 'no story's delivery record holds' although
+    # a record holds the writer; now the cut is named and no story is
+    line = _expected_removal_line(
+        "tally/stats.py",
+        f" (written by {made['h'][:12]}, this clone's history is cut at it "
+        "and the writer cannot be read)")
+    _assert_shapes(result, exit_code, [line], False)
+    _assert_metrics(result)
+    assert "no story's delivery record holds" not in result["failures"][0]
+    assert "S-4.01" not in result["failures"][0]
+
+
+def test_the_same_history_in_a_full_clone_still_names_the_writer(tmp_path):
+    made = {}
+
+    def history(root):
+        made["a"] = _commit(root, "S-4.01: median", appends=[("tally/stats.py", MEDIAN)])
+        _closure(root, "S-4.01", made["a"])
+        made["b"] = _commit(root, "S-5.01: spread", appends=[("tally/stats.py", SPREAD)])
+        _closure(root, "S-5.01", made["b"])
+
+    root, run = _world(tmp_path, history)
+    assert _git(root, "rev-parse", "--is-shallow-repository") == "false"
+    _stub(root, "tally/stats.py", MEDIAN_BODY, "median")
+    gate_project.commit_story(root, _tests("median"), "the tests step stubs what the base holds")
+    exit_code, result, err = _run_red(root, run)
+    # no cut: the blame reads past S-5.01's delivery to the writer, and the
+    # delivering story is named (the shallow limit never narrows a full clone)
+    _assert_shapes(result, exit_code, [_expected_removal_line(
+        "tally/stats.py", f" (written by {made['a'][:12]}, the delivery of S-4.01)")], False)
+    _assert_metrics(result)
+
+
+_CHILD_LOGGER = '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "${CHILD_LOG:?}"\nexec /usr/bin/git "$@"\n'
+
+
+def test_a_shallow_file_that_cannot_be_read_is_said(tmp_path, monkeypatch):
+    """The repository is shallow and the shallow file cannot be read: the
+    read's fault is not the answer 'no cut' (the class of C2-1) -- it is
+    said, the bracket answers could-not-read whole, and no writer and no
+    story is named."""
+    from vsdd.gates import delivered
+
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _git(tree, "init", "-q", "-b", "develop")
+    _commit(tree, "S-4.01: median, by hand", writes=[("tally/stats.py", MEDIAN)])
+    _write_shallow(tree, _git(tree, "rev-parse", "HEAD"))
+
+    real_path = delivered.Path
+
+    class LockedPath(real_path):
+        def read_text(self, *args, **kwargs):
+            raise OSError("the shallow file is locked")
+
+    monkeypatch.setattr(delivered, "Path", LockedPath)
+    # an OSError of the file read is raised out of _cuts and said by the
+    # caller: the bracket answers could-not-read whole, never a writer
+    assert delivered.wrote(tree, tree, "HEAD", "tally/stats.py", [1]) == COULD_NOT_READ
+
+
+def _verb(call):
+    """The git verb of one logged child: its first word that is no option
+    and no value of ``-c`` or ``-C``."""
+    skip = False
+    for word in call.split():
+        if skip:
+            skip = False
+        elif word in ("-c", "-C"):
+            skip = True
+        elif not word.startswith("-"):
+            return word
+    return ""
+
+
+@pytest.mark.parametrize("cut", [False, True], ids=["a-full-clone", "a-shallow-clone"])
+def test_the_shallow_read_is_one_rev_parse_child(tmp_path, monkeypatch, cut):
+    """The reader's shallowness read is one git child a place: a single
+    rev-parse whose two answers -- the shallowness and the file's absolute
+    path -- arrive in one call, never two rev-parse children. Counted in a
+    full clone and in a shallow one (co-final-product-60-C1-1, part 4): only
+    where the history is cut does a read split in two start its second
+    child, so the full clone alone cannot measure it."""
+    import os
+
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _git(tree, "init", "-q", "-b", "develop")
+    _commit(tree, "S-4.01: median", writes=[("tally/stats.py", MEDIAN)])
+    head = _git(tree, "rev-parse", "HEAD")
+    _closure(tree, "S-4.01", head)
+    if cut:
+        # the history is cut at the head, before the double goes on the PATH
+        _write_shallow(tree, head)
+    # every git child of the reader is logged by the double on the PATH
+    # (it execs the real git), so the count is taken as the reads happen
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    script = bindir / "git"
+    script.write_text(_CHILD_LOGGER, encoding="utf-8")
+    script.chmod(0o755)
+    log = tmp_path / "children.log"
+    monkeypatch.setenv("CHILD_LOG", str(log))
+    monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
+
+    from vsdd.gates import delivered
+
+    written = delivered.wrote(tree, tree, "HEAD", "tally/stats.py", [1])
+    assert "written by" in written, written
+    calls = log.read_text(encoding="utf-8").splitlines()
+    shallow = [one for one in calls if "--path-format=absolute" in one]
+    assert len(shallow) == 1, calls
+    # every rev-parse child counts, however it is spelled: exactly one
+    assert [_verb(one) for one in calls].count("rev-parse") == 1, calls
+    if cut:
+        # the one read named the cut: the commit at it is not named as the
+        # writer and no story is named
+        assert written == (f" (written by {head[:12]}, this clone's history is "
+                           "cut at it and the writer cannot be read)"), written
