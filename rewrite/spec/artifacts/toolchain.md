@@ -20,7 +20,11 @@ for `test_report`, `sarif:<path>` for the others, the path relative inside the w
 directory's `[paths].tests` name matching no file — refused with its own sentence, the report key's
 for a command under the key and the path's for a path outside the worktree — and a non-empty `fuzz`
 command holds the `{seconds}` hole of `limits.fuzz_seconds`, refused by the loader's own sentence
-where the file is read. For an empty repository —
+where the file is read. A `[paths]` value that is an absolute path — a slash, a backslash, a tilde,
+or a colon as its second character, a drive letter's form — classes no file, so the file's own check
+refuses the file whole (D9), the sentence naming the key, and the `[[repo]]` entry where it is a
+member's, never the value.
+For an empty repository —
 no baseline stands, no standing ingest or import is in progress (its standing closure, written at its
 first survey, stands unclosed), no open cycle's record stores a baseline, and `factory.toml` holds no
 test command — the file states `[commands].test`,

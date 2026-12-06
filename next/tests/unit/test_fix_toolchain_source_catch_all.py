@@ -20,6 +20,8 @@ import json
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from . import survey_plan_project as spp
 from . import survey_upkeep_project as sup
 from ._repo import set_keys
@@ -28,6 +30,7 @@ from .test_packet_sections_units import (
     FIXTURES,
     _mounted,
     _run,
+    _spec_close,
     _write_toolchain,
 )
 
@@ -39,6 +42,31 @@ REFUSED = (FIXTURES / "toolchain-recovered.toml").read_text(encoding="utf-8")
 #: The note the plan's source row carries where the clause applies, and the
 #: packet line the spec frame's own form gives it.
 NOTE = "replaces the catch-all init wrote"
+
+#: The matrix of the predicate (fix-toolchain-source-catch-all-C2-1, the
+#: ruling of 07:07 on 2026-12-06): a value is ABSOLUTE when it begins with a
+#: slash, with a backslash, with a tilde, or with a colon as its second
+#: character (a drive letter's form, with either slash or no slash after it)
+#: — the law ``state.sync._local_paths_of`` holds for a pushed
+#: ``factory.toml``, a backslash root beside it — in every class and in a
+#: member's entry. The one home of the list: the matrix test reads it, and
+#: the loader pin in test_co_final_product_62_round.py reads it, so the
+#: three cannot drift apart.
+ABSOLUTE_MATRIX = (
+    "/tally/**",
+    "\\tally\\**",
+    "~/tally/**",
+    "~amy/tally/**",
+    "C:/tally/**",
+    "C:\\tally\\**",
+    "C:x",
+    "1:x",
+)
+
+#: The relative shapes the bound keeps taken: a plain glob, the catch-all,
+#: its keeper spelling, and a leading ``./`` — and a glob that holds ``..``
+#: is not ruled by the finding (it answers today as it always has: taken).
+RELATIVE_MATRIX = ("tally/**", "**", "**/*", "./tally/**", "../above/**")
 
 EVALUATOR = "vsdd-factory:holdout-evaluator"
 SCENARIO = "vsdd-factory:scenario-reviewer"
@@ -447,20 +475,26 @@ def test_the_ingest_row_for_a_file_that_names_only_source(tmp_path):
 
 
 def test_the_ingest_paths_line_is_clipped_and_scrubbed(tmp_path):
-    """C1-2: the planned [paths] lines reach the packet through the same
-    clip and scrub as the row's other lines. Case one: a [paths].source
-    that holds the project's absolute path reads root-relative in the
-    packet, the machine's path out of the tracked text (D33-21). Case two:
-    a source list past the line budget (state/packets.py ``_LINE_BYTES``,
-    1,200 bytes — a 150-glob list measures 2,005 bytes unwritten) is cut at
-    a word boundary and named with the ellipsis."""
+    """C1-2 and, since fix-toolchain-source-catch-all-C2-1, case one: a
+    [paths].source that holds the project's absolute path is refused at the
+    file's own check, so the row answers the refusal's sentence — scrubbed,
+    the machine's path out of the tracked text (D33-21) — and no planned
+    [paths] line. Case two: a source list past the line budget
+    (state/packets.py ``_LINE_BYTES``, 1,200 bytes — a 150-glob list
+    measures 2,005 bytes unwritten) is cut at a word boundary and named
+    with the ellipsis."""
     _root, _run_id, lines = _ingest_world(
         tmp_path, source=["**"],
         body=lambda root: f'[paths]\nsource = ["{root}/tally/**"]\n')
-    assert lines == [
-        "- [paths] source = ['tally/**'] (replaces the catch-all init wrote)",
-    ], lines
+    assert len(lines) == 1, lines
+    assert lines[0].startswith(
+        "- the recovered toolchain would be refused at its application: "
+        ".factory/specs/architecture/toolchain.toml: [paths].source holds "
+        "an absolute path"), lines
+    assert ("a path class holds globs relative to the project's root"
+            in lines[0]), lines
     assert str(_root) not in lines[0], lines
+    assert "[paths] source" not in lines[0], lines
 
     wide = '[paths]\nsource = [' + ", ".join(
         f'"g{n:03d}/**"' for n in range(150)) + ']\n'
@@ -582,3 +616,243 @@ def test_the_pages_say_how_to_keep_the_catch_all():
     assert "At a hub the" in configuration
     assert ("exception is the top level's alone: a member's `[[repo]]` "
             "entry keeps its catch-all until a person names") in configuration
+
+
+# ----------------------------------------------- the absolute [paths] wall ---
+#
+# fix-toolchain-source-catch-all-C2-1 (the ruling of 07:07 on 2026-12-06):
+# a toolchain file whose [paths] table — top level or a [[repo]] entry —
+# holds an absolute value is refused whole at the file's own check. Measured
+# through the real hook on the base 09d01ebe, such a file, once approved and
+# applied over init's catch-all, OPENS the source wall of the two callers
+# denied source: the holdout-evaluator and the scenario-reviewer both read
+# the source file, exit 0. The predicate's one home is vsdd.config; the
+# loader's seat is a later round's (see the loader pin in
+# test_co_final_product_62_round.py).
+
+ABSOLUTE_REFUSAL = ("[paths].source holds an absolute path: a path class "
+                    "holds globs relative to the project's root; the file "
+                    "is refused whole (D9)")
+
+MEMBER_REFUSAL = ("[[repo]] sub: [paths].source holds an absolute path: a "
+                  "path class holds globs relative to the project's root; "
+                  "the file is refused whole (D9)")
+
+
+def test_an_absolute_source_is_refused_and_the_walls_stand(tmp_path):
+    """The wall measured through the real hook: a recovered file naming the
+    project's absolute path as [paths].source is refused at its check, so
+    nothing is planned or applied, the catch-all stands, and the
+    holdout-evaluator and the scenario-reviewer are still refused the source
+    file (allowed on the base 09d01ebe, where the standing approval applied
+    the absolute glob over the catch-all and both callers read it, exit 0 —
+    the red-first measurement of this test)."""
+    from vsdd.state.toolchain import toolchain_apply, toolchain_plan
+
+    root = sup.make(tmp_path)
+    set_keys(root, "paths", source=["**"])
+    _sample_files(root)
+    body = COMMANDS_ONLY + f'\n[paths]\nsource = ["{root}/tally/**"]\n'
+    _write_toolchain(root, body)
+    spp.approve_spec(root, standing=True)
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "refused", plan
+    assert ABSOLUTE_REFUSAL in plan["error"], plan
+    applied = toolchain_apply(root)
+    assert applied["state"] == "refused", applied
+    assert applied["error"] == ABSOLUTE_REFUSAL, applied
+    assert _source(root) == ["**"], _line(root)
+
+    where = str(root)
+    for agent in (EVALUATOR, SCENARIO):
+        fired = _fire(root, agent, f"cat {where}/tally/stats.py")
+        assert _denied(fired), (agent, fired)
+
+
+def test_the_refusal_reaches_every_reader(tmp_path):
+    """The readers the ruling names: the file's own check, the write judge
+    of the kind toolchain, toolchain_plan, `vsdd validate` and the ingest
+    row each answer the refusal's sentence — the value never printed
+    (D33-21) — and no [paths] line is planned."""
+    from vsdd.state.artifacts import check_paths
+    from vsdd.state.toolchain import file_refusal, toolchain_plan
+
+    root = sup.make(tmp_path)
+    body = COMMANDS_ONLY + '\n[paths]\nsource = ["/srv/tally/**"]\n'
+    _write_toolchain(root, body)
+
+    assert file_refusal(body) == ABSOLUTE_REFUSAL
+
+    plan = toolchain_plan(root)
+    assert plan["state"] == "refused", plan
+    assert plan["error"] == ABSOLUTE_REFUSAL, plan
+    assert plan["lines"] == [], plan
+
+    rel = ".factory/specs/architecture/toolchain.toml"
+    problems = [p for p in check_paths(root, [rel], config=None,
+                                       references=False)
+                if p.code == "toolchain_refused"]
+    assert len(problems) == 1, [p.__dict__ for p in problems]
+    assert ABSOLUTE_REFUSAL in problems[0].message, problems[0].__dict__
+
+    key = spp.caller_key(root)
+    code, out, _err = spp.vsdd(root, "validate", "--json", key=key,
+                               tmp=tmp_path)
+    payload = json.loads(out) if out.strip().startswith("{") else {}
+    named = [p for p in payload.get("problems", [])
+             if p.get("code") == "toolchain_refused"]
+    assert len(named) == 1, payload
+    assert ABSOLUTE_REFUSAL in named[0]["message"], payload
+
+    _other, _run_id, lines = _ingest_world(
+        tmp_path / "row", source=["**"],
+        body=COMMANDS_ONLY + '\n[paths]\nsource = ["/srv/tally/**"]\n')
+    assert len(lines) == 1, lines
+    assert lines[0].startswith(
+        "- the recovered toolchain would be refused at its application: "
+        ".factory/specs/architecture/toolchain.toml: [paths].source holds "
+        "an absolute path"), lines
+    assert "/srv/tally/**" not in lines[0], lines
+
+
+def test_the_spec_frame_names_the_absolute_refusal(tmp_path, monkeypatch):
+    """The spec frame's packet: a close whose toolchain file names an
+    absolute [paths].source prints the refusal's sentence and no [paths]
+    line, in the words of refused_at_application (the file is committed
+    first: a state flush of it would refuse the survey, as the landed
+    refused-file test arranges it)."""
+
+    def _commit(root):
+        import subprocess
+
+        subprocess.run(["git", "add", "specs/architecture/toolchain.toml"],
+                       cwd=root / ".factory", check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "test: the absolute glob"],
+                       cwd=root / ".factory", check=True, capture_output=True)
+
+    root, data = _spec_close(
+        tmp_path, monkeypatch,
+        toolchain=COMMANDS_ONLY + '\n[paths]\nsource = ["/srv/tally/**"]\n',
+        ready=_commit)
+    assert [row["id"] for row in data["decisions"]] == ["spec"], data
+    packet = (root / ".factory" / "cycles" / spp.CYCLE / "decisions"
+              / "spec.md").read_text(encoding="utf-8")
+    assert (
+        "- the toolchain file would be refused at its application: "
+        ".factory/specs/architecture/toolchain.toml: [paths].source holds "
+        "an absolute path"
+    ) in packet, packet
+    assert "a path class holds globs relative to the project's root" in packet
+    assert "- [paths]" not in packet, packet
+    assert "/srv/tally/**" not in packet, packet
+
+
+def _sync_refusal(root, value: str) -> str:
+    """``state.sync._local_paths_of``'s answer for a pushed factory.toml
+    whose ``[paths].tests`` holds ``value``: the message, ``""`` when fine."""
+    import subprocess
+
+    from vsdd.state.sync import _local_paths_of
+
+    set_keys(root, "paths", tests=[value])
+    repo = root / ".factory"
+    subprocess.run(["git", "add", "-A", "--", "factory.toml"], cwd=repo,
+                   check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "test: the pushed value"],
+                   cwd=repo, check=True, capture_output=True)
+    return _local_paths_of(repo, "HEAD")
+
+
+@pytest.mark.parametrize("value", ABSOLUTE_MATRIX + RELATIVE_MATRIX)
+def test_the_predicate_matrix(tmp_path, value):
+    """Every matrix value through the three readers that must not drift
+    apart: the predicate, the file's own check, and the sync's law for a
+    pushed factory.toml (``_local_paths_of``). Refused where absolute, taken
+    where relative — and the file's law is never weaker than the sync's law
+    for the same value (the sync's law predates the backslash root, which
+    the ruling adds for the file's check alone; the sync's own message names
+    the value — D33-21 forbids that only for the toolchain file's sentence)."""
+    from vsdd.config import absolute_path_faults, is_absolute_path
+    from vsdd.state.toolchain import file_refusal
+
+    absolute = value in ABSOLUTE_MATRIX
+    given = tomllib.loads(f"[paths]\ntests = ['{value}']\n")
+    faults = absolute_path_faults(given)
+    assert bool(faults) is absolute, (value, faults)
+    assert is_absolute_path(value) is absolute, value
+
+    body = COMMANDS_ONLY + f"\n[paths]\ntests = ['{value}']\n"
+    file_answer = file_refusal(body)
+    assert ("an absolute path" in file_answer) is absolute, (value, file_answer)
+
+    sync = _sync_refusal(_mounted(tmp_path / value.replace("/", "_")
+                                 .replace("\\", "_").replace(":", "_")
+                                 .replace("~", "u")), value)
+    if sync:
+        assert absolute, (value, sync)
+    if value in ("/tally/**", "~/tally/**", "C:/tally/**"):
+        assert sync.startswith("paths.tests holds "), (value, sync)
+
+
+def test_absolute_path_faults_on_the_shapes_the_file_check_refuses_first():
+    """The two arms of ``absolute_path_faults`` the file's own check cannot
+    reach — ``_check_table`` refuses a ``[paths]`` value that is a bare
+    string and a ``[[repo]]`` member that is not a table before the file's
+    check runs — called directly, as the later loader's seat reads them
+    (co-final-product-62-C1-2 part (2))."""
+    from vsdd.config import absolute_path_faults
+
+    # a [paths] value that is a bare string, not a list
+    assert absolute_path_faults({"paths": {"source": "/x"}}) == [("", "source")]
+    # a [[repo]] member that is not a table, beside one that is, whose
+    # [paths] value is a bare string
+    assert absolute_path_faults(
+        {"repo": ["x", {"name": "a", "paths": {"docs": "~/d"}}]}
+    ) == [("a", "docs")]
+    assert absolute_path_faults({}) == []
+
+
+@pytest.mark.parametrize("value", ABSOLUTE_MATRIX)
+@pytest.mark.parametrize("placement", ("top", "member"))
+@pytest.mark.parametrize("cls", ("tests", "harness", "ci", "repo_config",
+                                 "manifests", "docs", "source"))
+def test_the_file_check_refuses_an_absolute_paths_value(cls, placement, value):
+    """The file's own check, over every class of [paths] and a member's
+    entry: an absolute value refuses the file whole (D9), the sentence
+    naming the key — and the entry, where it is a member's — never the
+    value (D33-21)."""
+    from vsdd.config import SPECS
+    from vsdd.state.toolchain import file_refusal
+
+    assert cls in SPECS["paths"]
+    body = COMMANDS_ONLY + f"\n[paths]\n{cls} = ['{value}']\n"
+    expected = (
+        f"[paths].{cls} holds an absolute path: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)"
+    )
+    if placement == "member":
+        body = (COMMANDS_ONLY + f"\n[[repo]]\nname = \"sub\"\n"
+                f"[repo.paths]\n{cls} = ['{value}']\n")
+        expected = ("[[repo]] sub: [paths]." + cls + " holds an absolute "
+                    "path: a path class holds globs relative to the "
+                    "project's root; the file is refused whole (D9)")
+    answer = file_refusal(body)
+    assert answer == expected, (body, answer)
+
+
+@pytest.mark.parametrize("value", RELATIVE_MATRIX)
+def test_the_file_check_takes_the_relative_globs(value):
+    """The bound: no relative glob is refused — a plain glob, the catch-all,
+    its keeper spelling, a leading ``./``, and a glob that holds ``..`` (not
+    ruled by the finding: it answers today as it always has) — in every
+    class and in a member's entry."""
+    from vsdd.config import SPECS
+    from vsdd.state.toolchain import file_refusal
+
+    for cls in SPECS["paths"]:
+        body = COMMANDS_ONLY + f"\n[paths]\n{cls} = ['{value}']\n"
+        assert file_refusal(body) == "", (cls, value, file_refusal(body))
+        member = (COMMANDS_ONLY + f"\n[[repo]]\nname = \"sub\"\n"
+                  f"[repo.paths]\n{cls} = ['{value}']\n")
+        assert file_refusal(member) == "", (cls, value)

@@ -55,6 +55,8 @@ __all__ = [
     "Leaf",
     "STRENGTH",
     "TEXT_KINDS",
+    "absolute_path_faults",
+    "is_absolute_path",
     "is_table_key",
     "load",
     "loads",
@@ -955,6 +957,51 @@ def load(path: str | Path) -> Config:
     except OSError as exc:
         raise ConfigError(f"cannot read {path}: {exc}") from exc
     return loads(text, path)
+
+
+# ------------------------------------------------ absolute [paths] values ---
+
+
+def is_absolute_path(value: object) -> bool:
+    """Whether the path or glob ``value`` is absolute: it begins with a
+    slash (``/x``), a backslash (``\\x``), a tilde (``~x``, ``~user/x``), or
+    a colon as its second character (a drive letter's form: ``C:/x``,
+    ``C:\\x``, ``C:x``) — the law ``state.sync._local_paths_of`` holds for a
+    pushed ``factory.toml``, a backslash root beside it. A leading ``./``
+    and a glob that holds ``..`` stay what they are today: not absolute, and
+    not judged here."""
+    if not isinstance(value, str) or not value:
+        return False
+    if value[0] in "/~\\":
+        return True
+    return len(value) > 1 and value[1] == ":"
+
+
+def absolute_path_faults(data: dict) -> list:
+    """The ``[paths]`` values of the parsed ``data`` — the top level or one
+    of its ``[[repo]]`` entries — that are absolute paths, as ``(entry,
+    key)`` pairs: ``entry`` ``""`` at the top level, else the entry's
+    ``name``. Every class, a bare string or a list member. One predicate
+    (fix-toolchain-source-catch-all-C2-1): the toolchain file's own check
+    reads it today; the loader's seat — a person's own ``factory.toml`` —
+    is a later round's, and this function is written once for both. The
+    value itself is never returned: the fault's sentence names the key, and
+    the machine's path stays out of the text a person approves by
+    (D33-21)."""
+    sections: list = [("", data.get("paths"))]
+    repo = data.get("repo")
+    for entry in (repo if isinstance(repo, list) else []):
+        if isinstance(entry, dict):
+            sections.append((str(entry.get("name", "")), entry.get("paths")))
+    faults: list = []
+    for entry, section in sections:
+        if not isinstance(section, dict):
+            continue
+        for key, value in section.items():
+            members = value if isinstance(value, list) else [value]
+            if any(is_absolute_path(one) for one in members):
+                faults.append((entry, str(key)))
+    return faults
 
 
 # ------------------------------------------------------- settable keys ---

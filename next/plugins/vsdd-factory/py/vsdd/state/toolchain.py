@@ -65,8 +65,11 @@ def _green_scoping(project) -> bool:
     at its first survey, stands and is not ``closed`` — or where a baseline
     stands by :func:`surveys.feature.baseline_of` (a release, a closed
     standing ingest or import) — and, when none of them holds,
-    ``factory.toml`` holds no test command. ``False`` for a store the check
-    cannot read."""
+    ``factory.toml`` holds no test command. A store that cannot be read
+    raises the store's own error, which names the file, to the caller: the
+    rise is the answer, not ``False`` (co-final-product-17-C1-1, ruled way
+    (b) — a check of the green minimum that passed over a damaged store in
+    silence would be weaker than its base)."""
     try:
         from ..config import ConfigError, load as load_config
         from .cycles import STANDING, closure_read, cycles_open
@@ -90,21 +93,35 @@ def _green_scoping(project) -> bool:
     )
 
 
+def _holds_a_key(table: dict) -> bool:
+    """Whether the table holds a value that is not a table, or a sub-table
+    that holds one — a key in the TOML's own sense, so an empty
+    ``[commands.env]`` and an empty ``[repo.paths]`` hold none
+    (fix-packet-sections-r4-C2-1: judge the keys, not the tables; the
+    spec's word stands, artifacts/toolchain.md's "tables with no key")."""
+    return any(
+        not isinstance(value, dict) or _holds_a_key(value)
+        for value in table.values()
+    )
+
+
 def _states_command_or_path(given: dict) -> bool:
     """ORCH-484's ruling, way (A): whether the file states a command or a
     path key at all. A file that states none — every line a comment, or
     tables with no key, the skeleton as the tool stamps it — is read as the
     absent file's case everywhere the minimum is read; a file that states
-    one key is judged whole."""
+    one key is judged whole. The keys are judged, not the tables, through
+    :func:`_holds_a_key` at the top level and in each ``[[repo]]`` entry
+    alike (fix-packet-sections-r4-C2-1)."""
     for table in ("commands", "paths"):
         section = given.get(table)
-        if isinstance(section, dict) and section:
+        if isinstance(section, dict) and _holds_a_key(section):
             return True
     repo = given.get("repo")
     if isinstance(repo, list):
         for entry in repo:
             if isinstance(entry, dict) and any(
-                isinstance(entry.get(table), dict) and entry.get(table)
+                isinstance(entry.get(table), dict) and _holds_a_key(entry.get(table))
                 for table in ("commands", "paths")
             ):
                 return True
@@ -604,6 +621,24 @@ def _validate(given: dict, SPECS: dict) -> None:
             raise _Refused("[[repo]] of the toolchain file needs a name")
         for table in ("commands", "paths"):
             _check_table(table, planned.get(table), SPECS)
+    from ..config import absolute_path_faults
+
+    # fix-toolchain-source-catch-all-C2-1: a [paths] value that is an
+    # absolute path classes no file — the class the file would set holds
+    # nothing, and where the class is `source` an application over init's
+    # catch-all opens the source wall of the callers denied source. The
+    # predicate's one home is config.py (the loader's seat is a later
+    # round's); the refusal names the key — and the entry, where it is a
+    # member's — and never the value (D33-21: the sentence is printed in
+    # two packets a person approves by). The file is refused whole (D9).
+    faults = absolute_path_faults(given)
+    if faults:
+        entry, key = faults[0]
+        where = f"[[repo]] {entry}: [paths].{key}" if entry else f"[paths].{key}"
+        raise _Refused(
+            f"{where} holds an absolute path: a path class holds globs "
+            "relative to the project's root; the file is refused whole (D9)"
+        )
     for key in given:
         if key not in ("commands", "paths", "flags", "repo"):
             raise _Refused(f"the toolchain file carries the top-level key {key!r}")

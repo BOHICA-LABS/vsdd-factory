@@ -111,5 +111,41 @@
     ],
     "runner": "pytest",
     "why": "The clause is the top level's alone and no wider; widening it to a [[repo]] entry replaces a member's catch-all, which the hub pin red-flags."
+  },
+  {
+    "id": "ftsc-absolute-predicate-answers-no",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    faults = absolute_path_faults(given)",
+    "new": "    faults: list = []",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_refusal_reaches_every_reader",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_file_check_refuses_an_absolute_paths_value",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_ingest_paths_line_is_clipped_and_scrubbed"
+    ],
+    "runner": "pytest",
+    "why": "fix-toolchain-source-catch-all-C2-1, the ruling of 07:07 on 2026-12-06: the predicate made to answer no at the file's check, an absolute [paths] value is taken again — the plan plans it, the apply writes it over the catch-all, and the readers answer a planned [paths] line instead of the refusal's sentence, which the readers' test, the class matrix and the scrub test's case one red-flag."
+  },
+  {
+    "id": "ftsc-tilde-let-through",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "    if value[0] in \"/~\\\\\":\n        return True",
+    "new": "    if value[0] in \"/\\\\\":\n        return True",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_predicate_matrix",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_file_check_refuses_an_absolute_paths_value"
+    ],
+    "runner": "pytest",
+    "why": "The tilde shapes of the law (a bare tilde, a tilde with a user's name) are absolute — the sync's law refuses them for a pushed factory.toml and the ruling adds them for the file's check; letting the tilde through takes ~/... and ~user/... at the file's check again, which the matrix and the class rows red-flag."
+  },
+  {
+    "id": "ftsc-bare-string-members-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "            members = value if isinstance(value, list) else [value]",
+    "new": "            members = value if isinstance(value, list) else []",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_absolute_path_faults_on_the_shapes_the_file_check_refuses_first"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-62-C1-2, part (2): with a bare-string value's members emptied, absolute_path_faults answers no fault for the two shapes the file's own check cannot reach (a [paths] value that is a bare string, a [[repo]] member that is not a table), and the direct-call test on both shapes is red."
   }
 ]

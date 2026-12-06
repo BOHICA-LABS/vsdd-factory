@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cfp62-scoping-wide-open-handler",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    except (ConfigError, OSError, ValueError, ImportError):\n        return False",
+    "new": "    except (ConfigError, OSError, ValueError, ImportError, StoreError):\n        return False",
+    "tests": [
+      "tests/unit/test_co_final_product_62_round.py::test_green_minimum_rises_over_a_store_it_cannot_read"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-17-C1-1, ruled way (b) at 05:48 on 2026-12-06: the rise of a store the check cannot read stands — the docstring of _green_scoping says what the code does, and the test pins the rise through green_minimum_refusal and green_minimum_absent_refusal for a cycle record that does not parse and for one whose bytes cannot be decoded. Widening the handler to the store's errors — ruling (a), the weaker way, a green-minimum check that passes over a damaged store in silence — is the break: the pinned rise turns red."
+  }
+]

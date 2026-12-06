@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-62-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork of the orchestrating session that took the round's report (2026-12-06; U/.orch/speed-push-20261205/fork_small_test_repair.txt), the confirmer's own first resolution. MEASURED FIRST on the second pass's mark fcea9eb0, in a scratch clone with the break of the row ftsc-bare-string-members-out applied by hand: absolute_path_faults({'paths': {'source': '/x'}}) answers [] and absolute_path_faults({'repo': ['x', {'name': 'a', 'paths': {'docs': ['~/d']}}]}) still answers [('a', 'docs')], so the row's why, the test's comment and the outcome's words ('the member's bare-string value') said more than the break did. THE CHANGE, one value in one assertion of the round's own test: the member's [paths] value is the bare string '~/d' in place of the list ['~/d'] (expected [('a', 'docs')] unchanged: on the tree the function answers it; under the row's break it answers []). The why, the comment and the outcome's words are true now, with no word of them changed; under the row's break both assertions of the test fail. The non-table member's guard stays reached by the same call (the member 'x'). No product line, no break row and no other assertion moved.",
+  "where": "next/tests/unit/test_fix_toolchain_source_catch_all.py::test_absolute_path_faults_on_the_shapes_the_file_check_refuses_first; next/tests/unit/fix_toolchain_source_catch_all_breaks.json (the row ftsc-bare-string-members-out, unchanged)"
+ },
+ {
+  "id": "co-final-product-62-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The same repair, by the rule on a row that is anchored again (take_report.txt: the row's `old` and `new`, never its why or its tests; the orchestrating session's rulings of 2026-12-06 on co-final-product-48 and co-final-product-53): the two passes had rewritten the why of the LANDED row cfp21-repo-arm-emptiness-dropped of co-final-product-21's table when they laid its anchor on the arm's key reading (a bracket naming this round, a second absent-case row named, the last clause dropped; the first confirmer's entry was about the first rewrite's last sentence). THE WHY IS THE BASE'S AGAIN, BYTE FOR BYTE (read from 09d01ebe); it is true as it stands on the tree: under the row's break the absent-case row repo_entry_with_empty_tables is red (repo_entry_with_empty_commands_env, new in this round, is red beside it), and an entry without the tables stays absent. Against the base the row now differs in its `old` alone; its `new` and its tests never moved; the table's two new rows and no other row are this round's.",
+  "where": "next/tests/unit/co_final_product_21_breaks.json (the row cfp21-repo-arm-emptiness-dropped, its why)"
+ }
+]

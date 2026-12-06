@@ -710,7 +710,7 @@
   {
     "id": "ps-green-silent-tables-no-key",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
-    "old": "        if isinstance(section, dict) and section:\n            return True",
+    "old": "        if isinstance(section, dict) and _holds_a_key(section):\n            return True",
     "new": "        if isinstance(section, dict):\n            return True",
     "tests": [
       "tests/unit/test_packet_sections_units.py::test_tables_with_no_key_are_the_absent_case"
