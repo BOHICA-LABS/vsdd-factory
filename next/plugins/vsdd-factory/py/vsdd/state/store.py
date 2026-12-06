@@ -173,6 +173,11 @@ def read_record(path, schema: str | None = None) -> dict | None:
         return None
     except OSError as exc:
         raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        # Bytes that are not UTF-8 are the file's own fault: the same
+        # corrupt-record mapping a file that does not parse gets
+        # (widen-hand-commits-1-r2-C1-4).
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
     try:
         record = json.loads(text)
     except json.JSONDecodeError as exc:

@@ -1,0 +1,13 @@
+[
+ {
+  "id": "co17-c1-4-drop-undecodable-catch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "    except UnicodeDecodeError as exc:\n        # Bytes that are not UTF-8 are the file's own fault: the same\n        # corrupt-record mapping a file that does not parse gets\n        # (widen-hand-commits-1-r2-C1-4).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_17_round.py::test_read_record_bad_bytes_are_corrupt",
+   "tests/unit/test_co_final_product_17_round.py::test_open_decision_passes_over_undecodable_sibling"
+  ],
+  "why": "The new catch dropped (widen-hand-commits-1-r2-C1-4): a record file whose bytes are not UTF-8 raises a bare UnicodeDecodeError again, so the corrupt-record test faults and the opening of a decision crashes on such a sibling instead of naming its path among the skipped ones."
+ }
+]

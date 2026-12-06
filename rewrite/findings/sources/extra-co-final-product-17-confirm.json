@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-17-C1-1",
+  "origin": "co-final-product-17, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::_green_scoping (the handler at line 85, `except (ConfigError, OSError, ValueError, ImportError)`)",
+  "problem": "Not caused by this round's repair, and in a file off its lines. Met while reading the callers of store.read_record beside the fix of widen-hand-commits-1-r2-C1-4. _green_scoping's docstring ends 'False for a store the check cannot read', but its handler does not catch the store's errors: a cycle record (cycles_open), a standing closure (closure_read) or a baseline read that raises StoreCorrupt rises out of it, and so out of green_minimum_refusal and green_minimum_absent_refusal, whose callers state/cmd_validate.py (line 67) and gates/gate_spec.py (line 157) catch nothing around the call. Measured on 2026-12-06 from next/ with .venv/bin/python -B over a project made by tests.unit.state_fixtures.make_project, with .factory/cycles/product-1/cycle.json overwritten: on the base b2e87baa, a cycle.json holding `{` raised StoreCorrupt('corrupt') and one holding the bytes {\"run\": \"\\xff\\xfe\"} returned False (the bare UnicodeDecodeError was caught as a ValueError). On the round's tree both raise StoreCorrupt('corrupt') naming the path. So the round aligned the undecodable case with the does-not-parse case, as its ruling (4) orders, and the mismatch between the docstring and the handler, which already stood for a record that does not parse, now covers both. state/status_readiness.py is not affected: it catches gates.planlib.REFUSALS, which holds StoreError.",
+  "proposed_resolution": "Package S3 decides the rule of _green_scoping and makes code and docstring say the same. Either (a), as the docstring says: add StoreError (from .store) to the handler at toolchain.py line 85, so an unreadable store answers False and the minimum is not asked. Or (b): keep the rise and change the docstring's last sentence to say that a store failure rises to the caller, which names the path. For (a), add a test in S3's toolchain tests: over make_project, a cycle.json holding `{` and one holding the bytes {\"run\": \"\\xff\\xfe\"} each give _green_scoping(root) == False and green_minimum_refusal(root) == ''. Break: drop StoreError from the handler; both cases turn red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
