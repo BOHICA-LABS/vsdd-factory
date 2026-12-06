@@ -1,0 +1,18 @@
+[
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C1-4",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C2-2",
+  "unit": "fix-blocked-step-opens"
+ },
+ {
+  "id": "ORCH-832",
+  "unit": "close-out"
+ }
+]

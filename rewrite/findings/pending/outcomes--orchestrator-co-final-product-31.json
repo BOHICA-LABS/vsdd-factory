@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-agents-reviewers-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A page, a test and a break row; nothing built, as the rider rules (rider-walls-shell-words-are-judged-as-typed-a-limit-said-to-a-user.txt): next/docs/concepts.md says under 'Holdout scenarios' that the read walls judge a shell command by the words it types and not by the file the shell finally opens, that a word that climbs with `..` out of a symbolic link or a brace word is judged as typed and can reach a file the agent's wall denies, and that the walls guard against a careless read and are no sandbox. Measured through the real launcher by the fixer and by the confirmer before and after: the Bash forms pass, the Read tool refuses the same paths; the page promises nothing the code does not keep. Fixed and confirmed in one pass of co-final-product-31 (two of two); read from the round's journal by the orchestrating session (a clean round of a page and tests). The limit itself stands among the named limits of 1.0. THE WHOLE SUITE OF THE JOINED TREE b746d9e46b8ab0f69fed4a9d7b41f8d6c3859e49 (co-final-product-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/docs/concepts.md; next/tests/unit/test_co_final_product_31_round.py; next/tests/unit/co_final_product_31_breaks.json"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The same paragraph of next/docs/concepts.md discharges this entry's brace-word part as the rider rules; its /dev/urandom part owes nothing in 1.0 and was not built. One pass of co-final-product-31, confirmed; read from the round's journal by the orchestrating session. Named and left by the fixer and the confirmer: the design page rewrite/spec/topics/information-walls.md narrows the same limit to a caller denied holdout where it holds for every denied class: that page is fix-holdout-git-wall's at this hour. THE WHOLE SUITE OF THE JOINED TREE b746d9e46b8ab0f69fed4a9d7b41f8d6c3859e49 (co-final-product-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/docs/concepts.md; next/tests/unit/test_co_final_product_31_round.py"
+ }
+]

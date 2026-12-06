@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-740",
+  "outcome": "fixed",
+  "what_was_done": "THE RED GATE NAMES THE DELIVERY ITSELF AND ASKS NO STEP TO SEARCH THE HISTORY (row 75's answer, term (i)). For each place of a removal line an own reader (gates/delivered.py) blames, on the story's base, the lines the removing hunks took out (one `git blame --no-ignore-revs-file --porcelain` a place), names each writing commit by twelve characters and, where exactly one story's delivery record holds it (merged_sha, a commit of delivery.landed, or a commit a merged delivery brought in), that story; a commit no record holds, or more than one, is said in words; at most two commits are named and the rest counted; what the reader cannot read it says, and it never raises into the gate. The bracket stands directly after the line's first clause and the instruction now reads 'saying which behaviour stands on the base; do not search the history for its story'. gates/gatelib.py changes in the removal block of _red alone; `no red test`, the gone-test line, every metric and the stored record are untouched (the finding's clause (3) is not built, as ruled). MEASURED BY THE REPORT-TAKER on scratch clones of the base and of the last mark: the kept play's fifteen worlds (14 removal lines moved, 0 breaches, THE BOUND HOLDS), eleven worlds of its own in process and five through the shipped launcher (the verdict, exit code, metrics, record and the number and order of lines are the base's in each); where nothing was taken out the gate starts the same git children as the base (17 and 18), one blame more with one place; breaks 14 of 14. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red; rewrite/spec/commands/gate-red.md; next/tests/unit/test_fix_red_gate_packet_words.py; next/tests/unit/fix_red_gate_packet_words_breaks.json"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major, caused by the first pass: a closure file of bytes that are no UTF-8, or of 200000 nested brackets, crashed the gate's job on the mark (the reader raised into the gate). The second pass catches StoreCorrupt, OSError, ValueError and RecursionError around the read of the deliveries (each commit is then named ', its delivery record could not be read') and guards the reader's whole body with a last resort that answers the could-not-read words; two tests through the real gate and the break row fgpw-narrow-catch-back; confirmed by the second confirmer's own reproduction of both worlds. The last resort itself is reached by no test: fix-red-gate-packet-words-C2-2. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::wrote, ::_answer"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The ancestry read answers three ways (merge-base's exit 1 is 'not an ancestor'; any other fault is raised and the commit's part reads ', its delivery record could not be read'), and the blame passes --no-ignore-revs-file so that a person's blame.ignoreRevsFile does not reach the gate's read; two tests, two break rows, one clause on the page. The same class stands open for the rev-list read: fix-red-gate-packet-words-C2-1. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_holding, ::_blame; rewrite/spec/commands/gate-red.md"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: a hub member's story names its own member's delivery and another member's merged commit is skipped without a fault (test_a_hub_members_story_names_its_own_members_delivery), and a blame that names no commit is said (test_a_blame_that_names_no_commit_is_said); two break rows. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_red_gate_packet_words.py; next/tests/unit/fix_red_gate_packet_words_breaks.json"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND PASS, a minor off the path of ordinary use (it needs a fault of git): a fault of `git rev-list --parents` on a record's merged commit is read as 'this repository does not hold the commit', so the line says 'a commit no story's delivery record holds' where the control names the story; the verdict is the base's. Left to the close-out's product round on gates/delivered.py by the stop rule: U/.orch/leftovers/rider-fix-red-gate-packet-words-c2-1-a-fault-of-a-git-read-is-not-a-fact.txt. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_holding"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND PASS, a minor, tests only: the last-resort catch of delivered.py::wrote is reached by no test and held by no break row. Left to the close-out: U/.orch/leftovers/rider-fix-red-gate-packet-words-c2-2-the-last-resort-has-no-test.txt. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_fix_red_gate_packet_words.py; next/tests/unit/fix_red_gate_packet_words_breaks.json"
+ },
+ {
+  "id": "fix-red-gate-packet-words-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the first confirmer wrote it into its sources file; the second pass was given C1-1 to C1-3). The base's own, minor, off the path of ordinary use: state/store.py::read_record lets UnicodeDecodeError and RecursionError out where it promises a corrupt-record error. The first half is repaired by co-final-product-17 (sealed 32b2acfade8cfc7290a20000b36d9ad5decb5b38); the RecursionError half is left to the close-out above that unit: U/.orch/leftovers/rider-fix-red-gate-packet-words-c1-4-the-store-lets-a-recursion-error-out.txt. This unit's reader catches both itself. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py::read_record"
+ },
+ {
+  "id": "ORCH-825",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-red-gate-packet-words (minor, off the path of ordinary use, caused by ORCH-740's repair): in a shallow clone the removal line names the commit at the clone's cut as the writer and, where a delivery record holds it, another story as the deliverer; the verdict is the base's. Left to the close-out's product round on gates/delivered.py: U/.orch/leftovers/rider-orch-825-a-shallow-clone-names-the-cut.txt. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_blame, ::_answer"
+ },
+ {
+  "id": "ORCH-826",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-red-gate-packet-words (minor, off the path of ordinary use; a limit of row 75's clause (3)): a delivery recorded at a merge whose first parent is the story's own side names the integration branch's commits as that story's. The orchestrating session rules a sentence or a read: U/.orch/leftovers/rider-orch-826-a-reverse-merge-names-the-wrong-story.txt. THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py::_holding; rewrite/spec/commands/gate-red.md"
+ },
+ {
+  "id": "ORCH-827",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of fix-red-gate-packet-words (minor; only on a head that already fails by removal): the reader's cost grows as places times deliveries (0.60 s against 4.54 s for one place and 120 merge deliveries; 0.89 s against 7.11 s for 30 places and 60 squash deliveries). Left to the close-out's product round on gates/delivered.py: U/.orch/leftovers/after-1-0/rider-orch-827-the-readers-cost-grows-with-places-times-deliveries.txt. RULED BY THE ORCHESTRATING SESSION: left for after 1.0 with its own reason: no wrong answer and no verdict moves; seconds on a removal in a repository of over a hundred deliveries (0.60 s against 4.54 s; 0.89 s against 7.11 s). THE WHOLE SUITE OF THE JOINED TREE 9ebc220680e307fbbf32e166cc9ed527166bd6f7 (fix-red-gate-packet-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/delivered.py"
+ }
+]

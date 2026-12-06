@@ -11,7 +11,17 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 06:11 on 2026-12-06 (THE NEWEST STATEMENT; it wins over the one of 04:42 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
+Where things stood at 07:58 on 2026-12-06 (THE NEWEST STATEMENT; it wins over the one of 06:11 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
+WITH "THE STATE AT 07:58 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
+before the bracket that names 07:58. In short: the trunk is pushed at `5e6320e5` (07:44, row 97: seventeen levels landed at 07:25, the tests-only
+repair of the take's deadline on top); the stack list holds twenty-one levels, joined again onto the pushed trunk (top co-final-product-35), their
+one suite running, the owner calls owed again on the new ids when it is green; five more units are joined above with a suite of their own; ten
+rounds went out on the local writer between 07:40 and 07:53 and about fifteen older ones are at work; two tests-only repairs are marked and with
+independent reviewers; three units get a further round by my rulings (their generators are with a fork); about fifteen forks are out. Findings are
+numbered to ORCH-854 (next free ORCH-855); the next row is 98. Row 91 is not answered: one line is owed to the director when
+widen-team-delivery-a-r1 is at its join. No proof is passed.
+
+Where things stood at 06:11 on 2026-12-06 (an older statement; the one of 07:58 above wins over it; it wins over the one of 04:42 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
 WITH "THE STATE AT 06:11 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
 before the bracket that names 06:11. In short: the trunk is pushed at `60e8eeea`; the stack list holds sixteen levels (top co-final-product-25,
 `f2ccd35e`); their landing's long checks ended green but for the part unit-2, red by ONE TEST THAT FAILS BY TEST ORDER (a claim's take has one

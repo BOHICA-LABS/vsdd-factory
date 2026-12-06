@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-697",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE WALL IS BUILT AND NOT CLOSED. Two passes of the round fix-holdout-git-wall (run wf_252c6a57-b0b): for a caller walled from the holdout the read walls refuse a git call that names a revision other than a HEAD form, widens to every branch, reads objects by id or brings another history in (rules/read_walls.py::_git_revisions and the grammar hooks/gitrev.py). Measured by the report-taker on the base 7d973a1c and the last mark d0d1f7c3: all 474 cells ruled refuse are refusals, no caller the wall does not hold moved, no refusal of the base is lost; of 221 forms of the report-taker's own that print the scenario, the base leaves 181 unrefused and the mark 19. NOT CLOSED: the last confirmer left a blocker (fix-holdout-git-wall-C1-1) and a major on the path of ordinary use (-C2-2), and the report-taker found two more forms of one command each that print the scenario (an abbreviated option; a place spelled with a glob). LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_git_revisions"
+ },
+ {
+  "id": "fix-holdout-git-wall-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The second pass, confirmed by the second confirmer: `git blame` and `git annotate` get no path test (git never refuses a word that is both a path and a revision there): of two operands one is a HEAD form, of more every word but the last; the word after the path of `blame -- <path> <rev>` is judged.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_blamed, ::_operands"
+ },
+ {
+  "id": "fix-holdout-git-wall-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED WHOLE (the second confirmer): parts (a), (b) and (d) hold (a branch, a tag, a worktree, a fetch, a push or a remote that gives the state branch's history another name or place is refused); part (c): a prefix of `--format` shorter than `--fo` (`git for-each-ref --f='%(raw)' refs/tags/<a tag another caller made>`) gets no decision and prints the scenario (played again by the report-taker). LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_formats"
+ },
+ {
+  "id": "fix-holdout-git-wall-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The open list of the git wall (minor): every case lies in a hole the page names (a `cd` the shell expands, `branch -v -a` and `tag -n` print subjects, a worktree another caller made). It does not hold the unit open; the change of approach that closes the class is row 72's (C), for after 1.0. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). It stays as the page's list.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py; rewrite/spec/topics/information-walls.md (What the git wall cannot see)"
+ },
+ {
+  "id": "fix-holdout-git-wall-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the last confirmer; major by its label, tests only): three guards of the second pass that no test fails for, one branch never reached, one break row that names tests its break does not turn. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py (::_letters, ::_tag, ::_branch, ::_raw_rest); next/tests/hooks/fix_holdout_git_wall_breaks.json"
+ },
+ {
+  "id": "fix-holdout-git-wall-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the last confirmer; MAJOR, ON THE PATH OF ORDINARY USE): the second pass refuses read-only listing commands whose format names `%(subject)`, `%(contents)`, `%(body)`, `%(trailers)` or `%(signature)` (`git for-each-ref --format='%(refname:short) %(subject)' refs/heads`), which print a commit's or a tag's message and never a file of the holdout; the base gives them no decision. Played again by the report-taker for the implementer and the main session. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_CONTENT_ATOMS"
+ },
+ {
+  "id": "fix-holdout-git-wall-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the last confirmer; minor): for the main session the second pass refuses writes that hold no other history (`git branch -m old-name new-name`, `git tag \"v$V\"`), which the base left to the person. LEFT TO THE UNIT'S THIRD ROUND (U/.orch/fix-holdout-git-wall-join/entry-r3-proposed-by-the-r2-report.txt, once the orchestrating session has made its rulings its own). ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py::_branch, ::_tag"
+ }
+]

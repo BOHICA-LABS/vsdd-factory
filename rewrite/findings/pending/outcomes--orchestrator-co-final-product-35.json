@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-160",
+  "outcome": "fixed",
+  "what_was_done": "One detail line, no verdict moved: where the hooks' selftest meets a launcher that exits 2 with no block line, the case's detail carries the launcher's own sentence (the first line of its standard error with the product's prefix, else the first non-empty line; the prefix removed; two hundred characters at most) behind the fixed text, and the fixed text alone where the launcher wrote nothing. Two passes of co-final-product-35: the first carried the first non-empty line, which on two of the launcher's three paths is uv's own error or the runner's traceback (its confirmer: not fixed); the second picks the prefixed line (confirmed 1 of 1). Measured by the report's fork on the base and the last mark 354881b2: twelve worlds of a failing hook entry through the real `vsdd hooks selftest` and `vsdd doctor` and three through the real launcher in process: every case's rule, code and status, every exit code, the selftest's last line and the doctor's whole answer are the base's; only the detail of a launch_failed case moves. With no uv or no interpreter at the floor the real command line cannot start on either tree, so a person meets the carried line where the hook runner alone is broken. Breaks 3 of 3; the hosted shape 9 passed under Python 3.11 and 3.15. Left by the last confirmer and by the report: five entries on the same function, in one rider. THE WHOLE SUITE OF THE JOINED TREE 09d01ebef6f9062e099e81aa0d3eec83cb2ec033 (co-final-product-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge; next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json"
+ },
+ {
+  "id": "co-final-product-35-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (written by the last confirmer; caused by the second pass; major by its label, tests only, off the path of ordinary use): the fall back to the first non-empty line of standard error, used where no line has the product's prefix, is reached by no test: the break that drops it leaves the nine tests green. Left for the close-out's round on cli/cmd_hooks.py by the rider U/.orch/leftovers/rider-orch-NNN-the-carried-line-of-a-failed-launch-five-entries.txt. THE WHOLE SUITE OF THE JOINED TREE 09d01ebef6f9062e099e81aa0d3eec83cb2ec033 (co-final-product-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json"
+ },
+ {
+  "id": "co-final-product-35-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (written by the last confirmer; minor, off the path of ordinary use): the launcher's sentence is found by the product's prefix, which the hook runner's own floor line carries too (exit 13), so that line is carried and the remedy is dropped; played by the report's fork through the real command line: the detail reads 'the hook runner needs Python 3.11 or newer; this is 3.10.'. Left for the close-out's round on cli/cmd_hooks.py by the same rider (the launcher's line known by the form its fail() writes). THE WHOLE SUITE OF THE JOINED TREE 09d01ebef6f9062e099e81aa0d3eec83cb2ec033 (co-final-product-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge"
+ },
+ {
+  "id": "ORCH-842",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-35 (minor, caused by the round, off the path of ordinary use): the bound of two hundred characters cuts the launcher's own sentence in the middle of a word and nothing marks the cut; for the longest of the launcher's four messages the remedy's last words are cut. The rider: U/.orch/leftovers/rider-orch-842-the-carried-line-of-a-failed-launch-five-entries.txt. THE WHOLE SUITE OF THE JOINED TREE 09d01ebef6f9062e099e81aa0d3eec83cb2ec033 (co-final-product-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge"
+ },
+ {
+  "id": "ORCH-843",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-35 (minor, caused by the round, off the path of ordinary use): the carried line is printed as written, so control characters and terminal escape sequences in it reach the person's terminal in the text answer (played); the launcher's own sentences hold none. The same rider. THE WHOLE SUITE OF THE JOINED TREE 09d01ebef6f9062e099e81aa0d3eec83cb2ec033 (co-final-product-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge, ::_run"
+ },
+ {
+  "id": "ORCH-844",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-35 (minor, the base's own, the same on base and mark, off the path of ordinary use): a line on the launcher's standard error that is not UTF-8 ends `vsdd hooks selftest` with an internal error (exit 2) and the doctor's line with 'the check crashed', where the page makes it that case's launch_failed. The same rider. THE WHOLE SUITE OF THE JOINED TREE 09d01ebef6f9062e099e81aa0d3eec83cb2ec033 (co-final-product-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_run_case"
+ }
+]

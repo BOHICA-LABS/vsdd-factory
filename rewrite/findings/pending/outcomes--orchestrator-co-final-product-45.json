@@ -1,0 +1,8 @@
+[
+ {
+  "id": "REL-3",
+  "outcome": "fixed",
+  "what_was_done": "One refusal line, no verdict moved: where the release's landing meets a checkout with uncommitted changes that the release would overwrite, delivery/local.py::move_branch answers the page's own sentence with the branch named ('the checkout that holds <branch> has changes the release would overwrite: commit or stash them', which the release completes with 'then run /vsdd-factory:release again') in place of the story's line with an empty story name; a story's own line is byte for byte the base's; the landing is refused and the branch does not move, as before. One pass of co-final-product-45, confirmed 1 of 1 with nothing new, the answer played by the confirmer through the real landing; breaks 1 of 1. Read from the round's journal by the orchestrating session (the round's notes allow it where no confirmer names a guard, gate, wall, reader or route: none did). The fixer's record names the hunk's lines wrongly (it stands at lines 387 to 397). THE WHOLE SUITE OF THE JOINED TREE 705d5bbafab645f9f4b2ac53c143e2e89265b41b (co-final-product-45-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15254, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::move_branch; next/tests/unit/test_co_final_product_45_round.py; next/tests/unit/co_final_product_45_breaks.json"
+ }
+]

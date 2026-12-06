@@ -1,14 +1,26 @@
 [
  {
   "id": "fix-worktree-by-place-C2-1",
-  "unit": "fix-worktree-by-place"
+  "unit": "close-out"
  },
  {
   "id": "ORCH-705",
-  "unit": "fix-worktree-by-place"
+  "unit": "fix-worktree-own-pointer"
  },
  {
   "id": "ORCH-750",
   "unit": "fix-worktree-own-pointer"
+ },
+ {
+  "id": "fix-worktree-by-place-r2-C1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-worktree-by-place-r2-C1-4",
+  "unit": "fix-worktree-own-pointer"
+ },
+ {
+  "id": "fix-worktree-by-place-r2-C2-1",
+  "unit": "close-out"
  }
 ]

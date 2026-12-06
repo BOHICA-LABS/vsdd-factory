@@ -1,0 +1,56 @@
+[
+ {
+  "id": "co-final-product-13-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The rule 'the files the factory itself writes at a release are no person's unclassed files' has one home, state/detection.py::unclassed_person_files (the unclassed list minus what gates/release_files.py names for the configuration, compared as normalised posix paths), read by check_fields (the doctor's and init's path-classes check) and by state/status_checks.py::_check_unclassed, whose own subtraction went. Fixed in the first pass; its untested clause (the normalised comparison) got its test and break row in the second; confirmed. Played by the report-taker through the real bin/vsdd on scratch trees of the base and the last mark in thirteen worlds (the seven kept ones and six of its own, a hub among them): `vsdd status --json` is equal in every leaf; of `vsdd doctor --json` only the path-classes check moves (summary, and where no person's file stands status warn to ok and its fix line emptied, with the two counts that follow); on the mark the doctor's line names exactly the files the status problem names in all thirteen. No exit code moved. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py::unclassed_person_files, ::check_fields; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_unclassed; next/tests/unit/test_co_final_product_16_round.py; next/tests/unit/co_final_product_16_breaks.json"
+ },
+ {
+  "id": "co-final-product-8-r2-O1",
+  "outcome": "fixed",
+  "what_was_done": "The status problem validate_failed counts the distinct files that fail and prints each problem as `<path>: <code>: <message>` (the first five), never the record's repr. Fixed in the first pass and confirmed; the line's bound of five and the count of the failing files alone got their tests and break rows in the second pass. Played by the report-taker through the real bin/vsdd in nine worlds (one file with one, two, five and six problems; two, three and seven files; a passing changed file beside a failing one; a name with spaces): only the problem's text moved; its code, its fix line, every other problem and the exit code are the base's. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_validate; next/tests/unit/test_co_final_product_16_round.py; next/tests/unit/co_final_product_16_breaks.json"
+ },
+ {
+  "id": "co-final-product-16-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the round's ruled move of the subtraction left the landed row cfp13-release-owns-its-files-unclassed-again of co-final-product-13's table standing zero times (the break-rows lint red). The second pass changed that row's one field `file` to state/detection.py, where its old line stands once; old, new, tests and why unchanged; the row holds (that table whole: 8 of 8 on the unit's tree). The path line `co-final-product-16 hunk next/tests/unit/co_final_product_13_breaks.json` was added by the orchestrating session at 06:15 on 2026-12-06. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/co_final_product_13_breaks.json"
+ },
+ {
+  "id": "co-final-product-16-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The round's two doctor tests hand the run stand-ins named claude and gh first on its PATH (tests.unit._doctor_support.standins) and assert that the stand-in answered; confirmed. Left by the last confirmer: -C2-1 (the assertion holds only inside the queue). THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py"
+ },
+ {
+  "id": "co-final-product-16-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Two tests and two break rows for the parts of _check_validate that none held: the line's bound of five problems and the count of the files that fail (a passing changed file is counted out); confirmed; both rows held. Left by the last confirmer: -C2-2 (one docstring). THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py; next/tests/unit/co_final_product_16_breaks.json"
+ },
+ {
+  "id": "co-final-product-16-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (written by the last confirmer; caused by -C1-2's repair). Tests only, minor, off the path of ordinary use: the two doctor tests assert that the line does not read 'claude is not on PATH', which a lost stand-in would still satisfy outside the queue; the stand-in's own version is to be asserted. Left for the close-out's last test pass: U/.orch/leftovers/rider-co-final-product-16-c2-the-rounds-own-tests-two-minors.txt. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py"
+ },
+ {
+  "id": "co-final-product-16-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (written by the last confirmer; caused by -C1-3's repair). One docstring names a passing changed story where the test builds a passing epic artifact; the test's assertions are right and its break row holds. Left for the close-out's last test pass by the same rider as -C2-1. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py"
+ },
+ {
+  "id": "co-final-product-16-O1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (written by the first confirmer; the second pass was given four entries and not this one). A test helper, minor, the class of ORCH-417, not caused by the round: tests/unit/_doctor_support.py::base_environ puts the real uv's folder on every doctor test's PATH, and where the person's claude stands in that folder every landed doctor test without a claude stand-in runs the real `claude --version` when it runs outside the test queue. Left for the close-out's last test pass: U/.orch/leftovers/rider-co-final-product-16-o1-a-doctor-test-without-a-stand-in-runs-the-real-claude.txt. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/_doctor_support.py::base_environ, ::make_home"
+ },
+ {
+  "id": "ORCH-841",
+  "outcome": "fixed",
+  "what_was_done": "Found by the report's lay of the unit over the joined top (widen/co-final-product-17 61f6b13c): four of the unit's own eight tests failed there with AttributeError: 'types.SimpleNamespace' object has no attribute 'repo', because the landed release writer reads `rel.repo` since hub-deliver and this unit's helper `_released_project` was written on the older base. REPAIRED BEFORE THE SEAL, tests only, one token, by U/.orch/co-final-product-16-join/repairs_before_the_seal.py: the one call gains `repo=\"\"`, as the landed sibling test has it; green on the unit's own tree and on the lay; no assertion moved; confirmed independently before the seal. THE WHOLE SUITE OF THE JOINED TREE ca973782e8e186eab1043a785212ae77fd1f5b92 (co-final-product-16-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15275, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_16_round.py::_released_project"
+ }
+]
