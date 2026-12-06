@@ -6978,3 +6978,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-method-riders taken, its tests-only repair in independent confirmation; ORCH-748 and ORCH-749 numbered; macOS unit-4 green on check/8 Written at 22:23.
 
 - fix-worktree-by-place joined as sealed (b8ec953c) by my overruling, ORCH-750 to a round of its own; the landing's checks run on the commit that lands; fix-shell-interior-quoting-r2 not closed, row 77 asked Written at 22:28.
+
+- README-51 written, ORCH-751 to ORCH-753 numbered; co-final-product-13 closed and sealed; the twin leg released and stopped in its feature phase; co-final-product-12 ended and went to a fork Written at 22:31.

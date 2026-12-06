@@ -4697,3 +4697,7 @@ fix-frame-descope-pr  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/units
 fix-frame-descope-pr  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
 fix-frame-descope-pr  hunk rewrite/spec/topics/cycles.md
 fix-frame-descope-pr  hunk rewrite/spec/commands/cycle-close.md
+
+# The round co-final-product-13, its second pass (2026-12-05): the break row mcs-owed-row-on-a-carrier of the spelling lint's table
+# was anchored again on the owed list's last row as the unit leaves it (the first confirmer's entry co-final-product-13-C1-1 gave the hunk).
+co-final-product-13  hunk next/tests/lint/fix_method_command_spelling_breaks.json
