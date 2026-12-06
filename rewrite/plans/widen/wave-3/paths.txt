@@ -4852,3 +4852,16 @@ fix-feature-close-packet  own  next/tests/unit/fix_feature_close_packet_breaks.j
 fix-feature-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
 fix-feature-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
 fix-feature-close-packet  hunk rewrite/spec/workflows/feature.md
+
+# The round fix-spec-closes-on-failed-scenarios (2026-12-05; cut from the stack's top above fix-spec-close-packet): one entry on a
+# gate's close, ORCH-754, with fix-spec-close-packet-C2-1 riding in it. A specification closed and its spec
+# decision opened while the scenario review loop ended neither converged nor at its cap: the stage review
+# and the close are judged by every loop of the frame; a scenario loop that did not end holds the close.
+# Cut with FSCF_NO_PASS=items, FSCF_FEATURE=with. Hunk lines: the stages rows, the packet's summary and stuck lines, the pages.
+fix-spec-closes-on-failed-scenarios  own  rewrite/findings/outcomes/fix-spec-closes-on-failed-scenarios*.json
+fix-spec-closes-on-failed-scenarios  own  next/tests/unit/test_fix_spec_closes_on_failed_scenarios.py
+fix-spec-closes-on-failed-scenarios  own  next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json
+fix-spec-closes-on-failed-scenarios  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py
+fix-spec-closes-on-failed-scenarios  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+fix-spec-closes-on-failed-scenarios  hunk rewrite/spec/workflows/spec.md
+fix-spec-closes-on-failed-scenarios  hunk rewrite/spec/workflows/feature.md
