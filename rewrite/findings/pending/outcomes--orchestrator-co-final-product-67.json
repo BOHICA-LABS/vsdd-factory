@@ -1,0 +1,62 @@
+[
+ {
+  "id": "co-final-product-35-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The launcher's sentence is found by the form its fail() writes in gate mode and the LAST line of that form is carried (the message without the fixed tail, the code in brackets); else the first line with the product's prefix; else the first non-empty line; else the fixed text. A prefixed line a runner wrote before the launcher's sentence no longer takes the remedy's place. The second pass added the tests of the two orders (a forged form line before the real one; two prefixed lines) with rows B10 and B11. Played by the report's fork through the real command line on the base and the last mark (worlds twoprefixed and forged): the floor's remedy is carried on the mark. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge; next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json rows B5, B10, B11"
+ },
+ {
+  "id": "co-final-product-35-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the fallback to the first non-empty line is pinned word for word (two plain lines, the first carried) and row B4 takes the fallback out. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_35_round.py::test_launch_failed_falls_back_to_the_first_non_empty_line; next/tests/unit/co_final_product_35_breaks.json row B4"
+ },
+ {
+  "id": "ORCH-842",
+  "outcome": "fixed",
+  "what_was_done": "The detail carries the launcher's message without its fixed tail and with its code; the bound is 300 characters with the cut mark ' ...' behind a cut line. A test reads every fail() sentence out of py/launch.sh (five calls, the longest 224 characters with its code) and asserts each is carried whole; the report's fork added a longer sentence to the launcher in a scratch clone and that test failed. One landed assertion changed by the entry (the bounds test: 200 x of a 500-character line became the bound and the cut mark of a 5,000-character line). Through each tree's real launcher (no uv; no Python at the floor; a cache that cannot be written; a broken install) the base cut three of the four sentences in a word and the mark carries each whole. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py; next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json rows B2, B6, B7"
+ },
+ {
+  "id": "ORCH-843",
+  "outcome": "fixed",
+  "what_was_done": "Every character of the carried line that is not printable becomes one space and runs fold, in the text answer and the --json answer alike; standard error is split at the newline alone; the child is captured as bytes, so a carriage return inside the launcher's sentence no longer cuts it in the real command. Played by the report's fork through the real command line on both trees (a clear-screen and a title sequence, a NUL, the line and paragraph separators, an override and a zero-width space, 100,000 characters): no character but the newline that is not printable stands in any text answer of the mark, and no detail is longer than the bound and its mark. THE PART THE LAST CONFIRMER LEFT OPEN (break row B12 was held only by an AttributeError) IS REPAIRED BY THE REPORT'S FORK, tests only (the row's `old` and `new` alone: the whole text-mode capture back; under it exactly the carriage-return test fails on its assertion), marked and confirmed independently before the seal. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_clean_carried, ::_judge, ::_run_case; next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json rows B8, B12, B13"
+ },
+ {
+  "id": "ORCH-844",
+  "outcome": "fixed",
+  "what_was_done": "The child's output is decoded with replacement: a line of the launcher's standard error that is no UTF-8 is that case's launch_failed with replacement characters in the carried line, never an internal error of the command. The ruled world (four exit codes of selftest, selftest --json, doctor, doctor --json): 2 2 1 1 on the base, 1 1 1 1 on the mark; the doctor's line reads 'the selftest failed' in place of 'the check crashed'. In every other world the report's fork played (twenty-three through the real command line, three through the real launcher in process) every exit code, every case's rule, code and status, the selftest's last line and the doctor's whole answer equal the base's. ONE CONSEQUENCE, NAMED FOR THE ORCHESTRATING SESSION: a block line whose tool name holds a byte that is no UTF-8 is judged a block line (the base's command crashed there). THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_run_case; next/tests/unit/test_co_final_product_35_round.py::test_selftest_answers_when_the_launchers_line_is_not_utf8; next/tests/unit/co_final_product_35_breaks.json row B9"
+ },
+ {
+  "id": "co-final-product-67-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer and fixed by the second pass: each line is cleaned before the picks, so a line made only of characters that are not printable is passed over and a readable line behind it is carried; the fixed text stands alone where standard error says nothing printable. Two tests and row B14. Played through the real command line (a line of the line separator alone, then a readable line: the readable line is carried). THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge; next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json row B14"
+ },
+ {
+  "id": "co-final-product-67-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the first confirmer; it reached no fixer; not a product file. The play tool of an earlier report (U/.check/co-final-product-35-report/tools/play.sh and inproc.py), which this round's rider sends every fixer and confirmer to, puts uv's own folder on the PATH, and on this machine that folder holds the person's real claude: `vsdd doctor` then runs its `--version` (no session; the home and the configuration folder are the world's scratch ones). The round's first fixer played so (its transcript reads a real version); the confirmers and the report's fork played with a folder that holds a link to uv alone. Corrected copies stand in U/.orch/co-final-product-67-join/tools-with-a-uv-only-path/; the tool and the sentence of the rider are the orchestrating session's to replace. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "U/.check/co-final-product-35-report/tools/play.sh and inproc.py (the orchestrating session's own tools)"
+ },
+ {
+  "id": "co-final-product-67-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the last confirmer; it reached no fixer: the second cleaning call in _judge does nothing since the lines are cleaned before the picks (the report's fork took it out in a scratch clone: 19 passed). Its rider: rider-co-final-product-67-c2-1-the-second-cleaning-of-the-carried-line-does-nothing.txt, for the product pass that holds cli/cmd_hooks.py once this unit is stacked. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge"
+ },
+ {
+  "id": "ORCH-930",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report's fork: the line the selftest carries out of the launcher's standard error is not masked (a made-up token-shaped string on a plain line stands whole in the FAIL line and in the --json detail, on the base and on the mark alike; the product's own masking takes the sample out when asked). The base's own, minor. Its rider names two ways, the orchestrating session's to choose: the carried text through vsdd.events.redact, or one clause on the page. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge"
+ },
+ {
+  "id": "ORCH-931",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report's fork, tests only: two breaks of the carried line leave the round's test file green (the format characters let through the cleaning; the cut mark's text emptied in its constant). Its rider asks two assertions and two break rows. THE WHOLE SUITE OF THE JOINED TREE 163bb96fb7d3cebf2f743c32f206f99a593ffc63 (co-final-product-67-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 15814, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_35_round.py; next/tests/unit/co_final_product_35_breaks.json"
+ }
+]
