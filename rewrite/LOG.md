@@ -6911,3 +6911,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-commit-trailer-spellings stacked (nineteen levels); fix-hosted-13 confirmed, sealed, joined; check/7 pushed 19:37:49 as 5c0c382cde4caf8b76f8a512e94d65b8568e528f (run 47594057177); rows 69, 70, 71 written; ORCH-697 to ORCH-703 numbered; hosted legs to no network; the brownfield ingest leg stopped Written at 19:42.
 
 - fix-worktree-by-place launched (ORCH-704; task wkq8djsik): the landing waits for it; ORCH-705 numbered Written at 19:45.
+
+- fix-hub-scan-listing taken: closed, sealed refs/widen/fix-hub-scan-listing/sealed
+4e83b35e551f408cd227cdb72c2be52c28f62b40, joining; hand-commits' round ahead taken: not closed, sealed fbed34cb52b89a6f04e6568fdb6926c91278f45f; ORCH-626 ruled way (A) for a child story Written at 19:48.
