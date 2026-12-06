@@ -4612,3 +4612,18 @@ fix-plan-cover-claim  hunk next/plugins/vsdd-factory/workflows/feature.js
 fix-plan-cover-claim  hunk rewrite/spec/commands/gate-plan.md
 fix-plan-cover-claim  hunk rewrite/spec/topics/convergence.md
 fix-plan-cover-claim  hunk next/tests/workflows/feature.test.mjs
+
+# The unit fix-story-kind-words-5 (2026-12-05; cut from the stack's top above fix-story-kind-words-4): the fifth round of the
+# story-kind method words, method text and its lints: ORCH-723 part (1), ORCH-724 part (2), ORCH-722 part (2) and the
+# fourth round's left minor: three method files, a new lint with its table, and two older lints with their tables
+# brought level. No product code, no gate.
+fix-story-kind-words-5  own  rewrite/findings/outcomes/fix-story-kind-words-5*.json
+fix-story-kind-words-5  own  next/tests/lint/test_fix_story_kind_words_5.py
+fix-story-kind-words-5  own  next/tests/lint/fix_story_kind_words_5_breaks.json
+fix-story-kind-words-5  hunk next/plugins/vsdd-factory/methods/story.md
+fix-story-kind-words-5  hunk next/plugins/vsdd-factory/methods/review-stories.md
+fix-story-kind-words-5  hunk next/plugins/vsdd-factory/methods/decompose.md
+fix-story-kind-words-5  hunk next/tests/lint/test_fix_story_kind_words_4.py
+fix-story-kind-words-5  hunk next/tests/lint/fix_story_kind_words_4_breaks.json
+fix-story-kind-words-5  hunk next/tests/lint/test_fix_decompose_story_cuts.py
+fix-story-kind-words-5  hunk next/tests/lint/fix_decompose_story_cuts_breaks.json
