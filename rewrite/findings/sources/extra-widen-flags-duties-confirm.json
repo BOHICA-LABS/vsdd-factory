@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-flags-duties-C1-1",
+    "origin": "widening flags-duties, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/story-behind-flag/oracle.py",
+    "problem": "The oracle's generator check, `check(\"a generator is accepted, median((g)) == 2.5\", median(generator) == 2.5)` (line 124), is the only flag-on check outside a try. A delivered median that raises on a generator crashes the oracle with a traceback on standard error and no miss line. The module docstring says the opposite: 'A collection failure is a miss, never a crash without a verdict'. The probe (check_integration_holds_change) reports the first three stdout lines, so on a red the reason it shows is three 'ok:' lines that name no miss. This happens on any miss after the third line, not only on a crash. Measured on a load from the loader's own command line, with a median that calls len(values) before sorting: eight 'ok:' lines, then 'TypeError: object of type 'generator' has no len()' as a traceback, exit 1. The verdict (red) is right; the reason is wrong. Not caused by the fix: the builder's oracle had the same unguarded line, and the fix round re-indented it inside the new flag-on block. The story-ready oracle has the same line (WR-flags-duties-C1-2).",
+    "proposed_resolution": "In oracle.py main, put the generator check in try/except Exception like the other flag-on checks, so a raising median prints a 'miss:' line that names the exception. Print the miss lines first, or end with one 'oracle: N miss(es): <labels>' line placed first in stdout, so the probe's three lines name a miss. Test: ov::oracle (test_oracle_red_on_the_load_green_on_a_reference_change) gains a delivery whose median calls len() on its argument; expect exit 1, a 'miss:' line naming the generator, and no 'Traceback' in stderr. Break row in tests/unit/flags_duties_breaks.json: the try removed.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-C1-2",
+    "origin": "widening flags-duties, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/story-ready/oracle.py",
+    "problem": "The story-ready oracle has the same unguarded line: `check(\"a generator is accepted, median((g)) == 2.5\", median(generator) == 2.5)` (line 70). A delivered median that raises on a generator crashes the oracle with a traceback and no miss line, against its own 'never a crash without a verdict'. The story probe then reports the first three stdout lines, which are 'ok:' lines. Read, not run, on this base (9a9fe788); this unit did not change the file. The flag oracle inherited the pattern (WR-flags-duties-C1-1).",
+    "proposed_resolution": "In story-ready/oracle.py main, put the generator check in try/except Exception like the other vector checks, so a raising median prints a 'miss:' line. Add a test in test_e2e_fixture.py (or the story probe's tests) with a delivery whose median calls len() on its argument; expect exit 1 and a 'miss:' line naming the generator. Break: the try removed.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

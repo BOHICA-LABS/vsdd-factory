@@ -42,7 +42,25 @@ MAX_TOTAL_USD = {"cheap": 12.0, "*": 60.0}
 
 
 def _oracle(evidence: Evidence) -> Path:
-    return OVERLAY / "oracle.py"
+    return OVERLAY.parent / _leg_overlay(evidence) / "oracle.py"
+
+
+def _leg_overlay(evidence: Evidence) -> str:
+    """The overlay of the run's leg (flags-duties.md C3, D5): the run
+    record's ``leg.overlay``; absent or ``""`` is ``story-ready``; a
+    member of ``legs.OVERLAYS`` is itself; anything else raises
+    :class:`NotMeasurable` -- an edited ``run.json`` names no file that is
+    run, and ``run_checks`` reports the raise as a failed check."""
+    from ..probe import run_record
+    from tests.e2e.legs import OVERLAYS
+
+    leg = (run_record(evidence.run_dir).get("leg") or {})
+    overlay = str(leg.get("overlay") or "")
+    if not overlay:
+        return "story-ready"
+    if overlay in OVERLAYS:
+        return overlay
+    raise NotMeasurable(f"unknown overlay {overlay}")
 
 
 PROBE = Probe(

@@ -21,7 +21,12 @@ NEXT = Path(__file__).resolve().parents[2]
 
 #: The leg a flagged driver call runs. ``plain`` is the base plus the sample's
 #: spike limits and the holdout fragment (D7).
-LEGS = ("plain", "boundary", "midstep", "pr", "ciwait", "gate11")
+LEGS = ("plain", "boundary", "midstep", "pr", "ciwait", "gate11", "behind-flag")
+
+#: The overlays the story tier's legs serve, in :func:`leg_of`'s order: the
+#: default leg runs ``story-ready``; ``behind-flag`` runs the named one
+#: (flags-duties.md 3.5). A leg record's ``overlay`` names a member.
+OVERLAYS = ("story-behind-flag",)
 
 FLAGS: dict[str, tuple[str, ...]] = {
     "plain": ("--spikes", "shipped", "--holdout"),
@@ -30,6 +35,7 @@ FLAGS: dict[str, tuple[str, ...]] = {
     "pr": ("--mode", "pr"),
     "ciwait": ("--mode", "pr", "--kill", "ciwait"),
     "gate11": ("--slow-gate", "660"),
+    "behind-flag": ("--overlay", "story-behind-flag"),
 }
 
 REMOTELY_RUN = ("pr", "ciwait")  # the legs that run against the double
@@ -41,8 +47,11 @@ def leg_of(
     slow_gate: float = 0.0,
     spikes: str = "none",
     holdout: bool = False,
+    overlay: str = "",
 ) -> str:
     """The leg name of one set of driver flags; ``""`` is the default leg."""
+    if overlay:
+        return "behind-flag"
     if kill:
         return kill
     if mode == "pr":
@@ -55,7 +64,7 @@ def leg_of(
 
 
 def values_of(args) -> dict:
-    """The leg record of a parsed command line: the five values run.json
+    """The leg record of a parsed command line: the six values run.json
     stores, defaults included."""
     return {
         "mode": str(args.mode or "local"),
@@ -63,6 +72,7 @@ def values_of(args) -> dict:
         "slow_gate": float(args.slow_gate or 0.0),
         "spikes": str(args.spikes or "none"),
         "holdout": bool(args.holdout),
+        "overlay": str(getattr(args, "overlay", "") or ""),
     }
 
 
@@ -77,6 +87,7 @@ def stored(run_dir: Path) -> str:
         slow_gate=float(leg.get("slow_gate") or 0.0),
         spikes=str(leg.get("spikes") or "none"),
         holdout=bool(leg.get("holdout")),
+        overlay=str(leg.get("overlay") or ""),
     )
 
 
@@ -90,6 +101,12 @@ def refusals(args, run_dir: Path) -> list[str]:
     mode = str(args.mode or "")
     kill = str(args.kill or "")
     spikes = str(args.spikes or "none")
+    overlay = str(getattr(args, "overlay", "") or "")
+    if overlay and overlay not in OVERLAYS:
+        problems.append(
+            f"unknown overlay {overlay!r}: pass --overlay story-behind-flag, "
+            "or none for story-ready"
+        )
     if mode and mode not in ("local", "pr"):
         problems.append(
             f"unknown mode {mode!r}: pass --mode local, or --mode pr for the pull-request run"
@@ -105,6 +122,12 @@ def refusals(args, run_dir: Path) -> list[str]:
         )
     if spikes not in ("none", "shipped"):
         problems.append(f"unknown spikes {spikes!r}: pass --spikes none, or --spikes shipped")
+    if overlay in OVERLAYS and _other_flags_explicit(args):
+        problems.append(
+            f"--overlay rides alone (the behind-flag leg): this call carries "
+            f"{_leg_sentence(values_of(args))}; pass --overlay "
+            "story-behind-flag alone, or none for the default leg"
+        )
     if not problems and not _resumed(run_dir):
         explicit = _explicit_flags(args)
         if any(explicit.values()) and _leg_flags_match(values_of(args)) is None:
@@ -121,7 +144,7 @@ def refusals(args, run_dir: Path) -> list[str]:
         stored = {
             key: have.get(key, default) for key, default in (
                 ("mode", "local"), ("kill", ""), ("slow_gate", 0.0),
-                ("spikes", "none"), ("holdout", False),
+                ("spikes", "none"), ("holdout", False), ("overlay", ""),
             )
         }
         # Only an explicitly given flag that differs is refused (as --tier,
@@ -140,7 +163,7 @@ def refusals(args, run_dir: Path) -> list[str]:
 
 
 def _explicit_flags(args) -> dict:
-    """Which of the five leg flags the call gave explicitly: a value off its
+    """Which of the six leg flags the call gave explicitly: a value off its
     default is one the caller typed."""
     return {
         "mode": bool(args.mode),
@@ -148,7 +171,20 @@ def _explicit_flags(args) -> dict:
         "slow_gate": bool(args.slow_gate),
         "spikes": str(args.spikes or "none") != "none",
         "holdout": bool(args.holdout),
+        "overlay": bool(str(getattr(args, "overlay", "") or "")),
     }
+
+
+def _other_flags_explicit(args) -> bool:
+    """Whether the call named a leg flag that differs from the behind-flag
+    leg's own values: the leg rides alone (R2), and a value the leg itself
+    carries -- ``--mode local`` as the unknown-mode refusal's remedy spells
+    it -- is no other leg's flag (WR-flags-duties-11)."""
+    explicit = _explicit_flags(args)
+    values = values_of(args)
+    mine = _flags_values("behind-flag")
+    return any(explicit[name] and values[name] != mine[name]
+               for name in ("mode", "kill", "slow_gate", "spikes", "holdout"))
 
 
 def _leg_flags_match(values: dict) -> str | None:
@@ -163,7 +199,7 @@ def _leg_flags_match(values: dict) -> str | None:
         if all(
             values[key] == candidate[key]
             or (key == "slow_gate" and bool(values[key]) == bool(candidate[key]))
-            for key in ("mode", "kill", "slow_gate", "spikes", "holdout")
+            for key in ("mode", "kill", "slow_gate", "spikes", "holdout", "overlay")
         ):
             return leg
     return None
@@ -174,7 +210,7 @@ def _flags_values(leg: str) -> dict:
     line hands them to :func:`values_of`; the default leg carries no row,
     so its record is the plain defaults."""
     parsed: dict = {"mode": "", "kill": "", "slow_gate": 0.0, "spikes": "none",
-                    "holdout": False}
+                    "holdout": False, "overlay": ""}
     tokens = list(FLAGS.get(leg, ()))
     index = 0
     while index < len(tokens):
@@ -188,6 +224,9 @@ def _flags_values(leg: str) -> dict:
             index += 1
         elif token == "--holdout":
             parsed["holdout"] = True
+        elif token == "--overlay":
+            parsed["overlay"] = str(tokens[index])
+            index += 1
     parsed["mode"] = parsed["mode"] or "local"  # values_of's own spelling
     return parsed
 
@@ -224,6 +263,10 @@ def probe_for(leg: str, run_dir: Path):
         checks = [*checks, check_pr_delivered]
     if leg == "gate11":
         checks = [*checks, check_long_call, check_backgrounded_rerun]
+    if leg == "behind-flag":
+        from . import flag_leg
+
+        checks = [*checks, flag_leg.check_flag_story]
     return dataclasses.replace(probe, checks=[*checks, origin_driver.check_origin_driver])
 
 
@@ -552,8 +595,9 @@ def _leg_sentence(leg: dict) -> str:
     if not leg:
         return "the default leg"
     return "mode {mode}, kill {kill!r}, slow_gate {slow_gate}, spikes {spikes!r}, " \
-        "holdout {holdout}".format(**{**{"mode": "local", "kill": "", "slow_gate": 0.0,
-                                         "spikes": "none", "holdout": False}, **leg})
+        "holdout {holdout}, overlay {overlay!r}".format(
+            **{**{"mode": "local", "kill": "", "slow_gate": 0.0,
+                  "spikes": "none", "holdout": False, "overlay": ""}, **leg})
 
 
 def _double_env(run_dir: Path) -> dict:

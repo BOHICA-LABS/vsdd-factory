@@ -1,0 +1,41 @@
+# The toolchain file of the story-behind-flag project: the sample's
+# commands and paths (the sample's own factory.toml holds them, and this
+# file is the specification set's copy) and the flag system the architect's
+# record ADR-001 proposes. The loader flags_layer.py has the spec decision
+# approved with flags=named and the survey's fill copy [flags] into
+# factory.toml's [flags.approved].
+
+[commands]
+test = "uv run --no-project python tools/junit_runner.py"
+test_report = "junit:build/junit.xml"
+lint = "uv run --no-project python tools/lint.py"
+format_check = "uv run --no-project python tools/lint.py --format"
+
+[paths]
+tests = ["tests/**"]
+source = ["tally/**", "tools/**"]
+
+[flags]
+enabled = true
+source = "named"
+decision = "ADR-001"
+standard = "openfeature"
+detected = false
+interface = ["tally/flags.py"]
+read_patterns = ['value\("(?P<key>[a-z0-9_.\-]+)"']
+bypass_patterns = ['^tests/']
+test_patterns = ['(?P<key>median)']
+definitions = ["tally/flags.json"]
+definition_patterns = ['"(?P<key>[a-z0-9_.\-]+)":']
+runbook = "README.md"
+override_env = "TALLY_FLAGS"
+key_env = ["TALLY_FLAG_SOURCE_KEY"]
+key_patterns = ['(?i)flag[_\-]?source[_\-]?key']
+kill_switch_seconds = 30
+removal = "human"
+
+[flags.contracts]
+fallback = "BC-1.00.001"
+startup = "BC-1.00.002"
+kill_switch = "BC-1.00.003"
+offline = "BC-1.00.004"

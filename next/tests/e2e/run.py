@@ -206,6 +206,9 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--slow-gate", type=float, default=0.0)
     parser.add_argument("--spikes", default="none")
     parser.add_argument("--holdout", action="store_true")
+    # The behind-flag leg's own flag: nothing when it is parsed; the leg
+    # rows and the loader read it (flags-duties.md C2).
+    parser.add_argument("--overlay", default="")
     parser.add_argument("--assert-only", action="store_true")
     parser.add_argument("--user-settings", action="store_true")
     parser.add_argument("--refresh-plugin", action="store_true")
@@ -461,8 +464,14 @@ def _load_problems(run_dir: Path, args, leg: str = "") -> list[str]:
     # is written only after the load (WR-e2e-story-1).
     values = record.get("leg") or legs.values_of(args)
     try:
-        summary = load(PROBE.overlay, run_dir / "project",
-                       **legs.load_arguments(leg, run_dir, values))
+        if leg == "behind-flag":
+            from tests.e2e.fixtures import flag_layer
+
+            summary = flag_layer.load(run_dir / "project",
+                                      **legs.load_arguments(leg, run_dir, values))
+        else:
+            summary = load(PROBE.overlay, run_dir / "project",
+                           **legs.load_arguments(leg, run_dir, values))
     except LoadRefused as exc:
         return [f"load: {exc}"]
     except LoadFailed as exc:

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-flags-duties-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Still on disk, unchanged: .cache at the worktree root (1.8M: .cache/uv, .cache/vsdd-factory/pycache), every entry dated 2026-12-04 01:54, nothing newer than 02:30, so neither the fix round nor this confirmation added to it; git status --ignored shows '!! .cache/'. The unit has done its part: the fixer named the command. The removal is the orchestrating session's step before the seal, one path, no pattern: rm -rf /Users/jmagady/dev2/vsdd-factory-units/flags-duties/.cache. No fixer action is due.",
+    "where": ".cache (worktree root, git-ignored)"
+  }
+]

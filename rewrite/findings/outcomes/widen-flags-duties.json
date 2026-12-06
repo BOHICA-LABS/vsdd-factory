@@ -1,0 +1,8 @@
+[
+  {
+    "id": "FD-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "The part C of flags-duties that FD-3's sentence describes is built and held by tests: the overlay story-behind-flag, its loader fixtures/flag_layer.py, the leg behind-flag of the story tier (legs.py OVERLAYS/FLAGS/leg_of/values_of/refusals/probe_for, run.py --overlay and its load branch, probes/story.py _leg_overlay, the e2e.yml story matrix), with tests/unit/test_flags_duties_overlay.py and tests/unit/test_flags_duties_leg.py holding the code while the pages lag. The pages and comments are FD-3's three parts, each with its file and sentence: (1) E2 -- rewrite/spec/packaging/e2e-story-tier.md gains the seventh leg behind-flag and its cost (the accepted seventh story leg of every tier run, ORDER 9); (2) B6 (lint-close) -- the two comments in tests/lint that count the story legs as 'eighteen' follow the table's new row; (3) R1 (release-tools) -- 'the six story legs' that release-tools writes into rewrite/spec/packaging/plugin-release.md becomes 'the story legs'. The sample's own page is proof-drivers' hunk of packaging/sample-project.md (RESOLUTIONS-duties 3.3), whose sentence on story-behind-flag this part's section 3.5 already states.",
+    "where": "next/tests/e2e/fixtures/story-behind-flag/, next/tests/e2e/fixtures/flag_layer.py, next/tests/e2e/flag_leg.py, next/tests/unit/test_flags_duties_overlay.py (test_shared_files_equal_story_ready, test_checks_find_nothing), next/tests/unit/test_flags_duties_leg.py (test_matrix_carries_the_leg); the three parts to: rewrite/spec/packaging/e2e-story-tier.md (E2), next/tests/lint/ (B6), rewrite/spec/packaging/plugin-release.md (R1), rewrite/spec/packaging/sample-project.md (proof-drivers)"
+  }
+]

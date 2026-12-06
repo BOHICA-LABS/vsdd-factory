@@ -1,0 +1,3 @@
+{
+  "_comment": "The flag definitions of the tally sample: one entry per flag, applied by a person. The file ships with no entry: every read serves the fallback passed at the read until a person applies one."
+}

@@ -1,0 +1,16 @@
+# The story-behind-flag overlay as data (plan flags-duties.md 3.5; RESOLUTIONS-duties
+# S1): story-ready's manifest again -- the same story id, title, cycle and plan,
+# decisions D5 -- with the product layer beside it, which the loader
+# fixtures/flag_layer.py lays over the checkout and the loaded project's
+# configuration makes the flags on. `load.py story-behind-flag <dir> --local`
+# alone loads the story without the product layer: the flags stay off.
+
+sample = "sample-project"
+story = "S-1.01"
+
+[cycle]
+id = "c-1"
+title = "Statistics, one story"
+
+[plan.waves]
+"W-01" = ["S-1.01"]

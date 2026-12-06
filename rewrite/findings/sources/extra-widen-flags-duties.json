@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WB-flags-duties-1",
+    "origin": "widening flags-duties, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml ([flag.frontmatter] default) against next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_parses_as, F-RECORD's default_type) and plan_checks.py F-REQUIRE's not_boolean clause",
+    "problem": "The three shipped rules over a flag record's 'default' cannot all hold, so a record a story ships behind cannot be written. (1) The artifact write judge, through the registry's [flag.frontmatter] default cell 'str?', refuses a bare boolean: committing 'default: false' answers frontmatter_invalid 'default must be a string, got bool' (measured on the flags-duties worktree, commit 9a9fe788: the overlay's flush rejected the record). (2) With the string form 'default: \"false\"' the write judge accepts, but F-RECORD's default_type reads the value as a string and answers 'the record median's default does not parse as boolean' (isinstance(default, bool)). (3) With 'type: string' both of those hold, but F-REQUIRE's not_boolean clause refuses any story whose flag record's type is not boolean. The record this part ships therefore carries type boolean with the string form, and F-PLAN's answer over the loaded overlay holds exactly this one finding (tests/unit/test_flags_duties_overlay.py::test_checks_find_nothing accepts the recorded key and nothing else). The demonstration test tests/unit/test_flags_duties_leg.py::test_wb_flags_duties_1_a_boolean_default_is_writable_and_parseable is marked xfail naming this id. Proposed resolution: the registry cell admits the boolean its readers require ('default = \"bool?\"' or an equivalent union), which makes the bare form writable and F-RECORD's and F-REQUIRE's readings both stand; the one home of flag records in tests (flags_plan_project.flag_record) already writes the bare boolean.",
+    "proposed_resolution": "Change the [flag.frontmatter] 'default' cell in next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml from 'str?' to a boolean-admitting cell (the owner's choice of spelling), so the bare false F-RECORD requires passes the write judge; keep F-RECORD's and F-REQUIRE's clauses as they are. Package F1 owns the registry; package F5 (flags-plan) owns the two checks that constrain the record from the other side.",
+    "packages": ["F1", "F5"],
+    "on_slice_path": true
+  }
+]

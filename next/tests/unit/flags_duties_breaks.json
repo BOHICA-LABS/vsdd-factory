@@ -334,8 +334,8 @@
  {
   "id": "fd-template-out-of-story",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "writes its record from `templates/flag.md`, at the vsdd path of `<key>`",
-  "new": "writes its record, at the vsdd path of `<key>`",
+  "old": "writes its record from `templates/flag.md`, at the project's `.factory/stories/flags/<key>.md`",
+  "new": "writes its record, at the project's `.factory/stories/flags/<key>.md`",
   "tests": [
    "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live",
    "tests/lint/test_flag_duties.py::TestCarry::test_templates_out_of_story_is_named"
@@ -887,5 +887,199 @@
   ],
   "runner": "pytest",
   "why": "widen-flags-duties-b-r2-C1-1: the twin's flaky leg is only the record's to pass; the record and the cycle's naming of it gone, every on-run failure stands (gatelib._flag_judge_of), the test that fails its first on-run is refused beside test_bill and the twin fails."
+ },
+ {
+  "id": "fdC-fill-skipped",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "    result = fill(target)",
+  "new": "    result = {\"state\": \"current\"}",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_load"
+  ],
+  "why": "F-FILL skipped: the loader leaves the flags off and the step is a loud failure, not a quiet pass."
+ },
+ {
+  "id": "fdC-plain-approve",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "        settle_decision(target, \"spec\", \"approve\", [(\"flags\", SOURCE)], \"\", session)",
+  "new": "        settle_decision(target, \"spec\", \"approve\", [], \"\", session)",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_load"
+  ],
+  "why": "A plain approve: F-APPROVE refuses the settle, so the loader's approval is no longer the real route (D6)."
+ },
+ {
+  "id": "fdC-no-resolve",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "        path.resolve().relative_to(root.resolve())",
+  "new": "        path.relative_to(root.resolve())",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_product_paths_resolve_inside_the_checkout",
+   "tests/unit/test_flags_duties_overlay.py::test_step_product_refuses_a_destination_outside_the_checkout"
+  ],
+  "why": "Inside judged on the path unresolved: a destination whose parent is a symlink sits inside by name and lands outside by truth (5.3)."
+ },
+ {
+  "id": "fdC-fy-own-class",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "from tests.e2e.fixtures.load import LoadFailed, LoadRefused, load as overlay_load",
+  "new": "from tests.e2e.fixtures.load import load as overlay_load\n\n\nclass LoadFailed(Exception):\n    def __init__(self, step, reason):\n        super().__init__(f\"load: {step}: {reason}\")\n        self.step = step\n        self.reason = reason\n\n\nclass LoadRefused(Exception):\n    pass",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_refusals"
+  ],
+  "why": "The loader defines exceptions of its own: the driver catches the fixture loader's classes, so a refusal becomes a traceback (WG6-duties-12)."
+ },
+ {
+  "id": "fdC-leg-blind",
+  "file": "next/tests/e2e/legs.py",
+  "old": "    if overlay:\n        return \"behind-flag\"",
+  "new": "    if False:\n        return \"behind-flag\"",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_old_records",
+   "tests/unit/test_flags_duties_leg.py::test_refusals"
+  ],
+  "why": "leg_of goes blind to the overlay: the behind-flag leg is unnamed by its own record."
+ },
+ {
+  "id": "fdC-check-out-of-branch",
+  "file": "next/tests/e2e/legs.py",
+  "old": "    if leg == \"behind-flag\":\n        from . import flag_leg\n\n        checks = [*checks, flag_leg.check_flag_story]",
+  "new": "    if False and leg == \"behind-flag\":\n        from . import flag_leg\n\n        checks = [*checks, flag_leg.check_flag_story]",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_probe_keeps_the_origin_check_last"
+  ],
+  "why": "The flag check is out of probe_for's branch: the leg runs without its own enforcement."
+ },
+ {
+  "id": "fdC-oracle-fixed",
+  "file": "next/tests/e2e/probes/story.py",
+  "old": "    return OVERLAY.parent / _leg_overlay(evidence) / \"oracle.py\"",
+  "new": "    return OVERLAY / \"oracle.py\"",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_oracle_of_the_leg"
+  ],
+  "why": "The oracle is fixed to story-ready's: the leg would judge the flagged story against the wrong oracle (C3, D5)."
+ },
+ {
+  "id": "fdC-membership-dropped",
+  "file": "next/tests/e2e/probes/story.py",
+  "old": "    if overlay in OVERLAYS:\n        return overlay\n    raise NotMeasurable(f\"unknown overlay {overlay}\")",
+  "new": "    return overlay\n    raise NotMeasurable(f\"unknown overlay {overlay}\")",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_oracle_of_the_leg"
+  ],
+  "why": "The membership test is dropped: an edited run.json names an oracle file that is not there and nothing refuses (5.4)."
+ },
+ {
+  "id": "fdC-ambient-oracle",
+  "file": "next/tests/e2e/fixtures/story-behind-flag/oracle.py",
+  "old": "OVERRIDES = {\"off\": \"{}\", \"on\": '{\"median\": true}'}",
+  "new": "_AMBIENT = os.environ.get(\"TALLY_FLAGS\") or \"{}\"\nOVERRIDES = {\"off\": _AMBIENT, \"on\": _AMBIENT}",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_oracle_red_on_the_load_green_on_a_reference_change"
+  ],
+  "why": "The ambient-environment read restored (WR-flags-duties-1): the on state then reads the flag off in the probe's environment, and a correct delivery is judged red."
+ },
+ {
+  "id": "fdC-entry-metrics",
+  "file": "next/tests/e2e/flag_leg.py",
+  "old": "    metrics = entry.get(\"metrics\") if isinstance(entry.get(\"metrics\"), dict) else {}",
+  "new": "    metrics = green if isinstance(green.get(\"metrics\"), dict) else {}",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_stand_in",
+   "tests/unit/test_flags_duties_leg.py::test_check_paths"
+  ],
+  "why": "The record-level read restored (WR-flags-duties-2): no writer puts the flags evidence on the step record, so the leg's check cannot measure a real run."
+ },
+ {
+  "id": "fdC-states-shape",
+  "file": "next/tests/e2e/flag_leg.py",
+  "old": "    if not isinstance(raw, dict):\n        return None",
+  "new": "    if isinstance(raw, list):\n        return {name: len(raw) for name in (\"on\", \"off\", \"default\")}\n    if isinstance(raw, (int, float)) and not isinstance(raw, bool):\n        return {name: int(raw) for name in (\"on\", \"off\", \"default\")}\n    if not isinstance(raw, dict):\n        return None",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_check_paths"
+  ],
+  "why": "The whole-`states` list and number read again (WR-flags-duties-4): one measured state stands for three nobody measured."
+ },
+ {
+  "id": "fdC-flags-not-on",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "    if state != \"on\":",
+  "new": "    if False and state != \"on\":",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_flags_step_refuses_a_state_that_is_not_on"
+  ],
+  "why": "The flags step's not-on guard dropped (WR-flags-duties-5): a fill that answers ok while the system is off passes quietly to the post step."
+ },
+ {
+  "id": "fdC-post-not-on",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "    if _flags_state(target) != \"on\":",
+  "new": "    if False and _flags_state(target) != \"on\":",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_post_step_refuses_a_state_that_is_not_on"
+  ],
+  "why": "The post step's not-on guard dropped (WR-flags-duties-5): a load whose fill passed nothing answers ok with the flags off."
+ },
+ {
+  "id": "fdC-post-main",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "    if branch != \"main\":",
+  "new": "    if False and branch != \"main\":",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_post_step_refuses_a_checkout_off_main"
+  ],
+  "why": "The 'on main' guard dropped (WR-flags-duties-5): the post step passes on a checkout parked on another branch."
+ },
+ {
+  "id": "fdC-post-clean",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "    if status:",
+  "new": "    if False and status:",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_post_step_refuses_a_dirty_checkout"
+  ],
+  "why": "The 'clean checkout' guard dropped (WR-flags-duties-5): the post step passes a dirty checkout."
+ },
+ {
+  "id": "fdC-symlink-dir",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "        if source.is_symlink():\n            raise LoadFailed(\"product\", f\"{relative} is a symlink: the product layer \"\n                                        \"carries regular files only\")\n        if source.is_dir():\n            continue",
+  "new": "        if source.is_dir():\n            continue\n        if source.is_symlink():\n            raise LoadFailed(\"product\", f\"{relative} is a symlink: the product layer \"\n                                        \"carries regular files only\")",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_product_paths_resolve_inside_the_checkout"
+  ],
+  "why": "is_dir() read before is_symlink() (WR-flags-duties-6): a linked directory is skipped with no refusal."
+ },
+ {
+  "id": "fdC-git-step",
+  "file": "next/tests/e2e/fixtures/flag_layer.py",
+  "old": "        raise LoadFailed(step, f\"git {' '.join(args)} failed: {done.stderr.strip()}\")",
+  "new": "        raise LoadFailed(\"product\", f\"git {' '.join(args)} failed: {done.stderr.strip()}\")",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_post_step_git_failure_names_the_post_step"
+  ],
+  "why": "Every git failure labelled `product` again (WR-flags-duties-9): a post-step failure misnames its step."
+ },
+ {
+  "id": "fdC-rides-values",
+  "file": "next/tests/e2e/legs.py",
+  "old": "    explicit = _explicit_flags(args)\n    values = values_of(args)\n    mine = _flags_values(\"behind-flag\")\n    return any(explicit[name] and values[name] != mine[name]\n               for name in (\"mode\", \"kill\", \"slow_gate\", \"spikes\", \"holdout\"))",
+  "new": "    explicit = _explicit_flags(args)\n    return any(explicit[name] for name in\n               (\"mode\", \"kill\", \"slow_gate\", \"spikes\", \"holdout\"))",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_refusals"
+  ],
+  "why": "Explicit-ness judged without the values (WR-flags-duties-11): the unknown-mode refusal's remedy, spelled under --overlay, is refused in turn."
+ },
+ {
+  "id": "fdC-knot-default-text-parses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    if ftype == \"boolean\":\n        return _boolean_of(default) is not None",
+  "new": "    if ftype == \"boolean\":\n        return isinstance(default, bool)",
+  "tests": [
+   "tests/unit/test_flags_duties_overlay.py::test_checks_find_nothing",
+   "tests/unit/test_flags_duties_leg.py::test_wb_flags_duties_1_a_boolean_default_is_writable_and_parseable"
+  ],
+  "why": "WB-flags-duties-1, cut by ORCH-360: F-RECORD parses the text of the two words as a boolean. Tied again (the boolean branch back to a parsed boolean alone), the overlay's record, which carries the text the write judge takes, draws F-RECORD's default_type finding and the knot's test no longer finds the text parseable."
  }
 ]

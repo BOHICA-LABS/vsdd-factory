@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-flags-duties-1",
+    "origin": "widening flags-duties, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/fixtures/story-behind-flag/oracle.py (main); next/tests/unit/test_flags_duties_overlay.py::test_oracle_red_on_the_load_green_on_a_reference_change",
+    "problem": "The overlay's oracle is red on every correct delivery when it is run the way the story probe runs it, so the behind-flag leg can never pass `integration_holds_change`. Rule broken: plan 3.5, 'oracle.py: median is the contract's with the flag on, else raises NotImplementedError', and ov::oracle, 'green on a reference change'. (1) The oracle reads the flag from the environment it was started in (`flags.value(\"median\", False)`). When the flag is off it prints a miss and exits 1 without calling median. PS.check_integration_holds_change starts it with `dict(_child_env(), UV_OFFLINE=\"1\")`, which is the driver's own environment. No leg row, no tier and no workflow sets TALLY_FLAGS in it. The product's tally/flags.json ships with no entry, and a correct delivery adds none: definitions are applied by a person, never by the factory (topics/flag-system-choice.md, 'Definitions and keys'). So the flag is off and the check fails. Measured in a clone of the mark: FY.load into a scratch directory, then the test's own REFERENCE_MEDIAN and tally/__init__.py export applied, then the oracle run with os.environ minus TALLY_FLAGS plus UV_OFFLINE=1. Result: exit 1, 'miss: NotImplementedError: the flag median is not on'. (2) The oracle never checks AC-5, that median raises NotImplementedError while the flag is off. A delivery that ignores the flag passes whenever the environment turns the flag on. (3) The test runs its green case with TALLY_FLAGS='{\"median\": true}', an environment the probe never gives the oracle, so the test cannot fail on (1).",
+    "proposed_resolution": "Make oracle.py set the override inside its own process for each state, because tally.flags.value reads os.environ at every call. First set os.environ['TALLY_FLAGS'] = '{}'; median([1, 2, 3]) must raise NotImplementedError, else it is a miss. Then set '{\"median\": true}' and check every vector, the empty-sequence message, the unchanged list and the generator. Restore the variable afterwards, and exit 0 only when both states hold. ov::oracle runs the oracle with the environment check_integration_holds_change builds (os.environ without TALLY_FLAGS, plus UV_OFFLINE=1). It expects red on the load, green on the reference change, and red on a change that serves median while the flag is off. Break row: the oracle reads the ambient environment again; the reference change is then red and ov::oracle fails.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-2",
+    "origin": "widening flags-duties, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/flag_leg.py (check_flag_story, _newest_passing_green); next/tests/unit/test_flags_duties_leg.py (_plant_flag_evidence, _green_record)",
+    "problem": "FG reads `metrics.flags` from the step record itself. The store keeps it inside the record's passing green gate entry, so the leg's own check `flag_story` fails on every real run. Rule broken: plan 3.5, 'ok when the newest passing green ENTRY's metrics.flags holds key median, ...', read from steps.steps_list. A stored step record's `gates` holds the gate result as it was relayed: the step-result schema's `gates` items are gate-result objects, and a gate-result's `metrics` is where gatelib's F-STAMP writes `metrics[\"flags\"]`. The step record has no `metrics` of its own, since it is not a step-result property. check_flag_story takes the newest record that has a passing green entry and reads `record[\"metrics\"][\"flags\"]`. Measured in a clone of the mark: (a) e2e_scripted.build_scripted_run's stored `implement` record has no record-level metrics. Its green entry's keys are changed_files, diff_patch, evidence, failures, flaky, gate, metrics, ok, passed, sha, subject and test_output. (b) A step record holding the tests' full FLAGS_EVIDENCE inside its green entry, beside a review record that marks flag-off:median checked, gets 'not measurable: the last passing green carries no flags evidence'. Both tests plant the evidence at the record level, a shape no writer produces: `green[\"metrics\"] = {...}` in _plant_flag_evidence and `record[\"metrics\"]` in _green_record. So the tests cannot fail on it. The stand-in's docstring calls that shape F-STAMP's. F-STAMP's record-level metrics.flags belongs to the gate's evidence record (vsdd.state.gate_evidence, which flags-lifecycle's _green_metrics reads), not to a step record.",
+    "proposed_resolution": "In flag_leg.check_flag_story, read `entry.get(\"metrics\", {}).get(\"flags\")` from the newest passing green entry, ordering the entries by their own record's step.recorded stamp as PS._stored_gates does. Make _plant_flag_evidence and _green_record put the evidence inside the gate entry. Add a case to lg::check where only a record-level metrics.flags stands; it must answer 'not measurable'. Break row: read the record level again; lg::stand_in and lg::check then fail.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-3",
+    "origin": "widening flags-duties, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_duties_leg.py::test_refusals (the two run_module.main calls, given no --claude and no --claude-home); next/tests/unit/flags_duties_breaks.json row fdC-leg-blind",
+    "problem": "lg::refusals runs tests/e2e/run.py main with the real `claude` from PATH and the person's own HOME. (1) On a machine with no Claude Code at the roster's floor or above, the test fails. The driver's first refusal row runs `claude --version`, and it refuses before the load. CI's `unit` job (next/.github/workflows/ci.yml) installs no Claude Code. Measured with PATH holding no claude: FAILED test_refusals, AssertionError: '`claude --version` printed no version'. (2) Where Claude Code is installed, the test is one regression away from starting a real session. Once the load passes, main goes on to run_attempt with claude_home None, which means the environment's HOME and the person's own Claude configuration. Measured in a clone of the mark, with a logging stand-in `claude` first on PATH. Two breaks each made test_refusals call `claude -p /vsdd-factory:story S-1.01 --plugin-dir .../test_refusals0/loaded/plugin --permission-mode default --allowedTools Workflow Agent Bash ...`: the table's own row fdC-leg-blind, and dropping C2's `if leg == \"behind-flag\"` branch. rewrite/tools/run_breaks.py passes PATH and HOME through unchanged. It runs each row with `-x`, so for fdC-leg-blind the first test named, test_old_records, fails and stops the run before test_refusals. Measured: the tool over the whole table, behind the stand-in, gave 58 held, and the stand-in recorded only `--version` calls. But any run of test_refusals with that break applied, or with a regression that lets the load pass, starts a real paid session from a unit test, which only the orchestrating session may start. The builder's return lists test_refusals among the tests that failed under fdC-leg-blind, so the builder ran it with that break applied. The orchestrating session should find out whether that run started a real session: a project under /tmp/pytest-of-*/.../test_refusals0/loaded/project in the person's Claude Code history, about the time of the build.",
+    "proposed_resolution": "In test_refusals, give both main calls `--claude <stand-in>` and `--claude-home <tmp_path>/claude`, as tests/unit/test_e2e_story_driver.py does. The stand-in is a script that answers --version with a version at the roster's floor, records any other call in a file, and starts nothing. After each call, assert that the file records no session start. Add a test that holds it: test_refusals passes with PATH holding no `claude`. Break row: drop C2's branch; the test then fails on its exit-code assertion, and the stand-in, not a real session, records the call. Until this lands, run test_refusals under a break only with a stand-in `claude` first on PATH.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-4",
+    "origin": "widening flags-duties, review",
+    "severity": "major",
+    "where": "next/tests/e2e/flag_leg.py (_counts, _count); next/tests/unit/test_flags_duties_leg.py::test_check_paths",
+    "problem": "The flag check passes when it cannot measure the off and default states. Rule broken: plan 5.1, 'FG: ... `states` a list or a number -> failed, \"not measurable\"', and 3.5, 'states.on, off and default each neither empty nor zero'. _counts reads a whole `states` list as its length and a whole number as its value, for all three states at once. Measured: states [\"on\"], [1, 2] and 5 each get ok=True, 'on, off and default served'. Also a boolean per state counts as 1, so {\"on\": true, \"off\": true, \"default\": true} passes. The real writer (flags-story's evidence) always writes a mapping of three integers. lg::check tries only [] and 0, which fail by zero.",
+    "proposed_resolution": "flag_leg._counts accepts only a mapping. A list, a number, a bool, or an absent `states` gives 'not measurable: states is <type>'. Each of on, off and default must be present and be an int greater than 0 that is not a bool, or a non-empty list judged by its length. lg::check gains [\"on\"], 5, {\"on\": true, ...} and a mapping that lacks `default`; each must fail with 'not measurable'. Break row: restore the list branch of _counts; lg::check then fails.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-5",
+    "origin": "widening flags-duties, review",
+    "severity": "major",
+    "where": "next/tests/e2e/fixtures/flag_layer.py (_inside, _step_flags, _step_post_checks); next/tests/unit/test_flags_duties_overlay.py",
+    "problem": "Five of the loader's guards fail no test when they are broken. Rule broken: every guard, refusal and path has a test that fails on its break (plan 7, and the 5.1 rows for FY). Each part was applied in a clone of the mark, and all 10 tests of test_flags_duties_overlay.py still passed. (1) The plan's own break for ov::inside, 'no resolve': `_inside` compares `path.relative_to(root)` without .resolve(). The test replaces `_inside` with a lambda, so the body is never measured. The table's row fdC-no-resolve drops the call to _inside, not the resolve. (2) _step_flags' 'not on after the fill' guard (`if state != \"on\"`) dropped. (3) _step_post_checks' 'the flag system is not on' guard dropped. (4) Its 'on main' guard (`branch != \"main\"`) dropped. (5) Its 'clean checkout' guard dropped. The 'not on' input of 5.1 and the 'clean checkout on main' post-check of 3.5 have no test.",
+    "proposed_resolution": "In test_flags_duties_overlay.py: (1) ov::inside makes a real destination resolve outside the checkout. Load with LD, replace the checkout's tally/ with a symlink to a scratch directory, and call flag_layer._step_product on that checkout. Assert LoadFailed with step `product`, and that nothing was written in the scratch directory. (2) ov::not_on adds a fill that answers a state other than refused while [flags.approved] is left unset; expect step `flags`. (3) to (5) Add a post-check case with the checkout on another branch and one with an untracked file; each expects step `post`. Add a row to next/tests/unit/flags_duties_breaks.json for each of the five breaks.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-6",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/flag_layer.py (_step_product)",
+    "problem": "A symlinked directory in the product layer is skipped without a refusal. Plan 5.1 says 'a symlink -> LoadFailed, step product'. _step_product tests `source.is_dir()`, which follows the link, before `source.is_symlink()`, and rglob does not descend into a linked directory. Measured: product/tally/linked pointing at a directory outside the overlay gives a load that answers ok, with nothing refused and nothing copied. The product layer is the unit's own data, so the case is outside 1.4.",
+    "proposed_resolution": "In _step_product, test is_symlink() before is_dir(), or walk with os.walk(followlinks=False) and refuse every symlink entry, file or directory, with LoadFailed('product', ...). Add the symlinked-directory case to ov::inside. Break row: put is_dir() first again.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-7",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/flag_layer.py; next/tests/unit/test_flags_duties_leg.py",
+    "problem": "The default ruff rule set (`uv run --no-sync ruff check --no-cache`) reports three findings in the unit's new files. (1) E402 at flag_layer.py:67, a module-level import after the sys.path insert. (2) F401 at flag_layer.py:151, `flags_settings` imported and unused in _step_flags. (3) F401 at test_flags_duties_leg.py:225, `flag_leg` imported and unused in test_check_paths. The F821 and F822 selection is clean.",
+    "proposed_resolution": "Remove the two unused imports. Import LoadFailed, LoadRefused and load from tests.e2e.fixtures.load the way LD keeps its own module top clean, or keep the import and mark it `# noqa: E402` with the reason (the script form inserts the path first). Then the default rule set reports nothing on these files.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-8",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/flag_leg.py (_newest_passing_green) against next/tests/e2e/probes/story.py (_stored_gates, _recorded_line)",
+    "problem": "One home: FG restates PS._stored_gates' rule for 'the passing green entries in time order': the gate filter, the step.recorded stamp, and '9999-12-31' for an unstamped entry. It also imports PS's private `_recorded_line`. The two copies already differ. PS breaks a tie by step name and FG keeps the store's path order, so two greens stamped in the same second (this machine writes two records inside one second, ORCH-146 to ORCH-148) can be ordered differently by the two.",
+    "proposed_resolution": "Keep one rule. Either FG calls PS._stored_gates for the order and then reads the matching entry of the record, or PS gains one public helper returning (record, entry, ts) in its own order, used by both. If the second needs a statement of PS beyond C3's hunk, add that hunk line to paths.txt first. Do this together with WR-flags-duties-2, which changes the same function.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-9",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/flag_layer.py (_git, _step_faults)",
+    "problem": "(1) _git raises LoadFailed('product', ...) for every git failure, including the post-checks' rev-parse and status and _summary's two rev-parse calls. A git failure in the post step therefore prints 'load: product: ...', and the message misleads about which step failed. (2) _step_faults imports `DecisionRefused` from vsdd.state.decisions inside try/except ImportError. That module defines no such class and no plan promises one, so the try always lands in the except and the `if DecisionRefused is not None` branch is dead.",
+    "proposed_resolution": "Give _git a `step` argument that names the calling step (product, post) in the LoadFailed it raises. Remove the DecisionRefused import and its branch, leaving (StoreRefused, StoreCorrupt, OSError, ValueError). Add a test: a git failure in the post step reads 'load: post: ...'.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-10",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_duties_leg.py::test_wb_flags_duties_1_a_boolean_default_is_writable_and_parseable; next/tests/unit/test_flags_duties_overlay.py::test_checks_find_nothing (KNOT_FINDING)",
+    "problem": "The departure from ov::checks is right, and it is reported as WB-flags-duties-1. Measured: with `default: false` in the overlay's record, the fixture loader's make_ready flush answers `partial` and rejects the record. But the tests stay green after the knot is cut. The xfail is strict=False, and test_checks_find_nothing tolerates KNOT_FINDING 'either way'. Once F1's cell admits the boolean, the overlay keeps `default: \"false\"`, F-PLAN keeps its F-RECORD:default_type finding, and no test goes red. F-RECORD runs in gate plan's `both` scope. Whether the finding stops the real run could not be measured here: `vsdd gate plan` on the loaded overlay is refused with [origin/unjudged] on this base.",
+    "proposed_resolution": "Mark the xfail strict=True. Make test_checks_find_nothing assert that KNOT_FINDING is present exactly while the registry's [flag.frontmatter] default cell is 'str?', and absent otherwise. When F1 changes the cell, the overlay's record moves to the bare `default: false` in the same change. The orchestrating session's real run of the leg shows whether the finding stops it.",
+    "packages": ["F4", "F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-11",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/legs.py (refusals, _other_flags_explicit)",
+    "problem": "The new 'rides alone' row counts the default value `--mode local` as another leg's flag. So under --overlay, the remedy that the unknown-mode refusal prints ('pass --mode local') is refused in turn, the class WR-e2e-story-C1-2 fixed for the default leg. Measured: refusals with overlay='story-behind-flag' and mode='lcal' prints the unknown-mode line and 'rides alone'. With mode='local', as the remedy says, it prints 'rides alone'. Without --overlay, mode='local' refuses nothing.",
+    "proposed_resolution": "Make _other_flags_explicit judge values that differ from the behind-flag leg's own: a mode other than local, a kill, a slow gate, spikes shipped, or holdout. Or drop the row and let _leg_flags_match refuse the mixed set, which it already does for any set that is no built leg's. lg::refusals runs the unknown-mode remedy under --overlay and expects no refusal.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-12",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "next/.github/workflows/e2e.yml (line 1, the header comment)",
+    "problem": "The header comment of the file that C4 changed still reads 'one job a leg, six legs over the one driver'. The matrix now holds seven legs, and proof-team-2 adds an eighth.",
+    "proposed_resolution": "Write the comment without a count: 'one job a leg over the one driver (tests/e2e/legs.py LEGS)'.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-13",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "/Users/jmagady/dev2/vsdd-factory-units/flags-duties/.cache (an ignored directory at the worktree root, `!!` in git status)",
+    "problem": "During the build, at 2026-12-04 01:54, the plugin's launcher ran with HOME, or XDG_CACHE_HOME, set to the worktree root. It left 1.8 MB there: .cache/vsdd-factory/pycache/... (launch.sh's PYTHONPYCACHEPREFIX) and .cache/uv/environments-v2. The rule is that a launcher run gets HOME set to a scratch folder its own mktemp made. No test of the unit reads the directory, and none of this review's runs touched it. It is litter inside the tree that will be sealed.",
+    "proposed_resolution": "The orchestrating session removes that one path, /Users/jmagady/dev2/vsdd-factory-units/flags-duties/.cache, by its exact name before the seal. The builder or fixer names the command that ran with that HOME, so it is not repeated.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-14",
+    "origin": "widening flags-duties, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-flags-duties.json (FD-3)",
+    "problem": "Leaving FD-3 for its builders is right: part C owns no hunk of the pages. But the plan's section 6 gives FD-3 to three packages, E2, B6 and R1. The outcome assigns the two tests/lint comments to E2 ('wait with it'), names no B6, and gives no file-and-sentence resolution for each part.",
+    "proposed_resolution": "Name three parts in the outcome. E2: rewrite/spec/packaging/e2e-story-tier.md gains the leg behind-flag and its cost. B6 (lint-close): the two tests/lint comments that count the legs. R1 (release-tools): 'the six story legs' in plugin-release.md becomes 'the story legs'.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  }
+]
