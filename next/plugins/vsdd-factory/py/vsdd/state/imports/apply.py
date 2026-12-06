@@ -1101,7 +1101,7 @@ def _story_worktrees(root: Path) -> list[dict]:
 def _stored_report(root: Path) -> dict:
     try:
         return json.loads((root / ".factory" / REPORT_REL).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):  # a report whose bytes do not decode does not parse (ORCH-818)
         return {}
 
 

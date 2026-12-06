@@ -196,6 +196,12 @@ def read_notes(project) -> list:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return []
+    except UnicodeDecodeError as exc:
+        # bytes that are not UTF-8 are a file that does not parse: the
+        # status names the file (ORCH-818)
+        from .store import StoreCorrupt
+
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
     except OSError as exc:
         from .store import StoreCorrupt
 

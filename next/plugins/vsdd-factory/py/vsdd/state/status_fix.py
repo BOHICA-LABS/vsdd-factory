@@ -582,6 +582,10 @@ def repair_catalogue(root, obj: dict) -> dict:  # noqa: ARG001
     cache = root / ".factory" / "local" / "index.json"
     try:
         stored = cache.read_text(encoding="utf-8") if cache.is_file() else None
+    except UnicodeDecodeError:
+        # bytes that are not UTF-8 are a cache that does not parse: it is
+        # removed and rebuilt below (ORCH-818)
+        stored = ""
     except OSError:
         stored = None
     if stored is None:

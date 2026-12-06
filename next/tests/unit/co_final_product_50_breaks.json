@@ -1,0 +1,42 @@
+[
+  {
+    "id": "notes-decode-mapping-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    except UnicodeDecodeError as exc:\n        # bytes that are not UTF-8 are a file that does not parse: the\n        # status names the file (ORCH-818)\n        from .store import StoreCorrupt\n\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_50_round.py::test_status_names_undecodable_notes"
+    ],
+    "why": "The mapping dropped: read_notes lets bytes that are not UTF-8 rise as a bare UnicodeDecodeError again, so `vsdd status` ends with exit 2 and the internal error that names no file, and the round's test fails on the exit it answers (ORCH-818)."
+  },
+  {
+    "id": "catalogue-decode-catch-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "    except UnicodeDecodeError:\n        # bytes that are not UTF-8 are a cache that does not parse: it is\n        # removed and rebuilt below (ORCH-818)\n        stored = \"\"\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_50_round.py::test_fix_rebuilds_undecodable_catalogue_cache"
+    ],
+    "why": "The catch dropped: a cache whose bytes do not decode raises out of repair_catalogue, `vsdd status --fix` answers 'catalogue: failed UnicodeDecodeError' with exit 1 at every call and never rebuilds, and the round's test fails on the row it answers (ORCH-818)."
+  },
+  {
+    "id": "stored-report-catch-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "    except (OSError, ValueError):  # a report whose bytes do not decode does not parse (ORCH-818)",
+    "new": "    except (OSError, json.JSONDecodeError):",
+    "tests": [
+      "tests/unit/test_co_final_product_50_round.py::test_stored_report_undecodable_reads_as_empty"
+    ],
+    "why": "The catch narrowed: UnicodeDecodeError is a ValueError but no JSONDecodeError, so _stored_report raises where a report that does not parse answers {}, and the round's test fails on the raised error (ORCH-818)."
+  },
+  {
+    "id": "notes-decode-mapping-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n    except OSError",
+    "new": "        return []\n    except OSError",
+    "tests": [
+      "tests/unit/test_co_final_product_50_round.py::test_status_names_undecodable_notes"
+    ],
+    "why": "The mapping swallowed: read_notes answers no notes for a file whose bytes do not decode, weaker than its docstring ('a file that does not parse is StoreCorrupt'), and the round's test fails on the damage line the status no longer names (ORCH-818, co-final-product-50-C1-1)."
+  }
+]
