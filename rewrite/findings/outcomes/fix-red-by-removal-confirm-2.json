@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-red-by-removal-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The behaviour is fixed in every part. Measured through the gate's builders on the mark d3601e10 against the mark 5651ce16. (1) to (3): r03 under diff.noprefix, color.ui=always and diff.external names tally/__init__.py. (4): a column-0 base line '-- pure standard library, no I/O, no state.' deleted beside the honest stub passed on mark 1 and is named on mark 2. A column-0 line that only gains a '++ ' lead failed falsely on mark 1 and passes on mark 2. (5) to (7): named rightly; a replaced binary is named too. (8): a deleted base line '\\x0c# section: the spread' passed on mark 1 and is named on mark 2. Two parts still have no test that fails on their break. Part (4): test_a_deleted_base_line_that_begins_with_dashes_is_a_removal indents its line four spaces, so its diff line is '-    -- pure ...' and never begins '--- '. The test passes on mark 1: of the round's seven new tests run there, 4 failed and 3 passed, this one among the 3. With the prefix reading put back into the hunk loop (`elif raw.startswith((b\"--- \", b\"+++ \")): old_left = new_left = 0`), the file still reads 27 passed, while the column-0 deletion passes the gate (exit 0). Part (8): no test holds a form feed. With the patch decoded and split by str.splitlines, the file reads 27 passed (28 with the probe), and the form-feed deletion passes the gate (exit 0, passed true). The fixer's outcome says both parts are closed by tests.",
+  "where": "next/tests/unit/test_fix_red_by_removal.py (test_a_deleted_base_line_that_begins_with_dashes_is_a_removal; no form-feed test); next/tests/unit/fix_red_by_removal_breaks.json (no row for parts 4 and 8)"
+ }
+]

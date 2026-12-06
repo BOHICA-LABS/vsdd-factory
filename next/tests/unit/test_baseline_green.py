@@ -486,6 +486,7 @@ def test_unset_parts_are_not_taken_again(tmp_path):
     assert story_base(root) != c0
     red_passes(root, run, env, suite(
         case(FLAKE_CLASS, "test_mean_single_value"),
+        case("tests.mod", "Suite::test_extra"),
         case("tests.mod", "Suite::test_story_own", "fail")))
     # the cycle names the record measured at c0, before the story's base
     record = cycle_read(root, "c-1") or {}

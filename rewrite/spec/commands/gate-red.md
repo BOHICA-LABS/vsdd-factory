@@ -44,6 +44,19 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   At least half of the non-exempt new tests must be red, and at least one test must be red, so exemptions
   alone never pass the gate. A new test that is skipped fails the gate, named, exempt or not: it cannot be
   judged; make it run or take it out.
+- **Removal.** The first freeze reads the tests step's source-class diff from the base: no
+  context lines, no renames; a `source`-class hunk taking text out — what it removes, blanks and line
+  ends aside, does not stand, character for character, in order, in what it adds — fails the gate,
+  `red by removal: <path>`; a line that only gains text is a stub's. A base test the head no longer
+  reports fails, `red by removal: <identity>`, but only when the step changed or deleted the file that
+  held the test at the base (a base case whose file cannot be told is not named; a base case's
+  `file` attribute is read against the base tree's own files, an absolute path naming its holder by
+  ending, never against the story's worktree), and never when that
+  file holds, at the head, a red new test of the step in its place: a fix story's regression test takes
+  the base test's place in its own file. A flag story's moved test is not gone. The removal lines come
+  after the build or harness errors, the half rule and `no red test`. A stub only adds; a story whose new
+  tests pass on its base is delivered: blocked, kind `conflict`, naming the delivering story.
+  Neither the re-freeze nor a withdrawal's early answer ([[table:flag-story-checks]]) reads it.
 - **The file of a test.** The `file` attribute of its `<testcase>` when the report has one; otherwise the
   longest prefix of the classname (`.` and `::` read as `/`) that equals, or ends, the extension-less path
   of exactly one `tests`-class file — the file itself, extension included; two candidates name no file

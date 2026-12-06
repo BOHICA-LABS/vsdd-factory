@@ -434,7 +434,7 @@ MOVED = BASE_BILL.replace(
 #: first commit: the behaviour with no flag wire yet. Planted so the base
 #: report holds ``test_bill`` passing and the baseline's tests part is
 #: taken against the old behaviour the flag's stories change.
-BASE_CHECKOUT = '''"""The behaviour as the base holds it: no flag wire yet."""
+BASE_CHECKOUT = '''"""The story's source: the behaviour is not written yet."""
 
 
 def expedited(items):

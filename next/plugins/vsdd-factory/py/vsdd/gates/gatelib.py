@@ -857,23 +857,200 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                 "it cannot be judged; make it run or take it out"
             )
     metrics["skipped"] = sum(1 for case, _ in counted if case.skipped)
+    # Red by removal (ORCH-538), beside the skipped new test's failure above:
+    # the tests step adds a stub, it does not take the story's base apart.
+    # Two clauses, appended here so a failing measurement freezes nothing.
+    # Source: one failure line a file of class `source` in the diff from the
+    # base, read as flags/scanner.py reads a diff (plan D11): the names and
+    # statuses from one `--name-status -z` pass, each file's hunks from its
+    # own patch (`--no-color --no-ext-diff --text`, no context lines, no
+    # rename detection), the lines of a hunk counted out by the counts of
+    # its `@@` header, the bytes split on b"\n" alone. A hunk takes text out
+    # when the text it removes, blank lines aside, does not stand, character
+    # for character and in order, in the text the same hunk adds -- a line
+    # that only gains text is a stub's (a name in an import list, a
+    # parameter in a signature), and a deleted line, a replaced body, a
+    # reworded line and a deleted file are removals. A carriage return at a
+    # line's end is set aside on both sides: the text of a line is what
+    # stands before its line end, `\r\n` or `\n`; a carriage return inside a
+    # line stays text. Gone test: an identity of the base report the head no
+    # longer holds; a flag story's moved test is held, read with the flags
+    # package's own reading of a moved name. Gone is named only when the
+    # tests step changed or deleted the file that held the test at the base
+    # (the file read as the gate reads a head case's, else not named), and
+    # not when that file holds, at the head, a red new test of the step in
+    # the gone test's place: a fix story's regression test takes the base
+    # test's place in its own file. The removal lines come after the build
+    # or harness errors, the half rule and `no red test`: a head that did
+    # not build says so first.
+    import re
+
+    from .. import project as project_mod
+    from ..state import gitrun
+
+    def _stands_in(needle: str, hay: str) -> bool:
+        found = 0
+        for character in hay:
+            if found < len(needle) and character == needle[found]:
+                found += 1
+        return found == len(needle)
+
+    move_key = flags.scope.k if flags is not None else ""
+    if move_key:
+        from ..flags.story_checks import tokens as flag_tokens
+    records = gitrun.git_bytes(
+        tree, "diff", "--name-status", "-z", "--no-renames", base, head
+    ).split(b"\0")
+    per_file: dict = {}
+    changed_paths: set[str] = set()  # every file the step's diff names, any status
+    index = 0
+    while index < len(records):
+        status = records[index]
+        index += 1
+        if not status:
+            continue
+        # The name comes from the -z record, never from a patch header: a
+        # header is quoted, padded and prefixed as the person's git pleases.
+        name = os.fsdecode(records[index])
+        index += 1
+        if not name:
+            continue  # a record of no name has none to class
+        changed_paths.add(name)
+        if project_mod.path_class(
+                tree / name, root=tree, config=config) != "source":
+            continue
+        patch = gitrun.git_bytes(
+            tree, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--text",
+            "-U0", "--inter-hunk-context=0", base, head, "--", name)
+        pairs: list = []
+        taken: list[str] = []
+        added: list[str] = []
+        old_left = new_left = 0
+        for raw in patch.split(b"\n"):  # b"\n" only: a form feed is text
+            if old_left == 0 == new_left:
+                hunk = re.match(
+                    rb"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", raw)
+                if hunk is None:
+                    continue
+                old_left = int(hunk.group(2)) if hunk.group(2) is not None else 1
+                new_left = int(hunk.group(4)) if hunk.group(4) is not None else 1
+                taken, added = [], []
+                pairs.append((taken, added))
+            else:
+                mark, text = raw[:1], raw[1:].decode("utf-8", "surrogateescape")
+                if text.endswith("\r"):
+                    text = text[:-1]  # a line end is \r\n or \n, never text
+                if mark == b"-":
+                    taken.append(text)
+                    old_left -= 1
+                elif mark == b"+":
+                    added.append(text)
+                    new_left -= 1
+                elif mark == b" ":  # no context at -U0, yet a line of both
+                    taken.append(text)
+                    added.append(text)
+                    old_left -= 1
+                    new_left -= 1
+                # else b"\\": "No newline at end of file", neither side's line
+        per_file[name] = pairs
+    removals: list[str] = []
+    for changed, pairs in per_file.items():
+        for taken, added in pairs:
+            take = "".join(one for one in taken if one.strip())
+            give = "".join(one for one in added if one.strip())
+            if take and not _stands_in(take, give):
+                removals.append(changed)
+                break
+    gone: list[str] = []
+    # The tests-class files of the base tree: the file that held a base test
+    # is read as the gate reads a head case's file, against the base tree's
+    # own files. The base cases come from the kept report of D7, read again
+    # here and never measured again: an unreadable one leaves every holder
+    # untold and the gone identities unnamed.
+    base_cases: dict = {}
+    if base_identities:
+        try:
+            base_cases = read_report(
+                evidence_dir(ctx.root, "_base") / f"{base[:12]}.xml")
+        except JUnitError:
+            base_cases = {}
+    base_tests_files = [
+        one for one in gitrun.git(
+            tree, "ls-tree", "-r", "--name-only", "-z", base).split("\0")
+        if one and project_mod.path_class(
+            tree / one, root=tree, config=config) == "tests"
+    ]
+    for identity in sorted(base_identities):
+        if identity in head_cases:
+            continue
+        if move_key:
+            found = flag_tokens(identity, move_key)
+            if found.moved:
+                if found.own in head_cases:  # come back under its own name
+                    continue
+            elif any((other_tokens := flag_tokens(other, move_key)).moved
+                     and other_tokens.own == identity
+                     for other in head_cases):
+                continue  # the head holds it under the moved token
+        # Gone is a removal only when the tests step changed or deleted the
+        # file that held the test at the base (ORCH-627); a base case whose
+        # file cannot be told is not named. The base report is measured in a
+        # detached worktree of the base, never under the story's worktree, so
+        # an absolute `file` attribute of a base case is read against the
+        # base tree's own files: the holder is the one base test file the
+        # path ends with, else the classname rule; a relative attribute
+        # stays as _file_of reads it.
+        base_case = base_cases.get(identity)
+        holder = ""
+        if base_case is not None:
+            raw = base_case.file_attr or ""
+            if raw and Path(raw).is_absolute():
+                ends = [one for one in base_tests_files
+                        if raw.endswith("/" + one)]
+                holder = ends[0] if len(ends) == 1 else file_from_classname(
+                    base_case.classname, base_tests_files)
+            else:
+                holder = _file_of(base_case, tree, base_tests_files)
+        if not holder or holder not in changed_paths:
+            continue
+        # A base test replaced in its own file by a red new test of the step
+        # is not gone (ORCH-628): a fix story's regression test takes the
+        # base test's place in the file it lived in.
+        if any(place == holder and case.red and not case.exempt
+               for case, place in counted):
+            continue
+        gone.append(identity)
+    metrics["removed"] = len(removals) + len(gone)
+    removal_lines = [
+        f"red by removal: {place}: the tests step took out what the story's "
+        "base holds; a stub adds and takes nothing out; a story whose new "
+        "tests all pass on its base is delivered already: return blocked, "
+        "kind conflict, naming the story that delivered the behaviour"
+        for place in sorted(removals)
+    ] + [
+        f"red by removal: {identity}: a test of the story's base is gone; "
+        "a wrong test of the base is the test-defects step's, after the "
+        "first freeze"
+        for identity in gone
+    ]
     if not counted:
         failures.append("no new tests")
-    for case, _ in harness:
-        failures.append(
-            f"build or harness error in {case.identity}: "
-            f"{case.error_types[0] if case.error_types else 'unknown'}"
-        )
-    # The half rule over the non-exempt tests alone: a red exempt test does
-    # not make a non-exempt passing test acceptable (D9).
+    failures.extend(
+        f"build or harness error in {case.identity}: "
+        f"{case.error_types[0] if case.error_types else 'unknown'}"
+        for case, _ in harness
+    )
+    # The half rule over the non-exempt tests alone (D9): a red exempt
+    # test does not make a non-exempt passing test acceptable.
     red_non_exempt = sum(1 for case, _ in counted if case.red and not case.exempt)
     if red_non_exempt * 2 < non_exempt:
-        failures.append(
-            f"fewer than half of the non-exempt new tests are red "
-            f"({red_non_exempt} of {non_exempt})"
-        )
+        failures.append(f"fewer than half of the non-exempt new tests are red "
+                        f"({red_non_exempt} of {non_exempt})")
     if counted and not red:
         failures.append("no red test")
+    # The removal lines come last (ORCH-627): a head that did not build says
+    # so before anything of a removal.
+    failures.extend(removal_lines)
     if flags is not None:
         failures.extend(flags.failures)
     record = {

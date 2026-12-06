@@ -58,7 +58,11 @@ def mean(values):
 
 
 def variance(values):
-    """Return the population variance of a non-empty sequence of numbers."""
+    """Return the population variance of a non-empty sequence of numbers.
+
+    The population variance is the average squared deviation from the
+    mean; the sample (n-1) estimator is deliberately not offered.
+    """
     items = list(values)
     _check_non_empty(items, "variance")
     average = mean(items)

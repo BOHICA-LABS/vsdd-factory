@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-627",
+  "outcome": "fixed",
+  "what_was_done": "In the one hunk of gatelib.py::_red the gone-test clause now names a base test only when the tests step changed or deleted the file that held it at the base: the step's diff names are collected from the --name-status pass into changed_paths (any status), the holder of the base case is read as the gate reads a head case's file (the `file` attribute of the kept base report, else the classname against the base tree's tests-class files, from ls-tree of the base), and a base case whose holder cannot be told is not named. The removal lines are built separately and appended after the build or harness errors, the half rule and `no red test`, so a head that did not build says so first. Tests: test_an_honest_stub_beside_an_import_break_names_no_removal (the import-breaking stub answers four failure lines, none of them a removal; with a deleted base test beside the broken import the removal lines come last) and test_a_base_test_whose_identity_differs_from_run_to_run_passes (the run-dependent generated name passes with an honest stub). Both were red before the product change and both break rows fixredbyremoval-gone-needs-a-changed-file and fixredbyremoval-removal-lines-first turn them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red; next/tests/unit/test_fix_red_by_removal.py"
+ },
+ {
+  "id": "ORCH-628",
+  "outcome": "fixed",
+  "what_was_done": "Way (B) as ruled: a base identity the head no longer reports is not named gone when the file that held it holds, at the head, a red, non-exempt, counted new test of the step (a fix story's regression test takes the base test's place in its own file). Everything else of the clause stands: a base test deleted from a file whose new test passes, and one whose only new test is exempt (a wiring test), are still named gone. Tests: test_a_base_test_replaced_in_its_own_file_by_a_red_new_test_is_not_gone (the real leg's shape: passes, the frozen set holds the new test), test_a_base_test_deleted_beside_a_passing_new_test_is_gone and test_a_base_test_deleted_beside_an_exempt_new_test_is_gone. All three were written first and the first was red before the product change; break rows fixredbyremoval-replaced-test-is-gone and fixredbyremoval-replaced-by-any-new-test turn them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red; next/tests/unit/test_fix_red_by_removal.py"
+ },
+ {
+  "id": "ORCH-629",
+  "outcome": "fixed",
+  "what_was_done": "In the same hunk's line loop, a carriage return at a line's end is set aside on both sides before the comparison (the text of a line is what stands before its line end, \\r\\n or \\n); a carriage return inside a line stays text, and the form feed's case is untouched (the bytes still split on b\"\\n\" alone). Tests: test_a_crlf_base_file_written_back_with_lf_beside_the_stub_passes (red before the change), test_a_base_line_taken_out_of_a_crlf_file_rewritten_with_lf_fails (still named, by its path) and test_an_lf_base_file_written_back_with_crlf_beside_the_stub_passes (the other direction). The break row fixredbyremoval-line-ends-are-text turns the first.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red; next/tests/unit/test_fix_red_by_removal.py"
+ },
+ {
+  "id": "fix-red-by-removal-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests and break rows only, as the second confirmer proposed: (1) the dashes test's deleted line now stands at column 0 (the base docstring of tally/stats.py holds '-- pure standard library, no I/O, no state.' at column 0 and the step deletes it, so its diff line begins '--- ' for real); (2) a column-0 '++ ' case added (test_a_base_line_plussed_to_column_zero_is_not_a_removal: a base line whose replacement begins '++ ' passes with no removal line); (3) test_a_deleted_base_line_with_a_form_feed_is_a_removal added (a deleted base line beginning with a form feed is named). Three rows appended to next/tests/unit/fix_red_by_removal_breaks.json: fixredbyremoval-prefix-headers-read (the elif '--- '/'+++ ' header reading put back into the hunk loop; both column-0 tests fail), fixredbyremoval-text-splitlines (the str.splitlines reading; the form-feed test fails) and fixredbyremoval-text-dropped (the --text flag dropped; test_a_binary_source_file_taken_out_is_named fails). No product line for this entry.",
+  "where": "next/tests/unit/test_fix_red_by_removal.py; next/tests/unit/fix_red_by_removal_breaks.json"
+ }
+]

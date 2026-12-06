@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-red-by-removal-C2-1",
+  "origin": "fix-red-by-removal, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (the per-file patch of the red-by-removal source clause)",
+  "problem": "CLASS NOT CLOSED: C1-1's class, the person's git environment changes the source clause's reading. The fix did not cause it: both cases pass on mark 5651ce16 too. Measured through the gate's builders on the mark d3601e10. (1) With GIT_DIFF_OPTS=-u3 in the environment, the C1-2 case PASSES (exit 0, passed true, no removal line); with no setting it fails naming tally/stats.py. The C1-2 case: `    _check_non_empty(items, \"mean\")` deleted from tally/stats.py, its characters in a comment two lines below. Git gives GIT_DIFF_OPTS precedence over -U0, and gitrun._environment passes the variable through. The patch then carries ' ' context lines, which the reader puts into both sides of one fused hunk. (2) With a textconv on source files, r03 PASSES: the porcelain diff converts both sides and prints no hunk. The setting, through GIT_CONFIG_COUNT/KEY/VALUE: core.attributesFile=<a file holding '*.py diff=hide'> and diff.hide.textconv=true. (3) --inter-hunk-context=0 now holds diff.interHunkContext=3: mark 1 passed the C1-2 case under that setting, and mark 2 names tally/stats.py. But no test fails when the option is dropped: the unit file reads 27 passed, and the C1-2 case under diff.interHunkContext=3 then passes the gate. No test reaches the context-line branch `elif mark == b\" \"` either: replaced by `elif False:`, the file reads 27 passed.",
+  "proposed_resolution": "A change of approach, in the same hunk of _red. The rule's hunk is a run of changed lines (the ruling's words). So read a ' ' line as the end of a run: start a new (taken, added) pair after it, and never put context into both sides. Then no context setting can fuse two runs: not GIT_DIFF_OPTS, not diff.interHunkContext, not a dropped -U0. Keep -U0 and --inter-hunk-context=0 in the call. Add '--no-textconv' to the per-file git_bytes call. With it, a git-crypt-style textconv reads as ciphertext and fails visibly instead of passing. Tests in next/tests/unit/test_fix_red_by_removal.py: the C1-2 case under GIT_DIFF_OPTS=-u3 (monkeypatch.setenv) and under diff.interHunkContext=3, each naming tally/stats.py; r03 under core.attributesFile plus diff.hide.textconv=true, naming tally/__init__.py. Rows in next/tests/unit/fix_red_by_removal_breaks.json: a context line read into both sides again (the GIT_DIFF_OPTS test fails); '--no-textconv' dropped (the textconv test fails). Re-aim fixredbyremoval-u0-dropped to drop -U0 together with the run boundary, because the boundary alone then holds the default-environment case.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-red-by-removal-C2-2",
+  "origin": "fix-red-by-removal, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (the per-file git_bytes call, its pathspec)",
+  "problem": "CAUSED BY THE FIX. The per-file patch is fetched with the plain pathspec `-- <name>`, which git reads as a glob and as a leading directory. A source name holding '[', '*' or '?' therefore also pulls in the hunks of every file it matches, and that file's removal is named under the wrong name too. Measured: the base holds tally/[ab].py and tally/a.py; the step adds a stub to [ab].py (it only gains text) and takes a line out of a.py. Mark d3601e10 fails with 'red by removal: tally/[ab].py' AND 'red by removal: tally/a.py'; mark 5651ce16 named tally/a.py alone. In a scratch repository, `git diff --no-color -U0 A B -- '[ab].py'` prints a.py's diff as well, while `-- ':(literal)[ab].py'` prints [ab].py alone. The gate still fails, because a.py's removal is real, so the harm is a misleading name. Names such as app/[slug]/page.tsx are ordinary in some projects.",
+  "proposed_resolution": "In _red's per-file git_bytes call, pass the pathspec as ':(literal)' + name. Test test_a_bracketed_source_name_is_named_alone in next/tests/unit/test_fix_red_by_removal.py: the case above; the failures name tally/a.py and not tally/[ab].py. Row in fix_red_by_removal_breaks.json: the ':(literal)' magic dropped (the test fails).",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-red-by-removal-C2-3",
+  "origin": "fix-red-by-removal, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red (the -z record walk)",
+  "problem": "No test reaches the guard the fixer added, `if not name: continue  # a record of no name has none to class`. With the two lines deleted, the unit file reads 27 passed. With --no-renames, a `--name-status -z` record always carries one name, so the branch is dead in every output git gives. On malformed output, a status with no name record raises IndexError before the guard is reached.",
+  "proposed_resolution": "Remove the two lines. Or make the walk refuse output outside its grammar, as flags/scanner.py::added_lines does: raise gitrun.GitError on a status with no name or an empty name. Test it with gitrun.git_bytes monkeypatched to answer b'M\\0\\0', and add a row that drops the refusal.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-red-by-removal-C2-4",
+  "origin": "fix-red-by-removal, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py::added_lines and _added_of_patch (not this unit's file; this unit did not change it)",
+  "problem": "The reader that the red gate's fix copied (plan D11) has the same three gaps. Measured with added_lines on a scratch repository whose head adds lines 3-6 to '[ab].py' and changes line 2 of 'a.py'. With no setting it answers {'[ab].py': [2, 3, 4, 5, 6], 'a.py': [2]}. Line 2 of [ab].py comes from a.py's hunk: the plain pathspec '-- [ab].py' is read as a glob. Under GIT_DIFF_OPTS=-u3 it answers {'[ab].py': [1, 2, 3, 4, 5, 6], 'a.py': [1, 2]}: the @@ new range then spans context lines, and those are counted as added. Under a textconv on *.py (core.attributesFile '*.py diff=hide', diff.hide.textconv=true) it answers {'[ab].py': [], 'a.py': []}: no added line is seen at all.",
+  "proposed_resolution": "In flags/scanner.py::added_lines, pass each pathspec as ':(literal)' + path and add '--no-textconv' to the per-file call. In _added_of_patch, count the '+' lines of each hunk body, not the whole new range of its @@ line, so that context lines never count as added. Tests in the flags-core tests: the three cases above. Breaks: each of the three dropped.",
+  "packages": ["F1"],
+  "on_slice_path": false
+ }
+]
