@@ -91,5 +91,55 @@
       "tests/unit/test_fix_hub_split_race.py::test_a_failed_locate_is_no_no_commit"
     ],
     "why": "fix-hub-split-race-C2-1, the report's repair: the question that names the member's own .git, asked before the head is read, fails with anything other than 'not a git repository' (a timeout, a git that cannot run): taken for 'no commit' again, the split commits into an adopted repository that holds a commit and answers exit 0; the row fhsr-failed-read-none guards the same fault on the head's own read only"
+  },
+  {
+    "id": "orch814-head-timeout-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        if exc.returncode == 1 and not stderr.strip():",
+    "new": "        if not stderr.strip():",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_timed_out_head_read_with_empty_stderr_is_refused"
+    ],
+    "why": "ORCH-814 (1), the exit code dropped from the condition of the head's read: a read that timed out (exit 124, nothing on stderr, a hung git writes none) is taken for 'no commit', the split commits into the adopted member again and answers exit 0; both landed tests of a failed read name a stderr, so neither reaches the arm"
+  },
+  {
+    "id": "orch814-head-warn-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        if exc.returncode == 1 and not stderr.strip():",
+    "new": "        if exc.returncode == 1:",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_an_exit_1_head_read_with_a_warning_is_refused"
+    ],
+    "why": "ORCH-814 (2), the stderr half dropped from the condition of the head's read: exit 1 with a warning on standard error is taken for 'no commit' and the split commits into the adopted member again; real git was not made to answer that"
+  },
+  {
+    "id": "orch814-remedy-wording",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        \"another vsdd repos split may be making the member — run the \"\n        \"same command again; if the folder stays so, complete it \"",
+    "new": "        \"another vsdd repos split may be making the member; \"\n        \"if the folder stays so, complete it \"",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_the_not_a_repository_sentence_names_both_remedies"
+    ],
+    "why": "ORCH-814 (3), 'run the same command again' dropped from the not-a-repository sentence: the person's guide in the window where another vsdd repos split may be making the member loses its first remedy, and no landed test held the wording"
+  },
+  {
+    "id": "orch814-first-commit-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        except gitrun.GitError as exc:\n            raise _Refused(f\"repos split: git refused the first commit of {name}: {exc}\") from exc",
+    "new": "        except gitrun.GitError as exc:\n            pass  # the break: the refusal after the failed first commit is dropped",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_failed_first_commit_refuses_and_appends_nothing"
+    ],
+    "why": "ORCH-814 (4), the refusal after a failed first commit replaced by pass: the split answers exit 0 with the member appended to factory.toml, its exclude line written and no commit in the member"
+  },
+  {
+    "id": "orch814-init-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        except gitrun.GitError as exc:\n            raise _Refused(f\"repos split: git refused the member {name}: {exc}\") from exc",
+    "new": "        except gitrun.GitError as exc:\n            pass  # the break: the init's refusal is dropped",
+    "tests": [
+      "tests/unit/test_fix_hub_split_race.py::test_a_refused_init_names_the_init"
+    ],
+    "why": "ORCH-814 (5), the init's refusal replaced by pass: the split still refuses, with the not-a-repository sentence, which blames a concurrent split and not the failed init"
   }
 ]

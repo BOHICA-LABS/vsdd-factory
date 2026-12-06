@@ -377,12 +377,17 @@ def test_a_failed_locate_is_no_no_commit(tmp_path, monkeypatch):
     failed read of either question is never taken for 'no commit'
     (fix-hub-split-race-C2-1: the stand-in of the test above fails only the
     calls that name HEAD, so this refusal had no test that fails without
-    it)."""
+    it). ORCH-814 adds the three assertions the landed test lacked: the
+    configuration byte-equal, no exclude line, the member's folder (head
+    and refs) as it was."""
     from vsdd.state import gitrun
 
     hub = make_with_split(tmp_path, third=True)
     member = _repository_with_commit(hub, "app", _branch(hub))
     before = _git(member, "rev-parse", "HEAD")
+    standing = _member_state(member)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
     real = gitrun.git
     failed = []
 
@@ -406,6 +411,11 @@ def test_a_failed_locate_is_no_no_commit(tmp_path, monkeypatch):
     assert "app" not in [row["name"] for row in data["repos"]], data
     assert _git(member, "rev-parse", "HEAD") == before, "a commit was added"
     assert _git(member, "rev-list", "--count", "HEAD") == "1", "a commit was added"
+    # the five-fold check of the round's rider (ORCH-814): factory.toml
+    # byte-equal, no exclude line, the member's folder as it was
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert _member_state(member) == standing, "the member's folder changed"
 
 
 # -------------------------------------- the linked shape on every machine ---
@@ -584,3 +594,204 @@ def test_the_folder_may_arrive_after_the_validation(tmp_path, monkeypatch):
     lines = exclude.read_bytes().splitlines() if exclude.exists() else []
     assert b"repos/app/" not in lines, "an exclude line was written for it"
     assert "app" not in [row["name"] for row in data["repos"]], data
+
+
+# ------------- ORCH-814: the five untested arms of the split's refusals -----
+
+
+def _exclude_lines(hub: Path) -> list[bytes]:
+    """The hub's ``.git/info/exclude`` split to lines, empty when the file
+    does not stand: the check of 'no exclude line was written'."""
+    exclude = hub / ".git" / "info" / "exclude"
+    return exclude.read_bytes().splitlines() if exclude.exists() else []
+
+
+def _member_state(member: Path) -> str:
+    """What 'the member's folder as it was' reads for a repository the
+    split must not touch: its head and every ref with its object, so a
+    second commit shows either way."""
+    return _git(member, "rev-parse", "HEAD") + "\n" + _git(
+        member, "for-each-ref", "--format=%(refname) %(objectname)")
+
+
+def test_a_timed_out_head_read_with_empty_stderr_is_refused(tmp_path, monkeypatch):
+    """The head's read answers the timeout code with nothing on standard
+    error (a hung git writes none): exit 1 with the read's sentence, the
+    configuration byte-equal, no exclude line, the member's folder as it
+    was. The condition of the head's read asks for exit 1 AND an empty
+    stderr; with the exit code dropped from it, the timed-out read is
+    taken for 'no commit', the split commits into the adopted member
+    again and answers exit 0 — both landed tests of a failed read name a
+    stderr ('boomed'), so neither reaches the arm (ORCH-767's fault on
+    the head's read, held by no test)."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    before = _git(member, "rev-parse", "HEAD")
+    standing = _member_state(member)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+
+    def git(cwd, *args, **kwargs):
+        is_head = Path(cwd) == member and args[:1] == ("rev-parse",) and "HEAD" in args
+        if is_head:
+            raise gitrun.GitError(
+                "git rev-parse --verify --quiet HEAD timed out after 60 s",
+                124, "")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "git could not read the member app" in data["error"], data
+    assert "run the same command again" in data["error"], data
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert _git(member, "rev-parse", "HEAD") == before, "a commit was added"
+    assert _member_state(member) == standing, "the member's folder changed"
+
+
+def test_an_exit_1_head_read_with_a_warning_is_refused(tmp_path, monkeypatch):
+    """The head's read answers exit 1 with a warning on standard error (no
+    repository of ours writes that on this question): exit 1 with the
+    read's sentence, the configuration byte-equal, no exclude line, the
+    member's folder as it was. With the stderr half dropped from the
+    condition of the head's read, the warned read is taken for 'no
+    commit' and the split commits into the adopted member again."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = _repository_with_commit(hub, "app", _branch(hub))
+    before = _git(member, "rev-parse", "HEAD")
+    standing = _member_state(member)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+
+    def git(cwd, *args, **kwargs):
+        is_head = Path(cwd) == member and args[:1] == ("rev-parse",) and "HEAD" in args
+        if is_head:
+            raise gitrun.GitError(
+                "git rev-parse --verify --quiet HEAD exited 1: "
+                "warning: the HEAD reflog is missing", 1,
+                "warning: the HEAD reflog is missing")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "git could not read the member app" in data["error"], data
+    assert "run the same command again" in data["error"], data
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert _git(member, "rev-parse", "HEAD") == before, "a commit was added"
+    assert _member_state(member) == standing, "the member's folder changed"
+
+
+def test_the_not_a_repository_sentence_names_both_remedies(tmp_path):
+    """The not-a-repository refusal is the person's only guide in the
+    window where another ``vsdd repos split`` may be making the member:
+    the sentence carries both remedies — run the same command again, or
+    complete the member by hand (``git init -b``). With 'run the same
+    command again' dropped from the sentence nothing else fails, so the
+    wording is held here."""
+    hub = make_with_split(tmp_path, third=True)
+    member = _half_made(hub, "app")
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert _sentence(member) in data["error"], data
+    assert "another vsdd repos split may be making the member" in data["error"], data
+    assert "run the same command again" in data["error"], data
+    assert "complete it yourself" in data["error"], data
+    assert "git init -b" in data["error"], data
+
+
+def test_a_failed_first_commit_refuses_and_appends_nothing(tmp_path, monkeypatch):
+    """The member's first commit is refused by git (exit 128): exit 1 with
+    the commit's sentence — ``git refused the first commit of app`` — the
+    configuration byte-equal, no exclude line, no commit in the member.
+    With the refusal after the failed first commit replaced by ``pass``,
+    the split answers exit 0 with the member appended to factory.toml and
+    no commit in it (an arm there before the unit)."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+    seen = []
+
+    def git(cwd, *args, **kwargs):
+        if Path(cwd) == hub / "repos" / "app" and "commit" in args:
+            seen.append(args)
+            raise gitrun.GitError(
+                "git commit --allow-empty exited 128: "
+                "fatal: unable to write ref", 128,
+                "fatal: unable to write ref")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert seen, "the stand-in never met the first commit"
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "git refused the first commit of app" in data["error"], data
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    done = subprocess.run(["git", "rev-parse", "HEAD"],
+                          cwd=str(hub / "repos" / "app"),
+                          capture_output=True, text=True)
+    assert done.returncode != 0, "a commit stands in the member"
+
+
+def test_a_refused_init_names_the_init(tmp_path, monkeypatch):
+    """The member's ``git init`` is refused by git (exit 128): exit 1
+    naming the init — ``git refused the member app`` — and not the
+    not-a-repository sentence, which blames a concurrent split. With the
+    init's refusal replaced by ``pass``, the read that follows answers
+    the not-a-repository refusal (nothing holds git to the member's
+    folder): the split still refuses, with a misleading sentence (an arm
+    there before the unit)."""
+    from vsdd.state import gitrun
+
+    hub = make_with_split(tmp_path, third=True)
+    member = hub / "repos" / "app"
+    member.mkdir(parents=True)  # an empty member folder is free (5.3)
+    config = hub / ".factory" / "factory.toml"
+    config_before = config.read_bytes()
+    real = gitrun.git
+    seen = []
+
+    def git(cwd, *args, **kwargs):
+        if args[:1] == ("init",):
+            seen.append(args)
+            raise gitrun.GitError(
+                "git init exited 128: fatal: boom", 128, "fatal: boom")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", git)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert seen, "the stand-in never met the init"
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert "git refused the member app" in data["error"], data
+    assert "is not a git repository" not in data["error"], data
+    assert config.read_bytes() == config_before, "the configuration moved"
+    assert b"repos/app/" not in _exclude_lines(hub), "an exclude line was written"
+    assert sorted(p.name for p in member.iterdir()) == [], \
+        "something was written into the folder"
