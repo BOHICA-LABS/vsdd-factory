@@ -6022,3 +6022,13 @@ co-final-product-105  own  next/tests/unit/test_co_final_product_105_round.py
 co-final-product-105  own  next/tests/unit/co_final_product_105_breaks.json
 co-final-product-105  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
 co-final-product-105  hunk rewrite/spec/topics/amendments.md
+
+# The round co-final-spec-8 (2026-12-06; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-8  own  rewrite/findings/outcomes/co-final-spec-8*.json
+co-final-spec-8  hunk rewrite/spec/topics/human-stops.md
+co-final-spec-8  hunk rewrite/spec/topics/hotfix-cycle.md
+co-final-spec-8  hunk rewrite/spec/commands/feature-route.md
+
+# co-final-product-78, ONE LINE MORE in wave 3 (written at 15:53 on 2026-12-06 by the fork that took the round's report): the second pass changed one sentence of the gate's page, which is on no line of the unit; `unit.sh scope co-final-product-78` reads OUTSIDE rewrite/spec/commands/gate-spec.md. The page is held by no unit that stands and no round at work (holders_of.py). A SECOND LINE IS OWED ONLY WITH (G3) WAY (A) OF THE PROPOSED PASS AND IS NOT IN THIS FILE: co-final-product-78  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+co-final-product-78  hunk rewrite/spec/commands/gate-spec.md

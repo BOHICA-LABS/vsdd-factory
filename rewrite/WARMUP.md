@@ -11,7 +11,18 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 14:19 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 11:51 below it): THE FIRST
+Where things stood at 16:02 on 2026-12-06, at a compaction asked by the director (THE NEWEST STATEMENT; it wins over the one of 14:19 below it): THE FIRST
+OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 16:02 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
+in brackets directly before the bracket that names 16:02. In short: twenty-three levels landed at 14:39 and the trunk is pushed at `ecafdb79` (14:55, row 101);
+the stack list holds seventeen levels on the pushed trunk, each read green by a whole suite, the top co-final-product-74; co-final-product-18 is joined above
+with its suite running; thirty rounds are at work on the local writer, among them the further passes of co-final-product-73, -76, -75 and -77 and rounds 102
+to 105 and co-final-spec-8; seven forks take reports or prepare rounds and one independent reviewer is out; two units are confirmed and owe their seals
+(fix-shell-interior-quoting, fix-worktree-own-pointer); two units are sealed under labels with rulings of 16:01 whose generators are not made
+(co-final-product-78, co-final-product-63). Findings are numbered to ORCH-967 (next free ORCH-968); USER rows stand to 102 (the next is 103): row 102 tells the
+owner that my whole-suite tool ran the real claude program for its version until 15:22 and is fixed. Two whole suites at most while the load stands over the
+threads. No proof is passed.
+
+Where things stood at 14:19 on 2026-12-06, at a compaction asked by the director (an older statement; the one above wins over it; it wins over the one of 11:51 below it): THE FIRST
 OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT 14:19 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand
 in brackets directly before the bracket that names 14:19. In short: the trunk is pushed at `8682c0ce` (10:00, row 98) and nothing was pushed since;
 the stack list holds twenty-six levels on the pushed trunk, each read green by a whole suite, the top co-final-product-48; THE NEXT LANDING TAKES
