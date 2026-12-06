@@ -385,5 +385,35 @@
       "tests/hooks/test_fix_tmp_permits.py::test_the_platform_folders_name_meets_its_oracle_where_the_base_folds"
     ],
     "why": "the folded spelling of the platform folder's name loosened to a prefix match: where the base folds, a near name — `claude-12a`, `claude-1234x` — reads of the platform's own folder and loses the permit, where a form is excluded only when the name fullmatches `claude-<digits>` ignoring case (fix-tmp-permits-r4-C1-2; the walk of test_the_platform_folders_name_meets_its_oracle_where_the_base_folds holds the class)"
+  },
+  {
+    "id": "ftp-tmp-folds-last-part-picked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    component = Path(*path.parts[:index + 1])\n",
+    "new": "    component = path\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds"
+    ],
+    "why": "the nearest cased part not picked, the base respelled whole: a base whose last part has no cased letter (`T/123`, `T/1/2`, nothing beside `T`) is respelled to itself — the uncased part swaps to itself, the entry exists and is the same file trivially — and answers True where the file system reads case, so the folded match runs at a spelling nothing folds at; the walk's cells nothing-T-123 and nothing-T-1-2 answer False and turn (fix-tmp-permits-r4-C2-1 (1); the walk of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds holds the class)"
+  },
+  {
+    "id": "ftp-tmp-folds-lexists-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if not os.path.lexists(respelt):\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds"
+    ],
+    "why": "the respelling's own absence no longer answered False: at a base under an unsearchable parent (`d/D/T`, `D` at mode 0600) the `samefile` read meets PermissionError where the ruled answer is False — a fault met reading the respelling's own entry answers False, as absence does — and the walk's cell unsearchable-parent-D-0600 raises (fix-tmp-permits-r4-C2-1 (2); the walk of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds holds the class)"
+  },
+  {
+    "id": "ftp-tmp-folds-device-equality-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        same = os.path.samefile(component, respelt)\n",
+    "new": "        same = os.path.isdir(respelt)\n",
+    "tests": [
+      "tests/hooks/test_fix_tmp_permits.py::test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds[link-to-another-device]"
+    ],
+    "why": "the identity read narrowed to the respelling's kind: at a link whose target is a real directory on another `st_dev`, the device equality inside `samefile` is what answers False, and reading only the kind answers True — the predicate answers True where the respelling is not the part, and the folded match runs at a spelling nothing folds at (co-final-product-28-C1-1; the walk's cell link-to-another-device of test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds)"
   }
 ]

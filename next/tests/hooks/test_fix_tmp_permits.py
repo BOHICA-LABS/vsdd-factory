@@ -43,6 +43,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import types
@@ -999,6 +1000,184 @@ def test_tmp_folds_measures_the_nearest_cased_part(case, world):  # noqa: F811
             _tmp_folds(fold / "T")
     else:
         assert _tmp_folds(Path("/")) is False
+
+
+#: The walk of worlds the predicate `_tmp_folds` is measured over, each
+#: cell ``(cell, the cased part, the uncased parts below it, the kind of
+#: what stands beside the cased part at its own parent)``. The first
+#: fifteen cells are the matrix the finding asks for: three shapes of the
+#: base (``T``, ``T/123``, ``T/1/2``) times five standings beside ``T``.
+#: The cells that follow are the report-taker's seeds the round's notes
+#: name (zz_ftp_probe_r4_report.py: the chain of P20, the non-ASCII part
+#: of P16, the part whose swapcase has another length of P17, the mount
+#: point of P08, the second device of P21) and the world of the finding's
+#: second case, the unsearchable parent.
+_FOLD_WALK = (
+    ("nothing-T", "T", (), "nothing"),
+    ("nothing-T-123", "T", ("123",), "nothing"),
+    ("nothing-T-1-2", "T", ("1", "2"), "nothing"),
+    ("link-T", "T", (), "link"),
+    ("link-T-123", "T", ("123",), "link"),
+    ("link-T-1-2", "T", ("1", "2"), "link"),
+    ("separate-T", "T", (), "separate"),
+    ("separate-T-123", "T", ("123",), "separate"),
+    ("separate-T-1-2", "T", ("1", "2"), "separate"),
+    ("dangling-T", "T", (), "dangling"),
+    ("dangling-T-123", "T", ("123",), "dangling"),
+    ("dangling-T-1-2", "T", ("1", "2"), "dangling"),
+    ("loop-T", "T", (), "loop"),
+    ("loop-T-123", "T", ("123",), "loop"),
+    ("loop-T-1-2", "T", ("1", "2"), "loop"),
+    ("chain-T-123", "T", ("123",), "chain"),
+    ("unicode-fold-E-acute-123", "É", ("123",), "link"),
+    ("sharp-s-swapcase-lengthens", "ß", ("123",), "nothing"),
+    ("unsearchable-parent-D-0600", "", (), "d0600"),
+    ("real-mount-run-user", "", (), "mount"),
+    ("link-to-another-device", "", (), "device"),
+)
+
+
+@pytest.mark.parametrize(
+    "cell", [pytest.param(entry[0], id=entry[0]) for entry in _FOLD_WALK]
+)
+def test_tmp_folds_meets_its_oracle_over_a_walk_of_worlds(cell, world):  # noqa: F811
+    """The guards of `_tmp_folds` held as a class, each world's answer
+    fixed by how the world is built and not by chosen cases
+    (fix-tmp-permits-r4-C2-1): the base's nearest part that has a cased
+    letter (`T`, or the report-taker's non-ASCII `É`, or the sharp s whose
+    swapcase has another length) stands last or over one or two uncased
+    parts, and beside it, at the part's own parent, one of: nothing, a
+    link to the part, a separate folder, a dangling link, a self-link, the
+    chain `t -> u -> T`. The oracle: `True` where the link stands and
+    where the file system folds case at the spelling — the fold read off
+    the world itself, right after the `mkdir` of the part (`lexists` of
+    the part's own swapcase beside it); `False` for nothing beside it, a
+    separate folder, a dangling link and the unsearchable parent (`D` at
+    mode 0600 — skipped for root, the mode restored in a `finally`); a
+    fault of the `samefile` read other than absence raises, the self-link
+    standing at the respelling's name (`ELOOP`). The second device (P21)
+    is built where the worker offers a writable folder on another
+    `st_dev` — `/dev/shm` here — and skipped with that reason where it
+    does not (no test names a second device; the device equality stays
+    held inside `os.path.samefile`); the real mount point
+    `/run/user/<uid>` (P08, never written) is skipped where the worker
+    has none. Held by name that the walk is not empty and
+    that both answers are walked. Held by the break rows
+    `ftp-tmp-folds-last-part-picked`, `ftp-tmp-folds-lexists-dropped` and,
+    at the second device, `ftp-tmp-folds-device-equality-dropped`.
+    Measured on the round's tree, 2026-12-06, on the Linux worker:
+    twenty-one cells — five `True`, thirteen `False`, three that raise;
+    the second device built at `/dev/shm`, whose `st_dev` differs from
+    the temp folder's."""
+    # The walk is not empty, by name, and both answers are walked: the
+    # case-read world the finding named, the stand-in fold beside it, and
+    # the world of the finding's second case, each held by its name.
+    walked = {entry[0] for entry in _FOLD_WALK}
+    assert "nothing-T-123" in walked
+    assert "link-T-123" in walked
+    assert "unsearchable-parent-D-0600" in walked
+    kinds = {entry[3] for entry in _FOLD_WALK}
+    assert "nothing" in kinds and "link" in kinds
+
+    _tmp, _built = world
+    fold = Path(tempfile.mkdtemp(dir=_tmp, prefix="ftp-walk-"))
+    _cell, letter, below, kind = next(e for e in _FOLD_WALK if e[0] == cell)
+    if kind == "d0600":
+        if os.geteuid() == 0:
+            pytest.skip("root reads through `D`'s mode: an unsearchable "
+                        "parent cannot stand on this worker")
+        d = fold / "d"
+        (d / "D" / "T").mkdir(parents=True)
+        os.chmod(d / "D", 0o600)
+        try:
+            assert _tmp_folds(d / "D" / "T") is False
+        finally:
+            os.chmod(d / "D", 0o700)
+        return
+    if kind == "mount":
+        run_user = Path(f"/run/user/{os.geteuid()}")
+        if not run_user.is_dir():
+            pytest.skip(f"no /run/user/{os.geteuid()} on this worker: the "
+                        "mount point between the cased part and the base "
+                        "cannot be read (P08)")
+        if os.path.lexists(run_user.parent.parent / "user".swapcase()):
+            pytest.skip("the file system folds case at the mount's parent: "
+                        "the respelling cannot be separated")
+        assert _tmp_folds(run_user) is False
+        return
+    if kind == "device":
+        # P21's world, built where the worker can write the second device:
+        # a folder under /dev/shm stands on another `st_dev` than the
+        # world's temp folder, so the link `t -> that folder` is a real
+        # directory that is still not the same file as the part. The
+        # answer is False: the device equality is read inside
+        # `os.path.samefile`, and the row
+        # `ftp-tmp-folds-device-equality-dropped` turns where it is lost.
+        # Where the worker offers no second device the world is skipped --
+        # on every worker: no test names one -- and the equality stays
+        # held by the row `ftp-tmp-folds-samefile-dropped`.
+        shm = Path("/dev/shm")
+        if (not shm.is_dir() or not os.access(shm, os.W_OK | os.X_OK)
+                or os.stat(shm).st_dev == os.stat(_tmp).st_dev):
+            pytest.skip("no second device is given to a test and this "
+                        "worker offers none to build: the link "
+                        "`t -> a folder on another device` is skipped on "
+                        "every worker, and the device equality is held "
+                        "inside `os.path.samefile` (the row "
+                        "`ftp-tmp-folds-samefile-dropped`)")
+        second = Path(tempfile.mkdtemp(dir=shm, prefix="ftp-second-device-"))
+        try:
+            (fold / "T" / "123").mkdir(parents=True)
+            (fold / "t").symlink_to(second)
+            assert _tmp_folds(fold / "T" / "123") is False
+        finally:
+            shutil.rmtree(second)
+        return
+    tree = fold / letter
+    for part in below:
+        tree = tree / part
+    tree.mkdir(parents=True)
+    # The fold read off the world itself, right after the `mkdir` of the
+    # cased part: where the file system folds case, the part's alias
+    # stands as soon as the part does.
+    folds = os.path.lexists(fold / letter.swapcase())
+    alias = fold / letter.swapcase()
+    if kind == "nothing":
+        wanted = folds
+    elif kind == "link":
+        if not folds:
+            alias.symlink_to(fold / letter)
+        wanted = True
+    elif kind == "chain":
+        if folds:
+            pytest.skip("the file system folds case: the chain's own `t` "
+                        "cannot stand beside the part")
+        (fold / "u").symlink_to(fold / letter)
+        alias.symlink_to(fold / "u")
+        wanted = True
+    elif kind == "separate":
+        if folds:
+            pytest.skip("the file system folds case: no separate `t` can "
+                        "stand beside the part")
+        alias.mkdir()
+        wanted = False
+    elif kind == "dangling":
+        if folds:
+            pytest.skip("the file system folds case: the link's name is "
+                        "taken")
+        alias.symlink_to(fold / "missing")
+        wanted = False
+    else:
+        assert kind == "loop", kind
+        if folds:
+            pytest.skip("the file system folds case: `t` is the part and "
+                        "a self-link cannot stand beside it")
+        alias.symlink_to(alias)
+        with pytest.raises(OSError):
+            _tmp_folds(fold.joinpath(letter, *below))
+        return
+    got = _tmp_folds(fold.joinpath(letter, *below))
+    assert got is wanted, (cell, got, wanted, folds)
 
 
 def test_the_exception_meets_its_oracle_over_a_walk_of_forms():
