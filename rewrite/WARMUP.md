@@ -11,6 +11,16 @@ stays the owner's own, what I owe in order, my errors); the statement of 14:07 w
 the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
 its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
+Where things stood at 04:42 on 2026-12-06 (the newest statement; it wins over the one of 02:04 below it): THE FIRST OWED ROW OF THE INDEX BEGINS
+WITH "THE STATE AT 04:42 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING AFTER IT IN THAT ROW; updates since it stand in brackets directly
+before the bracket that names 04:42. In short: the trunk is pushed at `60e8eeea` (its hosted run green in all 28 jobs); the stack list holds nine
+levels with hub-deliver, the chain's head, among them, and five more units are joined above it and wait for their stack-add in order (flags-approve
+first: its hosted part unit-2 runs); team-delivery-a's sync round is at work and row 91 (the estimate and whether the chain's rounds run on the
+hosted writer) is answered by the director when that round is at its join; about thirty code-writing rounds run on the local writer, the close-out's
+rounds co-final-product-14 to -40 among them; rows 89, 92 and 93 tell what three readings by independent reviewers found in the entries nobody had
+read, and a third reading of 138 minors is at work; the next free finding id is ORCH-816 and the next row 94; the worker stands at its processor
+limit: three whole suites at once at most, no real leg. No proof is passed.
+
 Where things stood at 02:04 on 2026-12-06, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX BEGINS WITH "THE STATE AT THE
 COMPACTION OF 02:04 ON 2026-12-06" (ten points) AND WINS OVER EVERYTHING OLDER; updates since it stand in brackets directly before
 the bracket that names that hour. The trunk is pushed at `60e8eeea` (02:02) after two landings in the night (28 levels and 12 levels,
