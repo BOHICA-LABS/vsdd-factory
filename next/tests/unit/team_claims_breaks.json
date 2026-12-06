@@ -681,33 +681,59 @@
  {
   "id": "r4-passover-taken-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
-  "old": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
-  "new": "        if False and stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "old": "        if stands and kind == \"new\" and (\n                template.held == \"unit\"\n                or (template.held == \"run\" and relative.endswith(\".json\"))):\n            continue\n",
+  "new": "        if False and stands and kind == \"new\" and (\n                template.held == \"unit\"\n                or (template.held == \"run\" and relative.endswith(\".json\"))):\n            continue\n",
   "tests": [
    "tests/unit/test_team_claims_store.py::test_guard_standing_decision_of_a_held_story_written",
    "tests/unit/test_team_claims_store.py::test_guard_standing_decision_of_a_held_story_bound_run",
    "tests/unit/test_team_claims_store.py::test_product_settlement_of_a_held_storys_decision"
   ],
-  "why": "widen-team-handoff-r4 (ORCH-571): a covers_new match judges a creation only \u2014 taken out, a change of a standing decision file of a held story is refused again and the product's settlement by a clone that does not hold the story fails."
+  "why": "widen-team-handoff-r4 (ORCH-571): a covers_new match judges a creation only \u2014 taken out, a change of a standing decision file of a held story or of a held cycle is refused again and the product's settlement by a clone that does not hold the claim fails."
  },
  {
   "id": "r4-passover-reaches-paths",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
-  "old": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "old": "        if stands and kind == \"new\" and (\n                template.held == \"unit\"\n                or (template.held == \"run\" and relative.endswith(\".json\"))):\n            continue\n",
   "new": "        if stands and template.id == \"story.<id>\":\n            continue\n",
   "tests": [
    "tests/unit/test_team_claims_store.py::test_guard_standing_kind_paths_of_a_held_story_still_refused"
   ],
-  "why": "widen-team-handoff-r4 (ORCH-571): the pass-over reads the story scope's covers_new alone \u2014 reaching the covers_paths matches too, a standing unit, red record, demo page or holdout evaluation of the held story would be written by any clone."
+  "why": "widen-team-handoff-r4 (ORCH-571): the pass-over reads a covers_new match alone \u2014 reaching the covers_paths matches too, a standing unit, red record, demo page or holdout evaluation of the held story would be written by any clone."
  },
  {
   "id": "r4-passover-reaches-cycle",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
-  "old": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "old": "        if stands and kind == \"new\" and (\n                template.held == \"unit\"\n                or (template.held == \"run\" and relative.endswith(\".json\"))):\n            continue\n",
+  "new": "        if stands and kind == \"new\" and template.id == \"story.<id>\":\n            continue\n",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decisions_of_a_held_cycle_written",
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_record_under_an_unreadable_open_claim",
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decision_bound_run_no_claim_written",
+   "tests/unit/test_co_final_product_61_round.py::test_a_settled_decision_is_not_opened_again_by_a_clone_without_the_claim"
+  ],
+  "why": "widen-team-handoff-r4-C1-1 with co-final-product-61-C1-1: the pass-over reads the story scope's covers_new and the run-held cycle scope's standing decision records \u2014 narrowed back to the story scope, a standing spec.json, release.json or blocked.W-02.json, and the standing spec.json and blocked.W-02.json of a team-era bound run with no claim standing, are refused ('held by ffffffffffffffff', 'held by an unreadable claim', 'held by no clone'), against \"A decision's settlement is covered by no claim: any person on any clone may settle any open decision\"."
+ },
+ {
+  "id": "r4-passover-kept-off-act",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if stands and kind == \"new\" and (\n                template.held == \"unit\"\n                or (template.held == \"run\" and relative.endswith(\".json\"))):\n            continue\n",
   "new": "        if stands and kind == \"new\":\n            continue\n",
   "tests": [
-   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decision_of_a_held_cycle_refused"
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_record_under_an_unreadable_open_claim"
   ],
-  "why": "widen-team-handoff-r4 (ORCH-571): a guard does not land wider than it stood on its base \u2014 reaching the cycle scope, a standing cycle decision would no longer be refused while another clone holds the cycle's claim."
+  "why": "widen-team-handoff-r4-C2-1 with the moved-cells ruling of 2026-12-06: the pass-over stays off the act-held open scopes \u2014 no sentence of the claims table names a standing cycles/<cycle>/cycle.json's change, so that cell keeps the claim's own reading; the narrowing dropped, a standing cycle record under an unreadable open claim is written."
+ },
+ {
+  "id": "r2-passover-record-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if stands and kind == \"new\" and (\n                template.held == \"unit\"\n                or (template.held == \"run\" and relative.endswith(\".json\"))):\n            continue\n",
+  "new": "        if stands and kind == \"new\" and template.held in (\"unit\", \"run\"):\n            continue\n",
+  "tests": [
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decisions_of_a_held_cycle_written",
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_record_under_an_unreadable_open_claim",
+   "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decision_bound_run_no_claim_written",
+   "tests/unit/test_co_final_product_61_round.py::test_a_settled_decision_is_not_opened_again_by_a_clone_without_the_claim"
+  ],
+  "why": "co-final-product-61-r2 (ORCH-923): the run-held pass-over takes a decision's record alone (the state-relative path ends .json) \u2014 the narrowing dropped and the pass-over of every unit- and run-held covers_new match put back, the standing packet spec.md is written with its records in the three states ('held by ffffffffffffffff', 'held by an unreadable claim', 'held by no clone') and a clone that holds no claim opens a decision a person approved again at the store's own door: the packet is written first, then the record, and the holder's approved decision reads open after the syncs."
  }
 ]

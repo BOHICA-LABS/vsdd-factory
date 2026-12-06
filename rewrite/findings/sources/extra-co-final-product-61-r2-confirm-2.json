@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-61-r2-C2-1",
+  "origin": "co-final-product-61-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/team_claims_breaks.json",
+  "problem": "Caused by this pass's fix (C1-1 added a fourth test to break row r4-passover-reaches-cycle, and C1-2 rewrote the row's `why` to the text proposed for three tests). The `why` is not untrue, but it does not say what the fourth test, tests/unit/test_co_final_product_61_round.py::test_a_settled_decision_is_not_opened_again_by_a_clone_without_the_claim, must notice. It names only the three store tests' cells: a standing spec.json, release.json or blocked.W-02.json, and the bound run's spec.json and blocked.W-02.json, refused 'held by ffffffffffffffff', 'held by an unreadable claim' or 'held by no clone'. Measured in a scratch clone of the last mark ccac4356 with the row's `new` applied: the round test fails at line 177, the claimless clone's settle_decision of the standing open plan decision, with StoreRefused 'cycles/_standing/decisions/plan.json belongs to cycle, held by 80291cc79331a52b: this run may not write it'. That is a fourth cell (plan.json, on a real pair of clones) and a fourth wording ('held by <the holder's clone id>'), and the `why` names neither. The row still holds (run_breaks --only: held; the whole table: 70/70 held).",
+  "proposed_resolution": "In next/tests/unit/team_claims_breaks.json, change only the `why` of row r4-passover-reaches-cycle. After \"... of a team-era bound run with no claim standing, are refused ('held by ffffffffffffffff', 'held by an unreadable claim', 'held by no clone')\" add: \", and on a real pair of clones the settle_decision of a standing open plan decision by the clone that holds no claim is refused ('held by <the holder's clone id>')\". Leave `old`, `new` and `tests` as they are. Then run python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py co-final-product-61 <worktree>/next/tests/unit/team_claims_breaks.json --only r4-passover-reaches-cycle and see that it still answers held.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

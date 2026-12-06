@@ -542,10 +542,15 @@ def bound_run(root) -> dict:
 def guard(path) -> None:
     """The store's write-path half of T-CLAIM (plan 3.1, D4): a refusal
     when the path lies under a claim's covers and this clone may not
-    write it. A covers_new match judges a creation only: a story scope's
-    match passes over when a regular file already stands at the path, so
-    a decision is opened by the holder and settled by any person.
-    Raises ``StoreRefused("claim_not_held", ...)``; returns
+    write it. A covers_new match of the unit-held story scope judges a
+    creation only: its matches pass over when a regular file already
+    stands at the path. A run-held scope's covers_new match passes a
+    standing file over where it is a decision's record (the
+    state-relative path ends ``.json``): a decision is opened by the
+    holder and settled by any person, and the record's packet is judged
+    as on the base. The act-held open scopes' matches judge every write,
+    under a claim that cannot be read among it. Raises
+    ``StoreRefused("claim_not_held", ...)``; returns
     quietly everywhere else."""
     path = Path(path)
     root = _root_of_path(path)
@@ -568,13 +573,22 @@ def guard(path) -> None:
     stands = path.is_file()
     for scope_id, cycle, kind in covered:
         template = _TEMPLATES.get(scope_id) or _TEMPLATES["story.<id>"]
-        # ORCH-571: covers_new is "globs of files only the holder may
-        # create; anyone may change them afterwards" — in both of the
-        # guard's cases a story scope's covers_new match passes a file
-        # that already stands over. The story scope alone: a guard does
-        # not land wider than it stood on its base, so the cycle scope's
-        # covers_new keeps judging a standing file as before.
-        if stands and kind == "new" and template.id == "story.<id>":
+        # ORCH-571 with widen-team-handoff-r4-C1-1: covers_new is "globs
+        # of files only the holder may create; anyone may change them
+        # afterwards" — the unit-held story scope passes a standing file
+        # over. For a run-held scope the pass-over takes a decision's
+        # record alone (ORCH-923, the ruling of 2026-12-06): the
+        # state-relative path ends .json — "A decision's settlement is
+        # covered by no claim: any person on any clone may settle any
+        # open decision" names the settlement, and a settlement writes
+        # the record; the packet is the holder's, judged as on the base.
+        # The act-held open scopes stay out: no sentence of the table
+        # names a standing cycle record's change, so that cell keeps the
+        # claim's own reading, an unreadable claim among it (the
+        # moved-cells ruling of 2026-12-06).
+        if stands and kind == "new" and (
+                template.held == "unit"
+                or (template.held == "run" and relative.endswith(".json"))):
             continue
         claim = read(root, cycle, scope_id)
         if claim is None:

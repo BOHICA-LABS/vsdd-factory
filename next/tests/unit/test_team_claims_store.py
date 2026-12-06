@@ -692,25 +692,153 @@ def test_guard_standing_kind_paths_of_a_held_story_still_refused(project):
         claim_path.unlink()
 
 
-def test_guard_standing_cycle_decision_of_a_held_cycle_refused(project):
-    # widen-team-handoff-r4 (ORCH-571): the pass-over lands on the story
-    # scope alone — a guard does not land wider than it stood on its base.
-    # A decision of the cycle scope that stands is still refused while
-    # another clone holds the cycle's claim (that claim is held for one
-    # run, so a person seldom meets it).
+def test_guard_standing_cycle_decisions_of_a_held_cycle_written(project):
+    # widen-team-handoff-r4-C1-1 with ORCH-923: a covers_new match judges
+    # a creation only, and the run-held pass-over takes a decision's
+    # RECORD alone. The decisions of the cycle scope that stand
+    # (spec.json, release.json, blocked.W-02.json) are written while
+    # another clone holds the cycle's claim — "A decision's settlement is
+    # covered by no claim: any person on any clone may settle any open
+    # decision" — and a decision that does not stand is still the
+    # holder's to create. The packet spec.md beside them is judged as on
+    # the base: a settlement writes the record, and the packet is the
+    # holder's to write, refused with the base's words.
     _team_mount(project)
     claim_path = _laid_claim(project, "c1", "cycle", "wave", "W-01")
-    target = Path(project) / ".factory" / "cycles" / "c1" / "decisions" \
-        / "spec.json"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(b"{}\n")
+    factory = Path(project) / ".factory"
     try:
-        with pytest.raises(StoreRefused) as exc:
+        for name in ("spec.json", "release.json", "blocked.W-02.json"):
+            target = factory / "cycles" / "c1" / "decisions" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"{}\n")
             write_via_tmp(target, b"changed\n")
+            assert target.read_bytes() == b"changed\n", name
+        standing_packet = factory / "cycles" / "c1" / "decisions" / "spec.md"
+        standing_packet.write_bytes(b"{}\n")
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(standing_packet, b"changed\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to cycle, held by ffffffffffffffff" in str(exc.value)
+        fresh = factory / "cycles" / "c1" / "decisions" / "plan.json"
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(fresh, b"{}\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to cycle" in str(exc.value)
+        fresh_packet = factory / "cycles" / "c1" / "decisions" / "plan.md"
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(fresh_packet, b"# plan\n")
+        assert exc.value.code == "claim_not_held"
+        assert "belongs to cycle" in str(exc.value)
+        # A covers_paths match judges every write as before: the cycle's
+        # own record stands refused while another clone holds the cycle.
+        record = factory / "cycles" / "c1" / "cycle.json"
+        record.write_bytes(b"{}\n")
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(record, b"changed\n")
         assert exc.value.code == "claim_not_held"
         assert "belongs to cycle" in str(exc.value)
     finally:
         claim_path.unlink()
+
+
+def test_guard_standing_cycle_record_under_an_unreadable_open_claim(project):
+    # widen-team-handoff-r4-C2-1: the pass-over reads the unit- and
+    # run-held scopes alone — the act-held open scopes keep judging a
+    # standing file, an unreadable claim among it. An unreadable claim of
+    # an open scope refuses a change of a standing cycles/c1/cycle.json
+    # ("a guard that cannot read a claim refuses"; no sentence of the
+    # claims table names a cycle record's change) and a new cycle record
+    # with it; an unreadable cycle claim's standing decision record is
+    # the settled cell the pass-over writes, its packet refused as on the
+    # base (ORCH-923).
+    _team_mount(project)
+    factory = Path(project) / ".factory"
+    standing = factory / "cycles" / "c1" / "cycle.json"
+    standing.parent.mkdir(parents=True, exist_ok=True)
+    standing.write_bytes(b"{}\n")
+    fresh = factory / "cycles" / "c2" / "cycle.json"
+    try:
+        for scope in ("open", "open.hotfix"):
+            # The open scopes' claim file names the standing cycle: the
+            # guard reads it for a cycle record of any cycle's folder.
+            claim_path = claims.claim_path(project, "c1", scope)
+            claim_path.parent.mkdir(parents=True, exist_ok=True)
+            claim_path.write_text("{not json", encoding="utf-8")
+            try:
+                with pytest.raises(StoreRefused) as exc:
+                    write_via_tmp(standing, b"changed\n")
+                assert exc.value.code == "claim_not_held"
+                assert "belongs to " + scope in str(exc.value)
+                assert "an unreadable claim" in str(exc.value)
+                with pytest.raises(StoreRefused) as exc:
+                    write_via_tmp(fresh, b"{}\n")
+                assert exc.value.code == "claim_not_held"
+                assert "an unreadable claim" in str(exc.value)
+            finally:
+                claim_path.unlink()
+        # An unreadable cycle claim keeps a fresh decision refused and
+        # lets the standing decision record be written: the cell the
+        # pass-over moves, the table's "covered by no claim". The packet
+        # spec.md beside it is judged as on the base, refused at an
+        # unreadable claim (ORCH-923).
+        claim_path = claims.claim_path(project, "c1", "cycle")
+        claim_path.parent.mkdir(parents=True, exist_ok=True)
+        claim_path.write_text("{not json", encoding="utf-8")
+        decision = factory / "cycles" / "c1" / "decisions" / "spec.json"
+        decision.parent.mkdir(parents=True, exist_ok=True)
+        decision.write_bytes(b"{}\n")
+        write_via_tmp(decision, b"settled\n")
+        assert decision.read_bytes() == b"settled\n"
+        packet = factory / "cycles" / "c1" / "decisions" / "spec.md"
+        packet.write_bytes(b"# spec\n")
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(packet, b"settled\n")
+        assert exc.value.code == "claim_not_held"
+        assert "an unreadable claim" in str(exc.value)
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(factory / "cycles" / "c1" / "decisions" / "plan.json",
+                          b"{}\n")
+        assert exc.value.code == "claim_not_held"
+        assert "an unreadable claim" in str(exc.value)
+    finally:
+        for path in (standing, fresh):
+            Path(path).unlink(missing_ok=True)
+
+
+def test_guard_standing_cycle_decision_bound_run_no_claim_written(project):
+    # co-final-product-61-C1-1, D4's case 2 with no claim standing and a
+    # team-era spec run bound: a decision record of the cycle that stands
+    # (spec.json, blocked.W-02.json) is written — the pass-over's cell,
+    # refused 'held by no clone' on the tree's base — and a decision that
+    # does not stand, record or packet, is still refused 'held by no
+    # clone': the standing packet spec.md too, judged as on the base
+    # (ORCH-923).
+    from vsdd.state.runs import run_open
+
+    _team_mount(project)
+    run = run_open(project, workflow="spec", cycle="c1", session="s1")
+    claims.bind(project, run["id"])
+    factory = Path(project) / ".factory"
+    try:
+        for name in ("spec.json", "blocked.W-02.json"):
+            target = factory / "cycles" / "c1" / "decisions" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"{}\n")
+            write_via_tmp(target, b"changed\n")
+            assert target.read_bytes() == b"changed\n", name
+        standing_packet = factory / "cycles" / "c1" / "decisions" / "spec.md"
+        standing_packet.write_bytes(b"{}\n")
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(standing_packet, b"changed\n")
+        assert exc.value.code == "claim_not_held"
+        assert "held by no clone" in str(exc.value)
+        fresh = factory / "cycles" / "c1" / "decisions" / "release.json"
+        with pytest.raises(StoreRefused) as exc:
+            write_via_tmp(fresh, b"{}\n")
+        assert exc.value.code == "claim_not_held"
+        assert "held by no clone" in str(exc.value)
+    finally:
+        claims.unbind(project)
 
 
 def test_guard_numberless_evaluation_name_is_the_cycles(project):

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-61-r2-C1-1",
+  "origin": "co-final-product-61-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_61_round.py",
+  "problem": "The fix caused this. The last part of the new test test_a_settled_decision_is_not_opened_again_by_a_clone_without_the_claim settles a standing open decision of kind `brief` on the clone that holds no claim, and its docstring and comment say 'the record is the cell the pass-over moves' and 'The record alone is the other clone's to settle'. But cycles/_standing/decisions/brief.json lies outside every claim scope: the cycle scope's not_new takes out cycles/<cycle>/decisions/brief*, and claims.covering('cycles/_standing/decisions/brief.json') answers [] (measured on the final tree b15c22cc). So that part passes whether or not the guard passes a standing record over, and the sentence is false. Measured in a scratch clone of the last mark: with the run-held pass-over's suffix test changed to relative.endswith('.jsonx'), so that every standing decision record of the cycle scope is refused, the new test PASSES. The round's three real-command tests and the three guard tests of test_team_claims_store.py fail under the same break. The record cell is therefore pinned elsewhere (_b_settles_unsynced calls settle_decision(ns.clone, 'spec', ...) under A's claim on the real pair), and nothing is left unguarded. The part of ruling (G2b) that it was written for measures nothing.",
+  "proposed_resolution": "In test_a_settled_decision_is_not_opened_again_by_a_clone_without_the_claim, open the second standing decision on the holder with a kind the cycle scope's covers_new takes, for example kind='plan' (cycles/_standing/decisions/plan.json; claims.covering answers ('cycle', '_standing', 'new')). Choose one whose `approve` settles on the pair with no further keys; measure plan and merge. Assert that precondition in the test: ('cycle', claims.STANDING, 'new') in claims.covering(<its state-relative record path>). Then settle it on ns.clone and keep the after-sync assertion on ns.origin. Add the test to the `tests` of break row r4-passover-reaches-cycle in next/tests/unit/team_claims_breaks.json: under that row the settle on the other clone raises claim_not_held. Correct the docstring and comment to match. If brief is kept, say in the docstring that brief lies outside every claim, and drop 'the record is the cell the pass-over moves'.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-61-r2-C1-2",
+  "origin": "co-final-product-61-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/team_claims_breaks.json",
+  "problem": "The fix left this stale. The `why` of break row r4-passover-reaches-cycle still begins 'the pass-over reads every unit- and run-held scope's covers_new'. It also lists 'the decision packet spec.md beside them, and the standing spec.json, spec.md and blocked.W-02.json of a team-era bound run' among the cells its break turns refused. After ORCH-923 the run-held pass-over takes a decision's record alone (relative.endswith('.json')), and the standing packet spec.md is refused with or without this break: under the row the three guard tests fail at their record assertions, not at the packet. Ruling (G2c) asks that a `why` be changed where the ruling makes its sentence untrue. The fixer's return says no `why` needed a change.",
+  "proposed_resolution": "In next/tests/unit/team_claims_breaks.json, change only the `why` of row r4-passover-reaches-cycle. New text: the pass-over reads the story scope's covers_new and the run-held cycle scope's standing decision records; narrowed back to the story scope, a standing spec.json, release.json or blocked.W-02.json, and the standing spec.json and blocked.W-02.json of a team-era bound run with no claim standing, are refused ('held by ffffffffffffffff', 'held by an unreadable claim', 'held by no clone'). Drop the packet spec.md from the list. Leave `old`, `new` and `tests` as they are. Check that the breaks tool still answers the row held.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

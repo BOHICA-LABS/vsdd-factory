@@ -1,0 +1,13 @@
+[
+ {
+  "id": "cf61-precondition-claim-on-b",
+  "file": "next/tests/unit/test_co_final_product_61_round.py",
+  "old": "    take(ns.origin, [(\"cycle\", claims.STANDING)], run=run[\"id\"],\n         workflow=\"spec\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_61_round.py::test_vsdd_decide_spec_approve_under_a_foreign_cycle_claim"
+  ],
+  "runner": "pytest",
+  "why": "widen-team-handoff-r4-C2-2: the command test asserts the precondition it measures under — clone B's mount holds clone A's cycle claim at the moment B decides; the take removed, the precondition read answers None and the test fails where, without the assertion, it stayed green while it measured nothing."
+ }
+]
