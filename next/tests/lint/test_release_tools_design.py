@@ -36,12 +36,15 @@ DIRS = tomllib.loads(MANIFEST.read_text(encoding="utf-8"))["dirs"]
 #: (WR-release-tools-10): the checker's own test_tie walks every rel the
 #: tree names; test_roster_lint's skeleton helper takes the relative it is
 #: given; test_seam_2_schema_names' layout helper copies the design's
-#: directories by the manifest's names. Each is a reader of its own, not a
-#: read by a path built from rewrite/spec.
+#: directories by the manifest's names; test_breaks_rows_stand's _row_file
+#: reads the inner rel an f-string carries and answers None when the page
+#: is missing (co-final-product-27-C1-4). Each is a reader of its own, not
+#: a read by a path built from rewrite/spec.
 ALLOWED_DYNAMIC = (
     "tests/lint/test_release_tools_design.py:test_tie",
     "tests/lint/test_roster_lint.py:_skeleton_problems",
     "tests/lint/test_seam_2_schema_names.py:_lay_out",
+    "tests/lint/test_breaks_rows_stand.py:_row_file",
 )
 #: The ``.parent`` takings the walk allows, by file and function: the fill
 #: fixtures take the spec's home for their copy.
@@ -107,9 +110,19 @@ def _dynamic_and_parent_sites(tree: ast.AST, relative: str) -> list[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and _is_reader(node.func) and node.args:
             argument = node.args[0]
-            literal = isinstance(argument, ast.Constant) and isinstance(argument.value, str)
-            fstring = isinstance(argument, ast.JoinedStr)
-            if not literal and not fstring:
+            if isinstance(argument, ast.JoinedStr):
+                # co-final-product-27-C1-4: an f-string's literal head is
+                # the constant text before the first placeholder. Empty, or
+                # holding no '/', it pins no directory the manifest lists,
+                # and the walk refuses what it cannot measure instead of
+                # letting the read pass as its empty constant parts once
+                # fell through ``if not argument``.
+                values = argument.values
+                head = values[0].value if values and isinstance(values[0], ast.Constant) else ""
+                measured = bool(head) and "/" in head
+            else:
+                measured = isinstance(argument, ast.Constant) and isinstance(argument.value, str)
+            if not measured:
                 site = f"{relative}:{_enclosing_function(tree, argument.lineno)}"
                 if site not in ALLOWED_DYNAMIC:
                     found.append(f"{relative}:{argument.lineno}: a non-literal argument")
@@ -272,6 +285,49 @@ def test_static_names_a_violation(tmp_path):
     )
     # The forms the checker allows do not come back.
     assert not any("test_planted.py:7" in problem for problem in problems)
+
+
+def test_static_names_an_fstring_without_a_literal_head(tmp_path):
+    """An f-string argument whose literal head -- the constant text before
+    the first placeholder, not the joining of all its constant parts -- is
+    empty or holds no ``/`` pins no directory of the manifest, and the walk
+    names it a non-literal argument (co-final-product-27-C1-4) instead of
+    letting an empty joining of its constant parts fall through ``if not
+    argument``. An f-string whose head pins a listed directory is measured
+    as a literal's head is."""
+    nest = tmp_path / "next"
+    (nest / "tests" / "lint").mkdir(parents=True)
+    (nest / "tools").mkdir()
+    planted = nest / "tests" / "lint" / "test_planted_fstring.py"
+    planted.write_text(
+        "from tests.design import design_path\n"
+        "DOC, P, X = 'decisions-later.md', 'pre', 'ics'\n"
+        "def test_a():\n"
+        "    design_path(f'{DOC}').read_text()\n"
+        "def test_b():\n"
+        "    design_path(f'topics/{DOC}').read_text()\n"
+        "def test_c():\n"
+        "    design_path(f'{DOC}/later.md').read_text()\n"
+        "def test_d():\n"
+        "    design_path(f'{P}topics/{DOC}').read_text()\n"
+        "def test_e():\n"
+        "    design_path(f'topics{X}').read_text()\n",
+        encoding="utf-8",
+    )
+    problems = static_problems(nest)
+    assert "tests/lint/test_planted_fstring.py:4: a non-literal argument" in problems, problems
+    # line 8's head, by the rule the fix defines, is the constant text
+    # before the first placeholder -- empty here -- so the walk names it;
+    # the literal judge's read of the joined constants ('/later.md', a head
+    # that holds a '/') is named too, as it would a literal's
+    assert "tests/lint/test_planted_fstring.py:8: a non-literal argument" in problems, problems
+    assert "tests/lint/test_planted_fstring.py:8: '/later.md'" in problems, problems
+    # the head of f'{P}topics/{DOC}' is '' (the joining of its constant
+    # parts, 'topics/', pins a listed directory -- the reading the rule
+    # refuses), and the head of f'topics{X}' holds no '/': each is named
+    assert "tests/lint/test_planted_fstring.py:10: a non-literal argument" in problems, problems
+    assert "tests/lint/test_planted_fstring.py:12: a non-literal argument" in problems, problems
+    assert not any("test_planted_fstring.py:6" in problem for problem in problems), problems
 
 
 def test_tie(tmp_path):

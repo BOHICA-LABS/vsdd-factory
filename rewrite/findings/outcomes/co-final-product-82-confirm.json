@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-27-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Two parts are still open. (i) The proposed fix and the fixer's own comment define the literal head as the constant text before the first placeholder, but _dynamic_and_parent_sites computes it as the join of ALL constant parts. Measured on the mark 2a2e8a3b in a scratch clone: a planted test module whose reads are design_path(f'{P}topics/{DOC}'), design_path(f'{P}tables/x.toml') and design_path(f'top{P}ics/x.md') gets 0 problems from static_problems. Their true heads are '', '' and 'top', so each is owed 'a non-literal argument'. The new case's line-8 assertion pins the joined reading ('/later.md'), where the rule asked for owes 'a non-literal argument'. (ii) The 'holds no /' half of the rule is guarded by no test. With `measured = bool(head) and \"/\" in head` narrowed to `measured = bool(head)`, test_static_names_an_fstring_without_a_literal_head still passes (1 passed), and a planted design_path(f'topics{X}') then passes the walk unnamed (with the fix it is named). This is a check that passes when it cannot measure. It is test-only and not on the path of ordinary use.",
+  "where": "next/tests/lint/test_release_tools_design.py (_dynamic_and_parent_sites; test_static_names_an_fstring_without_a_literal_head)"
+ },
+ {
+  "id": "fix-frame-descope-pr-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (a) and the three measured spellings are fixed and held (rows c2-1a-module-owner-dropped, c2-1a-class-owner-dropped and c2-1b-aliased-import-dropped, plus two breaks of my own). Part (b) was built per scope and in statement order, but the proposed fix asks for the aliases to be collected 'per file'. The `aliased` map is rebound in the frame of the walk over one node's children, so an alias bound inside a try/if/with block does not reach a call after that block, and an alias bound at module level after the def that calls it is never seen. Measured on the mark with the case's own walk over a synthetic package: (1) a def with `try: from ..delivery.governed import close_pull as shut` / `except ImportError: return None` / `return shut(root, c, s)`; (2) a def calling `cut(...)` before a module-level `from ..delivery.governed import descope as cut`; (3) a module-level `if True: from ..delivery.governed import close_pull as close` and then a def calling close(...). The walk answered {'close_pull': set(), 'descope': set()} for all three. This is the same class as C1-2 and C2-1 (ways of writing a caller that the walk misses): the class is not closed. Minor, test-only, not on the path of ordinary use.",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py (_descope_and_close_call_sites, case (vii))"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "cfp82-fstring-head-unmeasured-passes",
+  "file": "next/tests/lint/test_release_tools_design.py",
+  "old": "                values = argument.values\n                head = values[0].value if values and isinstance(values[0], ast.Constant) else \"\"\n                measured = bool(head) and \"/\" in head\n            else:\n                measured = isinstance(argument, ast.Constant) and isinstance(argument.value, str)\n            if not measured:",
+  "new": "                measured = True",
+  "tests": [
+   "tests/lint/test_release_tools_design.py::test_static_names_an_fstring_without_a_literal_head"
+  ],
+  "why": "an f-string whose literal head is empty or holds no '/' is named a non-literal argument (co-final-product-27-C1-4): with the head branch gone every f-string counts as measured, and the planted read of a page by f'{DOC}' passes unnamed"
+ },
+ {
+  "id": "cfp82-fstring-head-joined-again",
+  "file": "next/tests/lint/test_release_tools_design.py",
+  "old": "                values = argument.values\n                head = values[0].value if values and isinstance(values[0], ast.Constant) else \"\"",
+  "new": "                head = \"\".join(\n                    part.value for part in argument.values if isinstance(part, ast.Constant)\n                )",
+  "tests": [
+   "tests/lint/test_release_tools_design.py::test_static_names_an_fstring_without_a_literal_head"
+  ],
+  "why": "the literal head is the constant text before the first placeholder (co-final-product-27-C1-4 (i)): with the joining of ALL constant parts restored as the head, f'{P}topics/{DOC}' reads as head 'topics/' and its planted read passes unnamed, so the case is red"
+ },
+ {
+  "id": "cfp82-fstring-head-slash-check-dropped",
+  "file": "next/tests/lint/test_release_tools_design.py",
+  "old": "                measured = bool(head) and \"/\" in head",
+  "new": "                measured = bool(head)",
+  "tests": [
+   "tests/lint/test_release_tools_design.py::test_static_names_an_fstring_without_a_literal_head"
+  ],
+  "why": "a head that holds no '/' pins no directory of the manifest (co-final-product-27-C1-4 (ii)): with the '/' half of the condition dropped, f'topics{X}' reads as measured, its planted read passes the walk unnamed and the case is red"
+ }
+]

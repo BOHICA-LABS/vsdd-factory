@@ -512,6 +512,28 @@ test('oc::refused: no scratch folder of the temporary scripts is left behind', a
   watchScratchDirs()
 })
 
+test('oc::refused: the watch names a recorded folder left standing and removes it', () => {
+  // ORCH-887: the watch judges the folders tmp() recorded, and the line
+  // that records them is guarded here. A folder tmp() made and left
+  // standing is named by the watch's difference by its exact path and is
+  // then gone: with the record line dropped from tmp(), the watch sees
+  // nothing to judge and this test is red.
+  const dir = tmp()
+  const live = path.join(dir, 'live.txt')
+  fs.writeFileSync(live, 'stood', 'utf8')
+  try {
+    assert.throws(
+      () => watchScratchDirs(),
+      (error) => Array.isArray(error.actual) && error.actual.includes(dir),
+      'the watch named no leak',
+    )
+    assert.ok(!fs.existsSync(dir), 'the watch left the recorded folder standing')
+    assert.ok(!fs.existsSync(live), 'the watch left the recorded file standing')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('oc::refused: the leak watch leaves a folder it did not make alone', () => {
   // A folder of the prefix that this module did not record — another run
   // of this same file, working in the same temporary folder at the same

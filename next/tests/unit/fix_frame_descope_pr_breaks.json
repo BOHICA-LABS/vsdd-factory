@@ -137,5 +137,55 @@
    "tests/unit/test_fix_frame_descope_pr.py::test_a_deadline_an_earlier_test_file_spent_does_not_reach_the_survey"
   ],
   "why": "the wrapper stands and no longer starts the take's deadline anew before a run through the dispatcher: the spent deadline reaches the survey's take"
+ },
+ {
+  "id": "c2-1a-module-owner-dropped",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "        walk(tree, \"<module>\", rel, aliased)",
+  "new": "        walk(tree, \"\", rel, aliased)",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "a call outside any def is credited to <module> instead of being dropped (fix-frame-descope-pr-C2-1 (a)): with the walk started on no owner again, the module-level lambda's call of governed.close_pull passes unnamed and the synthetic assertion is red"
+ },
+ {
+  "id": "c2-1a-class-owner-dropped",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "            elif isinstance(child, ast.ClassDef):\n                owning = child.name\n",
+  "new": "            elif False and isinstance(child, ast.ClassDef):\n                owning = child.name\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "a call in a class body is credited to the class's name (fix-frame-descope-pr-C2-1 (a)): with the branch narrowed away, the class-body lambda's call of governed.descope is credited to <module> and the synthetic assertion is red"
+ },
+ {
+  "id": "c2-1b-aliased-import-dropped",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "            elif isinstance(child, ast.Name):\n                if isinstance(child.ctx, ast.Load):\n                    original = child.id if child.id in names else aliased.get(child.id)",
+  "new": "            elif isinstance(child, ast.Name):\n                if isinstance(child.ctx, ast.Load):\n                    original = child.id if child.id in names else None",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "a local name an import from binds to close_pull or descope is counted for the name it imported (fix-frame-descope-pr-C2-1 (b)): with the bindings dropped, the def's shut(root, c, s) passes unnamed and the synthetic assertion is red"
+ },
+ {
+  "id": "c2-1b-filewide-gather-dropped",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "        aliased = {}\n        for node in ast.walk(tree):\n            if isinstance(node, ast.ImportFrom):\n                local = {\n                    alias.asname or alias.name: alias.name\n                    for alias in node.names\n                    if alias.name in names\n                }\n                aliased.update(local)\n        walk(tree, \"<module>\", rel, aliased)",
+  "new": "        aliased = {}\n        walk(tree, \"<module>\", rel, aliased)",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "the bindings are gathered per file, one pass over the whole tree before the owners are read (fix-frame-descope-pr-C2-1 (b), per file): with that pass out the walk's own per-scope rebinding aliased = {**aliased, **local} is back alone, so the binding the lazy try/except import holds reaches no load after the block, the def's shut(root, c, s) passes unnamed and the synthetic assertion is red"
+ },
+ {
+  "id": "cfp82-c2-1-loads-counted-as-calls-alone",
+  "file": "next/tests/unit/test_fix_frame_descope_pr.py",
+  "old": "            elif isinstance(child, ast.Name):\n                if isinstance(child.ctx, ast.Load):\n                    original = child.id if child.id in names else aliased.get(child.id)\n                    if original:\n                        sites[original].add((rel, owner))\n            elif isinstance(child, ast.Attribute):\n                if child.attr in names:\n                    sites[child.attr].add((rel, owner))\n",
+  "new": "            elif isinstance(child, ast.Call):\n                func = child.func\n                if isinstance(func, ast.Name):\n                    original = func.id if func.id in names else aliased.get(func.id)\n                    if original:\n                        sites[original].add((rel, owner))\n                elif isinstance(func, ast.Attribute):\n                    if func.attr in names:\n                        sites[func.attr].add((rel, owner))\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
+  ],
+  "why": "the walk counts every load of close_pull or descope, called or not (co-final-product-82-C2-1): with the two branches narrowed to calls alone, the attribute kept in a module-level table and the plain name handed to functools.partial pass unnamed, loads.py is in neither set and the synthetic assertions are red"
  }
 ]

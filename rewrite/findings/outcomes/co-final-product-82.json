@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-27-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, in next/tests/lint/test_release_tools_design.py. The dynamic-sites walk (_dynamic_and_parent_sites) now measures an f-string argument by its literal head: a head that is empty or holds no '/' pins no directory of the manifest, and the site is reported as 'a non-literal argument' unless it is in ALLOWED_DYNAMIC; an f-string whose head pins a listed directory (f\"topics/{x}.md\") is measured as a literal's head is. test_breaks_rows_stand.py:_row_file (the reader of f'{inner}', which answers None when the file is missing) is added to ALLOWED_DYNAMIC. New case test_static_names_an_fstring_without_a_literal_head plants a test module under a tmp root whose design_path(f'{DOC}') (headless) and design_path(f'{DOC}/later.md') (head with a '/') are named, and whose design_path(f'topics/{DOC}') is not. Break row cfp82-fstring-head-unmeasured-passes in next/tests/unit/co_final_product_82_breaks.json narrows the head branch away and turns the case red (held). The tightened walk answers 0 problems on the whole tree as it stands; no landed test file is flagged. No product line changed, no landed assertion weakened.",
+  "where": "next/tests/lint/test_release_tools_design.py (_dynamic_and_parent_sites, ALLOWED_DYNAMIC, test_static_names_an_fstring_without_a_literal_head); break row in next/tests/unit/co_final_product_82_breaks.json"
+ },
+ {
+  "id": "fix-frame-descope-pr-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, in next/tests/unit/test_fix_frame_descope_pr.py::_descope_and_close_call_sites (case (vii)). (a) The walk starts at '<module>' and names an enclosing class (ast.ClassDef) as owner, so a call outside any def is credited to '<module>' or to the class's name instead of being dropped. (b) Per scope, the walk collects the local names bound by an ast.ImportFrom alias whose .name is close_pull or descope (asname or name) and counts a call of such a local name as a call of the original. Case (vii)'s synthetic package gained the three spellings the finding measured as missed: a module-level lambda, a class-body lambda (staticmethod), and a def that imports close_pull as shut and calls shut(...); each is seen with its owner. The plugin's own assertion sets are unchanged: measured on the base and after, the walk still answers close_pull = {('state/surveys/units.py', 'descope')} and descope = the same three sites. Three break rows (c2-1a-module-owner-dropped, c2-1a-class-owner-dropped, c2-1b-aliased-import-dropped) in next/tests/unit/fix_frame_descope_pr_breaks.json each turn the synthetic assertion red (all held, table whole: 16/16). No product line changed, no landed assertion weakened.",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py (_descope_and_close_call_sites, test_the_callers_of_close_pull_and_descope_are_only_these); break rows in next/tests/unit/fix_frame_descope_pr_breaks.json"
+ },
+ {
+  "id": "ORCH-887",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, in next/tests/workflows/origin_report.test.mjs and next/tests/unit/origin_report_breaks.json. One test, 'oc::refused: the watch names a recorded folder left standing and removes it', makes a folder through tmp() and leaves it standing (with a live file in it), asserts that watchScratchDirs() throws and names that exact path in the difference, and asserts the watch removed the folder and its file — the test leaves nothing behind. One break row, orch-887-the-record-line-dropped, takes `SCRATCH_DIRS.add(dir)` out of tmp(); under it the new test is red (row held). The round's standing rows B45 and B75 are untouched and still held (table whole: 76/76, run under a TMPDIR that held a stranger's origin-report-oc-* folder with a live file, which stood untouched afterwards). Played on a tree that holds co-final-product-64 (SCRATCH_DIRS and watchScratchDirs stand). No product line changed, no landed assertion weakened.",
+  "where": "next/tests/workflows/origin_report.test.mjs (test 'oc::refused: the watch names a recorded folder left standing and removes it'); break row in next/tests/unit/origin_report_breaks.json"
+ }
+]

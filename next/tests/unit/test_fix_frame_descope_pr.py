@@ -821,13 +821,19 @@ def test_the_tie_units_reaches_the_descope_exactly_there(tmp_path):
 
 
 def _descope_and_close_call_sites(package_root=None) -> dict:
-    """The (file, enclosing function) of every ``close_pull`` and
-    ``descope`` call in the plugin's Python, read with ast: through a
-    plain name and through an attribute — ``governed.close_pull(...)``, the
-    form this module is called with — alike, each call credited to its
-    innermost enclosing definition (a call inside a nested def is the
-    nested def's, not the outer's). A package root given in place of the
-    plugin's own is walked the same way."""
+    """The (file, enclosing function) of every load of ``close_pull`` or
+    ``descope`` in the plugin's Python, read with ast — a call, a reference
+    or an attribute alike, through a plain name or through
+    ``governed.close_pull(...)``, the form this module is called with —
+    each credited to its innermost enclosing definition (a load inside a
+    nested def is the nested def's, not the outer's), one outside any def
+    to ``<module>`` or to the enclosing class's name. A load of a local
+    name an ``import from`` bound to one of the two counts for the name it
+    imported; the bindings are gathered per file, one pass over the whole
+    tree before the owners are read, so a binding inside a try, an if or a
+    with, or at module level after the def that loads it, reaches every
+    load of the file (fix-frame-descope-pr-C2-1). A package root given in
+    place of the plugin's own is walked the same way."""
     if package_root is None:
         import vsdd
 
@@ -836,24 +842,49 @@ def _descope_and_close_call_sites(package_root=None) -> dict:
     names = ("close_pull", "descope")
     sites = {name: set() for name in names}
 
-    def walk(node, owner, rel):
+    def walk(node, owner, rel, aliased):
         for child in ast.iter_child_nodes(node):
             owning = owner
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 owning = child.name
-            elif isinstance(child, ast.Call) and owner is not None:
-                func = child.func
-                name = (func.id if isinstance(func, ast.Name)
-                        else func.attr if isinstance(func, ast.Attribute)
-                        else "")
-                if name in names:
-                    sites[name].add((rel, owner))
-            walk(child, owning, rel)
+            elif isinstance(child, ast.ClassDef):
+                owning = child.name
+            elif isinstance(child, ast.ImportFrom):
+                local = {
+                    alias.asname or alias.name: alias.name
+                    for alias in child.names
+                    if alias.name in names
+                }
+                if local:
+                    aliased = {**aliased, **local}
+            elif isinstance(child, ast.Name):
+                if isinstance(child.ctx, ast.Load):
+                    original = child.id if child.id in names else aliased.get(child.id)
+                    if original:
+                        sites[original].add((rel, owner))
+            elif isinstance(child, ast.Attribute):
+                if child.attr in names:
+                    sites[child.attr].add((rel, owner))
+            walk(child, owning, rel, aliased)
 
     for path in sorted(root.rglob("*.py")):
         rel = path.relative_to(root).as_posix()
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        walk(tree, None, rel)
+        # per file, the bindings are gathered first, one pass over the whole
+        # tree: wherever the file binds a local name for one of the two --
+        # inside a try, an if or a with, at module level after the def that
+        # loads it -- the binding reaches every load of the file
+        # (fix-frame-descope-pr-C2-1)
+        aliased = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                local = {
+                    alias.asname or alias.name: alias.name
+                    for alias in node.names
+                    if alias.name in names
+                }
+                aliased.update(local)
+        walk(tree, "<module>", rel, aliased)
     return sites
 
 
@@ -863,9 +894,12 @@ def test_the_callers_of_close_pull_and_descope_are_only_these(tmp_path):
     rejected decision, the row's rejected ``merge.<story>``, the feature
     survey's ``_descope_out``. The walk sees the attribute form too — the
     form the plugin calls this module with (``governed.measure``,
-    ``governed.record``, ...) — and credits a call inside a nested def to
-    the nested def. A new caller turns this case red and is read before it
-    lands."""
+    ``governed.record``, ...) — and credits a load inside a nested def to
+    the nested def, a load outside any def to ``<module>`` or the enclosing
+    class's name, and a load of a local name an import bound to the name it
+    imported, however the file binds it: under an alias inside a def, or
+    lazily, inside a try (fix-frame-descope-pr-C2-1). A new caller turns
+    this case red and is read before it lands."""
     sites = _descope_and_close_call_sites()
     assert sites["close_pull"] == {("state/surveys/units.py", "descope")}, sites
     assert sites["descope"] == {
@@ -890,9 +924,54 @@ def test_the_callers_of_close_pull_and_descope_are_only_these(tmp_path):
         "        return governed.descope(root, c, s)\n"
         "    return inner()\n",
         encoding="utf-8")
+    # the three spellings fix-frame-descope-pr-C2-1 measured as missed: a
+    # module-level lambda, a lambda in a class body, and an import under
+    # another name inside a def
+    (package / "spellings.py").write_text(
+        "CLOSERS = {'pr': lambda r, c, s: governed.close_pull(r, c, s)}\n"
+        "class K:\n"
+        "    shut = staticmethod(lambda r, c, s: governed.descope(r, c, s))\n"
+        "def aliased(root, c, s):\n"
+        "    from ..delivery.governed import close_pull as shut\n"
+        "    return shut(root, c, s)\n",
+        encoding="utf-8")
+    # and the lazy import the confirmation of the round measured as still
+    # missed: bound inside a try, read after the try is done -- seen with
+    # its def as owner
+    (package / "lazy.py").write_text(
+        "def lazy(root, c, s):\n"
+        "    try:\n"
+        "        from ..delivery.governed import close_pull as shut\n"
+        "    except ImportError:\n"
+        "        return None\n"
+        "    return shut(root, c, s)\n",
+        encoding="utf-8")
+    # and loads that are no call (co-final-product-82-C2-1): the walk counts
+    # every load of either name, called or not -- an attribute kept in a
+    # module-level table, a plain name handed to functools.partial inside a
+    # def -- so a file that holds the function for a later call is named
+    # too; a walk that counted calls alone passes this file unnamed
+    (package / "loads.py").write_text(
+        "from ..delivery import governed\n"
+        "TABLE = {'pr': governed.descope}\n"
+        "def bind(r):\n"
+        "    import functools\n"
+        "    from ..delivery.governed import close_pull\n"
+        "    return functools.partial(close_pull, r)\n",
+        encoding="utf-8")
     seen = _descope_and_close_call_sites(package)
-    assert seen["close_pull"] == {("caller.py", "caller")}, seen
-    assert seen["descope"] == {("nested.py", "inner")}, seen
+    assert seen["close_pull"] == {
+        ("caller.py", "caller"),
+        ("lazy.py", "lazy"),
+        ("loads.py", "bind"),
+        ("spellings.py", "<module>"),
+        ("spellings.py", "aliased"),
+    }, seen
+    assert seen["descope"] == {
+        ("loads.py", "<module>"),
+        ("nested.py", "inner"),
+        ("spellings.py", "K"),
+    }, seen
 
 
 # -------------------------------------------------------- the page (viii) ---

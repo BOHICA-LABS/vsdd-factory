@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-82-C2-1",
+  "origin": "co-final-product-82, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py (_descope_and_close_call_sites, test_the_callers_of_close_pull_and_descope_are_only_these)",
+  "problem": "Caused by the fix of fix-frame-descope-pr-C2-1 (step 3 of its proposed fix). The walk now counts every load of close_pull or descope: an ast.Name in Load context, by name or through the file-wide import map, and an ast.Attribute by .attr, whether or not it is called. No test fails when this is reverted to counting calls only. Measured in a scratch clone of the mark 94758750: the two Name/Attribute branches were replaced by the Call branch of the mark 2a2e8a3b (func.id / func.attr in names, or func.id in aliased), with the per-file gather kept. test_the_callers_of_close_pull_and_descope_are_only_these stayed green (1 passed). Every spelling planted in case (vii) is a call. With the fix, the walk sees these non-call loads: a module-level `shut = governed.close_pull` -> ('<module>'); `TABLE = {'pr': governed.descope}` -> ('<module>'); `functools.partial(close_pull, r)` inside def k -> ('k'). Under the calls-only revert it misses all three. Major by its label (no test fails for a part of a finding). Not on the path of ordinary use: test-only.",
+  "proposed_resolution": "1. In test_the_callers_of_close_pull_and_descope_are_only_these, add one file to case (vii)'s synthetic package that has non-call loads only: `from ..delivery import governed` / `TABLE = {'pr': governed.descope}` at module level, and `def bind(r):` / `    import functools` / `    from ..delivery.governed import close_pull` / `    return functools.partial(close_pull, r)`. 2. Extend the two exact-set assertions: ('<file>', '<module>') joins seen['descope'] and ('<file>', 'bind') joins seen['close_pull']. 3. Add a break row to next/tests/unit/fix_frame_descope_pr_breaks.json that replaces the `elif isinstance(child, ast.Name): ...` and `elif isinstance(child, ast.Attribute): ...` branches with the calls-only branch of the mark 2a2e8a3b. The case is then red. 4. Re-measure the plugin's two caller sets, which must stay as asserted. No landed assertion changes.",
+  "packages": ["W6"],
+  "on_slice_path": false
+ }
+]

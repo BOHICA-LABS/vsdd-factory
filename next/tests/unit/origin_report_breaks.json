@@ -770,5 +770,16 @@
   ],
   "runner": "node",
   "why": "the watch judges the folders this file recorded, by their exact paths, and never lists the temporary folder for the prefix (CO-FINAL-PRODUCT-28-C1-2, CO-FINAL-PRODUCT-21-C1-3): the listing brought back is the judgment — it fails on a folder another run of the same file made at the same moment, so the watch test that holds the stranger's folder turns red — while the finally removes only the paths this module recorded (CO-FINAL-PRODUCT-64-C1-1): a measured break deletes no stranger's live folder"
+ },
+ {
+  "id": "orch-887-the-record-line-dropped",
+  "file": "next/tests/workflows/origin_report.test.mjs",
+  "old": "function tmp() {\n  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'origin-report-oc-'))\n  SCRATCH_DIRS.add(dir)\n  return dir\n}",
+  "new": "function tmp() {\n  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'origin-report-oc-'))\n  return dir\n}",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the watch judges the folders tmp() recorded (ORCH-887): with the record line dropped the watch is handed nothing, and the case that leaves a recorded folder standing, names it in the watch's difference and sees the watch remove it is red"
  }
 ]
