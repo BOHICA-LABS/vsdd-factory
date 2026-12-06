@@ -6,7 +6,9 @@ of ``cheap`` and ``*`` as ``PB``'s; a cap also carries ``minutes`` and
 ``tools``), ``[answers]`` -- a decision kind to the words typed after the id
 -- and ``[[phase]]`` rows: ``name``, ``goal``, ``drive``, ``caps`` and
 opening rows ``[[phase.open]]``: ``id``, ``act``, ``text``, ``caps``,
-optionally ``workflow`` and ``expect``.
+optionally ``workflow`` and ``expect``, and ``effect`` -- the one fact
+that shows a request answered, which a row that types a feature request
+or queues an import must carry (ORCH-784).
 
 :func:`load` raises :class:`ScriptError` (a ``ValueError``) for every input
 the plan's 5.1 refuses: an unknown key, act, condition or caps name, a
@@ -17,9 +19,10 @@ spelled with a path or a namespace -- status prints the bare name.
 
 from __future__ import annotations
 
+import ast
 import re
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 #: The acts of 3.3. ``session`` and ``reply`` run a session through
 #: ``PB.run_attempt``; ``terminal`` and ``commit`` are the person's own
@@ -45,6 +48,43 @@ DECISION_ID_RE = re.compile(r"[A-Za-z0-9._@\-]+")
 NEXT_KINDS = ("done", "human", "workflow")
 
 TIER_KEYS = ("cheap", "*")
+
+#: The keys of a row's ``effect`` table (ORCH-784), beside ``member``: a
+#: FILE form -- ``file`` with ``defines``, or ``file`` with ``table`` and
+#: ``value`` -- or a TEST form -- ``module``, or ``under`` and ``find``,
+#: with ``call`` and exactly one of ``equals``, ``holds`` and ``raises``
+#: (``message_not_of`` only beside ``raises``). ``member`` names the
+#: repository a call runs in at a hub.
+#:
+#: WHAT EACH FORM MEANS (the ruling's words; this comment is the grammar's
+#: one home -- the two judges' readers and this suite's reader cite it, so
+#: no meaning is taken from a record outside the tree): ``defines`` is a
+#: top-level function in the file read as Python source; ``table``/
+#: ``value`` is the value under that table, whatever the key is called;
+#: ``equals`` is the value the call answers; ``holds`` is a value among
+#: the values of the mapping the call answers; ``raises`` is the
+#: exception's class name; ``message_not_of`` is a raised message unlike
+#: the one that expression raises; ``under``/``find`` is the ONE .py file
+#: under the folder, at any depth, that defines the name at top level, and
+#: none or more than one is not met -- a file under ``under`` that does
+#: not parse is passed over: it defines nothing.
+EFFECT_FILE_KEYS = frozenset({"file", "defines", "table", "value"})
+EFFECT_TEST_KEYS = frozenset({"module", "under", "find", "call", "equals",
+                              "holds", "raises", "message_not_of"})
+EFFECT_RESULTS = ("equals", "holds", "raises")
+EFFECT_MEMBER_KEY = "member"
+EFFECT_VALUE_KINDS = (str, int, float, bool)
+
+#: The name of a hub member: letters, digits, dot, underscore and dash.
+MEMBER_NAME_RE = re.compile(r"[A-Za-z0-9._-]+\Z")
+
+#: The prefix that makes a row a typed feature request: it must name its
+#: effect, whatever its act (the director's term (2) on row 80).
+FEATURE_PREFIX = "/vsdd-factory:feature"
+
+#: The first two words of the terminal row that queues an import: it must
+#: name its effect too (row 90, (i1)).
+IMPORT_FIRST_WORDS = ("vsdd", "import")
 
 
 class ScriptError(ValueError):
@@ -178,11 +218,171 @@ def _number(table, where: str) -> dict:
     return table
 
 
+def _effect_identifier(word, where: str, what: str) -> str:
+    if not isinstance(word, str) or not word.isidentifier():
+        raise ScriptError(f"{where}: {what} is one Python identifier, "
+                          f"not {word!r}")
+    return word
+
+
+def _effect_module(word, where: str) -> str:
+    parts = word.split(".") if isinstance(word, str) else []
+    if not parts or not all(part.isidentifier() for part in parts):
+        raise ScriptError(f"{where}: module is dotted Python identifiers, "
+                          f"not {word!r}")
+    return word
+
+
+def _effect_table_name(word, where: str) -> str:
+    if not isinstance(word, str) or any(not part for part in word.split(".")):
+        raise ScriptError(f"{where}: table is a dotted name of non-empty "
+                          f"parts, not {word!r}")
+    return word
+
+
+def _effect_path(word, where: str, what: str) -> str:
+    """A relative path with forward slashes: not empty, not absolute, no
+    ``..`` part, no backslash."""
+    if not isinstance(word, str) or not word or "\\" in word:
+        raise ScriptError(f"{where}: {what} is a relative path with "
+                          f"forward slashes, not {word!r}")
+    pure = PurePosixPath(word)
+    if pure.is_absolute() or ".." in pure.parts or not pure.parts:
+        raise ScriptError(f"{where}: {what} is a relative path with "
+                          f"forward slashes, not {word!r}")
+    return word
+
+
+def _effect_expression(word, where: str, what: str) -> str:
+    """One Python expression: ``ast.parse(text, mode=\"eval\")`` and
+    nothing more."""
+    if isinstance(word, str):
+        try:
+            ast.parse(word, mode="eval")
+        except SyntaxError:
+            pass
+        else:
+            return word
+    raise ScriptError(f"{where}: {what} is one Python expression, "
+                      f"not {word!r}")
+
+
+def _effect_kind(word, where: str, what: str):
+    if not isinstance(word, EFFECT_VALUE_KINDS):
+        raise ScriptError(f"{where}: {what} is a string, an integer, a "
+                          f"float or a boolean, not {word!r}")
+    return word
+
+
+def _effect_member(word, where: str):
+    if word is None or (isinstance(word, str)
+                        and MEMBER_NAME_RE.fullmatch(word)):
+        return word
+    raise ScriptError(f"{where}: member is a name of letters, digits, "
+                      f"dot, underscore and dash, not {word!r}")
+
+
+def _effect_table(effect, where: str):
+    """One row's ``effect``, form-checked (ORCH-784): the table as data,
+    or ``None`` where the row names none. The loader checks form and
+    nothing else: it opens no project, imports no module of one and runs
+    no call -- parsing the two expression texts is all it does with
+    them."""
+    if effect is None:
+        return None
+    if not isinstance(effect, dict):
+        raise ScriptError(f"{where}: the effect is one table, not {effect!r}")
+    unknown = (set(effect) - EFFECT_FILE_KEYS - EFFECT_TEST_KEYS
+               - {EFFECT_MEMBER_KEY})
+    if unknown:
+        raise ScriptError(f"{where}: the effect holds an unknown key "
+                          f"{sorted(unknown)[0]!r}")
+    _effect_member(effect.get(EFFECT_MEMBER_KEY), where)
+    file_keys = set(effect) & EFFECT_FILE_KEYS
+    test_keys = set(effect) & EFFECT_TEST_KEYS
+    if file_keys and test_keys:
+        raise ScriptError(f"{where}: the effect names a file form and a "
+                          "test form together")
+    if file_keys:
+        return _file_effect(effect, where)
+    if test_keys:
+        return _test_effect(effect, where)
+    raise ScriptError(f"{where}: the effect names no form: a file (file "
+                      "with defines, or file with table and value) or a "
+                      "test (module, or under and find, with call and one "
+                      "result)")
+
+
+def _file_effect(effect: dict, where: str) -> dict:
+    file = _effect_path(effect.get("file"), where, "file")
+    if "defines" in effect and ("table" in effect or "value" in effect):
+        raise ScriptError(f"{where}: a file effect takes defines, or table "
+                          "and value, not both ends")
+    if "defines" in effect:
+        return {**effect, "file": file,
+                "defines": _effect_identifier(effect["defines"], where,
+                                              "defines")}
+    if ("table" in effect) != ("value" in effect):
+        raise ScriptError(f"{where}: table and value go together")
+    if "table" not in effect:
+        raise ScriptError(f"{where}: a file effect takes defines, or "
+                          "table and value")
+    effect = dict(effect)
+    effect["file"] = file
+    effect["table"] = _effect_table_name(effect["table"], where)
+    effect["value"] = _effect_kind(effect["value"], where, "value")
+    return effect
+
+
+def _test_effect(effect: dict, where: str) -> dict:
+    if "call" not in effect:
+        raise ScriptError(f"{where}: a test effect names its call")
+    _effect_expression(effect["call"], where, "call")
+    results = [key for key in EFFECT_RESULTS if key in effect]
+    if not results:
+        raise ScriptError(f"{where}: the call names no result: equals, "
+                          "holds or raises")
+    if len(results) > 1:
+        raise ScriptError(f"{where}: the call names two results: "
+                          f"{results[0]} and {results[1]}")
+    if "message_not_of" in effect and results[0] != "raises":
+        raise ScriptError(f"{where}: message_not_of goes with raises, "
+                          f"not {results[0]}")
+    has_module = "module" in effect
+    has_found = "under" in effect or "find" in effect
+    if has_module and has_found:
+        raise ScriptError(f"{where}: the module is named twice: module "
+                          "beside under/find")
+    if not has_module and not has_found:
+        raise ScriptError(f"{where}: name the module: module, or under "
+                          "and find together")
+    effect = dict(effect)
+    if has_module:
+        effect["module"] = _effect_module(effect["module"], where)
+    else:
+        if "under" not in effect or "find" not in effect:
+            raise ScriptError(f"{where}: name the module: module, or "
+                              "under and find together")
+        effect["under"] = _effect_path(effect["under"], where, "under")
+        effect["find"] = _effect_identifier(effect["find"], where, "find")
+    if "raises" in effect:
+        effect["raises"] = _effect_identifier(effect["raises"], where,
+                                              "raises")
+        if "message_not_of" in effect:
+            effect["message_not_of"] = _effect_expression(
+                effect["message_not_of"], where, "message_not_of")
+    for key in ("equals", "holds"):
+        if key in effect:
+            effect[key] = _effect_kind(effect[key], where, key)
+    return effect
+
+
 class OpenRow:
     """One opening row: the turns a person types first."""
 
     def __init__(self, data: dict, where: str):
-        unknown = set(data) - {"id", "act", "text", "caps", "workflow", "expect"}
+        unknown = set(data) - {"id", "act", "text", "caps", "workflow",
+                               "expect", "effect"}
         if unknown:
             raise ScriptError(f"{where}: unknown key {sorted(unknown)[0]!r}")
         self.id = str(data.get("id", ""))
@@ -212,6 +412,26 @@ class OpenRow:
                 raise ScriptError(f"{where}: a commit row reads "
                                   "destination=source")
             _check_commit_destination(self.text, where)
+        self.effect = _effect_table(data.get("effect"), f"row {self.id}")
+        self._check_effect_carried()
+
+    def _check_effect_carried(self) -> None:
+        """WHO MUST AND WHO MAY NOT (ORCH-784, the director's term (2)):
+        a feature request in a script that names no effect never passes in
+        silence; the row that queues an import names its effect; and an
+        effect never stands where no request is typed or queued."""
+        request = self.text.lstrip().startswith(FEATURE_PREFIX)
+        queued = (self.act == "terminal"
+                  and self.text.split()[:2] == list(IMPORT_FIRST_WORDS))
+        if request and self.effect is None:
+            raise ScriptError(f"the request of the row {self.id} "
+                              "names no effect")
+        if queued and self.effect is None:
+            raise ScriptError(f"the import of the row {self.id} queues a "
+                              "request and names no effect")
+        if not request and not queued and self.effect is not None:
+            raise ScriptError(f"the row {self.id} types no request and "
+                              "names an effect")
 
 
 def _check_commit_destination(text: str, where: str) -> None:
@@ -238,6 +458,14 @@ class Phase:
             raise ScriptError(f"{where}: a phase names itself")
         self.goal = parse_conditions(data.get("goal", []), f"{where} goal")
         self.drive = str(data.get("drive", "/vsdd-factory:drive"))
+        if self.drive.lstrip().startswith(FEATURE_PREFIX):
+            # The who-must rule over the whole script (ORCH-784, term (2)):
+            # the driver types the drive as it stands, and a feature
+            # request on it would pass in silence -- no drive can carry an
+            # effect, so a request goes on an opening row.
+            raise ScriptError(f"the drive of the phase {self.name} types a "
+                              "request: a request goes on an opening row "
+                              "with its effect")
         self.caps = str(data.get("caps", ""))
         if not self.caps:
             # WR-3: the loop's rows take the phase's caps; a phase without
@@ -294,6 +522,37 @@ class Script:
         self._check_cap_names()
         self._check_unique_ids()
         self._check_commit_sources()
+        self._check_effect_members()
+
+    def _check_effect_members(self) -> None:
+        """A hub's members (ORCH-784): ``member`` names the repository the
+        call runs in -- required where the script's recipe names members
+        and refused where it names none. The recipe is read through
+        projects' own reader, never edited."""
+        rows = [(row, row.effect) for phase in self.phases
+                for row in phase.open if row.effect is not None]
+        if not rows:
+            return
+        from .projects import Refused, _read_recipe
+
+        try:
+            members = _read_recipe(self.recipe)["members"]
+        except Refused as exc:
+            raise ScriptError(str(exc)) from exc
+        names = {member["name"] for member in members}
+        for row, effect in rows:
+            member = effect.get(EFFECT_MEMBER_KEY)
+            if not members and member:
+                raise ScriptError(f"row {row.id}: the recipe "
+                                  f"{self.recipe!r} names no members, so "
+                                  "the effect names no member")
+            if member and member not in names:
+                raise ScriptError(f"row {row.id}: the member {member!r} is "
+                                  f"not one the recipe names: {sorted(names)}")
+            if members and not member:
+                raise ScriptError(f"row {row.id}: the recipe "
+                                  f"{self.recipe!r} names members: the "
+                                  "effect names one of them (member)")
 
     def _check_unique_ids(self) -> None:
         """A row id is unique across the script: the loop reads a done row

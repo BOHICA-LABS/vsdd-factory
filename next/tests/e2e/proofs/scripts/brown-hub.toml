@@ -75,4 +75,5 @@ caps = "drive"
   act = "session"
   text = """/vsdd-factory:feature Add the median to the summary and show it in the report intent=feature"""
   caps = "drive"
+  effect = { member = "api", module = "tally.summary", call = "summary([1, 2, 10])", holds = 2 }
 

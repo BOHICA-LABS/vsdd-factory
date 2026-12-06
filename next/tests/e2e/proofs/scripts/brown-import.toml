@@ -39,4 +39,5 @@ caps = "drive"
   act = "terminal"
   text = """vsdd import --auto-allow extended"""
   expect = ["condition=ready", "next=workflow"]
+  effect = { under = "tally", find = "median", call = "median([1, 2, 3])", equals = 2 }
 

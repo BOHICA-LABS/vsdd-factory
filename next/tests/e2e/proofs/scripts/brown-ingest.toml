@@ -89,6 +89,7 @@ caps = "drive"
   act = "session"
   text = """/vsdd-factory:feature Add median(values) to tally/stats.py intent=feature"""
   caps = "drive"
+  effect = { file = "tally/stats.py", defines = "median" }
 
 
 [[phase]]
@@ -101,4 +102,5 @@ caps = "drive"
   act = "session"
   text = """/vsdd-factory:feature spread([]) raises the message of max(), not the package's own intent=bug-fix"""
   caps = "drive"
+  effect = { module = "tally.spread", call = "spread([])", raises = "ValueError", message_not_of = "max([])" }
 

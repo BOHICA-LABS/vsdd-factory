@@ -91,3 +91,4 @@ caps = "drive"
   act = "session"
   text = "/vsdd-factory:feature Set the project homepage in pyproject.toml to https://example.org/tally intent=enhancement"
   caps = "drive"
+  effect = { file = "pyproject.toml", table = "project.urls", value = "https://example.org/tally" }

@@ -79,6 +79,7 @@ caps = "drive"
   act = "session"
   text = """/vsdd-factory:feature spread([]) raises the message of max(), not the package's own intent=bug-fix"""
   caps = "drive"
+  effect = { module = "tally.spread", call = "spread([])", raises = "ValueError", message_not_of = "max([])" }
 
 
 [[phase]]
@@ -91,4 +92,5 @@ caps = "drive"
   act = "session"
   text = """/vsdd-factory:feature label(0, "kg") should return "0 kg": a zero value is a value and is not left out intent=bug-fix"""
   caps = "drive"
+  effect = { module = "tally.units", call = 'label(0, "kg")', equals = "0 kg" }
 

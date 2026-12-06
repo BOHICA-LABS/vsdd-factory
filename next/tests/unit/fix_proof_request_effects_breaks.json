@@ -1,0 +1,188 @@
+[
+  {
+    "id": "orch784-row-key-dropped",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        unknown = set(data) - {\"id\", \"act\", \"text\", \"caps\", \"workflow\",\n                               \"expect\", \"effect\"}",
+    "new": "        unknown = set(data) - {\"id\", \"act\", \"text\", \"caps\", \"workflow\",\n                               \"expect\"}",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_each_script_loads_with_its_effects"
+    ],
+    "why": "The key dropped from the row's known keys: every script that carries an effect is refused as an unknown key, so the scripts-load test is red."
+  },
+  {
+    "id": "orch784-feature-must-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        if request and self.effect is None:",
+    "new": "        if False and self.effect is None:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[feature-no-effect]"
+    ],
+    "why": "The rule that a feature request must name an effect taken out: a feature request passes in silence, and the refusal case is red."
+  },
+  {
+    "id": "orch784-import-must-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        if queued and self.effect is None:",
+    "new": "        if False and self.effect is None:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[import-no-effect]"
+    ],
+    "why": "The rule that an import row must name an effect taken out (row 90, (i1)): the import queues its legacy request with no effect, and the refusal case is red."
+  },
+  {
+    "id": "orch784-no-other-row-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        if not request and not queued and self.effect is not None:",
+    "new": "        if False and self.effect is not None:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[session-row-with-effect]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[reply-row-with-effect]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[terminal-row-with-effect]"
+    ],
+    "why": "The rule that no other row may name an effect taken out: an effect stands where no request is typed or queued, and the three refusal cases are red."
+  },
+  {
+    "id": "orch784-two-results-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "    if len(results) > 1:",
+    "new": "    if len(results) > 2:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[equals-beside-holds]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[equals-beside-raises]"
+    ],
+    "why": "The check of two results taken out: a call with two of equals, holds and raises loads, and the two-result refusal cases are red."
+  },
+  {
+    "id": "orch784-unknown-key-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "    if unknown:\n        raise ScriptError(f\"{where}: the effect holds an unknown key \"",
+    "new": "    if False and unknown:\n        raise ScriptError(f\"{where}: the effect holds an unknown key \"",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[unknown-key]"
+    ],
+    "why": "The form's unknown-key check taken out: an effect with a key outside the grammar loads, and the refusal case is red."
+  },
+  {
+    "id": "orch784-member-check-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        self._check_commit_sources()\n        self._check_effect_members()",
+    "new": "        self._check_commit_sources()",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[no-member-at-the-recipe-hub]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[member-at-a-recipe-with-no-members]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[member-the-recipe-does-not-name]"
+    ],
+    "why": "The member's check taken out: a hub effect loads without its member, a member loads where the recipe names none, and the three member cases are red."
+  },
+  {
+    "id": "orch784-under-find-together-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        if \"under\" not in effect or \"find\" not in effect:",
+    "new": "        if False and (\"under\" not in effect or \"find\" not in effect):",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[under-without-find]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[find-without-under]"
+    ],
+    "why": "The check that under and find come together taken out: half a finding is taken as the whole, and the two one-sided cases are red."
+  },
+  {
+    "id": "orch784-effect-line-dropped",
+    "file": "next/tests/e2e/proofs/scripts/brown-ingest.toml",
+    "old": "\n  effect = { file = \"tally/stats.py\", defines = \"median\" }",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_each_script_loads_with_its_effects"
+    ],
+    "why": "One effect line dropped from a script: the feature row names no effect, and the scripts-load test that holds each row's effect is red."
+  },
+  {
+    "id": "orch784-hub-value-changed",
+    "file": "next/tests/e2e/proofs/scripts/brown-hub.toml",
+    "old": "holds = 2",
+    "new": "holds = 3",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_each_script_loads_with_its_effects"
+    ],
+    "why": "The hub's held value changed from 2 to 3: the row's effect is no longer the one the round named, and the scripts-load test is red."
+  },
+  {
+    "id": "orch784-import-finding-replaced",
+    "file": "next/tests/e2e/proofs/scripts/brown-import.toml",
+    "old": "  effect = { under = \"tally\", find = \"median\", call = \"median([1, 2, 3])\", equals = 2 }",
+    "new": "  effect = { module = \"tally.stats\", call = \"median([1, 2, 3])\", equals = 2 }",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_each_script_loads_with_its_effects"
+    ],
+    "why": "The import row's finding replaced by a fixed module (row 90's term (3) undone: the script no longer says how the check finds the function the legacy story names no module for), and the scripts-load test is red."
+  },
+  {
+    "id": "orch784-page-sentence-out",
+    "file": "rewrite/spec/packaging/proof-brownfield.md",
+    "old": "   member's pull requests. A passed `brown-hub` says that the released `api` holds the median in its\n   summary; it says nothing of the report: the script names the api half's effect alone (a limit of 1.0).",
+    "new": "   member's pull requests.",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_page_says_the_hub_proof_speaks_of_the_api_half_alone"
+    ],
+    "why": "The page's sentence taken out (row 90's term (1) undone): the item of the hub run says nothing of the api half's limit, and the page test is red."
+  },
+  {
+    "id": "c1-leading-white-space-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        request = self.text.lstrip().startswith(FEATURE_PREFIX)",
+    "new": "        request = self.text.startswith(FEATURE_PREFIX)",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[feature-no-effect-leading-space]"
+    ],
+    "why": "The 'after leading white space' of the who-must rule taken out (C1-1 (1)): a feature request indented by spaces loads with no effect in silence, and the leading-space refusal case is red."
+  },
+  {
+    "id": "c1-message-not-of-expression-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        if \"message_not_of\" in effect:\n            effect[\"message_not_of\"] = _effect_expression(",
+    "new": "        if False and \"message_not_of\" in effect:\n            effect[\"message_not_of\"] = _effect_expression(",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[message-not-of-no-expression]"
+    ],
+    "why": "The _effect_expression check on message_not_of taken out (C1-1 (2)): message_not_of = 'import os', no one expression, loads, and the refusal case is red."
+  },
+  {
+    "id": "c1-raises-identifier-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "    if \"raises\" in effect:\n        effect[\"raises\"] = _effect_identifier(effect[\"raises\"], where,\n                                              \"raises\")",
+    "new": "    if False and \"raises\" in effect:\n        effect[\"raises\"] = _effect_identifier(effect[\"raises\"], where,\n                                              \"raises\")",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[raises-no-identifier]"
+    ],
+    "why": "The _effect_identifier check on raises taken out (C1-1 (3)): raises = 'builtins.ValueError', no one identifier, loads, and the refusal case is red."
+  },
+  {
+    "id": "c1-table-dotted-parts-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "    effect[\"table\"] = _effect_table_name(effect[\"table\"], where)",
+    "new": "    effect[\"table\"] = effect[\"table\"]",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[table-empty-part]"
+    ],
+    "why": "The _effect_table_name check taken out (C1-1 (4)): table = 'project..urls', with an empty part, loads, and the refusal case is red."
+  },
+  {
+    "id": "c1-holds-kind-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "    for key in (\"equals\", \"holds\"):",
+    "new": "    for key in (\"equals\",):",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_loader_refuses[holds-is-an-array]"
+    ],
+    "why": "The kind check narrowed to equals (C1-1 (5)): holds = [2], no string, integer, float or boolean, loads, and the holds refusal case is red."
+  },
+  {
+    "id": "c1-drive-rule-out",
+    "file": "next/tests/e2e/proofs/script.py",
+    "old": "        if self.drive.lstrip().startswith(FEATURE_PREFIX):",
+    "new": "        if False and self.drive.lstrip().startswith(FEATURE_PREFIX):",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_drive_that_types_a_request_is_refused"
+    ],
+    "why": "The drive's who-must check taken out (C1-2): a phase whose drive types a feature request loads in silence, and the drive refusal case is red."
+  }
+]

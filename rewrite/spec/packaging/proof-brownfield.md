@@ -26,7 +26,8 @@ started as `tests/e2e/proofs/run.py <name>`: `brown-ingest`, `brown-bare`, `brow
 4. `brown-hub`: a two-repository hub with a change that crosses both. Both repositories exist
    beforehand; one `ingest` run measures a baseline for each (P3REQ-05). Its members deliver locally:
    the pull request double serves one repository, so this run shows the hub's gates and scripts, not a
-   member's pull requests.
+   member's pull requests. A passed `brown-hub` says that the released `api` holds the median in its
+   summary; it says nothing of the report: the script names the api half's effect alone (a limit of 1.0).
 
 **Asserts:**
 
