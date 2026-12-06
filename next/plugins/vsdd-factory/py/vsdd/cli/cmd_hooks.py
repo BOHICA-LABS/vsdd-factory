@@ -35,6 +35,14 @@ _BLOCK_LINE = re.compile(
     r"\[(?P<rule>[^/\s]+)/(?P<code>\S+) b-(?P<hex>[0-9a-f]{6})\]$"
 )
 
+#: What a ``launch_failed`` detail carries of the launcher's own stderr
+#: (ORCH-160): the launcher's exit-2 line holds the remedy a person needs
+#: (no Python at the floor, no uv, a broken install), taken without the
+#: product's ``vsdd-factory: `` prefix and bounded, so a chatty stderr
+#: cannot flood the FAIL line.
+_LAUNCH_PREFIX = "vsdd-factory: "
+_DETAIL_CARRY = 200
+
 
 def _run(inv, args: argparse.Namespace) -> Reply:
     del args  # the command takes no argument
@@ -243,7 +251,27 @@ def _judge(case, code: int, stderr: str, environ: dict) -> tuple[str, str]:
     first = next((line for line in stderr.splitlines() if line.strip()), "")
     match = _BLOCK_LINE.match(first)
     if code == 2 and match is None:
-        return "launch_failed", "exit 2 with no block line on stderr"
+        # The launcher said why it could not start the hook; the detail
+        # carries its own line (ORCH-160): its ``vsdd-factory: `` sentence
+        # when stderr holds one — on the py_floor path uv's own error and
+        # on a broken install the runner's traceback are written before it —
+        # else the first non-empty line, and the fixed text stands only
+        # where the launcher said nothing.
+        picked = next(
+            (
+                line.strip()
+                for line in stderr.splitlines()
+                if line.strip().startswith(_LAUNCH_PREFIX)
+            ),
+            None,
+        )
+        carried = (picked or first).strip()
+        if carried.startswith(_LAUNCH_PREFIX):
+            carried = carried[len(_LAUNCH_PREFIX):].strip()
+        detail = "exit 2 with no block line on stderr"
+        if carried:
+            return "launch_failed", f"{detail}: {carried[:_DETAIL_CARRY]}"
+        return "launch_failed", detail
     if code == 2:
         if match.group("rule") == case.rule and match.group("code") == case.code:
             return "blocked", ""

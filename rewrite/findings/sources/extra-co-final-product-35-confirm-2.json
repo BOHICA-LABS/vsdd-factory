@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-35-C2-1",
+  "origin": "co-final-product-35, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "problem": "Caused by the second-pass fix of ORCH-160: the new fallback of the carry in _judge's exit-2-no-block-line branch (`carried = (picked or first).strip()`: the first non-empty stderr line when no line starts with 'vsdd-factory: ') is reached by no test. Measured in a clone of mark 354881b2: the break `carried = (picked or \"\").strip()` (fallback dropped) leaves all nine tests of next/tests/unit/test_co_final_product_35_round.py green (13 passed with four reproductions of the confirmer's own). On the unbroken code `_judge(case, 2, \"warning: something\\nvsdd-factory blocked this Bash call. [other/x b-abcdef]\\n\", {})` reads ('launch_failed', 'exit 2 with no block line on stderr: warning: something'), and no test pins it: a fallback to the last line, or to nothing, passes too. Major by the checklist (no test that fails for a path of the fix); not on the path of ordinary use, since in gate mode every launcher exit 2 writes the prefixed fail() sentence, so the fallback is reached only by unusual runner stderr.",
+  "proposed_resolution": "Add to next/tests/unit/test_co_final_product_35_round.py a test that gives cmd_hooks._judge code 2 and a stderr of two non-empty lines neither of which has the 'vsdd-factory: ' prefix ('warning: one\\nwarning: two\\n') and asserts the detail is exactly 'exit 2 with no block line on stderr: warning: one'. Add a row B4 to next/tests/unit/co_final_product_35_breaks.json that drops the fallback (old `        carried = (picked or first).strip()\\n`, new `        carried = (picked or \"\").strip()\\n`) and lists that test; it must turn red. No product change.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-35-C2-2",
+  "origin": "co-final-product-35, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "problem": "Class not closed (ORCH-160's class: a stderr line written before the launcher's own sentence is carried in place of it). The second-pass fix identifies the launcher's sentence by the 'vsdd-factory: ' prefix and takes the FIRST such line, but the prefix is not the launcher's alone: on the exit-13 path (py/hook.py's own floor check, defence in depth) hook.py prints 'vsdd-factory: the hook runner needs Python 3.11 or newer; this is 3.10.' to stderr, and only then does map_rc's `fail py_floor` write the launcher's sentence. Measured on the unbroken code of mark 354881b2: `_judge(case, 2, 'vsdd-factory: the hook runner needs Python 3.11 or newer; this is 3.10.\\n' + MSG_PY_FLOOR + '\\n', {})` reads ('launch_failed', 'exit 2 with no block line on stderr: the hook runner needs Python 3.11 or newer; this is 3.10.'): the remedy 'uv python install 3.12' is dropped. Cases of the class so far: uv's own 'error:' line (py_floor), the runner's traceback (launch_rc_1), both closed by this pass; hook.py's prefixed floor line (exit 13), open. A break that takes the last prefixed line in place of the first also passes all nine round tests. Not on the path of ordinary use: the launcher passes --python '>=3.11' and hook.py declares requires-python >=3.11, so a Python under the floor does not start hook.py.",
+  "proposed_resolution": "Change of approach in cmd_hooks._judge: identify the launcher's sentence by the grammar of launch.sh fail() in gate mode rather than by the prefix. Beside _BLOCK_LINE add `_LAUNCH_LINE = re.compile(r\"^vsdd-factory: (?P<msg>.+) Guarded tool calls are blocked until this is fixed\\. \\[(?P<code>[A-Za-z0-9_]+)\\]$\")` and, in the exit-2-no-block-line branch, carry the LAST stderr line it matches (fail() writes last before exit 2); else the first line with the 'vsdd-factory: ' prefix (the unknown-mode line); else the first non-empty line; the fixed text alone when stderr has no non-empty line; prefix stripped and 200-character bound as now. Every other verdict and detail stays as it is; py/launch.sh and py/hook.py are not touched. Test in next/tests/unit/test_co_final_product_35_round.py: _judge given hook.py's floor line and then MSG_PY_FLOOR reads launch_failed with a detail holding 'uv python install 3.12' and not 'this is 3.10'. Break row in next/tests/unit/co_final_product_35_breaks.json restoring the first-prefixed-line pick turns it red; the existing B1, B2, B3 re-anchored and still red.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

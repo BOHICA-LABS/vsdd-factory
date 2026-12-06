@@ -1,0 +1,38 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "        picked = next(\n            (\n                line.strip()\n                for line in stderr.splitlines()\n                if line.strip().startswith(_LAUNCH_PREFIX)\n            ),\n            None,\n        )\n        carried = (picked or first).strip()\n        if carried.startswith(_LAUNCH_PREFIX):\n            carried = carried[len(_LAUNCH_PREFIX):].strip()\n        detail = \"exit 2 with no block line on stderr\"\n        if carried:\n            return \"launch_failed\", f\"{detail}: {carried[:_DETAIL_CARRY]}\"\n        return \"launch_failed\", detail\n",
+  "new": "        return \"launch_failed\", \"exit 2 with no block line on stderr\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_sentence",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_names_the_floor_remedy",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_line_past_uv_noise",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_runner_line_past_a_traceback",
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_launch_failed_detail_carries_the_launchers_remedy"
+  ],
+  "why": "the carry dropped from _judge's launch_failed branch, the base's line restored: the launcher's own sentence with the remedy is thrown away again and the detail is the fixed text for every case (ORCH-160, measured on the base and on the hosted macOS leg of run 46950733850); the round's tests go red here. Old re-anchored on the second pass of the round, when the carry learned to prefer the launcher's prefixed line."
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "            return \"launch_failed\", f\"{detail}: {carried[:_DETAIL_CARRY]}\"",
+  "new": "            return \"launch_failed\", f\"{detail}: {carried}\"",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_bounds_the_carried_sentence"
+  ],
+  "why": "the 200-character bound dropped from the carry: a chatty launcher line floods the FAIL line, and the bound test reads a detail longer than the ride the page's bounded detail allows (ORCH-160)"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+  "old": "        picked = next(\n            (\n                line.strip()\n                for line in stderr.splitlines()\n                if line.strip().startswith(_LAUNCH_PREFIX)\n            ),\n            None,\n        )\n        carried = (picked or first).strip()\n",
+  "new": "        carried = first.strip()\n",
+  "tests": [
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_launchers_line_past_uv_noise",
+   "tests/unit/test_co_final_product_35_round.py::test_launch_failed_detail_carries_the_runner_line_past_a_traceback",
+   "tests/unit/test_co_final_product_35_round.py::test_selftest_py_floor_detail_carries_the_floor_remedy"
+  ],
+  "why": "the first non-empty line back as the only line source, the launcher-prefixed preference out: on the py_floor path uv's own error line, and on a broken install the runner's traceback, are written before the launcher's sentence and the remedy is dropped again — the second-pass miss the confirmation measured on mark e9e0c6e0 through the real launcher (ORCH-160)"
+ }
+]
