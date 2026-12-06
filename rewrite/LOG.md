@@ -6891,3 +6891,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-drivers stacked (fourteen levels); the two extra hosted-shape reds were this worker's load. Written at 18:44.
 
 - README-46: the fresh leg's plan and first wave passed with no rescue; ORCH-684 (blocker) is its stop; row 68 asked; the leg resumed past it. Written at 18:46.
+
+- team-handoff and co-final-spec-5 stacked (sixteen levels); team-mint r3 and flags-approve r2 launched; row 68 answered (the director, on the owner's behalf). Written at 18:52.

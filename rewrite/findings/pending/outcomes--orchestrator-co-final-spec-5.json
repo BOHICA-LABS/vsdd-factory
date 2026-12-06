@@ -1,0 +1,26 @@
+[
+ {
+  "id": "HR-2",
+  "outcome": "fixed",
+  "what_was_done": "The Paths section of commands/gate-integration.md names the limit of 1.0: the hub's integration gate answers for the members together (one suite at the members' parent, a finding with no member key, metrics with the members and no repos), unlike the joined answers of gate release and gate ingest; confirmed in the second pass, the limit played through the real gate. THE WHOLE SUITE OF THE JOINED TREE 41ef8c5d014f38b80702519c6b769d10665e96df (co-final-spec-5-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13491, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "rewrite/spec/commands/gate-integration.md"
+ },
+ {
+  "id": "ORCH-493",
+  "outcome": "left-for-builder",
+  "what_was_done": "Two of three parts are made and hold against the probes' records (item 85's bullet says what was measured on Linux at 2.1.337; its Not shown is widened). One part stands: under the page's defaults (--model sonnet --effort low) the bullet reads as run at that effort; the item must say the effort its two probes ran at. To the close-out's next spec round with the rider U/.orch/leftovers/rider-co-final-spec-5-open-entries.txt. THE WHOLE SUITE OF THE JOINED TREE 41ef8c5d014f38b80702519c6b769d10665e96df (co-final-spec-5-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13491, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "rewrite/spec/topics/platform-proven-7.md"
+ },
+ {
+  "id": "co-final-spec-5-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (1) and (2) are restored and the dashes collapsed; parts (3) and (4) stand, although the round's own outcome file says fixed: item 93 lacks `free-form` before af0, af1 and afp, and item 85 lacks its pointer to platform-proven-5 item 70. The page stands one byte under its cap: by my ruling no measured word is cut to make room; the last item moves to a new page if the cap forbids. To the close-out's next spec round with the same rider. THE WHOLE SUITE OF THE JOINED TREE 41ef8c5d014f38b80702519c6b769d10665e96df (co-final-spec-5-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13491, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "rewrite/spec/topics/platform-proven-7.md"
+ },
+ {
+  "id": "co-final-spec-5-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this round's (a test file off its lines): five docstring spots of tests/hooks/test_builder_sentence_permits.py still call the platform's own decision the unmeasured leg of item 85; the Write spots and the Read spots need different words (the confirmer's note). A rider for the round that next holds the file (co-final-product-12 holds a hunk line on it today). THE WHOLE SUITE OF THE JOINED TREE 41ef8c5d014f38b80702519c6b769d10665e96df (co-final-spec-5-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13491, 'skipped': 51, 'xfailed': 4} failed 0.",
+  "where": "next/tests/hooks/test_builder_sentence_permits.py"
+ }
+]
