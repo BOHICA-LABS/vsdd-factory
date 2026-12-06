@@ -272,7 +272,8 @@ def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
     In a log a few bytes over its cap, cut with no ``over`` (the header is
     longer than the bytes dropped), the early return keeps no carry: a line
     an appending writer adds between the late read and the payload write may
-    be torn there, its first bytes overwritten by the payload's end.
+    be torn there, its first bytes overwritten by the payload's end, and a
+    line no longer than those bytes (26 at most) is overwritten whole.
     """
     try:
         with open(path, "r+b") as handle:
@@ -314,7 +315,14 @@ def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
             # into the new one instead of nesting two headers.
             if window_at == 0 and tail.startswith(b"# log cut: ") and b"\n" in tail:
                 tail = tail.partition(b"\n")[2]
-            dropped = carried + (size - len(tail))
+            # The count is read off the tail read and not off the stat: bytes
+            # an appending writer adds between the seek to the end and this
+            # read sit behind the end the read met and are kept, not dropped
+            # -- counted from `size` the header comes up short, negative when
+            # the writer's bytes outnumber the dropped ones, and the early
+            # return's corner overruns its 26 bytes
+            # (co-final-product-95-C1-1).
+            dropped = carried + (handle.tell() - len(tail))
             payload = b"# log cut: %d bytes dropped\n" % dropped + tail
             # Bytes appended while we read sit behind the end the tail read
             # stopped at; they are copied back before the truncate, not lost.

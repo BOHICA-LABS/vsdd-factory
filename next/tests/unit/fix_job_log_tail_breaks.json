@@ -116,11 +116,21 @@
   {
     "id": "JLT-12",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
-    "old": "    unreadable or unwritable is left as it is.\n    In a log a few bytes over its cap, cut with no ``over`` (the header is\n    longer than the bytes dropped), the early return keeps no carry: a line\n    an appending writer adds between the late read and the payload write may\n    be torn there, its first bytes overwritten by the payload's end.\n    \"\"\"",
+    "old": "    unreadable or unwritable is left as it is.\n    In a log a few bytes over its cap, cut with no ``over`` (the header is\n    longer than the bytes dropped), the early return keeps no carry: a line\n    an appending writer adds between the late read and the payload write may\n    be torn there, its first bytes overwritten by the payload's end, and a\n    line no longer than those bytes (26 at most) is overwritten whole.\n    \"\"\"",
     "new": "    unreadable or unwritable is left as it is.\n    \"\"\"",
     "tests": [
       "tests/unit/test_fix_job_log_tail.py::test_the_docstring_names_the_corner_of_the_early_return"
     ],
     "why": "ORCH-888, ruled way (A): the words are the fix - with the corner sentence out of the docstring the pin test reads a cut_log whose docstring no longer says the corner"
+  },
+  {
+    "id": "JLT-13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "            dropped = carried + (handle.tell() - len(tail))",
+    "new": "            dropped = carried + (size - len(tail))",
+    "tests": [
+      "tests/unit/test_fix_job_log_tail.py::test_the_count_names_bytes_before_the_kept_tail_when_a_writer_adds"
+    ],
+    "why": "co-final-product-95-C1-1: the count is read off the end the tail read met, not off the stat - counted from `size`, a writer's bytes that land between the seek and the tail read are kept twice over, the header reads negative ('# log cut: -1 bytes dropped' measured on the base), and the early return's corner overruns its 26 bytes"
   }
 ]

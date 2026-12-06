@@ -44,5 +44,6 @@ carried behind the kept bytes, pass after pass, until a read finds nothing more 
 what it adds between the cut's last read and its truncate can be lost; nothing decides from a log. In a log
 a few bytes over its cap, cut with no `over` - the header longer than the bytes dropped - the cut returns
 before any carry, and a line an appending writer adds between the late read and the payload write may be
-torn there, its first bytes overwritten by the payload's end. Kept 7
+torn there, its first bytes overwritten by the payload's end, and a line no longer than those bytes (26
+at most) is overwritten whole. Kept 7
 days.

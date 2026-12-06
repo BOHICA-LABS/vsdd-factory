@@ -225,6 +225,47 @@ def test_a_small_drop_makes_room_for_the_header_without_truncating(tmp_path):
     assert log_path.read_bytes() == expected + b"the next line\n"
 
 
+def test_the_count_names_bytes_before_the_kept_tail_when_a_writer_adds(
+    tmp_path, monkeypatch
+):
+    """co-final-product-95-C1-1: an appending writer that adds bytes between
+    the cut's seek to the end and its tail read does not shorten the count --
+    it is read off the end the tail read met, so a log one byte over its cap
+    whose window begins at a line start is cut with a count of exactly 1,
+    never negative; the writer's early bytes are kept, and a line added
+    between the late read and the payload write is torn at the payload's end
+    with its last byte left, not overwritten whole (measured on the base
+    163bb96f: '# log cut: -1 bytes dropped' and '# log cut: -99 bytes
+    dropped', the 27-byte line overwritten whole)."""
+    log_path = tmp_path / "count.log"
+    body = b"\n" + b"x" * LOG_CAP  # one byte over the cap, window at a line start
+    assert len(body) == LOG_CAP + 1
+    log_path.write_bytes(body)
+    early = b"E" * 2  # lands before the tail read: in the tail, not in the stat
+    added = b"w" * 26 + b"!"  # 27 bytes, lands before the payload write
+    state = {"read": 0}
+
+    def on_read(path):
+        state["read"] += 1
+        if state["read"] == 3:  # before the cut's third read: the tail read
+            _append(path, early)
+
+    _wrapped_cut(
+        monkeypatch,
+        log_path,
+        on_write=lambda path: _append(path, added),
+        on_read=on_read,
+        reads_fire=True,
+    )
+    dropped = cut_log(log_path, cap=LOG_CAP)
+    assert dropped == 1, dropped
+    data = log_path.read_bytes()
+    assert data.split(b"\n")[0] == b"# log cut: 1 bytes dropped", data[:64]
+    assert early in data  # the writer's early bytes are kept, not dropped
+    assert data.endswith(b"!"), data[-40:]  # the added line is torn ...
+    assert added not in data  # ... its last byte left, not overwritten whole
+
+
 def _expected_cut(body: bytes, cap: int, over: int) -> tuple[int, bytes]:
     """The rule a log no writer touches is cut by: the last cap bytes less a
     partial first line, under a header naming the bytes dropped, the
@@ -274,12 +315,17 @@ def test_the_docstring_names_the_corner_of_the_early_return():
     """ORCH-888, ruled way (A), the words: the cut's docstring and the
     design page name the early return's corner -- a log a few bytes over its
     cap, cut with no ``over``, where a line an appending writer adds between
-    the late read and the payload write may be torn."""
+    the late read and the payload write may be torn; ORCH-929: both fates,
+    for a line longer than the header's excess over the bytes dropped is
+    torn, and a line no longer than those bytes (26 at most) is overwritten
+    whole."""
     doc = " ".join((cut_log.__doc__ or "").split())
     assert "few bytes over its cap" in doc, doc
     assert "may be torn" in doc, doc
+    assert "overwritten whole" in doc, doc
     page = " ".join(design_path("records/job.md").read_text(encoding="utf-8").split())
     assert "few bytes over its cap" in page and "may be torn" in page, page
+    assert "overwritten whole" in page, page
 
 
 def test_the_wait_is_not_over_while_a_design_check_is_missing(monkeypatch):
