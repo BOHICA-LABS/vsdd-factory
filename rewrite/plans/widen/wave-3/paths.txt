@@ -4540,3 +4540,16 @@ fix-spec-close-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/pack
 fix-spec-close-packet  hunk next/tests/unit/test_packet_sections_units.py
 fix-spec-close-packet  hunk rewrite/spec/workflows/spec.md
 fix-spec-close-packet  hunk rewrite/spec/workflows/ingest.md
+
+# The round fix-session-link-attribution (2026-12-05; cut ahead on fix-commit-trailer-spellings as sealed, or from the stack's top above it): ONE ENTRY,
+# row 62 of the owner's list, answered by the director on the owner's behalf: the attribution rule of bash-git
+# names the session link (a trailer line whose key is Claude-Session in any case, or whose value is a claude.ai
+# session link) in a commit's, merge's or tag's text and as --trailer, with one new code. One product file, its
+# page, a test file and a table of the round's own; one row of fix-commit-trailer-spellings's test file turns
+# (the row [session-link], which pinned that the trailer passes).
+fix-session-link-attribution  own  rewrite/findings/outcomes/fix-session-link-attribution*.json
+fix-session-link-attribution  own  next/tests/hooks/test_fix_session_link_attribution.py
+fix-session-link-attribution  own  next/tests/hooks/fix_session_link_attribution_breaks.json
+fix-session-link-attribution  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
+fix-session-link-attribution  hunk rewrite/spec/rules/bash-git.md
+fix-session-link-attribution  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py

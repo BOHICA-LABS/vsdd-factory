@@ -2,7 +2,7 @@
  {
   "id": "ORCH-542",
   "outcome": "fixed",
-  "what_was_done": "Fixed by the unit's first round and confirmed twice for its own class: a commit's, merge's or tag's --trailer value is split as git splits it (its first `:` or `=`, the blanks dropped, the token's case folded); a key of the patterns in git's other spellings answers as the colon form answers, with the same codes; the value under a key the check cannot resolve answers with the one new code ai_attribution_trailer. ITS VALUE READING WAS BROUGHT TO ITS RULING BY THE SECOND ROUND (ORCH-641). MEASURED AGAINST THE BASE BY BOTH REPORT-TAKERS (U/.check/fix-commit-trailer-spellings-report-measure.txt; U/.check/fix-commit-trailer-spellings-r2-report-measure.txt): of the 106 rows through the real hook runner, three callers, no refusal of the base passes and no code of the base is lost; the 27 controls read byte for byte as on the base; 63 more rows of the second report-taker: every real AI attribution in git's spellings is refused by the same code as before the second round. Read on the sealed commit 7d025ee89b5480c2aac4cf20124e2fa64648a913.",
+  "what_was_done": "Fixed by the unit's first round and confirmed twice for its own class: a commit's, merge's or tag's --trailer value is split as git splits it (its first `:` or `=`, the blanks dropped, the token's case folded); a key of the patterns in git's other spellings answers as the colon form answers, with the same codes; the value under a key the check cannot resolve answers with the one new code ai_attribution_trailer. ITS VALUE READING WAS BROUGHT TO ITS RULING BY THE SECOND ROUND (ORCH-641). MEASURED AGAINST THE BASE BY BOTH REPORT-TAKERS (U/.check/fix-commit-trailer-spellings-report-measure.txt; U/.check/fix-commit-trailer-spellings-r2-report-measure.txt): of the 106 rows through the real hook runner, three callers, no refusal of the base passes and no code of the base is lost; the 27 controls read byte for byte as on the base; 63 more rows of the second report-taker: every real AI attribution in git's spellings is refused by the same code as before the second round. Read on the sealed commit 813753dbb4f7fb93787aff71ac80e8d25fcaf7ec. Joined and read green by the joined tree's whole suite as 813753dbb4f7fb93787aff71ac80e8d25fcaf7ec.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_scan_trailers, ::_trailer_hit, ::_split_trailer; next/tests/hooks/test_fix_commit_trailer_spellings.py; next/tests/hooks/fix_commit_trailer_spellings_breaks.json; rewrite/spec/rules/bash-git.md"
  },
  {
@@ -52,5 +52,11 @@
   "outcome": "fixed",
   "what_was_done": "The second round's first confirmer's minor: rows the entries named were held by the measure alone: now cases of the unit's test file, for the main session and the implementer. Fixed by the second pass and confirmed.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/test_fix_commit_trailer_spellings.py; next/tests/hooks/fix_commit_trailer_spellings_breaks.json; rewrite/findings/sources/extra-fix-commit-trailer-spellings-r2-confirm.json"
+ },
+ {
+  "id": "ORCH-696",
+  "outcome": "left-for-builder",
+  "what_was_done": "Row 62 of the owner's list, answered by the director on the owner's behalf: the attribution rule shall name the session link (a trailer line whose key is Claude-Session in any case, or whose value is a link to a claude.ai session). NOT A HOLE OF THIS UNIT: on the sealed tree the line passes as a trailer exactly as it passes in a message's text on every tree. A round of its own, the unit fix-session-link-attribution, cut ahead on this unit as sealed (python3 -B U/.orch/fix_session_link_attribution.py); it takes no place ahead of the landing's or the proofs' path.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_attribution_pattern, ::_trailer_hit; rewrite/spec/rules/bash-git.md; U/.check/fix-commit-trailer-spellings-r2-report-measure.txt"
  }
 ]
