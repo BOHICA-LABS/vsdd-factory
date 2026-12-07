@@ -84,6 +84,13 @@ a hub the readiness lacks are measured once a `[[repo]]` entry: the item's `need
 lack and its `repo` names the member, so the chore that meets the lack carries `repo:` with the
 member's name."
 
+A limit of 1.0: no route names a story of kind `docs`. A change whose whole deliverable is
+documentation is therefore not delivered by the feature workflow: its fast route writes a `feature`
+or `fix` story, whose implement step is the implementer's, and the implementer may not write a file
+of the `docs` class ([[rule:write-scopes]]), so the story stops `blocked` and no choice of that stop
+delivers the change; `descope` leaves the cycle ([[workflow:feature]]). A `docs` story is written by
+a plan (ORCH-959).
+
 On a project with a baseline, a part measured there only as an exit status, and that failed there,
 is announced by the measured gates: the notes of the gate's result say that it cannot fail the gate
 ([[topic:brownfield]]).

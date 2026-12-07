@@ -92,13 +92,19 @@ holds the waves after it ([[workflow:wave]]).
   missing and cannot be supplied by an agent); `stuck` (the unit failed in two runs for no reason a
   person was asked about, or a story's step stopped at the red gate with no honest red, as where the
   behaviour stands already). The packet holds the blocked step's name and method, the kind and the whole
-  reason the step gave, and every packet row another unit wires to the packet table is still asked after
-  those lines, once each; a close's packet asks the rows of the sections its frame does not declare too, in
+  reason the step gave; a blocked step of a walled review loop (the scenario review) prints, in the
+  reason's place, the line "details are inside the holdout wall" ([[topic:walled-findings]]), and every
+  packet row another unit wires to the packet table is still asked after those lines, once each; a
+  close's packet asks the rows of the sections its frame does not declare too, in
   the nine sections' order, before the review section where the frame declares one. The packet holds no
   choice command without its line of what it does to the run: `retry`
   runs the blocked step once more with your note as guidance and keeps every stage that is done (the
   note is the next run's `config.guidance`); `direct -- <guidance>` writes the frame again from its
-  first stage with your note in every task; `descope` takes the unit out of the cycle. For
+  first stage with your note in every task; `descope` takes the unit out of the cycle. On the feature
+  frame's `blocked.feature` decision of a fast route (trivial, bugfix, hotfix), or of a cycle whose
+  route was never written, `descope` takes the cycle's undelivered stories out by the story rule at
+  the next feature survey; a story already merged goes on to its release, and a cycle whose every
+  story is descoped and none merged closes with no release ([[command:cycle-close]]). For
   `spike_limit` also `open-spike name=<name>` (a named, human-led spike, [[topic:named-spikes]]). For
   an optional environment check also `skip` — it leaves the blocked step out and goes on — listed only
   where a step is so marked; `skip` on a step that is not is refused with the packet's own words. A

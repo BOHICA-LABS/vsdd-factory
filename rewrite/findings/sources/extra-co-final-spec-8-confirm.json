@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-8-C1-1",
+    "origin": "co-final-spec-8, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_blocked_lines lines 216-227, _blocked_step lines 361-377)",
+    "problem": "Met while reading the code behind the human-stops sentence of fix-spec-closes-on-failed-scenarios-C2-2; not caused by this spec round. The blocked packet's wall holds only when the run's step records can be read. _blocked_step returns None when run is '' or when final_records raises (a bare `except Exception: return None`, line 367), and _blocked_lines then prints the decision's detail text unchanged (line 227). A blocked row's detail is 'step <name>: <the step's whole reason>' (state/unit_outcome.py line 390), so a blocked step of the scenario review prints the scenario's reason outside the holdout wall (topics/walled-findings.md). Reproduction (scratch clone of 219609af, python -B, vsdd.state.steps.final_records stood in; detail {'detail': 'step scenario-review: scenario HS-003 expects the empty body to answer 400', 'reason': 'reviewer'}): records readable -> ['- the blocked step is scenario-review (method review-scenarios)', \"- the step's whole reason: details are inside the holdout wall\", '- the kind is reviewer']; final_records raising OSError -> ['- step scenario-review: scenario HS-003 expects the empty body to answer 400', '- the kind is reviewer']; run '' -> the same. Not on the path of ordinary use: the packet is written when the decision opens, with the run that blocked, so it needs a store fault or a caller with no run. But the wall fails open where it cannot measure.",
+    "proposed_resolution": "In packet.py::_blocked_lines, fail closed on the fallback: when _blocked_step answers None and the detail carries the `step <name>:` marker (_detail_step), print '- the blocked step is <name>' and '- the step's record could not be read', never the detail's words after the marker. Keep the detail's text only when it carries no step marker (a detail written by hand). Optionally, also narrow _blocked_step's `except Exception` to the store's read errors. Test in tests/unit/test_fix_spec_closes_on_failed_scenarios.py: a scenario-review blocked detail with final_records stood in to raise, and one with run '': the packet lines hold no word of the reason. Break: put back `lines.append(f\"- {_cut_word(detail_text, 600)}\")` for the marked detail, and the test fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

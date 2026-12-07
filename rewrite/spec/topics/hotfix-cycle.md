@@ -24,3 +24,12 @@ Concurrency: a critical bug fix takes a separate lock because it works from the 
 branch `hotfix/<version>` ([[topic:run-lock]]). The route table row for a second cycle that has work
 that can run names that cycle's next workflow, with `cycle` in `args` ([[table:routes]]). Required
 `verify` checks for the `hotfix` route: baseline and one adversarial pass ([[workflow:verify]]).
+
+A limit of 1.0 on an ingested project: a recovered contract states what the code does today, a defect
+as the code behaves, so a bug report about recorded behaviour changes a contract, and a change that
+changes a contract takes the standard route with its amendment ([[command:feature-route]],
+[[topic:amendments]]). A critical bug in recorded behaviour therefore takes no `hotfix` route:
+`vsdd feature route` derives `standard`, the run holding the amendment that keeps the recovered
+contract true. Beside an open cycle, on a project with a release, the survey still opens the hotfix
+cycle on the request's `--severity critical` before any route is derived, and the route written into
+that cycle is `standard` (ORCH-958).

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-8-C2-1",
+    "origin": "co-final-spec-8, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hotfix-cycle.md (the last paragraph, its third sentence)",
+    "problem": "Caused by the second pass's new clause, ORCH-958's repair. 'Beside an open cycle, on a project with a release, the survey still opens the hotfix cycle on the request's `--severity critical` before any route is derived' says more than what is built in two cases the survey's own code names. (1) At a hub (project.layout = \"hub\") the survey opens no hotfix cycle: it queues the request and stops with 'a hotfix cycle at a hub is not built in this release: <CR> is queued' (next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py survey_request lines 327-336). Measured on the unit's mark 1b4c4557 in a scratch clone: tests/unit/test_hub_deliver_release.py::test_the_hotfix_opening_at_a_hub_queues_the_request passes, and fails when the _hub_layout branch is made `if False:`. commands/release.md lines 137-140 already say that hub limit; this page does not. (2) The open cycle must be of another kind than hotfix (feature.py lines 321-323): beside an open hotfix cycle alone the critical request is queued (lines 339-344). The single-project form the sentence names holds, measured through the real `vsdd survey feature --severity critical` and the real `vsdd feature route --run <run> --delta-file <f>` on survey_upkeep_project.make (open cycle c-1, release v1.2.0, contract BC-1.01.001 defined): hotfix-1.2.1 opened with route '' before any route, then route 'standard', amendment true, cycle.json route 'standard'.",
+    "proposed_resolution": "Spec round, rewrite/spec/topics/hotfix-cycle.md only (2,098 of 16,384 bytes): in the last paragraph's third sentence write 'Beside an open cycle of another kind, on a single project with a release, the survey still opens the hotfix cycle ...' and add after it: 'At a hub no hotfix cycle is built: the critical request is queued ([[command:release]]).' Then python3 -B rewrite/tools/spec_lint.py: 0 problems. No test of the round's own (ORCH-397): the fact is held by tests/unit/test_hub_deliver_release.py::test_the_hotfix_opening_at_a_hub_queues_the_request (break: `if _hub_layout(ctx.root):` at feature.py line 330 made `if False:`, and it fails at line 593) and by tests/unit/test_survey_upkeep_hotfix.py::test_open.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]
