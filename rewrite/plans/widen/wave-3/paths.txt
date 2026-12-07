@@ -7299,3 +7299,7 @@ fix-flag-cleanup-key  hunk next/tests/unit/flags_duties_breaks.json
 co-final-product-152  hunk rewrite/spec/records/closure.md
 co-final-product-152  hunk rewrite/spec/topics/waves.md
 co-final-product-152  hunk rewrite/spec/workflows/multi.md
+
+# co-final-product-152, PATH LINES OWED BEFORE THE CUT OF co-final-product-152-r2 (written by co_final_product_152_r2.py; add them with add_paths.py 3, then rename this file paths-added-r2.txt).
+co-final-product-152  hunk rewrite/spec/schemas/closure-record.schema.json
+co-final-product-152  hunk next/plugins/vsdd-factory/schemas/closure-record.schema.json
