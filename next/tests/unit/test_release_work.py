@@ -326,17 +326,6 @@ def test_a_timed_out_publish_raises_the_job_timeout(tmp_path):
         rcp.work(ns.root, ns.cycle, ns.run, seconds=1.0)
 
 
-def test_host_release_limit(tmp_path):
-    """M-HOST: a ``pr``-mode release under the default is refused before
-    anything is written; the remedy is the config set (rl::host_release)."""
-    ns = rcp.make(tmp_path, mode="pr", remote=True)
-    answer = _run(ns)
-    assert not answer["ok"]
-    assert "github_release" in answer["error"]
-    assert "release again" in answer["error"]
-    assert not rcp.closure(ns.root), "nothing was written before the refusal"
-
-
 def test_store_faults(tmp_path, monkeypatch):
     """5.1: a refused closure write answers ``ok`` false with the code."""
     ns = rcp.make(tmp_path)
@@ -368,6 +357,21 @@ def test_tag_elsewhere(tmp_path):
     answer = _run(ns)
     assert not answer["ok"]
     assert "not at the release commit" in answer["error"]
+
+
+def test_remote_tag_reads_the_peeled_commit(tmp_path):
+    """WR-team-delivery-16: ``RL._remote_tag`` answers the commit an
+    annotated tag peels to — ``ls-remote`` prints ``<sha><TAB>ref``, and the
+    reading is the answer's first field, the commit (the peeled line of an
+    annotated tag names the commit, never the tag object or the ref)."""
+    ns = rcp.make(tmp_path, remote=True)
+    remote_name = _git(ns.root, "remote").splitlines()[0].strip()
+    commit = _git(ns.root, "rev-parse", "HEAD")
+    _git(ns.root, "tag", "-a", "v9.0.0", "-m", "the release", commit)
+    _git(ns.root, "push", "-q", remote_name, "refs/tags/v9.0.0")
+    assert RL._remote_tag(ns.root, remote_name, "v9.0.0") == commit
+    # a tag the remote does not hold reads empty
+    assert RL._remote_tag(ns.root, remote_name, "v9.9.9") == ""
 
 
 def test_branch_proofs(tmp_path):
@@ -824,9 +828,27 @@ def test_remedies_run_and_publish(tmp_path, monkeypatch):
     from tests.doubles.gh import control
 
     ns = rcp.make(tmp_path / "mhost", mode="pr", remote=True)
+    # The landed assertion this leg pinned moved with the page's part
+    # (REL-5, the join's ruling): a pr-mode release in a single project no
+    # longer refuses with the host-page line. The part `page` runs; with
+    # the double's page unreadable its own fault is the answer, and the
+    # remedy below -- the config set the message names -- cures it.
+    bare = ns.root.parent / "remote.git"
+    state_dir = tmp_path / "gh-double-mhost"
+    control.seed(state_dir, bare)
+    from tests.doubles.gh import gh_double as _gh_double
+
+    _gh_double.update_state(state_dir, lambda s: {**s, "view": {"url": ""}})
+    double_dir = Path(__file__).resolve().parents[1] / "doubles" / "gh"
+    monkeypatch.setenv("PATH", f"{double_dir}{os.pathsep}{os.environ.get('PATH', '')}")
+    monkeypatch.setenv("GH_DOUBLE_STATE", str(state_dir))
     answer = _run(ns)
-    assert not answer["ok"] and "github_release" in answer["error"], answer
-    assert not rcp.closure(ns.root)
+    assert not answer["ok"] and "part page" in answer["error"], answer
+    assert "answered no page" in answer["error"], answer
+    # the release record exists (the parts before the page ran; the remedy
+    # resumes it), and it records no page
+    assert not (rcp.closure(ns.root).get("release") or {}).get("page", ""), \
+        rcp.closure(ns.root)
     proc = _run_bin(ns.root, "config", "set", "release.github_release", "false",
                     "--json")
     assert proc.returncode == 0, (proc.stdout, proc.stderr)

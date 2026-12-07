@@ -1,0 +1,56 @@
+[
+  {
+    "id": "D33-17",
+    "outcome": "fixed",
+    "what_was_done": "Part 5's T-BRANCH in the survey: the held story's branch is asked, listed once, fetched once and brought in under the one remote budget (row_team_delivery.survey_branch over BR.bring_in/remote.heads/fetch_many, with BR.asked's runs cell); the part's blocks reach the units through row_team_blocks. Parts 1 to 4 and the table were part A's (widen-team-delivery-a). Tests: tests/unit/test_team_delivery_survey.py (sv:arrived, sv:taken, sv:quiet) and test_team_delivery_deliver.py::test_items_...;",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py; tests/unit/test_team_delivery_survey.py"
+  },
+  {
+    "id": "D33-34",
+    "outcome": "fixed",
+    "what_was_done": "All four parts: one listing and one fetch of every held story branch and, in pr mode, the survey's fetch of the target share BR.REMOTE_BUDGET through BR.left (B7: worktrees.target_head/_remote_head grew the timeout keyword, steps.survey_answer passes left(ctx), a fetch with no time left raises before any git call); a story the budget cannot read is blocked environment, never 'nothing arrived'; T-BRANCH and T-FRESH state it; five pushed stories against a delayed remote return inside the budget (sv:budget).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/{surveys/row_team_delivery.py,surveys/steps.py,worktrees.py}; tests/unit/test_team_delivery_survey.py (sv:budget)"
+  },
+  {
+    "id": "d33-fix-2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "T-NEVER's runs cell states the branches the rules ride (a story branch the runs cell has the remote asked, a target with an upstream); scenario 23's shape is covered by sv:quiet: local mode with an unpushed, locally rebased branch makes no listing and no fetch.",
+    "where": "rewrite/spec/tables/team-delivery-checks.toml (T-NEVER); tests/unit/test_team_delivery_survey.py (sv:quiet)"
+  },
+  {
+    "id": "D33-23",
+    "outcome": "fixed",
+    "what_was_done": "Part 3, the scripts' side at the three perimeters: story.js holds isHand, the takeGreen filter and the delivery's hand_items handoff; wave.js's review gives the adversary each hand item with its patch and returns the pass's uncovered items (plus hand:more) as coverage_missing; verify.js's review does the same over the measured answer. Held by tests/workflows/team_delivery.test.mjs (tw::arrived, tw::hand, tw::verify) and the two node suites. The ledger's row (hand-commits' part) records the id.",
+    "where": "next/plugins/vsdd-factory/workflows/{story,wave,verify}.js; tests/workflows/team_delivery.test.mjs"
+  },
+  {
+    "id": "D33-26",
+    "outcome": "fixed",
+    "what_was_done": "Part 3: adoption.RULES['here'] is one rule that always answers none (the held story's arrival is T-BRANCH's business), and the survey's branch row supplies the two team branches. Held by sv:taken (the next holder's branch is made at the pushed head with no upstream) and by survey-upkeep's adoption table test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py; tests/unit/test_team_delivery_survey.py (sv:taken)"
+  },
+  {
+    "id": "D33-27",
+    "outcome": "fixed",
+    "what_was_done": "Part 5's scenario (rl:protected): a bare repository that declines direct pushes to the shared branches through its pre-receive hook gets the default pr release by pull requests, and the page is made (test_protected_branches_are_landed_by_pull_requests). Recorded for the part; release's landing is release's, as built.",
+    "where": "next/tests/unit/test_release_work.py (rl:protected)"
+  },
+  {
+    "id": "REL-5",
+    "outcome": "fixed",
+    "what_was_done": "Built as on a YES of the probe (RT T1): host.release runs gh release create <tag> --verify-tag then gh release view <tag> --json url,tagName and answers the url; the page part of RL.PARTS after tag, done in local mode, with release.github_release false or with release.page in the closure; the M-HOST refusal of release.py is gone. Tests: rl:page (a second call finds the page), rl:blind (no url, another tagName), rl:protected.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py; next/plugins/vsdd-factory/py/vsdd/gates/{release.py,release_land.py}; next/tests/unit/test_release_work.py"
+  },
+  {
+    "id": "TC-2",
+    "outcome": "fixed",
+    "what_was_done": "apply_assessment asks the claim first: a story this clone no longer holds is assessed not at all (False, None, []), so the store's refusal cannot follow an opened decision; the run answers partial through RTD.held. Held by wv:lost.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py; tests/unit/test_team_delivery_wave.py (wv:lost)"
+  },
+  {
+    "id": "TD-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Written down as the plan orders (RT P4): admission's fetch of the target for a story with no branch yet, and a measured gated stage's fetch, sit outside the survey's one remote budget and should take the survey's head. Belongs to S3 (survey-build's admission and planlib); the survey side of the budget is this unit's and is built (B7).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py; rewrite/findings/sources/extra-widen-team-delivery.json (WB-team-delivery-1)"
+  }
+]

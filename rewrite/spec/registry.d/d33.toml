@@ -215,6 +215,18 @@ package = "M4"
 group = "team"
 sources = ["decisions.md#D33"]
 
+[table.team-delivery-more-checks]
+summary = "The never rules of the delivery and worktree libraries, and the wave's held-story check, split out of team-delivery-checks."
+package = "M4"
+group = "team"
+sources = ["decisions.md#D33"]
+
+[table.sync-fresh-checks]
+summary = "The survey's opening-sync check and its one remote budget, split out of sync-checks."
+package = "M4"
+group = "team"
+sources = ["decisions.md#D33"]
+
 [packaging.proof-team]
 summary = "The team proof: the scenarios run on two clones of one remote, each with what must be true at the end, and what passing it unlocks."
 package = "M5"

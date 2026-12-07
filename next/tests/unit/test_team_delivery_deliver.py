@@ -1305,3 +1305,48 @@ def test_landed_cleanup_runs_in_the_members_home(tmp_path):
                            f"refs/heads/story/{story}"], capture_output=True,
                           text=True)
     assert kept.returncode == 0, kept.stderr
+
+
+# -------------------------------------------------------------- dl:items (B) ---
+
+
+def test_items_the_conflict_answer_names_the_hand_items(world):
+    """Row 14 (P2, dl:items): a delivery whose answer is `conflict` names the
+    story's hand items, each patch written beside the story's diff patch;
+    every other path of the answer carries the empty list."""
+    _git(world, "push", "-q", "up", f"story/{STORY}")
+
+    # a teammate's commit is planted on the remote branch: the push table's
+    # arrived row answers conflict and records what arrived
+    _git(world, "update-ref", f"refs/heads/story/{STORY}", world.head)
+    closure_update(world.root, world.cycle, "story", STORY,
+                   lambda record: record.setdefault("delivery", {})
+                   .update({"pushed": world.head}))
+    tree = _git(world, "-C", str(world.bare), "rev-parse", "develop^{tree}").strip()
+    assert tree, "the bare repository has no develop tree"
+    mate = _git(world, "-C", str(world.bare),
+                "-c", "user.name=Mate", "-c", "user.email=m@example.com",
+                "commit-tree", "-m", "a teammate's commit", "-p", world.head,
+                tree).strip()
+    _git(world, "-C", str(world.bare), "update-ref",
+         f"refs/heads/story/{STORY}", mate)
+
+    # the real command answers the conflict (not a hand-driven call of the
+    # push table, 1.4 row 14)
+    from tests.unit import story_ready
+
+    code, out, err = story_ready.run_vsdd(
+        world.root, "story", "deliver", "--story", STORY, "--run", world.run,
+        "--json", environ={"HOME": str(Path(world.root).parent),
+                           "VSDD_CALLER": story_ready.write_caller(world.root)})
+    answer = json.loads(out) if out.strip() else {}
+    assert answer.get("state") == checks.CONFLICT, (code, answer, err)
+    assert answer["hand_items"] == ["hand:" + mate[:12]], answer
+    # each patch written beside the story's diff patch, in the story's
+    # evidence folder - not wherever a search lands on one
+    folder = (Path(world.root) / ".factory" / "local" / "evidence" / STORY)
+    assert list(folder.glob("hand." + mate[:12] + ".patch")), list(folder.glob("*"))
+    # An answer after another state carries the empty key (the relay rule).
+    quiet = deliver.record(world.root, STORY, world.run, {"ok": True,
+                                                          "state": checks.MERGED})
+    assert quiet["hand_items"] == []

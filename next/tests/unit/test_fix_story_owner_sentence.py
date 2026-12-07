@@ -14,7 +14,9 @@ ORCH-563, the script part: ``workflows/wave.js`` told the gate's lenses a
 deferred finding's key alone, so the owner was lost between the story and the
 wave. The gate's context now carries each unwalled deferred finding's key with
 the owner and the title it came with; the items block and the adversary's task
-line are pinned byte for byte (a stacked unit appends to that line).
+line are pinned byte for byte. The task line is held as team-delivery, stacked
+after this unit, left it (plan team-delivery.md, B5): the keys to account for
+gain the hand commits' items and the line ends with that unit's hand sentence.
 
 The kind whose implement agent writes documentation (the shipped ``docs`` row)
 is read from the policy table through the shipped loader, never retyped. C1-1
@@ -44,11 +46,15 @@ WAVE_JS = ROOT / "plugins" / "vsdd-factory" / "workflows" / "wave.js"
 #: D10 byte for byte: a fix step that stops opens a decision at the checkpoint.
 FIXER_STOP = "if (r.status === 'blocked') fixerStopped = r.summary"
 
-#: The wave's items block and the adversary's task line, held as they stood. The items block's
-#: tail is pinned with its ``slice`` line, so the pin is unique and names the block, not the
-#: one ``.map((f) => f.key)`` the file holds elsewhere.
+#: The wave's items block as it stood and the adversary's task line as team-delivery left it
+#: (before that unit the line read ``Account for each of: ${items.join(', ') || 'nothing'}.``).
+#: The items block's tail is pinned with its ``slice`` line, so the pin is unique and names the
+#: block, not the one ``.map((f) => f.key)`` the file holds elsewhere.
 ITEMS_BLOCK_TAIL = "\n        .slice(0, 20)\n        .map((f) => f.key)"
-ADVERSARY_TASK = "Account for each of: ${items.join(', ') || 'nothing'}."
+ADVERSARY_TASK = (
+    "Account for each of: ${items.concat(hand.map((h) => h.item)).join(', ') || 'nothing'}."
+    "${handLine}"
+)
 
 #: The wave's new context entry.
 DEFERRED_ENTRY = "Deferred findings, each with the owner and the title it came with: "

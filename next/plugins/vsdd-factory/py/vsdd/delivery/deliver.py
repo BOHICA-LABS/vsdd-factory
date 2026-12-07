@@ -37,6 +37,7 @@ EMPTY = {
     "changed_files": [],
     "diff_patch": "",
     "needs_person": "",
+    "hand_items": [],
 }
 
 DETAIL_CAP = 400
@@ -506,7 +507,35 @@ def _remembered(root, story, run, result: dict, log=None, extra: dict | None = N
         except Exception as exc:  # noqa: BLE001 - the answer outranks the record
             _log_line(log, f"# the closure record of the {state or 'answered'} outcome "
                            f"failed: {_cause(exc)}")
+    # The hand items travel with the answer (P2, RT P6): the three states
+    # after which the story script reviews its scoped loop name the items
+    # the story's head holds; every other path carries the empty list from
+    # :data:`EMPTY` — a fault of the read is ``[]`` too, never a raise.
+    if str(result.get("state", "")) in (checks.CONFLICT, checks.CI_FAILED,
+                                        checks.REVIEW_STALE):
+        result["hand_items"] = _hand_items(root, story, cycle)
+    else:
+        result.setdefault("hand_items", [])
     return result
+
+
+def _hand_items(root, story: str, cycle) -> list:
+    """The story's items at the head of its worktree, each patch written
+    beside the story's diff patch (P2). A worktree without a readable
+    ``HEAD`` answers no items at its head; a fault of the items' reads
+    reaches the run's failure path, not a silent ``[]``."""
+    from ..state import gitrun
+    from ..state import handcommits as HC
+    from ..state.worktrees import story_path
+
+    tree = story_path(root, story)
+    head = ""
+    if (tree / ".git").exists():
+        try:
+            head = gitrun.git(tree, "rev-parse", "--verify", "HEAD").strip()
+        except gitrun.GitError:
+            head = ""
+    return HC.unit_items(root, str(cycle or ""), story, head, write=True)
 
 
 def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None,

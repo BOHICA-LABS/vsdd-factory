@@ -171,7 +171,7 @@ test('seam::child', async () => {
     children: { 'vsdd-factory:story': STORY_FILE },
     checks: [checkResult()],
     routes: [routeResult({ route: 'bugfix', readiness: [] })],
-    byCommand: [['story deliver', { ok: true, error: '', state: 'merged', pr: 'pr-1', merged_sha: 'm1', detail: '', reviewed_sha: 'm1', changed_files: [], diff_patch: '', needs_person: '' }]],
+    byCommand: [['story deliver', { ok: true, error: '', state: 'merged', pr: 'pr-1', merged_sha: 'm1', detail: '', reviewed_sha: 'm1', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }]],
   })
   assert.equal(run.error, null, String(run.error && run.error.message))
   // The parent's own story-draft names S-1.01; S-1.02 rides the survey alone.

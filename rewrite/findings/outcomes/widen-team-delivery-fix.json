@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-team-delivery-1",
+    "outcome": "fixed",
+    "what_was_done": "checkpoint_held marks the run partial only where claims.state_of == 'elsewhere'; TM.lost stays for the delivery's apply_assessment. A wv test runs the real `vsdd checkpoint story` and `checkpoint wave` with team on: a delivered story's released claim reads free and does not hold the run; another clone's claim answers partial; exit 0. Break row RTD-held-lost-back.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py; next/tests/unit/test_team_delivery_wave.py::test_checkpoint_wave_delivered_done_and_held_partial; break RTD-held-lost-back in next/tests/unit/team_delivery_breaks.json"
+  },
+  {
+    "id": "WR-team-delivery-2",
+    "outcome": "fixed",
+    "what_was_done": "_subjects passes repo=site.name to cycle_units (the member's stories only, as wave.py:59 reads them), and row_team_blocks writes the adoption key only for this run's units (the run's subject in a story run, a unit of ctx.output in a wave run). sv:hub is rebuilt on a real hub world with a separate member checkout: the other member's story is not listed, not fetched, not brought in, and gains no adoption key. Break row RTD-repo-dropped.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py, row_team_blocks.py; next/tests/unit/test_team_delivery_survey.py::test_sv_hub_the_members_branch_is_read_at_the_members_checkout; break RTD-repo-dropped"
+  },
+  {
+    "id": "WR-team-delivery-3",
+    "outcome": "fixed",
+    "what_was_done": "GW._elsewhere is built from claims.state_of == 'elsewhere' (holder = holder.clone or ''), so an unreadable claim is listed, named in the pending error and never moved by --settle; its two broad excepts are gone. Break row B2-elsewhere-blind re-pointed to the new body.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_team_delivery_wave.py::test_pending_names_the_holder_and_carries_elsewhere"
+  },
+  {
+    "id": "WR-team-delivery-4",
+    "outcome": "fixed",
+    "what_was_done": "sv:quiet runs with a remote and the wrapper engaged: local mode, a locally rebased unpushed branch, `survey story` plus a real local delivery, and the log stays empty (the wrapper execs the real git resolved before the shim is put on PATH, so a second engagement cannot recurse). T-NEVER's runs cell is RT T2's sentence word for word. proof-team 23's local delivery that rebases runs in the test. Breaks RTD-asked-always and RTD-lists-anyway.",
+    "where": "next/tests/unit/test_team_delivery_survey.py::test_sv_quiet_local_mode_makes_no_remote_call; rewrite/spec/tables/team-delivery-checks.toml (T-NEVER); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py"
+  },
+  {
+    "id": "WR-team-delivery-5",
+    "outcome": "fixed",
+    "what_was_done": "rl:protected uses an `update` hook (a pre-receive that reads $1 is never run by git), declines develop and main alike, and logs every ref it sees: the hook runs, no shared branch is pushed directly, and each pull request the release opened was merged (`pr merge` once per create). Break row RL-pushes-target pushes the target directly under the hook.",
+    "where": "next/tests/unit/test_team_delivery_release.py::test_protected_branches_are_landed_by_pull_requests; break RL-pushes-target"
+  },
+  {
+    "id": "WR-team-delivery-6",
+    "outcome": "fixed",
+    "what_was_done": "sv:budget asserts by counts and states: every held story unread (environment, open), the answer's head `''` when the budget is spent, exactly one listing naming every held branch, and with no delay at most one story fetch and one target fetch. The `taken < 160 s` time assertion is gone; the wrapper resolves the real git from PATH. All four breaks (B7-head-own-budget, B7-no-timeout-guard, RTD-lists-per-story, BR-deadline-in-measured) fail it.",
+    "where": "next/tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call; next/tests/unit/team_delivery_breaks.json"
+  },
+  {
+    "id": "WR-team-delivery-7",
+    "outcome": "fixed",
+    "what_was_done": "tw::hand asserts the enumerated Account-for list (never `nothing` while an item stands) and the convergence contrast: unchecked item and hand_more hold the pass open (needs_human at the round's end), a reviewer record marking the item checked converges the pass on its first gate. tw::verify asserts the enumerated list and that the measured answer's hand items keep the pass open (a scenario whose baseline carries none). tw::wave holds B4's stop shape; the Account-for enumeration in wave.js is asserted. Breaks WJ-gaps-empty, VJ-gaps-empty, SJ-take-green-replaces and the new B4-pending-stop-dropped name this file.",
+    "where": "next/tests/workflows/team_delivery.test.mjs; next/plugins/vsdd-factory/workflows/wave.js, verify.js"
+  },
+  {
+    "id": "WR-team-delivery-8",
+    "outcome": "fixed",
+    "what_was_done": "The settle test's clone record is stamped by hand after clone_new (a written-now stamp collided with a run's start and made _guard_free refuse the case's decisions at random); the schedule stand-in is installed with monkeypatch.setattr on the real module, not a sys.modules replacement; the B1 and B2 rows of the breaks table carry full statements with their indentation (they held only by an IndentationError before).",
+    "where": "next/tests/unit/test_team_delivery_wave.py; next/tests/unit/team_delivery_breaks.json (B1-settle-moves-held, B1-settle-dependent-held, B2-pending-anonymous)"
+  },
+  {
+    "id": "WR-team-delivery-9",
+    "outcome": "fixed",
+    "what_was_done": "The three 'here' tests of test_claims_adoption_states are re-pointed to the one-rule form B3 settled (test_here_story_the_adopting_row_adopts, test_here_story_the_conflict_row_writes_the_key, test_the_rows_are_tied_and_elsewhere_answers_none - the last asserts the one rule and its `none` answer); a survey-level test holds B3 through the real `vsdd survey wave` (a held story with the remote ahead and no pull request joins the run with no conflict key); the break B3-here-conflicts names both. All ten tests of the file pass with B3 in.",
+    "where": "next/tests/unit/test_claims_adoption_states.py; next/tests/unit/test_team_delivery_survey.py::test_sv_here_the_one_rule_answers_none_at_the_survey; next/plugins/vsdd-factory/py/vsdd/state/adoption.py"
+  },
+  {
+    "id": "WR-team-delivery-10",
+    "outcome": "fixed",
+    "what_was_done": "The table holds 37 rows: the three malformed rows carry full statements with their indentation (B1 x2, B2-pending-anonymous), B2-elsewhere-blind is re-pointed to the rewritten _elsewhere, B3-here-conflicts names the re-pointed tests, VJ-gaps-empty names tw; the missing rows stand: RTD-asked-always and RTD-lists-anyway (sv:quiet), RTD-lists-per-story and BR-deadline-in-measured (sv:budget), RTB-open-false (sv:units), RTD-repo-dropped (sv:hub), B4-pending-stop-dropped (tw::wave, node), RTD-held-lost-back (the real checkpoint), RD-page-creates-again and RL-pushes-target (rl). run_breaks over the whole table exits 0.",
+    "where": "next/tests/unit/team_delivery_breaks.json"
+  },
+  {
+    "id": "WR-team-delivery-11",
+    "outcome": "fixed",
+    "what_was_done": "verify.js's adversary prompt enumerates the hand items in place of `nothing` (with the patch sentence after), and the pass's coverage_missing is computed from the measured answer's metrics when it ran (g, else b). wave.js's Account-for list folds the hand items in, so `nothing` no longer precedes the hand line while items stand. tw::verify checks both (the enumerated list and the measured-answer coverage).",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js, wave.js; next/tests/workflows/team_delivery.test.mjs (tw::hand, tw::verify, tw::verify measured-only)"
+  },
+  {
+    "id": "WR-team-delivery-12",
+    "outcome": "fixed",
+    "what_was_done": "The spec's parts table gains the `page` row after `tag` (done when local mode, github_release false or release.page set; else the page made and the url recorded), read back against RL.PARTS (nine rows, same order); release.work's docstring says nine parts.",
+    "where": "rewrite/spec/commands/release.md; next/plugins/vsdd-factory/py/vsdd/gates/release.py"
+  },
+  {
+    "id": "WR-team-delivery-13",
+    "outcome": "not-fixed",
+    "what_was_done": "row_hub.py is hub-run's file and no line of paths.txt gives this unit the edit: the defect is recorded in rewrite/findings/sources/extra-widen-team-delivery-fix.json (WR-team-delivery-F1-1, packages [hub-run]) with the proposed one-statement fix (hub_answer passes timeout=BR.left(ctx)); this unit's test file carries the expected-failure test through the real `vsdd survey story --repo api` at a member with a delayed remote, naming the finding id, xfail until hub-run's round repairs it.",
+    "where": "next/tests/unit/test_team_delivery_survey.py::test_sv_budget_at_a_member_answers_unread_head (xfail); rewrite/findings/sources/extra-widen-team-delivery-fix.json"
+  },
+  {
+    "id": "WR-team-delivery-14",
+    "outcome": "fixed",
+    "what_was_done": "The five broad excepts are gone: survey_branch lets claim-store faults reach the survey's path H; deliver._hand_items catches GitError only around the head read; gate_wave._elsewhere's two are removed with the rewrite of WR-3. The survey's broad-handler lint names none of this unit's files.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py, next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py, next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+  },
+  {
+    "id": "WR-team-delivery-15",
+    "outcome": "fixed",
+    "what_was_done": "The tables are split as the remedy says: team-delivery-more-checks.toml holds T-NEVER and T-WAVE, sync-fresh-checks.toml holds T-FRESH (each registered in registry.d/d33.toml, both under the 16 KB cap with the pointers left behind). The dropped sentences are restored: T-BRANCH's `no upstream until its first push (T-REMOTE)`, T-DELIVERY's `stuck` is unchanged and The repository's rules decide, T-NEVER's runs is RT T2's sentence word for word, T-FRESH's budget sentence is T2's word for word. The wrong sentences are corrected: the survey and the delivery are the places a held branch is measured, the wave run (not the wave gate) answers partial with a person's next, and story.md names conflict, ci_failed and review_stale.",
+    "where": "rewrite/spec/tables/team-delivery-checks.toml, team-delivery-more-checks.toml, sync-checks.toml, sync-fresh-checks.toml, rewrite/spec/registry.d/d33.toml, rewrite/spec/topics/team-delivery.md, rewrite/spec/workflows/story.md"
+  },
+  {
+    "id": "WR-team-delivery-16",
+    "outcome": "fixed",
+    "what_was_done": "The two stray hand_items keys of story_scenario.mjs's gateEntry and spikeFinding builders are removed (the delivery answer's builder and the canned answers keep theirs, where the schema declares the key). The re-indented delivery-data schema and the eleven fixtures stand as the builder left them - they are the sanctioned hunks of the plan's section 2 and the fixture tests pass against them. _remote_tag is filed against release (below). The plugin's size on this tree is 6,664,791 bytes (the built mark held 6,663,807; 944 bytes added; the cap is 10 MB), of which this unit's own work adds 25,359.",
+    "where": "next/tests/workflows/story_scenario.mjs; rewrite/findings/sources/extra-widen-team-delivery-fix.json (the _remote_tag filing)"
+  },
+  {
+    "id": "WR-team-delivery-17",
+    "outcome": "fixed",
+    "what_was_done": "The unit's ruff findings are cleared: row_team_delivery.py's F401 (the retyped _asked is gone with WR-19), gate_wave.py's unused git import, and the unused imports and variables of the sv, wv, rl, dl and release_work test files (ruff --fix, then the two F841 assignments by hand). ruff over every file the unit touches passes; the static check's remaining ruff findings are the base-carried ones of other units' files, the same set the base reports.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_team_delivery_survey.py, test_team_delivery_wave.py, test_team_delivery_release.py, test_team_delivery_deliver.py, test_release_work.py"
+  },
+  {
+    "id": "WR-team-delivery-18",
+    "outcome": "fixed",
+    "what_was_done": "_page_notes writes the notes under the job's own folder (.factory/local/tmp/<key>.release-notes.md), rewritten per call - no NamedTemporaryFile left in the system's temporary folder; host.release carries the create's answer into the HostError of both the failed-view and the unreadable-view branches. The test replays the 5.2 kill point (page made, closure write killed): the second create answers `already exists` at the double, the view still gives the url, and the assert names the create's line when the view is blind.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py, next/plugins/vsdd-factory/py/vsdd/delivery/host.py; next/tests/unit/test_team_delivery_release.py::test_page_survives_a_kill_between_page_and_closure"
+  },
+  {
+    "id": "WR-team-delivery-19",
+    "outcome": "fixed",
+    "what_was_done": "BR.asked gains the home=None keyword and the row calls it (the local retype and its unused import are gone); the target branch is read from the configuration loaded once for the whole row (the reading target_head makes, no second load); every remote call is made only while left > 0 - the heads of a second remote group run under the sequenced budget or the group is marked unread. A test with two remotes holds both the with-time and the spent-budget behaviour; a break row drops the guard.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py; next/tests/unit/test_team_delivery_survey.py::test_sv_two_remotes_each_group_within_the_budget; break RTD-second-remote-unguarded"
+  },
+  {
+    "id": "WR-team-delivery-20",
+    "outcome": "fixed",
+    "what_was_done": "Each row runs the entry point 1.4 names: sv:taken runs the real `vsdd claim release story.S --cycle` (exit 1, the free state) and HO.hand_off; sv:batch is a wave of three with only the first claimed, and the run's claim names the two started stories (the cycle scope aside) and not the blocked one; sv:units' first test asserts its docstring's shapes (conflict with the adoption key and the story-run stop; environment without a key); wv:lost runs the real `vsdd checkpoint wave`; dl:items runs the real `vsdd story deliver` and asserts the patch beside the story's diff patch in its evidence folder; sv:hub drives the member's own checkout (WR-2).",
+    "where": "next/tests/unit/test_team_delivery_survey.py, next/tests/unit/test_team_delivery_wave.py, next/tests/unit/test_team_delivery_deliver.py"
+  }
+]

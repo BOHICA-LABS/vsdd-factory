@@ -44,18 +44,22 @@ export const fixUnit = (id, fixes, extra = {}) =>
 
 const DELIVERY = (extra = {}) => ({
   ok: true, error: '', state: 'merged', pr: '', merged_sha: 'm1', detail: '', reviewed_sha: '',
-  changed_files: [], diff_patch: '', needs_person: '', ...extra,
+  changed_files: [], diff_patch: '', needs_person: '', hand_items: [], ...extra,
 })
 
-export const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' } }]
+export const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] }]
 
 // The survey's answer: every required key of the prelude's S_SURVEY, the wave's units folded in.
 const surveyAnswer = (sc) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'wave', subject: 'W-1',
   cycle: 'C-1', scope: 'full', project_dir: '/proj', plugin_root: '/plugin', head: 'b000',
-  preconditions: [], done: [], units: [], config: surveyConfig(sc.config),
+  // The wave frame always carries fix_stories (ORCH-597): the survey hands
+  // the empty list where there is none, and the script asks once more when
+  // a yes answer lost the key.
+  preconditions: [], done: [], units: [], config: surveyConfig({ frame: { fix_stories: [] }, ...(sc.config || {}) }),
   limits: { ...(sc.limits || {}) }, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
   next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },
+  elsewhere: [], hand_commits: [],
   ...(sc.survey || {}),
   units: (sc.units || []).map((u) => storyUnit(u)),
 })
@@ -443,11 +447,16 @@ process.on('exit', () => {
 export const stampedChild = (name, body) => stampedTempWorkflow(FIXTURE_DIR, name, body)
 
 // The wave profile of RX P1: the documented argument text and object, and the stamped,
-// phase-free child (D7).
+// phase-free child (D7). The wave script reads config.frame.fix_stories of a yes answer
+// (ORCH-597), so the universal answer carries the key, the empty list where there is none.
 export const UNIVERSAL = {
   args: { wave: 'W-1' },
   text: 'W-1',
   children: { 'vsdd-factory:story': CHILD_FILE },
+  survey: (s) => ({
+    ...s,
+    config: { ...s.config, frame: { ...(s.config || {}).frame, fix_stories: ((s.config || {}).frame || {}).fix_stories || [] } },
+  }),
 }
 
 // ---------------------------------------------------------------- the forms

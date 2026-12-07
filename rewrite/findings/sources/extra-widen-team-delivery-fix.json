@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-team-delivery-F1-1",
+    "origin": "widening team-delivery, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_answer)",
+    "problem": "At a hub member run, hub_answer (after `answer`) fetches the member's target again through target_head with the default 60 s, outside the survey's 20 s remote budget: D33-34 part 1 fails at a member, and TD-2 does not name this fetch. Measured by the review and held by this unit's expected-failure test (test_team_delivery_survey.py::test_sv_budget_at_a_member_answers_unread_head, xfail).",
+    "proposed_resolution": "hub_answer passes timeout=BR.left(ctx) to _target_head/target_head, the way the survey's answer step does; a test at a member with a delayed remote then answers head '' with no further fetch.",
+    "packages": ["hub-run"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-F1-2",
+    "origin": "widening team-delivery, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "The file is 16,643 bytes, over spec_lint's 16 KB cap (MAX_BYTES = 16 * 1024); spec_lint prints `commands/story-deliver.md: 16 KB is over the 16 KB limit; split it` and its remedy is `split it`. Measured red on this unit's base commit too (the base archive runs the same problem), so it is not this round's doing; the file is team-delivery-a's hunk line, not this unit's.",
+    "proposed_resolution": "Split the page into story-deliver.md and a companion (the refusal catalogue or the scenario paragraphs), leave a pointer sentence, and register the new file in the registry the way the two new tables of this round were.",
+    "packages": ["team-delivery-a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-F1-3",
+    "origin": "widening team-delivery, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_land.py, next/tests/unit/test_release_work.py",
+    "problem": "Three landed tests of the release unit are red on this unit's base commit, measured on an archive of 270dd6d6 with this tree's virtualenv: test_release_land.py::test_local_absent_and_ancestor (the bugfix route raises no version: R2 == R), test_release_work.py::test_kill_points (after the kill at `approved` the rerun answers `the release commit is not known; run the release again`, state commit) and test_release_work.py::test_branch_proofs (same shape). They stand in this unit's measured pytest line, but the failures predate every change of this round and belong to the release package's code.",
+    "proposed_resolution": "Release's round reads part_commit's version raise for the routes and the kill recovery of the release work loop on the current stack.",
+    "packages": ["release"],
+    "on_slice_path": false
+  }
+]

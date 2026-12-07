@@ -58,7 +58,7 @@
           "type": "string",
           "description": "Empty until the story is merged; its presence is what makes the story done."
         },
-        "pushed": {"type": "string", "description": "The head of the story branch the remote last took from this clone, or the head the holder last brought in and checked (table:team-delivery-checks, T-BRANCH). Empty before the first push."},
+        "pushed": {"type": "string", "description": "The head of the story branch the remote last took from this clone, or the head the holder last brought in and checked (table:team-branch-checks, T-BRANCH). Empty before the first push."},
         "merged_by": {
           "type": "object",
           "description": "Who merged the story and how (table:team-delivery-checks, T-DELIVERY).",
@@ -84,7 +84,7 @@
             },
             "required": ["commit", "author"]
           },
-          "description": "The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (table:team-delivery-checks, T-BRANCH)."
+          "description": "The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (table:team-branch-checks, T-BRANCH)."
         }
       },
       "required": ["branch", "base"]

@@ -2937,6 +2937,14 @@ const S_DELIVERY = {
         "dependency",
         "configured"
       ]
+    },
+    "hand_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:hand:[0-9a-f]{12})$"
+      },
+      "description": "The hand:<12 hex> items the delivery's answer names when its state is conflict, ci_failed or review_stale: the commits the story's head holds (RT P2)."
     }
   },
   "required": [
@@ -2949,7 +2957,8 @@ const S_DELIVERY = {
     "reviewed_sha",
     "changed_files",
     "diff_patch",
-    "needs_person"
+    "needs_person",
+    "hand_items"
   ]
 };
 const S_WAVE_GATE = {
@@ -4779,6 +4788,27 @@ try {
   const startLine = (sha) =>
     `Start the product with: vsdd -C ${shellWord(RUN.dir)} env start --subject ${E} --head ${safe(sha)} --json, the method's start command with the commit to run, as the whole command of its own Bash call with a Bash timeout of 600000.`
   const GATE = (only) => `vsdd gate release${only ? ` --only ${only}` : ''} --run ${RUN.id} --wait 540 --json`
+  // Both gate relays hand the clerk the plain S_GATE (r2-C1-1): every refusal of `vsdd gate
+  // release` prints no metrics, so a schema that required them would bury the gate's own error
+  // under a relay loss -- an ok-false answer goes to the reader as it stands. The reader's own
+  // conditions hold on a yes answer only (ORCH-552): one that names the release gate and its
+  // commit, yet whose metrics.required is no array, is asked for once more through the relay's
+  // one retry; lost twice, the answer comes back refused with the lost key named, which the
+  // reader reads as any refusal. An answer that fails the reader on other grounds -- no gate
+  // named, no commit -- is the clerk's invention or the tool's worst day: the reader's own
+  // verdict on it stands, and no key is asked for.
+  const askGate = async (name, only) => {
+    const lost = (x) => x && x.ok && x.gate === 'release' && safe(x.sha) &&
+      !Array.isArray(x.metrics && x.metrics.required)
+    let g = await relay(name, '', GATE(only), S_GATE, 'Gate')
+    if (lost(g)) {
+      g = await relay(`${name}-lost`, '', GATE(only), S_GATE, 'Gate')
+      if (lost(g)) {
+        g = { ...emptyOf(S_GATE), ok: false, error: 'The clerk\'s relay lost metrics.required.' }
+      }
+    }
+    return g
+  }
 
   // ------------------------------------------------------------ the one gate-answer reader
   // The refusal an unusable answer gets (3.4): blocked for a lost tool, a refused call or a hub's
@@ -4804,13 +4834,22 @@ try {
   // raised in this loop (D9): resolved when this round does not raise the key again, and
   // not_resolved when it does. A reviewer's finding is left to the reviewers' own claim checks;
   // the reviewers' entries come after the measured ones, so their word on a key holds.
-  const finishRound = (head, findings, checks, claims) => {
+  const finishRound = (head, findings, checks, claims, covs = [], hand = [], handMore = 0) => {
     for (const f of findings) shownFindings.set(String(f.key), f)
     const held = new Set(findings.map((f) => String(f.key)))
     const measuredChecks = claims
       .filter((c) => raised.has(String(c.key)))
       .map((c) => ({ key: c.key, outcome: held.has(String(c.key)) ? 'not_resolved' : 'resolved' }))
-    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: [] }
+    // The hand commits in the release gate's range (RT P2, B6): the pass
+    // keeps open every item no reviewer record of the pass marks checked,
+    // and the overflow item when the range ran past the listing. The items
+    // arrive already mapped ({item, patch}), by the baseline's or the
+    // measured answer's metrics; no second mapping here, which would drop
+    // them all (WR-team-delivery-11).
+    const missing = hand.map((h) => h.item)
+      .filter((item) => !covs.some((c) => c && c.item === item && c.state === 'checked'))
+      .concat(Number(handMore) > 0 ? ['hand:more'] : [])
+    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: missing }
   }
 
   // ------------------------------------------------------------ the flow (3.4)
@@ -4854,7 +4893,11 @@ try {
     waived: s.waived || [], holder: true, direct,
     review: async (k, claims) => {
     if (stopped) return { ok: false }
-    const b = await relay(`baseline-r${k}`, '', GATE('baseline'), S_GATE, 'Gate')
+    // The baseline relay is held to the schema that requires what the one
+    // reader reads (ORCH-552): a yes answer that lost `metrics.required` is
+    // asked for once more, the lost key named, and never reaches the reader;
+    // a refusal goes to the reader as it stands (r2-C1-1).
+    const b = await askGate(`baseline-r${k}`, 'baseline')
     let bad = usable(b)
     if (bad) return stop(bad.word, bad.why)
     if (k > 1 && b.sha === lastSha) {
@@ -4890,6 +4933,14 @@ try {
       return f && walled(f) ? { key: c.key, resolution: c.resolution, commit: c.commit } : c
     })
     const claimsLine = `Claims to verify from the last pass: ${JSON.stringify(claimsShown)}.`
+    // The hand commits the measured answer lists (RT P2, B6): each an item
+    // with its patch, accounted for by the adversary like the tool's items.
+    const hand = (metrics.hand_commits || [])
+      .filter((e) => e && e.commit)
+      .map((e) => ({ item: 'hand:' + String(e.commit).slice(0, 12), patch: e.patch || '' }))
+    const handLine = hand.length
+      ? `Hand commits to account for, each an item with its patch: ${hand.map((h) => `${h.item} at ${h.patch}`).join(', ')}.`
+      : ''
     // The one table of the review methods' inputs (WR-wf-verify-C1-2): for each method, one row
     // a sentence of the step's task, every input the method's `## Inputs` names stated or named
     // none -- a required input that is missing means blocked, not a substitute. Each task below
@@ -4899,7 +4950,7 @@ try {
     // findings with their keys, the dispute notes, the tree root) are stated in its task below.
     const rulesLine = `Review rules: ${CONFIG.review_rules || 'none'}.`
     const INPUT_ROWS = {
-      'review-system': [T, where, `Architecture: ${RUN.dir}/.factory/specs/architecture.`, 'Contracts: none.', 'Properties: none.', rulesLine, 'Account for each of: nothing.', claimsLine],
+      'review-system': [T, where, `Architecture: ${RUN.dir}/.factory/specs/architecture.`, 'Contracts: none.', 'Properties: none.', rulesLine, ...(hand.length ? [`Account for each of: ${hand.map((h) => h.item).join(', ')}.`] : ['Account for each of: nothing.']), handLine, claimsLine],
       // WR-wf-verify-C1-2 (a): the security method's Inputs name the diff patch and the commit
       // range and its Finish binds reviewed_sha to the range's second commit; in full scope
       // there is no delta, so the row names both none and points at the commit above.
@@ -4917,15 +4968,17 @@ try {
     }
     // The measured answer runs beside the reviews that only read (RX P9, D4).
     const lane = []
-    if (more) lane.push(async () => ({ measured: await relay(`measured-r${k}`, '', GATE(), S_GATE, 'Gate') }))
-    if (due) lane.push(async () => ({ adversary: await reviewStep('adversary', 'adversary', 'review-system', `${W} ${INPUT_ROWS['review-system'].join(' ')}`) }))
+    if (more) lane.push(async () => ({ measured: await askGate(`measured-r${k}`, '') }))
+    if (due) lane.push(async () => ({ adversary: await reviewStep('adversary', 'adversary', 'review-system', `${W} ${INPUT_ROWS['review-system'].filter(Boolean).join(' ')}`) }))
     if (due && needs.security === true) {
       lane.push(async () => ({ security: await reviewStep('security-reviewer', 'security-reviewer', 'security-review',
         `${W} ${INPUT_ROWS['security-review'].join(' ')}`) }))
     }
     let findings = []
     let checks = []
+    let covs = []
     let blockedReviewer = false
+    let measured = null
     for (const one of await parallel(lane)) {
       if (!one) return { ok: false }
       if (one.measured !== undefined) {
@@ -4950,6 +5003,9 @@ try {
           for (const f of got) { raised.add(String(f.key)); shownFindings.set(String(f.key), f) }
           return { ok: true, head: m.sha, findings: got, claim_checks: [], coverage_missing: [] }
         }
+        // The measured answer is the pass's one read of the range (RT P2, B6):
+        // the hand items come from it when it ran, from the baseline else.
+        measured = m.metrics && typeof m.metrics === 'object' ? m.metrics : {}
         continue
       }
       const entry = one.adversary !== undefined ? one.adversary : one.security
@@ -4959,10 +5015,17 @@ try {
       if (!ok.ok) return { ok: false }
       findings = findings.concat((entry.data && entry.data.findings) || [])
       checks = checks.concat((entry.data && entry.data.claim_checks) || [])
+      covs = covs.concat((entry.data && entry.data.coverage) || [])
     }
     if (blockedReviewer) return { ok: false, blocked: true }
+    // The pass's coverage reads the measured answer's own metrics when it
+    // ran (RT P2, B6: g, else b): never the baseline's alone.
+    const src = measured || metrics
+    const handFinal = (src.hand_commits || [])
+      .filter((e) => e && e.commit)
+      .map((e) => ({ item: 'hand:' + String(e.commit).slice(0, 12), patch: e.patch || '' }))
     if (!due) {
-      return finishRound(b.sha, findings, checks, claims)
+      return finishRound(b.sha, findings, checks, claims, covs, handFinal, src.hand_more)
     }
     // The UI review and the hidden scenarios run the product in the tree the measured job reset:
     // they start in a second parallel(), after measured-r<k> returned (D5, RX P9).
@@ -4990,6 +5053,7 @@ try {
         if (!ok.ok) return { ok: false }
         findings = findings.concat((one.ui.data && one.ui.data.findings) || [])
         checks = checks.concat((one.ui.data && one.ui.data.claim_checks) || [])
+        covs = covs.concat((one.ui.data && one.ui.data.coverage) || [])
         continue
       }
       const r = one.holdout
@@ -5011,7 +5075,7 @@ try {
     })
     findings = findings.concat(holdoutFindingsHere)
     for (const f of holdoutFindingsHere) raised.add(String(f.key))
-    return finishRound(b.sha, findings, checks, claims)
+    return finishRound(b.sha, findings, checks, claims, covs, handFinal, src.hand_more)
     },
 
   // ------------------------------------------------------------ the fix round (3.4)

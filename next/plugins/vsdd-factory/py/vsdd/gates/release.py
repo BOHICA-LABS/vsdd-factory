@@ -642,7 +642,7 @@ def _landed_append(rel: Rel, branch: str, commit: str, pr: str = "") -> None:
 
 
 def work(ctx) -> dict:
-    """The job's work (``vsdd.gates.release:work``): the eight parts in
+    """The job's work (``vsdd.gates.release:work``): the nine parts in
     order; the first part not done does its writes; a wait or an error ends
     the call. Nothing leaves here (5.1's last row) but the result object,
     which carries the run's id beside the five keys — the command serves
@@ -699,16 +699,6 @@ def _work(rel: Rel) -> dict:
     approved = approval(rel.root, rel.cycle)
     if not approved.ok:
         return result("", ok=False, error=approved.error)
-    if rel.runs_pr:
-        try:
-            wants_page = bool(rel.config.get("release", "github_release"))
-        except (AttributeError, KeyError, TypeError):
-            wants_page = bool(_default("release", "github_release"))
-        if wants_page:
-            return result("", ok=False, error=(
-                "release.github_release is true and no release page can be "
-                "published yet: run vsdd config set release.github_release false, "
-                "then /vsdd-factory:release again"))
     for name, work_str in PARTS:
         fn = _resolve(work_str)
         try:
@@ -999,6 +989,7 @@ PARTS: tuple[tuple[str, str], ...] = (
     ("commit", "vsdd.gates.release:part_commit"),
     ("release_branch", "vsdd.gates.release:part_release_branch"),
     ("tag", "vsdd.gates.release:part_tag"),
+    ("page", "vsdd.gates.release_land:page"),
     ("publish", "vsdd.gates.release:part_publish"),
     ("baseline", "vsdd.gates.release:part_baseline"),
     ("merge_back", "vsdd.gates.release:part_merge_back"),

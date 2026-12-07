@@ -6,6 +6,9 @@
 # rewound or deleted, what arrived, how two histories combine, how a push is judged, and the one
 # clone that finds a second. The rows' rules are at the head of [[table:team-checks]]; the order,
 # [[command:sync]]; the why, [[topic:team-sync]]; the git behaviour, [[topic:team-git-facts]].
+#
+# The survey's opening-sync check T-FRESH and its one remote budget live in
+# [[table:sync-fresh-checks]] — split from this file so both stay inside the 16 KB cap.
 
 [T-REMOTE]
 form = "A part of the preflight; a step of the sync, and of every fetch or push the tool makes for a product branch"
@@ -46,21 +49,6 @@ path, so a clone that pushes its state or story branches to a copy or a fork of 
 with the others, and no program can see that. `vsdd doctor` prints the address each factory branch is
 pushed to, without any user or password part, for people to compare. Whether this clone may push at
 all: the first push shows it"""
-
-[T-FRESH]
-form = "A step of `vsdd survey`: the opening sync, after the two rows that read only the caller marker and before every other precondition"
-runs = "In every survey of every workflow"
-reads = "The outcome of the sync ([[command:sync]])"
-refuses = """
-Starting a run unless the opening sync ended `synced`. Nothing is written, no lock is taken and no claim
-is tried; the error carries the outcome, git's own line, and what [[command:sync]] says a person does
-about it. A run whose claims this clone already holds is refused too: a clone that could not fetch does
-not know what the team pushed, and a clone that could not push holds state nobody else has.
-The opening sync has the budget of a sync inside a foreground command, which covers its wait for
-another sync of this clone as well as its network calls ([[command:sync]]), and the claim that follows
-it has 30 seconds, which together keep the survey inside the Bash tool's default limit
-([[topic:long-commands]]). A clone too far behind for that is told to run `vsdd sync`, which is a job. The briefing never fetches: it prints the outcome and time of the last sync from the clone record."""
-unmeasured = "What was pushed after the fetch returned. The claim's push closes that gap for the unit a run takes (T-PUBLISH), and the checkpoint's sync meets the rest"
 
 [T-HISTORY]
 form = "A step of the sync, between the listing of the remote and the combine"
@@ -166,7 +154,7 @@ measured by comparing commits:
   (`sync.unknown`, with its request where it mints an id) and the caller answers `unpushed`. A claim
   in that commit is not treated as held, an id in it is not minted a second time, and the next sync
   that reaches the remote settles it by the same test and reports it ([[command:sync]], `settled`)."""
-unmeasured = "Nothing once the remote answers a fetch. Until then the clone does not know, says so, and starts no run (T-FRESH)"
+unmeasured = "Nothing once the remote answers a fetch. Until then the clone does not know, says so, and starts no run (T-FRESH in [[table:sync-fresh-checks]])"
 
 [T-SOLO]
 form = "A refusal of the state push in `vsdd checkpoint` and `vsdd sync`, while team use is off"

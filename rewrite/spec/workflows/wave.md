@@ -103,6 +103,11 @@ survey, which reads the stored round.
   <ids>."); a fix round that did not fit beside the close reserve ends it `partial` ("A fix round
   for <wave> did not fit in this run."); the agent budget spent in a review ends it `partial`
   ("The agent budget of this run is spent."). Each remedy is the same command typed again.
+- A fix story this wave's own rounds admitted that waits on a person (named in the survey's
+  `config.frame.fix_stories`, its unit's `blocked.open` true) leaves the gate nothing to measure:
+  once the runnable units are started the run asks no gate, records no round and ends `blocked`
+  (over the checkpoint's `partial`), the decision in its `decisions`, the summary "the fix story
+  <id> waits on <decision>".
 
 ## Waves and open decisions
 
@@ -137,4 +142,7 @@ the evaluator are given is started with the live temporary flags on ([[topic:fla
 Not on the thin slice path. The stories of one wave can be held by different clones. This run claims
 the free ones it can start and leaves the others free, returns `partial` when only stories held
 elsewhere are left, and runs the gate once they are in. The gate's review accounts for each hand commit
-in the wave's range ([[table:team-delivery-checks]], T-WAVE, T-ITEMS).
+in the wave's range ([[table:team-delivery-more-checks]], T-WAVE; [[table:team-delivery-checks]],
+T-ITEMS). The pending stories' stop names
+each story with its holder (a claim that does not read is named so, in the gate's words); while the
+stories held elsewhere cover the pending list, the run's `next` is a person's.

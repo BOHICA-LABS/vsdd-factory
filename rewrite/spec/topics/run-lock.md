@@ -130,4 +130,4 @@ push is the sync ([[table:sync-checks]], T-SOLO).
 The adoption rule for a remote story branch gives way to the claim, which is why it is built behind one
 function that is given the claim's state. A story branch belongs to the clone whose claim names it; a
 story another clone holds is listed as held elsewhere, not as a `conflict`; and commits that reach a
-branch from elsewhere are hand commits ([[table:team-delivery-checks]], T-BRANCH).
+branch from elsewhere are hand commits ([[table:team-branch-checks]], T-BRANCH).

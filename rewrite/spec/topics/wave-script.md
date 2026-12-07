@@ -45,7 +45,8 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // checkpoint answered <status>: the wave is not closed." (D5). A close that printed
 // nothing is asked once more; a close that refuses with an error of its own is an answer: the
 // run ends failed with its reason kept whole after the summary; a close silent twice ends
-// failed with the lock sentence.
+// failed with the lock sentence. The one exception is the fix story's stop below, where blocked
+// stands over the checkpoint's partial.
 // Arguments: a wave id or repo that fails safe() ends the run failed before any step: "The
 // <wave id> is not usable: give it as the plan names it."
 // Survey: asked once more when the answer names no workflow, unless the tool was missing; the
@@ -59,6 +60,11 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // call the same runStories() and treat its skipped list the same way. What runStories adds to
 // RUN.agents is summed apart and returned as `spent`; the script's own steps are `agents`.
 // skipped not empty: partial, "<d> of <n> open stories delivered; <m> are left."
+// A fix story of the wave's own rounds (the survey's config.frame.fix_stories, one {id, decision})
+// whose unit has blocked.open leads to no gate and no round: the run goes through
+// end('blocked', 'Wave <W> measured nothing: the fix story <id> waits on <decision>.'), blocked
+// stands over the checkpoint's partial there, and every such decision joins decisions beside the
+// checkpoint's own, the lot capped at eight.
 // Gate: `integration-r1` with --settle, then converge({ perimeter: 'wave', subject: W, cap:
 // RUN.limits.rounds, used: s.rounds_used, waived: s.waived, holder: true,
 // direct: <a revise note stands>, review, fix, arbitrate }).
@@ -84,7 +90,8 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // arbitrate(open, k, notes): nothing the arbiter may see: null, no step. Else the plain findings
 // and the dispute notes, never a walled one.
 // Stops: one variable, read after converge(); a stop's word is partial and its summary is the
-// stop's own. A child result carries subject, status, summary, merged_sha, deferred
+// stop's own. Beside them the fix story's stop of this page ends the run blocked before the
+// gate. A child result carries subject, status, summary, merged_sha, deferred
 // (each by a type test; a child's `deferred` is an array, else []). Every error lands in the
 // one catch, which closes failed through the checkpoint.
 ```

@@ -111,7 +111,8 @@ Every check of the four tables is run by at least one scenario; its name is in b
     path under `local/` in a commit C pushed is refused [T-LOCAL].
 23. *One clone.* With `team.enabled` false, and again with no remote, the story-ready tests of the slice
     run under a git wrapper that counts calls: no fetch, no listing of the remote, no claim push, no
-    clone record [T-SOLO, T-BRANCH].
+    clone record [T-SOLO, T-BRANCH]. The branch holds local work a rebase put on it and no remote
+    could hold: still no listing and no fetch, and the delivery runs again as a local delivery.
 
 **Decisions**
 

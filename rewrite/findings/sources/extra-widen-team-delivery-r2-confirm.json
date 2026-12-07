@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-team-delivery-r2-C1-1",
+    "origin": "widen-team-delivery-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (measuredGate, the baseline relay baseline-r<k> and the measured relay measured-r<k>); next/tests/workflows/verify.test.mjs (v9 case 1)",
+    "problem": "Caused by the fix of ORCH-552: this round's change to the baseline relay, and round r1's change to the measured relay. Both gate relays hand the clerk measuredGate, which requires metrics and metrics.required on every answer. Every refusal of `vsdd gate release` prints either no metrics at all or metrics {}. The command layer prints no metrics: measured in a folder that is no project, the answer was {ok: false, gate: 'release', subject: '', passed: false, sha: '', evidence: '', failures: [], error: ...}. gates/gate_release.py::result sets metrics {} on the not-attempted answers (_not_attempted, about 30 refusal paths). The reader usable() handles ok false first and needs no metrics. Measured through tests/workflows/verify_scenario.mjs on the mark: a baseline answer {ok: false, error: 'the baseline job died'} ends status failed, summary 'The script stopped on an error: result of  · baseline-r1.metrics: missing required property \"required\"'. With the baseline relay on S_GATE, as before this round, the same answer ended needs_human with summary 'the baseline job died', and {ok: false, ..., metrics: {}} likewise. A measured refusal ends 'Verify of c-1 did not converge (no_result): 0 finding(s) open.', with the gate's reason lost. v9's case 1 was changed to carry metrics: {required: []}, a shape the tool never prints on a refusal, so no test sees the regression. So every refusal of the release gate in a verify run (configuration, cycle record, story load, round record) loses its reason and its remedy.",
+    "proposed_resolution": "workflows/verify.js: hand the clerk S_GATE on both gate relays, and hold the reader's own conditions on an answer whose ok is true only. After the relay, an ok-true answer whose metrics.required is no array is asked for once more, the lost key named (the relay's one retry, 'The clerk's relay lost metrics.required.' when it is lost twice). An ok-false answer goes to usable() as it stands. Tests in verify.test.mjs: v9 case 1 goes back to the tool's printed refusal (no metrics) and gives needs_human with its own error, one baseline call and reasked []; a measured refusal names its own error; v9's lost-metrics case and team_delivery.test.mjs tw::verify's measuredLostMetrics and measuredLostRequired stay green. Break: measuredGate handed to the clerk again turns v9 case 1 red.",
+    "packages": ["M4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-team-delivery-r2-C1-2",
+    "origin": "widen-team-delivery-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/claims_adoption_breaks.json (rows B1-literal-none-back, B2-here-key-gone, B3-here-own-row, B9-take-budget-spent)",
+    "problem": "Four rows of claims-adoption's landed table of breaks name tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts and ::test_here_story_the_conflict_row_writes_the_key. The unit renamed those tests with its rule `here`, to test_here_story_the_one_rule_answers_none_and_moves_nothing and test_here_story_the_one_rule_writes_no_conflict_key. The table is red on the tree. Measured with the worktree's rewrite/tools/run_breaks.py team-delivery <worktree>/next/tests/unit/claims_adoption_breaks.json: {breaks 9, held 5, control_failed 4}, each failed row reading 'CONTROL FAILED: unbroken, ... exits 4: (no match in any of [<Module test_claims_adoption_states.py>])'. This round re-anchored B2 and B3's old (S11) and left their tests naming tests that do not exist. Measured by hand in a scratch clone of the mark: B1, B2, B3 and B9 each fail the renamed tests, and those tests pass unbroken.",
+    "proposed_resolution": "In next/tests/unit/claims_adoption_breaks.json, point each of the four rows' tests from the old name to the new name, one to one: test_here_story_the_adopting_row_adopts becomes test_here_story_the_one_rule_answers_none_and_moves_nothing, and test_here_story_the_conflict_row_writes_the_key becomes test_here_story_the_one_rule_writes_no_conflict_key. Name it in the outcome as a rename the unit made: the names those rows held are gone, so the rule 'never its tests' cannot apply here. Then run the table whole: 9 of 9 held.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-delivery-r2-C1-3",
+    "origin": "widen-team-delivery-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/claims_adoption_breaks.json, next/tests/unit/wf_verify_breaks.json, next/tests/unit/hub_deliver_breaks.json",
+    "problem": "Caused by the (S11) re-anchoring of ORCH-901. Two landed tables of other units were rewritten whole, from a two-space to a one-space indent, for four changed anchors: claims_adoption_breaks.json (194 changed lines for B2 and B3) and wf_verify_breaks.json (1,034 changed lines for wr6-measured-claims-off-s3 and -v13). Their rows, ids and order are otherwise equal (parsed and compared), but every later level that holds a hunk there meets the whole file at its join. The re-anchored rows hold by hand (wr6-...-s3: test_wf_verify_seam.py::test_s3_verdict_is_the_tools fails; -v13: verify.test.mjs 21 pass, 1 fail). And next/tests/unit/hub_deliver_breaks.json is outside the unit's lines of wave-6/paths.txt. Its row hd-pr-landing-site-of-the-hub-root was rightly re-anchored, because the S2 fix made 'home=_site(rel, rel.root))' stand twice in release_land.py, and its table holds 51 of 51.",
+    "proposed_resolution": "Write claims_adoption_breaks.json and wf_verify_breaks.json back in their own two-space form, with only the four anchors changed (json.dump with indent=2 and a trailing newline, as they stood at 4f1aa1eb, or the anchors edited in place). git diff --stat against since then shows a handful of lines in each. The orchestrating session adds a hunk line for next/tests/unit/hub_deliver_breaks.json to team-delivery's lines of wave-6/paths.txt: it is the S2 seam's.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

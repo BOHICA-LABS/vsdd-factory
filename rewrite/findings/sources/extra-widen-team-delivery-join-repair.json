@@ -1,0 +1,26 @@
+[
+ {
+  "id": "team-delivery-J1",
+  "severity": "major",
+  "where": "next/tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2 (a landed test of delivery-pr) against next/tests/doubles/gh/gh_double.py::HANDLERS",
+  "problem": "A LANDED TEST PINS THE gh DOUBLE'S ROWS AS AN EXACT SET, AND THE UNIT'S PLAN GIVES THE DOUBLE TWO ROWS MORE. The unit adds ('release', 'create') and ('release', 'view') to HANDLERS (rewrite/plans/widen/wave-6/team-delivery.md: 'T/doubles/gh/gh_double.py ...: the rows (\"release\", \"create\"), (\"release\", \"view\")'), and test_handlers_cover_d2 asserts set(gh_double.HANDLERS) equal to the eight rows that stood before. Red on the unit's own tree before any sync (the confirmed mark 5423deca225a839070cdfa01eda4348007bbcb9d: 'Extra items in the left set: (release, create), (release, view)') and on the joined tree; green on the unit's base 5ab7e4971e6d0ccc782f9d7cd1aab8f6169690c3 and on the top under the join 12ac74db01cd3f4b7fce0cdc638f5aa2ed9f4d49. No round, confirmation or report of the unit ran that file: the unit's lines hold the double and not its test.",
+  "proposed_resolution": "Tests only: the pinned set gains the two rows, named in the docstring with the plan's sentence; no other word of the file moves. A break row in the unit's own table takes one of the two rows out of the double and turns the test red.",
+  "origin": "the join of team-delivery above the batch on the pushed trunk, 22:27 on 2026-12-06: the whole suite of the joined tree edb02907c7ac140d30efed4f3f22e4a506c1f41b read 17,148 passed and two failures; found by the orchestrating session, measured and repaired by its fork (U/.orch/team-delivery-join/r4/README-join-repair.txt)",
+  "packages": [
+   "M4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "team-delivery-J2",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_story_owner_sentence.py::TestWaveDeferredHandoff::test_the_items_block_and_task_line_stand_byte_for_byte (a landed test of fix-story-owner-sentence) against next/plugins/vsdd-factory/workflows/wave.js, the adversary's task line of the gate's review",
+  "problem": "A LANDED TEST PINS THE ADVERSARY'S TASK LINE OF THE WAVE SCRIPT BYTE FOR BYTE AS IT STOOD BEFORE THE UNIT, AND THE UNIT'S PLAN CHANGES THAT LINE. The test holds \"Account for each of: ${items.join(', ') || 'nothing'}.\" exactly once (it guards that ORCH-563's round left the line alone; its docstring says 'a stacked unit appends to that line'); the unit's line reads \"Account for each of: ${items.concat(hand.map((h) => h.item)).join(', ') || 'nothing'}.${handLine}\" (plan team-delivery.md, B5: the adversary's task accounts for the hand commits' items): the unit does more than append, so the old text stands nowhere. Red on the unit's own confirmed mark and on the joined tree ('the adversary's task line was changed', 0 == 1); green on the unit's base and on the top under the join. The meeting note of 2026-12-05 (U/.orch/team-delivery-join/rider-fix-story-owner-sentence-meeting.txt) names the node file that must pass after the sync and not this lint of the same round.",
+  "proposed_resolution": "Tests only: the pin is turned to the line as the unit leaves it, the old text named in the comment over it; the items block's pin and every other assertion of the file stand. A break row in the unit's own table takes the hand items out of the line and turns the test red.",
+  "origin": "the join of team-delivery above the batch on the pushed trunk, 22:27 on 2026-12-06: the whole suite of the joined tree edb02907c7ac140d30efed4f3f22e4a506c1f41b read 17,148 passed and two failures; found by the orchestrating session, measured and repaired by its fork (U/.orch/team-delivery-join/r4/README-join-repair.txt)",
+  "packages": [
+   "M4"
+  ],
+  "on_slice_path": false
+ }
+]

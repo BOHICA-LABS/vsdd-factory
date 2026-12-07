@@ -333,7 +333,7 @@ const clerkAnswer = (scenario) => (prompt) => {
   }
   if (/story deliver/.test(line)) {
     const list = scenario.deliveries && scenario.deliveries.length
-      ? scenario.deliveries : [{ ok: true, error: '', state: 'merged', pr: '', merged_sha: 'm1', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }]
+      ? scenario.deliveries : [{ ok: true, error: '', state: 'merged', pr: '', merged_sha: 'm1', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }]
     const d = list.length > 1 ? list.shift() : list[0]
     return { ok: false, error: '', state: '', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', ...d }
   }
@@ -400,7 +400,7 @@ export async function runStory(scenario = {}) {
 
 const DELIVERY = (extra = {}) => ({
   ok: true, error: '', state: 'merged', pr: '', merged_sha: 'm1', detail: '', reviewed_sha: 'rv1',
-  changed_files: [], diff_patch: '', needs_person: '', ...extra,
+  changed_files: [], diff_patch: '', needs_person: '', hand_items: [], ...extra,
 })
 
 // What the checkpoint answers for a run whose word is `status`: it decides from disk, and the
@@ -615,7 +615,7 @@ export const SCENARIOS = {
   deliveryRefused: {
     close: CLOSED('blocked'), deliveries: [DELIVERY({ ok: false, state: 'refused', error: 'the checkout is dirty' })] },
   deliveryNeedsPerson: {
-    close: CLOSED('blocked'), deliveries: [DELIVERY({ ok: false, state: 'refused', error: 'CHANGELOG.md is protected', needs_person: 'protected_path' })] },
+    close: CLOSED('blocked'), deliveries: [DELIVERY({ ok: false, state: 'refused', error: 'CHANGELOG.md is protected', needs_person: 'protected_path', hand_items: [] })] },
   deliveryRoundsBound: {
     close: CLOSED('blocked'),
     limits: { delivery_rounds: 2 },
@@ -631,9 +631,9 @@ export const SCENARIOS = {
     findings: { 'review-adversary-l2-p1': [finding({ key: 'code:f9', owner: 'implementer' })] },
   },
   awaitingMergeKind: {
-    close: CLOSED('needs_human'), deliveries: [DELIVERY({ state: 'awaiting_merge', pr: 'https://example/pr/9', needs_person: 'protected_path' })] },
+    close: CLOSED('needs_human'), deliveries: [DELIVERY({ state: 'awaiting_merge', pr: 'https://example/pr/9', needs_person: 'protected_path', hand_items: [] })] },
   awaitingMergeLocal: {
-    close: CLOSED('needs_human'), deliveries: [DELIVERY({ state: 'awaiting_merge', needs_person: 'configured' })] },
+    close: CLOSED('needs_human'), deliveries: [DELIVERY({ state: 'awaiting_merge', needs_person: 'configured', hand_items: [] })] },
   refreezeAfterRepair: {
     // Path 4 in a delivery round: the repair reports frozen tests, the test-writer re-freezes,
     // the repair runs again, loop 2 reviews the range and the delivery merges. The delivery's
@@ -882,7 +882,7 @@ export const SCENARIOS = {
   },
   deliverSilent: {
     close: CLOSED('blocked'),
-    deliveries: [{ ok: false, error: 'no JSON came out', state: '', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }],
+    deliveries: [{ ok: false, error: 'no JSON came out', state: '', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
   },
   closeSilentOnce: {
     close: [

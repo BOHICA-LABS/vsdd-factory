@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WB-team-delivery-1",
+    "origin": "widening team-delivery, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py (its fetch of the target at admission) and next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (a measured gated stage's fetch)",
+    "problem": "Outside the survey's one remote budget (D33-34, RT P4): a story admitted in the survey that has no branch yet fetches the target branch again, and a gated stage the survey measures may fetch it too. On a remote that delays every call, sv:budget's per-story ls-remote of the adoption's look also runs outside the budget. Five planted stories pushed the budgeted survey over 20 s in measurement until the stories were admitted first.",
+    "proposed_resolution": "S3 threads the survey's remote budget (BR.left of the survey's Ctx) into admission's target fetch and the adoption's remote read, or skips the adoption look for a story whose claim is here (T-BRANCH's survey row has already measured the branch).",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-delivery-2",
+    "origin": "widening team-delivery, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_claims_adoption_states.py::test_the_rows_are_tied_and_elsewhere_answers_none (team-claims)",
+    "problem": "The test asserts adoption.RULES['here'] is RULES['none'] (the tuple tie team-claims wrote). B3 of this unit's plan gives 'here' its own one-rule row that always answers none (D33-26 part 3), so the identity assert goes red at this unit's sync. The file is outside this unit's lines.",
+    "proposed_resolution": "team-claims' sync round updates the tie test to the one-row form (decide('here', facts).action == 'none' for every Facts), or ties the row to the plan's wording.",
+    "packages": [
+      "team-claims"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-delivery-3",
+    "origin": "widening team-delivery, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/verify.test.mjs (wf-verify) with next/tests/workflows/verify_scenario.mjs",
+    "problem": "The scenario module's fixtures lacked the keys the landed schemas require (review_items on the story unit, elsewhere and hand_commits on the survey and new-fix answers), so ten of the eighteen verify cases failed at this unit's base before the canned answers carried them; the keys are this unit's sanctioned one-line hunks and are listed in its outcome record.",
+    "proposed_resolution": "wf-verify's round folds the fixture keys into its own scenario module at its sync, so the next base carries them and no unit ships the difference.",
+    "packages": [
+      "wf-verify"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-delivery-4",
+    "origin": "widening team-delivery, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md (team-delivery-a's hunk, as its uncommitted work stands in this unit's base)",
+    "problem": "commands/story-deliver.md is 16643 bytes, over the 16384-byte spec cap, so tools/spec_lint.py lists it among its problems at this unit's mark. The file is team-delivery-a's hunk and outside this unit's lines; its tables additions (T-FRESH, T-BRANCH, T-NEVER) were trimmed to fit in this unit's own hunks.",
+    "proposed_resolution": "team-delivery-a's round splits the file (its 3.1 refusal list into a table or a separate record page) or trims it under 16384 bytes.",
+    "packages": [
+      "team-delivery-a"
+    ],
+    "on_slice_path": false
+  }
+]

@@ -2937,6 +2937,14 @@ const S_DELIVERY = {
         "dependency",
         "configured"
       ]
+    },
+    "hand_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:hand:[0-9a-f]{12})$"
+      },
+      "description": "The hand:<12 hex> items the delivery's answer names when its state is conflict, ci_failed or review_stale: the commits the story's head holds (RT P2)."
     }
   },
   "required": [
@@ -2949,7 +2957,8 @@ const S_DELIVERY = {
     "reviewed_sha",
     "changed_files",
     "diff_patch",
-    "needs_person"
+    "needs_person",
+    "hand_items"
   ]
 };
 const S_WAVE_GATE = {
@@ -4750,6 +4759,9 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
   // F-ITEMS: the flag items the unit names, renewed by every passing green entry. A flag item is
   // covered only when a review record of the pass marks it checked (RW S4); no item, no change.
   let flagItems = Array.isArray(u.review_items) ? u.review_items.slice() : []
+  // The hand: items (RT P2): a hand item is hand:<12 hex>, the commits that reached the branch
+  // outside the factory, given to the review beside the flag items.
+  const isHand = (i) => /^hand:[0-9a-f]{12}$/.test(i)
   // The passing green entry, and only one that passed at the step's own head, moves the patch and
   // the test output (D8); a --since result must also name the files its range changed.
   const takeGreen = (r, since) => {
@@ -4757,7 +4769,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     if (g) {
       patch = g.diff_patch || patch
       log = g.test_output || log
-      if (g.metrics && g.metrics.flags && Array.isArray(g.metrics.flags.review_items)) flagItems = g.metrics.flags.review_items
+      if (g.metrics && g.metrics.flags && Array.isArray(g.metrics.flags.review_items)) flagItems = g.metrics.flags.review_items.filter((i) => !isHand(i)).concat(flagItems.filter(isHand))
       if (since && !Array.isArray(g.changed_files)) {
         throw new Error(`The green gate result for ${r.step.name} carries no changed_files; a --since range needs the files it changed.`)
       }
@@ -4977,6 +4989,9 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       // A repair and the scoped loop it feeds need the commit the verdict covered; the guard is
       // loud, through the catch, where a safe() test would smuggle an option (5.1).
       if (!safe(d.reviewed_sha)) throw new Error(`Delivery answered ${d.state} with no usable reviewed_sha.`)
+      // The delivery names the hand: items its answer brought (RT P2): the scoped loop reviews
+      // them with the flag items, and a hand item is covered only when it is marked checked.
+      if (Array.isArray(d.hand_items)) flagItems = flagItems.filter((i) => !isHand(i)).concat(d.hand_items.filter(isHand))
       let must = []
       let repaired = false
       if (d.state !== 'review_stale') {

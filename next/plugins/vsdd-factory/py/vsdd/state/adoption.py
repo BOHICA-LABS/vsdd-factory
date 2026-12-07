@@ -130,12 +130,12 @@ def _row_4(facts: Facts) -> bool:
 
 #: D33-26's table, one row block per claim state. ``none``: no claims in
 #: use; its rows are 3.4's, in order, and the first match answers.
-#: ``here`` is the tuple of ``none`` itself — the same object, never a
-#: copy that can drift (a test ties them) — because this clone's claim
-#: decides exactly as ``none`` does while T-BRANCH's own rows (what
-#: arrived on a held story's branch is brought in) are package M4's.
-#: ``elsewhere`` is one row, always ``none``: the survey's loop keeps a
-#: story held elsewhere out of the units before any adoption call.
+#: ``here`` is one rule, always ``none`` (D33-26 part 3, package M4): what
+#: arrived on a held story's branch is brought in by T-BRANCH's survey row
+#: ([[table:team-delivery-checks]]), so the adoption table decides nothing
+#: for a story this clone holds. ``elsewhere`` is one row, always ``none``:
+#: the survey's loop keeps a story held elsewhere out of the units before
+#: any adoption call.
 _NONE_ROWS = (
     Rule("no_remote_head", lambda f: f.remote_state == "none", "none",
          "the branch is not on the remote"),
@@ -149,9 +149,13 @@ _NONE_ROWS = (
          "a local run record names the story"),
     Rule("else", lambda f: True, "conflict", _conflict_reason),
 )
+_HERE_ROWS = (
+    Rule("held_here", lambda f: True, "none",
+         "the story is held by this clone; what arrived is brought in (T-BRANCH)"),
+)
 RULES: dict[str, tuple[Rule, ...]] = {
     "none": _NONE_ROWS,
-    "here": _NONE_ROWS,
+    "here": _HERE_ROWS,
     "elsewhere": (
         Rule("held_elsewhere", lambda f: True, "none",
              "the story is held by another clone"),

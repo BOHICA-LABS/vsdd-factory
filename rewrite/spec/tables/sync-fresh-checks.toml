@@ -1,0 +1,23 @@
+# sources: decisions.md#D33
+# The survey's opening-sync check, split from [[table:sync-checks]] so that both files stay
+# inside the 16 KB cap. The rows' rules are at the head of [[table:team-checks]]; the order,
+# [[command:sync]]; the why, [[topic:team-sync]].
+
+[T-FRESH]
+form = "A step of `vsdd survey`: the opening sync, after the two rows that read only the caller marker and before every other precondition"
+runs = "In every survey of every workflow"
+reads = "The outcome of the sync ([[command:sync]])"
+refuses = """
+Starting a run unless the opening sync ended `synced`. Nothing is written, no lock is taken and no claim
+is tried; the error carries the outcome, git's own line, the remedy. A run whose claims this clone holds is refused too: a clone that could not fetch does
+not know what the team pushed, and one that could not push holds unpushed state.
+The opening sync has the budget of a sync inside a foreground command, which covers its wait
+for another sync of this clone as well as its network calls ([[command:sync]]); the claim
+that follows it has 30 seconds; and the survey's later calls of the remote, which are
+T-BRANCH's one listing and one fetch and, in `pr` mode, the fetch of the target branch (at a
+hub member, the member's own target too), share 20 seconds more ([[table:team-delivery-checks]]). Together these keep the survey inside the
+Bash tool's default limit ([[topic:long-commands]]). Outside that sum, each with the time
+limit of a network call: a story admitted in the survey that has no branch yet fetches the
+target branch again, and so may a gated stage the survey measures.
+A clone too far behind is told to run `vsdd sync`. The briefing never fetches: it prints the last sync's outcome."""
+unmeasured = "What was pushed after the fetch returned. The claim's push closes that gap for the unit a run takes (T-PUBLISH), and the checkpoint's sync meets the rest"

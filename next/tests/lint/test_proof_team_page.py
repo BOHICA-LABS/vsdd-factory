@@ -24,7 +24,7 @@ assert _ck_spec.loader is not None
 _ck_spec.loader.exec_module(CK)
 
 _TABLES = ("sync-checks", "team-checks", "work-claim-checks", "team-delivery-checks",
-           "team-branch-checks")
+           "team-branch-checks", "team-delivery-more-checks", "sync-fresh-checks")
 
 _TEAM = NEXT / "tests" / "team"
 

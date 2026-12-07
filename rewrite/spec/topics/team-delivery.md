@@ -98,3 +98,11 @@ expects there, because a lease without that value overwrites whatever arrived si
 
 What it cannot see is a hand commit made in the holder's own story worktree: that is a commit of the
 story, and the review loop covers it as it covers any new commit.
+The survey and the delivery are the places a held story's branch is measured: one listing and one fetch of the pushed
+story branches inside one remote budget shared with, in `pr` mode, the survey's fetch of the target
+branch (D33-34). What arrived is brought in under its own ids and recorded; a story the budget could
+not read is returned blocked `environment` and the next survey measures again. The wave gate puts a
+story another clone holds in `pending` with its holder and never moves it with `--settle`; the wave
+run checkpoints and answers
+`partial` with a person's `next` while only such stories are left. The release the host serves makes
+its page at the tag it pushed, titled and noted from the change log's section ([[command:release]]).

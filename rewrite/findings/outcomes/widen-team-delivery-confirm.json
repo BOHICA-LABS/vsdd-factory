@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-team-delivery-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: GW._elsewhere reads claims.state_of == 'elsewhere' and has no broad handler. Probed in a clone of the mark with a claim file holding '{not json': state_of 'elsewhere', _elsewhere [{story: S-9.02, holder: '', at: ''}], metrics.elsewhere carries it. But no test holds it: the break 'skip a claim whose holder.clone is empty' in _elsewhere leaves tests/unit/test_team_delivery_wave.py at 4 passed (the named test uses only a claim held by another clone). And the pending error then reads 'S-9.02 (held by )', a holder clause that names nobody.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_elsewhere, _measure); next/tests/unit/test_team_delivery_wave.py"
+  },
+  {
+    "id": "WR-team-delivery-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The survey half holds: sv:quiet now has a remote and the engaged wrapper, and the breaks RTD-asked-always and RTD-lists-anyway are held. T-NEVER's runs cell is RT T2 word for word. The delivery half does not: printed in a clone, sv:quiet's `story deliver` answers exit 1, state 'refused', error 'no passing red or re-freeze record between <base> and <head>'. The delivery stops at its first check, so no local rebase or merge runs, and proof-team scenario 23 ('the delivery runs again as a local delivery') is still run by no test. The test accepts code in (0, 1), so it cannot tell.",
+    "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_quiet_local_mode_makes_no_remote_call)"
+  },
+  {
+    "id": "WR-team-delivery-6",
+    "outcome": "not-fixed",
+    "what_was_done": "sv:budget is red at the mark: it failed in the pytest line and again alone (108 s). Its spent-budget assertion `sum('fetch' in one and 'develop' in one) == 0` counts admission's fetch of the target, `fetch up +refs/heads/develop:refs/remotes/up/develop`. That fetch comes from state/admission.py:141 (target_of -> target_head at 60 s), which runs because a closure of the world lacks `base` or `delivery.branch`; it is TD-2's, outside the budget. Measured in a clone: one develop fetch when spent and one with no delay. So the breaks B7-head-own-budget, B7-no-timeout-guard and RTD-lists-per-story are CONTROL FAILED in run_breaks and judge nothing. In a clone, with that one assertion made `<= 1`, the test passes, B7-head-own-budget and RTD-lists-per-story are held, and B7-no-timeout-guard is still NOT HELD. With the guard removed the test still passes (measured): the git call made at timeout 0 adds no develop fetch the test counts, and the head stays ''.",
+    "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_budget_one_remote_budget_for_every_call)"
+  },
+  {
+    "id": "WR-team-delivery-7",
+    "outcome": "not-fixed",
+    "what_was_done": "run_breaks: WJ-gaps-empty and VJ-gaps-empty are NOT HELD by tests/workflows/team_delivery.test.mjs. The test 'an unchecked item keeps the pass open' gives the reviewer coverage state 'unchecked'. review-data.schema.json allows only checked, not_checkable and skipped, so the reviewer's answer is refused and the run ends failed/no_result for that reason. Its `rounds >= 2` counts 'Account for each of' prompts, and a clean first pass already holds 2. Probed: with the valid state 'skipped' the fixed wave.js answers outcome failed and WJ-gaps-empty answers converged, and hand_more 1 the same, so a verdict assertion would discriminate. No row breaks the `checked` filter or the hand:more concat. The VJ side cannot be held while WR-11's defect stands.",
+    "where": "next/tests/workflows/team_delivery.test.mjs (tw::hand, tw::verify); next/tests/unit/team_delivery_breaks.json"
+  },
+  {
+    "id": "WR-team-delivery-10",
+    "outcome": "not-fixed",
+    "what_was_done": "run_breaks over the whole table at the mark: 38 breaks, held 28, not_held 7, control_failed 3, cannot_apply 0, exit 1. The fixer's outcome record says the table exits 0. This unit's rows: WJ-gaps-empty and VJ-gaps-empty are not held (WR-7, WR-11). RL-pushes-target is not held because the row measures nothing: it calls remote.push of the local `develop`, which equals the remote's, and ignores the answer. A real direct push of the release commit to refs/heads/develop does fail rl:protected (the update hook declines). B7-head-own-budget, B7-no-timeout-guard and RTD-lists-per-story are control-failed (WR-6). No row exists for WR-3's 'skip empty holders', the `checked` filter in WJ and VJ, or hand:more. Part A's A1, A3, A4 and BR-pushed-before-merge are not held too. They are team-delivery-a's and also not held (or cannot apply) at the base 270dd6d6.",
+    "where": "next/tests/unit/team_delivery_breaks.json"
+  },
+  {
+    "id": "WR-team-delivery-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The wave.js half and verify.js's prompt are fixed: both enumerate the hand items in place of 'nothing'. But verify.js never puts an unchecked hand item in coverage_missing. Both callers pass finishRound already-mapped {item, patch} objects (`hand`, now `handFinal`), and finishRound filters them again by `e && e.commit`, so handItems is always []. Measured by running verify.js through verify_scenario.mjs with a gate whose metrics hold one hand commit and no reviewer coverage: verdict {outcome: converged, reason: clean, coverage_missing: []}, the same as with no hand commit. Only 'hand:more' is ever counted. Row 15 of 1.4 fails for the shipped VJ, and the verify perimeter converges without accounting for a hand commit. The defect was there at the built mark, and the fix round's g-else-b change sits on top of it.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (finishRound; review(k)'s handFinal)"
+  },
+  {
+    "id": "WR-team-delivery-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: the two stray hand_items keys of gateEntry and spikeFinding are removed, and the bytes are reported. Measured: plugin 6,664,791 bytes at the mark against 6,638,448 at the base, so the unit adds 26,343. Not done: _remote_tag's split()[1] -> [0] fix of release.py is filed against release nowhere. The outcome record says it is in extra-widen-team-delivery-fix.json, but that file's three entries are row_hub, story-deliver.md and three red release tests. The whole delivery-data schema stays re-indented (+64/-9 lines against the base), beyond its line's 'a property and a member of required'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag); next/plugins/vsdd-factory/schemas/delivery-data.schema.json; rewrite/findings/sources/extra-widen-team-delivery-fix.json"
+  },
+  {
+    "id": "WR-team-delivery-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The plugin files are clean: ruff over plugins/vsdd-factory/py and tools reports 33 findings at the mark against 34 at the base; the one fewer is gate_wave's unused import, and none is in this unit's files. But the fix round added three findings to this unit's own test file: test_team_delivery_survey.py:766 F401 (`types.SimpleNamespace` imported as NS and unused) and :880 F821 twice (undefined name `log`, in the xfail test). An undefined name is a finding by the checklist's step 3.",
+    "where": "next/tests/unit/test_team_delivery_survey.py"
+  },
+  {
+    "id": "WR-team-delivery-19",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: BR.asked takes home= and the row calls it; every remote call is guarded by left > 0; the two-remote test holds RTD-second-remote-unguarded. Not done: 'read the target through WT'. _integration_branch(config) is still the row's own reading of branches.integration, a second copy of the lines inline in WT.target_head. WT has no network-free reader to call.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (_integration_branch); next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (target_head)"
+  },
+  {
+    "id": "WR-team-delivery-20",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: sv:batch (three stories; the run's claim names the two started), sv:taken (runs `vsdd claim release`, which answers 1 'free', and HO.hand_off), dl:items (the real `story deliver`, patch in the evidence folder). Still not through the entry point or not as stated: sv:hub calls survey_branch and survey_blocks by hand on a hand-made Ctx, not `vsdd survey wave --repo api`. sv:units' first test asserts only the conflict half of its docstring; the environment block 'with no closure key; both open' is not asserted. The new wv test unlinks the claims before the real `checkpoint story` and `checkpoint wave` and asserts `done` only through a direct checkpoint_held call. Its real commands answer `partial` in its two-story world, though its docstring says the checkpoint answers done.",
+    "where": "next/tests/unit/test_team_delivery_survey.py (sv:hub, sv:units); next/tests/unit/test_team_delivery_wave.py (test_checkpoint_wave_delivered_done_and_held_partial)"
+  }
+]

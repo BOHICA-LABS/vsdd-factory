@@ -26,7 +26,8 @@
     "needs_person": {
       "type": "string",
       "enum": ["", "protected_path", "dependency", "configured"]
-    }
+    },
+    "hand_items": { "type": "array", "items": { "type": "string", "pattern": "^(?:hand:[0-9a-f]{12})$" }, "description": "The hand:<12 hex> items the delivery's answer names when its state is conflict, ci_failed or review_stale: the commits the story's head holds (RT P2)." }
   },
-  "required": ["ok", "error", "state", "pr", "merged_sha", "detail", "reviewed_sha", "changed_files", "diff_patch", "needs_person"]
+  "required": ["ok", "error", "state", "pr", "merged_sha", "detail", "reviewed_sha", "changed_files", "diff_patch", "needs_person", "hand_items"]
 }

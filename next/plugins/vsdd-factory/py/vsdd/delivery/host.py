@@ -522,6 +522,35 @@ def merge(run, repo: Repo, number: int, head: str, strategy: str, subject: str, 
     return read(run, repo, number), line
 
 
+def release(run, repo: Repo, tag: str, title: str, notes_file: str) -> str:
+    """The host's release page (REL-5, RT T1): the page is created at a tag
+    that exists (``--verify-tag``), titled and noted, and then — whatever
+    the create answered — the page is read (5.4: a ``tagName`` equal to the
+    tag, a ``url`` beginning ``https://``). Answers the url; a read that
+    fails or names another shape is :class:`HostError`."""
+    tag = str(tag)
+    create_argv = _argv(repo, "release", "create", tag, "--verify-tag",
+                        "--title", str(title), "--notes-file", str(notes_file))
+    _exit, _out, _err = _call(run, create_argv)
+    made = "" if _exit == 0 else (_last_line(_err) or _last_line(_out) or f"exit {_exit}")
+    view_argv = _argv(repo, "release", "view", tag, "--json", "url,tagName")
+    exit_, out, err = _call(run, view_argv)
+    if exit_ != 0:
+        detail = _last_line(err) or _last_line(out) or f"exit {exit_}"
+        if made:
+            detail = f"{detail}; the create said: {made}"
+        raise HostError("failed", f"gh release view {tag}: {detail}")
+    raw = _json_or_fail(out, err, exit_, f"the release page of {tag}")
+    url = str(raw.get("url", "") or "")
+    name = str(raw.get("tagName", "") or "")
+    if not url.startswith("https://") or name != tag:
+        detail = f"the release page of {tag} answered no page this tool can name (5.4)"
+        if made:
+            detail += f"; the create said: {made}"
+        raise HostError("unreadable", detail)
+    return url
+
+
 # ---------------------------------------------------- doctor's read-only asks ---
 # (plan doctor.md 3.4, D10; package T1's one addition to this module. GET only,
 # read-only, answers never raise: the reason is one of the words below.)

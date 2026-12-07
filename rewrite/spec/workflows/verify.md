@@ -48,7 +48,8 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 - Step and agent: `measured-r<k>`: one clerk running `vsdd gate release`, which runs every measured
   check that is due as one job: `formal` (for every verification property in scope whose module
   changed), `perf` (when budgets are configured), `ui` (UI products). The checks run in parallel
-  inside the tool; `--only <check>` selects one.
+  inside the tool; `--only <check>` selects one. Its relay holds `metrics` and `metrics.required`,
+  so it asks the gate's metrics again when the clerk's answer lost them.
 - Runs: beside the reviewers, after the baseline passes. A failed measured check drops the round's
   reviews, as the tool reads a failed round.
 - Blocking when: as [[command:gate-release]] defines it.

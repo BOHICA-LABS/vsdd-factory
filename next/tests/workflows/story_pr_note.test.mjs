@@ -12,7 +12,7 @@ import { unit, SCENARIOS, runStory } from './story_scenario.mjs'
 const names = (run) => run.calls.map((c) => /· ([a-z0-9-]+)/.exec(c.label)?.[1])
 
 const LINK = 'https://git.example/acme/app/pull/7'
-const MERGED_PR = { ok: true, error: '', state: 'merged', pr: LINK, merged_sha: 'm7', detail: '', reviewed_sha: 'rv7', changed_files: [], diff_patch: '', needs_person: '' }
+const MERGED_PR = { ok: true, error: '', state: 'merged', pr: LINK, merged_sha: 'm7', detail: '', reviewed_sha: 'rv7', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }
 
 // The sentence itself, prefix and all: the pr summary says it whole, the local summary ends at
 // the merge commit.

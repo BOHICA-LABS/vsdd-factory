@@ -372,7 +372,6 @@ test('v9: each case of usable(), a failed round\'s consequences, and M6', async 
     [{ ok: false, error: 'the baseline job died' }, 'blocked', /the baseline job died/],
     [{ ok: true, gate: 'wave', passed: true, sha: 'h1', metrics: { required: [] } }, 'failed', /The release gate's answer is unusable: the answer names no release gate\./],
     [{ ok: true, gate: 'release', passed: true, sha: '', metrics: { required: [] } }, 'failed', /no commit the run can measure at/],
-    [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: {} }, 'failed', /metrics\.required is no array/],
     [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: { required: [], repos: { api: {} } } }, 'blocked', /The release gate answered for a hub: verify there is not built\./],
   ]
   for (const [gate, word, re] of cases) {
@@ -386,6 +385,54 @@ test('v9: each case of usable(), a failed round\'s consequences, and M6', async 
     assert.match(run.result.summary, re)
     assert.equal(EXISTS(run, 'review-adversary-l1-p1'), false, 'no review after an unusable answer')
   }
+  // The tool's own refusal -- no metrics, the shape `vsdd gate release`
+  // prints when it cannot run -- ends the run with its own error after one
+  // baseline call and no ask again (r2-C1-1): a refusal is not a loss.
+  {
+    const refused = await runVerify({
+      frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+      gates: [{ ok: false, error: 'the baseline job died' }],
+    })
+    held('v9 usable refused', refused)
+    assert.equal(refused.reasked.length, 0, JSON.stringify(refused.reasked))
+    const baselines = (refused.calls || []).filter((c) => /· baseline-r1$/.test(c.label || ''))
+    assert.equal(baselines.length, 1, JSON.stringify((refused.calls || []).map((c) => c.label)))
+    assert.match(refused.result.summary, /the baseline job died/)
+  }
+  // A refusal at the measured relay names its own error too: the pass stops
+  // with what the gate said, not with a relay loss (r2-C1-1).
+  {
+    const refusedMeasured = await runVerify({
+      frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+      gates: [
+        { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+        { ok: false, error: 'the measured gate was refused' },
+      ],
+      findings: { 'review-adversary-l1-p1': [finding({ key: 'code:r1' })] },
+      fixes: [{ units: [unit('S-9.99', { fixes: ['code:r1'] })] }],
+    })
+    held('v9 measured refusal', refusedMeasured)
+    assert.equal(refusedMeasured.reasked.length, 0, JSON.stringify(refusedMeasured.reasked))
+    assert.match(refusedMeasured.result.summary, /the measured gate was refused/)
+  }
+  // ORCH-552 at the baseline: the reader's condition metrics.required holds
+  // on a yes answer only (r2-C1-1), so the answer that lost it is asked for
+  // once more -- the ask-again call's label ends '-lost' -- and the run goes
+  // on; the lost key is named when the answer is lost twice.
+  const lostRun = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+              lost: ['metrics.required'],
+              metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+            { passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+              metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v9 lost metrics.required', lostRun)
+  assert.equal(lostRun.reasked.length, 0, lostRun.reasked)
+  const lostBaselines = (lostRun.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(lostBaselines.length, 2, JSON.stringify((lostRun.calls || []).map((c) => c.label)))
+  assert.match(lostBaselines[1].label, /· baseline-r1-lost$/)
+  assert.equal(lostRun.result.status, 'needs_human', lostRun.result.summary)
   // A failed baseline: no review, but new-fix and round 2.
   const failed = await runVerify(SCENARIOS.measuredFixed)
   held('v9 failed round', failed)
@@ -714,6 +761,21 @@ test('v15: unusable reviewers, the agent limit, the throw and the tier override'
   held('v15 no threshold', noThreshold)
   assert.equal(noThreshold.result.status, 'blocked', noThreshold.result.summary)
   assert.match(noThreshold.result.summary, /The clerk's relay lost config\.holdout/)
+  // A limit key the prelude does not know throws applyLimits; the outer catch
+  // closes the run failed with --outcome failed (5.2): a throw closes, it
+  // does not strand the lock. The throw reaches the catch beside the survey's
+  // relayed keys, whose losses the relay names before any throw (ORCH-205).
+  const badLimit = await runVerify({
+    limits: { bogus_limit: 7 },
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v15 unknown limit', badLimit)
+  assert.equal(badLimit.result.status, 'failed', badLimit.result.summary)
+  assert.match(badLimit.result.summary, /The script stopped on an error: Unknown limit key "bogus_limit"/)
+  const throwCloses = (badLimit.calls || []).filter((c) => c.agentType === 'vsdd-factory:clerk' && / checkpoint /.test(c.prompt))
+  assert.ok(throwCloses.length >= 1, 'a thrown run closes')
+  assert.match(throwCloses[0].prompt, /--outcome failed/)
   // A tier override on the survey reaches every step after it.
   const override = await runVerify({
     config: { tier_override: { model: 'sonnet', effort: 'low' } },

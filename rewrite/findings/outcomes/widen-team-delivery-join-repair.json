@@ -1,0 +1,16 @@
+[
+ {
+  "id": "team-delivery-J1",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, by a fork of the orchestrating session on 2026-12-06 after the join read red (U/.orch/team-delivery-join/r4/README-join-repair.txt): in next/tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2 the pinned set gains (\"release\", \"create\") and (\"release\", \"view\"), the two rows the unit's plan gives the gh double; the docstring names them; the eight rows that stood are kept word for word. Red first on the joined tree and on the unit's own mark 5423deca225a839070cdfa01eda4348007bbcb9d (2 failed with the test of team-delivery-J2), green on the base 5ab7e4971e6d0ccc782f9d7cd1aab8f6169690c3 and on the top 12ac74db01cd3f4b7fce0cdc638f5aa2ed9f4d49; after: green. The row TDJ1-double-release-view-row-out of next/tests/unit/team_delivery_breaks.json is held. No line of next/plugins, next/tools or rewrite/spec moves.",
+  "where": "next/tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2; next/tests/unit/team_delivery_breaks.json (row TDJ1-double-release-view-row-out)",
+  "test": "tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2"
+ },
+ {
+  "id": "team-delivery-J2",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, the same repair: in next/tests/unit/test_fix_story_owner_sentence.py the constant ADVERSARY_TASK holds the adversary's task line as the unit leaves it (\"Account for each of: ${items.concat(hand.map((h) => h.item)).join(', ') || 'nothing'}.${handLine}\"), the comment over it names the text that stood before, and one sentence of the module's docstring says whose line it now is; the assertion (the line stands exactly once), the items block's pin and every other assertion of the file stand word for word. Red first as for team-delivery-J1; after: green. The row TDJ2-adversary-task-hand-items-out of next/tests/unit/team_delivery_breaks.json is held. No line of next/plugins, next/tools or rewrite/spec moves.",
+  "where": "next/tests/unit/test_fix_story_owner_sentence.py (ADVERSARY_TASK, its comment, one docstring sentence); next/tests/unit/team_delivery_breaks.json (row TDJ2-adversary-task-hand-items-out)",
+  "test": "tests/unit/test_fix_story_owner_sentence.py::TestWaveDeferredHandoff::test_the_items_block_and_task_line_stand_byte_for_byte"
+ }
+]

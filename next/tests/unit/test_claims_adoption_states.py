@@ -211,11 +211,12 @@ def _colleague_commit(ns) -> str:
 # ------------------------------------------- D33-26: the sv:adopt branches ---
 
 
-def test_here_story_the_adopting_row_adopts(tmp_path, monkeypatch):
-    """Team on, the claim ``here``: the adopting row (the pull request
-    that carries the trailer and the base) adopts through ``admit_units``
-    exactly as it does for ``none``, and the adoption act merges the
-    branch forward, never forced."""
+def test_here_story_the_one_rule_answers_none_and_moves_nothing(tmp_path, monkeypatch):
+    """Team on, the claim ``here``: the one rule answers ``none`` — no
+    adoption act runs, the branch stays this clone's, and the story joins
+    the run; what arrived on its branch is brought in by T-BRANCH's survey
+    row (D33-26 part 3, package M4). Even a pull request that carries the
+    trailer and the base is not consulted."""
     ns = pair(tmp_path)
     wave_story(ns.origin, PROJECT_STORY, wave="W-01", cycle=CYCLE)
     set_keys(ns.origin, "team", enabled=True)
@@ -224,30 +225,33 @@ def test_here_story_the_adopting_row_adopts(tmp_path, monkeypatch):
     from vsdd.state.admission import record_base
 
     record_base(ns.origin, CYCLE, PROJECT_STORY, "develop", base)
-    remote_sha = _advance_remote(ns)
+    _advance_remote(ns)
     state_dir = _seed_double(tmp_path, monkeypatch, ns.bare)
     _make_pull(state_dir, ns.origin,
                f"the change\n\nFactory-Story: {PROJECT_STORY}\n")
     _take(ns.origin, "r-A")
     _run(ns.origin, "r-A")
+    local_sha = git(ns.origin, "rev-parse",
+                    f"refs/heads/{_branch_of(ns.origin)}").strip()
     seen = _spy_decide(monkeypatch)
     answer = units_module.admit_units(ns.origin, CYCLE, [PROJECT_STORY],
                                       "r-A", wait=0)
     # the claim's own state is what the adoption was given (D33-26)
     assert seen == ["here"]
-    # the adopting row adopted: the branch is the remote's head, ff only
+    # the one rule answered none: no adoption act moved the branch
     assert git(ns.origin, "rev-parse",
-               f"refs/heads/{_branch_of(ns.origin)}").strip() == remote_sha
+               f"refs/heads/{_branch_of(ns.origin)}").strip() == local_sha
     closure = _closure(ns.origin, CYCLE, PROJECT_STORY)
     assert closure.get("adoption") == {}
     assert PROJECT_STORY in [unit["id"] for unit in answer["units"]]
 
 
-def test_here_story_the_conflict_row_writes_the_key(tmp_path, monkeypatch):
+def test_here_story_the_one_rule_writes_no_conflict_key(tmp_path, monkeypatch):
     """Team on, the claim ``here``, the branch another clone pushed with
-    no pull request of the tool: the conflict row answers, the closure
-    key ``adoption`` carries M7's text and the story stays out of the
-    run — the very answers ``none`` gets."""
+    no pull request of the tool: the one rule answers ``none`` — no
+    conflict key is written, the branch stays as it stands, and the story
+    joins the run; bringing what arrived in is the survey row's act
+    (D33-26 part 3, package M4)."""
     ns = pair(tmp_path)
     wave_story(ns.origin, PROJECT_STORY, wave="W-01", cycle=CYCLE)
     set_keys(ns.origin, "team", enabled=True)
@@ -256,15 +260,18 @@ def test_here_story_the_conflict_row_writes_the_key(tmp_path, monkeypatch):
     _advance_remote(ns)
     _seed_double(tmp_path, monkeypatch, ns.bare)  # no pull request created
     _take(ns.origin, "r-A")
+    _run(ns.origin, "r-A")
     seen = _spy_decide(monkeypatch)
     answer = units_module.admit_units(ns.origin, CYCLE, [PROJECT_STORY],
                                       "r-A", wait=0)
     assert seen == ["here"]
-    assert answer["units"] == []
-    assert any("is not this clone's" in note for note in answer["notes"])
+    # none, not conflict: no conflict note and no conflict key — the story
+    # is admitted for the run (its re-measure may answer pending)
+    assert not any("is not this clone's" in note for note in answer["notes"])
+    assert PROJECT_STORY in [unit["id"] for unit in answer["units"]] \
+        or PROJECT_STORY in answer["pending"], answer
     closure = _closure(ns.origin, CYCLE, PROJECT_STORY)
-    assert closure.get("adoption", {}).get("kind") == "conflict"
-    assert not closure.get("admitted_by")
+    assert closure.get("adoption") == {}
 
 
 def test_elsewhere_story_writes_no_key_and_calls_no_adoption(tmp_path,
@@ -332,13 +339,18 @@ def test_with_team_off_the_answers_are_the_none_answers(tmp_path, monkeypatch):
 
 
 def test_the_rows_are_tied_and_elsewhere_answers_none():
-    """The table of D33-26: ``here`` is the tuple of ``none`` itself —
-    the same object, no copy that can drift — and ``elsewhere``'s one row
-    always answers ``none``. A key that is none of the three refuses."""
-    assert adoption.RULES["here"] is adoption.RULES["none"]
+    """The table of D33-26 as part 3 settled it (package M4): ``here`` is
+    one rule, always ``none`` — what arrived is brought in by the survey
+    row, so the table decides nothing for a story this clone holds — and
+    ``elsewhere``'s one row always answers ``none``. A key that is none of
+    the three refuses."""
+    held = adoption.RULES["here"]
+    assert len(held) == 1 and held[0].action == "none"
     facts = adoption.Facts(story=PROJECT_STORY, branch="story/S-9.01",
                            remote="up", remote_state="head",
                            remote_head="a" * 40)
+    verdict = adoption.decide("here", facts)
+    assert verdict.action == "none"
     verdict = adoption.decide("elsewhere", facts)
     assert verdict.action == "none"
     with pytest.raises(adoption.AdoptionError) as refused:

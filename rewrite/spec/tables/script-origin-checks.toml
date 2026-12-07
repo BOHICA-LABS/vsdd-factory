@@ -113,7 +113,7 @@ built_by = "P2"
 form = "A precondition of every workflow in `vsdd survey`: the row `shipped_script`"
 runs = """
 First, with `hooks_alive`: the two rows that read only the caller marker are judged before any other
-precondition and, under team use, before the opening sync (T-FRESH in [[table:sync-checks]]), so that a
+precondition and, under team use, before the opening sync (T-FRESH in [[table:sync-fresh-checks]]), so that a
 refused survey fetches, commits and pushes nothing. The route's "could run" test leaves the row out, as
 it leaves `hooks_alive` out."""
 reads = "`origin` in the caller marker of the survey's own call ([[record:caller-marker]]); the survey's `<workflow>` and `--subject`, for the message"

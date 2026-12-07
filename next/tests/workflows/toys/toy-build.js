@@ -2933,6 +2933,14 @@ const S_DELIVERY = {
         "dependency",
         "configured"
       ]
+    },
+    "hand_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:hand:[0-9a-f]{12})$"
+      },
+      "description": "The hand:<12 hex> items the delivery's answer names when its state is conflict, ci_failed or review_stale: the commits the story's head holds (RT P2)."
     }
   },
   "required": [
@@ -2945,7 +2953,8 @@ const S_DELIVERY = {
     "reviewed_sha",
     "changed_files",
     "diff_patch",
-    "needs_person"
+    "needs_person",
+    "hand_items"
   ]
 };
 const S_WAVE_GATE = {

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-team-delivery-C2-1",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/team_delivery_breaks.json (DL-lists-in-local)",
+    "problem": "Caused by the fix of WR-team-delivery-4. The row DL-lists-in-local breaks the local delivery with a listing of a remote that does not exist ('nosuch-remote', 'develop'). It fails sv:quiet only because the listing raises and the delivery answers refused. The wrapper never logs it, since the wrapper logs only story-branch listings and fetches. The row's why says the delivery's job worker runs outside the wrapper's environment, so the observable is the answer. That is false: gates/jobs.py starts the worker with no env= and gitrun runs `git` from the inherited PATH. Measured in a clone of the mark: with `remote.heads(root, 'up', [f'story/{story}'])` (errors ignored) at the same anchor in deliver.py, sv:quiet fails on its wrapper-log assertion: ['-c core.askPass= -c credential.interactive=false ls-remote up refs/heads/story/S-9.01']. So the test holds a real listing, and the row measures the exception path instead.",
+    "proposed_resolution": "Rewrite the row's new text to a real listing of the world's remote `up` for the story branch, with its error ignored, at the same anchor, and correct its why: the wrapper's log sees the worker's call, and sv:quiet fails at `calls == []`. Optionally make the wrapper log every ls-remote, so that a listing of the target is seen too. run_breaks: the row stays held.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-C2-2",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call",
+    "problem": "Caused by the fix of WR-team-delivery-6. The spent half asserts `sum('fetch' in one and 'develop' in one ...) <= 1`, where the reviewer proposed asserting exactly admission's one TD-2 fetch. Exactly one is what runs: measured in a clone of the mark with `== 1`, the test passes (1 passed in 110.26s). The looser bound also passes a world in which admission's fetch is gone and the survey's own fetch of the target runs under the spent budget.",
+    "proposed_resolution": "Assert `== 1` and name the call as admission's (state/admission.py, target_of -> target_head). B7-head-own-budget and RTD-lists-per-story stay held.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  }
+]

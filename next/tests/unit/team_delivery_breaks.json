@@ -91,6 +91,16 @@
   "why": "WR-team-delivery-a-1: with no story worktree the fast-forward moves the branch ref alone; running the merge in the home checkout moves the person's HEAD"
  },
  {
+  "id": "BR-pushed-before-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "        _record_hand_commits(root, cycle, story, pairs)\n        if has_tree:\n            gitrun.git(tree, \"merge\", \"--ff-only\", fetched)",
+  "new": "        _record_hand_commits(root, cycle, story, pairs)\n        _record_pushed(root, cycle, story, fetched)\n        if has_tree:\n            gitrun.git(tree, \"merge\", \"--ff-only\", fetched)",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_kill"
+  ],
+  "why": "5.2's write order on row 7's forward path: the pushed head is recorded once the merge stands; recorded before it, a kill between the record and the merge names a pushed head no merge brought in"
+ },
+ {
   "id": "BR-records-holder-commits",
   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
   "old": "    if _contains(git_at, head, fetched):\n        # Row 7: arrived, R holds L: forward, under the ids that arrived.\n        if occupied:\n            return _occupied(branch, occupied, head)\n        _record_hand_commits(root, cycle, story, pairs)",
@@ -442,5 +452,399 @@
    "tests/unit/test_team_delivery_deliver.py::test_hub_pr_push_on_record_answers_merged"
   ],
   "why": "A4 at a hub: the tool's own merge deletes the member's story branch, its name read where the member's history lives (WR-hub-deliver-8); without the home the cleanup runs at the hub root and the member's branch stands (ORCH-533 part 2b3)"
+ },
+ {
+  "id": "B1-settle-moves-held",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    waiting = [one for one in undelivered\n               if one not in held and _waiting_on_a_person(root, cycle, one)]",
+  "new": "    waiting = [one for one in undelivered\n               if _waiting_on_a_person(root, cycle, one)]",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_settle_moves_no_story_another_clone_holds"
+  ],
+  "why": "B1: the settle ignores the claims: a held story moves with --settle and a waiting story whose dependent is held moves too"
+ },
+ {
+  "id": "B1-settle-dependent-held",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        if any(one in delivered or one in held for one in dependents):",
+  "new": "        if any(one in delivered for one in dependents):",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_settle_moves_no_story_another_clone_holds"
+  ],
+  "why": "B1: the settle moves a waiting story though a held-elsewhere story depends on it"
+ },
+ {
+  "id": "B2-pending-anonymous",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        elsewhere = _elsewhere(root, cycle, pending)",
+  "new": "        elsewhere = []",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_pending_names_the_holder_and_carries_elsewhere"
+  ],
+  "why": "B2: the pending answer names no holder and carries no elsewhere"
+ },
+ {
+  "id": "B2-elsewhere-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        if claims.state_of(root, cycle, story) != \"elsewhere\":\n            continue",
+  "new": "        if True:\n            continue",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_pending_names_the_holder_and_carries_elsewhere"
+  ],
+  "why": "B2: the held list reads no claims"
+ },
+ {
+  "id": "B3-here-conflicts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+  "old": "Rule(\"held_here\", lambda f: True, \"none\",",
+  "new": "Rule(\"held_here\", lambda f: True, \"conflict\",",
+  "tests": [
+   "tests/unit/test_claims_adoption_states.py::test_the_rows_are_tied_and_elsewhere_answers_none",
+   "tests/unit/test_team_delivery_survey.py::test_sv_here_the_one_rule_answers_none_at_the_survey"
+  ],
+  "why": "B3: the held story's row answers conflict instead of none, so a held story blocks its unit as a conflict"
+ },
+ {
+  "id": "B7-head-own-budget",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "output[\"head\"] = _head(ctx.root, timeout=_remote_left(ctx))",
+  "new": "output[\"head\"] = _head(ctx.root)",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call"
+  ],
+  "why": "B7: the survey's fetch of the target runs under its own 60 s, outside the one remote budget"
+ },
+ {
+  "id": "B7-no-timeout-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "if timeout <= 0:\n        raise WorktreeError(\"git\", f\"no time left to fetch {branch}\")",
+  "new": "",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_b7_remote_head_refuses_a_spent_budget",
+   "tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call",
+   "tests/unit/test_team_delivery_survey.py::test_sv_budget_at_a_member_answers_unread_head"
+  ],
+  "why": "B7: a spent budget is not honoured: the fetch runs with no time left"
+ },
+ {
+  "id": "TC2-claim-ask-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py",
+  "old": "from ..delivery.team import lost as _team_lost",
+  "new": "",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_lost_story_is_not_assessed"
+  ],
+  "why": "TC-2: the assessment never asks the claim, so a lost story is assessed and its decision opens"
+ },
+ {
+  "id": "DL-items-not-stamped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    if str(result.get(\"state\", \"\")) in (checks.CONFLICT, checks.CI_FAILED,\n                                        checks.REVIEW_STALE):",
+  "new": "    if False and str(result.get(\"state\", \"\")) in (checks.CONFLICT, checks.CI_FAILED, checks.REVIEW_STALE):",
+  "tests": [
+   "tests/unit/test_team_delivery_deliver.py::test_items_the_conflict_answer_names_the_hand_items"
+  ],
+  "why": "P2: the answer carries no hand items on the three states after which the scoped loop reviews them"
+ },
+ {
+  "id": "RTD-never-asks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "            asked.append((story, config_branch, remote_name))",
+  "new": "pass  # the break: the story is never asked on the remote",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_arrived_the_teammates_push_is_brought_in"
+  ],
+  "why": "RTD: the held story's branch is never asked on the remote, so nothing arrives"
+ },
+ {
+  "id": "RTB-row-too-late",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_blocks.py",
+  "old": "from .row_team_delivery import UNREAD",
+  "new": "UNREAD = 'read'  # the break: the row's unread state is severed from the importer",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_units_conflict_writes_the_adoption_key"
+  ],
+  "why": "P5: the blocks counted after the claim row: the batch is sized over the blocked stories too"
+ },
+ {
+  "id": "WJ-gaps-empty",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "ok: true, head: g.sha, coverage_missing: handGaps(rs), findings,",
+  "new": "ok: true, head: g.sha, coverage_missing: [], findings,",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "why": "B5: the passed pass reports no uncovered hand items, so the wave converges where the tool keeps the pass open",
+  "runner": "node"
+ },
+ {
+  "id": "VJ-gaps-empty",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "findings = findings.concat(holdoutFindingsHere)\n    for (const f of holdoutFindingsHere) raised.add(String(f.key))\n    return finishRound(b.sha, findings, checks, claims, covs, handFinal, src.hand_more)",
+  "new": "findings = findings.concat(holdoutFindingsHere)\n    for (const f of holdoutFindingsHere) raised.add(String(f.key))\n    return finishRound(b.sha, findings, checks, claims, covs, [], 0)",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "why": "B6: the release pass keeps open every hand item no reviewer record marks checked, and the overflow; wiping the coverage converges the pass where the tool holds it open",
+  "runner": "node"
+ },
+ {
+  "id": "SJ-take-green-replaces",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "if (g.metrics && g.metrics.flags && Array.isArray(g.metrics.flags.review_items)) flagItems = g.metrics.flags.review_items.filter((i) => !isHand(i)).concat(flagItems.filter(isHand))",
+  "new": "if (g.metrics && g.metrics.flags && Array.isArray(g.metrics.flags.review_items)) flagItems = g.metrics.flags.review_items",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "why": "B5: takeGreen replaces the flag items wholesale, so the hand items a delivery named fall out of the review",
+  "runner": "node"
+ },
+ {
+  "id": "RTD-asked-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "        if not BR.asked(root, closure, config_branch, home=home):\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_quiet_local_mode_makes_no_remote_call"
+  ],
+  "why": "T-BRANCH's runs cell: a branch with no pushed record and no upstream is never asked on the remote; asking it lists an unpushed branch"
+ },
+ {
+  "id": "RTD-lists-anyway",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "    if not asked:\n        return",
+  "new": "    if not asked:\n        asked = [(\"-\", target, _remote_of(git_at or root, target, target))]",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_quiet_local_mode_makes_no_remote_call"
+  ],
+  "why": "a remote call in the row with nothing asked: local mode makes no network call at all"
+ },
+ {
+  "id": "RTD-lists-per-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "        names = [one for _story, one in pairs]",
+  "new": "        names = [one for _story, one in pairs]\n        for _one, single in pairs:\n            remote_module.heads(root, remote_name, [single], timeout=BR.left(ctx),\n                                home=home)",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_budget_one_remote_budget_for_every_call"
+  ],
+  "why": "D3: one listing for every held story; a listing per story is five calls and leaves the budget behind"
+ },
+ {
+  "id": "BR-deadline-in-measured",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    deadline = getattr(ctx, \"remote_deadline\", None)\n    if deadline is None:\n        deadline = monotonic() + REMOTE_BUDGET\n        setattr(ctx, \"remote_deadline\", deadline)",
+  "new": "    deadline = getattr(ctx, \"remote_deadline\", None)\n    if deadline is None:\n        deadline = monotonic() + REMOTE_BUDGET\n        setattr(ctx, \"remote_deadline\", deadline)\n        ctx.measured[\"remote_deadline\"] = deadline",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_budget"
+  ],
+  "why": "RT P4: the deadline is the Ctx attribute, never a key of ctx.measured"
+ },
+ {
+  "id": "RTB-open-false",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_blocks.py",
+  "old": "    return {\"kind\": kind, \"decision\": \"\", \"open\": True}",
+  "new": "    return {\"kind\": kind, \"decision\": \"\", \"open\": False}",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_units_conflict_writes_the_adoption_key"
+  ],
+  "why": "P5: a block is open, so `starts` keeps the unit out of the batch; a closed block is no block"
+ },
+ {
+  "id": "RTD-repo-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "    repo = str(getattr(getattr(ctx, \"site\", None), \"name\", \"\") or \"\")",
+  "new": "    repo = \"\"",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_hub_the_members_branch_is_read_at_the_members_checkout"
+  ],
+  "why": "at a hub the row lists the run's member's stories only; without repo= every story of the wave is fetched and brought in at the member's checkout"
+ },
+ {
+  "id": "B4-pending-stop-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    const o = await end('partial', pendingStop(g))\n    if (pendingIsHeld(g)) o.next = pendingNext(g)",
+  "new": "    const o = await end('failed', 'the gate is pending')",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "B4: the stop on pending names each pending story and answers a person's next; a failed end names nobody"
+ },
+ {
+  "id": "RTD-held-lost-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "        if claims.state_of(ctx.root, ctx.cycle, story) == \"elsewhere\":",
+  "new": "        if True:",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_checkpoint_wave_delivered_done_and_held_partial"
+  ],
+  "why": "WR-team-delivery-1: only a claim read `elsewhere` holds the run at partial; a delivered story's released claim reads `free` and must not"
+ },
+ {
+  "id": "RD-page-creates-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    if str((rel.release.get(\"page\", \"\") or \"\")):\n        return Step.ok()",
+  "new": "    if False and str((rel.release.get(\"page\", \"\") or \"\")):\n        return Step.ok()",
+  "tests": [
+   "tests/unit/test_team_delivery_release.py::test_page"
+  ],
+  "why": "5.2: a second call finds the page in the closure and creates it no more; without the measured answer the page is created again"
+ },
+ {
+  "id": "RL-pushes-target",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    runner = host.job_run(rel.ctx)\n    work_branch = rel.branch_work",
+  "new": "    from ..state import gitrun as _direct_git\n    try:\n        _direct_git.git(root, \"push\", remote_name,\n                        f\"{release_commit}:refs/heads/{branch}\")\n    except _direct_git.GitError as _exc:\n        return Landing(\"refused\", error=_with_again(\n            f\"the direct push of {branch} was declined: {_exc}\"))\n    runner = host.job_run(rel.ctx)\n    work_branch = rel.branch_work",
+  "tests": [
+   "tests/unit/test_team_delivery_release.py::test_protected_branches_are_landed_by_pull_requests"
+  ],
+  "why": "D33-27 part 5: a shared branch is landed by a pull request; this break pushes the release commit straight onto refs/heads/<target>, a real update the repository's update hook declines, so the landing is refused"
+ },
+ {
+  "id": "RTD-second-remote-unguarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "        left = BR.left(ctx)\n        if left <= 0:\n            _mark_unread(arrivals, pairs)\n            continue",
+  "new": "        left = BR.left(ctx)",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_two_remotes_each_group_within_the_budget"
+  ],
+  "why": "WR-team-delivery-19: a second remote's group is marked unread with no call of it once the budget is spent; without the guard the row contacts it with no time left"
+ },
+ {
+  "id": "B2-skip-empty-holders",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        claim = claims.read(root, cycle, f\"story.{story}\") or {}\n        holder = dict(claim.get(\"holder\") or {})\n        held.append({\"story\": story, \"holder\": str(holder.get(\"clone\", \"\") or \"\"),",
+  "new": "        claim = claims.read(root, cycle, f\"story.{story}\") or {}\n        holder = dict(claim.get(\"holder\") or {})\n        if not str(holder.get(\"clone\", \"\") or \"\"):\n            continue\n        held.append({\"story\": story, \"holder\": str(holder.get(\"clone\", \"\") or \"\"),",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_unreadable_claim_is_listed_and_never_moved"
+  ],
+  "why": "B2: a claim whose file does not read is a story held elsewhere; skipping the empty holder unlists it and lets --settle move a story another clone holds"
+ },
+ {
+  "id": "WJ-checked-filter",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "          && r.data.coverage.some((c) => c && c.item === item && c.state === 'checked')))",
+  "new": "          && r.data.coverage.some((c) => c && c.item === item && c.state === 'unchecked')))",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "P2: only a reviewer record that marks the item checked accounts for it; this break reads a state nobody writes, so an unchecked item accounts for itself and the pass converges where the tool holds it open"
+ },
+ {
+  "id": "WJ-hand-more-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        .concat(Number((g.metrics || {}).hand_more) > 0 ? ['hand:more'] : [])",
+  "new": "        .concat([])",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "P2: the overflow item hand:more is kept open by the pass itself, since no reviewer can mark it; dropping the concat converges a pass whose range ran past the listing"
+ },
+ {
+  "id": "VJ-checked-filter",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "      .filter((item) => !covs.some((c) => c && c.item === item && c.state === 'checked'))",
+  "new": "      .filter((item) => !covs.some((c) => c && c.item === item && c.state === 'unchecked'))",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "B6: only a reviewer record that marks the item checked accounts for it; this break reads a state nobody writes, so an unchecked hand item accounts for itself and the pass converges where the tool holds it open"
+ },
+ {
+  "id": "VJ-hand-more-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "      .concat(Number(handMore) > 0 ? ['hand:more'] : [])",
+  "new": "      .concat([])",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "B6: the overflow item hand:more is kept open by the pass itself, since no reviewer can mark it; dropping the concat converges a pass whose range ran past the listing"
+ },
+ {
+  "id": "DL-lists-in-local",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    from . import governed\n\n    need = governed.measure(root, config, story=story, cycle=spec[\"cycle\"], tree=tree,",
+  "new": "    from . import governed\n    from . import remote as _remote_listing\n    try:\n        _remote_listing.heads(root, \"up\", [f\"story/{story}\"],\n                              home=home.git if home is not None else None)\n    except Exception:\n        pass\n\n    need = governed.measure(root, config, story=story, cycle=spec[\"cycle\"], tree=tree,",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_quiet_local_mode_makes_no_remote_call"
+  ],
+  "why": "T-NEVER (23): a local delivery that rebases makes no remote call; this break lists the story branch on the remote `up` in the delivery's path, its error ignored, so the delivery still reaches its merge, and the git wrapper's log, which sees the delivery's job worker's calls (gates/jobs.py starts the worker with the test's environment, and gitrun runs git from its PATH), names the listing where the test asserts none"
+ },
+ {
+  "id": "HUB-head-own-budget",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "        return worktrees.target_head(site.git, site.config, timeout=left(ctx))[1]",
+  "new": "        return worktrees.target_head(site.git, site.config)[1]",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_budget_at_a_member_answers_unread_head"
+  ],
+  "why": "D33-34 at a member (WR-team-delivery-F1-1): hub_answer reads the member's target inside the survey's one remote budget; with the timeout dropped its fetch runs at target_head's default 60 s after the listing spent the budget, the wrapper logs it and the head names the member's target"
+ },
+ {
+  "id": "WJ-pending-empty-holder",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      return holder ? `${id} (held by ${holder})` : `${id} (held by a claim that does not read)`",
+  "new": "      return `${id} (held by ${holder})`",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "WR-team-delivery-3 (B2): a pending story whose claim does not read is named in the gate's words; with the guard dropped the summary a person reads says '(held by )', a holder clause that names nobody"
+ },
+ {
+  "id": "VJ-relay-metrics-not-asked",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    if (more) lane.push(async () => ({ measured: await askGate(`measured-r${k}`, '') }))",
+  "new": "    if (more) lane.push(async () => ({ measured: await relay(`measured-r${k}`, '', GATE(), S_GATE, 'Gate') }))",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-552: the measured answer's relay holds metrics and metrics.required, so a clerk's answer that lost them is asked for once more; relayed under the bare gate-result schema the lost key passes, the reader answers 'metrics.required is no array' and the run ends failed"
+ },
+ {
+  "id": "CK-run-not-ended",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    try:\n        lock_release(ctx.root, run=ctx.run_id)\n    except StoreBusy as busy:",
+  "new": "    if ctx.frame.workflow == \"wave\":\n        return\n    try:\n        lock_release(ctx.root, run=ctx.run_id)\n    except StoreBusy as busy:",
+  "tests": [
+   "tests/unit/test_team_delivery_wave.py::test_checkpoint_wave_delivered_done_and_held_partial"
+  ],
+  "why": "widen-team-delivery-r1-C1-1: the second `checkpoint wave` of the held half answers `partial` because the first one ended the run (an ended run answers from its open wave closure); with the wave checkpoint's release skipped (lock_release ends the run, and the run_end after it is its fallback) the run is not ended and the test's `ended` assertion is red"
+ },
+ {
+  "id": "WJ-fix-story-waits-measures",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  if (fixWaits.length) {",
+  "new": "  if (fixWaits.length < 0) {",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-597 part (2): a fix story of the wave's own rounds that waits on a person leaves the gate nothing to measure; with the stop dropped the run asks `gate wave`, records a round and ends done, the decision named nowhere"
+ },
+ {
+  "id": "TDJ1-double-release-view-row-out",
+  "file": "next/tests/doubles/gh/gh_double.py",
+  "old": "    ((\"release\", \"view\"), _h_release_view),",
+  "new": "    # ((\"release\", \"view\"), _h_release_view),",
+  "tests": [
+   "tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2"
+  ],
+  "why": "team-delivery-J1: the double's rows are a pinned set, and the unit's plan gives the double the release page's two calls; with the view row out the set is not the pinned one and the test says which row is missing"
+ },
+ {
+  "id": "TDJ2-adversary-task-hand-items-out",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "Account for each of: ${items.concat(hand.map((h) => h.item)).join(', ') || 'nothing'}.${handLine}`),",
+  "new": "Account for each of: ${items.join(', ') || 'nothing'}.${handLine}`),",
+  "tests": [
+   "tests/unit/test_fix_story_owner_sentence.py::TestWaveDeferredHandoff::test_the_items_block_and_task_line_stand_byte_for_byte"
+  ],
+  "why": "team-delivery-J2: the adversary's task line is pinned byte for byte as the unit left it (B5: the hand commits' items are among the keys to account for); with the hand items out of the list the line is not the pinned one"
  }
 ]

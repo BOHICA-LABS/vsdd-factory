@@ -259,12 +259,14 @@ def _config(root: Path):
 # ---------------------------------------------------------------- the target ---
 
 
-def target_head(root, config) -> tuple[str, str]:
+def target_head(root, config, *, timeout: int = 60) -> tuple[str, str]:
     """The branch a story is delivered to, and its commit now.
 
     ``[branches].integration`` in ``local`` mode; in ``pr`` mode the remote
     head after a fetch, the remote taken from the target branch's upstream
-    (decision D33-13) — never a remote name in code.
+    (decision D33-13) — never a remote name in code. ``timeout`` is the
+    fetch's limit in seconds (the survey's one remote budget, P4); every
+    other caller keeps the default 60.
     """
     root = root_of(root)
     data = getattr(config, "data", config)
@@ -276,10 +278,10 @@ def target_head(root, config) -> tuple[str, str]:
     mode = delivery.get("mode", "pr")
     if mode != "pr":
         return integration, _git(root, "rev-parse", integration)
-    return integration, _remote_head(root, integration)
+    return integration, _remote_head(root, integration, timeout=timeout)
 
 
-def _remote_head(root: Path, branch: str) -> str:
+def _remote_head(root: Path, branch: str, *, timeout: int = 60) -> str:
     """Fetch ``refs/heads/<branch>`` from the branch's upstream and return the
     remote-tracking head (decision D33-13).
 
@@ -288,9 +290,13 @@ def _remote_head(root: Path, branch: str) -> str:
     (WB-team-core-2, with the remainder of WR-records-locks-F1-5). Its
     message carries the remedy, and its ``single`` answer is the one
     remote, so the fresh join with no upstream and no tracking ref is
-    served where ``git branch --set-upstream-to`` failed outright."""
+    served where ``git branch --set-upstream-to`` failed outright. A
+    ``timeout`` of 0 or less raises before any git call is made (P4): the
+    survey's remote budget is spent."""
     from .remotes import branch_remote
 
+    if timeout <= 0:
+        raise WorktreeError("git", f"no time left to fetch {branch}")
     choice = branch_remote(root, branch)
     if not choice.ok:
         raise WorktreeError("git", choice.message)
@@ -299,7 +305,7 @@ def _remote_head(root: Path, branch: str) -> str:
     # The leading plus: a remote branch a person force-pushed must wind the
     # tracking ref back, or the fetch refuses non-fast-forward and the head
     # reads stale (finding D33-33). The person's own branch is not moved.
-    _git(root, "fetch", remote, f"+{want}:refs/remotes/{remote}/{branch}")
+    _git(root, "fetch", remote, f"+{want}:refs/remotes/{remote}/{branch}", timeout=timeout)
     return _git(root, "rev-parse", f"refs/remotes/{remote}/{branch}")
 
 

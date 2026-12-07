@@ -26,6 +26,7 @@ from git and the closure, never remembered; a part not done does its writes. In 
 | `commit` | the tool's branch `release-<version>` (or `release.commit`) names a commit with one parent, the approved commit, whose diff is within the release files and whose version files read the version | the release commit, made in a detached worktree: the version files, the change log, one commit `Release <version>`; the branch, pushed in `pr` mode |
 | `release_branch` | the release commit is in `branches.release`; where `branches.release` is the target branch, the part is done and `target` moves it; a hotfix whose release branch is no ancestor leaves it, with a note | the branch landed: created when absent, or a fast-forward from the head read, or a merge |
 | `tag` | `refs/tags/<tag>^{commit}` is the release commit (on the remote too, in `pr` mode) | the annotated tag `Release <version>`, pushed in `pr` mode; never moved |
+| `page` | `local` mode, `release.github_release` false, or `release.page` set in the closure | the host's release page made at the tag, the change log's section its notes, the url recorded in the closure as `release.page` (REL-5) |
 | `publish` | each `release.publish` command is in the closure's `release.published` | each command in order, in a detached tree at the release commit, recorded after exit 0 |
 | `baseline` | the standing record's head is the release commit; or an older line, its note written | the standing release baseline created and replaced ([[record:baseline]]) |
 | `merge_back` | no hotfix; or the release commit is in `branches.integration`, or `merge.back` settled `rejected` | the integration branch landed; a conflict opens `merge.back@<cycle>` and waits |
@@ -107,12 +108,13 @@ host module opens and merges ([[command:story-deliver]]): a repository set up as
 refuses a direct push to those branches. The integration lock named above is a file lock on one clone;
 what orders two clones is the host's merge. The command records in the `release` closure each commit
 and pull request it puts on a target branch, so the hand-commit check does not count them
-([[table:team-delivery-checks]], T-NEVER, T-NOTICE).
+([[table:team-delivery-more-checks]], T-NEVER; [[table:team-delivery-checks]], T-NOTICE).
 
-Limit: the host's release page is not built. `release.github_release` is read in `pr` mode alone, and
-under its default `true` the command refuses before anything is written: `release.github_release is
-true and no release page can be published yet: run vsdd config set release.github_release false, then
-/vsdd-factory:release again`. The page itself is `team-delivery`'s (REL-5).
+The host's release page (REL-5): in `pr` mode, after the tag is pushed, the command makes the page at
+that tag through the delivery's host module, titled `Release <version>` with the change log's section
+as its notes, and records the page's url in the closure as `release.page`. With
+`release.github_release` false the page is skipped; a page the module cannot name is the part's error,
+with the remedy of running the release again. In `local` mode no page is made.
 
 ## At a hub
 

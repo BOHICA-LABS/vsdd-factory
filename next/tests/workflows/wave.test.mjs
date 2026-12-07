@@ -346,7 +346,7 @@ test('hd::refused: the run is classified before it is adopted, an unknown limit 
 })
 
 test('hd::close: a checkpoint that prints nothing twice ends failed with the lock sentence', async () => {
-  const silence = { ok: false, error: '' }
+  const silence = { ok: false, error: '', sync: null, not_pushed: [], uncommitted: [] }
   const run = await runWave({ close: [silence, silence] })
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'failed')
@@ -891,7 +891,7 @@ test('fx::undelivered: one of two fix stories delivered; the claim holds the sha
     gate: [failedRound('gw1', twoFindings(), []), gate('gw2')],
     newFix: [{ ok: true, error: '', units: twoFixUnits() }],
     deliveriesByStory: {
-      'S-1.01-F2': [{ ok: false, error: 'the merge waits on a person', state: 'awaiting_merge', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: 'merge' }],
+      'S-1.01-F2': [{ ok: false, error: 'the merge waits on a person', state: 'awaiting_merge', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: 'merge', hand_items: [] }],
     },
     review: { 2: { claims: [] } },
   })
@@ -1018,8 +1018,8 @@ test('fx::none: no fix story delivered ends partial, no further gate', async () 
     close: CLOSED('partial'),
     newFix: [{ ok: true, error: '', units: twoFixUnits() }],
     deliveriesByStory: {
-      'S-1.01-F1': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }],
-      'S-1.01-F2': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }],
+      'S-1.01-F1': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
+      'S-1.01-F2': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
     },
   })
   assert.equal(run.error, null, String(run.error))
@@ -1215,7 +1215,7 @@ test('res::keys: the result carries 3.3’s keys, typed, on every path, under 2,
   // A failed run carries the checkpoint's word and the --outcome failed close.
   const failed = await runWave({
     gate: [{ ...gate('gw1'), ok: false, error: 'the worktree is gone' }],
-    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: 'done' } }],
+    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] }],
   })
   assert.equal(failed.result.status, 'failed')
   assert.equal(failed.result.summary, 'the worktree is gone')
@@ -1244,6 +1244,7 @@ test('res::keys: the result carries 3.3’s keys, typed, on every path, under 2,
   const many = {
     ok: true, error: '', status: 'done', progress: true, next: { kind: 'done' },
     decisions: Array.from({ length: 12 }, (_, i) => ({ id: `d-${i}`, kind: 'finding', summary: 'x'.repeat(200) })),
+    sync: null, not_pushed: [], uncommitted: [],
   }
   const capped = await runWave({ close: [many] })
   assert.equal(capped.result.decisions.length, 8)

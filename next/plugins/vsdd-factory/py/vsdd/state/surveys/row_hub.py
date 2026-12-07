@@ -281,7 +281,7 @@ def hub_answer(ctx) -> None:
     frame["repo"] = site.name
     if site.name and ctx.frame.workflow in _SITE_FRAMES:
         ctx.output["project_dir"] = str(site.git)
-        ctx.output["head"] = _target_head(site)
+        ctx.output["head"] = _target_head(site, ctx)
     else:
         ctx.output["project_dir"] = str(ctx.root)
         repos = vh.names(config)
@@ -338,12 +338,16 @@ def hub_wave_subject(ctx) -> None:
     ctx.output["subject"] = ctx.subject
 
 
-def _target_head(site) -> str:
+def _target_head(site, ctx) -> str:
+    """The member's target head, read inside the survey's one remote budget
+    (D33-34, WR-team-delivery-F1-1): with no time left the fetch is refused
+    before any git call, and the head is ``''`` as the budget's rows answer."""
+    from ...delivery.branch import left
     from .. import worktrees
     from ..gitrun import GitError
 
     try:
-        return worktrees.target_head(site.git, site.config)[1]
+        return worktrees.target_head(site.git, site.config, timeout=left(ctx))[1]
     except (worktrees.WorktreeError, GitError, OSError):
         return ""
 

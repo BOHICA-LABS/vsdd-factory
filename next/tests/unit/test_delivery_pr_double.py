@@ -329,11 +329,15 @@ def test_state_lock(tmp_path):
 
 
 def test_handlers_cover_d2(tmp_path):
-    """One row of HANDLERS for each form of D2 (plan delivery-pr.md D2), and
-    the test seam's sleeper."""
+    """One row of HANDLERS for each form of D2 (plan delivery-pr.md D2), the
+    test seam's sleeper, and the release page's two calls that team delivery
+    gave the double (plan team-delivery.md: the rows ``("release",
+    "create")`` and ``("release", "view")``)."""
     assert set(gh_double.HANDLERS) == {
         ("pr", "list"), ("pr", "view"), ("pr", "create"), ("pr", "checks"),
         ("pr", "merge"), ("pr", "close"), ("test", "sleep"),
         ("api",),  # doctor's api -i read-only row (T1, WR-doctor-C1-1)
+        # the release page's calls (team-delivery: REL-5, RT T1's calls a and b)
+        ("release", "create"), ("release", "view"),
     }
     _ = tmp_path, _repo

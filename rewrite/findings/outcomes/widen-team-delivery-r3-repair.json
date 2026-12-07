@@ -1,0 +1,16 @@
+[
+ {
+  "id": "ORCH-1018",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, by a fork of the orchestrating session at 20:20 on 2026-12-06, in the unit's stopped replay onto 5ab7e4971e6d0ccc782f9d7cd1aab8f6169690c3 (the owner's speed rule; the ruling U/.orch/team-delivery-join/r3/ruling-r3.txt, (T0) way (A'), (T2); an independent confirmation is owed before the replay is continued). In next/tests/unit/test_story_rest_seams.py::test_se_refreeze each of the two canned `story deliver` answers handed to the dumped script gains `\"hand_items\": []` (lines 179 and 181); no other word of the test and no other test of the file moves. The cause, measured first on the settled tree as the round left it: the unit's stamped delivery schema requires hand_items, so the script took the first canned answer as no delivery, never reached the repair, and the dump held no repair-1 call ('no repair-1 call in the dump: [... deliver-1, close]'): 1 failed, 2 passed. With the two answers shaped as the unit's schema asks, the script reaches repair-1, test-defects-r1 and repair-1-again and the three closings run as the test asserts: 3 passed. No assertion is weakened, skipped or deleted; no line of next/plugins and no page moves.",
+  "where": "next/tests/unit/test_story_rest_seams.py::test_se_refreeze (lines 179 and 181)",
+  "test": "tests/unit/test_story_rest_seams.py: red first on the settled tree '1 failed, 2 passed' (U/.check/team-delivery-r3-repair/red-first-on-the-mark.txt); after the change 3 passed; the hosted shape of the file under Python 3.11 and 3.15."
+ },
+ {
+  "id": "ORCH-1019",
+  "outcome": "fixed",
+  "what_was_done": "Tests only, the same repair ((T3) of the ruling). next/tests/unit/hub_deliver_breaks.json (hub-deliver's landed table; this unit now holds a hunk line of wave 6): the five lines of four rows in which the settled tree spelled the escape \\u2014 as its character (lines 35, 117, 310, 311 and 425) are the line's bytes again; the one ruled re-anchoring of the row hd-pr-landing-site (lines 450 and 451, `old` and `new`) stays. The file was rebuilt from the line's bytes (git show 5ab7e497:next/tests/unit/hub_deliver_breaks.json) with those two lines taken from the settled tree; it parses to the same 51 rows, each equal as JSON to the settled tree's, so no break and no anchor moved. `diff` of the line's file against the final one shows the two lines of hd-pr-landing-site and nothing else.",
+  "where": "next/tests/unit/hub_deliver_breaks.json (lines 35, 117, 310, 311, 425 back to the line's bytes; 450 and 451 as ruled)",
+  "test": "the table whole by rewrite/tools/run_breaks.py on a scratch repository of the repaired tree; tests/lint/test_breaks_rows_stand.py."
+ }
+]

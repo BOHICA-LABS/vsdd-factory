@@ -399,7 +399,9 @@ def survey_answer(ctx) -> None:
     output["cycle"] = ctx.cycle
     scope = getattr(ctx.module, "scope", None)
     output["scope"] = scope(ctx) if scope else ""
-    output["head"] = _head(ctx.root)
+    from ...delivery.branch import left as _remote_left
+
+    output["head"] = _head(ctx.root, timeout=_remote_left(ctx))
     output["done"] = sorted(output.get("_done", []))
     output.pop("_done", None)
     # r3-C2-2's ruling: the answer keeps its twenty typed keys, the gate
@@ -848,12 +850,12 @@ def cycle_record(ctx) -> dict:
     return cycle_read(ctx.root, ctx.cycle) or {}
 
 
-def _head(root) -> str:
+def _head(root, timeout: int = 60) -> str:
     from .. import worktrees
 
     try:
         config = config_of(root)
-        return worktrees.target_head(root, config)[1] if config else ""
+        return worktrees.target_head(root, config, timeout=timeout)[1] if config else ""
     except Exception:
         return ""
 

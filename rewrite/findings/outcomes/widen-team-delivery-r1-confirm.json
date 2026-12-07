@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-597",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) is not built, and the fixer's reason holds (read and played on the mark 2a8b637e): the wave survey's answer carries no key that tells a fix story of this wave's rounds from a member. The unit entry built by state/story_unit.py has no admitted_by (fixes is only the story file's source line); surveys/units.py::cycle_units lists every open non-plan admission, a verify run's fix story included; surveys/wave.py::frame_config answers {wave} alone; survey_answer's top level holds no list of the wave's round fix stories. Played through tests/workflows/wave_scenario.mjs on the mark: a delivered member and a fix story S-1.03 with blocked {kind blocked, decision blocked.S-1.03, open true} -> one `gate wave` call, status done, summary 'Wave W-1 passed its gate after 1 round(s).', decisions [] (the defect stands); the same fix story runnable -> S-1.03 started, gate measured; SCENARIOS.plain -> as before; two fix stories, one waiting and one runnable -> S-1.04 started, gate measured, done. The eight landed wave scenarios read call for call and result for result the same on b07d25c2 and on the mark. Still to do, in this order: S3 hands the key in state/surveys/wave.py::frame_config (config.frame.fix_stories: [{id, decision}] for each open story closure whose admitted_by is a run of this wave), then W3 builds part (2) in workflows/wave.js as the round's ruling gives it, with its node cases and the break row WJ-fix-story-waits-measures.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js; next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py (frame_config)"
+  },
+  {
+    "id": "ORCH-552",
+    "outcome": "not-fixed",
+    "what_was_done": "The measured relay is fixed and held: measured-r<k> relays under measuredGate (metrics and metrics.required required), the scenarios measuredLostMetrics and measuredLostRequired converge (needs_human) on the mark and end failed with 'The release gate's answer is unusable: metrics.required is no array.' when S_GATE is put back (VJ-relay-metrics-not-asked held). Still open, the same class at the other relay the reader `usable` reads: baseline-r<k> still relays under the bare S_GATE (verify.js, `relay(`baseline-r${k}`, '', GATE('baseline'), S_GATE, 'Gate')` followed by `usable(b)`), so a clerk's baseline answer that loses metrics or metrics.required ends the run failed with no second ask. The fixer reported this departure: tests/workflows/verify.test.mjs v9 (not on team-delivery's lines) feeds a baseline answer `metrics: {}` through the relay to reach the reader's words, and the harness validates every answer against the relay's schema, so that case has to move first.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (the baseline relay); next/tests/workflows/verify.test.mjs (v9)"
+  }
+]

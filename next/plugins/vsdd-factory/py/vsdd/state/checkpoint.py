@@ -66,6 +66,16 @@ def apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[bool
     """
     from .cycles import closure_read
 
+    # TC-2, before any write (plan widen/wave-6/team-delivery.md D8): the
+    # claim is asked first — a story this clone no longer holds is assessed
+    # not at all, so the store's refusal would follow an opened decision;
+    # the checkpoint answers `partial`, `ok` true, and TC's `claim_lost`
+    # line reports it.
+    from ..delivery.team import lost as _team_lost
+
+    if _team_lost(root, cycle_id, story):
+        return False, None, []
+
     closure = closure_read(root, cycle_id, "story", story) or {}
     if str(closure.get("state", "") or "") == "closed":
         from .gate_evidence import evidence_drop

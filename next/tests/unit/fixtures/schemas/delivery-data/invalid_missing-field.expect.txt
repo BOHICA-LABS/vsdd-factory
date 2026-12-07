@@ -1,1 +1,2 @@
 $.needs_person: missing required property 'needs_person'
+$.hand_items: missing required property 'hand_items'

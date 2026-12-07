@@ -176,9 +176,9 @@ def test_se_refreeze(tmp_path):
         "unit": _unit(root, STORY),
         "deliveries": [
             {"ok": True, "error": "", "state": "conflict", "pr": "", "merged_sha": "", "detail": "behind",
-             "reviewed_sha": reviewed, "changed_files": [], "diff_patch": "", "needs_person": ""},
+             "reviewed_sha": reviewed, "changed_files": [], "diff_patch": "", "needs_person": "", "hand_items": []},
             {"ok": True, "error": "", "state": "merged", "pr": "", "merged_sha": "m1", "detail": "",
-             "reviewed_sha": reviewed, "changed_files": [], "diff_patch": "", "needs_person": ""},
+             "reviewed_sha": reviewed, "changed_files": [], "diff_patch": "", "needs_person": "", "hand_items": []},
         ],
         "run_id": run,
         "project_dir": str(root),

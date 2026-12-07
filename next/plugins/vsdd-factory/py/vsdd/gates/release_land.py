@@ -16,6 +16,7 @@ and the merge at the release commit.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 __all__ = ["Landing"]
 
@@ -214,6 +215,70 @@ def _record(rel, branch: str, commit: str, pr: str = "") -> None:
     from . import release as _release
 
     _release._landed_append(rel, branch, commit, pr)
+
+
+def page(rel):
+    """The host's release page (REL-5, part `page` of ``RL.PARTS``): the
+    page carries ``Release <V>`` and the change log's section as its notes.
+    Done in ``local`` mode, with ``release.github_release`` false, or with
+    ``release.page`` in the closure; else the call (RT T1), whose url the
+    closure records. A page that cannot be named is the part's error."""
+    from .release import Step
+
+    if not rel.runs_pr:
+        return Step.ok()
+    if str((rel.release.get("page", "") or "")):
+        return Step.ok()
+    try:
+        wants = bool(rel.config.get("release", "github_release"))
+    except (AttributeError, KeyError, TypeError):
+        wants = True
+    if not wants:
+        return Step.ok()
+    from ..delivery import host, pr as pr_mod, remote
+    from . import release as _release
+    from . import release_files as _files
+
+    # the one home form (WR-hub-deliver-8): chosen_remote_name reads the
+    # member's Site, so the caller holding a directory converts (the widening's
+    # hub-deliver note); the page part crashed on the path in a single project
+    # too (the join's seam, note-from-hub-delivers-r1).
+    remote_name = pr_mod.chosen_remote_name(
+        rel.git, rel.branch_work, home=_site(rel, rel.root))
+    if not remote_name:
+        return Step(error=_with_again(
+            "no remote serves the release branch: set an upstream or a [[repo]] remote"))
+    try:
+        address = remote.address(rel.git, remote_name, home=rel.git)
+    except remote.RemoteError as exc:
+        return Step(error=_with_again(exc.message))
+    repo = host.serves(address)
+    if repo is None:
+        return Step(error=_with_again(
+            "the host module cannot serve the remote " f"({host.shown(address)})"))
+    notes = _page_notes(rel, _files)
+    runner = host.job_run(rel.ctx)
+    try:
+        url = host.release(runner, repo, rel.tag, f"Release {rel.version}", notes)
+    except host.HostError as exc:
+        return Step(error=_with_again(str(getattr(exc, "message", exc))))
+    _release._release_field(rel, "page", url)
+    return Step.ok()
+
+
+def _page_notes(rel, _files) -> str:
+    """The change log's section for this version, in a file of its own: the
+    notes the page is created with (3.6). A section the change log does not
+    hold yet is the empty file. The file is written under the job's own
+    folder, beside the job's other host artifacts, and is rewritten on
+    every call — nothing is left in the system's temporary folder."""
+    lines = _files.section_lines(rel.root, rel.cycle, repo=rel.repo)
+    body = _files.changelog("", rel.version, rel.day, lines)
+    folder = Path(rel.ctx.root) / ".factory" / "local" / "tmp"
+    folder.mkdir(parents=True, exist_ok=True)
+    notes = folder / f"{rel.ctx.key}.release-notes.md"
+    notes.write_text(body, encoding="utf-8")
+    return str(notes)
 
 
 def _release_commit(rel) -> str:

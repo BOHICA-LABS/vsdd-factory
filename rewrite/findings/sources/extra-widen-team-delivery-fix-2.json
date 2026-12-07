@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-team-delivery-F2-1",
+    "origin": "widening team-delivery, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag)",
+    "problem": "_remote_tag's reading of ls-remote's answer changed from split()[1] (the ref field) to split()[0] (the commit the tag peels to) with part B of the unit, and the change is filed against the release package nowhere: no sources entry names the change, its reason or a test.",
+    "proposed_resolution": "Carry the change on the release package's record: this unit's test next/tests/unit/test_release_work.py::test_remote_tag_reads_the_peeled_commit holds it (the first field of the peeled answer is the commit; a tag the remote does not hold reads empty). Recorded here for a sources entry of release.",
+    "packages": ["release"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-F2-2",
+    "origin": "widening team-delivery, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "spec_lint answers 'commands/story-deliver.md: 16 KB is over the 16 KB limit; split it' — the file is 16,643 bytes and byte-identical at this unit's base 270dd6d6, so the over-long command spec predates this unit (package G4a) and none of this unit's edits touch it.",
+    "proposed_resolution": "G4a splits commands/story-deliver.md (the delivery's command spec) into a companion table or topic as the other 16 KB splits were made; until then spec_lint's single problem stands on trees this unit is on.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-F2-3",
+    "origin": "widening team-delivery, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+    "problem": "tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current fails because ruff reports an F821 (undefined name) in cli/cmd_repos_scan.py and the lint tool's RUFF_KNOWN table does not name that file: 'plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py: F821 arrived; RUFF_KNOWN must name it'. The file is unchanged on this unit's tree (no line of the wave-6 team-delivery table touches it) and the file's own text holds no F821 marker — the finding is ruff's static reading of it.",
+    "proposed_resolution": "W12 (the repos-scan command's package) removes the undefined name the newer ruff sees, or the lint tool's RUFF_KNOWN table gains the file's row; the static check of a tree this unit stands on stays red until then.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-F2-4",
+    "origin": "widening team-delivery, fixer round 2",
+    "severity": "minor",
+    "where": "tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (the mention example 'Try `vsdd claim release`.')",
+    "problem": "The mention example expects the checker to answer a problem for the design text 'Try `vsdd claim release`.': since team-handoff registered `vsdd claim release` as a real command, the mention resolves, the checker answers no problem, and the assertion fails. The test is red on the trees this unit was cut from (named in the launch notes' red list: not hub-deliver's and not ours) and none of this unit's spec edits feed the example.",
+    "proposed_resolution": "team-handoff's round updates the lint tool's mention example to a command that is still not registered (or drops the negative example now that the command exists), so TestMentionExamples passes again.",
+    "packages": ["team-handoff"],
+    "on_slice_path": false
+  }
+]

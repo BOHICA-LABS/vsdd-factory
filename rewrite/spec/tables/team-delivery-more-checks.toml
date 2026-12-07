@@ -1,0 +1,45 @@
+# sources: decisions.md#D33
+# The never rules of the delivery and worktree libraries, and the wave's held-story check, of
+# [[table:team-delivery-checks]] — split from it so that both files stay inside the 16 KB cap. The
+# rules every row follows are at the head of [[table:team-checks]]; the explanation is
+# [[topic:team-delivery]].
+
+[T-NEVER]
+form = "A rule of the delivery library and the worktree library, held by tests on real repositories"
+runs = "a story branch for which T-BRANCH's `runs` cell has the remote asked, and a target branch with an upstream; no listing decides it"
+reads = "`delivery.pushed` and `delivery.hand_commits`; the target branch's hand commits"
+refuses = """
+Rewriting or undoing a person's commit. The tool never rebases, amends, squashes away, reverts or
+force-pushes over one. A story branch that holds a hand commit is brought up to date by merging the
+target into it and is pushed as a plain push.
+A story branch that holds none may still be rebased by the tool ([[command:story-deliver]]), and only
+from the head the remote holds: the tool pushes first, so `delivery.pushed` is the head before the
+rebase and needs no other note. The push after that rebase is the one push that may replace commits on
+the remote, and it names the head it expects there:
+`--force-with-lease=refs/heads/story/<id>:<delivery.pushed>`, the head T-BRANCH has just read and
+checked. A lease without that value is never used: it trusts the remote-tracking ref, which any fetch
+moves, and so overwrites a commit a teammate pushed in between. The tool puts the branch back at
+`delivery.pushed` only when a fetch shows that the remote did not take the push, never because the
+push did not report success (T-BRANCH, which then brings in what arrived).
+No fix story is written as a revert of a hand commit: it changes the code forward.
+In `pr` mode the tool moves no target branch by a push of its own. It creates one: `hotfix/<version>`,
+at the release tag's commit, by one plain push that is made only while the remote has no branch of
+that name (decision D41). A story, the merge of a hotfix
+branch back into the integration branch and a release commit each reach one through a pull request
+([[command:release]])."""
+unmeasured = "Nothing: each test asserts that the hand commit's id is still on the branch afterwards, and one of them fetches between the teammate's push and the tool's"
+
+[T-WAVE]
+form = "A step of the `wave` survey, and a refusal of `vsdd gate wave`"
+runs = "In every `wave` run while team use is on"
+reads = "The wave's stories; their claims and closures after the opening sync; the limits the survey returns"
+refuses = """
+The survey returns as units the wave's stories that are free or that this clone holds, lists the rest
+in `elsewhere`, and claims the free ones in the batch the run's first call of `runStories()` will
+start, which [[table:work-claim-scopes]] defines; it claims no story the run will not start.
+`vsdd gate wave` puts a story that another clone holds and has not delivered in `pending` with its
+holder, never moves it with `--settle`, and does not measure while one is pending. A run with nothing
+left but stories held elsewhere checkpoints and returns `partial`; its `next` is of kind `human` and
+names each story with its holder. The wave's gate is run by whichever clone holds the `cycle` claim
+when every story of the wave is delivered, descoped or moved."""
+unmeasured = "When the holder of a pending story will finish. Nothing waits inside a run; the next `wave` run looks again. And agents that a script other than `wave` spends between its survey and its first batch: they can lower the fit, and a story claimed and not started then stays claimed until that run's checkpoint removes it (T-RELEASE)"

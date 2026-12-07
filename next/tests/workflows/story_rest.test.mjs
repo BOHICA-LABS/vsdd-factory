@@ -106,7 +106,7 @@ test('waits names the kind and the link, each when the answer carries it', async
     "Story S-1.01 passed every gate and waits for a person's merge decision: https://example/pr/9.")
 
   const neither = await story('awaitingMerge', {
-    deliveries: [{ ok: true, error: '', state: 'awaiting_merge', pr: '', merged_sha: '', detail: '', reviewed_sha: 'rv1', changed_files: [], diff_patch: '', needs_person: '' }],
+    deliveries: [{ ok: true, error: '', state: 'awaiting_merge', pr: '', merged_sha: '', detail: '', reviewed_sha: 'rv1', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
   })
   assert.equal(neither.result.summary, "Story S-1.01 passed every gate and waits for a person's merge decision.")
 })
@@ -116,7 +116,7 @@ test('waits names the kind and the link, each when the answer carries it', async
 test('odd state is blocked with the state named', async () => {
   const run = await story('awaitingMerge', {
     close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }],
-    deliveries: [{ ok: true, error: '', state: 'checkout_dirty', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }],
+    deliveries: [{ ok: true, error: '', state: 'checkout_dirty', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
   })
   assert.equal(run.result.status, 'blocked')
   assert.equal(run.result.summary, 'Delivery stopped in state checkout_dirty.')
@@ -127,7 +127,7 @@ test('a repairable state with no usable reviewed_sha fails naming the field', as
   for (const reviewed_sha of ['', '-x oops']) {
     const run = await runStory({
       close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }],
-      deliveries: [{ ok: true, error: '', state: 'ci_failed', pr: '', merged_sha: '', detail: 'ci red', reviewed_sha, changed_files: [], diff_patch: '', needs_person: '' }],
+      deliveries: [{ ok: true, error: '', state: 'ci_failed', pr: '', merged_sha: '', detail: 'ci red', reviewed_sha, changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
     })
     assert.equal(run.error, null, String(run.error && run.error.message))
     assert.equal(run.result.status, 'failed', `reviewed_sha ${reviewed_sha}: not failed`)
@@ -508,7 +508,7 @@ test('a person’s direct gives one more round and no arbiter', async () => {
   // A repair's loop 2 under the same unit: the member is false for every loop but the first.
   const repairLoop = await story('guidedDirect', {
     unit: unit({ guidance: 'fix the retry', blocked: { kind: 'finding' } }),
-    deliveries: [{ ok: true, error: '', state: 'conflict', pr: '', merged_sha: '', detail: 'behind', reviewed_sha: 'rv1', changed_files: [], diff_patch: '', needs_person: '' }],
+    deliveries: [{ ok: true, error: '', state: 'conflict', pr: '', merged_sha: '', detail: 'behind', reviewed_sha: 'rv1', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
     findings: {
       'review-adversary-l2-p1': [finding({ key: 'code:l2' })],
       'review-adversary-l2-p2': [finding({ key: 'code:l2' })],

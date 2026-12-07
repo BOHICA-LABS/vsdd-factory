@@ -217,4 +217,7 @@ Not on the thin slice path: no stage or prompt of this workflow changes. The sur
 and a story another clone holds is refused with its holder ([[topic:team-claims]]). A commit a teammate
 pushed to the story branch by hand is merged in, moves the position back and, where it changed a frozen
 test, reaches the test-writer through the `test-defects` step. A delivery the host will complete later
-ends the run `partial` and opens no decision ([[topic:team-delivery]]).
+ends the run `partial` and opens no decision ([[topic:team-delivery]]). The delivery answers the hand
+items its conflict, `ci_failed` and `review_stale` name (`hand:<12 hex>`, each patch beside the story's diff), and the scoped loop
+reviews them beside the flag items: one is accounted for only when a reviewer marks it `checked`
+([[table:team-delivery-checks]], T-ITEMS).

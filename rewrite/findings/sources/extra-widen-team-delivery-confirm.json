@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-team-delivery-C1-1",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_budget_at_a_member_answers_unread_head)",
+    "problem": "The fix round added an xfail test that stands in for WR-team-delivery-13 and can measure nothing. Run with --runxfail in a clone of the mark, it fails at its first assertion: `vsdd survey: this is not an initialised vsdd-factory project (condition 'ready'); run /vsdd-factory:setup` (exit 2). It never engages the git wrapper and never delays the remote, so it never spends the budget. Its last lines read `log`, a name never defined (ruff F821 twice). A non-strict xfail swallows each of these, so the test stays xfail after hub-run repairs row_hub.hub_answer and never reports the repair. Caused by the fix round.",
+    "proposed_resolution": "Build the member world on hub_project.make_hub plus the readiness the survey needs (as hub-run's own survey tests do). Engage _engage_wrapper with a log and TD_SLEEP so the remote is slow, and set BR.REMOTE_BUDGET low. Assert head '' and no fetch of the member's target after the budget. Mark it xfail(strict=True, raises=AssertionError) naming WR-team-delivery-F1-1, so that hub-run's repair turns it XPASS. Break: none in this unit; it is hub-run's statement.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-C1-2",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/sync-checks.toml; rewrite/spec/topics/long-commands.md:61; rewrite/spec/tables/script-origin-checks.toml:106; rewrite/spec/topics/worktrees.md:76; rewrite/spec/workflows/wave.md:142",
+    "problem": "WR-15's fix split T-FRESH into sync-fresh-checks.toml, and T-NEVER and T-WAVE into team-delivery-more-checks.toml. sync-checks.toml keeps no pointer to T-FRESH's new home; its own row at line 154 still cites T-FRESH bare. Links still send readers to the old tables: long-commands.md:61 '([[table:sync-checks]], T-FRESH)', script-origin-checks.toml:106 'T-FRESH in [[table:sync-checks]]', worktrees.md:76 '([[table:team-delivery-checks]], T-NEVER)', wave.md:142 '([[table:team-delivery-checks]], T-WAVE, ...)'. team-delivery-checks.toml has a pointer comment; sync-checks.toml has none. Stale spec sentences made by the fix.",
+    "proposed_resolution": "Leave a pointer in sync-checks.toml where T-FRESH stood, as team-delivery-checks.toml has. Re-point the four links to [[table:sync-fresh-checks]] and [[table:team-delivery-more-checks]]. The two files outside this unit's lines (long-commands.md, script-origin-checks.toml, worktrees.md) are named as hunks for the orchestrating session. spec_lint stays at its one base-carried problem.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-C1-3",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_claims_adoption_states.py; next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (asked); rewrite/spec/registry.d/d33.toml; rewrite/spec/tables/{team-delivery-more-checks,sync-fresh-checks}.toml; next/tests/unit/team_delivery_breaks.json (part A's rows)",
+    "problem": "The fix round changed files for which wave-6/paths.txt has no team-delivery line, beyond what the notes allow ('never edit a file of a unit below you beyond the hunks your lines give you'). (1) test_claims_adoption_states.py is team-claims' file. Three tests' assertions were rewritten, though WR-team-delivery-9's resolution gave the re-pointing to team-claims' sync round. Two names now contradict their bodies: test_here_story_the_adopting_row_adopts asserts no adoption, and test_here_story_the_conflict_row_writes_the_key asserts no key. (2) delivery/branch.py is team-delivery-a's file: the promised signature BR.asked(root, closure, branch) gained a keyword home=None. It is additive, but meets team-delivery-a's later work at the sync. (3) registry.d/d33.toml and two new spec tables. (4) Three of part A's break rows (BR-records-holder-commits, BR-merges-into-rebased, BR-pushed-before-merge) were re-anchored. The account names (1) to (3) in its `where` fields, but as no hunk with a reason for the orchestrating session's ruling.",
+    "proposed_resolution": "The return names each as a hunk with its reason, for the orchestrating session to rule a paths.txt line or a revert. For (1), keep the edit only with a line ruled for it, and rename the two tests to what they assert. Otherwise revert them and name them under OWED AT THE MEETING as red by B3 until team-claims' sync round.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-C1-4",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/team_delivery_breaks.json (A1-believes-unmeasured, A3-adopts-any-merged-one, A4-adopt-dropsthings-extra, BR-pushed-before-merge); next/tests/unit/test_team_delivery_deliver.py; next/tests/unit/test_team_delivery_branch.py",
+    "problem": "Four of part A's rows of the unit's shared break table are not held at this unit's mark. A1 (test_first_push_lost_answer), A3 (test_outside_unreviewed), A4 (test_own_and_landed) and BR-pushed-before-merge (test_kill_points) all pass on their breaks. On the base 270dd6d6 (team-delivery-a's early cut), A1, A3 and A4 are not held either, and BR-pushed-before-merge cannot apply (its old text stood 0 times). So this unit's change did not cause them. They keep the table from exiting 0.",
+    "proposed_resolution": "team-delivery-a's own rounds make each row's test fail on its break, or correct the row. At this unit's sync onto team-delivery-a's closed level, the table is played whole again.",
+    "packages": ["team-delivery-a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-C1-5",
+    "origin": "widening team-delivery, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json; next/plugins/vsdd-factory/schemas/closure-record.schema.json",
+    "problem": "tools/check.py static fails schema_fixtures_exist_and_round_trip: 'valid fixture valid_future-fields.json fails closure-record.schema.json', at $.delivery.merged_by, 'expected object, got string'. It fails identically on the base 270dd6d6. The schema's change came with team-delivery-a's early cut (d58cb51d), and this unit changes neither file.",
+    "proposed_resolution": "team-delivery-a's round brings valid_future-fields.json to the object form of delivery.merged_by (or makes the schema accept the older string), and the fixture walk passes.",
+    "packages": ["team-delivery-a"],
+    "on_slice_path": false
+  }
+]

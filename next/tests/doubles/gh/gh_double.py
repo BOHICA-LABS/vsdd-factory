@@ -481,6 +481,50 @@ def _h_api(directory: Path, args: dict, stdout) -> int:
     return 1 if code >= 400 else 0
 
 
+def _h_release_create(directory: Path, args: dict, stdout) -> int:
+    """``release create <tag> --verify-tag ...`` (REL-5, RT T1's call a):
+    the tag is verified in the bare repository the way ``--verify-tag``
+    does, the release is recorded, and the page's url is the answer."""
+    state = read_state(directory)
+    bare = Path(state.get("repo", ""))
+    tag = args["words"][2] if len(args["words"]) > 2 else ""
+    if not tag:
+        _die("release create: no tag")
+    done = _git(bare, "rev-parse", "--verify", "--quiet",
+                f"refs/tags/{tag}", check=False)
+    if done.returncode != 0:
+        _die(f"release create {tag}: --verify-tag: no such tag in the repository")
+    if tag in (state.get("release") or {}):
+        # the host's own answer for a second create of one release, which
+        # the page part's kill point rides on (5.2)
+        _die(f"release create {tag}: already exists")
+    slug = args.get("R", "acme/tally")
+    url = f"https://github.com/{slug}/releases/tag/{tag}"
+    update_state(directory, lambda s: s.setdefault("release", {}).update(
+        {tag: {"url": url, "title": args.get("title", ""),
+               "notes": args.get("body", "")}}))
+    stdout.write(url + "\n")
+    return 0
+
+
+def _h_release_view(directory: Path, args: dict, stdout) -> int:
+    """``release view <tag> --json url,tagName`` (T1's call b): the recorded
+    release, or a row of the state's ``view`` when the scenario stands one
+    in (rl::blind: no url, another tagName)."""
+    state = read_state(directory)
+    tag = args["words"][2] if len(args["words"]) > 2 else ""
+    release = (state.get("release") or {}).get(tag)
+    if release is None:
+        _die(f"release view {tag}: not found")
+    url = str(release.get("url", ""))
+    name = str(release.get("tag_name", tag))
+    view = state.get("view") or {}
+    url = str(view.get("url", url))
+    name = str(view.get("tag_name", name))
+    stdout.write(json.dumps({"url": url, "tagName": name}) + "\n")
+    return 0
+
+
 for _key, _fn in (
     (("pr", "list"), _h_list),
     (("pr", "view"), _h_view),
@@ -488,6 +532,8 @@ for _key, _fn in (
     (("pr", "checks"), _h_checks),
     (("pr", "merge"), _h_merge),
     (("pr", "close"), _h_close),
+    (("release", "create"), _h_release_create),
+    (("release", "view"), _h_release_view),
     (("test", "sleep"), _h_sleep),
     (("api",), _h_api),
 ):
@@ -503,7 +549,8 @@ def _parse(argv: list[str]) -> dict:
     while rest:
         one = rest.pop(0)
         if one in ("--head", "--base", "--state", "--json", "--title", "--subject",
-                   "--body", "--body-file", "--match-head-commit", "-R"):
+                   "--body", "--body-file", "--match-head-commit", "--notes-file",
+                   "-R"):
             if not rest:
                 _die(f"{one} needs a value")
             args[one.lstrip("-").replace("-", "_")] = rest.pop(0)

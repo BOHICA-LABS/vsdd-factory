@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-team-delivery-r1-C1-1",
+    "origin": "widen-team-delivery-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_delivery_wave.py::test_checkpoint_wave_delivered_done_and_held_partial",
+    "problem": "Caused by the fix of WR-team-delivery-20. The new comment and docstring give the wrong reason for the 'partial' of the second real `checkpoint wave --run <wave run>`: 'a wave run answers done only when the wave closes, and the wave's close rule waits on its gate ... so its gate has not passed', backed by `review_rounds(ns.root, ns.wave) == []`, and 'so the held row holds nothing'. What actually happens: the first `checkpoint wave` (the call that answers partial while S-9.02 is held elsewhere) ends the run. Traced in a scratch clone of the mark 2a8b637e: run_read(root, wave_run)['ended'] is set after that call, and the held row checkpoint_held never runs on the second call. So the second call is an ended run's answer: steps.checkpoint_run raises its Stop with `_closed_status(ctx)` read from the wave closure (open, so 'partial'), measures nothing and runs no row. A passed gate round recorded between the two calls would not make it 'done'. The assertions are true (partial, error '') but the reason they are given is not the cause, which is the very thing WR-team-delivery-20 was about.",
+    "proposed_resolution": "Tests only. In test_checkpoint_wave_delivered_done_and_held_partial: before the second `checkpoint wave`, assert that the first one ended the run (`from vsdd.state.runs import run_read; assert run_read(ns.root, wave_run).get('ended')`). Assert the wave closure is not closed (`closure_read(ns.root, ns.cycle, 'wave', ns.wave).get('state') != 'closed'`). Rewrite the comment and docstring: an ended run answers from its closures (steps.checkpoint_run -> _closed_status), and the wave closure is open, so the answer is 'partial'. Drop 'the held row holds nothing' and the gate as the reason; review_rounds == [] may stay as a stated fact. Break: in state/surveys/steps.py skip the checkpoint's `run_end(ctx.root, ctx.run_id)`. The run is then not ended by the first wave checkpoint, and the new `ended` assertion is red.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

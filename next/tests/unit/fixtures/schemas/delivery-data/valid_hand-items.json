@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "error": "",
+  "state": "conflict",
+  "pr": "",
+  "merged_sha": "",
+  "detail": "2 commit(s) brought in on story/S-9.01 by a fast-forward: Make the story pass on this head; never revert them.",
+  "reviewed_sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+  "changed_files": [
+    "tally/core.py"
+  ],
+  "diff_patch": "",
+  "needs_person": "",
+  "hand_items": [
+    "hand:1a2b3c4d5e6f",
+    "hand:9a8b7c6d5e4f"
+  ]
+}

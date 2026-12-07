@@ -5,8 +5,8 @@
     "old": "        verdict = _decide(state, facts)",
     "new": "        verdict = _decide(\"none\", facts)",
     "tests": [
-      "tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts",
-      "tests/unit/test_claims_adoption_states.py::test_here_story_the_conflict_row_writes_the_key",
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_one_rule_answers_none_and_moves_nothing",
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_one_rule_writes_no_conflict_key",
       "tests/unit/test_claims_adoption_states.py::test_first_admission_writes_the_keys_over_the_adoptions_write"
     ],
     "why": "the claim's state put out of the call again: with team use on the spy sees \"none\" where the story is held here, so the survey no longer decides on the claim"
@@ -14,21 +14,21 @@
   {
     "id": "B2-here-key-gone",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
-    "old": "    \"here\": _NONE_ROWS,\n",
+    "old": "    \"here\": _HERE_ROWS,\n",
     "new": "",
     "tests": [
-      "tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts",
-      "tests/unit/test_claims_adoption_states.py::test_here_story_the_conflict_row_writes_the_key"
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_one_rule_answers_none_and_moves_nothing",
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_one_rule_writes_no_conflict_key"
     ],
     "why": "without the key, decide(\"here\") raises claim_not_built, admit_units notes the refusal and the here story is neither adopted nor admitted"
   },
   {
     "id": "B3-here-own-row",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
-    "old": "    \"here\": _NONE_ROWS,",
+    "old": "    \"here\": _HERE_ROWS,",
     "new": "    \"here\": (Rule(\"local_only\", lambda f: True, \"conflict\", \"a differing row\"),),",
     "tests": [
-      "tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts"
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_one_rule_answers_none_and_moves_nothing"
     ],
     "why": "a here row that differs from none's decides the held story into a conflict, so the adopting row no longer adopts"
   },
@@ -91,7 +91,7 @@
     "old": "    taken = take(root, [(f\"story.{PROJECT_STORY}\", CYCLE)],\n                 run=run_id, workflow=\"story\", subject=PROJECT_STORY)",
     "new": "    claims._budget_until = 1.0\n    taken = claims.take(root, [(f\"story.{PROJECT_STORY}\", CYCLE)],\n                        run=run_id, workflow=\"story\", subject=PROJECT_STORY)",
     "tests": [
-      "tests/unit/test_claims_adoption_states.py::test_here_story_the_conflict_row_writes_the_key",
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_one_rule_writes_no_conflict_key",
       "tests/unit/test_claims_adoption_states.py::test_first_admission_writes_the_keys_over_the_adoptions_write"
     ],
     "why": "the budget's reset taken out of the path _take uses (claims.take called directly, as before the ORCH-159 rider) and the process-wide budget set to a moment already passed: take answers busy and the test fails printing the whole answer"

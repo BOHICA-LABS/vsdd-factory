@@ -74,7 +74,7 @@ to the remote of the branch it will be delivered to, and no remote's name is in 
 target branch or of a story branch goes into its remote-tracking ref, never into a local branch
 ([[table:sync-checks]], T-REMOTE). A story branch that holds a hand commit is never rebased, and the
 one push that may replace commits on the remote names the head it expects
-([[table:team-delivery-checks]], T-NEVER).
+([[table:team-delivery-more-checks]], T-NEVER).
 
 `worktrees.target_of(root, config, cycle)` is the one target read a cycle's stories are cut from: a
 hotfix cycle's `hotfix/<version>` — the branch made at the commit of the cycle's `baseline` tag when

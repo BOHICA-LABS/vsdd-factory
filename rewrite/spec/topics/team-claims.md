@@ -85,7 +85,7 @@ limit the wave's script reads falls to the first of them this clone does not hol
 adoption conflict after the claim, or one lost in a race, starts nothing — so a wave starts no story
 that is not claimed. A story left free is a unit of the survey and is not admitted. One clone at a
 time drives the wave, because the `wave` run holds the cycle claim; the gate is run by whichever clone
-holds it once every story is delivered, descoped or moved (T-WAVE in [[table:team-delivery-checks]]).
+holds it once every story is delivered, descoped or moved (T-WAVE in [[table:team-delivery-more-checks]]).
 Nothing waits inside a run: the next `wave` run looks again.
 
 ## Turning team use on

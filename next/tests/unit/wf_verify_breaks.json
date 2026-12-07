@@ -354,8 +354,8 @@
   {
     "id": "wr6-measured-claims-off-s3",
     "file": "next/plugins/vsdd-factory/workflows/verify.js",
-    "old": "    const measuredChecks = claims\n      .filter((c) => raised.has(String(c.key)))\n      .map((c) => ({ key: c.key, outcome: held.has(String(c.key)) ? 'not_resolved' : 'resolved' }))\n    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: [] }",
-    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: [] }",
+    "old": "    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: missing }",
+    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: missing }",
     "tests": [
       "tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools"
     ],
@@ -365,8 +365,8 @@
   {
     "id": "wr6-measured-claims-off-v13",
     "file": "next/plugins/vsdd-factory/workflows/verify.js",
-    "old": "    const measuredChecks = claims\n      .filter((c) => raised.has(String(c.key)))\n      .map((c) => ({ key: c.key, outcome: held.has(String(c.key)) ? 'not_resolved' : 'resolved' }))\n    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: [] }",
-    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: [] }",
+    "old": "    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: missing }",
+    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: missing }",
     "tests": [
       "tests/workflows/verify.test.mjs"
     ],

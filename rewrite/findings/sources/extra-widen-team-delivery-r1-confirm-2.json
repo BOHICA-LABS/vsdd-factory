@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-team-delivery-r1-C2-1",
+    "origin": "widen-team-delivery-r1, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/wave-script.md",
+    "problem": "Caused by the fix of ORCH-597 part (2), the half in wave.js. The wave.js skeleton page, W3's, no longer says what the script does. Between Stories and Gate the script now has the stop 'a fix story that waits (ORCH-597)': it asks no gate, records no round and ends blocked. The page names no such step. Its Stops line reads 'a stop's word is partial and its summary is the stop's own (M3 to M8)', but this stop's word is blocked. Its end() comment reads 'the checkpoint's word is the run's ... (D5)', but the block puts blocked over the checkpoint's partial (wave.js: `if (o.status === 'partial') o.status = 'blocked'`). rewrite/spec/workflows/wave.md has the new sentence, so the two spec pages now disagree.",
+    "proposed_resolution": "The owner of rewrite/spec/topics/wave-script.md (W3) adds one line to the skeleton comment, between 'Stories:' and 'Gate:': a fix story of the wave's own rounds (config.frame.fix_stories) whose unit has blocked.open leads to no gate and no round; the run ends through end('blocked', 'Wave <W> measured nothing: the fix story <id> waits on <decision>.'), blocked stands over the checkpoint's partial, and each decision goes into decisions. It names this one exception beside 'the checkpoint's word is the run's' and in the Stops line. Check: rewrite/tools/spec_lint.py, and the page read against wave.js.",
+    "packages": ["W3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-delivery-r1-C2-2",
+    "origin": "widen-team-delivery-r1, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (the block 'a fix story that waits (ORCH-597)'); next/tests/workflows/team_delivery.test.mjs",
+    "problem": "Caused by the fix of ORCH-597 part (2). The new stop has branches that no test reaches, and its decisions skip end()'s cap. All four parts were measured through tests/workflows/wave_scenario.mjs on the mark e0150d54. (1) The order of the decision: the unit's blocked.decision is taken first, then the frame entry's. Every node case gives both the same id. Measured in a scratch clone: with the order swapped, the node line reads 365 pass and 0 fail. (2) A waiting fix story with no decision: blocked {kind conflict, decision ''} reads 'the fix story S-1.05 waits on its conflict' and adds nothing to decisions, so the run ends blocked with no decision to answer. No case reaches it. (3) A close that already names the decision: a close answering blocked with decisions [{id blocked.S-1.03}] is not doubled (the `!o.decisions.some(...)` guard). No case reaches it: with the guard dropped, the node line reads 365 pass and 0 fail. (4) The pushed decisions skip end()'s cap of eight (`(c.decisions || []).slice(0, 8)`). 12 waiting fix stories give 12 decisions and a result of 1,953 bytes. 16 give 16 decisions and a result of 2,367 bytes, over the 2,000-byte bound that tests/workflows/wave.test.mjs res::keys holds on the other paths.",
+    "proposed_resolution": "In wave.js's block, cap o.decisions at eight after the push loop (o.decisions = o.decisions.slice(0, 8)). In next/tests/workflows/team_delivery.test.mjs, through runWave, add four cases. (a) The unit's blocked.decision differs from the entry's decision, and the unit's is named in the summary and in decisions. (b) blocked {kind conflict, decision ''} reads 'waits on its conflict', status blocked. (c) A close that already lists blocked.S-1.03 lists it once. (d) 16 waiting fix stories give at most eight decisions and a result under 2,000 bytes. Breaks: drop the slice, and (d) goes red; swap the order of the decision, and (a) goes red.",
+    "packages": ["M4", "W3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-delivery-r1-C2-3",
+    "origin": "widen-team-delivery-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_delivery_wave.py::test_checkpoint_wave_delivered_done_and_held_partial",
+    "problem": "Caused by the fix of widen-team-delivery-r1-C1-1. The new comment says the run was ended by the wrong call: 'That checkpoint ended the run (checkpoint_release's run_end)'. Measured in a scratch clone of the mark e0150d54: with only checkpoint_release's run_end skipped (`if False and run_read(...)`), the test still passes. locks.lock_release, which checkpoint_release calls first, ends the run, and run_end is only its fallback. The fixer's own outcome and the why of break row CK-run-not-ended say the same. The docstring's cause (an ended run answers from its open closure through checkpoint_run -> _closed_status) is right.",
+    "proposed_resolution": "Tests only. Rewrite the parenthetical as '(checkpoint_release: locks.lock_release ends the run; the run_end after it is the fallback)'. CK-run-not-ended stays the break.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

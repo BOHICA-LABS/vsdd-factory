@@ -1,0 +1,202 @@
+[
+  {
+    "id": "WR-team-delivery-1",
+    "origin": "widening team-delivery, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (checkpoint_held, the row team_delivery_held after the checkpoint's answer step)",
+    "problem": "With team use on, every run that delivers its story ends `partial` instead of `done`. The checkpoint's T-RELEASE row (row_team_claims.checkpoint_release, after `notify`) unlinks the claim of a story that is delivered (claims_sync.releasable: 'the story is delivered'); then RTD.held (after `answer`) asks TM.lost for each story of the run, and TM.lost answers True for any state that is not `here`, the `free` the release just made included, so the status `done` becomes `partial`. A wave run whose stories delivered is answered `partial` the same way, and wave.js then says 'the gate loop converged, but the checkpoint answered partial: the wave is not closed'. Measured with the real `vsdd checkpoint story` (the shape of tests/unit/test_checkpoint.py::test_checkpoint_closes_delivered_story on the sv world, a bare remote, a clone record): team on: `checkpoint 0 ok True status partial`, closure state `closed`, claim state after the checkpoint `free`; team off, the same steps: `status done`. wv:lost calls apply_assessment and checkpoint_held directly with a hand-made Ctx, so no test runs the real checkpoint with team use on and the composition with T-RELEASE was never measured.",
+    "proposed_resolution": "RTD.held makes the run `partial` only for a story another clone holds: `claims.state_of(root, cycle, story) == \"elsewhere\"` (held by another clone, or a claim file that does not read), not TM.lost, whose `free` is right for the delivery's refusal but is also what this checkpoint's own release leaves. Keep TC-2 in apply_assessment as it is (it runs after `run`, before the release). Test: a new wv test through the real `vsdd checkpoint story` (and `checkpoint wave`) with team use on and a delivered story answers `done`, and with another clone's claim answers `partial`, exit 0; its break puts TM.lost back in checkpoint_held.",
+    "packages": ["team-delivery"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-2",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (_subjects, survey_branch); row_team_blocks.py (survey_blocks)",
+    "problem": "At a hub, a member run of a wave measures every story of the cycle at that member's checkout. _subjects calls `cycle_units(ctx.root, ctx.cycle, ctx.frame.workflow, ctx.subject)` without `repo=`, while the wave frame's own units (state/surveys/wave.py:59) pass `repo=site.name`; the git reads then run at `site.git`. A pushed story of another member is listed on this member's remote, not found, and bring_in tries `git branch story/<id> <P>` in a repository that lacks P: `unmeasured`. survey_blocks then writes `adoption = {kind: conflict}` into that other story's closure. Measured (probe: frame wave, ctx.site = (name 'api', git = a separate repository without P), the story's delivery.pushed = P): arrivals `{'S-9.01': ('unmeasured', \"git branch story/S-9.01 b1dacc... exited 128: fatal: not a valid branch point\")}`, then the closure's adoption `{\"kind\": \"conflict\", \"detail\": \"git branch story/S-9.01 ... not a valid branch point ...\", ...}` (the detail is git's raw line, with no remedy). sv:hub cannot show it: its site's git is the same checkout as the root, and it runs a story frame only.",
+    "proposed_resolution": "_subjects passes `repo=str(getattr(getattr(ctx, 'site', None), 'name', '') or '')` to cycle_units, as wave.py's units does, and survey_blocks writes the closure's adoption only for a story among `ctx.output['units']` (or of this run's subject). Test: sv:hub gains a wave case with a member checkout distinct from the root and a pushed story of another member: no remote call names it and its closure gains no adoption key; break: drop `repo=`.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-3",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_elsewhere, and B1's _settle through it)",
+    "problem": "GW._elsewhere is a second definition of 'held elsewhere' that answers otherwise than the survey's. claims.read never raises and answers an unreadable claim as `{holder: {}, unreadable: ...}`, which claims.state_of (the survey's rule, row_team_claims._wants) reads as `elsewhere`; _elsewhere skips any claim with an empty holder, so such a story is held by nobody: it is absent from metrics.elsewhere, its pending entry names no holder, and `--settle` moves it (B1's guard allows when it cannot measure). Measured: an unreadable claim file of S-9.01 in the wv world: claims.state_of 'elsewhere'; GW._elsewhere []; gate wave: error 'stories not yet delivered: S-9.01, S-9.02', metrics {'moved': []}. The two `except Exception` handlers around team_on and read are dead (neither raises) and are against plan 5.1 ('No broad except is added').",
+    "proposed_resolution": "_elsewhere keeps a story for which `claims.state_of(root, cycle, story) == 'elsewhere'`, with holder the claim's `holder.clone` (empty for an unreadable claim) and its `at`, so the list is the survey's by the one rule; the broad handlers go. Test: wv:shape gains an unreadable claim file: the story is in metrics.elsewhere, named as held, and never moved by --settle; break: skip claims with an empty holder.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-4",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_quiet_local_mode_makes_no_remote_call); rewrite/spec/tables/team-delivery-checks.toml (T-NEVER runs); rewrite/spec/packaging/proof-team.md (23); rewrite/findings/outcomes/widen-team-delivery.json (d33-fix-2-C2-1)",
+    "problem": "d33-fix-2-C2-1 is marked fixed and is not, in either part. (1) sv:quiet (row 8) cannot fail: it passes TD_GIT_LOG in the vsdd environ but never puts the git wrapper on PATH (_engage_wrapper is not called; `monkeypatch_engaged = True; del monkeypatch_engaged` does nothing), and its world has no remote at all, so no log is ever written. Break measured in a clone of the mark: survey_branch made an unconditional `git fetch <root> develop` and `git ls-remote <root> refs/heads/story/S-9.01` at its start: `1 passed`. (2) The ledger's resolution and RT T2 give T-NEVER's runs as 'a story branch for which T-BRANCH's runs cell has the remote asked, and a target branch with an upstream; no listing decides it'; the spec now reads 'At every git command on a remote branch T-BRANCH has the remote asked for (T-FRESH); no listing decides it': the target branch with an upstream is gone, while the outcome record says it is stated. (3) proof-team.md 23 now says 'the delivery runs again as a local delivery [T-NEVER]', and no test runs a delivery that rebases.",
+    "proposed_resolution": "sv:quiet runs with a remote `up` and the wrapper engaged through _engage_wrapper (local mode, an unpushed story branch rebased locally, team off), runs `survey story` and a local `story deliver` that rebases, and asserts the log empty and the delivery merged; break: survey_branch asks an unpushed branch (`_asked` returns True), and a remote call at the row's start. T-NEVER's runs cell takes RT T2's sentence word for word (the size cap of the table is met by splitting the file, not by dropping its words).",
+    "packages": ["team-delivery"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-5",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_delivery_release.py (test_protected_branches_are_landed_by_pull_requests); rewrite/findings/outcomes/widen-team-delivery.json (D33-27)",
+    "problem": "rl:protected (row 12; D33-27 part 5, marked fixed) cannot fail on a direct push to a shared branch. Its hook is `pre-receive` with `case \"$1\" in *refs/heads/develop*) ... exit 1;; esac`, but git gives a pre-receive hook no arguments (the refs come on standard input), so `$1` is empty and nothing is declined; and only develop is named, not the release's other shared branches (main). Measured: a bare repository with that exact hook accepted `git push <bare> develop`: 'push exit 0 [' * [new branch]      develop -> develop']'. The test's last assertion (any `pr merge` call in the double's log) also holds when one branch of several is landed by a pull request. The plan records D33-27 only 'when release has closed'; release is on this base as built.",
+    "proposed_resolution": "The hook is `update` (which gets the ref as $1), or a pre-receive hook that reads `while read old new ref` from standard input, and declines every shared branch the release lands (branches.integration and branches.release, main and develop in the fixture); the test asserts the hook's own log saw no push to them and that each of them was landed by a `pr merge`. Break: release_land pushes the target directly (the plan's 'push the target'). D33-27 is recorded fixed only once that test fails on the break and release has closed.",
+    "packages": ["team-delivery"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-6",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_delivery_survey.py (test_sv_budget_one_remote_budget_for_every_call, its wrapper); rewrite/findings/outcomes/widen-team-delivery.json (D33-34, D33-17)",
+    "problem": "D33-34 (marked fixed, all four parts) and the 'fetched once ... under the one remote budget' of D33-17 are held by no test that fails on their breaks. Measured: (1) the builder's rows B7-head-own-budget and B7-no-timeout-guard: NOT HELD (run_breaks.py over the table); (2) the plan's break 'the deadline in ctx.measured' (BR.left keeping the deadline in ctx.measured): `2 passed in 128.88s`; (3) the plan's break 'a fetch a story' (fetch_many once per listed branch, each with timeout=60): `1 passed in 111.34s`. The causes: the test bounds the delayed survey by `taken < 160.0` (a time assertion, which the wave's notes forbid, and eight times the 20 s budget); it never asserts the answer's `head` is \"\" when the target's fetch is cut (5.1 row 2); and the no-delay count checks only that one ls-remote names S-9.02 and S-9.05, not 'three calls of the remote at most' (fetches uncounted). The wrapper hard-codes `real=/usr/bin/git`, so it fails where git lives elsewhere (macOS with Homebrew git).",
+    "proposed_resolution": "sv:budget asserts by counts and states, never by time: with the delay, every held story `unread`, the answer's `head` \"\", and the wrapper's log showing one listing and no fetch of a story branch or of the target (nothing is made with no time left); without the delay, the log holds exactly one listing, at most one fetch of the story branches and one of the target. The wrapper finds the real git as the first `git` on PATH after its own directory. Breaks: the deadline in ctx.measured; a fetch a story; B7's two rows; each must fail the test.",
+    "packages": ["team-delivery"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-7",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/tests/workflows/team_delivery.test.mjs (tw::arrived, tw::hand, tw::verify); rewrite/findings/outcomes/widen-team-delivery.json (D33-23)",
+    "problem": "Rows 14 and 15 ('only checked converges', 'one not checked, or hand_more 1, is in coverage_missing') and D33-23 part 3 (marked fixed) are not held: the run's status in tw::hand and tw::verify is the canned close answer's (`WAVE_CLOSED('needs_human')`; the verify scenario's), so `assert.notEqual(run.result.status, 'done')` cannot fail; tw::hand also sets hand_more 1, which keeps the pass open whatever the checked rule does; tw::arrived asserts only that a scoped prompt names the item, not convergence or the merge 'in the same run'. Measured with run_breaks.py over the table: WJ-gaps-empty, VJ-gaps-empty (also against team_delivery.test.mjs: 26 pass, 0 fail) and SJ-take-green-replaces are NOT HELD; and in a clone of the mark `c.state === 'checked'` changed to a state no reviewer writes, in wave.js (`pass 36, fail 0`) and in verify.js (`pass 26, fail 0`).",
+    "proposed_resolution": "Each script's test reads the pass's coverage_missing (the converge records the harness captures, or the verdict's passes) rather than the canned status: WJ and VJ, one hand item and hand_more 0: a reviewer record without {item, state: 'checked'} keeps the item in coverage_missing and a second pass whose record marks it checked converges; hand_more 1 adds hand:more. SJ: a green result's flag items keep the delivery's hand item in the prompt of the next scoped pass (takeGreen), and the run converges only when the item is checked. Breaks: the three rows of the table and the checked filter in each script.",
+    "packages": ["team-delivery"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-8",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_delivery_wave.py (test_settle_moves_no_story_another_clone_holds)",
+    "problem": "Row 10's settle test (B1) is flaky and half of B1 is unguarded. (1) Run four times alone through the queue: passed, passed, failed, failed; in the pytest line it failed too. The failure is in the test's own setup: decision_open of blocked.S-9.01 is refused 'held by no clone: this run may not write it', by claims._guard_free, which fires when the bound run's `start` is not earlier than the clone record's creation, both stamps of one second: _case creates the clone right after wave_project.make made the run, so the test passes only when a second boundary falls between them (the wave's notes: no test tells two things apart by a stamp of one second). (2) With B1's first statement broken as written (`waiting` without `one not in held`) the test passed twice and failed only by the flake: the case holds no waiting story that another clone holds. (3) It replaces a whole module in sys.modules (`monkeypatch.setitem(sys.modules, 'vsdd.gates.schedule', module)`), which the wave's notes forbid. The builder's table rows B1-settle-moves-held, B1-settle-dependent-held and B2-pending-anonymous are 'held' only by an IndentationError (their `new` text drops the indentation: '1 error in 0.30s').",
+    "proposed_resolution": "_case makes the clone record before the run, or stamps the run's start a second before the clone's created by hand, so the guard's case is fixed; the settle case adds a waiting story held by another clone (it must not move) beside the waiting story whose dependent is held; schedule.move_stories is replaced with monkeypatch.setattr on the real module. The three table rows keep the indentation of the line they replace, and each fails the test by an assertion.",
+    "packages": ["team-delivery"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-delivery-9",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py (B3); next/tests/unit/test_claims_adoption_states.py (team-claims); rewrite/findings/outcomes/widen-team-delivery.json (D33-26)",
+    "problem": "B3 turns three of team-claims' tests red and the account names one; and no test of this unit fails on B3. (1) In a clone of the mark, test_claims_adoption_states.py: 3 failed (test_here_story_the_adopting_row_adopts, test_here_story_the_conflict_row_writes_the_key, test_the_rows_are_tied_and_elsewhere_answers_none); with RULES['here'] put back to _NONE_ROWS: 10 passed. Neither test is in the launch notes' red list nor base-red, so the account's 'all 38 verified base-red or named in the red list' is false for two of them (WB-team-delivery-2 names only the tie test). (2) D33-26 part 3 is marked fixed, 'held by sv:taken and survey-upkeep's adoption table test'; with RULES['here'] = _NONE_ROWS, sv:taken, sv:arrived, sv:units_conflict, wv:lost and test_survey_upkeep_adopt.py pass (13 passed); the builder's row B3-here-conflicts names wv:lost, which never calls the adoption table, and is NOT HELD.",
+    "proposed_resolution": "team-claims' sync round re-points its three 'here' tests to the one-rule form (decide('here', facts).action == 'none' for every facts) at the meeting; this unit's return names all three. A test of this unit holds B3 through the survey: a held story whose remote branch the old rows answer `conflict` (the else row) is brought in by T-BRANCH and its unit is not blocked by the adoption call; break: RULES['here'] = _NONE_ROWS.",
+    "packages": ["team-delivery", "team-claims"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-10",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/tests/unit/team_delivery_breaks.json (this part's 14 rows)",
+    "problem": "The table of breaks does not measure what the account says ('part B rows whose control is green all held'). run_breaks.py over the part's 14 rows: held 7, not held 6 (B3-here-conflicts, B7-head-own-budget, B7-no-timeout-guard, WJ-gaps-empty, VJ-gaps-empty, SJ-take-green-replaces), cannot apply 1 (DL-items-not-stamped: its `old` is one line where the code's statement spans two); of the 7 held, B1-settle-moves-held, B1-settle-dependent-held and B2-pending-anonymous hold by an IndentationError ('1 error'), which measures nothing. Applied correctly in a clone, B1's dependent statement, B2 and DL are held; B1's waiting statement is not. The plan's breaks with no row: 'List an unpushed branch', 'a fetch a story', 'drop the block', 'the deadline in ctx.measured', 'open false', 'units in RTD', 'Move a held story', 'Create twice', 'push the target', and none for B4, RTD.held, rows 7, 8, 12 and 16 of 1.4 (the notes ask one for every row of ordinary use). The table's VJ row names verify.test.mjs, not team_delivery.test.mjs, which holds tw::verify.",
+    "proposed_resolution": "Every row of the plan's section 7 and of 1.4 gets a row whose `new` keeps the indentation and whose `old` stands once; the table exits 0 under run_breaks.py over the whole table, the report quoting the counts it printed. The not-held rows are closed by the tests of WR-team-delivery-4 to -9.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-11",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (review(k), B6)",
+    "problem": "B6 departs from the promised statements of RT P2 (3.6 gives them to hand-commits, flags-duties-b and proof-drivers), unreported. (1) P2: the hand line goes 'in place of \"Account for each of: nothing.\"'; the code keeps it and appends, so the adversary reads 'Account for each of: nothing. Hand commits to account for, each an item with its patch: hand:... at ...'. (2) P2: 'over the measured answer (g, else b)'; the code reads only the baseline answer `b.metrics`, for the prompt and for coverage_missing, also where the measured answer `m` runs. wave.js likewise prints 'Account for each of: nothing.' before the hand line when its own item list is empty.",
+    "proposed_resolution": "verify.js: the adversary's task says 'Account for each of: <the hand items with their patches>' in place of 'nothing' when the list is not empty (wave.js the same when its `items` is empty); coverage_missing is computed over `m.metrics.hand_commits` where the measured answer ran, else `b`'s. Test: tw::verify asserts the prompt does not say 'nothing' while it names an item, and a measured answer whose hand_commits differ from the baseline's decides coverage_missing.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-12",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "rewrite/spec/commands/release.md (the parts table under 'What it does'); next/plugins/vsdd-factory/py/vsdd/gates/release.py (work's docstring)",
+    "problem": "REL-5 is marked fixed and the spec does not say what the code does: the table that lists the release's parts 'in the order they run' (commit, release_branch, tag, publish, baseline, merge_back, target, published) has no `page` row, though RL.PARTS now runs `page` after `tag`; 'Prepare is the first two parts and the tag; publish is the rest' leaves the page unplaced. work's docstring still says 'the eight parts in order' (nine now). Only the Team use passage was changed.",
+    "proposed_resolution": "release.md's table gains the row `page`: done when `pr` mode is off, `release.github_release` is false, or the closure holds `release.page`; else the host's page at the tag (Release <version>, the change log's section), its url recorded; the docstring says nine parts. spec_lint and a read-back of the table against RL.PARTS.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-13",
+    "origin": "widening team-delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_answer, _target_head)",
+    "problem": "At a hub member run the survey fetches the target a second time, outside the one remote budget (D33-34 part 1, marked fixed): survey_answer's `_head(ctx.root, timeout=left(ctx))` reads the hub root's target, and then the row hub_answer (survey, after `answer`) replaces `head` with `worktrees.target_head(site.git, site.config)`, whose fetch keeps the default 60 s. So in `pr` mode a member's survey makes the opening sync, the claim, the 20 s budget and another 60 s fetch, past the sum T-FRESH now states. TD-2 and WB-team-delivery-1 do not name it.",
+    "proposed_resolution": "hub_answer passes `timeout=vsdd.delivery.branch.left(ctx)` to target_head (imported inside), so the member's fetch is the budget's one target fetch; TD-2's record names it until then. Test: sv:budget at a member (hub_run_project), the delayed wrapper: the answer's head is \"\" and the member's target is fetched not at all once the budget is spent; break: the default timeout.",
+    "packages": ["hub-run"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-14",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (survey_branch, two handlers); next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_hand_items); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_elsewhere, two handlers)",
+    "problem": "Plan 5.1 says 'No broad except is added'; the unit adds five `except Exception` handlers: (1) survey_branch around claims.team_on ('a broken store reads as team off', silently: no arrival, no unread) and (2) around claims.state_of; (3) deliver._hand_items around the head read and HC.unit_items (which never raises); (4, 5) GW._elsewhere (WR-team-delivery-3). tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places, red at the base by hub-run's lines, now also lists 'row_team_delivery.py:survey_branch has a broad except Exception', so it stays red after hub-run's round repairs its own.",
+    "proposed_resolution": "survey_branch lets a store fault reach the survey's own path H (team_on and state_of catch their config errors already); _hand_items catches gitrun.GitError for the head read only; _elsewhere per WR-team-delivery-3. The lint test then lists no file of this unit.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-15",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/team-delivery-checks.toml (T-DELIVERY, T-BRANCH); rewrite/spec/tables/sync-checks.toml (T-FRESH); rewrite/spec/topics/team-delivery.md; rewrite/spec/workflows/story.md",
+    "problem": "Spec facts were dropped or misstated to fit the files under the 16 KB cap (team-delivery-checks.toml 16,356 bytes, sync-checks.toml 16,383), beyond the sentences the plan names: (1) T-BRANCH loses 'so that the branch has no upstream until its first push (T-REMOTE)', the fact sv:taken asserts; (2) T-DELIVERY, part A's row, loses '`stuck` is unchanged' and 'The repository's rules decide'; (3) T-FRESH is not RT T2's sentence: 'which is a job', 'the outcome and time of the last sync from the clone record' and T2's 'and so may a gated stage the survey measures' are gone; (4) topics/team-delivery.md says 'The survey is the one place a held story's branch is measured', but the delivery's push wrappers (BR.arrived, BR.unmoved) measure it too, and says 'The wave gate ... answers partial with a person's next', which the wave run does, not the gate; the file now ends without a newline; (5) workflows/story.md says the delivery answers 'the hand items its conflict names', where the code names them for conflict, ci_failed and review_stale.",
+    "proposed_resolution": "Split the two tables as spec_lint's remedy says and restore each dropped sentence; T-FRESH takes T2's sentence word for word; correct the two sentences of the topic and the one of story.md; read back each against the code.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-16",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js; next/plugins/vsdd-factory/workflows/{ingest,multi,plan,spec}.js; next/tests/workflows/toys/*.js; next/tests/unit/fixtures/schemas/delivery-data/*.json; next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag); next/plugins/vsdd-factory/schemas/delivery-data.schema.json; next/tests/workflows/story_scenario.mjs",
+    "problem": "Changes outside the unit's lines of paths.txt or beyond their named hunks, not named as hunks in the return: (1) the generated copies of the delivery-data schema in prelude.js, ingest.js, multi.js, plan.js, spec.js and the three toys (hand-commits-1 has lines for the same cause, this key none); (2) eleven fixtures of delivery-data besides valid_hand-items.json, valid_queued.json among them (team-delivery-a's own) and two .expect.txt files; (3) release.py's _remote_tag (`split()[1]` to `split()[0]`), a defect of release's fixed in place and filed against nobody, outside the line 'host.release; the row page of PARTS after tag's, the M-HOST refusal gone'; (4) the whole schema file reformatted, every property re-indented, where the line names one property and one member of required, which team-delivery-a's hunk in the same file must merge with at the sync; (5) story_scenario.mjs's gateEntry (a gate result) and spikeFinding (a spike finding) gained `hand_items: []`, a key neither schema has, beyond the sanctioned one-line hunk of delivery answers. The return also omits the plugin's size and the bytes added (E7): measured 6,663,807 bytes at the mark, 25,359 added.",
+    "proposed_resolution": "The return names (1) and (2) as hunks, so lines are added before the seal; (3) is filed against release (its tag part's remote check) and named as a hunk with its test; (4) is undone to the one property and the one member of required in the file's own format; (5) the two keys go.",
+    "packages": ["team-delivery", "release"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-17",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py:167; next/tests/unit/test_team_delivery_{survey,wave,release}.py; next/tests/unit/test_release_work.py:7; next/tests/unit/test_team_delivery_deliver.py:477",
+    "problem": "ruff findings added in the unit's files (counted against the base): row_team_delivery.py:167 F401 `...delivery.branch` imported but unused, which `tools/check.py static` now reports outside RUFF_KNOWN beside the base's lines (the account names only cmd_repos_scan.py); tests: test_team_delivery_release.py:14 F401 pytest; test_team_delivery_survey.py:18 F401 textwrap, :65 F841 keys, :314 F401 make_ready (and the unused GITSRC); test_team_delivery_wave.py:14 F401 gate_project, :158 F401 story_progress; test_release_work.py:7 F401 Path; test_team_delivery_deliver.py:477 F401 remote.",
+    "proposed_resolution": "Remove each unused import and variable; `uv run --no-sync ruff check --no-cache` over the unit's files shows none added against the base.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-18",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_page_notes, page); next/plugins/vsdd-factory/py/vsdd/delivery/host.py (release)",
+    "problem": "(1) _page_notes writes the notes to `tempfile.NamedTemporaryFile(..., delete=False)` and nothing removes it: every page call leaves a release-<V>-*.md under the person's temporary folder. (2) host.release discards the create's answer; when the create fails for a cause other than an existing page (no permission, the tag not on the host), the view then fails and the part's error quotes the view's line ('release not found'), hiding the cause, while its remedy says to run the release again. (3) 5.2's kill point (the page made, the closure not yet written) is not tested: rl:page's second call finds `release.page` already recorded, and the double's create never answers 'already exists'.",
+    "proposed_resolution": "The notes file is written under the run's job folder (or removed in a finally after host.release); host.release puts the create's last line into the HostError when the view fails; rl:page gains the kill between host.release and _release_field (the double answering 'already exists' on the second create) and asserts the url is recorded once.",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-19",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py (_asked, _integration_branch, survey_branch)",
+    "problem": "One home: the plan says `asked` is read from BR, not retyped; _asked copies BR.asked's rule (the same `pushed` expression, then the upstream) because BR.asked takes no `home`, and its `from ...delivery import branch as BR` is unused. _integration_branch is a second reading of `[branches].integration` with its default beside WT.target_head's. survey_branch checks the budget before the first listing only: for a second remote, `heads` is called with `timeout=BR.left(ctx)` even when nothing is left, against P4's 'one that would get 0 is not made'.",
+    "proposed_resolution": "BR.asked gains `home=None` (team-delivery-a's function, at the meeting) and the row calls it; the target comes from WT's reading; every remote call is made only when `BR.left(ctx) > 0`, else the stories of that remote are `unread`. Test: two remotes with the budget spent by the first: no call to the second, its stories unread.",
+    "packages": ["team-delivery", "team-delivery-a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-delivery-20",
+    "origin": "widening team-delivery, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_delivery_survey.py (sv:units, sv:batch, sv:taken, sv:hub); next/tests/unit/test_team_delivery_wave.py (wv:lost); next/tests/unit/test_team_delivery_deliver.py (dl:items)",
+    "problem": "Tests that do not run the row they name: (1) test_sv_units_the_two_blocks plants a commit whose parent is the head (an arrival, not a replaced branch) and asserts the unit is not blocked, the opposite of its docstring; (2) sv:batch runs a one-story wave, not 1.4 row 16's three stories with room for two, holds a loop that does nothing (`for entry in held: ... continue`) and an assertion that passes with no claim (`... or not held`); (3) sv:taken releases the claim through the checkpoint, not A's `vsdd claim release story.S` (row 7) nor HO.hand_off (section 4's setup); (4) wv:lost calls apply_assessment and checkpoint_held directly, not `checkpoint wave` (row 11: 'the others written, partial, exit 0'); (5) dl:items calls BR.arrived, not `vsdd story deliver` ('the real answer'), and finds the patch anywhere under the root, not beside the story's diff patch; (6) sv:hub's site has the hub's own checkout as its git.",
+    "proposed_resolution": "Each test is made to run its row as 1.4 and section 7 state it, through the real entry point where the row names one; sv:units' first test is renamed or removed (its second covers P5's shapes).",
+    "packages": ["team-delivery"],
+    "on_slice_path": false
+  }
+]

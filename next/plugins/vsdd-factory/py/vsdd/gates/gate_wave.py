@@ -192,7 +192,21 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id, repo="") ->
     moved = _settle(root, cycle, subject, settle)
     pending = _pending(root, cycle, subject, repo=site.name)
     if pending:
-        error = "stories not yet delivered: " + ", ".join(pending)
+        elsewhere = _elsewhere(root, cycle, pending)
+        held = {str(one.get("story", "")): one for one in elsewhere}
+        names = [
+            (f"{one} (held by {held[one]['holder']})"
+             if str(held[one]["holder"])
+             # a claim whose file does not read: the holder's id is its
+             # clone's alone, and an empty name names nobody (WR-3)
+             else f"{one} (held by a claim that does not read)")
+            if one in held else one
+            for one in pending
+        ]
+        error = "stories not yet delivered: " + ", ".join(names)
+        metrics = {"moved": moved}
+        if elsewhere:
+            metrics["elsewhere"] = elsewhere
         return result(
             part,
             ok=True,
@@ -200,7 +214,7 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id, repo="") ->
             error=error,
             failures=[error],
             pending=pending,
-            metrics={"moved": moved},
+            metrics=metrics,
         )
     branch, head = _target(root, config, part, site)
     base = _wave_base(root, cycle, subject, head, part=part, site=site)
@@ -521,18 +535,23 @@ def _settle(root, cycle: str, wave: str, settle: bool) -> list[str]:
         except ArtifactError as exc:
             raise _Refused(_not_attempted(wave, f"the story {story} does not load: {exc}"))
     undelivered = [one for one in members if one not in delivered]
+    # no story another clone holds moves with --settle (T-WAVE, B1): not as
+    # a waiting story and not as a dependent of one
+    held = {str(one.get("story", "")) for one in _elsewhere(root, cycle, members)}
     # only an undelivered story waits: a delivered one stays where it is
-    waiting = [one for one in undelivered if _waiting_on_a_person(root, cycle, one)]
+    waiting = [one for one in undelivered
+               if one not in held and _waiting_on_a_person(root, cycle, one)]
     if not waiting:
         return []
     transitive = _dependency_map(root, cycle, wave, members)
     movers: list[str] = []
     for story in waiting:
         dependents = [one for one in members if story in transitive.get(one, ())]
-        if any(one in delivered for one in dependents):
+        if any(one in delivered or one in held for one in dependents):
             continue  # a delivered story depends on it: all stay
         movers.append(story)
-        movers.extend(one for one in dependents if one in undelivered)
+        movers.extend(one for one in dependents
+                      if one in undelivered and one not in held)
     movers = sorted(set(movers))
     if not movers:
         return []
@@ -543,6 +562,26 @@ def _settle(root, cycle: str, wave: str, settle: bool) -> list[str]:
     except Exception as exc:  # N1 missing, or it refused (5.1 d)
         raise _Refused(_not_attempted(wave, f"the schedule is not built: {exc}"))
     return movers
+
+
+def _elsewhere(root, cycle: str, pending) -> list:
+    """The held stories of ``pending`` (B2, T-WAVE): ``[{story, holder,
+    at}]``, one entry for every story the claim state reads ``elsewhere``
+    — the claim held by another clone, or its file unreadable — as the
+    survey's list reads them. A story this clone holds reads ``here``; a
+    claim no clone holds reads ``free``; the list is empty unless team use
+    is on."""
+    from ..state import claims
+
+    held: list = []
+    for story in pending:
+        if claims.state_of(root, cycle, story) != "elsewhere":
+            continue
+        claim = claims.read(root, cycle, f"story.{story}") or {}
+        holder = dict(claim.get("holder") or {})
+        held.append({"story": story, "holder": str(holder.get("clone", "") or ""),
+                     "at": str(claim.get("at", ""))})
+    return held
 
 
 def _pending(root, cycle: str, wave: str, repo: str = "") -> list[str]:

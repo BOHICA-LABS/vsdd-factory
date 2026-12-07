@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-team-delivery-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The gate's half is fixed and held: gate_wave._measure's error reads 'S-9.01 (held by a claim that does not read)', test_unreadable_claim_is_listed_and_never_moved passes, and its break B2-skip-empty-holders is held. The rule is not closed: the same empty holder clause stands in wave.js's pendingStop, the summary a person reads, which prints `${id} (held by ${one.holder})` with no guard. Measured in a clone of the mark through wave_scenario.mjs's runWave with a pending gate whose metrics.elsewhere is [{story: 'S-1.02', holder: '', at: ''}]: run.result.summary = 'Stories not yet delivered: S-1.02 (held by ). Run /vsdd-factory:wave W-1 again.'",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (pendingStop)"
+  },
+  {
+    "id": "WR-team-delivery-20",
+    "outcome": "not-fixed",
+    "what_was_done": "sv:hub now runs the real `vsdd survey wave --subject w1 --repo api` (break RTD-repo-dropped held), sv:units' docstring says what it asserts and the second test asserts the environment half, and the done half of the wv checkpoint test asserts 'done' from the real `checkpoint story` on a one-story wave with the claim held. Still wrong: in the held half, after the claim is released and published, the comment says 'every story of the run is delivered and no claim of the run's is held elsewhere — the run answers `done`', and the fixer's account says the real commands 'answer partial then done', but the test asserts only exit 0 there. Measured in a clone of the mark with `assert answer.get('status') == 'done'` added after that last real `checkpoint wave`: AssertionError ('PROBE', 'partial', ''): the real command answers partial.",
+    "where": "next/tests/unit/test_team_delivery_wave.py::test_checkpoint_wave_delivered_done_and_held_partial"
+  },
+  {
+    "id": "WR-team-delivery-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The test was rebuilt (make_hub, admitted_story, the wrapper with a 5 s delay, BR.REMOTE_BUDGET 2.0, xfail strict with raises=AssertionError) but it still measures nothing. Run with --runxfail in a clone of the mark, it fails at its first assertion, `assert code == 0`: the survey is refused with 'the lock is held by a live run: workflow 'story', subject 'S-1.01', run 'r-...-su', session 'hub-session''. hub_project.admitted_story begins the run under hub_project.SESSION ('hub-session'), and the test surveys under story_ready.write_caller's session ('sess-1234-5678'). That setup failure is itself an AssertionError, so the strict xfail is satisfied for the wrong reason. The test never reaches the head '' or member-fetch assertions, and it cannot XPASS when hub-run repairs row_hub.hub_answer.",
+    "where": "next/tests/unit/test_team_delivery_survey.py::test_sv_budget_at_a_member_answers_unread_head"
+  },
+  {
+    "id": "WR-team-delivery-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The four links the finding named are re-pointed, and sync-checks.toml carries the pointer. The class is not closed: three more links still cite [[table:team-delivery-checks]] for rows the split moved to team-delivery-more-checks.toml. (1) rewrite/spec/commands/gate-wave.md:106 '([[table:team-delivery-checks]], T-NOTICE, T-WAVE)'. (2) rewrite/spec/commands/release.md:108 '([[table:team-delivery-checks]], T-NEVER, T-NOTICE)'. (3) rewrite/spec/topics/team-claims.md:84 '(T-WAVE in [[table:team-delivery-checks]])'. Found by grep over rewrite/spec for T-NEVER and T-WAVE next to the old table's link.",
+    "where": "rewrite/spec/commands/release.md; rewrite/spec/commands/gate-wave.md; rewrite/spec/topics/team-claims.md"
+  }
+]

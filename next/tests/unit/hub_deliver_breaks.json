@@ -447,8 +447,8 @@
  {
   "id": "hd-pr-landing-site-of-the-hub-root",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
-  "old": "home=_site(rel, rel.root))",
-  "new": "home=_site(rel, rel.git))",
+  "old": "        home=_site(rel, rel.root))\n    if not remote_name:\n        return Landing(\"refused\", error=_with_again(",
+  "new": "        home=_site(rel, rel.git))\n    if not remote_name:\n        return Landing(\"refused\", error=_with_again(",
   "tests": [
    "tests/unit/test_hub_deliver_release.py::test_a_pr_hub_release_lands_through_the_members_remote"
   ],

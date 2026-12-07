@@ -16,7 +16,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { runWorkflowFile, stampedTempWorkflow, surveyConfig } from './harness.mjs'
+import { runWorkflowFile, stampedTempWorkflow, surveyConfig, validateValue } from './harness.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '..', '..')
@@ -105,8 +105,8 @@ export const unit = (id, extra = {}) => ({
 // loop 1 and the pass.
 const stepRows = () => [
   { key: 'survey', re: /^survey$/, agent: 'clerk', relay: true, survey: true },
-  { key: 'baseline', re: /^baseline-r\d+$/, agent: 'clerk', relay: true, gate: true },
-  { key: 'measured', re: /^measured-r\d+$/, agent: 'clerk', relay: true, gate: true },
+  { key: 'baseline', re: /^baseline-r\d+(-lost)?$/, agent: 'clerk', relay: true, gate: true },
+  { key: 'measured', re: /^measured-r\d+(-lost)?$/, agent: 'clerk', relay: true, gate: true },
   { key: 'only', re: /^only-[a-z]+$/, agent: 'clerk', relay: true, gate: true },
   { key: 'new-fix', re: /^new-fix-r\d+$/, agent: 'clerk', relay: true, newfix: true },
   { key: 'close', re: /^close(-2)?$/, agent: 'clerk', relay: true },
@@ -221,22 +221,47 @@ const surveyAnswer = (sc) => ({
   }),
   limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
   decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },
+  elsewhere: [], hand_commits: [],
 })
 
 // A release-gate answer shaped to the gate-result schema. The first call of a round is the
 // baseline; a measured answer follows it when the scenario lists a second gate.
+//
+// A gate entry may carry `lost`: the keys (dotted at depth, 'metrics.required') the clerk's first
+// answer of that call left out (ORCH-552). The relay hands the clerk S_GATE, and the script holds
+// the reader's conditions on a yes answer only (r2-C1-1): a yes answer that lost a key is asked
+// for once more -- the call's label ends '-lost' -- and the clerk then answers whole. The first
+// answer that the clerk's own schema check refuses is kept, with the key it names, in
+// `sc.reasked` (the run's `reasked`); S_GATE leaves no answer of the gate's own shapes refused,
+// so the ask-again is the script's and `reasked` stays empty.
 const gateOf = (sc) => {
   const list = sc.gates && sc.gates.length ? [...sc.gates] : [{
     passed: true, sha: 'h1',
     metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } },
   }]
-  return () => {
+  return (schema) => {
     const g = list.length > 1 ? list.shift() : list[0]
-    return {
+    const { lost, ...printed } = structuredClone(g)
+    const whole = {
       ok: true, error: '', gate: 'release', subject: 'c-1', sha: '', evidence: '', test_output: '',
       findings: [], failures: [], passed: false, diff_patch: '', metrics: {},
-      ...structuredClone(g),
+      ...printed,
     }
+    if (!Array.isArray(lost) || !lost.length) return whole
+    const lossy = structuredClone(whole)
+    for (const key of lost) {
+      const parts = String(key).split('.')
+      let at = lossy
+      for (const part of parts.slice(0, -1)) at = at && typeof at === 'object' ? at[part] : undefined
+      if (at && typeof at === 'object') delete at[parts[parts.length - 1]]
+    }
+    try {
+      validateValue(schema, lossy, "the clerk's first answer")
+    } catch (e) {
+      sc.reasked.push(String((e && e.message) || e))
+      return whole
+    }
+    return lossy
   }
 }
 
@@ -245,12 +270,13 @@ const closeAnswerOf = (sc) => {
   return (prompt) => {
     if (list.length) {
       const c = list.length > 1 ? list.shift() : list[0]
-      return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, ...c }
+      return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [], ...c }
     }
     const failed = /--outcome failed/.test(prompt || '')
     return {
       ok: true, error: '', status: failed ? 'failed' : 'needs_human', progress: true, decisions: [],
       next: failed ? { kind: '' } : { kind: 'human', command: 'vsdd decide', args: {} },
+      sync: null, not_pushed: [], uncommitted: [],
     }
   }
 }
@@ -260,14 +286,14 @@ const defaultStep = (sc) => {
   const gateAnswer = gateOf(sc)
   const closeAnswer = closeAnswerOf(sc)
   const fixAnswers = sc.fixes && sc.fixes.length ? [...sc.fixes] : []
-  const clerk = (prompt) => {
+  const clerk = (prompt, opts = {}) => {
     const line = prompt.split('\n').pop()
     if (/survey verify/.test(line)) {
       surveyUsed++
       const base = surveyAnswer(sc)
       return sc.survey ? sc.survey(base, surveyUsed) : base
     }
-    if (/gate release/.test(line)) return gateAnswer()
+    if (/gate release/.test(line)) return gateAnswer((opts || {}).schema)
     if (/story new-fix/.test(line)) {
       const next = fixAnswers.length > 1 ? fixAnswers.shift() : fixAnswers[0]
       const refused = !next || next.ok === false || next.error !== undefined
@@ -277,6 +303,7 @@ const defaultStep = (sc) => {
         cycle: 'c-1', scope: '', project_dir: '/proj', plugin_root: '/plugin', head: '',
         preconditions: [], done: [], units: (next && next.units) || [], config: surveyConfig({}),
         limits: {}, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [], next: { kind: '' },
+        elsewhere: [], hand_commits: [],
       }
     }
     if (/checkpoint verify/.test(line)) return closeAnswer(line)
@@ -330,6 +357,7 @@ export async function runVerify(scenario = {}) {
     gates: [...(scenario.gates || [])],
     close: [...(scenario.close || [])],
     fixes: [...(scenario.fixes || [])],
+    reasked: [],
   }
   const { clerk, step } = defaultStep(sc)
   const relayOf = sc.replay
@@ -354,7 +382,7 @@ export async function runVerify(scenario = {}) {
         return { ledger_id: 'L1', question: 'q', verdict: 'answered', answer: 'the finding', method: 'probe', evidence: [], confidence: 0.9, cached: false }
       }
       const identity = /Return step = ({.*?}) unchanged\./.exec(prompt)
-      if (!identity) return relayOf ? relayOf(prompt) : clerk(prompt)
+      if (!identity) return relayOf ? relayOf(prompt) : clerk(prompt, opts)
       return step(prompt, opts)
     },
   }
@@ -365,6 +393,7 @@ export async function runVerify(scenario = {}) {
     workflows: UNIVERSAL.children,
   })
   run.problems = contract(run)
+  run.reasked = sc.reasked
   return run
 }
 
@@ -435,6 +464,24 @@ export const SCENARIOS = {
     },
     claims: { 'review-adversary-l1-p2': [], 'review-adversary-l1-p3': [], 'review-adversary-l1-p4': [] },
     fixes: [{ units: [unit('S-9.84', { fixes: ['code:stay'] })] }, { units: [unit('S-9.83', { fixes: ['code:stay'] })] }],
+  },
+  // ORCH-552: the measured relay's first answer lost `metrics` (the long answer of the leg); the
+  // script holds the reader's conditions on a yes answer only and asks once more (r2-C1-1), and
+  // the clerk then answers whole: the run goes on. The third entry is that whole answer.
+  measuredLostMetrics: {
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  },
+  // The same, the key lost inside `metrics`: the reader's own condition, `metrics.required`.
+  measuredLostRequired: {
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.required'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
   },
   // A failed baseline round whose finding is gone in the passed round: the measured claim
   // resolves. The round's review runs (the frame asks adversarial; the passed baseline carries

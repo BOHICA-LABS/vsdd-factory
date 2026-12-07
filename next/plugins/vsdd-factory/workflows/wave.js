@@ -2934,6 +2934,14 @@ const S_DELIVERY = {
         "dependency",
         "configured"
       ]
+    },
+    "hand_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:hand:[0-9a-f]{12})$"
+      },
+      "description": "The hand:<12 hex> items the delivery's answer names when its state is conflict, ci_failed or review_stale: the commits the story's head holds (RT P2)."
     }
   },
   "required": [
@@ -2946,7 +2954,8 @@ const S_DELIVERY = {
     "reviewed_sha",
     "changed_files",
     "diff_patch",
-    "needs_person"
+    "needs_person",
+    "hand_items"
   ]
 };
 const S_WAVE_GATE = {
@@ -4740,6 +4749,16 @@ try {
     // A refusal that still holds a run id is not expected (D4): close the run as failed.
     return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
   }
+  // A yes answer must carry the frame's fix_stories (ORCH-597): a relay that dropped the key is
+  // asked for once more, and when it is lost twice the run fails and names it. A refusal prints
+  // config.frame {} and ends on its own error, so the key is asked of a yes answer only.
+  if (!Array.isArray(((s.config || {}).frame || {}).fix_stories)) {
+    s = await askSurvey()
+    if (s.ok && !Array.isArray(((s.config || {}).frame || {}).fix_stories)) {
+      return end('failed', 'The clerk\'s relay lost config.frame.fix_stories.')
+    }
+    if (!s.ok) return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
+  }
   // The relay's schema holds tier_override to null or an object with model and effort (5.1):
   // the script adopts the answer as it stands.
   RUN.tier = s.config.tier_override || null
@@ -4769,7 +4788,64 @@ try {
     return end('partial', `${built} of ${todo.length} open stories delivered; ${todo.length - built} are left.${again()}`)
   }
 
+  // ------------------------------------------------------------ a fix story that waits (ORCH-597)
+
+  // A fix story this wave's own rounds admitted (the survey's config.frame.fix_stories, [{id,
+  // decision}]) whose unit still waits on a person (blocked.open) leaves the gate nothing to
+  // measure: no gate is asked, no round is recorded, and the run ends blocked with the decision as
+  // its question. The runnable units were started above; a plan member that waits does not hold
+  // the wave (--settle moves it), and a wave with no such story goes on to its gate as before.
+  const ownFixes = Array.isArray(((s.config || {}).frame || {}).fix_stories) ? s.config.frame.fix_stories : []
+  const fixWaits = ownFixes.flatMap((f) => {
+    const id = String((f || {}).id || '')
+    const u = id ? (s.units || []).find((x) => x && x.id === id) : null
+    if (!u || !(u.blocked && u.blocked.open)) return []
+    return [{ id, decision: String(u.blocked.decision || (f || {}).decision || ''), kind: String(u.blocked.kind || '') }]
+  })
+  if (fixWaits.length) {
+    const waitsOn = (f) => `the fix story ${f.id} waits on ${f.decision || `its ${f.kind || 'block'}`}`
+    const o = await end('blocked', `Wave ${W} measured nothing: ${fixWaits.map(waitsOn).join('; ')}.`)
+    // The checkpoint's partial says only that the wave is open: the stop's word stands.
+    if (o.status === 'partial') o.status = 'blocked'
+    for (const f of fixWaits) {
+      if (f.decision && !o.decisions.some((d) => d && d.id === f.decision)) {
+        o.decisions.push({ id: f.decision, kind: f.kind || f.decision.split('.')[0], summary: waitsOn(f).slice(0, 120) })
+      }
+    }
+    // The pushed decisions stand under end()'s own cap: the result stays
+    // under the bound the schema and the tests hold on every path.
+    o.decisions = o.decisions.slice(0, 8)
+    return o
+  }
+
   // ------------------------------------------------------------ gate (3.5)
+
+  // The stop the pending stories make (T-WAVE, B4): the summary names each
+  // story with its holder when the gate named them; when the stories held
+  // elsewhere cover the pending list, the run's next is a person's.
+  const heldOf = (gate) => ((gate.metrics || {}).elsewhere) || []
+  const pendingStop = (gate) => {
+    const held = heldOf(gate)
+    const byId = {}
+    for (const one of held) byId[String((one || {}).story || '')] = one
+    const names = (gate.pending || []).map((id) => {
+      const one = byId[id]
+      if (!one) return id
+      // A claim that does not read names nobody: the gate's own words (B2).
+      const holder = String(one.holder || '')
+      return holder ? `${id} (held by ${holder})` : `${id} (held by a claim that does not read)`
+    })
+    return `Stories not yet delivered: ${names.join(', ')}.${again()}`
+  }
+  const pendingIsHeld = (gate) => {
+    const held = heldOf(gate)
+    return (gate.pending || []).length > 0 && (gate.pending || []).every(
+      (id) => held.some((one) => String((one || {}).story || '') === id))
+  }
+  const pendingNext = (gate) => ({
+    kind: 'human', command: '',
+    args: { reason: out.summary, stories: (gate.pending || []).slice() },
+  })
 
   phase('Gate')
   // 1.3 row 1: --repo goes to the survey alone; the gate takes no --repo (3.4's row).
@@ -4778,13 +4854,18 @@ try {
   let g = await relay('integration-r1', W, gateCmd(true), S_WAVE_GATE, 'Gate')
   if (!g.ok) return end('failed', g.error || 'The wave gate could not run.')
   if ((g.pending || []).length) {
-    return end('partial', `Stories not yet delivered: ${g.pending.join(', ')}.${again()}`)
+    const o = await end('partial', pendingStop(g))
+    if (pendingIsHeld(g)) o.next = pendingNext(g)
+    return o
   }
 
   const LOOP = 1 // a wave's review loop is loop 1; only the pass moves
   // The stops are one variable, read after converge() (5.2): a stop's word is partial, and its
   // summary wins over the verdict's.
   let stop = null
+  // Whether the stop was the pending stories held elsewhere: their run
+  // answers with a person's next (B4).
+  let stopHuman = false
   // Keys raised from measurement in this loop, by a failed round's findings or by
   // holdoutFindings (D10): the next passed round confirms the claims on them.
   const measured = new Set()
@@ -4812,7 +4893,8 @@ try {
         // 3.3 row 3: the gate's ok false gives the error, at every pass, not pass 1 alone.
         if (!g.ok) return unmeasured(`The wave gate could not run: ${g.error || 'no reason given'}.`)
         if ((g.pending || []).length) {
-          stop = `Stories not yet delivered: ${g.pending.join(', ')}.` + again()
+          stop = pendingStop(g)
+          stopHuman = pendingIsHeld(g)
           return { ok: false }
         }
       }
@@ -4847,6 +4929,20 @@ try {
         .map((f) => f.key)
       // A claim whose path is walled is given as the key, the resolution and the commit alone (5.4).
       const claimWalled = (c) => Boolean(c && c.path && walled({ location: { path: c.path } }))
+      // The hand commits in the gate's range (RT P2): each an item with its
+      // patch, given to the adversary; the pass keeps open the items no
+      // reviewer record of the pass marks checked, and the overflow item.
+      const hand = ((g.metrics || {}).hand_commits || [])
+        .filter((e) => e && e.commit)
+        .map((e) => ({ item: 'hand:' + String(e.commit).slice(0, 12), patch: e.patch || '' }))
+      const handLine = hand.length
+        ? ` Hand commits to account for, each an item with its patch: ${hand.map((h) => `${h.item} at ${h.patch}`).join(', ')}.`
+        : ''
+      const handGaps = (records) => hand.map((h) => h.item)
+        .filter((item) => !records.some((r) => ((r || {}).data || {}).coverage
+          && Array.isArray(r.data.coverage)
+          && r.data.coverage.some((c) => c && c.item === item && c.state === 'checked')))
+        .concat(Number((g.metrics || {}).hand_more) > 0 ? ['hand:more'] : [])
       const claimsSeen = (claims || []).map((c) => (
         claimWalled(c) ? { key: c.key, resolution: c.resolution, commit: c.commit } : c
       ))
@@ -4871,7 +4967,7 @@ try {
           { phase: 'Gate', method: 'holdout-eval', data: S_HOLDOUT_DATA, loop: LOOP, pass: k })
       const checks = [
         oneStep('adversary', 'adversary', 'review-wave',
-          `${ctx} Review how these stories work together. Account for each of: ${items.join(', ') || 'nothing'}.`),
+          `${ctx} Review how these stories work together. Account for each of: ${items.concat(hand.map((h) => h.item)).join(', ') || 'nothing'}.${handLine}`),
         ...(((g.needs || {}).security) ? [oneStep('security-reviewer', 'security-reviewer', 'security-review',
           `${ctx} Review the security of the combined change. Scanner output: none.`)] : []),
         ...(((g.needs || {}).ui) ? [oneStep('ui-reviewer', 'ui-reviewer', 'ui-review',
@@ -4940,7 +5036,7 @@ try {
       for (const f of found) measured.add(f.key)
       reviewedSha = g.sha
       return {
-        ok: true, head: g.sha, coverage_missing: [], findings,
+        ok: true, head: g.sha, coverage_missing: handGaps(rs), findings,
         // The tool's order (_measured_review): the measurement's checks first, the reviewers'
         // last, and converge() reads them last-wins: a reviewer's word, not_resolved included,
         // keeps the review's own claim (D10).
@@ -5013,7 +5109,11 @@ try {
   out.verdicts.push({ loop: 1, outcome: v.outcome, reason: v.reason, passes: v.passes, rounds_used: v.rounds_used, head: v.head })
   // The stops win over the verdict (3.5): a round that did not fit, a budget spent, a gate that
   // still waits on stories — the word is partial, and the summary is the stop's own.
-  if (stop) return end('partial', stop)
+  if (stop) {
+    const o = await end('partial', stop)
+    if (stopHuman) o.next = pendingNext(g)
+    return o
+  }
   // A pass that could not be measured names its cause (5.1), not the bare 'no_result'.
   if (v.outcome === 'failed' && v.reason === 'no_result' && roundCause) return end('failed', roundCause)
   const word = v.outcome === 'converged' ? 'done' : v.outcome === 'failed' ? 'failed' : 'needs_human'

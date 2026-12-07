@@ -58,7 +58,7 @@ return directly, accepting `--wait` and ignoring it.
 `vsdd sync` is a job command as well ([[command:sync]]). Its key is the command and the name of the
 state branch, with no commit, as `story deliver` is keyed by its story alone. The function it runs is
 also called in process by the survey and the checkpoint, where it has a budget that keeps those commands
-inside the default limit above ([[table:sync-checks]], T-FRESH).
+inside the default limit above ([[table:sync-fresh-checks]], T-FRESH).
 
 A sync's result differs from a gate's in one way that the job layer must be told. A gate's result
 belongs to a commit and stays true, so a finished result that nobody collected is rightly served to the

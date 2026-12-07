@@ -44,7 +44,7 @@ test('a resumed delivered story in pr mode carries the link and the merge commit
     unit: unit({ position: 'delivered', head: 'ph1' }),
     deliveries: [{
       ok: true, error: '', state: 'merged', pr: 'https://git.example/acme/app/pull/7',
-      merged_sha: 'm9', detail: '', reviewed_sha: 'rv9', changed_files: [], diff_patch: '', needs_person: '',
+      merged_sha: 'm9', detail: '', reviewed_sha: 'rv9', changed_files: [], diff_patch: '', needs_person: '', hand_items: [],
     }],
   })
   assert.equal(run.error, null, String(run.error && run.error.message))
@@ -61,7 +61,7 @@ test('a resumed delivered story whose read-back names no merge claims none', asy
   // unit head (bh1) for the merge, so the fields and the summary agree.
   const run = await runStory({
     unit: unit({ position: 'delivered', head: 'bh1' }),
-    deliveries: [{ ok: false, state: '', error: 'The clerk step returned nothing, twice.' }],
+    deliveries: [{ ok: false, state: '', error: 'The clerk step returned nothing, twice.', hand_items: [] }],
   })
   assert.equal(run.error, null, String(run.error && run.error.message))
   assert.deepEqual(run.problems, [], run.problems.join('\n'))
@@ -86,7 +86,7 @@ test('a child whose delivered read-back names no merge ends done with empty fiel
   const run = await runStory({
     unit: u,
     args: CHILD_ARGS(u),
-    deliveries: [{ ok: false, state: '', error: 'The clerk step returned nothing, twice.' }],
+    deliveries: [{ ok: false, state: '', error: 'The clerk step returned nothing, twice.', hand_items: [] }],
   })
   assert.equal(run.error, null, String(run.error && run.error.message))
   assert.deepEqual(run.problems, [], run.problems.join('\n'))
