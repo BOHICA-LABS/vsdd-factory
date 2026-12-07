@@ -7074,3 +7074,9 @@ co-final-product-176  hunk rewrite/spec/workflows/verify.md
 
 # co-final-product-171: the page of the command whose answer the unit changes. The round's second pass wrote into it for co-final-product-171-C1-2 (one bullet at the head of 'What it refuses') and, because the page stood two bytes under spec_lint's cap of 16,384 bytes, shortened seven sentences of other paragraphs of the same page (README-report.txt point 2 names each). unit.sh scope names the file OUTSIDE: the round's generator gave it no line. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
 co-final-product-171  hunk rewrite/spec/commands/story-deliver.md
+
+# co-final-product-190, PATH LINES OWED BEFORE THE CUT OF co-final-product-190-r2 ((N2b) of the ruling of 07:08 on 2026-12-07: the landed cross test whose stand-in of verdicts.verdict takes the keyword waivers_from, tests only; nobody holds the file: U/.orch/sweeps/holders_of.py, asked on 2026-12-07 by the fork that made the generator; written by that fork in the form the generator writes at a plain call; add it with add_paths.py 3, then rename this file paths-added-r2.txt).
+co-final-product-190  hunk next/tests/cross/test_gate_release__survey_build.py
+
+# co-final-product-190, ONE MORE PATH LINE, OWED ONLY IF THE RULING TAKES SENTENCE A OF r2/sentences-the-ruling-may-take.txt (the class of a note that is no sentence gets one name in state/convergence.py, where it stands inline at line 280 and has none; nobody holds the file: U/.orch/sweeps/holders_of.py, asked on 2026-12-07 by the fork that made the generator; add it with add_paths.py 3, then rename this file paths-added-r2-with-sentence-A.txt). WITHOUT SENTENCE A THIS LINE IS NOT ADDED: the file stays read only for the pass.
+co-final-product-190  hunk next/plugins/vsdd-factory/py/vsdd/state/convergence.py
