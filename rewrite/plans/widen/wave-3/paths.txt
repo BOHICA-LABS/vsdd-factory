@@ -7205,3 +7205,6 @@ co-final-product-128  hunk rewrite/spec/config/repo.md
 
 # co-final-product-117 (its further pass co-final-product-117-r2, the second fixer): the section 'How a call's place is read' the pass added to the spec page that owns the place rule, rewrite/spec/topics/worktrees.md (17 lines after line 23; the page's other holders: team-delivery, stacked, a hunk at line 74; the round co-final-product-170, at work, a hunk at lines 78 to 90: no line meets). OWED ONLY IF THE ORCHESTRATING SESSION RULES WAY A of the r2 report (the section stands as written): U/.orch/co-final-product-117-join/README-r2-report.txt point 1.
 co-final-product-117  hunk rewrite/spec/topics/worktrees.md
+
+co-final-product-170  hunk rewrite/spec/topics/hotfix-cycle.md
+co-final-product-170  hunk rewrite/spec/topics/worktrees.md
