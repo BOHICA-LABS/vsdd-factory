@@ -113,7 +113,7 @@ def measure(root, config, *, story, cycle, tree, base, head, against, target,
         if unapproved:
             # one reason for the whole list (3.6): `dependency <entry>, ...`
             kinds.append("dependency")
-            listed = [dependencies.entry_text(one)
+            listed = [dependencies.entry_text(one).rstrip(" ")
                       for one in unapproved[: dependencies.LIST_MAX]]
             reason = "dependency " + ", ".join(listed)
             if approved.note:

@@ -1789,15 +1789,39 @@ def test_taken_merges(tmp_path):
     # r7-C1-2: the product writes an entry with no spec for an unpinned
     # requirement (`_pypi_entry` takes the rest of a requirement after its
     # name, whitespace removed, and `entry_text` lays one blank after the
-    # name), and the judge reads a packet's lines stripped: the bare name,
-    # with nothing or the writer's trailing blank behind it, is taken
+    # name; the reason's join in `governed.py::measure` strips that blank,
+    # the record's `dependencies` keep it), and the judge reads a packet's
+    # lines stripped: the bare name, with nothing behind it as the product
+    # writes the reason now, or with the writer's trailing blank, is taken
     assert GC._dependency_reason("dependency pypi:setuptools")
     assert GC._dependency_reason("dependency pypi:setuptools ")
-    # and the judged world: the product's own wait line for a lone unpinned
-    # requirement, the script's merge row answering it, is a taken merge
-    report = ok_report(tmp_path, merges=[{"story": "S-9.01", "wait": (
-        "waits for a person's merge decision: dependency pypi:requests ")}])
-    assert "1 merge decision(s)" in by_name(report)["three_decisions"]["text"]
+    # co-final-product-158-C2-1: a record written before co-final-product-158
+    # holds the reason as the join wrote it then, the writer's blank behind
+    # every bare name (each string measured on the base 51ab7404 through
+    # the delivery's own function): before a comma behind the first entry
+    # and behind the second of three, at the line's end, and beside the
+    # note's own blank; the judge's form takes each of these seven as it
+    # takes the line the product lays now
+    for before in ("dependency pypi:requests , pypi:ruff >=0.5",
+                   "dependency pypi:ruff >=0.5, pypi:requests ",
+                   "dependency pypi:requests , pypi:flask ",
+                   "dependency pypi:requests  (dependencies.toml is absent)",
+                   "dependency pypi:ruff , pypi:flask  (dependencies.toml is absent)",
+                   "dependency pypi:ruff >=0.5, pypi:requests , pypi:flask ",
+                   "dependency pypi:ruff , pypi:flask , pypi:rich  "
+                   "(dependencies.toml is absent)"):
+        assert GC._dependency_reason(before), before
+    # and the judged worlds: the product's own wait line for a lone unpinned
+    # requirement (`test_merge_forms_tie` pins it as the product lays it),
+    # the script's merge row answering it, is a taken merge; and so are the
+    # lines an older record carries
+    for wait in ("waits for a person's merge decision: dependency pypi:requests",
+                 "waits for a person's merge decision: dependency pypi:requests ",
+                 "waits for a person's merge decision: dependency pypi:requests  "
+                 "(dependencies.toml is absent)",
+                 "waits for a person's merge decision: dependency pypi:requests , pypi:flask "):
+        report = ok_report(tmp_path, merges=[{"story": "S-9.01", "wait": wait}])
+        assert "1 merge decision(s)" in by_name(report)["three_decisions"]["text"], wait
     # ORCH-707: a whole wait line and, beside it, a cut line no whole line of
     # the same packet is the beginning of: the merge is not taken
     run = world(tmp_path / "cut-line", merges=TWO_MERGES)
@@ -1963,26 +1987,27 @@ def test_merge_forms_tie(tmp_path):
                    ">=61, pypi:ruff >=0.5,<1"), two
     for line in (comma, two):
         assert all(GC._dependency_reason(one) for one in reasons(line)), line
-    # r7-C1-2: the requirement unpinned -- the product's writer lays the
-    # entry with no spec, one blank after the name: alone, before and behind
-    # a pinned entry, twice over, and every reason taken as the writer lays
-    # it, the writer's trailing blank among the words
+    # r7-C1-2: the requirement unpinned -- the reason the product's join
+    # writes shows the entry as the bare name (the join strips the writer's
+    # one trailing blank; the record keeps entry_text whole): alone, before
+    # and behind a pinned entry, and every reason taken as the product lays
+    # it
     gf.worktree_write(ns.root, "requirements.txt", "requests\n")
     lone = detail(head_of())
     assert lone == ("waits for a person's merge decision: "
-                    "dependency pypi:requests "), lone
+                    "dependency pypi:requests"), lone
     gf.worktree_write(ns.root, "requirements.txt", "requests\nruff>=0.5\n")
     before_pinned = detail(head_of())
     assert before_pinned == ("waits for a person's merge decision: "
-                             "dependency pypi:requests , pypi:ruff >=0.5"), before_pinned
+                             "dependency pypi:requests, pypi:ruff >=0.5"), before_pinned
     gf.worktree_write(ns.root, "requirements.txt", "ruff>=0.5\nrequests\n")
     after_pinned = detail(head_of())
     assert after_pinned == ("waits for a person's merge decision: "
-                            "dependency pypi:ruff >=0.5, pypi:requests "), after_pinned
+                            "dependency pypi:ruff >=0.5, pypi:requests"), after_pinned
     gf.worktree_write(ns.root, "requirements.txt", "requests\nflask\n")
     unpinned = detail(head_of())
     assert unpinned == ("waits for a person's merge decision: "
-                        "dependency pypi:requests , pypi:flask "), unpinned
+                        "dependency pypi:requests, pypi:flask"), unpinned
     for line in (lone, before_pinned, after_pinned, unpinned):
         assert all(GC._dependency_reason(one) for one in reasons(line)), line
     gf.worktree_write(ns.root, "requirements.txt", "setuptools>=61\n")
@@ -2003,12 +2028,12 @@ def test_merge_forms_tie(tmp_path):
     noted = detail(alone)
     assert noted.startswith(WAIT_DEPENDENCY + " ("), noted
     assert all(GC._dependency_reason(one) for one in reasons(noted)), noted
-    # r7-C1-2: the note rides an unpinned entry too, and the writer's blank
-    # after the name stands beside the note's: two blanks, one reason, taken
+    # r7-C1-2: the note rides an unpinned entry too; the join strips the
+    # writer's blank, so the note's one space follows the bare name
     gf.worktree_write(ns.root, "requirements.txt", "requests\n")
     noted_unpinned = detail(head_of())
     assert noted_unpinned == ("waits for a person's merge decision: protected path "
-                              ".github/workflows/ci.yml; dependency pypi:requests  "
+                              ".github/workflows/ci.yml; dependency pypi:requests "
                               "(dependencies.toml is absent)"), noted_unpinned
     assert GC._dependency_reason(reasons(noted_unpinned)[-1]), noted_unpinned
     gf.worktree_write(ns.root, "requirements.txt", "setuptools>=61\n")

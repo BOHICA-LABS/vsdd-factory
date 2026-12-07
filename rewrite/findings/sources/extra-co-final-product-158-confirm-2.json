@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-158-C2-1",
+    "origin": "co-final-product-158, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_proof_green_checks.py",
+    "problem": "Not caused by the second pass's fix; left by the first pass's rstrip in governed.py::measure and missed by finding co-final-product-158-C1-1, which named two of the comments of the class. Rule: a test text that calls a line the product's own words must be the line the product now writes. (1) next/tests/unit/test_proof_green_checks.py::test_taken_merges, lines 1796-1799: the comment says 'the judged world: the product's own wait line for a lone unpinned requirement' and the world's wait is \"waits for a person's merge decision: dependency pypi:requests \" with the old writer's trailing blank. Since the rstrip, governed.measure writes \"waits for a person's merge decision: dependency pypi:requests\" (test_merge_forms_tie pins exactly that at line 1973). The test still passes, because the judge reads packet lines stripped, so only the text is wrong. (2) next/tests/unit/test_co_final_product_158_round.py::test_two_unconstrained_entries_join_with_no_stray_blanks, docstring line 75: 'the comma takes one space on each side'. The line it pins is 'pypi:ruff, pypi:flask', with no space before the comma.",
+    "proposed_resolution": "(1) In test_taken_merges, set the world's wait to the product's line, \"waits for a person's merge decision: dependency pypi:requests\". Keep the tolerance assertion at line 1795 (GC._dependency_reason(\"dependency pypi:setuptools \")) and reword the comment at lines 1789-1793 so it says that a line written with the old trailing blank is still taken. Measured in a scratch clone of the mark 469a4843: with that one string changed, test_taken_merges passes (1 passed). Break: row B129 of next/tests/unit/proof_green_breaks.json (the spec made mandatory) still turns it red through line 1794. (2) Reword the docstring to 'the comma is followed by one space and preceded by none; the note rides the last name with one space'. This is a docstring only, so there is no break.",
+    "packages": ["E3", "G4b"],
+    "on_slice_path": false
+  }
+]

@@ -565,10 +565,12 @@ OTHER_STOPS = ("protected path", "delivery.merge", "was approved for another pat
 #: ECOSYSTEMS -- and a manifest it cannot read, `<path> is not read as a
 #: manifest (<why>)`, with a path that holds no blank. The spec may be empty
 #: (r7-C1-2): the product's writer (`dependencies.py::_pypi_entry`) takes the
-#: rest of a requirement after its name, whitespace removed, so an unpinned
-#: requirement lays `dependency <ecosystem>:<name> ` with the writer's one
-#: trailing blank, and the judge reads a packet's lines stripped -- the form
-#: takes the bare name and an entry with a spec alike, as the product writes
+#: rest of a requirement after its name, whitespace removed, and the reason's
+#: join (`governed.py::measure`) strips the writer's one trailing blank, so
+#: an unpinned requirement lays `dependency <ecosystem>:<name>`, the bare
+#: name (the record's `dependencies` keep entry_text's blank), and the judge
+#: reads a packet's lines stripped -- the form takes the bare name and an
+#: entry with a spec alike, as the product writes
 #: them (`gt::merge_forms_tie` measures the writer's own details). Every
 #: other reason the product writes --
 #: `delivery.merge = "human"`, `protected path ...`, `merge.<story> was

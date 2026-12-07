@@ -1,0 +1,34 @@
+[
+  {
+    "id": "c158-reason-rstrip-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+    "old": "            listed = [dependencies.entry_text(one).rstrip(\" \")\n                      for one in unapproved[: dependencies.LIST_MAX]]",
+    "new": "            listed = [dependencies.entry_text(one)\n                      for one in unapproved[: dependencies.LIST_MAX]]",
+    "tests": [
+      "tests/unit/test_co_final_product_158_round.py::test_an_unconstrained_dependency_waits_with_one_space_before_the_note",
+      "tests/unit/test_co_final_product_158_round.py::test_an_unconstrained_dependency_waits_with_no_trailing_blank",
+      "tests/unit/test_proof_green_checks.py::test_merge_forms_tie"
+    ],
+    "why": "fix-first-manifest-C2-3 (fix-entry-empty-spec-C1-1) itself: the join drops the rstrip and the reason a person reads carries the writer's blank again — two spaces before the note, a trailing blank when the approved list is a valid dependencies.toml"
+  },
+  {
+    "id": "c158-judge-refuses-a-blank-before-the-note",
+    "file": "next/tests/e2e/proofs/green_checks.py",
+    "old": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: .*)?\"),",
+    "new": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: (?! ).*)?\"),",
+    "tests": [
+      "tests/unit/test_proof_green_checks.py::test_taken_merges"
+    ],
+    "why": "co-final-product-158-C2-1 (the report's tests-only repair): the reason's join strips the writer's blank since this unit, but a record written before it holds the older shape, and the judge must take it as it takes the line the product lays now; with the form's rest made to refuse a blank right behind the name's own blank, the older reason `dependency pypi:requests  (dependencies.toml is absent)` (two blanks: the writer's and the note's) is refused, the judged world of that line is a fourth stop, and test_taken_merges turns red; on the round's last mark this break left the judge's whole test file green"
+  },
+  {
+    "id": "c158-judge-refuses-a-blank-before-a-later-comma",
+    "file": "next/tests/e2e/proofs/green_checks.py",
+    "old": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: .*)?\"),",
+    "new": "    re.compile(r\"dependency (?:\" + \"|\".join(ECOSYSTEMS) + r\"):\\S+(?: (?!.* ,).*)?\"),",
+    "tests": [
+      "tests/unit/test_proof_green_checks.py::test_taken_merges"
+    ],
+    "why": "co-final-product-158-C2-1 (the repair's second form; the break is the independent confirmer's own): a record written before this unit holds the writer's blank before a comma behind a bare name that is not the line's first entry, where three entries or more are listed (`dependency pypi:ruff >=0.5, pypi:requests , pypi:flask `, as the base 51ab7404 wrote it), and the judge must take it as it takes the line the product lays now; with the form's rest made to refuse a blank before a comma anywhere behind its first blank, that reason and `dependency pypi:ruff , pypi:flask , pypi:rich  (dependencies.toml is absent)` are refused and test_taken_merges turns red at the first of the two; on the repair's first form (the mark 6ff4d905) this break left the judge's test file and the round's test file green"
+  }
+]
