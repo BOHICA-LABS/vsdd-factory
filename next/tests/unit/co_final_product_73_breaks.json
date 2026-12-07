@@ -1,0 +1,136 @@
+[
+ {
+  "id": "orch-880-names-from-the-patch-header",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "    out: list[str] = []\n    for path, numbers in SC.added_lines(repo, base, head).items():",
+  "new": "    whole = gitrun.git(repo, \"diff\", \"--no-color\", \"--no-ext-diff\", \"-U1\",\n                       str(base), str(head))\n    out: list[str] = []\n    for path, numbers in {p: n for p, n in SC.added_lines(repo, base, head).items()\n                          if f\"+++ b/{p}\" in whole}.items():",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_quoted_name_marks_the_file_that_carries_the_marker",
+   "tests/unit/test_co_final_product_73_round.py::test_an_honest_marker_keeps_its_excuse_when_the_name_git_quotes"
+  ],
+  "why": "the names read from the patch header again: a file whose name git quotes (a non-ASCII letter, a quote, a backslash, a tab) is missing from the header walk, its marks are lost and a marker in it excuses nothing anywhere -- ORCH-880's first constellation"
+ },
+ {
+  "id": "orch-880-context-line-before-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "            if _after_marker(_blob_line(lines, number)) or _after_marker(\n                _blob_line(lines, number - 1)\n            ):",
+  "new": "            if _after_marker(_blob_line(lines, number)) or _after_marker(\n                _blob_line(lines, number - 1) if number - 1 in numbers else \"\"\n            ):",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_the_line_before_an_added_line_carries_the_mark",
+   "tests/unit/test_co_final_product_73_round.py::test_the_line_before_above_a_hunk_and_after_a_blank"
+  ],
+  "why": "the line before read from the patch's own lines alone (a -U0 reading): the context line above a hunk's first added line is not printed there, so a marker on it is lost, and an empty line inside a hunk printed without its space moves every later mark -- ORCH-880's second constellation"
+ },
+ {
+  "id": "orch-880-the-textconv-let-in",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        lines = _blob_lines(gitrun.git_bytes(repo, \"cat-file\", \"blob\", f\"{head}:{path}\"))",
+  "new": "        lines = _blob_lines(gitrun.git_bytes(repo, \"cat-file\", \"--textconv\", f\"{head}:{path}\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_an_honest_marker_keeps_its_excuse_under_a_textconv"
+  ],
+  "why": "the head's lines read through the person's textconv driver: a filter that rewrites or hides the text (diff.hide.textconv=true answers nothing) takes the marks and the honest marker's excuse away -- ORCH-880's third constellation"
+ },
+ {
+  "id": "orch-880-prefix-left-to-the-person",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "    for path, numbers in SC.added_lines(repo, base, head).items():",
+  "new": "    whole = gitrun.git(repo, \"diff\", \"--no-color\", \"--no-ext-diff\", \"-U1\",\n                       str(base), str(head))\n    named = [one[len(\"+++ \"):].partition(\"/\")[2] for one in whole.splitlines()\n             if one.startswith(\"+++ \")]\n    for path, numbers in {p: n for p, n in SC.added_lines(repo, base, head).items()\n                          if p in named}.items():",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_an_honest_marker_keeps_its_excuse_under_noprefix"
+  ],
+  "why": "the path of the head blob read by hand out of a patch header's prefix: under diff.noprefix there is no a/ and b/ to strip and under diff.mnemonicPrefix the prefix is no a/ and b/, so no name matches and no line is marked -- ORCH-880's fourth constellation"
+ },
+ {
+  "id": "cfp73-gitlink-read-as-a-blob",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if kinds.get(path, b\"\") not in SC.TEXT_MODES:\n            continue",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_a_gitlink_added_beside_an_unmarked_bypass",
+   "tests/unit/test_co_final_product_73_round.py::test_a_moved_gitlink_beside_an_honest_marker",
+   "tests/unit/test_co_final_product_73_round.py::test_the_real_green_gate_answers_the_bases_lines"
+  ],
+  "why": "the head's entry read as a blob whatever its kind: a gitlink (mode 160000, a submodule not checked out) has no text lines, its one added line is `Subproject commit <sha>`, and `git cat-file blob <head>:<path>` faults on it where the base answered -- finding co-final-product-73-C1-1"
+ },
+ {
+  "id": "cfp73-type-change-left-out-of-the-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "    raw = git_bytes(tree, \"diff\", \"--name-status\", \"-z\", \"-M\", \"--diff-filter=AMRT\",\n                    str(base), str(head))",
+  "new": "    raw = git_bytes(tree, \"diff\", \"--name-status\", \"-z\", \"-M\", \"--diff-filter=AMR\",\n                    str(base), str(head))",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_a_link_that_becomes_a_file_has_its_mark_again"
+  ],
+  "why": "the change of kind left out of the name-status pass again: a path that is a link at the range's base and a regular file at its head has no added lines, the mark inside it is not seen (ORCH-937) and its unmarked bypass is not reported (ORCH-938)"
+ },
+ {
+  "id": "cfp73-ls-tree-second-home",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "        if kinds is None:\n            kinds = SC.entries_at(repo, head)",
+  "new": "        if kinds is None:\n            kinds = {one.partition(b\"\\t\")[2].decode(\"utf-8\", \"surrogateescape\"): one.partition(b\"\\t\")[0].split(b\" \")[0]\n                     for one in gitrun.git_bytes(repo, \"ls-tree\", \"-r\", \"-z\", str(head)).split(b\"\\0\")\n                     if one.partition(b\"\\t\")[1] and one.partition(b\"\\t\")[0]}",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_the_skip_reads_the_scanners_one_home"
+  ],
+  "why": "marked_lines runs its own ls-tree parse again beside the scanner's: the copy of the parse lives twice and the two homes can drift -- finding co-final-product-73-C2-1"
+ },
+ {
+  "id": "cfp73-t-head-read-from-its-patch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "            answer[path] = _blob_as_added(\n                git_bytes(tree, \"cat-file\", \"blob\", f\"{head}:{path}\")\n            )\n            continue",
+  "new": "            args = [str(base), str(head), \"--no-color\", \"--no-ext-diff\", \"-M\", \"--text\",\n                    \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", \"--\", path]\n            with _literal_pathspecs():\n                answer[path] = _added_of_patch(git_bytes(tree, \"diff\", *args))\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_added_lines_counts_a_changed_kinds_whole_head_blob"
+  ],
+  "why": "the regular head of a change of kind read from its patch instead of its blob: the T entry's patch holds two diffs and the patch reader counts the second diff's '+++ b/<path>' header as line 0, so a two-line file answers 0, 1, 2 -- finding ORCH-938, way (A) of ruling (Z1)"
+ },
+ {
+  "id": "cfp73-t-gitlink-head-given-lines",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "            if kinds.get(path, b\"\") not in _REGULAR_MODES:",
+  "new": "            if kinds.get(path, b\"\") not in _REGULAR_MODES + (b\"160000\",):",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_a_regular_file_replaced_by_a_gitlink_raises_nothing"
+  ],
+  "why": "a change of kind whose head is a gitlink (mode 160000) given lines: `cat-file blob` runs on a commit and faults where the scanner answers no added lines -- finding ORCH-938, way (A) of ruling (Z1)"
+ },
+ {
+  "id": "cfp73-t-executable-mode-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "            if kinds.get(path, b\"\") not in _REGULAR_MODES:",
+  "new": "            if kinds.get(path, b\"\") not in (b\"100644\",):",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_added_lines_counts_a_changed_kinds_whole_head_blob"
+  ],
+  "why": "mode 100755 left out of the change-of-kind arm: a link that becomes an executable file answers no added lines, its marks and its unmarked bypass are lost -- finding ORCH-938, way (A) of ruling (Z1)"
+ },
+ {
+  "id": "cfp73-blob-final-newline-pop-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "    lines = raw.split(b\"\\n\")\n    if lines and lines[-1] == b\"\":\n        lines.pop()",
+  "new": "    lines = raw.split(b\"\\n\")",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_added_lines_stops_at_the_blobs_last_line"
+  ],
+  "why": "the final empty element of the blob's split not popped: a phantom line past the end is added, and a marker on the last line marks it -- finding ORCH-938, way (A) of ruling (Z1)"
+ },
+ {
+  "id": "cfp73-entries-at-regular-modes-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "    return {os.fsdecode(name): mode for mode, _object_id, name in _ls_tree(Path(tree), rev)}",
+  "new": "    return {os.fsdecode(name): mode for mode, _object_id, name in _ls_tree(Path(tree), rev)\n            if mode in _REGULAR_MODES}",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_entries_at_answers_each_mode"
+  ],
+  "why": "entries_at keeping the regular modes only: a link's 120000 is dropped and marked_lines no longer marks a newly added link whose text carries the marker, where the base marked it -- finding co-final-product-73-C2-1"
+ },
+ {
+  "id": "cfp73-text-modes-without-the-link",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "TEXT_MODES = _REGULAR_MODES + (b\"120000\",)",
+  "new": "TEXT_MODES = _REGULAR_MODES",
+  "tests": [
+   "tests/unit/test_co_final_product_73_round.py::test_entries_at_answers_each_mode"
+  ],
+  "why": "the one table of text kinds without the link's 120000: marked_lines skips a newly added link whose text carries the marker, where the base marked it -- finding co-final-product-73-C2-1"
+ }
+]

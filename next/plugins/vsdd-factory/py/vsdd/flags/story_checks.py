@@ -588,14 +588,55 @@ def added_lines(tree, base: str, head: str, files=None) -> dict:
 def marked_lines(repo, base: str, head: str, config) -> list[str]:
     """The marked lines of the diff (D5): the added lines of a ``source``
     file that carry ``MARKER`` and text after it, or whose line before
-    does. Read from the diff alone, lines counted from the hunk header;
+    does. The added lines are the scanner's (:func:`scanner.added_lines`):
+    the file names from one ``--name-status`` pass — never from a patch
+    header, which git quotes (finding ORCH-880) — and each file's patch
+    from a call of its own with its paths literal and no textconv, every
+    hunk's own lines counted, a blank context line among them. A line's
+    own text and the line before it are the head blob's, read by ``git
+    cat-file``: the line before an added line is the new side's line
+    above, whether the diff prints it as context or not, so no setting of
+    the person's that reshapes a patch's context (``diff.suppressBlankEmpty``,
+    ``GIT_DIFF_OPTS``, a prefix setting) moves a mark. Only an entry whose
+    kind at the head is a blob is read (finding co-final-product-73-C1-1),
+    the kinds read through the scanner's :func:`scanner.entries_at` and
+    its :data:`scanner.TEXT_MODES`, the
+    one home of the ``ls-tree`` parse (finding co-final-product-73-C2-1):
+    a gitlink (mode ``160000``, a submodule not checked out) has no text
+    lines and carries no mark — its one added line, ``Subproject commit
+    <sha>``, never carries the marker, which is what the whole-diff reader
+    the base answered from saw — and ``cat-file blob`` on it would fault.
     ``GitError`` leaves."""
     from ..state import gitrun
 
-    raw = gitrun.git_bytes(
-        repo, "diff", "--no-color", "--no-ext-diff", "--text", "-U1", str(base), str(head)
-    )
-    return _marked_from_diff(raw, repo, config)
+    kinds: dict[str, bytes] | None = None
+    out: list[str] = []
+    for path, numbers in SC.added_lines(repo, base, head).items():
+        if not numbers or not _is_source(repo, path, config):
+            continue
+        if kinds is None:
+            kinds = SC.entries_at(repo, head)
+        if kinds.get(path, b"") not in SC.TEXT_MODES:
+            continue  # a gitlink has no text lines and carries no mark
+        lines = _blob_lines(gitrun.git_bytes(repo, "cat-file", "blob", f"{head}:{path}"))
+        for number in sorted(numbers):
+            if _after_marker(_blob_line(lines, number)) or _after_marker(
+                _blob_line(lines, number - 1)
+            ):
+                out.append(f"{path}:{number}")
+    return out
+
+
+def _blob_lines(raw: bytes) -> list[str]:
+    """The lines of one blob, split on the newline alone — the split a
+    patch's bytes take, so a carriage return stays in its line."""
+    return raw.decode("utf-8", "surrogateescape").split("\n")
+
+
+def _blob_line(lines: list[str], number: int) -> str:
+    """Line ``number``, from 1; ``""`` when the blob has no such line —
+    line 0 is the line above a file's first line."""
+    return lines[number - 1] if 0 < number <= len(lines) else ""
 
 
 def _marked_from_diff(raw: bytes, repo, config) -> list[str]:

@@ -33,7 +33,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-__all__ = ["FILE_SECONDS", "START_SECONDS", "Match", "Scan", "added_lines", "files_at", "scan"]
+__all__ = ["FILE_SECONDS", "START_SECONDS", "TEXT_MODES", "Match", "Scan", "added_lines", "entries_at", "files_at", "scan"]
 
 #: The scan of one file is stopped after five seconds
 #: (config/flags.md, "Patterns").
@@ -173,6 +173,21 @@ def files_at(tree, rev: str) -> list[str]:
     ]
 
 
+def entries_at(tree, rev: str) -> dict[str, bytes]:
+    """Every entry of ``rev``, one ``ls-tree -r -z`` pass: the path mapped
+    to the mode of its entry — a regular file's ``100644`` or ``100755``,
+    a symbolic link's ``120000``, a gitlink's ``160000`` (the recursion
+    stops at a gitlink, whose mode names it). The one home of the
+    ``ls-tree`` parse (finding co-final-product-73-C2-1): the non-blob
+    skip of :func:`vsdd.flags.story_checks.marked_lines` and the change of
+    kind in :func:`added_lines` read it. ``{}`` for ``rev == ""``. Raises
+    :class:`~vsdd.state.gitrun.GitError` for an unknown commit, a missing
+    repository, a git that cannot run."""
+    if not rev:
+        return {}
+    return {os.fsdecode(name): mode for mode, _object_id, name in _ls_tree(Path(tree), rev)}
+
+
 def _ls_tree(tree: Path, rev: str) -> list[tuple[bytes, bytes, bytes]]:
     """One ``ls-tree -r -z`` pass (the plan's fact 1): every row's
     ``(mode, object id, path)``, the path raw bytes. Raises
@@ -197,6 +212,13 @@ def _ls_tree(tree: Path, rev: str) -> list[tuple[bytes, bytes, bytes]]:
 #: The modes of a regular file (the plan's fact 1): a symbolic link's
 #: ``120000`` and git's stranger modes are not read.
 _REGULAR_MODES = (b"100644", b"100755")
+
+#: The entry modes whose object is text, the one table beside
+#: :data:`_REGULAR_MODES` (finding co-final-product-73-C2-1): the
+#: regular file's two and the symbolic link's ``120000``, whose one line
+#: is read and carried like a file's. A gitlink (``160000``) is not among
+#: them: its object is a commit, and ``git cat-file blob`` faults on it.
+TEXT_MODES = _REGULAR_MODES + (b"120000",)
 
 
 def _blobs_at(tree: Path, rev: str) -> dict[str, str]:
@@ -414,7 +436,13 @@ def _literal_pathspecs():
 
 def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[int]]:
     """Per file of ``head``, the lines it adds to ``base``, from 1: names
-    and statuses from one ``--name-status`` pass, each file's hunks from its
+    and statuses from one ``--name-status`` pass — a change of kind among
+    them (findings ORCH-937, ORCH-938): an entry of status ``T`` whose
+    head entry is a regular file gives every line of its head blob as
+    added, read from the blob and never from the entry's patch (a ``T``
+    entry's patch holds two diffs and the patch reader would count the
+    second diff's header), and a ``T`` entry whose head entry is a link
+    or a gitlink gives none — each file's hunks from its
     own patch (plan D11). ``files`` limits the answer to those paths. The
     per-file call reads its paths literally and takes no textconv (finding
     fix-red-by-removal-C2-4). Raises
@@ -424,10 +452,11 @@ def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[i
 
     tree = Path(tree)
     wanted = None if files is None else {Path(f).as_posix() for f in files}
-    raw = git_bytes(tree, "diff", "--name-status", "-z", "-M", "--diff-filter=AMR",
+    raw = git_bytes(tree, "diff", "--name-status", "-z", "-M", "--diff-filter=AMRT",
                     str(base), str(head))
     records = raw.split(b"\0")
     answer: dict[str, frozenset[int]] = {}
+    kinds: dict[str, bytes] | None = None
     index = 0
     while index < len(records):
         status = records[index]
@@ -447,6 +476,15 @@ def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[i
         path = os.fsdecode(new)
         if wanted is not None and path not in wanted:
             continue
+        if code == "T":
+            if kinds is None:
+                kinds = entries_at(tree, head)
+            if kinds.get(path, b"") not in _REGULAR_MODES:
+                continue  # a head that is a link or a gitlink carries no text
+            answer[path] = _blob_as_added(
+                git_bytes(tree, "cat-file", "blob", f"{head}:{path}")
+            )
+            continue
         if code in ("R", "C"):
             args = [str(base), str(head), "--no-color", "--no-ext-diff", "-M", "--text",
                     "--no-textconv", "-U0", "--inter-hunk-context=0", "--", path,
@@ -458,6 +496,15 @@ def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[i
             patch = git_bytes(tree, "diff", *args)
         answer[path] = _added_of_patch(patch)
     return answer
+
+
+def _blob_as_added(raw: bytes) -> frozenset[int]:
+    """Every line of one blob as added: the split on the newline a patch's
+    bytes take, so a final line with no newline of its own is one."""
+    lines = raw.split(b"\n")
+    if lines and lines[-1] == b"":
+        lines.pop()
+    return frozenset(range(1, len(lines) + 1))
 
 
 def _added_of_patch(patch: bytes) -> frozenset[int]:

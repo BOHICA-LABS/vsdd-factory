@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-73-C2-1",
+  "origin": "co-final-product-73, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py::_entry_kinds and _TEXT_KINDS (beside flags/scanner.py::_ls_tree and _REGULAR_MODES)",
+  "problem": "Caused by this round's fix of co-final-product-73-C1-1. The fix adds a second home for one helper and one table [K8]. story_checks.py::_entry_kinds is a second `git ls-tree -r -z <rev>` parser. It does what flags/scanner.py::_ls_tree does: it splits on NUL, partitions on the tab, and drops a meta that is not three fields. Its branch `len(parts) != 3` is reached by no test, the same as in scanner.py. _TEXT_KINDS (100644, 100755, 120000) is a second mode table beside scanner._REGULAR_MODES (100644, 100755). The two agree today, apart from the symbolic link, which is left out on purpose. The finding barred importing scanner.py's underscore names, and scanner.py is not a file the fixer could change, so the copy was the only route left. Behaviour is right: on scratch clones the gitlink cases answer byte-equal to the base 49734b15e.",
+  "proposed_resolution": "Give the ls-tree parse one home in flags/scanner.py. Add a public `entries_at(tree, rev) -> dict[str, bytes]` that maps path to mode and is built on _ls_tree. Make story_checks.py::marked_lines read SC.entries_at(repo, head) for its non-blob skip, and delete _entry_kinds. _TEXT_KINDS stays the one table that marked_lines reads, or becomes scanner's, named as including 120000. Test, in next/tests/unit/test_co_final_product_73_round.py: monkeypatch SC.entries_at to answer mode 160000 for src/aaa.py beside an honest marker. marked_lines must then answer [], which shows that the skip reads the one home. Break: marked_lines runs its own ls-tree again, and the test goes red.",
+  "packages": ["F1", "F2"],
+  "on_slice_path": false
+ }
+]
