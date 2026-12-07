@@ -73,6 +73,26 @@ def git(args, cwd, check=True):
     return done
 
 
+def scratch_base(worktree: Path) -> str:
+    """The folder the scratch copy is made in: the caller's temp folder, unless that stands on another device than the
+    worktree. Since 2026-12-07 the queue (test_slot.py) holds a line's temp folder in memory where TMPDIR names an own
+    empty folder; a `git clone --local` into such a folder cannot link the object store and would copy all of it
+    (gigabytes, past what a line's folder in memory may hold). The copy then stands beside that temp folder, on the
+    worktree's device, else in /tmp; the tests the breaks name still take their temp files from TMPDIR."""
+    temp = tempfile.gettempdir()
+    try:
+        want = os.stat(worktree).st_dev
+    except OSError:
+        return temp
+    for folder in (temp, os.path.dirname(os.path.abspath(temp)), "/tmp"):
+        try:
+            if os.stat(folder).st_dev == want and os.access(folder, os.W_OK | os.X_OK):
+                return folder
+        except OSError:
+            continue
+    return temp
+
+
 def make_copy(worktree: Path, scratch: Path) -> Path:
     """A clone of the worktree's HEAD with its uncommitted state laid over it."""
     copy = scratch / worktree.name
@@ -176,7 +196,7 @@ def main(argv) -> int:
     # The copy's folder carries the unit's key (2026-12-03, ORCH-247: an agent of another unit removed every
     # /tmp/run-breaks-* at its clean-up and a table of breaks in flight lost its copy). This tool removes its own
     # copy at its end; a copy that is not yours is never yours to remove.
-    scratch = Path(tempfile.mkdtemp(prefix=f"run-breaks-{key}-"))
+    scratch = Path(tempfile.mkdtemp(prefix=f"run-breaks-{key}-", dir=scratch_base(worktree)))
     counts = {"breaks": len(chosen), "held": 0, "not_held": 0, "control_failed": 0, "cannot_apply": 0, "not_run": 0}
     gone = False
     try:
