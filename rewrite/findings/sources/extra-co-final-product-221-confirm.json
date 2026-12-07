@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-221-C1-1",
+    "origin": "co-final-product-221, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_208_round.py",
+    "problem": "The fix of co-final-product-208-C2-1 added a parenthesis to the docstring of test_run_engine_loads_the_rule_before_any_handler_can_stop (lines 437-439 on the mark 3c8f67ff): '(measured from a fresh interpreter after a failed start: 0 modules loaded on this mark, 13 on the previous mark's engine)'. The parenthesis gives no commit and no date. It does not say what loaded the modules or which marks it means. Once the file lands, 'this mark' reads as whatever tree holds the file. The round's notes rule that a count goes into a docstring as what was measured, with the commit and the date (ORCH-69). The fixer brought this text in: the base e8c5f5a8 has no such parenthesis, and the rider's resolution does not ask for it. Measured by this confirmer on 2026-12-07 on the mark 3c8f67ff, from a fresh interpreter run with python -B and nothing signalled. After `import vsdd.export.engine`, stop_group's local import `from vsdd.gates.jobs import _may_signal` loads 13 modules: vsdd.gates.jobs, vsdd.gates, vsdd.doctor, vsdd.doctor.proc, vsdd.events, vsdd.schema, _blake2, _colorize, calendar, codeop, hashlib, textwrap and traceback. After a failed run_engine start it loads 0. So the figures are right today; only their anchor is missing. No assertion counts them. It is not on the path of ordinary use.",
+    "proposed_resolution": "Wording only, in that same docstring of next/tests/unit/test_co_final_product_208_round.py. Replace '(measured from a fresh interpreter after a failed start: 0 modules loaded on this mark, 13 on the previous mark's engine)' with '(measured on 2026-12-07 at 3c8f67ff from a fresh interpreter: stop_group's local import loads 13 modules - vsdd.gates.jobs and twelve fellows - where the preload has not run, and 0 after a failed start)'. Leave the test body alone and add no break row: a docstring needs no break.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

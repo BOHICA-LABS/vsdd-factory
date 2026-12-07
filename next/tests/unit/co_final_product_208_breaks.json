@@ -38,5 +38,15 @@
       "tests/unit/test_co_final_product_208_round.py::test_stop_group_signals_nothing_for_a_record_that_names_no_product"
     ],
     "why": "ORCH-1138: the engine's stop_group without the rule signals a recorded 1, and the recorder's record turns red"
+  },
+  {
+    "id": "co-final-product-208-C2-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    for lock in (\".lock\", \".settle.lock\", \".cmd.lock\"):",
+    "new": "    for lock in (\".settle.lock\", \".cmd.lock\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_208_round.py::test_stop_products_removes_a_free_locked_record_that_names_no_product"
+    ],
+    "why": "co-final-product-208-C2-2: a stale record's free lock file goes with it - '.lock' left out of _delete_key's loop leaves the file behind a removed record, and the test's last assertion turns red"
   }
 ]

@@ -9,7 +9,9 @@ recorded process or group id is signalled only where it is an integer
 greater than 1 and is neither the caller's own process group nor the
 caller's own process; anything else is a record that names no product -
 nothing is signalled, the record stays and the stop does not report it
-stopped (the words the stop already has, ``no product was stopped``).
+stopped (the words the stop already has, ``no product was stopped``)
+while its product lock is held; a record whose lock is free is removed
+as stale, as any other.
 
 SAFETY OF THIS FILE (the round's first duty): no test here ever lets a real
 signal reach an id of 1 or less, a negative number, the test process's own
@@ -228,6 +230,10 @@ def test_stop_products_removes_a_free_locked_record_that_names_no_product(
     """
     store = _make_store(tmp_path)
     key, record_path = _product_record(store, "sp-free", 1)
+    # The free lock a product that ended leaves behind (C2-2): made here, so
+    # the last assertion measures the stop's removal of it, not nothing.
+    (store / f"{key}.lock").touch()
+    assert (store / f"{key}.lock").exists()
     stopped = stop_products(root_of(tmp_path), grace=0.0)
     assert stopped == []  # the stop does not name it
     assert not record_path.exists()  # removed as stale, as any other
@@ -418,14 +424,21 @@ def test_importing_the_engine_loads_no_gates_module():
 def test_run_engine_loads_the_rule_before_any_handler_can_stop(tmp_path: Path):
     """``run_engine`` preloads the rule before ``_STARTING`` is set (C1-2).
 
-    The handlers are registered before a call reaches :func:`run_engine`, and
-    ``stop_group`` is their first reach: a signal that arrives before the
-    preload would make the handler import ``vsdd.gates.jobs`` and its twelve
-    fellow modules mid-flight, and a second signal in that window - or one
-    landing while the main thread is mid-import - meets a partially
-    initialised module and raises ImportError, which escapes the handlers.
-    With the preload, the first stop on the handler's path is a sys.modules
-    lookup. Removing the preload line in ``run_engine`` turns this red.
+    The handlers are registered before a call reaches :func:`run_engine`.
+    Without the preload, the first signal after the engine is registered
+    (``_RUNNING`` set) reaches ``stop_group``, whose local import would then
+    load ``vsdd.gates.jobs`` and its twelve fellow modules inside the
+    handler, and a second signal in that window - or one that lands while
+    the main thread is mid-import - would meet a partially initialised
+    module and raise ImportError, which escapes the handlers. A signal
+    before the preload never reaches ``stop_group``: no engine is
+    registered yet (``_RUNNING`` is None, ``_STARTING`` is False) and the
+    handler takes the signal itself. With the preload, the first stop on
+    the handler's path is a sys.modules lookup (measured on 2026-12-07 at
+    3c8f67ff from a fresh interpreter: stop_group's local import loads 13
+    modules - vsdd.gates.jobs and twelve fellows - where the preload has
+    not run, and 0 after a failed start). Removing the preload line in
+    ``run_engine`` turns this red.
     """
     py = Path(jobs.__file__).resolve().parents[2]
     stdout_path = tmp_path / "engine.out"

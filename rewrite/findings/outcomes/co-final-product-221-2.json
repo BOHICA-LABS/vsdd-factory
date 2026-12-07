@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-221-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Wording only, in the docstring of test_run_engine_loads_the_rule_before_any_handler_can_stop. The parenthesis '(measured from a fresh interpreter after a failed start: 0 modules loaded on this mark, 13 on the previous mark's engine)' is replaced by '(measured on 2026-12-07 at 3c8f67ff from a fresh interpreter: stop_group's local import loads 13 modules - vsdd.gates.jobs and twelve fellows - where the preload has not run, and 0 after a failed start)', the replacement the finding proposes word for word: the count now carries the date and the commit it was measured on (3c8f67ff is real here, refs/widen/co-final-product-221/co-final-product-221-1), and says what loaded the modules (stop_group's local import, after vsdd.export.engine is imported) and which two states the 13 and the 0 are. The anchor-required ruling ORCH-69 is met. Test body left alone; no break row; no test added - a docstring's wording has no assertion to fail, and the finding itself rules 'leave the test body alone and add no break row' (the same class as co-final-product-208-C2-1's docstrings). The figures themselves were re-anchored, not re-measured; the confirmer measured them on 2026-12-07 on this mark and the sentence keeps them. Verified after the change: the round's pytest line tests/unit/test_co_final_product_208_round.py tests/lint through the queue, one process: 1736 passed, 13 skipped in 353.49 s.",
+    "where": "next/tests/unit/test_co_final_product_208_round.py, docstring of test_run_engine_loads_the_rule_before_any_handler_can_stop (now lines 437-440)"
+  }
+]
