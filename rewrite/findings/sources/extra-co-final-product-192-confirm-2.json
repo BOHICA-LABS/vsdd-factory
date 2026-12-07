@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-192-C2-1",
+  "origin": "co-final-product-192, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_76_breaks.json",
+  "problem": "Caused by this round's fix of ORCH-1057 (e), which applied the first confirmer's replacement text word for word. In the why of row co76-j1-read-fault-leaves-as-a-bare-oserror, the old tail ' and holds the base's answer on this unit's reader.' was left after the new last clause, so the sentence ends: '...; the seats behind the open are held by test_co_final_product_76_round.py::test_the_seats_behind_the_open_answer_the_refusal and holds the base's answer on this unit's reader.' The verb 'holds' has lost its subject (it, the test of co-final-product-49). Read as written, it says the 76 round's parametrized test holds the base's answer for the open. The facts in the why are true. The sentence is broken and its last claim is attached to the wrong test.",
+  "proposed_resolution": "Words only, in next/tests/unit/co_final_product_76_breaks.json. Change only the why of row co76-j1-read-fault-leaves-as-a-bare-oserror; its id, old, new and tests stay. Move the tail back next to its subject, for example: '...it now plants the fault at the four names it stands in for, os.open, io.open, builtins.open and Path.read_text, looked up when called, and holds the base's answer on this unit's reader: a reader that reaches the file through _io.open, io.FileIO, posix.open or a name bound before the patch gets past them and the test then fails with never reached the record's read; the seats behind the open are held by test_co_final_product_76_round.py::test_the_seats_behind_the_open_answer_the_refusal.' Check: the breaks tool over the whole table still holds 16 of 16.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-192-C2-2",
+  "origin": "co-final-product-192, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_49_round.py",
+  "problem": "This is part (d) of ORCH-1057, left by co-final-product-192 because the file is off its lines (wave-3/paths.txt gives it only the 76 round file and table, as hunks). Its fixer named this part for package S1 in rewrite/findings/outcomes/co-final-product-192-2.json. It is recorded here so that it keeps an owner once ORCH-1057 is confirmed for this unit. Read on the tree at 529ba48c, 2026-12-07. The docstring of test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before still says more than the test holds. (1) Lines 249 to 256 say 'The read's fault stands at every door a reader opens the record's path through' and 'A reader that passes none of the four doors fails here by that name'. But a reader that reaches the file through _io.open, io.FileIO, posix.open, or a name bound before the patch, gets past the four stand-ins (os.open, io.open, builtins.open, Path.read_text). (2) Lines 245 to 247 say 'never a bare OSError'. That test shows this only at the open's seat; the seats behind it are held by test_co_final_product_76_round.py::test_the_seats_behind_the_open_answer_the_refusal. (3) is_the_record (line 277) matches only a str or PathLike spelling of the path, so a bytes path passes the os.open and io.open stand-ins and is not held.",
+  "proposed_resolution": "Words only, in the docstring of next/tests/unit/test_co_final_product_49_round.py::test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before; no assertion and no line of state/store.py changes. (1) Lines 249 to 256: name the four stand-ins, looked up when called, and what gets past them (_io.open, io.FileIO, posix.open, a name bound before the patch); say the test then fails with 'the planted fault never reached the record's read'. (2) Lines 245 to 247: say 'never a bare OSError' is held here at the open, and the seats behind it by test_co_final_product_76_round.py::test_the_seats_behind_the_open_answer_the_refusal. (3) Say that is_the_record matches a str or PathLike spelling of the record's path, so a bytes path is not held. Check: the test stays green, and the breaks tool over next/tests/unit/co_final_product_76_breaks.json still holds row co76-j1-read-fault-leaves-as-a-bare-oserror (16 of 16).",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

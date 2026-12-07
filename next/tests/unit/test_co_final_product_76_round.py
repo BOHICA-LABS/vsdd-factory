@@ -356,30 +356,34 @@ def test_every_open_of_the_lease_wait_is_non_blocking(tmp_path, monkeypatch):
 
 def test_the_lease_wait_paces_its_retried_opens(tmp_path, monkeypatch):
     """The wait for a lease is paced inside its loop (ORCH-940;
-    co-final-product-76-r2-C2-2): a spy on os.open refuses the first
-    three opens of the record with EAGAIN, and the opens of the record
-    and the sleeps are recorded in one list, in their order.  The order
-    is the first refused open with no sleep behind it, then each of the
-    two refused opens of the wait's loop with one sleep of a twentieth
-    of a second behind it, then the open that is given: a sleep that
-    stands anywhere but behind a refused open of the loop, or a loop
-    that tries again with no sleep, gives another order."""
+    co-final-product-76-r2-C2-2; ORCH-1056): a spy on os.open refuses
+    the first eight opens of the record with EAGAIN, and the opens of
+    the record and the sleeps are recorded in one list, in their
+    order.  The order is the first refused open with no sleep behind
+    it, then each refused open of the wait's loop with one sleep of a
+    twentieth of a second behind it, then the open that is given: a
+    sleep that stands anywhere but behind a refused open of the loop,
+    or a loop that tries again with no sleep at any of its first
+    seven retries (the refused opens less the first), gives another
+    order; a loop that paces more retries than the test refuses is
+    beyond what this count shows."""
     path = tmp_path / "leased.json"
     path.write_text('{"a": 1}', encoding="utf-8")
     real_open = os.open
     events = []
+    refused = 8
 
     def spy(opened, flags, *args, **kwargs):
         if os.fspath(opened) == os.fspath(path):
             events.append("open")
-            if events.count("open") <= 3:
+            if events.count("open") <= refused:
                 raise BlockingIOError(errno.EAGAIN, os.strerror(errno.EAGAIN))
         return real_open(opened, flags, *args, **kwargs)
 
     monkeypatch.setattr(os, "open", spy)
     monkeypatch.setattr(time, "sleep", events.append)
     assert read_record(path) == {"a": 1}
-    assert events == ["open", "open", 0.05, "open", 0.05, "open"]
+    assert events == ["open"] + ["open", 0.05] * (refused - 1) + ["open"]
 
 
 def test_what_is_no_regular_file_is_refused_at_its_first_refused_open(
@@ -504,3 +508,78 @@ def test_while_the_lease_breaks_the_wait_retries_by_the_path(
     assert len(opened) >= 2, (
         "the spy was not reached, or no open was given after the refusal"
     )
+
+
+# ------------- the seats behind the open (ORCH-1057) -------------
+
+
+@pytest.mark.parametrize("seat", ["fstat", "set_blocking", "read"])
+def test_the_seats_behind_the_open_answer_the_refusal(tmp_path, monkeypatch, seat):
+    """A fault of every seat of read_record's try behind its open — the
+    look (os.fstat), the restoring of the blocking state
+    (os.set_blocking) and the handle's read — is answered as the corrupt
+    record that names the path, never as a bare OSError, and leaves the
+    process's descriptors as it found them (ORCH-1057): errno EIO is
+    planted for the record's own descriptor alone, at the one seat of
+    the parameter, and read_record answers StoreCorrupt
+    '<path>: cannot be read: [Errno 5] Input/output error' with the
+    count of open descriptors the one before.  The open's own seat is
+    held by the repaired test of co-final-product-49 and by the row
+    co76-j1-read-fault-leaves-as-a-bare-oserror of the round's table;
+    these seats behind the open are held by no other test.  The fifth
+    seat, os.fdopen, is planted by none: a stand-in that raises before
+    the real os.fdopen takes the descriptor leaves it open, while a
+    real failure inside os.fdopen closes it (measured, the join
+    repair's seats-head.txt of 2026-12-06); the read's fault therefore
+    stands in the handle the real os.fdopen returns, which the with
+    closes whatever its read answers."""
+    path = tmp_path / "seated.json"
+    path.write_text('{"a": 1}', encoding="utf-8")
+    real_open = os.open
+    real_fstat = os.fstat
+    real_set_blocking = os.set_blocking
+    real_fdopen = os.fdopen
+    record_fds = []
+
+    def opened(target, flags, *args, **kwargs):
+        fd = real_open(target, flags, *args, **kwargs)
+        if os.fspath(target) == os.fspath(path):
+            record_fds.append(fd)
+        return fd
+
+    def is_record(fd):
+        return record_fds and fd == record_fds[0]
+
+    def looking(fd, *args, **kwargs):
+        if seat == "fstat" and is_record(fd):
+            raise OSError(errno.EIO, os.strerror(errno.EIO))
+        return real_fstat(fd, *args, **kwargs)
+
+    def blocking(fd, state, *args, **kwargs):
+        if seat == "set_blocking" and is_record(fd):
+            raise OSError(errno.EIO, os.strerror(errno.EIO))
+        return real_set_blocking(fd, state, *args, **kwargs)
+
+    def fdopening(fd, *args, **kwargs):
+        handle = real_fdopen(fd, *args, **kwargs)
+        if seat == "read" and is_record(fd):
+
+            def faulty_read(*args, **kwargs):
+                raise OSError(errno.EIO, os.strerror(errno.EIO))
+
+            handle.read = faulty_read
+        return handle
+
+    monkeypatch.setattr(os, "open", opened)
+    monkeypatch.setattr(os, "fstat", looking)
+    monkeypatch.setattr(os, "set_blocking", blocking)
+    monkeypatch.setattr(os, "fdopen", fdopening)
+    before = _descriptor_count()
+    with pytest.raises(StoreCorrupt) as exc:
+        read_record(path)
+    after = _descriptor_count()
+
+    assert before == after, f"{before} descriptors open before, {after} after"
+    assert exc.value.code == "corrupt"
+    expected = f"{path}: cannot be read: [Errno {errno.EIO}] {os.strerror(errno.EIO)}"
+    assert expected in str(exc.value), str(exc.value)
