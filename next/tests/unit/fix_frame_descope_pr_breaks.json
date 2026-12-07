@@ -187,5 +187,15 @@
    "tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these"
   ],
   "why": "the walk counts every load of close_pull or descope, called or not (co-final-product-82-C2-1): with the two branches narrowed to calls alone, the attribute kept in a module-level table and the plain name handed to functools.partial pass unnamed, loads.py is in neither set and the synthetic assertions are red"
+ },
+ {
+  "id": "c1-2-held-story-clause-dropped",
+  "file": "rewrite/spec/topics/human-stops.md",
+  "old": "  again. `reject`: the next survey closes the pull request and the story is descoped; with team\n  use on, a story another clone holds is kept with the claim's own refusal and its pull request\n  is not touched ([[topic:team-claims]]).\n",
+  "new": "  again. `reject`: the next survey closes the pull request and the story is descoped.\n",
+  "tests": [
+   "tests/unit/test_fix_frame_descope_pr.py::test_the_merge_reject_clause_names_a_held_story"
+  ],
+  "why": "the page's reject sentence falls silent on a story another clone holds: with team use on the survey keeps it with the claim's own refusal and its pull request is not touched (fix-frame-descope-pr-r2-C1-2)"
  }
 ]

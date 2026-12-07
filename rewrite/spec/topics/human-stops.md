@@ -57,7 +57,9 @@ strings.
   `maintain`, dependency changes are batched into one decision per run. `approve`: the next
   `vsdd story deliver` for that story performs the governed merge, and a dependency the decision
   names is recorded in the decision record as approved, so the next story that uses it does not ask
-  again. `reject`: the next survey closes the pull request and the story is descoped.
+  again. `reject`: the next survey closes the pull request and the story is descoped; with team
+  use on, a story another clone holds is kept with the claim's own refusal and its pull request
+  is not touched ([[topic:team-claims]]).
 - `plan` — authorising the spend. Opened when project configuration sets `stops.plan = "always"`, or
   the plan's estimate exceeds `stops.plan_ceiling_agents` (default 600).
 - `spec` (the recovered baseline) — whether the recovered contracts, architecture and toolchain

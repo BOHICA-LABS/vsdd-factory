@@ -878,7 +878,39 @@ def test_the_facts_of_a_record_whose_last_red_entry_passed_are_empty():
     assert unit_outcome._entry_facts(record) == {
         "passed_all": False, "new": None, "red": None, "sha": "",
         "removed": [], "also": [], "also_open": [], "gone": [], "lines": [],
+        "earlier_removal": False,
     }
+
+
+def test_earlier_removal_reads_failed_entries_only():
+    """C1-1 (3), the check's part three: a PASSED red entry carrying a place
+    removal line, then a failed entry with the half rule and `no red test`.
+    The gate names a delivering story only on a FAILED entry's removal
+    line, so `earlier_removal` stays False. Was: no test reached the
+    guard's passed half, and reading every entry's lines turned no test
+    red."""
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    record = {"gates": [_red_entry(".", [place], passed=True, sha="a" * 40),
+                        _red_entry(".", [HALF, NO_RED], metrics=METRICS,
+                                   sha="b" * 40)]}
+    facts = unit_outcome._entry_facts(record)
+    assert facts["earlier_removal"] is False
+
+
+def test_the_pool_skips_a_passed_entry_within_its_span():
+    """C1-1 (4), the check's part four: why the pool's guard stands. The
+    pool reads the record's whole red-entry list (C1-2's one span), so a
+    red entry the record PASSED stands in it between failed ones — a
+    passed measure is no measure of the stop, and its removal line enters
+    no bucket. Was: the pool read only the entries after the record's last
+    passed one, the guard could not be reached, and reading it away turned
+    no test red."""
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    record = {"gates": [_red_entry(".", [place], passed=True, sha="a" * 40),
+                        _red_entry(".", [HALF, NO_RED], metrics=METRICS,
+                                   sha="b" * 40)]}
+    facts = unit_outcome._entry_facts(record)
+    assert facts["lines"] == []
 
 
 def test_a_played_descope_leaves_what_the_sentence_says(tmp_path):
@@ -994,13 +1026,120 @@ def test_two_failed_entries_the_last_measure_decides_the_packet(tmp_path):
     assert facts["new"] == 7
     assert facts["sha"] == "5b3056d63300"
     assert facts["removed"] == [] and facts["also"] == []
-    assert facts["lines"] == []
+    # ORCH-951: the plain sentences stay this entry's alone, while the
+    # earlier entry's removal line now stands in the packet's pool.
+    assert facts["lines"] == [place]
     text = _packet_text(root, f"blocked.{STORY}")
     assert ("The gate counted 7 new tests, and every one of them passed on "
             "the story's base (the gate measured commit 5b3056d63300).") in text
     assert "were red only where" not in text
     assert "red new tests beside that" not in text
     assert DESCOPE_LEAVES in text
+
+
+def test_an_earlier_removals_place_silences_the_no_delivery_sentence(tmp_path):
+    """ORCH-951 (1), the report's world RN (red first on cf572ac6): a failed
+    red entry holding a removal line of a place, then a failed entry with
+    `no red test`. The failing-gates block three lines below shows the
+    earlier measure's removal line, in which the gate itself names who
+    wrote the lines taken out, so the packet no longer says `The gate
+    names no delivering story here` beside it. Was: the sentence stood,
+    read off the last measure alone."""
+    root = make_story_project(tmp_path / "rn")
+    run = _survey_story(root)
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    _step(root, run, gates=[_red_entry(root, [place]),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
+    facts = row["no_red"]
+    assert facts["earlier_removal"] is True
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert ("The gate counted 7 new tests, and every one of them passed on "
+            "the story's base") in text  # the last measure's passed sentence stands
+    assert NO_DELIVERY not in text
+    assert DESCOPE_LEAVES in text
+
+
+def test_an_earlier_removal_not_first_in_its_entry_is_also_said(tmp_path):
+    """ORCH-951 (2), the report's kind A before a later failed entry (red
+    first on cf572ac6): the half rule, `no red test` and the removal line,
+    then `no red test`. The failing-gates block shows an entry's first
+    failure line alone — the half rule — so the earlier entry's removal
+    line stands after `The red gate also said: `, whole, and the delivery
+    the gate names is named in the packet. The plain sentences stay the
+    last entry's alone."""
+    root = make_story_project(tmp_path / "an")
+    run = _survey_story(root)
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    early = _red_entry(root, [HALF, NO_RED, place], metrics=METRICS,
+                       sha="5b3056d6330" + "0" * 27)
+    _step(root, run, gates=[early,
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert ("The gate counted 7 new tests, and every one of them passed on "
+            "the story's base") in text
+    assert NO_DELIVERY not in text
+    assert f"The red gate also said: {place}" in text
+    assert text.count(place) == 1
+
+
+def test_an_earlier_gone_line_keeps_the_no_delivery_sentence(tmp_path):
+    """C1-1 (1), the check's world GN: a failed entry holding only the
+    gone-form removal line, then the half rule and `no red test`. The gone
+    form names no delivering story — gates/gatelib.py writes the story into
+    the place form alone — so the true `The gate names no delivering story
+    here` sentence stands, and the `earlier_removal` fact is False. Was: no
+    test reached the place half of that condition, and reading every
+    removal form withheld the true sentence."""
+    root = make_story_project(tmp_path / "gn")
+    run = _survey_story(root)
+    gone = (f"red by removal: tests/test_base.py::test_old{GONE_MID}; "
+            "a wrong test of the base is the test-defects step's, after the "
+            "first freeze")
+    _step(root, run, gates=[_red_entry(root, [gone]),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
+    facts = row["no_red"]
+    assert facts["earlier_removal"] is False
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert NO_DELIVERY in text
+
+
+def test_an_earlier_removal_before_a_passed_entry_is_also_said(tmp_path):
+    """C1-2, the check's APN-class world, and C1-1 (2): a failed entry
+    holding the half rule, `no red test` and the removal line, then a
+    PASSED red entry, then a failed entry with the half rule and `no red
+    test`. Both facts read one span — every failed red entry of the record:
+    the earlier entry's removal line stands after `The red gate also said: `
+    exactly once (the failing-gates block shows the half rule alone), the
+    no-delivery sentence is withheld, and the passed entry between them
+    hands no line of its own to the pool. Was: the pool read only the
+    entries after the record's last passed one, and the delivery the gate
+    named stood nowhere in the packet."""
+    root = make_story_project(tmp_path / "apn")
+    run = _survey_story(root)
+    place = f"red by removal: src/stats.py{PLACE_MID}; a stub adds and takes nothing out"
+    early = _red_entry(root, [HALF, NO_RED, place], metrics=METRICS,
+                       sha="5b3056d6330" + "0" * 27)
+    _step(root, run, gates=[early,
+                            _red_entry(root, [], passed=True),
+                            _red_entry(root, [HALF, NO_RED], metrics=METRICS)])
+    code, closed, err = _call(root, "checkpoint", "story", "--run", run)
+    assert code == 0, (closed, err)
+    row = unit_outcome.assess(root, run=run, cycle=CYCLE, story=STORY)["decision"]
+    facts = row["no_red"]
+    assert facts["earlier_removal"] is True
+    assert facts["lines"] == [place]
+    text = _packet_text(root, f"blocked.{STORY}")
+    assert f"The red gate also said: {place}" in text
+    assert text.count(place) == 1
+    assert NO_DELIVERY not in text
 
 
 def test_two_failed_entries_a_skipped_last_measure_says_nothing_of_passing(tmp_path):

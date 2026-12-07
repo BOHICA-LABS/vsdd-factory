@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-132-C2-1",
+    "origin": "co-final-product-132, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "problem": "This round's fix caused it, while rewriting the docstrings for C1-2. It is off the path of ordinary use: only the wording of two docstrings is wrong. (1) The docstring of _entry_facts (unit_outcome.py lines 502-505) now says \"``lines`` holds the removal lines of every failed red entry of the record but the last, in record order — the same span ``earlier_removal`` reads (C1-2)\". The code does not do that. The loop at lines 576-579 also adds the last entry's own removal lines to the pool, and earlier_removal reads every red entry, the last one included, so the docstring also contradicts its own 'same span' clause. Measured with a direct call on 152dccc8: _entry_facts({'gates': [failed [HALF, 'no red test'], failed ['no red test', <place line>]]})['lines'] returns [<place line>], which is the last entry's line. At bd64aadf the docstring said 'the failed red entries after the record's last passed one', which included the last entry; the new wording leaves it out. (2) The docstring of the new test test_the_pool_skips_a_passed_entry_within_its_span (next/tests/unit/test_fix_blocked_step_opens.py line 903) says the passed entry 'stands in it between failed ones'. In that test's own world, [passed entry with a place line, failed last entry], the passed entry comes first and does not stand between failed entries.",
+    "proposed_resolution": "Change only the docstrings; no code line, assertion or break row moves. (1) In unit_outcome.py::_entry_facts, write \"``lines`` holds the removal lines of every failed red entry of the record, the last included, in record order — the same span ``earlier_removal`` reads (C1-2)\". (2) In test_fix_blocked_step_opens.py::test_the_pool_skips_a_passed_entry_within_its_span, write 'stands in it before the last entry' in place of 'stands in it between failed ones'. No row of any next/tests/**/*_breaks.json anchors its `old` on either text (checked with grep on 152dccc8). After the change, run build.py --check and the pytest set again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -245,7 +245,7 @@
  {
   "id": "B24-gate-names-no-delivery-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-  "old": "        if not (removed or also or also_open):\n            lines.append(\n                \"The gate names no delivering story here: it can name one \"\n                \"only where the step took lines out of the base; a story \"\n                \"the step's own account below names is the step's guess.\"\n            )\n",
+  "old": "        # ORCH-951: the sentence is said only where no failed red entry of\n        # the record holds a removal line of a place — the gate names the\n        # story that wrote such a line, and the failing-gates block below\n        # shows it.\n        if not (removed or also or also_open or earlier_removal):\n            lines.append(\n                \"The gate names no delivering story here: it can name one \"\n                \"only where the step took lines out of the base; a story \"\n                \"the step's own account below names is the step's guess.\"\n            )\n",
   "new": "",
   "tests": [
    "tests/unit/test_fix_blocked_step_opens.py::test_the_packet_says_every_new_test_passed_on_the_base"
@@ -372,5 +372,66 @@
    "tests/unit/test_fix_blocked_step_opens.py::test_the_facts_of_a_record_whose_last_red_entry_passed_are_empty"
   ],
   "why": "the figures of a red entry that PASSED would be read as facts of the stop: its red count would stand under `red`, though where the last red entry passed there are no facts (C1-1 (2), the second check's remainder: the guard's passed half)"
+ },
+ {
+  "id": "orch-951-earlier-removal-ignored-by-the-no-delivery-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "        if not (removed or also or also_open or earlier_removal):\n",
+  "new": "        if not (removed or also or also_open):\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_an_earlier_removals_place_silences_the_no_delivery_sentence"
+  ],
+  "why": "the sentence reads the last measure alone again: beside the failing-gates block's earlier removal line, in which the gate names who wrote the lines taken out, the packet says the gate names no delivering story (ORCH-951 (1))"
+ },
+ {
+  "id": "orch-951-earlier-removal-lines-out-of-the-pool",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        for entry in red_entries[:-1]:\n",
+  "new": "        for entry in []:\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_an_earlier_removal_not_first_in_its_entry_is_also_said",
+   "tests/unit/test_fix_blocked_step_opens.py::test_two_failed_entries_the_last_measure_decides_the_packet"
+  ],
+  "why": "the failed entries before the last one hand their removal lines to the pool no more: an earlier entry's removal line that is not its first failure line stands nowhere in the packet (ORCH-951 (2))"
+ },
+ {
+  "id": "c1-1-earlier-removal-reads-the-gone-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            str(line).startswith(_REMOVAL_LINE) and _REMOVAL_PLACE_MID in str(line)\n",
+  "new": "            str(line).startswith(_REMOVAL_LINE)\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_an_earlier_gone_line_keeps_the_no_delivery_sentence"
+  ],
+  "why": "the place half of the condition is dropped and the gone form is read as a removal line of a place, though the gate names a delivering story in the place form alone: the true gate-names-no-delivery sentence is withheld (C1-1 (1))"
+ },
+ {
+  "id": "c1-2-span-cut-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "        for entry in red_entries[:-1]:\n            if entry.get(\"passed\") is not False:\n                continue\n",
+  "new": "        after_passed = red_entries\n        for held_at, entry in enumerate(red_entries):\n            if entry.get(\"passed\") is True:\n                after_passed = red_entries[held_at + 1:]\n        for entry in after_passed[:-1]:\n            if entry.get(\"passed\") is not False:\n                continue\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_an_earlier_removal_before_a_passed_entry_is_also_said"
+  ],
+  "why": "the pool's span is cut at the record's last passed entry again: an earlier failed entry's removal line that stands before a passed one is named nowhere in the packet, while the no-delivery sentence stays withheld (C1-2)"
+ },
+ {
+  "id": "c1-1-earlier-removal-guard-opened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "    earlier_removal = any(\n        entry.get(\"passed\") is False\n",
+  "new": "    earlier_removal = any(\n        True\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_earlier_removal_reads_failed_entries_only"
+  ],
+  "why": "the guard's passed half is read away: a PASSED red entry's place removal line silences the no-delivery sentence, though a passed measure is no measure of the stop (C1-1 (3))"
+ },
+ {
+  "id": "c1-1-pool-passed-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+  "old": "            if entry.get(\"passed\") is not False:\n                continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_pool_skips_a_passed_entry_within_its_span"
+  ],
+  "why": "the pool's guard is read away: a red entry the record passed hands its removal line to the pool, though only a failed entry's lines are measures of the stop (C1-1 (4))"
  }
 ]

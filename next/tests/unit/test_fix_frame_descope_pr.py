@@ -996,6 +996,24 @@ def test_the_page_states_the_predicates_frame_case():
     assert len(text.encode("utf-8")) < 16384
 
 
+def test_the_merge_reject_clause_names_a_held_story():
+    """fix-frame-descope-pr-r2-C1-2: the merge decision's `reject` sentence
+    in topics/human-stops.md carries the clause for a story another clone
+    holds — since ORCH-729 the survey's descope (``state/surveys/
+    units.py::descope``) reads the claim first among its proofs, so a held
+    story is kept with the claim's own refusal and the host is never asked
+    to close its pull request. The clause is word for word the rider's."""
+    text = design_path("topics/human-stops.md").read_text(encoding="utf-8")
+    joined = " ".join(text.split())  # the clause reads across the wrap
+    clause = ("`reject`: the next survey closes the pull request and the "
+              "story is descoped; with team use on, a story another clone "
+              "holds is kept with the claim's own refusal and its pull "
+              "request is not touched ([[topic:team-claims]]).")
+    assert clause in joined, joined[joined.index("`reject`:"):][:600]
+    assert "[[topic:team-claims]]" in joined, text[-2000:]
+    assert len(text.encode("utf-8")) < 16384
+
+
 def test_the_pages_name_the_two_kinds_of_the_close():
     """The close of a descoped cycle with no version serves both kinds the
     feature survey opens (fix-frame-descope-pr-C1-3): each page says the

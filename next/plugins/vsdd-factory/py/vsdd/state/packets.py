@@ -252,7 +252,10 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     measured; then, only there and where the step took no line out of the
     base, that the gate names no delivering story here (it can name one
     only where the step took lines out of the base; ORCH-740's naming is
-    another round's). (2) where the step took out what the base holds and
+    another round's), and only where no failed red entry of the record
+    holds a removal line of a place — the gate itself names the story that
+    wrote such a line, and the failing-gates block below may show it
+    (ORCH-951). (2) where the step took out what the base holds and
     the entry holds no ``no red test``, what the gate measured, each with
     its count: the places it found, the red new tests it counted beside
     them, and that a test red only because lines of the base were taken out
@@ -270,10 +273,12 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     unless the step left a file uncommitted in it, and then the worktree and
     the file stay; the tests are merged nowhere; what was committed stays
     on the story's branch. (6) each whole removal line the failing-gates
-    block does not show, after ``The red gate also said: `` — read with that
-    block's own reader and cap, so every removal line stands in the packet
-    exactly once, and a delivery the gate names is named in the packet with
-    no further change (C1-3)."""
+    block does not show, after ``The red gate also said: `` — the lines of
+    every failed red entry of the record (ORCH-951; one span with
+    ``earlier_removal``, C1-2), read with that block's own reader and cap,
+    so every removal line stands
+    in the packet exactly once, and a delivery the gate names is named in
+    the packet with no further change (C1-3)."""
     facts = detail.get("no_red")
     if not isinstance(facts, dict):
         return []
@@ -283,6 +288,7 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
     also = [str(place) for place in facts.get("also") or []]
     also_open = [str(place) for place in facts.get("also_open") or []]
     gone = [str(item) for item in facts.get("gone") or []]
+    earlier_removal = bool(facts.get("earlier_removal"))
     red = facts.get("red")
     if passed_all:
         count = facts.get("new")
@@ -295,7 +301,11 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
         if sha:
             sentence += f" (the gate measured commit {sha})"
         lines.append(sentence + ".")
-        if not (removed or also or also_open):
+        # ORCH-951: the sentence is said only where no failed red entry of
+        # the record holds a removal line of a place — the gate names the
+        # story that wrote such a line, and the failing-gates block below
+        # shows it.
+        if not (removed or also or also_open or earlier_removal):
             lines.append(
                 "The gate names no delivering story here: it can name one "
                 "only where the step took lines out of the base; a story "
@@ -340,10 +350,14 @@ def _no_red_words(detail: dict, root, story: str) -> list[str]:
         "was committed stays on the story's branch."
     )
     shown = _failing_gate_lines(root, story)
+    said: list[str] = []
     for line in facts.get("lines") or []:
         rendered = _clip(_scrub(line, root))
         if any(block.endswith(rendered) for block in shown):
             continue  # the failing-gates block shows it: the line stands there once
+        if rendered in said:
+            continue  # ORCH-951: an equal line of an earlier entry stands once too
+        said.append(rendered)
         lines.append(f"The red gate also said: {line}")
     return lines
 
