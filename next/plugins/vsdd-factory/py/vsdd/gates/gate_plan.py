@@ -380,6 +380,45 @@ def gate_spec_changed_files(root: Path, cycle: str) -> set[str]:
     return gate_spec.changed_files(root, cycle)
 
 
+def _descoped_apart(ctx) -> frozenset:
+    """The story ids of the cycle that the landed reader sets apart: the
+    story's closure holds the descope and its delivery is not recorded — a
+    merged delivery wins (ORCH-726, ORCH-921). Asked of
+    ``catalogue.story_descoped`` and of no second read of the closure: every
+    fault the read raises is taken as no (a closure that cannot be read says
+    nothing of a descope), and a closure that is no regular file is turned
+    away before the read, as the reader itself does."""
+    from ..state.catalogue import entries, story_descoped
+
+    by_id = {str(one.id): one for one in entries(ctx["root"], "story") if one.id}
+    return frozenset(
+        str(story["id"]) for story in ctx["stories"]
+        if story["id"] in by_id and story_descoped(ctx["root"], by_id[story["id"]])
+    )
+
+
+def _bounded_cover_title(head: str, listing: list, verb: str, form: str) -> str:
+    """P-COVER's title when the whole form with every listing story's file
+    passes the 160 characters planlib.finding cuts at (r2-C1-2): the listing
+    ids stand in id order while the whole title stays within 160 characters,
+    and the rest is said as `, and <k> more`."""
+    tail = f": write {form} in each listing story's file"
+    total = len(listing)
+    for k in range(total, 0, -1):
+        named = ", ".join(story_id for story_id, _rel in listing[:k])
+        left = total - k
+        more = f", and {left} more" if left else ""
+        title = f"{head}: {named}{more} {verb} it{tail}"
+        if len(title) <= 160:
+            return title
+    # Ids so long that even one cannot stand within the bound: the first id
+    # is named whatever the cut makes of the tail, so the title keeps one
+    # listing story and the form whole. One listing story is named with no
+    # count at all (co-final-product-129-C1-1: `, and 0 more` is no count).
+    more = f", and {total - 1} more" if total > 1 else ""
+    return f"{head}: {listing[0][0]}{more} {verb} it{tail}"
+
+
 def _p_cover(ctx) -> list[dict]:
     from ..state.decisions import story_done
 
@@ -387,45 +426,75 @@ def _p_cover(ctx) -> list[dict]:
     owner = PL.owner_of("stories")
     contracts = ctx["cover_contracts"]
     cited = ctx["citations"]
+
+    def can_still_cover(ident: str, story_id: str, apart=frozenset()) -> bool:
+        """Whether the story of the cycle can still cover the contract, the
+        predicate co-final-spec-10-C1-1 reads once here: not a done story
+        whose closure closed no later than the contract's last change or
+        carries no readable `closed` stamp — a done story covers only what it
+        closed after (D6) — and not one of `apart`, the stories the cycle
+        descoped (ORCH-726: a descoped story never counts as cover). The
+        cover loop asks with nothing set apart, so its answers are the
+        base's."""
+        if story_id in apart:
+            return False
+        if story_done(ctx["root"], story_id):
+            rel = contracts[ident]
+            changed = _contract_changed_after(ctx["root"], Path(str(ctx["root"])), rel)
+            closed = _closure_closed(ctx["root"], ctx["cycle"], story_id)
+            if not closed or closed <= changed:
+                return False  # a done story covers only what it closed after (D6)
+        return True
+
     covered: set[str] = set()
     for ident in contracts:
         for story_id in cited.get(ident, ()):  # drafts cover; done only when later
-            if story_done(ctx["root"], story_id):
-                rel = contracts[ident]
-                changed = _contract_changed_after(ctx["root"], Path(str(ctx["root"])), rel)
-                closed = _closure_closed(ctx["root"], ctx["cycle"], story_id)
-                if not closed or closed <= changed:
-                    continue  # a done story covers only what it closed after (D6)
-            covered.add(ident)
-            break
+            if can_still_cover(ident, story_id):
+                covered.add(ident)
+                break
+    # ORCH-726: the names are the base's cover less the cover without the
+    # descoped stories' citations. The findings below stay keyed on the
+    # base's cover, so no verdict and no finding moves by a descope; the
+    # named contracts stand in the gate's metrics alone.
+    apart = _descoped_apart(ctx)
+    if apart:
+        live = {ident for ident in contracts if any(
+            can_still_cover(ident, story_id, apart) for story_id in cited.get(ident, ()))}
+        named = sorted(covered - live)
+        if named:
+            ctx["descoped_contracts"] = named
     for ident in sorted(set(contracts) - covered):
         # ORCH-615: when a story of the cycle lists the uncovered contract in
-        # its `contracts`, the title names every listing story (in id order),
-        # its file and the form that cures the finding — a schedule fix step
-        # reads the title and knows the file to write the criterion in. The
-        # key, the location, the owner and the category stay as they are.
-        listing = [(story["id"], story["rel"]) for story in ctx["stories"]
+        # its `contracts`, the title names every listing story (in id order)
+        # and the form that cures the finding — a schedule fix step reads the
+        # title and knows the file to write the criterion in. The key, the
+        # location, the owner and the category stay as they are.
+        listers = [(story["id"], story["rel"]) for story in ctx["stories"]
                    if ident in [str(one) for one in (story["meta"].get("contracts") or [])]]
-        title = f"the contract {ident} of the delta has no covering criterion"
-        if listing:
-            verb = "lists" if len(listing) == 1 else "list"
-            ids = ", ".join(sid for sid, _rel in listing)
-            files = ", ".join(rel for _sid, rel in listing)
-            whole = (
-                f"{title}: {ids} {verb} it: "
-                f"write `### AC-<N> ({ident})` in {files}"
-            )
-            short = (
-                f"{title}: {ids} {verb} it: "
-                f"write `### AC-<N> ({ident})` in each listing story's file"
-            )
-            # r2-C1-2: planlib.finding cuts the title at 160 characters —
-            # inside the file list when several stories list the contract, and
-            # the second file is lost for every reader of `title`. Past the
-            # cut the listing stories are named by id alone and the file is
-            # spoken of in the plural: the schedule fix step's task carries
-            # the whole finding in `observed` either way.
-            title = whole if len(whole) <= 160 else short
+        # co-final-spec-10-C1-1: `listing` holds the stories that list the
+        # contract and can still cover it. A done story that closed no later
+        # than the contract's last change, and a descoped story, are named by
+        # no file: the title sends no writer into a story that cannot cover.
+        listing = [(sid, rel) for sid, rel in listers
+                   if can_still_cover(ident, sid, apart)]
+        head = f"the contract {ident} of the delta has no covering criterion"
+        title = head
+        if listers:
+            form = f"`### AC-<N> ({ident})`"
+            if listing:
+                verb = "lists" if len(listing) == 1 else "list"
+                whole = (
+                    f"{head}: {', '.join(one[0] for one in listing)} {verb} it: "
+                    f"write {form} in {', '.join(one[1] for one in listing)}"
+                )
+                # r2-C1-2: the title is bounded here; a longer text is cut by
+                # planlib.finding at 160 characters, inside the ids or the
+                # files, and every reader of `title` loses the rest.
+                title = whole if len(whole) <= 160 else _bounded_cover_title(
+                    head, listing, verb, form)
+            else:
+                title = (f"{head}: none can still cover it: "
+                         f"a draft story of the cycle must cite it: {form}")
         findings.append(PL.finding(
             contracts[ident], "P-COVER:uncovered",
             title,
@@ -1151,6 +1220,11 @@ def evaluate(project, cycle: str, *, for_schedule: bool = False,
     # The flag checks' nine keys (plan widen/wave-3/flags-plan.md 3.1), one
     # statement of its own after metrics is built.
     metrics["flags"] = dict(_flags_outcome(ctx).metrics)
+    # ORCH-726: the contracts of the cover set whose only cover is a descoped
+    # story's criterion, named where the cover check drew no finding; the key
+    # stands only where a name stands.
+    if ctx.get("descoped_contracts"):
+        metrics["descoped"] = list(ctx["descoped_contracts"])
     return not findings, findings, failures, metrics
 
 

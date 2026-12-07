@@ -18,6 +18,8 @@ Two seams:
 """
 from pathlib import Path
 
+import pytest
+
 from tests.unit import gate_plan_project as gp
 from tests.unit._repo import set_keys
 from vsdd.gates import gate_plan
@@ -514,3 +516,242 @@ def test_the_whole_plan_titles_two_listing_stories_within_the_bound(tmp_path):
     assert "S-1.01, S-1.02 list it" in title, title
     assert "each listing story's file" in title, title
     assert ".md" not in title, title
+
+
+# ---------------------------------------------------------------------------
+# co-final-spec-10-C1-1 and fix-plan-schedule-loop-r2-C1-2: P-COVER's cure and
+# its bound, on the planning-gate project with the contract edited under a
+# delta scope — the world the finding measured.
+
+
+def _descope(root, story, closed="2026-01-02T00:00:00Z"):
+    """The descope mark the survey's descope writes into the story closure."""
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, "c-1", "story", story,
+                   lambda record: record.update({"descoped": f"blocked.{story}@c-1",
+                                                 "state": "closed", "closed": closed}))
+
+
+def _delta_scope(root) -> str:
+    """The cycle record committed as the delta's base (D6, fact 1)."""
+    from tests.unit.state_fixtures import git as state_git
+    from vsdd.state.cycles import cycle_read, cycle_write
+    from vsdd.state.surveys.plan import plan_scope
+
+    record = dict(cycle_read(root, "c-1"))
+    record["baseline"] = "v0.1.0"
+    cycle_write(root, record)
+    state_git(root / ".factory", "add", "--", "cycles/c-1/cycle.json")
+    import subprocess
+    done = subprocess.run(
+        ["git", "-c", "user.name=Factory Test", "-c", "user.email=factory@example.test",
+         "commit", "-qm", "factory: the cycle record"],
+        cwd=str(root / ".factory"), capture_output=True)
+    assert done.returncode in (0, 1), done.stderr
+    return plan_scope(root, "c-1")
+
+
+def _edited_contract(root):
+    """The contract edited with no change of behaviour (ORCH-527's limit), the
+    set approved again."""
+    from tests.unit.state_fixtures import approve_spec, spec_file
+
+    spec_file(root, gp.CONTRACT_REL,
+              gp.CONTRACT_MD.replace("None.", "None (see NFR-008)."))
+    approve_spec(root, "c-1")
+
+
+def _gate_command(root):
+    """The real dispatcher's `gate plan --cycle c-1 --json` answer."""
+    import io
+    import json
+
+    from tests.unit import story_ready
+    from vsdd.cli import dispatch
+
+    environ = {"HOME": str(Path(root).parent), "VSDD_CALLER": story_ready.write_caller(root)}
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(["-C", str(root), "gate", "plan", "--cycle", "c-1", "--json"],
+                         stdout=out, stderr=err, stdin_tty=True, environ=environ)
+    data = json.loads(out.getvalue()) if out.getvalue().strip() else {}
+    return code, data
+
+
+def _cover_title(findings) -> str:
+    cover = [one for one in findings if one["key"].startswith("P-COVER:uncovered")]
+    assert len(cover) == 1, findings
+    return cover[0]["title"]
+
+
+def test_the_cure_sends_the_writer_to_no_file_of_a_done_story(tmp_path):
+    """co-final-spec-10-C1-1: the only story that lists the uncovered contract
+    is a done story of the same cycle whose closure closed before the
+    contract's last change. The title names no file, says that a draft story
+    of the cycle must cite the contract and holds the form whole; the
+    criterion written into the done story's file cures nothing; a draft story
+    of the cycle that cites the contract does."""
+    root = gp.project(tmp_path / "c02")
+    gp.admit_story(root, _plan_run(root), "S-1.01", delivered=True, cycle="c-1")
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, "c-1", "story", "S-1.01",
+                   lambda record: record.update(closed="2026-01-01T00:00:00Z"))
+    assert _delta_scope(root) == "delta"
+    _edited_contract(root)
+    passed, findings, failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is False and failures
+    title = _cover_title(findings)
+    assert "S-1.01" not in title, title
+    assert ".md" not in title, title
+    assert "draft story" in title, title
+    assert "`### AC-<N> (BC-1.01.001)`" in title, title
+    assert len(title) <= 160, title
+    # the criterion written into the done story's file, as the old title told
+    # the writer: the finding is the same
+    gp.write_story(root, "S-1.01", gp.story_md("S-1.01")
+                   + "### AC-2 (BC-1.01.001)\nThe contract is implemented, twice.\n")
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is False
+    assert "none can still cover it" in _cover_title(findings), _cover_title(findings)
+    # a draft story of the cycle that cites the contract cures it
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02"))
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is True, [one["title"] for one in findings]
+    # the same answer through the real command
+    code, data = _gate_command(root)
+    assert code == 0, data
+    assert data["passed"] is True
+
+
+def test_a_draft_that_lists_beside_the_done_story_is_named_alone(tmp_path):
+    """Where a draft that can still cover lists the contract beside a done
+    story that cannot, the title names the draft alone, its file and the
+    form."""
+    root = gp.project(tmp_path / "c04")
+    gp.admit_story(root, _plan_run(root), "S-1.01", delivered=True, cycle="c-1")
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, "c-1", "story", "S-1.01",
+                   lambda record: record.update(closed="2026-01-01T00:00:00Z"))
+    assert _delta_scope(root) == "delta"
+    _edited_contract(root)
+    gp.write_story(root, "S-1.02", _story_leg_md("S-1.02", LEG_FORMS[0]))
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is False
+    title = _cover_title(findings)
+    assert "S-1.02 lists it" in title, title
+    assert "S-1.01" not in title, title
+    assert ".factory/stories/E-1/S-1.02.md" in title, title
+    assert len(title) <= 160, title
+    code, data = _gate_command(root)
+    assert code == 1 and data["passed"] is False
+    titles = [one["title"] for one in data["findings"]
+              if one["key"].startswith("P-COVER:uncovered")]
+    assert titles == [title], (titles, title)
+
+
+def test_the_control_the_done_story_closed_after_the_change_covers(tmp_path):
+    """A done story whose closure closed after the contract's last change
+    still covers it: the gate passes as it did."""
+    root = gp.project(tmp_path / "c03")
+    gp.admit_story(root, _plan_run(root), "S-1.01", delivered=True, cycle="c-1")
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, "c-1", "story", "S-1.01",
+                   lambda record: record.update(closed="2099-01-01T00:00:00Z"))
+    assert _delta_scope(root) == "delta"
+    _edited_contract(root)
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is True, [one["title"] for one in findings]
+    assert [one for one in findings if one["key"].startswith("P-COVER:uncovered")] == []
+    code, data = _gate_command(root)
+    assert code == 0 and data["passed"] is True
+
+
+@pytest.mark.parametrize("count", [4, 8, 12])
+def test_the_bound_of_many_listing_stories(tmp_path, count):
+    """r2-C1-2: with four and more listing stories the title stays within 160
+    characters, holds the form whole, ends in `each listing story's file`,
+    names S-1.01 and says `, and <k> more` for the ids left out."""
+    root = gp.project(tmp_path / f"n{count}")
+    for i in range(1, count + 1):
+        gp.write_story(root, f"S-1.{i:02d}", _story_leg_md(f"S-1.{i:02d}", LEG_FORMS[0]))
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is False
+    title = _cover_title(findings)
+    assert len(title) <= 160, title
+    assert "`### AC-<N> (BC-1.01.001)`" in title, title
+    assert title.endswith("each listing story's file"), title
+    assert "S-1.01" in title, title
+    assert f", and {count - 1} more" in title, title
+
+
+def test_the_bound_holds_through_the_real_command_with_longer_ids(tmp_path):
+    """Four listing stories of which three carry longer ids: the bound and the
+    form hold through the real dispatcher too."""
+    root = gp.project(tmp_path / "long")
+    gp.write_story(root, "S-1.01", _story_leg_md("S-1.01", LEG_FORMS[0]))
+    for sid in ("S-12.03", "S-12.04", "S-12.05"):
+        gp.write_story(root, sid, _story_leg_md(sid, LEG_FORMS[0]))
+    code, data = _gate_command(root)
+    assert code == 1 and data["passed"] is False
+    titles = [one["title"] for one in data["findings"]
+              if one["key"].startswith("P-COVER:uncovered")]
+    assert len(titles) == 1, data["findings"]
+    title = titles[0]
+    assert len(title) <= 160, title
+    assert "`### AC-<N> (BC-1.01.001)`" in title, title
+    assert title.endswith("each listing story's file"), title
+    assert "S-1.01" in title and ", and 3 more" in title, title
+
+
+# ------------------------------------------------- co-final-product-129-C1-1
+
+LONG_CONTRACT = "BC-1234567.01.001"
+LONG_STORY = "S-1234567.01"
+# The contract id's own tree folder, grouped as the shipped contract's is.
+LONG_CONTRACT_REL = ".factory/specs/product/contracts/1234567.01/BC-1234567.01.001.md"
+LONG_CONTRACT_MD = gp.CONTRACT_MD.replace(gp.CONTRACT, LONG_CONTRACT)
+
+
+def _long_project(tmp_path):
+    """The planning-gate project with the longer contract id: one contract
+    BC-1234567.01.001 in the approved set, no lacks a chore meets — the world
+    where the single listing story's one-id title passes the 160 characters
+    planlib.finding cuts at and _bounded_cover_title takes its fallback."""
+    from tests.unit.state_fixtures import approve_spec, open_cycle, spec_file
+    from tests.unit._repo import make_project
+
+    root = make_project(tmp_path)
+    set_keys(root, "delivery", mode="local")
+    set_keys(root, "commands", test="true", run="true", test_report="junit:build/junit.xml")
+    open_cycle(root, "c-1")
+    spec_file(root, gp.SUBSYSTEM_REL, gp.SUBSYSTEM)
+    spec_file(root, gp.DOMAIN_REL, gp.DOMAIN)
+    spec_file(root, LONG_CONTRACT_REL, LONG_CONTRACT_MD)
+    approve_spec(root, "c-1")
+    set_keys(root, "paths", source=["gone/**"])
+    set_keys(root, "commands", test="", test_report="")
+    return root
+
+
+def test_the_fallback_names_one_listing_story_with_no_count(tmp_path):
+    """co-final-product-129-C1-1: with one listing story whose ids are so long
+    that even the one-id title passes 160 characters, the fallback names the
+    story with no `, and 0 more` — the form `### AC-<N> (<id>)` stands whole
+    in title and observed."""
+    root = _long_project(tmp_path)
+    gp.write_story(root, LONG_STORY,
+                   _story_leg_md(LONG_STORY,
+                                 LEG_FORMS[0].replace(gp.CONTRACT, LONG_CONTRACT),
+                                 contract=LONG_CONTRACT))
+    passed, findings, _failures, _metrics = gate_plan.evaluate(root, "c-1")
+    assert passed is False
+    title = _cover_title(findings)
+    assert ", and 0 more" not in title, title
+    assert "`### AC-<N> (BC-1234567.01.001)`" in title, title
+    assert LONG_STORY in title, title
+    finding = next(one for one in findings
+                   if one["key"].startswith("P-COVER:uncovered"))
+    assert ", and 0 more" not in finding["observed"], finding["observed"]

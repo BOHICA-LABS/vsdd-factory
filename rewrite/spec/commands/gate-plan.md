@@ -68,6 +68,17 @@ the wave's uncovered contracts, named by id in the finding). On a fast route it
 refuses "a story whose criteria cite a contract outside the approved set", and the green gate fails
 a `trivial`-route story whose diff touches a critical module.
 
+The listing story P-COVER names is one that can still cover the contract — not a done story whose
+closure closed no later than the contract's last change, and not a story the cycle descoped, which
+never counts as cover — and where the stories that list the uncovered contract cannot still cover
+it, the title names no story's file and says that a draft story of the cycle must cite the
+contract. Every title the cover check makes stays within 160 characters with the form
+`### AC-<N> (<id>)` whole. A contract of the cover set whose only cover by the gate's own rule is
+the criterion of a story the cycle descoped draws no finding and is named under `metrics.descoped`
+(the key stands only where a name stands): the rule is the gate's own, so the gate names such a
+contract also where a delivered story that closed before the contract's last change cites it and
+where the contract is retired in its file, which the coverage view does not.
+
 A contract of the delta that the baseline holds is asked a story like every other, whatever the
 edit: 1.0 takes no editorial claim, and a specification loop that corrects a delivered contract
 with no change of behaviour still owes a story that cites it — a limit of 1.0.

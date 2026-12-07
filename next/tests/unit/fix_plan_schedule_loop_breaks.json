@@ -217,8 +217,8 @@
  {
   "id": "COVER-TITLE-WITHOUT-THE-STORY",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
-  "old": "        title = f\"the contract {ident} of the delta has no covering criterion\"\n        if listing:",
-  "new": "        title = f\"the contract {ident} of the delta has no covering criterion\"\n        if False:",
+  "old": "        title = head\n        if listers:",
+  "new": "        title = head\n        if False:",
   "tests": [
    "tests/unit/test_fix_plan_schedule_loop.py"
   ],
@@ -343,11 +343,41 @@
  {
   "id": "COVER-TITLE-FILES-OVER-160",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
-  "old": "            title = whole if len(whole) <= 160 else short",
-  "new": "            title = whole",
+  "old": "                title = whole if len(whole) <= 160 else _bounded_cover_title(\n                    head, listing, verb, form)",
+  "new": "                title = whole",
   "tests": [
    "tests/unit/test_fix_plan_schedule_loop.py"
   ],
   "why": "The full file list put back: with two listing stories the title passes 160 characters and planlib.finding cuts it inside the file list, so the two-listing-stories test fails on the plural phrase it reads."
+ },
+ {
+  "id": "COVER-LISTING-EVERY-STORY",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        listing = [(sid, rel) for sid, rel in listers\n                   if can_still_cover(ident, sid, apart)]",
+  "new": "        listing = list(listers)",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py::test_the_cure_sends_the_writer_to_no_file_of_a_done_story"
+  ],
+  "why": "Listing built from every story again: the cure test fails on the title that sends the writer into the file of a done story that cannot cover."
+ },
+ {
+  "id": "COVER-TITLE-IDS-UNBOUNDED",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                title = whole if len(whole) <= 160 else _bounded_cover_title(\n                    head, listing, verb, form)",
+  "new": "                title = (\n                    f\"{head}: {', '.join(one[0] for one in listing)} {verb} it: \"\n                    f\"write {form} in each listing story's file\")",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py::test_the_bound_of_many_listing_stories"
+  ],
+  "why": "The unbounded short form put back: from four listing stories on the title passes 160 characters and planlib.finding cuts it, so the bound test fails on the cut tail and the missing , and <k> more."
+ },
+ {
+  "id": "COVER-TITLE-ZERO-MORE",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    more = f\", and {total - 1} more\" if total > 1 else \"\"\n    return f\"{head}: {listing[0][0]}{more} {verb} it{tail}\"",
+  "new": "    return f\"{head}: {listing[0][0]}, and {total - 1} more {verb} it{tail}\"",
+  "tests": [
+   "tests/unit/test_fix_plan_schedule_loop.py::test_the_fallback_names_one_listing_story_with_no_count"
+  ],
+  "why": "The unconditional `, and {total - 1} more` put back in _bounded_cover_title's fallback: with one listing story whose one-id title passes the bound the title says `, and 0 more` and planlib.finding cuts inside the form, so the fallback test fails on the count and the form it reads."
  }
 ]

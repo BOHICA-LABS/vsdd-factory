@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-726",
+  "outcome": "not-fixed",
+  "what_was_done": "The code is right: in a world played by the confirmer (BC-1.01.002 added and cited by a draft story S-1.02, then S-1.01 citing BC-1.01.001 admitted and descoped), gate_plan.evaluate passes and names only ['BC-1.01.001']; the base names nothing. Verdicts, exit codes and finding keys equal the base's in every world played (C1-1 world, e01 to e05, the corrupt closure). But one part of the ruled construction has no test that fails without it: 'the names are the base's cover less the cover without the descoped stories' citations'. The confirmer's break `named = sorted(covered - live)` -> `named = sorted(covered)` in gate_plan.py::_p_cover was held by no test: tests/unit/test_co_final_product_129_round.py passed 6 of 6, because every world there has a single contract and no contract that a live story covers beside a descoped story. With that break, any covered contract of a cycle that holds a descoped story would be named under metrics.descoped. The fixer's three rows (COVER-DESCOPED-COVERS, -NAMES-DROPPED, -RAW-MARK) hold, and so did the confirmer's breaks of the key, the verdict and the dropped names. Only the subtraction is unguarded. Off the path of ordinary use: today's answers are right.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_p_cover (the line `named = sorted(covered - live)`); next/tests/unit/test_co_final_product_129_round.py; next/tests/unit/co_final_product_129_breaks.json"
+ }
+]

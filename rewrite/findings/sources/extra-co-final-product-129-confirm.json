@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-129-C1-1",
+  "origin": "co-final-product-129, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_bounded_cover_title",
+  "problem": "Caused by the fix of fix-plan-schedule-loop-r2-C1-2. The last return of _bounded_cover_title is reached by no test, and when only one story lists the contract it writes ', and 0 more lists it'. Measured through gate_plan.evaluate on a project of tests/unit/gate_plan_project.py: with one listing story and ids long enough that even one id does not fit (contract BC-12345.67890.12345, story S-12345.67890), the title came out as 'the contract BC-12345.67890.12345 of the delta has no covering criterion: S-12345.67890, and 0 more lists it: write `### AC-<N> (BC-12345.67890.12345)` in each '. That is 160 characters after planlib's cut, and observed holds the whole 180-character text. Well-formed ids reach this branch only when an id's first group has seven or more digits (^BC-(\\d+)\\.(\\d{2})\\.(\\d{3})$, ^S-(\\d+)\\.(\\d{2})$; for example BC-1234567.01.001 beside S-1234567.01, whose one-id title is 161 characters). With ids as long as BC-12.03.004 and S-12.03 the title stays within 160 with the form whole, as the ruling asks. Off the path of ordinary use.",
+  "proposed_resolution": "In gates/gate_plan.py::_bounded_cover_title, write the fallback's ', and <k> more' only when total > 1. Add a test to next/tests/unit/test_fix_plan_schedule_loop.py with one listing story and well-formed ids long enough to reach the fallback (BC-1234567.01.001 listed by S-1234567.01): `, and 0 more` is not in the title or in observed, and the form `### AC-<N> (BC-1234567.01.001)` stands whole. Add a break row to next/tests/unit/fix_plan_schedule_loop_breaks.json that puts back the unconditional `, and {total - 1} more`.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-129-C1-2",
+  "origin": "co-final-product-129, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/__pycache__ (and doctor/, gates/, hooks/, policy/, state/ __pycache__ beside it)",
+  "problem": "The unit's worktree holds 24 untracked, ignored bytecode files under next/plugins/vsdd-factory/py/vsdd/**/__pycache__. All are *.cpython-312.pyc, which is the system python3 and not the venv's 3.14, and all were written at 20:54:06 on 2026-12-06. That falls inside the fixer's window (gate_plan.py written 20:10, the outcome 20:56:18, the mark 89bbcde3 20:56:39) and before the confirmer began. The modules are gate_plan, planlib, gatelib, jobs, junit, state.admission, artifacts, gate_evidence, store, worktrees, doctor.proc, hooks.policy and others, which is the import chain of a plain `python3` without -B that imported vsdd.gates.gate_plan. Because of them, `tools/check.py static` reads 28/30 (FAIL nothing_generated_under_plugin, FAIL shipped_files_are_not_gitignored), and tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check fails in the measured pytest line. The tracked content is clean: in a scratch clone of refs/widen/co-final-product-129/last, check.py static reads 30/30 and that lint test passes.",
+  "proposed_resolution": "Remove exactly the six folders next/plugins/vsdd-factory/py/vsdd/__pycache__, .../vsdd/doctor/__pycache__, .../vsdd/gates/__pycache__, .../vsdd/hooks/__pycache__, .../vsdd/policy/__pycache__ and .../vsdd/state/__pycache__ by those paths. Then run `uv run --no-sync python tools/check.py static` and tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check again in the worktree. Every probe a fixer runs on the plugin uses python -B or PYTHONDONTWRITEBYTECODE=1 (ORCH-234).",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

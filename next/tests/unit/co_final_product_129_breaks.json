@@ -1,0 +1,44 @@
+[
+ {
+  "id": "COVER-DESCOPED-COVERS",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    apart = _descoped_apart(ctx)",
+  "new": "    apart = frozenset()",
+  "tests": [
+   "tests/unit/test_co_final_product_129_round.py::test_e04_a_passing_plan_names_the_contract_its_only_citing_story_descoped",
+   "tests/unit/test_co_final_product_129_round.py::test_e05_descoped_and_delivered_both_cite"
+  ],
+  "why": "The descoped mark read as nothing set apart: the cover without the descoped stories' citations is not computed, no contract is named and the naming tests fail on the missing metrics.descoped."
+ },
+ {
+  "id": "COVER-DESCOPED-NAMES-DROPPED",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    if ctx.get(\"descoped_contracts\"):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_129_round.py::test_e04_a_passing_plan_names_the_contract_its_only_citing_story_descoped",
+   "tests/unit/test_co_final_product_129_round.py::test_e05_descoped_and_delivered_both_cite"
+  ],
+  "why": "The names dropped from the metrics: the cover check still computes them and the verdict does not move, and the naming tests fail on the missing metrics.descoped key."
+ },
+ {
+  "id": "COVER-DESCOPED-RAW-MARK",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    return frozenset(\n        str(story[\"id\"]) for story in ctx[\"stories\"]\n        if story[\"id\"] in by_id and story_descoped(ctx[\"root\"], by_id[story[\"id\"]])\n    )",
+  "new": "    from ..state.cycles import closure_read\n\n    def _raw(story_id):\n        record = closure_read(ctx[\"root\"], ctx[\"cycle\"], \"story\", story_id) or {}\n        return bool(record.get(\"descoped\"))\n    return frozenset(\n        str(story[\"id\"]) for story in ctx[\"stories\"]\n        if story[\"id\"] in by_id and _raw(str(story[\"id\"]))\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_129_round.py::test_e01_merged_then_descoped_the_base_finding_stands"
+  ],
+  "why": "The closure's raw mark read in place of the landed reader: the merged delivery no longer wins (ORCH-921), so e01's story counts as descoped, the contract is named there and the e01 test fails on the metrics key it must not hold."
+ },
+ {
+  "id": "COVER-DESCOPED-NAMES-THE-WHOLE-COVER",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        named = sorted(covered - live)",
+  "new": "        named = sorted(covered)",
+  "tests": [
+   "tests/unit/test_co_final_product_129_round.py::test_e07_the_live_cover_stands_out_of_the_named_list"
+  ],
+  "why": "The names are the whole cover again, the cover without the descoped stories' citations subtracted from them no more: a contract a live story covers is named beside the descoped-covered one, and the e07 test fails on the exact list it reads."
+ }
+]

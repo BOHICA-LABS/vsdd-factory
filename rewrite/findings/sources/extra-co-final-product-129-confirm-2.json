@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-129-C2-1",
+  "origin": "co-final-product-129, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_bounded_cover_title",
+  "problem": "Left by the fix of co-final-product-129-C1-1. The fallback return of _bounded_cover_title now has two arms: `more = f\", and {total - 1} more\" if total > 1 else \"\"`. The new test (test_the_fallback_names_one_listing_story_with_no_count) reaches only the arm for total == 1. The total > 1 arm is reached by no test. Every other bounded-title test uses BC-1.01.001, and with that id the loop's k=1 title (at most 157 characters with S-1.xx ids) always fits, so the loop returns before the fallback. Measured in a scratch clone of refs/widen/co-final-product-129/last: with the break `more = \"\"`, which drops the count from the fallback whatever the total, tests/unit/test_fix_plan_schedule_loop.py, test_co_final_product_129_round.py, test_gate_plan_checks.py and test_gate_plan_cli.py still pass, 57 of 57. The product's answer is right today. Measured through gate_plan.evaluate with BC-1234567.01.001 listed by S-1234567.01 and S-1234567.02, the title is 'the contract BC-1234567.01.001 of the delta has no covering criterion: S-1234567.01, and 1 more list it: write `### AC-<N> (BC-1234567.01.001)` in each listing ': 160 characters after planlib's cut, with the form whole, and observed holds the whole 172. With three stories the title says ', and 2 more list it'. This is off the path of ordinary use: it needs an id whose first group has seven or more digits.",
+  "proposed_resolution": "In next/tests/unit/test_fix_plan_schedule_loop.py, parametrize test_the_fallback_names_one_listing_story_with_no_count (or add a sibling test on _long_project) over 2 and 3 listing stories S-1234567.01..03, each listing BC-1234567.01.001 with LEG_FORMS[0]. Assert: S-1234567.01 is in the title; `, and {n-1} more list it` is in the title and in observed; `, and 0 more` is in neither; the form `### AC-<N> (BC-1234567.01.001)` stands whole; the title is at most 160 characters. Add a break row COVER-TITLE-FALLBACK-COUNT-DROPPED to next/tests/unit/fix_plan_schedule_loop_breaks.json, old `    more = f\", and {total - 1} more\" if total > 1 else \"\"\\n`, new `    more = \"\"\\n`, tests naming the new case.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]
