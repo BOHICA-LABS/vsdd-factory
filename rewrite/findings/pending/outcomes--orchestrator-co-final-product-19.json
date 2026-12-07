@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ORCH-699",
+  "outcome": "fixed",
+  "what_was_done": "hooks/paths.py::stray_state_path tests the parts of the resolved form beside those of the typed form: a stray state folder of a worktree reached through a link of another name (a chain of links, a relative or an absolute link, a link outside the project or at its root, a link to a folder below the stray folder) is refused read-walls/stray_state_path and write-scopes/stray_state_path as the spelling through `.factory` is, with the project's own state path printed. Measured by the report-taker through the real hook as six callers: 138 cells of 510 move from pass to refused, none from refused to pass. NOT CLOSED BY THIS ROW ALONE: the round also made the wall wider than its bound in one world (co-final-product-19-C2-1) and the unit gets a second round before its join. Two things stand beside the repair and are not this unit's: a word that climbs with `..` out of a link that leads INTO the stray folder is still read by the shell (the named limit of shell words judged as typed), and a link into a stray folder can be made by calls the gate does not refuse. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py::stray_state_path; next/tests/hooks/test_orch_699_stray_state_link.py; next/tests/hooks/orch_699_breaks.json"
+ },
+ {
+  "id": "co-final-product-19-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: a test pins the typed half of the gate (a worktree whose `.factory` is a link to a plain folder is refused as on the base) with its break row; confirmed. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_orch_699_stray_state_link.py; next/tests/hooks/orch_699_breaks.json"
+ },
+ {
+  "id": "co-final-product-19-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: the base's printed path is pinned where both forms carry the segment, the identity check's resolved half runs only where the typed form carries none (it can no longer take a base refusal back), each with a break row; the empty assertion is gone; confirmed. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py; next/tests/hooks/test_orch_699_stray_state_link.py"
+ },
+ {
+  "id": "co-final-product-19-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Second pass: item 5 and the sentence after the list of rewrite/spec/rules/write-scopes.md and the code list of rewrite/spec/rules/read-walls.md say 'a path that is, or resolves to, a `.factory` path inside a linked worktree'; four tightenings of words keep read-walls.md under its cap (16,383 of 16,384 bytes); confirmed; read by the report-taker. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/rules/write-scopes.md; rewrite/spec/rules/read-walls.md"
+ },
+ {
+  "id": "co-final-product-19-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The unit's second round (rulings (T1) to (T4)): of the resolved form, a `.factory` component of the resolved root's own path is no segment of a path inside the project; the typed form is judged as the base judges it. The thirty cells the first round refused beyond its bound (a project whose real path lies under a folder named `.factory`, reached through a link: worlds B1, B2 and H) answer as the base again. Measured by the report's fork on the last mark with the four kept tools, plain and under a linked temp root: the final tree differs from the base in the 16 cells of ORCH-699's own forms and in no other (132 cells); from the first seal in those thirty, every one a cell the base allowed too; play.py equal to the first seal in 510 of 510 cells. The fork's own grid through the real hook (11,760 cells a tree, the fold test natural and forced): 0 cells allowed that the base refused; every cell taken back from the first seal (432, and 270 with the fold test forced) lies in a world whose root is under a folder named `.factory` and reached through a link, and the base allowed each; worlds whose root is spelled plainly under such a folder answer as the base in 3,360 of 3,360 cells (the named limit of (T6)). THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py::stray_state_path; next/tests/hooks/test_orch_699_stray_state_link.py; next/tests/hooks/orch_699_breaks.json"
+ },
+ {
+  "id": "co-final-product-19-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The unit's second round (ruling (T5)), no product line: the read half's test builds its project classified, holds its control (the holdout-evaluator's Read of a real source file is class_denied) and fails on the code under the row's break; the docstrings and the row's why say what is measured; the ratification (T7) is pinned by the two tests. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_orch_699_stray_state_link.py::test_read_through_a_source_link_blocked_stray_state_path; next/tests/hooks/orch_699_breaks.json"
+ },
+ {
+  "id": "co-final-product-19-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second round's second pass: the filter of the root's own components runs before the fold's fill, so a case variant of `.factory` below the root is still found where the file system folds and the root's own path runs through a folder of that name; a test with the fold test forced and a break row. In the report's grid with the fold test forced the case-variant stray folder reached through a link is refused in every world. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py::stray_state_path (the fold block); next/tests/hooks/test_orch_699_stray_state_link.py; next/tests/hooks/orch_699_breaks.json"
+ },
+ {
+  "id": "co-final-product-19-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The second round's second pass: check 5's first clause says what the code does with both forms (a state-directory segment of the typed path, or one below the project's root in the path it resolves to, or anywhere when that path lies outside the root). Read against the report's grid on a file system that does not fold: true in every cell. The page 13,144 bytes; rewrite/spec/rules/read-walls.md 16,375 of 16,384. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/rules/write-scopes.md (check 5)"
+ },
+ {
+  "id": "co-final-product-19-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The second round's second pass, tests only: every absolute path put into a shell command is quoted, so a temp root whose name holds a blank splits no word. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_orch_699_stray_state_link.py"
+ },
+ {
+  "id": "co-final-product-19-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork that took the round's report (the entry reached no fixer): the Bash form of the two world tests is the command itself, its word relative to the cwd spelled through the link, and the command is run where it is asked and must read the file; before, the quoting of the entry above had made the word a path that names no file, so 12 of the thirty cells were not the cells asked. Red first with the reveal on the mark's own command (2 failed); one break row, held; the table 12 of 12. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/hooks/test_orch_699_stray_state_link.py::world_cells; next/tests/hooks/orch_699_breaks.json (row r2-c2-3-bash-cell-names-no-file)"
+ },
+ {
+  "id": "co-final-product-19-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the second confirmer; major by its label; no hole against the base; off the path of ordinary use: a folding file system and a second spelling of the root's own path of another depth). Reproduced by the report's fork in process with the alias stood in: a shorter spelling loses ORCH-699's refusal (0 on the base, 10 on the first seal, 0 on the last mark: narrower than ruling (T2)(a), equal to the base); a longer spelling through a folder named `.factory` keeps the first round's refusal of the project's own source (0 on the base, 10 on the last mark: wider than ruling (T2)). Its rider: U/.orch/co-final-product-19-join/for-leftovers/ (the cut taken from the anchor at which the containment was found). THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py::stray_state_path (the fold branch's cut at len(root.parts))"
+ },
+ {
+  "id": "co-final-product-19-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER (the second confirmer; minor; cost alone, where the file system folds): every call respells the resolved form on disk. Reproduced with the fold test forced: 0 os.listdir calls on the base and the first seal, 5 on the last mark for an ordinary path; a hook call of a Read 7.6 ms on the base, 8.5 ms on the last mark; no answer moves. The same rider as the entry above. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py::stray_state_path (the gate `if rindexes or folds:`)"
+ },
+ {
+  "id": "ORCH-845",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report of co-final-product-19 (minor; no line of this unit; the same on base and mark): the link into a stray state folder CAN be made today by a permitted call (the record of ORCH-699 said it needs a link no permitted call makes), and a shell word that climbs with `..` out of such a link still reads there, as does a hard link to a file inside it. By the orchestrating session's ruling on the report (ruling-r2.txt in U/.orch/co-final-product-19-join/) the climb and the hard link STAY NAMED LIMITS OF 1.0 and the corrected sentence is said in the limit's entry; the text for the list of named limits is written by the fork that prepares the unit's second round. No rider stands for it. THE WHOLE SUITE OF THE JOINED TREE 119734d9058e92dfb748148e42d87c3ea343f2f1 (co-final-product-19-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "the record of ORCH-699 (its text and the round's row say the hole 'needs a link no permitted call makes today'); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (a Bash word is judged at its lexical form); rewrite/spec/topics/information-walls.md, Limits ('A word that holds `..` after a symbolic link is classed at its lexical form'); next/docs/concepts.md (the same limit said to a user by co-fina"
+ }
+]

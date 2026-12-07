@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-710",
+  "outcome": "fixed",
+  "what_was_done": "Two passes, way (A) as ruled at 11:11 on 2026-12-06. With the local integration branch absent the flag choice judges the empty head as its table reads: the runbook is not on it and, with detected = true, the patterns match nothing on it, at counts of zero, titled for the member at a hub; a ref that is there and reads no commit id (text, zero bytes, a blank line, bytes that are no UTF-8, a tree's or a blob's id, an id whose object is gone, loose or packed, a file that cannot be opened) is told apart from the absent branch by the unpeeled verify and the loose ref file and is the unmeasured line 'the integration head cannot be read'. MEASURED BY THE REPORT'S FORK, base 5ab7e497 against the last mark: the rider's play, 81 cells: 69 equal, 12 moved, all of the four ruled worlds (s-nobranch, s-badref, h-nobranch, h-badref); 666 cells of its own (38 spellings of the ref through the choice, both spec gate commands, the plan gate, the fill, a hub's member, a linked worktree, a branch name with a slash): no cell that refused on the base passes; every project and member whose integration head stands (ten spellings, a packed-only ref among them) answers the base's bytes in every reader; under Python 3.11 the same but for one spelling that is the rider's. F-READY gains the unmeasured line where the ref does not read, and the fill answers refused there where it filled on the base. THE WHOLE SUITE OF THE JOINED TREE 804918a4082edb9871d873b68d820074a0a0d787 (co-final-product-85-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (::integration_head, ::_judge_choice, ::_judge_globs, ::_scan_counts); rewrite/spec/tables/flag-checks.toml (the row F-CHOICE); next/tests/unit/test_co_final_product_85_round.py; next/tests/unit/co_final_product_85_breaks.json"
+ },
+ {
+  "id": "co-final-product-85-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests and a row, in the second pass: the dangling symbolic ref is a spelling of the round's table (the absent branch's answer as built) and a row takes the clause out; confirmed by the second confirmer; the row held by the report's fork (the table whole: 9 of 9). THE WHOLE SUITE OF THE JOINED TREE 804918a4082edb9871d873b68d820074a0a0d787 (co-final-product-85-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_85_round.py (::test_the_twelve_ref_spellings); next/tests/unit/co_final_product_85_breaks.json (the row c1-1-the-symbolic-clause-out)"
+ },
+ {
+  "id": "co-final-product-85-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The entry's way (a), the orchestrating session's: the file is a hunk of this unit by one path line more. The two landed rows were anchored again by their `old` and `new` alone (id, why and tests stand); measured by the report's fork: the landed table whole 77 of 77 held on the unit's tree, and every row of every table anchored on flags/plan_checks.py (61 rows in 6 tables) stands exactly once, on the unit's tree and on a lay over the stack's top. THE WHOLE SUITE OF THE JOINED TREE 804918a4082edb9871d873b68d820074a0a0d787 (co-final-product-85-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/flags_plan_breaks.json (the rows c1-counts-when-not-scanned and q3-integration-head-answers-empty); rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "co-final-product-85-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second confirmer's entry reached no fixer. A tests-only repair by the fork that took the report (the fork procedure of 2026-12-05), marked, to be confirmed independently before the seal: the three guards of the head's reader (a third failure of the unpeeled verify is an unmeasured line; a ref file that cannot be opened is an unmeasured line; a folder in the ref's place is the absent branch) are each held by a test through PC.choice and taken out by a row (the gap first: 3 breaks, 0 held; with the repair the table whole 9 of 9). THE WHOLE SUITE OF THE JOINED TREE 804918a4082edb9871d873b68d820074a0a0d787 (co-final-product-85-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_85_round.py (three tests and one helper at the file's end); next/tests/unit/co_final_product_85_breaks.json (three rows appended)"
+ },
+ {
+  "id": "co-final-product-85-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry reached no fixer (minor, not on the path of ordinary use, no cell weaker than the base: every world of it passed on the base and refuses on the unit). The reader tells a ref apart by its loose file's bytes: a symbolic ref whose target reads no commit id is answered as the absent branch; three spellings of one dangling symbolic ref answer two ways; and, measured by the report's fork, a refs folder that cannot be searched answers the unmeasured line under Python 3.11 and the absent branch's findings under 3.14, and a packed line with no id is the absent branch. Its rider: rider-co-final-product-85-c2-2-the-head-reader-tells-a-ref-apart-by-its-files-bytes.txt (free once this unit is stacked). THE WHOLE SUITE OF THE JOINED TREE 804918a4082edb9871d873b68d820074a0a0d787 (co-final-product-85-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 16604, 'skipped': 49, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (::integration_head); rewrite/spec/tables/flag-checks.toml (the row F-CHOICE)"
+ }
+]
