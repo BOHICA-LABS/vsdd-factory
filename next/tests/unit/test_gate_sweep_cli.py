@@ -290,7 +290,8 @@ def test_usage(tmp_path):
 
 
 def test_hub_refused(tmp_path):
-    """Row 8: a hub is refused, exit 2, until built."""
+    """Row 8: at a hub with no --repo and a run with no repository the sweep
+    is refused, exit 2, naming the command and the members."""
     from tests.unit._repo import set_keys
 
     ns = sp.project(tmp_path)

@@ -4,8 +4,9 @@ The command is the cheap half: it refuses what a caller causes (exit 2, the
 gate shape), hands the work to :func:`vsdd.gates.gate_sweep.measure` — which
 attaches the sweep's one job — validates the answer against the
 ``gate-result`` schema and prints it. ``--run`` is required; ``--only`` names
-a check of :data:`vsdd.gates.gate_sweep.DESIGN_CHECKS`; ``--repo`` is refused
-until the hub state is built (1.3).
+a check of :data:`vsdd.gates.gate_sweep.DESIGN_CHECKS`; ``--repo`` names the
+member the sweep measures at a hub (hubgate.site_or_refusal); in a single
+project it is refused, exit 2.
 """
 
 from __future__ import annotations

@@ -4,8 +4,12 @@ The command is the cheap half: it refuses what a caller causes (exit 2, the
 gate shape), hands the work to :func:`vsdd.gates.gate_release.measure` —
 which attaches the gate's one job — validates the result against the
 ``gate-result`` schema and answers it. ``--run`` is required; ``--only``
-names a check, never a row (D2); ``--repo`` is refused until the hub state
-is built (1.3).
+names a check, never a row (D2); ``--repo`` names the member the release
+gate measures at a hub (hubgate.sites with every=True); without it the
+run's repository, else every member with a story in the run's cycle,
+joined; with neither the gate is refused, exit 2, ``gate release at a hub
+needs --repo <name> (members: <names>)``; in a single project it is
+refused, exit 2.
 """
 
 from __future__ import annotations

@@ -13,8 +13,9 @@ Runs every measured maintenance sweep that is due as one job.
 
 `vsdd gate sweep [--only <check>] [--repo <name>] --run <id>`. A job command ([[topic:long-commands]]).
 At a hub `--repo <name>` names the member whose part of the sweep the gate measures, else the run's
-repository; a name that is no `[[repo]]` entry is refused, exit 2. In a single project `--repo` is
-refused, exit 2, `--repo <name>: this project is not a hub`.
+repository; with neither the gate is refused, exit 2, `gate sweep at a hub needs --repo <name>
+(members: <names>)`; a name that is no `[[repo]]` entry is refused, exit 2. In a single project
+`--repo` is refused, exit 2, `--repo <name>: this project is not a hub`.
 
 ## What it does
 
@@ -71,7 +72,7 @@ and a command's output beside the record as `sweep.<sha12>.<check>.out`
 `maintain` checkpoint's to call; until it is called, the run's directory under `local/evidence/sweep/data/`
 stays, while the records and outputs, named by commit, are replaced by the next sweep of that head.
 
-`maintain.sweeps` names the workflow's sweeps and is not read here. A hub is refused until built.
+`maintain.sweeps` names the workflow's sweeps and is not read here.
 
 Fixable findings become stories: "Then `vsdd story new-fix --maintain` writes fix stories for the fixable
 findings, at most ten per run, admits each" ([[command:story-new-fix]]). "While a product cycle is open,

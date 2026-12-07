@@ -75,7 +75,6 @@ DATA_MAX = 256_000
 #: Errors a caller causes; the command answers them with exit 2 (5.1 a).
 USAGE_ERRORS = (
     "the configuration could not be loaded:",
-    "gate sweep is not built for a hub",
     "unknown check ",
     "--repo ",
     "at a hub needs --repo",

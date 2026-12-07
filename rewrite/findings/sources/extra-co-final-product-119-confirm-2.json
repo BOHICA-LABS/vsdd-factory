@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-119-C2-1",
+    "origin": "co-final-product-119, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_gates.py::test_refused (holds next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py, measure's repo_needed branch)",
+    "problem": "Not caused by this round (gate_release.py and test_hub_gates.py are not on its lines, and the round moved no answer). The module docstring of cmd_gate_release.py, as this round now writes it, quotes the release gate's hub refusal ``gate release at a hub needs --repo <name> (members: <names>)``. The text is true today: through bin/vsdd on mark c7919526, in a scratch hub with members api and web, a run with no repository and no story in c-1, `gate release --run R --json` answers exit 2 'gate release at a hub needs --repo <name> (members: api, web)'. But no test of the round's line holds the command name or the member list in it. The one test that reaches the release gate's repo_needed answer (test_hub_gates.py::test_refused) plays it only on a hub with no members and asserts only `\"needs --repo <name>\" in error`. Break, measured in a clone of the mark: at gate_release.py:250, `hubgate.repo_refusal(COMMAND_WORDS, root)` changed to `hubgate.repo_refusal(\"the gate\", root)`. tests/unit/test_hub_gates.py::test_refused and all of tests/unit/test_gate_release_cli.py still pass (19 passed). The same refusal of the wave gate and the sweep gate is held by name ('gate wave at a hub needs --repo <name>', 'gate sweep at a hub needs --repo <name>' with 'api, web').",
+    "proposed_resolution": "In next/tests/unit/test_hub_gates.py::test_refused, beside the sweep's own words, add the release gate's own words on the hub with members: on `run` (no repository, no story in c-1), call `gate_release.measure(hub, \"\", run)` and `vsdd(hub, \"gate\", \"release\", \"--run\", run, \"--json\", key=caller(hub), tmp=_home())`. Assert that the error equals 'gate release at a hub needs --repo <name> (members: api, web)' and that the exit is 2. Break: at gate_release.py's repo_needed branch, `hubgate.repo_refusal(COMMAND_WORDS, root)` changed to `hubgate.repo_refusal(\"the gate\", root)`: the new assertion fails. Test only; no product line moves.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]
