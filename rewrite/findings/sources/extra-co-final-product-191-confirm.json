@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-191-C1-1",
+    "origin": "co-final-product-191, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/list.md",
+    "problem": "The fix's new clause says too much, and its paragraph was left unreflowed. (1) 'A configuration that is absent is refused by the dispatcher as for every command, exit 2' is wrong for the commands registered with needs=\"none\". cli/dispatch.py::_needs_check returns at once for those, so the dispatcher refuses none of them: init (state/cmd_init.py), status (state/cmd_status.py, which refuses by its own code), doctor (cli/cmd_doctor.py), import (state/cmd_import.py), hooks selftest (cli/cmd_hooks.py), the obs commands (cli/cmd_obs.py) and repos scan (cli/cmd_repos_scan.py). The finding's own text said 'every command that needs an initialised project'. (2) The paragraph was not reflowed: line 46 of the page ('record of the factory's store that a computed status reads (a story closure, the cycle's unit plan, a decision record)') is 118 characters, where the page's other lines are at most 106.",
+    "proposed_resolution": "In rewrite/spec/commands/list.md, write 'as for every command that needs an initialised project' in place of 'as for every command', and reflow the paragraph to the page's width without changing any other sentence. If the page's words are pinned in next/tests/unit/test_fix_descoped_contract_readers.py, pin the corrected clause there.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

@@ -30,6 +30,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.design import design_path
 from tests.unit import release_project as rp
 from tests.unit import story_progress, story_ready
 from tests.unit import survey_build_project as sbp
@@ -1609,3 +1610,138 @@ def test_r4_the_rows_mark_check_reads_the_packets_own_cycle_alone(tmp_path, form
         backing.unlink()
     path.write_text(sound, encoding="utf-8")
     assert lines == _release_packet(root, kind="release")
+
+
+# ------------------------------------------------------- ORCH-1052: the page
+# The page of `vsdd list` says what the doors do (ruling of 01:15 on
+# 2026-12-07, way (A), as its confirmation corrected it): an unknown kind is
+# a usage error (exit 2), and no configuration fault is an error of the
+# kinds whose statuses read only the store and its records — `list
+# contract`, `list subsystem` and the rest — and a story that carries an
+# `admitted_by` mark is admitted before any wave is read. The in-progress
+# status of a story that the plan's waves place and no `admitted_by` mark
+# admits is another matter: state/admission.py::admissible reaches
+# state/hub.py::wave_closed, whose `_config_or_none` loads
+# .factory/factory.toml, so there `list story` answers a configuration that
+# does not load with the configuration's own error, exit 2. `vsdd status`
+# is the command that names such a configuration, and a configuration that
+# is absent is the dispatcher's refusal for every command that needs an
+# initialised project. Measured on the base 434b7bcb through the real
+# launcher, bin/vsdd, on 2026-12-07: with .factory/factory.toml that is no
+# TOML ('[[[ broken'), and with one that holds an unknown section and no
+# schema key, `vsdd list contract`, `vsdd list subsystem` and
+# `vsdd coverage` answered exit 0 with rows byte for byte the sound world's,
+# plain and --json alike, and so did `vsdd list story` in a world whose
+# stories carry the mark, while `vsdd status` on the same worlds said the
+# configuration does not load; in the world without any mark `vsdd list
+# story` answered exit 2 with the configuration's own error and the other
+# three stayed at exit 0. With the configuration absent each command
+# answered the dispatcher's refusal, exit 2.
+
+_PAGE_KNOWS_ONLY_THE_UNKNOWN_KIND = "An unknown kind is a usage error (exit 2)"
+_PAGE_WITHDRAWN_PROMISE = "a configuration fault is a usage error"
+_PAGE_ONLY_THE_STORE_KINDS = "answered as a sound one by every kind whose statuses read only the store"
+_PAGE_STORY_READS_THE_HUB = "reads the configuration to learn whether the project is a hub"
+_PAGE_STORY_CONFIG_ERROR = "answers the configuration's own error, exit 2"
+_PAGE_ABSENT_NEEDS_INITIALISED = "as for every command that needs an initialised project"
+
+
+def _world_unadmitted(tmp_path, name, contracts=(C1,)):
+    """The world of ``_world`` without any admission mark: the stories stand
+    in the plan's open wave and no closure carries `admitted_by`, so the
+    in-progress status of each goes through the admission predicate and the
+    hub's wave read, which loads .factory/factory.toml
+    (state/admission.py::admissible -> state/hub.py::wave_closed)."""
+    root = sbp.make(tmp_path / name)
+    ns = SimpleNamespace(root=root, cycle=CYCLE)
+    for one in contracts:
+        rp.write_contract(ns, one)
+    sbp.plan_waves(root, {WAVE: [STORY, OTHER]})
+    return root
+
+
+@pytest.mark.parametrize("argv", [
+    ("list", "story"),
+    ("list", "contract"),
+    ("list", "subsystem"),
+    ("coverage",),
+], ids=["list-story", "list-contract", "list-subsystem", "coverage"])
+def test_orch1052_the_doors_answer_a_configuration_that_does_not_load_as_a_sound_one(
+    tmp_path, argv
+):
+    """The page and the door agree (ORCH-1052) where the stories carry an
+    ``admitted_by`` mark: the page promises a usage error of an unknown kind
+    alone and no configuration fault of this command, and the door answers a
+    configuration that does not load as it answers a sound one — exit 0 with
+    the sound world's rows, plain and ``--json`` alike, for a
+    ``factory.toml`` that is no TOML and for one that holds an unknown
+    section and no schema key. With no configuration at all the door answers
+    the dispatcher's refusal, exit 2; the world without the mark, where
+    ``list story`` reads the configuration, is the next test's."""
+    folded = " ".join(
+        design_path("commands/list.md").read_text(encoding="utf-8").split())
+    assert _PAGE_KNOWS_ONLY_THE_UNKNOWN_KIND in folded
+    assert _PAGE_WITHDRAWN_PROMISE not in folded
+    root = _world(tmp_path, "cfgf")
+    config = root / ".factory" / "factory.toml"
+    sound_json = _door(root, *argv, as_json=True)
+    sound_text = _door(root, *argv, as_json=False)
+    assert sound_json[0] == 0 and sound_text[0] == 0
+    for form, text in (("no TOML", "[[[ broken"),
+                       ("an unknown section and no schema key",
+                        "[stray-section]\nflag = 1\n")):
+        config.write_text(text, encoding="utf-8")
+        code, view, err = _door(root, *argv, as_json=True)
+        assert code == 0, (form, view, err)
+        assert view == sound_json[1], form  # the rows of a sound project
+        code_plain, plain, err_plain = _door(root, *argv, as_json=False)
+        assert code_plain == 0, (form, plain, err_plain)
+        assert plain == sound_text[1], form
+    config.unlink()  # no configuration at all: the dispatcher's refusal
+    code, out, err = _door(root, *argv, as_json=False)
+    assert code == 2, (out, err)
+    assert "this is not an initialised vsdd-factory project" in out + err
+
+
+def test_orch1052_a_story_waiting_in_the_wave_answers_the_configurations_own_error(
+    tmp_path,
+):
+    """The confirmation's world (ORCH-1052): no story of the plan's open
+    wave carries an ``admitted_by`` mark, so ``list story``'s in-progress
+    row reads the configuration through the hub's wave read
+    (state/hub.py::wave_closed), and the door answers a configuration that
+    does not load with the configuration's own error, exit 2 — ``invalid
+    TOML`` for one that is no TOML, ``the schema key is missing (must be
+    1)`` for one that holds an unknown section and no schema key (measured
+    on the mark a350de22, played on the base 434b7bcb) — while the kinds
+    whose statuses read only the store and its records, ``list contract``,
+    ``list subsystem`` and ``coverage``, answer exit 0 with the sound
+    world's rows in the same worlds. The page says both halves and names the
+    kinds and the story's path, and its clause for an absent configuration
+    holds it for every command that needs an initialised project."""
+    folded = " ".join(
+        design_path("commands/list.md").read_text(encoding="utf-8").split())
+    assert _PAGE_ONLY_THE_STORE_KINDS in folded
+    assert _PAGE_STORY_READS_THE_HUB in folded
+    assert _PAGE_STORY_CONFIG_ERROR in folded
+    assert _PAGE_ABSENT_NEEDS_INITIALISED in folded
+    root = _world_unadmitted(tmp_path, "cfgw")
+    config = root / ".factory" / "factory.toml"
+    kinds = (("list", "contract"), ("list", "subsystem"), ("coverage",))
+    sound_story = _door(root, "list", "story", as_json=True)
+    assert sound_story[0] == 0  # the sound world's own answer
+    sound_rows = {argv: _door(root, *argv, as_json=True) for argv in kinds}
+    assert all(code == 0 for code, _view, _err in sound_rows.values())
+    for form, text, fragment in (
+        ("no TOML", "[[[ broken", "invalid TOML"),
+        ("an unknown section and no schema key", "[stray-section]\nflag = 1\n",
+         "the schema key is missing (must be 1)"),
+    ):
+        config.write_text(text, encoding="utf-8")
+        code, out, err = _door(root, "list", "story", as_json=False)
+        assert code == 2, (form, out, err)
+        assert fragment in out + err, (form, out, err)  # the configuration's own text
+        for argv in kinds:
+            code, view, err = _door(root, *argv, as_json=True)
+            assert code == 0, (form, argv, view, err)
+            assert view == sound_rows[argv][1], (form, argv)  # the sound world's rows

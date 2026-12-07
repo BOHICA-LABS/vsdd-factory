@@ -34,14 +34,20 @@ refused for any caller with a wall, as if it revealed every walled class.
 ## Output and failure cases
 
 One row per file: id, path, title, status, written, whether the file could be read, and its problem. The
-negative answer (exit 1) is a file that cannot be read or parsed, whose row is shown with its problem. It
-also covers the dependency case: a file a computed status of the listed kind reads and could not — a story
-behind a contract's implemented or an epic's done status, an ADR behind another ADR's superseded status —
-is named in `unreadable` with exit 1 though no row of the kind is unreadable; a file no status of the kind
-reads is not, so an undecodable story leaves `list brief`, `list subsystem` and `list adr` at exit 0 with
-`unreadable` empty. An unknown kind or a configuration fault is a usage error (exit 2). A record of the
-factory's store that a computed status reads (a story closure, the cycle's unit plan, a decision record)
-and that cannot be read, does not parse or fails its schema is refused by name, as
-[[command:coverage]] answers: exit 1, with `ok` false, `error` (the fault's text, naming the file) and
-`remedy`; it carries no `unreadable` list. Without
-`--json`, `list` prints `id  status  title`.
+negative answer (exit 1) is a file that cannot be read or parsed, whose row is shown with its problem.
+It also covers the dependency case: a file a computed status of the listed kind reads and could not — a
+story behind a contract's implemented or an epic's done status, an ADR behind another ADR's superseded
+status — is named in `unreadable` with exit 1 though no row of the kind is unreadable; a file no status
+of the kind reads is not, so an undecodable story leaves `list brief`, `list subsystem` and `list adr`
+at exit 0 with `unreadable` empty. An unknown kind is a usage error (exit 2). A configuration that does
+not load is answered as a sound one by every kind whose statuses read only the store and its records
+(`list contract`, `list subsystem` and the rest); the in-progress status of a story that the plan's
+waves place, and that no `admitted_by` mark admits, reads the configuration to learn whether the project
+is a hub, so `list story` there answers the configuration's own error, exit 2; `vsdd status` is the
+command that names such a configuration. A configuration that is absent is refused by the dispatcher as
+for every command that needs an initialised project, exit 2 (`this is not an initialised vsdd-factory
+project`). A record of the factory's store that a computed status reads (a story closure, the cycle's
+unit plan, a decision record) and that cannot be read, does not parse or fails its schema is refused by
+name, as [[command:coverage]] answers: exit 1, with `ok` false, `error` (the fault's text, naming the
+file) and `remedy`; it carries no `unreadable` list.
+Without `--json`, `list` prints `id  status  title`.
