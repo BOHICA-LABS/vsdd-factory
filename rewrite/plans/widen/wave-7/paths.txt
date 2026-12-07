@@ -205,3 +205,7 @@ docs-user-3  hunk  next/tests/unit/test_gen_reference_pages.py
 # TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules: the team page is taken out of the list before the
 # comparison, since on a turned tree docs/team.md holds the token by design); docs-user-1 is landed and nobody else holds the file.
 docs-user-3  hunk  next/tests/lint/test_docs_user_pages.py
+
+# proof-team-2: TWO FILES THE UNIT'S BUILD CHANGED OFF THE UNIT'S LINES (sh rewrite/tools/unit.sh scope proof-team-2 names both OUTSIDE; read at 12:15 on 2026-12-07 by the fork that prepared widen-proof-team-2-r2). Both are part 1's files under the unit's base (the scenarios' registry, which gained the 36 scenarios; the run's tests, which the entry WR-proof-team-2-C2-2 names); python3 -B U/.orch/sweeps/holders_of.py names no other holder that stands or is to be cut. Add with python3 -B U/.orch/add_paths.py 7 <this file>, then rename it paths-added-r2.txt; the generator's real run refuses until both stand.
+proof-team-2  hunk  next/tests/team/scenarios.py
+proof-team-2  hunk  next/tests/team/test_proof_team_run.py
