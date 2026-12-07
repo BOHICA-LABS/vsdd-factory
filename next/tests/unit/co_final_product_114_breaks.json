@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co114-taken-back-not-told",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    for entry in row.get(\"lost\", []):\n        if _held_here(base, entry):\n            continue\n        out.append({",
+  "new": "    for entry in row.get(\"lost\", []):\n        out.append({",
+  "tests": [
+   "tests/unit/test_co_final_product_114_round.py::test_a_claim_taken_back_is_not_told_as_held_by_another_clone"
+  ],
+  "why": "co-final-product-79-C2-2: a remembered loss whose scope and cycle this clone now holds is not told beside the status's own Yours line for that claim; taking the skip out tells the stale claim_lost line again and turns the test red."
+ },
+ {
+  "id": "co114-no-string-scope-crashes-the-section",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    if not isinstance(entry, dict):\n        return False\n    scope = entry.get(\"scope\")\n    cycle = entry.get(\"cycle\")\n    if not isinstance(scope, str) or not isinstance(cycle, str):\n        return False\n    try:\n        record = read_claim(base, cycle, scope)",
+  "new": "    try:\n        record = read_claim(base, entry.get(\"cycle\", \"\"), entry.get(\"scope\", \"\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_114_round.py::test_a_loss_with_a_scope_that_is_no_string_keeps_its_line"
+  ],
+  "why": "co-final-product-114-C1-1 (1): the type guard keeps claims.read away from a scope or cycle that is not a string; without it the read raises AttributeError for a null scope, the claims section collapses into one section_failed problem and the claim_lost and claim_unreadable lines are lost with it."
+ },
+ {
+  "id": "co114-empty-clone-id-counts-as-held",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    return bool(mine) and clone == mine",
+  "new": "    return clone == mine",
+  "tests": [
+   "tests/unit/test_co_final_product_114_round.py::test_a_loss_when_this_clone_names_no_id_keeps_its_line"
+  ],
+  "why": "co-final-product-114-C1-1 (2): the skip needs this clone's non-empty id; with the non-empty test taken out an empty holder.clone beside a missing clone record counts as held here and the loss is not told."
+ },
+ {
+  "id": "co114-absent-record-counts-as-held",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    if not isinstance(record, dict) or record.get(\"unreadable\"):\n        return False\n    holder = record.get(\"holder\")",
+  "new": "    if record is None:\n        return True\n    if not isinstance(record, dict) or record.get(\"unreadable\"):\n        return False\n    holder = record.get(\"holder\")",
+  "tests": [
+   "tests/unit/test_co_final_product_114_round.py::test_a_claim_released_by_its_holder_is_still_told_as_held"
+  ],
+  "why": "co-final-product-114-C1-1 (3): an absent claim record (the other clone released the claim) is not this clone's holding; counting it as held hides the remembered loss, and the test keeps the line word for word."
+ }
+]

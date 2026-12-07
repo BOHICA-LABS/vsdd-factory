@@ -75,7 +75,8 @@ def _fit(key: dict) -> None:
 
 
 def problems(root, obj: dict) -> list[dict]:
-    """``claim_lost`` — a loss the flush row remembers, or a claim whose
+    """``claim_lost`` — a loss the flush row remembers (unless this clone
+    holds the claim again, co-final-product-79-C2-2), or a claim whose
     ``taken_from`` names this clone; ``claim_unreadable``; and
     ``claims_old_record``, the claims of a clone whose record was remade
     (plan 3.6)."""
@@ -88,6 +89,8 @@ def problems(root, obj: dict) -> list[dict]:
 
     row = flush_row(base)
     for entry in row.get("lost", []):
+        if _held_here(base, entry):
+            continue
         out.append({
             "code": "claim_lost",
             "text": (f"the claim for {entry.get('scope', '')} of {entry.get('cycle', '')} "
@@ -140,6 +143,36 @@ def problems(root, obj: dict) -> list[dict]:
                 "fix": "vsdd claim take takes the claim over under this clone's id",
             })
     return out
+
+
+def _held_here(base, entry) -> bool:
+    """True only on the claims reader's plain answer that this clone now
+    holds ``entry``'s scope in its cycle — the loss the flush row
+    remembers is stale (co-final-product-79-C2-2), and ``status`` does
+    not tell it beside its own ``Yours:`` line. Anything else answers
+    False, and the loss is told exactly as before: an entry whose scope
+    or cycle is not a string, a record that cannot be read or names no
+    holder, no record at all, another clone's id, and an id that is
+    empty on either side (co-final-product-114-C1-1)."""
+    from .claims import ClaimError, clone_id
+    from .claims import read as read_claim
+
+    if not isinstance(entry, dict):
+        return False
+    scope = entry.get("scope")
+    cycle = entry.get("cycle")
+    if not isinstance(scope, str) or not isinstance(cycle, str):
+        return False
+    try:
+        record = read_claim(base, cycle, scope)
+    except (ClaimError, TypeError, ValueError):
+        return False
+    if not isinstance(record, dict) or record.get("unreadable"):
+        return False
+    holder = record.get("holder")
+    mine = clone_id(base)
+    clone = str(holder.get("clone", "")) if isinstance(holder, dict) else ""
+    return bool(mine) and clone == mine
 
 
 def _rows(base) -> list[dict]:
