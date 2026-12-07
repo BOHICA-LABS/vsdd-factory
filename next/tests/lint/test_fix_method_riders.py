@@ -66,8 +66,12 @@ DELIVERED_ON_BASE = (
     "the closing command (`gate red`) once to its answer (a state `pending` "
     "is the same run); its `no red test` is the record: do not act on that "
     "failure and do not run the command a second time. Return `blocked`, "
-    "kind `conflict`, naming the story that delivered the behaviour; "
-    "`gates` holds that output."
+    "kind `conflict`, and say which behaviour stands on the base (the "
+    "function, the file, what the new tests assert); do not search the "
+    "history for the story that delivered it and name no story from a "
+    "guess; where the step took lines out of the base the gate's own "
+    "removal line names the commit that wrote them and its story; `gates` "
+    "holds that output."
 )
 # The stop's elements, each in its own words so that a break row can take it
 # out alone (ORCH-748).
@@ -80,6 +84,24 @@ DELIVERED_GATES_HOLD_OUTPUT = "`gates` holds that output"
 DELIVERED_ONCE = "is delivered already"
 DELIVERED_OLD_TRIGGER = "the behaviour is delivered"
 DELIVERED_OLD_PLURAL = "naming the stories that delivered it"
+# ORCH-740, clause (4): the stop asks the writer which behaviour stands on
+# the base, never for the name of the story that delivered it -- the writer
+# cannot search the history for it (the walls refuse the reads, and four of
+# four writers guessed wrong on a real leg) -- and the red gate's own line
+# (gatelib._red, as fix-red-gate-packet-words landed it) says the same. No
+# wording of the old clause may come back in either method.
+NO_STORY_NAME = "naming the stor"
+
+# --- ORCH-676: a probe file is a scratch file --------------------------------
+# The bullet of its own, beside the builders' bullet (which the builder-
+# sentence lint pins byte for byte in every committing method, so the clause
+# does not enter it): a test file written only to try the runner is left no
+# more in the story than any other scratch file. The test-writer of
+# rehearse-x-green-2 committed `tests/test_zz_probe.py` into its story.
+PROBE_FILE_CLAUSE = (
+    "- Leave a file you wrote only to try the runner: remove it before the "
+    "step's commit."
+)
 
 # --- ORCH-528: a tool the configured test command does not bring ------------
 TOOL_SKIP_STOP = (
@@ -130,7 +152,11 @@ TEST_IS_NAMED_WITH_AC = re.compile(
 AC_ON_A_FILE = re.compile("FILE\\b.*?is named with " + re.escape(AC_NAME))
 # The four spellings the second confirmation measured (the sealed lint
 # refused each, the count alone passed each): a FILE put before the TEST
-# clause of the naming step line, so that the one `ac<N>` names both.
+# clause of the naming step line, so that the one `ac<N>` names both. The
+# fifth (co-final-product-131-C1-1) leaves the naming sentence of
+# NAMING_CLAUSE whole and puts an upper-case FILE before it on the naming
+# step line, before the clause: only AC_ON_A_FILE refuses it, so the row of
+# the table that takes the scan out is heard by this case through it.
 _EACH_TEST = "; each TEST (the function or case, not the file) is named with"
 _THE_TEST = "; the TEST (the function or case, not the file) is named with"
 FILE_SHARES_THE_TESTS_AC = (
@@ -142,7 +168,41 @@ FILE_SHARES_THE_TESTS_AC = (
      "; the FILE and the TEST (the function or case, not the file) is named with"),
     ("ui-tests.md", _EACH_TEST,
      "; each FILE and each TEST (the function or case, not the file) is named with"),
+    ("failing-tests.md", "in files matching `paths.tests`; each TEST",
+     "in each FILE matching `paths.tests`; each TEST"),
 )
+# The naming clause of each of the five methods, held by its exact sentence
+# (fix-method-riders-r2-T1): from the `; ` before TEST through `the way the
+# runner collects` and its `;` or `.`, each string read from the method on
+# the round's base (2026-12-06). The two spellings the finding measures --
+# (5) a FILE hung on the `ac<N>` naming by `as is`, with no second `ac<N>`
+# and no `FILE ... is named with \`ac<N>\`` for the scan, and (6) a
+# lower-case file put before the TEST clause, which a case-less scan cannot
+# hold without matching the right sentence's own `(the function or case,
+# not the file) is named with \`ac<N>\`` -- both pass the parts above and
+# the scan, and fail only this sentence.
+NAMING_CLAUSE = {
+    "failing-tests.md":
+        "; each TEST (the function or case, not the file) is named with `ac<N>` "
+        "followed by a non-digit, and each FILE is named as the existing test "
+        "files under `paths.tests` are named, the way the runner collects;",
+    "regression-test.md":
+        "; the TEST (the function or case, not the file) is named with `ac<N>` for "
+        "the criterion it carries, and the FILE is named as the existing test "
+        "files under `paths.tests` are named, the way the runner collects.",
+    "equivalence-tests.md":
+        "; the TEST (the function or case, not the file) is named with `ac<N>` "
+        "followed by a non-digit, and the FILE is named as the existing test "
+        "files under `paths.tests` are named, the way the runner collects.",
+    "e2e-tests.md":
+        "; each TEST (the function or case, not the file) is named with `ac<N>` "
+        "then a non-digit, and each FILE is named as the existing test files the "
+        "tests glob holds are named, the way the runner collects;",
+    "ui-tests.md":
+        "; each TEST (the function or case, not the file) is named with `ac<N>` "
+        "then a non-digit, and each FILE is named as the existing test files the "
+        "tests glob holds are named, the way the runner collects;",
+}
 
 
 def method(name: str) -> str:
@@ -165,6 +225,7 @@ class TestOrch538StubAddsAndDeliveryIsReported(unittest.TestCase):
         self.assertEqual(text.count(DELIVERED_ONCE), 1, "the stop stands once")
         self.assertNotIn(DELIVERED_OLD_TRIGGER, text, "no second wording")
         self.assertNotIn(DELIVERED_OLD_PLURAL, text, "no second wording")
+        self.assertNotIn(NO_STORY_NAME, text, "no story's name asked (ORCH-740)")
 
     def test_regression_test_stub_clause(self):
         self.assertIn(STUB_ADDS, method("regression-test.md"))
@@ -175,6 +236,7 @@ class TestOrch538StubAddsAndDeliveryIsReported(unittest.TestCase):
         self.assertEqual(text.count(DELIVERED_ONCE), 1, "the stop stands once")
         self.assertNotIn(DELIVERED_OLD_TRIGGER, text, "no second wording")
         self.assertNotIn(DELIVERED_OLD_PLURAL, text, "no second wording")
+        self.assertNotIn(NO_STORY_NAME, text, "no story's name asked (ORCH-740)")
 
     def test_failing_tests_delivered_stop_carries_the_gate_record(self):
         text = method("failing-tests.md")
@@ -230,6 +292,27 @@ class TestOrch637ARedAssertsTheCriterionOnThePublicNames(unittest.TestCase):
                         "the delivered stop stands in its own bullet")
 
 
+class TestOrch676AProbeTestFileIsRemovedBeforeTheCommit(unittest.TestCase):
+    """The Do not of the test method carries the probe bullet: a file written
+    only to try the runner is removed before the step's commit, and the
+    Finish's `Commit everything` makes it no part of the story."""
+
+    def test_the_probe_bullet_stands_above_the_builders_bullet(self):
+        text = method("failing-tests.md")
+        self.assertIn(PROBE_FILE_CLAUSE, text)
+        # The probe bullet stands beside the builders' bullet, not in its
+        # place: that bullet is pinned byte for byte as the last of the list
+        # by tests/lint/test_builder_sentence.py, and it still stands last.
+        builders_bullet = (
+            "- Make a folder with `mkdir`, check something with an "
+            "interpreter one-liner (`python -c`, `node -e`), or leave a "
+            "scratch file in the worktree"
+        )
+        self.assertLess(text.index(PROBE_FILE_CLAUSE),
+                        text.index(builders_bullet),
+                        "the probe bullet stands above the builders' bullet")
+
+
 class TestOrch668TheTestAndTheFileAreNamedApart(unittest.TestCase):
     """In each of the five test methods the one numbered step line that holds
     ``ac<N>`` names the test and the file apart inside that line: TEST (the
@@ -260,6 +343,7 @@ class TestOrch668TheTestAndTheFileAreNamedApart(unittest.TestCase):
         self.assertRegex(line, TEST_IS_NAMED_WITH_AC)
         self.assertIn(FILE_NAMED_AS, line)
         self.assertIn(RUNNER_COLLECTS, line)
+        self.assertIn(NAMING_CLAUSE[name], line)
         holders = [ln for ln in text.splitlines() if AC_NAME in ln]
         self.assertEqual(
             holders,
@@ -314,7 +398,9 @@ class TestOrch668TheTestAndTheFileAreNamedApart(unittest.TestCase):
 
 # Every row id the table holds as the second round leaves it: the thirteen of
 # the first round, the ten the second adds and the two of its report's
-# repair. A row dropped, renamed or rewritten out of this set is a guard
+# repair; the close-out round of 2026-12-06 adds the four at the end (the two
+# spellings of fix-method-riders-r2-T1, ORCH-740's clause and ORCH-676's).
+# A row dropped, renamed or rewritten out of this set is a guard
 # lost, and this case turns red.
 EXPECTED_IDS = frozenset(
     {
@@ -343,6 +429,10 @@ EXPECTED_IDS = frozenset(
         "fmr2-c12-file-before-the-test-clause",
         "fmr2-c12-the-scan-for-a-file-taken-out",
         "fmr2-c21-a-row-of-the-table-renamed",
+        "cor131-t1-failing-tests-as-is-each-file",
+        "cor131-t1-e2e-tests-lower-case-file-first",
+        "cor131-740-naming-the-story-back",
+        "cor131-676-probe-clause-gone",
     }
 )
 

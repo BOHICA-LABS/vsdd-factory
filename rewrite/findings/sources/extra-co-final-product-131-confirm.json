@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-131-C1-1",
+    "origin": "co-final-product-131, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_method_riders.py (TestOrch668TheTestAndTheFileAreNamedApart._check_test_and_file_named_apart, FILE_SHARES_THE_TESTS_AC) and next/tests/lint/fix_method_riders_breaks.json (row fmr2-c12-the-scan-for-a-file-taken-out)",
+    "problem": "Caused by this round's fix of fix-method-riders-r2-T1 (tests only, not on the path of ordinary use). In _check_test_and_file_named_apart the new assertIn(NAMING_CLAUSE[name], line) runs before the AC_ON_A_FILE scan. Every spelling of FILE_SHARES_THE_TESTS_AC changes text inside the pinned sentence, so the sentence refuses each one first and no case reaches the scan's refusal. Measured in a scratch clone of the mark b27954fd: the row fmr2-c12-the-scan-for-a-file-taken-out (old '                AC_ON_A_FILE.search(ln),\\n' -> '                None,\\n') gives '1 failed, 1 passed' in the breaks tool. test_a_file_that_shares_the_tests_ac_is_refused passes with the scan taken out. The row is held only by TestTheBreaksTable::test_each_old_stands_exactly_once, which fails under every row of the table (each row's own `old` leaves its file when applied), so it hears that the line was edited, not that a guard was lost. The scan still refuses what the sentence cannot: in failing-tests.md, 'in files matching `paths.tests`; each TEST' -> 'in each FILE matching `paths.tests`; each TEST' (NAMING_CLAUSE left whole) makes test_failing_tests red with the scan and green without it. The fixer also changed that row's `tests` and `why`. The round's notes keep a standing row's `tests` and `why` (only `old` and `new` of a row whose anchor moves are brought level). The fixer reported the change.",
+    "proposed_resolution": "In next/tests/lint/test_fix_method_riders.py, add to FILE_SHARES_THE_TESTS_AC a spelling that keeps NAMING_CLAUSE whole and puts an upper-case FILE before it on the naming step line, e.g. (\"failing-tests.md\", \"in files matching `paths.tests`; each TEST\", \"in each FILE matching `paths.tests`; each TEST\"). Only AC_ON_A_FILE refuses it, and its old text stands once in the method. Then give the row fmr2-c12-the-scan-for-a-file-taken-out of next/tests/lint/fix_method_riders_breaks.json its landed `tests` back (test_a_file_that_shares_the_tests_ac_is_refused alone) and its landed `why` without the added last clause. Break: the row itself. It must be red again by the refusal case: the breaks tool shows that row as '1 failed' with no test passing.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-131-C1-2",
+    "origin": "co-final-product-131, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_method_riders.py (TestOrch676AProbeTestFileIsRemovedBeforeTheCommit::test_the_probe_clause_stands_in_the_scratch_file_bullet) and next/tests/lint/fix_method_riders_breaks.json (row cor131-676-probe-clause-gone)",
+    "problem": "Caused by this round's fix of ORCH-676 (tests only, not on the path of ordinary use). The new case is named test_the_probe_clause_stands_in_the_scratch_file_bullet, but it asserts the opposite of its name. The probe sentence is a bullet of its own, ABOVE the builders' scratch-file bullet. The fixer kept the clause out of that bullet because tests/lint/test_builder_sentence.py pins it byte for byte as the last bullet of every committing method. When this case is red, in a run or in the breaks tool (row cor131-676-probe-clause-gone names it), its name sends the reader to the scratch-file bullet, where the probe clause never stood.",
+    "proposed_resolution": "Rename the case to test_the_probe_bullet_stands_above_the_builders_bullet. Change the one reference to it: the `tests` of row cor131-676-probe-clause-gone in next/tests/lint/fix_method_riders_breaks.json. No assertion moves. Break: the row itself, red by the renamed case, with the breaks tool run over the whole table still holding every row.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  }
+]

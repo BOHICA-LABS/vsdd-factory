@@ -20,7 +20,7 @@ Only when the story names `flag` with `flag_change: remove` or `flag_change: wit
 
 ## Do not
 - Fix the defect.
-- A story whose new tests all pass on its base is delivered already: change no source and no existing test to make a test fail. Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time. Return `blocked`, kind `conflict`, naming the story that delivered the behaviour; `gates` holds that output.
+- A story whose new tests all pass on its base is delivered already: change no source and no existing test to make a test fail. Commit, run the closing command (`gate red`) once to its answer (a state `pending` is the same run); its `no red test` is the record: do not act on that failure and do not run the command a second time. Return `blocked`, kind `conflict`, and say which behaviour stands on the base (the function, the file, what the new tests assert); do not search the history for the story that delivered it and name no story from a guess; where the step took lines out of the base the gate's own removal line names the commit that wrote them and its story; `gates` holds that output.
 - Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
