@@ -12790,5 +12790,29 @@
   "where": "rewrite/spec/topics/platform-proven-7.md, item 85, the third bullet ('Measured on Linux x86_64 at 2.1.337, no allowed tools, sandbox off: ...')",
   "problem": "ORCH-493's THIRD PART, GIVEN A NUMBER OF ITS OWN BECAUSE IT REACHED NO FIXER TWICE (at co-final-spec-6 and at co-final-spec-8: the id ORCH-493 stands in the taken ids of co-final-spec-5, so every cut passed the entry over and took its rider whole). The page's head says that each item, unless it says otherwise, ran with --model sonnet --effort low; the bullet names no effort, so it reads as run at low. Read by the fork that took the report of co-final-spec-6 in the command files (U/.orch/probes/hook-allow-outside-project-20261205-005001 and -005126): every one of the five commands carries `--model sonnet --effort medium`.",
   "proposed_resolution": "The bullet says the effort its probes ran at (for instance '..., no allowed tools, sandbox off, effort medium: ...'); the model is the page's default and needs no word. The page has room (14,722 of 16,384 bytes with co-final-spec-6 stacked). Bound: spec_lint reads 0 problems; a word-level comparison of the page against its form before shows the one clause and nothing else. No product line and no test (a spec round)."
+ },
+ {
+  "id": "ORCH-1004",
+  "origin": "the report of the round co-final-product-101 (task w05ioj18w), taken by a fork of the orchestrating session on 2026-12-06; U/.orch/co-final-product-101-join/README-report.txt; the plays: U/.check/co-final-product-101-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_damaged_record (the pattern _FACTORY_PATH_RE takes what follows the FIRST '.factory/' of the error's text)",
+  "problem": "IN A PROJECT WHOSE OWN PATH HOLDS A FOLDER NAMED `.factory` ABOVE ITS STATE FOLDER THE CLAUSE NAMES A FILE THAT DOES NOT EXIST AND SAYS THE HISTORY HOLDS NO COPY. The clause of co-final-product-101 names the record's file by the first '.factory/' in the store's error text, which carries the absolute path. Played through the real `vsdd checkpoint brief --json` on the last mark cf69bafd (U/.check/co-final-product-101-report/out/more-mark/a-path-that-holds-dot-factory-above-the-project.json): a project at <tmp>/.factory/x/proj, its standing ingest record flushed and then made unparsable: exit 1, '... does not parse ...; the state folder's history holds no copy of x/proj/.factory/cycles/_standing/units/ingest.json: repair the record's file where it stands'. The history does hold the record and `git -C .factory checkout -- cycles/_standing/units/ingest.json` would restore it (the same world in a plain folder: the line names that step and the opener then exits 0). No step is named, so nothing is lost; the sentence is untrue and the person is left with no way on, as on the base. Off the path of ordinary use (a damaged state file, and a project kept under a folder of that name).",
+  "proposed_resolution": "In state/preconditions.py::_damaged_record: make the path the error names relative to the project's own state folder (root_of(root) / '.factory', both sides resolved), never by the first '.factory/' of the text; a path outside that folder names no record. One test through the real `vsdd checkpoint brief --json` on a project built under a folder named `.factory`: the line names cycles/_standing/units/ingest.json and its checkout, the named step is carried out, the opener exits 0. One break row that puts the first-match pattern back."
+ },
+ {
+  "id": "ORCH-1005",
+  "origin": "the report of the round co-final-product-101 (task w05ioj18w), taken by a fork of the orchestrating session on 2026-12-06; U/.orch/co-final-product-101-join/README-report.txt; the plays: U/.check/co-final-product-101-report/",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::baseline_remedy (the clause's words 'git -C .factory checkout -- <file>')",
+  "problem": "THE STEP THE LINE NAMES WORKS FROM THE PROJECT'S ROOT ALONE, AND THE LINE DOES NOT SAY SO. The product finds its project from any folder below the root; the named command names `.factory` relative to the folder the person stands in. Played on the last mark cf69bafd at a hub (U/.check/co-final-product-101-report/out/own-mark/H-hub--notjson--brief.json): the brief opener at the hub's root answers the typed line with the clause; the named command run from a member's folder (repos/api) answers 'fatal: cannot change to '.factory': No such file or directory', exit 128; run from the hub's root it exits 0 and the opener then opens the cycle. The same holds for a person in a subfolder of a single project. Nothing is lost (git refuses); the person has to work out where the command belongs. Off the path of ordinary use.",
+  "proposed_resolution": "The clause says where the step is run: '...: from the project's root, git -C .factory checkout -- <file>' (or names the state folder by its absolute path, if the 600-character cut leaves room: say which and why). The remedy tests carry the line's words out from the root, as today; one test reads the words 'from the project's root' (or the absolute path) in the line; the break row cfp101-remedy-is-status-fix is anchored again by its old and new alone."
  }
 ]
