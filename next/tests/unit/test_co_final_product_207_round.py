@@ -221,10 +221,14 @@ def test_a_hand_committed_link_is_refused_at_the_push_never_taken(tmp_path):
 
 
 def test_the_way_out_by_hand_leaves_every_clone_the_restored_record(tmp_path):
-    """The team's way out of a published link ends with every clone holding
-    the restored record (ORCH-936's last step): the reset, the link's
-    removal and the remote's copy put the record back, and the sync
-    answers synced."""
+    """The way out by hand ends with every clone holding the restored
+    record (ORCH-936's last step): the reset, the link's removal and the
+    remote's copy put the record back, and the sync answers synced. The
+    link of this world is hand-committed in clone B alone and never
+    published -- the push guard's refusal of that hand commit is what calls
+    for the way out; a link both clones hold over the state branch, made by
+    a publisher clone and taken by raw git, is the published world, pinned
+    by the table-driven test below."""
     legs = _world(tmp_path / "way-out", "restore", inside=False)
     assert legs["b_way_out"]["state"] == "synced", legs["b_way_out"]
     assert legs["a_way_out"]["state"] == "synced", legs["a_way_out"]
@@ -340,6 +344,229 @@ def test_an_arrival_over_a_published_link_is_taken_synced(tmp_path):
     assert _held(ns.clone / ".factory") == "file", _held(ns.clone / ".factory")
     assert sync(ns.clone, "sync")["state"] == "synced"
     assert sync(ns.origin, "sync")["state"] == "synced"
+
+
+def _published_link_world(root: Path, inside: bool, b_alias: Path | None):
+    """One fresh published-link world: a real pair; the record opened,
+    published and taken; a publisher clone of the bare pushes the held link,
+    and each clone takes it with raw git and its sync record's remote head
+    is set to it -- the report's kept play. Answers the pair, the publisher
+    clone, the record's text and the root B's syncs are spelled through."""
+    ns = pair(root)
+    _mounted(ns.clone)
+    answers: dict = {}
+    answers["a_switch"] = sync(ns.origin, "sync")
+    digest, files = spec_digest(ns.origin)
+    decision_open(ns.origin, cycle="_standing", kind="spec", packet="# Spec\n",
+                  digest=digest, files=files)
+    answers["a_publish"] = sync(ns.origin, "sync")
+    answers["b_take"] = sync(ns.clone, "sync")
+    record_text = (ns.origin / ".factory" / REL).read_text(encoding="utf-8")
+    assert answers["b_take"]["state"] == "synced", answers["b_take"]
+
+    pub = _publisher(root, ns.bare, "pub")
+    (pub / REL).unlink(missing_ok=True)
+    (pub / REL).parent.mkdir(parents=True, exist_ok=True)
+    if inside:
+        # Relative text: the published link stays inside every state
+        # directory, the twin of the outside link the finding names.
+        target = "alpha.json"
+    else:
+        elsewhere = root / "elsewhere"
+        elsewhere.mkdir(parents=True, exist_ok=True)
+        (elsewhere / "alpha.json").write_text("{\n  \"id\": \"alpha\"\n}\n", encoding="utf-8")
+        target = str(elsewhere / "alpha.json")
+    os.symlink(target, str(pub / REL))
+    _sh(pub, "add", "-A")
+    _sh(pub, "commit", "-qm", "publisher: the held link stands in the state branch")
+    link_commit = _sh(pub, "rev-parse", "HEAD").strip()
+    _sh(pub, "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}")
+    _take_raw(ns.origin, "shared", link_commit)
+    _take_raw(ns.clone, "upstream", link_commit)
+    assert _held(ns.origin / ".factory").startswith("link -> ")
+    assert _held(ns.clone / ".factory").startswith("link -> ")
+    b = (b_alias / "clone-b") if b_alias is not None else ns.clone
+    return ns, pub, record_text, b
+
+
+def _shape_legs(root: Path, shape: str, inside: bool, b_alias: Path | None) -> dict:
+    """One shape of the report played from a fresh published world of its
+    own: the legs' answers under the leg's name. n02 -- the record replaces
+    the published link; n03 -- the removal arrives while both clones hold
+    the published link; n06 -- the link's text changes while both hold the
+    old link, then the record is put back on the state branch by hand."""
+    ns, pub, record_text, b = _published_link_world(root, inside, b_alias)
+    legs: dict = {}
+    if shape == "n02":
+        (ns.origin / ".factory" / REL).unlink()
+        (ns.origin / ".factory" / REL).write_text(record_text, encoding="utf-8")
+        legs["a_change"] = sync(ns.origin, "sync")
+        legs["b_final"] = sync(b, "sync")
+        legs["b_later"] = sync(b, "sync")
+        legs["b_holds"] = _held(ns.clone / ".factory")
+    elif shape == "n03":
+        (ns.origin / ".factory" / REL).unlink()
+        legs["a_change"] = sync(ns.origin, "sync")
+        legs["b_final"] = sync(b, "sync")
+        legs["b_later"] = sync(b, "sync")
+        legs["b_holds"] = _held(ns.clone / ".factory")
+    elif shape == "n06":
+        _sh(pub, "fetch", "-q", "origin")
+        _sh(pub, "reset", "-q", "--hard", f"origin/{BRANCH}")
+        (pub / REL).unlink(missing_ok=True)
+        if inside:
+            changed = "beta.json"
+        else:
+            elsewhere = root / "elsewhere"
+            (elsewhere / "beta.json").write_text(
+                "{\n  \"id\": \"beta\"\n}\n", encoding="utf-8")
+            changed = str(elsewhere / "beta.json")
+        os.symlink(changed, str(pub / REL))
+        _sh(pub, "add", "-A")
+        _sh(pub, "commit", "-qm", "publisher: the link's text changes")
+        _sh(pub, "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}")
+        legs["b_change"] = sync(b, "sync")
+        _sh(pub, "fetch", "-q", "origin")
+        _sh(pub, "reset", "-q", "--hard", f"origin/{BRANCH}")
+        (pub / REL).unlink(missing_ok=True)
+        (pub / REL).write_text(record_text, encoding="utf-8")
+        _sh(pub, "add", "-A")
+        _sh(pub, "commit", "-qm", "publisher: the record put back by hand")
+        _sh(pub, "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}")
+        legs["b_final"] = sync(b, "sync")
+        legs["a_final"] = sync(ns.origin, "sync")
+        legs["b_later"] = sync(b, "sync")
+        legs["b_holds"] = _held(ns.clone / ".factory")
+    else:
+        raise AssertionError(f"no such shape: {shape}")
+    return legs
+
+
+def _pin_shape(shape: str, legs: dict) -> None:
+    """What the report's kept play answers for one shape; every later sync
+    of the clone answers synced."""
+    if shape == "n02":
+        assert legs["a_change"]["state"] == "synced", legs["a_change"]
+        assert legs["b_final"]["state"] == "synced", legs["b_final"]
+        assert legs["b_final"].get("pulled", 0) >= 1, legs["b_final"]
+        assert legs["b_holds"] == "file", legs["b_holds"]
+    elif shape == "n03":
+        assert legs["a_change"]["state"] == "synced", legs["a_change"]
+        assert legs["b_final"]["state"] == "synced", legs["b_final"]
+        assert legs["b_holds"] == "absent", legs["b_holds"]
+    else:
+        assert legs["b_change"]["state"] == "refused", legs["b_change"]
+        assert "symbolic link arrives from upstream" in (legs["b_change"].get("error") or ""), \
+            legs["b_change"]
+        assert legs["b_final"]["state"] == "synced", legs["b_final"]
+        assert legs["b_final"].get("pulled", 0) == 2, legs["b_final"]
+        assert legs["a_final"]["state"] == "synced", legs["a_final"]
+        assert legs["a_final"].get("pulled", 0) == 2, legs["a_final"]
+        assert legs["b_holds"] == "file", legs["b_holds"]
+    assert legs["b_later"]["state"] == "synced", legs["b_later"]
+
+
+def test_each_published_shape_from_a_fresh_world_answers_as_the_report_kept(tmp_path):
+    """The published shapes, each from a fresh published world of its own
+    (a publisher clone pushes the link, both clones take it with raw git
+    and record the remote head): the n02, n03 and n06 shapes answer what
+    the report's kept play answers -- synced for n02 and n03, for n06 the
+    changed link refused and then the record back ``synced`` with
+    ``pulled=2`` -- and every later sync of the clone answers synced. For
+    an outside and an inside link and for the real and the alias spelling
+    of B, the outside world equals the inside world leg for leg (state, ok,
+    pulled, pushed). On the base classifier (break row
+    ``orch-1034-place-classing-disabled``) the outside worlds end in the
+    AttributeError instead and the leg-for-leg equality fails."""
+    for shape in ("n02", "n03", "n06"):
+        for spelling in ("real", "alias"):
+            inside_alias = outside_alias = None
+            inside_root = tmp_path / f"{shape}-inside-{spelling}-world"
+            outside_root = tmp_path / f"{shape}-outside-{spelling}-world"
+            if spelling == "alias":
+                inside_alias = tmp_path / f"{shape}-inside-{spelling}-alias"
+                outside_alias = tmp_path / f"{shape}-outside-{spelling}-alias"
+                os.symlink(inside_root, inside_alias)
+                os.symlink(outside_root, outside_alias)
+            inside = _shape_legs(inside_root, shape, True, inside_alias)
+            outside = _shape_legs(outside_root, shape, False, outside_alias)
+            _pin_shape(shape, inside)
+            _pin_shape(shape, outside)
+            for leg, answer in outside.items():
+                twin = inside[leg]
+                if not isinstance(answer, dict) or not isinstance(twin, dict):
+                    continue
+                assert answer["state"] == twin["state"], (shape, spelling, leg, answer, twin)
+                assert answer["ok"] == twin["ok"], (shape, spelling, leg, answer, twin)
+                if "pulled" in answer:
+                    assert answer["pulled"] == twin["pulled"], \
+                        (shape, spelling, leg, answer, twin)
+                if "pushed" in answer:
+                    assert answer["pushed"] == twin["pushed"], \
+                        (shape, spelling, leg, answer, twin)
+
+
+def test_a_held_link_at_a_text_place_answers_diverged_ruled(tmp_path):
+    """The ruling of the orchestrating session on the report's six
+    text-place worlds (ruling-way-a of the co-final-product-207 join,
+    12:59 on 2026-12-07, (a)): ``a link inside the state directory, held by
+    hand at a text place and pointing at a tool-written record, answers
+    diverged once the other clone changes that place''. Played through the
+    real sync for a relative and an absolute target -- the place's class
+    decides, never the link's resolved form -- and for the real and the
+    alias spelling of B: ``diverged`` with nothing taken, and clone A's
+    later sync answers synced."""
+    for relative in (True, False):
+        for spelling in ("real", "alias"):
+            root = tmp_path / f"text-place-{'rel' if relative else 'abs'}-{spelling}-world"
+            ns = pair(root)
+            _mounted(ns.clone)
+            answers: dict = {}
+            answers["a_switch"] = sync(ns.origin, "sync")
+            digest, files = spec_digest(ns.origin)
+            decision_open(ns.origin, cycle="_standing", kind="spec", packet="# Spec\n",
+                          digest=digest, files=files)
+            answers["a_publish"] = sync(ns.origin, "sync")
+            answers["b_take"] = sync(ns.clone, "sync")
+            assert answers["b_take"]["state"] == "synced", answers["b_take"]
+
+            # The text place stands and is published; B takes the text.
+            place = ns.origin / ".factory" / "notes" / "readme.txt"
+            place.parent.mkdir(parents=True, exist_ok=True)
+            place.write_text("written on the origin\n", encoding="utf-8")
+            assert sync(ns.origin, "sync")["state"] == "synced"
+            assert sync(ns.clone, "sync")["state"] == "synced"
+
+            # B holds the link at the text place by hand, pointing at the
+            # tool-written record; committed in B's mount alone.
+            target = "../cycles/_standing/decisions/spec.json" if relative \
+                else str(ns.origin / ".factory" / REL)
+            bmount = ns.clone / ".factory"
+            blink = bmount / "notes" / "readme.txt"
+            blink.unlink()
+            os.symlink(target, str(blink))
+            _sh(bmount, "add", "-A")
+            _sh(bmount, "-c", f"user.name={HANDLER}",
+                "-c", f"user.email={HANDLER}@example.test",
+                "commit", "-m", "hand: the link stands at the text place")
+            assert blink.is_symlink() and os.readlink(blink) == target
+
+            # A changes the text place and publishes; B's sync answers the
+            # ruling's word.
+            place.write_text("changed on the origin\n", encoding="utf-8")
+            assert sync(ns.origin, "sync")["state"] == "synced"
+            alias = None
+            if spelling == "alias":
+                alias = tmp_path / f"text-place-{'rel' if relative else 'abs'}-{spelling}-alias"
+                os.symlink(root, alias)
+            b = (alias / "clone-b") if alias is not None else ns.clone
+            answer = sync(b, "sync")
+            assert answer["state"] == "diverged", answer
+            assert answer["ok"] is False, answer
+            assert answer.get("pulled", 0) == 0, answer
+            assert "a path both sides changed does not combine" in (answer.get("error") or ""), \
+                answer
+            assert sync(ns.origin, "sync")["state"] == "synced"
 
 
 def test_class_write_mode_classes_a_held_link_by_its_place(tmp_path):
