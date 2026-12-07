@@ -23,7 +23,9 @@
 # - `covers_paths`: globs, relative to `.factory/`, that only the holder may add, change or remove while
 #   the claim stands. `not_paths` are taken out of them.
 # - `covers_new`: globs of files only the holder may create; anyone may change them afterwards, which is
-#   how a decision is opened by the holder and settled by any person. `not_new` are taken out of them.
+#   how a decision is opened by the holder and settled by any person. For a scope held by a run (the
+#   cycle scope) this holds for a decision's record alone, and its packet stays the holder's to write.
+#   `not_new` are taken out of them.
 # - `covers_branch`: the product branch only the holder pushes.
 # - `cycle_kinds`: for `open` scopes, the `kind` of the cycle record whose creation the scope covers.
 # T-CLAIM, T-HOLD and T-RELEASE read these fields and nothing else about what a scope covers. A decision's

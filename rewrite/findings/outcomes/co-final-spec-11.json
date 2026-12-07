@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-red-by-removal-r2-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Words only, in the Removal bullet of rewrite/spec/commands/gate-red.md: (1) the replaced-test exception now reads 'a red new test of the step that is not exempt in its place' (was 'a red new test of the step in its place'); (2) the holder rule now reads 'an absolute path naming its holder by its one ending, else by the classname rule' (was 'an absolute path naming its holder by ending'). Both sentences were read against the code on this tree before the edit: next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py lines 1013-1017 (an absolute holder is the one base test file the path ends with, else the classname rule) and lines 1025-1026 (`place == holder and case.red and not case.exempt`); the finding's exempt-case test stands at tests/unit/test_fix_red_by_removal.py:1030 (test_a_base_test_deleted_beside_a_red_exempt_new_test_is_gone). No code change. Size 11,030 -> 11,087 bytes (cap 16,384). word-diff against 422fda17 shows the two clauses and no other word. Page readers re-run through the queue: tests/unit/test_fix_red_gate_packet_words.py (both page-word tests) in the 99-passed set.",
+    "where": "rewrite/spec/commands/gate-red.md, the bullet Removal (lines 53-57)"
+  },
+  {
+    "id": "ORCH-1003",
+    "outcome": "fixed",
+    "what_was_done": "Item 85's third bullet now says the effort its probes ran at: 'Measured on Linux x86_64 at 2.1.337, no allowed tools, sandbox off, effort medium: ...'. The model takes no word: the page's head (platform-proven-7.md line 13) holds `--model sonnet --effort low` as the default and the model is that default, exactly as the entry asks. Evidence for 'medium': the rider's quoted read of the five commands in U/.orch/probes/hook-allow-outside-project-20261205-005001 and -005126, every one carrying `--model sonnet --effort medium` (those probe folders stand outside this worktree; the rider's quotation is the round's record). Word-level diff against 422fda17 shows the one clause ('off:' -> 'off, effort medium:') and nothing else. Size 14,722 -> 14,737 bytes (cap 16,384). spec_lint reads 0 problems.",
+    "where": "rewrite/spec/topics/platform-proven-7.md, item 85, third bullet (line 52)"
+  },
+  {
+    "id": "ORCH-991",
+    "outcome": "fixed",
+    "what_was_done": "One clause added to the head's `covers_new` note in rewrite/spec/tables/work-claim-scopes.toml: after '...how a decision is opened by the holder and settled by any person.', 'For a scope held by a run (the cycle scope) this holds for a decision's record alone, and its packet stays the holder's to write.' `not_new` stands as it was. Each clause was read against next/plugins/vsdd-factory/py/vsdd/state/claims.py::guard (lines 589-592) on this tree, which holds co-final-product-61 (the guard's own comment cites ORCH-923, the ruling of 2026-12-06): the unit-held story scope passes a standing covers_new match over with no path restriction (record and packet); the run-held cycle scope passes one over only where the state-relative path ends .json, a decision's record; a standing .md packet under another clone's claim falls through to the claim_not_held raise (lines 593-604), so the packet stays the holder's to write; the act-held open scopes fall in neither branch, so every write of theirs is judged. Size 7,169 -> 7,307 bytes (cap 16,384). Table readers re-run through the queue: tests/unit/test_team_claims_store.py, tests/unit/test_co_final_product_39_round.py and tests/unit/test_fix_evaluation_name.py in the 99-passed set (they parse the [[scope]] rows; the head's comments are outside their reading).",
+    "where": "rewrite/spec/tables/work-claim-scopes.toml, head, the `covers_new` field note (lines 25-27)"
+  }
+]

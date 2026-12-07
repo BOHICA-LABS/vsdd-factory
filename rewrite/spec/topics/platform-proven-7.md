@@ -49,7 +49,7 @@ Proven: the prober's `p92a` and `p92a2` (the caller's variables left in) and the
 
 - `Write` created `/tmp/<folder>/note.md` with no rule and no denial, and the next Bash call's `cat` printed it; the child's `TMPDIR` was `/tmp/claude-501` (item 80).
 - The sandbox-off controls (`p92b`, `p92b2`) show no refused `Write`, though `RESULTS.md` and the check say so: the file was already there, the model's `Read` of it (not an allowed tool) was refused, and no `Write` reached a hook.
-- Measured on Linux x86_64 at 2.1.337, no allowed tools, sandbox off: a `PreToolUse` hook's `allow`
+- Measured on Linux x86_64 at 2.1.337, no allowed tools, sandbox off, effort medium: a `PreToolUse` hook's `allow`
   let the platform `Write` under `/tmp` (the session's, a subagent's) and outside the project, not
   under `/tmp`; with no hook answer the same `Write` was refused (one denial). Measure:
   `summary.txt` of `hook-allow-outside-project-20261205-005001` and `-005126` outside the

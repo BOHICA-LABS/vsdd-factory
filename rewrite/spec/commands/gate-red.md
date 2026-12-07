@@ -50,10 +50,11 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   `red by removal: <path>`; a line that only gains text is a stub's. A base test the head no longer
   reports fails, `red by removal: <identity>`, but only when the step changed or deleted the file that
   held the test at the base (a base case whose file cannot be told is not named; a base case's
-  `file` attribute is read against the base tree's own files, an absolute path naming its holder by
-  ending, never against the story's worktree), and never when that
-  file holds, at the head, a red new test of the step in its place: a fix story's regression test takes
-  the base test's place in its own file. A flag story's moved test is not gone. The removal lines come
+  `file` attribute is read against the base tree's own files, an absolute path naming its holder by its
+  one ending, else by the classname rule, never against the story's worktree), and never when that
+  file holds, at the head, a red new test of the step that is not exempt in its place: a fix story's
+  regression test takes the base test's place in its own file. A flag story's moved test is not gone.
+  The removal lines come
   after the build or harness errors, the half rule and `no red test`. A stub only adds; a story whose new
   tests pass on its base is delivered: blocked, kind `conflict`, saying which behaviour stands on the
   base. The removal line of a path names, directly after its first clause, who wrote the lines taken
