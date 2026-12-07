@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-178-C1-1",
+  "origin": "co-final-product-178, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_75_round.py",
+  "problem": "The fix left two module constants that nothing reads, and wrote the epic-directory rule a second time. (1) DRAFT_REL (line 149, \".factory/stories/E-9/S-9.02.md\") was read only by _skeleton at the base d66fa1ca; the fix made _skeleton derive its path from the story id, so DRAFT_REL is now dead. (2) SECOND_REL (line 242, \".factory/stories/E-9/S-9.03.md\") was added by the fix and is never read. (3) _skeleton (lines 152-161) now derives the epic directory with its own expression (f\".factory/stories/E-{story[2:].split('.', 1)[0]}/{story}.md\"), a second copy of the rule in tests/unit/story_ready.py::_story_file. The two agree today, but _skeleton makes no parent directory, so it works only when _story_file or the world has already made E-9. Measured with /usr/bin/grep -n 'DRAFT_REL\\|SECOND_REL' on the file: one line each, the definition. Ruff's default rules do not report an unused module-level name, so no check sees this. Off the path of ordinary use: test code only, and no assertion is wrong.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_75_round.py, make the constants pin the paths the plays mean. In _survey_after_the_stop, after the skeleton/valid branch, add assert rel == DRAFT_REL. In _survey_after_two_leftovers, add assert second_rel == SECOND_REL and assert first == DRAFT_REL. Alternatively, remove both constants and say why in the docstring. In _skeleton, make the parent directory (mkdir(parents=True, exist_ok=True)) so that it does not depend on the order of the calls. No product line and no break table changes. Test with its break: under a copy in which _skeleton writes to E-0, the new assert in _survey_after_two_leftovers fails (both the skeleton test and the control).",
+  "packages": ["S3", "W6"],
+  "on_slice_path": false
+ }
+]

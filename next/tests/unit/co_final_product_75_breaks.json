@@ -2,7 +2,7 @@
  {
   "id": "ORCH-612-reversal-clause-taken-out",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "a criterion that reverses a clause of a contract the story names, on a run that holds no amendment, is a specification gap: the step stops `blocked`, kind `spec_gap`, naming the contract and the clause, before any test is written; before it stops, the draft file steps 1 and 2 already put at the story's `path` is brought to where `vsdd -C <project dir> validate <path>` shows it no problem but a `dangling_reference` (its required keys filled as far as steps 1 and 2 know them), is then left as it is and named in `summary`, a later attempt continuing it; ",
+  "old": "a criterion that reverses a clause of a contract the story names, on a run that holds no amendment, is a specification gap: the step stops `blocked`, kind `spec_gap`, naming the contract and the clause, before any test is written; before it stops, each draft file steps 1 and 2 already put at a story's `path` is brought to where `vsdd -C <project dir> validate <path>` shows it no problem but a `dangling_reference` (its required keys filled as far as steps 1 and 2 know them), is then left as it is and named in `summary`, a later attempt continuing it; ",
   "new": "",
   "tests": [
    "tests/unit/test_co_final_product_75_round.py::test_the_reversal_clause_stands_once_in_step_3"
@@ -22,11 +22,21 @@
  {
   "id": "cfp75-before-it-stops-taken-out",
   "file": "next/plugins/vsdd-factory/methods/story.md",
-  "old": "before any test is written; before it stops, the draft file",
+  "old": "before any test is written; before it stops, each draft file",
   "new": "before any test is written; the draft file",
   "tests": [
    "tests/unit/test_co_final_product_75_round.py::test_the_reversal_clause_stands_once_in_step_3"
   ],
   "why": "the order is out of the words again: the stop is written first and the bringing of the draft hangs after it, passive and with no doer, so a story-writer that reads the words as they lie may return at the stop and leave the draft where steps 1 and 2 put it, and a draft left with a required key unfilled is refused by the next survey under every choice of the person"
+ },
+ {
+  "id": "cfp75-second-leftover-singular-again",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "before it stops, each draft file steps 1 and 2 already put at a story's `path`",
+  "new": "before it stops, the draft file steps 1 and 2 already put at the story's `path`",
+  "tests": [
+   "tests/unit/test_co_final_product_75_round.py::test_the_reversal_clause_stands_once_in_step_3"
+  ],
+  "why": "the clause says the draft in the singular again: one story-draft step puts more than one story file at its path (the method's own Inputs), and a second story's skeleton left with its id alone stopped the next survey under every choice of the person (ORCH-1009), so the words must say each draft file"
  }
 ]
