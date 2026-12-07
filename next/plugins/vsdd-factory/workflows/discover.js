@@ -4649,6 +4649,10 @@ let MODE = 'scan'
 let surveyNext = { kind: '' }
 let collectedNote = ''
 let leftOut = []
+// co-final-product-167-C1-1: the summary the run composed its 'Left out' note into, taken at the
+// compose; end() reads the note's presence from this, never from the summary's text, so a step's
+// own summary holding the words 'Left out' cannot read as the run's note.
+let noteSummary = ''
 
 const result = () => ({
   workflow: 'discover',
@@ -4898,7 +4902,10 @@ try {
     if (!scored.length) {
       // 5.1: no idea scored on every dimension is a blocked run, not a done one.
       out.summary = 'No idea scored on every dimension.'
-      if (leftOut.length) out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+      if (leftOut.length) {
+        out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+        noteSummary = out.summary
+      }
       return await end('blocked', out.summary)
     }
     scored.sort((x, y) => y.score - x.score) // best score first (3.2, register)
@@ -4948,7 +4955,10 @@ try {
     const briefCount = briefed.length
     out.summary = countsLine + ' registered, ' + (SCORED_OF(IDEAS, 'duplicate')) + ' duplicate, ' + (SCORED_OF(IDEAS, 'cooldown')) +
       ' in cool-down; ' + briefCount + ' brief(s).' + collectedNote
-    if (leftOut.length) out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+    if (leftOut.length) {
+      out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
+      noteSummary = out.summary
+    }
     out.progress = true
   } else {
     // ------------------------------------------------------- assess (D6, spec assess mode)
@@ -5009,6 +5019,13 @@ async function end(word, why) {
   const cmd = 'vsdd checkpoint discover --run ' + RUN.id + (word === 'failed' ? ' --outcome failed' : '') + ' --json'
   let c = await relay('close', SUBJECT, cmd, S_CLOSE, 'Close')
   if (closeSilent(c)) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')
+  // WR-wf-spike-discover-C2-1: is the run's 'Left out' note in the summary now, before any
+  // close compose? Taken here, a close compose that cuts the note's own tail cannot read as
+  // 'no note' and so compose the note again over the refusal's reason, which cut the reason in
+  // its middle; the note is composed again below only when it was never there. The note is
+  // recognised from what was composed (co-final-product-167-C1-1), not from the summary's text:
+  // a step's own summary that holds the words 'Left out' is not the run's note.
+  const hadNote = noteSummary !== '' && String(out.summary) === noteSummary.slice(0, 600)
   if (notOnPath(c)) {
     out.status = 'failed'
     out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY)
@@ -5030,7 +5047,7 @@ async function end(word, why) {
   }
   out.decisions = c.decisions || []
   out.next = c.next || surveyNext || { kind: '' }
-  if (leftOut.length && !String(out.summary).includes('Left out')) {
+  if (leftOut.length && !hadNote) {
     out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')
   }
   return result()

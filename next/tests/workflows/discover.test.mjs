@@ -576,6 +576,10 @@ test('di::close_fit: the three measured cases, the word whole and the summary wh
     close: [{ ok: false, error: REFUSED_200, status: '' }],
   })
   assert.ok(scan.result.summary.includes('No idea scored on every dimension.'), scan.result.summary)
+  // The note the blocked none-scored site composed keeps its marker in front of the refusal —
+  // the two-words order of the page (rewrite/spec/workflows/discover.md): the close's own
+  // recomposition must not be needed to restore the marker.
+  assert.ok(scan.result.summary.includes('Left out: '), scan.result.summary)
   assertFitted(scan.result.summary, REFUSED_200, '', 'leftout+refusal')
 })
 
@@ -590,6 +594,53 @@ test('di::close_fit_table: every class of close and every summary length through
       assertFitted(r.result.summary, word, 's'.repeat(length).slice(0, 600), `${name}@${length}`)
     }
   }
+})
+
+test('di::close_fit_leftout: the note is taken before the close composes, the refusal rides whole (C2-1)', async () => {
+  // The reviewer's wide case: twenty failed sources push the scan summary past 450 characters
+  // before its 'Left out' note, and the refusing close then cuts the summary inside the note.
+  // The note is taken before the close composes (WR-wf-spike-discover-C2-1), so the close never
+  // composes the note again over the refusal's reason: the reason rides whole at the end and
+  // the summary — the failed sources' list — is what is cut.
+  const refusal = 'the checkpoint refused the close: ' + 'x'.repeat(101) + 'END-OF-REASON.'
+  const calm = await runDiscover(SCENARIOS.closeFitLeftOut)
+  const at = calm.result.summary.indexOf('Left out')
+  assert.ok(at > 450, `the note sits at character ${at}; the case is not the wide one`)
+  const r = await runDiscover({ ...SCENARIOS.closeFitLeftOut, close: [{ ok: false, error: refusal, status: '' }] })
+  assert.equal(r.result.status, 'failed')
+  assertFitted(r.result.summary, refusal, '', 'twenty sources')
+  // The note composed when it was never there: a titleless candidate and a dropped scorer end
+  // the run before any note was composed, and the close composes the note itself, marker whole.
+  const recomposed = await runDiscover(SCENARIOS.noteNeverComposed)
+  assert.equal(recomposed.result.status, 'failed')
+  assert.ok(recomposed.result.summary.includes('score-architect did not run to done'), recomposed.result.summary)
+  assertFitted(recomposed.result.summary, 'Left out: a candidate without a usable title.', '', 'note recomposed')
+  // The close's own recompose site under every summary length the schema admits: the score
+  // failure's summary rides in as `why` (cut at 600 on entry), the close answers ok, and the
+  // note is owed at the end. The composer keeps the note whole inside the 600 characters where
+  // the plain append cuts its tail (WR-wf-spike-discover-C2-1); the case above doubles as the
+  // recognition case, its step summary holding the words 'Left out' (co-final-product-167-C1-1).
+  for (const length of [0, 300, 560, 599]) {
+    const fitted = await runDiscover({
+      ...SCENARIOS.noteNeverComposed,
+      steps: { 'score-architect': (r) => ({ ...r, status: 'failed', summary: 's'.repeat(length) }) },
+    })
+    assert.equal(fitted.result.status, 'failed')
+    assertFitted(fitted.result.summary, 'Left out: a candidate without a usable title.', '', `recompose@${length}`)
+  }
+  // The catch's close (co-final-product-167-C2-1). Without the dropped call the scan composes
+  // the note into its summary; with the close's own call dropped inside end(), the script's
+  // catch closes again with its own sentence as the summary. The note is recognised by the
+  // summary it was composed into, never by having been composed once, so it is not read as
+  // standing in the catch's sentence and is composed again, whole, at the end.
+  const composed = await runDiscover({ ...SCENARIOS.closeThrowsAfterNote, close: [] })
+  assert.equal(composed.result.status, 'needs_human')
+  assertFitted(composed.result.summary, 'Left out: a candidate without a usable title.', '', 'the note composed at the scan')
+  const dropped = await runDiscover(SCENARIOS.closeThrowsAfterNote)
+  assert.equal(dropped.error, null, String(dropped.error))
+  assert.equal(dropped.result.status, 'failed')
+  assert.ok(dropped.result.summary.startsWith('The script stopped on an error: the platform dropped the close'), dropped.result.summary)
+  assertFitted(dropped.result.summary, 'Left out: a candidate without a usable title.', '', 'the catch after the note')
 })
 
 test('di::score_range: a value out of 1 to 10 is left out by the script\'s own range (C2-2)', async () => {

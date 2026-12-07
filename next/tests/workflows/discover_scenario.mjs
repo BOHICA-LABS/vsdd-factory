@@ -193,6 +193,7 @@ const closeAnswerOf = (sc) => {
     if (list.length) {
       const c = list.length > 1 ? list.shift() : list[0]
       if (c === null || c === undefined) return c // a clerk that answers nothing at all
+      if (c.throws) throw new Error(String(c.throws)) // the platform dropped the close's own call
       return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, ...c }
     }
     const failed = /--outcome failed/.test(prompt || '')
@@ -340,6 +341,33 @@ export const SCENARIOS = {
   closeRefusedPartial: { close: [
     { ok: false, error: 'no brief stands for ID-007', status: 'partial', progress: false, decisions: [], next: { kind: '' } },
   ] },
+  // The reviewer's wide case (WR-wf-spike-discover-C2-1): market.csv plus twenty failed
+  // sources push the scan summary past 450 characters before its 'Left out' note, and a
+  // refusing close then cuts the summary inside the note; the reason must still ride whole.
+  closeFitLeftOut: {
+    sources: [{ name: 'market.csv' }].concat(
+      Array.from({ length: 20 }, (_, i) => ({ name: 'a-failed-source-number-' + (i + 1), ok: false })),
+    ),
+    candidates: [{ title: 'Live one', summary: 's' }, { title: 'Cut one', summary: 's' }],
+    rawScores: true,
+    scoreOverrides: { C2: { 'score-architect': 0 } },
+  },
+  // A run that ends before any 'Left out' note was due — a blank-title candidate named (the
+  // schema takes a blank string; the script leaves it out), a scorer dropped — leaves the note
+  // uncomposed, and the close composes it itself, marker and all. The dropped scorer's own
+  // summary holds the note's words ('Left out the evidence'), which must not read as the run's
+  // note (co-final-product-167-C1-1).
+  noteNeverComposed: {
+    candidates: [{ title: ' ', summary: 'blank' }, { title: 'Sound one', summary: 's' }],
+    steps: { 'score-architect': (r) => ({ ...r, status: 'failed', summary: 'Left out the evidence' }) },
+  },
+  // The close's own call dropped after the note was composed (co-final-product-167-C2-1): the
+  // scan composes its 'Left out' note for the blank-title candidate, the first close throws
+  // inside end(), and the script's catch closes again with its own sentence as the summary.
+  closeThrowsAfterNote: {
+    candidates: [{ title: ' ', summary: 'blank' }, { title: 'Sound one', summary: 's' }],
+    close: [{ throws: 'the platform dropped the close' }, { ok: true, error: '', status: 'failed' }],
+  },
   // The survey refused and opened nothing (R2): one clerk call, its next passed on.
   surveyRefused: { survey: (s) => ({ ...s, ok: false, error: 'the subject is over the cap', run_id: '' }), surveyNext: { kind: 'human', command: 'vsdd decide', args: {} } },
   // 5.1: no frame, or an idea subject with no ideas_dir.

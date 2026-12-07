@@ -94,6 +94,9 @@ number or outside 1 to 10 leaves the idea unregistered and named. A brief is wri
 registered row with status `proposed` and a score above 6 — an undecided duplicate too — when
 `brief-<ID>` is not in done. The close's word — a refusal's reason, the missing tool's remedy, the
 sentence that the checkpoint did not answer, the run's `Left out` note — is kept whole at the
-summary's end, and the summary is what is cut, to the result's 600 characters. The step names are
+summary's end, and the summary is what is cut, to the result's 600 characters. When two words
+meet, the later one is whole and the earlier keeps what room is left: a Left out note that
+already stands in the summary is part of the summary a close's word cuts, and a note still owed
+when the close answers is composed after the close's reason. The step names are
 survey, collect, `research-<lane>`, synthesize,
 `score-<agent>`, register, `brief-<ID>`, the assess research and synthesize, and the close.

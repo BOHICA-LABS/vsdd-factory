@@ -1,0 +1,74 @@
+[
+  {
+    "id": "close-composer-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (!c.ok && c.error) {\n    // A close that answers with a refusal keeps saying why, after the summary.\n    out.summary = fitSummary(out.summary, String(c.error))\n  }",
+    "new": "  if (!c.ok && c.error) {\n    // A close that answers with a refusal keeps saying why, after the summary.\n    out.summary = (String(out.summary || '').trim() + ' ' + String(c.error)).trim()\n  }",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The plain append the finding names (WR-wf-spike-discover-C2-1) overruns the 600 characters and result() cuts the tail, so the refusal's reason is no longer whole at the summary's end; di::close_fit_table and di::close_fit_leftout read it."
+  },
+  {
+    "id": "close-composer-hadnote-late",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (leftOut.length && !hadNote) {",
+    "new": "  if (leftOut.length && !String(out.summary).includes('Left out')) {",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "Had the note's presence read again after the close composes (the rider's hadNote computed late), a compose that cut the note's tail composes the note again over the refusal's reason and cuts the reason in its middle; di::close_fit_leftout reads it (WR-wf-spike-discover-C2-1)."
+  },
+  {
+    "id": "leftout-site-none-scored",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "      out.summary = 'No idea scored on every dimension.'\n      if (leftOut.length) {\n        out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')\n        noteSummary = out.summary\n      }",
+    "new": "      out.summary = 'No idea scored on every dimension.'\n      if (leftOut.length) {\n        out.summary = fitSummary(out.summary, 'Omitted: ' + [...new Set(leftOut)].join('; ') + '.')\n        noteSummary = out.summary\n      }",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The blocked none-scored site is one of the three 'Left out' notes (WR-wf-spike-discover-C2-1): without its marker the run's summary carries no 'Left out' note, and di::close_fit's leftout+refusal case reads no marker in front of the refusal."
+  },
+  {
+    "id": "leftout-site-scan-summary",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "      ' in cool-down; ' + briefCount + ' brief(s).' + collectedNote\n    if (leftOut.length) {\n      out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')\n      noteSummary = out.summary\n    }",
+    "new": "      ' in cool-down; ' + briefCount + ' brief(s).' + collectedNote\n    if (leftOut.length) {\n      out.summary = fitSummary(out.summary, 'Omitted: ' + [...new Set(leftOut)].join('; ') + '.')\n      noteSummary = out.summary\n    }",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The scan summary's site is one of the three 'Left out' notes (WR-wf-spike-discover-C2-1): without its marker the wide twenty-source case's summary holds no 'Left out' note, and di::close_fit_leftout's control run finds none past character 450."
+  },
+  {
+    "id": "leftout-site-close-recompose",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (leftOut.length && !hadNote) {\n    out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')\n  }",
+    "new": "  if (leftOut.length && !hadNote) {\n    out.summary = fitSummary(out.summary, 'Omitted: ' + [...new Set(leftOut)].join('; ') + '.')\n  }",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The close's own recomposition is one of the three 'Left out' sites (WR-wf-spike-discover-C2-1): a note it composes without the marker is not the run's 'Left out' note, and di::close_fit_leftout's recomposed case fails to end on it."
+  },
+  {
+    "id": "close-recompose-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (leftOut.length && !hadNote) {\n    out.summary = fitSummary(out.summary, 'Left out: ' + [...new Set(leftOut)].join('; ') + '.')",
+    "new": "  if (leftOut.length && !hadNote) {\n    out.summary = out.summary + ' ' + 'Left out: ' + [...new Set(leftOut)].join('; ') + '.'",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The plain append at the close's own recompose site (WR-wf-spike-discover-C2-1): a score failure's summary near the bound makes the summary with the note overrun the 600 characters and result() cuts the note's tail; di::close_fit_leftout's recompose@560 and recompose@599 read it."
+  },
+  {
+    "id": "hadnote-text-check",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  const hadNote = noteSummary !== '' && String(out.summary) === noteSummary.slice(0, 600)",
+    "new": "  const hadNote = String(out.summary).includes('Left out')",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The text check back in place of the comparison (co-final-product-167-C1-1): a step summary that merely holds the words 'Left out' reads as the run's note, and di::close_fit_leftout's recomposed case, whose score-architect summary is 'Left out the evidence', ends without the note."
+  },
+  {
+    "id": "hadnote-equality-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  const hadNote = noteSummary !== '' && String(out.summary) === noteSummary.slice(0, 600)",
+    "new": "  const hadNote = noteSummary !== ''",
+    "tests": ["tests/workflows/discover.test.mjs"],
+    "runner": "node",
+    "why": "The comparison taken out of the guard, which then only remembers that a note was once composed (co-final-product-167-C2-1): when the close's own call is dropped after the scan composed its note, the script's catch closes again with its own sentence as the summary, the guard reads the note as standing there, and di::close_fit_leftout's catch case ends without the note."
+  }
+]

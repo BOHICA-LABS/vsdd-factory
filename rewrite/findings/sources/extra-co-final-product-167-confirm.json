@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-167-C1-1",
+    "origin": "co-final-product-167, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js",
+    "problem": "end() decides whether the run's 'Left out' note was already composed by reading the summary text (line 5016, `const hadNote = String(out.summary).includes('Left out')`). So a summary written by an agent that contains the words 'Left out' counts as the note, and the note still owed is never composed. This is not caused by the fix: the base made the same text check, only later. Measured the same on the base 36b89b3e and on the mark 08a8f43: a titleless candidate (leftOut = ['a candidate without a usable title']), score-architect failing with the summary 'Left out the evidence', and an ok close return 'score-architect did not run to done: Left out the evidence.' (59 characters), with no 'Left out: a candidate without a usable title.'. Not on the path of ordinary use: it needs a step's own summary to contain those exact words.",
+    "proposed_resolution": "In discover.js, add `let noteSummary = ''` beside `leftOut` (line 4651). At the two sites before the close that compose the note (the blocked none-scored site, line 4901, and the scan summary, line 4951), set `noteSummary = out.summary` right after the compose. In end(), replace the text check with `const hadNote = noteSummary !== '' && String(out.summary) === noteSummary.slice(0, 600)`. The two end() calls that carry the composed summary as `why` then read true; every other `why` (a step failure, the catch) reads false and gets the note composed. Test in next/tests/workflows/discover.test.mjs, di::close_fit_leftout: SCENARIOS.noteNeverComposed with score-architect's summary 'Left out the evidence' and an ok close ends with 'Left out: a candidate without a usable title.' whole. Break row in next/tests/unit/co_final_product_167_breaks.json: the text check put back in place of the comparison, measured red.",
+    "packages": ["W10"],
+    "on_slice_path": false
+  }
+]
