@@ -543,6 +543,27 @@ test('v19: the lost key of a relayed gate answer is asked for once more, and a l
   const twiceAgainLine = asked[1].prompt.split('\n').pop()
   assert.match(twiceFirstLine, / gate release --only baseline --run /)
   assert.equal(twiceAgainLine, twiceFirstLine)
+  // widen-team-delivery-r2-C2-1: the key lost inside `metrics` -- the
+  // reader's own metrics.required -- lost on both baseline answers: the
+  // relay's lost-twice replacement answers refused with the key named, the
+  // run is not converged, and the reader's own 'metrics.required is no
+  // array' is never spoken (the break takes the replacement out and the
+  // metric-less answer reaches the reader as it stands).
+  const requiredTwice = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.required'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', diff_patch: '/p/d1.patch', lost: ['metrics.required'], metrics: { required: ['baseline', 'mutation'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  })
+  held('v19 baseline lost metrics.required twice', requiredTwice)
+  assert.equal(requiredTwice.reasked.length, 0, JSON.stringify(requiredTwice.reasked))
+  const askedTwice = (requiredTwice.calls || []).filter((c) => /^ · baseline-r1(-lost)?$/.test(c.label || ''))
+  assert.equal(askedTwice.length, 2, JSON.stringify((requiredTwice.calls || []).map((c) => c.label)))
+  assert.match(askedTwice[1].label, /· baseline-r1-lost$/)
+  assert.notEqual(requiredTwice.result.status, 'converged', requiredTwice.result.summary)
+  assert.match(requiredTwice.result.summary, /The clerk's relay lost metrics\.required/)
+  assert.doesNotMatch(requiredTwice.result.summary, /metrics\.required is no array/)
   // The same ask-again on every key a gate reader refuses a yes answer for (ORCH-552): the
   // failed baseline's lost `findings`, the failed measured round's lost `findings`, the
   // measured answer's lost `metrics.needs` with the security review needed. Each answers

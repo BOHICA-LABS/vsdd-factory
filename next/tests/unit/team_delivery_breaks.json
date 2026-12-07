@@ -916,5 +916,70 @@
    "tests/unit/test_team_delivery_branch.py::test_orch_1163_named_cycle_holds_none_reads_the_bases_way"
   ],
   "why": "co-final-product-172-r2-C1-1: a read of the named cycle's own record that raises is the fault row's, with no read of another cycle behind it; with the raise swallowed to fall through to the base's find, a closed cycle named whose record does not parse — the open product cycle holding a sound record pushed at the held head — answers `nothing` where the ruled form answers `unmeasured`"
+ },
+ {
+  "id": "WJ-relay-lost-twice-end-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      if (lost.length) return end('failed', `The clerk's relay lost ${lost.join(' and ')}.`)",
+  "new": "      ; // the break: the lost-twice line is gone",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "widen-team-delivery-r2-C2-1 (a): a yes answer whose config.frame.fix_stories the relay lost twice ends failed and names the key (since ORCH-1231 the one line names every frame key lost twice, a hub member's config.frame.wave beside it); without the line the run answers as if the key did not matter and measures the gate"
+ },
+ {
+  "id": "WJ-relay-refusal-end-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    if (!s.ok) return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))\n  }\n  // The relay's schema holds tier_override",
+  "new": "  }\n  // The relay's schema holds tier_override",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "widen-team-delivery-r2-C2-1 (b): a refusal met on the ask-again ends the run on its own error; without the line the refused answer flows on and the run speaks no refusal"
+ },
+ {
+  "id": "VJ-relay-lost-twice-refusal-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "        g = { ...emptyOf(S_GATE), ok: false, error: `The clerk's relay lost ${lk}.` }",
+  "new": "        // the break: the lost-twice answer is relayed as it stands",
+  "tests": [
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "why": "widen-team-delivery-r2-C2-1 (d): a gate answer whose metrics.required the relay lost twice is refused with the key named; without it the metric-less answer reaches the reader and the run ends failed with 'metrics.required is no array'"
+ },
+ {
+  "id": "RTD-second-read-finds-across-cycles",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py",
+  "old": "            deliveries = (closure_read(root, cycle, \"story\", story) or {}).get(\"delivery\") or {}",
+  "new": "            from ..cycles import closure_find\n            deliveries = (closure_find(root, \"story\", story) or {}).get(\"delivery\") or {}",
+  "tests": [
+   "tests/unit/test_team_delivery_survey.py::test_sv_hotfix_beside_the_product_cycle_brings_in_at_the_runs_cycle"
+  ],
+  "why": "widen-team-delivery-r2-C2-1 (e), ORCH-901: the bring-in's second closure read takes the run's cycle's record; the find across the cycles reads two records beside the open hotfix and refuses the ambiguity"
+ },
+ {
+  "id": "WJ-relay-lost-twice-word-blocked",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      if (lost.length) return end('failed', `The clerk's relay lost ${lost.join(' and ')}.`)",
+  "new": "      if (lost.length) return end('blocked', `The clerk's relay lost ${lost.join(' and ')}.`)",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "co-final-product-188-C1-1 (a): the lost-twice end asks the close with --outcome failed, and the result's status is the checkpoint's word, not the end's; with the word blocked the close is asked without it and only the close line shows the end's own word"
+ },
+ {
+  "id": "WJ-relay-refusal-word-blocked",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    if (!s.ok) return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))",
+  "new": "    if (!s.ok) return end('blocked', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))",
+  "tests": [
+   "tests/workflows/team_delivery.test.mjs"
+  ],
+  "runner": "node",
+  "why": "co-final-product-188-C1-1 (b): the refusal end after the second askSurvey asks the close with --outcome failed, and the result's status is the checkpoint's word, not the end's; with the word blocked the close is asked without it and only the close line shows the end's own word"
  }
 ]

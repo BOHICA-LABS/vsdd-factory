@@ -179,6 +179,9 @@ test('tw::wave: a pending stop with no holder reads as the base\'s summary', asy
 const FIX_WAITS = { kind: 'blocked', decision: 'blocked.S-1.03', open: true }
 const fixFrame = (...entries) => ({ frame: { wave: 'W-1', fix_stories: entries } })
 const gateCalls = (run) => (run.calls || []).filter((c) => /gate wave/.test(String(c.prompt).split('\n').pop()))
+// The clerk lines the wave's close is asked with, the last line of each call's
+// prompt (as verify.test.mjs's CLERK_LINES): the close's own command line.
+const closeLines = (run) => (run.calls || []).map((c) => String(c.prompt).split('\n').pop()).filter((l) => / checkpoint wave /.test(l))
 const shapeOf = (run) => (run.calls || []).map((c) => [c.agentType, c.label, String(c.prompt).split('\n').pop()])
 
 test('tw::wave: a fix story of the wave\'s rounds that waits on a person: no gate, no round, blocked', async () => {
@@ -352,12 +355,74 @@ test('tw::wave: a survey answer that lost fix_stories is asked once more; a refu
     units: [{ id: 'S-1.01', position: 'delivered' }],
     config: fixFrame(),
     gate: [waveGate('gw1')],
-    surveyOverride: (base) => ({ ...base, ok: false, error: 'the survey refused the call' }),
+    surveyOverride: (base) => ({ ...base, ok: false, error: 'the survey refused the call',
+                                 config: { ...base.config, frame: {} } }),
   })
   assert.equal(refused.error, null, String(refused.error))
   assert.equal(surveyCalls(refused).length, 1, 'a refusal was asked again for the key')
   assert.match(refused.result.summary, /the survey refused the call/)
   assert.ok(!/fix_stories/.test(refused.result.summary), refused.result.summary)
+
+  // widen-team-delivery-r2-C2-1: the key lost on both answers is the failed
+  // end that names it -- the lost-twice line is reached (the break takes it
+  // out and the run answers as if the key did not matter), no gate is
+  // measured, and the close is asked with --outcome failed.
+  let lostAsked = 0
+  const lostTwice = await runWave({
+    units: [{ id: 'S-1.01', position: 'delivered' }],
+    config: fixFrame(),
+    gate: [waveGate('gw1')],
+    close: WAVE_CLOSED('failed'),
+    surveyOverride: (base) => {
+      lostAsked++
+      const lost = { ...base, config: { ...base.config, frame: { ...base.config.frame } } }
+      delete lost.config.frame.fix_stories
+      return lost
+    },
+  })
+  assert.equal(lostTwice.error, null, String(lostTwice.error))
+  assert.equal(lostAsked, 2, 'the survey was not asked exactly twice')
+  assert.equal(surveyCalls(lostTwice).length, 2, 'the survey was not asked once more')
+  assert.deepEqual(gateCalls(lostTwice), [], 'the gate was measured over a lost key')
+  assert.equal(lostTwice.result.status, 'failed', lostTwice.result.summary)
+  assert.equal(lostTwice.result.summary, 'The clerk\'s relay lost config.frame.fix_stories.')
+  // The status alone pins nothing (C1-1): the canned close answers 'failed'
+  // itself, and end() takes the checkpoint's word as the run's, so a broken
+  // end word still reads failed here. The close the end asks is pinned in its
+  // own command line: a failed end asks it with --outcome failed.
+  assert.equal(closeLines(lostTwice).filter((l) => l.includes('--outcome failed')).length, 1,
+               'the failed end did not ask the close with --outcome failed')
+
+  // The second answer a refusal: two survey calls, the run fails on the
+  // refusal's own error, never on the key's (the `if (!s.ok) return end`
+  // line after the second askSurvey).
+  let refusedSecondAsked = 0
+  const refusedSecond = await runWave({
+    units: [{ id: 'S-1.01', position: 'delivered' }],
+    config: fixFrame(),
+    gate: [waveGate('gw1')],
+    close: WAVE_CLOSED('failed'),
+    surveyOverride: (base) => {
+      refusedSecondAsked++
+      if (refusedSecondAsked === 1) {
+        const lost = { ...base, config: { ...base.config, frame: { ...base.config.frame } } }
+        delete lost.config.frame.fix_stories
+        return lost
+      }
+      return { ...base, ok: false, error: 'the survey refused the call',
+               config: { ...base.config, frame: {} } }
+    },
+  })
+  assert.equal(refusedSecond.error, null, String(refusedSecond.error))
+  assert.equal(refusedSecondAsked, 2, 'the survey was not asked exactly twice')
+  assert.equal(surveyCalls(refusedSecond).length, 2, 'the survey was not asked once more')
+  assert.equal(refusedSecond.result.status, 'failed', refusedSecond.result.summary)
+  assert.match(refusedSecond.result.summary, /the survey refused the call/)
+  assert.ok(!/fix_stories/.test(refusedSecond.result.summary), refusedSecond.result.summary)
+  // As in the lost-twice world: the close the refusal's end asks carries
+  // --outcome failed, whatever word the canned close answers (C1-1).
+  assert.equal(closeLines(refusedSecond).filter((l) => l.includes('--outcome failed')).length, 1,
+               'the refusal end did not ask the close with --outcome failed')
 })
 
 test('tw::hand: the wave review names the hand commits with their patches,', +

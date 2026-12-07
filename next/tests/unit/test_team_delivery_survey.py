@@ -1092,3 +1092,64 @@ def test_sv_budget_at_a_member_answers_unread_head(tmp_path, monkeypatch):
     assert sum("fetch" in one and "refs/heads/main" in one for one in calls) == 1, \
         calls
     assert data.get("head") == _git(member, "rev-parse", "origin/main").strip(), data
+
+
+# ------------------------------------------------------ sv:hotfix beside ours --
+
+
+def test_sv_hotfix_beside_the_product_cycle_brings_in_at_the_runs_cycle(tmp_path, monkeypatch):
+    """widen-team-delivery-r2-C2-1: the bring-in's second closure read takes
+    the run's cycle's record (ORCH-901), never a find across the cycles: a
+    hotfix cycle open beside the open product cycle, the story admitted,
+    pushed and asked in the run's cycle — the row reads the run's cycle's
+    record at its second read too and brings the teammate's push in — the
+    find across the cycles would read two records and refuse the ambiguity
+    (`has closure records in`), failing a bring-in whose record is not
+    broken."""
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit import survey_build_project as sbp
+    from tests.unit._team_claims import wave_story
+    from vsdd.state.cycles import closure_read
+    from vsdd.state.surveys import Ctx, Frame
+    from vsdd.state.surveys.row_team_delivery import UNREAD, survey_branch
+
+    hotfix = "hotfix-1.2.1"
+    world = _world(tmp_path)
+    # The hotfix cycle opens beside the product one (its own command path:
+    # request, tag, cycle_open).
+    sbp.open_hotfix(world.root)
+    # The story of the wave in the run's cycle: admitted by the plan, held
+    # here, pushed — and the wave survey answers beside the hotfix.
+    make_ready(world.root, cycle=CYCLE, title="sample", waves={WAVE: [STORY]},
+               session=story_ready.SESSION, flush=False)
+    wave_story(world.root, STORY, wave=WAVE, cycle=CYCLE)
+    _claim(world.root)
+    head = _worktree_head(world.root)
+    _update_pushed(world.root, head)
+    code, data, err = _survey(world.root, "wave", WAVE)
+    assert code == 0, f"{err}\n{json.dumps(data)[:1500]}"
+    # The story is admitted in the hotfix cycle too: its closure record
+    # lives in both cycles, the world where a find across the cycles reads
+    # two records and refuses the ambiguity.
+    claims.take(world.root, [(f"story.{STORY}", hotfix)], run="r-hotfix",
+                workflow="story")
+    closure_update(world.root, hotfix, "story", STORY,
+                   lambda record: record.setdefault("delivery", {}).update({}))
+
+    arrived = _mate_commit(world, [head])
+    # The branch row of the run's cycle: both of its closure reads take the
+    # record of the cycle the caller names, the story is brought in under
+    # its id, and the arrival is recorded in the run's cycle's record.
+    frame = Frame(workflow="wave", lock=True, options=(), preconditions=(),
+                  gates=(), decision="merge")
+    ctx = Ctx(root=world.root, frame=frame, cycle=CYCLE, subject=WAVE,
+              run_id="r-hotfix-row")
+    ctx.team_arrivals = {}
+    survey_branch(ctx)
+    arrival = ctx.team_arrivals[STORY]
+    assert arrival.state != UNREAD, (arrival, arrival.detail)
+    delivered = ((closure_read(world.root, CYCLE, "story", STORY) or {})
+                 .get("delivery") or {})
+    assert [one["commit"] for one in delivered.get("hand_commits") or []] == [arrived], \
+        delivered
+    assert str(delivered.get("pushed", "") or "") == arrived
