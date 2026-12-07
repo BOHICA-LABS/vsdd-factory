@@ -30,7 +30,10 @@ lost for good is the log: a product launched before the removal writes its outpu
 file, whether its start then succeeds or fails. A start killed between launching its product and
 writing the product's process id leaves a product the tool did not record: no `vsdd env stop` stops
 it, the next start waits and refuses, naming the lock file as held by a process the tool did not
-record, and the person stops that process by hand.
+record, and the person stops that process by hand. A job record whose process id is 1 or less, or
+the stop's own process or group, names no product: the stop signals nothing for it, keeps the
+record and does not report it stopped while its product lock is held; a record whose lock is free
+is removed as stale, as any other.
 
 ## Who may call it
 

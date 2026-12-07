@@ -469,6 +469,34 @@ def _group_alive(pid: object) -> bool:
     return group_has_live_member(pid)
 
 
+def _may_signal(pid: object) -> bool:
+    """True when a recorded process or group id may be signalled (ORCH-1138).
+
+    One rule with one home, asked by every ``killpg`` and ``kill`` of this
+    module that delivers a signal to an id taken from a record, and by the
+    export engine's ``stop_group``. The signal-zero probes ``_pid_alive``
+    and ``_group_alive`` do not ask it - signal 0 delivers nothing, so a
+    probe is not a delivery, and
+    ``test_co_late_tools_plugin.py::test_a_zombie_is_not_a_live_process_or_group``
+    holds that they read the caller's own pid and group as alive - they keep
+    their own judgement of a recorded id. The rule itself: a recorded id
+    names a product only where it is an integer
+    (never a bool: ``isinstance(True, int)`` holds, and a record that holds
+    ``true`` would be signalled as group 1), greater than 1, and is neither
+    the caller's own process group nor the caller's own process. On Linux
+    ``os.killpg(1, sig)`` is ``kill(-1, sig)``: a signal to every process the
+    person owns; ``killpg(0, sig)`` signals the caller's own group. Anything
+    else - 1, 0, a negative number, a str, a float, None, the caller's own
+    group, the caller itself - is a record that names no product: nothing is
+    signalled.
+    """
+    if isinstance(pid, bool) or not isinstance(pid, int):
+        return False
+    if pid <= 1 or pid == os.getpgrp() or pid == os.getpid():
+        return False
+    return True
+
+
 def _emit(root: Path, session_id: str | None, type_: str, **fields) -> None:
     """Write one event when a session id is known; the writer requires one (D21)."""
     if not session_id:
@@ -771,7 +799,7 @@ def worker_main(payload: dict) -> None:
     cmd_lock_fd = _take_cmd_lock(store / f"{key}.cmd.lock")
 
     def on_term(signum, frame):  # noqa: ARG001 - signal handler signature
-        if guard["pgid"]:
+        if _may_signal(guard["pgid"]):
             try:
                 os.killpg(guard["pgid"], signal.SIGKILL)
             except OSError:
@@ -783,7 +811,7 @@ def worker_main(payload: dict) -> None:
         # inside ctx.run. Kill the command's group, report the time limit
         # properly and leave a done record: never a silent, lost worker.
         pgid = guard["pgid"]
-        if pgid:
+        if _may_signal(pgid):
             try:
                 os.killpg(pgid, signal.SIGKILL)
             except OSError:
@@ -1040,6 +1068,8 @@ class JobContext:
 
     @staticmethod
     def _signal_group(pid: int, sig: int) -> None:
+        if not _may_signal(pid):
+            return  # a belt: this pid is the worker's own Popen child
         try:
             os.killpg(pid, sig)
         except OSError:
@@ -1173,7 +1203,7 @@ def attach(root: object, spec: JobSpec, *, wait: int | None = None, retry: str) 
                         detail=f"worker gone at state {record.get('state')}",
                     )
                     orphan = record.get("command_pgid")
-                    if isinstance(orphan, int) and orphan > 0 and _lock_held(
+                    if _may_signal(orphan) and _lock_held(
                         store / f"{key}.cmd.lock"
                     ):
                         # The cmd lock is held only by the command's own process
@@ -1536,7 +1566,10 @@ def stop_products(
             if _lock_held(store / f"{key}.settle.lock"):
                 continue
         pid = record.get("pid")
-        if isinstance(pid, int) and pid > 0:
+        if _may_signal(pid):
+            # A record whose pid names no product (1 or less, a bool, a str,
+            # a float, None, the caller's own group or pid) is left as it is:
+            # the lock read below keeps it and nothing is reported stopped.
             _terminate(pid, grace, lock_path)
         if _lock_held(lock_path):
             # Something in the product's chain outlived the KILL (it escaped
@@ -1564,6 +1597,8 @@ def _terminate(pid: int, grace: float, lock_path: Path) -> None:
     (WR-observe-F2-2): a group not yet torn down when the one fixed look ran
     went unreported and kept its record, which the next stop then deleted
     unreported."""
+    if not _may_signal(pid):
+        return  # a record that names no product: never signalled (ORCH-1138)
     try:
         os.killpg(pid, signal.SIGTERM)
     except (OSError, ProcessLookupError):

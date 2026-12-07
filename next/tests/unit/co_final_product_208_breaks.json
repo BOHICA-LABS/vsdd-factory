@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-208-B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        pid = record.get(\"pid\")\n        if _may_signal(pid):\n            # A record whose pid names no product (1 or less, a bool, a str,\n            # a float, None, the caller's own group or pid) is left as it is:\n            # the lock read below keeps it and nothing is reported stopped.\n            _terminate(pid, grace, lock_path)\n        if _lock_held(lock_path):\n            # Something in the product's chain outlived the KILL (it escaped\n            # its process group): its record stays and it is not reported\n            # stopped, or its port would be handed out while it listens.\n            continue\n        _delete_key(store, key)\n        stopped.append(\n            {\"subject\": record.get(\"subject\"), \"port\": record.get(\"port\"), \"pid\": pid}\n        )\n        _emit(\n            root,\n            record.get(\"session_id\"),\n            \"env.stopped\",\n            id=key,\n            command=record.get(\"command\"),\n            detail=f\"stopped {record.get('subject')}\",\n        )\n    return stopped\n\n\ndef _terminate(pid: int, grace: float, lock_path: Path) -> None:\n    \"\"\"TERM the process group, wait up to ``grace`` for the lock, then KILL,\n    and poll a bounded while longer for the teardown the KILL began\n    (WR-observe-F2-2): a group not yet torn down when the one fixed look ran\n    went unreported and kept its record, which the next stop then deleted\n    unreported.\"\"\"\n    if not _may_signal(pid):\n        return  # a record that names no product: never signalled (ORCH-1138)\n    try:\n        os.killpg(pid, signal.SIGTERM)",
+    "new": "        pid = record.get(\"pid\")\n        if isinstance(pid, int) and pid > 0:\n            _terminate(pid, grace, lock_path)\n        if _lock_held(lock_path):\n            # Something in the product's chain outlived the KILL (it escaped\n            # its process group): its record stays and it is not reported\n            # stopped, or its port would be handed out while it listens.\n            continue\n        _delete_key(store, key)\n        stopped.append(\n            {\"subject\": record.get(\"subject\"), \"port\": record.get(\"port\"), \"pid\": pid}\n        )\n        _emit(\n            root,\n            record.get(\"session_id\"),\n            \"env.stopped\",\n            id=key,\n            command=record.get(\"command\"),\n            detail=f\"stopped {record.get('subject')}\",\n        )\n    return stopped\n\n\ndef _terminate(pid: int, grace: float, lock_path: Path) -> None:\n    \"\"\"TERM the process group, wait up to ``grace`` for the lock, then KILL,\n    and poll a bounded while longer for the teardown the KILL began\n    (WR-observe-F2-2): a group not yet torn down when the one fixed look ran\n    went unreported and kept its record, which the next stop then deleted\n    unreported.\"\"\"\n    try:\n        os.killpg(pid, signal.SIGTERM)",
+    "tests": [
+      "tests/unit/test_co_final_product_208_round.py::test_stop_products_signals_nothing_for_a_record_that_names_no_product"
+    ],
+    "why": "ORCH-1138: the place's rule taken out whole - the stop's guard back to `pid > 0` and the belt of the _terminate it calls with it, so the old guard's pass-through of pid 1 (and True, taken as 1) reaches the killpg and the recorder's record turns red"
+  },
+  {
+    "id": "co-final-product-208-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                    if _may_signal(orphan) and _lock_held(",
+    "new": "                    if isinstance(orphan, int) and orphan > 0 and _lock_held(",
+    "tests": [
+      "tests/unit/test_co_final_product_208_round.py::test_attach_kills_nothing_for_a_recorded_group_that_names_no_product"
+    ],
+    "why": "ORCH-1138: the old `orphan > 0` guard lets a recorded command_pgid of 1, True, or the caller's own group through to the orphan branch's killpg, and the recorder's record turns red"
+  },
+  {
+    "id": "co-final-product-208-B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    if not _may_signal(pid):\n        return  # a record that names no product: never signalled (ORCH-1138)\n    try:\n        os.killpg(pid, signal.SIGTERM)",
+    "new": "    try:\n        os.killpg(pid, signal.SIGTERM)",
+    "tests": [
+      "tests/unit/test_co_final_product_208_round.py::test_terminate_refuses_a_record_that_names_no_product"
+    ],
+    "why": "ORCH-1138: without the belt no caller of _terminate may hand it a record that names no product, and the recorder's record of the direct calls turns red"
+  },
+  {
+    "id": "co-final-product-208-B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "old": "    from ..gates.jobs import _may_signal\n\n    if not _may_signal(pid):\n        return\n    try:",
+    "new": "    try:",
+    "tests": [
+      "tests/unit/test_co_final_product_208_round.py::test_stop_group_signals_nothing_for_a_record_that_names_no_product"
+    ],
+    "why": "ORCH-1138: the engine's stop_group without the rule signals a recorded 1, and the recorder's record turns red"
+  }
+]

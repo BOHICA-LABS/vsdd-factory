@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-208-C2-1",
+    "origin": "co-final-product-208, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_208_round.py",
+    "problem": "Two docstrings in the round's own test file say something other than what the code does. This is the class of C1-3, whose two named texts are now fixed. (1) The module docstring (lines 10-12) still says, with no condition, that a record that names no product is not signalled, 'the record stays and the stop does not report it stopped'. In fact gates/jobs.py::stop_products removes a matching record whose product lock is free before it reads the pid (lines 1556-1558). rewrite/spec/commands/env-stop.md now says so, and the file's own test_stop_products_removes_a_free_locked_record_that_names_no_product holds it. (2) The docstring of test_run_engine_loads_the_rule_before_any_handler_can_stop (lines 421-426) says that 'a signal that arrives before the preload would make the handler import vsdd.gates.jobs and its twelve fellow modules mid-flight'. It would not. Before run_engine's preload, _RUNNING is None and _STARTING is False (export/engine.py lines 153 and 162; deliver installs the handlers at line 909 and calls run_engine at line 912). So _stop_current takes the signal itself (lines 747-748) and never reaches stop_group. Without the preload, the import inside the handler happened on the first signal after the engine was registered: _RUNNING is set at line 554, then _stop_current calls stop_group at line 740. The test's conclusion is right: with the preload, that path is a sys.modules lookup (measured from a fresh interpreter after a failed start: 0 modules loaded on this mark, 13 on the previous mark's engine).",
+    "proposed_resolution": "Wording only, in next/tests/unit/test_co_final_product_208_round.py. (1) In the module docstring, make the sentence say '... nothing is signalled, the record stays and the stop does not report it stopped while its product lock is held; a record whose lock is free is removed as stale, as any other'. (2) In the docstring of test_run_engine_loads_the_rule_before_any_handler_can_stop, say: without the preload, the first signal after the engine is registered (_RUNNING set) reaches stop_group, whose local import would then load vsdd.gates.jobs and its twelve fellow modules inside the handler. A second signal in that window, or one that lands while the main thread is mid-import, would meet a partially initialised module. A signal before the preload never reaches stop_group, because no engine is registered and the handler takes the signal itself. No test changes and no break are needed for docstrings.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-208-C2-2",
+    "origin": "co-final-product-208, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_208_round.py",
+    "problem": "One assertion of the fix pass's new test test_stop_products_removes_a_free_locked_record_that_names_no_product measures nothing. The assertion is `assert not (store / f\"{key}.lock\").exists()` at line 234. The test never creates the lock file: _product_record writes only the .json, and gates/jobs.py::_lock_held answers False on FileNotFoundError (lines 412-415). So the assertion already holds before the stop, and it would hold if _delete_key never removed a free lock file. Reproduction: in a scratch clone of the mark, a probe test under the file's recorder asserted the lock file absent straight after _product_record, and it passed. Then it ran `(store / f\"{key}.lock\").touch()` before the stop, and the stop removed the file, so the same assertion now measures the removal (2 passed). The test's other assertions hold: record removed, [] returned, nothing signalled.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_208_round.py::test_stop_products_removes_a_free_locked_record_that_names_no_product, create the free lock file before the stop with `(store / f\"{key}.lock\").touch()`. That is the state a product that ended leaves behind. Add `assert (store / f\"{key}.lock\").exists()` before the call, so the final assertion holds that a stale record's free lock file is removed with it. Break: in gates/jobs.py::_delete_key, skip the unlink of the .lock file, and this test turns red. Play the break only in a scratch clone, and run only the round's own file under the recorder (ruling S5).",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

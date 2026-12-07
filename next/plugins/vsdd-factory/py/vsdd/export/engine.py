@@ -520,6 +520,13 @@ def run_engine(
     widen-export-r3-C1-2); a start that failed takes the parked signal itself.
     """
     global _RUNNING, _STARTING
+    # The one rule of gates/jobs.py is loaded here, before any handler can
+    # reach stop_group: on the handler's path (_stop_current, registered for
+    # SIGINT, SIGTERM and SIGHUP) the local import inside stop_group is then
+    # a sys.modules lookup, not an import of thirteen modules inside a
+    # running signal handler (co-final-product-208-C1-2). The engine's own
+    # import stays gates-free (held by the round's import test).
+    from ..gates.jobs import _may_signal  # noqa: F401 - loaded before a handler may stop
     out_f = open(stdout_path, "wb")  # noqa: SIM115 - the child holds the fd; closed below
     err_f = open(stderr_path, "wb")  # noqa: SIM115
     _STARTING = True
@@ -682,6 +689,13 @@ def stop_group(pid: int) -> None:
     stays unreaped through the slept-out grace. The reaping happens after
     the SIGKILL.
     """
+    # The one rule of gates/jobs.py, imported here and now: the engine's own
+    # import loads no gates module (held by the round's import test), and a
+    # local import keeps it that way (ORCH-1138).
+    from ..gates.jobs import _may_signal
+
+    if not _may_signal(pid):
+        return
     try:
         os.killpg(pid, signal.SIGTERM)
     except (ProcessLookupError, PermissionError):
