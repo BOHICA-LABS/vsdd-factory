@@ -7303,3 +7303,13 @@ co-final-product-152  hunk rewrite/spec/workflows/multi.md
 # co-final-product-152, PATH LINES OWED BEFORE THE CUT OF co-final-product-152-r2 (written by co_final_product_152_r2.py; add them with add_paths.py 3, then rename this file paths-added-r2.txt).
 co-final-product-152  hunk rewrite/spec/schemas/closure-record.schema.json
 co-final-product-152  hunk next/plugins/vsdd-factory/schemas/closure-record.schema.json
+
+# The round co-final-product-188 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-188  own  rewrite/findings/outcomes/co-final-product-188*.json
+co-final-product-188  own  next/tests/unit/test_co_final_product_188_round.py
+co-final-product-188  own  next/tests/unit/co_final_product_188_breaks.json
+co-final-product-188  hunk next/tests/workflows/team_delivery.test.mjs
+co-final-product-188  hunk next/tests/workflows/verify.test.mjs
+co-final-product-188  hunk next/tests/unit/test_team_delivery_survey.py
+co-final-product-188  hunk next/tests/unit/team_delivery_breaks.json
