@@ -401,11 +401,13 @@ def route(root, config, single):
     answer names the first member in file order that holds a unit of the
     open wave that could run and whose part is not closed, passed over
     while an open decision on its part makes its wave survey wait (the
-    survey's own search, :func:`_part_waits`; ORCH-654); when no member
-    does, the first member whose part of the open wave is not closed, as
-    before ORCH-654. With no cycle open, a member without its baseline
-    answers ``ingest`` where the walk answered ``done`` or the brief
-    line."""
+    survey's own search, :func:`_waiting_part`; ORCH-654); the first member
+    whose part of the open wave is not closed is named as before
+    ORCH-654, passed over the same way (ORCH-883); when every member the
+    loops could name waits, the answer is the person's line with the open
+    decisions listed (D10). With no cycle open, a member without its
+    baseline answers ``ingest`` where the walk answered ``done`` or the
+    brief line."""
     from ..hub import names as _names
 
     root = root_of(root)
@@ -467,10 +469,14 @@ def _answer_wave_repo(root, answer: dict) -> None:
     settlement request — while another member's story could run). Such a
     member is passed over while a decision that makes its wave survey wait
     stands open on its part of the wave, asked of the survey's own search
-    (:func:`_part_waits`), so the route and the survey cannot drift. When
-    no member is named so, the first member in file order that owes its part
-    of the open wave (:func:`owes_part`), as before ORCH-654 — also where
-    that member's part waits, the base's own answer."""
+    (:func:`_waiting_part`), so the route and the survey cannot drift. The
+    first member in file order that owes its part of the open wave
+    (:func:`owes_part`) is named as before ORCH-654, passed over the same
+    way while its part waits (ORCH-883). Whichever loop passes a member
+    over so, its decision's id is recorded, and when every member the loops
+    could name waits, the answer is the person's line: kind ``human``, the
+    reason ``the decisions: <ids>`` with the ids in ``args.decisions``, as
+    the walk's own rows answer (D10)."""
     from .admission import open_wave
     from .cycles import closure_read, cycles_open
     from .store import StoreError
@@ -486,6 +492,11 @@ def _answer_wave_repo(root, answer: dict) -> None:
             cycle = str(open_cycles[0].get("id", ""))
         wave = open_wave(root, cycle)
         if wave:
+            # The member a loop passes over while its part waits on an open
+            # decision is recorded here, whichever loop passes it over: the
+            # human line lists every decision that holds the wave
+            # (ORCH-883, the confirmation's world Y).
+            waited: dict = {}
             names = _names(_config_or_none(root))
             runnable = _runnable_members(root, cycle)
             for name in names:
@@ -493,30 +504,51 @@ def _answer_wave_repo(root, answer: dict) -> None:
                     continue
                 part = closure_read(root, cycle, "wave", _unit_subject(wave, name))
                 if part is None or part.get("state", "") != "closed":
-                    if _part_waits(root, cycle, _unit_subject(wave, name)):
+                    subject = _unit_subject(wave, name)
+                    waiting = _waiting_part(root, cycle, subject)
+                    if waiting:
+                        waited[name] = waiting
                         continue  # its wave survey would refuse the run
                     answer["args"]["repo"] = name
                     return
             for name in names:
                 if owes_part(root, cycle, wave, name):
+                    subject = _unit_subject(wave, name)
+                    waiting = _waiting_part(root, cycle, subject)
+                    if waiting:
+                        waited[name] = waiting
+                        continue  # its wave survey would refuse the run
                     answer["args"]["repo"] = name
                     return
+            if waited:
+                # ORCH-883: every member the loops could name waits on an
+                # open decision — the person's line, as the walk's own rows
+                # answer (D10: the ids are listed), in the members' file
+                # order.
+                ids = [f"{waited[name]}@{cycle}"
+                       for name in names if name in waited]
+                answer.clear()
+                answer["kind"] = "human"
+                answer["command"] = ""
+                answer["args"] = {"reason": "the decisions: " + ", ".join(ids),
+                                  "decisions": ids}
     except (HubError, ConfigError, StoreError, OSError):
         return  # a store the route cannot read: the walk answered already
 
 
-def _part_waits(root, cycle: str, subject: str) -> bool:
-    """Whether a decision that makes the member's wave survey wait stands
-    open on its part of the wave: the survey's own search
-    (:func:`vsdd.state.surveys.steps.waiting_decision`, ORCH-165 — the one
-    search the survey's wait step and the route's wrap read, so the two
-    cannot drift) with the wave frame's decision kind and the part's
-    subject ``W-NN.<repo>`` (ORCH-654's second round). A fault rises to
-    :func:`_answer_wave_repo`'s own handler."""
+def _waiting_part(root, cycle: str, subject: str) -> str:
+    """The bare id of the open decision that makes the member's wave survey
+    wait on its part of the wave, or ``''`` — the survey's own search
+    (:func:`vsdd.state.surveys.steps.waiting_decision`, the wave frame's
+    decision kind and the part's subject ``W-NN.<repo>``: the one search
+    ORCH-165's wrap and the survey's wait step read, so the route and the
+    survey cannot drift). Both of the answer's loops ask it and record the
+    waiting member's id for the human line to list (ORCH-883, D10). A fault
+    rises to :func:`_answer_wave_repo`'s own handler (ORCH-932)."""
     from .surveys import FRAMES
     from .surveys.steps import waiting_decision
 
-    return bool(waiting_decision(root, FRAMES["wave"].decision, cycle, subject))
+    return waiting_decision(root, FRAMES["wave"].decision, cycle, subject)
 
 
 def _runnable_members(root, cycle: str) -> set:

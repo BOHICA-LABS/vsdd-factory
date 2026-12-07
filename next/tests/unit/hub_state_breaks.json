@@ -543,7 +543,7 @@
  {
   "id": "hs-wave-repo-runnable",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-  "old": "            names = _names(_config_or_none(root))\n            runnable = _runnable_members(root, cycle)\n            for name in names:\n                if name not in runnable:\n                    continue\n                part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))\n                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    if _part_waits(root, cycle, _unit_subject(wave, name)):\n                        continue  # its wave survey would refuse the run\n                    answer[\"args\"][\"repo\"] = name\n                    return\n",
+  "old": "            names = _names(_config_or_none(root))\n            runnable = _runnable_members(root, cycle)\n            for name in names:\n                if name not in runnable:\n                    continue\n                part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))\n                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if waiting:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n                    answer[\"args\"][\"repo\"] = name\n                    return\n",
   "new": "            names = _names(_config_or_none(root))\n",
   "tests": [
    "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_the_member_that_holds_a_runnable_unit",
@@ -574,7 +574,7 @@
  {
   "id": "hs-wave-repo-part-open",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-  "old": "                part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))\n                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    if _part_waits(root, cycle, _unit_subject(wave, name)):\n                        continue  # its wave survey would refuse the run\n                    answer[\"args\"][\"repo\"] = name\n                    return\n",
+  "old": "                part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))\n                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if waiting:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n                    answer[\"args\"][\"repo\"] = name\n                    return\n",
   "new": "                answer[\"args\"][\"repo\"] = name\n                return\n",
   "tests": [
    "tests/unit/test_co_final_product_38_round.py::test_wave_answer_skips_a_member_whose_part_is_closed"
@@ -584,8 +584,8 @@
  {
   "id": "hs-wave-repo-part-waits",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-  "old": "                    if _part_waits(root, cycle, _unit_subject(wave, name)):\n                        continue  # its wave survey would refuse the run\n",
-  "new": "                    if False:\n                        continue  # its wave survey would refuse the run\n",
+  "old": "                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if waiting:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n",
+  "new": "                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if False:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n",
   "tests": [
    "tests/unit/test_co_final_product_38_round.py::test_wave_answer_passes_a_member_whose_part_waits_on_a_decision",
    "tests/unit/test_co_final_product_38_round.py::test_wave_answer_names_the_member_that_can_run_when_a_part_waits",
@@ -606,12 +606,44 @@
  {
   "id": "hs-part-waits-fault-swallowed",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-  "old": "    return bool(waiting_decision(root, FRAMES[\"wave\"].decision, cycle, subject))",
-  "new": "    try:\n        return bool(waiting_decision(root, FRAMES[\"wave\"].decision, cycle, subject))\n    except Exception:\n        return False\n",
+  "old": "    return waiting_decision(root, FRAMES[\"wave\"].decision, cycle, subject)",
+  "new": "    try:\n        return waiting_decision(root, FRAMES[\"wave\"].decision, cycle, subject)\n    except Exception:\n        return \"\"\n",
   "tests": [
    "tests/unit/test_co_final_product_38_round.py::test_a_store_corrupt_of_the_search_answers_the_walk_s_wave_alone",
    "tests/unit/test_co_final_product_38_round.py::test_an_os_error_of_the_search_answers_the_walk_s_wave_alone"
   ],
   "why": "ORCH-932, the second round's ruling (T2): a fault of the survey's own search inside _part_waits rises to _answer_wave_repo's own handler (except HubError, ConfigError, StoreError, OSError) and the walk's wave answer stands with no member named; the helper swallowing every fault and answering False names the member although the search could not be read."
+ },
+ {
+  "id": "hs-wave-owes-part-waits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "                if owes_part(root, cycle, wave, name):\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if waiting:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n",
+  "new": "                if owes_part(root, cycle, wave, name):\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if False:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_the_human_line_lists_the_decisions_when_every_part_waits",
+   "tests/unit/test_co_final_product_38_round.py::test_the_second_loop_passes_a_waiting_part_to_the_human_line"
+  ],
+  "why": "ORCH-883: the second loop names the first member that owes its part although its part waits on an open decision — the survey it names refuses (the base named api with blocked.W-01.api and blocked.W-01.web open, and web where the plan's wave lists web's story alone with blocked.W-01.web open), where the human line answers."
+ },
+ {
+  "id": "hs-wave-waited-human-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            if waited:\n                # ORCH-883: every member the loops could name waits on an\n                # open decision — the person's line, as the walk's own rows\n                # answer (D10: the ids are listed), in the members' file\n                # order.\n                ids = [f\"{waited[name]}@{cycle}\"\n                       for name in names if name in waited]\n",
+  "new": "            if False and waited:\n                # ORCH-883: every member the loops could name waits on an\n                # open decision — the person's line, as the walk's own rows\n                # answer (D10: the ids are listed), in the members' file\n                # order.\n                ids = [f\"{waited[name]}@{cycle}\"\n                       for name in names if name in waited]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_the_human_line_lists_the_decisions_when_every_part_waits",
+   "tests/unit/test_co_final_product_38_round.py::test_the_second_loop_passes_a_waiting_part_to_the_human_line"
+  ],
+  "why": "ORCH-883: where every member the loops could name waits, the walk's wave answer stands with no member named (or the last waiter is named, by the row hs-wave-owes-part-waits taken out beside it), where the person's line lists the open decisions (D10), as a single project's row answers."
+ },
+ {
+  "id": "hs-wave-first-loop-waits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if waiting:\n                        waited[name] = waiting\n                        continue  # its wave survey would refuse the run\n",
+  "new": "                if part is None or part.get(\"state\", \"\") != \"closed\":\n                    subject = _unit_subject(wave, name)\n                    waiting = _waiting_part(root, cycle, subject)\n                    if waiting:\n                        continue  # its wave survey would refuse the run\n",
+  "tests": [
+   "tests/unit/test_co_final_product_38_round.py::test_the_first_loop_s_decisions_are_listed_too"
+  ],
+  "why": "ORCH-883, the confirmation C1-1: the first loop records the id of the member it passes over as the second loop does; the recording taken out, the human line lists the second loop's decisions alone — world Y (the plan's wave lists web's delivered story, api's admitted fix story red, both parts' blocked decisions open) then tells the person one of the two decisions that hold the wave, blocked.W-01.web@c-1 without blocked.W-01.api@c-1."
  }
 ]

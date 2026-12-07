@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-149-C2-1",
+  "origin": "co-final-product-149, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/hub_state_breaks.json, row hs-part-waits-fault-swallowed (its why, line 615 on the mark 42cffa4c)",
+  "problem": "Caused by the fix of co-final-product-149-C1-1, as a nit. The fix removed hub.py::_part_waits and moved the row's old/new to _waiting_part's return, where the break now answers '' on a fault. The row's why still says the fault arises 'inside _part_waits' and that the break has 'the helper swallowing every fault and answering False'. Neither the function nor that return value exists any more. A reader who searches the tree for the helper the row guards finds a name that is gone. The row itself holds: applied by hand in a clone of 42cffa4c, its two tests fail (2 failed).",
+  "proposed_resolution": "In next/tests/unit/hub_state_breaks.json, row hs-part-waits-fault-swallowed, change only the why. Replace 'inside _part_waits' with 'inside _waiting_part', and 'answering False' with \"answering ''\". The old, new and tests fields stay as they are. Check: tests/lint/test_breaks_rows_stand.py passes, and grep -rn '_part_waits' next/plugins next/tests/unit/hub_state_breaks.json finds nothing.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

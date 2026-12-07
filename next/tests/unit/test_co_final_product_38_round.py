@@ -22,6 +22,24 @@ Counts asserted, measured on the base with the commit above: wave_state is
 # W-NN.<repo>); the worlds (a) to (e) of the ruling pin it, and the part
 # closure that stands open is pinned (co-final-product-38-C2-1).
 
+# ORCH-883 (round co-final-product-149, 2026-12-06): the second loop is
+# held to the same search — the first member that owes its part is passed
+# over while its part waits — and where every member the loops could name
+# waits the answer is the person's line (kind human, the reason ``the
+# decisions: <ids>`` and the ids in args.decisions, D10). The rider's
+# three worlds are pinned two-sided, through route.next_step and through
+# the real ``status --json``, each with the survey's answer beside it.
+# Measured on the base f1223efcb152080022088fd8f66601813da8f253,
+# 2026-12-07: world (1) already names the member whose survey answers
+# (the second round's repair), worlds (2) and (3) name api and web while
+# their surveys refuse.
+#
+# The confirmation (C1-1, 2026-12-07): the first loop records the id of the
+# member it passes over too, so the human line lists every decision either
+# loop bowed to (world Y, where api owes no part in the plan's wave and is
+# the first loop's alone to pass over), and the search is one function
+# (_waiting_part; _part_waits, its bool twin, is gone).
+
 from __future__ import annotations
 
 RUN = "r-20261206-hub-wave-repo"
@@ -533,7 +551,7 @@ def test_a_store_corrupt_of_the_search_answers_the_walk_s_wave_alone(
     tmp_path, monkeypatch
 ):
     """ORCH-932, the second round's ruling (T2): the survey's own search
-    faulting inside ``state/hub.py::_part_waits`` with the class the wide
+    faulting inside ``state/hub.py::_waiting_part`` with the class the wide
     handler names (``StoreCorrupt``) is answered by
     ``_answer_wave_repo``'s own handler — ``route.next_step`` answers the
     walk's ``wave`` answer with no member named and raises nothing. The
@@ -554,7 +572,7 @@ def test_an_os_error_of_the_search_answers_the_walk_s_wave_alone(
     tmp_path, monkeypatch
 ):
     """ORCH-932, the second round's ruling (T2): the survey's own search
-    faulting inside ``state/hub.py::_part_waits`` with ``OSError`` — the
+    faulting inside ``state/hub.py::_waiting_part`` with ``OSError`` — the
     other class the wide handler names that a reader of the store raises —
     is answered by ``_answer_wave_repo``'s own handler: the walk's ``wave``
     answer stands with no member named, and no new exception leaves the
@@ -566,3 +584,272 @@ def test_an_os_error_of_the_search_answers_the_walk_s_wave_alone(
         tmp_path, monkeypatch, OSError, "hub-route-654-r2-fault-os")
     answer = route.next_step(hub)
     assert answer == {"kind": "workflow", "command": "wave", "args": {}}, answer
+
+
+# -------------------------------------------- ORCH-883: the real status ---
+
+
+def _real_vsdd(hub, *args: str, session: str) -> tuple[int, str, str]:
+    """The tree's own ``bin/vsdd`` as a subprocess — the person's route
+    through the shim, with the launcher's own environment discipline: the
+    bytecode switch, the cache and the events inside the world, a scratch
+    ``HOME`` and a caller marker of the call's own (ORCH-19, ORCH-73)."""
+    import os
+    import subprocess
+    from pathlib import Path
+
+    launcher = (Path(__file__).resolve().parents[2]
+                / "plugins" / "vsdd-factory" / "bin" / "vsdd")
+    from tests.unit.story_ready import write_caller
+
+    environment = os.environ.copy()
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["XDG_CACHE_HOME"] = str(hub / ".factory" / "local" / "cache")
+    environment["VSDD_EVENTS_DIR"] = str(hub / ".factory" / "local" / "events")
+    home = hub.parent / "home"
+    home.mkdir(exist_ok=True)
+    environment["HOME"] = str(home)
+    environment["VSDD_CALLER"] = write_caller(hub, session_id=session)
+    done = subprocess.run(
+        [str(launcher), "-C", str(hub), *args],
+        capture_output=True, text=True, env=environment, timeout=120,
+    )
+    return done.returncode, done.stdout, done.stderr
+
+
+def test_the_status_names_the_member_whose_survey_answers(tmp_path):
+    """ORCH-883, the rider's world (1), through the real status:
+    ``blocked.W-01.api`` open and both members' stories able to run — the
+    route and ``status --json``'s next name web, whose wave survey answers
+    ok, beside api's refusal (the second round's repair; a world the
+    ruling keeps stands as a test, two-sided as ORCH-165's own)."""
+    import json
+
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit.hub_project import make_hub
+    from vsdd.state import route
+    from vsdd.state.decisions import decision_open
+    from vsdd.state.surveys import FRAMES
+    from vsdd.state.surveys.steps import waiting_decision
+
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    make_ready(hub, cycle="c-1", title="Hub cycle",
+               waves={"W-01": ["S-1.01", "S-1.02"]},
+               session="hub-route-883-w1", flush=False)
+    _story(hub, "S-1.01", "api")
+    _story(hub, "S-1.02", "web")
+    decision_open(hub, cycle="c-1", kind="blocked", subject="W-01.api",
+                  reason="environment", packet="# the packet\n")
+
+    # the survey's own predicate, both sides of the answer
+    assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                            "W-01.api") == "blocked.W-01.api"
+    assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                            "W-01.web") == ""
+    expected = {"kind": "workflow", "command": "wave", "args": {"repo": "web"}}
+    assert route.next_step(hub) == expected
+    code, out, err = _real_vsdd(hub, "status", "--json",
+                                session="hub-route-883-w1-status")
+    assert code == 0, err
+    assert json.loads(out)["next"] == expected, out
+    # the real surveys beside it: the refused member's refusal, the named
+    # member's ok
+    code, out, err = _real_vsdd(hub, "survey", "wave", "--repo", "api",
+                                "--json", session="hub-route-883-w1-api")
+    assert code == 1, (out, err)
+    assert json.loads(out)["ok"] is False, out
+    assert "W-01.api waits on decision blocked.W-01.api" in json.loads(
+        out)["error"], out
+    code, out, err = _real_vsdd(hub, "survey", "wave", "--repo", "web",
+                                "--json", session="hub-route-883-w1-web")
+    assert code == 0, (out, err)
+    assert json.loads(out)["ok"] is True, out
+
+
+def test_the_human_line_lists_the_decisions_when_every_part_waits(tmp_path):
+    """ORCH-883, the rider's world (2): ``blocked.W-01.api`` and
+    ``blocked.W-01.web`` both open and api's story delivered, web's able
+    to run — every member the loops could name waits, and the answer is
+    kind human with the ids in args.decisions (D10), through
+    route.next_step and through the real status alike, each member's
+    survey refusing in the same breath. On the base f1223efcb the answer
+    named api, whose survey refuses; measured 2026-12-07."""
+    import json
+
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit.hub_project import make_hub
+    from tests.unit.survey_build_project import deliver as deliver_story
+    from vsdd.state import route
+    from vsdd.state.decisions import decision_open
+    from vsdd.state.surveys import FRAMES
+    from vsdd.state.surveys.steps import waiting_decision
+
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    make_ready(hub, cycle="c-1", title="Hub cycle",
+               waves={"W-01": ["S-1.01", "S-1.02"]},
+               session="hub-route-883-w2", flush=False)
+    _story(hub, "S-1.01", "api")
+    _story(hub, "S-1.02", "web")
+    deliver_story(hub, "c-1", "S-1.01")
+    decision_open(hub, cycle="c-1", kind="blocked", subject="W-01.api",
+                  reason="environment", packet="# the packet\n")
+    decision_open(hub, cycle="c-1", kind="blocked", subject="W-01.web",
+                  reason="environment", packet="# the packet\n")
+
+    assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                            "W-01.api") == "blocked.W-01.api"
+    assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                            "W-01.web") == "blocked.W-01.web"
+    expected = {
+        "kind": "human", "command": "",
+        "args": {"reason": "the decisions: blocked.W-01.api@c-1, "
+                           "blocked.W-01.web@c-1",
+                 "decisions": ["blocked.W-01.api@c-1",
+                               "blocked.W-01.web@c-1"]},
+    }
+    assert route.next_step(hub) == expected
+    code, out, err = _real_vsdd(hub, "status", "--json",
+                                session="hub-route-883-w2-status")
+    assert code == 0, err
+    assert json.loads(out)["next"] == expected, out
+    for member in ("api", "web"):
+        code, out, err = _real_vsdd(hub, "survey", "wave", "--repo", member,
+                                    "--json",
+                                    session=f"hub-route-883-w2-{member}")
+        assert code == 1, (member, out, err)
+        assert (f"W-01.{member} waits on decision "
+                f"blocked.W-01.{member}") in json.loads(out)["error"], (
+            member, out, err)
+
+
+def test_the_second_loop_passes_a_waiting_part_to_the_human_line(tmp_path):
+    """ORCH-883, the rider's world (3) with the kinds beside blocked: the
+    plan's wave lists web's story alone and ``blocked.W-01.web`` is open —
+    the first loop passes web, and the second loop passes the member that
+    owes its part too, so the human line lists ``blocked.W-01.web@c-1``;
+    the decision settled, a finding and then a spec-gap decision on the
+    part hold the answer the same way (the survey's wait step reads the
+    three kinds). Through route.next_step, the real status and the real
+    survey's refusal. On the base f1223efcb the answer named web, whose
+    survey refuses; measured 2026-12-07."""
+    import json
+
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit.hub_project import make_hub
+    from tests.unit.story_ready import SESSION
+    from vsdd.state import route
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.surveys import FRAMES
+    from vsdd.state.surveys.steps import waiting_decision
+
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    make_ready(hub, cycle="c-1", title="Hub cycle",
+               waves={"W-01": ["S-1.02"]}, session="hub-route-883-w3",
+               flush=False)
+    _story(hub, "S-1.02", "web")
+
+    kinds = (
+        ("blocked", "retry", []),
+        ("finding", "waive", [("key", "known")]),
+        ("spec-gap", "amend", []),
+    )
+    for index, (kind, verb, keys) in enumerate(kinds):
+        reason = {"blocked": "environment"}.get(kind)
+        decision_open(hub, cycle="c-1", kind=kind, subject="W-01.web",
+                      reason=reason, packet="# the packet\n")
+        subject = "W-01.web"
+        assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                                subject) == f"{kind}.{subject}"
+        expected = {
+            "kind": "human", "command": "",
+            "args": {"reason": f"the decisions: {kind}.{subject}@c-1",
+                     "decisions": [f"{kind}.{subject}@c-1"]},
+        }
+        assert route.next_step(hub) == expected
+        code, out, err = _real_vsdd(hub, "status", "--json",
+                                    session=f"hub-route-883-w3-{index}-s")
+        assert code == 0, err
+        assert json.loads(out)["next"] == expected, out
+        code, out, err = _real_vsdd(hub, "survey", "wave", "--repo", "web",
+                                    "--json",
+                                    session=f"hub-route-883-w3-{index}-q")
+        assert code == 1, (kind, out, err)
+        assert (f"W-01.web waits on decision {kind}.W-01.web") in json.loads(
+            out)["error"], (kind, out, err)
+        if index < len(kinds) - 1:
+            settle_decision(hub, f"{kind}.W-01.web", verb, keys,
+                            "the play settles the world", SESSION)
+
+
+def test_the_first_loop_s_decisions_are_listed_too(tmp_path):
+    """ORCH-883, the confirmation's world Y: the plan's W-01 lists web's
+    S-1.02, delivered; api's S-1.04 was admitted by a wave run, position
+    red, and api owes no part in the plan's wave — api is passed over by
+    the FIRST loop alone, so only its recording puts blocked.W-01.api in
+    the human line. With blocked.W-01.api and blocked.W-01.web both open,
+    every member the loops could name waits and both ids are listed, api's
+    first (file order): on the mark 346f3a98 the line listed web's id
+    alone and api's survey refused unheard. Through route.next_step and
+    the real status --json, each member's survey refusal beside it."""
+    import json
+
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit.hub_project import make_hub
+    from tests.unit.survey_build_project import admit as admit_story
+    from tests.unit.survey_build_project import deliver as deliver_story
+    from vsdd.state import route
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.decisions import decision_open
+    from vsdd.state.surveys import FRAMES
+    from vsdd.state.surveys.steps import waiting_decision
+
+    hub = make_hub(tmp_path)
+    _configure(hub, tmp_path)
+    make_ready(hub, cycle="c-1", title="Hub cycle",
+               waves={"W-01": ["S-1.02"]}, session="hub-route-883-wy",
+               flush=False)
+
+    _story(hub, "S-1.02", "web")
+    _story(hub, "S-1.04", "api")
+    deliver_story(hub, "c-1", "S-1.02")
+    admit_story(hub, "c-1", "S-1.04", admitted_by=RUN)
+    closure_update(hub, "c-1", "story", "S-1.04",
+                   lambda record: record.update({"position": "red"}))
+    decision_open(hub, cycle="c-1", kind="blocked", subject="W-01.api",
+                  reason="environment", packet="# the packet\n")
+    decision_open(hub, cycle="c-1", kind="blocked", subject="W-01.web",
+                  reason="environment", packet="# the packet\n")
+
+    # the survey's own predicate on both parts: each member's wave survey
+    # waits on its part's decision
+    assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                            "W-01.api") == "blocked.W-01.api"
+    assert waiting_decision(hub, FRAMES["wave"].decision, "c-1",
+                            "W-01.web") == "blocked.W-01.web"
+    # api's only unit is the admitted fix story (the walk reads it
+    # runnable); web's plan story is delivered, so web owes the second
+    # loop's pass-over — api is the first loop's to record
+    assert route._wave_state(hub, "c-1") == ("W-01", [], ["S-1.04"])
+    expected = {
+        "kind": "human", "command": "",
+        "args": {"reason": "the decisions: blocked.W-01.api@c-1, "
+                           "blocked.W-01.web@c-1",
+                 "decisions": ["blocked.W-01.api@c-1",
+                               "blocked.W-01.web@c-1"]},
+    }
+    assert route.next_step(hub) == expected
+    code, out, err = _real_vsdd(hub, "status", "--json",
+                                session="hub-route-883-wy-status")
+    assert code == 0, err
+    assert json.loads(out)["next"] == expected, out
+    for member in ("api", "web"):
+        code, out, err = _real_vsdd(hub, "survey", "wave", "--repo", member,
+                                    "--json",
+                                    session=f"hub-route-883-wy-{member}")
+        assert code == 1, (member, out, err)
+        assert (f"W-01.{member} waits on decision "
+                f"blocked.W-01.{member}") in json.loads(out)["error"], (
+            member, out, err)
