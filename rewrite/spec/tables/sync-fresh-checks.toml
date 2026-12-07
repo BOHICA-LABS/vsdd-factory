@@ -16,7 +16,9 @@ for another sync of this clone as well as its network calls ([[command:sync]]); 
 that follows it has 30 seconds; and the survey's later calls of the remote, which are
 T-BRANCH's one listing and one fetch and, in `pr` mode, the fetch of the target branch (at a
 hub member, the member's own target too), share 20 seconds more ([[table:team-delivery-checks]]). Together these keep the survey inside the
-Bash tool's default limit ([[topic:long-commands]]). Outside that sum, each with the time
+Bash tool's default limit ([[topic:long-commands]]). A take whose 30 seconds are spent answers busy and ends the
+survey with that error joined to its remedy, and the remedy is to run the command again: the retry syncs
+first, and any claim the spent take pushed arrives whole with that sync. Outside that sum, each with the time
 limit of a network call: a story admitted in the survey that has no branch yet fetches the
 target branch again, and so may a gated stage the survey measures.
 A clone too far behind is told to run `vsdd sync`. The briefing never fetches: it prints the last sync's outcome."""

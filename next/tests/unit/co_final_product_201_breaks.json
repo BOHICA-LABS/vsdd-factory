@@ -1,0 +1,22 @@
+[
+ {
+  "id": "orch1112-claim-row-drops-join",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+  "old": "        message = str(answer.get(\"error\", \"the claims were not taken\"))\n        remedy = str(answer.get(\"remedy\", \"\"))\n        raise Stop(f\"{message}{' — ' + remedy if remedy else ''}\")",
+  "new": "        raise Stop(str(answer.get(\"error\", \"the claims were not taken\")))",
+  "tests": [
+   "tests/unit/test_team_claims_survey.py::test_sv_spent_take_budget_refusal_carries_the_remedy"
+  ],
+  "why": "The claim row drops the join again (ORCH-1112): the spent budget's busy answer carries no remedy on its Stop, so the exit-1 refusal no longer ends in SPENT_BUDGET_REMEDY and the test's endswith fails."
+ },
+ {
+  "id": "orch1112-held-refusal-raises-the-error-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+  "old": "        if str(answer.get(\"state\", \"\")) == \"elsewhere\":\n            raise Stop(str(answer.get(\"error\", \"the claims were not taken\")))\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_team_claims_survey.py::test_sv_held_refusal_raises_the_take_error_alone"
+  ],
+  "why": "The held refusal joins the remedy after all (the check of ORCH-1112's fix, co-final-product-201-C1-1): with the elsewhere branch dropped, the take's M-HELD error is answered with ' — vsdd claim take cycle --cycle c-1' appended, so data['error'] no longer ends in the person's way and the take command is named twice."
+ }
+]

@@ -366,8 +366,8 @@
  {
   "id": "tc-sv-refused-quiet",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
-  "old": "    if not answer.get(\"ok\"):\n        raise Stop(str(answer.get(\"error\", \"the claims were not taken\")))",
-  "new": "    if False:\n        raise Stop(str(answer.get(\"error\", \"the claims were not taken\")))",
+  "old": "    if not answer.get(\"ok\"):",
+  "new": "    if False:",
   "tests": [
    "tests/unit/test_team_claims_survey.py::test_sv_refused_a_held_cycle_claim_ends_the_wave"
   ],

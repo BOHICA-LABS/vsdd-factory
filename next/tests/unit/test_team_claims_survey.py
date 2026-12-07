@@ -9,6 +9,7 @@ orchestrating session's real story run (rule 3)."""
 from __future__ import annotations
 
 import json
+import time
 import pytest
 from pathlib import Path
 
@@ -692,6 +693,35 @@ def test_sv_refused_a_held_scope_ends_the_survey_exit_one(tmp_path):
         assert way.lower() in text.lower(), (way, text)
 
 
+def test_sv_spent_take_budget_refusal_carries_the_remedy(tmp_path, monkeypatch):
+    # T-FRESH, the spent take budget (ORCH-824's survey half, ORCH-1112):
+    # the claim row joins the take's remedy to its error, as
+    # claims.admit_claim and gates/feature_route.py do, so the exit-1
+    # refusal carries the next step and not the bare error (the round's
+    # break row drops the join again).
+    import subprocess
+
+    ns = _served(tmp_path)
+    plan_waves(ns.origin, {"W-01": [PROJECT_STORY]})
+    plan_waves(ns.clone, {"W-01": [PROJECT_STORY]})
+    for root in (ns.origin, ns.clone):
+        subprocess.run(["git", "-C", str(root / ".factory"), "add", "-A"],
+                       check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(root / ".factory"), "commit", "-qm", "wave"],
+            check=False, capture_output=True)
+    # The take's own budget is spent the moment the claim row takes: the
+    # opening sync (T-FRESH) keeps the sync budget of a foreground command
+    # and is not touched by this.
+    monkeypatch.setattr(claims, "_budget_until", time.monotonic() - 1.0)
+    code, data, err = _survey(ns, "survey", "wave", "--subject", "W-01",
+                              "--json")
+    text = err + json_text(data)
+    assert code == 1, (code, text)
+    assert "the take budget of 30 s is spent" in text, text
+    assert data["error"].endswith(claims.SPENT_BUDGET_REMEDY), data["error"]
+
+
 def test_sv_not_held_an_unreadable_claim_ends_the_survey(tmp_path):
     # row 8 (sv:not_held): the story's claim file does not read — held by
     # somebody else, the survey refuses with exit 1 (5.4 (1)).
@@ -1029,3 +1059,35 @@ def test_sv_refused_a_held_cycle_claim_ends_the_wave(tmp_path):
     for way in claims.WAYS:
         assert way.lower() in text.lower(), (way, text)
     assert data.get("units", data) == [] or "units" not in data, data
+
+
+def test_sv_held_refusal_raises_the_take_error_alone(tmp_path):
+    # row 8 (sv:refused), the models' whole form (the check of ORCH-1112's
+    # fix, co-final-product-201-C1-1): the claim row's held refusal raises
+    # the take's own error alone — M-HELD, whose third way already frames
+    # the take as a person's ('a person runs:') — so the remedy joined for
+    # the busy answers adds nothing here and the take command is named
+    # once. Through the real dispatcher, in the held-cycle world above.
+    from tests.unit._team_claims import _commit_state, caller
+    from tests.unit._team_claims import served_pair as _served_pair
+    from tests.unit.story_ready import write_caller
+
+    root = make(tmp_path / "origin")
+    plan_waves(root, {"W-01": [PROJECT_STORY]})
+    _commit_state(root, "the wave the survey names")
+    ns = _served_pair(tmp_path / "pair", root, caller_writer=write_caller)
+    taken = take(ns.origin, [("cycle", CYCLE)], run="r-A",
+                 workflow="wave", subject="W-01")
+    assert taken["ok"] is True, taken
+    from vsdd.state.sync import sync as run_sync
+
+    assert run_sync(ns.clone, "sync")["ok"] is True
+    code, data, err = _real_command(
+        ns.clone, "survey", "wave", "--subject", "W-01", "--json",
+        env={"VSDD_CALLER": caller(ns.clone, session="sess-team-claims-d")})
+    text = err + json_text(data)
+    assert code == 1, (code, text)
+    error = data["error"]
+    assert error.endswith("a person runs: vsdd claim take cycle --cycle "
+                          + CYCLE), error
+    assert error.count("vsdd claim take cycle --cycle") == 1, error

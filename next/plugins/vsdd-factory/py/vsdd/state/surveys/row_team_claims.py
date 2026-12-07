@@ -210,7 +210,16 @@ def survey_claim(ctx: Ctx) -> None:
     # so the answer row reads this row's finds from the ctx itself
     ctx._claims_elsewhere = elsewhere
     if not answer.get("ok"):
-        raise Stop(str(answer.get("error", "the claims were not taken")))
+        # M-HELD alone, the models' whole form (claims.admit_claim,
+        # gates/feature_route.py): the held refusal's error already names
+        # every way on, the person's take among them, and a remedy joined
+        # for it repeats that way as a bare command (the check of the
+        # ORCH-1112 fix, co-final-product-201-C1-1).
+        if str(answer.get("state", "")) == "elsewhere":
+            raise Stop(str(answer.get("error", "the claims were not taken")))
+        message = str(answer.get("error", "the claims were not taken"))
+        remedy = str(answer.get("remedy", ""))
+        raise Stop(f"{message}{' — ' + remedy if remedy else ''}")
 
 
 def survey_answer(ctx: Ctx) -> None:
