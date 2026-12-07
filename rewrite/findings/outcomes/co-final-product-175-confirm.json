@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-723",
+    "outcome": "not-fixed",
+    "what_was_done": "The rider's sentence stands in tdd.md step 2 word for word, with a lint case and a break row that both hold (run_breaks: 2 held). But the sentence tells the implementer that a stub left for another story's behaviour 'stays a stub', and it does not say what happens to the stub's marker. The test-writer puts a `VSDD-STUB` comment on every stub it writes (agents/test-writer.md:15; rewrite/spec/commands/gate-green.md:48-49). The green gate fails while any source file at the head holds that marker (gatelib.stub_files, gatelib.py:213-224 and 1254-1255). tdd.md's own Do-not bullet (line 22) forbids leaving the marker. The only way the method gives to clear it is step 2's 'Drop the `VSDD-STUB` marker as a stub becomes real'. Played on the real gate in a scratch clone of the mark: the red commit stubs this story's `sharpen` and another story's `hone` in one file under the marker; this story's criteria pass and `hone` stays a stub. Gate green answers exit 1, passed false, ['the stub marker remains in tally/blade.py']. With the marker taken out and `hone` still raising, gate green passes (exit 0), but the method never states that reading. So an implementer that obeys the sentence fails green, and the method's 'act on failures' loop points it at making the stub real, which is the defect of the leg. The fix does not hold on the finding's own case, the input-rule story whose criteria pass while median and spread stay stubs.",
+    "where": "next/plugins/vsdd-factory/methods/tdd.md"
+  }
+]

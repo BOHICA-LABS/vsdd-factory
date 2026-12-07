@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-175-C2-1",
+    "origin": "co-final-product-175, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_175_round.py",
+    "problem": "This round's fix added the gate play. Its docstring (test_another_storys_stub_on_the_real_gate, lines 191-196) and the comment above SHARPEN_AND_HONE_WITH_MARKER (lines 168-170) both say that the red commit stubs this story's `sharpen` and another story's `hone` in one file, under the marker. The code does not do that. It calls gate_project.red_commit(root) with the default source, BLADE_WITH_STUB (tests/unit/gate_project.py:55-61), which holds `sharpen` only. `hone` first appears in the implementer's commit (lines 206-210). So the play shows an implementer writing a new stub, not 'a stub the tests step left', which is the case tdd.md's sentence covers and the case ORCH-723's proposed fix asked to play ('red_commit with a source that holds this story's stub and another story's `hone` under the marker'). The gate's answers do not change. I measured this in a scratch clone of the mark, with the red commit given source = the marker comment, `sharpen` returning `teeth`, and `hone` raising NotImplementedError: red passes, green fails while the marker stays, and green passes once it is taken out (1 passed in 5.02s). Only the play's fidelity is off, and its text misstates what it plays.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_175_round.py, add a constant RED_SHARPEN_AND_HONE: the `# VSDD-STUB` comment, `def sharpen(teeth: int) -> int: return teeth`, and `def hone(blade: int) -> int: raise NotImplementedError`. In test_another_storys_stub_on_the_real_gate, call gate_project.red_commit(root, source=RED_SHARPEN_AND_HONE) and leave the two green commits as they are. Then add one assertion after the red gate: the red commit's tally/blade.py holds `def hone` (read it with git show <the sha red_commit returns>:tally/blade.py in gate_project.worktree_of(root)). That makes 'the tests step left it' part of what the test measures. Break: a red_commit(root) without the source fails that assertion. No product line changes. If the play is kept as it is, change its docstring and comment to say that `hone` enters at the implementer's commit.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  }
+]

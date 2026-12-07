@@ -8,7 +8,7 @@ The story path; the worktree path; the reference's path, as the story file gives
 
 ## Steps
 1. Read the reference, the contracts and the conventions; run the suite and see the frozen equivalence tests fail on the stubs.
-2. Translate the reference piece by piece into this project's conventions, one failing test at a time: least code that is honestly equivalent, suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real.
+2. Translate the reference piece by piece into this project's conventions, one failing test at a time: least code that is honestly equivalent, suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real. A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.
 3. Refactor on green. Lint and format pass before you commit.
 The reference and a contract differ: stop, `blocked`, kind `spec_gap`.
 

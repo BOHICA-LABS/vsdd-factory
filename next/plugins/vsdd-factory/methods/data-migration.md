@@ -10,7 +10,7 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 1. Read the story, the contracts and the conventions; run the suite and see the frozen tests fail.
 2. Write a new versioned migration file where the project keeps them, never an edit of one the story's base holds; forward and back, unless a criterion says it cannot be undone, and then the summary says so.
 3. Existing data is carried by the migration; a column or table goes only where a criterion names it.
-4. Take one failing test: write the least code that passes it honestly, run the suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real.
+4. Take one failing test: write the least code that passes it honestly, run the suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real. A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.
 5. Refactor on green. Lint and format pass before you commit.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.
 

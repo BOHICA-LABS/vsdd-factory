@@ -9,7 +9,7 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 ## Steps
 1. Read the story, the contracts and the conventions; run the suite and see the frozen tests fail. And the screens.
 2. Call `mcp__storybook__list-all-documentation` and `mcp__storybook__get-documentation`: use a component that exists before writing one. With no Storybook tool, read Storybook's `index.json` instead; with neither, work from the screens and the components that exist, and say so in `summary`.
-3. Take one failing test: write the least code that passes it honestly, run the suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real. Every state the screen lists is written; each control is reached by keyboard and named for a screen reader.
+3. Take one failing test: write the least code that passes it honestly, run the suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real. A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one. Every state the screen lists is written; each control is reached by keyboard and named for a screen reader.
 4. Call `mcp__storybook__preview-stories`, where it is there, for each variant.
 5. Where the story has `ui`, run the UI check command: its green gate does.
 6. Refactor on green. Lint and format pass before you commit.

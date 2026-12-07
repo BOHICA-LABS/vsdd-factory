@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-175-C1-1",
+    "origin": "co-final-product-175, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/repo-setup.md",
+    "problem": "The new sentence in step 2 (line 11) bounds the first source file to 'no public name the interfaces supplement does not give', but it gives no path for that file, and repo-setup's Inputs (line 7) do not give it either. The sibling method failing-tests.md:24 names the same file as `supplements/interfaces.md` under the product directory. A devops agent can judge that clause only if it already knows where the file is. Not caused by a defect of the gate, and nothing is blocked: the rest of the sentence ('holds no behaviour') still bounds the file. The words are the rider's.",
+    "proposed_resolution": "In repo-setup.md step 2, write the clause as 'no public name the interfaces supplement (`supplements/interfaces.md` under the product directory) does not give', the form failing-tests.md:24 uses. The rider's words change only at the orchestrating session's word. Then update FIRST_SOURCE_SENTENCE in next/tests/unit/test_co_final_product_175_round.py and the `old` of the row cfp175-repo-setup-first-source-sentence-out. Add a lint case that reads the path from failing-tests.md's line (not retyped) and holds that repo-setup's step-2 line carries it, with a break row that takes the path out.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-175-C1-2",
+    "origin": "co-final-product-175, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-175.json",
+    "problem": "The round's outcome record misstates two facts that the leftovers will be built from. (1) For ORCH-723 it names failing-tests.md, regression-test.md, test-fixes.md, e2e-tests.md and ui-tests.md as 'the other implement methods that stand on a tests step'. Those are the test-writer's methods (agents/test-writer.md line 23). The implementer's methods that follow a tests step and carry tdd's step text 'Drop the `VSDD-STUB` marker as a stub becomes real' are ui-implementation.md (step 3), data-migration.md (step 4) and port-translation.md (step 2); sdk-generation.md carries the same Do-not bullet on the marker (agents/implementer.md line 23 lists them). A rider built from the record would put the implementer's sentence into the test-writer's methods. (2) It says part (3) of ORCH-723, a clause in review-story-diff.md's drift step, is already on the base. review-story-diff.md holds no such clause. What landed (fix-story-kind-words-5) is review-stories.md step 3, the plan's review, not the review of a story's diff.",
+    "proposed_resolution": "Correct ORCH-723's what_was_done in rewrite/findings/outcomes/co-final-product-175.json. Name ui-implementation.md, data-migration.md, port-translation.md and sdk-generation.md (A4) as the implement methods that follow in the same words. Record part (3), the drift clause of review-story-diff.md (A6a), as not made and left for after 1.0 under the round's ruling (2), not as landed. No product line changes.",
+    "packages": ["A4", "A6a"],
+    "on_slice_path": false
+  }
+]

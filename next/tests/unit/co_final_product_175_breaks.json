@@ -1,0 +1,106 @@
+[
+  {
+    "id": "cfp175-tdd-other-story-stub-sentence-out",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": " A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_tdd_says_another_storys_stub_stays_a_stub",
+      "tests/unit/test_co_final_product_175_round.py::test_tdds_stub_sentence_says_the_marker_is_not_taken_out"
+    ],
+    "why": "ORCH-723's sentence is taken out of tdd.md step 2: nothing bounds what the implementer builds where a stub of the tests step stands for behaviour another story of the plan delivers, and the round's test on the method goes red"
+  },
+  {
+    "id": "cfp175-repo-setup-first-source-sentence-out",
+    "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
+    "old": " The first source file holds no behaviour: the package's own file with its docstring, or exactly the file the story's criterion names, with no module, function or behaviour that a contract states and no public name the interfaces supplement (`supplements/interfaces.md` under the product directory) does not give; the first test imports the package and asserts nothing of its behaviour.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_repo_setup_bounds_the_first_source_file",
+      "tests/unit/test_co_final_product_175_round.py::test_first_source_sentence_carries_the_holders_phrase"
+    ],
+    "why": "ORCH-724's sentence is taken out of repo-setup.md step 2: the first source file may hold behaviour again and the shared phrase the holders carry leaves repo-setup, and both of the round's tests on that method go red"
+  },
+  {
+    "id": "cfp175-tdd-stub-marker-clause-out",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": " do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains);",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_tdds_stub_sentence_says_the_marker_is_not_taken_out",
+      "tests/unit/test_co_final_product_175_round.py::test_tdd_says_another_storys_stub_stays_a_stub"
+    ],
+    "why": "The marker clause of the ruled sentence is taken out of tdd.md step 2: the sentence no longer says that the stub is not made real and its `VSDD-STUB` marker not taken out while the green gate does not pass, so an implementer could read the other story's stub as its own to make real or to unmark and pass the green gate with a not-implemented body; the marker lint and the whole-sentence test go red"
+  },
+  {
+    "id": "cfp175-repo-setup-supplement-path-out",
+    "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
+    "old": " (`supplements/interfaces.md` under the product directory)",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_repo_setup_names_where_the_interfaces_supplement_stands",
+      "tests/unit/test_co_final_product_175_round.py::test_repo_setup_bounds_the_first_source_file"
+    ],
+    "why": "The path of the interfaces supplement is taken out of repo-setup.md step 2: the clause again names the interfaces supplement with no path, so a devops agent can apply it only if it already knows where the file stands; the path lint (which reads the path out of failing-tests.md's Do-not bullet) and the whole-sentence test go red"
+  },
+  {
+    "id": "cfp175-ui-implementation-stub-sentence-out",
+    "file": "next/plugins/vsdd-factory/methods/ui-implementation.md",
+    "old": " A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_three_other_implement_methods_hold_the_ruled_sentence"
+    ],
+    "why": "The ruled sentence is taken out of ui-implementation.md step 3: the screen implementer is left with the marker sentence alone, and what it does at a stub the tests step left for another story's behaviour is no longer the words the three other implement methods carry; the three-method lint goes red"
+  },
+  {
+    "id": "cfp175-data-migration-stub-sentence-out",
+    "file": "next/plugins/vsdd-factory/methods/data-migration.md",
+    "old": " A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_three_other_implement_methods_hold_the_ruled_sentence"
+    ],
+    "why": "The ruled sentence is taken out of data-migration.md step 4: the migration implementer is left with the marker sentence alone, and what it does at a stub the tests step left for another story's behaviour is no longer the words the three other implement methods carry; the three-method lint goes red"
+  },
+  {
+    "id": "cfp175-port-translation-stub-sentence-out",
+    "file": "next/plugins/vsdd-factory/methods/port-translation.md",
+    "old": " A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_three_other_implement_methods_hold_the_ruled_sentence"
+    ],
+    "why": "The ruled sentence is taken out of port-translation.md step 2: the porting implementer is left with the marker sentence alone, and what it does at a stub the tests step left for another story's behaviour is no longer the words the three other implement methods carry; the three-method lint goes red"
+  },
+  {
+    "id": "cfp175-play-red-commit-carries-the-hone-stub",
+    "file": "next/tests/unit/test_co_final_product_175_round.py",
+    "old": "gate_project.red_commit(root, source=RED_SHARPEN_AND_HONE)",
+    "new": "gate_project.red_commit(root)",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_another_storys_stub_on_the_real_gate"
+    ],
+    "why": "The play's red commit is made from the plain stub again: its tally/blade.py holds no `hone`, so the assertion that the tests step's own commit stubs another story's function under the marker fails and the play no longer plays the case the ruled sentence decides"
+  },
+  {
+    "id": "cfp175-ui-implementation-second-pass-clause-back",
+    "file": "next/plugins/vsdd-factory/methods/ui-implementation.md",
+    "old": " the story that delivers it where the story's own files name one.",
+    "new": " the story that delivers it where the story's own files name one. Its not-implemented body kept and its `VSDD-STUB` marker taken out (the green gate fails while the marker remains).",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_three_other_implement_methods_hold_the_ruled_sentence"
+    ],
+    "why": "The second pass's clause stands behind the ruled sentence in ui-implementation.md step 3: `marker taken out` then stands in a method of the four, where the ruled words hold that the marker is not taken out, and the three-method lint's absence assertion goes red (co-final-product-175-r2-C1-1)"
+  },
+  {
+    "id": "cfp175-tdd-marker-and-stub-sentences-swapped",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": " Drop the `VSDD-STUB` marker as a stub becomes real. A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one.",
+    "new": " A stub the tests step left for behaviour that another story of the plan delivers is not this story's: do not make it real and do not take out its `VSDD-STUB` marker (the green gate does not pass while the marker remains); stop: `blocked`, kind `conflict`, naming the function, its file and the story that delivers it where the story's own files name one. Drop the `VSDD-STUB` marker as a stub becomes real.",
+    "tests": [
+      "tests/unit/test_co_final_product_175_round.py::test_tdd_says_another_storys_stub_stays_a_stub"
+    ],
+    "why": "The marker sentence and the ruled sentence are swapped in tdd.md step 2: the ruled sentence no longer stands directly behind the marker sentence, and the order assertion of the whole-sentence test goes red (co-final-product-175-r2-C1-1)"
+  }
+]
