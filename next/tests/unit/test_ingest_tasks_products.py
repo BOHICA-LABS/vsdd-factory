@@ -122,6 +122,22 @@ def _synthesize_step() -> str:
     return text[at:end]
 
 
+def _fix_step() -> str:
+    """The review's fix step, from its step-opener to its options.
+
+    One fix task serves the three owners of D8; the sentences it carries
+    for the product-owner stand behind the condition that names its
+    method (``recover-contracts``), the owner whose fixer reads the
+    contracts' inputs.
+    """
+    text = _own_region()
+    at = text.find("`fix-${agent}-l1-p${pass}`")
+    assert at != -1, "the script has no review fix step"
+    end = text.find("method: FIXERS[agent], data: S_FIX_DATA", at)
+    assert end != -1, "the review fix step never reaches its options"
+    return text[at:end]
+
+
 def _open_head() -> str:
     """The shared head every task opens with."""
     text = _own_region()
@@ -198,6 +214,44 @@ def test_open_head_carries_no_product_directory() -> None:
     head = _open_head()
     assert "Product spec directory" not in head, "the shared head names the product directory"
     assert "${PRODUCT}" not in head, "the shared head interpolates the product constant"
+
+
+def test_product_owner_fix_task_names_the_module_map() -> None:
+    """The product-owner's fix pass is told where the module map is.
+
+    Finding fix-flag-contracts-C2-4, red at this round's base (commit
+    36b89b3eec5127290a58837f9678ee4abef08869, 2026-12-07): the review's
+    fix pass runs the product-owner's ``recover-contracts`` method, which
+    lists the module map among its inputs (a required input that is
+    missing means ``blocked``) and whose flag condition reads the
+    toolchain file in the module map's directory. The first pass's
+    contracts row carries the module map sentence, so the fix task the
+    same owner runs carries it too.
+
+    Finding co-final-product-166-C1-1 (the confirmation of that round,
+    2026-12-07): the sentence standing anywhere in the step's source is
+    not a guard. The step is read for the method FIXERS gives the
+    product-owner, and the sentence must stand in the true arm of the
+    condition that routes the clause (``(FIXERS[agent] === '<method>'``,
+    then newline, spaces and ``? ``` before the sentence), so a
+    condition naming any other method is red as well.
+    """
+    fix = _fix_step()
+    assert "Fix each blocking finding" in fix, "the fix task lost its own words"
+    assert MODULE_MAP_SENTENCE in fix, "the product-owner's fix task is named no module map"
+    match = re.search(r"const FIXERS = \{[^}]*'product-owner': '([^']+)'", _own_region())
+    assert match, "the script's FIXERS map names the product-owner no method"
+    method = match.group(1)
+    guard = f"(FIXERS[agent] === '{method}'"
+    assert guard in fix, (
+        f"the fix step carries no condition on the product-owner's method {method!r}"
+    )
+    at_sentence = fix.find(MODULE_MAP_SENTENCE)
+    between = fix[fix.find(guard) + len(guard):at_sentence]
+    assert re.fullmatch(r"\n *\? ` ?", between), (
+        f"the module map sentence stands outside the true arm of {guard!r}:"
+        f" between them stands {between!r}"
+    )
 
 
 def test_product_constant_is_tied_to_the_registry() -> None:

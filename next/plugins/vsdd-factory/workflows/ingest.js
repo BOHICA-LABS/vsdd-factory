@@ -5178,7 +5178,10 @@ try {
           if (!mine.length) continue
           const r = await step(agent, `fix-${agent}-l1-p${pass}`, SUBJ,
             open + `Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
-            `Fix these too where it is cheap: ${JSON.stringify(advisory.slice(0, 10))}.`,
+            `Fix these too where it is cheap: ${JSON.stringify(advisory.slice(0, 10))}.` +
+            (FIXERS[agent] === 'recover-contracts'
+              ? ` Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`
+              : ''),
             { phase: 'Review', method: FIXERS[agent], data: S_FIX_DATA, loop: 1, pass })
           if (r.status !== 'done') {
             // A blocked correction stays blocked; every other not-done status falls through to

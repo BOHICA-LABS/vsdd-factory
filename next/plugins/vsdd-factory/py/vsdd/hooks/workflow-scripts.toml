@@ -2,7 +2,7 @@
 [scripts]
 discover = { sha256 = "5caeb3737dfbaa4731ce0303e13ccf0d3ed1c2fcf028d39aea29aee1adec3ab1", bytes = 162572 }
 feature = { sha256 = "3820bc3fea0f40bb06536262a510c321cc4d30e7782912066a4d1be15bc4aab9", bytes = 190412 }
-ingest = { sha256 = "a08e607b9f6dbb282043ae2326eae9da0d52c5cee215609507e2244fee84e46b", bytes = 177400 }
+ingest = { sha256 = "9669c8b9bdafedc86fca12a3e80097f0c853b584ac912a17ecfd29410e8afca7", bytes = 177603 }
 maintain = { sha256 = "96994693077277c3c3ec1c76f145a5df406df5ac817f1e54e3f591ba17c188de", bytes = 164118 }
 multi = { sha256 = "fcca31b43a0a733e4e1c2165c9aaf6837f3c7e4196fae8f9aaca062c0c966e00", bytes = 151335 }
 plan = { sha256 = "a0cafaaca44d983ca8c93405d2119b704846cfec443fb93ea7ed015fe31a5c23", bytes = 169377 }

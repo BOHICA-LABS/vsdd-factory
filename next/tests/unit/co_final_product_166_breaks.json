@@ -1,0 +1,24 @@
+[
+  {
+    "id": "fix-pass-module-map",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "(FIXERS[agent] === 'recover-contracts'\n              ? ` Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`\n              : ''),",
+    "new": "",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_product_owner_fix_task_names_the_module_map"
+    ],
+    "why": "fix-flag-contracts-C2-4: without the clause the review's fix pass for the product-owner is named no module map, which its method lists among its inputs (missing means blocked) and whose flag condition reads the toolchain file in the module map's directory."
+  },
+  {
+    "id": "fix-pass-module-map-guard",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "(FIXERS[agent] === 'recover-contracts'\n",
+    "new": "(FIXERS[agent] === 'recover-contractz'\n",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_product_owner_fix_task_names_the_module_map"
+    ],
+    "why": "co-final-product-166-C1-1: a condition naming any other method routes the clause to no owner's fix task, so the product-owner's fix pass runs untold of the module map while the sentence still stands in the step's text; the test reads the method FIXERS gives the product-owner and holds the sentence inside that condition's true arm."
+  }
+]

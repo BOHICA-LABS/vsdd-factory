@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-flag-contracts-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "In the review's fix pass (the step fix-${agent}-l1-p${pass}), the task now carries the module map sentence for the product-owner: the step call appends ' Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.' under the condition FIXERS[agent] === 'recover-contracts', the same clause the first-pass contracts row carries (ingest.js lines 5179-5185 as now standing). Measured first: the sentence stood in no fix task on the base (grep: one 'Module map' occurrence only, at the first-pass row), and the new test was run red on the base before the product change and green after. Test added to the landed file: tests/unit/test_ingest_tasks_products.py::_fix_step + test_product_owner_fix_task_names_the_module_map. Break row fix-pass-module-map in next/tests/unit/co_final_product_166_breaks.json (clause removed, build true): run_breaks.py held it 1/1, control passed. tools/build.py rerun after the source change; it refreshed the generated digest next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (ingest sha256 and bytes).",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (the fix pass of the review); next/tests/unit/test_ingest_tasks_products.py::test_product_owner_fix_task_names_the_module_map; break: next/tests/unit/co_final_product_166_breaks.json"
+  }
+]
