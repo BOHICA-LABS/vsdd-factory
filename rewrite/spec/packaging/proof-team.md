@@ -107,8 +107,10 @@ Every check of the four tables is run by at least one scenario; its name is in b
     "upgrade" as the cause; an unknown `schema` refuses every command [T-VERSION, T-INCOMING].
 21. *Identity.* With none, the flush, a claim and a settlement are refused; with one in the environment
     only, they succeed and the records name that person [T-WHO].
-22. *One machine's data.* A `factory.toml` with an absolute path is not pushed and the key is named; a
-    path under `local/` in a commit C pushed is refused [T-LOCAL].
+22. *One machine's data.* The newest `factory.toml` of what is pushed holds no absolute path and the
+    key is named; a refused value may still stand in an older commit that a later sync publishes, and
+    a person who typed a secret or a private path into `factory.toml` rewrites that commit before the
+    next sync; a path under `local/` in the newest commit pushed is refused [T-LOCAL].
 23. *One clone.* With `team.enabled` false, and again with no remote, the story-ready tests of the slice
     run under a git wrapper that counts calls: no fetch, no listing of the remote, no claim push, no
     clone record [T-SOLO, T-BRANCH]. The branch holds local work a rebase put on it and no remote

@@ -32,3 +32,6 @@ string as the commit it is counted at, and writes it as the digest of the releas
 `survey multi` is the hub's own
 frame: its precondition is `layout_hub`, its answer's `config.frame` holds `{repos: [{name, state,
 stories, delivered, part}], order, due}`, and its checkpoint closes no unit.
+A hotfix opening is held at a hub: a `--severity critical` request beside an open cycle of another
+kind stays queued and the survey stops with 'a hotfix cycle at a hub is not built in this release:
+<CR> is queued: /vsdd-factory:feature <CR>' (HR-8, [[command:release]]).

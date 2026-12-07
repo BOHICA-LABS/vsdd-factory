@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-spec-14-C1-1",
+    "origin": "co-final-spec-14, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md (the baseline bullet, lines 42-44, and the measured bullet, lines 53-55)",
+    "problem": "Made by the fix of widen-team-delivery-r2-C2-2: the new sentence of both bullets says more than the tree does. It reads 'a yes answer whose metrics.required is no array is asked for once more'. On the tree askGate's lost() (next/plugins/vsdd-factory/workflows/verify.js lines 4800-4802) asks again only for an answer with ok true AND gate 'release' AND a commit safe() accepts AND metrics.required no array; the code's own comment (lines 4794-4799) says so: 'one that names the release gate and its commit, yet whose metrics.required is no array, is asked for once more ... An answer that fails the reader on other grounds -- no gate named, no commit -- ... the reader's own verdict on it stands, and no key is asked for.' A yes answer that names no release gate, or carries no usable commit, and lacks metrics.required is not asked again: usable() (lines 4818-4829) fails it at once with M4 ('the answer names no release gate' / 'carries no commit the run can measure at'). The round's note 3 asks each sentence to say what is built.",
+    "proposed_resolution": "In both bullets of rewrite/spec/workflows/verify.md write: 'The relay hands the gate-result schema; a yes answer that names the release gate and its commit but whose metrics.required is no array is asked for once more, a refusal is read as it stands, and an answer lost twice is read as a refusal that names metrics.required.' (about +45 bytes each; the page stands at 10,017 of 16,384). Read against verify.js askGate and usable(); spec_lint 0 problems; run tests/unit/test_fix_release_decision_ref.py::test_the_pages_say_what_the_close_prints (it reads the page) through the queue. A spec round: no test.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-14-C1-2",
+    "origin": "co-final-spec-14, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md (D6, lines 163-166)",
+    "problem": "Made by the fix of widen-hub-deliver-r1-C2-5: D6 now reads 'opens the hotfix cycle ([[topic:cycles]]), at a hub queued with the stop [[command:release]] answers (HR-8): the version is the one that page states;'. The fix removed the version formula and points at 'that page', but it also put [[command:release]] between [[topic:cycles]] and 'that page', so the nearest page named is the release command's. That page's version paragraph (rewrite/spec/commands/release.md line 38, decision D4) says only 'a hotfix cycle takes its id's', which is circular for the opening that makes the id. The formula ('the newest release's with its last dot-separated part, all digits, raised by one') stands on [[topic:cycles]] alone (rewrite/spec/topics/cycles.md lines 41-43). A reader of D6 who follows 'that page' to the release command does not find how the version is computed.",
+    "proposed_resolution": "Name the page in place of 'that page' and keep the page at its cap. Measured in a scratch clone of the mark a312404a: replace 'opens the hotfix cycle ([[topic:cycles]]), at a hub queued with the stop [[command:release]] answers\\n  (HR-8): the version is the one that page states; no released version' with 'opens the hotfix cycle at the version [[topic:cycles]] states, at a hub queued with the stop\\n  [[command:release]] answers (HR-8); no released version'. The page goes from 16,384 to 16,363 bytes and spec_lint reports 0 problems. A spec round: no test.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-14-C1-3",
+    "origin": "co-final-spec-14, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/cycles.md (lines 40-43)",
+    "problem": "This is not this unit's file and this unit's change did not cause it. It is the part of widen-hub-deliver-r1-C2-5's problem that the round's rider did not put on this unit's lines, and the fixer's outcome says only 'left to their owner'. cycles.md still states the hotfix opening without the hub limit: 'the `feature` survey opens it when a `--severity critical` request stands beside an open cycle of another kind — `hotfix-<version>`, ...'. On the tree a hub queues the request and stops (feature.py lines 321-336: _hub_layout -> _queued + Stop 'a hotfix cycle at a hub is not built in this release: <CR> is queued: /vsdd-factory:feature <CR>'). Played through vsdd's dispatcher on the hub fixture of tests/unit/hub_run_project.py with a released version 1.2.0 beside the open cycle c-1: exit 1, ok false, that error with CR-002, frame.queued CR-002, no hotfix cycle open, queued ['CR-002']. topics/hotfix-cycle.md (lines 33-37, ORCH-958), topics/survey-at-a-hub.md and commands/release.md now say so; cycles.md does not.",
+    "proposed_resolution": "In rewrite/spec/topics/cycles.md, after '... the `baseline` the release tag's name.' (line 43), add: 'at a hub no hotfix cycle is built and the request stays queued ([[topic:survey-at-a-hub]], HR-8).' A spec round on that page's lines; spec_lint 0 problems; no test.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

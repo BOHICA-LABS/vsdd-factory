@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-spec-14-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Reworded the relay sentence in both bullets of rewrite/spec/workflows/verify.md (baseline lines 41-45, measured lines 51-57) to the check's sentence: 'The relay hands the gate-result schema; a yes answer that names the release gate and its commit but whose metrics.required is no array is asked for once more, a refusal is read as it stands, and an answer lost twice is read as a refusal that names metrics.required.' — the earlier 'a yes answer whose metrics.required is no array is asked for once more' said more than the tree does. Read against next/plugins/vsdd-factory/workflows/verify.js: askGate's lost() (lines 4800-4809) asks again only when the answer has ok true, gate 'release', a commit safe() accepts and a metrics.required that is no array; the code comment (lines 4791-4799) says the same ('An answer that fails the reader on other grounds -- no gate named, no commit -- ... no key is asked for'); usable() (lines 4817-4827) fails such a yes answer at once with M4 ('the answer names no release gate', 'the answer carries no commit the run can measure at'), and an answer lost twice comes back ok-false naming metrics.required (relay()'s tail, line 4420). Page 10,017 -> 10,115 bytes (cap 16,384). spec_lint: 0 problems. Test through the queue with the round's pytest line: tests/unit/test_fix_release_decision_ref.py::test_the_pages_say_what_the_close_prints plus tests/lint/test_lint_tree.py and tests/lint/test_seam_2_schema_names.py — 35 passed.",
+    "where": "rewrite/spec/workflows/verify.md lines 41-45 and 51-57; test next/tests/unit/test_fix_release_decision_ref.py::test_the_pages_say_what_the_close_prints"
+  },
+  {
+    "id": "co-final-spec-14-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/commands/survey.md decision D6 (lines 163-165) replaced 'opens the hotfix cycle ([[topic:cycles]]), at a hub queued with the stop [[command:release]] answers (HR-8): the version is the one that page states;' with 'opens the hotfix cycle at the version [[topic:cycles]] states, at a hub queued with the stop [[command:release]] answers (HR-8);' — the version now names [[topic:cycles]] directly, whose page states the formula ('the version the newest release's with its last dot-separated part, all digits, raised by one', topics/cycles.md lines 40-43); the release command page (commands/release.md D4, line 38: 'a hotfix cycle takes its id's') is no longer the nearest named page. The words 'the version is the one that page states' paid for the addition, as the round's note 5 requires. Page 16,384 -> 16,363 bytes (cap 16,384), matching the check's measurement. spec_lint: 0 problems.",
+    "where": "rewrite/spec/commands/survey.md lines 163-165; no test reads the sentence (grepped next/tests and next/tools for commands/survey.md)"
+  }
+]

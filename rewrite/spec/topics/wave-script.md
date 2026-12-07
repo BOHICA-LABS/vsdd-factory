@@ -49,7 +49,9 @@ const again = () => ` Run /vsdd-factory:wave ${out.subject || 'the wave'} again.
 // stands over the checkpoint's partial.
 // Arguments: a wave id or repo that fails safe() ends the run failed before any step: "The
 // <wave id> is not usable: give it as the plan names it."
-// Survey: asked once more when the answer names no workflow, unless the tool was missing; the
+// Survey: asked once more when the answer names no workflow, unless the tool was missing; a yes
+// answer whose config.frame.fix_stories is no array is asked for once more; lost twice, the run
+// ends failed: "The clerk's relay lost config.frame.fix_stories."; the
 // answer is classified before anything is adopted; the relay's schema holds `config.tier_override`
 // to null or {model, effort}, and the script adopts it; applyLimits(s.limits) as everywhere.
 // Stories: the units to start are those not `delivered` whose blocked.open is not true, in survey

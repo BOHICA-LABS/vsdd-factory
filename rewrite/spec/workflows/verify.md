@@ -39,7 +39,10 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 ### baseline
 
 - Step and agent: `baseline-r<k>`: clerk running `vsdd gate release --only baseline`
-  ([[command:gate-release]]).
+  ([[command:gate-release]]). The relay hands the gate-result schema; a yes answer that names the
+  release gate and its commit but whose metrics.required is no array is asked for once more, a
+  refusal is read as it stands, and an answer lost twice is read as a refusal that names
+  metrics.required.
 - Runs: every round, first, alone.
 - Blocking when: as [[command:gate-release]] defines it.
 
@@ -48,8 +51,10 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 - Step and agent: `measured-r<k>`: one clerk running `vsdd gate release`, which runs every measured
   check that is due as one job: `formal` (for every verification property in scope whose module
   changed), `perf` (when budgets are configured), `ui` (UI products). The checks run in parallel
-  inside the tool; `--only <check>` selects one. Its relay holds `metrics` and `metrics.required`,
-  so it asks the gate's metrics again when the clerk's answer lost them.
+  inside the tool; `--only <check>` selects one. The relay hands the gate-result schema; a yes
+  answer that names the release gate and its commit but whose metrics.required is no array is asked
+  for once more, a refusal is read as it stands, and an answer lost twice is read as a refusal that
+  names metrics.required.
 - Runs: beside the reviewers, after the baseline passes. A failed measured check drops the round's
   reviews, as the tool reads a failed round.
 - Blocking when: as [[command:gate-release]] defines it.

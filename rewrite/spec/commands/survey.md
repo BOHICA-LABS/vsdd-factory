@@ -161,8 +161,8 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
   any other check; the text is a `CR` id, or the body of a queued or active request, or new; with no
   text, the cycle's active request, else the oldest queued; with a cycle open the request is written
   and returned queued before the lock. Beside an open cycle of another kind, `--severity critical`
-  opens the hotfix cycle ([[topic:cycles]]): the version is the newest released version with its last
-  dot-separated part, all digits, raised by one; no released version, or one that spells no number,
+  opens the hotfix cycle at the version [[topic:cycles]] states, at a hub queued with the stop
+  [[command:release]] answers (HR-8); no released version, or one that spells no number,
   queues the request with M9's remedy ("/vsdd-factory:feature <CR>"). The opening writes the request,
   reserves the cycle id, takes the run and the lock in the hotfix's scope, opens the cycle
   `hotfix-<version>` with the release's tag as its `baseline` — the release closure's `tag`, else
