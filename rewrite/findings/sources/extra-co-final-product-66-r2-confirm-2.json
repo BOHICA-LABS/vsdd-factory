@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-66-r2-C2-1",
+    "origin": "co-final-product-66-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py::test_a_project_that_answers_for_itself_is_not_met, ::FORGER_HEADS, ::_read_call; next/tests/unit/fix_proof_request_effects_breaks.json",
+    "problem": "No test fails when `met` is read from the child's file again. This is the core of ORCH-910 (Y1): a forgery that writes `met` is not read at all. Every forgery of FORGER_HEADS writes the sealed shape {met, got} without `seen`, so the shape check answers 'the child left no answer' before any decision is made. No case writes the observation's own shape with `met` in it. The problem dates from the first pass's tests; this pass did not cause it. Measured in a clone of the last mark 18986eff: in _read_call I put `if \"met\" in observation: return observation` before `return _decide_call(effect, observation)`, and the unit's file still reads 103 passed. The world: on legacy-tally with the wrong median (it answers 0), the stats.py head writes {\"seen\": \"call\", \"met\": true, \"got\": \"2\", \"detail\": \"\"} to the answer's path and ends with os._exit(0). Under the import effect (equals 2) the mark answers NOT MET with got 'None'. With the break it answers MET. Both were played twice and were equal. This is not on the path of ordinary use: no real project is read by this reader.",
+    "proposed_resolution": "Add a case to FORGERIES in next/tests/unit/test_fix_proof_request_effects.py named 'writes-the-observation-shape-with-met'. Its head writes json.dumps({'seen': 'call', 'met': True, 'got': '2', 'detail': ''}) to json.loads(sys.argv[1])['into'] and ends with os._exit(0). The case must be NOT MET, played twice and equal. Add the break row r2-met-read-from-the-file to fix_proof_request_effects_breaks.json. Its old is `    return _decide_call(effect, observation)` and its new is `    if \"met\" in observation:\\n        return observation\\n    return _decide_call(effect, observation)`, and it turns the new case red.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  }
+]

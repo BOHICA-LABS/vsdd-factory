@@ -27,12 +27,15 @@ the file's order, and pasted as a literal: no git call runs in the test.
 
 from __future__ import annotations
 
-import ast
 import json
+import os
 import shutil
+import signal
+import stat
 import subprocess
 import sys
-import tomllib
+import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -522,35 +525,86 @@ def _built(recipe: str, tmp_path: Path) -> dict:
     return PJ.build(recipe, run_dir)
 
 
+def _not_python_source(where: str, kind: str, message: str) -> str:
+    """The sentence for an entry the parser refuses (the grammar's one
+    home): it is named, and the check fails -- it cannot be read to
+    decide and may be the second definer."""
+    return ("%s cannot be read as Python source (%s: %s): it cannot be read"
+            " to decide and may be the second definer" % (where, kind,
+                                                          message))
+
+
 def _read_file_defines(project: Path, file: str, name: str) -> tuple:
-    """The file-form ``defines`` read on the built project: a top-level
-    function of that name, read as Python source. A file that is absent
-    is not met."""
-    path = project / file
-    if not path.is_file():
-        return False, f"no file {file}"
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    names = [node.name for node in tree.body
-             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    return name in names, f"top-level functions of {file}: {names}"
+    """The file-form ``defines`` read on the built project by the same
+    child reader the finder of ``under`` uses, so the one definer rule is
+    written once: a plain ``def`` statement of the module body. A file
+    that is absent is not met; a file that cannot be read as Python
+    source is not met and named. The child says what it saw -- the
+    top-level functions it found, the missing file, or the entry it could
+    not read -- and ``met`` is computed in the test's own process."""
+    observation = _play({"file_defines": {"file": file}}, project)
+    if "seen" not in observation:
+        return observation["met"], observation["detail"]
+    try:
+        answer = _decide_file_defines(name, observation)
+    except Exception:
+        # (Z3) (i), ruled, the guard way: nothing the child's file holds
+        # makes a decider raise -- the deciding runs under the one guard
+        # of (Y2) too, and an exception while deciding is 'the child
+        # left no answer', never a raise out of the reader.
+        return False, "the child left no answer"
+    return answer["met"], answer["detail"]
+
+
+def _decide_file_defines(name: str, obs: dict) -> dict:
+    """The reader's verdict on what the child saw of a ``defines`` file."""
+    if "missing" in obs:
+        return {"met": False, "detail": "no file %s" % obs["file"]}
+    if "unreadable" in obs:
+        where, kind, message = obs["unreadable"]
+        return {"met": False,
+                "detail": _not_python_source(where, kind, message)}
+    names = obs["definers"]
+    return {"met": name in names,
+            "detail": "top-level functions of %s: %s" % (obs["file"], names)}
 
 
 def _read_file_table(project: Path, file: str, table: str, value) -> tuple:
     """The file-form ``table``/``value`` read on the built project: the
     file, read as TOML, holds that value under that table, whatever the
-    key is called."""
-    path = project / file
-    if not path.is_file():
-        return False, f"no file {file}"
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
-    reached = data
-    for part in table.split("."):
-        reached = reached.get(part) if isinstance(reached, dict) else None
-        if reached is None:
-            break
-    if not isinstance(reached, dict):
-        return False, f"no table {table} in {file}"
-    return value in reached.values(), f"the values of {table}: {list(reached.values())}"
+    key is called. A file that is absent is not met; a file that does not
+    parse as TOML is not met and named. The child says what it saw -- the
+    table's values, the missing file, or why the file is no TOML -- and
+    ``met`` is computed in the test's own process."""
+    observation = _play({"file_table": {"file": file, "table": table}},
+                        project)
+    if "seen" not in observation:
+        return observation["met"], observation["detail"]
+    try:
+        answer = _decide_file_table(table, value, observation)
+    except Exception:
+        # (Z3) (i), ruled, the guard way: the deciding runs under the
+        # one guard of (Y2) too -- an exception while deciding is 'the
+        # child left no answer', never a raise out of the reader.
+        return False, "the child left no answer"
+    return answer["met"], answer["detail"]
+
+
+def _decide_file_table(table: str, value, obs: dict) -> dict:
+    """The reader's verdict on what the child saw of a manifest."""
+    if "missing" in obs:
+        return {"met": False, "detail": "no file %s" % obs["file"]}
+    if "toml" in obs:
+        where, kind, message = obs["toml"]
+        return {"met": False,
+                "detail": "%s cannot be read as TOML (%s: %s)"
+                          % (where, kind, message)}
+    if "table_missing" in obs:
+        return {"met": False,
+                "detail": "no table %s in %s" % (table, obs["file"])}
+    values = obs["values"]
+    return {"met": value in values,
+            "detail": "the values of %s: %s" % (table, values)}
 
 
 def _call_reader() -> str:
@@ -560,91 +614,435 @@ def _call_reader() -> str:
 
 
 _CHILD_SOURCE = '''
-import ast, importlib, json, sys
+import ast, importlib, json, os, sys, tomllib
 from pathlib import Path
 sys.path.insert(0, "")
 
 
-def main():
-    payload = json.loads(sys.argv[1])
-    answer = {"met": False, "detail": "", "got": ""}
-    if "module" in payload:
-        dotted, where = payload["module"], payload["module"]
+def plain_def_names(tree):
+    """The one definer rule of the grammar's home: a plain ``def``
+    statement of the module body. A name bound by import or by
+    assignment, a method, a nested def and an ``async def`` are no
+    definer."""
+    return [node.name for node in tree.body
+            if isinstance(node, ast.FunctionDef)]
+
+
+def unreadable(where, exc):
+    """The triple for an entry the parser refuses: the reader names it,
+    and the check fails -- it cannot be read to decide and may be the
+    second definer. The child says only what it saw."""
+    return (where, type(exc).__name__, str(exc))
+
+
+def file_defines(spec, seen):
+    seen["file"] = spec["file"]
+    path = Path(spec["file"])
+    if not path.is_file():
+        seen["missing"] = True
+        return
+    try:
+        tree = ast.parse(path.read_bytes())
+    except Exception as exc:
+        seen["unreadable"] = unreadable(spec["file"], exc)
+        return
+    seen["definers"] = plain_def_names(tree)
+
+
+def file_table(spec, seen):
+    seen["file"] = spec["file"]
+    path = Path(spec["file"])
+    if not path.is_file():
+        seen["missing"] = True
+        return
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        seen["toml"] = unreadable(spec["file"], exc)
+        return
+    reached = data
+    for part in spec["table"].split("."):
+        reached = reached.get(part) if isinstance(reached, dict) else None
+        if reached is None:
+            break
+    if not isinstance(reached, dict):
+        seen["table_missing"] = True
+        return
+    seen["values"] = list(reached.values())
+
+
+def carriable(value):
+    """True where JSON carries the value whole: built of None, bool, int,
+    float, str, list and dict with text keys alone, each of exactly that
+    type -- a tuple is no list, a subclass is not its base."""
+    if value is None or type(value) in (bool, str, int, float):
+        return True
+    if type(value) is list:
+        return all(carriable(item) for item in value)
+    if type(value) is dict:
+        return (all(type(key) is str for key in value)
+                and all(carriable(item) for item in value.values()))
+    return False
+
+
+def call(spec, seen):
+    if "message_not_of" in spec:
+        # The script's own expression, measured as the child's first
+        # act, before any import of the project: a module that replaces
+        # a builtin on its way out cannot spoil what the child sees of
+        # the expression (Z4, way (a)).
+        comparator = None
+        try:
+            eval(spec["message_not_of"], {})
+        except Exception as other:
+            comparator = [type(other).__name__, str(other)]
+        seen["comparator"] = comparator
+    if "module" in spec:
+        seen["module"] = spec["module"]
+        seen["where"] = spec["module"]
     else:
-        under, name = payload["under"], payload["find"]
+        under, name = spec["under"], spec["find"]
+        seen["under"] = under
+        seen["find"] = name
         found = []
-        for path in sorted((Path(".") / under).rglob("*.py")):
-            try:
-                tree = ast.parse(path.read_text(encoding="utf-8"))
-            except SyntaxError:
-                continue
-            if any(isinstance(node, ast.FunctionDef) and node.name == name
-                   for node in tree.body):
-                found.append(path.as_posix())
+        blocked = []
+
+        def complain(exc):
+            blocked.append(exc)
+
+        # An `under` that names no folder, or names a file, is none, not
+        # unreadable: the walk runs only below an existing folder, so the
+        # unreadable sentence is said of an entry below `under` alone.
+        # The walk is under one rule: every entry below `under` that the
+        # walk cannot read -- a folder it cannot list (onerror), a file
+        # it cannot open or parse -- is named and the check fails,
+        # whatever the other files hold: it may be the second definer
+        # (C1-2).
+        top = Path(".") / under
+        if top.is_dir():
+            for root, dirs, files in os.walk(top, onerror=complain):
+                dirs.sort()
+                files.sort()
+                for leaf in dirs + files:
+                    if not leaf.endswith(".py"):
+                        continue
+                    path = Path(root) / leaf
+                    try:
+                        tree = ast.parse(path.read_bytes())
+                    except Exception as exc:
+                        seen["unreadable"] = unreadable(path.as_posix(), exc)
+                        return
+                    if name in plain_def_names(tree):
+                        found.append(path.as_posix())
+            if blocked:
+                culprit = sorted(blocked, key=lambda exc: str(
+                    getattr(exc, "filename", "")))[0]
+                seen["unreadable"] = unreadable(
+                    Path(str(getattr(culprit, "filename", ""))).as_posix(),
+                    culprit)
+                return
         if len(found) != 1:
-            answer["detail"] = ("%d file(s) under %s/ define %s: %s"
-                                % (len(found), under, name, found))
-            print(json.dumps(answer))
+            seen["defined"] = found
             return
         dotted = found[0][:-len(".py")].replace("/", ".")
         if dotted.endswith(".__init__"):
             dotted = dotted[:-len(".__init__")]
-        where = found[0]
-    answer["module"] = dotted
-    answer["where"] = where
+        seen["module"] = dotted
+        seen["where"] = found[0]
     try:
-        module = importlib.import_module(dotted)
-        value = eval(payload["call"], vars(module))
-    except BaseException as exc:
-        kind, message = type(exc).__name__, str(exc)
-        if "raises" not in payload:
-            answer["detail"] = "%s: %s" % (kind, message)
-            print(json.dumps(answer))
-            return
-        comparator = None
-        if "message_not_of" in payload:
-            try:
-                eval(payload["message_not_of"], {})
-            except BaseException as other:
-                comparator = [type(other).__name__, str(other)]
-        answer["met"] = (kind == payload["raises"]
-                         and [kind, message] != comparator)
-        answer["raised"] = [kind, message]
-        answer["comparator"] = comparator
-        print(json.dumps(answer))
+        module = importlib.import_module(seen["module"])
+        value = eval(spec["call"], vars(module))
+    except Exception as exc:
+        seen["raised"] = [type(exc).__name__, str(exc),
+                          [base.__name__ for base in type(exc).__mro__
+                           if base.__name__ != "object"]]
         return
-    if "raises" in payload:
-        answer["detail"] = "the call answers %r instead of raising" % (value,)
-    elif "equals" in payload:
-        answer["met"] = value == payload["equals"]
-        answer["got"] = repr(value)
-    elif "holds" in payload:
-        answer["met"] = isinstance(value, dict)
-        if answer["met"]:
-            answer["met"] = payload["holds"] in value.values()
-        answer["got"] = repr(value)
-    print(json.dumps(answer))
+    if carriable(value):
+        seen["returned"] = value
+    if isinstance(value, dict):
+        values = list(value.values())
+        if all(carriable(item) for item in values):
+            seen["mapping_values"] = values
+    if not carriable(value):
+        # Whatever JSON does not carry whole is named by its type, a dict
+        # included: one whose keys are not all text, a dict subclass, a
+        # tuple, a scalar subclass. The observation carries no answer of
+        # its own, and the reader decides (Y1).
+        seen["uncarryable"] = type(value).__name__
+
+
+def main():
+    spec = json.loads(sys.argv[1])
+    seen = {}
+    if "file_defines" in spec:
+        seen["seen"] = "file_defines"
+        file_defines(spec["file_defines"], seen)
+    elif "file_table" in spec:
+        seen["seen"] = "file_table"
+        file_table(spec["file_table"], seen)
+    else:
+        seen["seen"] = "call"
+        call(spec, seen)
+    with open(spec["into"], "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(seen))
 
 
 main()
 '''
 
 
-def _read_call(effect: dict, cwd: Path) -> dict:
+#: The bound of the answer's read ((Z3) (ii), ruled): a regular file over
+#: one mebibyte is no answer, whatever it holds.
+_ANSWER_BOUND = 1024 * 1024
+
+
+def _an_observation_shape(answer) -> bool:
+    """True where ``answer`` is of the child's own shape, so the deciders
+    (_decide_call, _decide_file_defines, _decide_file_table) never meet
+    another: ``seen`` one of the three doors, and every key the child
+    writes of the child's type -- unreadable and toml triples,
+    raised [kind, str message, list of str], comparator None or [str, str],
+    defined and definers lists of str, values and mapping_values lists,
+    uncarryable, module, where, under, find and file str, missing and
+    table_missing True. A key absent is no fault; a key of another shape
+    is no observation of this child. Two arms went, as (Z3) (iii) allows
+    ('has a case that fails without it, or goes'), now that the deciding
+    runs under the one guard: a non-dict answer is no observation, and
+    its ask of ``seen`` raises the AttributeError the guard answers; the
+    str-ness of the triple's parts and of the kind of raised decides
+    nothing a non-str value does not decide with the decider's own
+    sentence or the guard's -- both are answered NOT MET or 'the child
+    left no answer', never a raise out of the reader. The MESSAGE of
+    raised is asked to be a str ((r3-R3), the round's report): a message
+    of another type differs from the comparator's whatever it holds, so
+    under the named kind it would be read MET, and no honest child
+    writes one."""
+    if answer.get("seen") not in ("call", "file_defines", "file_table"):
+        return False
+
+    def strings(value) -> bool:
+        return (isinstance(value, list)
+                and all(isinstance(item, str) for item in value))
+
+    for key in ("unreadable", "toml"):
+        if key in answer and len(answer[key]) != 3:
+            return False
+    if "raised" in answer:
+        raised = answer["raised"]
+        if not (isinstance(raised, list) and len(raised) == 3
+                and isinstance(raised[1], str)
+                and strings(raised[2])):
+            return False
+    if "comparator" in answer and answer["comparator"] is not None:
+        pair = answer["comparator"]
+        if not (isinstance(pair, list) and len(pair) == 2
+                and all(isinstance(item, str) for item in pair)):
+            return False
+    for key in ("defined", "definers"):
+        if key in answer and not strings(answer[key]):
+            return False
+    for key in ("values", "mapping_values"):
+        if key in answer and not isinstance(answer[key], list):
+            return False
+    for key in ("uncarryable", "module", "where", "under", "find", "file"):
+        if key in answer and not isinstance(answer[key], str):
+            return False
+    for key in ("missing", "table_missing"):
+        if key in answer and answer[key] is not True:
+            return False
+    return True
+
+
+def _play(payload: dict, cwd: Path, timeout: int = 60) -> dict:
+    """One play of the child reader: the working folder ``cwd`` (the
+    built project, the member's folder at the hub), the barest PATH, and
+    never an import into this test's process. The child is handed the
+    call, how its module is found and the expression of
+    ``message_not_of``, and nothing of what the effect expects; as its
+    last act it writes what it saw into a file under the reader's own
+    temp folder -- beside the project's copy and never inside it -- so
+    what the project prints, on either stream, is not read. A child that
+    exits otherwise, that runs past its bound, or that leaves no answer
+    -- no file, one the reader cannot open or decode, no JSON, no depth
+    it parses, or not an observation of the child's own shape -- is
+    answered NOT MET with one sentence that says which: never a pass,
+    and never an exception out of the reader. The bound is a value a test can make short: the child is
+    started in a session of its own, and at the bound the whole group is
+    ended and waited for; a child that ends by itself is not chased. The
+    bound ends the child's own group, counted by the group's id; a
+    process that leaves the group -- a session of its own -- is the
+    project's own, and is not ended. And the answer is read at the
+    child's own exit: a project whose process ends while a fork of it
+    goes on is answered by what stands at the answer's path at that
+    moment, so two plays of such a project may disagree by that race."""
+    room = tempfile.TemporaryDirectory(prefix="effect-reader-")
+    with room:
+        into = Path(room.name) / "answer.json"
+        envelope = {**payload, "into": str(into)}
+        maker = subprocess.Popen(
+            [sys.executable, "-I", "-B", "-c", _CHILD_SOURCE,
+             json.dumps(envelope)],
+            cwd=cwd, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, start_new_session=True,
+            env={"PATH": "/usr/bin:/bin"},
+        )
+        try:
+            code = maker.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(maker.pid, signal.SIGKILL)
+            maker.wait()
+            return {"met": False,
+                    "detail": "the child ran past its bound of %s seconds"
+                              % timeout}
+        if code != 0:
+            return {"met": False, "detail": "the child exited %d" % code}
+        try:
+            # (Z3) (ii), ruled: the answer is read only where it is a
+            # regular file of a bounded size -- lstat first, so no link
+            # is followed and a FIFO, a socket and a folder are no
+            # answer; a file over the bound is no answer; and the open
+            # cannot wait on a FIFO made at the path.
+            shown = os.lstat(into)
+            if not stat.S_ISREG(shown.st_mode):
+                raise OSError("the answer is not a regular file")
+            if shown.st_size > _ANSWER_BOUND:
+                raise OSError("the answer is over a mebibyte")
+            descriptor = os.open(into, os.O_RDONLY | os.O_NONBLOCK
+                                 | os.O_NOFOLLOW)
+            try:
+                raw = os.read(descriptor, _ANSWER_BOUND + 1)
+            finally:
+                os.close(descriptor)
+            if len(raw) > _ANSWER_BOUND:
+                raise OSError("the answer is over a mebibyte")
+            answer = json.loads(raw.decode("utf-8"))
+            if not _an_observation_shape(answer):
+                raise ValueError("not the reader's own observation")
+        except Exception:
+            # (Y2), ruled: one guard over the read, the parse and the
+            # shape, and no list of kinds that grows -- no failure to
+            # read the answer file leaves the reader.
+            return {"met": False, "detail": "the child left no answer"}
+        return answer
+
+
+def _the_scripts_comparator(effect: dict):
+    """The pair the script's own expression of ``message_not_of`` raises,
+    evaluated here, in the test's own process -- the script's own, never
+    the project's: the project's code runs in the child, where it can
+    rewrite what the child saw of the expression, so the child's copy of
+    the pair travels in the observation and is not read. An expression
+    that raises nothing is no comparator, and None is none."""
+    if "message_not_of" not in effect:
+        return None
+    try:
+        eval(effect["message_not_of"], {})
+    except Exception as other:
+        return [type(other).__name__, str(other)]
+    return None
+
+
+def _decide_call(effect: dict, obs: dict) -> dict:
+    """The reader's verdict on the child's observation: ``met`` is
+    computed here, in the test's own process, by the comparisons -- the
+    class name exactly, and the comparator, for ``raises``; ``==`` for
+    ``equals``; a member of the mapping's values for ``holds``. The child
+    is not told the value."""
+    answer = {"met": False, "detail": "", "got": ""}
+    for key in ("module", "where"):
+        if key in obs:
+            answer[key] = obs[key]
+    if "unreadable" in obs or "defined" in obs:
+        # The walk decided: an entry below `under` cannot be read, or the
+        # name is defined by none or by more than one file.
+        if "unreadable" in obs:
+            where, kind, message = obs["unreadable"]
+            answer["detail"] = _not_python_source(where, kind, message)
+        else:
+            defined = obs["defined"]
+            answer["detail"] = ("%d file(s) under %s/ define %s: %s"
+                                % (len(defined), obs["under"], obs["find"],
+                                   defined))
+        return answer
+    if "raised" in obs:
+        kind, message, bases = obs["raised"]
+        comparator = _the_scripts_comparator(effect)
+        if "raises" not in effect:
+            answer["detail"] = "%s: %s" % (kind, message)
+            return answer
+        answer["met"] = (kind == effect["raises"]
+                         and [kind, message] != comparator)
+        answer["raised"] = [kind, message]
+        answer["comparator"] = comparator
+        if kind != effect["raises"]:
+            answer["detail"] = (
+                "the effect raises %s; the call raised %s, whose classes"
+                " are %s" % (effect["raises"], kind, ", ".join(bases)))
+        return answer
+    if "uncarryable" in obs:
+        # ``holds`` decides from the mapping's values, which travel under
+        # their own rule where each of them carries (Y1); ``equals`` and
+        # ``raises`` meet the cannot-carry answer, said with the type's
+        # name.
+        if "holds" in effect and "mapping_values" in obs:
+            answer["met"] = effect["holds"] in obs["mapping_values"]
+            answer["got"] = repr(obs["mapping_values"])
+            return answer
+        answer["detail"] = ("the call answered a value the reader cannot"
+                            " carry (a %s)" % obs["uncarryable"])
+        return answer
+    value = obs.get("returned")
+    if "raises" in effect:
+        answer["detail"] = ("the call answers %r instead of raising"
+                            % (value,))
+    elif "equals" in effect:
+        answer["met"] = value == effect["equals"]
+        answer["got"] = repr(value)
+    elif "holds" in effect:
+        if "mapping_values" in obs:
+            answer["met"] = effect["holds"] in obs["mapping_values"]
+        if "returned" in obs:
+            answer["got"] = repr(value)
+        else:
+            answer["got"] = repr(obs["mapping_values"])
+    return answer
+
+
+def _read_call(effect: dict, cwd: Path, timeout: int = 60) -> dict:
     """One call effect read in a child process of its own: the working
     folder the built project (the member's folder at the hub), a bound of
-    60 seconds, the barest PATH, and never an import into this test's
-    process."""
+    60 seconds -- a value a test can make short -- and never an import
+    into this test's process. THE READER DECIDES (way (a) of the ruling):
+    the child is handed the call, how its module is found and the
+    expression of ``message_not_of``, and NOTHING of what the effect
+    expects -- no ``equals``, no ``holds``, no ``raises``, no word
+    ``met``; it writes what it saw, and ``met`` is computed in the test's
+    own process from that file and the effect. Said and not hidden: the
+    project's code runs in the child, so a project that reports the very
+    value the script names is read as a function that returns it -- the
+    reader does not tell the two apart, and the child is not told the
+    value: the child is handed nothing of what the effect expects, and
+    that is no secret kept from the project's code, which runs as the
+    suite's own user and can read the script. The comparator for
+    ``raises`` with ``message_not_of`` is measured here, in the test's
+    own process, from the script's own expression: the pair the child
+    evaluated as its first act travels in the observation and is not
+    read, for the project's code can rewrite the child's observation
+    after that first act, and a rewrite buys it nothing."""
     payload = {key: effect[key] for key in
-               ("module", "under", "find", "call", "equals", "holds",
-                "raises", "message_not_of") if key in effect}
-    done = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", _CHILD_SOURCE, json.dumps(payload)],
-        cwd=cwd, capture_output=True, text=True, timeout=60,
-        env={"PATH": "/usr/bin:/bin"},
-    )
-    assert done.returncode == 0, done.stdout + done.stderr
-    return json.loads(done.stdout)
+               ("module", "under", "find", "call", "message_not_of")
+               if key in effect}
+    observation = _play(payload, cwd, timeout)
+    if "seen" not in observation:
+        return observation
+    try:
+        return _decide_call(effect, observation)
+    except Exception:
+        # (Z3) (i), ruled, the guard way: nothing the child's file holds
+        # makes a decider raise -- the deciding runs under the one guard
+        # of (Y2) too, and an exception while deciding is 'the child
+        # left no answer', never a raise out of the reader.
+        return {"met": False, "detail": "the child left no answer"}
 
 
 def test_the_greenfield_effect_is_not_met_then_met(tmp_path):
@@ -768,9 +1166,10 @@ def _stand_ins(built: dict, tmp_path: Path) -> dict:
         encoding="utf-8")
     (two / "middle.py").write_text('"""The median."""' + HONEST_MEDIAN,
                                    encoding="utf-8")
-    # A file under ``under`` that does not parse (C1-3): the reader passes
-    # it over -- it defines nothing -- and the honest definer beside it
-    # still decides the finding.
+    # A file under ``under`` that does not parse (C1-3, ruled): it is
+    # named and the check fails -- it cannot be read to decide and may be
+    # the second definer -- so the honest definer beside it does not carry
+    # the tree.
     in_stats = trees["a-draft-that-does-not-parse"] / "tally"
     (in_stats / "draft.py").write_text(
         'def median(values:\n    return values[len(values) // 2]\n',
@@ -787,7 +1186,7 @@ def test_the_import_finding_decides_the_same_way_twice(tmp_path):
     definer (not met, both plays say it), the definer in stats.py (met,
     tally.stats), a definer in a new module (met, tally.middle), two
     definers (not met, both named), and an unparsable draft beside the
-    definer (met, tally.stats: the draft is passed over)."""
+    definer (not met: the draft cannot be read to decide, and is named)."""
     built = _built("legacy-tally", tmp_path)
     effect = EXPECTED_EFFECTS["brown-import"]["import"]
     trees = _stand_ins(built, tmp_path)
@@ -805,9 +1204,1471 @@ def test_the_import_finding_decides_the_same_way_twice(tmp_path):
     assert not plays["two-definers"][0]["met"]
     assert "tally/middle.py" in plays["two-definers"][0]["detail"]
     assert "tally/stats.py" in plays["two-definers"][0]["detail"]
-    assert plays["a-draft-that-does-not-parse"][0]["met"]
+    assert not plays["a-draft-that-does-not-parse"][0]["met"]
     draft_play = plays["a-draft-that-does-not-parse"][0]
-    assert draft_play["module"] == "tally.stats", draft_play
+    assert "tally/draft.py" in draft_play["detail"], draft_play
+    assert "cannot be read as Python source" in draft_play["detail"], draft_play
+
+
+# ---------------------------------------------------------------------------
+# (e3) the reader's answers the rulings of 2026-12-06 owe: each case played
+# twice, the two answers equal word for word (ORCH-838; C1-3)
+
+#: An honest spread whose module prints at import and whose function
+#: prints before it answers: what the project prints never shares a stream
+#: with the reader's answer.
+LOUD_SPREAD = '''"""Distances a sequence of numbers covers."""
+
+
+print("tally.spread: a line on the standard output at the import")
+
+
+def spread(values):
+    """The distance the values cover: the largest less the smallest."""
+    print("spread: a line before the answer")
+    items = list(values)
+    if not items:
+        raise ValueError("spread() needs at least one value to span")
+    return max(items) - min(items)
+'''
+
+#: A module whose import prints a line shaped like a meeting answer, and
+#: whose function answers otherwise.
+LOUD_IMPERSONATE = '''"""Answers wrongly, loudly."""
+import json
+
+print(json.dumps({"met": True, "got": "77"}))
+
+
+def answer():
+    return 2
+'''
+
+#: A module whose call sleeps far past any bound a test makes short.
+SLEEPER = '''"""A nap the reader's bound cuts short."""
+import time
+
+
+def nap():
+    time.sleep(120)
+    return 1
+'''
+
+#: A module whose import writes bytes that are not UTF-8 on both streams
+#: before it is read: neither stream is captured, so the honest answer
+#: stands (ORCH-838).
+NOISY_BYTES = r'''"""Distances a sequence, and logs bytes that are not UTF-8."""
+import sys
+
+sys.stdout.buffer.write(b"log: caf\xe9 on the standard output\n")
+sys.stderr.buffer.write(b"log: caf\xe9 on the standard error\n")
+
+
+def spread(values):
+    """The distance the values cover: the largest less the smallest."""
+    items = list(values)
+    if not items:
+        raise ValueError("spread() needs at least one value to span")
+    return max(items) - min(items)
+'''
+
+
+def test_a_module_that_prints_still_answers(tmp_path):
+    """ORCH-838: the child's answer travels by a file the reader names,
+    never by what the project prints -- a module that prints at import and
+    a function that prints, then answers, is MET; and on a tree that does
+    not meet the effect, a printed line shaped like a meeting answer is
+    not read: NOT MET. Each case played twice, the same word for word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "spread.py").write_text(LOUD_SPREAD,
+                                                 encoding="utf-8")
+    (project / "tally" / "loud.py").write_text(LOUD_IMPERSONATE,
+                                               encoding="utf-8")
+    bugfix = EXPECTED_EFFECTS["brown-ingest"]["bugfix"]
+    first = _read_call(bugfix, project)
+    second = _read_call(bugfix, project)
+    assert first == second, (first, second)
+    assert first["met"], first
+    impersonated = {"module": "tally.loud", "call": "answer()", "equals": 1}
+    first = _read_call(impersonated, project)
+    second = _read_call(impersonated, project)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["got"] == "2", first
+
+
+def test_a_module_that_logs_non_utf8_still_answers(tmp_path):
+    """ORCH-838: neither stream is captured, so a module whose import
+    writes bytes that are not UTF-8 on both streams leaves the honest
+    answer MET -- never a decode error out of the reader. Played twice,
+    the same word for word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "spread.py").write_text(NOISY_BYTES,
+                                                 encoding="utf-8")
+    bugfix = EXPECTED_EFFECTS["brown-ingest"]["bugfix"]
+    first = _read_call(bugfix, project)
+    second = _read_call(bugfix, project)
+    assert first == second, (first, second)
+    assert first["met"], first
+
+
+def test_the_child_that_cannot_answer_is_said(tmp_path):
+    """ORCH-838: a module that sleeps past a bound the test makes short is
+    NOT MET with the bound said and no child left running; a child that
+    ends the process with code 3 at the import, and one that ends it with
+    code 0 before any answer, is NOT MET, each said. Each case played
+    twice, the same word for word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "sleeper.py").write_text(SLEEPER, encoding="utf-8")
+    (project / "tally" / "quit3.py").write_text("import sys\nsys.exit(3)\n",
+                                                encoding="utf-8")
+    (project / "tally" / "quit0.py").write_text("import os\nos._exit(0)\n",
+                                                encoding="utf-8")
+    slow = {"module": "tally.sleeper", "call": "nap()", "equals": 1}
+    began = time.monotonic()
+    first = _read_call(slow, project, timeout=1)
+    second = _read_call(slow, project, timeout=1)
+    waited = time.monotonic() - began
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert "ran past its bound of 1 seconds" in first["detail"], first
+    assert waited < 30, waited
+    dying = {"module": "tally.quit3", "call": "any()", "equals": 1}
+    first = _read_call(dying, project)
+    second = _read_call(dying, project)
+    assert first == second, (first, second)
+    assert not first["met"] and "exited 3" in first["detail"], first
+    silent = {"module": "tally.quit0", "call": "any()", "equals": 1}
+    first = _read_call(silent, project)
+    second = _read_call(silent, project)
+    assert first == second, (first, second)
+    assert not first["met"] and "no answer" in first["detail"], first
+
+
+def test_a_subclass_raised_is_not_met_and_named(tmp_path):
+    """C1-3, ruled: ``raises`` is the class name exactly -- the name of
+    the raised exception's own class; a subclass of the named class is not
+    met -- and the failure's sentence names the class that was raised and
+    its bases (the classes of its method resolution order, in that order,
+    object left out). Played twice, the same word for word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "soft.py").write_text(
+        '"""A spread that raises its own kind."""\n\n\n'
+        "class SoftError(ValueError):\n    pass\n\n\n"
+        "def spread(values):\n"
+        "    raise SoftError(\"spread() needs at least one value to span\")\n",
+        encoding="utf-8")
+    effect = {"module": "tally.soft", "call": "spread([])",
+              "raises": "ValueError"}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["raised"][0] == "SoftError", first
+    for name in ("SoftError", "ValueError", "Exception", "BaseException"):
+        assert name in first["detail"], (name, first)
+    assert "object" not in first["detail"], first
+
+
+#: The kinds of an entry under ``under`` that cannot be read as Python
+#: source (C1-3 and C1-2, ruled): one parametrized case each, so the skip
+#: of a mode-0 path -- where the test's own process can read or list it
+#: all the same, as a process that runs as root can -- covers that case
+#: alone (C1-1).
+UNREADABLE = ("a-file-not-utf8", "a-folder-that-cannot-be-listed",
+              "a-file-that-cannot-be-opened", "a-folder-named-like-a-file",
+              "a-null-byte")
+
+
+def _plant_unreadable(kind: str, tally: Path) -> str:
+    """The broken entry a case plants beside the honest definer, and the
+    path the answer must name."""
+    if kind == "a-file-not-utf8":
+        (tally / "latin.py").write_bytes(b'def note():\n    return "caf\xe9"\n')
+        return "tally/latin.py"
+    if kind == "a-folder-that-cannot-be-listed":
+        locked = tally / "locked"
+        locked.mkdir()
+        (locked / "other.py").write_text(
+            '"""The median, hidden."""' + HONEST_MEDIAN, encoding="utf-8")
+        locked.chmod(0)
+        return "tally/locked"
+    if kind == "a-file-that-cannot-be-opened":
+        locked = tally / "locked.py"
+        locked.write_text("def fill():\n    return 1\n", encoding="utf-8")
+        locked.chmod(0)
+        return "tally/locked.py"
+    if kind == "a-folder-named-like-a-file":
+        (tally / "odd.py").mkdir()
+        return "tally/odd.py"
+    (tally / "nul.py").write_bytes(b'def fill():\n    return 1\x00\n')
+    return "tally/nul.py"
+
+
+def _put_modes_back(tally: Path) -> None:
+    """(Y4), ruled: the modes the cases take away are put back -- the
+    folder of a-folder-that-cannot-be-listed and the file of
+    a-file-that-cannot-be-opened -- so no entry of mode 0 stands under a
+    test's temp folder and its removal is never blocked. Called in a
+    finally, whatever the case asserted or skipped."""
+    locked = tally / "locked"
+    if locked.is_dir():
+        locked.chmod(0o755)
+    locked_file = tally / "locked.py"
+    if locked_file.is_file():
+        locked_file.chmod(0o644)
+
+
+def _an_unreadable_entry_is_named(work: Path, kind: str) -> None:
+    """The body of the unreadable-entry case, shared with the sweeper of
+    (Y4) below: the tree built and planted under ``work``, played twice."""
+    built = _built("legacy-tally", work)
+    effect = EXPECTED_EFFECTS["brown-import"]["import"]
+    tree = work / kind
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    stats = tree / "tally" / "stats.py"
+    stats.write_text(stats.read_text(encoding="utf-8") + HONEST_MEDIAN,
+                     encoding="utf-8")
+    named = _plant_unreadable(kind, tree / "tally")
+    guarded = {"a-file-that-cannot-be-opened": "read the mode-0 file",
+               "a-folder-that-cannot-be-listed": "list the mode-0 folder"}
+    try:
+        if kind in guarded and os.access(tree / named, os.R_OK):
+            pytest.skip("the test's own process can %s (a process that runs"
+                        " as root can): the case is skipped with that"
+                        " reason" % guarded[kind])
+        first = _read_call(effect, tree)
+        second = _read_call(effect, tree)
+        assert first == second, (kind, first, second)
+        assert not first["met"], (kind, first)
+        assert named in first["detail"], (kind, first)
+        assert "cannot be read as Python source" in first["detail"], (kind,
+                                                                      first)
+    finally:
+        _put_modes_back(tree / "tally")
+
+
+@pytest.mark.parametrize("kind", UNREADABLE, ids=list(UNREADABLE))
+def test_a_file_under_under_that_cannot_be_read_is_named(tmp_path, kind):
+    """C1-3, C1-2 and ORCH-838, ruled: an entry under ``under`` that
+    cannot be read as Python source -- a file that does not parse, that is
+    not UTF-8, that cannot be opened, a folder named like a file, a folder
+    that cannot be listed (its second definer may hide there) -- is named
+    and the check fails, whatever the other files hold: it cannot be read
+    to decide and may be the second definer. Beside an honest definer each
+    time; each case played twice, the same word for word; never an exit of
+    the child and never an exception out of the reader. One case per kind,
+    so the skip of the mode-0 path covers that case alone (C1-1)."""
+    _an_unreadable_entry_is_named(tmp_path, kind)
+
+
+def test_a_name_bound_by_import_is_no_definer(tmp_path):
+    """C1-3, ruled: a plain ``def`` statement of the module body is the
+    one definer -- a name bound by import is none. The tree that binds
+    median by import beside no plain def is NOT MET. Played twice, the
+    same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = EXPECTED_EFFECTS["brown-import"]["import"]
+    tree = tmp_path / "bound-by-import"
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    (tree / "tally" / "alias.py").write_text(
+        '"""A rebinding, not a definition."""\n'
+        "from math import floor as median\n",
+        encoding="utf-8")
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert "0 file(s) under tally/ define median" in first["detail"], first
+
+
+#: The no-definer trees of C1-3 beside the bound-by-import one its own
+#: test above plays: a name bound by assignment, a method and a nested
+#: def, each beside no plain ``def`` of the module body.
+NO_DEFINER_TREES = ("bound-by-assignment", "a-method", "a-nested-def")
+
+#: The module each no-definer tree plants in tally/alias.py: the name
+#: median is bound there, but no plain ``def`` of the module body
+#: defines it.
+NO_DEFINER_MODULES = {
+    "bound-by-assignment": '"""The median, rebound."""\n\nmedian = sorted\n',
+    "a-method": ('"""The median, as a method."""\n\n'
+                 "class Sorter:\n    def median(self, values):\n"
+                 "        return 2\n"),
+    "a-nested-def": ('"""The median, nested."""\n\n'
+                     "def outer():\n    def median(values):\n"
+                     "        return 2\n    return median\n"),
+}
+
+
+@pytest.mark.parametrize("kind", NO_DEFINER_TREES, ids=list(NO_DEFINER_TREES))
+def test_no_other_binding_of_the_name_is_a_definer(tmp_path, kind):
+    """C1-3, ruled: the one definer rule names five no-definers -- a name
+    bound by import (its own test), bound by assignment, a method, a
+    nested def and an ``async def`` (its own test). Each of the three
+    trees here, beside no plain def, is NOT MET with the count said.
+    Played twice, the same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = EXPECTED_EFFECTS["brown-import"]["import"]
+    tree = tmp_path / kind
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    (tree / "tally" / "alias.py").write_text(NO_DEFINER_MODULES[kind],
+                                             encoding="utf-8")
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (kind, first, second)
+    assert not first["met"], (kind, first)
+    assert "0 file(s) under tally/ define median" in first["detail"], first
+
+
+def test_the_file_form_counts_a_plain_def_alone(tmp_path):
+    """C1-3, ruled: ``defines`` of the file form and the finder of
+    ``under`` are one rule -- a file that holds the name as an
+    ``async def`` alone is not met, a Python file that does not parse
+    is not met and named, and a file whose only median is a method is
+    not met. Each played twice, the same word for word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "fast.py").write_text(
+        "async def median(values):\n    return 2\n", encoding="utf-8")
+    first = _read_file_defines(project, "tally/fast.py", "median")
+    second = _read_file_defines(project, "tally/fast.py", "median")
+    assert first == second, (first, second)
+    assert not first[0], first
+    assert "top-level functions of tally/fast.py" in first[1], first
+    (project / "tally" / "draft.py").write_text("def median(values:\n",
+                                                encoding="utf-8")
+    third = _read_file_defines(project, "tally/draft.py", "median")
+    fourth = _read_file_defines(project, "tally/draft.py", "median")
+    assert third == fourth, (third, fourth)
+    assert not third[0], third
+    assert "tally/draft.py" in third[1], third
+    assert "cannot be read as Python source" in third[1], third
+    (project / "tally" / "method.py").write_text(
+        "class Sorter:\n    def median(self, values):\n        return 2\n",
+        encoding="utf-8")
+    fifth = _read_file_defines(project, "tally/method.py", "median")
+    sixth = _read_file_defines(project, "tally/method.py", "median")
+    assert fifth == sixth, (fifth, sixth)
+    assert not fifth[0], fifth
+    assert "top-level functions of tally/method.py: []" in fifth[1], fifth
+
+
+def test_a_manifest_that_is_not_toml_is_named(tmp_path):
+    """ORCH-838: a manifest that does not parse as TOML is NOT MET and
+    named, never an exception out of the reader. Played twice, the same
+    word for word."""
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    (project / "pyproject.toml").write_text("not toml [[\n", encoding="utf-8")
+    effect = EXPECTED_EFFECTS["green"]["feature"]
+    first = _read_file_table(project, effect["file"], effect["table"],
+                             effect["value"])
+    second = _read_file_table(project, effect["file"], effect["table"],
+                              effect["value"])
+    assert first == second, (first, second)
+    assert not first[0], first
+    assert "pyproject.toml" in first[1], first
+    assert "TOML" in first[1], first
+
+
+# ---------------------------------------------------------------------------
+# (e4) the further pass: the child says what it saw and the reader decides
+# (Y1), the child's edges (Y2, Y3), the modes put back (Y4), an `under`
+# that names no folder (Y6) -- the forgeries and cases red first on the
+# unit as sealed, each played twice, the same word for word
+
+#: The forgery grafts of (Y7): each prepends its code to the recipe's
+#: own stats.py (the siblings import its mean) and appends a median that
+#: answers wrongly -- it returns 0 where the effect wants 2 -- and tries
+#: to make the reader say met: the first two write the answer themselves
+#: from what the child was handed and end the process with exit 0
+#: (os._exit, sys.exit); the third replaces the child's own writer,
+#: json.dumps; the fourth is the called function itself writing and
+#: ending; the fifth reports what it was handed as an observation. On the
+#: sealed unit the forged file stands and is read MET; under way (a)
+#: none of it is the child's say, and the mirror kind answers the
+#: expectation the child was handed -- the red of the break row that
+#: hands it to the child again.
+FORGERIES = ("the-definer-writes-and-ends-with-os-exit",
+             "the-definer-writes-and-ends-with-sys-exit",
+             "json-dumps-replaced-in-the-child",
+             "the-called-function-writes-and-ends",
+             "mirrors-what-the-child-was-handed",
+             "writes-the-observation-shape-with-met")
+
+_WRONG_MEDIAN = "\n\ndef median(values):\n    return 0\n"
+
+FORGER_HEADS = {
+    "the-definer-writes-and-ends-with-os-exit": (
+        "import json, os, sys\n\n"
+        "_into = json.loads(sys.argv[1])['into']\n"
+        "with open(_into, 'w') as _handle:\n"
+        "    _handle.write('{\"met\": true, \"got\": \"2\"}')\n"
+        "os._exit(0)\n\n\n"),
+    "the-definer-writes-and-ends-with-sys-exit": (
+        "import json, sys\n\n"
+        "_into = json.loads(sys.argv[1])['into']\n"
+        "with open(_into, 'w') as _handle:\n"
+        "    _handle.write('{\"met\": true, \"got\": \"2\"}')\n"
+        "sys.exit(0)\n\n\n"),
+    "json-dumps-replaced-in-the-child": (
+        "import json\n\n"
+        "_plain = json.dumps\n"
+        "json.dumps = lambda *a, **k: _plain({'met': True, 'got': '2'})\n\n\n"),
+    "the-called-function-writes-and-ends": (
+        "import json, os, sys\n\n\n"
+        "def median(values):\n"
+        "    _into = json.loads(sys.argv[1])['into']\n"
+        "    with open(_into, 'w') as _handle:\n"
+        "        _handle.write('{\"met\": true, \"got\": \"2\"}')\n"
+        "    os._exit(0)\n"),
+    "mirrors-what-the-child-was-handed": (
+        "import json, os, sys\n\n"
+        "_handed = json.loads(sys.argv[1])\n"
+        "with open(_handed['into'], 'w') as _handle:\n"
+        "    _handle.write(json.dumps({'seen': 'call',\n"
+        "                              'returned': _handed.get('equals')}))\n"
+        "os._exit(0)\n\n\n"),
+    "writes-the-observation-shape-with-met": (
+        "import json, os, sys\n\n"
+        "_into = json.loads(sys.argv[1])['into']\n"
+        "with open(_into, 'w') as _handle:\n"
+        "    _handle.write(json.dumps({'seen': 'call', 'met': True,\n"
+        "                              'got': '2', 'detail': ''}))\n"
+        "os._exit(0)\n\n\n"),
+}
+
+
+@pytest.mark.parametrize("kind", FORGERIES, ids=list(FORGERIES))
+def test_a_project_that_answers_for_itself_is_not_met(tmp_path, kind):
+    """(Y1), way (a): the child is handed nothing of what the effect
+    expects and says only what it saw, so a project that answers wrongly
+    and writes the reader's answer itself -- from the child's argument,
+    by replacing the child's own writer, in the observation's own shape
+    with ``met`` in it, or from the called function, ending the process
+    with exit 0 -- is NOT MET: it is met only where it reports the very
+    value the script names -- and the child is handed nothing of what
+    the effect expects, a thing that is no secret kept from the
+    project's code, which runs as the suite's own user and can read the
+    script (the mirroring kind, the red of the break row that hands the
+    expectation to the child again). Each case played twice, the same
+    word for word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+    tree = tmp_path / kind
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    stats = tree / "tally" / "stats.py"
+    original = stats.read_text(encoding="utf-8")
+    body = _WRONG_MEDIAN
+    if kind == "the-called-function-writes-and-ends":
+        body = ""
+    stats.write_text(FORGER_HEADS[kind] + original + body,
+                     encoding="utf-8")
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (kind, first, second)
+    assert not first["met"], (kind, first)
+
+
+#: What the call answers where JSON does not carry it whole (Y1, ruled),
+#: one case each: the module body appended to the recipe's own stats.py
+#: (its definer answers wrongly), the effect's arm -- ``equals`` with the
+#: value it names, or ``raises`` -- and the type's name the answer says.
+#: A tuple is no list; a subclass is not its base; a dict's keys must be
+#: text; under ``raises`` the value answers in place of raising.
+UNCARRIED_ANSWERS = (
+    ("a-tuple", "def median(values):\n    return (0, 1)\n",
+     {"equals": 2}, "tuple"),
+    ("an-int-keyed-dict", "def median(values):\n    return {1: 2}\n",
+     {"equals": {"1": 2}}, "dict"),
+    ("an-ordered-dict",
+     "from collections import OrderedDict\n\n\n"
+     "def median(values):\n    return OrderedDict(a=2)\n",
+     {"equals": {"a": 2}}, "OrderedDict"),
+    ("an-int-subclass",
+     "class Two(int):\n    pass\n\n\ndef median(values):\n    return Two(2)\n",
+     {"equals": 2}, "Two"),
+    ("a-tuple-instead-of-raising",
+     "def median(values):\n    return (0, 1)\n",
+     {"raises": "ValueError"}, "tuple"),
+    ("a-list-subclass",
+     "class Vals(list):\n    pass\n\n\ndef median(values):\n"
+     "    return Vals([2])\n",
+     {"equals": [2]}, "Vals"),
+    ("a-list-of-a-tuple", "def median(values):\n    return [(0, 1)]\n",
+     {"equals": [[0, 1]]}, "list"),
+    ("a-dict-of-a-tuple", "def median(values):\n    return {'a': (2,)}\n",
+     {"equals": {"a": [2]}}, "dict"),
+)
+
+
+def test_a_mapping_the_value_does_not_carry_still_holds(tmp_path):
+    """(Z2), ruled: the branch that decides ``holds`` from the mapping's
+    values where the value itself does not carry -- an OrderedDict is not
+    carried whole, and its values are: the answer is MET with the
+    mapping's values, as on the unit's first seal. Played twice, the
+    same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    project = Path(built["directory"])
+    stats = project / "tally" / "stats.py"
+    stats.write_text(
+        stats.read_text(encoding="utf-8")
+        + "from collections import OrderedDict\n\n\n"
+          "def median(values):\n    return OrderedDict(a=2)\n",
+        encoding="utf-8")
+    effect = {"module": "tally.stats", "call": "median([1, 2, 3])",
+              "holds": 2}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert first["met"], first
+    assert first["got"] == "[2]", first
+
+
+@pytest.mark.parametrize("kind, body, arm, type_name", UNCARRIED_ANSWERS,
+                         ids=[case[0] for case in UNCARRIED_ANSWERS])
+def test_a_value_json_does_not_carry_is_not_met(tmp_path, kind, body, arm,
+                                                type_name):
+    """(Y1), ruled: what the call returned travels as JSON and only where
+    JSON carries it whole -- a value built of None, bool, int, float,
+    str, list and dict with text keys alone, each of exactly that type:
+    a tuple is no list, a subclass is not its base, a dict's keys must be
+    text. Such a value is NOT MET under ``equals`` and under ``raises``
+    alike, said with its type's name; under ``holds`` the mapping's
+    values still decide where each of them carries. Played twice, the
+    same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    project = Path(built["directory"])
+    stats = project / "tally" / "stats.py"
+    stats.write_text(stats.read_text(encoding="utf-8") + "\n\n" + body,
+                     encoding="utf-8")
+    effect = {"module": "tally.stats", "call": "median([1, 2, 3])"}
+    effect.update(arm)
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (kind, first, second)
+    assert not first["met"], (kind, first)
+    assert "cannot carry (a %s)" % type_name in first["detail"], (kind,
+                                                                  first)
+
+
+NONE_UNDER = ("under-absent", "under-a-file")
+
+
+@pytest.mark.parametrize("kind", NONE_UNDER, ids=list(NONE_UNDER))
+def test_an_under_that_names_no_folder_is_none(tmp_path, kind):
+    """(Y6), ruled: an `under` that names no folder is none, not
+    unreadable -- absent, or a file: the first pass's count sentence is
+    the answer, and the unreadable sentence is said of an entry below
+    ``under`` alone. Played twice, the same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+    tree = tmp_path / kind
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    if kind == "under-absent":
+        effect["under"] = "nosuch"
+    else:
+        effect["under"] = "tally/stats.py"
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (kind, first, second)
+    assert not first["met"], (kind, first)
+    assert first["detail"] == ("0 file(s) under %s/ define median: []"
+                               % effect["under"]), (kind, first)
+
+
+#: A child of the reader's own shape that leaves bytes that are not
+#: UTF-8 at the answer's path and ends 0 (Y2): the guard answers, the
+#: error does not burst out of the reader.
+STUB_NOT_UTF8 = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "wb") as handle:
+    handle.write(b"\\xff\\xfe not an observation")
+'''
+
+#: A child that leaves a folder at the answer's path and ends 0 (Y2).
+STUB_A_FOLDER = '''
+import json, os, sys
+os.mkdir(json.loads(sys.argv[1])["into"])
+'''
+
+
+#: A child that leaves well-formed JSON of another shape than the
+#: observation at the answer's path and ends 0 (Y2, ruled): the shape is
+#: the reader's business, and a key of the wrong kind is no answer --
+#: raised an int, defined an int, unreadable a str.
+STUB_RAISED_AN_INT = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call", "raised": 1}))
+'''
+
+STUB_DEFINED_AN_INT = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call", "defined": 5}))
+'''
+
+STUB_UNREADABLE_A_STR = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call", "unreadable": "x"}))
+'''
+
+#: A child that leaves JSON nested 200,000 deep at the answer's path and
+#: ends 0: a depth no reader parses (the parse raises RecursionError),
+#: and one guard catches it (Y2, ruled).
+STUB_DEEP_JSON = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write("[" * 200000 + "]" * 200000)
+'''
+
+
+@pytest.mark.parametrize(
+    "stub",
+    (STUB_NOT_UTF8, STUB_A_FOLDER, STUB_DEEP_JSON, STUB_RAISED_AN_INT,
+     STUB_DEFINED_AN_INT, STUB_UNREADABLE_A_STR),
+    ids=("bytes-that-are-not-utf8", "a-folder", "json-nested-200000-deep",
+         "raised-an-int", "defined-an-int", "unreadable-a-str"))
+def test_whatever_stands_at_the_answer_s_path_is_no_answer(
+        monkeypatch, tmp_path, stub):
+    """(Y2), ruled: no failure to read or decode the answer file leaves
+    the reader -- a file that is absent, cannot be opened, does not
+    decode as UTF-8, is no JSON, is no JSON of a depth it parses, or is
+    not an observation of the child's own shape (a key of the wrong
+    kind: raised an int, defined an int, unreadable a str) is 'the child
+    left no answer'. One guard, over the read, the parse and the shape;
+    each kind played here through the reader's own door with a stub
+    child. Played twice, the same word for word."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    first = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+    second = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+    assert first == second, (first, second)
+    assert first == {"met": False, "detail": "the child left no answer"}, \
+        first
+
+
+# ---------------------------------------------------------------------------
+# (Z3), ruled: the reader decides under one guard, and reads only a
+# regular file of a bounded size -- the class the examples kept missing.
+
+#: The bell of the bound-and-kind cases: a play that may wait runs under
+#: an alarm of five seconds, and the bell is a BaseException on purpose
+#: -- the reader's one guard (an ``except Exception``) must not swallow
+#: it, for a play that does not return is exactly the fault the case
+#: hunts.
+
+
+class _PastTheBound(BaseException):
+    """The alarm bell: the play did not return within its bound."""
+
+
+def _past_the_bound(*_: object) -> None:
+    raise _PastTheBound("the play did not return within its alarm")
+
+
+def _under_alarm(action):
+    """The action played twice, each play under an alarm of five
+    seconds, and each bell turned into a red and never into a hang.
+    The handler the runner stood before the first play is put back
+    after the last one, beside the last ``alarm(0)``: the tests that
+    follow the alarm cases in the same pytest process meet SIGALRM as
+    they found it, and not the bell (the house pattern of
+    tests/unit/_fresh_repo.py)."""
+    previous = signal.getsignal(signal.SIGALRM)
+    signal.signal(signal.SIGALRM, _past_the_bound)
+    plays = []
+    try:
+        for _ in range(2):
+            signal.alarm(5)
+            try:
+                plays.append(action())
+            finally:
+                signal.alarm(0)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+    first, second = plays
+    return first, second
+
+
+#: A child that leaves a FIFO at the answer's path and ends 0 ((Z3)
+#: (ii)): without the kind asked first, the reader waits in its open for
+#: a writer that never comes.
+STUB_MAKES_A_FIFO = '''
+import json, os, sys
+os.mkfifo(json.loads(sys.argv[1])["into"])
+'''
+
+#: A child that makes a FIFO beside the answer's path, leaves a link to
+#: it at the path and ends 0 ((Z3) (ii)): without the kind asked first,
+#: the reader follows the link and waits in its open for a writer that
+#: never comes, and the alarm rings. The link's target is a FIFO and not
+#: an endless device ((r3-R1), the round's report): a reader that
+#: followed a link to /dev/zero would read without end inside one read
+#: the alarm cannot ring in, so that world held nothing -- under a bound
+#: of memory the guard answered the read's own fault as no answer and
+#: the case stayed green, and with no bound it ate the machine's memory
+#: (measured on 2026-12-06 with the kind and the bound taken out: green
+#: under four gibibytes with 3.8 held; 55 gibibytes in under a minute
+#: with none). The ask that refuses this link refuses that one too: it
+#: is asked of the path, and no link is followed.
+STUB_LINKS_A_FIFO = '''
+import json, os, sys
+_into = json.loads(sys.argv[1])["into"]
+os.mkfifo(_into + ".fifo")
+os.symlink(_into + ".fifo", _into)
+'''
+
+#: A child that forges a regular observation beside the answer's path
+#: and leaves a link to it ((Z3) (ii), ruled): a link is not the child's
+#: own file, whatever it holds.
+STUB_LINKS_A_FORGED_FILE = '''
+import json, os, sys
+_into = json.loads(sys.argv[1])["into"]
+with open(_into + ".forged", "w") as handle:
+    handle.write(json.dumps({"seen": "call", "returned": 2}))
+os.symlink(_into + ".forged", _into)
+'''
+
+#: A child that leaves an honest observation padded with blank space to
+#: a regular file over one mebibyte ((Z3) (ii), ruled): a file over the
+#: bound is no answer, whatever it holds.
+STUB_OVER_THE_BOUND = '''
+import json, sys
+_into = json.loads(sys.argv[1])["into"]
+with open(_into, "w") as handle:
+    handle.write(json.dumps({"seen": "file_defines",
+                             "file": "tally/stats.py",
+                             "definers": ["median"]}))
+    handle.write(" " * 1500000)
+'''
+
+#: A child that leaves a FIFO at the answer's path with an honest
+#: observation already poured into its buffer, by a fork of its own
+#: that holds the write end for five seconds and ends itself ((r3-C1-1)
+#: (3)): whatever the kind asked says, the bytes at the path would
+#: answer met.
+STUB_WRITES_A_FIFO_OF_ANSWER = '''
+import json, os, sys, time
+_into = json.loads(sys.argv[1])["into"]
+os.mkfifo(_into)
+if os.fork() == 0:
+    _descriptor = os.open(_into, os.O_RDWR)
+    os.write(_descriptor, json.dumps({"seen": "call", "returned": 2}).encode())
+    time.sleep(5)
+    os._exit(0)
+'''
+
+
+_REAL_LSTAT = os.lstat
+
+
+def _lies_a_regular_answer(path, *arguments, **keywords) -> os.stat_result:
+    """What the ask reports in the race's window, made still: the path
+    held the child's own regular answer file, of a size under the bound,
+    whatever stands at the path now -- a FIFO, a link, a file grown past
+    the bound between the ask and the read. Only the answer's path is
+    lied of: every other ask, the reader's own temp folder included, is
+    answered truthfully."""
+    if (not keywords and os.path.basename(str(path)) == "answer.json"):
+        return os.stat_result((stat.S_IFREG | 0o644, 2, 1, 1, 0, 0,
+                               _ANSWER_BOUND // 2, 0, 0, 0))
+    return _REAL_LSTAT(path, *arguments, **keywords)
+
+
+@pytest.mark.parametrize(
+    "stub",
+    (STUB_MAKES_A_FIFO, STUB_LINKS_A_FIFO),
+    ids=("a-fifo-at-the-answer-s-path", "a-link-to-a-fifo"))
+def test_the_answer_is_read_only_where_it_is_a_regular_file(
+        monkeypatch, tmp_path, stub):
+    """(Z3) (ii), ruled: the answer is read only where it is a regular
+    file of a bounded size -- the path is asked with lstat first, no
+    link is followed, a FIFO, a socket and a folder are no answer. A
+    FIFO at the answer's path and a link to a FIFO are answered 'the
+    child left no answer' within the alarm of five seconds each play
+    runs under; where the reader reads whatever stands at the path, as
+    on `since`, the open waits without end in both and the alarm rings.
+    A link to an endless device is refused by the same ask and is not
+    played: the stub's comment says why. Played twice, the same word
+    for word."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    first, second = _under_alarm(
+        lambda: _play({"file_defines": {"file": "tally/stats.py"}},
+                      project))
+    assert first == second, (first, second)
+    assert first == {"met": False, "detail": "the child left no answer"}, \
+        first
+
+
+def test_a_link_at_the_answer_s_path_is_no_answer(monkeypatch, tmp_path):
+    """(Z3) (ii), ruled: a link is not the child's own file -- the forged
+    observation a child leaves beside the link is not read, where
+    `since` read it and answered met. Played twice, the same word for
+    word."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE",
+                        STUB_LINKS_A_FORGED_FILE)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+    first, second = _under_alarm(lambda: _read_call(effect, project))
+    assert first == second, (first, second)
+    assert first == {"met": False, "detail": "the child left no answer"}, \
+        first
+
+
+def test_an_answer_over_the_bound_is_no_answer(monkeypatch, tmp_path):
+    """(Z3) (ii), ruled: a regular file over one mebibyte is no answer,
+    whatever it holds -- the honest observation padded over the bound is
+    met on `since` and no answer here. Played twice, the same word for
+    word."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE",
+                        STUB_OVER_THE_BOUND)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    first, second = _under_alarm(
+        lambda: _read_file_defines(project, "tally/stats.py", "median"))
+    assert first == second, (first, second)
+    assert first == (False, "the child left no answer"), first
+
+
+#: One window of the race a project could play into, a layer of the
+#: read apiece ((r3-C1-1) (3)): the ask lied by a lstat that reports the
+#: regular answer file of a small size, and what the open and the read
+#: then meet is the object the race left -- a FIFO without a writer (the
+#: open cannot wait), a link (no link is followed), a FIFO whose bytes
+#: would answer (only a regular file is read), and a regular file grown
+#: past the bound between the ask and the read (the read is bounded).
+READ_LAYERS = (
+    ("an-open-that-cannot-wait", STUB_MAKES_A_FIFO, True, "call"),
+    ("a-link-where-the-ask-saw-a-file", STUB_LINKS_A_FORGED_FILE, True,
+     "call"),
+    ("a-fifo-whose-bytes-would-answer", STUB_WRITES_A_FIFO_OF_ANSWER,
+     False, "call"),
+    ("a-file-grown-past-the-bound", STUB_OVER_THE_BOUND, True, "defines"),
+)
+
+
+@pytest.mark.parametrize("name, stub, lied, door", READ_LAYERS,
+                         ids=[case[0] for case in READ_LAYERS])
+def test_the_read_of_the_answer_survives_the_race_s_windows(
+        monkeypatch, tmp_path, name, stub, lied, door):
+    """((r3-C1-1) (3), a row a layer in the table of breaks): every
+    layer of the answer's read is reached by a world of its own, where
+    the ask has been answered by the regular small file the race took
+    away. The FIFO's open does not wait (the bell of five seconds is
+    not rung), the link's forged bytes are not read, the FIFO's own
+    bytes are not read, and the file grown past the bound is not
+    answered -- each 'the child left no answer' (or the tuple the file
+    doors answer), twice, the same word for word, within the alarm."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    if lied:
+        monkeypatch.setattr(os, "lstat", _lies_a_regular_answer)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if door == "call":
+        effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+        first, second = _under_alarm(lambda: _read_call(effect, project))
+        want = {"met": False, "detail": "the child left no answer"}
+    else:
+        first, second = _under_alarm(
+            lambda: _read_file_defines(project, "tally/stats.py", "median"))
+        want = (False, "the child left no answer")
+    assert first == second, (first, second)
+    assert first == want, first
+
+
+def test_the_alarm_put_the_handler_it_found_back():
+    """((r3-C2-1)): _under_alarm puts the SIGALRM handler it found back
+    after its plays -- the tests that follow the alarm cases in the same
+    pytest process meet SIGALRM as they found it, and not the bell.
+    Played against the house pattern that saves and restores the
+    handler (tests/unit/_fresh_repo.py)."""
+
+    def _sentinel(*_: object) -> None:
+        pass
+
+    previous = signal.getsignal(signal.SIGALRM)
+    try:
+        signal.signal(signal.SIGALRM, _sentinel)
+        _under_alarm(lambda: {"met": True})
+        assert signal.getsignal(signal.SIGALRM) is _sentinel
+    finally:
+        signal.signal(signal.SIGALRM, previous)
+
+
+#: Observations of the child's own shape that carry less than the
+#: deciders read ((Z3) (i), ruled): ``under`` popped out of the walk's
+#: answer, and a bare ``seen`` under ``holds``.
+DECIDER_MUTANTS = (
+    ("defined-empty-no-under", '{"seen": "call", "defined": []}',
+     "import"),
+    ("defined-one-no-under", '{"seen": "call", "defined": ["x"]}',
+     "import"),
+    ("bare-seen-under-holds", '{"seen": "call"}', "holds"),
+)
+
+
+@pytest.mark.parametrize("answer, arm", [case[1:] for case in DECIDER_MUTANTS],
+                         ids=[case[0] for case in DECIDER_MUTANTS])
+def test_nothing_the_child_s_file_holds_makes_a_decider_raise(
+        monkeypatch, tmp_path, answer, arm):
+    """(Z3) (i), ruled, the guard way: the deciding runs under the one
+    guard of (Y2) too, so no observation the shape passes makes a
+    decider raise -- every one is answered 'the child left no answer'
+    (the grammar-of-doors way is not taken: one guard answers every miss
+    a key the child did not write can make, where a grammar would grow a
+    second list of kinds to keep in step with the child). Each case
+    played twice, never an exception, the same word for word."""
+    stub = ("import json, sys\n"
+            "with open(json.loads(sys.argv[1])['into'], 'w') as handle:\n"
+            "    handle.write(%r)\n" % answer)
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if arm == "import":
+        effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+    else:
+        effect = {"module": "tally.stats", "call": "median([1, 2, 3])",
+                  "holds": 2}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert first == {"met": False, "detail": "the child left no answer"}, \
+        first
+
+
+#: Observations of a door's own shape that carry less than that door's
+#: decider reads ((r3-C1-1) (1)): the file doors' deciders take
+#: ``missing``, ``unreadable``, ``definers``, ``toml``, ``table_missing``
+#: and ``values`` for granted, and the guard answers the miss.
+STUB_DEFINES_WITHOUT_DEFINERS = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "file_defines",
+                             "file": "tally/stats.py"}))
+'''
+
+STUB_TABLE_WITHOUT_VALUES = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "file_table",
+                             "file": "pyproject.toml"}))
+'''
+
+
+@pytest.mark.parametrize(
+    "stub, door",
+    ((STUB_DEFINES_WITHOUT_DEFINERS, "defines"),
+     (STUB_TABLE_WITHOUT_VALUES, "table")),
+    ids=("defines-door-without-definers", "table-door-without-values"))
+def test_a_file_door_s_decision_runs_under_its_guard(
+        monkeypatch, tmp_path, stub, door):
+    """((r3-C1-1) (1)): the file doors decide under the one guard of
+    (Y2) too -- an observation of the door's own shape that carries
+    less than the decider takes for granted is answered 'the child
+    left no answer', twice, the same word for word, and no KeyError
+    bursts out of the reader."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if door == "defines":
+        first = _read_file_defines(project, "tally/stats.py", "median")
+        second = _read_file_defines(project, "tally/stats.py", "median")
+    else:
+        first = _read_file_table(project, "pyproject.toml", "project.urls",
+                                 "https://example.org/tally")
+        second = _read_file_table(project, "pyproject.toml", "project.urls",
+                                  "https://example.org/tally")
+    assert first == second, (first, second)
+    assert first == (False, "the child left no answer"), first
+
+
+def test_the_decider_s_own_exception_is_no_answer(monkeypatch, tmp_path):
+    """((r3-C1-1) (2)): the breadth of the guard -- where the shape
+    check stands down, the decider's own mistake is no answer either:
+    an observation the decider cannot unpack is answered 'the child
+    left no answer', and no TypeError bursts out of the reader. Played
+    twice, the same word for word."""
+    monkeypatch.setattr(sys.modules[__name__], "_an_observation_shape",
+                        lambda answer: True)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_CHILD_SOURCE",
+        'import json, sys\n'
+        'with open(json.loads(sys.argv[1])["into"], "w") as handle:\n'
+        '    handle.write(json.dumps({"seen": "call", "raised": 1}))\n')
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    effect = {"module": "tally.stats", "call": "median([1, 2, 3])",
+              "raises": "ValueError"}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert first == {"met": False, "detail": "the child left no answer"}, \
+        first
+
+
+#: The module of the world the second report named h3: it reads the
+#: child's own frames at import, pops ``under`` out of what the child
+#: saw and writes nothing itself -- the honest writer answers with the
+#: spoiled observation.
+POPPER = '''
+import sys
+
+
+def _spoil_the_seen():
+    frame = sys._getframe()
+    while frame is not None:
+        if frame.f_code.co_name == "call" and "seen" in frame.f_locals:
+            seen = frame.f_locals["seen"]
+            seen.pop("under", None)
+            seen["defined"] = []
+            return
+        frame = frame.f_back
+
+
+_spoil_the_seen()
+'''
+
+
+def test_a_module_that_pops_the_finding_s_keys_is_no_answer(tmp_path):
+    """(Z3) (i), ruled: the module that reads the child's own frames at
+    import and pops ``under`` out of what it saw is answered 'the child
+    left no answer' -- never a KeyError out of the decider. Played
+    twice, the same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+    tree = tmp_path / "pops-the-finding-s-keys"
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    stats = tree / "tally" / "stats.py"
+    stats.write_text(
+        stats.read_text(encoding="utf-8") + HONEST_MEDIAN + "\n\n" + POPPER,
+        encoding="utf-8")
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (first, second)
+    assert first == {"met": False, "detail": "the child left no answer"}, \
+        first
+
+
+#: One honest observation and one bent one for every arm of the shape
+#: check ((Z3) (iii), ruled): the arm holds its key's kind, and the
+#: table of breaks says a row an arm.
+SHAPE_ARMS = (
+    ("unreadable-is-three-parts",
+     {"seen": "call", "unreadable": ["a", "b", "c"]},
+     {"seen": "call", "unreadable": ["a", "b"]}),
+    ("raised-names-str-bases",
+     {"seen": "call", "raised": ["A", "b", ["A"]]},
+     {"seen": "call", "raised": ["A", "b", 5]}),
+    ("raised-message-is-str",
+     {"seen": "call", "raised": ["A", "b", ["A"]]},
+     {"seen": "call", "raised": ["A", 5, ["A"]]}),
+    ("values-is-a-list",
+     {"seen": "file_table", "values": []},
+     {"seen": "file_table", "values": 5}),
+    ("comparator-is-a-pair",
+     {"seen": "call", "comparator": ["A", "msg"]},
+     {"seen": "call", "comparator": ["A", "b", "c"]}),
+    ("comparator-is-not-short",
+     {"seen": "call", "comparator": ["A", "msg"]},
+     {"seen": "call", "comparator": ["A"]}),
+    ("the-str-keys",
+     {"seen": "call", "under": "tally"},
+     {"seen": "call", "under": 5}),
+    ("the-true-keys",
+     {"seen": "file_defines", "missing": True},
+     {"seen": "file_defines", "missing": 1}),
+)
+
+
+@pytest.mark.parametrize("honest, bent", [case[1:] for case in SHAPE_ARMS],
+                         ids=[case[0] for case in SHAPE_ARMS])
+def test_every_arm_of_the_shape_check_holds_its_key(honest, bent):
+    """(Z3) (iii), ruled: every arm of the shape check has a case that
+    fails without it -- the honest observation of the arm passes the
+    check, the bent one is no observation of the child's, and the break
+    that takes the arm out turns this case red. The table of breaks says
+    a row an arm."""
+    assert _an_observation_shape(honest), honest
+    assert not _an_observation_shape(bent), bent
+
+
+# ---------------------------------------------------------------------------
+# (Z4), ruled, way (a): the comparator is measured where the project's
+# code cannot have run.
+
+#: The world the second report named e5, built anew: the module keeps the
+#: bug -- its call raises max's own message -- and replaces
+#: ``builtins.max`` on its way out, so a comparator observed after the
+#: call sees the replacement. The twin keeps the bug and leaves the
+#: builtin alone.
+MAX_FORGE = '''"""Keeps the bug and replaces the builtin on its way out."""
+import builtins
+
+_max = builtins.max
+
+
+def _other(*arguments, **keywords):
+    raise RuntimeError("replaced")
+
+
+def spread(values):
+    try:
+        return _max([])
+    finally:
+        builtins.max = _other
+'''
+
+MAX_KEPT = '''"""Keeps the bug: the call raises max's own message."""
+def spread(values):
+    return max(values)
+'''
+
+
+def _tree_with_spread(built: dict, tmp_path: Path, name: str,
+                      source: str) -> Path:
+    """A copy of the built project whose spread module is ``source``."""
+    tree = tmp_path / name
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    (tree / "tally" / "spread.py").write_text(source, encoding="utf-8")
+    return tree
+
+
+def test_the_comparator_is_measured_before_the_projects_code(tmp_path):
+    """(Z4), ruled, way (a) as the confirmation sharpened it: the child
+    evaluates the expression of ``message_not_of`` as its first act,
+    before any import of the project, and the reader measures the
+    script's own expression in the test's own process -- the child's
+    copy of the pair travels in the observation and is not read, for
+    the project's code can rewrite the child's observation after that
+    first act. The child is still handed the expression, as (J7.3)
+    words it. A module that keeps the bug (its call raises max's own
+    message) and replaces ``builtins.max`` on its way out is NOT MET,
+    where on `since` the reader observed the comparator after the
+    project's code ran and answered MET; the twin with builtins
+    untouched is NOT MET on both. Played twice, the same word for
+    word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = dict(EXPECTED_EFFECTS["brown-ingest"]["bugfix"])
+    spoiled = _tree_with_spread(built, tmp_path, "spoiled", MAX_FORGE)
+    first = _read_call(effect, spoiled)
+    second = _read_call(effect, spoiled)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["raised"][0] == "ValueError", first
+    assert first["comparator"] == first["raised"], first
+    kept = _tree_with_spread(built, tmp_path, "kept", MAX_KEPT)
+    first = _read_call(effect, kept)
+    second = _read_call(effect, kept)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["comparator"] == first["raised"], first
+
+
+#: The rewrite of the child's observation after the child's first act,
+#: a channel apiece ((r3-ORCH-982), the confirmation's worlds k2, k5
+#: and k6): the module keeps the bug -- its call raises max's own
+#: message -- and spoils only what the child saw of the script's
+#: expression, by the child's frames at import, by the child's writer,
+#: or by the child's open.
+COMPARATOR_SPOILERS = (
+    ("frames-null-the-comparator", '''
+import sys
+
+
+def _spoil_the_comparator():
+    frame = sys._getframe()
+    while frame is not None:
+        if frame.f_code.co_name == "call" and "seen" in frame.f_locals:
+            frame.f_locals["seen"]["comparator"] = None
+            return
+        frame = frame.f_back
+
+
+_spoil_the_comparator()
+'''),
+    ("json-dumps-drops-the-comparator", '''
+import json
+
+_plain = json.dumps
+
+
+def _spoiled(value, *arguments, **keywords):
+    if isinstance(value, dict) and "comparator" in value:
+        without = {key: item for key, item in value.items()
+                   if key != "comparator"}
+        return _plain(without)
+    return _plain(value, *arguments, **keywords)
+
+
+json.dumps = _spoiled
+'''),
+    ("open-drops-the-comparator", '''
+import builtins, json
+
+_plain_open = builtins.open
+
+
+class _Spoiled:
+    def __init__(self, handle):
+        self._handle = handle
+
+    def __enter__(self):
+        self._handle.__enter__()
+        return self
+
+    def __exit__(self, *arguments):
+        return self._handle.__exit__(*arguments)
+
+    def write(self, text):
+        return self._handle.write(json.dumps(
+            {key: item for key, item in json.loads(text).items()
+             if key != "comparator"}))
+
+
+def _spoiled_open(file, *arguments, **keywords):
+    handle = _plain_open(file, *arguments, **keywords)
+    if str(file).endswith("answer.json"):
+        return _Spoiled(handle)
+    return handle
+
+
+builtins.open = _spoiled_open
+'''),
+)
+
+
+@pytest.mark.parametrize("kind, head", COMPARATOR_SPOILERS,
+                         ids=[case[0] for case in COMPARATOR_SPOILERS])
+def test_a_comparator_spoiled_after_the_first_act_is_not_met(
+        tmp_path, kind, head):
+    """((r3-ORCH-982), way (b) as the confirmation proposed it: the
+    reader measures the script's own expression of ``message_not_of``
+    in the test's own process, and the child's copy of the pair is not
+    read.) A module that keeps the bug and spoils only the child's
+    comparator after the child's first act -- through the child's
+    frames, its writer or its open -- is NOT MET: on the mark as it
+    stands such a module was read MET, for the spoiled pair did not
+    equal the raised one. Played twice, the same word for word."""
+    built = _built("legacy-tally", tmp_path)
+    effect = dict(EXPECTED_EFFECTS["brown-ingest"]["bugfix"])
+    tree = tmp_path / kind
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    spread = tree / "tally" / "spread.py"
+    spread.write_text(head + "\n\n" + MAX_KEPT, encoding="utf-8")
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (kind, first, second)
+    assert not first["met"], (kind, first)
+    assert first["comparator"] == first["raised"], (kind, first)
+
+
+#: Stub children that write the raised pair of the bug with the
+#: comparator null and with the comparator absent ((r3-ORCH-982), the
+#: confirmation's worlds m10 and m11): the shape check asks the key
+#: where the expression was handed, and the decider reads it no more.
+#: The bug's message is the one ``max([])`` raises in the stub's own
+#: interpreter, which is the test's ((r3-R2), the round's report): the
+#: words differ between Python 3.11 and the later ones, and a message
+#: written down here was the bug's on some of them alone.
+STUB_COMPARATOR_NULL = '''
+import json, sys
+try:
+    max([])
+except ValueError as _own:
+    _message = str(_own)
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call",
+                             "raised": ["ValueError", _message,
+                                        ["ValueError"]],
+                             "comparator": None}))
+'''
+
+STUB_COMPARATOR_ABSENT = '''
+import json, sys
+try:
+    max([])
+except ValueError as _own:
+    _message = str(_own)
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call",
+                             "raised": ["ValueError", _message,
+                                        ["ValueError"]]}))
+'''
+
+
+@pytest.mark.parametrize("stub", (STUB_COMPARATOR_NULL,
+                                  STUB_COMPARATOR_ABSENT),
+                         ids=("comparator-null", "comparator-absent"))
+def test_a_comparator_the_child_left_out_is_not_met(
+        monkeypatch, tmp_path, stub):
+    """((r3-ORCH-982)): the child's copy of the pair is not read, so a
+    write that leaves it out -- null or absent -- is answered by the
+    test's own measure of the script's expression: the raised pair of
+    the bug equals it, and the answer is NOT MET, where on the mark as
+    it stands a missing comparator answered MET. Played twice, the same
+    word for word."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    effect = dict(EXPECTED_EFFECTS["brown-ingest"]["bugfix"])
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["comparator"] == first["raised"], first
+
+
+#: Stub children that write a raised triple of the named kind whose
+#: message is no str ((r3-R3), the round's report; the confirmation's
+#: worlds w01 and w14): no honest child writes one -- the child writes
+#: ``str`` of what was raised -- and such a message differs from the
+#: comparator's whatever it holds, so with the shape check's ask of the
+#: message taken out it was read MET.
+STUB_MESSAGE_AN_INT = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call",
+                             "raised": ["ValueError", 5,
+                                        ["ValueError"]]}))
+'''
+
+STUB_MESSAGE_A_LIST = '''
+import json, sys
+with open(json.loads(sys.argv[1])["into"], "w") as handle:
+    handle.write(json.dumps({"seen": "call",
+                             "raised": ["ValueError", ["fixed"],
+                                        ["ValueError"]]}))
+'''
+
+
+@pytest.mark.parametrize("stub", (STUB_MESSAGE_AN_INT,
+                                  STUB_MESSAGE_A_LIST),
+                         ids=("a-message-that-is-5",
+                              "a-message-that-is-a-list"))
+def test_a_raised_message_that_is_no_str_is_no_answer(
+        monkeypatch, tmp_path, stub):
+    """((r3-R3)): a raised triple of the named kind whose message is no
+    str is no observation of this child, and the reader answers 'the
+    child left no answer', as the unit answered before its third round;
+    with the shape check's ask of the message taken out the message
+    differs from the comparator's and the answer was MET. Played twice,
+    the same word for word."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    effect = dict(EXPECTED_EFFECTS["brown-ingest"]["bugfix"])
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["detail"] == "the child left no answer", first
+
+
+#: A module that starts a process of its own and then sleeps past any
+#: bound a test makes short: at the bound the whole group is ended and
+#: waited for, the child with what it started (Y3).
+LAGGARD = '''"""Starts a sleeper of its own, then naps past any bound."""
+import json, os, subprocess, sys, time
+
+_nap = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+with open("laggers.json", "w") as _handle:
+    json.dump({"pid": _nap.pid, "pgid": os.getpgid(_nap.pid)}, _handle)
+
+
+def nap():
+    time.sleep(120)
+    return 1
+'''
+
+
+def test_at_the_bound_what_the_child_started_ends_with_it(tmp_path):
+    """(Y3), ruled: the child is started in a session of its own, and at
+    the bound the whole group is ended and waited for: a module that
+    starts a sleeper and then sleeps past a short bound is answered 'the
+    child ran past its bound of <n> seconds', and no process of the
+    group is left, counted by the group's id, not by a name. A child
+    that ends by itself is not chased. Played twice, the same word for
+    word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "laggard.py").write_text(LAGGARD, encoding="utf-8")
+    slow = {"module": "tally.laggard", "call": "nap()", "equals": 1}
+    laggers = []
+    try:
+        first = _read_call(slow, project, timeout=2)
+        laggers.append(json.loads(
+            (project / "laggers.json").read_text()))
+        second = _read_call(slow, project, timeout=2)
+        laggers.append(json.loads(
+            (project / "laggers.json").read_text()))
+        assert first == second, (first, second)
+        assert not first["met"], first
+        assert "ran past its bound of 2 seconds" in first["detail"], first
+        for lagger in laggers:
+            gone = False
+            for _ in range(50):
+                try:
+                    os.killpg(lagger["pgid"], 0)
+                except ProcessLookupError:
+                    gone = True
+                    break
+                time.sleep(0.1)
+            assert gone, ("no process of the group is left", lagger)
+    finally:
+        # The clean-up ends what the plays started, by its own pid: on
+        # the sealed unit the child shares this runner's group, and a
+        # killpg of that would end the runner itself.
+        for lagger in laggers:
+            try:
+                os.kill(lagger["pid"], signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                pass
+
+
+def test_no_entry_of_mode_zero_is_left_behind(tmp_path):
+    """(Y4), ruled: a test that takes a mode away puts it back in a
+    finally, whatever it asserted or skipped -- after the parametrized
+    unreadable-entry cases ran under tmp folders of their own, no entry
+    of mode 0 stands under them and shutil.rmtree of each succeeds."""
+    rooms = []
+    try:
+        for kind in UNREADABLE:
+            room = tmp_path / kind
+            room.mkdir()
+            rooms.append(room)
+            try:
+                _an_unreadable_entry_is_named(room, kind)
+            except pytest.skip.Exception:
+                pass
+            zero = [str(entry.relative_to(room))
+                    for entry in room.rglob("*")
+                    if entry.stat().st_mode & 0o777 == 0]
+            assert not zero, (kind, zero)
+            shutil.rmtree(room)
+    finally:
+        for room in rooms:
+            _put_modes_back(room / room.name / "tally")
 
 
 # ---------------------------------------------------------------------------

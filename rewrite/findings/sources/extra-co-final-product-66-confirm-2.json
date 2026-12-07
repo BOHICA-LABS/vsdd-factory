@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-66-C2-1",
+    "origin": "co-final-product-66, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py",
+    "problem": "Caused by the C1-2 fix. No case reaches two arms of the new os.walk finder in _CHILD_SOURCE call(). (1) The onerror arm also catches an error on `under` itself, so the answer gives the unreadable sentence where the home says 'none ... is not met'. Played twice each on legacy-tally as built, at the mark c685be4b beside 644cbaf9. With under='nosuch' (the folder is absent), the new reader answers NOT MET, 'nosuch cannot be read as Python source (FileNotFoundError: [Errno 2] No such file or directory: 'nosuch'): it cannot be read to decide and may be the second definer'. The old reader answered '0 file(s) under nosuch/ define median: []'. With under='tally/stats.py' (a file), the new reader gives the same sentence with NotADirectoryError. The old reader answered '0 file(s) under tally/stats.py/ define median: []'. The answer is still NOT MET, but the sentence misleads: an absent folder is not Python source and holds no second definer. (2) `if leaf in dirs: continue` cannot be reached. read_bytes on a folder always raises IsADirectoryError on Linux and macOS, so the except above returns first.",
+    "proposed_resolution": "In _CHILD_SOURCE call(), test `top = Path('.') / under` before the walk. If `not top.is_dir()`, answer '0 file(s) under %s/ define %s: []' (the old sentence) and return, so that onerror is only reached for folders below `under`. Remove the unreachable `if leaf in dirs: continue`. Add a case 'under-absent' (under='nosuch' on legacy-tally): NOT MET with '0 file(s) under nosuch/ define median', played twice and equal. Add a break row 'c2-under-absent-unchecked' to fix_proof_request_effects_breaks.json that drops the is_dir test; the case then goes red with the unreadable sentence. Not on the path of ordinary use: the import script's `under` is tally/, which the recipe always builds.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-66-C2-2",
+    "origin": "co-final-product-66, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/proofs/script.py",
+    "problem": "Caused by the C1-2 fix. The suite's reader now names a folder under `under` that it cannot list, and fails the check. The grammar's one home does not say so. Its sentence names only files: 'A file under ``under`` that cannot be read as Python source -- it does not parse, it is not UTF-8, it cannot be opened, it is a folder named like a file -- is named and the check fails'. That is the comment above EFFECT_FILE_KEYS, which both judges cite. The fixer said the folder falls under the 'cannot be opened' arm, but that arm speaks of a file. A judge built to the home's words walks the files it can reach and is not told to name a folder it cannot list. Measured, played twice each: legacy-tally with the honest median in tally/stats.py and a second definer in tally/locked/other.py, tally/locked at mode 0. The reader at the mark answers NOT MET, naming tally/locked. The reader at 644cbaf9, which walks the files it can reach as the home's words read, answers MET (tally.stats). A folder that cannot be listed and has no .py name (tally/vendor, mode 0) is now NOT MET as well, and the home names nothing of the kind. So the reference reader and the home differ. C1-2's own proposed fix said this sentence needs the orchestrating session's ruling first ('anything under `under` that the reader cannot read').",
+    "proposed_resolution": "The orchestrating session rules the home's sentence first. A suggested wording: 'anything under `under` that the reader cannot read -- a folder it cannot list, a file it cannot open or parse -- is named and the check fails'. Then the comment above EFFECT_FILE_KEYS in next/tests/e2e/proofs/script.py gets those words, comment lines only, so no digest moves. (J7) of proof-brown's fourth round gets the same words before its launch. The reader is already held by test_a_file_under_under_that_cannot_be_read_is_named[a-folder-that-cannot-be-listed] and by the break row c1-unlisted-folder-onerror-dropped. Left-for-builder.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  }
+]

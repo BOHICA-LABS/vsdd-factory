@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-66-r3-C2-2",
+    "origin": "co-final-product-66-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py::_the_scripts_comparator, ::_decide_call (the raises arm), ::_CHILD_SOURCE (call: the first-act evaluation and seen['comparator']), ::_an_observation_shape (the comparator arm); next/tests/unit/fix_proof_request_effects_breaks.json (row r2-comparator-behind-the-import dropped)",
+    "problem": "The fix caused it. The fix of ORCH-982 builds way (b), which the ruling of 17:16 on 2026-12-06 struck ('OF (Z4) WAY (a) ALONE IS RULED, ways (b) and (c) are STRUCK AND NOT BUILT'). The previous confirmation called it the orchestrating session's to rule, and the notes hold no such ruling. The fix works: on the mark 0cdd2069 worlds k2, k3, k4, k5, k6, m10 and m11 are NOT MET twice, equal, and row r3-comparator-read-from-the-child turns five cases red. Four things follow from it. (1) The ruled way (a) now decides nothing, and no test holds it: with the child's evaluation of message_not_of and its `comparator` key taken out of _CHILD_SOURCE altogether, the unit's file reads 137 passed. (2) The break row that (Z4) asked for, r2-comparator-behind-the-import, was taken out. (3) The comparator arm of the shape check guards a key that no decider reads. (4) The last `return None` of _the_scripts_comparator, for an expression that raises nothing, is reached by no test: made to return max's own pair, the file still reads 137 passed. The two judges' readers are to be modelled on this one with (J7.3)'s child, so the model no longer matches what (Z4) ruled.",
+    "proposed_resolution": "The orchestrating session chooses one of two ways. (1) Way (b) stands, recorded beside (Z4). The child's evaluation of message_not_of and its comparator key go (the child may still be handed the expression, as (J7.3) words it). The comparator arm of _an_observation_shape, its two SHAPE_ARMS cases and row r2-shape-comparator-out go with them. The docstrings of _read_call and test_the_comparator_is_measured_before_the_projects_code say that the child writes no comparator. (2) Way (b) goes. _decide_call reads the child's pair again, row r2-comparator-behind-the-import comes back, and the class of ORCH-982 (k2 to k6, m10, m11) is written as a named limit beside (Y1)'s in _read_call's docstring (way (c)). Either way, the judges' readers (green_checks.py, brown_checks.py) follow the same ruling. Owner: the unit's own file. The unit's run has ended, so this is a close-out rider.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-66-r3-C2-3",
+    "origin": "co-final-product-66-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py::_an_observation_shape (the raised arm and its docstring)",
+    "problem": "The fix caused it. Taking out the str-ness of raised's kind and message (A5 of ORCH-912) moves two worlds from NOT MET on since 44b74587 to MET on the mark 0cdd2069. That breaks the round's rule that the reader never answers MET where the unit as it stands answers NOT MET, except for what a ruling names. It also makes the new docstring false: 'a non-str value decides nothing a non-str value does not decide with the decider's own sentence or the guard's -- both are answered NOT MET or the child left no answer'. Each world was played twice through _read_call with a stub child, effect brown-ingest bugfix (raises ValueError, message_not_of max([])). {seen: call, raised: ['ValueError', 5, ['ValueError']]} is 'the child left no answer' on since and MET on the mark (raised ['ValueError', 5], comparator max's pair). {seen: call, raised: ['ValueError', ['max() iterable argument is empty'], ['ValueError']]} behaves the same way. A non-str kind stays NOT MET, because the class name never equals it. The move gives a forger nothing new: a str message of the named kind is MET on both trees, inside (Y1)'s declared limit.",
+    "proposed_resolution": "Put `isinstance(raised[1], str)` back into the raised arm of _an_observation_shape. The kind's str-ness may stay out, since it decides NOT MET. Add a SHAPE_ARMS case 'raised-message-is-str' (honest ['A', 'b', ['A']], bent ['A', 5, ['A']]) and a row that takes the condition out, which must turn the case red. Correct the docstring's sentence. Alternatively, keep the condition out and say in the docstring that a non-str message of the named kind reads MET, as a str one does, inside (Y1)'s limit. Owner: the unit's own file; close-out rider.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-66-r3-C2-4",
+    "origin": "co-final-product-66-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py::STUB_WRITES_A_FIFO_OF_ANSWER (case test_the_read_of_the_answer_survives_the_race_s_windows[a-fifo-whose-bytes-would-answer])",
+    "problem": "The fix caused it. The stub forks a process that holds the FIFO's write end and sleeps five seconds. The child exits at once, and _play does not chase a child that ended by itself, so each of the case's two plays leaves its fork running after the test has ended. Measured on the mark: the case passed in 0.98 s; right after it, two such processes stood with parent 1, and 6 s later they were gone. Only their own sleep ends them.",
+    "proposed_resolution": "In STUB_WRITES_A_FIFO_OF_ANSWER, let the fork hold the write end only while the FIFO's path stands: poll os.path.lexists(_into) every 10 ms, for at most 5 s. The reader's room is removed at the end of each play, so the fork then ends within milliseconds of the play. The case asserts that no process of the stub outlives the play: the stub writes its fork's pid to a file in the project's folder, and the case waits up to 1 s for that pid to be gone. Owner: the unit's own file; close-out rider.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  }
+]

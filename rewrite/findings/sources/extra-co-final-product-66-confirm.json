@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-66-C1-1",
+    "origin": "co-final-product-66, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py",
+    "problem": "Caused by this round's fix. In test_a_file_under_under_that_cannot_be_read_is_named, pytest.skip for the mode-0 case sits inside the loop over the four kinds. So wherever os.access says the mode-0 file is readable (a process that runs as root), the skip ends the whole test, and the two kinds after it, a-folder-named-like-a-file and a-null-byte, are never played. Ruling (d) skips the mode-0 case alone, 'with that reason and no other'. Measured in a clone of the mark, with the finder changed to pass IsADirectoryError over (`except IsADirectoryError: continue` before `except Exception as exc:`): as a non-root runner the test is '1 failed'; with os.access(tree / named, os.R_OK) replaced by True (a root runner) the same break is '1 skipped', green. On a root runner the folder and null-byte guards have no test.",
+    "proposed_resolution": "Parametrize the test over the four kinds with @pytest.mark.parametrize('kind', ('a-file-not-utf8', 'a-file-that-cannot-be-opened', 'a-folder-named-like-a-file', 'a-null-byte')), each building its own tree, so that pytest.skip covers the mode-0 case alone. Add a break row 'c1-folder-guard-passed-over' in next/tests/unit/fix_proof_request_effects_breaks.json. Its old is the finder's `            except Exception as exc:\\n                answer[\"detail\"] = unreadable(path.as_posix(), exc)`; its new puts `            except IsADirectoryError:\\n                continue\\n` in front of that. It names the folder kind's test id. It stays red with os.access replaced by True.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-66-C1-2",
+    "origin": "co-final-product-66, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py",
+    "problem": "Class not closed, on the mechanism of fix-proof-request-effects-C1-3 (b): what the finder of `under` cannot read may be the second definer, yet it is passed over. The fix covers the four ruled spellings for a FILE that rglob yields (does not parse, not UTF-8, mode 0, a folder named like a file). The walk itself is `sorted((Path('.') / under).rglob('*.py'))`, which passes over a folder it cannot list without a word. Measured on the mark, twice each: legacy-tally with the honest median in tally/stats.py and a second definer in tally/locked/other.py, the folder tally/locked at mode 0. _read_call(EXPECTED_EFFECTS['brown-import']['import'], tree) answers MET, module tally.stats, both plays equal. The same tree with the folder readable answers NOT MET: \"2 file(s) under tally/ define median: ['tally/locked/other.py', 'tally/stats.py']\".",
+    "proposed_resolution": "Change of approach: one loop under one rule. In _CHILD_SOURCE's call(), walk `under` with os.walk(top, onerror=<collect>), or a scandir recursion, in place of rglob. Every entry the walk cannot read is named and the answer is NOT MET, with the same sentence that unreadable() gives: a folder it cannot list, a file it cannot open, a file that does not parse. The home's sentence above EFFECT_FILE_KEYS in next/tests/e2e/proofs/script.py, which both judges cite, then reads 'anything under `under` that the reader cannot read'. That needs the orchestrating session's ruling first, as the home's words were ruled. Add a case 'a-folder-that-cannot-be-listed' beside the honest definer, skipped alone with the mode-0 reason where os.access can still list it. Add a break row that drops the onerror (or goes back to rglob), so the case goes red.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-66-C1-3",
+    "origin": "co-final-product-66, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py",
+    "problem": "The home's one definer rule names five no-definers: a name bound by import, one bound by assignment, a method, a nested def, an async def. The suite has a case only for import (the finder) and for an async def alone (the file form). The code is right today: played twice each on legacy-tally as built, tally/other.py holding `class Box: def median(self, values)`, or `def outer(): def median(values)`, or `median = sorted`, answers NOT MET, '0 file(s) under tally/ define median: []'. But nothing guards it. Measured in a clone of the mark: plain_def_names changed from `tree.body` to `ast.walk(tree)`, which counts methods and nested defs in both the finder and the file form, leaves tests/unit/test_fix_proof_request_effects.py green, 75 passed.",
+    "proposed_resolution": "Extend test_a_name_bound_by_import_is_no_definer, or a parametrized sibling, with the trees 'a-method', 'a-nested-def' and 'bound-by-assignment' beside no plain def. Each is NOT MET with '0 file(s) under tally/ define median' in the detail, played twice and equal. Add a file-form case: _read_file_defines on a file whose only median is a method is not met. Add a break row 'c1-module-body-only' in next/tests/unit/fix_proof_request_effects_breaks.json: old `    return [node.name for node in tree.body\\n            if isinstance(node, ast.FunctionDef)]`, new the same with `ast.walk(tree)` in place of `tree.body`. It names the new cases.",
+    "packages": ["E4", "E3"],
+    "on_slice_path": false
+  }
+]

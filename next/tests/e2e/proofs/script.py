@@ -58,16 +58,26 @@ TIER_KEYS = ("cheap", "*")
 #:
 #: WHAT EACH FORM MEANS (the ruling's words; this comment is the grammar's
 #: one home -- the two judges' readers and this suite's reader cite it, so
-#: no meaning is taken from a record outside the tree): ``defines`` is a
-#: top-level function in the file read as Python source; ``table``/
-#: ``value`` is the value under that table, whatever the key is called;
-#: ``equals`` is the value the call answers; ``holds`` is a value among
-#: the values of the mapping the call answers; ``raises`` is the
-#: exception's class name; ``message_not_of`` is a raised message unlike
-#: the one that expression raises; ``under``/``find`` is the ONE .py file
-#: under the folder, at any depth, that defines the name at top level, and
-#: none or more than one is not met -- a file under ``under`` that does
-#: not parse is passed over: it defines nothing.
+#: no meaning is taken from a record outside the tree): ``defines`` and
+#: the definer of ``under``/``find`` are one rule -- a plain ``def``
+#: statement of the module body; a name bound by import or by assignment,
+#: a method, a nested def and an ``async def`` are no definer.
+#: ``table``/``value``: the file, read as TOML, holds that value under
+#: that table, whatever the key is called. ``equals`` is the value the
+#: call answers; ``holds`` is a value among the values of the mapping the
+#: call answers. ``raises`` is the class name exactly -- the name of the
+#: raised exception's own class; a subclass is not met -- and the
+#: failure's sentence names the class that was raised and its bases.
+#: ``message_not_of``: the raised message is not the message that
+#: expression raises. ``under``/``find`` is the ONE .py file under the
+#: folder, at any depth, that defines the name, and none or more than one
+#: is not met. A file under ``under`` that cannot be read as Python
+#: source -- it does not parse, it is not UTF-8, it cannot be opened, it
+#: is a folder named like a file -- or a folder under it that cannot be
+#: listed -- is named and the check fails: it cannot be read to decide
+#: and may be the second definer. A file of a file form that does not
+#: parse as its kind fails and is named. A test's answer travels by a
+#: file the reader names, never by what the project prints.
 EFFECT_FILE_KEYS = frozenset({"file", "defines", "table", "value"})
 EFFECT_TEST_KEYS = frozenset({"module", "under", "find", "call", "equals",
                               "holds", "raises", "message_not_of"})

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-912",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2), the bound ends the whole group, is fixed: start_new_session=True and os.killpg at the bound; the case test_at_the_bound_what_the_child_started_ends_with_it holds; row c2-group-end-taken-out held; my own break (maker.kill() in place of the killpg) turns that case red; play_more g2 leaves 0 of the project's sleepers. Part (1) is fixed for its examples (bytes not UTF-8, a folder at the path, empty, a list, two objects, an object without `seen`), but the class is not closed: the guard in _play is a list of two kinds, `except (OSError, ValueError)`, where (Y2) says no failure to read the answer file leaves the reader, one guard and no list of kinds that grows, and the decide step trusts the object's shape. I played each world twice through _read_call on a legacy-tally tree whose stats.py head writes the answer file and ends with os._exit(0). (a) JSON nested 200,000 deep: RecursionError out of json.loads in _play. (b) {\"seen\": \"call\", \"raised\": 1}: TypeError 'cannot unpack non-iterable int object' out of _decide_call. (c) {\"seen\": \"call\", \"defined\": 5}: TypeError \"object of type 'int' has no len()\" out of _decide_call. None of these is read MET, because each is a loud error and never a pass. None is on the path of ordinary use.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py::_play, ::_decide_call"
+  }
+]

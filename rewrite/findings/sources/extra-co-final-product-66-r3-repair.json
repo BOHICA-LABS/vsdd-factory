@@ -1,0 +1,28 @@
+[
+ {
+  "id": "co-final-product-66-r3-R1",
+  "origin": "co-final-product-66-r3, the round's report, taken by a fork of the orchestrating session on 2026-12-06 from 22:23; shown first by a test process of the round's second confirmer that held 55 GiB of memory in under a minute at 22:07 and was ended by the orchestrating session",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_proof_request_effects.py::test_the_answer_is_read_only_where_it_is_a_regular_file[a-link-to-dev-zero] and its stub STUB_LINKS_DEV_ZERO; next/tests/unit/fix_proof_request_effects_breaks.json, the row r2-answer-read-unbounded-and-following",
+  "problem": "A CASE AND A BREAK ROW OF THE UNIT THAT EITHER HOLD NOTHING OR EAT THE MACHINE'S MEMORY. The case leaves a link to /dev/zero at the answer's path; the row r2-answer-read-unbounded-and-following takes the kind and the bound of the answer's read out (`raw = into.read_bytes()`). Under the row the reader follows the link and reads /dev/zero inside ONE read that never returns to the interpreter, so the case's alarm of five seconds cannot ring. Measured by the report on the round's last mark 0cdd2069 with the row applied, each play in a child of its own: under a bound of four gibibytes of address space the case PASSES (1 passed in 7.74 s, 3.8 GiB held: the read's own MemoryError is answered by the reader's guard as 'the child left no answer', which is what the case expects); with no bound the round's second confirmer's own runner of the table, which plays a row's tests whole, held 55 GiB after 55 seconds and grew about a gibibyte a second until it was ended. The official tool rewrite/tools/run_breaks.py plays a row with `-x` and stops at the row's first test, the FIFO case, which the alarm ends after 5.8 s: so the row read `held` (67 of 67) and the /dev/zero case was never played under it. Unbroken the case passes in a second (the ask refuses the link before any open). So the case holds no break, and any reader of the table that plays the row's tests whole, or the case alone under the row, or a later edit of the answer's read that follows a link, takes the machine's memory. Tests only; off the path of ordinary use; major by its class (a test that can end every other run on the machine).",
+  "proposed_resolution": "The link's target is a FIFO made beside the answer's path in place of the endless device: unbroken the ask refuses the link as before; under the row the open of the FIFO behind the link waits and the alarm rings (red in 5.8 s, 54 MiB held; the row's four tests played whole: 4 failed in 11.3 s, 56 MiB held). The case's id, the stub, the two comments and the row's test list and why say so; the stub's comment says why an endless device is not played. No assertion is weakened, skipped or deleted; no line of the reader moves.",
+  "packages": [
+   "E4",
+   "E3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-66-r3-R2",
+  "origin": "co-final-product-66-r3, the round's report, taken by a fork of the orchestrating session on 2026-12-06 from 22:23: the changed test file run in the hosted legs' shape under Python 3.11 (sh U/.orch/hosted_leg_here.sh U/co-final-product-66 tests/unit/test_fix_proof_request_effects.py 3.11, ended at 23:00)",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_proof_request_effects.py: the stubs STUB_COMPARATOR_NULL and STUB_COMPARATOR_ABSENT of ::test_a_comparator_the_child_left_out_is_not_met (made by the round's second pass for ORCH-982)",
+  "problem": "TWO TESTS OF THE ROUND'S SECOND PASS ARE RED UNDER PYTHON 3.11, A HOSTED LEG'S INTERPRETER. Each stub writes the raised pair of the bug with the message written down as 'max() iterable argument is empty', the words of Python 3.12 and later; under Python 3.11 `max([])` says 'max() arg is an empty sequence'. The reader measures the script's own expression in the test's process, so under 3.11 the stub's message is NOT the bug's and the reader answers MET, rightly by its rule (a ValueError whose message is not max's own). The hosted shape under 3.11 on the worktree after the round's last mark: '2 failed, 135 passed in 56.65s' (test_a_comparator_the_child_left_out_is_not_met[comparator-null] and [comparator-absent]: `assert not True`, comparator ['ValueError', 'max() arg is an empty sequence']; the whole output: U/.check/hosted-leg/tests_unit_test_fix_proof_request_effects.py-py3.11-224324-880161.txt). The suite's own interpreter here is 3.14, where both are green; the second pass's fixer and its confirmer did not run the hosted shape (the confirmer said so). Tests only; no answer of the reader is wrong; major because the push of this unit would turn the hosted workflow's unit legs under Python 3.11 red.",
+  "proposed_resolution": "Each stub measures the bug's message in its own interpreter (`try: max([]) / except ValueError as _own: _message = str(_own)`), which is the test's interpreter (the child is started with sys.executable), and writes that: the raised pair is the bug's on every Python. The test's assertions stand word for word. Shown by the hosted shape under 3.11 and 3.15 after the change.",
+  "packages": [
+   "E4",
+   "E3"
+  ],
+  "on_slice_path": false
+ }
+]
