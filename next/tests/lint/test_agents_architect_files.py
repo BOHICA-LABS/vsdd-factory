@@ -151,7 +151,7 @@ for _name in WRITERS:
 #: wording avoids 'closing command', which the agents-support rerun rule
 #: ties to a backticked ``gate <name>`` span.
 DELTA_ROUTE_INSTRUCTION = ("The task's last command is `vsdd feature route`: add "
-                           "`--delta-file <that file>`, the file of step 3, before `--wait`, "
+                           "`--delta-file <that file>`, the file of step 4, before `--wait`, "
                            "and run the rest exactly as written.")
 #: The module map's criticality rule, worded as the spec page words it
 #: (rewrite/spec/artifacts/module-map.md; the architect's half of

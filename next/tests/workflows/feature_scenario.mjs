@@ -608,6 +608,13 @@ export const ERR_200 = 'the feature checkpoint could not finish: spec.json is 80
 export const ERR_700 = 'the feature checkpoint could not finish: the specification store refused the close because the cycle record names a wave whose plan entry carries a sha the run never measured, and the walker that would reconcile the two heads is the one step the checkpoint may not take on its own, so the close asks for a person to run vsdd flush, then the checkpoint again, and to settle the wave decision the packet at cycles/c-1/decisions/wave.c-1.md names before the run can be closed as done or as partial'
 export const DONE_REFUSED_PREFIX = 'The run finished, but the checkpoint refused the close'
 
+// The met-request stop of the delta step (ORCH-678): the method's ruled
+// sentence, the stop's reason and the summary's first line alike, and the
+// labelled way-out line it writes after it, word for word as the method
+// names them.
+export const MET_REQUEST_SENTENCE = 'nothing to change: the request is met at 3b49a2c: pyproject.toml, line 12'
+export const MET_REQUEST_WAY_OUT = 'the way out: vsdd decide blocked.feature descope, then vsdd cycle close'
+
 export const SCENARIOS = {
   // The fast routes (row 1). One live story, the route's own need, no readiness lacks.
   fastBugfix: {},
@@ -862,6 +869,18 @@ export const SCENARIOS = {
   },
   deltaNotDone: {
     steps: { delta: (r) => ({ ...r, status: 'blocked', summary: 'the analysis cannot be written', gates: [], head: '' }) },
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+  },
+  // The delta step read the base and found the request met (ORCH-678): it
+  // writes no delta and ends blocked with the ruled sentence, the way out
+  // named after it. The step's record models the method's stop as the Result
+  // section names it: kind `environment`, the ruled sentence its reason,
+  // beside the summary that carries the sentence to the run's answer. No
+  // live story rides the survey: nothing is delivered while the frame
+  // answers the sentence.
+  deltaMetRequest: {
+    units: [],
+    steps: { delta: (r) => ({ ...r, status: 'blocked', blocked: { kind: 'environment', reason: MET_REQUEST_SENTENCE }, summary: `${MET_REQUEST_SENTENCE}\n${MET_REQUEST_WAY_OUT}`, gates: [], head: '' }) },
     close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
   },
   partialNoDecision: {

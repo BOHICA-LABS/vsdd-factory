@@ -57,7 +57,9 @@ BASE_STEP2 = (
 
 #: The step-2 line is found by its opening text, never by a number.
 STEP2_OPEN = "2. What it touches:"
-STEP3_OPEN = "3. `Write`"
+#: The field-writing step's opening: step 4 since the delta step's
+#: met-request step (ORCH-678) stands before the fields are written.
+STEP3_OPEN = "4. `Write`"
 
 #: The module map's sentence, the base line's last: the two sentences stand
 #: after it.

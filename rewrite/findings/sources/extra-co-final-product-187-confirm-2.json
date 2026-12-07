@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-187-C2-1",
+    "origin": "co-final-product-187, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "problem": "Caused by this round's fix of co-final-product-187-C1-1 part (2); off the path of ordinary use, since the stop needs a request the code already meets. The source the fix names for `<commit>` does not hold in two common git states. Step 3 now says: '`<commit>` comes from a `Read` of the project's `.git/HEAD` and of the ref it points at'. Measured in a scratch repository under the confirmer's temp root (git 2.43.0, its own GIT_CONFIG_GLOBAL). (a) After `git commit` and then `git gc`, `.git/HEAD` reads `ref: refs/heads/main`, but `.git/refs/heads/` is empty. The sha stands only in `.git/packed-refs` (`bf013c8f... refs/heads/main`). So the `Read` of 'the ref it points at' finds no file. A repository's automatic `gc --auto` packs refs the same way. (b) In a project that is a linked worktree, `.git` is a file (`gitdir: <main>/.git/worktrees/wt`), so `.git/HEAD` is not a path a `Read` can open. In both states the architect is left with no commit to put in the ruled sentence. It must improvise one or end with a sentence that lacks it. The method's own inputs rule ('a required input that is missing means blocked, not a substitute') gives it no way through. No lint case or breaks row holds a fallback.",
+    "proposed_resolution": "In methods/delta-analysis.md step 3, the next round that holds the method (A2b's) names the fallbacks after the HEAD sentence. For example: 'where that ref has no file of its own, its line in `.git/packed-refs`; where `.git` is a file, the folder its `gitdir:` line names holds HEAD, and the refs stand in the main repository's `.git`'. A cleaner alternative: the frame's delta task names the cycle's base commit, so the method reads `<commit>` from its task. That is a line of workflows/feature.js in the delta brief, a rider for the round after co-final-product-181 is stacked. Either way, hold it with a lint case in next/tests/unit/test_co_final_product_187_round.py (or the method's next test file) that the step names the packed-refs source, and a breaks row that takes that clause out.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  }
+]

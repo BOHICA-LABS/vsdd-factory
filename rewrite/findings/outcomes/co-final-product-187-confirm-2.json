@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-187-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked again at the mark dd3a1122 (confirmation 2, 2026-12-07); both numbered parts still stand, and neither can be fixed inside this round's lines. (1) git diff 252cd7fd still shows round 1's one-line hunks in three files that no co-final-product-187 line of rewrite/plans/widen/wave-3/paths.txt names: next/tests/unit/test_fix_delta_module_map.py (STEP3 renamed FIELD_STEP and moved to '4. `Write`'; the steps[2] prefix guard and steps[3] byte guard; the Do-not bullet and 'the file of step 4' in DO_NOT and FINISH), next/tests/lint/test_agents_architect_files.py (DELTA_ROUTE_INSTRUCTION 'the file of step 4') and next/tests/lint/test_fix_delta_bug_report.py (STEP3_OPEN '4. `Write`'). This round's fixer did not change them (git diff 93f69ea3 dd3a1122 has no hunk in them). Read against the base, every assertion keeps its strength. The 17 landed breaks rows on the method, these three tests and the two workflow-test files each still apply exactly once. The round's pytest line passes with them: 1679 passed, 13 skipped. (2) The docstrings still say 'step 3': next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py lines 1478-1479 (_architect_delta_create, 'methods/delta-analysis.md step 3') and next/tests/hooks/test_fix_tmp_permits.py line 343 ('(methods/delta-analysis.md step 3)'). The step that writes the fields is now step 4. This is text only; the permit reads no step number.",
+    "where": "next/tests/unit/test_fix_delta_module_map.py, next/tests/lint/test_agents_architect_files.py, next/tests/lint/test_fix_delta_bug_report.py; next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py, next/tests/hooks/test_fix_tmp_permits.py"
+  }
+]

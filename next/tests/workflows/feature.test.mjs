@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 import { runWorkflowFile, surveyConfig, validateValue } from './harness.mjs'
 import {
-  BACKGROUND_SENTENCES, ERR_20, ERR_200, ERR_700, FEATURE_FILE, NO_BRIEF_SENTENCE, OPENER, SCENARIOS,
+  BACKGROUND_SENTENCES, ERR_20, ERR_200, ERR_700, FEATURE_FILE, MET_REQUEST_SENTENCE, MET_REQUEST_WAY_OUT, NO_BRIEF_SENTENCE, OPENER, SCENARIOS,
   RELAY_LOST_SENTENCE, WALL_LINE, contract, finding, runFeature, startedIds, storyUnit, routeResult,
   checkResult, gateEntry, deltaData, heldClose, refusalClose, silentClose,
 } from './feature_scenario.mjs'
@@ -704,6 +704,28 @@ test('end::frame, ::limit, ::close_lost, ::throw, ::not_closed', async () => {
   const deltaStuck = await runFeature({ ...SCENARIOS.deltaNotDone })
   assert.equal(deltaStuck.result.status, 'blocked', deltaStuck.result.summary)
   assert.equal(deltaStuck.result.summary, 'the analysis cannot be written')
+})
+
+// ORCH-678: the delta step reads the base for what the request asks. A request
+// the tree already holds is answered by the step's blocked sentence, and the
+// frame ends on that sentence: no route relay, no readiness pass, no
+// story-draft, no gate — the step's summary rides to the run's answer whole,
+// and the close's `next` rides with it.
+test('delta::met_request: the frame ends on the step\'s met sentence', async () => {
+  const run = await runFeature({ ...SCENARIOS.deltaMetRequest })
+  assert.equal(run.error, null, String(run.error && run.error.message))
+  assert.deepEqual(run.problems, [], run.problems.join('; '))
+  assert.equal(run.result.status, 'blocked', run.result.summary)
+  assert.ok(run.result.summary.startsWith(MET_REQUEST_SENTENCE), run.result.summary)
+  assert.ok(run.result.summary.includes(MET_REQUEST_WAY_OUT), run.result.summary)
+  assert.ok(run.result.summary.length <= 600, String(run.result.summary.length))
+  assert.deepEqual(stepNames(run, /^delta$/), ['delta'], 'the delta step ran once')
+  assert.equal(clerkLines(run, /feature route --run r1/).length, 0, 'no route relay for a met request')
+  assert.deepEqual(stepNames(run, /^story-draft$/), [], 'no story is drafted')
+  assert.deepEqual(stepNames(run, /^readiness-/), [], 'no readiness pass runs')
+  assert.equal(clerkLines(run, /\bgate spec\b/).length, 0, 'no gate is called')
+  assert.deepEqual(startedIds(run), [], 'no child is started for a met request')
+  assert.deepEqual(run.result.next, { kind: '' }, 'the close\'s next rides whole')
 })
 
 // ORCH-119: a close that refuses is an answer, and its error rides whole after the
