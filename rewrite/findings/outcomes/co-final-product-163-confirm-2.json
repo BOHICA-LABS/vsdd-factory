@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-story-owner-sentence-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, by this round's ruling: the cure needs the generated:tables block of next/workflow-lib/prelude.js and next/tools/build.py, neither on this round's lines, so it is left for the builder. Checked on the tree: IMPL_GRANTS (story.js lines 4841-4846) is unchanged and agrees with the shipped walls rows (load('walls') gives technical-writer ['docs'], verifier ['harness', 'tests'], devops ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain'], implementer ['source', 'manifests']), and both mirror pins pass. The fallback 'IMPL_GRANTS[u.impl_agent] || []' is still a branch no test reaches: in a clone of the mark, with `|| []` replaced by a throw naming the agent, node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs still passed 738 of 738. Resolution for W2 and B4a: in next/tools/build.py emit WRITE_GRANTS (the write grants of the implement agents of the [[story-kind]] rows, read from walls.toml) into the generated:tables block of next/workflow-lib/prelude.js and run tools/build.py; in story.js outsideWords read WRITE_GRANTS and delete IMPL_GRANTS; an implement agent with no row throws an error naming the agent in place of `|| []`; test_the_grants_mirror_matches_the_shipped_walls becomes a pin on the generated constant; add a node scenario in story_owner_sentence.test.mjs where a roster agent with no WRITE_GRANTS row makes run.error name it (its break: `|| []` put back); rows go in fix_story_owner_sentence_breaks.json.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js"
+  }
+]

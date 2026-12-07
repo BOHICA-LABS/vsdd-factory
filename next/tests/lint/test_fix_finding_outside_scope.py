@@ -17,7 +17,12 @@ one line to each of three methods, so the words the agents read say the road:
   role's, `disputed`, never a stop;
 - methods/review-story-diff.md step 3: such a finding is reported with
   `scope` `integration`, `owner` the agent that writes the class, its
-  coverage item `not_checkable`;
+  coverage item `not_checkable` for both branches of the task's words:
+  where the task names the story's builder and, in a parenthesis, what it
+  may write, that sentence routes every finding and the line adds no
+  classes of its own; where the task leaves the owner to this method (`as
+  your method directs`) or names none, the step holds over step 5
+  (co-final-product-163-r2);
 - methods/review-wave.md step 3: a deferred finding keeps the `owner` it came
   with, so the wave's fix story is of the kind that owner builds. The wave's
   adversary is given the deferred finding's key alone (workflows/wave.js maps
@@ -152,16 +157,56 @@ def _story_diff_step_three_holds(load) -> None:
     assert "`test-writer`" in line, line
     assert "`not_checkable`" in line, line
     assert "still reported, never dropped" in line, line
-    assert "whatever the task names" in line, line
+    # Old pin, "whatever the task names": the step once held over the task's
+    # routing for every kind. New pin: where the task carries an owner
+    # sentence it routes every finding, and the line adds no classes of its
+    # own (co-final-product-163-r2).
+    assert "this step adds no classes of its own" in line, line
     # Held over step 5 for such a finding only: the fixable stays `unit`.
     assert "holds over step 5" in line, line
     assert "`unit`" in line, line
-    # A test of the tests stage is another matter: the clause is bound to a
-    # kind that has no tests stage.
-    assert "has no tests stage" in line, line
+    # Old pin, "has no tests stage": the line sent such a test to the wave.
+    # New pin: a test where a tests stage exists is the story's own.
+    assert "a test in a story whose kind has a tests stage is the story's own" in line, line
     # The wave takes it, as a fix story of the kind the owner builds.
     assert "hands" in line and "wave" in line, line
     assert "of the kind that owner builds" in line, line
+    # The line's shape as well as its words (the independent check of the
+    # round, ORCH-609): the two conditions stand once each, the first before
+    # the second, and the clause that carries the first names no routing of
+    # its own -- no second answer can stand beside the task's owner sentence.
+    first = "where the task names the story's builder and, in a parenthesis, what it may write"
+    second = "where the task leaves the owner to this method (`as your method directs`) or names none"
+    assert line.count(first) == 1, line
+    assert line.count(second) == 1, line
+    first_at, second_at = line.index(first), line.index(second)
+    assert first_at < second_at, line
+    # co-final-product-163-r2-C1-1: the item's state governs both branches --
+    # `not_checkable` stands before the first condition, not inside one.
+    assert line.index("`not_checkable`") < first_at, line
+    # From the first condition to the next ';' the line adds no classes of its
+    # own: no backticked agent, no `integration`, neither 'test' nor
+    # 'documentation' (the old example stood there and gave a second answer).
+    middle = line[first_at:line.index(";", first_at)]
+    assert "`" not in middle, middle
+    assert "integration" not in middle, middle
+    assert "test" not in middle, middle
+    assert "documentation" not in middle, middle
+    # co-final-product-163-r2-C1-2: the second condition names its case by
+    # what the task of a kind with a red gate says ("as your method
+    # directs"), so a task that defers to this method names no owner.
+    assert "as your method directs" in line[second_at:line.index(";", second_at)], line
+    # 'holds over step 5' stands once, after the second condition: the
+    # story's own findings are step 5's shape, the task-routed ones are not
+    # held over the task.
+    assert line.count("holds over step 5") == 1, line
+    assert line.index("holds over step 5") > second_at, line
+    # The old pins are absences now: 'whatever the task names' and 'has no
+    # tests stage' must not return -- either restores the old example's
+    # second answer beside the task's owner sentence (ORCH-609's breaks B7
+    # and B8, and the ruled row that puts the old example back).
+    assert "whatever the task names" not in line, line
+    assert "has no tests stage" not in line, line
 
     # The kinds and owners the sentence names are held against the shipped
     # [[story-kind]] rows, read, never retyped.
@@ -206,9 +251,13 @@ def _story_diff_step_three_holds(load) -> None:
 def test_story_diff_step_three_hands_the_unwritable_to_the_wave():
     """Step 3 of the story diff's review sends a finding whose fix is a file
     the story's own stages do not write to the wave: reported, never dropped,
-    `scope` `integration`, `owner` the agent that writes the class, the item
-    `not_checkable` -- and it holds over step 5 for such a finding only, so
-    what the stages can fix stays `unit`."""
+    the item it answers to `not_checkable` with that reason for both branches
+    -- and it holds over step 5 for such a finding only, so what the stages
+    can fix stays `unit`. Where the task names the story's builder and, in a
+    parenthesis, what it may write, that sentence routes every finding and
+    the line adds no classes of its own; where the task leaves the owner to
+    this method (`as your method directs`) or names none, the step holds over
+    step 5 and names the owner that writes the class."""
     _story_diff_step_three_holds(policy.load)
 
 

@@ -21,14 +21,17 @@ gain the hand commits' items and the line ends with that unit's hand sentence.
 The kind whose implement agent writes documentation (the shipped ``docs`` row)
 is read from the policy table through the shipped loader, never retyped. C1-1
 (amendment of the round's first sentence): the parenthesis is keyed on the
-implement agent's write grants as ``py/vsdd/policy/walls.toml`` ships them --
-a class the row grants the agent stays out of it, and a create-only grant at
-the story's method (devops's ``tests:create@repo-setup`` and ``@toolchain``)
-names only the change of a test that already exists -- so the harness story's
-test finding stays with the verifier and the scaffold chore's first test stays
-with devops. The script's grants mirror is held against the shipped tables
-through ``vsdd.policy.load``. The design pages are read through
-``tests.design.design_path``. Written red on the base
+implement agent's write grants as ``py/vsdd/policy/walls.toml`` ships them.
+C2-1 (way b, the ruling of 2026-12-05): the parenthesis names what the agent
+may write -- every class the row grants, source with the others, one rule for
+every class -- and a finding whose fix is any other file routes to the agent
+that writes it; a create-only grant at the story's method (devops's
+``source:create@repo-setup`` and ``tests:create@repo-setup``, ``@toolchain``)
+is named by the wall's own words, a new source or test file or one this story
+created (the story's-own clause of ``rules/write_scopes.py``, landed with
+fix-create-own-file below this round's base). The script's grants mirror is
+held against the shipped tables through ``vsdd.policy.load``. The design pages
+are read through ``tests.design.design_path``. Written red on the base
 ``cce0536aed5885cd237d18485e095d9d577cb1ee`` before the change.
 """
 
@@ -124,6 +127,23 @@ class TestStoryOwnerSentence:
         assert "may not write (${outsideWords})" in text, "the sentence does not take its parenthesis from the grants"
         assert "tests:create@" in text, "the create-only rule of the walls grant is not read"
 
+    def test_the_parenthesis_names_the_granted_classes(self):
+        """C2-1 (way b): the parenthesis names what the agent may write, read from its grants,
+        so the source class is covered like documentation and tests are and a finding on any
+        other file routes to the agent that writes it. Measured on the base before the change:
+        the wall's story's-own clause (``rules/write_scopes.py``, ``_grants_verdict``) holds
+        ``:create`` for a new file and for a file the story's base does not hold, and its
+        ``create_only`` block says the row "may only create files in the <class> class and write
+        again the files this story made" -- hence a new source or test file or one this story
+        created (co-final-product-163-r2: both halves of the wall)."""
+        text = _story_js()
+        assert "its walls row grants it" in text, "the parenthesis does not name the granted classes"
+        # The pin before co-final-product-163-r2 named the created files with the past tense
+        # alone; the words of its ruling name both halves of the create-only wall.
+        assert "a new ${createdFiles.join(' or ')} file or one this story created" in text, (
+            "the wall's words for a create-only grant are not built"
+        )
+
     def test_d10_fixer_stop_stands_exactly_once(self):
         text = _story_js()
         assert text.count(FIXER_STOP) == 1, "the fixer's stop line moved or was duplicated"
@@ -134,6 +154,14 @@ class TestStoryOwnerSentence:
         assert "may not write" in section, "the review section lost the outside-the-builder clause"
         assert "`integration`" in section, "the review section lost the scope"
         assert "deferred" in section, "the review section does not say the finding is deferred"
+        joined = " ".join(section.split())
+        assert "what it may write" in joined, "the page does not say the task names what the agent may write"
+        assert "a new source or test file or one this story created" in joined, (
+            "the page lost the wall's words for a create-only grant"
+        )
+        assert "grants it nothing for" not in joined, (
+            "the page still holds the base's wording, which named the classes the row does not grant"
+        )
 
 
 class TestWaveDeferredHandoff:

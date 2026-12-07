@@ -11,10 +11,13 @@
 // blocked fix step is still a stop, byte for byte.
 //
 // C1-1: the parenthesis is keyed on the implement agent's write grants as py/vsdd/policy/walls.toml
-// ships them, never on a hand list of kinds: a class the row grants the agent stays out of it, so
-// the harness story's test finding stays with the verifier (whose row grants tests) and a repo-setup
-// or toolchain chore's first test stays with devops (whose row grants tests:create at that method,
-// so only the change of a test that already exists is named).
+// ships them, never on a hand list of kinds. C2-1 (way b, the ruling of 2026-12-05): it names what
+// the agent may write, one rule for every class read from the same strict rows, so a finding whose
+// fix is any other file routes to the agent that writes it -- a product source file on a docs
+// story, on a harness story and on a chore at ci, and a scaffold chore's own already-existing
+// source file; a create-only grant at the story's method is named by the wall's own words, a
+// new source or test file or one this story created (fix-create-own-file stands below this
+// round's base).
 //
 // ORCH-563: the wave script told its gate's lenses a deferred finding's key alone, so the owner
 // was lost between the story and the wave and the wave's fix story fell to an agent the write
@@ -160,9 +163,9 @@ test('the road: a chore defers a documentation finding and closes with no fix st
 })
 
 test('the road: a harness story keeps a test finding its verifier writes and defers a documentation one, and a facade story defers the test finding', async () => {
-  // The verifier's walls row grants tests, so the sentence leaves the test class out of its
-  // parenthesis: a test finding owned by the verifier with the scope `unit` stays in the story
-  // and reaches fix-verifier-l1-p1 (C1-1: the round's first sentence deferred it to the wave).
+  // The verifier's walls row grants tests, so the sentence names the test class among what it
+  // may write: a test finding owned by the verifier with the scope `unit` stays in the story
+  // and reaches fix-verifier-l1-p1 (C2-1, way b: the parenthesis names what the agent may write).
   const verifierOwned = finding({
     key: 'test:harness:bench-gap', title: 'No benchmark covers the import', category: 'test', scope: 'unit',
     owner: 'verifier', location: { path: 'bench/import.py', line_start: 1, line_end: 1 },
@@ -203,17 +206,20 @@ test('the twin: a finding the builder can write stays in the story', async () =>
 test('the review task names the owner the shipped story-kind rows imply', async () => {
   const rows = storyKindRows()
   const grants = wallGrants([...new Set(rows.filter((r) => !r.red_gate).map((r) => r.implement_agent))])
-  const classOf = (t) => t.split(':')[0]
-  // C1-1: the parenthesis is keyed on the agent's write grants, read from the shipped walls
-  // table, never on a hand list of kinds: a class is named exactly when the row grants the agent
-  // nothing for it, and a create-only grant at the story's method still lets the agent create the
-  // file, so only the change of one that already exists is named.
-  const expectedOutside = (agent, method) => {
+  const grantedWord = { docs: 'documentation', ci: 'CI', 'repo-config': 'repository configuration' }
+  // C1-1 and C2-1 (way b): the parenthesis names what the agent may write, read from the shipped
+  // walls table, never on a hand list of kinds: every class the row grants stands in it (C2-1:
+  // the source class with the others, from the same strict rows), a create-only grant at the
+  // story's method is named by the wall's own words, a new source or test file or one this story
+  // created (co-final-product-163-r2: both halves of the wall, the new file and the story's own),
+  // and the finding of any other file routes to the agent that writes it.
+  const expectedGranted = (agent, method) => {
     const g = grants[agent]
-    const words = []
-    if (!g.some((t) => classOf(t) === 'docs')) words.push('documentation')
-    if (!g.includes('tests')) words.push(g.includes(`tests:create@${method}`) ? 'a change of a test that already exists' : 'a test')
-    return words.join('; ')
+    const words = g.filter((t) => !t.includes(':')).map((t) => grantedWord[t] || t)
+    const created = [...new Set(g.filter((t) => t.endsWith(`:create@${method}`)).map((t) => (t.split(':')[0] === 'tests' ? 'test' : t.split(':')[0])))]
+    if (created.length) words.push(`a new ${created.join(' or ')} file or one this story created`)
+    const listed = words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
+    return `its walls row grants it ${listed}`
   }
   for (const r of rows) {
     if (!r.red_gate) {
@@ -228,7 +234,7 @@ test('the review task names the owner the shipped story-kind rows imply', async 
         const run = await runStory({ unit: u })
         assert.equal(run.error, null, `${r.id}@${method}: ${String(run.error)}`)
         const prompt = first(run, 'review-adversary-l1-p1').prompt
-        const sentence = `: ${r.implement_agent}; for a finding whose fix is a file that agent may not write (${expectedOutside(r.implement_agent, method)}), the agent that writes it, and the scope "integration"`
+        const sentence = `: ${r.implement_agent}; for a finding whose fix is a file that agent may not write (${expectedGranted(r.implement_agent, method)}), the agent that writes it, and the scope "integration"`
         assert.ok(prompt.includes(sentence), `${r.id}@${method}: the review task does not carry the granted sentence\n  want: ${sentence}\n  got:  ${prompt}`)
         assert.ok(!prompt.includes('whatever its category'), `${r.id}@${method}: the old sentence still stands`)
       }

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-163-r2-C1-1",
+    "origin": "co-final-product-163-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "problem": "Caused by the fix of ORCH-609: findings that the task's owner sentence routes to the wave lost their coverage instruction. On 624f9e4f, step 3 told the reviewer to mark 'the item it answers to `not_checkable` with that reason' for documentation in a story that is not a docs story, the harness, chore and facade cells included. The new line keeps that clause only in the branch 'where the task names no owner sentence'. So in the 13 cells that carry an owner sentence, the item a deferred finding answers to has no stated state. The rider's proposed line kept the clause for every finding the sentence routes out. No loop outcome changes: story.js covered() counts every state but `skipped`, and convergence takes `checked` or `not_checkable` alike. Only the record of a deferred item may read `checked`. The lint asserts only that `not_checkable` stands on the line, so it passes either way.",
+    "proposed_resolution": "In step 3 (one line, line 14; the file keeps its 42 lines and every other line byte for byte), make the item's state govern both branches. Example: '... is still reported, never dropped, and the item it answers to `not_checkable` with that reason: where the task carries an owner sentence, that sentence routes every finding and this step adds no classes of its own; where the task names no owner sentence, for such a finding this step holds over step 5's `scope` and `owner`, with `scope` `integration`, `owner` the agent that writes that class (`technical-writer` for documentation, `test-writer` for a test); ...'. In tests/lint/test_fix_finding_outside_scope.py::_story_diff_step_three_holds, assert that `not_checkable` stands before 'where the task carries an owner sentence'. In fix_finding_outside_scope_breaks.json, add a row that moves the clause back into the no-sentence branch alone and must turn the lint red, and anchor rsd-step3-back again.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-163-r2-C1-2",
+    "origin": "co-final-product-163-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "problem": "Caused by the fix of ORCH-609. Step 3 now splits on 'where the task carries an owner sentence' and 'where the task names no owner sentence', a term that neither the task nor the method defines. A red-gate task says 'Name the owner of each finding as your method directs.', which is itself a sentence about the owner. This holds for feature@tdd, feature@ui-implementation, fix@fix-findings and port@port-translation, read in the plays of the fixer's mark 2f646660. A reviewer who counts that sentence as an owner sentence takes the first branch: 'that sentence routes every finding and this step adds no classes of its own'. That branch points back to the method and adds nothing. Step 5's default then makes a README finding in a feature story `owner` `implementer`, `scope` `unit`, and the fix step meets the write hook's refusal, which is the ORCH-545 stop. The natural reading routes every cell right: a sentence that defers to the method names no owner, the way step 5's 'when the task names none' reads it. The ruling meant exactly that, but the words rest on that reading. This was read, not played with a real reviewer.",
+    "proposed_resolution": "In step 3 (one line, line 14; frame of 42 lines kept), name the two cases by what the task says. Example: 'where the task names the story's builder and, in a parenthesis, what it may write, that sentence routes every finding and this step adds no classes of its own; where the task leaves the owner to this method (`as your method directs`) or names none, ...'. In tests/lint/test_fix_finding_outside_scope.py::_story_diff_step_three_holds, assert that 'as your method directs' stands in the second condition. Add a row to fix_finding_outside_scope_breaks.json that takes those words out and must turn the lint red, and anchor rsd-step3-back again.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

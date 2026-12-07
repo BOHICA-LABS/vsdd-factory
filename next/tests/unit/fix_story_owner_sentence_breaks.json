@@ -31,7 +31,7 @@
       "tests/workflows/story_owner_sentence.test.mjs"
     ],
     "runner": "node",
-    "why": "the verifier given ' (documentation; a test)' again, its tests grant taken out of the mirror: the row test fails on the harness row, whose expectation the shipped walls row fixes at ' (documentation)'"
+    "why": "the verifier's tests grant taken out of the mirror: the row test fails on the harness row, whose expectation the shipped walls row fixes at '(its walls row grants it harness and tests)'"
   },
   {
     "id": "fsos-devops-create-grants",
@@ -42,12 +42,34 @@
       "tests/workflows/story_owner_sentence.test.mjs"
     ],
     "runner": "node",
-    "why": "the qualified words dropped, devops's create-only tests grants gone from the mirror: the row test fails on the repo-setup chore and on the toolchain one, whose expectation the shipped walls row fixes at ' (documentation; a change of a test that already exists)'"
+    "why": "devops's create-only grants gone from the mirror: the row test fails on the repo-setup and toolchain chores, whose expectation the shipped walls row fixes at '(its walls row grants it CI, repository configuration, manifests and a new source or test file or one this story created)'"
+  },
+  {
+    "id": "fsos-created-source-word",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  const createdFiles = [...new Set(implGrants\n    .filter((g) => g.endsWith(`:create@${u.impl_method}`))\n    .map((g) => (g.split(':')[0] === 'tests' ? 'test' : g.split(':')[0])))]\n  if (createdFiles.length) grantedClasses.push(`a new ${createdFiles.join(' or ')} file or one this story created`)",
+    "new": "  const createdFiles = []",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the wall's words for a create-only grant taken out of the granted classes: the row test fails on the repo-setup and toolchain chores, whose expectation the shipped walls rows fix at a new source or test file or one this story created"
+  },
+  {
+    "id": "fsos-created-past-tense-back",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  if (createdFiles.length) grantedClasses.push(`a new ${createdFiles.join(' or ')} file or one this story created`)",
+    "new": "  if (createdFiles.length) grantedClasses.push(`a ${createdFiles.join(' or ')} file this story created`)",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the first round's words put back, the created file named in the past tense alone without 'a new' and 'or one': the row test fails on the repo-setup and toolchain chores, whose expectation the row test now holds at 'a new source or test file or one this story created'"
   },
   {
     "id": "fsos-spec-page",
     "file": "rewrite/spec/workflows/story.md",
-    "old": " In a kind with no red gate the review task\n  names the kind's implement agent as each finding's owner and, for a finding whose fix is a file\n  that agent may not write (a class its walls row grants it nothing for, or, on a create-only\n  grant, a change of a test that already exists), the agent that writes it, with the scope\n  `integration`: it is deferred and never reaches the story's fix step.",
+    "old": " In a kind with no red gate the review task\n  names the kind's implement agent as each finding's owner, with what it may write (its granted\n  classes; on a create-only grant at the story's method, a new source or test file or one this\n  story created), and for a finding on a file it may not write the agent that writes it, scope\n  `integration`: it is deferred, never reaches the story's fix step.",
     "new": "",
     "tests": [
       "tests/unit/test_fix_story_owner_sentence.py"

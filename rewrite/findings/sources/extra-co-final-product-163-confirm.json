@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-163-C1-1",
+    "origin": "co-final-product-163, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/story_owner_sentence.test.mjs",
+    "problem": "Caused by this round's fix: a comment the fix made stale. The comment of the harness road case (lines 165-167) still says 'The verifier's walls row grants tests, so the sentence leaves the test class out of its parenthesis'. Under the C2-1 rule the parenthesis names what the agent may write, so the test class is now IN it ('its walls row grants it harness and tests', played through runStory at harness@proofs). The file's header comment was rewritten for C2-1; this one was not. A reader of the test is told the opposite of what the script does.",
+    "proposed_resolution": "In story_owner_sentence.test.mjs, case 'the road: a harness story keeps a test finding...', rewrite lines 165-167 to the rule as it stands, e.g. '// The verifier's walls row grants tests, so the sentence names the test class among what it may write: a test finding owned by the verifier with the scope `unit` stays in the story and reaches fix-verifier-l1-p1'. Only the comment changes; no assertion moves. No break row is needed because no product line changes.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

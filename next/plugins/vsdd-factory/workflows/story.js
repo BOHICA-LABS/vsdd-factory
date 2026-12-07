@@ -4828,14 +4828,16 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     takeGreen(r, false)
   }
 
-  // The review task's parenthesis: the classes of files the story's implement agent may not
-  // write, keyed on the agent's write grants as py/vsdd/policy/walls.toml ships them (the mirror
-  // below is held against those rows by story_owner_sentence.test.mjs and
-  // test_fix_story_owner_sentence.py). A class the agent's row grants it stays out of the
-  // parenthesis, so the task never moves a finding the builder can fix out of the story; a
-  // create-only grant at the story's method (devops's tests:create@repo-setup and @toolchain)
-  // still lets the agent create the file, so only the change of a test that already exists is
-  // named to it.
+  // The review task's parenthesis names what the story's implement agent may write, keyed on
+  // the agent's write grants as py/vsdd/policy/walls.toml ships them (the mirror below is held
+  // against those rows by story_owner_sentence.test.mjs and test_fix_story_owner_sentence.py).
+  // One rule for every class: a class the row grants is named in the parenthesis, and a finding
+  // whose fix is any other file routes to the agent that writes it, so a product source file
+  // leaves the story on a docs story, on a harness story and on a chore at ci, and a source file
+  // that already exists leaves a scaffold chore. A create-only grant at the story's method
+  // (devops's source:create@repo-setup, tests:create@repo-setup and @toolchain) is named by the
+  // wall's own words, a new source or test file or one this story created (rules/write_scopes.py,
+  // the story's-own clause, both halves: the file it creates and the one it wrote).
   const IMPL_GRANTS = {
     'technical-writer': ['docs'],
     verifier: ['harness', 'tests'],
@@ -4843,11 +4845,16 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     implementer: ['source', 'manifests'],
   }
   const implGrants = IMPL_GRANTS[u.impl_agent] || []
-  const outsideWords = [
-    implGrants.some((g) => g.split(':')[0] === 'docs') ? '' : 'documentation',
-    implGrants.includes('tests') ? ''
-      : implGrants.includes(`tests:create@${u.impl_method}`) ? 'a change of a test that already exists' : 'a test',
-  ].filter((w) => w).join('; ')
+  const GRANTED_WORD = { docs: 'documentation', ci: 'CI', 'repo-config': 'repository configuration' }
+  const grantedClasses = implGrants.filter((g) => !g.includes(':')).map((g) => GRANTED_WORD[g] || g)
+  const createdFiles = [...new Set(implGrants
+    .filter((g) => g.endsWith(`:create@${u.impl_method}`))
+    .map((g) => (g.split(':')[0] === 'tests' ? 'test' : g.split(':')[0])))]
+  if (createdFiles.length) grantedClasses.push(`a new ${createdFiles.join(' or ')} file or one this story created`)
+  const andWords = (ws) => (ws.length <= 1 ? ws.join('') : `${ws.slice(0, -1).join(', ')} and ${ws[ws.length - 1]}`)
+  const outsideWords = grantedClasses.length
+    ? `its walls row grants it ${andWords(grantedClasses)}`
+    : 'its walls row grants it nothing'
 
   // One review loop: the full diff (loop 1), then one loop per delivery round over the new commits
   // only. Loop and pass ride in every step's name and identity ([[topic:verdicts]]).

@@ -106,10 +106,10 @@ until the implementer changes the code.
   then the `diff_patch` of the last green gate result), the test output path, the review-rules path,
   story file, contract ids, the acceptance criteria to account for, the structured claims from the
   previous pass. A fixer is given the findings inline. In a kind with no red gate the review task
-  names the kind's implement agent as each finding's owner and, for a finding whose fix is a file
-  that agent may not write (a class its walls row grants it nothing for, or, on a create-only
-  grant, a change of a test that already exists), the agent that writes it, with the scope
-  `integration`: it is deferred and never reaches the story's fix step.
+  names the kind's implement agent as each finding's owner, with what it may write (its granted
+  classes; on a create-only grant at the story's method, a new source or test file or one this
+  story created), and for a finding on a file it may not write the agent that writes it, scope
+  `integration`: it is deferred, never reaches the story's fix step.
 - Returns: review data; fix data; ruling data ([[schema:review-data]], [[schema:fix-data]],
   [[schema:ruling-data]]).
 - Gate: `converge()` returns `converged` ([[topic:convergence]]).

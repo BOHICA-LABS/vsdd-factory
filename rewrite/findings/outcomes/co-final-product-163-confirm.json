@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-story-owner-sentence-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The page sentence (379 bytes) still does not say the taken rule plainly. Its parenthesis is a noun phrase set right after 'a file that agent may not write': '(the classes its walls row grants it; on a create-only grant, a source or test file this story created)'. Read as written, that lists the granted classes, which the agent MAY write, as the files it may not write. It also drops 'at the story's method': devops's row holds create-only grants at repo-setup and toolchain, and at ci the script names no created files ('its walls row grants it CI, repository configuration and manifests', played through runStory), so on that point the page is again wider than the script. No test tells the new words from the base's: in a clone of the mark, with the base's parenthesis put back on the page, tests/unit/test_fix_story_owner_sentence.py passed 10 of 10 (the page pin checks only 'may not write', `integration` and 'deferred').",
+    "where": "rewrite/spec/workflows/story.md (review section, Given bullet, lines 107-112); next/tests/unit/test_fix_story_owner_sentence.py::TestStoryOwnerSentence::test_the_spec_page_says_it"
+  },
+  {
+    "id": "fix-story-owner-sentence-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, by this round's ruling (it needs the generated:tables block of next/workflow-lib/prelude.js, which is not on this round's lines), so it is left for the builder. Confirmed on the tree: IMPL_GRANTS (story.js lines 4841-4846) is unchanged, matches the shipped walls rows (vsdd.hooks.paths.write_grants over load('walls') prints the same grants for all four implement agents), and both mirror pins pass. The fallback 'IMPL_GRANTS[u.impl_agent] || []' and its 'its walls row grants it nothing' answer are still a branch no test reaches.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (IMPL_GRANTS and implGrants, lines 4841-4857); next/workflow-lib/prelude.js generated:tables; next/tools/build.py"
+  }
+]

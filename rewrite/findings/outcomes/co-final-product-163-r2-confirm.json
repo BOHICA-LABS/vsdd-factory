@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-609",
+    "outcome": "not-fixed",
+    "what_was_done": "The shipped line of step 3 is right: read against the review task of all 17 cells, as the plays of the fixer's mark 2f646660 print them, no cell gets two answers. No finding the story's own stages can fix goes to the wave, and no finding nobody in the story may write stays `unit`. The frame stands: 42 lines, step 3 is line 14, the diff is 1 insertion and 1 deletion, and the pins are untouched. Two parts of the fix's guard are not built. (1) The ruled new row of next/tests/lint/fix_finding_outside_scope_breaks.json, which puts the old example back into step 3, is missing: the table still has its 5 rows, and only rsd-step3-back was anchored again. (2) The lint checks only that the line's words are present. Four breaks, each applied to an export of 2f646660, left tests/lint/test_fix_finding_outside_scope.py and tests/unit/test_fix_story_owner_sentence.py green (17 passed) and story_owner_sentence.test.mjs green (9 of 9). B10 cut `where the task names no owner sentence, for such a finding` to `for such a finding`: the step then holds over step 5 for every kind, which is ORCH-609's own defect. B11 dropped `where the task carries an owner sentence, that sentence routes every finding and `. B7 added the old example beside the new words. B8 made the owner-sentence branch add a test class. Breaks that do turn the lint red: the whole line of 624f9e4f put back, `holds over step 5` dropped, the tests-stage clause turned, and `not_checkable` dropped.",
+    "where": "next/tests/lint/test_fix_finding_outside_scope.py; next/tests/lint/fix_finding_outside_scope_breaks.json"
+  }
+]
