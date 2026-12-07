@@ -711,7 +711,7 @@
    "tests/unit/test_team_claims_store.py::test_guard_standing_cycle_decision_bound_run_no_claim_written",
    "tests/unit/test_co_final_product_61_round.py::test_a_settled_decision_is_not_opened_again_by_a_clone_without_the_claim"
   ],
-  "why": "widen-team-handoff-r4-C1-1 with co-final-product-61-C1-1: the pass-over reads the story scope's covers_new and the run-held cycle scope's standing decision records — narrowed back to the story scope, a standing spec.json, release.json or blocked.W-02.json, and the standing spec.json and blocked.W-02.json of a team-era bound run with no claim standing, are refused ('held by ffffffffffffffff', 'held by an unreadable claim', 'held by no clone'), against \"A decision's settlement is covered by no claim: any person on any clone may settle any open decision\"."
+  "why": "widen-team-handoff-r4-C1-1 with co-final-product-61-C1-1: the pass-over reads the story scope's covers_new and the run-held cycle scope's standing decision records — narrowed back to the story scope, a standing spec.json, release.json or blocked.W-02.json, and the standing spec.json and blocked.W-02.json of a team-era bound run with no claim standing, are refused ('held by ffffffffffffffff', 'held by an unreadable claim', 'held by no clone'), and on a real pair of clones the settle_decision of a standing open plan decision by the clone that holds no claim is refused ('held by <the holder's clone id>'), against \"A decision's settlement is covered by no claim: any person on any clone may settle any open decision\"."
  },
  {
   "id": "r4-passover-kept-off-act",
