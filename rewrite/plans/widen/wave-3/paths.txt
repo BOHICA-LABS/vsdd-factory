@@ -7049,3 +7049,7 @@ co-final-product-207  own  rewrite/findings/outcomes/co-final-product-207*.json
 co-final-product-207  own  next/tests/unit/test_co_final_product_207_round.py
 co-final-product-207  own  next/tests/unit/co_final_product_207_breaks.json
 co-final-product-207  hunk next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py
+
+# co-final-product-181: the fifteen generated copies its change of next/workflow-lib/prelude.js rewrote through tools/build.py (twelve shipped scripts and three toys: in each, the one stamped line of gated() and nothing else; unit.sh scope names all fifteen OUTSIDE: the round's generator gave the prelude a line and its stamped copies none). The model: fix-spec-assessments' two lines of wave 3. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt. next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml rides the `*  any` line.
+co-final-product-181  hunk next/plugins/vsdd-factory/workflows/*.js
+co-final-product-181  hunk next/tests/workflows/toys/*.js
