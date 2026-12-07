@@ -643,3 +643,7 @@ team-delivery  hunk next/tests/workflows/feature.test.mjs
 team-delivery  hunk next/tests/unit/claims_adoption_breaks.json
 team-delivery  hunk next/tests/unit/wf_verify_breaks.json
 team-delivery  hunk next/tests/lint/test_proof_team_page.py
+
+# team-delivery, the tests-only repair at its sync round's report (ORCH-1018, ORCH-1019; 2026-12-06): two landed test files nobody else holds (U/.orch/sweeps/holders_of.py).
+team-delivery  hunk  next/tests/unit/test_story_rest_seams.py
+team-delivery  hunk  next/tests/unit/hub_deliver_breaks.json
