@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-16-C2-1",
+    "origin": "co-final-spec-16, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-plan.md",
+    "problem": "Caused by the fix of co-final-spec-16-C1-2. The fixer replaced the clause in place and kept the rest of the sentence word for word. The sentence at lines 75 to 77 now reads: 'The cover check's titles stay within 160 characters; the form `### AC-<N> (<id>)` stands whole in them for contract ids of up to twelve characters, and with a longer id that bound can cut the form and stands whole in the finding's `observed`.' Before the fix, the subject of 'stands whole in the finding's `observed`' was 'a longer id'. Now the only subject of the two joined verbs 'can cut ... and stands' is 'that bound'. Read word for word, the sentence says that the bound stands whole in `observed`. What it means to say, that the form stands whole in `observed`, is true. The confirmer played it through gate_plan.evaluate and the real dispatcher (`gate plan --cycle c-1 --json`). The ids tried were 12, 13, 14, 17 and 23 characters long, in three worlds: one listing story that was descoped, one listing draft, and three listing drafts. In every case the title was at most 160 characters and the form stood whole in `observed`. The no-cover title lost the form's closing backtick at 13 characters and cut into the id from 14 on. The listing titles kept the form whole up to 23 characters. The code that sets this is gates/planlib.py::finding: 'title': message[:160], 'observed': message[:600]. Off the path of ordinary use: words only.",
+    "proposed_resolution": "Change words only, inside this round's hunk on rewrite/spec/commands/gate-plan.md. Touch no file under next/ and add no test (a spec round, ORCH-397). The ending '... and with a longer id that bound can cut the form and stands whole in the finding's `observed`.' becomes '... and with a longer id that bound can cut the form, which stands whole in the finding's `observed`.' This adds about 6 bytes to a page of 9,320 bytes under a cap of 16,384. Keep the cover clause of the checks' list (lines 30 to 32) and the paragraph of the named limit H9 word for word. The break row ORCH-476-gate-plan-page-clauses-reverted of next/tests/unit/fix_plan_delta_base_breaks.json must still match exactly once, and spec_lint must report 0 problems. The orchestrating session may instead close this as a nit and keep the words as they stand.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

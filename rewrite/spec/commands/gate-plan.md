@@ -69,12 +69,14 @@ refuses "a story whose criteria cite a contract outside the approved set", and t
 a `trivial`-route story whose diff touches a critical module.
 
 The listing story P-COVER names is one that can still cover the contract — not a done story whose
-closure closed no later than the contract's last change, and not a story the cycle descoped, which
-never counts as cover — and where the stories that list the uncovered contract cannot still cover
+closure closed no later than the contract's last change, and not a story the cycle descoped, whose
+file no title names — and where the stories that list the uncovered contract cannot still cover
 it, the title names no story's file and says that a draft story of the cycle must cite the
-contract. Every title the cover check makes stays within 160 characters with the form
-`### AC-<N> (<id>)` whole. A contract of the cover set whose only cover by the gate's own rule is
-the criterion of a story the cycle descoped draws no finding and is named under `metrics.descoped`
+contract. The cover check's titles stay within 160 characters; the form `### AC-<N> (<id>)` stands
+whole in them for contract ids of up to twelve characters, and with a longer id that bound can cut
+the form and stands whole in the finding's `observed`. A contract of the cover set whose only cover by the
+gate's own rule is the criterion of a story the cycle descoped draws no finding and is named under
+`metrics.descoped`
 (the key stands only where a name stands): the rule is the gate's own, so the gate names such a
 contract also where a delivered story that closed before the contract's last change cites it and
 where the contract is retired in its file, which the coverage view does not.

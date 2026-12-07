@@ -50,7 +50,10 @@ that severity itself, or for want of an anchor, a place or its grounding), and t
 reviewer's sentence, which names it with both ratings; without the sentence the earlier rating
 stands and the finding stays open. A key raised again at the same or a higher severity that no
 longer blocks has not fallen: the earlier rating stands and the finding stays open. A note of
-blanks, controls or invisible characters alone is no sentence.
+blanks, controls or invisible characters alone is no sentence. The class is the controls, Unicode's
+white space and default-ignorable code points, and U+2800, written as explicit ranges; a note that
+is another unreadable code point alone still counts, and the packet prints it beside both ratings —
+a limit of 1.0.
 
 ## Converged
 
