@@ -6802,3 +6802,9 @@ co-final-spec-14  hunk rewrite/spec/commands/survey.md
 co-final-spec-14  hunk rewrite/spec/workflows/verify.md
 co-final-spec-14  hunk rewrite/spec/topics/wave-script.md
 co-final-spec-14  hunk rewrite/spec/topics/team-claims.md
+
+# The round co-final-spec-16 (2026-12-07; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-16  own  rewrite/findings/outcomes/co-final-spec-16*.json
+co-final-spec-16  hunk rewrite/spec/commands/gate-plan.md
+co-final-spec-16  hunk rewrite/spec/topics/convergence.md

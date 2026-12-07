@@ -13732,5 +13732,29 @@
   "where": "the run wf_6e8266ca-c72 (round co-final-product-137): its second confirmer (agent a91edfe919bf66e8) and three of its four agents",
   "problem": "PROCESS, FOUND IN THE RUN'S TRANSCRIPTS (174 Bash commands of four agents, searched by the report's scan_run.py; no transcript was printed whole). (1) At 23:57:41 on 2026-12-06 the second confirmer started the round's whole pytest line OUTSIDE THE QUEUE (`uv run --no-sync python -B -m pytest ...` with no test_slot.py) and wrote its output to a FIXED NAME IN THE SESSION'S SHARED SCRATCHPAD (pytest.out); it stopped the three processes by their pids fifty seconds later, removed the file, and ran the line again through the queue (its return's figures are the queued run's). (2) Ten `until` loops in three agents (the notes: wait with one sleep and a look, never an until loop). NOT FOUND: a play that typed the bare words grep or find to ask what the two programs do (0 starts of the Claude Code binary for a play; the 52 bare grep and find commands are ordinary searches of source files), a PATH naming uv's own folder, a clone without --no-hardlinks, a copy of a worktree, a removal by pattern (each rm names the agent's own mktemp root by its exact path), a real claude program, a container.",
   "proposed_resolution": "No round. The notes already say both rules; the fixer's and the confirmer's notes head could carry one line more: 'the first pytest line of a pass is started through the queue or not at all; nothing is written to the session's scratchpad'."
+ },
+ {
+  "id": "ORCH-1082",
+  "origin": "the independent confirmation of team-delivery's tests-only repair (2026-12-06); written as a finding by the tenth free sweep of the leftovers on 2026-12-07, because the close-out tool reads no rider whose id no sources file holds",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "CO2"
+  ],
+  "where": "next/tests/workflows/wave.test.mjs line 167 (the failedChild leg of the partial-run test: the canned answer of the story child)",
+  "problem": "ONE CANNED DELIVERY OF THE WAVE TEST LACKS hand_items AND NO LONGER REACHES ITS LEG (team-delivery-O1: the observation O1 of the independent confirmation of team-delivery's first repair, U/.orch/team-delivery-join/r3/the-independent-confirmation-of-the-repair.txt; tests only, ORCH-1018's class, green). The canned child answer of the failedChild leg hands the story child an answer with no hand_items; the repair added the key to the same file's lines 891, 1021 and 1022 and not to this one. The child's deliver relay is now refused by the harness's schema (missing required property hand_items), where on the line it ended blocked on its own error; by the confirmer's node play the wave's answer is the same with and without the key, so the test stays green and no longer reaches the end it was written for.",
+  "proposed_resolution": "The canned answer at line 167 gains hand_items (an empty list, as the three other canned answers carry), so that the child's deliver relay passes the harness's schema and the leg ends blocked on its own error again; one assertion that the leg reached that end, red first with the key taken out again. The rider: U/.orch/leftovers/rider-team-delivery-o1-one-canned-delivery-of-the-wave-test-lacks-hand-items-and-no-longer-reaches-its-leg.txt (its line ID takes the number)."
+ },
+ {
+  "id": "ORCH-1083",
+  "origin": "the tenth free sweep of the leftovers (a fork of the orchestrating session), 2026-12-07; the entry co-final-product-16-O1 itself cannot be cut (the cut tool lets no home path but the two roots into a launch file and the landed finding's text names one)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "CO2"
+  ],
+  "where": "next/tests/unit/_doctor_support.py::make_home and ::base_environ (the PATH every doctor test runs under ends in /usr/bin and /bin; make_home writes no stand-in named claude), read on the stack's top co-final-product-133",
+  "problem": "THE REMAINDER OF co-final-product-16-O1 AFTER ORCH-953: A DOCTOR TEST THAT STANDS IN NO claude STILL RUNS A claude THAT IS INSTALLED IN /usr/bin OR /bin. ORCH-953 (co-final-product-110, stacked) took the folder of the real uv off the doctor tests' PATH: uv_bin_dir is now a folder of the test run's own that holds a link to uv and nothing else, so a claude that the installer put beside uv is no longer reached. base_environ's PATH still ends in the system's two program folders, and make_home puts no stand-in claude into the home's standins folder: on a machine whose claude is installed system-wide, a doctor test that stands in gh alone would start that program for its version read whenever it runs outside the test queue (inside the queue the real program is covered). Read in the code by the tenth sweep of the leftovers on 2026-12-07; not played (the worker's claude is not installed system-wide). Tests and a test helper only; no verdict rests on the answer.",
+  "proposed_resolution": "The fix of the rider of co-final-product-16-O1, which still holds: make_home writes a refusing stand-in named claude into <home>/standins (base_environ already puts that folder first on the PATH); a test that wants claude absent removes it or passes path=; one test runs the doctor through base_environ with a sentinel named claude in a temp folder behind the stand-ins on the PATH and asserts the sentinel never ran. Measure first which landed doctor tests assert a line about a missing claude and give those the absent form. It rides the next tests round (next/tests/unit/_doctor_support.py, next/tests/unit/test_doctor_project.py)."
  }
 ]
