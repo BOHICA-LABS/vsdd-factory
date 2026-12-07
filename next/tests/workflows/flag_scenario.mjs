@@ -28,10 +28,10 @@ export const ROOT = path.resolve(HERE, '..', '..')
 const need = (name, kind = 'chore', method = 'repo-setup') => ({ need: name, kind, method, repo: '', depends_on: [] })
 
 // The finding key of the canned worlds' removal: the one the real sweep measures for
-// checkout_v2 (rl::removalHuman measures the checkout_v2 world, whose flag is the
-// scenario's own; rl::removal_auto measures the removeme world and spells the key for
-// the scenario's, the checkout_v2 auto world itself waiting on the bare-key refusal of
-// lifecycle's cleanup, co-final-product-168-C1-3). The key carries the raw key at its
+// checkout_v2 (rl::removalHuman and rl::removal_auto measure the checkout_v2 world,
+// whose flag is the scenario's own: the key drafts since the round fix-flag-cleanup-key
+// wrote lifecycle's cleanup key in the form the frontmatter subset takes,
+// co-final-product-168-C1-3). The key carries the raw key at its
 // stem and no trailing colon — the colon of M4's line is the format's.
 const REMOVAL_FINDING_KEY = 'code:.factory/stories/flags/checkout_v2.md:sweep/flags.remove-due'
 
@@ -217,9 +217,9 @@ export const FLAG_SCENARIOS = {
 
   // The removal that does not wait: the new-fix answer carries the unit the tool's cleanup
   // writes for a removal — the review item, the finding key as the fixes array, the medium
-  // criticality — one child runs, done. rl::removal_auto ties the unit key for key, the
-  // key spelled from the removeme world to this scenario's flag — only the key: no
-  // decision stem enters a cleanup unit (WR-flags-duties-b-4).
+  // criticality — one child runs, done. rl::removal_auto ties the unit key for key in the
+  // checkout_v2 world itself, no spelling: no decision stem enters a cleanup unit
+  // (WR-flags-duties-b-4).
   removalAuto: {
     script: 'maintain',
     toolJson: toolJsonOf(['fixes']),

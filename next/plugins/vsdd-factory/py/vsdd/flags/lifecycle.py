@@ -845,12 +845,65 @@ def _cleanup_text(ident: str, cycle: str, key: str, finding: dict,
                   repo: str) -> str:
     """The story's text (D7): a fix story's frontmatter keys in their order,
     then ``flag`` and ``flag_change: remove``; ``repo`` after ``kind`` when
-    one is given (RR P5); the body the four criteria of TOP."""
+    one is given (RR P5); the body the four criteria of TOP.
+
+    A value the key reaches — ``title``, ``source``, ``flag`` — stands in
+    the line this function wrote while the story record's frontmatter
+    reader reads that line back as the same text, and stands written by the
+    product's one frontmatter writer,
+    :func:`state.registers.render_frontmatter`, where the reader refuses
+    the line or reads another value out of it (co-final-product-168-C1-3:
+    a bare value with an underscore is outside the subset). A value no
+    form of the subset carries on one line is refused in one plain
+    sentence that names the flag spelled with ``repr`` and the character:
+    the caller's catcher answers ``finding <key>: ...`` with exit 1 and no
+    story written. The title's text alone is cut, never the key of the
+    ``flag`` line, as far as keeps its rendered line inside the registry's
+    flat-frontmatter line cap (artifacts.``_FLAT_LINE_LIMIT``, the
+    ``frontmatter_invalid`` a story record is refused for): a key of at
+    most 179 characters keeps the base's title bytes."""
+    from ..frontmatter import FrontmatterError, parse as parse_frontmatter
+    from ..state.artifacts import _FLAT_LINE_LIMIT, ArtifactError
+    from ..state.registers import render_frontmatter
+
+    def keyed(name: str, value: str, own: str) -> str:
+        """The line ``name: <value>``: the writer's own line while the
+        reader reads it back as the same text, else the line
+        :func:`render_frontmatter` renders; a value that survives neither
+        is one plain refusal — the line-break sentence when the value
+        carries a character the reader's own splitting breaks a line at
+        (frontmatter.``_split_index`` splits where :meth:`str.splitlines`
+        does, measured with its own rule), else the generic sentence."""
+        try:
+            read = parse_frontmatter(f"---\n{own}\n---\n").get(name)
+        except FrontmatterError:
+            pass
+        else:
+            if read == value:
+                return own
+        rendered = render_frontmatter([(name, value)]).splitlines()[1]
+        try:
+            if parse_frontmatter(f"---\n{rendered}\n---\n").get(name) == value:
+                return rendered
+        except FrontmatterError:
+            pass
+        brk = next((ch for ch in value
+                    if len(("x" + ch + "x").splitlines()) > 1), None)
+        why = (f"'s character {brk!r} is a line break, which a story "
+               "record's frontmatter carries on no one line"
+               if brk is not None else
+               " is outside the story record's frontmatter subset in every "
+               "form of the subset")
+        raise ArtifactError(f"flag {key!r}: the {name} value{why}")
+
     fkey = str(finding.get("key", "") or "")[:TEXT_MAX]
+    title = f"Remove flag {key}"
+    while len(keyed("title", title, f'title: "{title}"')) > _FLAT_LINE_LIMIT:
+        title = title[:-1]
     head = [
         "---",
         f"id: {ident}",
-        f'title: "Remove flag {key}"',
+        keyed("title", title, f'title: "{title}"'),
         "status: draft",
         f"cycle: {cycle}",
         "kind: fix",
@@ -861,8 +914,8 @@ def _cleanup_text(ident: str, cycle: str, key: str, finding: dict,
         "priority: P0",
         "criticality: medium",
         "contracts: []",
-        f'source: "{fkey}"',
-        f"flag: {key}",
+        keyed("source", fkey, f'source: "{fkey}"'),
+        keyed("flag", key, f"flag: {key}"),
         "flag_change: remove",
         "---",
         "",

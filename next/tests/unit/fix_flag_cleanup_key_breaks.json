@@ -1,0 +1,80 @@
+[
+ {
+  "id": "fix-flag-cleanup-key-flag-bare-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        keyed(\"flag\", key, f\"flag: {key}\"),",
+  "new": "        f\"flag: {key}\",",
+  "tests": [
+   "tests/unit/test_flags_duties_real.py::test_rl_removal_auto_checkout_v2_verbatim",
+   "tests/unit/test_fix_flag_cleanup_key.py::test_snake_key_drafts_through_the_real_dispatcher"
+  ],
+  "runner": "pytest",
+  "why": "co-final-product-168-C1-3 (ORCH-1250): the story record's frontmatter subset refuses a bare value with an underscore, so the key written bare refuses again — the pin and the round's snake-key dispatcher test turn red, the exit the checkout_v2 auto world met on the base."
+ },
+ {
+  "id": "fix-flag-cleanup-key-flag-quoted-force",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        keyed(\"flag\", key, f\"flag: {key}\"),",
+  "new": "        f'flag: \"{key}\"',",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_cleanup_key_lines_read_back"
+  ],
+  "runner": "pytest",
+  "why": "the reader is the judge of the quotes: a key whose bare line parses back as the same text (the dash, the dot, the long key, the cafe) stands byte for byte as the base wrote it, so the quoted form forced on every key turns the differential's byte-for-byte half red."
+ },
+ {
+  "id": "fix-flag-cleanup-key-title-unescaped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        keyed(\"title\", title, f'title: \"{title}\"'),",
+  "new": "        f'title: \"Remove flag {key}\"',",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_cleanup_key_lines_read_back"
+  ],
+  "runner": "pytest",
+  "why": "the title's line is written by the same home where the writer's own double-quoted form does not read back: the base's unescaped form refuses a key that holds a double quote or a backslash, so the differential's quote and backslash cases turn red."
+ },
+ {
+  "id": "fix-flag-cleanup-key-source-unescaped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        keyed(\"source\", fkey, f'source: \"{fkey}\"'),",
+  "new": "        f'source: \"{fkey}\"',",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_finding_key_with_quote_or_backslash_reads_back"
+  ],
+  "runner": "pytest",
+  "why": "the source's line is written by the same home where the writer's own double-quoted form does not read back: a finding's key that holds a double quote or a backslash is refused unescaped, so the finding-key cases of the round's file turn red."
+ },
+ {
+  "id": "fix-flag-cleanup-key-boundary-search-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        brk = next((ch for ch in value\n                    if len((\"x\" + ch + \"x\").splitlines()) > 1), None)",
+  "new": "        brk = next((ch for ch in ()\n                    if len((\"x\" + ch + \"x\").splitlines()) > 1), None)",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_key_holding_a_line_break_is_refused_in_one_sentence"
+  ],
+  "runner": "pytest",
+  "why": "the line-break sentence is pinned on its character by the reader's own boundary rule (str.splitlines, which frontmatter._split_index splits by), so the search made to find nothing — the generic sentence back — turns the exact-sentence test red; it was green under the literal set's membership test the confirmation replaced (C1-1)."
+ },
+ {
+  "id": "fix-flag-cleanup-key-rendered-unchecked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        rendered = render_frontmatter([(name, value)]).splitlines()[1]\n        try:\n            if parse_frontmatter(f\"---\\n{rendered}\\n---\\n\").get(name) == value:\n                return rendered\n        except FrontmatterError:\n            pass",
+  "new": "        rendered = render_frontmatter([(name, value)]).splitlines()[1]\n        return rendered",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_the_plain_refusal_when_even_the_writer_home_refuses"
+  ],
+  "runner": "pytest",
+  "why": "the generic refusal stands behind the read-back of the line the writer's one home rendered: keyed taking the rendered line unchecked turns the monkeypatched-writer test red (C1-2; the reach of the generic sentence no admitted key gives, the test makes one)."
+ },
+ {
+  "id": "fix-flag-cleanup-key-title-uncut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    title = f\"Remove flag {key}\"\n    while len(keyed(\"title\", title, f'title: \"{title}\"')) > _FLAT_LINE_LIMIT:\n        title = title[:-1]",
+  "new": "    title = f\"Remove flag {key}\"",
+  "tests": [
+   "tests/unit/test_fix_flag_cleanup_key.py::test_long_key_title_is_cut_to_the_registry_line"
+  ],
+  "runner": "pytest",
+  "why": "the title is cut to keep its rendered line inside the registry's 200 characters, the cap the base left the title over: the uncut title back turns the 185-character key's dispatcher run red with exit 1, frontmatter_invalid, the answer the base gave (C1-3)."
+ }
+]

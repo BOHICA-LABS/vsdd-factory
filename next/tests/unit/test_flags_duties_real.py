@@ -24,8 +24,9 @@ pass (WR-flags-duties-b-F1-1, repaired by the landed scoping of s1), the
 real new-fix answer's schema trip (WR-flags-duties-b-C1-2, repaired by
 flags-lifecycle's array) and the checkpoint without a cycle
 (WR-flags-duties-b-8, whose premise was the test world's empty cycle). The
-outstanding one is ``test_rl_removal_auto_checkout_v2_verbatim``, which
-waits on lifecycle's bare cleanup key (co-final-product-168-C1-3).
+last twin, ``test_rl_removal_auto_checkout_v2_verbatim``, runs plain since
+the round fix-flag-cleanup-key wrote lifecycle's cleanup key in the form
+the frontmatter subset takes (co-final-product-168-C1-3).
 """
 
 from __future__ import annotations
@@ -37,8 +38,6 @@ import pty
 import re
 import subprocess
 import tempfile
-
-import pytest
 
 from . import flags_duties_project as FD
 from . import flags_story_project as WORLD
@@ -64,18 +63,6 @@ TIES = {
     ("moved", "unit"),
     ("withdraw", "unit"),
 }
-
-
-def _spell_key(text: str) -> str:
-    """``text`` with the measured world's flag key spelled as the canned
-    scenarios' key. The removalAuto unit is measured on the ``removeme``
-    world: the ``checkout_v2`` world itself refuses — the drafted cleanup
-    story's frontmatter takes the key as a bare value and the story
-    record's subset refuses a bare value with an underscore (measured
-    2026-12-07; reported). The spelling touches the key only: no decision
-    stem enters a cleanup unit, so no ``flag-checkout-v2`` stem lie of the
-    deleted ``_spell_removal`` is kept."""
-    return text.replace("removeme", "checkout_v2")
 
 
 def _declared() -> dict:
@@ -979,7 +966,8 @@ def test_rl_removal_human(tmp_path):
 def test_rl_removal_auto(tmp_path):
     """rl::removalAuto - ``removal = "auto"``: the new-fix writes the
     cleanup story at once."""
-    t, finding, run = FD.make_removal_world(tmp_path, removal="auto")
+    t, finding, run = FD.make_removal_world(tmp_path, removal="auto",
+                                            key="checkout_v2")
     code, res, err = FD.vsdd_json(t.root, "story", "new-fix", "--maintain",
                                   "--run", run)
     assert code == 0, (code, res, err)
@@ -990,18 +978,17 @@ def test_rl_removal_auto(tmp_path):
     # story-unit schema wants (lifecycle.py's cleanup, row
     # fd-b-cleanup-fixes-array)
     assert units[0]["fixes"] == [finding["key"]], res
-    assert units[0]["review_items"] == ["flag-removed:removeme"], res
-    # The world whose flag is the scenario's own waits on the bare-key
-    # refusal of lifecycle's cleanup (co-final-product-168-C1-3); its unit
-    # tie is the expected-failure twin
-    # test_rl_removal_auto_checkout_v2_verbatim. Until the key is quoted,
-    # the tie below measures the removeme world and spells the flag key
-    # only — no decision stem enters a cleanup unit.
+    assert units[0]["review_items"] == ["flag-removed:checkout_v2"], res
+    # The world whose flag is the scenario's own: the cleanup story's key
+    # line drafts since the round fix-flag-cleanup-key wrote it in the form
+    # the subset takes (co-final-product-168-C1-3), and the unit tie below
+    # reads it verbatim, no spelling — no decision stem enters a cleanup
+    # unit.
     # D3's tie: the canned half stands for the answer the real tool prints.
-    # The canned unit is the real cleanup unit with the flag's key spelled
-    # for the scenario's: its kind, review items, fixes array and
-    # criticality, compared key for key (WR-flags-duties-b-4). Fed back
-    # verbatim, the answer is what the maintain run delivered.
+    # The canned unit and the real cleanup unit are the same text, its
+    # kind, review items, fixes array and criticality, compared key for
+    # key (WR-flags-duties-b-4). Fed back verbatim, the answer is what the
+    # maintain run delivered.
     dumped = _dump("removalAuto")
     assert dumped["result"]["status"] == "done", dumped
     canned = _step(dumped, "new-fix")["result"]
@@ -1009,30 +996,23 @@ def test_rl_removal_auto(tmp_path):
     canned_unit = (canned.get("units") or [{}])[0]
     assert canned_unit.get("kind") == units[0].get("kind"), (canned_unit, units)
     assert canned_unit.get("criticality") == units[0].get("criticality"), (canned_unit, units)
-    assert canned_unit.get("review_items") == [
-        _spell_key(one) for one in (units[0].get("review_items") or [])
-    ], (canned_unit, units)
-    assert canned_unit.get("fixes") == [
-        _spell_key(str(one)) for one in (units[0].get("fixes") or [])
-    ], (canned_unit, units)
+    assert canned_unit.get("review_items") == units[0].get("review_items"), \
+        (canned_unit, units)
+    assert canned_unit.get("fixes") == units[0].get("fixes"), (canned_unit,
+                                                               units)
     replay = _dump("removalAuto", {"fixes": [res]})
     assert replay["error"] is None, replay
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="co-final-product-168-C1-3: lifecycle._cleanup_text"
-                          " writes the cleanup story's key bare, so the"
-                          " checkout_v2 auto world refuses; when the key is"
-                          " quoted this twin passes and is made a plain test"
-                          " (and _spell_key is deleted with it)")
 def test_rl_removal_auto_checkout_v2_verbatim(tmp_path):
     """The removalAuto unit tie in the world whose flag is the scenario's
     own, verbatim: ``new-fix --maintain`` answers ``ok`` true with one unit
     whose kind, criticality, review items and fixes array equal the canned
     removalAuto unit, no spelling of the key (WR-flags-duties-b-4 part 5's
-    remainder; co-final-product-168-C1-2). Expected-failure until
-    lifecycle._cleanup_text quotes the key (co-final-product-168-C1-3),
-    which the checkout_v2 auto world waits for (measured 2026-12-07)."""
+    remainder; co-final-product-168-C1-2). Plain since the round
+    fix-flag-cleanup-key wrote lifecycle's cleanup key in the form the
+    frontmatter subset takes (co-final-product-168-C1-3; the refusal the
+    world waited for was measured 2026-12-07)."""
     t, _finding, run = FD.make_removal_world(tmp_path, removal="auto",
                                              key="checkout_v2")
     code, res, err = FD.vsdd_json(t.root, "story", "new-fix", "--maintain",
