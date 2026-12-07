@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-stuck-packet-wall-C1-1",
+  "origin": "fix-stuck-packet-wall, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_fix_stuck_packet_wall.py and next/tests/unit/fix_stuck_packet_wall_breaks.json (the branch is in next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines)",
+  "problem": "NO TEST HOLDS THE VERDICT'S HALF OF THE WALL RULE. ORCH-810's ruling walls a key of the frame's own last pass where the verdict's walled set holds it OR where verdicts.is_walled answers so for the record's agent and finding, and says to read both. In every walled world of test_fix_stuck_packet_wall.py, is_walled already answers yes (a location under .factory/holdout/, or the scenario reviewer's agent), so the clause `key in walled` never decides a line. The confirmer's break, in a clone of the mark 945d5903: 'if walled is None or key in walled or verdicts.is_walled(agent, one)' -> 'if walled is None or verdicts.is_walled(agent, one)'. All 13 tests of the unit file and the two landed stuck tests pass ('13 passed in 21.08s'). The clause does have an effect. World (feature frame, line maker over the real store): pass 1 holds holdout:HS-005:quokka-of-a-generator at .factory/holdout/HS-005.md (done), and the last pass holds the same key at .factory/specs/product/prd.md from vsdd-factory:adversary. verdicts.rebuilt(...)['walled'] is ['holdout:HS-005:quokka-of-a-generator'] and public_verdict shows walled:3dbb51338a3a. On the mark the stuck line reads '- the last review pass left open: walled:3dbb51338a3a'. With the break it reads '- the last review pass left open: holdout:HS-005:quokka-of-a-generator', so the packet is weaker than `vsdd review show` and nothing turns red. The fix itself is right; only its guard is missing. Not on the path of ordinary use: it needs the same key returned walled in one record and not walled in a record of the last pass.",
+  "proposed_resolution": "In next/tests/unit/test_fix_stuck_packet_wall.py add test_the_verdicts_walled_set_walls_a_key_its_own_record_does_not, using _line_maker_world's arrangement (feature frame, run_open, store_step with origin=shipped()). Pass 1: walled_finding() by AGENT, status done. Pass 2: the same key with location .factory/specs/product/prd.md by AGENT, status done. Through packet._blocked_lines with reason stuck, assert that '- the last review pass left open: ' + verdicts.walled_key(KEY) is in the text and KEY is not. Add the row 'orch810-verdict-half-dropped' to next/tests/unit/fix_stuck_packet_wall_breaks.json: old '            if walled is None or key in walled or verdicts.is_walled(agent, one)\\n            else key', new '            if walled is None or verdicts.is_walled(agent, one)\\n            else key', naming that test. Do not change the product.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ }
+]

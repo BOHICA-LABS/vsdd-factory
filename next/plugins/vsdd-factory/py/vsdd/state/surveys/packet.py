@@ -239,10 +239,24 @@ def _blocked_lines(root, run: str, detail: dict) -> list[str]:
 def _stuck_lines(root, run: str) -> list[str]:
     """ORCH-390: what a stuck unit's packet names beside the reason — the
     loop that is at its cap with its counts as the store holds them, and
-    the open findings of the last review pass as the step records hold
-    them, the first eight ids and the count of the rest. Read from the
-    run's own record, the verdict store and the step records; what the
-    store does not hold prints no line."""
+    the open findings of the last review pass, the first eight ids and the
+    count of the rest. A walled finding of that pass prints its walled key
+    and nothing of its own (ORCH-810, topics/walled-findings.md): walled
+    where the verdict's walled set of the run's workflow and subject holds
+    the key (:func:`verdicts.rebuilt`), where :func:`verdicts.is_walled`
+    answers so for the agent type and finding of any record of the pass
+    that carries the key, done or not, or where it answers so for any
+    review record of the run's workflow, of any subject, run, pass,
+    attempt or status (ORCH-992, ORCH-906); where the store cannot give
+    the walled set (a
+    ``StoreError``, an ``OSError`` or a ``ValueError``) every key of the
+    line is its walled key — the wall fails closed, any other fault
+    rising. One limit of the walk: a step record of the run's workflow, of
+    any subject, that does not parse or fails its schema takes the
+    left-open lines out of the packet — the walk raises for the whole
+    list — as one of the run's own subject's records does on the base.
+    Read from the run's own record, the verdict store and the step
+    records; what the store does not hold prints no line."""
     from ..store import StoreError, root_of
 
     project = root_of(root)
@@ -272,13 +286,34 @@ def _stuck_lines(root, run: str) -> list[str]:
             f"passes counted {passes}"
         )
     try:
-        ids: list[str] = _last_pass_ids(project, workflow, subject)
+        found, walked = _last_pass_findings(project, workflow, subject)
+    except (StoreError, OSError, ValueError):
+        found, walked = None, set()
+    if found is not None:
+        # ORCH-810: the keys of the frame's own last pass, a walled finding
+        # by its walled key alone — the verdict's walled set, or the record's
+        # own agent type and location where the verdict does not count the
+        # pass; ORCH-906: every occurrence of a key counts, whatever the
+        # record's status, so the key hides when any of them is walled, and
+        # a key any review record of the run's workflow, of any subject,
+        # run, pass, attempt or status, walls hides wherever it stands of
+        # the line (ORCH-992). On a store fault every key hides (the wall
+        # fails closed).
+        try:
+            walled = set(verdicts.rebuilt(project, subject, workflow=workflow)
+                         .get("walled") or [])
+        except (StoreError, OSError, ValueError):
+            walled = None
+        ids = [
+            verdicts.walled_key(key)
+            if walled is None or key in walled or key in walked
+            else key
+            for key, places in found
+        ]
         shown = ids[:8]
         more = f" ({len(ids) - len(shown)} more)" if len(ids) > len(shown) else ""
         words = ", ".join(shown) + more if ids else "none"
         lines.append(f"- the last review pass left open: {words}")
-    except (StoreError, OSError, ValueError):
-        pass
     # ORCH-754: the frame's other review loop (the scenario review), where
     # it holds a pass, beside the unit's own lines — its counts and the keys
     # its last pass left open, every key as its walled key
@@ -313,16 +348,37 @@ def _stuck_lines(root, run: str) -> list[str]:
     return lines
 
 
-def _last_pass_ids(project, workflow: str, subject: str) -> list[str]:
-    """The keys of the highest pass's reviewer findings, by step name — the
-    spec and feature loops run one desk reviewer a part per pass, so a pass
-    is more than one record, and the latest attempt of a name wins
-    (ORCH-390)."""
+def _last_pass_findings(project, workflow: str, subject: str
+                        ) -> tuple[list[tuple[str, list[tuple[dict, str]]]],
+                                   set[str]]:
+    """The findings of the highest pass's reviewer steps, by key, and the
+    keys any review record of the run's workflow, of any subject, run,
+    pass, attempt or status, walls (ORCH-992): ``(key, occurrences)``,
+    each occurrence a ``(finding, agent type)`` pair — the records
+    :func:`_last_pass_ids` draws its keys from, every finding of the pass
+    that carries the key kept, each with its own record's agent type, what
+    :func:`verdicts.is_walled` reads beside the verdict's own walled set
+    (ORCH-810; ORCH-906: a key walls where any of its occurrences walls).
+    The key stands at its first place. Beside them, the keys
+    :func:`verdicts.is_walled` reads walled in any review record the walk
+    visits, whatever its pass, attempt or status (ORCH-906: such a key
+    hides wherever it stands of the line) — the records the line gathers
+    among them: ``walked`` covers the gathered records too. One walk of
+    the step records of the workflow, of every subject: a review record of
+    another subject feeds the walled keys alone, never gathered into the
+    line and never counted for the highest pass; the highest pass, and of
+    each name the latest attempt, are the run's own subject's. A step
+    record of the workflow, of any subject, that does not parse or fails
+    its schema raises for the whole list, and the caller takes the
+    left-open lines out of the packet (as on the base for the run's own
+    subject's)."""
+    from .. import verdicts
     from ..steps import steps_list
 
     best_pass: int = -1
-    gathered: dict[str, list] = {}
-    for record in steps_list(project, workflow=workflow, subject=subject):
+    gathered: dict[str, tuple[list, str]] = {}
+    walked: set[str] = set()
+    for record in steps_list(project, workflow=workflow):
         step = record.get("step") or {}
         name = str(step.get("name", "") or "")
         pass_no = step.get("pass")
@@ -332,20 +388,46 @@ def _last_pass_ids(project, workflow: str, subject: str) -> list[str]:
         findings = data.get("findings")
         if not isinstance(findings, list):
             continue
+        agent = str(record.get("agent_type", "") or "")
+        for one in findings:
+            if isinstance(one, dict) and verdicts.is_walled(agent, one):
+                walked.add(str(one.get("key", "")))
+        if str(step.get("subject", "") or "") != subject:
+            # ORCH-992: a review record of another subject of the workflow
+            # (the frame's other review loop, another story of it) feeds
+            # the set of walled keys alone.
+            continue
         if pass_no < best_pass:
             continue
         if pass_no > best_pass:
             best_pass = pass_no
             gathered = {}
-        gathered[name] = findings
-    ids: list[str] = []
-    for held in gathered.values():
-        for one in held:
-            if isinstance(one, dict):
-                key = str(one.get("key", ""))
-                if key and key not in ids:
-                    ids.append(key)
-    return ids
+        gathered[name] = (findings, agent)
+    found: list[tuple[str, list[tuple[dict, str]]]] = []
+    places: dict[str, int] = {}
+    for findings, agent in gathered.values():
+        for one in findings:
+            if not isinstance(one, dict):
+                continue
+            key = str(one.get("key", ""))
+            if not key:
+                continue
+            at = places.get(key)
+            if at is None:
+                places[key] = len(found)
+                found.append((key, [(one, agent)]))
+            else:
+                found[at][1].append((one, agent))
+    return found, walked
+
+
+def _last_pass_ids(project, workflow: str, subject: str) -> list[str]:
+    """The keys of the highest pass's reviewer findings, by step name — the
+    spec and feature loops run one desk reviewer a part per pass, so a pass
+    is more than one record, and the latest attempt of a name wins
+    (ORCH-390)."""
+    found, _walked = _last_pass_findings(project, workflow, subject)
+    return [key for key, _places in found]
 
 
 def _blocked_step(root, run: str, detail: str = ""):

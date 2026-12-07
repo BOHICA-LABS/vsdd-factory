@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-stuck-packet-wall-r3-C2-1",
+  "origin": "fix-stuck-packet-wall-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/walled-findings.md",
+  "problem": "Caused by the fix of fix-stuck-packet-wall-r3-C1-1. The sentence it added to rewrite/spec/topics/walled-findings.md (lines 30 to 33, at the end of the paragraph on decision packets) ends 'and the run's records alone read it'. The code does not do that. The walk is steps_list(project, workflow=workflow) with no run id. It reads every run of the project's workflow, and the line's keys come from the highest pass of the workflow and subject over all runs. Played through packet._blocked_lines over the real store, on the mark 2f29bc8a and on since 02bf0f80 alike: run 1 (feature, subject '', opened 00:00:01Z) holds review-prd-l1-p1, done, [code:old], and run 2, the stuck run (00:00:02Z), holds review-adversary-l1-p1, done, [code:new]. The line reads '- the last review pass left open: code:old, code:new', so code:old comes from another run's record. The sentence's own first clause says 'of any subject, run, pass, attempt or status', and its last clause says the opposite. 'Only by records' also leaves out the rule that every key is walled when the walled set cannot be read. Off the path of ordinary use: words.",
+  "proposed_resolution": "If the orchestrating session keeps the sentence (see fix-stuck-packet-wall-r3-C1-1), replace it in rewrite/spec/topics/walled-findings.md with: 'A limit of 1.0: in a stuck packet's line of the frame's own last review pass, a key is walled by the review records of the run's own workflow alone, of any subject, run, cycle, pass, attempt or status, or by a failed read of the walled set, which walls every key; a key that only a review record of another workflow walls prints in clear in that line.' Then python3 -B rewrite/tools/spec_lint.py must report 0 problems, with the page under 16,384 bytes. If the session takes the sentence out instead, this entry goes with it. G3's round on the wall's own set removes the limit when its set over every workflow lands. No code or test change.",
+  "packages": ["G3"],
+  "on_slice_path": false
+ }
+]

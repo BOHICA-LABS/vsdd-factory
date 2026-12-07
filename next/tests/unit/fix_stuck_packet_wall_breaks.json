@@ -1,0 +1,169 @@
+[
+ {
+  "id": "orch810-masking-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        ids = [\n            verdicts.walled_key(key)\n            if walled is None or key in walled or key in walked\n            else key\n            for key, places in found\n        ]",
+  "new": "        ids = [key for key, _places in found]",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_the_spec_frame_prints_the_walled_key_alone",
+   "tests/unit/test_fix_stuck_packet_wall.py::test_an_unwalled_finding_beside_prints_in_clear_in_its_place"
+  ],
+  "why": "The masking dropped: the stuck line prints every key of the last pass as the step records hold it, so the walled finding's key stands in clear in the packet and the two masking tests fail (ORCH-810)."
+ },
+ {
+  "id": "orch810-fail-closed-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        except (StoreError, OSError, ValueError):\n            walled = None",
+  "new": "        except (StoreError, OSError, ValueError):\n            walled = set()",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_store_fault_walls_every_key",
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_value_error_walls_every_key"
+  ],
+  "why": "The fail-closed set dropped: on a store fault the line trusts an empty walled set and the unwalled key of the fault worlds prints in clear, so both fault tests fail (ORCH-810)."
+ },
+ {
+  "id": "orch810-mask-every-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            if walled is None or key in walled or key in walked\n            else key",
+  "new": "            if True\n            else key",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_an_unwalled_finding_beside_prints_in_clear_in_its_place"
+  ],
+  "why": "The masking applied to every key: an unwalled finding beside a walled one loses its own key, whose clear print the beside test pins in its place of the order (ORCH-810)."
+ },
+ {
+  "id": "orch810-agent-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        agent = str(record.get(\"agent_type\", \"\") or \"\")",
+  "new": "        agent = \"\"",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_scenario_reviewers_finding_is_walled_by_its_agent"
+  ],
+
+  "why": "The agent's half of the test dropped: a scenario reviewer's finding whose record the verdict does not count (status blocked) leaks its key in clear, and the agent-rule test fails (ORCH-810)."
+ },
+ {
+  "id": "orch810-verdict-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            if walled is None or key in walled or key in walked\n            else key",
+  "new": "            if walled is None or key in walked\n            else key",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_the_verdicts_walled_set_walls_a_key_its_own_record_does_not"
+  ],
+  "why": "The verdict's half dropped: a key the last pass's own record does not wall where it stands (a desk reviewer's finding outside the holdout folder) but an earlier pass of the run does — the verdict's walled set holds it — prints in clear, and the verdict-set test fails (ORCH-810)."
+ },
+ {
+  "id": "orch810-cut-broken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        shown = ids[:8]",
+  "new": "        shown = ids[:9]",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_nine_findings_the_ninth_walled_cut_as_the_base"
+  ],
+  "why": "The cut at eight moved to nine: nine findings of which the ninth is walled must read eight keys and '(1 more)' as the base does, and the cut test fails when the ninth key shows (ORCH-810)."
+ },
+ {
+  "id": "orch906-any-occurrence-back-to-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    walked: set[str] = set()\n    for record in steps_list(project, workflow=workflow):\n        step = record.get(\"step\") or {}\n        name = str(step.get(\"name\", \"\") or \"\")\n        pass_no = step.get(\"pass\")\n        if not name.startswith(\"review-\") or not isinstance(pass_no, int):\n            continue\n        data = record.get(\"data\") or {}\n        findings = data.get(\"findings\")\n        if not isinstance(findings, list):\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if isinstance(one, dict) and verdicts.is_walled(agent, one):\n                walked.add(str(one.get(\"key\", \"\")))",
+  "new": "    walked: set[str] = set()\n    seen: set[str] = set()\n    for record in steps_list(project, workflow=workflow):\n        step = record.get(\"step\") or {}\n        name = str(step.get(\"name\", \"\") or \"\")\n        pass_no = step.get(\"pass\")\n        if not name.startswith(\"review-\") or not isinstance(pass_no, int):\n            continue\n        data = record.get(\"data\") or {}\n        findings = data.get(\"findings\")\n        if not isinstance(findings, list):\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if not isinstance(one, dict):\n                continue\n            first_key = str(one.get(\"key\", \"\"))\n            if first_key in seen:\n                continue\n            seen.add(first_key)\n            if verdicts.is_walled(agent, one):\n                walked.add(first_key)",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_two_records_the_plain_place_first_read_walled",
+   "tests/unit/test_fix_stuck_packet_wall.py::test_one_record_the_key_twice_the_plain_place_first"
+  ],
+  "why": "The any-occurrence rule taken back to the first sighting in the walk: a `seen` set before `walked.add` makes the walk add a key to `walked` only at its first sighting, so a key whose first place is plain but whose later occurrence stands walled under the holdout prints in clear again, and the entry's two tests fail (ORCH-906)."
+ },
+ {
+  "id": "orch906-oserror-pair-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        except (StoreError, OSError, ValueError):\n            walled = None",
+  "new": "        except (StoreError, ValueError):\n            walled = None",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_an_os_error_walls_every_key",
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_permission_error_walls_every_key"
+  ],
+  "why": "The pair put back: a file-system fault of the walled set's read is not caught, the line ends the checkpoint with no decision instead of hiding every key, and both file-system fault tests fail (ORCH-906, ruling W3)."
+ },
+ {
+  "id": "orch906-first-place-moved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            else:\n                found[at][1].append((one, agent))\n    return found",
+  "new": "            else:\n                found.pop(at)\n                found.append((key, [(one, agent)]))\n                places = {k: i for i, (k, _occ) in enumerate(found)}\n    return found",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_key_stands_at_its_first_place_when_it_stands_twice"
+  ],
+  "why": "The first place not kept: a repeated key is moved to its last occurrence of the walk, so the walled occurrence drags the key after the plain keys it stood before, and the first-place test fails in both its worlds (ORCH-906, ruling W1)."
+ },
+ {
+  "id": "orch906-walked-keys-limited-to-gathered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            if walled is None or key in walled or key in walked\n            else key",
+  "new": "            if walled is None or key in walled\n            else key",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_walled_occurrence_in_a_superseded_attempt_walls_the_key",
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_walled_occurrence_in_an_earlier_pass_walls_the_key"
+  ],
+  "why": "The keys any review record walls limited away: the line reads only the verdict's walled set and the gathered occurrences, so a walled occurrence in a superseded attempt or in an earlier pass leaks the key in clear, and both tests fail (ORCH-906, P4 and P5)."
+ },
+ {
+  "id": "orch992-subject-back-in-the-walk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    for record in steps_list(project, workflow=workflow):",
+  "new": "    for record in steps_list(project, workflow=workflow,\n                             subject=subject):",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_key_walled_only_in_the_other_loops_record_prints_walled",
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_key_walled_only_in_the_other_loops_done_record_prints_walled"
+  ],
+  "why": "The subject put back into the walk: only the run's own subject's records are read, so the other loop's walled sighting never feeds `walked` and the key prints in clear in the own loop's line beside the scenario loop's walled one — the P7 tests fail (ORCH-992)."
+ },
+ {
+  "id": "orch992-other-subject-counted-for-the-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}\n        gathered[name] = (findings, agent)",
+  "new": "        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}\n        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        gathered[name] = (findings, agent)",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_another_subjects_higher_pass_does_not_count_for_the_own_line"
+  ],
+  "why": "The other subject's record counted for the highest pass: the pass bookkeeping runs before the subject's continue, so the scenario loop's higher pass empties `gathered` and the own loop's line reads `none` where the mark reads `code:a` (ORCH-992, M1)."
+ },
+ {
+  "id": "orch992-other-subject-asked-with-another-agent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        agent = str(record.get(\"agent_type\", \"\") or \"\")",
+  "new": "        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            agent = \"vsdd-factory:adversary\"",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_another_subjects_record_is_asked_with_its_own_agent_type"
+  ],
+  "why": "The record's own agent type taken away: a record of another subject is asked with the run's own reviewer in its place, so a scenario reviewer's finding at a plain place is not read walled and its key prints in clear in the own loop's line (ORCH-992, M2)."
+ },
+ {
+  "id": "orch992-subject-by-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        if str(step.get(\"subject\", \"\") or \"\") != subject:",
+  "new": "        if not subject.startswith(str(step.get(\"subject\", \"\") or \"\")):",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_another_subjects_record_is_not_taken_by_a_prefix"
+  ],
+  "why": "The subject compared by a prefix: a record of another run whose subject is `spec` passes the stuck run's `spec-2` test, its higher pass empties `gathered`, and the line reads the other run's `code:b` where the mark reads `code:a` (ORCH-992, M3)."
+ },
+ {
+  "id": "r3-c1-2-corrupt-record-catch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    try:\n        found, walked = _last_pass_findings(project, workflow, subject)\n    except (StoreError, OSError, ValueError):\n        found, walked = None, set()\n    if found is not None:",
+  "new": "    found, walked = _last_pass_findings(project, workflow, subject)\n    if found is not None:",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_corrupt_record_of_any_subject_takes_the_left_open_lines_out"
+  ],
+  "why": "The catch around the own line's walk taken out: a step record of the workflow, of any subject, that does not parse raises out of the line maker, the packet is never built, and the no-error-rises test fails under it (the third round's C1-2)."
+ },
+ {
+  "id": "r3-c1-2-scenario-part-catch-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        lines.append(f\"- the {loop_name} review's last pass left open: {words}\")\n    except (StoreError, OSError, ValueError):\n        pass",
+  "new": "        lines.append(f\"- the {loop_name} review's last pass left open: {words}\")\n    except KeyError:\n        pass",
+  "tests": [
+   "tests/unit/test_fix_stuck_packet_wall.py::test_a_corrupt_record_beside_an_intact_scenario_pass_takes_both_lines_out"
+  ],
+  "why": "The catch around the scenario review's own walk narrowed to a KeyError: since ORCH-992 that walk reads every subject of the workflow, so a record of the run's own subject or of a third subject that does not parse or fails its schema raises there too, and with the catch narrowed the store's fault rises out of the line maker in all ten cases of the test (the third round's C1-2, the class; the standing test of the scenario loop's own corrupt record passes under this break: that loop then counts no pass and its part returns before the catch)."
+ }
+]
