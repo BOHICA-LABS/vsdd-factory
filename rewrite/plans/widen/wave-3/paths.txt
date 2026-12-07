@@ -7294,3 +7294,8 @@ fix-flag-cleanup-key  hunk next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py
 fix-flag-cleanup-key  hunk next/tests/unit/test_flags_duties_real.py
 fix-flag-cleanup-key  hunk next/tests/workflows/flag_scenario.mjs
 fix-flag-cleanup-key  hunk next/tests/unit/flags_duties_breaks.json
+
+# co-final-product-152: THREE SPEC PAGES THE ROUND CHANGED OFF THE UNIT'S LINES (unit.sh scope names all three OUTSIDE; written at 13:02 on 2026-12-07 by the fork that took the round's report). Each holds the sentence that says the changed fact (a part the admission opened and marked holds its wave): topics/waves.md by the first pass, records/closure.md and workflows/multi.md by the second (the first confirmer's entry C1-3 part (2)). Nobody else holds one of them (python3 -B U/.orch/sweeps/holders_of.py: changed in the worktree of co-final-product-152 alone; no path line of a unit that stands or is to be cut). Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt; sh rewrite/tools/unit.sh scope co-final-product-152 is then silent.
+co-final-product-152  hunk rewrite/spec/records/closure.md
+co-final-product-152  hunk rewrite/spec/topics/waves.md
+co-final-product-152  hunk rewrite/spec/workflows/multi.md

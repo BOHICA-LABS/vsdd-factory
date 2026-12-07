@@ -15852,5 +15852,41 @@
   "where": "next/.github/workflows/ci.yml (the job `unit`, its limit of 75 minutes) and the generated root workflow; the hosted run 47873764429 of check/10 on 2026-12-07",
   "problem": "THE macOS LEG unit-2 OF THE HOSTED RUN TOOK 71.4 MINUTES OF ITS 75-MINUTE LIMIT (green), where the other macOS unit legs took 34 to 43 minutes and the macOS hooks leg 43. The next run of that leg may be ended by the limit with nothing wrong in the product: a red by time alone, on the one platform the worker cannot play. Read from the run's job times; which tests of the part unit-2 take the time on macOS is not yet read (the leg's log prints counts, not durations).",
   "proposed_resolution": "Before the next check branch: read the leg's slowest tests (pytest --durations on a macOS leg of a check branch), then split the part unit-2 in two or raise the job's limit for macOS, in next/.github/workflows/ci.yml with the generated root workflow brought level (gen_next_yml.py); a hosted repair round as fix-hosted-15 and -16 were."
+ },
+ {
+  "id": "ORCH-1257",
+  "origin": "the report of co-final-product-152 by a fork of the orchestrating session, 2026-12-07 (its own play; the round's docstring states the rule, no test or page names what it leaves)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py::_open_member_part (`if part is not None and part.get(\"state\", \"\") == \"closed\": return`); reached where gates/fixstories.py::fix_units admits a fix story for a member whose part of the open wave is already closed (the contracts gate hands on the pair's consumer)",
+  "problem": "THE CLASS OF ORCH-884 IS NOT CLOSED ON ONE PATH, EQUAL TO THE BASE (major by its class; off the path of ordinary use). Played by the report through the real admission on exports of the base 82a5a5f7 and of the mark 64db94de (world w_closed_part_second of U/.check/co-final-product-152-report/): a hub whose plan's W-01 lists web's story alone; api's fix story S-1.04 admitted, delivered and W-01.api closed while web's part is still open; a second fix story S-1.06 of api admitted in a run of the wave: on the mark the admission writes nothing (the part is closed: 'the write opens, it never reopens'; W-01.api stays closed with admitted ['S-1.04']), and when W-01.web closes the wave reads closed: route.next_step and the real `vsdd status --json` answer verify, both wave surveys refuse 'no wave of the plan closure is open' and the verify survey opens its run, with S-1.06 admitted and undelivered. The base answers the same in every cell. A shipped path to it, READ IN THE CODE AND NOT PLAYED: the contracts gate, run at one member, admits a fix story for the pair's consumer (gates/gate_contracts.py hands fix_units repo=consumer) after the consumer's part closed; whether a wave run can still be opened at a member whose part is closed was not played.",
+  "proposed_resolution": "The orchestrating session's way: (a) the admission opens a closed part again for a story of a member the wave's stories miss (state open, the mark gains the story), the page saying when a part is closed; or (b) a limit said on rewrite/spec/topics/waves.md and a named limit of 1.0, pinned by a test of this world. The report's leaning: (b). It rides in the proposed pass as (N4)."
+ },
+ {
+  "id": "ORCH-1258",
+  "origin": "the report of co-final-product-152 by a fork of the orchestrating session, 2026-12-07 (its own play)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py::owes_part (the mark `admitted` of a part whose every admitted story is dropped) and next/plugins/vsdd-factory/py/vsdd/state/route.py::_wave_state (a dropped story counted as runnable)",
+  "problem": "MADE BY THE ROUND, NOT PLAYED TO ITS END (minor; off the path of ordinary use). A fix story dropped after its admission (the report wrote `status: dropped` into the story's file and flushed: world w_dropped) leaves its member's marked part open on the mark 64db94de: the wave reads open, route.next_step and the real status answer wave {repo: api}, route._wave_state answers ('W-01', [], ['S-1.04']) with the dropped story as runnable, and the member's real wave survey answers ok with no unit. On the base the same world answers verify. The person's way on is a wave run at that member: in the report's world its real gate failed for the world's own reason (the test command wrote no JUnit report), admitted a fix story of its own into the same part and the checkpoint closed the run partial; whether a wave run whose gate passes closes the part was not played. Nothing on a page says that a dropped fix story's part holds its wave, nor who closes it.",
+  "proposed_resolution": "The pass plays the world to a wave run at the member whose gate passes and pins what closes the part, one sentence on the page; if no shipped command closes it, the fixer stops and the orchestrating session rules (the proposed pass's (N6))."
+ },
+ {
+  "id": "ORCH-1259",
+  "origin": "the report of co-final-product-152 by a fork of the orchestrating session, 2026-12-07 (U/.check/co-final-product-152-report/scan_run.py over the run's transcripts)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_da7f409f-676 (round co-final-product-152, two passes; five agent transcripts: the first fixer was cut once and run again)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT (counted by the report from the run's five transcripts: 361 shell commands). (1) THE SECOND CONFIRMER RAN THE ROUND'S WHOLE PYTEST LINE ONCE OUTSIDE THE QUEUE (12:19 on 2026-12-07: tests/unit/test_co_final_product_38_round.py tests/unit/test_route_blocked_waiting.py tests/lint, its output to a fixed name in the session's scratchpad), and seven more pytest lines of a file or more outside the queue in its clones (the round's file whole, five files at once, its own probe files, three of them side by side). (2) IT MADE ITS THREE SCRATCH CLONES WITH `git clone --local --no-checkout` OF THE UNIT'S WORKTREE, WITHOUT --no-hardlinks, UNDER THE SESSION'S SCRATCHPAD and not under a temp root named for the unit (the rule since 20:51 on 2026-12-06: never --local alone; a temp root is mktemp -d /tmp/<the unit's key>.XXXXXX). (3) Four `rm -rf` of own temp roots after the 07:26 rule (their sizes not said), nine `until` loops. (4) NO ENTRY OF THE SECOND CONFIRMER REACHED A FIXER (the passes were spent): co-final-product-152-C1-3's open half, -C2-1, -C2-2 and -C2-3; -C2-2 is the world where the mark passes and the base refuses. Not found: a real claude program, a worktree copied with cp, rsync or tar, a removal by pattern, docker, tmux, a held container leg, --help of a tool, git remote, config, update-ref or gc in a worktree.",
+  "proposed_resolution": "No row. The rounds' notes already carry the rules; the second confirmer's four entries go to the proposed pass."
  }
 ]
