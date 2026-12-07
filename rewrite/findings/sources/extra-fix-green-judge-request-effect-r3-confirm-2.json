@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-green-judge-request-effect-r3-C2-1",
+  "origin": "fix-green-judge-request-effect-r3, confirmation",
+  "severity": "blocker",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_feature_delta (its read through ::_tag_commit, whose peel runs --no-replace-objects)",
+  "problem": "The whole report is OK on the final tree and not OK on since (62e89147) in a world that no ruling names. The third pass's reader made this move: it also stands on 38a38dd4, and the second pass's restore keeps it. My play used the unit's world builder: world(), then `git replace -f <the commit of v0.1.0> <that commit's tree>`. Since honours replace refs in the delta's read (`rev-parse --verify --quiet refs/tags/v0.1.0^{commit}`) and answers: report not OK, feature_delta 'the release tag v0.1.0 does not resolve'. The mark (c8361f60) answers: report OK, feature_delta 'the feature runs in delta scope on '0.1.0''. feature_effect and config_by_code are OK on both trees. The tag's own commit is real, so the final tree reads the truth, and (Q5) has feature_delta read through a peel that sets replace refs aside. But the notes say nothing else is OK on the final tree that is not OK on since outside the four environment worlds, and this world is not among the bound's ruled moves. The other twelve shapes of feature_delta I played answer the same on since and on the mark. Those are: control; a blob tag; a tag of a tag of a tag; a symbolic ref; a folder of refs; the name outside refs/tags with a file in the git directory; a missing object; a feature cycle with no version; rel baselines rel-0.1.1 and rel-0.1.0. Off the path of ordinary use: the replace ref is written on purpose.",
+  "proposed_resolution": "This needs the orchestrating session's word first. (a) The session names the move: the delta reads the tag's own commit with replace refs set aside, by (Q5). The world then joins the ruled moves of the bound, and a unit test holds the final answer, OK, in it. (b) If it is not ruled, the shape fails, by the notes' default. In ::_check_feature_delta, after _tag_commit returns the forty hex, add one more read that can only fail: `git -C <project> rev-parse --verify --quiet <forty hex>^{commit}` through _git_child, with replace refs honoured as since read them. A miss answers since's 'the release tag <tag> does not resolve'. Red first on c8361f60: the replaced world fails feature_delta with that sentence and the report is not OK. Add a break row that drops this read. Then run bound_r3 over the 83 worlds and (P8) whole.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-green-judge-request-effect-r3-C2-2",
+  "origin": "fix-green-judge-request-effect-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_tag_commit (signature, docstring lines 1405-1407, the branch `if not peel: return one, \"\", False`); next/tests/unit/fix_green_judge_request_effect_breaks.json FER47 `why`",
+  "problem": "The restore made by r3-C1-1's fix left two texts describing the first pass's delta read. (1) No caller passes `peel=False` any more: feature_delta peels and feature_effect peels. So the `if not peel` branch is reached by no test on the unbroken tree; only FER49's break reaches it. The docstring still says 'With `peel` false -- feature_delta's read, which names no released tree -- the standing and the hash decide and the peel is not asked'. (2) FER47 was turned: its `new` now forms the delta's tag from the feature cycle's version. Its `why` still says the opposite, 'the delta's tag formed from the product cycle's version again ... where the tag is the feature cycle's release tag'.",
+  "proposed_resolution": "(1) Take `peel` out of ::_tag_commit: the parameter, the branch and the docstring sentence. Re-anchor FER49 by its old and new alone onto the reader's peel. The old is `    peeled, blocker = _git_child(\\n        project, f\"git rev-parse for the tag {tag}\",`; the new is the same text led by `    return one, \"\", False\\n`. test_feature_delta_reads_the_product_cycles_tag's tree-tag world must still turn red on it. Add one clause to its why. (2) Replace FER47's stale clause in `why` with one clause that names its break: 'the delta's tag formed from the feature cycle's version -- a feature version that is no tag's name fails the delta's read where since reads the product cycle's tag and passes'. Tests only, plus the one docstring.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

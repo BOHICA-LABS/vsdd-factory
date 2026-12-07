@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-green-judge-request-effect-r2-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Every test the entry asked for exists and holds its break: K6 by hand (only --literal-pathspecs dropped) turns test_feature_effect_magic_pathspec_is_literal, through the new path comparison ('git ls-tree v0.1.1 -- :/pyproject.toml answers the path 'pyproject.toml', not the effect's file ...'). FER35 to FER40 are held by hand in a clone of the mark, and so are FER26 to FER33. One part is not as the outcome says. The row for K6 is not K6. FER34's `new` reads `[\"git\", \"--no-replace-objects\",\\n         str(evidence.project), \"ls-tree\"`: it drops `-C` along with --literal-pathspecs. Under it git takes the project's path for a subcommand and exits 1, and the test turns on 'git ls-tree v0.1.1 -- :/pyproject.toml failed (exit 1)', not on the pathspec. So the account's 'FER34 = K6' is untrue, and the table holds no row of the break its `why` names. Fix: FER34's `new` = `        [\"git\", \"--no-replace-objects\", \"-C\",\\n         str(evidence.project), \"ls-tree\"` (keeps -C). Measured by hand: held by test_feature_effect_magic_pathspec_is_literal.",
+    "where": "next/tests/unit/fix_green_judge_request_effect_breaks.json"
+  }
+]

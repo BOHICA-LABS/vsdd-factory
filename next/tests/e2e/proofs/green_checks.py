@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import json
 import math
 import os
@@ -70,6 +71,21 @@ M1 = (
     "green_checks: {path} is not the record of a greenfield run ({reason}): "
     "pass the directory the driver printed"
 )
+
+#: The tree's own script of the proof (ORCH-751): the record names the
+#: script it played, and `record` fails unless that script is this file
+#: with this digest -- one digest, for the greenfield proof has one script.
+#: The judge reads no script file to decide this; a tree whose script was
+#: edited by one row and played fails. The round that changes a script
+#: moves the constant: the tie in tests/cross/test_proof_drivers__proof_green.py
+#: holds the constant and the file equal (the digest measured at this base,
+#: 25c25784231d, over 2,344 bytes).
+SCRIPT_NAME = "green.toml"
+SCRIPT_SHA256 = "f6031dd97259e2f1e94e81c48d93d1834ef46e10dad3b03ec06fa70194e151aa"
+#: The prefix that marks a row's text a feature request (the loader's
+#: FEATURE_PREFIX, written here: the judge must load on every tree it
+#: judges from, the older ones whose loader has no effect key included).
+FEATURE_REQUEST = "/vsdd-factory:feature"
 
 
 # --------------------------------------------------------------------------
@@ -144,11 +160,41 @@ def _not_measurable(name: str, group: str, what: str):
 
 
 def _check_record(evidence):
-    """N3: the record carries the commit the plugin was copied from."""
+    """N3: the record carries the commit the plugin was copied from, and
+    the script it names as played is the tree's own scripts/green.toml with
+    the digest of the judge's constant (ORCH-751): a leg played by a script
+    of another place or of another text is not this tree's proof. The judge
+    reads no script file to decide this."""
     record = _record(evidence)
     commit = str(record.get("commit", ""))
     if not COMMIT_RE.fullmatch(commit):
         return PB.Result("record", "", False, "the record holds no commit of 40 hex")
+    script = record.get("script")
+    if not isinstance(script, dict):
+        return PB.Result(
+            "record", "", False,
+            f"the record's script is {script!r}, not a mapping of path and "
+            f"sha256 (the judge's digest is {SCRIPT_SHA256})")
+    path = script.get("path")
+    digest = script.get("sha256")
+    if not isinstance(path, str) or not isinstance(digest, str):
+        return PB.Result(
+            "record", "", False,
+            f"the record's script names no text path and sha256 "
+            f"(the judge's digest is {SCRIPT_SHA256})")
+    place = Path(path)
+    if (place.name != SCRIPT_NAME or place.parent.name != "scripts"
+            or place.parent.parent.name != "proofs"):
+        return PB.Result(
+            "record", "", False,
+            f"the record's script is {path!r} (digest {digest}, the judge's "
+            f"{SCRIPT_SHA256}), not the tree's own "
+            f"tests/e2e/proofs/scripts/{SCRIPT_NAME}")
+    if digest != SCRIPT_SHA256:
+        return PB.Result(
+            "record", "", False,
+            f"the record's script digest is {digest}, not the judge's "
+            f"{SCRIPT_SHA256}, for the tree's own scripts/{SCRIPT_NAME}")
     return PB.Result("record", "", True, f"the record of a greenfield run at {commit[:7]}")
 
 
@@ -694,19 +740,8 @@ def _taken_merges(project, cycle_id: str, rows, record, spared, drive: str) -> t
 
 def _product_cycle(project) -> dict:
     """The project's one cycle of kind `product`; the answer is the error
-    text when the count is not exactly one. Read through the cycles' own
-    module: a cycle record that does not read is corruption and raises."""
-    from vsdd.state import cycles as CY
-
-    found = []
-    directory = CY.cycles_dir(project)
-    if directory.is_dir():
-        for entry in sorted(directory.iterdir()):
-            if not entry.is_dir() or entry.name == "_standing":
-                continue
-            rec = CY.cycle_read(project, entry.name)
-            if isinstance(rec, dict) and rec.get("kind") == "product":
-                found.append(rec)
+    text when the count is not exactly one."""
+    found = _cycles_of_kind(project, "product")
     if len(found) == 1:
         return found[0]
     if not found:
@@ -828,28 +863,35 @@ def _check_config_by_code(evidence):
     toolchain application replaces by code. The toolchain file exists and
     its plan is applied (5.1: no toolchain, or a plan that is `none`,
     `refused` or `not_approved`, cannot measure)."""
-    import subprocess
-
     from vsdd.state import toolchain as TC
 
     project = evidence.project
     state = project / ".factory"
-    root_commit = subprocess.run(
-        ["git", "-C", str(state), "rev-list", "--max-parents=0", "HEAD"],
-        capture_output=True, text=True,
-    )
+    # ORCH-1007: the judge's git reads run under the one bound; past it, or
+    # when the child does not run, the check is not measurable with the
+    # child named, never a pass and never an exception out of the judge
+    root_commit, blocker = _git_child(
+        project, "git rev-list for the state branch's first commit",
+        ["git", "-C", str(state), "rev-list", "--max-parents=0", "HEAD"])
+    if blocker:
+        return _not_measurable("config_by_code", "low touch", blocker)
     if root_commit.returncode != 0 or not root_commit.stdout.strip():
         return _not_measurable("config_by_code", "low touch", "no state branch")
-    commit = root_commit.stdout.strip().splitlines()[0]
-    shown = subprocess.run(
-        ["git", "-C", str(state), "show", f"{commit}:factory.toml"],
-        capture_output=True, text=True,
-    )
+    commit = (root_commit.stdout.decode("utf-8", errors="replace")
+              .strip().splitlines()[0])
+    shown, blocker = _git_child(
+        project, "git show for the first commit's factory.toml",
+        ["git", "-C", str(state), "show", f"{commit}:factory.toml"])
+    if blocker:
+        return _not_measurable("config_by_code", "low touch", blocker)
     if shown.returncode != 0:
         return _not_measurable("config_by_code", "low touch",
                                "the first commit holds no factory.toml")
     try:
-        first = tomllib.loads(shown.stdout)
+        # a strict decode: a byte that is no UTF-8 in the first commit's
+        # file is not read through U+FFFD and called a value (r2-C1-3) --
+        # the error leaves the check and run_checks names it not measurable
+        first = tomllib.loads(shown.stdout.decode("utf-8"))
         now = tomllib.loads((state / "factory.toml").read_text(encoding="utf-8"))
     except (tomllib.TOMLDecodeError, OSError) as exc:
         return _not_measurable("config_by_code", "low touch", str(exc))
@@ -1160,8 +1202,6 @@ def _check_feature_delta(evidence):
     the api-error pass-over (ORCH-412) is no session of the proof, so the
     phase's session is read from the first turn it does not spare
     (r2 ORCH-445)."""
-    import subprocess
-
     from vsdd.config import ConfigError, load as _load_config
     from vsdd.state import cycles as CY
     from vsdd.state.store import StoreError
@@ -1212,13 +1252,20 @@ def _check_feature_delta(evidence):
         # configuration does not read (WR-proof-green-C1-2); the loader's
         # own default for an unset key is `v{version}` and needs no guard
         return _not_measurable("feature_delta", "lean", str(exc))
+    # ORCH-1007: the read under the judge's one bound; past it, or when the
+    # child does not run, the check fails with the child named. ORCH-1087:
+    # the tag is a ref's exact name, never a revision -- the check reads
+    # through the tag's reader, which asks the standing, the hash and the
+    # peel, and hands no name to git after the hash. The tag of the delta's
+    # read is the product cycle's release tag, as the check read it on
+    # `since` (fix-green-judge-request-effect-r3-C1-1): the feature cycle's
+    # own version and tag are no part of the read, and the baseline test
+    # below stays on the product cycle's version and its tag
     tag = format_word.replace("{version}", version)
-    done = subprocess.run(
-        ["git", "-C", str(project), "rev-parse", "--verify", "--quiet",
-         f"refs/tags/{tag}^{{commit}}"],
-        capture_output=True, text=True,
-    )
-    if done.returncode != 0:
+    done, blocker, unresolved = _tag_commit(project, tag)
+    if blocker:
+        return PB.Result("feature_delta", "lean", False, blocker)
+    if unresolved:
         return PB.Result("feature_delta", "lean", False,
                          f"the release tag {tag} does not resolve")
     if baseline not in (version, tag):
@@ -1240,6 +1287,419 @@ def _check_feature_delta(evidence):
                          "no launch of feature in the feature phase's session")
     return PB.Result("feature_delta", "lean", True,
                      f"the feature runs in delta scope on {baseline!r}")
+
+
+#: The seconds a git child of the effect reader may run: the bound the
+#: judge's other git reads use. A child that runs past it fails the check
+#: with one sentence that says which, never a pass and never an exception
+#: out of the judge (ORCH-838's ruling, on row 80's check as on the others).
+GIT_BOUND_SECONDS = 60
+
+#: The caller's git variables that choose the repository a git child reads
+#: or its objects (fix-green-judge-request-effect-r2-C1-4): `GIT_DIR`
+#: overrides `-C`, the rest name another work tree, object store, index,
+#: namespace or home of the replace refs. Every child of `_git_child` runs
+#: without them, in the repository the check named, and nowhere else.
+GIT_ENV_DROPS = frozenset((
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_NAMESPACE", "GIT_REPLACE_REF_BASE"))
+
+
+def _cycles_of_kind(project, kind: str) -> list:
+    """The project's cycles of one kind, in directory order; the one reader
+    under _product_cycle and _one_feature_cycle (fix-green-judge-request-
+    effect-C1-3). Read through the cycles' own module: a cycle record that
+    does not read is corruption and raises."""
+    from vsdd.state import cycles as CY
+
+    found = []
+    directory = CY.cycles_dir(project)
+    if directory.is_dir():
+        for entry in sorted(directory.iterdir()):
+            if not entry.is_dir() or entry.name == "_standing":
+                continue
+            rec = CY.cycle_read(project, entry.name)
+            if isinstance(rec, dict) and rec.get("kind") == kind:
+                found.append(rec)
+    return found
+
+
+def _one_feature_cycle(project) -> dict | str:
+    """The project's one cycle of kind `feature`, by _product_cycle's form
+    (ORCH-798); the answer is the error text when the count is not exactly
+    one."""
+    found = _cycles_of_kind(project, "feature")
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        return "no feature cycle"
+    return f"{len(found)} feature cycles"
+
+
+def _script_named() -> str:
+    """ORCH-751's last rule: every answer feature_effect gives after the
+    load names the script it read, its path under the tree and its digest,
+    as `record` names the script's digest -- from a failed cell a reader
+    can tell which script's effect was looked for."""
+    path = PROOFS / "scripts" / SCRIPT_NAME
+    try:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        digest = "unreadable"
+    return (f"the script read was tests/e2e/proofs/scripts/{SCRIPT_NAME}, "
+            f"digest {digest}")
+
+
+def _at_tag(tag: str) -> str:
+    """The words every failing sentence of the effect check names the read
+    in: the tag it read (the director's term (1) on row 80)."""
+    return f"at the tag {tag}"
+
+
+def _git_child(project, what: str, argv: list, table=None, value=None) -> tuple:
+    """`(answer, blocker)`: one bounded git child of the judge's readers,
+    `what` naming the child in the sentences. ORCH-838's ruling: a child
+    that exits otherwise than answered below, runs past its bound or leaves
+    no answer FAILS the check with one sentence that says which, never a
+    pass and never an exception out of the judge; nothing git prints is
+    read as an answer. The caller reads the answer's exit and output. A
+    reader that holds no value and table of its own calls the child without
+    them and its sentence names none (ORCH-1007); where `feature_effect`
+    calls the child, the call site answers the blocker with the script
+    read named after it (fix-green-judge-request-effect-C1-4). The child
+    runs with the caller's repository-choosing git variables dropped
+    (GIT_ENV_DROPS, fix-green-judge-request-effect-r2-C1-4)."""
+    import subprocess
+
+    unread = "" if table is None else f", the value {value!r} under {table} unread"
+    # the caller's git environment does not choose the repository the child
+    # reads (fix-green-judge-request-effect-r2-C1-4): `-C` decides, and the
+    # objects come from the repository's own store
+    env = {key: one for key, one in os.environ.items()
+           if key not in GIT_ENV_DROPS}
+    try:
+        return subprocess.run(argv, capture_output=True, check=False,
+                              timeout=GIT_BOUND_SECONDS, env=env), ""
+    except subprocess.TimeoutExpired:
+        return None, (f"{what} ran past the bound of {GIT_BOUND_SECONDS} s "
+                      f"the judge's git reads use{unread}")
+    except (OSError, ValueError) as exc:
+        return None, f"{what} does not run{unread}: {exc!r}"
+
+
+def _tag_commit(project, tag: str, table=None, value=None, peel=True) -> tuple:
+    """`(commit, blocker, unresolved)`: the commit the release tag names.
+    ORCH-1087: the tag is a ref's exact name, never a revision -- no
+    revision syntax, no describe name, no abbreviation. The standing is
+    asked by its exit code (`git show-ref --verify --quiet`: exit 1 answers
+    unresolved; nothing git prints is read as an answer), the ref's own
+    value is counted only as forty hex (`git show-ref --verify --hash`)
+    and those forty hex are peeled by `git
+    --no-replace-objects rev-parse --verify --quiet <forty hex>^{commit}`;
+    after the hash no name is handed to git again. The standing's and the
+    hash's die for a name that yields no usable ref -- show-ref --verify
+    exits 128 with 'not a valid ref' for a name that is no ref, and with
+    'bad ref' where the ref's object cannot be read -- answers unresolved,
+    as the read by revision answered: the exit code decides, never a word
+    git printed. Every other exit is named. The peel's own quiet
+    miss (exit 1) answers unresolved, as the read by revision did; the
+    peel's every otherwise-exit is named (r2's K9). With `peel` false --
+    feature_delta's read, which names no released tree -- the standing and
+    the hash decide and the peel is not asked. A child
+    past its bound or that does not run answers the blocker, with the
+    value and the table named when the caller reads them -- and the
+    otherwise-exits name the value and the table only when the caller
+    reads one, the delta's read naming neither (ORCH-1007). Every child
+    runs with the caller's repository-choosing git variables dropped
+    (GIT_ENV_DROPS, fix-green-judge-request-effect-r2-C1-4)."""
+    unread = ("" if table is None
+              else f", the value {value!r} under {table} unread")
+    standing, blocker = _git_child(
+        project, f"git show-ref for the tag {tag}",
+        ["git", "--no-replace-objects", "-C", str(project),
+         "show-ref", "--verify", "--quiet", "--", f"refs/tags/{tag}"],
+        table, value)
+    if blocker:
+        return "", blocker, False
+    if standing.returncode in (1, 128):
+        return "", "", True
+    if standing.returncode != 0:
+        err = " ".join(standing.stderr.decode("utf-8", errors="replace").split())
+        return "", (f"git show-ref for the tag {tag} failed "
+                    f"(exit {standing.returncode}){unread}: {err}"), False
+    hashed, blocker = _git_child(
+        project, f"git show-ref for the tag {tag}",
+        ["git", "--no-replace-objects", "-C", str(project),
+         "show-ref", "--verify", "--hash", "--", f"refs/tags/{tag}"],
+        table, value)
+    if blocker:
+        return "", blocker, False
+    one = hashed.stdout.decode("utf-8", errors="replace").strip()
+    if hashed.returncode == 128:
+        return "", "", True
+    if hashed.returncode != 0 or not COMMIT_RE.fullmatch(one):
+        err = " ".join(hashed.stderr.decode("utf-8", errors="replace").split())
+        return "", (f"git show-ref for the tag {tag} failed "
+                    f"(exit {hashed.returncode}){unread}: {err}"), False
+    if not peel:
+        return one, "", False
+    peeled, blocker = _git_child(
+        project, f"git rev-parse for the tag {tag}",
+        ["git", "--no-replace-objects", "-C", str(project),
+         "rev-parse", "--verify", "--quiet", f"{one}^{{commit}}"],
+        table, value)
+    if blocker:
+        return "", blocker, False
+    if peeled.returncode == 1:
+        return "", "", True
+    commit = peeled.stdout.decode("utf-8", errors="replace").strip()
+    if peeled.returncode != 0 or not COMMIT_RE.fullmatch(commit):
+        err = " ".join(peeled.stderr.decode("utf-8", errors="replace").split())
+        return "", (f"git rev-parse for the tag {tag} failed "
+                    f"(exit {peeled.returncode}){unread}: {err}"), False
+    return commit, "", False
+
+
+def _check_feature_effect(evidence):
+    """ORCH-798: the effect the script's feature request names stands in
+    the tree the feature cycle released. The script is the tree's own
+    scripts/green.toml, loaded through the scripts' loader; the file form's
+    meaning is the grammar home's own words, the comment above
+    EFFECT_FILE_KEYS in tests/e2e/proofs/script.py: the file, read as TOML,
+    holds that value under that table, whatever the key is called. The
+    check reads no word of a story and no record of a unit: one file at one
+    tag decides. The tag is asked as a ref's exact name, never a revision,
+    and peeled to its commit (the tag's reader `_tag_commit`: the standing
+    by its exit code, the ref's value counted only as forty hex, the peel
+    by that object id, replace refs set aside on every read of the check;
+    ORCH-1087), the path's tree entry is taken in that
+    commit (`git ls-tree -z`, replace refs set aside on every read of the
+    check) and judged by its mode: a regular file is read by its own object
+    id (`git cat-file blob <oid>`), all under GIT_BOUND_SECONDS, and after
+    the peel no name git could resolve otherwise is used
+    (ORCH-1006, fix-green-judge-request-effect-C2-1). Every sentence after
+    the load names the script read (ORCH-751)."""
+    from tests.e2e.proofs import script as SC
+    from vsdd.config import ConfigError, load as _load_config
+
+    script_path = PROOFS / "scripts" / SCRIPT_NAME
+    try:
+        loaded = SC.load(script_path)
+    except SC.ScriptError as exc:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the tree's own scripts/{SCRIPT_NAME} does not load: {exc}")
+    except (OSError, ValueError) as exc:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the tree's own scripts/{SCRIPT_NAME} does not read: {exc!r}")
+    named = _script_named()
+    phases = [phase for phase in loaded.phases if phase.name == "feature"]
+    if len(phases) != 1:
+        return PB.Result("feature_effect", "lean", False,
+                         f"{len(phases)} phases named feature in the script; "
+                         f"{named}")
+    # the loader's own prefix where the tree's loader knows it (C1-3); the
+    # local copy stands for the older trees whose loader has no such
+    # constant -- the judge loads on every tree it judges from
+    prefix = getattr(SC, "FEATURE_PREFIX", FEATURE_REQUEST)
+    # the loader's own rule for a request row, its text stripped of
+    # leading blanks first (fix-green-judge-request-effect-C2-3)
+    requests = [row for row in phases[0].open
+                if str(row.text).lstrip().startswith(prefix)]
+    if not requests:
+        return PB.Result("feature_effect", "lean", False,
+                         f"the phase feature types no feature request; {named}")
+    if len(requests) > 1:
+        return PB.Result("feature_effect", "lean", False,
+                         f"{len(requests)} feature requests in the phase "
+                         f"feature; {named}")
+    effect = getattr(requests[0], "effect", None)
+    if not isinstance(effect, dict):
+        # the loader refuses a request whose row names no effect (the
+        # director's term (2) on row 80); an older tree's loader, which
+        # knows no effect key at all, answers at the load above or here
+        return PB.Result("feature_effect", "lean", False,
+                         f"the feature request names no effect; {named}")
+    file, table, value = effect.get("file"), effect.get("table"), effect.get("value")
+    if file is None or table is None or value is None:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            "the effect of the feature request is not the file form of "
+            f"file, table and value, so the request's effect is not read; "
+            f"{named}")
+    cycle = _one_feature_cycle(evidence.project)
+    if not isinstance(cycle, dict):
+        return _not_measurable("feature_effect", "lean", f"{cycle}; {named}")
+    version = str(cycle.get("version", ""))
+    if not version:
+        return _not_measurable("feature_effect", "lean",
+                               f"the feature cycle released no version; {named}")
+    try:
+        format_word = str(_load_config(evidence.project / ".factory" / "factory.toml")
+                          .get("release", "tag_format"))
+    except (OSError, ConfigError) as exc:
+        # a check never passes on a default it fell back to when the
+        # configuration does not read (WR-proof-green-C1-2)
+        return _not_measurable("feature_effect", "lean", f"{exc}; {named}")
+    tag = format_word.replace("{version}", version)
+    # one rule over the children of the read: every one of them runs with
+    # replace refs set aside (fix-green-judge-request-effect-r2-C1-1), so
+    # the commit the tag's reader answers is the tag's own and nothing is
+    # read through a replacement. The tag is a ref's exact name, never a
+    # revision (ORCH-1087): the reader asks the standing, the hash and the
+    # peel, and hands no name to git after the hash
+    released, blocker, unresolved = _tag_commit(
+        evidence.project, tag, table, value)
+    if blocker:
+        return PB.Result("feature_effect", "lean", False, f"{blocker}; {named}")
+    if unresolved:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the release tag {tag} does not resolve, so the value {value!r} "
+            f"under {table} reads nothing from {file}; {named}")
+    # the path's tree entry, read in the commit the tag names with replace
+    # refs set aside, and judged by its mode -- never by an object's kind at
+    # a name git could resolve otherwise (ORCH-1006,
+    # fix-green-judge-request-effect-C2-1). The spelling answers as the
+    # tree's own <tag>:<path> read answers
+    # (fix-green-judge-request-effect-r2-C2-1): leading './' parts are
+    # dropped; one trailing '/' is dropped and remembered; what remains must
+    # be non-empty and hold no empty part and no '.' part, or the check
+    # answers 'no such file' and reads nothing
+    asked = str(file)
+    while asked.startswith("./"):
+        asked = asked[2:]
+    trailing = asked.endswith("/")
+    if trailing:
+        asked = asked[:-1]
+    if not asked or any(part in ("", ".") for part in asked.split("/")):
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"no such file {_at_tag(tag)}: the value {value!r} under {table} "
+            f"read nothing from {file}; {named}")
+    listed, blocker = _git_child(
+        evidence.project, f"git ls-tree {tag} -- {file}",
+        ["git", "--no-replace-objects", "--literal-pathspecs", "-C",
+         str(evidence.project), "ls-tree", "-z", released, "--", asked],
+        table, value)
+    if blocker:
+        return PB.Result("feature_effect", "lean", False, f"{blocker}; {named}")
+    if listed.returncode != 0:
+        err = " ".join(listed.stderr.decode("utf-8", errors="replace").split())
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"git ls-tree {tag} -- {file} failed (exit {listed.returncode}), "
+            f"the value {value!r} under {table} unread: {err}; {named}")
+    entries = [one for one in listed.stdout.split(b"\0") if one]
+    if not entries:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"no such file {_at_tag(tag)}: the value {value!r} under {table} "
+            f"read nothing from {file}; {named}")
+    if len(entries) != 1:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"git ls-tree {tag} -- {file} lists {len(entries)} entries, not "
+            f"one, the value {value!r} under {table} unread; {named}")
+    # the entry is taken only when the path it carries is the effect's file
+    # as the tree spells it (fix-green-judge-request-effect-r2-C1-2): any
+    # other path is never read
+    carried = entries[0].split(b"\t", 1)
+    if len(carried) != 2 or carried[1] != asked.encode("utf-8"):
+        actual = carried[-1].decode("utf-8", errors="replace")
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"git ls-tree {tag} -- {asked} answers the path {actual!r}, not "
+            f"the effect's file, the value {value!r} under {table} unread; "
+            f"{named}")
+    head = entries[0].split(b"\t", 1)[0].decode("ascii", errors="replace").split()
+    mode, kind, oid = (head + ["", "", ""])[:3]
+    if trailing and mode != "040000":
+        # a spelling that ended in a slash names a folder: a file read at
+        # such a spelling reads nothing, and a folder named so answers the
+        # folder sentence below (fix-green-judge-request-effect-r2-C2-1)
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"no such file {_at_tag(tag)}: the value {value!r} under {table} "
+            f"read nothing from {file}; {named}")
+    if mode == "040000":
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the path {file} is a folder {_at_tag(tag)}, not a readable "
+            f"file, the value {value!r} under {table} unread; {named}")
+    if mode == "160000":
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the path {file} is a submodule {_at_tag(tag)}, not a readable "
+            f"file, the value {value!r} under {table} unread; {named}")
+    if mode == "120000":
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the path {file} is a symbolic link {_at_tag(tag)}, not read, "
+            f"the value {value!r} under {table} unread; {named}")
+    if mode not in ("100644", "100755") or kind != "blob":
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"git ls-tree {tag} -- {file} answers mode {mode!r} and kind "
+            f"{kind!r} for the path, not a file's, the value {value!r} under "
+            f"{table} unread; {named}")
+    # the file by its own object id, replace refs set aside: no name git
+    # could resolve otherwise is used after the first rev-parse
+    blob, blocker = _git_child(
+        evidence.project, f"git cat-file blob {tag}:{file}",
+        ["git", "--no-replace-objects", "-C", str(evidence.project),
+         "cat-file", "blob", oid], table, value)
+    if blocker:
+        return PB.Result("feature_effect", "lean", False, f"{blocker}; {named}")
+    if blob.returncode != 0:
+        err = " ".join(blob.stderr.decode("utf-8", errors="replace").split())
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"git cat-file blob {tag}:{file} failed, the value {value!r} under "
+            f"{table} unread: {err}; {named}")
+    try:
+        text = blob.stdout.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the file {file} {_at_tag(tag)} is not UTF-8, the value "
+            f"{value!r} under {table} unread: {exc}; {named}")
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the file {file} {_at_tag(tag)} does not parse as TOML, the "
+            f"value {value!r} under {table} unread: {exc}; {named}")
+    walked = data
+    for part in str(table).split("."):
+        if not isinstance(walked, dict) or part not in walked:
+            return PB.Result(
+                "feature_effect", "lean", False,
+                f"the table {table} does not stand in {file} "
+                f"{_at_tag(tag)}, where the value {value!r} was looked "
+                f"for; {named}")
+        walked = walked[part]
+    if not isinstance(walked, dict):
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"in {file} {_at_tag(tag)} the table {table} is {walked!r}, "
+            f"not a table holding the value {value!r}; {named}")
+    # the kind as well as the value (C1-2): a TOML 1 is no effect value
+    # true, and 1.0 is no 1 -- Python equality holds across the kinds
+    if not any(type(found) is type(value) and found == value
+               for found in walked.values()):
+        stand = ", ".join(repr(one) for one in walked.values()) or "(none)"
+        return PB.Result(
+            "feature_effect", "lean", False,
+            f"the value {value!r} does not stand under {table} in {file} "
+            f"{_at_tag(tag)}: the values that stand there are {stand}; {named}")
+    return PB.Result(
+        "feature_effect", "lean", True,
+        f"the effect stands: {value!r} under {table} in {file} "
+        f"{_at_tag(tag)}; {named}")
 
 
 # --------------------------------------------------------------------------
@@ -2245,6 +2705,7 @@ CHECKS = (
     Check("driver_resumed", _check_driver_resumed),
     Check("route_done", _check_route_done),
     Check("feature_delta", _check_feature_delta),
+    Check("feature_effect", _check_feature_effect),
     Check("prompts_wave", _check_prompts_wave),
     Check("escape_rate", _check_escape_rate),
     Check("agent_starts", _check_agent_starts),

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-798",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1), (2) and (4) are fixed, and of part (3) the timeout, the otherwise-exit of `git cat-file blob`, no_feature_release, two feature cycles, a urls key holding a string, two phases named feature and no feature request are each held red; rows FER8 to FER15 each fail a test in a clone of 0fe567c7. Still open is part (3)'s third reader failure, a child that does not run (OSError). The break `except (OSError, ValueError) as exc:` -> `except ValueError as exc:` in _git_child fails no test: 91 passed on test_fix_green_judge_request_effect.py with test_proof_green_checks.py. With the break, a git that cannot be started raises out of the judge. By hand, with subprocess.run stubbed to raise FileNotFoundError, the code answers 'git cat-file -t v0.1.1:pyproject.toml does not run, the value 'https://example.org/tally' under project.urls unread: FileNotFoundError(2, ...)', and the same form for the rev-parse and for the blob read. So the code is right, but no test holds it and no break row covers it.",
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py"
+ },
+ {
+  "id": "fix-green-judge-request-effect-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "The sentences the finding listed now name the script, its path and digest: the tag that does not resolve, no such file, not UTF-8, not TOML, the table, the values that stand there. So do the folder, submodule, unknown-kind, cat-file blob failure and pass sentences. The account's 'every sentence feature_effect gives after the load names the script read' is not true. Measured over the world in a clone of 0fe567c7, ten sentences after the load name no script. Six come from _git_child: 'ran past the bound' and 'does not run', for each of the rev-parse, the cat-file -t and the cat-file blob. The helper returns them without `named`. Four are the not-measurable answers: 'not measurable: no feature cycle', 'not measurable: 2 feature cycles', 'not measurable: the feature cycle released no version', and 'not measurable: unknown section [bogus] ...' when the configuration does not read.",
+  "where": "next/tests/e2e/proofs/green_checks.py"
+ }
+]

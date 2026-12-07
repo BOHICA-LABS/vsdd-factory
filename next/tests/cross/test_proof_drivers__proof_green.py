@@ -89,3 +89,28 @@ def test_the_drivers_record_is_judged(tmp_path, next_tree):
 
 def by_name(report: dict) -> dict:
     return {row["name"]: row for row in report["checks"]}
+
+
+def test_the_scripts_digest_is_the_judges_constant(next_tree):
+    """ORCH-751's tie, real at the join: the tree's green.toml is the script
+    the judge's constant was read from -- the sentence `effect = { file = ... }`
+    on the feature row, one the early cut of the script lacks -- so the
+    file's sha256 equals the constant. A round that changes a script turns
+    this red and moves the digest."""
+    data = (next_tree / "tests" / "e2e" / "proofs" / "scripts"
+            / GC.SCRIPT_NAME).read_bytes()
+    assert GC.SCRIPT_NAME == "green.toml"
+    assert "effect = { file = " in data.decode("utf-8")
+    import hashlib
+
+    assert hashlib.sha256(data).hexdigest() == GC.SCRIPT_SHA256
+
+
+def test_feature_request_prefix_is_the_loaders():
+    """C1-3's tie beside the digest tie: the judge's FEATURE_REQUEST is the
+    loader's FEATURE_PREFIX, one definition and not two. The judge reads
+    the constant through ``getattr(SC, "FEATURE_PREFIX", FEATURE_REQUEST)``
+    -- the local copy stands only for an older loader's tree."""
+    from tests.e2e.proofs import script as SC
+
+    assert GC.FEATURE_REQUEST == SC.FEATURE_PREFIX

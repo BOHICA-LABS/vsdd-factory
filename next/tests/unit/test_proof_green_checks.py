@@ -166,6 +166,12 @@ def world(tmp_path, **faults) -> Path:
         _replace_root(root, None)
     if faults.get("root_bad_toml"):
         _replace_root(root, "{ not toml")
+    if faults.get("root_factory_not_utf8"):
+        # fix-green-judge-request-effect-r2-C1-3: the first commit's
+        # factory.toml begins with one byte that is no UTF-8, in a comment,
+        # and is otherwise the working file's text
+        body = (root / ".factory" / "factory.toml").read_bytes()
+        _replace_root(root, b"# \xff\n" + body)
     if faults.get("event_list"):
         victim = sorted((root / ".factory" / "local" / "events").glob("*.jsonl"))[-1]
         with open(victim, "a", encoding="utf-8") as handle:
@@ -179,9 +185,10 @@ def world(tmp_path, **faults) -> Path:
     return run
 
 
-def _replace_root(root: Path, factory_text: str | None) -> None:
+def _replace_root(root: Path, factory_text: str | bytes | None) -> None:
     """Make the state branch's root commit a replacement whose tree holds
-    `factory_text` (or no factory.toml at all): the 5.1 rows `git failing`
+    `factory_text` (or no factory.toml at all; bytes for a file no UTF-8
+    reads): the 5.1 rows `git failing`
     and `a root commit with no factory.toml or no TOML`."""
     state = root / ".factory"
 
@@ -194,7 +201,12 @@ def _replace_root(root: Path, factory_text: str | None) -> None:
     if factory_text is None:
         tree = git("mktree", input="").stdout.strip()
     else:
-        blob = git("hash-object", "-w", "--stdin", input=factory_text).stdout.strip()
+        payload = factory_text if isinstance(factory_text, bytes) \
+            else factory_text.encode("utf-8")
+        made = subprocess.run(["git", "-C", str(state), "hash-object", "-w",
+                               "--stdin"], check=True, capture_output=True,
+                              input=payload)
+        blob = made.stdout.decode("ascii").strip()
         tree = git("mktree", input=f"100644 blob {blob}\tfactory.toml\n").stdout.strip()
     new = git("commit-tree", tree, "-m", "root").stdout.strip()
     old = git("rev-list", "--max-parents=0", "HEAD").stdout.strip().splitlines()[0]
@@ -540,6 +552,227 @@ def _feature(root, faults) -> None:
     if faults.get("odd_tag"):
         set_keys(root, "release", tag_format="vé-{version}")
         _git(root, "tag", "vé-0.1.0")
+    if not faults.get("no_feature_release"):
+        _release_feature(root, faults, feature["id"])
+    if faults.get("two_features"):
+        # a second, unreleased feature cycle (ORCH-798 r2): the count of
+        # the feature cycles is not one
+        other = REQUESTS.request_new(root, title="A second offer",
+                                     body="A second feature cycle.")
+        CY.cycle_open(root, kind="feature", title="A second offer",
+                      request=other["id"], baseline=SF.baseline_of(root))
+
+
+#: The feature cycle's released version (ORCH-798's world): the version the
+#: cycle closes with, the tag its tree holds the request's effect at.
+FEATURE_VERSION = "0.1.1"
+#: The address the proof's request names: the effect's value.
+EFFECT_URL = "https://example.org/tally"
+
+
+#: A pyproject.toml with no urls table: the released tree of the shape
+#: rehearse-z-green-2's held (ORCH-798), and the tagged or the head tree of
+#: the round r2's tag/head faults.
+NO_URLS_PROJECT = '[project]\nname = "scratch"\nversion = "0.1.1"\n'
+
+
+def _release_feature(root, faults, cycle: str) -> None:
+    """The feature cycle's release (ORCH-798): the request's effect written
+    into the project's pyproject.toml and committed, the cycle closed with
+    the version, the tag the project's tag format makes of it -- the
+    released tree feature_effect reads. Red shapes by fault, green without.
+    Round r2's faults part the tag from the head: `effect_tag_without`
+    brings the address to the tree only after the tag (the tagged tree
+    holds no pyproject.toml, the head's tree does), `effect_head_without`
+    commits the address's removal after the tag (the tag holds it, the
+    head's tree does not); `effect_folder` and `effect_submodule` make the
+    tagged path an object of another kind; `effect_symlink` and
+    `effect_symlink_toml` make the tagged path a symbolic link
+    (fix-green-judge-request-effect-C2-1); `effect_ref_shadow`,
+    `effect_gitdir_file`, `effect_replace_ref`, `effect_replace_tag_object`,
+    `effect_replace_tag_object_base`, `effect_replace_commit` and
+    `effect_replace_tree` stand the address in a name beside the tag's own
+    tree or behind a replacement (ORCH-1006,
+    fix-green-judge-request-effect-r2-C1-1); `effect_conf_folder` releases
+    the address as conf/x.toml under a folder, no pyproject.toml beside."""
+    if faults.get("effect_tag_without"):
+        pass  # the tagged tree holds no pyproject.toml at all; the head's
+        # tree is given one in a commit after the tag
+    elif not faults.get("effect_no_file"):
+        raw = _effect_body(faults).encode("utf-8")
+        if faults.get("effect_not_utf8"):
+            raw = b"\xff\xfe" + raw  # a lone 0xFF byte is no UTF-8
+        (root / "pyproject.toml").write_bytes(raw)
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: the homepage in pyproject.toml")
+    if faults.get("effect_folder"):
+        (root / "pyproject.toml").unlink()
+        (root / "pyproject.toml").mkdir()
+        (root / "pyproject.toml" / "kept").write_text("", encoding="utf-8")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: pyproject.toml is a folder")
+    if faults.get("effect_submodule"):
+        (root / "pyproject.toml").unlink()
+        # a gitlink whose target object the repo holds -- the repo's own
+        # HEAD commit -- so `git cat-file -t` answers "commit" for it
+        head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        _git(root, "update-index", "--add", "--cacheinfo",
+             f"160000,{head},pyproject.toml")
+        _git(root, "commit", "-qm", "feature: pyproject.toml is a gitlink")
+    if faults.get("effect_symlink"):
+        # fix-green-judge-request-effect-C2-1 part (2): the released path is
+        # a symbolic link to a file beside it that holds the address
+        (root / "good.toml").write_text(_effect_body(faults), encoding="utf-8")
+        (root / "pyproject.toml").unlink()
+        (root / "pyproject.toml").symlink_to("good.toml")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: pyproject.toml is a link to good.toml")
+    if faults.get("effect_symlink_toml"):
+        # fix-green-judge-request-effect-C2-1 part (1): a symbolic link whose
+        # target text is TOML that holds the address -- the released tree
+        # holds no such file
+        (root / "pyproject.toml").unlink()
+        (root / "pyproject.toml").symlink_to(f'project.urls.x="{EFFECT_URL}"')
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm",
+             "feature: pyproject.toml is a link whose target text is TOML")
+    if faults.get("effect_conf_folder"):
+        # fix-green-judge-request-effect-r2-C1-2: the released tree holds a
+        # folder conf whose single file holds the address, and no
+        # pyproject.toml -- an effect spelled `conf/` asks for the folder,
+        # and a listing of the folder's contents must not be read as the
+        # file
+        (root / "conf").mkdir()
+        (root / "conf" / "x.toml").write_text(_effect_body(faults),
+                                              encoding="utf-8")
+        (root / "pyproject.toml").unlink()
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: the address in conf/x.toml")
+    if faults.get("effect_ref_shadow") or faults.get("effect_gitdir_file") \
+            or faults.get("effect_replace_ref") \
+            or faults.get("effect_replace_tag_object") \
+            or faults.get("effect_replace_tag_object_base") \
+            or faults.get("effect_replace_commit") \
+            or faults.get("effect_replace_tree"):
+        # ORCH-1006's play: the tag's own tree holds no urls table, and the
+        # address stands in the commit before it, whose name the shadowing
+        # ref, git-directory file or replace ref carries -- the check must
+        # read the tag's own tree and nothing else
+        good = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        (root / "pyproject.toml").write_text(NO_URLS_PROJECT, encoding="utf-8")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: the released tree holds no urls table")
+    from vsdd.state import cycles as CY
+
+    version = "9.9.9" if faults.get("effect_wrong_version") else FEATURE_VERSION
+    CY.cycle_close(root, cycle, version=version)
+    if not faults.get("no_tag"):
+        # the tag the honest tree holds, FEATURE_VERSION's: under the fault
+        # `effect_wrong_version` the cycle closed with another version, whose
+        # tag the tree holds nowhere, and feature_effect fails on it
+        format_word = ("vé-{version}" if faults.get("odd_tag")
+                       else "rel-{version}" if faults.get("tag_format")
+                       else "v{version}")
+        _git(root, "tag", format_word.replace("{version}", FEATURE_VERSION))
+    if faults.get("effect_tag_without"):
+        # the address reaches the head's tree alone, a commit after the tag
+        (root / "pyproject.toml").write_text(_effect_body(faults), encoding="utf-8")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: the homepage after the tag")
+    elif faults.get("effect_head_without"):
+        # a commit after the tag takes the address out of the head's tree
+        (root / "pyproject.toml").write_text(NO_URLS_PROJECT, encoding="utf-8")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-qm", "feature: the head drops the homepage")
+    if faults.get("effect_ref_shadow"):
+        # a ref named as the tag, outside refs/tags, that names the commit
+        # holding the address (ORCH-1006, the report's s13)
+        _git(root, "update-ref", "refs/v0.1.1", good)
+    if faults.get("effect_gitdir_file"):
+        # a file named as the tag in the project's git directory, holding
+        # the id of the commit that holds the address (ORCH-1006, s13b)
+        gitdir = Path(subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--absolute-git-dir"],
+            capture_output=True, text=True, check=True).stdout.strip())
+        (gitdir / "v0.1.1").write_text(good + "\n", encoding="utf-8")
+    if faults.get("effect_replace_ref"):
+        # a replace ref that puts the blob holding the address in place of
+        # the tagged blob (ORCH-1006 way (a), the report's s16)
+        bad_blob = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "v0.1.1:pyproject.toml"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        good_blob = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", f"{good}:pyproject.toml"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        _git(root, "replace", bad_blob, good_blob)
+    if faults.get("effect_replace_tag_object") \
+            or faults.get("effect_replace_tag_object_base"):
+        # fix-green-judge-request-effect-r2-C1-1, parts (1) and (2): the
+        # tag remade annotated, and its tag object replaced by a second tag
+        # object naming the commit that holds the address -- a rev-parse
+        # that honours replace refs peels the replacement, not the tag's
+        # own commit; under the base fault the replacement stands in the
+        # home GIT_REPLACE_REF_BASE names
+        _git(root, "tag", "-d", "v0.1.1")
+        _git(root, "tag", "-a", "v0.1.1", "-m", "the release", "HEAD")
+        own = subprocess.run(["git", "-C", str(root), "rev-parse", "v0.1.1"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        _git(root, "tag", "-a", "address-holder", "-m", "the address", good)
+        twin = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "address-holder"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        _git(root, "tag", "-d", "address-holder")  # the object stays; the ref goes
+        if faults.get("effect_replace_tag_object_base"):
+            _git(root, "update-ref", f"refs/other-replace/{own}", twin)
+        else:
+            _git(root, "replace", own, twin)
+    if faults.get("effect_replace_commit"):
+        # fix-green-judge-request-effect-r2-C1-1, part (3): a replace ref
+        # putting the commit that holds the address in place of the tagged
+        # commit -- the ls-tree's --no-replace-objects reads the tree the
+        # tag's own commit recorded
+        bad = subprocess.run(["git", "-C", str(root), "rev-parse", "v0.1.1"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        _git(root, "replace", bad, good)
+    if faults.get("effect_replace_tree"):
+        # fix-green-judge-request-effect-r2-C1-1, part (3): a replace ref
+        # putting the tree that holds the address in place of the tagged
+        # commit's tree
+        bad_tree = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "v0.1.1^{tree}"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        good_tree = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", f"{good}^{{tree}}"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        _git(root, "replace", bad_tree, good_tree)
+
+
+def _effect_body(faults) -> str:
+    """The pyproject.toml the released tree holds: the effect's value under
+    project.urls, another key's name (green too), or one red shape of the
+    faults -- no urls table, the address under another table, another
+    address, text that parses not as TOML, a urls key that holds a string
+    and no table, a tool table whose value is of another kind (r2, C1-2)."""
+    if faults.get("effect_no_urls_table"):
+        return NO_URLS_PROJECT
+    if faults.get("effect_other_table"):
+        return f'[project]\nname = "scratch"\nhomepage = "{EFFECT_URL}"\n'
+    if faults.get("effect_other_address"):
+        return ('[project]\nname = "scratch"\n\n[project.urls]\n'
+                'Homepage = "https://example.org/elsewhere"\n')
+    if faults.get("effect_bad_toml"):
+        return "{ not toml\n"
+    if faults.get("effect_urls_string"):
+        return f'[project]\nname = "scratch"\nurls = "{EFFECT_URL}"\n'
+    if faults.get("effect_kind_int"):
+        return '[tool.tally]\nn = 1\n'
+    if faults.get("effect_kind_float"):
+        return '[tool.tally]\nn = 1.0\n'
+    key = faults.get("effect_key", "Homepage")
+    return ('[project]\nname = "scratch"\nversion = "0.1.1"\n\n'
+            f'[project.urls]\n{key} = "{EFFECT_URL}"\n')
 
 
 def _kept(root: Path, run: Path, faults) -> None:
@@ -1043,11 +1276,17 @@ def _run_json(run: Path, turns, faults) -> None:
     (run / "run.json").write_text(json.dumps(record), encoding="utf-8")
 
 
+def _script_of_the_tree() -> dict:
+    """The record's `script` as the driver writes it (ORCH-751): the tree's
+    own scripts/green.toml as played, hashed as it lies."""
+    return RC.script_ref(Path(GC.PROOFS) / "scripts" / "green.toml")
+
+
 def _proof(turns, faults, totals=None) -> dict:
     state = faults.get("state", "done")
     record = RC.build(
         proof="green", recipe="empty",
-        script={"path": "green.toml", "sha256": "ab" * 32},
+        script=_script_of_the_tree(),
         project={}, tier="cheap", claude_version="2.1.332", total_usd=60.0,
         state=state,
         stop={"reason": "" if state == "done" else faults.get("stop_reason", "needs_person"),
@@ -1234,7 +1473,8 @@ def test_table():
     names = [check.name for check in GC.CHECKS]
     assert names == ["record", "driver_ok", "hooks_healthy", "caps", "sessions",
                      "three_decisions", "config_by_code", "scaffold_alone",
-                     "driver_resumed", "route_done", "feature_delta", "prompts_wave",
+                     "driver_resumed", "route_done", "feature_delta",
+                     "feature_effect", "prompts_wave",
                      "escape_rate", "agent_starts"]
     for check in GC.CHECKS:
         assert isinstance(check, GC.Check)

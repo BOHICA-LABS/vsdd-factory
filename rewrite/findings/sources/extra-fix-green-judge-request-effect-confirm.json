@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-green-judge-request-effect-C1-1",
+  "origin": "fix-green-judge-request-effect, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_feature_effect",
+  "problem": "The judge reads the file at the tag with `git show <tag>:<file>` and tells the cases apart by git's English stderr, not by the object's type. Measured on worlds of the confirmer's own. (1) A folder named pyproject.toml at the tag: git show exits 0 and prints its tree listing, which the judge parses as the file's text. It answers 'the file pyproject.toml at the tag v0.1.1 does not parse as TOML, the value 'https://example.org/tally' under project.urls unread: Expected '=' after a key in a key/value pair (at line 1, column 6)'. So git's printout is read as the file, and a folder is called a file that does not parse. (2) A path absent at the tag but present on disk, either committed after the tag or never committed: git says \"fatal: path 'pyproject.toml' exists on disk, but not in 'v0.1.1'\". The test `\"does not exist\" in err` misses this, and the answer is 'git show v0.1.1:pyproject.toml failed, ...' in place of term (1)'s 'no such file at the tag'. A git that prints its messages translated takes the same branch. (3) The rev-parse child that resolves the tag runs with no bound and no OSError guard, beside the bounded show (ORCH-838's ruling covers every child of the check). Each of these fails and none passes. No test holds a folder, a submodule or a file that is on disk only.",
+  "proposed_resolution": "In _check_feature_effect, ask git for the object's type before reading it: `git -C <project> cat-file -t <tag>:<file>` under GIT_BOUND_SECONDS. No object -> 'no such file at the tag <tag>' with the file, table and value. `tree` -> 'is a folder at the tag <tag>, not a file'. `commit` -> 'is a submodule at the tag <tag>'. `blob` -> read it with `git cat-file blob <tag>:<file>`. Give the tag's rev-parse the same bound and the same guard. Tests in next/tests/unit/test_fix_green_judge_request_effect.py: a folder at the tag, a submodule at the tag (a gitlink entry made with `git update-index --cacheinfo 160000,...`) and a file on disk but not at the tag, each red with its sentence. Break rows: each new branch made to pass.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-green-judge-request-effect-C1-2",
+  "origin": "fix-green-judge-request-effect, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_feature_effect",
+  "problem": "`value not in walked.values()` compares by Python equality, which holds across kinds: an effect value true is met by a TOML 1, and 1 is met by 1.0. Measured: a script row of the confirmer's own with value true, over a tree holding `[tool.x] n = 1`, answers 'the effect stands: True under tool.x in pyproject.toml at the tag v0.1.1', passed. The loader admits str, int, float and bool values (EFFECT_VALUE_KINDS). The green script's value is a string, so the proof's own row never reaches this. Still, the judge passes a shape that the grammar's home ('the value under that table') does not grant.",
+  "proposed_resolution": "Compare the kind as well as the value: `any(type(found) is type(value) and found == value for found in walked.values())`. Tests in next/tests/unit/test_fix_green_judge_request_effect.py, with a script row of the test's own: value true over 1, and 1 over 1.0, both red with the values that stand there named. A break row that drops the kind test.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-green-judge-request-effect-C1-3",
+  "origin": "fix-green-judge-request-effect, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py (FEATURE_REQUEST, _one_feature_cycle)",
+  "problem": "Two second definitions that agree today. FEATURE_REQUEST = '/vsdd-factory:feature' copies the loader's FEATURE_PREFIX (next/tests/e2e/proofs/script.py). _one_feature_cycle copies _product_cycle with only the kind changed, and _check_feature_delta keeps a third, inline walk of the same cycle records. If the loader's prefix moved, feature_effect would find no request and fail, so nothing would pass. Even so, no test ties the two definitions together.",
+  "proposed_resolution": "Read the loader's own constant through `getattr(SC, 'FEATURE_PREFIX', FEATURE_REQUEST)`, keeping the local constant only for an older loader. Or add a test beside the digest tie that holds FEATURE_REQUEST == SC.FEATURE_PREFIX. Put one reader, `_cycles_of_kind(project, kind)`, under both _product_cycle and the feature reader.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-green-judge-request-effect-C1-4",
+  "origin": "fix-green-judge-request-effect, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_feature_effect",
+  "problem": "ORCH-751's last rule says: 'say in the check's sentence which script it read'. That holds for feature_effect's pass sentence ('(read from the tree's own scripts/green.toml)') and for its two load failures. It does not hold for its other failing sentences: the tag that does not resolve, no such file, not UTF-8, not TOML, the table that does not stand, and the values that stand there. From a failed cell, a reader cannot tell which script's effect was looked for.",
+  "proposed_resolution": "Name the script read in every sentence feature_effect gives after the load: its path under the tree and, as `record` does, its digest. Build it through one helper, and assert it in test_feature_effect_red_trees of next/tests/unit/test_fix_green_judge_request_effect.py.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

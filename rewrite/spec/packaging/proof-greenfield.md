@@ -29,7 +29,14 @@ other session types the drive skill, in any phase and by any row.
   which must hold the approved toolchain's `[flags]`, `enabled` excepted);
 - the scaffold story runs alone in the first wave;
 - the driver resumes after each decision without being typed again;
-- after the release the route is "done", and the later feature runs in delta scope;
+- after the release the route is "done", and the later feature runs in delta scope; the
+  judge's `feature_effect` reads in the tree the feature cycle released the one fact the
+  script names on the request (`effect`, in `tests/e2e/proofs/scripts/green.toml`), so a
+  passed proof says that the feature it asked for stands in the released tree. The named
+  limit E10 holds: the effect says what the request must leave in the released tree, not
+  what the feature does, and a tree in which the address was written with no feature
+  behind it meets the check — what the feature does is judged by the leg's own tests and
+  its holdout.
 - the prompt count for a wave in the default permission mode ([[doc:platform]], item 7);
 - the share of findings first caught at a later perimeter — the escape rate ([[doc:platform]], item 21).
 

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-green-judge-request-effect-r3-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) to (8) are fixed and confirmed. ::_check_feature_delta reads the product cycle's tag through _tag_commit with the peel again. The baseline line and its sentence are since's word for word, and the hunk against since touches the tag's read alone. test_feature_delta_reads_the_product_cycles_tag passes. FER47, FER48, FER49 and the landed B10 are held by run_breaks. My breaks of `if unresolved:` and of the baseline set turn tests. (P8) (i) through the checked tool, 17 records: 'THE BOUND (P8) (i) HOLDS: 17 records, 255 cells', exit 0. z-green-2's feature_delta reads ok 'the feature runs in delta scope on '0.1.0''. STILL OPEN is the entry's own part (c), which nobody has ruled. bound_r3.py worlds over the mark's 83 worlds reads 'THE BOUND (Q6) OVER THE WORLDS DOES NOT HOLD: 3 mover(s) in 83 worlds'. The three worlds are revision-syntax 0.1.1~1, revision-syntax 0.1.1^ and describe-name. In each, feature_delta answers TTT as on since, while rule (3) asks it to fail. The fixer correctly took no rule of its own. The bound or the judge waits on the orchestrating session's word: amend rule (3)/(iii) for feature_delta in those three worlds, or rule (c), a second read of the feature cycle's tag made only when the feature cycle names a version.",
+  "where": "next/tests/e2e/proofs/green_checks.py::_check_feature_delta; U/.orch/fix-green-judge-request-effect-join/r3/bound_r3.py rule (3)"
+ },
+ {
+  "id": "ORCH-1087",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (a) and (b) are fixed and confirmed. The unread clause is built only when table is not None. test_feature_delta_otherwise_exits_name_no_value passes and FER57 is held. FER50 to FER56 are each held by run_breaks (57/57 in all). My own break of the standing's named exit alone turns test_feature_delta_standing_otherwise_exit_is_named. My break of the standing's --verify alone turns no test (166 passed, 1 skipped), and the fixer's reason holds: with the hash's --verify behind it, the exact ref's absence answers exit 128, so the result is 'does not resolve' either way. No world can tell the two apart, and FER50 holds the pair. STILL OPEN is part (c) alone, which is a ruling and not a fixer's change. The standing's and the hash's exit 128 answer 'does not resolve', where ruling (i) says 'exit 1: does not resolve; any other exit named'. The orchestrating session rules which one stands.",
+  "where": "next/tests/e2e/proofs/green_checks.py::_tag_commit"
+ }
+]

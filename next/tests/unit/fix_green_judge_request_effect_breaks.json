@@ -1,0 +1,593 @@
+[
+ {
+  "id": "FER1",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if digest != SCRIPT_SHA256:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_record_carries_the_trees_own_script"
+  ],
+  "why": "ORCH-751: the digest's comparison out -- a record whose script carries another digest passes `record`, and the test that holds both digests in the failing sentence cannot."
+ },
+ {
+  "id": "FER2",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if (place.name != SCRIPT_NAME or place.parent.name != \"scripts\"\n            or place.parent.parent.name != \"proofs\"):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_record_carries_the_trees_own_script"
+  ],
+  "why": "ORCH-751: the place's test out -- a script of another place (the descope script's path) passes `record`; the other-place case of the test cannot."
+ },
+ {
+  "id": "FER3",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    script = record.get(\"script\")",
+  "new": "    script = record.get(\"script\") or {\"path\": \"tests/e2e/proofs/scripts/green.toml\", \"sha256\": SCRIPT_SHA256}",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_record_carries_the_trees_own_script"
+  ],
+  "why": "ORCH-751: a record with no script passes, filled in with the tree's own place and digest; the no-entry case of the test cannot."
+ },
+ {
+  "id": "FER4",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not any(type(found) is type(value) and found == value\n               for found in walked.values()):",
+  "new": "    if value not in walked:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_green"
+  ],
+  "why": "ORCH-798: the value read against the table's keys and not its values -- the honest tree, whose address is a value under project.urls, fails, and the green test cannot."
+ },
+ {
+  "id": "FER5",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return PB.Result(\"feature_effect\", \"lean\", False,\n                         f\"the feature request names no effect; {named}\")",
+  "new": "        return PB.Result(\"feature_effect\", \"lean\", True,\n                         f\"the feature request names no effect; {named}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_row_without_effect_on_an_old_loader"
+  ],
+  "why": "ORCH-798, term (2): a feature request whose row names no effect made to pass -- the check's own answer on a tree of an older loader; the test that holds that answer cannot."
+ },
+ {
+  "id": "FER6",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if file is None or table is None or value is None:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_script_of_the_test_form"
+  ],
+  "why": "ORCH-798: the file-form test out -- an effect of the test form is read as if it were the file form and the check's sentence changes; the test-form case of the test cannot."
+ },
+ {
+  "id": "FER7",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not any(type(found) is type(value) and found == value\n               for found in walked.values()):",
+  "new": "    if not any(found == value for found in walked.values()):",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_value_kind"
+  ],
+  "why": "C1-2: the kind test dropped -- a TOML 1 meets the effect value true and 1.0 meets 1 by Python equality, and the kind cases of the test cannot."
+ },
+ {
+  "id": "FER8",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(evidence.project),\n         \"cat-file\", \"blob\", oid], table, value)",
+  "new": "        [\"git\", \"--no-replace-objects\", \"-C\", str(evidence.project),\n         \"cat-file\", \"blob\", \"HEAD\"], table, value)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_tag_holds_head_drops",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_head_holds_tag_drops"
+  ],
+  "why": "ORCH-798 r2: the file read at the head and not at the tag -- the tree the world tags is no longer the tree the judge reads, and the two tag/head cases of the test cannot."
+ },
+ {
+  "id": "FER9",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    return f\"at the tag {tag}\"",
+  "new": "    return \"at the tag\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_red_trees"
+  ],
+  "why": "ORCH-798 r2: the tag dropped from the failing sentences -- term (1)'s 'the tag it read' goes unnamed and the red trees of the test cannot hold it."
+ },
+ {
+  "id": "FER10",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                              timeout=GIT_BOUND_SECONDS, env=env), \"\"",
+  "new": "                              timeout=None, env=env), \"\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_git_child_past_the_bound"
+  ],
+  "why": "ORCH-798 r2: the bound out -- a child that would run past GIT_BOUND_SECONDS is waited on and the check reads on; the past-the-bound case of the test cannot."
+ },
+ {
+  "id": "FER11",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if blob.returncode != 0:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_git_child_exits_otherwise"
+  ],
+  "why": "ORCH-798 r2: a child that exits otherwise reads on as if it had answered -- the empty read walks to another failure sentence, and the otherwise-exit case of the test cannot."
+ },
+ {
+  "id": "FER12",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return _not_measurable(\"feature_effect\", \"lean\",\n                               f\"the feature cycle released no version; {named}\")",
+  "new": "        return PB.Result(\"feature_effect\", \"lean\", True,\n                         f\"the feature cycle released no version; {named}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_no_release"
+  ],
+  "why": "ORCH-798 r2: the no-version branch made to pass -- a feature cycle that released nothing passes feature_effect, and the test that holds the not-measurable answer cannot."
+ },
+ {
+  "id": "FER13",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if not entries:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_head_holds_tag_drops"
+  ],
+  "why": "C1-1: the no-object branch out -- git's asking for the object's kind is believed whatever it answered, the empty kind walks to another sentence, and the file-on-disk-not-at-the-tag case of the test cannot."
+ },
+ {
+  "id": "FER14",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if mode == \"040000\":",
+  "new": "    if mode == \"040001\":",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_folder_at_the_tag"
+  ],
+  "why": "C1-1: the folder branch out -- a folder at the tag falls to the sentence of an unknown kind, and the folder case of the test cannot."
+ },
+ {
+  "id": "FER15",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if mode == \"160000\":",
+  "new": "    if mode == \"160001\":",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_submodule_at_the_tag"
+  ],
+  "why": "C1-1: the submodule branch out -- a gitlink at the tag falls to the sentence of an unknown kind, and the submodule case of the test cannot."
+ },
+ {
+  "id": "FER16",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"--literal-pathspecs\", \"-C\",\n         str(evidence.project), \"ls-tree\", \"-z\", released, \"--\", asked],",
+  "new": "        [\"git\", \"--no-replace-objects\", \"--literal-pathspecs\", \"-C\",\n         str(evidence.project), \"ls-tree\", \"-z\", tag, \"--\", asked],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_ref_outside_refs_tags_does_not_read",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_gitdir_file_does_not_read"
+  ],
+  "why": "ORCH-1006: the tree entry read at the tag's short name -- a ref or a file named as the tag meets the read where the tag's own tree holds no such value, and the two shadow cases of the test cannot."
+ },
+ {
+  "id": "FER17",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(evidence.project),\n         \"cat-file\", \"blob\", oid], table, value)",
+  "new": "        [\"git\", \"-C\", str(evidence.project),\n         \"cat-file\", \"blob\", oid], table, value)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replace_ref_does_not_read"
+  ],
+  "why": "ORCH-1006 way (a): the tagged blob read with replace refs honoured -- a replace ref that swaps the blob meets the check, and the replace-ref case of the test cannot."
+ },
+ {
+  "id": "FER18",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if mode == \"120000\":",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_symlink_whose_target_is_toml",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_symlink_to_a_good_file"
+  ],
+  "why": "fix-green-judge-request-effect-C2-1: the mode test out -- a symbolic link at the tag falls past the link's branch and is read by the target text its blob carries, or named under another branch's name; the two link cases of the test cannot."
+ },
+ {
+  "id": "FER19",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "the judge's git reads use{unread}\")\n    except (OSError, ValueError) as exc:",
+  "new": "the judge's git reads use{unread}\")\n    except ValueError as exc:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_git_child_does_not_run[rev-parse]"
+  ],
+  "why": "ORCH-798's remainder: the OSError arm out -- a git child that does not run raises out of the check instead of answering its sentence; the does-not-run case of the test cannot."
+ },
+ {
+  "id": "FER20",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if blocker:\n        return PB.Result(\"feature_effect\", \"lean\", False, f\"{blocker}; {named}\")\n    if blob.returncode != 0:",
+  "new": "    if blocker:\n        return PB.Result(\"feature_effect\", \"lean\", False, blocker)\n    if blob.returncode != 0:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_git_child_past_the_bound",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_rev_parse_past_the_bound"
+  ],
+  "why": "fix-green-judge-request-effect-C1-4: the script read dropped from a blocker's sentence -- a reader of a failed cell cannot tell which script's effect was looked for; the bound cases of the test cannot."
+ },
+ {
+  "id": "FER21",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    requests = [row for row in phases[0].open\n                if str(row.text).lstrip().startswith(prefix)]",
+  "new": "    requests = [row for row in phases[0].open\n                if str(row.text).startswith(prefix)]",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_request_row_with_leading_blanks"
+  ],
+  "why": "fix-green-judge-request-effect-C2-3: the lstrip dropped -- the judge's predicate keeps its second definition, and a request row that begins with blanks is a request to the loader and none to the judge."
+ },
+ {
+  "id": "FER22",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if len(requests) > 1:\n        return PB.Result(\"feature_effect\", \"lean\", False,\n                         f\"{len(requests)} feature requests in the phase \"\n                         f\"feature; {named}\")",
+  "new": "    if len(requests) > 1:\n        return PB.Result(\"feature_effect\", \"lean\", True,\n                         f\"{len(requests)} feature requests in the phase \"\n                         f\"feature; {named}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_two_feature_requests"
+  ],
+  "why": "fix-green-judge-request-effect-C2-2: the two-requests branch made to pass -- a script whose feature phase types two requests, each with an effect, passes in silence; the count case of the test cannot."
+ },
+ {
+  "id": "FER23",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return PB.Result(\n            \"feature_effect\", \"lean\", False,\n            f\"git ls-tree {tag} -- {file} answers mode {mode!r} and kind \"",
+  "new": "        return PB.Result(\n            \"feature_effect\", \"lean\", True,\n            f\"git ls-tree {tag} -- {file} answers mode {mode!r} and kind \"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_unknown_mode_and_kind"
+  ],
+  "why": "fix-green-judge-request-effect-C2-2: the unknown-kind branch made to pass -- an entry whose mode is no file's, no folder's, no submodule's and no link's passes; the unknown-kind case of the test cannot."
+ },
+ {
+  "id": "FER24",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    released, blocker, unresolved = _tag_commit(\n        evidence.project, tag, table, value)\n    if blocker:\n        return PB.Result(\"feature_effect\", \"lean\", False, f\"{blocker}; {named}\")\n    if unresolved:",
+  "new": "    released, blocker, unresolved = _tag_commit(\n        evidence.project, tag, table, value)\n    if blocker:\n        return PB.Result(\"feature_effect\", \"lean\", True, f\"{blocker}; {named}\")\n    if unresolved:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_rev_parse_past_the_bound",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_git_child_does_not_run[rev-parse]"
+  ],
+  "why": "fix-green-judge-request-effect-C2-2: the rev-parse's blocker made to pass -- a rev-parse that runs past the bound or does not run passes in silence; the two cases of the test cannot; the read now runs through the tag's reader, whose blocker's pass-through is what the row breaks."
+ },
+ {
+  "id": "FER25",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return _not_measurable(\"feature_effect\", \"lean\", f\"{exc}; {named}\")",
+  "new": "        return PB.Result(\"feature_effect\", \"lean\", True, f\"{exc}; {named}\")",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_factory_does_not_read"
+  ],
+  "why": "fix-green-judge-request-effect-C2-2: the factory's not-measurable made to pass -- a factory.toml that does not read passes feature_effect in silence; the bad_factory case of the test cannot."
+ },
+ {
+  "id": "FER26",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
+  "new": "        [\"git\", \"-C\", str(project),\n         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tag_object_does_not_read",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tag_object_under_ref_base"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-1: replace refs honoured on the read's first child -- a tag object replaced by one naming the commit that holds the address peels to the replacement, and the check passes a tree whose tag's own commit holds no such value; the peel is the tag reader's own child."
+ },
+ {
+  "id": "FER27",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"--literal-pathspecs\", \"-C\",\n         str(evidence.project), \"ls-tree\", \"-z\", released, \"--\", asked],",
+  "new": "        [\"git\", \"--literal-pathspecs\", \"-C\",\n         str(evidence.project), \"ls-tree\", \"-z\", released, \"--\", asked],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_commit_does_not_read",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_replaced_tree_does_not_read"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-1 (the confirmer's K4): the ls-tree alone reads with replace refs honoured -- a replacement of the tagged commit or of its tree meets the check where the tag's own tree holds no such value."
+ },
+ {
+  "id": "FER28",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    carried = entries[0].split(b\"\\t\", 1)\n    if len(carried) != 2 or carried[1] != asked.encode(\"utf-8\"):",
+  "new": "    carried = entries[0].split(b\"\\t\", 1)\n    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_ls_tree_answers_another_path"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-2: the path's test out -- an entry that carries another path is read as the effect's file, and the test that holds the never-read answer cannot."
+ },
+ {
+  "id": "FER29",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        first = tomllib.loads(shown.stdout.decode(\"utf-8\"))",
+  "new": "        first = tomllib.loads(shown.stdout.decode(\"utf-8\", errors=\"replace\"))",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_first_commit_not_utf8"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-3: the loose decode back -- a byte no UTF-8 reads is read as U+FFFD and a value behind it compares equal, where `since` answers not measurable with the parser's reason."
+ },
+ {
+  "id": "FER30",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    env = {key: one for key, one in os.environ.items()\n           if key not in GIT_ENV_DROPS}",
+  "new": "    env = dict(os.environ)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_ignores_the_callers_git_dir"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-4: the caller's git environment back -- a GIT_DIR in the judge's environment overrides `-C` and the children read another repository, whose tag may hold what the project's does not."
+ },
+ {
+  "id": "FER31",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    root_commit, blocker = _git_child(\n        project, \"git rev-list for the state branch's first commit\",\n        [\"git\", \"-C\", str(state), \"rev-list\", \"--max-parents=0\", \"HEAD\"])",
+  "new": "    import subprocess\n    root_commit = subprocess.run(\n        [\"git\", \"-C\", str(state), \"rev-list\", \"--max-parents=0\", \"HEAD\"],\n        capture_output=True, check=False)\n    blocker = \"\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_rev_list_past_the_bound"
+  ],
+  "why": "ORCH-1007 (the confirmer's K13): the rev-list read with its bound taken off -- a read whose child carries no timeout does not answer the sentence the bound's test holds."
+ },
+ {
+  "id": "FER32",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    shown, blocker = _git_child(\n        project, \"git show for the first commit's factory.toml\",\n        [\"git\", \"-C\", str(state), \"show\", f\"{commit}:factory.toml\"])",
+  "new": "    import subprocess\n    shown = subprocess.run(\n        [\"git\", \"-C\", str(state), \"show\", f\"{commit}:factory.toml\"],\n        capture_output=True, check=False)\n    blocker = \"\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_show_past_the_bound",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_show_does_not_run"
+  ],
+  "why": "ORCH-1007 (the confirmer's K14): the show read with its bound taken off -- a read whose child carries no timeout does not answer the sentences the bound's tests hold."
+ },
+ {
+  "id": "FER33",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    done, blocker, unresolved = _tag_commit(project, tag)\n    if blocker:\n        return PB.Result(\"feature_delta\", \"lean\", False, blocker)",
+  "new": "    done, blocker, unresolved = _tag_commit(project, tag)\n    if False:\n        return PB.Result(\"feature_delta\", \"lean\", False, blocker)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_rev_parse_past_the_bound"
+  ],
+  "why": "ORCH-1007 (the confirmer's K15): feature_delta's rev-parse with its bound taken off -- a read whose child carries no timeout does not answer the sentence the bound's test holds; the bound is now the tag reader's, and feature_delta's pass-through of the reader's blocker is what the row breaks."
+ },
+ {
+  "id": "FER34",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"--literal-pathspecs\", \"-C\",\n         str(evidence.project), \"ls-tree\"",
+  "new": "        [\"git\", \"--no-replace-objects\", \"-C\",\n         str(evidence.project), \"ls-tree\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_magic_pathspec_is_literal"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K6, truly by r3's (Q3)): --literal-pathspecs out, `-C` kept -- git reads the pathspec's magic and lists `pyproject.toml` for `:/pyproject.toml`, and it is the path comparison that turns the test: the check answers 'answers the path', not the effect's file, where the literal name is absent."
+ },
+ {
+  "id": "FER35",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if peeled.returncode != 0 or not COMMIT_RE.fullmatch(commit):",
+  "new": "    if not COMMIT_RE.fullmatch(commit):",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_rev_parse_exit_counts_beyond_the_hex"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K10): the exit's test out beside the forty-hex test -- a rev-parse that exits otherwise is believed when it prints forty hex; the rev-parse is the tag reader's peel."
+ },
+ {
+  "id": "FER36",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if len(entries) != 1:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_ls_tree_lists_two_entries"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K11): the count's test out -- a listing of more than one entry is read at its first line."
+ },
+ {
+  "id": "FER37",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if mode not in (\"100644\", \"100755\") or kind != \"blob\":",
+  "new": "    if mode not in (\"100644\", \"100755\"):",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_tree_kind_is_no_file"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K12): the kind's test out -- an entry of a file's mode and another kind is read as the file."
+ },
+ {
+  "id": "FER38",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    unread = \"\" if table is None else f\", the value {value!r} under {table} unread\"",
+  "new": "    unread = f\", the value {value!r} under {table} unread\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_rev_list_past_the_bound",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_show_past_the_bound",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_config_by_code_show_does_not_run",
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_rev_parse_past_the_bound"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K25): the 'unread' tail made unconditional -- a reader of config_by_code's or feature_delta's sentence hears of a value None under None unread that the check never named."
+ },
+ {
+  "id": "FER39",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if listed.returncode != 0:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_ls_tree_exits_otherwise"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K8): the ls-tree's exit test out -- an otherwise-exit is believed and read on as an answer."
+ },
+ {
+  "id": "FER40",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if peeled.returncode == 1:\n        return \"\", \"\", True",
+  "new": "    if peeled.returncode != 0:\n        return \"\", \"\", True",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_rev_parse_exits_otherwise"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C1-5 (the confirmer's K9): an otherwise-exit of the rev-parse said to be the quiet miss -- exit 128 answers 'does not resolve' and git's stderr is dropped, where the ruled sentence names the child, its exit and what it printed; the rev-parse is the tag reader's peel."
+ },
+ {
+  "id": "FER41",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    asked = str(file)\n    while asked.startswith(\"./\"):\n        asked = asked[2:]\n    trailing = asked.endswith(\"/\")\n    if trailing:\n        asked = asked[:-1]\n    if not asked or any(part in (\"\", \".\") for part in asked.split(\"/\")):",
+  "new": "    asked = \"/\".join(one for one in str(file).split(\"/\") if one and one != \".\")\n    trailing = False\n    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_path_spelling_answers_as_since"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C2-1 (the ruling's (Q1)): the normalisation back -- the spelling collapsed the way PurePosixPath collapsed it, so a trailing slash, an empty part and a '.' part name a file again, and the differential table answers not as `since` does."
+ },
+ {
+  "id": "FER42",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    released, blocker, unresolved = _tag_commit(\n        evidence.project, tag, table, value)",
+  "new": "    answer, blocker = _git_child(\n        evidence.project, f\"git rev-parse for the tag {tag}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(evidence.project),\n         \"rev-parse\", \"--verify\", \"--quiet\",\n         f\"refs/tags/{tag}^{{commit}}\"], table, value)\n    if blocker:\n        return PB.Result(\"feature_effect\", \"lean\", False, f\"{blocker}; {named}\")\n    released = answer.stdout.decode(\"utf-8\", errors=\"replace\").strip()\n    unresolved = answer.returncode == 1",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_tag_name_is_no_revision"
+  ],
+  "why": "ORCH-1087 (the ruling's (Q5) way (A)): the rev-parse of the name put back in feature_effect -- the tag handed to git as a revision again, so a version spelled with revision syntax or as a describe name is read at another commit than the release's."
+ },
+ {
+  "id": "FER43",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    done, blocker, unresolved = _tag_commit(project, tag)",
+  "new": "    done, blocker = _git_child(\n        project, f\"git rev-parse for the tag {tag}\",\n        [\"git\", \"-C\", str(project), \"rev-parse\", \"--verify\", \"--quiet\",\n         f\"refs/tags/{tag}^{{commit}}\"])\n    unresolved = done.returncode != 0\n    if False:\n        return PB.Result(\"feature_delta\", \"lean\", False, blocker)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_tag_name_is_no_revision"
+  ],
+  "why": "ORCH-1087 (the ruling's (Q5) way (A)): the rev-parse of the name put back in feature_delta -- the tag handed to git as a revision again, so a tag format that holds revision syntax is resolved at another commit and the check passes in silence."
+ },
+ {
+  "id": "FER44",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if standing.returncode in (1, 128):\n        return \"\", \"\", True",
+  "new": "    if False:\n        return \"\", \"\", True",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_tag_name_is_no_revision"
+  ],
+  "why": "ORCH-1087 (the ruling's (Q5) way (A)): the standing's exit 1 read as standing -- a name that is no ref falls through to the hash's read, whose otherwise-exit names a failed child where the ruled answer is 'does not resolve'."
+ },
+ {
+  "id": "FER45",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "GIT_ENV_DROPS = frozenset((\n    \"GIT_DIR\", \"GIT_WORK_TREE\", \"GIT_COMMON_DIR\", \"GIT_INDEX_FILE\",\n    \"GIT_OBJECT_DIRECTORY\", \"GIT_ALTERNATE_OBJECT_DIRECTORIES\",\n    \"GIT_NAMESPACE\", \"GIT_REPLACE_REF_BASE\"))",
+  "new": "GIT_ENV_DROPS = frozenset((\"GIT_DIR\",))",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_git_children_carry_none_of_the_dropped_variables"
+  ],
+  "why": "fix-green-judge-request-effect-r2-C2-2 (the ruling's (Q4)): the drop narrowed to GIT_DIR alone -- seven of the eight names reach the judge's children, and the environment test holds none of the eight."
+ },
+ {
+  "id": "FER46",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if standing.returncode in (1, 128):\n        return \"\", \"\", True",
+  "new": "    if standing.returncode == 1:\n        return \"\", \"\", True",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_show_ref_dies_answer_unresolved"
+  ],
+  "why": "ORCH-1087 (the ruling's (Q5) way (A), the bound's alternates cells): the standing's die for a name that yields no usable ref -- show-ref --verify's exit 128, 'not a valid ref' or 'bad ref' -- named as an otherwise-exit, where the read by revision answered 'does not resolve' and the mark's sentence stands."
+ },
+ {
+  "id": "FER47",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    tag = format_word.replace(\"{version}\", version)\n    done, blocker, unresolved = _tag_commit(project, tag)",
+  "new": "    tag = format_word.replace(\"{version}\", str(feature.get(\"version\", \"\")))\n    done, blocker, unresolved = _tag_commit(project, tag)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_effect_tag_name_is_no_revision"
+  ],
+  "why": "ORCH-1087 (the ruling's (Q5) way (A), the bound's nine worlds): the delta's tag formed from the product cycle's version again -- a feature cycle's version spelled with revision syntax or as a describe name resolves in the delta's read and passes in silence, where the tag is the feature cycle's release tag."
+ },
+ {
+  "id": "FER48",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if baseline not in (version, tag):",
+  "new": "    if baseline not in (version, tag, format_word.replace(\n            \"{version}\", str(feature.get(\"version\", \"\")))):",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_reads_the_product_cycles_tag"
+  ],
+  "why": "fix-green-judge-request-effect-r3-C1-1: the feature cycle's own tag back into the baseline's acceptance -- a baseline naming the feature's tag is taken, where `since` holds the baseline to the product cycle's version and its tag alone."
+ },
+ {
+  "id": "FER49",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    done, blocker, unresolved = _tag_commit(project, tag)",
+  "new": "    done, blocker, unresolved = _tag_commit(project, tag, peel=False)",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_reads_the_product_cycles_tag"
+  ],
+  "why": "fix-green-judge-request-effect-r3-C1-1: the peel asked no more -- a tag whose object is a tree or a blob stands the delta's read, where `since`'s read of the tag by `^{commit}` answered 'does not resolve'."
+ },
+ {
+  "id": "FER50",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--quiet\", \"--\", f\"refs/tags/{tag}\"],\n        table, value)\n    if blocker:\n        return \"\", blocker, False\n    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:\n        err = \" \".join(standing.stderr.decode(\"utf-8\", errors=\"replace\").split())\n        return \"\", (f\"git show-ref for the tag {tag} failed \"\n                    f\"(exit {standing.returncode}){unread}: {err}\"), False\n    hashed, blocker = _git_child(\n        project, f\"git show-ref for the tag {tag}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "new": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--quiet\", \"--\", f\"refs/tags/{tag}\"],\n        table, value)\n    if blocker:\n        return \"\", blocker, False\n    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:\n        err = \" \".join(standing.stderr.decode(\"utf-8\", errors=\"replace\").split())\n        return \"\", (f\"git show-ref for the tag {tag} failed \"\n                    f\"(exit {standing.returncode}){unread}: {err}\"), False\n    hashed, blocker = _git_child(\n        project, f\"git show-ref for the tag {tag}\",\n        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_reads_the_tag_as_an_exact_ref"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard of the standing's --verify, with the hash's behind it): both show-ref children asked as patterns -- a branch whose full name ends in the tag's name then stands the read and its commit is read for the tag's, where --verify asks the exact ref path and a name that is no ref answers 'does not resolve'. (The hash's --verify alone is FER51's row.)"
+ },
+ {
+  "id": "FER51",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--verify\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "new": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"show-ref\", \"--hash\", \"--\", f\"refs/tags/{tag}\"],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_hash_reads_one_exact_value"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard of the hash's --verify): the hash asked as a pattern -- a ref whose full name ends in the tag's name answers beside the tag's own value, and the read takes a listing for one value."
+ },
+ {
+  "id": "FER52",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if hashed.returncode != 0 or not COMMIT_RE.fullmatch(one):",
+  "new": "    if hashed.returncode != 0:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_otherwise_exits_name_no_value"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard): the hash's answer believed at any length -- a value that is not forty hex is carried into the peel, where the reader counts the answer only as forty hex and names the child otherwise."
+ },
+ {
+  "id": "FER53",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if hashed.returncode != 0 or not COMMIT_RE.fullmatch(one):",
+  "new": "    if not COMMIT_RE.fullmatch(one):",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_hash_die_answers_unresolved"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard): the hash's exit test out -- a hash that exits otherwise is believed when it prints forty hex, where the reader names the child and its exit."
+ },
+ {
+  "id": "FER54",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if hashed.returncode == 128:\n        return \"\", \"\", True",
+  "new": "    if False:\n        return \"\", \"\", True",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_hash_die_answers_unresolved"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard): the hash's die for a ref whose object cannot be read named as an otherwise-exit, where the ruled answer for a die is 'does not resolve', the read by revision's own."
+ },
+ {
+  "id": "FER55",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
+  "new": "         \"rev-parse\", \"--verify\", \"--quiet\", f\"refs/tags/{tag}^{{commit}}\"],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_tag_reader_peel_hands_the_hex_alone"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard): the peel handed the tag's name again in place of the forty hex -- a name git could resolve otherwise rides past the hash, where the ruling says no name after it."
+ },
+ {
+  "id": "FER56",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if standing.returncode in (1, 128):\n        return \"\", \"\", True\n    if standing.returncode != 0:",
+  "new": "    if False:\n        return \"\", \"\", True\n    if False:",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_standing_otherwise_exit_is_named"
+  ],
+  "why": "ORCH-1087 (the confirmer's guard): the standing's every otherwise-exit read as standing -- a show-ref that exits 2 falls through to the hash and the read passes, where the ruled sentence names the child and its exit."
+ },
+ {
+  "id": "FER57",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    unread = (\"\" if table is None\n              else f\", the value {value!r} under {table} unread\")",
+  "new": "    unread = f\", the value {value!r} under {table} unread\"",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_otherwise_exits_name_no_value"
+  ],
+  "why": "ORCH-1087 (the confirmer's (a), ORCH-1007's rule): the reader's otherwise-exits name the value and the table with the caller reading neither -- the delta's sentences carry 'the value None under None unread', where a reader holding no value names none."
+ },
+ {
+  "id": "FER58",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        [\"git\", \"--no-replace-objects\", \"-C\", str(project),\n         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
+  "new": "        [\"git\", \"-C\", str(project),\n         \"rev-parse\", \"--verify\", \"--quiet\", f\"{one}^{{commit}}\"],",
+  "tests": [
+   "tests/unit/test_fix_green_judge_request_effect.py::test_feature_delta_follows_no_replacement_ref"
+  ],
+  "why": "fix-green-judge-request-effect-r3-C2-1 and the ruling of 14:53 on 2026-12-07: replacement followed on the tag reader's peel -- feature_delta fails where the tag's own commit is shown as its tree, and passes where a tag object that names a tree is shown as one that names the commit: both directions of the delta's read turn."
+ }
+]

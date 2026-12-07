@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1007",
+    "outcome": "not-fixed",
+    "what_was_done": "The three reads are bounded and the breaks that bypass the child for each read (confirmer's K13, K14, K15) are held, but one part of the ruled tests is missing and the account says otherwise: the ruling asked for subprocess.run to raise TimeoutExpired for EACH argv (and FileNotFoundError for one of them as well); the show of the first commit's factory.toml has only test_config_by_code_show_does_not_run (FileNotFoundError), and no TimeoutExpired test, though the outcome says 'TimeoutExpired for the rev-list, the show and the feature_delta rev-parse'. The table holds no row of 'a read with its bound taken off' (FER10 is held by feature_effect's test alone: the three ORCH-1007 stubs raise TimeoutExpired whatever timeout is given, so they do not hold the bound). Separately, the fix's errors=\"replace\" decode of the show's bytes makes config_by_code pass a tree since fails: recorded as fix-green-judge-request-effect-r2-C1-3.",
+    "where": "next/tests/unit/test_fix_green_judge_request_effect.py; next/tests/unit/fix_green_judge_request_effect_breaks.json"
+  }
+]
