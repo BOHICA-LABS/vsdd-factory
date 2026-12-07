@@ -1,0 +1,22 @@
+[
+  {
+    "id": "B1-lost-shape-check-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    lost = record.get(\"lost\")\n    if lost is not None and (\n            not isinstance(lost, list)\n            or any(not isinstance(entry, dict) for entry in lost)):\n        raise StoreCorrupt(\n            \"corrupt\", f\"{_row_path(root)}: lost is not a list of objects\")\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_lost_that_is_no_list_of_objects_is_a_loud_row"
+    ],
+    "why": "the flush row's reader hands a `lost` of no objects on again, and the status's claims section collapses into one section_failed line that names no file"
+  },
+  {
+    "id": "B2-lost-list-clause-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            not isinstance(lost, list)\n            or any(not isinstance(entry, dict) for entry in lost)):\n",
+    "new": "            any(not isinstance(entry, dict) for entry in lost)):\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_lost_that_is_no_list_of_objects_is_a_loud_row"
+    ],
+    "why": "a `lost` that is no list goes back to an unnamed TypeError or a quiet []"
+  }
+]

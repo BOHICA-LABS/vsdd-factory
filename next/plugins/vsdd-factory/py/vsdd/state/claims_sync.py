@@ -39,19 +39,24 @@ def _row_path(root) -> Path:
 
 def flush_row(root) -> dict:
     """The flushed record of ``local/claims.json``: ``in_flight`` (``""``
-    or ``claimed``) and ``lost``. A file that does not parse or fails its
-    cap raises :class:`StoreCorrupt` — 5.1's loud row, the sync's
-    ``failed`` naming it — never a quiet empty record."""
+    or ``claimed``) and ``lost``. A file that does not parse, fails its
+    cap, or holds a ``lost`` that is not a list of objects raises
+    :class:`StoreCorrupt` — 5.1's loud row, the sync's ``failed`` naming
+    it — never a quiet empty record."""
     record = read_record(_row_path(root))
     if record is None:
         return {"in_flight": "", "lost": []}
     if not isinstance(record, dict):
-        from .store import StoreCorrupt
-
         raise StoreCorrupt("corrupt", f"{_row_path(root)}: not a claims record")
+    lost = record.get("lost")
+    if lost is not None and (
+            not isinstance(lost, list)
+            or any(not isinstance(entry, dict) for entry in lost)):
+        raise StoreCorrupt(
+            "corrupt", f"{_row_path(root)}: lost is not a list of objects")
     return {
         "in_flight": str(record.get("in_flight", "")),
-        "lost": list(record.get("lost") or ()),
+        "lost": list(lost or ()),
     }
 
 

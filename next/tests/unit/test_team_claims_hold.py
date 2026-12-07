@@ -259,6 +259,42 @@ def test_corrupt_flush_row_is_a_loud_failure(tmp_path):
     assert "claims_sync:early" in answer["error"]
 
 
+@pytest.mark.parametrize("payload", [
+    '{"in_flight": "", "lost": ["story.S-1.01"]}',
+    '{"in_flight": "", "lost": "abc"}',
+    '{"in_flight": "", "lost": 5}',
+    '{"in_flight": "", "lost": ""}',
+], ids=["lost_of_strings", "lost_bare_string", "lost_number",
+        "lost_empty_string"])
+def test_a_lost_that_is_no_list_of_objects_is_a_loud_row(tmp_path, payload):
+    # finding co-final-product-114-C2-1, its test gap closed by
+    # co-final-product-148-C1-1: a hand-edited row whose `lost` is no
+    # list of objects — a list of strings, a bare string that list()
+    # would split into letters, a number (an unnamed TypeError without
+    # the list clause), or an empty string (a quiet []) — is the loud
+    # row of 5.1 that names the row, never a claims section collapsed
+    # into one section_failed line ("'str' object has no attribute
+    # 'get'") that names no file.  The number and the empty string stand
+    # only by the list clause; the entry clause alone holds them not.
+    ns = _pair(tmp_path)
+    row = ns.origin / ".factory" / "local" / "claims.json"
+    row.parent.mkdir(parents=True, exist_ok=True)
+    row.write_text(payload, encoding="utf-8")
+    with pytest.raises(StoreCorrupt) as raised:
+        flush_row(ns.origin)
+    assert "claims.json" in str(raised.value)
+    # the sync's early row turns it into failed, naming the row
+    answer = run_sync(ns.origin, "sync")
+    assert answer["state"] == "failed"
+    assert "claims.json" in answer["error"]
+    # and `vsdd status` names the file; no AttributeError text stands in
+    from tests.unit._fresh_repo import launcher
+
+    done = launcher(ns.origin, "status")
+    assert "claims.json" in done.stdout
+    assert "has no attribute" not in done.stdout
+
+
 def test_the_switch_refuses_an_unserved_remote_and_the_remedy_stands(tmp_path):
     # finding WR-team-claims-11: `host.serves` answering None refuses the
     # switch, the address's spelling notwithstanding — a bare path is no
