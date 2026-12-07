@@ -1,0 +1,22 @@
+[
+ {
+  "id": "B1",
+  "file": "next/tests/unit/_doctor_support.py",
+  "old": "    found = shutil.which(\"uv\")\n    if not found:\n        return \"\"\n    folder = Path(tempfile.mkdtemp(prefix=\"vsdd-doctor-uv-bin-\"))\n    os.symlink(found, folder / \"uv\")\n    atexit.register(shutil.rmtree, str(folder), ignore_errors=True)\n    return str(folder)",
+  "new": "    found = shutil.which(\"uv\")\n    return os.path.dirname(found) if found else \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_110_round.py::test_base_environ_hands_children_a_link_to_uv_alone"
+  ],
+  "why": "uv_bin_dir answers the real uv's own directory again: on a machine where the person's claude is installed beside uv (the shaped PATH of the round's first test) base_environ puts that folder on the doctor's child PATH, the whole run's version read reaches the refusing stand-in beside the uv link and its log is no longer empty, and the folder the helper answers no longer holds a link to uv alone — the test turns red (ORCH-953)"
+ },
+ {
+  "id": "B2",
+  "file": "next/tests/unit/_doctor_support.py",
+  "old": "        + uv_bin_dir() + os.pathsep + \"/usr/bin:/bin\",",
+  "new": "        + os.path.dirname(shutil.which(\"uv\") or \"\") + os.pathsep + \"/usr/bin:/bin\",",
+  "tests": [
+   "tests/unit/test_co_final_product_110_round.py::test_base_environ_hands_children_a_link_to_uv_alone"
+  ],
+  "why": "ORCH-953 again, at the delivery point with the helper left intact: base_environ itself puts the real uv's own directory on a doctor test's child PATH, on the shaped machine the whole run's version read reaches the refusing stand-in beside the uv link (its log is no longer empty) and the machine row answers 'no Claude Code version to read: no version anywhere' instead of 'claude is not on PATH' — the test turns red"
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-110-C2-1",
+  "origin": "co-final-product-110, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-110-2.json",
+  "problem": "The fix's record gets two things wrong. (1) It quotes the new stand-in as sup.standins(home, gh=\"#/bin/sh\\nexit 1\\n\"). The tree has \"#!/bin/sh\\nexit 1\\n\" (next/tests/unit/test_co_final_product_110_round.py line 69). (2) It says 'Every route but (4)'s ends at base_environ's one PATH line'. Several of the fourteen files give their children a PATH of their own instead of base_environ's line. next/tests/unit/test_doctor_shim.py::run_shim builds its own environment with REAL_PATH = uv_bin_dir():/usr/bin:/bin. next/tests/unit/test_doctor_delivery.py passes DPATH (the double's folder, stand-ins, sup.uv_bin_dir(), /usr/bin, /bin) and its own path at line 545 through environ=. next/tests/unit/test_doctor_machine.py::row_env passes path=. next/tests/unit/test_doctor_sandbox.py line 134 passes {'PATH': alone + ':/bin'}. For the shim and delivery files the before and after comes from uv_bin_dir itself: uv's own directory before, the link folder now. The machine and sandbox row tests that pass their own PATH gave stand-ins and /bin both before and now. The record's conclusion still holds: all fourteen files are covered with no edit of their own.",
+  "proposed_resolution": "Correct the record in the next record of this unit. Quote the stand-in exactly as the tree has it. For each file, name the tests that pass a PATH of their own (the four above) and say what that PATH held before and holds now. Records only; no test or product line.",
+  "packages": ["process"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-110-C2-2",
+  "origin": "co-final-product-110, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_doctor_delivery.py (DPATH, lines 23-29)",
+  "problem": "Found during the check; this unit's change did not cause it (the line is unchanged since 5813e5775). DPATH is a plain string, not an f-string, and holds '{{home}}/standins'. dpath() replaces '{home}' with the home, so the entry becomes '{<home>}/standins', a folder that never exists. The home's stand-ins are therefore never on the PATH of the delivery tests. Measured: ':'.join(['/dbl', '{{home}}/standins', '/uvlink', '/usr/bin', '/bin']).replace('{home}', '/tmp/h') gives '/dbl:{/tmp/h}/standins:/uvlink:/usr/bin:/bin'. It does no harm today, because the file stands nothing in home/standins (there is no standins( call). A later delivery test that put a stand-in there would not find it. It would fall through to the uv link folder, /usr/bin and /bin.",
+  "proposed_resolution": "In next/tests/unit/test_doctor_delivery.py, write '{home}/standins' in DPATH, or build the entry in dpath() from str(home / 'standins'). Test: a delivery test stands a claude that prints a fixed version in home/standins and reads it through denv(). Break: put the doubled braces back; the test turns red.",
+  "packages": ["T1"],
+  "on_slice_path": false
+ }
+]

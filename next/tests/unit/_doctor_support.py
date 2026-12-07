@@ -12,11 +12,13 @@ real :class:`~vsdd.cli.dispatch.Invocation` for row-level tests.
 
 from __future__ import annotations
 
+import atexit
 import functools
 import io
 import os
 import shutil
 import stat
+import tempfile
 import textwrap
 from pathlib import Path
 
@@ -26,11 +28,28 @@ BIN_VSDD = PLUGIN / "bin" / "vsdd"
 
 @functools.lru_cache(maxsize=1)
 def uv_bin_dir() -> str:
-    """The real uv's directory, so a whole-run test's launcher (and its
-    selftest) runs the real tool while a row stand-in can shadow it only
-    inside a row-level test's own PATH."""
+    """A folder made for this test session that holds a link to the real uv
+    alone, so a whole-run test's launcher (and its selftest) runs the real
+    tool while a row stand-in can shadow it only inside a row-level test's
+    own PATH.
+
+    The folder is never uv's own directory: on a machine whose installer put
+    the person's claude beside uv (uv and Claude Code both install into
+    ``~/.local/bin`` on Linux), a doctor's version read ``claude --version``
+    would run the person's real program (ORCH-953). It holds a link to uv
+    and nothing else — the doctor's other outside programs (``git``, ``sh``)
+    come from ``/usr/bin`` and ``/bin``, and a test stands in ``gh`` or
+    ``claude`` where it wants them. The folder is a temporary directory of
+    the test run's own (``TMPDIR``), never under the tree and never under a
+    home, and is swept when the test process ends. Empty where uv is
+    absent."""
     found = shutil.which("uv")
-    return os.path.dirname(found) if found else ""
+    if not found:
+        return ""
+    folder = Path(tempfile.mkdtemp(prefix="vsdd-doctor-uv-bin-"))
+    os.symlink(found, folder / "uv")
+    atexit.register(shutil.rmtree, str(folder), ignore_errors=True)
+    return str(folder)
 
 
 def uv_python_dir() -> str:
