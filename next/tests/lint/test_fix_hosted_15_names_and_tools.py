@@ -32,7 +32,11 @@ is ORCH-1067's and is not this lint's.
 from __future__ import annotations
 
 import ast
+import builtins
+import io
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -379,3 +383,289 @@ def test_writing_a_non_utf8_name_meets_the_suite_refusal(tmp_path):
     moved = tmp_path / "moved.rs"
     os.rename(good, moved)
     assert moved.read_text(encoding="utf-8") == "fn g() {}\n"
+
+
+def _non_utf8(tag):
+    """A name that is no UTF-8, built from ``bytes`` decoded with
+    ``surrogateescape`` behind one ordinary letter of the ``tag``: a form
+    the AST lint of this file does not walk, because such a name never
+    stands on a disk -- every probe of the refusal's tests aims where the
+    real call creates nothing (fix-hosted-15-C2-2)."""
+    return tag + bytes([0x78, 0xFF]).decode("utf-8", "surrogateescape")
+
+
+def test_the_keyword_spellings_answer_as_the_real_call(tmp_path):
+    """The wrappers of the suite-wide refusal take the parameter names the
+    real calls take: ``os.makedirs(name=...)``, ``os.symlink(src=, dst=)``,
+    ``os.symlink(x, dst=)``, ``os.link(src=, dst=)`` and ``os.link(x,
+    dst=)`` answer with ordinary names as the real calls answer -- the
+    folder and the links stand (ORCH-1173: on the base each of the five
+    spellings raises TypeError, the wrapper having named its parameters
+    ``path``, ``target`` and ``link_path``)."""
+    made = tmp_path / "made" / "nested"
+    os.makedirs(name=str(made))
+    assert made.is_dir()
+    source = tmp_path / "source.txt"
+    source.write_text("fn s() {}\n", encoding="utf-8")
+    soft_both = tmp_path / "soft-both.lnk"
+    os.symlink(src=source.name, dst=str(soft_both))
+    assert soft_both.is_symlink()
+    assert os.readlink(soft_both) == source.name
+    soft_dst = tmp_path / "soft-dst.lnk"
+    os.symlink(source.name, dst=str(soft_dst))
+    assert soft_dst.is_symlink()
+    assert os.readlink(soft_dst) == source.name
+    hard_both = tmp_path / "hard-both.lnk"
+    os.link(src=str(source), dst=str(hard_both))
+    assert hard_both.is_file()
+    assert hard_both.stat().st_nlink == 2
+    hard_dst = tmp_path / "hard-dst.lnk"
+    os.link(str(source), dst=str(hard_dst))
+    assert hard_dst.is_file()
+    assert hard_dst.stat().st_nlink == 3
+
+
+def test_the_refusal_answers_every_wrapped_call(tmp_path):
+    """Every one of the nine calls the suite-wide refusal wraps, spelled as
+    the real call spells it, answers ``OSError 92`` for a name that is no
+    UTF-8 and makes nothing: ``builtins.open`` and ``io.open`` in the write
+    modes ``w``, ``a``, ``x`` and ``r+``, ``os.open`` with ``O_CREAT``,
+    ``os.mkdir``, ``os.makedirs`` under a regular file (it makes the folders
+    above the name, so its probe stands where nothing can be made,
+    fix-hosted-15-C2-2), ``os.rename``, ``os.replace``, ``os.symlink`` and
+    ``os.link`` onto the new name; ``Path.write_text`` and ``Path.touch``
+    ride ``open`` and ``os.open`` and are played beside them. Every probe
+    aims under a folder that is never made: where the refusal is missing the
+    real call answers ENOENT (errno 2) and creates nothing, so a break of
+    the refusal turns this test red and puts no name that is no UTF-8 on the
+    disk (ORCH-1174)."""
+    absent = tmp_path / "absent"
+    source = tmp_path / "source.txt"
+    source.write_text("fn s() {}\n", encoding="utf-8")
+    spare = tmp_path / "spare.txt"
+    spare.write_text("fn r() {}\n", encoding="utf-8")
+    swapped = tmp_path / "swapped.txt"
+    swapped.write_text("fn p() {}\n", encoding="utf-8")
+    wall = tmp_path / "wall.txt"
+    wall.write_text("fn m() {}\n", encoding="utf-8")
+    before = sorted(path.name for path in tmp_path.iterdir())
+    for mode in ("w", "a", "x", "r+"):
+        with pytest.raises(OSError) as raised:
+            builtins.open(absent / _non_utf8(mode), mode)
+        assert raised.value.errno == 92, raised.value
+        with pytest.raises(OSError) as raised:
+            io.open(absent / _non_utf8("io-" + mode), mode)
+        assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.open(absent / _non_utf8("o"), os.O_WRONLY | os.O_CREAT)
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mkdir(absent / _non_utf8("d"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.makedirs(wall / _non_utf8("m"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.rename(spare, absent / _non_utf8("r"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.replace(swapped, absent / _non_utf8("p"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.symlink(source.name, absent / _non_utf8("l"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.link(source, absent / _non_utf8("h"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        (absent / _non_utf8("w")).write_text("fn w() {}\n", encoding="utf-8")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        (absent / _non_utf8("t")).touch()
+    assert raised.value.errno == 92, raised.value
+    # nothing was made: the folder that is never made is still not there,
+    # the wall is still a file, and the sources of the renames and links
+    # stand as they were
+    assert not absent.exists()
+    assert sorted(path.name for path in tmp_path.iterdir()) == before
+    assert wall.is_file()
+    assert spare.read_text(encoding="utf-8") == "fn r() {}\n"
+    assert source.stat().st_nlink == 1
+
+
+def test_the_refused_name_is_found_under_every_spelling(tmp_path):
+    """The refusal finds the name that is no UTF-8 under every spelling the
+    real call takes -- the clause of ORCH-1173 (a) the confirmation's
+    finding co-final-product-212-C1-1 held open. The five keyword spellings
+    the base's wrappers answered with a TypeError for an ordinary name --
+    ``os.makedirs(name=)``, ``os.symlink(src=, dst=)``, ``os.symlink(x,
+    dst=)``, ``os.link(src=, dst=)`` and ``os.link(x, dst=)`` -- refuse such
+    a name with ``OSError 92`` as the positional spelling does, and the
+    keyword spellings of the other wrapped calls stand beside them at no
+    cost. Every probe aims as the safety rule (S1) says, under the folder
+    that is never made and for ``os.makedirs`` under a regular file, so no
+    break of the refusal can put such a name on the disk. A wrapper that
+    refuses by position alone (the break rows
+    fw15-symlink-refuses-by-position and fw15-link-refuses-by-position)
+    lets the keyword spelling through to the real call, which answers
+    ENOENT (errno 2) and turns this test red."""
+    absent = tmp_path / "absent"
+    source = tmp_path / "source.txt"
+    source.write_text("fn s() {}\n", encoding="utf-8")
+    spare = tmp_path / "spare.txt"
+    spare.write_text("fn r() {}\n", encoding="utf-8")
+    swapped = tmp_path / "swapped.txt"
+    swapped.write_text("fn p() {}\n", encoding="utf-8")
+    wall = tmp_path / "wall.txt"
+    wall.write_text("fn m() {}\n", encoding="utf-8")
+    before = sorted(path.name for path in tmp_path.iterdir())
+    with pytest.raises(OSError) as raised:
+        os.makedirs(name=wall / _non_utf8("mk"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.symlink(src=source.name, dst=absent / _non_utf8("l1"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.symlink(source.name, dst=absent / _non_utf8("l2"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.link(src=source, dst=absent / _non_utf8("h1"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.link(source, dst=absent / _non_utf8("h2"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        builtins.open(file=absent / _non_utf8("bw"), mode="w")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        io.open(file=absent / _non_utf8("iw"), mode="w")
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.open(path=absent / _non_utf8("o"), flags=os.O_WRONLY | os.O_CREAT)
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mkdir(path=absent / _non_utf8("d"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.rename(src=spare, dst=absent / _non_utf8("r"))
+    assert raised.value.errno == 92, raised.value
+    with pytest.raises(OSError) as raised:
+        os.replace(src=swapped, dst=absent / _non_utf8("p"))
+    assert raised.value.errno == 92, raised.value
+    # nothing was made: the folder that is never made is still not there,
+    # the wall is still a file, and the sources of the renames and links
+    # stand as they were
+    assert not absent.exists()
+    assert sorted(path.name for path in tmp_path.iterdir()) == before
+    assert wall.is_file()
+    assert spare.read_text(encoding="utf-8") == "fn r() {}\n"
+    assert source.stat().st_nlink == 1
+
+
+def test_every_wrapped_call_passes_a_valid_name(tmp_path):
+    """A valid name creates, renames, links and reads as ever, for each of
+    the nine wrapped calls, and a name that is no UTF-8 handed to a reader is
+    passed on: the real call answers ENOENT under the folder that is never
+    made (ORCH-1174)."""
+    absent = tmp_path / "absent"
+    written = tmp_path / "written.txt"
+    with builtins.open(written, "w") as handle:
+        handle.write("fn b() {}\n")
+    through_io = tmp_path / "io.txt"
+    with io.open(through_io, "w") as handle:
+        handle.write("fn i() {}\n")
+    assert through_io.read_text(encoding="utf-8") == "fn i() {}\n"
+    made = tmp_path / "made.dir"
+    os.mkdir(made)
+    nested = tmp_path / "nesting" / "nested"
+    os.makedirs(nested)
+    descriptor = os.open(tmp_path / "os-opened.txt", os.O_WRONLY | os.O_CREAT)
+    os.close(descriptor)
+    source = tmp_path / "source.txt"
+    source.write_text("fn s() {}\n", encoding="utf-8")
+    moved = tmp_path / "moved.txt"
+    os.rename(source, moved)
+    replaced = tmp_path / "replaced.txt"
+    os.replace(moved, replaced)
+    soft = tmp_path / "soft.lnk"
+    os.symlink(replaced.name, soft)
+    hard = tmp_path / "hard.lnk"
+    os.link(replaced, hard)
+    ridden = tmp_path / "ridden.txt"
+    ridden.write_text("fn w() {}\n", encoding="utf-8")
+    touched = tmp_path / "touched.txt"
+    touched.touch()
+    assert written.read_text(encoding="utf-8") == "fn b() {}\n"
+    assert replaced.read_text(encoding="utf-8") == "fn s() {}\n"
+    assert soft.is_symlink()
+    assert os.readlink(soft) == replaced.name
+    assert hard.is_file()
+    assert hard.stat().st_nlink == 2
+    assert touched.is_file()
+    # readers are passed on: the real call answers ENOENT, errno 2
+    with pytest.raises(OSError) as raised:
+        builtins.open(absent / _non_utf8("read"), "r")
+    assert raised.value.errno == 2, raised.value
+    with pytest.raises(OSError) as raised:
+        io.open(absent / _non_utf8("io-read"), "r")
+    assert raised.value.errno == 2, raised.value
+    with pytest.raises(OSError) as raised:
+        os.open(absent / _non_utf8("flag"), os.O_RDONLY)
+    assert raised.value.errno == 2, raised.value
+    assert not absent.exists()
+
+
+def test_a_bad_middle_part_travels_as_it_stands(tmp_path):
+    """A path whose MIDDLE part is no UTF-8 and whose last name is ordinary
+    is passed as it stands: the refusal reads the last name of a path only,
+    so the call answers as the real call answers -- under the folder that is
+    never made, ENOENT (errno 2). Measured for ORCH-1174: a wrapper that
+    reads the whole path answers 92 here instead, which is the red of the
+    row fw15-whole-path-decoded."""
+    probe = tmp_path / "absent" / _non_utf8("mid") / "ordinary.rs"
+    with pytest.raises(OSError) as raised:
+        builtins.open(probe, "w")
+    assert raised.value.errno == 2, raised.value
+    with pytest.raises(OSError) as raised:
+        os.mkdir(tmp_path / "absent" / _non_utf8("other") / "leaf.rs")
+    assert raised.value.errno == 2, raised.value
+    assert not (tmp_path / "absent").exists()
+
+
+def test_an_io_open_wrapper_laid_before_the_install_is_kept(tmp_path):
+    """A wrapper of ``io.open`` alone, laid before the install, is still
+    reached after it: each of the two names is wrapped over what THAT name
+    held at the install, and restore puts back into each name what it held.
+    Measured in a child interpreter, the install called by hand on the
+    function -- never by wrapping open for the suite's own process
+    (ORCH-1173)."""
+    script = (
+        "import builtins, importlib.util, io, os, sys\n"
+        "conf, work, site = sys.argv[1], sys.argv[2], sys.argv[3]\n"
+        "sys.path.insert(0, site)\n"
+        "spec = importlib.util.spec_from_file_location('conftest_under_test', conf)\n"
+        "module = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(module)\n"
+        "held = io.open\n"
+        "seen = []\n"
+        "def laid_before(file, *args, **kwargs):\n"
+        "    seen.append(str(file))\n"
+        "    return held(file, *args, **kwargs)\n"
+        "io.open = laid_before\n"
+        "restore = module._install_non_utf8_name_refusal()\n"
+        "io.open(os.path.join(work, 'probe.txt'), 'w').close()\n"
+        "builtins.open(os.path.join(work, 'plain.txt'), 'w').close()\n"
+        "assert len(seen) == 1, seen\n"
+        "restore()\n"
+        "assert io.open is laid_before, 'restore lost the laid wrapper'\n"
+        "print('REACHED', len(seen))\n"
+    )
+    site = str(Path(pytest.__file__).resolve().parent.parent)
+    done = subprocess.run(
+        [sys.executable, "-B", "-I", "-c", script,
+         str(NEXT / "tests" / "conftest.py"), str(tmp_path), site],
+        capture_output=True, text=True, check=False,
+        env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+    )
+    assert done.returncode == 0, done.stderr
+    assert "REACHED 1" in done.stdout, done.stdout

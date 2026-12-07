@@ -78,5 +78,115 @@
       "tests/lint/test_fix_hosted_15_names_and_tools.py::test_writing_a_non_utf8_name_meets_the_suite_refusal"
     ],
     "why": "the suite-wide refusal no longer watches os.rename, so a rename onto a name that is no UTF-8 reaches the real call: aimed under a folder that is never made, the real call answers ENOENT (errno 2) and creates nothing, and the refusal test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-open-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "            if not isinstance(file, int) and any(letter in mode for letter in \"wax+\"):\n                _refuse_non_utf8_name(file)\n",
+    "new": "            if not isinstance(file, int) and any(letter in mode for letter in \"wax+\"):\n                pass\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches open, so the write modes w, a, x and r+ of the test's probes reach the real call: aimed under a folder that is never made, the real open answers ENOENT (errno 2) and creates nothing, and the refusal test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-open-modes-w-alone",
+    "file": "next/tests/conftest.py",
+    "old": "any(letter in mode for letter in \"wax+\")",
+    "new": "any(letter in mode for letter in \"w\")",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "open's write modes are narrowed to w alone, so the a, x and r+ probes of the test are let through to the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and the refusal test is red"
+  },
+  {
+    "id": "fw15-os-open-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "            _refuse_non_utf8_name(path)\n        return real_os_open",
+    "new": "            pass\n        return real_os_open",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.open, so the probe with O_CREAT reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red"
+  },
+  {
+    "id": "fw15-os-open-creat-turned",
+    "file": "next/tests/conftest.py",
+    "old": "        if flags & os.O_CREAT:\n",
+    "new": "        if not flags & os.O_CREAT:\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "os.open's O_CREAT check is turned: the probe with O_CREAT is let through to the real call (ENOENT, 2, not 92) and the refusal test is red"
+  },
+  {
+    "id": "fw15-mkdir-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "        _refuse_non_utf8_name(path)\n        return real_os_mkdir",
+    "new": "        return real_os_mkdir",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.mkdir, so the probe reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red"
+  },
+  {
+    "id": "fw15-replace-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "        _refuse_non_utf8_name(dst)\n        return real_os_replace",
+    "new": "        return real_os_replace",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.replace, so the probe onto the new name reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red"
+  },
+  {
+    "id": "fw15-symlink-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "        _refuse_non_utf8_name(dst)\n        return real_os_symlink",
+    "new": "        return real_os_symlink",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.symlink, so the probe onto the new name reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red"
+  },
+  {
+    "id": "fw15-link-refusal-out",
+    "file": "next/tests/conftest.py",
+    "old": "        _refuse_non_utf8_name(dst)\n        return real_os_link",
+    "new": "        return real_os_link",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refusal_answers_every_wrapped_call"
+    ],
+    "why": "the refusal no longer watches os.link, so the probe onto the new name reaches the real call: aimed under a folder that is never made, it answers ENOENT (errno 2) and creates nothing, and the refusal test is red"
+  },
+  {
+    "id": "fw15-symlink-refuses-by-position",
+    "file": "next/tests/conftest.py",
+    "old": "    def symlink_wrapped(src, dst, *args, **kwargs):\n        _refuse_non_utf8_name(dst)\n        return real_os_symlink(src, dst, *args, **kwargs)\n",
+    "new": "    def symlink_wrapped(*args, **kwargs):\n        if len(args) > 1:\n            _refuse_non_utf8_name(args[1])\n        return real_os_symlink(*args, **kwargs)\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refused_name_is_found_under_every_spelling"
+    ],
+    "why": "the wrapper refuses by position only: the keyword spellings os.symlink(src=, dst=<a name that is no UTF-8>) and os.symlink(<x>, dst=<one>) reach the real call unrefused, which answers ENOENT (errno 2) under the folder that is never made, and the every-spelling test is red (2 is not 92)"
+  },
+  {
+    "id": "fw15-link-refuses-by-position",
+    "file": "next/tests/conftest.py",
+    "old": "    def link_wrapped(src, dst, *args, **kwargs):\n        _refuse_non_utf8_name(dst)\n        return real_os_link(src, dst, *args, **kwargs)\n",
+    "new": "    def link_wrapped(*args, **kwargs):\n        if len(args) > 1:\n            _refuse_non_utf8_name(args[1])\n        return real_os_link(*args, **kwargs)\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_the_refused_name_is_found_under_every_spelling"
+    ],
+    "why": "the twin of the symlink row: the wrapper refuses by position only, so the keyword spellings os.link(src=, dst=<a name that is no UTF-8>) and os.link(<x>, dst=<one>) reach the real call unrefused, which answers ENOENT (errno 2) under the folder that is never made, and the every-spelling test is red"
+  },
+  {
+    "id": "fw15-whole-path-decoded",
+    "file": "next/tests/conftest.py",
+    "old": "    last = raw.rstrip(b\"/\").rsplit(b\"/\", 1)[-1]\n",
+    "new": "    last = raw\n",
+    "tests": [
+      "tests/lint/test_fix_hosted_15_names_and_tools.py::test_a_bad_middle_part_travels_as_it_stands"
+    ],
+    "why": "the helper decodes the whole path in place of its last name, so a path whose middle part is no UTF-8 and whose last name is ordinary is refused (errno 92) where the real call answers ENOENT (errno 2): the middle-part test is red"
   }
 ]

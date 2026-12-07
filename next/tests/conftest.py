@@ -615,8 +615,12 @@ def _refuse_non_utf8_name(path) -> None:
 
 def _install_non_utf8_name_refusal():
     """Wrap the entry-creating calls of the test process (see the section
-    comment), and return the callable that puts the real ones back."""
-    real_open = builtins.open  # the same callable io.open names in CPython
+    comment), and return the callable that puts the real ones back. Every
+    wrapper takes the parameter names the real call takes, so a keyword the
+    real call takes reaches it and a keyword it refuses is refused by it as
+    before (ORCH-1173)."""
+    io_open_before = io.open
+    builtins_open_before = builtins.open
     real = (os.open, os.mkdir, os.makedirs, os.rename, os.replace,
             os.symlink, os.link)
     (
@@ -629,10 +633,16 @@ def _install_non_utf8_name_refusal():
         real_os_link,
     ) = real
 
-    def open_wrapped(file, mode="r", *args, **kwargs):
-        if not isinstance(file, int) and any(letter in mode for letter in "wax+"):
-            _refuse_non_utf8_name(file)
-        return real_open(file, mode, *args, **kwargs)
+    def make_open_wrapped(over):
+        # one wrapper's code for both names: each name is wrapped over what
+        # THAT name held at the install, so a wrapper laid on one of them
+        # before the install is still reached through it (ORCH-1173)
+        def open_wrapped(file, mode="r", *args, **kwargs):
+            if not isinstance(file, int) and any(letter in mode for letter in "wax+"):
+                _refuse_non_utf8_name(file)
+            return over(file, mode, *args, **kwargs)
+
+        return open_wrapped
 
     def os_open_wrapped(path, flags, *args, **kwargs):
         if flags & os.O_CREAT:
@@ -643,9 +653,9 @@ def _install_non_utf8_name_refusal():
         _refuse_non_utf8_name(path)
         return real_os_mkdir(path, *args, **kwargs)
 
-    def makedirs_wrapped(path, *args, **kwargs):
-        _refuse_non_utf8_name(path)
-        return real_os_makedirs(path, *args, **kwargs)
+    def makedirs_wrapped(name, *args, **kwargs):
+        _refuse_non_utf8_name(name)
+        return real_os_makedirs(name, *args, **kwargs)
 
     def rename_wrapped(src, dst, *args, **kwargs):
         _refuse_non_utf8_name(dst)
@@ -655,15 +665,23 @@ def _install_non_utf8_name_refusal():
         _refuse_non_utf8_name(dst)
         return real_os_replace(src, dst, *args, **kwargs)
 
-    def symlink_wrapped(target, link_path, *args, **kwargs):
-        _refuse_non_utf8_name(link_path)
-        return real_os_symlink(target, link_path, *args, **kwargs)
+    def symlink_wrapped(src, dst, *args, **kwargs):
+        _refuse_non_utf8_name(dst)
+        return real_os_symlink(src, dst, *args, **kwargs)
 
-    def link_wrapped(src, link_path, *args, **kwargs):
-        _refuse_non_utf8_name(link_path)
-        return real_os_link(src, link_path, *args, **kwargs)
+    def link_wrapped(src, dst, *args, **kwargs):
+        _refuse_non_utf8_name(dst)
+        return real_os_link(src, dst, *args, **kwargs)
 
-    io.open = builtins.open = open_wrapped
+    if io_open_before is builtins_open_before:
+        # the same callable, as in CPython: one wrapper object serves both
+        io_open_wrapped = builtins_open_wrapped = make_open_wrapped(
+            io_open_before)
+    else:
+        io_open_wrapped = make_open_wrapped(io_open_before)
+        builtins_open_wrapped = make_open_wrapped(builtins_open_before)
+    io.open = io_open_wrapped
+    builtins.open = builtins_open_wrapped
     os.open, os.mkdir, os.makedirs = (
         os_open_wrapped,
         mkdir_wrapped,
@@ -677,7 +695,8 @@ def _install_non_utf8_name_refusal():
     )
 
     def restore():
-        io.open = builtins.open = real_open
+        io.open = io_open_before
+        builtins.open = builtins_open_before
         os.open, os.mkdir, os.makedirs = real[0], real[1], real[2]
         os.rename, os.replace = real[3], real[4]
         os.symlink, os.link = real[5], real[6]
