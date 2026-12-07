@@ -264,8 +264,13 @@ def test_corrupt_flush_row_is_a_loud_failure(tmp_path):
     '{"in_flight": "", "lost": "abc"}',
     '{"in_flight": "", "lost": 5}',
     '{"in_flight": "", "lost": ""}',
+    '{"in_flight": "", "lost": [{"scope": "spec", "cycle": "_standing"}, '
+    'null]}',
+    '{"in_flight": "", "lost": [5]}',
+    '{"in_flight": "", "lost": [[{"scope": "spec", "cycle": "_standing"}]]}',
 ], ids=["lost_of_strings", "lost_bare_string", "lost_number",
-        "lost_empty_string"])
+        "lost_empty_string", "lost_object_beside_a_null", "lost_number_entry",
+        "lost_nested_list_of_one_object"])
 def test_a_lost_that_is_no_list_of_objects_is_a_loud_row(tmp_path, payload):
     # finding co-final-product-114-C2-1, its test gap closed by
     # co-final-product-148-C1-1: a hand-edited row whose `lost` is no
@@ -276,6 +281,11 @@ def test_a_lost_that_is_no_list_of_objects_is_a_loud_row(tmp_path, payload):
     # into one section_failed line ("'str' object has no attribute
     # 'get'") that names no file.  The number and the empty string stand
     # only by the list clause; the entry clause alone holds them not.
+    # The three worlds of the entry kinds — an object beside a null, a
+    # number as an entry, a nested list of one object (ORCH-1091; the
+    # report's worlds u14, u16 and u17) — stand by the entry clause
+    # alone: only the entry clause holds an entry that sits inside a
+    # well-formed list.
     ns = _pair(tmp_path)
     row = ns.origin / ".factory" / "local" / "claims.json"
     row.parent.mkdir(parents=True, exist_ok=True)
@@ -293,6 +303,44 @@ def test_a_lost_that_is_no_list_of_objects_is_a_loud_row(tmp_path, payload):
     done = launcher(ns.origin, "status")
     assert "claims.json" in done.stdout
     assert "has no attribute" not in done.stdout
+
+
+@pytest.mark.parametrize("payload, expected_lost", [
+    ('{}', []),
+    ('{"in_flight": ""}', []),
+    ('{"in_flight": "", "lost": null}', []),
+    ('{"in_flight": "", "lost": []}', []),
+    ('{"in_flight": "", "lost": [{"scope": "spec", "cycle": "_standing"}]}',
+     [{"scope": "spec", "cycle": "_standing"}]),
+], ids=["empty_object", "no_lost_key", "lost_null", "lost_empty_list",
+        "one_object"])
+def test_a_sound_flush_row_answers_the_record_and_names_no_problem(
+        tmp_path, payload, expected_lost):
+    # ORCH-1091, the sound side of the guard co-final-product-148 added:
+    # a hand-planted row that is sound — the empty record, a row with no
+    # `lost` key at all, a `lost` that is null, a `lost` that is an empty
+    # list, a row of one object — answers as on the base (the report's
+    # worlds s02, s03, s04, s05 and s06): the record comes back (an
+    # empty list where no objects stand), the sync answers synced, and
+    # `vsdd status` prints no section_failed line.  The null clause of
+    # the guard holds this: the table's K3-the-null-clause-taken-out
+    # turns this test red.
+    ns = _pair(tmp_path)
+    row = ns.origin / ".factory" / "local" / "claims.json"
+    row.parent.mkdir(parents=True, exist_ok=True)
+    row.write_text(payload, encoding="utf-8")
+    seen = flush_row(ns.origin)
+    assert seen["in_flight"] == ""
+    assert seen["lost"] == expected_lost
+    # the sync answers synced, never failed
+    answer = run_sync(ns.origin, "sync")
+    assert answer["state"] == "synced", answer
+    # and the status's claims section is not collapsed into one
+    # section_failed line
+    from tests.unit._fresh_repo import launcher
+
+    done = launcher(ns.origin, "status")
+    assert "section_failed" not in done.stdout
 
 
 def test_the_switch_refuses_an_unserved_remote_and_the_remedy_stands(tmp_path):

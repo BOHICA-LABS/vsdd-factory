@@ -18,5 +18,25 @@
       "tests/unit/test_team_claims_hold.py::test_a_lost_that_is_no_list_of_objects_is_a_loud_row"
     ],
     "why": "a `lost` that is no list goes back to an unnamed TypeError or a quiet []"
+  },
+  {
+    "id": "K1-entry-clause-narrowed-to-strings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            or any(not isinstance(entry, dict) for entry in lost)):\n",
+    "new": "            or any(isinstance(entry, str) for entry in lost)):\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_lost_that_is_no_list_of_objects_is_a_loud_row"
+    ],
+    "why": "the entry kinds: narrowed to strings, the entry clause holds a null, a number or a nested list no more and the row passes for a quiet record (ORCH-1091; the report of co-final-product-148, its K1)"
+  },
+  {
+    "id": "K3-the-null-clause-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    if lost is not None and (\n",
+    "new": "    if (\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_sound_flush_row_answers_the_record_and_names_no_problem"
+    ],
+    "why": "the sound side: with the null clause gone, a row with no `lost` key or a null one is refused where the base answers the record, the sync synced and no problem in the status (ORCH-1091; the report of co-final-product-148, its K3)"
   }
 ]
