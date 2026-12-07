@@ -7198,3 +7198,7 @@ fix-gate-guard-blocks  hunk next/tests/hooks/test_gate_guard_bash.py
 fix-gate-guard-blocks  hunk next/tests/unit/test_skills_control_commands.py
 # THE FIFTH IS OWED WITH EVERY WAY, FOR THE FURTHER PASS (its ruling (X13)): the landed test of the authoring skills that the ruled block turns red since the first pass (ORCH-1202); nobody holds the file.
 fix-gate-guard-blocks  hunk next/tests/hooks/test_skills_authoring_calls.py
+
+# co-final-product-128: the two design pages that own the facts the round changed (ORCH-711: rewrite/spec/config/repo.md gained the sentence 'One path names one member ...'; ORCH-916: rewrite/spec/artifacts/toolchain.md gained the sentence on the shape check's kind). The first fixer wrote both by the workflow's general rule (a fix changes the spec file that owns a fact it changes); the round's notes called every page NOT YOURS, so no line was given, and `unit.sh scope` names both OUTSIDE. Nobody else holds either page (python3 -B U/.orch/sweeps/holders_of.py at about 09:00 on 2026-12-07: changed in the worktree of co-final-product-128 alone, no path line of a unit that stands or is to be cut); neither moved between the base 930f7645 and the stack's top co-final-product-186, nor in the four units joined above it. Written at 09:27 on 2026-12-07 by the fork that took the round's report. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-report.txt.
+co-final-product-128  hunk rewrite/spec/artifacts/toolchain.md
+co-final-product-128  hunk rewrite/spec/config/repo.md
