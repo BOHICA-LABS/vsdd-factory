@@ -14,13 +14,19 @@ workflow, is 28 messages on each side (14 combinations — the ten keys of
 ``not_shipped`` — times the two workflow forms). All 28 ``instead`` lines
 differ between the trees, and each difference is that one full stop before
 `` Do not copy`` — the base junction character is a letter in every row, of
-these four kinds:
+these four kinds (written again from the same walk run on this tree's own
+base 4b3f6845 on 2026-12-06; its counts are the pass-two record's, e x 8,
+h x 10, n x 6, f x 4):
 
-    'e'  the blind start line, "…gives the next one"      (wf="")
-    'h'  the named start line, "…no script or scriptPath" (wf=story)
-    'f'  "…failing or switched off"                       (launch_not_seen,
-                                                           unjudged, wf="")
-    'n'  "…done again", "…in a new session", "…(<tested>)" (others)
+    'e'  the blind start line, "…gives the next one"       (wf="", 8)
+    'h'  the named start line, "…no script or scriptPath"  (wf=story, 8)
+         and records_disagree, "…tested through" once the ``(<tested>)``
+         mark drops with its space while TESTED_THROUGH is ``""``  (both
+         workflow forms, 2)
+    'f'  "…failing or switched off"   (launch_not_seen and unjudged, both
+         workflow forms, 4)
+    'n'  "…in a new session", "…done again"   (platform_unrecognised,
+         unreadable and resumed_elsewhere, both workflow forms, 6)
 
 ``lead``'s junction into the third part is ``told``'s own full stop in every
 row of both trees. Its other junction, the filled ``do`` into ``told``,
@@ -33,12 +39,21 @@ MEASUREMENT of the guard's other arm (2026-12-06): no ``do`` of ``CODES`` or
 reached by no shipped input;
 :func:`test_a_do_that_already_ends_in_a_stop_holds_one` drives it with a
 monkeypatched row.
+
+The sentence walk (ORCH-952): every sentence of the message, of the store's
+message and of the lead begins with a capital letter, a backtick or a
+bracket; the lead's first word after the ``[origin/<code>]`` tag counts as
+a sentence's start, so the one wording whose ``do`` began in lower case is
+held there too.
 """
 
 from __future__ import annotations
 
-from vsdd.state import origin_refusal as RF
+import tomllib
+
+from tests.design import design_path
 from tests.unit.caller_markers import verdict
+from vsdd.state import origin_refusal as RF
 
 #: The two spellings of the way back the message can take: no workflow
 #: known, and a workflow the start line names with its subject.
@@ -131,10 +146,11 @@ def test_no_letter_stands_directly_before_part3(monkeypatch):
 
 
 def test_lead_joins_filled_to_told_with_a_stop(monkeypatch):
-    """In ``lead`` the filled ``do`` is a sentence too: a full stop stands
-    before the ``told`` sentence it runs into, for every code, every wording
+    """In ``lead`` the filled ``do`` is a sentence too: exactly one full
+    stop stands before the ``told`` sentence it runs into, and the
+    character before that stop is no stop, for every code, every wording
     and both workflow forms (finding co-final-product-23-C1-2, the lead
-    half)."""
+    half; the exact-one hold, co-final-product-88-C2-1)."""
     built = 0
     for key, origin, wf, subj, wording in every_combo():
         _force_wording(monkeypatch, wording)
@@ -148,6 +164,7 @@ def test_lead_joins_filled_to_told_with_a_stop(monkeypatch):
         assert pos > 0, (key, lead)
         assert lead[pos - 1] == " ", (key, lead[max(0, pos - 40) : pos + 20])
         assert lead[pos - 2] == ".", (key, lead[max(0, pos - 40) : pos + 20])
+        assert lead[pos - 3] != ".", (key, lead[max(0, pos - 40) : pos + 20])
         built += 1
     assert built == 2 * (len(RF.CODES) + len(RF.WORDINGS)), built
 
@@ -168,3 +185,74 @@ def test_a_do_that_already_ends_in_a_stop_holds_one(monkeypatch):
             f"direct_dispatch/do-ended|wf={wf}",
             RF.message(origin, workflow=wf, subject=subj),
         )
+
+
+#: The characters a sentence of the refusal may begin with: a capital
+#: letter, a backtick (a command the reader runs) or the bracket of the
+#: ``[origin/<code>]`` tag (ORCH-952).
+ALLOWED_STARTS = tuple("ABCDEFGHIJKLMNOPQRSTUVWXYZ") + ("`", "[")
+
+
+def _starts(text: str, head: int = 0) -> list[int]:
+    """The offsets a sentence begins at: ``head`` when it is inside the
+    text, then the offset after every full stop that a space follows."""
+    offsets = [head] if head < len(text) else []
+    index = text.find(". ")
+    while index != -1:
+        offsets.append(index + 2)
+        index = text.find(". ", index + 2)
+    return offsets
+
+
+def test_every_sentence_begins_capital_backtick_or_bracket(monkeypatch):
+    """Every sentence of the message, of the store's message and of the
+    lead begins with a capital letter, a backtick or a bracket, for every
+    code, every wording and both workflow forms (ORCH-952). The lead's own
+    first word after the ``[origin/<code>]`` tag is a sentence's start, so
+    a ``do`` that begins in lower case is held there too."""
+    built = 0
+    for key, origin, wf, subj, wording in every_combo():
+        _force_wording(monkeypatch, wording)
+        texts = (
+            RF.message(origin, workflow=wf, subject=subj),
+            RF.message(origin, workflow=wf, subject=subj, store=True),
+            RF.lead(origin, workflow=wf, subject=subj),
+        )
+        for text in texts:
+            for start in _starts(text):
+                assert text[start] in ALLOWED_STARTS, (
+                    key, text[start], text[max(0, start - 30) : start + 30])
+        lead = texts[2]
+        for start in _starts(lead, lead.find("]") + 2):
+            assert lead[start] in ALLOWED_STARTS, (
+                key, lead[start], lead[max(0, start - 30) : start + 30])
+        built += 1
+    assert built == 2 * (len(RF.CODES) + len(RF.WORDINGS)), built
+
+
+def test_not_shipped_wordings_are_the_table_row():
+    """The codes table's ``[code.not_shipped]`` row and ``WORDINGS`` tie
+    word for word (finding co-final-product-109-C1-2; ``ms::table_tie``
+    holds ``CODES`` word for word, this row's wordings by name only): the
+    row's ``do``, its line breaks folded, carries ``changed``'s and
+    ``install``'s wording whole with the full stop that ends it, and the
+    shared ``file``/``inline`` do with its first letter lower-cased, as the
+    row writes it, with its full stop too (finding
+    co-final-product-109-C2-1: without the stop that hold was a prefix).
+    The row's ``do`` is those three in the row's order and nothing else: a
+    word or a sentence the table gains beside them turns this red."""
+    row = tomllib.loads(
+        design_path("tables/script-origin-codes.toml").read_text(encoding="utf-8")
+    )["code"]["not_shipped"]
+    do = " ".join(row["do"].split())
+    assert "`changed`: " + RF.WORDINGS["changed"][1] + "." in do
+    assert "`install`: " + RF.WORDINGS["install"][1] + "." in do
+    shared = RF.WORDINGS["file"][1]
+    assert shared == RF.WORDINGS["inline"][1]
+    shared_as_written = "`file` and `inline`: " + shared[0].lower() + shared[1:] + "."
+    assert shared_as_written in do
+    assert do == " ".join((
+        shared_as_written,
+        "`changed`: " + RF.WORDINGS["changed"][1] + ".",
+        "`install`: " + RF.WORDINGS["install"][1] + ".",
+    ))

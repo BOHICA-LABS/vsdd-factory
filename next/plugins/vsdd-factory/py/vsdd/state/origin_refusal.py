@@ -153,7 +153,7 @@ WORDINGS: dict[str, tuple[str, str]] = {
     "changed": (
         "The plugin changed after this session began, and the session still "
         "holds the earlier workflow.",
-        "start a new session, then the start line",
+        "Start a new session, then the start line",
     ),
     "install": (
         "The installed workflow script is not the one this plugin version "
@@ -317,7 +317,7 @@ def _sentence(text: str) -> str:
     """A part of the message runs into the sentence that follows it: it ends
     in a full stop, once, before the next part begins (plan 3.2)."""
     if not text.endswith("."):
-        text += "."  # part 2 is a sentence: it ends before part 3 begins
+        text += "."  # the do ends a sentence: before part 3 begins, and before told in lead
     return text
 
 

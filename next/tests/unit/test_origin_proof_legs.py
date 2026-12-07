@@ -170,7 +170,7 @@ def test_each_leg_on_a_passing_world(tmp_path, monkeypatch):
     _plant_refusal(project, "s-1")
     _plant_survey_answer(project, home, "s-1",
                          "shipped_script unmet [origin/not_shipped]: "
-                         "start a new session, then the start line")
+                         "Start a new session, then the start line")
     monkeypatch.setattr(player, "_ending_of", lambda *a, **k: "")
     played_chg = _played(tmp_path, [_origin("passed", "held")], name="changed")
     played_chg[0]["home"] = str(home)
@@ -264,7 +264,7 @@ def test_the_odriver_expectation_fails_alone(tmp_path, monkeypatch):
             _plant_refusal(project, "s-1")
             _plant_survey_answer(project, home, "s-1",
                                  "shipped_script unmet [origin/not_shipped]: "
-                                 "start a new session, then the start line")
+                                 "Start a new session, then the start line")
             monkeypatch.setattr(player, "_ending_of", lambda *a, **k: "")
             # the survey's answer is read from the home the played session
             # carries (as the passing-world test sets it).

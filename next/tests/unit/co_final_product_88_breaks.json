@@ -22,12 +22,32 @@
   {
     "id": "co-final-product-88-c1-1-stop-becomes-comma",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
-    "old": "        text += \".\"  # part 2 is a sentence: it ends before part 3 begins",
-    "new": "        text += \",\"  # part 2 is a sentence: it ends before part 3 begins",
+    "old": "        text += \".\"  # the do ends a sentence: before part 3 begins, and before told in lead",
+    "new": "        text += \",\"  # the do ends a sentence: before part 3 begins, and before told in lead",
     "tests": [
       "tests/unit/test_co_final_product_88_round.py::test_no_letter_stands_directly_before_part3"
     ],
     "why": "the shared helper adds a full stop (co-final-product-88-C1-1, measured: a comma in its place passed the pass-one test green): the comma leaves text[index-1] != '.' and the round's walk turns red in parts and in lead."
+  },
+  {
+    "id": "co-final-product-88-c2-1-lead-doubles-the-stop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "        f\"[origin/{code}] {filled} {told}{_PART3_SENTENCE} \"",
+    "new": "        f\"[origin/{code}] {filled}. {told}{_PART3_SENTENCE} \"",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_lead_joins_filled_to_told_with_a_stop"
+    ],
+    "why": "lead joins the filled do to told with exactly one stop (co-final-product-88-C2-1, measured: a doubled stop passed the pass-two test green): the second stop stands before told and the exact-one hold turns red."
+  },
+  {
+    "id": "orch-952-changed-do-begins-lower-case",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+    "old": "        \"Start a new session, then the start line\",",
+    "new": "        \"start a new session, then the start line\",",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_every_sentence_begins_capital_backtick_or_bracket"
+    ],
+    "why": "the do of the wording changed begins its sentence with a capital (ORCH-952): the lower-case word put back, the message, the store's message and the lead begin that sentence in lower case and the sentence walk turns red."
   },
   {
     "id": "co-final-product-88-c1-1-guard-adds-another-stop",
@@ -38,5 +58,35 @@
       "tests/unit/test_co_final_product_88_round.py::test_a_do_that_already_ends_in_a_stop_holds_one"
     ],
     "why": "the guard's other arm (co-final-product-88-C1-1, measured: the branch is reached by no shipped do, and the pass-one test had no case for it): a guard that always appends doubles the stop of a do that already ends in one and the monkeypatched row turns red."
+  },
+  {
+    "id": "co-final-product-109-c1-2-table-row-loses-the-capital",
+    "file": "rewrite/spec/tables/script-origin-codes.toml",
+    "old": "`changed`: Start a new session, then the start line.",
+    "new": "`changed`: start a new session, then the start line.",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_not_shipped_wordings_are_the_table_row"
+    ],
+    "why": "the codes table's [code.not_shipped] do and WORDINGS tie word for word (co-final-product-109-C1-2): the lower-case form put back in the table, the row's do no longer carries '`changed`: ' + WORDINGS['changed'][1] + '.' and the tie test turns red."
+  },
+  {
+    "id": "co-final-product-109-c2-1-shared-do-gains-words-before-its-stop",
+    "file": "rewrite/spec/tables/script-origin-codes.toml",
+    "old": "`file` and `inline`: the start line. `changed`",
+    "new": "`file` and `inline`: the start line, in a new session. `changed`",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_not_shipped_wordings_are_the_table_row"
+    ],
+    "why": "the shared file/inline do is held with the full stop that ends it (co-final-product-109-C2-1, measured: without the stop the hold was a prefix and this drift passed green): words the table gains before that stop leave '`file` and `inline`: the start line.' out of the row's do and the tie test turns red."
+  },
+  {
+    "id": "co-final-product-109-c2-1-row-gains-a-sentence-beside-the-wordings",
+    "file": "rewrite/spec/tables/script-origin-codes.toml",
+    "old": "then the start line. `install`:",
+    "new": "then the start line. Then wait. `install`:",
+    "tests": [
+      "tests/unit/test_co_final_product_88_round.py::test_not_shipped_wordings_are_the_table_row"
+    ],
+    "why": "the row's do is the three wordings in the row's order and nothing else (co-final-product-109-C2-1, measured: a sentence added after a wording's stop left all three holds standing and passed green): the added sentence breaks the whole-row equality and the tie test turns red."
   }
 ]

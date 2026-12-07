@@ -179,7 +179,7 @@ digest: The installed workflow script is not the one this plugin version was bui
 `inline`, otherwise: This run was started from a script written in the session, not from the plugin's
 workflow. With ultracode on, or when asked to use a workflow, Claude writes its own."""
 do = """
-`file` and `inline`: the start line. `changed`: start a new session, then the start line. `install`:
+`file` and `inline`: the start line. `changed`: Start a new session, then the start line. `install`:
 `vsdd doctor` names the script; reinstall the plugin, or in the plugin's source repository run the
 build; then a new session, and the start line."""
 

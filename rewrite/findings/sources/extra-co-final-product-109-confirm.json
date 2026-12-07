@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-109-C1-1",
+    "origin": "co-final-product-109, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_88_breaks.json",
+    "problem": "Caused by this round's fix. The row co-final-product-88-c1-1-stop-becomes-comma was to be anchored again by its `old` and `new` alone; the round's notes say its why stands. The fixer also changed its `why`: it appended ' (Re-anchored when the comment came to name both of the helper's uses, co-final-product-88-C2-1.)'. The outcome record rewrite/findings/outcomes/co-final-product-109.json says the opposite: 're-anchored on the new comment text, its old and new alone (its id, why, tests and every other row stand)'. Measured with git diff 4b3f6845 -- next/tests/unit/co_final_product_88_breaks.json: three lines of that row moved, `old`, `new` and `why`. The row still applies and is HELD (run_breaks: 6 breaks, 6 held). No assertion is affected.",
+    "proposed_resolution": "In next/tests/unit/co_final_product_88_breaks.json, give the row co-final-product-88-c1-1-stop-becomes-comma back its `why` from the base, word for word (git show 4b3f6845:next/tests/unit/co_final_product_88_breaks.json). Keep the new `old` and `new`. Correct the clause of the outcome record for co-final-product-88-C2-1 so it says what was done. Check: run python3 -B rewrite/tools/run_breaks.py co-final-product-109 <worktree>/next/tests/unit/co_final_product_88_breaks.json; every row must be HELD, and git diff 4b3f6845 must show only the `old` and `new` lines of that row moved.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-109-C1-2",
+    "origin": "co-final-product-109, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_88_round.py",
+    "problem": "ORCH-952's fix changed the row of rewrite/spec/tables/script-origin-codes.toml and WORDINGS['changed'] of origin_refusal.py together. The outcome record says 'ms::table_tie ties them'. No test ties them word for word. tests/unit/test_origin_refusals_message.py::test_table_tie compares CODES' told and do word for word. For the four not_shipped wordings it only checks that the told text is in the row's told and that the wording's name is in the row's do (`wording in _normal(codes['not_shipped']['do'])`). Measured in a clone of the unit's last mark 79f2c645: (1) with the table row put back to '`changed`: start a new session, then the start line.', test_co_final_product_88_round.py, test_origin_refusals_message.py, test_origin_report_lines.py, tests/hooks/test_origin_verdict_cases.py and test_origin_verdict_differential.py gave 48 passed, and the spec lint 0 problems; (2) with WORDINGS['changed'][1] changed to 'Begin a new session, then the start line', the round file, test_origin_refusals_message.py, test_origin_report_lines.py and test_origin_proof_legs.py gave 59 passed. So the table and the code can drift apart again and no test turns red. The gap existed on the base; the fix's record says it does not.",
+    "proposed_resolution": "Add a test to next/tests/unit/test_co_final_product_88_round.py, which is on this unit's lines. It reads design_path('tables/script-origin-codes.toml') through `from tests.design import design_path`. With the row's [code.not_shipped].do whitespace-normalised, it holds that the do contains '`changed`: ' + WORDINGS['changed'][1] + '.' and '`install`: ' + WORDINGS['install'][1] + '.' exactly. It also holds that the do contains '`file` and `inline`: ' + the shared do of file and inline with its first letter lower-cased, as the table writes it. Add one row to next/tests/unit/co_final_product_88_breaks.json whose file is rewrite/spec/tables/script-origin-codes.toml and which puts 'start a new session' back; the new test must turn red on it. Because the test reads a design table, run tests/unit/test_release_tools_x3.py whole once. Then correct the outcome record's clause 'ms::table_tie ties them'.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  }
+]

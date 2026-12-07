@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-109-C2-1",
+    "origin": "co-final-product-109, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_88_round.py",
+    "problem": "Left by the fix of co-final-product-109-C1-2. The new test test_not_shipped_wordings_are_the_table_row ties two of its three holds word for word, up to the stop that ends the wording: '`changed`: ' + WORDINGS['changed'][1] + '.' and '`install`: ' + WORDINGS['install'][1] + '.'. The third hold, '`file` and `inline`: ' + shared[0].lower() + shared[1:], has no stop, so it holds only a prefix. The table can then gain words after the shared do and no test turns red. Measured in a clone of the mark 05bb3f78: in rewrite/spec/tables/script-origin-codes.toml the text '`file` and `inline`: the start line. `changed`' was changed to '`file` and `inline`: the start line, in a new session. `changed`', and tests/unit/test_co_final_product_88_round.py plus tests/unit/test_origin_refusals_message.py gave 14 passed. Both outcome records call the tie word for word: rewrite/findings/outcomes/co-final-product-109-2.json ('it holds, word for word') and the ORCH-952 clause of rewrite/findings/outcomes/co-final-product-109.json ('the word-for-word tie of this row'). The two drifts the finding measured are now red, and so are a drift of the install row and of WORDINGS['file'] alone. Not on the path of ordinary use: no refusal text moves.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_88_round.py::test_not_shipped_wordings_are_the_table_row, end the third hold's expected text with the stop the table writes: assert '`file` and `inline`: ' + shared[0].lower() + shared[1:] + '.' in do. Add one row to next/tests/unit/co_final_product_88_breaks.json: file rewrite/spec/tables/script-origin-codes.toml; old '`file` and `inline`: the start line. `changed`' (it stands in the table exactly once); new '`file` and `inline`: the start line, in a new session. `changed`'; tests: the same test. Measured in the confirmer's clone: with the stop added the file gives 5 passed unbroken, and with that break 1 failed (this test). Then run the breaks tool over the table whole (every row HELD) and tests/unit/test_release_tools_x3.py whole once. The test is the round's own. No assertion is weakened and no product line moves.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  }
+]
