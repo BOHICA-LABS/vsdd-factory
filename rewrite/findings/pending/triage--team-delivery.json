@@ -44,35 +44,23 @@
   "unit": "close-out"
  },
  {
-  "id": "WB-team-delivery-3",
-  "unit": "team-delivery"
- },
- {
-  "id": "ORCH-597",
-  "unit": "team-delivery"
- },
- {
-  "id": "ORCH-552",
-  "unit": "team-delivery"
- },
- {
-  "id": "widen-team-delivery-r1-C2-1",
-  "unit": "team-delivery"
- },
- {
-  "id": "widen-team-delivery-r1-C2-2",
-  "unit": "team-delivery"
- },
- {
-  "id": "widen-team-delivery-r1-C2-3",
-  "unit": "team-delivery"
- },
- {
   "id": "ORCH-690",
   "unit": "team-delivery-a"
  },
  {
   "id": "ORCH-691",
   "unit": "team-delivery"
+ },
+ {
+  "id": "widen-team-delivery-r2-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-team-delivery-r2-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-team-delivery-r2-C2-3",
+  "unit": "close-out"
  }
 ]
