@@ -34,6 +34,22 @@ const assertResultShape = (run, where) => {
   validateValue(RESULT_SCHEMA, JSON.parse(JSON.stringify(run.result)), where)
   assert.ok(JSON.stringify(run.result).length < 2000, `${where}: over 2,000 bytes`)
 }
+// The class-closer of ORCH-1082 / co-final-product-186-C1-1: every recorded answer a relay took
+// under a schema is replayed through that schema — the harness's own decision on the same object,
+// for the harness records the answer before it validates it (the fill mutates call.result in
+// place), so a refusal the script absorbs leaves the leg green while the leg dies before the end
+// its fixture describes. refusalLabels names a deliberate refusal: the relay a leg refuses on
+// purpose (the unmeasured survey, whose refusal is the leg's own subject).
+const relaysPassTheirSchemas = (run, refusalLabels = []) => {
+  let replayed = 0
+  for (const call of run.calls) {
+    if (!call.schema || call.result === null) continue
+    if (refusalLabels.includes(call.label)) continue
+    validateValue(call.schema, call.result, `replayed: ${call.label || call.agentType}`)
+    replayed++
+  }
+  assert.ok(replayed > 0, 'no schema-backed call recorded to replay')
+}
 // The claims array of a wave review prompt, read past the nested objects a naive regex loses.
 const claimsOf = (prompt) => {
   const at = prompt.indexOf('Claims to verify: [')
@@ -58,6 +74,7 @@ const failedRound = (sha, findings, fixUnits) =>
 
 test('pt::clean: the calls in order on 3.4, two stories, no second lens, 12 agents', async () => {
   const run = await runWave({ ...SCENARIOS.plain })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'done')
   assert.match(run.result.summary, /^Wave W-1 passed its gate after 1 round\(s\)\.$/)
@@ -83,6 +100,7 @@ test('pt::clean: the calls in order on 3.4, two stories, no second lens, 12 agen
 
 test('pt::needs: security, UI and two batches give five review steps, one pass, one close', async () => {
   const run = await runWave({ ...SCENARIOS.clean })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   const reviews = reviewCalls(run).map((c) => c.result.step.name)
   assert.deepEqual(reviews, [
@@ -112,6 +130,7 @@ test('pt::needs: security, UI and two batches give five review steps, one pass, 
 
 test('pt::fixed: a fix story, round 2 reviews the fix range, the claim holds the merge', async () => {
   const run = await runWave({ ...SCENARIOS.fixed })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'done')
   assert.equal(run.result.verdicts[0].passes, 2)
@@ -135,6 +154,7 @@ test('pt::fixed: a fix story, round 2 reviews the fix range, the claim holds the
 
 test('pt::gate_failed: a failed gate with no fix units asks the new-fix clerk once', async () => {
   const run = await runWave({ ...SCENARIOS.gateFailed })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'done')
   assert.equal(clerkLines(run).filter((l) => /story new-fix/.test(l)).length, 1)
@@ -164,18 +184,33 @@ test('pt::limit and rm::again: one story a run; the remedy, a second run, goes o
     units,
     limits: { stories_per_run: 1 },
     deliveriesByStory: {
-      'S-1.01': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }],
+      'S-1.01': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
     },
     close: CLOSED('partial'),
   })
+  relaysPassTheirSchemas(failedChild)
   assert.equal(failedChild.result.status, 'partial')
   assert.match(failedChild.result.summary,
     /^0 of 2 open stories delivered; 2 are left\. Run \/vsdd-factory:wave W-1 again\.$/)
+  // The leg ends on the child's own error, not on the schema's refusal (ORCH-1082): the
+  // deliver relay's answer is the failed delivery, every required key of the prelude's
+  // S_DELIVERY included — an answer without hand_items is refused by the harness's schema
+  // before the child can read its error, and the leg dies thrown instead. The deepEqual pins
+  // the recorded answer; the validateValue replay under it is the harness's own decision on
+  // the same object, red on the schema's refusal alone.
+  const delivers = failedChild.calls.filter((c) => (c.label || '') === 'S-1.01 · deliver-1')
+  assert.equal(delivers.length, 1)
+  validateValue(delivers[0].schema, delivers[0].result, 'the failedChild leg: S-1.01 · deliver-1')
+  assert.deepEqual(delivers[0] && delivers[0].result, {
+    ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '',
+    reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [],
+  })
 })
 
 test('pt::pending: stories the gate still waits on end the run partial, M4, and the again-run goes on', async () => {
   const pendingGate = gate('gw1', { passed: false, pending: ['S-1.02'], findings: [] })
   const run = await runWave({ units: [{ id: 'S-1.01' }], gate: [pendingGate], close: CLOSED('partial') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'partial')
   assert.match(run.result.summary, /^Stories not yet delivered: S-1\.02\. Run \/vsdd-factory:wave W-1 again\.$/)
@@ -186,6 +221,7 @@ test('pt::pending: stories the gate still waits on end the run partial, M4, and 
 
 test('rm::again: a converged loop the checkpoint does not confirm says M2, and the again-run goes on', async () => {
   const run = await runWave({ ...SCENARIOS.plain, close: CLOSED('partial') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   // The checkpoint's word is the run's: partial, with M2 added to the converged summary.
   assert.equal(run.result.status, 'partial')
@@ -194,6 +230,7 @@ test('rm::again: a converged loop the checkpoint does not confirm says M2, and t
   assertResultShape(run, 'M2')
   // The remedy, typed as a second run: the wave closes.
   const second = await runWave({ ...SCENARIOS.plain })
+  relaysPassTheirSchemas(second)
   assert.equal(second.result.status, 'done')
 })
 
@@ -215,6 +252,7 @@ test('pt::resume: the survey answer alone says where a re-entered run starts', a
     gate: [gate('gw1'), gate('gw2')],
     surveyOverride: (s) => ({ ...s, rounds_used: 2 }),
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   // The 2nd, 4th, 5th, 6th, 7th and 8th start, in survey order, each as its own position; the
   // delivered story and the one waiting on an open decision do not. Deferred is an array on
@@ -299,6 +337,7 @@ test('hd::refused: the survey refusal is the run, blocked, one clerk answer rela
     args: 'W-1 repo=api',
     surveyOverride: (s) => ({ ...s, ok: false, error: '--repo api: this project is not a hub', run_id: '', workflow: '', next }),
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'blocked')
   assert.equal(run.result.summary, '--repo api: this project is not a hub')
@@ -313,6 +352,7 @@ test('hd::refused: a missing tool names itself, once, and no close follows', asy
   const run = await runWave({
     surveyOverride: (s) => ({ ...s, ok: false, error: 'vsdd_not_on_path', run_id: '' }),
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'blocked')
   assert.match(run.result.summary, /^vsdd_not_on_path: /)
@@ -325,6 +365,7 @@ test('hd::refused: an unmet precondition that still holds a run id closes the ru
       preconditions: [{ name: 'plan_ready', met: false, detail: 'the plan is not ready' }] }),
     close: CLOSED('failed'),
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'failed')
   assert.equal(run.result.summary, 'plan_ready: the plan is not ready')
@@ -338,6 +379,7 @@ test('hd::refused: the run is classified before it is adopted, an unknown limit 
   const run = await runWave({
     surveyOverride: (s) => ({ ...s, ok: false, error: 'the plan is not ready', run_id: '', workflow: '', limits: { bogus: 1 } }),
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'blocked')
   assert.equal(run.result.summary, 'the plan is not ready')
@@ -425,6 +467,7 @@ test('close::table: every class of the close, on the converged path and the fail
       const run = await runWave(done
         ? { ...SCENARIOS.plain, close: seq }
         : { gate: [{ ...gate('gw1'), ok: false, error: GONE }], close: seq })
+      relaysPassTheirSchemas(run)
       assertResultShape(run, `close::table ${where}`)
       assert.ok(run.result.summary.length <= 600, `${where}: the summary is ${run.result.summary.length} characters`)
       return run
@@ -499,6 +542,7 @@ test('close::table: every class of the close, on the converged path and the fail
     gate: [{ ...gate('gw1'), ok: false, error: 'g'.repeat(600) }],
     close: [{ ok: false, error: errOf(20), status: '' }],
   })
+  relaysPassTheirSchemas(roomRun)
   assert.equal(roomRun.result.status, 'failed', 'composer-room')
   assertResultShape(roomRun, 'composer-room')
   assert.equal(roomRun.result.summary.length, 600, `composer-room: ${roomRun.result.summary.length} characters`)
@@ -509,6 +553,7 @@ test('close::table: every class of the close, on the converged path and the fail
 
 test('gl::cap: a finding kept to the cap is arbitrated plain, then one more pass, blocked', async () => {
   const run = await runWave({ ...SCENARIOS.theCap, close: CLOSED('needs_human') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'needs_human')
   assert.match(run.result.summary, /Wave W-1 gate did not converge \(cap\); 1 finding\(s\) open\./)
@@ -533,6 +578,7 @@ test('gl::cap: a finding kept to the cap is arbitrated plain, then one more pass
     },
     close: CLOSED('needs_human'),
   })
+  relaysPassTheirSchemas(specGap)
   assert.equal(specGap.error, null, String(specGap.error))
   assert.equal(specGap.result.status, 'needs_human')
   assert.match(specGap.result.summary, /did not converge \(spec_gap\)/)
@@ -553,6 +599,7 @@ test('gl::cap: a finding kept to the cap is arbitrated plain, then one more pass
       }),
     },
   })
+  relaysPassTheirSchemas(ruled)
   assert.equal(ruled.error, null, String(ruled.error))
   assert.equal(ruled.result.status, 'needs_human')
   assert.equal(ruled.result.verdicts[0].outcome, 'blocked')
@@ -566,6 +613,7 @@ test('gl::cap: a finding kept to the cap is arbitrated plain, then one more pass
 
 test('hd::no_wave: a survey that names no wave fails with the sentence', async () => {
   const run = await runWave({ args: {}, surveyOverride: (s) => ({ ...s, subject: '' }), close: CLOSED('failed') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'failed')
   assert.equal(run.result.summary, 'The survey named no wave.')
@@ -576,6 +624,7 @@ test('hd::no_wave: a survey that names no wave fails with the sentence', async (
 
 test('gl::direct: a person’s note gives the extra pass, no arbiter', async () => {
   const run = await runWave({ ...SCENARIOS.spiked })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'done')
   assert.equal(run.result.verdicts[0].passes, 2)
@@ -592,6 +641,7 @@ test('gl::direct: a person’s note gives the extra pass, no arbiter', async () 
 
 test('gl::spent: a run opened at the cap makes no pass and ends blocked, cap', async () => {
   const run = await runWave({ surveyOverride: (s) => ({ ...s, rounds_used: 3 }), close: CLOSED('needs_human') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'needs_human')
   assert.match(run.result.summary, /did not converge \(cap\)/)
@@ -610,6 +660,7 @@ test('gl::blocked: a reviewer that stops opens a decision, needs_human; a spent 
     },
   }
   const run = await runWave({ ...blocked, close: CLOSED('needs_human') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'needs_human')
   assert.match(run.result.summary, /did not converge \(reviewer_blocked\)/)
@@ -629,6 +680,7 @@ test('gl::blocked: a reviewer that stops opens a decision, needs_human; a spent 
   assert.match(poor.result.summary, /^The agent budget of this run is spent\. Run \/vsdd-factory:wave W-1 again\.$/)
   // The remedy, typed as a second run: the wave closes.
   const second = await runWave({ ...SCENARIOS.plain, units: [{ id: 'S-1.01' }] })
+  relaysPassTheirSchemas(second)
   assert.equal(second.result.status, 'done')
 })
 
@@ -649,12 +701,14 @@ test('gl::thresholds: the floors are the survey’s three, named one by one', as
       ], symptoms: [],
     }],
   })
+  relaysPassTheirSchemas(canned)
   assert.equal(canned.error, null, String(canned.error))
   assert.equal(canned.result.status, 'done')
   assert.equal(canned.result.verdicts[0].passes, 1)
 
   // The survey's must_pass_min 0.7 does not hold 0.65: a fix round, then 0.70 passes.
   const strict = await runWave({ ...SCENARIOS.holdoutFixed })
+  relaysPassTheirSchemas(strict)
   assert.equal(strict.error, null, String(strict.error))
   assert.equal(strict.result.status, 'done')
   assert.equal(strict.result.verdicts[0].passes, 2)
@@ -670,6 +724,7 @@ test('gl::thresholds: the floors are the survey’s three, named one by one', as
       gate('gw2', { holdout_batches: [['HS-1']], holdout: { must_pass_min: 0.5 } }),
     ],
   })
+  relaysPassTheirSchemas(gateFloor)
   assert.equal(gateFloor.error, null, String(gateFloor.error))
   assert.equal(gateFloor.result.status, 'done')
   assert.equal(gateFloor.result.verdicts[0].outcome, 'converged')
@@ -695,6 +750,7 @@ test('gl::thresholds: the floors are the survey’s three, named one by one', as
     ],
     newFix: [{ ok: true, error: '', units: [fixUnit('S-1.01-F1', ['holdout:W-1:spread'])] }],
   })
+  relaysPassTheirSchemas(zero)
   assert.equal(zero.error, null, String(zero.error))
   const zeroReview = zero.calls.find((c) => /^W-1 · review-adversary-l1-p2/.test(c.label || ''))
   assert.ok(zeroReview, 'the zero-threshold run never reached pass 2 with its claim')
@@ -710,6 +766,7 @@ test('gl::thresholds: the floors are the survey’s three, named one by one', as
     gate: [gate('gw1', { holdout_batches: [['HS-1']] })],
     scores: [{ scores: [{ scenario: 'HS-1', satisfaction: 0.65, must_pass: true, ran: true }], symptoms: [] }],
   })
+  relaysPassTheirSchemas(zeroFloor)
   assert.equal(zeroFloor.error, null, String(zeroFloor.error))
   assert.equal(zeroFloor.result.status, 'done')
   assert.equal(zeroFloor.result.verdicts[0].passes, 1)
@@ -721,6 +778,8 @@ test('gl::unmeasured: a holdout threshold missing fails the run, the cause named
     surveyOverride: (s) => ({ ...s, config: { ...s.config, holdout: { mean_min: 0.9, must_pass_min: 0.7, stddev_max: 'wide' } } }),
     close: CLOSED('failed'),
   })
+  // The survey refusal is the leg's subject: its relay is replayed excepted.
+  relaysPassTheirSchemas(wide, ['W-1 · survey'])
   assert.equal(wide.error, null, String(wide.error))
   assert.equal(wide.result.status, 'failed')
   assert.match(wide.result.summary, /stddev_max/)
@@ -732,6 +791,8 @@ test('gl::unmeasured: a holdout threshold missing fails the run, the cause named
     surveyOverride: (s) => ({ ...s, config: { ...s.config, holdout: { must_pass_min: 0.7, stddev_max: 0.2 } } }),
     close: CLOSED('failed'),
   })
+  // The survey refusal is the leg's subject: its relay is replayed excepted.
+  relaysPassTheirSchemas(absent, ['W-1 · survey'])
   assert.equal(absent.error, null, String(absent.error))
   assert.equal(absent.result.status, 'failed')
   assert.match(absent.result.summary, /mean_min/)
@@ -744,6 +805,7 @@ test('gl::unmeasured: a pass that cannot measure anything names its cause, and t
     gate: [gate('gw1', { passed: false, findings: [] })],
     close: CLOSED('failed'),
   })
+  relaysPassTheirSchemas(bare)
   assert.equal(bare.error, null, String(bare.error))
   assert.equal(bare.result.status, 'failed')
   assert.match(bare.result.summary, /round 1 failed and named no finding/)
@@ -755,6 +817,7 @@ test('gl::unmeasured: a pass that cannot measure anything names its cause, and t
     close: CLOSED('failed'),
     gate: [SCENARIOS.fixed.gate[0], { ...gate('gw2'), ok: false, error: 'the integration worktree is gone' }],
   })
+  relaysPassTheirSchemas(gone)
   assert.equal(gone.result.status, 'failed')
   assert.match(gone.result.summary, /the integration worktree is gone/)
 
@@ -785,6 +848,7 @@ test('gl::unmeasured: a pass that cannot measure anything names its cause, and t
     steps: { 'review-holdout-b1-l1-p1': (r) => ({ ...r, head: 'other' }) },
     close: CLOSED('failed'),
   })
+  relaysPassTheirSchemas(evalOtherHead)
   assert.equal(evalOtherHead.result.status, 'failed')
   assert.match(evalOtherHead.result.summary, /The evaluator ran other, not the gate's gw1/)
 
@@ -793,12 +857,14 @@ test('gl::unmeasured: a pass that cannot measure anything names its cause, and t
     gate: [gate('W 1')], // a sha that fails safe(): truthy, but no identifier
     close: CLOSED('failed'),
   })
+  relaysPassTheirSchemas(badSha)
   assert.equal(badSha.result.status, 'failed')
   assert.match(badSha.result.summary, /The gate's sha is not usable/)
 })
 
 test('gl::measured_claims: raised again the claim is not resolved, and no arbiter sees it', async () => {
   const run = await runWave({ ...SCENARIOS.holdoutAgain, close: CLOSED('needs_human') })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'needs_human')
   assert.equal(run.result.verdicts[0].outcome, 'blocked')
@@ -821,6 +887,7 @@ test('gl::measured_claims: raised again the claim is not resolved, and no arbite
   // The failed-gate rule, the same pair: a failed round's finding claimed fixed and gone is
   // resolved by the next passed round; raised again by a reviewer it stays open to the cap.
   const resolved = await runWave({ ...SCENARIOS.fixed, review: { 2: { claims: [] } } })
+  relaysPassTheirSchemas(resolved)
   assert.equal(resolved.result.status, 'done')
   assert.equal(resolved.result.verdicts[0].outcome, 'converged')
   assert.equal(resolved.result.verdicts[0].passes, 2)
@@ -837,6 +904,7 @@ test('gl::measured_claims: raised again the claim is not resolved, and no arbite
     newFix: [{ ok: true, error: '', units: [fixUnit('S-1.01-F1', ['code:integration:w1'])] }],
     limits: { rounds: 2 },
   })
+  relaysPassTheirSchemas(raisedAgain)
   assert.equal(raisedAgain.error, null, String(raisedAgain.error))
   assert.equal(raisedAgain.result.status, 'needs_human')
   assert.equal(raisedAgain.result.verdicts[0].reason, 'cap')
@@ -854,6 +922,7 @@ test('gl::measured_claims: raised again the claim is not resolved, and no arbite
     },
     newFix: [{ ok: true, error: '', units: [fixUnit('S-1.01-F1', ['code:integration:w1'])] }],
   })
+  relaysPassTheirSchemas(advisoryAgain)
   assert.equal(advisoryAgain.error, null, String(advisoryAgain.error))
   // The unresolved claim keeps the wave open past pass 2: a pass runs on, and the arbiter sees
   // the finding. Had the measurement resolved the raised-again key, pass 2 would be the end.
@@ -865,6 +934,7 @@ test('gl::measured_claims: raised again the claim is not resolved, and no arbite
 
 test('gl::measured_disputed: the reviewer’s not_resolved stands over the measurement (D10)', async () => {
   const run = await runWave({ ...SCENARIOS.measuredDisputed })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   // The reviewer's not_resolved on the measured key sends the loop one more pass: converged
   // on pass 3, never on pass 2.
@@ -891,10 +961,11 @@ test('fx::undelivered: one of two fix stories delivered; the claim holds the sha
     gate: [failedRound('gw1', twoFindings(), []), gate('gw2')],
     newFix: [{ ok: true, error: '', units: twoFixUnits() }],
     deliveriesByStory: {
-      'S-1.01-F2': [{ ok: false, error: 'the merge waits on a person', state: 'awaiting_merge', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: 'merge', hand_items: [] }],
+      'S-1.01-F2': [{ ok: false, error: 'the merge waits on a person', state: 'awaiting_merge', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: 'configured', hand_items: [] }],
     },
     review: { 2: { claims: [] } },
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   // Round 2 ran (the next gate was asked) and the round's answers closed the loop.
   assert.equal(run.result.status, 'done')
@@ -936,6 +1007,7 @@ return {
     storyFile: stampedChild('wave-disputed-child', childBody),
     review: { 2: { claims: [] } },
   })
+  relaysPassTheirSchemas(disputed)
   assert.equal(disputed.error, null, String(disputed.error))
   assert.equal(disputed.result.status, 'done')
   const secondReview = disputed.calls.find((c) => /^W-1 · review-adversary-l1-p2/.test(c.label || ''))
@@ -970,6 +1042,7 @@ return {
     storyFile: stampedChild('wave-type-child', malformed),
     close: CLOSED('partial'),
   })
+  relaysPassTheirSchemas(single)
   assert.equal(single.error, null, String(single.error))
   assert.equal(single.result.status, 'partial')
   assert.match(single.result.summary,
@@ -1000,6 +1073,7 @@ return {
     storyFile: stampedChild('wave-types-child', twoBody),
     review: { 2: { claims: [] } },
   })
+  relaysPassTheirSchemas(pair)
   assert.equal(pair.error, null, String(pair.error))
   assert.equal(pair.result.status, 'done')
   const second = pair.calls.find((c) => /^W-1 · review-adversary-l1-p2/.test(c.label || ''))
@@ -1022,6 +1096,7 @@ test('fx::none: no fix story delivered ends partial, no further gate', async () 
       'S-1.01-F2': [{ ok: false, error: 'tests fail', state: 'ci_failed', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '', hand_items: [] }],
     },
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'partial')
   assert.match(run.result.summary,
@@ -1037,6 +1112,7 @@ test('fx::no_units: a new-fix that refuses or names no unit ends partial, M8', a
     newFix: [{ ok: false, error: 'the wave is closed', units: [] }],
     close: CLOSED('partial'),
   })
+  relaysPassTheirSchemas(refused)
   assert.equal(refused.result.status, 'partial')
   assert.match(refused.result.summary, /^No fix story could be written for round 1: the wave is closed\.$/)
 
@@ -1046,6 +1122,7 @@ test('fx::no_units: a new-fix that refuses or names no unit ends partial, M8', a
     newFix: [{ ok: true, error: '', units: [] }],
     close: CLOSED('partial'),
   })
+  relaysPassTheirSchemas(empty)
   assert.equal(empty.result.status, 'partial')
   assert.match(empty.result.summary, /^No fix story could be written for round 1: the command named no unit\.$/)
 })
@@ -1058,6 +1135,7 @@ test('fx::short: a fix round that does not fit keeps the reserve and ends partia
     newFix: [{ ok: true, error: '', units: twoFixUnits() }],
     close: CLOSED('partial'),
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'partial')
   assert.match(run.result.summary, /^A fix round for W-1 did not fit in this run\. Run \/vsdd-factory:wave W-1 again\.$/)
@@ -1067,6 +1145,7 @@ test('fx::short: a fix round that does not fit keeps the reserve and ends partia
     gate: [failedRound('gw1', twoFindings(), [])],
     newFix: [{ ok: true, error: '', units: twoFixUnits() }],
   })
+  relaysPassTheirSchemas(second)
   assert.equal(second.result.status, 'done')
 })
 
@@ -1112,6 +1191,7 @@ test('walls: no walled text reaches an agent denied holdout', async () => {
       }),
     },
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'needs_human') // the cap, with the plain finding upheld
   // No agent denied holdout saw the marker, the spike runner's own prompt excepted, and no
@@ -1156,6 +1236,7 @@ test('walls::claims: a claim whose path is walled is given as the key, the resol
     gate: [failedRound('gw1', [hidden], [fixUnit('S-1.01-F1', ['code:integration:hidden'])]), gate('gw2')],
     review: { 1: { findings: { 'review-wave': [] } }, 2: { claims: [] } },
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   assert.equal(run.result.status, 'done')
   const second = run.calls.find((c) => /^W-1 · review-adversary-l1-p2/.test(c.label || ''))
@@ -1174,6 +1255,7 @@ test('the adversary accounts for at most 20 deferred items, whatever the stories
       stories: [{ ...fixUnit('S-1.01', []), story_path: '/proj/.factory/stories/E-1/S-1.01.md', deferred }],
     })],
   })
+  relaysPassTheirSchemas(run)
   assert.equal(run.error, null, String(run.error))
   const adversary = run.calls.find((c) => /^W-1 · review-adversary-l1-p1/.test(c.label || ''))
   const items = /Account for each of: (.*?)\./.exec(adversary.prompt)[1].split(', ')
@@ -1194,6 +1276,7 @@ test('res::error: a thrown error is cut to 300 characters in the failed summary'
 
 test('res::keys: the result carries 3.3’s keys, typed, on every path, under 2,000 bytes', async () => {
   const ok = await runWave({ ...SCENARIOS.plain })
+  relaysPassTheirSchemas(ok)
   assertResultShape(ok, 'done')
   const result = ok.result
   for (const key of ['workflow', 'subject', 'status', 'summary', 'progress', 'decisions', 'next', 'counts', 'agents', 'spent', 'spikes', 'verdicts']) {
@@ -1217,6 +1300,7 @@ test('res::keys: the result carries 3.3’s keys, typed, on every path, under 2,
     gate: [{ ...gate('gw1'), ok: false, error: 'the worktree is gone' }],
     close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] }],
   })
+  relaysPassTheirSchemas(failed)
   assert.equal(failed.result.status, 'failed')
   assert.equal(failed.result.summary, 'the worktree is gone')
   assert.match(clerkLines(failed).filter((l) => /checkpoint wave/.test(l))[0], /--outcome failed/)
@@ -1226,6 +1310,7 @@ test('res::keys: the result carries 3.3’s keys, typed, on every path, under 2,
   const blocked = await runWave({
     surveyOverride: (s) => ({ ...s, ok: false, error: 'the plan is not ready', run_id: '', workflow: '' }),
   })
+  relaysPassTheirSchemas(blocked)
   assertResultShape(blocked, 'blocked')
   const partial = await runWave({
     units: [{ id: 'S-1.01' }, { id: 'S-1.02' }],
@@ -1256,7 +1341,9 @@ test('cmd::forms: every clerk command is a row of 3.4', async () => {
   // The gate lines are plan 3.4's row whole, with and without a repo argument: --repo goes to
   // the survey alone (1.3 row 1), and the gate line never grows it.
   const withRepo = await runWave({ ...SCENARIOS.gateFailed, args: 'W-1 repo=api' })
+  relaysPassTheirSchemas(withRepo)
   const without = await runWave({ ...SCENARIOS.gateFailed })
+  relaysPassTheirSchemas(without)
   const lines = clerkLines(withRepo)
   assert.ok(lines.includes('vsdd survey wave --subject W-1 --repo api --wait 540 --json'))
   assert.ok(lines.includes('vsdd -C /proj gate wave --wave W-1 --run r1 --settle --wait 540 --json'))
@@ -1272,6 +1359,7 @@ test('cmd::forms: every clerk command is a row of 3.4', async () => {
 
 test('contract: every prompt begins with its method line, and the method names the data', async () => {
   const run = await runWave({ ...SCENARIOS.clean })
+  relaysPassTheirSchemas(run)
   for (const call of run.calls) {
     const name = call.agentType.slice('vsdd-factory:'.length)
     assert.ok(fs.existsSync(path.join(AGENTS, `${name}.md`)), `agents/${name}.md is missing`)

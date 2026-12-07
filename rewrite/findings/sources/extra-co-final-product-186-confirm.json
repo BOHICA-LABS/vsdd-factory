@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-186-C1-1",
+    "origin": "co-final-product-186, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/wave.test.mjs",
+    "problem": "Class not closed (ORCH-1082's class: the harness's schema refuses a canned child delivery, so the leg never reaches the end its fixture describes, and the test stays green). The fixer's scan looked only for missing keys. A second case is a bad enum value. In the fx::undelivered test (line 904 today), the canned answer of S-1.01-F2 carries needs_person: 'merge', and the needs_person enum of story.js's S_DELIVERY is [\"\", \"protected_path\", \"dependency\", \"configured\"]. The child's relay therefore throws 'result of S-1.01-F2 · deliver-1.needs_person: \"merge\" is not one of [...]' instead of ending blocked on 'the merge waits on a person', and the wave's answer is the same either way. Measured in a clone of refs/widen/co-final-product-186/last: the harness's validateValue at harness.mjs:365 was made to print every refusal and wave.test.mjs was run whole (40 of 40 pass). Three refusals print. Two are the deliberate survey refusals of lines 731 and 742 (stddev_max 'wide', mean_min absent), whose tests assert the summary. The third is this silent one. The case predates this round (commit 5c8a373e0), and this round's fix did not cause it.",
+    "proposed_resolution": "In next/tests/workflows/wave.test.mjs: (1) Give line 904's canned answer a needs_person kind from the enum. Measured: 'configured' clears the refusal and fx::undelivered stays green. Keep ok false so that the child ends blocked on its own error. (2) Close the class in one place in this file: add a helper, for example relaysPassTheirSchemas(run, refusalLabels = []). It calls validateValue(call.schema, call.result, call.label) for every recorded call that has a schema and a non-null result, except the labels named as deliberate refusals. Call it after every runWave in the file that passes canned answers (deliveriesByStory, gate, newFix, surveyOverride), naming W-1 · survey only in the two holdout-refusal legs. Break: put needs_person: 'merge' back, or take hand_items out of line 167, and the helper turns the leg red. harness.mjs and wave_scenario.mjs are not on this unit's lines, so the guarantee stays in the test file.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

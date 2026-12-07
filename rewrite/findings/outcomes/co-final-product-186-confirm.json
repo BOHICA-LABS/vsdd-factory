@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1082",
+    "outcome": "not-fixed",
+    "what_was_done": "The key part holds: line 167's canned answer now carries hand_items: [] and the child's deliver relay passes its schema (a node play validating the recorded call against its recorded schema: PASSES in the worktree). The assertion part does not: the new deepEqual on delivers[0].result compares the answer the stub handed the relay, which the harness records at harness.mjs:345 BEFORE it validates at :365, so it only mirrors the fixture literal. It is red when the key is taken out of line 167 (measured in a clone of refs/widen/co-final-product-186/last), but it cannot tell 'the child ended on its own error' from 'the leg died on the schema's refusal'. Break measured in the clone: take \"ci_failed\" out of the state enum of story.js's S_DELIVERY, so the child's relay refuses this leg's answer alone. The leg then dies on 'state: \"ci_failed\" is not one of [...]', and the pt::limit and rm::again test stays GREEN (1 pass, 0 fail). The comment above the assertion claims what it does not hold. To do: in the failedChild leg, after assert.equal(delivers.length, 1), add validateValue(delivers[0].schema, delivers[0].result, 'the failedChild leg: S-1.01 · deliver-1'). validateValue is already imported at line 10, and it is the harness's own decision on the same object, because the fill mutates call.result in place. Measured in the clone: red on the enum break ('...state: \"ci_failed\" is not one of ...'), red with the key taken out ('missing required property \"hand_items\"'), green unbroken. Keep the deepEqual.",
+    "where": "next/tests/workflows/wave.test.mjs"
+  }
+]
