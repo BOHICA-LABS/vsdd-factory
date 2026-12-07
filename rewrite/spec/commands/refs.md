@@ -33,4 +33,8 @@ permits the class.
 ## Output and failure cases
 
 The reverse links of the identifier; writes nothing. An unknown identifier returns the negative answer
-(exit 1), a wall-refusal is the read of the classes the read reveals.
+(exit 1), a wall-refusal is the read of the classes the read reveals. A record of the factory's store
+that a computed status reads (a story closure, the cycle's unit plan, a decision record) and that cannot
+be read, does not parse or fails its schema is refused by name, as [[command:list]] and
+[[command:coverage]] answer: exit 1, with `ok` false, `error` (the fault's text, naming the file) and
+`remedy`; it carries no links.

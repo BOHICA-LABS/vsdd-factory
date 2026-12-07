@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-174-C1-1",
+  "origin": "co-final-product-174, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+  "problem": "THE SHARED REFUSAL'S OWN TEXT STILL SAYS IT HAS TWO DOORS, NOW THAT ORCH-1051's FIX GAVE IT A THIRD. The fix of ORCH-1051 made next/plugins/vsdd-factory/py/vsdd/state/cmd_refs.py::_run a third caller of cmd_list.unreadable_record (the one home), but two texts in cmd_list.py, a file outside this round's lines, still name two callers: (1) the comment over UNREADABLE_REMEDY, line 10: 'a person repairs or removes the record by hand and both doors answer again'; (2) the docstring of unreadable_record, lines 21 and 29-30: 'The named refusal both doors of the catalogue answer ...' and '``label`` is the door's own words that head the text (``coverage``, or ``list <kind>``)'; the refs door passes the label 'refs'. Measured on the unit's mark 21c24cdb: /usr/bin/grep -n 'both doors' next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py prints lines 10 and 21. The code is right: the remedy holds at the refs door too (played through bin/vsdd on a damaged story closure: `vsdd status --json` names the closure under `problems`, and after the closure is removed `vsdd refs S-9.01` answers exit 0 again). Only the text that tells a reader who uses the helper is stale.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py, change 'both doors' to 'the three doors' in the comment over UNREADABLE_REMEDY and in the first sentence of unreadable_record's docstring, and make the label's examples '(``coverage``, ``list <kind>`` or ``refs``)'; name ORCH-1051 beside ORCH-849. Words only: no code moves, and the row cfp123-remedy-string-changed of next/tests/unit/co_final_product_123_breaks.json, anchored on the UNREADABLE_REMEDY string itself, is not touched. No test is owed (a comment and a docstring); next/tests/unit/co_final_product_123_breaks.json run whole by the breaks tool still holds 7 of 7.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

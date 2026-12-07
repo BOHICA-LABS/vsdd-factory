@@ -55,5 +55,27 @@
    "tests/unit/test_fix_descoped_contract_readers.py::test_list_story_answers_an_unreadable_record_with_the_named_refusal[json]"
   ],
   "why": "the remedy is defined once, in the shared refusal builder both doors use (co-final-product-123-C1-3): a change to the one string must move both doors or neither, and any of the four door tests holds it"
+ },
+ {
+  "id": "cfp174-refs-catch-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_refs.py",
+  "old": "    try:\n        found = catalogue.links(inv.root, args.id, include_walled=args.include_walled)\n    except StoreCorrupt as exc:\n        # a record the target's status cannot read: exit 1\n        return unreadable_record(\"refs\", exc)",
+  "new": "    found = catalogue.links(inv.root, args.id, include_walled=args.include_walled)",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_refs_answers_an_unreadable_record_with_the_named_refusal[text]",
+   "tests/unit/test_fix_descoped_contract_readers.py::test_refs_answers_an_unreadable_record_with_the_named_refusal[json]",
+   "tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses"
+  ],
+  "why": "with the third door's catch taken out a store record the target's status cannot read rises to the dispatcher, which answers exit 2, 'internal error: StoreCorrupt: <path>: does not parse ... a fault of the factory's own code' — the answer ORCH-849 declines and ORCH-1051 declines for refs — instead of the named refusal at exit 1"
+ },
+ {
+  "id": "cfp174-refs-catch-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_refs.py",
+  "old": "    except StoreCorrupt as exc:",
+  "new": "    except Exception as exc:",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_the_refs_door_keeps_a_fault_that_is_no_store_corrupt_internal"
+  ],
+  "why": "with the third door's catch widened past the store's kind a fault that is no StoreCorrupt of a record — the dispatcher's internal error, exit 2, by the rider's bound — is answered at the door with the named refusal at exit 1 (co-final-product-123-C1-2, carried to refs by ORCH-1051)"
  }
 ]

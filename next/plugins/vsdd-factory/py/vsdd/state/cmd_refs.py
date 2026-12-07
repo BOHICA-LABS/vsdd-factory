@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Reply
+from .cmd_list import unreadable_record
 
 
 def _configure(parser) -> None:
@@ -17,8 +18,13 @@ def _configure(parser) -> None:
 
 def _run(inv, args) -> Reply:
     from . import catalogue
+    from .store import StoreCorrupt
 
-    found = catalogue.links(inv.root, args.id, include_walled=args.include_walled)
+    try:
+        found = catalogue.links(inv.root, args.id, include_walled=args.include_walled)
+    except StoreCorrupt as exc:
+        # a record the target's status cannot read: exit 1
+        return unreadable_record("refs", exc)
     lines = [f"{row['path']}  {row['via']}" for row in found["links"]]
     ok = bool(found["targets"] or found["links"]) and not found["unreadable"]
     return Reply(

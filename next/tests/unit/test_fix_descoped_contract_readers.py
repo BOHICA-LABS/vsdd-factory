@@ -699,6 +699,77 @@ def test_the_doors_keep_a_fault_that_is_no_store_corrupt_internal(
     assert "cannot be read" not in out  # not the named refusal
 
 
+# ------------------------------------------ ORCH-1051: the third door, refs
+# `vsdd refs` answers the same store records with the same named refusal as
+# the two doors above: its targets' statuses are computed through the same
+# catalogue. The damaged world is theirs; the bounds travel with it.
+
+@pytest.mark.parametrize("as_json", [False, True], ids=["text", "json"])
+def test_refs_answers_an_unreadable_record_with_the_named_refusal(tmp_path, as_json):
+    root, path = _damaged_world(tmp_path, "dref")
+    code, out, err = _door(root, "refs", STORY, as_json=as_json)
+    assert code == 1
+    assert "internal error" not in out + err
+    assert str(path) in out  # the file the fault names
+    assert "vsdd status lists what the project cannot read" in out  # the remedy
+    if as_json:
+        answer = json.loads(out)
+        assert answer["ok"] is False and "error" in answer and "remedy" in answer
+    else:
+        assert out.startswith("refs: a record of the project's state cannot be read")
+
+
+@pytest.mark.parametrize("as_json", [False, True], ids=["text", "json"])
+def test_the_refs_door_answers_a_parsing_closure_as_the_base_did(tmp_path, as_json):
+    """The control, at the third door: a record that parses answers as the
+    base answers, and an unknown identifier keeps its own negative answer
+    (neither takes the refusal's remedy)."""
+    root = _world(tmp_path, "drctl")
+    _story(root, OTHER, lists=(), cites=(), delivered=True)
+    code, out, _err = _door(root, "refs", C1, as_json=as_json)
+    assert code == 0
+    if as_json:
+        view = json.loads(out)
+        assert view["id"] == C1
+        assert [row["id"] for row in view["targets"]] == [C1]
+        assert [(row["id"], row["via"]) for row in view["links"]] == [
+            (STORY, "contracts"),
+            (STORY, f"{STORY}#AC-1"),
+        ]
+        assert view["unreadable"] == []
+    else:
+        assert out == (
+            f".factory/stories/E-9/{STORY}.md  contracts\n"
+            f".factory/stories/E-9/{STORY}.md  {STORY}#AC-1\n"
+        )
+    code_unknown, out_unknown, err_unknown = _door(
+        root, "refs", "NO-SUCH-ID", as_json=as_json
+    )
+    assert code_unknown == 1
+    assert "cannot be read" not in out_unknown + err_unknown
+
+
+def test_the_refs_door_keeps_a_fault_that_is_no_store_corrupt_internal(
+    tmp_path, monkeypatch
+):
+    """The bound of the third door's catch (the ORCH-1051 rider): a fault
+    that is no ``StoreCorrupt`` of a record is not the door's to answer.
+    With the view patched to raise a plain ``ValueError`` the door answers
+    the dispatcher's internal error, exit 2, and not the named refusal."""
+    root = _world(tmp_path, "drefb")
+    _story(root, OTHER, lists=(), cites=(), delivered=True)
+    from vsdd.state import catalogue
+
+    def not_a_store_fault(*args, **kwargs):
+        raise ValueError("not a store fault")
+
+    monkeypatch.setattr(catalogue, "links", not_a_store_fault)
+    code, out, err = _door(root, "refs", C1, as_json=False)
+    assert code == 2, (out, err)
+    assert "internal error: ValueError" in err, err
+    assert "cannot be read" not in out  # not the named refusal
+
+
 def test_include_walled_lists_the_apart_story_with_the_walled_rows(tmp_path):
     root = _world(tmp_path, "wall")
     _story(root, OTHER, lists=(C1,), cites=(C1,), delivered=True)
