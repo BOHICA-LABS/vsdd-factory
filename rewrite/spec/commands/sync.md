@@ -132,11 +132,13 @@ back.
 | `rewritten` | The remote's state branch lost commits this clone built on; nothing changed | Push the old head back, or move the mount onto the remote's history |
 | `diverged` | A text conflict, or a combined file that fails its check; nothing changed | Merge in `.factory/` with git, then run it again; where a git merge itself succeeds and the merged file does not load or parse, the answer says which and the remedy names the file to repair first |
 | `blocked` | The mount could not move without overwriting an uncommitted file, which is named | Correct or remove that file |
-| `refused` | The preflight, T-SOLO or T-SWITCH refused, or the remote did not take the push though nobody else had moved the branch; `error` names which, with the line to change or git's own line | Change that line, or the rule of the remote |
+| `refused` | The preflight, T-SOLO, T-SWITCH or T-LOCAL refused (at the push, or on the tree that arrived), or the remote did not take the push though nobody else had moved the branch; `error` names which, with the line to change or git's own line | Change that line, or the rule of the remote |
 | `busy` | Five pushes in a row lost to other clones, or another sync of this clone held the lock until this call's time ran out | Run it again; `vsdd sync` attaches to a sync that is running |
 | `off`, `no_remote` | Team use off: the built state push answered; with no remote there was nothing to push | Nothing |
 | `partial` | Team use off, and the state directory is not mounted on the state branch | Mount it, then run it again |
 | `failed` | The configuration does not load, the sandbox refused a write, or a surprise; `error` names it | Read `error`, act on it |
+
+- `refused` with a path under `local/`: remove it with a commit (`git -C .factory rm --cached <path>`, at the remote for a tree that arrived), then run it again.
 
 Neither direction takes a symbolic link standing in a state file's place. The rule sits at the sync
 of a clone that has joined — a clone that joins mounts the remote's state as it stands, a link among
@@ -158,8 +160,11 @@ the record back in the link's place from an earlier commit of that branch
 on every clone. A clone that already holds the link, such as one that joined after it landed, syncs
 as before. Each of the three link refusals keeps its remedy inside the status's line (the record
 cuts an error at 200 characters): the reason and the remedy come first and the path last, so the cut
-can shorten only the path. The two refusals for a failed git call name what failed and take or push
-nothing. Out, remove the link; if a record stood there, restore it from git. In, put
+can shorten only the path — for the way-in refusal, whose reason names the remote before its remedy,
+the remedy is whole at a remote name of up to 72 characters. The two refusals for a failed git call
+name what failed: the arrival's takes nothing of the arrival, and the push's pushes nothing; work
+the sync took from the remote before the push was judged stays taken. Out, remove the link; if a
+record stood there, restore it from git. In, put
 the record back in its place on the state branch with a commit. For the held-back push,
 `git -C .factory reset --soft` on the head the error names, then remove the link and restore the
 record from git: after the reset `HEAD` holds it again, and so does the remote's copy

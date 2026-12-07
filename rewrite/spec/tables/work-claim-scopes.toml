@@ -22,8 +22,9 @@
 #   written the record, the next full sync removes the claim (T-RELEASE). Nothing else defines "held".
 # - `covers_paths`: globs, relative to `.factory/`, that only the holder may add, change or remove while
 #   the claim stands. `not_paths` are taken out of them.
-# - `covers_new`: globs of files only the holder may create; anyone may change them afterwards, which is
-#   how a decision is opened by the holder and settled by any person. For a scope held by a run (the
+# - `covers_new`: globs of files only the holder may create. The change afterwards takes a decision's
+#   record alone — the state-relative path ends .json; a standing decision's packet (a path ending .md)
+#   of a unit- or run-held scope stays the holder's. For a scope held by a run (the
 #   cycle scope) this holds for a decision's record alone, and its packet stays the holder's to write.
 #   `not_new` are taken out of them.
 # - `covers_branch`: the product branch only the holder pushes.

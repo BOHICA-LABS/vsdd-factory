@@ -75,9 +75,9 @@ changes, and the old holder's clone is told at its next sync and can write nothi
 (T-HOLD). The cost of a wrong take-over is therefore one clone's unpushed work on one unit, kept on that
 clone and reported, and never a mixed record.
 
-A decision's settlement is never withheld: the story scope's standing decision files and the cycle
-scope's standing decision RECORDS are any clone's to settle while another clone holds the claim; a
-decision that does not stand is still the holder's to create, and its packet is the holder's to
+A decision's settlement is never withheld. Any clone may settle a decision of a held story or cycle,
+and the guard lets it write the decision's record; the packet beside it stays the holder's to write.
+A decision that does not stand is still the holder's to create, and its packet is the holder's to
 write; the open scopes' standing cycle record stays refused while their claim cannot be read.
 
 ## A wave on a team

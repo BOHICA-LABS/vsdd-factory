@@ -74,7 +74,7 @@ file no title names — and where the stories that list the uncovered contract c
 it, the title names no story's file and says that a draft story of the cycle must cite the
 contract. The cover check's titles stay within 160 characters; the form `### AC-<N> (<id>)` stands
 whole in them for contract ids of up to twelve characters, and with a longer id that bound can cut
-the form and stands whole in the finding's `observed`. A contract of the cover set whose only cover by the
+the form, which stands whole in the finding's `observed`. A contract of the cover set whose only cover by the
 gate's own rule is the criterion of a story the cycle descoped draws no finding and is named under
 `metrics.descoped`
 (the key stands only where a name stands): the rule is the gate's own, so the gate names such a
