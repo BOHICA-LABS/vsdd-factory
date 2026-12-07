@@ -1318,3 +1318,65 @@ def test_unwritten_settlement_unreadable_keeps_its_listing(tmp_path, monkeypatch
             person="A Person <a@example.test>", clone="0123456789abcdef",
         )
     assert exc.value.code == "unpublished"
+
+
+# ------------------------------------------------------- latest_decision's key ---
+
+def test_latest_decision_answers_the_later_write_of_one_second(tmp_path):
+    """widen-hub-run-r1-C2-2: two spec decisions of different cycles opened
+    in the same second are ordered by the record's stored place (T-ORDER),
+    never by the text of their qualified ids: the standing decision opened
+    after the cycle's approved one is the latest (order_key, D4). Measured
+    here under one fixed stamp through the real decision_open and
+    settle_decision."""
+    root = make_project(tmp_path)
+    spec_file(root, ".factory/specs/product/prd.md", "# PRD v1\n")
+    digest, files = digests.spec_digest(root)
+    stamp = "2026-12-06T10:00:00Z"
+    first = decisions.decision_open(
+        root, cycle="product-1", kind="spec", packet="# Spec\n",
+        digest=digest, files=files, now=stamp,
+    )
+    decisions.settle_decision(
+        root, "spec", "approve", {"variant": "B"}, "ship it", "sess-1")
+    second = decisions.decision_open(
+        root, cycle="_standing", kind="spec", packet="# Standing\n", now=stamp)
+    # the opening wrote the stored places: the later open stands one past
+    # the earlier one, and that link, not the second-precision `opened` the
+    # two records share, orders the kind
+    assert second["follows"] > first["follows"]
+    qualified, record = decisions.latest_decision(root, "spec")
+    assert qualified == "spec@_standing", (qualified, record)
+    assert record["status"] == "open"
+
+
+def test_latest_decision_without_places_orders_by_the_documented_tie_break(tmp_path):
+    """A record a single clone stored before the places key existed carries
+    no ``follows``; the time orders those, and the qualified id breaks a tie
+    of one second (order_key, D5) — of spec@product-1 approved and
+    spec@_standing open, opened in the same second, the function answers
+    spec@product-1, the documented answer, measured here."""
+    import json
+
+    from vsdd.state.cycles import cycle_dir
+
+    root = make_project(tmp_path)
+    spec_file(root, ".factory/specs/product/prd.md", "# PRD v1\n")
+    digest, files = digests.spec_digest(root)
+    stamp = "2026-12-06T10:00:00Z"
+    decisions.decision_open(
+        root, cycle="product-1", kind="spec", packet="# Spec\n",
+        digest=digest, files=files, now=stamp,
+    )
+    decisions.settle_decision(
+        root, "spec", "approve", {"variant": "B"}, "ship it", "sess-1")
+    decisions.decision_open(
+        root, cycle="_standing", kind="spec", packet="# Standing\n", now=stamp)
+    for cycle in ("product-1", "_standing"):
+        path = cycle_dir(root, cycle) / "decisions" / "spec.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record.pop("follows", None)
+        path.write_text(json.dumps(record), encoding="utf-8")
+    qualified, record = decisions.latest_decision(root, "spec")
+    assert qualified == "spec@product-1", (qualified, record)
+    assert record["status"] == "approved"

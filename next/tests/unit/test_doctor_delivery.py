@@ -21,7 +21,7 @@ API = "repos/acme/tally"
 
 #: The double first, then the stand-ins, then the real uv and the system.
 DPATH = os.pathsep.join([
-    str(dpf.DOUBLE_DIR), "{{home}}/standins", sup.uv_bin_dir(), "/usr/bin", "/bin",
+    str(dpf.DOUBLE_DIR), "{home}/standins", sup.uv_bin_dir(), "/usr/bin", "/bin",
 ])
 
 
@@ -579,3 +579,21 @@ def test_blocked_api_is_a_fail_line_and_exit_1(tmp_path, home, monkeypatch):
     built = json.loads(out)
     assert sup.find_line(built, "sandbox.host-api")["status"] == "fail"
     assert code == 1
+
+
+# ------------------------------------------------ co-final-product-110-C2-2 ---
+
+def test_standins_in_home_are_on_the_delivery_path(tmp_path, home, monkeypatch):
+    """The home's ``standins`` folder is on the PATH ``denv`` builds
+    (co-final-product-110-C2-2: the entry once read ``{{home}}/standins``,
+    whose ``{<home>}`` folder never exists, so no child found what a test
+    stood there): a claude stood in home/standins is the program the
+    doctor's version read meets, through ``denv()``."""
+    ns = dpf.deliverable_pr(tmp_path, monkeypatch)
+    sup.standins(home, claude=sup.sh_standin_body("printf '2.1.400 (Claude Code)\\n'\n"))
+    code, out, _err = sup.doctor(ns.root, "doctor", "--json", home=home,
+                                 environ=denv(ns, home), tty=True)
+    built = json.loads(out)
+    line = sup.find_line(built, "machine.claude")
+    assert line["status"] == "ok", line
+    assert "2.1.400" in line["summary"], line["summary"]

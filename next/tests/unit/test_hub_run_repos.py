@@ -201,19 +201,12 @@ def test_remedies(tmp_path):
     passed — and an open ``brief`` decision is named for the person to
     decide."""
     def open_spec(hub, reason="split the hub"):
-        from datetime import datetime, timedelta, timezone
-
         from vsdd.state.decisions import decision_open
         from vsdd.state.digests import spec_digest
 
         digest, files = spec_digest(hub)
-        # the state's decision is backdated, so the close's own decision —
-        # the freshest record — is never its same-second twin, which
-        # latest_decision's (opened, id) order would let shadow it
-        opened = (datetime.now(timezone.utc) - timedelta(seconds=5)).strftime(
-            "%Y-%m-%dT%H:%M:%SZ")
         decision_open(hub, cycle="c-1", kind="spec", packet="spec",
-                      digest=digest, files=files, reason=reason, now=opened)
+                      digest=digest, files=files, reason=reason)
 
     def settle(hub, choice, values, note):
         from vsdd.state.decisions import settle_decision

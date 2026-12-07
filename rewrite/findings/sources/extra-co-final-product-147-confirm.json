@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-147-C1-1",
+  "origin": "co-final-product-147, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/team-records.md (section 'Order without clocks', lines 64-66) beside next/plugins/vsdd-factory/py/vsdd/state/decisions.py::order_key",
+  "problem": "Not caused by this unit; met while judging its pin. The spec page says a record without `follows` 'orders before every linked record, by its opened stamp' and says nothing of two such records with one stamp. order_key's docstring adds 'the qualified id breaks a tie', and the round's new test test_latest_decision_without_places_orders_by_the_documented_tie_break now pins that answer as 'documented'. The rule stands in code and in a test, not in the spec. Measured on 4b417b2d through the real decision_open and settle_decision under one stamp 2026-12-04T10:00:00Z, with `follows` taken off both records: latest_decision answers spec@product-1, approved, over spec@_standing, open, which was opened after it. The id's text decides ('_' sorts before 'p'). With places stored, the same world answers spec@_standing, open. No shipped writer leaves a record without the key: _place writes `follows` with team use on or off (D5). So this world is the spec's 'older clone' alone, and nobody meets it in ordinary use. It is a limit the build ships with, and the spec does not state it.",
+  "proposed_resolution": "Write the limit into rewrite/spec/topics/team-records.md after 'by its opened stamp': 'two such records with one stamp are ordered by the text of their qualified ids'. If M3 wants the reading D4 gives a tie of places instead (neither is the latest; the specification reads not approved), change order_key's (0, opened, id) arm together with latest_decision and spec_approved. Then turn the pinned assertion of test_latest_decision_without_places_orders_by_the_documented_tie_break to that answer, with a break row that brings the id tie-break back.",
+  "packages": ["M3"],
+  "on_slice_path": false
+ }
+]

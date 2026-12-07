@@ -1,0 +1,22 @@
+[
+ {
+  "id": "B1",
+  "file": "next/tests/unit/test_doctor_delivery.py",
+  "old": "    str(dpf.DOUBLE_DIR), \"{home}/standins\", sup.uv_bin_dir(), \"/usr/bin\", \"/bin\",",
+  "new": "    str(dpf.DOUBLE_DIR), \"{{home}}/standins\", sup.uv_bin_dir(), \"/usr/bin\", \"/bin\",",
+  "tests": [
+   "tests/unit/test_doctor_delivery.py::test_standins_in_home_are_on_the_delivery_path"
+  ],
+  "why": "co-final-product-110-C2-2's break: the doubled braces come back, so dpath() turns the entry into '{<home>}/standins', a folder that never exists, the home's stand-ins drop off the delivery tests' PATH and the claude the test stood in home/standins is no longer the program the doctor's version read meets — machine.claude answers 'no Claude Code version to read: claude is not on PATH' instead of ok at 2.1.400, and the test turns red"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "            return (1, follows, str(qualified))",
+  "new": "            return (0, str(record.get(\"opened\", \"\") or \"\"), str(qualified))",
+  "tests": [
+   "tests/unit/test_state_decisions.py::test_latest_decision_answers_the_later_write_of_one_second"
+  ],
+  "why": "widen-hub-run-r1-C2-2's break: the stored place is taken out of the sort, which is the old (opened, qualified id) key of the finding; two spec decisions of different cycles opened under one fixed stamp then order by the text of their ids and the older approved spec@product-1 shadows the open spec@_standing it stood behind — the test turns red"
+ }
+]
