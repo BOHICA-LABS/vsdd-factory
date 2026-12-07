@@ -7269,3 +7269,15 @@ co-final-spec-18  hunk rewrite/spec/topics/hook-platform-facts.md
 co-final-spec-18  hunk rewrite/spec/tables/routes.toml
 co-final-spec-18  hunk rewrite/spec/topics/cycles.md
 co-final-spec-18  hunk rewrite/spec/topics/prelude-steps.md
+
+# The round co-final-spec-15 (2026-12-07; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-15  own  rewrite/findings/outcomes/co-final-spec-15*.json
+co-final-spec-15  hunk rewrite/spec/platform.md
+co-final-spec-15  hunk rewrite/spec/topics/risks-packaging.md
+co-final-spec-15  hunk rewrite/spec/topics/platform-proven.md
+co-final-spec-15  hunk rewrite/spec/topics/platform-proven-3.md
+co-final-spec-15  hunk rewrite/spec/packaging/packaging-assumptions.md
+co-final-spec-15  hunk rewrite/spec/packaging/e2e-story-tier.md
+co-final-spec-15  hunk rewrite/spec/workflows/story.md
+co-final-spec-15  hunk rewrite/spec/registry.d/probes.toml
