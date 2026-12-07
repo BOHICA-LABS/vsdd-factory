@@ -6262,3 +6262,9 @@ co-final-product-129  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
 co-final-product-129  hunk next/tests/unit/test_fix_plan_schedule_loop.py
 co-final-product-129  hunk next/tests/unit/fix_plan_schedule_loop_breaks.json
 co-final-product-129  hunk rewrite/spec/commands/gate-plan.md
+
+fix-holdout-git-wall  hunk next/tests/hooks/walls_rule_breaks.json
+fix-holdout-git-wall  hunk next/tests/hooks/test_spike_walled_worktree.py
+
+# co-final-product-71, the repair of its join's red (co-final-product-71-J1, 18:52 on 2026-12-06): the team proof's scenario 22 turned with ORCH-847; proof-team-1's own file, landed, held by nobody else (U/.orch/sweeps/holders_of.py).
+co-final-product-71  hunk next/tests/team/test_proof_team_base.py
