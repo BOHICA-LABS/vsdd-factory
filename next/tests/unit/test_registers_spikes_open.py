@@ -264,6 +264,74 @@ def test_no_asker(tmp_path):
     assert spikes_list_count(root) == 0
 
 
+def test_no_asker_blank_question(tmp_path):
+    """ORCH-973, way (a): a question of blanks alone and a question of a
+    line feed alone are no question: the step entrance refuses them
+    ``no_asker`` exactly as it refuses the empty string — the same exit,
+    the same reason, the same message — and no spike runs: no ledger entry
+    stands afterwards. (On the base both opened a spike: the refusal was
+    made on the raw string, the hash on the normalised one.)"""
+    root = _repo.make_project(tmp_path)
+    env = sup.marker_for(root, cwd=root)
+    empty_run, empty_key = sup.prepare(root, "")
+    code0, refused = sup.spike(root, "spike", "open", "--run", empty_run,
+                               "--step", empty_key, "--json", environ=env)
+    assert code0 == 1 and refused["state"] == "refused", refused
+    assert refused["reason"] == "no_asker", refused
+    for question in ("   ", "\n"):
+        run, key = sup.prepare(root, question)
+        code, reply = sup.spike(root, "spike", "open", "--run", run,
+                                "--step", key, "--json", environ=env)
+        assert (code, reply["state"], reply["reason"], reply["error"]) == (
+            code0, refused["state"], refused["reason"], refused["error"]), reply
+    assert spikes_list_count(root) == 0
+
+
+def test_no_asker_blank_run_request(tmp_path):
+    """ORCH-973, the run entrance: a spike run whose request is blanks or a
+    line feed alone is refused ``no_asker`` exactly as the empty request is
+    — the same code, state, reason and message, the run's own id apart,
+    which the message names — and no spike runs: no ledger entry stands
+    afterwards. (On the base both opened a spike: the refusal was made on
+    the raw string, the hash on the normalised one.)"""
+    root = _repo.make_project(tmp_path)
+    env = sup.marker_for(root, cwd=root)
+    empty = sup.open_run(root, request="")
+    code0, refused = sup.spike(root, "spike", "open", "--run", empty["id"],
+                               "--json", environ=env)
+    assert code0 == 1 and refused["state"] == "refused", refused
+    assert refused["reason"] == "no_asker", refused
+    for question in ("   ", "\n"):
+        run = sup.open_run(root, request=question)
+        code, reply = sup.spike(root, "spike", "open", "--run", run["id"],
+                                "--json", environ=env)
+        assert (code, reply["state"], reply["reason"],
+                reply["error"].replace(run["id"], "")) == (
+            code0, refused["state"], refused["reason"],
+            refused["error"].replace(empty["id"], "")), reply
+    assert spikes_list_count(root) == 0
+
+
+def test_no_asker_blank_question_file(tmp_path, admissions_module):
+    """ORCH-973, the dispatched entrance: a request file whose question is
+    the empty string, blanks or a line feed alone is refused ``no_asker`` —
+    the same exit for all three, with an admission standing that would have
+    paired had the question been a question — and no spike runs: no ledger
+    entry stands afterwards."""
+    root = _repo.make_project(tmp_path)
+    admissions_module.answer = ["vsdd-factory:implementer"]
+    for number, question in enumerate(("", "   ", "\n")):
+        request = tmp_path / f"request-{number}.json"
+        request.write_text(json.dumps(sup.spike_request(question)))
+        code, reply = sup.spike(root, "spike", "open", "--question-file",
+                                str(request), "--json",
+                                environ=sup.marker_for(root, agent_id=f"a-{number}"))
+        assert code == 1 and reply["state"] == "refused", reply
+        assert reply["reason"] == "no_asker", reply
+        assert reply["error"] == "the spike request carries no question", reply
+    assert spikes_list_count(root) == 0
+
+
 def spikes_list_count(root):
     from vsdd.state import spikes as spikes_lib
 

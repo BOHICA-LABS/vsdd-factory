@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-145-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed in every part the entry named: the whys of wb52-start-isinstance-out and wb52-ended-stamp-gate-out now say what the breaks show (measured by hand in an export of the mark eff9c148 at America/Chicago and TZ=UTC: each named test red by TypeError at spikes.py:1171, \"'<' not supported between instances of 'int' and 'str'\" and \"'<=' not supported between instances of 'str' and 'int'\"; through `vsdd spike open` every number cell opened, entry name ''), and the two stale sentences read 'both the text and the epochs of the stamps are compared'. CLASS NOT CLOSED in the same docstring: test_an_ended_that_is_no_stamp_is_no_window_run, lines 1164-1168, still says 'The number 20261207 is measured beside them so the gate is held in every zone ... the epochs of 20261206 read before the opening east of UTC-6 and kept that cell out by themselves, measuring nothing there.' On the tree, with the ended gate's isinstance taken out, the 20261206 cell raises TypeError at the text compare in every zone and the 20261207 cell is never reached, as the rewritten why of wb52-ended-stamp-gate-out says; the docstring tells the opposite.",
+  "where": "next/tests/unit/test_co_final_product_52_round.py::test_an_ended_that_is_no_stamp_is_no_window_run (docstring, lines 1164-1168)"
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-974",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed (the same class found again on the same mechanism, the window of ::_limited_question). The fix gates `ended` with `parse_time(str(value))` but still compares the raw strings, and never asks that the value be a string. Played on the mark 22586f7e through the real `vsdd spike open` (the round's world: the limited run 05:00 to 06:05, decision opened 06:00, spike fold closed, a later run asks 'Question zero?'), with run.json's `ended` damaged by hand: 5 -> opened, true -> opened (the two cells the fix holds); the JSON NUMBER 20261206 -> cached 'the answer of fold' (fromisoformat takes the ISO basic date); the number 20261205 (the day BEFORE the opening) -> cached; the strings '20261206T055000Z' (05:50, before the opening) and '20261205' -> cached ('2026120...' sorts after every '2026-12-...' stamp). So a number is still read as a stamp (the finding's own words: 'an `ended` that is a number'), and a run that ended before the decision's opening still stands in the window, which the docstring says never happens. The same class on `start` of the same window (unchanged by the fix): a later run of the unit begun after the decision with `start` damaged to the string '1999' enters the window, and its own question 'Question one?' (asked after the limit met) is answered cached 'the answer of fold' where the canonical start opens: wider than the ruling. The comment at spikes.py:1138-1141 ('as for a number or true ... is no run of the window') is untrue for those numbers. Off the path of ordinary use (a run record damaged by hand).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_limited_question"
+ },
+ {
+  "id": "ORCH-973",
+  "outcome": "not-fixed",
+  "what_was_done": "The code is fixed in all three places (spikes.py:867 _step_asker, :885 _run_asker, :1445 spike_open's question file). Played on the mark: the run entrance ('   ', a line feed, a tab) and the question-file entrance ('   ', a line feed) are refused no_asker with no ledger entry, and ' a ', '.' and a zero-width space open, as on the base. But only the step entrance has a test that fails without its line: with _run_asker's `if not normalise(question):` made `if not question:`, or spike_open's question-file refusal made the same, every test of tests/unit/test_registers_spikes_*.py, test_spike_walled_*.py, test_team_mint_spike.py and test_co_final_product_52_round.py passes (exit 0), while the play then opens a spike for '   ' and a line feed at that entrance (ledger 1). Two of the finding's three refusals are held by no test and no break row. Off the path of ordinary use.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_run_asker, ::spike_open; next/tests/unit/test_registers_spikes_open.py"
+ }
+]

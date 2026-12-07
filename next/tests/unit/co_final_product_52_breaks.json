@@ -104,8 +104,8 @@
  {
   "id": "wb52-ended-test-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-  "old": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if ended == \"\" or ended < opened:\n            continue",
-  "new": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if False:\n            continue",
+  "old": "        if (\n            isinstance(raw_start, str) and parse_time(raw_start)\n            and isinstance(raw_ended, str) and parse_time(raw_ended)\n        ):\n            start, ended = parse_time(raw_start), parse_time(raw_ended)\n            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n                begun.append((raw_start, run_id))\n                continue\n",
+  "new": "        if isinstance(raw_start, str) and parse_time(raw_start):\n            start = parse_time(raw_start)\n            if raw_start < opened and start < opened_epoch:\n                begun.append((raw_start, run_id))\n                continue\n",
   "tests": [
    "tests/unit/test_co_final_product_52_round.py::test_the_ask_inside_the_limited_run_is_as_the_base",
    "tests/unit/test_co_final_product_52_round.py::test_a_limited_run_never_ended_is_as_the_base"
@@ -115,8 +115,8 @@
  {
   "id": "wb52-start-test-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-  "old": "        if not (start and start < opened):\n            continue",
-  "new": "        if not start:\n            continue",
+  "old": "            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n",
+  "new": "            if opened <= raw_ended and opened_epoch <= ended:\n",
   "tests": [
    "tests/unit/test_co_final_product_52_round.py::test_a_later_run_of_the_unit_does_not_move_the_pick"
   ],
@@ -147,8 +147,8 @@
  {
   "id": "wb52-ended-before-opened-back",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-  "old": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if ended == \"\" or ended < opened:\n            continue",
-  "new": "        ended = str(record.get(\"ended\", \"\") or \"\")\n        if ended == \"\":\n            continue",
+  "old": "            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n",
+  "new": "            if raw_start < opened and start < opened_epoch:\n",
   "tests": [
    "tests/unit/test_co_final_product_52_round.py::test_an_ended_before_the_decision_run_never_stands_in",
    "tests/unit/test_co_final_product_52_round.py::test_a_clone_runs_own_old_record_stands_down"
@@ -201,15 +201,16 @@
   "old": "            limited = _limited_question(project, asker, opened)\n            if not normalise(limited) or question_hash(limited) != hash_of:\n                continue",
   "new": "            if question_hash(_limited_question(project, asker, opened)) != hash_of:\n                continue",
   "tests": [
-   "tests/unit/test_co_final_product_52_round.py::test_a_blank_question_where_the_pick_is_empty_opens"
+   "tests/unit/test_co_final_product_52_round.py::test_a_blank_question_where_the_pick_is_empty_opens",
+   "tests/unit/test_co_final_product_52_round.py::test_the_legs_own_empty_pick_guard_answers_nothing"
   ],
-  "why": "the guard on the empty pick taken out: a question of blanks alone hashes as the empty string the leg answers where no run qualifies, and the three worlds of an empty pick — the limited run never ended, no run of the unit before its decision, no final needs_spike in the run read — are handed the named spike's finding where the base opens"
+  "why": "the guard on the empty pick taken out: a question of blanks alone hashes as the empty string the leg answers where no run qualifies, and the three worlds of an empty pick — the limited run never ended, no run of the unit before its decision, no final needs_spike in the run read — are handed the named spike's finding where the base opens; since ORCH-973's way (a) refuses a blank question at the entrance the break is no longer observable through the command, and the leg's own guard is held on the direct reader beside the command test"
  },
  {
   "id": "wb52-ended-boundary",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
-  "old": "        if ended == \"\" or ended < opened:\n            continue",
-  "new": "        if ended == \"\" or ended <= opened:\n            continue",
+  "old": "            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n",
+  "new": "            if raw_start < opened < raw_ended and start < opened_epoch < ended:\n",
   "tests": [
    "tests/unit/test_co_final_product_52_round.py::test_a_run_ending_in_the_decisions_own_second_answers"
   ],
@@ -244,5 +245,117 @@
    "tests/unit/test_co_final_product_52_round.py::test_one_run_with_no_final_needs_spike_answers_nothing"
   ],
   "why": "the fall-through serves a needs_spike record that is not final: in the one run of the window that holds the unit's records the attempt that asked is superseded by a done record, and its question is handed the named spike's finding where the leg finds no limited question and the base opens"
+ },
+ {
+  "id": "wb52-ended-stamp-gate-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            and isinstance(raw_ended, str) and parse_time(raw_ended)",
+  "new": "            and parse_time(raw_ended)",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_an_ended_that_is_no_stamp_is_no_window_run"
+  ],
+  "why": "the ended gate's isinstance taken out: the number 20261206 passes parse_time, which reads it as the basic date 2026-12-06 00:00 local, and reaches the window's text compare, where '2026-12-06T06:00:00Z' <= 20261206 raises TypeError; the named test is red by that TypeError in its direct call of _limited_question at its loop's 20261206 cell, the 20261207 cell behind it never reached, in every zone; through `vsdd spike open` the leg's one catch answers nothing and the ask opens exactly as with the gate in"
+ },
+ {
+  "id": "wb52-count-guard-zero-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    if len(holding) != 1:\n        return \"\"",
+  "new": "    if len(holding) > 1:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_the_newest_window_without_the_units_records_leaves_the_older"
+  ],
+  "why": "the count guard's zero set aside: with no run of the window holding the unit's records the empty list reaches ``holding[0]``, the leg's one catch answers nothing for the whole walk, and the older decision's limited question opens where the mark answers it from the first decision's named spike"
+ },
+ {
+  "id": "wb52-blank-question-asked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    question = str(request.get(\"question\", \"\") or \"\")\n    if not normalise(question):",
+  "new": "    question = str(request.get(\"question\", \"\") or \"\")\n    if not question:",
+  "tests": [
+   "tests/unit/test_registers_spikes_open.py::test_no_asker_blank_question"
+  ],
+  "why": "the step entrance's refusal made on the raw question: a question of blanks or of a line feed alone opens a spike where the empty string is refused no_asker, and every ledger entry of it hashes as the empty question's"
+ },
+ {
+  "id": "wb52-finals-among-done-and-needs-spike",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        attempt = (record.get(\"step\") or {}).get(\"attempt\", 0)\n        held = finals.get(name)",
+  "new": "        attempt = (record.get(\"step\") or {}).get(\"attempt\", 0)\n        if str(record.get(\"status\", \"\")) not in (\"done\", \"needs_spike\"):\n            continue\n        held = finals.get(name)",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_one_run_with_no_final_needs_spike_answers_nothing"
+  ],
+  "why": "the finals counted among the done and needs_spike records alone: the superseded needs_spike record stands for a later attempt that is failed or blocked, and its question is answered from the named spike where the leg finds no limited question and the ask opens"
+ },
+ {
+  "id": "wb52-ended-epoch-compare-string",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n",
+  "new": "            if (raw_start < opened <= raw_ended and start < opened_epoch\n                    and raw_ended >= opened):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_an_ended_that_is_no_stamp_is_no_window_run"
+  ],
+  "why": "the ended's epoch compare made the string compare again: a basic-form stamp the text of which sorts after every dashed stamp ('20261206T055000Z', 05:50, before the opening) stands in the window and the limited question's re-ask is answered where the tree opens"
+ },
+ {
+  "id": "wb52-start-epoch-compare-string",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        if (\n            isinstance(raw_start, str) and parse_time(raw_start)\n            and isinstance(raw_ended, str) and parse_time(raw_ended)\n        ):\n            start, ended = parse_time(raw_start), parse_time(raw_ended)\n            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n                begun.append((raw_start, run_id))\n                continue\n",
+  "new": "        start, ended = str(record.get(\"start\", \"\") or \"\"), str(record.get(\"ended\", \"\") or \"\")\n        if not (start and start < opened and ended >= opened):\n            continue\n        begun.append((start, run_id))\n        continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_start_that_is_no_stamp_is_no_window_run"
+  ],
+  "why": "the window's whole read made the string compare again, as the confirmation's mark read it: a run begun after the decision with its start damaged to '1999' - no stamp the reader takes, sorting before every dashed stamp as a string - stands in the window and its own question is answered where the tree opens"
+ },
+ {
+  "id": "wb52-blank-run-request-normalise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    question = str(record.get(\"request\", \"\") or \"\")\n    if not normalise(question):",
+  "new": "    question = str(record.get(\"request\", \"\") or \"\")\n    if not question:",
+  "tests": [
+   "tests/unit/test_registers_spikes_open.py::test_no_asker_blank_run_request"
+  ],
+  "why": "the run entrance's refusal made on the raw string again: a spike run whose request is blanks or a line feed alone opens where the tree refuses no_asker"
+ },
+ {
+  "id": "wb52-blank-question-file-normalise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        question = str((question_file or {}).get(\"question\", \"\") or \"\")\n        if not normalise(question):",
+  "new": "        question = str((question_file or {}).get(\"question\", \"\") or \"\")\n        if not question:",
+  "tests": [
+   "tests/unit/test_registers_spikes_open.py::test_no_asker_blank_question_file"
+  ],
+  "why": "the dispatched entrance's refusal made on the raw string again: a request file whose question is blanks or a line feed alone opens where the tree refuses no_asker"
+ },
+ {
+  "id": "wb52-text-half-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:\n",
+  "new": "            if start < opened_epoch <= ended:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_stamp_the_store_never_writes_stays_out_of_the_window",
+   "tests/unit/test_co_final_product_52_round.py::test_a_stamp_the_store_never_writes_stays_out_in_the_second_world"
+  ],
+  "why": "the window's text half taken out: a stamp of a run record changed by hand to a form the store's reader takes and the store never writes — another offset than Z, a fraction of a second, a blank for the T, the basic form, a date alone — is read into the window by its epoch where the base's reading of the text kept it out, and a question the base opened a spike for is answered from the named spike's cache (the report's nine cells in the two stamp tests: cached where the pass opens)"
+ },
+ {
+  "id": "wb52-start-isinstance-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "            isinstance(raw_start, str) and parse_time(raw_start)",
+  "new": "            parse_time(raw_start)",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_a_start_that_is_no_string_is_no_window_run"
+  ],
+  "why": "the start gate's isinstance taken out: the number 20261205 passes parse_time, which reads it as the basic date 2026-12-05 00:00 local, and reaches the window's text compare, where 20261205 < '2026-12-06T06:00:00Z' raises TypeError; the named test is red by that TypeError in its direct call of _limited_question, in every zone; through `vsdd spike open` the leg's one catch answers nothing and the ask opens exactly as with the gate in"
+ },
+ {
+  "id": "wb52-base-reading-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "        if (\n            base_start and base_start < opened\n            and base_ended != \"\" and base_ended >= opened\n        ):\n            if steps_list(project, run_id, workflow=workflow, subject=subject):\n                return \"\"\n",
+  "new": "        if (\n            base_start and base_start < opened\n            and base_ended != \"\" and base_ended >= opened\n        ):\n            if steps_list(project, run_id, workflow=workflow, subject=subject):\n                continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_52_round.py::test_two_window_runs_with_one_damaged_still_open",
+   "tests/unit/test_co_final_product_52_round.py::test_the_leg_answers_as_its_base_or_opens"
+  ],
+  "why": "the base's own reading taken out of the leg's walk — the bail-out answers nothing no more and the leg goes on: with one of the two runs live across the decision's opening damaged by hand, the other stands alone in the window, the count guard sees one run, and a question the base opened a spike for is answered from the named spike's cache (the 22 cells of test_two_window_runs_with_one_damaged_still_open, and the differential's damaged cells, cached where the pass opens)"
  }
 ]

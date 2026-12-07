@@ -864,7 +864,7 @@ def _step_asker(project, run_id: str, step: str) -> tuple[str, str, str]:
         )
     request = record.get("spike_request") or {}
     question = str(request.get("question", "") or "")
-    if not question:
+    if not normalise(question):
         raise SpikeRefused("no_asker", "the spike request carries no question")
     agent_type = str(record.get("agent_type", "") or "")
     if not agent_type:
@@ -882,7 +882,7 @@ def _run_asker(project, run_id: str) -> tuple[str, str, str]:
             "--step <workflow>/<subject>/<name>.<attempt>",
         )
     question = str(record.get("request", "") or "")
-    if not question:
+    if not normalise(question):
         raise SpikeRefused(
             "no_asker",
             f"run {run_id!r} carries no question; add "
@@ -1118,7 +1118,22 @@ def _limited_question(project, asker: str, opened: str) -> str:
     earlier — as one that never ended — is not the run that met the limit,
     and no older run stands in for it. It answers ``""`` too when more than
     one run of the window holds a record of the asker's unit — two live
-    across the decision's opening are answered as on the base. ``""`` when
+    across the decision's opening are answered as on the base. The window
+    takes a run only where each of its stamps — ``start`` and ``ended`` —
+    is a string the store's own stamp reader takes (:func:`.store.parse_time`)
+    and where both readings put the run inside: the stamps as text,
+    ``raw_start < opened <= raw_ended``, and their epochs, ``start <
+    opened_epoch <= ended`` (ORCH-974; the ruling of 2026-12-07 on the
+    round's report). A record damaged by hand — a number, ``true`` — is no
+    run of the window. Beside the window the base's own reading of the two
+    stamps is taken — ``str(raw_start or "")`` and ``str(raw_ended or "")``,
+    compared as text, the run taken where ``base_start and base_start <
+    opened and base_ended != "" and base_ended >= opened`` — and where the
+    base takes a run the window does not, and that run holds a step record
+    of the asker's unit (:func:`.steps.steps_list`), the leg answers ``""``
+    at once: every answer of the leg is the base's answer or ``""``, so no
+    question is answered from a cache that the base opened a spike for,
+    whatever stamp of a run record a hand has changed. ``""`` when
     no run of the unit qualifies: a unit whose limited run never ended is
     answered as on the base — the decision is not this asker's to answer
     yet, and no spike of it answers."""
@@ -1128,14 +1143,41 @@ def _limited_question(project, asker: str, opened: str) -> str:
     from .steps import steps_list
 
     begun: list[tuple[str, str]] = []
+    opened_epoch = parse_time(opened)
     for record in runs_list(project):
-        start = str(record.get("start", "") or "")
-        if not (start and start < opened):
-            continue
-        ended = str(record.get("ended", "") or "")
-        if ended == "" or ended < opened:
-            continue
-        begun.append((start, str(record.get("id", "") or "")))
+        # ORCH-974, and the ruling of 2026-12-07 on the round's report (its
+        # second pass): the window takes a run only where each of its
+        # stamps — ``start`` and ``ended`` — is a string the store's own
+        # stamp reader takes (:func:`.store.parse_time`) and where both
+        # readings put it inside: the stamps as text, ``raw_start < opened
+        # <= raw_ended``, and their epochs, ``start < opened_epoch <=
+        # ended``. A record damaged by hand — a number, ``true`` — is no
+        # run of the window. Beside the window the base's own reading of
+        # the two stamps is taken — ``str(raw_start or "")`` and
+        # ``str(raw_ended or "")``, compared as text — and where the base
+        # takes a run the window does not, and that run holds a step
+        # record of the asker's unit (:func:`.steps.steps_list`), the leg
+        # answers ``""`` at once: every answer of the leg is the base's
+        # answer or ``""``, so no question is answered from a cache that
+        # the base opened a spike for.
+        raw_start = record.get("start", "")
+        raw_ended = record.get("ended", "")
+        run_id = str(record.get("id", "") or "")
+        if (
+            isinstance(raw_start, str) and parse_time(raw_start)
+            and isinstance(raw_ended, str) and parse_time(raw_ended)
+        ):
+            start, ended = parse_time(raw_start), parse_time(raw_ended)
+            if raw_start < opened <= raw_ended and start < opened_epoch <= ended:
+                begun.append((raw_start, run_id))
+                continue
+        base_start, base_ended = str(raw_start or ""), str(raw_ended or "")
+        if (
+            base_start and base_start < opened
+            and base_ended != "" and base_ended >= opened
+        ):
+            if steps_list(project, run_id, workflow=workflow, subject=subject):
+                return ""
     if not begun:
         return ""
     holding = []
@@ -1435,7 +1477,7 @@ def spike_open(
 
     if question_file is not None:
         question = str((question_file or {}).get("question", "") or "")
-        if not question:
+        if not normalise(question):
             raise SpikeRefused("no_asker", "the spike request carries no question")
         asker = "dispatch"
         # Decision D8: a dispatch by the main session has the asker type

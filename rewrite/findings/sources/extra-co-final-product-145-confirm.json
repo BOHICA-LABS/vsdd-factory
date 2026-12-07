@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-145-C1-1",
+  "origin": "co-final-product-145, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/runs.py::runs_list (the closing sort, line 289 on the mark 22586f7e)",
+  "problem": "runs_list raises TypeError when one run record's `start` is not a string: `records.sort(key=lambda record: (record.get(\"start\", \"\"), record.get(\"id\", \"\")))` compares an int or a bool with the other records' string stamps. Measured on the mark 22586f7e (the code is the base's own; co-final-product-145 did not touch runs.py): a project with two run records, one of them with run.json's `start` damaged by hand to 1, 2026 or true; `vsdd.state.spikes._limited_question(root, 'story/S-9.01/implement.1', '2026-12-06T06:00:00Z')` -> `TypeError: '<' not supported between instances of 'int' and 'str'` (and 'bool' and 'str') at plugins/vsdd-factory/py/vsdd/state/runs.py:289. Through `vsdd spike open`, the named leg's one catch answers nothing there, so the ask opens as on the base. No other caller of runs_list was played; by the code, any caller that reaches this sort on such a record raises the same way. Off the path of ordinary use (a run record damaged by hand). The file is records-locks' own; that package has no unit still to come.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/runs.py::runs_list, sort on a key that cannot mix types: `(str(record.get(\"start\", \"\") or \"\"), str(record.get(\"id\", \"\") or \"\"))`, the same coercion the readers of `start` already make. Test in the runs store's own test file: two run records, one with `start` 1 and one with `start` true beside a canonical one, so that runs_list returns all three and does not raise. Break row: the key back to the raw `record.get(\"start\", \"\")` turns it red. Since records-locks has no unit still to come, this goes to close-out.",
+  "packages": ["records-locks"],
+  "on_slice_path": false
+ }
+]

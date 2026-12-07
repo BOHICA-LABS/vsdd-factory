@@ -91,7 +91,24 @@ and a record that
 does not parse stopping nothing — the unit's own decision record, another
 run's record, the limited run's own record, a sibling step record of the
 unit — beside a fresh ask and beside the re-ask, each as its twin on the
-base (``test_damaged_records_stop_nothing``).
+base (``test_damaged_records_stop_nothing``). To the round's list the pass
+co-final-product-145-r2 adds: a stamp of a run record changed by hand to a
+form the store's reader takes but the store never writes keeping the run
+out of the window under both readings, the text's and the epochs', in the
+round's own world and in the world of a later run
+(``test_a_stamp_the_store_never_writes_stays_out_of_the_window``,
+``test_a_stamp_the_store_never_writes_stays_out_in_the_second_world``), a
+``start`` that is no string at all doing the same in every zone
+(``test_a_start_that_is_no_string_is_no_window_run``), and the number
+20261207 measured in the ended-stamp loop so the ended gate is held east
+of UTC-6 too. The pass's second entry takes the base's own reading of the
+two stamps beside the window: where the base takes a run the window does
+not, and that run holds a step record of the asker's unit, the leg
+answers ``""`` at once — two runs live across the opening with one stamp
+of one run damaged by hand answer as the base
+(``test_two_window_runs_with_one_damaged_still_open``), and the
+differential ``test_the_leg_answers_as_its_base_or_opens`` holds every
+answer of the leg to the base's answer or ``""``.
 
 The runs and the decisions of a world carry explicit stamps (the second is
 the finest stamp the records carry): the run that met the limit began a
@@ -1046,11 +1063,13 @@ def test_a_clone_runs_own_old_record_stands_down(mint_pair, tmp_path):
 
 
 def test_no_final_needs_spike_answers_nothing(tmp_path):
-    """The run the leg reads holds the unit's records but no final
-    ``needs_spike`` — the attempt that met the limit superseded by a
-    ``done`` record at the higher attempt — and the leg answers nothing
-    there: it does not move on to an older run of the unit, whose question
-    would be served where the base opens."""
+    """Two runs of the unit stand in the window — a world the count of the
+    window's runs answers before the finals are read — and the leg answers
+    nothing there: it does not move on to an older run of the unit, whose
+    question would be served where the base opens. (The newer run's own
+    finals hold no ``needs_spike`` either — the attempt that met the limit
+    superseded by a ``done`` record at the higher attempt; the one-run
+    world is ``test_one_run_with_no_final_needs_spike_answers_nothing``.)"""
     root = _repo.make_project(tmp_path)
     _project(root)
     from vsdd.state import runs as runs_store
@@ -1084,16 +1103,18 @@ def test_no_final_needs_spike_answers_nothing(tmp_path):
     assert opened["entry"]["name"] == ""
 
 
-def test_one_run_with_no_final_needs_spike_answers_nothing(tmp_path):
+@pytest.mark.parametrize("late_status", ["done", "failed", "blocked"])
+def test_one_run_with_no_final_needs_spike_answers_nothing(tmp_path, late_status):
     """The same rule where the pick reads ONE run (co-final-product-52-r3-C2-1):
     the only run of the window that holds the unit's records holds no final
-    ``needs_spike`` — the attempt that asked superseded by a ``done`` record
-    at the higher attempt — so the leg finds no limited question, and the
-    superseded question asked in a later run opens as on the base: a
-    ``needs_spike`` record that is not final never gives the limited
-    question. (``test_no_final_needs_spike_answers_nothing`` holds two runs
-    of the unit in the window, a world the count of the window's runs
-    answers before the finals are read.)"""
+    ``needs_spike`` — the attempt that asked superseded at the higher attempt
+    by a record whose status is each of ``done``, ``failed`` and ``blocked``
+    — so the leg finds no limited question, and the superseded question asked
+    in a later run opens as on the base: a ``needs_spike`` record that is not
+    final never gives the limited question, whichever of the three statuses
+    the later attempt carries. (``test_no_final_needs_spike_answers_nothing``
+    holds two runs of the unit in the window, a world the count of the
+    window's runs answers before the finals are read.)"""
     root = _repo.make_project(tmp_path)
     _project(root)
     from vsdd.state import runs as runs_store
@@ -1110,7 +1131,7 @@ def test_one_run_with_no_final_needs_spike_answers_nothing(tmp_path):
             "run": only, "workflow": "story", "subject": "S-9.01",
             "name": "implement", "attempt": 2, "method": "implement",
         },
-        "status": "done",
+        "status": late_status,
         "summary": "went fine",
         "head": "",
         "data": {},
@@ -1127,16 +1148,517 @@ def test_one_run_with_no_final_needs_spike_answers_nothing(tmp_path):
     assert opened["entry"]["name"] == ""
 
 
+def test_an_ended_that_is_no_stamp_is_no_window_run(tmp_path):
+    """ORCH-974: the window takes a run only where its ``ended`` is a string
+    the store's own stamp reader takes, and both the text and the epochs of
+    the stamps are compared. An ``ended`` that is a number or ``true`` — a run record
+    damaged by hand; the run store hands it back — is no stamp: ``5`` and
+    ``True`` parse to nothing, and the numbers ``20261206``, ``20261205``
+    and ``20261207`` are no string at all, so the run stands outside the
+    window whichever
+    way the reader would take them. A string in the ISO basic form —
+    ``20261206T055000Z``, ``20261205`` — the reader takes, but its text
+    sorts after every dashed stamp, so the epochs decide: 05:50 is before
+    the decision's 06:00, and the day 2026-12-05 is before it a day earlier
+    — each stands outside the window where a string compare stood it in.
+    The number 20261207 is measured beside them so the gate is held in
+    every zone: read as a basic date it is local midnight of 2026-12-07,
+    which lies after the decision's opening in every zone from UTC-12 to
+    UTC+14 — the epochs of 20261206 read before the opening east of UTC-6
+    and kept that cell out by themselves, measuring nothing there.
+    The limited question's own re-ask then opens, as on the base. (An
+    ``ended`` far in the future still parses: the window takes it, as the
+    grid's cell keeps answering.)"""
+    for number, damaged_ended in enumerate(
+        (5, True, 20261206, 20261205, "20261206T055000Z", "20261205", 20261207)
+    ):
+        root = _repo.make_project(tmp_path / f"ended-{number}-{damaged_ended}")
+        _project(root)
+        key = "story/S-9.01/implement.1"
+        only = _blocked_step(root, key, question="Question zero?",
+                             start="2026-12-06T05:00:00Z")
+        _end_run(root, only, when="2026-12-06T06:05:00Z")
+        record_path = (root / ".factory" / "local" / "runs" / only / "run.json")
+        record = json.loads(record_path.read_text())
+        record["ended"] = damaged_ended
+        record_path.write_text(json.dumps(record))
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        assert spikes_state._limited_question(
+            root, key, "2026-12-06T06:00:00Z"
+        ) == ""
+        code, opened = _later_reask(root, question="Question zero?",
+                                    start="2026-12-06T07:00:00Z")
+        assert code == 0 and opened["state"] == "opened", opened
+        assert opened["entry"]["name"] == ""
+
+
+def test_a_start_that_is_no_stamp_is_no_window_run(tmp_path):
+    """ORCH-974, the window's other stamp: the same rule for ``start``. The
+    limited run never ended, and a later run of the unit — begun 06:30,
+    after the decision's 06:00, ended 06:40 — asks ``Question one?``; with
+    that run's ``start`` damaged to the string ``1999`` (no stamp the
+    store's reader takes) the run is no run of the window, and the re-ask of
+    ``Question one?`` in a still later run opens as on the base, entry name
+    "". Read as a string, ``1999`` sorts before every dashed stamp, and the
+    damaged run stood in the window to answer a question that is not the
+    limited one — the walk answers nothing unless both stamps are strings
+    the reader takes and both the text and the epochs of the stamps are
+    compared."""
+    root = _repo.make_project(tmp_path)
+    _project(root)
+    key = "story/S-9.01/implement.1"
+    # the limited run: begun 05:00, never ended
+    _blocked_step(root, key, question="Question zero?",
+                  start="2026-12-06T05:00:00Z")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    # a later run of the unit, begun 06:30 and ended 06:40, that asks
+    # 'Question one?' — its start damaged by hand
+    damaged = _blocked_step(root, key, question="Question one?",
+                            start="2026-12-06T06:30:00Z")
+    _end_run(root, damaged, when="2026-12-06T06:40:00Z")
+    record_path = (root / ".factory" / "local" / "runs" / damaged / "run.json")
+    record = json.loads(record_path.read_text())
+    record["start"] = "1999"
+    record_path.write_text(json.dumps(record))
+    assert spikes_state._limited_question(root, key, "2026-12-06T06:00:00Z") == ""
+    code, opened = _later_reask(root, question="Question one?",
+                                start="2026-12-06T07:00:00Z")
+    assert code == 0 and opened["state"] == "opened", opened
+    assert opened["entry"]["name"] == ""
+
+
+def test_a_start_that_is_no_string_is_no_window_run(tmp_path):
+    """ORCH-974, the start gate's ``isinstance``, held in every zone: a run
+    record whose ``start`` is the JSON number ``20261205`` — the reader
+    takes the number, for it reads as the basic date 2026-12-05 00:00 local,
+    a whole day before the decision's opening — is no run of the window: the
+    gate demands a string. The limited run is the only run of the project;
+    with the number start ``_limited_question`` answers ``""``, and with the
+    canonical start — the control — it answers ``Question zero?``."""
+    for number, damaged in enumerate((20261205, "2026-12-06T05:00:00Z")):
+        root = _repo.make_project(tmp_path / f"start-{number}-{damaged}")
+        _project(root)
+        key = "story/S-9.01/implement.1"
+        only = _blocked_step(root, key, question="Question zero?",
+                             start="2026-12-06T05:00:00Z")
+        _end_run(root, only, when="2026-12-06T06:05:00Z")
+        record_path = (root / ".factory" / "local" / "runs" / only / "run.json")
+        record = json.loads(record_path.read_text())
+        record["start"] = damaged
+        record_path.write_text(json.dumps(record))
+        _settled_open_spike(root, "fold")
+        asked = spikes_state._limited_question(
+            root, key, "2026-12-06T06:00:00Z")
+        if isinstance(damaged, str):
+            assert asked == "Question zero?", asked
+        else:
+            assert asked == "", asked
+
+
+def test_a_stamp_the_store_never_writes_stays_out_of_the_window(tmp_path):
+    """co-final-product-145-C2-1, the ruling's way (A): the window takes a
+    run only where both readings put it there — the stamps as text, as the
+    base read them, and their epochs. A stamp of a run record changed by
+    hand to a form the store's reader takes but the store never writes —
+    another offset than ``Z``, a fraction of a second, a blank for the
+    ``T``, the basic form, a date alone — is read into the window by its
+    epoch where the base's reading of the text kept it out, and a cache is
+    never served more widely than its base. Seven such cells of the round's
+    canonical world — the limited run 05:00 to 06:05 asks ``Question
+    zero?``, the decision is opened 06:00 and settled ``open-spike fold``,
+    fold closed, the re-ask comes 07:00 — each opened on the base, and each
+    was answered from the named spike while the epochs decided alone. Each
+    cell: ``_limited_question`` answers ``""`` and the re-ask opens, entry
+    name ""."""
+    for number, (field, stamp) in enumerate((
+        ("ended", "2026-12-06T05:30:00-02:00"),
+        ("ended", "2026-12-06T04:05:00-02:00"),
+        ("ended", "2026-12-06T06:00:00.5Z"),
+        ("ended", "2026-12-06 06:05:00Z"),
+        ("ended", "2026-12-06"),
+        ("start", "20261206T050000Z"),
+        ("start", "2026-12-06T07:00:00+02:00"),
+    )):
+        root = _repo.make_project(tmp_path / f"one-{field}-{number}")
+        _project(root)
+        key = "story/S-9.01/implement.1"
+        only = _blocked_step(root, key, question="Question zero?",
+                             start="2026-12-06T05:00:00Z")
+        _end_run(root, only, when="2026-12-06T06:05:00Z")
+        record_path = (root / ".factory" / "local" / "runs" / only / "run.json")
+        record = json.loads(record_path.read_text())
+        record[field] = stamp
+        record_path.write_text(json.dumps(record))
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        assert spikes_state._limited_question(
+            root, key, "2026-12-06T06:00:00Z"
+        ) == ""
+        code, opened = _later_reask(root, question="Question zero?",
+                                    start="2026-12-06T07:00:00Z")
+        assert code == 0 and opened["state"] == "opened", opened
+        assert opened["entry"]["name"] == ""
+
+
+def test_a_stamp_the_store_never_writes_stays_out_in_the_second_world(tmp_path):
+    """co-final-product-145-C2-1, way (A), the report's second world: the
+    limited run never ended, and a later run of the unit — begun 06:30,
+    ended 06:40 — asks ``Question one?``. With that run's ``start`` changed
+    by hand to a stamp the store's reader takes but the store never writes
+    (the basic form; an offset of ``+02:00``), its epoch stood in the window
+    where the base's reading of the text kept it out, and the re-ask of
+    ``Question one?`` — the damaged run's own question, not the limited
+    one's — was answered from the named spike. Way (A) keeps it out: each
+    cell reads ``_limited_question`` ``""`` and opens the re-ask, entry
+    name ""."""
+    for number, stamp in enumerate(("20261206T050000Z",
+                                    "2026-12-06T07:30:00+02:00")):
+        root = _repo.make_project(tmp_path / f"second-{number}")
+        _project(root)
+        key = "story/S-9.01/implement.1"
+        _blocked_step(root, key, question="Question zero?",
+                      start="2026-12-06T05:00:00Z")
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        damaged = _blocked_step(root, key, question="Question one?",
+                                start="2026-12-06T06:30:00Z")
+        _end_run(root, damaged, when="2026-12-06T06:40:00Z")
+        record_path = (root / ".factory" / "local" / "runs" / damaged
+                       / "run.json")
+        record = json.loads(record_path.read_text())
+        record["start"] = stamp
+        record_path.write_text(json.dumps(record))
+        assert spikes_state._limited_question(
+            root, key, "2026-12-06T06:00:00Z"
+        ) == ""
+        code, opened = _later_reask(root, question="Question one?",
+                                    start="2026-12-06T07:00:00Z")
+        assert code == 0 and opened["state"] == "opened", opened
+        assert opened["entry"]["name"] == ""
+
+
+def _damage_run_record(root, run_id: str, field: str, value) -> None:
+    """One stamp of a run record changed by hand — a value the store never
+    writes; the record store hands it back as it stands."""
+    record_path = root / ".factory" / "local" / "runs" / run_id / "run.json"
+    record = json.loads(record_path.read_text())
+    record[field] = value
+    record_path.write_text(json.dumps(record))
+
+
+def _base_limited_question_oracle(project, records, opened, workflow, subject):
+    """The base's own ``_limited_question`` (51ab7404): the six loop lines
+    and the walk that follows them, copied word for word — the oracle the
+    differential test below holds the leg against."""
+    begun = []
+    for record in records:
+        start = str(record.get("start", "") or "")
+        if not (start and start < opened):
+            continue
+        ended = str(record.get("ended", "") or "")
+        if ended == "" or ended < opened:
+            continue
+        begun.append((start, str(record.get("id", "") or "")))
+    holding = []
+    for _start, run_id in sorted(begun, reverse=True):
+        found = steps_list(project, run_id, workflow=workflow, subject=subject)
+        if found:
+            holding.append(found)
+    if len(holding) != 1:
+        return ""
+    records = holding[0]
+    finals: dict[str, dict] = {}
+    for record in records:
+        name = str((record.get("step") or {}).get("name", "") or "")
+        attempt = (record.get("step") or {}).get("attempt", 0)
+        held = finals.get(name)
+        if held is None or attempt >= (held.get("step") or {}).get("attempt", 0):
+            finals[name] = record
+    final = [
+        record
+        for record in records
+        if any(record is held for held in finals.values())
+    ]
+    for record in final:
+        if str(record.get("status", "")) == "needs_spike":
+            request = record.get("spike_request") or {}
+            return str(request.get("question", "") or "")
+    return ""
+
+
+def test_two_window_runs_with_one_damaged_still_open(tmp_path):
+    """co-final-product-145-r2-C1-1, the class closed where two runs of the
+    unit stand across the decision's opening: a story run 05:00 to 06:05
+    asking ``Question zero?`` at ``story/S-9.01/implement.1``, and a wave
+    run of S-9.01 05:30 to 06:10 asking ``Question M?`` at
+    ``story/S-9.01/verify.1`` — the base reads both into the window, the
+    count guard answers ``""``, and every re-ask opens. With one stamp of
+    one of the two runs changed by hand to a form the base's text reading
+    keeps in but the window keeps out — out by a gate (the JSON number
+    20261206, a trailing blank, a lower-case form, an ordinal date, a
+    ``start`` parse_time reads as 0.0, blanks around the start), or out by
+    the epoch half (a basic-form ended, an ended and a start with an
+    offset, a naive start) — the other run stood alone in the window, the
+    count guard saw one run, and the re-ask was answered from the named
+    spike. The base's own reading of the two stamps, taken beside the
+    window, answers ``""`` for it: each cell reads ``_limited_question``
+    ``""`` and opens the re-ask, entry name "". Twenty-two cells at the
+    worker's zone; at TZ=UTC the two naive-start cells are taken into the
+    window by themselves, and twenty cells read."""
+    from vsdd.state import runs as runs_store
+
+    stamps = (
+        ("ended", 20261206),
+        ("ended", "2026-12-06T06:05:00Z "),
+        ("ended", "2026-12-06t06:05:00z"),
+        ("ended", "2026-340T06:05:00Z"),
+        ("start", "19700101T000000Z"),
+        ("start", " 2026-12-06T05:00:00Z"),
+        ("start", "2026-12-06T05:00:00Z "),
+        ("ended", "20261206T055000Z"),
+        ("ended", "2026-12-06T06:05:00+02:00"),
+        ("start", "2026-12-06T05:00:00-02:00"),
+        ("start", "2026-12-06T05:00:00"),
+    )
+    for number, (field, stamp) in enumerate(stamps):
+        for damaged in ("story", "wave"):
+            root = _repo.make_project(
+                tmp_path / f"two-{number}-{field}-{damaged}")
+            _project(root)
+            story = runs_store.run_open(
+                root, workflow="story", cycle="", session=story_ready.SESSION,
+                request="the story runs", now="2026-12-06T05:00:00Z",
+            )["id"]
+            sup.needs_spike_step(root, story, "story/S-9.01/implement.1",
+                                 "Question zero?")
+            wave = runs_store.run_open(
+                root, workflow="wave", cycle="", session=story_ready.SESSION,
+                request="the wave runs", stories=["S-9.01"],
+                now="2026-12-06T05:30:00Z",
+            )["id"]
+            sup.needs_spike_step(root, wave, "story/S-9.01/verify.1",
+                                 "Question M?")
+            _settled_open_spike(root, "fold")
+            _named_spike_closed(root, tmp_path, "fold")
+            _end_run(root, story, when="2026-12-06T06:05:00Z")
+            _end_run(root, wave, when="2026-12-06T06:10:00Z")
+            _damage_run_record(root, story if damaged == "story" else wave,
+                               field, stamp)
+            asked_key = ("story/S-9.01/verify.1" if damaged == "story"
+                         else "story/S-9.01/implement.1")
+            asked_question = ("Question M?" if damaged == "story"
+                              else "Question zero?")
+            assert spikes_state._limited_question(
+                root, asked_key, "2026-12-06T06:00:00Z") == ""
+            code, opened = _later_reask(root, key=asked_key,
+                                        question=asked_question,
+                                        start="2026-12-06T07:00:00Z")
+            assert code == 0 and opened["state"] == "opened", opened
+            assert opened["entry"]["name"] == ""
+
+
+def test_the_leg_answers_as_its_base_or_opens(tmp_path):
+    """co-final-product-145-r2-C1-1, the differential bound: over the
+    round's two worlds and the world of two live runs, a control cell
+    beside every damaged stamp, the leg's answer to the re-ask equals the
+    answer of the base's own leg — the base's six loop lines and its walk,
+    copied into the oracle — or it is ``""``, the answer that opens a
+    spike. The stamps span the forms the gates and the two halves keep
+    out: numbers, ``true``, blanks, a lower-case form, an ordinal date,
+    the basic form, offsets, a fraction of a second, a blank for the
+    ``T``, a date alone, a naive stamp, and the string ``1999``."""
+    from vsdd.state.runs import runs_list
+
+    opened = "2026-12-06T06:00:00Z"
+    key = "story/S-9.01/implement.1"
+    stamps = (
+        ("ended", 5), ("ended", True), ("ended", 20261206),
+        ("ended", 20261205), ("ended", "2026-12-06T05:30:00-02:00"),
+        ("ended", "2026-12-06T04:05:00-02:00"),
+        ("ended", "2026-12-06T06:00:00.5Z"), ("ended", "2026-12-06 06:05:00Z"),
+        ("ended", "2026-12-06"), ("ended", "20261206T055000Z"),
+        ("ended", "2026-12-06T06:05:00+02:00"), ("ended", "2026-12-06T06:05:00Z "),
+        ("ended", "2026-12-06t06:05:00z"), ("ended", "2026-340T06:05:00Z"),
+        ("start", "20261206T050000Z"), ("start", "2026-12-06T07:00:00+02:00"),
+        ("start", "19700101T000000Z"), ("start", " 2026-12-06T05:00:00Z"),
+        ("start", "2026-12-06T05:00:00Z "), ("start", "2026-12-06T05:00:00-02:00"),
+        ("start", "2026-12-06T05:00:00"), ("start", "1999"), ("start", "true"),
+    )
+
+    def answers(root):
+        actual = spikes_state._limited_question(root, key, opened)
+        expected = _base_limited_question_oracle(
+            root, runs_list(root), opened, "story", "S-9.01")
+        assert actual == expected or actual == "", (actual, expected)
+
+    # the round's canonical world, the limited run's own stamp damaged
+    for number, (field, stamp) in enumerate(stamps):
+        root = _repo.make_project(tmp_path / f"diff-one-{number}-{field}")
+        _project(root)
+        only = _blocked_step(root, key, question="Question zero?",
+                             start="2026-12-06T05:00:00Z")
+        _end_run(root, only, when="2026-12-06T06:05:00Z")
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        _damage_run_record(root, only, field, stamp)
+        answers(root)
+    # the control cell of the canonical world: the answers equal
+    root = _repo.make_project(tmp_path / "diff-one-control")
+    _project(root)
+    only = _blocked_step(root, key, question="Question zero?",
+                         start="2026-12-06T05:00:00Z")
+    _end_run(root, only, when="2026-12-06T06:05:00Z")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    answers(root)
+    # the round's second world: the limited run never ended, and a later
+    # run of the unit, 06:30 to 06:40, asks Question one?
+    for number, (field, stamp) in enumerate((
+            ("start", "20261206T050000Z"),
+            ("start", "2026-12-06T07:30:00+02:00"))):
+        root = _repo.make_project(tmp_path / f"diff-two-{number}")
+        _project(root)
+        _blocked_step(root, key, question="Question zero?",
+                      start="2026-12-06T05:00:00Z")
+        _settled_open_spike(root, "fold")
+        _named_spike_closed(root, tmp_path, "fold")
+        damaged = _blocked_step(root, key, question="Question one?",
+                                start="2026-12-06T06:30:00Z")
+        _end_run(root, damaged, when="2026-12-06T06:40:00Z")
+        _damage_run_record(root, damaged, field, stamp)
+        answers(root)
+    root = _repo.make_project(tmp_path / "diff-two-control")
+    _project(root)
+    _blocked_step(root, key, question="Question zero?",
+                  start="2026-12-06T05:00:00Z")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    damaged = _blocked_step(root, key, question="Question one?",
+                            start="2026-12-06T06:30:00Z")
+    _end_run(root, damaged, when="2026-12-06T06:40:00Z")
+    answers(root)
+    # the world of two live runs, one stamp of one run damaged at a time
+    from vsdd.state import runs as runs_store
+
+    for number, (field, stamp) in enumerate(stamps):
+        for hurt in ("story", "wave"):
+            root = _repo.make_project(
+                tmp_path / f"diff-three-{number}-{hurt}")
+            _project(root)
+            story = runs_store.run_open(
+                root, workflow="story", cycle="",
+                session=story_ready.SESSION,
+                request="the story runs", now="2026-12-06T05:00:00Z",
+            )["id"]
+            sup.needs_spike_step(root, story, "story/S-9.01/implement.1",
+                                 "Question zero?")
+            wave = runs_store.run_open(
+                root, workflow="wave", cycle="",
+                session=story_ready.SESSION,
+                request="the wave runs", stories=["S-9.01"],
+                now="2026-12-06T05:30:00Z",
+            )["id"]
+            sup.needs_spike_step(root, wave, "story/S-9.01/verify.1",
+                                 "Question M?")
+            _settled_open_spike(root, "fold")
+            _named_spike_closed(root, tmp_path, "fold")
+            _end_run(root, story, when="2026-12-06T06:05:00Z")
+            _end_run(root, wave, when="2026-12-06T06:10:00Z")
+            _damage_run_record(
+                root, story if hurt == "story" else wave, field, stamp)
+            answers(root)
+    root = _repo.make_project(tmp_path / "diff-three-control")
+    _project(root)
+    story = runs_store.run_open(
+        root, workflow="story", cycle="", session=story_ready.SESSION,
+        request="the story runs", now="2026-12-06T05:00:00Z",
+    )["id"]
+    sup.needs_spike_step(root, story, "story/S-9.01/implement.1",
+                         "Question zero?")
+    wave = runs_store.run_open(
+        root, workflow="wave", cycle="", session=story_ready.SESSION,
+        request="the wave runs", stories=["S-9.01"],
+        now="2026-12-06T05:30:00Z",
+    )["id"]
+    sup.needs_spike_step(root, wave, "story/S-9.01/verify.1", "Question M?")
+    _settled_open_spike(root, "fold")
+    _named_spike_closed(root, tmp_path, "fold")
+    _end_run(root, story, when="2026-12-06T06:05:00Z")
+    _end_run(root, wave, when="2026-12-06T06:10:00Z")
+    answers(root)
+
+
+def test_the_legs_own_empty_pick_guard_answers_nothing(tmp_path):
+    """ORCH-972's guard in the leg itself, read directly (the second holder
+    of the row wb52-empty-pick-guard-out): where the pick is empty the leg
+    answers nothing even to a question whose hash is the empty string's.
+    Through the command such an ask is refused ``no_asker`` at the entrance
+    since ORCH-973's way (a) — a blank question never reaches the leg — so
+    the guard the leg keeps is held on the reader the command fronts. (Under
+    the row's break, with the guard taken out, this ask is answered from the
+    named spike.)"""
+    root = _repo.make_project(tmp_path)
+    _project(root)
+    key = "story/S-9.01/implement.1"
+    # the limited run never ended: the pick answers "" (no run qualifies)
+    _blocked_step(root, key, start="2026-12-06T05:00:00Z")
+    _settled_open_spike(root, "cache")
+    _named_spike_closed(root, tmp_path, "cache")
+    assert spikes_state._limited_question(root, key, "2026-12-06T06:00:00Z") == ""
+    answered = spikes_state._cached_finding(root, "", key, [])
+    assert answered is None, answered
+
+
+def test_the_newest_window_without_the_units_records_leaves_the_older(tmp_path):
+    """ORCH-1044, the count guard's zero: two settled open-spike decisions
+    of the unit in two cycles — the first settled with the unit's limited
+    run of 2026-12-05 in its window, the second settled later with a window
+    that holds another story's run alone, and none of the unit's records —
+    and the older decision's limited question asked in a later run is
+    answered from the older decision's named spike: ``cached``, the first
+    spike's ledger id. (With the guard's ``!= 1`` made ``> 1`` the empty
+    list of that window reaches ``holding[0]``, the leg's one catch answers
+    nothing for the whole walk, and the ask opens.)"""
+    root = _repo.make_project(tmp_path)
+    from tests.unit.state_fixtures import open_cycle
+
+    _project(root)
+    open_cycle(root, "c-0")
+    key = "story/S-9.01/implement.1"
+    first = _blocked_step(root, key, start="2026-12-05T05:00:00Z")
+    _settled_open_spike(root, "first", cycle="c-0",
+                        opened="2026-12-05T06:00:00Z",
+                        settled="2026-12-05T06:00:01Z")
+    closed = _named_spike_closed(root, tmp_path, "first")
+    _end_run(root, first, when="2026-12-05T06:05:00Z")
+    other = _blocked_step(root, "story/S-9.02/implement.1",
+                          question="Question of another story?",
+                          start="2026-12-06T05:00:00Z")
+    _settled_open_spike(root, "second")
+    _named_spike_closed(root, tmp_path, "second", question="Another question?")
+    _end_run(root, other, when="2026-12-06T06:05:00Z")
+    code, answered = _later_reask(root, start="2026-12-06T07:00:00Z")
+    assert code == 0 and answered["state"] == "cached", answered
+    assert answered["ledger_id"] == closed["entry"]["id"]
+    assert answered["finding"]["answer"] == "the answer of first"
+
+
 def test_a_blank_question_where_the_pick_is_empty_opens(tmp_path):
-    """ORCH-972: where the leg finds no limited question at all — the
-    limited run never ended; no run of the unit began before its decision;
-    the run the leg reads holds no final ``needs_spike`` record — a step
-    that asks a question of blanks alone is answered as on the base: the
-    ask opens, with a ledger entry of its own. (On the unit as sealed a
+    """ORCH-972, as the later ruling of ORCH-973 reshapes it (way (a): a
+    question of blanks alone is no question): where the leg would find no
+    limited question at all — the limited run never ended; no run of the
+    unit began before its decision; the run the leg reads holds no final
+    ``needs_spike`` record — a step that asks a question of blanks alone is
+    refused ``no_asker`` at the entrance, exactly as the empty string is,
+    and no ledger entry stands for the ask. (On the unit as sealed a
     question of blanks hashed as the empty pick and the named spike's
-    finding was handed to it.) The control: the limited question's own
-    re-ask in the round's canonical world is answered from the named spike
-    — the guard answers nothing only where the pick is empty."""
+    finding was handed to it; on the base the ask opened — the old
+    assertion read ``code == 0 and opened["state"] == "opened"``.) The
+    control: the limited question's own re-ask in the round's canonical
+    world is answered from the named spike — the guard answers nothing
+    only where the pick is empty."""
     blank = "   "
     # world 1: the limited run never ended
     root = _repo.make_project(tmp_path / "never-ended")
@@ -1145,16 +1667,18 @@ def test_a_blank_question_where_the_pick_is_empty_opens(tmp_path):
     _settled_open_spike(root, "cache")
     _named_spike_closed(root, tmp_path, "cache")
     code, opened = _later_reask(root, question=blank, start="2026-12-06T07:00:00Z")
-    assert code == 0 and opened["state"] == "opened", opened
-    assert opened["entry"]["name"] == ""
+    assert code == 1 and opened["state"] == "refused", opened
+    assert opened["reason"] == "no_asker", opened
+    assert len(spikes_state.spikes_list(root)) == 1, opened
     # world 2: no run of the unit began before its decision
     root = _repo.make_project(tmp_path / "no-run-before")
     _project(root)
     _settled_open_spike(root, "cache")
     _named_spike_closed(root, tmp_path, "cache")
     code2, opened2 = _later_reask(root, question=blank, start="2026-12-06T07:00:00Z")
-    assert code2 == 0 and opened2["state"] == "opened", opened2
-    assert opened2["entry"]["name"] == ""
+    assert code2 == 1 and opened2["state"] == "refused", opened2
+    assert opened2["reason"] == "no_asker", opened2
+    assert len(spikes_state.spikes_list(root)) == 1, opened2
     # world 3: the run the leg reads holds no final needs_spike record
     root = _repo.make_project(tmp_path / "no-final")
     _project(root)
@@ -1180,8 +1704,9 @@ def test_a_blank_question_where_the_pick_is_empty_opens(tmp_path):
     _settled_open_spike(root, "cache")
     _named_spike_closed(root, tmp_path, "cache")
     code3, opened3 = _later_reask(root, question=blank, start="2026-12-06T07:00:00Z")
-    assert code3 == 0 and opened3["state"] == "opened", opened3
-    assert opened3["entry"]["name"] == ""
+    assert code3 == 1 and opened3["state"] == "refused", opened3
+    assert opened3["reason"] == "no_asker", opened3
+    assert len(spikes_state.spikes_list(root)) == 1, opened3
     # the control: the canonical world's re-ask is still answered from the
     # named spike
     root = _repo.make_project(tmp_path / "control")
