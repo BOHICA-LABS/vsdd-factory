@@ -6624,3 +6624,13 @@ co-final-product-160  hunk next/tests/cross/test_proof_drivers__origin_api_error
 co-final-product-123  hunk next/tests/unit/test_catalogue_views.py
 co-final-product-123  hunk rewrite/spec/commands/coverage.md
 co-final-product-123  hunk rewrite/spec/commands/list.md
+
+# The round fix-hosted-15 (2026-12-07; cut from the stack's top or the pushed trunk): ORCH-1066: the red macOS leg `unit
+# (macos-latest, py3.11, hooks)` of the hosted run 47746986580: the fixture of the git write rows' tests puts a
+# name that is no UTF-8 into git through the index in bytes and never on the disk (macOS refuses such a name);
+# a lint of its own in tests/lint keeps such a name off the disk in every test, with a table of breaks.
+# Tests only; nobody else holds the file (U/.orch/sweeps/holders_of.py at the round's making).
+fix-hosted-15  own  rewrite/findings/outcomes/fix-hosted-15*.json
+fix-hosted-15  own  next/tests/lint/test_fix_hosted_15_*.py
+fix-hosted-15  own  next/tests/lint/fix_hosted_15_breaks.json
+fix-hosted-15  hunk next/tests/hooks/test_fix_git_write_rows.py
