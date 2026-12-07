@@ -7322,3 +7322,46 @@ fix-wave-read-permits  hunk rewrite/spec/tables/rules.toml
 
 # co-final-product-140: ONE LANDED TABLE THE FURTHER PASS CHANGED OFF THE UNIT'S LINES (sh rewrite/tools/unit.sh scope co-final-product-140 names it OUTSIDE; written at 13:12 on 2026-12-07 by the fork that took the report of co-final-product-140-r2). The second pass re-anchored ONE row, rp-empty-dir-refused, of hub-run's table (its old and new alone; its id, tests and why stand): the row's old text no longer stood in gates/repos.py after the pass's fix of co-final-product-140-r2-C1-2 (the validation's listing). The row is HELD (the breaks tool, --only rp-empty-dir-refused: 1 of 1; the last confirmer ran the table whole: 49 of 49). The file's owner is hub-run (rewrite/plans/widen/wave-5/paths.txt: landed); nobody at work holds it (python3 -B U/.orch/sweeps/holders_of.py next/tests/unit/hub_run_breaks.json before the call). The last confirmer's entry co-final-product-140-r2-C2-6 asks for this line. Add with python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-at-the-r2-report.txt; scope is then silent.
 co-final-product-140  hunk next/tests/unit/hub_run_breaks.json
+
+# The round fix-hosted-17 (2026-12-07; cut from the stack's top or the pushed trunk): ORCH-1256: the hosted macOS leg
+# `unit (macos-latest, py3.11, unit-2)` took 71.4 of 75 minutes on check/10 (run 47873764429): the part unit-2
+# of the job `unit` is split by file name after a measure on the worker; the landed rows ci-legs-b01, -b03
+# and -b04, anchored in the lines that move, are anchored again; a test file and a table of its own.
+# No --durations (my sentence behind the ruling's END line): test_ci_workflow.py is off the lines.
+# Nobody else holds the files (holders_of.py at the making).
+# The page packaging/ci.md is brought level (my sentence behind the ruling's END line).
+fix-hosted-17  own  rewrite/findings/outcomes/fix-hosted-17*.json
+fix-hosted-17  own  next/tests/unit/fix_hosted_17_breaks.json
+fix-hosted-17  own  next/tests/unit/test_fix_hosted_17.py
+fix-hosted-17  hunk next/.github/workflows/ci.yml
+fix-hosted-17  hunk next/tests/unit/ci_legs_breaks.json
+fix-hosted-17  hunk next/tests/lint/test_ci_legs_split.py
+fix-hosted-17  hunk rewrite/spec/packaging/ci.md
+
+# The round fix-release-retro-day (2026-12-07; cut from the stack's top, above co-final-product-179): ORCH-1245: the release
+# workflow hands the retrospective's writer the release's day: the survey's frame gains released.day (one
+# home with the gate's day), the Retro step's task says it, the page's limit sentences of co-final-product-179
+# become one and that unit's pins are turned. Beside the files my ruling names, the lines hold what its
+# sentences move (read by the fork that made the generator): the two test files that pin the frame by
+# equality, the scenario file of the node test, the workflows page's sentence on the frame's keys, and three
+# landed tables for rows anchored in lines that move (wf_release B9 and B27; cfp179-day-reads-local;
+# smalls-retrospective-cap only if the method's cap sentence moves). Holders: co-final-product-179 (stacked,
+# under the base); fix-spec-assessments (landed); fix-plan-cover-claim holds a line in release.js and never
+# joins (out of 1.0, H9).
+fix-release-retro-day  own  rewrite/findings/outcomes/fix-release-retro-day*.json
+fix-release-retro-day  own  next/tests/unit/test_fix_release_retro_day.py
+fix-release-retro-day  own  next/tests/unit/fix_release_retro_day_breaks.json
+fix-release-retro-day  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py
+fix-release-retro-day  hunk next/plugins/vsdd-factory/py/vsdd/gates/release.py
+fix-release-retro-day  hunk next/plugins/vsdd-factory/workflows/release.js
+fix-release-retro-day  hunk next/tests/workflows/release.test.mjs
+fix-release-retro-day  hunk next/tests/workflows/release_scenario.mjs
+fix-release-retro-day  hunk rewrite/spec/commands/release.md
+fix-release-retro-day  hunk rewrite/spec/workflows/release.md
+fix-release-retro-day  hunk next/plugins/vsdd-factory/methods/retrospective.md
+fix-release-retro-day  hunk next/tests/unit/test_co_final_product_179_round.py
+fix-release-retro-day  hunk next/tests/unit/co_final_product_179_breaks.json
+fix-release-retro-day  hunk next/tests/unit/test_wf_release_seam.py
+fix-release-retro-day  hunk next/tests/unit/test_wf_release_rows.py
+fix-release-retro-day  hunk next/tests/unit/wf_release_breaks.json
+fix-release-retro-day  hunk next/tests/unit/co_late_plugin_texts_breaks.json
