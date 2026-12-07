@@ -29,7 +29,6 @@ import signal
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -396,42 +395,20 @@ def _kill(proc: subprocess.Popen) -> None:
 # ---------------------------------------------------------------- added lines
 
 
-_HUNK_RE = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+_HUNK_RE = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 #: The pathspec of the per-file patch is read literally, with the other
-#: three global pathspec settings forced off: the four variables
-#: :data:`vsdd.state.commits._LITERAL_PATHSPECS` give every git call that
-#: names a person-chosen record (finding fix-red-by-removal-C2-4). A file
-#: name may hold ``[ ] * ?`` and git reads those as patterns, so
-#: ``-- '[ab].py'`` names ``a.py`` too and the file's patch carries its
-#: neighbour's hunks. The setting is not spelled ``:(literal)`` on the path:
-#: under an inherited ``GIT_LITERAL_PATHSPECS=1`` that prefix is read as a
-#: plain name and matches nothing. :func:`~vsdd.state.gitrun.git_bytes`
-#: takes no environment of its own, so the four settings travel in this
-#: process's environment for the length of the one call and the inherited
-#: values are put back after it.
-_LITERAL_PATHSPEC_SETTINGS = {
-    "GIT_LITERAL_PATHSPECS": "1",
-    "GIT_GLOB_PATHSPECS": "0",
-    "GIT_NOGLOB_PATHSPECS": "0",
-    "GIT_ICASE_PATHSPECS": "0",
-}
-
-
-@contextmanager
-def _literal_pathspecs():
-    """The four global pathspec settings of ``_LITERAL_PATHSPEC_SETTINGS``
-    in the call's environment, the inherited values put back after it."""
-    saved = {key: os.environ.get(key) for key in _LITERAL_PATHSPEC_SETTINGS}
-    os.environ.update(_LITERAL_PATHSPEC_SETTINGS)
-    try:
-        yield
-    finally:
-        for key, value in saved.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
+#: three global pathspec settings forced off: the four settings' one home
+#: is :data:`vsdd.state.gitrun.LITERAL_PATHSPECS`, read by this module and
+#: by :mod:`vsdd.state.commits` as one object and carried by the call's
+#: ``env=`` — no setting of the call is written into the process
+#: environment, where another thread of the same process would see it
+#: (finding ORCH-882). A file name may hold ``[ ] * ?`` and git reads those
+#: as patterns, so ``-- '[ab].py'`` names ``a.py`` too and the file's patch
+#: carries its neighbour's hunks. The setting is not spelled
+#: ``:(literal)`` on the path: under an inherited ``GIT_LITERAL_PATHSPECS=1``
+#: that prefix is read as a plain name and matches nothing (finding
+#: fix-red-by-removal-C2-4).
 
 
 def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[int]]:
@@ -444,11 +421,12 @@ def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[i
     second diff's header), and a ``T`` entry whose head entry is a link
     or a gitlink gives none — each file's hunks from its
     own patch (plan D11). ``files`` limits the answer to those paths. The
-    per-file call reads its paths literally and takes no textconv (finding
-    fix-red-by-removal-C2-4). Raises
+    per-file call reads its paths literally, takes no textconv and pins the
+    submodule form to ``short`` (findings fix-red-by-removal-C2-4,
+    ORCH-881). Raises
     :class:`~vsdd.state.gitrun.GitError` for a git failure or output outside
     the grammar, and nothing else."""
-    from ..state.gitrun import git_bytes
+    from ..state.gitrun import LITERAL_PATHSPECS, git_bytes
 
     tree = Path(tree)
     wanted = None if files is None else {Path(f).as_posix() for f in files}
@@ -490,10 +468,11 @@ def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[i
                     "--no-textconv", "-U0", "--inter-hunk-context=0", "--", path,
                     os.fsdecode(old)]
         else:
-            args = [str(base), str(head), "--no-color", "--no-ext-diff", "-M", "--text",
-                    "--no-textconv", "-U0", "--inter-hunk-context=0", "--", path]
-        with _literal_pathspecs():
-            patch = git_bytes(tree, "diff", *args)
+            args = [str(base), str(head), "--submodule=short", "--no-color", "--no-ext-diff",
+                    "-M", "--text", "--no-textconv", "-U0", "--inter-hunk-context=0", "--", path]
+        # the settings ride the call's own environment; nothing here writes
+        # the process's (finding ORCH-882)
+        patch = git_bytes(tree, "diff", *args, env=LITERAL_PATHSPECS)
         answer[path] = _added_of_patch(patch)
     return answer
 
@@ -516,12 +495,17 @@ def _added_of_patch(patch: bytes) -> frozenset[int]:
     without its leading space under ``diff.suppressBlankEmpty=true``, and
     counts as one (co-final-product-46-C1-1). A hunk whose body the patch
     does not carry — a header with no line after it — counts the range its
-    ``@@`` declares. An ``@@`` line outside the grammar is a fault."""
+    ``@@`` declares. The hunk ends where its declared old and new lines are
+    read, so a second file's diff folded into the same patch — a moved
+    gitlink's under a person's ``diff.submodule=diff`` — lends it no header
+    line (finding ORCH-881). An ``@@`` line outside the grammar is a
+    fault."""
     from ..state.gitrun import GitError
 
     added: set[int] = set()
     hunk: set[int] = set()  # the '+' lines of the hunk being read
     start = declare = 0  # the hunk's declared new range
+    old_left = new_left = 0  # the hunk's declared lines not yet read
     new_line = 0  # the line number the next new-side line takes
     body = False  # the hunk carried at least one line of the patch
     in_hunk = False
@@ -546,27 +530,46 @@ def _added_of_patch(patch: bytes) -> frozenset[int]:
                 )
             in_hunk = True
             hunk = set()
-            start = int(match.group(1))
-            declare = int(match.group(2)) if match.group(2) is not None else 1
+            old_left = int(match.group(2)) if match.group(2) is not None else 1
+            start = int(match.group(3))
+            declare = int(match.group(4)) if match.group(4) is not None else 1
             new_line = start
+            new_left = declare
             body = False
             continue
         if not in_hunk:
             continue  # the preamble: the diff, index, --- and +++ lines
+        # The next file's diff, once the hunk's declared lines are all read,
+        # ends the hunk: a second diff folded into one patch lends the first
+        # no header line (finding ORCH-881). A line that begins so while the
+        # hunk still owes lines is no line of the hunk and does not end it,
+        # and git prints no such line.
+        if old_left <= 0 and new_left <= 0 and line.startswith(b"diff --git "):
+            close()
+            in_hunk = False
+            continue
         if line.startswith(b"+"):
             hunk.add(new_line)
             new_line += 1
+            new_left -= 1
             body = True
         elif line.startswith(b"-"):
+            old_left -= 1
             body = True
         elif line.startswith(b"\\"):
             pass  # "\ No newline at end of file": an annotation, no line
         elif line.startswith(b" "):
             new_line += 1
+            old_left -= 1
+            new_left -= 1
             body = True
         elif line == b"":
-            new_line += 1  # a blank context line, printed without its space
-            body = True  # under diff.suppressBlankEmpty=true (co-final-product-46-C1-1)
+            # a blank context line, printed without its space under
+            # diff.suppressBlankEmpty=true (co-final-product-46-C1-1)
+            new_line += 1
+            old_left -= 1
+            new_left -= 1
+            body = True
     if in_hunk:
         close()
     return frozenset(added)

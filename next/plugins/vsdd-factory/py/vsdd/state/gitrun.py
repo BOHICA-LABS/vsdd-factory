@@ -30,6 +30,26 @@ NETWORK_COMMANDS = ("ls-remote", "fetch", "push")
 _NETWORK_ARGS = ("-c", "core.askPass=", "-c", "credential.interactive=false")
 _NETWORK_ENV = {"GIT_ASKPASS": "", "SSH_ASKPASS_REQUIRE": "never"}
 
+#: The four global pathspec settings that make git read a pathspec
+#: literally, with the other three modes forced off (git reads ``0`` as
+#: off): the one home of the four (finding ORCH-882), read as one object by
+#: :mod:`vsdd.state.commits` for the state paths and by the flag scanner's
+#: per-file patch call (finding fix-red-by-removal-C2-4 named the need).
+#: A record or file name may hold ``[ ] * ?`` and a leading ``:``, and git
+#: reads those as patterns and pathspec magic; literal mode beside a
+#: person's inherited glob or icase setting makes git exit 128, so those
+#: two are forced off, and noglob with them so that the four stand as one
+#: set (git 2.43.0 tolerates noglob beside literal, measured). The call
+#: takes them by ``env=`` — they are never written into this process's
+#: ``os.environ``, where another thread of the same process would see them
+#: while the call runs.
+LITERAL_PATHSPECS = {
+    "GIT_LITERAL_PATHSPECS": "1",
+    "GIT_GLOB_PATHSPECS": "0",
+    "GIT_NOGLOB_PATHSPECS": "0",
+    "GIT_ICASE_PATHSPECS": "0",
+}
+
 
 def subcommand(args: tuple[str, ...]) -> str:
     """The first argument that is no option and no value of ``-c`` or
@@ -220,16 +240,25 @@ def git(
     return out[:-1] if out.endswith("\n") else out
 
 
-def git_bytes(cwd, *args: str, timeout: int = 60, input: bytes | None = None) -> bytes:  # noqa: A002 - the subprocess spelling
+def git_bytes(
+    cwd,
+    *args: str,
+    timeout: int = 60,
+    input: bytes | None = None,  # noqa: A002 - the subprocess spelling
+    env: dict | None = None,
+) -> bytes:
     """Run ``git <args>`` in ``cwd``; stdout as raw bytes, undecoded (plan
     D11, flags-core): a patch may hold bytes that are no UTF-8, which
     :func:`git`'s text decoding would lose. ``input`` feeds the command's
     standard input as raw bytes (finding WR-team-sync-C1-4: a merged
-    result is hashed as the exact bytes, no text round trip). The
-    subprocess call and the three error branches are :func:`_run`'s, the
-    environment :func:`_environment`'s; a non-zero exit always raises
-    :class:`GitError`, its ``.stderr`` the decoded text."""
-    proc = _run(cwd, args, text=False, timeout=timeout, input=input, env=None, check=True)
+    result is hashed as the exact bytes, no text round trip). ``env`` is
+    handed to :func:`_run` as :func:`git`'s is (finding ORCH-882: the
+    scanner's four literal-pathspec settings ride it, never the process
+    environment). The subprocess call and the three error branches are
+    :func:`_run`'s, the environment :func:`_environment`'s; a non-zero
+    exit always raises :class:`GitError`, its ``.stderr`` the decoded
+    text."""
+    proc = _run(cwd, args, text=False, timeout=timeout, input=input, env=env, check=True)
     return proc.stdout
 
 

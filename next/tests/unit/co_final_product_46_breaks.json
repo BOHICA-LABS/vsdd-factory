@@ -2,7 +2,7 @@
   {
     "id": "fix-red-by-removal-C2-4-glob-pathspec-read-literally",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
-    "old": "        with _literal_pathspecs():\n            patch = git_bytes(tree, \"diff\", *args)",
+    "old": "        patch = git_bytes(tree, \"diff\", *args, env=LITERAL_PATHSPECS)",
     "new": "        patch = git_bytes(tree, \"diff\", *args)",
     "tests": [
       "tests/unit/test_co_final_product_46_round.py::test_added_lines_bracket_name_reads_its_own_file",
@@ -23,7 +23,7 @@
   {
     "id": "fix-red-by-removal-C2-4-plus-lines-of-the-hunk-body",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
-    "old": "        if line.startswith(b\"+\"):\n            hunk.add(new_line)\n            new_line += 1\n            body = True\n        elif line.startswith(b\"-\"):\n            body = True\n        elif line.startswith(b\"\\\\\"):\n            pass  # \"\\ No newline at end of file\": an annotation, no line\n        elif line.startswith(b\" \"):\n            new_line += 1\n            body = True",
+    "old": "        if line.startswith(b\"+\"):\n            hunk.add(new_line)\n            new_line += 1\n            new_left -= 1\n            body = True\n        elif line.startswith(b\"-\"):\n            old_left -= 1\n            body = True\n        elif line.startswith(b\"\\\\\"):\n            pass  # \"\\ No newline at end of file\": an annotation, no line\n        elif line.startswith(b\" \"):\n            new_line += 1\n            old_left -= 1\n            new_left -= 1\n            body = True",
     "new": "        if line.startswith(b\"+\"):\n            hunk.update(range(start, start + declare))\n            body = True",
     "tests": [
       "tests/unit/test_co_final_product_46_round.py::test_added_lines_with_diff_opts_counts_only_plus_lines",
@@ -34,7 +34,7 @@
   {
     "id": "co-final-product-46-C1-1-blank-context-line-counts",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
-    "old": "        elif line == b\"\":\n            new_line += 1  # a blank context line, printed without its space\n            body = True  # under diff.suppressBlankEmpty=true (co-final-product-46-C1-1)",
+    "old": "        elif line == b\"\":\n            # a blank context line, printed without its space under\n            # diff.suppressBlankEmpty=true (co-final-product-46-C1-1)\n            new_line += 1\n            old_left -= 1\n            new_left -= 1\n            body = True",
     "new": "        # anything else (an empty line, say) is no line of the patch",
     "tests": [
       "tests/unit/test_co_final_product_46_round.py::test_a_blank_context_line_without_its_space_counts",
@@ -51,5 +51,85 @@
       "tests/unit/test_co_final_product_46_round.py::test_a_rename_under_a_textconv_is_read_without_it"
     ],
     "why": "without --no-textconv on the rename branch, a textconv driver on the source files empties the renamed pair's patch and the line the rename carries is not seen — co-final-product-46-C1-2"
+  },
+  {
+    "id": "orch-881-submodule-short-form-on-the-call",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "            args = [str(base), str(head), \"--submodule=short\", \"--no-color\", \"--no-ext-diff\",\n                    \"-M\", \"--text\", \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", \"--\", path]",
+    "new": "            args = [str(base), str(head), \"--no-color\", \"--no-ext-diff\", \"-M\", \"--text\",\n                    \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", \"--\", path]",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_a_moved_gitlinks_single_line_under_both_submodule_settings"
+    ],
+    "why": "the per-file call carries no --submodule=short: under a person's diff.submodule=log a moved gitlink's one '+Subproject commit' line is not seen and under =diff the inner files' diffs stand in the one patch — the answer follows the setting (finding ORCH-881)"
+  },
+  {
+    "id": "orch-881-hunk-ends-where-its-declared-lines-are-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        if old_left <= 0 and new_left <= 0 and line.startswith(b\"diff --git \"):\n            close()\n            in_hunk = False\n            continue",
+    "new": "        # the hunk runs to the next @@ line alone (the base's way; ORCH-881)",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_a_second_files_patch_header_is_no_added_line"
+    ],
+    "why": "a hunk is left only at the next @@ line: a second file's diff folded into one patch lends the first hunk its 'diff --git' and '+++ b/' header lines as added lines (finding ORCH-881)"
+  },
+  {
+    "id": "orch-882-the-one-public-home",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "old": "_LITERAL_PATHSPECS = LITERAL_PATHSPECS",
+    "new": "_LITERAL_PATHSPECS = {\n    \"GIT_LITERAL_PATHSPECS\": \"1\",\n    \"GIT_GLOB_PATHSPECS\": \"0\",\n    \"GIT_NOGLOB_PATHSPECS\": \"0\",\n    \"GIT_ICASE_PATHSPECS\": \"0\",\n}",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_the_four_settings_have_one_home"
+    ],
+    "why": "the four literal pathspec settings stand in two places with nothing holding them equal: the flush's copy and the scanner's can drift (finding ORCH-882)"
+  },
+  {
+    "id": "orch-882-the-settings-ride-the-calls-environment",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        patch = git_bytes(tree, \"diff\", *args, env=LITERAL_PATHSPECS)",
+    "new": "        saved_env = {key: os.environ.get(key) for key in LITERAL_PATHSPECS}\n        os.environ.update(LITERAL_PATHSPECS)\n        try:\n            patch = git_bytes(tree, \"diff\", *args)\n        finally:\n            for key, value in saved_env.items():\n                if value is None:\n                    os.environ.pop(key, None)\n                else:\n                    os.environ[key] = value",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_the_scanners_call_leaves_the_process_environment_alone"
+    ],
+    "why": "the four settings travel in the process environment for the length of the call: another thread of the same process sees them and a glob pathspec of its own is read literally while the window stands (finding ORCH-882)"
+  },
+  {
+    "id": "orch-882-icase-forced-off-beside-literal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+    "old": "    \"GIT_GLOB_PATHSPECS\": \"0\",\n    \"GIT_NOGLOB_PATHSPECS\": \"0\",\n    \"GIT_ICASE_PATHSPECS\": \"0\",",
+    "new": "    \"GIT_GLOB_PATHSPECS\": \"0\",\n    \"GIT_NOGLOB_PATHSPECS\": \"0\",",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_an_inherited_icase_pathspec_setting_leaves_the_plain_answer"
+    ],
+    "why": "with a person's GIT_ICASE_PATHSPECS=1 inherited, literal beside it makes git exit 128 — the fourth setting must be forced off with the rest (the report's cell icase1; finding ORCH-882, tests only)"
+  },
+  {
+    "id": "orch-882-noglob-forced-off-beside-literal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+    "old": "    \"GIT_GLOB_PATHSPECS\": \"0\",\n    \"GIT_NOGLOB_PATHSPECS\": \"0\",\n    \"GIT_ICASE_PATHSPECS\": \"0\",",
+    "new": "    \"GIT_GLOB_PATHSPECS\": \"0\",",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_an_inherited_noglob_pathspec_setting_leaves_the_plain_answer"
+    ],
+    "why": "with the person's noglob and icase settings left unforced beside literal, git exit 128 — the 'literal' pathspec setting is incompatible with all other global pathspec settings — and every call under such a shell fails (git 2.43.0 tolerates literal beside a lone inherited noglob, so the play carries the person's icase beside it; the report's cell noglob1; finding ORCH-882, tests only)"
+  },
+  {
+    "id": "co-final-product-151-C1-2-context-line-owes-its-decrement",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        elif line.startswith(b\" \"):\n            new_line += 1\n            old_left -= 1\n            new_left -= 1\n            body = True",
+    "new": "        elif line.startswith(b\" \"):\n            new_line += 1\n            body = True",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_a_context_line_of_a_two_diff_patch_owes_its_decrement"
+    ],
+    "why": "a context line is one of the hunk's declared lines on both sides: without its decrement the hunk still owes lines at the second diff's 'diff --git ' line and the second '+++ b/' header is counted as an added line (check co-final-product-151-C1-2)"
+  },
+  {
+    "id": "co-final-product-151-C1-2-blank-context-line-owes-its-decrement",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        elif line == b\"\":\n            # a blank context line, printed without its space under\n            # diff.suppressBlankEmpty=true (co-final-product-46-C1-1)\n            new_line += 1\n            old_left -= 1\n            new_left -= 1\n            body = True",
+    "new": "        elif line == b\"\":\n            # a blank context line, printed without its space under\n            # diff.suppressBlankEmpty=true (co-final-product-46-C1-1)\n            new_line += 1\n            body = True",
+    "tests": [
+      "tests/unit/test_co_final_product_46_round.py::test_a_context_line_of_a_two_diff_patch_owes_its_decrement"
+    ],
+    "why": "a suppressed blank context line is one of the hunk's declared lines on both sides: without its decrement the hunk still owes lines at the second diff's 'diff --git ' line and the second '+++ b/' header is counted as an added line (check co-final-product-151-C1-2)"
   }
 ]

@@ -15,6 +15,17 @@ without its space under ``diff.suppressBlankEmpty=true`` still advances
 the count (co-final-product-46-C1-1), and two renames are held — one
 under a textconv driver, one between names that hold ``[ab]`` beside a
 changed neighbour (co-final-product-46-C1-2).
+
+The close-out's round on the per-file call adds the submodule plays and
+the one-home plays: a moved gitlink's one ``+Subproject commit`` line is
+seen under a person's ``diff.submodule=log`` and ``=diff`` alike, a patch
+of two files' diffs lends the first hunk no header line
+(finding ORCH-881), the call leaves the process environment as it came
+and the four literal pathspec settings have the one home
+``vsdd.state.gitrun.LITERAL_PATHSPECS`` that flush and scanner read
+alike (finding ORCH-882), and two settings that no earlier test failed
+without — an inherited ``GIT_ICASE_PATHSPECS=1`` over case twins and an
+inherited ``GIT_NOGLOB_PATHSPECS=1`` — leave the plain answer.
 """
 
 from __future__ import annotations
@@ -232,3 +243,198 @@ def test_a_rename_whose_names_hold_brackets_is_read_literally(tmp_path):
         "n[ab].py": frozenset({21}),
         "oa.py": frozenset({2}),
     }
+
+
+def _submodule_world(root, setting: str) -> tuple[str, str, str]:
+    """A repository with a submodule added at ``added`` and bumped at
+    ``head``, and ``diff.submodule`` = ``setting`` in the repository's own
+    configuration — the two submodule worlds of the report's instrument."""
+    inner = root / "inner"
+    inner.mkdir()
+    _git(inner, "init", "-q", "-b", "main")
+    _git(inner, "config", "user.email", "factory@example.test")
+    _git(inner, "config", "user.name", "Factory Test")
+    (inner / "in.py").write_text("i1\ni2\ni3\n")
+    _git(inner, "add", "-A")
+    _git(inner, "commit", "-q", "-m", "one")
+
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "config", "user.email", "factory@example.test")
+    _git(root, "config", "user.name", "Factory Test")
+    (root / "top.py").write_text("t1\nt2\nt3\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    base = _rev(root, "HEAD")
+    _git(root, "-c", "protocol.file.allow=always", "submodule", "add", "-q", str(inner), "mod")
+    _git(root, "commit", "-q", "-m", "with module")
+    added = _rev(root, "HEAD")
+    (inner / "in.py").write_text("i1\ni2\ni3\ni4\n")
+    (inner / "in2.py").write_text("n1\n")
+    _git(inner, "add", "-A")
+    _git(inner, "commit", "-q", "-m", "two")
+    _git(
+        root,
+        "-c", "protocol.file.allow=always",
+        "-C", str(root / "mod"), "pull", "-q", "origin", "main",
+    )
+    (root / "top.py").write_text("t1\nt2\nt3\nt4\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "bump")
+    head = _rev(root, "HEAD")
+    _git(root, "config", "diff.submodule", setting)
+    return base, added, head
+
+
+@pytest.mark.parametrize("setting", ["log", "diff"])
+def test_a_moved_gitlinks_single_line_under_both_submodule_settings(tmp_path, setting):
+    """Under the person's ``diff.submodule=log`` and ``=diff`` alike, the
+    gitlink's own patch is its one ``+Subproject commit`` line: the
+    per-file call pins the submodule form to ``short``, the answer no
+    longer follows the setting (finding ORCH-881)."""
+    root = tmp_path / "w"
+    root.mkdir()
+    base, added, head = _submodule_world(root, setting)
+    first = SC.added_lines(root, base, added)
+    assert first["mod"] == frozenset({1})
+    second = SC.added_lines(root, added, head)
+    assert second["mod"] == frozenset({1})
+    assert second["top.py"] == frozenset({4})
+
+
+def test_a_second_files_patch_header_is_no_added_line():
+    """A patch of two files' diffs in one body: the second file's
+    ``diff --git`` and ``+++`` header lines are no added line of the first
+    file's hunk — the hunk ends where its declared lines are read (finding
+    ORCH-881)."""
+    patch = (
+        b"diff --git a/a.txt b/a.txt\n"
+        b"index 1111111..2222222 100644\n"
+        b"--- a/a.txt\n"
+        b"+++ b/a.txt\n"
+        b"@@ -2 +2 @@\n"
+        b"-old\n"
+        b"+new\n"
+        b"diff --git a/b.txt b/b.txt\n"
+        b"index 3333333..4444444 100644\n"
+        b"--- a/b.txt\n"
+        b"+++ b/b.txt\n"
+        b"@@ -1 +1 @@\n"
+        b"-x\n"
+        b"+y\n"
+    )
+    assert SC._added_of_patch(patch) == frozenset({1, 2})
+
+
+def test_a_context_line_of_a_two_diff_patch_owes_its_decrement():
+    """The first hunk of a two-file patch carries context lines — the ``' '``
+    line and the suppressed blank context line — and each is one of the
+    hunk's declared lines on both sides: the hunk is spent at the second
+    file's ``diff --git``, whose ``+++ b/`` header is no added line (check
+    co-final-product-151-C1-2)."""
+    patch = (
+        b"diff --git a/a.txt b/a.txt\n"
+        b"index 1111111..2222222 100644\n"
+        b"--- a/a.txt\n"
+        b"+++ b/a.txt\n"
+        b"@@ -1,4 +1,4 @@\n"
+        b" a\n"
+        b"\n"
+        b"-b\n"
+        b"+B\n"
+        b" c\n"
+        b"diff --git a/b.txt b/b.txt\n"
+        b"index 3333333..4444444 100644\n"
+        b"--- a/b.txt\n"
+        b"+++ b/b.txt\n"
+        b"@@ -1 +1 @@\n"
+        b"-x\n"
+        b"+y\n"
+    )
+    assert SC._added_of_patch(patch) == frozenset({3, 1})
+
+
+def test_the_scanners_call_leaves_the_process_environment_alone(tmp_path, monkeypatch):
+    """While the per-file call runs, the four settings are no property of
+    the process environment: a stand-in of ``_run`` reads ``os.environ``
+    inside the call, and it is what the caller left (finding ORCH-882)."""
+    import vsdd.state.gitrun as gitrun
+
+    base, head = _reviewer_world(tmp_path)
+    before = dict(os.environ)
+    seen: list[dict] = []
+    real = gitrun._run
+
+    def recording(cwd, args, **kwargs):
+        seen.append(dict(os.environ))
+        return real(cwd, args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "_run", recording)
+    assert SC.added_lines(tmp_path, base, head) == _PLAIN_ANSWER
+    assert seen and all(snapshot == before for snapshot in seen)
+    assert dict(os.environ) == before
+
+
+def test_the_four_settings_have_one_home(tmp_path, monkeypatch):
+    """The four settings' one home is ``vsdd.state.gitrun.LITERAL_PATHSPECS``:
+    the flush reads it, and the scanner's per-file call is handed that very
+    object as its environment (finding ORCH-882)."""
+    import vsdd.state.commits as commits
+    import vsdd.state.gitrun as gitrun
+
+    assert commits._LITERAL_PATHSPECS is gitrun.LITERAL_PATHSPECS
+    base, head = _reviewer_world(tmp_path)
+    real = gitrun.git_bytes
+    handed: list[dict] = []
+
+    def spy(cwd, *args, **kwargs):
+        handed.append(kwargs.get("env") or {})
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git_bytes", spy)
+    SC.added_lines(tmp_path, base, head)
+    assert handed
+    assert all(item is gitrun.LITERAL_PATHSPECS for item in handed if item)
+
+
+def test_an_inherited_icase_pathspec_setting_leaves_the_plain_answer(
+    tmp_path, monkeypatch
+):
+    """Two files whose names differ by case alone, under an inherited
+    ``GIT_ICASE_PATHSPECS=1``: the plain answer, the per-file call forcing
+    the fourth setting off beside literal (the report's cell ``icase1``;
+    finding ORCH-882, tests only)."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "factory@example.test")
+    _git(tmp_path, "config", "user.name", "Factory Test")
+    (tmp_path / "a.py").write_text("u1\nu2\nu3\n")
+    (tmp_path / "A.py").write_text("U1\nU2\nU3\n")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    base = _rev(tmp_path, "HEAD")
+    (tmp_path / "a.py").write_text("u1\nU2\nu3\n")
+    (tmp_path / "A.py").write_text("U1\nu2\nU3\n")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "head")
+    head = _rev(tmp_path, "HEAD")
+    monkeypatch.setenv("GIT_ICASE_PATHSPECS", "1")
+    assert SC.added_lines(tmp_path, base, head) == {
+        "a.py": frozenset({2}),
+        "A.py": frozenset({2}),
+    }
+
+
+def test_an_inherited_noglob_pathspec_setting_leaves_the_plain_answer(
+    tmp_path, monkeypatch
+):
+    """The reviewer's world under a person's inherited
+    ``GIT_NOGLOB_PATHSPECS=1``: the plain answer, the per-file call forcing
+    it off beside literal (the report's cell ``noglob1``; finding ORCH-882,
+    tests only). Beside it the person carries ``GIT_ICASE_PATHSPECS=1``:
+    git 2.43.0 tolerates literal beside a lone inherited noglob (measured,
+    the call answers plainly with the noglob line out of the four), so the
+    play carries the second setting a person's shell may hold — the pair
+    the four keep off."""
+    base, head = _reviewer_world(tmp_path)
+    monkeypatch.setenv("GIT_NOGLOB_PATHSPECS", "1")
+    monkeypatch.setenv("GIT_ICASE_PATHSPECS", "1")
+    assert SC.added_lines(tmp_path, base, head) == _PLAIN_ANSWER

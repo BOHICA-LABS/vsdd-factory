@@ -24,7 +24,7 @@ import stat
 import time
 from pathlib import Path
 
-from .gitrun import GitError  # module level: _run_push must catch it by name
+from .gitrun import GitError, LITERAL_PATHSPECS  # module level: _run_push must catch GitError by name
 from .store import StoreBusy, StoreCorrupt, StoreRefused, read_record, root_of
 
 __all__ = ["flush"]  # the facade lists only state-api names; the sync reads
@@ -93,13 +93,12 @@ PUSH_BUDGET = 60.0
 #: ``GIT_DIR`` / ``GIT_WORK_TREE`` / ``GIT_INDEX_FILE`` (and the deeper object
 #: and common-dir keys) are stripped for every git call in :mod:`gitrun`;
 #: ``GIT_CONFIG_*`` and the author and committer variables change only the
-#: commit's metadata, which is the person's identity by design.
-_LITERAL_PATHSPECS = {
-    "GIT_LITERAL_PATHSPECS": "1",
-    "GIT_GLOB_PATHSPECS": "0",
-    "GIT_NOGLOB_PATHSPECS": "0",
-    "GIT_ICASE_PATHSPECS": "0",
-}
+#: commit's metadata, which is the person's identity by design. The four
+#: settings' one home is :data:`vsdd.state.gitrun.LITERAL_PATHSPECS`
+#: (finding ORCH-882): this module and the flag scanner read the one
+#: object, and the call carries it by ``env=``, not by the process
+#: environment.
+_LITERAL_PATHSPECS = LITERAL_PATHSPECS
 
 _SANDBOX_MARKS = ("operation not permitted", "sandbox")
 

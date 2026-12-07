@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-151-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Second confirmation, measured on the mark fc0396c3 in a scratch clone. The fixer's account is true: the row was named for its owner and the file was left, as the finding's proposed fix asked of this unit. The defect itself still stands. Row cfp73-t-head-read-from-its-patch of next/tests/unit/co_final_product_73_breaks.json still applies, because its old stands exactly once in next/plugins/vsdd-factory/py/vsdd/flags/scanner.py. Applied, its test tests/unit/test_co_final_product_73_round.py::test_added_lines_counts_a_changed_kinds_whole_head_blob fails with 'NameError: name _literal_pathspecs is not defined' at scanner.py:464, and not by an assertion. The breaks tool over the whole 73 table reports this row as 'held' among 13 held of 13, so it is a false witness. Re-spelled in the env= form, `answer[path] = _added_of_patch(git_bytes(tree, \"diff\", *args, env=LITERAL_PATHSPECS))`, the whole file tests/unit/test_co_final_product_73_round.py gives 18 passed. So the row's why, that the patch reader counts the second '+++ b/' header, is no longer true after ORCH-881's walker. The owner (co-final-product-73, package F1) has two ways. (a) Retire the row and record this measurement with it. (b) Keep the row, re-spell its new in the env= form, and add a test that tells the blob read from the patch read. Either way, check it by applying the row in a scratch clone: the named test must fail by an assertion, not by a NameError.",
+    "where": "next/tests/unit/co_final_product_73_breaks.json"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-151-C1-1",
+    "origin": "co-final-product-151, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_73_breaks.json (row cfp73-t-head-read-from-its-patch); caused by next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (this round's removal of _literal_pathspecs and its new walker)",
+    "problem": "Caused by this round's fix, in a table that is not on co-final-product-151's lines. The row cfp73-t-head-read-from-its-patch of co-final-product-73's table still applies (its old stands once) but its new holds 'with _literal_pathspecs():', a name this round removed: applied in a scratch clone of the mark e3e4f5dc, its test tests/unit/test_co_final_product_73_round.py::test_added_lines_counts_a_changed_kinds_whole_head_blob fails with 'NameError: name _literal_pathspecs is not defined' (scanner.py:464), not with the defect the row's why names. Re-spelled with the call as it now stands (answer[path] = _added_of_patch(git_bytes(tree, \"diff\", *args, env=LITERAL_PATHSPECS))) the same test gives '1 passed': since ORCH-881's walker ends a hunk at the next 'diff --git ' line, a T entry's two-diff patch is no longer read with the second diff's '+++ b/' header as a line, so the row's why ('the patch reader counts the second diff's +++ b/<path> header as line 0') is no longer true and the row holds only by the NameError. The breaks tool reports it held: a false witness.",
+    "proposed_resolution": "By the orchestrating session's ruling on co-final-product-73's table (the file is outside this unit's lines): retire the row cfp73-t-head-read-from-its-patch from next/tests/unit/co_final_product_73_breaks.json and record with it the measurement above (re-spelled with env=LITERAL_PATHSPECS its test passes: the T branch's blob read and ORCH-881's walker now answer a changed kind alike, so the blob read is one of two defences), or, if the row is kept, re-spell its new in the env= form and give it a test that differs between the blob read and the patch read; either way no row of the table holds by a NameError. Check: apply the row in a scratch clone and see the named test fail by an assertion, not a NameError.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-151-C1-2",
+    "origin": "co-final-product-151, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py::_added_of_patch; next/tests/unit/test_co_final_product_46_round.py",
+    "problem": "Introduced by the fix of ORCH-881: of the walker's counting of a hunk's declared lines only the '-' and '+' decrements are held by a test. Breaks made in a scratch clone of the mark e3e4f5dc, each run over tests/unit/test_co_final_product_46_round.py and tests/unit/test_co_final_product_73_round.py: the ' ' branch's 'old_left -= 1' and 'new_left -= 1' dropped -> 35 passed; the blank-line branch's two decrements dropped -> 35 passed; the old count read as 0 ('old_left = 0' at the @@ line) -> 35 passed; the guard's count condition dropped ('if line.startswith(b\"diff --git \"):') -> 35 passed (while '-' not counted, or the hunk closed without leaving it, fail test_a_second_files_patch_header_is_no_added_line). A context line or a suppressed blank context line in the first hunk of a two-diff patch (as GIT_DIFF_OPTS=--unified=N and diff.suppressBlankEmpty=true print them) is therefore unguarded: without its decrement the hunk still owes lines at the next 'diff --git ' line and the second diff's '+++ b/' header is counted again. And the comment at the guard says 'While the hunk still owes lines, a content line that begins so is a line of the hunk', but such a line falls through every branch: it is neither counted nor ends the hunk (and git prints none, since every line of a hunk carries its one-character prefix and a suppressed blank line is empty).",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_46_round.py add an _added_of_patch case beside test_a_second_files_patch_header_is_no_added_line: two files' diffs in one patch whose first hunk is '@@ -1,4 +1,4 @@' with a ' a' context line, an empty context line, '-b', '+B', ' c', then the second file's 'diff --git'/index/'---'/'+++' header and a one-line hunk; it answers {3} with the second file's line and no header line. Add two break rows to next/tests/unit/co_final_product_46_breaks.json: the ' ' branch's two decrements dropped, the blank branch's two decrements dropped, each reddening that case. Reword the comment at the guard in _added_of_patch to what the code does: a line that begins 'diff --git ' while the hunk still owes lines is no line of the hunk and does not end it (git prints none such).",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-151-C1-3",
+    "origin": "co-final-product-151, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (the comment above LITERAL_PATHSPECS)",
+    "problem": "Written by the fix of ORCH-882: the comment says 'literal mode alone makes git exit 128 beside a person's inherited second setting, so the other three are forced off with it'. Measured with git 2.43.0 on a scratch repository: GIT_LITERAL_PATHSPECS=1 beside an inherited GIT_GLOB_PATHSPECS=1 or GIT_ICASE_PATHSPECS=1 exits 128 ('global literal pathspec setting is incompatible with all other global pathspec settings'), but beside GIT_NOGLOB_PATHSPECS=1 alone it exits 0 and answers the literal name. With the NOGLOB line alone taken out of LITERAL_PATHSPECS in a scratch clone of the mark, tests/unit/test_co_final_product_46_round.py and test_co_final_product_73_round.py give 35 passed; the row orch-882-noglob-forced-off-beside-literal holds only because it also takes out the ICASE line (its why and the noglob test's docstring say so; the module comment does not).",
+    "proposed_resolution": "Reword the comment above vsdd.state.gitrun.LITERAL_PATHSPECS: literal beside an inherited glob or icase setting makes git exit 128, so those are forced off; noglob is forced off with them though git 2.43.0 tolerates it beside literal (measured), so that the four stand as one set. No code change; no test change.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  }
+]
