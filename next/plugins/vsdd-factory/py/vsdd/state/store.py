@@ -19,6 +19,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import string
 import threading
 import time
@@ -163,24 +164,87 @@ def read_record(path, schema: str | None = None) -> dict | None:
     """The parsed record at ``path``; ``None`` when absent.
 
     A file that does not parse, or that fails its named schema, raises
-    :class:`StoreCorrupt` naming the path. ``schema`` is a shipped schema name
-    (``"closure-record"``), read through the same registry the platform sees.
+    :class:`StoreCorrupt` naming the path — and so does anything at the
+    path that is not a regular file, whose read would never end.  A
+    regular file under another process's write lease is waited for until
+    the kernel's own lease bound has passed, as a blocking open waits
+    (ORCH-940).  ``schema`` is a shipped schema name
+    (``"closure-record"``), read through the same registry the platform
+    sees.
     """
     path = Path(path)
     try:
-        text = path.read_text(encoding="utf-8")
+        # A FIFO's or a device's read never ends, so the open is
+        # non-blocking and only a regular file is read
+        # (fix-descoped-contract-readers-r2-C1-2).  A regular file on
+        # which another process holds a write lease (a file server's
+        # delegation) is answered EAGAIN while the lease is breaking, so
+        # the refused open is tried again, still without blocking, until
+        # the kernel's own lease bound has passed, and only what os.stat
+        # shows to be a regular file is waited for (ORCH-940).
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        except BlockingIOError as refused:
+            try:
+                looked = os.stat(path).st_mode
+            except OSError:
+                looked = 0
+            if not stat.S_ISREG(looked):
+                # nothing that is no regular file is ever waited for
+                raise StoreCorrupt(
+                    "corrupt", f"{path}: cannot be read: {refused}"
+                ) from refused
+            span = 45.0
+            try:
+                span = float(Path("/proc/sys/fs/lease-break-time").read_text().strip())
+            except (OSError, ValueError):
+                pass
+            given_up = time.monotonic() + span + 5.0
+            while time.monotonic() < given_up:
+                try:
+                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+                    break
+                except BlockingIOError:
+                    time.sleep(0.05)
+            else:
+                raise StoreCorrupt(
+                    "corrupt", f"{path}: cannot be read: {refused}"
+                ) from refused
+        settled = False
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise StoreCorrupt("corrupt", f"{path}: not a regular file")
+            # the record's read is the base's read on every file system:
+            # the descriptor is blocking again before the read (ORCH-940)
+            os.set_blocking(fd, True)
+            settled = True
+        finally:
+            if not settled:
+                os.close(fd)
+        with os.fdopen(fd, "r", encoding="utf-8") as handle:
+            text = handle.read()
     except FileNotFoundError:
         return None
-    except OSError as exc:
-        raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
     except UnicodeDecodeError as exc:
         # Bytes that are not UTF-8 are the file's own fault: the same
         # corrupt-record mapping a file that does not parse gets
         # (widen-hand-commits-1-r2-C1-4).
         raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
+    except OSError as exc:
+        raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
     try:
         record = json.loads(text)
     except json.JSONDecodeError as exc:
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
+    except ValueError as exc:
+        # An integer past the interpreter's digit limit (4,300 digits) is a
+        # plain ValueError, not a JSONDecodeError: the same corrupt-record
+        # mapping (fix-descoped-contract-readers-r2-C1-2).
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
+    except RecursionError as exc:
+        # A nesting the parser's stack cannot take (1,000 levels on Python
+        # 3.11) raises out of json.loads the same way
+        # (fix-red-gate-packet-words-C1-4).
         raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
     if not isinstance(record, dict):
         raise StoreCorrupt("corrupt", f"{path}: a record must be a JSON object")

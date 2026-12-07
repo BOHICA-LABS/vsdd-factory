@@ -62,6 +62,39 @@ def test_store_refusals(tmp_path):
     assert b": " not in tracked.read_bytes()
 
 
+@pytest.mark.parametrize(
+    "case",
+    [
+        # An integer past the interpreter's digit limit (4,300 digits) is a
+        # plain ValueError of json.loads, not a JSONDecodeError
+        # (fix-descoped-contract-readers-r2-C1-2).
+        pytest.param("1" * 5000, id="integer-past-the-digit-limit"),
+        # A nesting the parser's stack cannot take raises RecursionError
+        # out of json.loads (1,000 levels on Python 3.11; 200,000 deep
+        # trips it too) (fix-red-gate-packet-words-C1-4).
+        pytest.param("[" * 200_000 + "]" * 200_000, id="nesting-past-the-parser-depth"),
+        # Bytes that are no UTF-8 were mapped already
+        # (widen-hand-commits-1-r2-C1-4, landed by co-final-product-17);
+        # the case rides here beside its neighbour faults.
+        pytest.param(b'{"a": "\xff"}', id="bytes-that-are-no-utf-8"),
+    ],
+)
+def test_read_record_parse_faults_name_the_path(tmp_path, case):
+    """Text json.loads cannot take raises StoreCorrupt naming the path, the
+    way the docstring promises: every parser fault — a too-long integer, a
+    too-deep nesting, undecodable bytes — is the record's own corruption,
+    never an internal error (co-final-product-76 round)."""
+    path = tmp_path / "record.json"
+    if isinstance(case, bytes):
+        path.write_bytes(case)
+    else:
+        path.write_text(case, encoding="utf-8")
+    with pytest.raises(StoreCorrupt) as exc:
+        read_record(path, "closure-record")
+    assert exc.value.code == "corrupt"
+    assert str(path) in str(exc.value)
+
+
 def test_locked(tmp_path):
     from vsdd.state import store
 

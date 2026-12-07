@@ -1,0 +1,145 @@
+[
+ {
+  "id": "co76-c1-2-drop-digit-limit-catch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt-record\n        # mapping (fix-descoped-contract-readers-r2-C1-2).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_state_store.py::test_read_record_parse_faults_name_the_path",
+   "tests/unit/test_co_final_product_76_round.py::test_integer_past_the_digit_limit_names_the_path"
+  ],
+  "why": "The digit-limit mapping taken out (fix-descoped-contract-readers-r2-C1-2): a record holding an integer of 5,000 digits raises a bare ValueError out of read_record again, and both tests fault on the raised error instead of the StoreCorrupt that names the path."
+ },
+ {
+  "id": "co76-c1-4-drop-recursion-catch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "    except RecursionError as exc:\n        # A nesting the parser's stack cannot take (1,000 levels on Python\n        # 3.11) raises out of json.loads the same way\n        # (fix-red-gate-packet-words-C1-4).\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_state_store.py::test_read_record_parse_faults_name_the_path",
+   "tests/unit/test_co_final_product_76_round.py::test_nesting_past_the_parsers_depth_names_the_path"
+  ],
+  "why": "The recursion mapping taken out (fix-red-gate-packet-words-C1-4): a record nested 200,000 deep raises a bare RecursionError out of read_record again, and both tests fault on the raised error instead of the StoreCorrupt that names the path."
+ },
+ {
+  "id": "co76-c1-2-drop-regular-file-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "        settled = False\n        try:\n            if not stat.S_ISREG(os.fstat(fd).st_mode):\n                raise StoreCorrupt(\"corrupt\", f\"{path}: not a regular file\")\n            # the record's read is the base's read on every file system:\n            # the descriptor is blocking again before the read (ORCH-940)\n            os.set_blocking(fd, True)\n            settled = True\n        finally:\n            if not settled:\n                os.close(fd)\n",
+  "new": "        os.set_blocking(fd, True)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_folder_and_fifo_are_refused_not_read"
+  ],
+  "why": "The regular-file guard taken out with its non-blocking open (fix-descoped-contract-readers-r2-C1-2): a directory opens read-only, so the folder leg answers the OSError mapping, 'cannot be read: [Errno 21] Is a directory', and the test fails at its folder leg in under a second (measured held 2026-12-06: exit 1 in 1.13 s); the FIFO leg is never reached."
+ },
+ {
+  "id": "co76-c1-2-drop-nonblocking-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "        # shows to be a regular file is waited for (ORCH-940).\n        try:\n            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n",
+  "new": "        # shows to be a regular file is waited for (ORCH-940).\n        try:\n            fd = os.open(path, os.O_RDONLY)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_folder_and_fifo_are_refused_not_read"
+  ],
+  "why": "The non-blocking flag of the open taken out, the guard kept (fix-descoped-contract-readers-r2-C1-2): the open of a FIFO with no writer blocks before the guard can look, the child never answers, and the test fails by its 60 s timeout (measured held 2026-12-06: exit 1 in 61.57 s)."
+ },
+ {
+  "id": "co76-orch-940-drop-lease-wait",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "        except BlockingIOError as refused:\n            try:\n                looked = os.stat(path).st_mode\n            except OSError:\n                looked = 0\n            if not stat.S_ISREG(looked):\n                # nothing that is no regular file is ever waited for\n                raise StoreCorrupt(\n                    \"corrupt\", f\"{path}: cannot be read: {refused}\"\n                ) from refused\n            span = 45.0\n            try:\n                span = float(Path(\"/proc/sys/fs/lease-break-time\").read_text().strip())\n            except (OSError, ValueError):\n                pass\n            given_up = time.monotonic() + span + 5.0\n            while time.monotonic() < given_up:\n                try:\n                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n                    break\n                except BlockingIOError:\n                    time.sleep(0.05)\n            else:\n                raise StoreCorrupt(\n                    \"corrupt\", f\"{path}: cannot be read: {refused}\"\n                ) from refused\n",
+  "new": "        except BlockingIOError as refused:\n            raise StoreCorrupt(\n                \"corrupt\", f\"{path}: cannot be read: {refused}\"\n            ) from refused\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_record_under_another_processs_write_lease_reads_to_its_value",
+   "tests/unit/test_co_final_product_76_round.py::test_no_descriptor_leaks_across_a_thousand_reads_of_each_kind"
+  ],
+  "why": "The wait for the lease taken out (ORCH-940): the first EAGAIN of the non-blocking open is answered at once as the corrupt record 'cannot be read: [Errno 11] Resource temporarily unavailable', so the readable, regular record under another process's write lease is called corrupt again where the base waits and reads it; the lease's leg of the descriptor-count test fails with it."
+ },
+ {
+  "id": "co76-orch-940-drop-blocking-restore",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "            # the record's read is the base's read on every file system:\n            # the descriptor is blocking again before the read (ORCH-940)\n            os.set_blocking(fd, True)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_a_regular_file_is_read_through_a_blocking_descriptor"
+  ],
+  "why": "The restoring of the blocking state taken out (ORCH-940): the descriptor a regular file is read through stays in the non-blocking state while it is read, and the spy on os.fdopen reads O_NONBLOCK set where the test holds it clear."
+ },
+ {
+  "id": "co76-orch-940-drop-close-on-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "        finally:\n            if not settled:\n                os.close(fd)\n",
+  "new": "        finally:\n            if not settled:\n                pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_no_descriptor_leaks_across_a_thousand_reads_of_each_kind"
+  ],
+  "why": "The close of the descriptor taken out of the refusal of what is no regular file (ORCH-940): every refused read — folder, FIFO, link loop, mode 000, empty, schema — leaves its descriptor open, and the count of open descriptors after a thousand reads of each kind is higher than the count before."
+ },
+ {
+  "id": "co76-r2-c1-1-retry-open-without-nonblock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "                try:\n                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n                    break\n",
+  "new": "                try:\n                    fd = os.open(path, os.O_RDONLY)\n                    break\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_every_open_of_the_lease_wait_is_non_blocking"
+  ],
+  "why": "An open of the wait for the lease carries no O_NONBLOCK (co-final-product-76-r2-C1-1): the retried opens are no longer non-blocking, and the spy in the test records a call whose flag set lacks the O_NONBLOCK bit where the test holds every recorded open non-blocking."
+ },
+ {
+  "id": "co76-r2-c1-1-drop-the-look",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "            if not stat.S_ISREG(looked):\n",
+  "new": "            if False:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_what_is_no_regular_file_is_refused_at_its_first_refused_open"
+  ],
+  "why": "The look at the path dropped (co-final-product-76-r2-C1-1): what is no regular file is no longer refused at its first refused open, the reader waits, and the spy in the test answers the second open itself, so the FIFO and folder legs fail instead of the StoreCorrupt that names the path."
+ },
+ {
+  "id": "co76-r2-c1-1-failed-look-is-regular",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "            except OSError:\n                looked = 0\n",
+  "new": "            except OSError:\n                looked = stat.S_IFREG\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_what_is_no_regular_file_is_refused_at_its_first_refused_open"
+  ],
+  "why": "A failed look taken for a regular file (co-final-product-76-r2-C1-1): the stat leg's failed look (PermissionError) is answered as a regular file's, the reader waits, and the spy in the test answers the second open itself, so the test's stat leg fails instead of the StoreCorrupt that names the path."
+ },
+ {
+  "id": "co76-r2-c1-2-drop-lease-probe-guards",
+  "file": "next/tests/unit/test_co_final_product_76_round.py",
+  "old": "    if sys.platform != \"linux\":\n        return (\n            \"the lease world measured is Linux's: on \"\n            f\"{sys.platform} an ordinary process's open does not break a lease\"\n        )\n    if not hasattr(fcntl, \"F_SETLEASE\"):\n        return \"the fcntl of this interpreter gives no F_SETLEASE\"\n    probe = where / \"lease-probe.json\"\n",
+  "new": "    probe = where / \"lease-probe.json\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_the_lease_probe_skips_where_fcntl_has_no_lease"
+  ],
+  "why": "The probe's guards taken out (co-final-product-76-r2-C1-2): the probe no longer answers a reason off the Linux lease world or where fcntl has no F_SETLEASE, and under both monkeypatches of the test it probes on and answers None, where the test holds a reason."
+ },
+ {
+  "id": "co76-r2-c2-2-drop-the-pacing-sleep",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "                except BlockingIOError:\n                    time.sleep(0.05)\n",
+  "new": "                except BlockingIOError:\n                    pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_the_lease_wait_paces_its_retried_opens"
+  ],
+  "why": "The pacing of the wait for the lease taken out (co-final-product-76-r2-C2-2): a refused open inside the wait is tried again at once, with no sleep between, so the reader spins on the path while the lease is breaking; the test's one list of the record's opens and the sleeps holds no sleep where the test holds one sleep of 0.05 s behind each refused open of the wait's loop."
+ },
+ {
+  "id": "co76-r2-c2-2-one-sleep-after-the-look-and-a-spinning-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "            while time.monotonic() < given_up:\n                try:\n                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n                    break\n                except BlockingIOError:\n                    time.sleep(0.05)\n",
+  "new": "            time.sleep(0.05)\n            while time.monotonic() < given_up:\n                try:\n                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n                    break\n                except BlockingIOError:\n                    pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_the_lease_wait_paces_its_retried_opens"
+  ],
+  "why": "One sleep put after the look and the loop's own sleep taken out (co-final-product-76-r2-C2-2; the independent reviewer's break of 2026-12-06): the reader sleeps once and then spins on the path, every refused open of the wait's loop tried again at once; the test's one list reads an open, a sleep and then the loop's opens with no sleep between them, where the test holds the first refused open with no sleep behind it and one sleep behind each refused open of the loop."
+ },
+ {
+  "id": "co76-j1-read-fault-leaves-as-a-bare-oserror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "        raise StoreCorrupt(\"corrupt\", f\"{path}: cannot be read: {exc}\") from exc\n",
+  "new": "        raise\n",
+  "tests": [
+   "tests/unit/test_co_final_product_49_round.py::test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before"
+  ],
+  "why": "The reader's mapping of a read's own fault is taken out (co-final-product-76-J1, the red of the unit's join on 2026-12-06): an I/O error of the record's open leaves read_record, and with it runs_list, as a bare OSError where the base answered StoreCorrupt 'cannot be read: [Errno 5]'. The landed test of co-final-product-49 planted its fault on Path.read_text alone, which this unit's reader no longer calls, so it read the record and failed for the wrong reason; it now plants the fault at every door a reader opens the record's path through (os.open, io.open, builtins.open, Path.read_text) and holds the base's answer on this unit's reader."
+ }
+]

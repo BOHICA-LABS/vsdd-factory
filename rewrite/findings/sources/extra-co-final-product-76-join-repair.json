@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-76-J1",
+  "origin": "co-final-product-76, the whole suite of the batch co-final-product-76, -105, -119 joined above co-final-product-73 (the join's red: 16,811 passed, 1 failed, in its bin and alone), read by the orchestrating session at 20:25 on 2026-12-06; repaired by a fork of the orchestrating session",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_49_round.py::test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before (co-final-product-49's own file, landed) beside next/plugins/vsdd-factory/py/vsdd/state/store.py::read_record",
+  "problem": "A LANDED TEST OF co-final-product-49 IS RED WITH THE UNIT, BY ITS OWN STAND-IN AND NOT BY THE READER'S ANSWER. The test plants errno EIO on pathlib.Path.read_text for the live run's record and expects runs_list to raise StoreCorrupt 'cannot be read: [Errno 5]'. The unit's reader no longer calls Path.read_text: it opens the record with os.open(O_RDONLY | O_NONBLOCK), looks with os.fstat, makes the descriptor blocking and reads through os.fdopen. The planted fault never reaches the read, the record is read whole and the test fails in its else branch with 'an unreadable run record was passed over in silence', which is not what happened. THE READER'S ANSWER IS THE BASE'S: played through runs_list on the unit's head, errno EIO at each of its five seats (os.open, os.fstat, os.set_blocking, os.fdopen, the handle's read) answers StoreCorrupt '<record>: cannot be read: [Errno 5] Input/output error'; none is a bare OSError and none a silent pass-over. The round's own line held the unit's round file, the store's tests and the lint tier, and its report's lay did not hold this file, so the whole suite at the join was the first to show it. Tests only; no line of the product is at fault.",
+  "proposed_resolution": "In that one test the fault is planted at every door a reader opens the record's path through (os.open, io.open, builtins.open and Path.read_text), so the test holds the base's answer on whichever of them the store's reader takes; its else branch names the case in which no door was passed. One break row in the unit's own table (the reader's mapping of a read's own fault taken out: a bare OSError) names the test. No assertion that stands is weakened, skipped or deleted.",
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": false
+ }
+]

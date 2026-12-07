@@ -20,7 +20,9 @@ whole flush stands its selection down — under every Python, never a bare
 
 from __future__ import annotations
 
+import builtins
 import errno
+import io
 import json
 import os
 import pathlib
@@ -242,26 +244,55 @@ def test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before(tmp_pat
     ``os.lstat`` failing ``EIO`` for the live run's entry alone,
     ``runs_list`` answers both runs; and when the record's own read fails
     with ``EIO`` too, it raises ``StoreCorrupt`` ('cannot be read:
-    [Errno 5]') — never a bare ``OSError`` and never a silent pass-over."""
+    [Errno 5]') — never a bare ``OSError`` and never a silent pass-over.
+
+    The read's fault stands at every door a reader opens the record's
+    path through — ``os.open``, ``io.open``, ``builtins.open`` and
+    ``Path.read_text`` — so the test holds whichever of them the store's
+    reader takes (co-final-product-76-J1: the reader went from
+    ``Path.read_text`` to ``os.open``, and a fault planted on
+    ``read_text`` alone no longer reached the read). A reader that
+    passes none of the four doors fails here by that name, not as a
+    silent pass-over."""
     root, folder = _project(tmp_path, "lstat-io-error")
     _an_ended_and_a_live_run(root)
     whole = runs.runs_list(root)
     whole_ids = sorted(record["id"] for record in whole)
     live = next(record for record in whole if record.get("ended", "") == "")
     entry = folder / live["id"]
+    record_file = entry / "run.json"
 
     real_lstat = os.lstat
     real_read_text = pathlib.Path.read_text
+    real_os_open = os.open
+    real_open = io.open
+    doors: list[str] = []
 
     def io_lstat(path, *args, **kwargs):
         if str(path) == str(entry):
             raise OSError(errno.EIO, "Input/output error", str(entry))
         return real_lstat(path, *args, **kwargs)
 
+    def is_the_record(path) -> bool:
+        return isinstance(path, (str, os.PathLike)) and os.fspath(path) == str(record_file)
+
     def io_read_text(path, *args, **kwargs):
-        if str(path) == str(entry / "run.json"):
-            raise OSError(errno.EIO, "Input/output error", str(entry / "run.json"))
+        if str(path) == str(record_file):
+            doors.append("Path.read_text")
+            raise OSError(errno.EIO, "Input/output error", str(record_file))
         return real_read_text(path, *args, **kwargs)
+
+    def io_os_open(path, *args, **kwargs):
+        if is_the_record(path):
+            doors.append("os.open")
+            raise OSError(errno.EIO, "Input/output error", str(record_file))
+        return real_os_open(path, *args, **kwargs)
+
+    def io_open(file, *args, **kwargs):
+        if is_the_record(file):
+            doors.append("open")
+            raise OSError(errno.EIO, "Input/output error", str(record_file))
+        return real_open(file, *args, **kwargs)
 
     with monkeypatch.context() as m:
         m.setattr(os, "lstat", io_lstat)
@@ -269,10 +300,17 @@ def test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before(tmp_pat
         assert sorted(record["id"] for record in listed) == whole_ids
 
         m.setattr(pathlib.Path, "read_text", io_read_text)
+        m.setattr(os, "open", io_os_open)
+        m.setattr(io, "open", io_open)
+        m.setattr(builtins, "open", io_open)
         try:
             runs.runs_list(root)
         except StoreCorrupt as exc:
             assert "cannot be read" in str(exc)
             assert "[Errno 5]" in str(exc)
         else:
+            assert doors, (
+                "the planted fault never reached the record's read: the reader opens "
+                "the record through a door this test does not hold"
+            )
             raise AssertionError("an unreadable run record was passed over in silence")

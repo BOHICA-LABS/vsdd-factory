@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-76-C1-1",
+  "origin": "co-final-product-76, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_76_breaks.json",
+  "problem": "The rider of fix-descoped-contract-readers-r2-C1-2 asks for a break row in which 'the check taken out: the test fails by its timeout'. Row co76-c1-2-drop-regular-file-guard takes out the S_ISREG guard and the O_NONBLOCK flag together, and its why says the test 'fails by its timeout'. It does not. With that row applied in a scratch clone of the mark b8dc70ad, tests/unit/test_co_final_product_76_round.py::test_folder_and_fifo_are_refused_not_read fails in 0.42 s, at the folder leg: the folder now answers 'cannot be read: [Errno 21] Is a directory' and not 'not a regular file'. The FIFO leg is never reached. The non-blocking open has no row of its own. The test does guard it: the confirmer's own break, which keeps the S_ISREG guard and replaces os.open(path, os.O_RDONLY | os.O_NONBLOCK) with os.open(path, os.O_RDONLY), fails in 60.59 s by the child's timeout. So the code is guarded, but the table states the wrong thing about what this row measures, and the timeout the rider asked for is measured by no row.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_76_breaks.json: (1) correct the why of co76-c1-2-drop-regular-file-guard: the guard taken out makes the folder answer 'cannot be read: Is a directory', and the test fails at its folder leg. (2) Add a row co76-c1-2-drop-nonblocking-open on next/plugins/vsdd-factory/py/vsdd/state/store.py with old 'fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\\n' and new 'fd = os.open(path, os.O_RDONLY)\\n', test tests/unit/test_co_final_product_76_round.py::test_folder_and_fifo_are_refused_not_read, and the why 'the open of a FIFO with no writer blocks before the guard can look; the child never answers, and the test fails by its 60 s timeout'. Measured held by the confirmer: exit 1 in 60.59 s. Run rewrite/tools/run_breaks.py over the table: every row held.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ }
+]
