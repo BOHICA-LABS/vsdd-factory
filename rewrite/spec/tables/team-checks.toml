@@ -101,7 +101,11 @@ reads = "The paths to be committed or pushed; the path-typed and glob-typed keys
 refuses = """
 Committing or pushing any path under `.factory/local/`, whatever the ignore file says. Pushing a
 `factory.toml` in which a key typed as a path or a glob holds an absolute path or one that starts with
-`~`: the message names the key. No record under `local/` is ever copied into a tracked file, with one
+`~`: the message names the key. Both judges read the newest commit of what is pushed, its tree and its
+`factory.toml`: a path under `local/` or a refused value that a later commit removed may still stand
+in an older commit that a later sync publishes, and a person who committed one, or typed a secret or
+a private path into `factory.toml`, rewrites that commit before the next sync. The sync never
+rewrites history. No record under `local/` is ever copied into a tracked file, with one
 stated exception, the red record (T-HANDOFF in [[table:work-claim-checks]])."""
 unmeasured = "What a shell command string in `[commands]` or `notify.command` reaches on one machine and not on another"
 

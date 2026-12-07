@@ -962,6 +962,93 @@ def test_tlocal_at_the_push_through_sync(tmp_path):
     assert _git(ns.bare, "rev-parse", F) == remote_before
 
 
+def test_tlocal_refused_value_may_stand_in_an_older_commit(tmp_path):
+    """ORCH-1013, ruled way (b) on 2026-12-06: "not pushed" means the
+    newest state. T-LOCAL judges the newest factory.toml of what is pushed:
+    the sync is refused while that file holds an absolute path under a key
+    it reads (delivery.protected_paths), and once the key is set right the
+    sync publishes — the remote's newest factory.toml holds no absolute
+    path, and the older commit that holds one is on the remote: a refused
+    value may still stand in an older commit that a later sync publishes,
+    and the sync never rewrites history."""
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    _join_b(ns)
+    assert sync(ns.clone, "sync")["state"] == "synced"
+    work = ns.clone / ".factory"
+    remote_before = _git(ns.bare, "rev-parse", F)
+    # one machine's value under a key T-LOCAL reads: the newest
+    # factory.toml of the push, so the sync is refused and the remote
+    # stays where it was
+    from tests.unit._repo import set_keys
+
+    set_keys(ns.clone, "delivery", protected_paths=["/home/b/secret-notes"])
+    _git(work, "add", "-A")
+    _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "one machine's path")
+    bad = _git(work, "rev-parse", "HEAD")
+    refused = sync(ns.clone, "sync")
+    assert refused["state"] == "refused", refused["error"]
+    assert "T-LOCAL" in refused["error"] and "protected_paths" in refused["error"]
+    assert _git(ns.bare, "rev-parse", F) == remote_before
+    # the key is set right again: the newest factory.toml is clean, and the
+    # same push now publishes — the older commit rides with it
+    set_keys(ns.clone, "delivery", protected_paths=["notes/secret"])
+    _git(work, "add", "-A")
+    _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "the key set right")
+    published = sync(ns.clone, "sync")
+    assert published["state"] == "synced", published["error"]
+    # the remote's newest factory.toml holds no absolute path
+    newest = _git(ns.bare, "show", f"{F}:factory.toml")
+    assert "/home/b/secret-notes" not in newest
+    # and the older commit that holds it is on the remote: its blob is
+    # readable there and the commit is an ancestor of the pushed branch
+    older = _git(ns.bare, "show", f"{bad}:factory.toml")
+    assert "/home/b/secret-notes" in older
+    _git(ns.bare, "merge-base", "--is-ancestor", bad, F)
+
+
+def test_tlocal_local_path_may_stand_in_an_older_commit(tmp_path):
+    """co-final-product-133-C1-1, on ORCH-1013's ruling (way (b), 2026-12-06:
+    "not pushed" means the newest state). T-LOCAL's local/ half judges the
+    newest commit's tree of what is pushed, exactly as its factory.toml half
+    judges the newest factory.toml: the sync is refused while that tree
+    tracks a path under .factory/local/ — the message names the path and the
+    remote stays unmoved — and once the newest commit no longer holds the
+    path the sync publishes: the remote's newest tree holds no local/ path,
+    and the older commit that holds one is on the remote. A path under
+    local/ may still stand in an older commit that a later sync publishes,
+    and the sync never rewrites history."""
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    _join_b(ns)
+    assert sync(ns.clone, "sync")["state"] == "synced"
+    work = ns.clone / ".factory"
+    remote_before = _git(ns.bare, "rev-parse", F)
+    # one machine's path forced into the newest commit's tree: the sync is
+    # refused, the message names the path, and the remote stays where it was
+    (work / "local" / "x.txt").write_text("scratch\n", encoding="utf-8")
+    _git(work, "add", "-f", "local/x.txt")
+    _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "one machine's path")
+    older = _git(work, "rev-parse", "HEAD")
+    refused = sync(ns.clone, "sync")
+    assert refused["state"] == "refused", refused["error"]
+    assert "T-LOCAL" in refused["error"] and "local/x.txt" in refused["error"]
+    assert _git(ns.bare, "rev-parse", F) == remote_before
+    # the path leaves the newest commit: the same push now publishes — the
+    # older commit rides with it
+    _git(work, "rm", "--cached", "local/x.txt")
+    _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "the path left the tree")
+    published = sync(ns.clone, "sync")
+    assert published["state"] == "synced", published["error"]
+    # the remote's newest tree holds no local/ path
+    listed = _git(ns.bare, "ls-tree", "-r", "--name-only", F).splitlines()
+    assert not [name for name in listed if name == "local" or name.startswith("local/")]
+    # and the older commit that holds it is on the remote: its blob reads
+    # from the bare and the commit is an ancestor of the pushed branch
+    assert _git(ns.bare, "show", f"{older}:local/x.txt") == "scratch"
+    _git(ns.bare, "merge-base", "--is-ancestor", older, F)
+
+
 def test_corrupt_record_names_the_removal_then_is_remade(tmp_path):
     """WR-15 — through ``sync.sync`` and the flush's stamp: a record that
     does not load is refused with the quoted removal remedy; with the file

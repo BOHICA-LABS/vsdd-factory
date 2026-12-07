@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-133-C2-1",
+  "origin": "co-final-product-133, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/sync.md",
+  "problem": "The states table of the sync's page leaves T-LOCAL out of the causes of `refused`. Its row reads '`refused` | The preflight, T-SOLO or T-SWITCH refused, or the remote did not take the push though nobody else had moved the branch; `error` names which, with the line to change or git's own line | Change that line, or the rule of the remote'. The code answers `refused` for T-LOCAL in three places: the push half's two judges (next/plugins/vsdd-factory/py/vsdd/state/sync.py, the calls of _local_paths_of and _travelled_paths before push_commit, about lines 799-810) and the arrival's judge (the same file, about line 1089, 'T-LOCAL: on the state branch of <remote>, ...'). Measured at the unit's mark b5f20cf7 through `vsdd -C <clone B> sync --json` on the pair() harness after a forced add and commit of .factory/local/x.txt: exit 1, state `refused`, error 'T-LOCAL: local/x.txt is tracked under .factory/local/, which never leaves the clone'. The plain answer's remedy line repeats that error, because remedy() answers the error for `refused`; the page's remedy cell, 'Change that line, or the rule of the remote', does not cover a path to take out of a commit. Not this unit's file and not caused by its change (the base's own); off the path of ordinary use for the local/ half (an ignored path has to be force-added), on it for a factory.toml path key that holds an absolute path, where 'Change that line' does fit.",
+  "proposed_resolution": "Words only; no product line moves. In rewrite/spec/commands/sync.md, the row `refused` of the states table: in its cause cell replace 'The preflight, T-SOLO or T-SWITCH refused' with 'The preflight, T-SOLO, T-SWITCH or T-LOCAL refused (at the push, or on the tree that arrived)'. In its remedy cell replace 'Change that line, or the rule of the remote' with 'Change that line, or the rule of the remote; for a path under `local/`, remove it with a commit (`git -C .factory rm --cached <path>`, at the remote for a tree that arrived), then run it again'. The landed tests already measure the state: next/tests/unit/test_team_sync_outcomes.py::test_tlocal_local_path_may_stand_in_an_older_commit (push) and next/tests/unit/test_fix_sync_local_arrive.py (arrival). Then run python3 -B rewrite/tools/spec_lint.py (0 problems) and next/tests/lint whole.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ }
+]
