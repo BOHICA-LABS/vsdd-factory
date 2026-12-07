@@ -68,6 +68,10 @@ the wave's uncovered contracts, named by id in the finding). On a fast route it
 refuses "a story whose criteria cite a contract outside the approved set", and the green gate fails
 a `trivial`-route story whose diff touches a critical module.
 
+A contract of the delta that the baseline holds is asked a story like every other, whatever the
+edit: 1.0 takes no editorial claim, and a specification loop that corrects a delivered contract
+with no change of behaviour still owes a story that cites it — a limit of 1.0.
+
 Admission ([[topic:story-admission]]). "With `--story` and a pass it admits the story: records it in the
 run record and in a closure (`admitted_by` this run), creates `story/<id>` [...] and the
 worktree with the worktree library, under the run's lock. Run again for a story it has admitted, it measures
