@@ -1,0 +1,56 @@
+[
+ {
+  "id": "fix-push-rewind-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In _note_pushed the clone record is read first, without any lock; with no record the solo witness is written straight away, whatever flush.lock holds (it takes no lock), and the write can no longer be swallowed by a busy lock held elsewhere. With a record, clone_update runs as before and a busy lock answers '' — the ruling W2: the answer stays `synced`, the write is left, and the next push that ends `synced` levels the witness. The untrue comment ('the push neither blocks on it nor blocks it') is taken out and the docstring states the two homes and the busy rule.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_note_pushed; next/tests/unit/test_fix_push_rewind.py::test_a_busy_flush_lock_holds_back_no_solo_witness; break row solo-witness-under-the-lock in next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "fix-push-rewind-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the ruling W3, built wholly in commits.py (cmd_init.py is not this unit's line and is untouched): where the stored witness is empty and the branch is listed, the remote-tracking ref's head is read once, before the push's own fetch (_tracking_head, next to _tracked_before), and is the starting witness of that judgment; a `rewritten` verdict reached from it writes it as the witness (_note_pushed), so the same rewind is `rewritten` at every push. A clone with neither witness nor tracking ref judges no rewrite. The landed test test_a_clone_with_no_witness_judges_no_rewrite is retitled and split (its world under W3 now judges by what it fetched; the neither-world keeps the old behavior); test_a_refused_push_writes_no_record's world deletes the tracking ref as well, since with one standing the orphan world is `rewritten` by W3, not `refused` — both changes named in the round's return with old and new text.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the starting witness) and ::_tracking_head; next/tests/unit/test_fix_push_rewind.py::test_a_clone_with_no_witness_judges_by_what_it_fetched, ::test_a_clone_with_neither_witness_nor_tracking_ref_judges_no_rewrite, ::test_a_refused_push_writes_no_record; next/tests/cross/test_init_detect__records_locks.py::test_second_checkout_mounted_by_the_real_init_judges_a_rewind; break row starting-witness-not-written"
+ },
+ {
+  "id": "fix-push-rewind-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "commit_rels leaves out only untracked_local — a path under local/ that exists in the worktree and that the index does not hold (the person's own untrack). A gone path under local/ keeps its deletion in the commit, as on the base, and without a local path the flush's git calls are unchanged. The staging comment states the exclusion's reach and the rule that the tool stages no deletion it does not commit.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (the flush's staging and commit_rels); next/tests/unit/test_team_sync_flush.py::test_flush_commits_a_deletion_under_local (beside a record, alone, and by git rm); break rows local-deletion-excluded and untracked-local-guard-dropped (re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The two witness writes that had no test are pinned: (a) the accepted push that creates the remote branch writes the solo witness, and a rewind to the commit before is `rewritten` at two pushes; (b) a record clone with team use off has its record's sync.remote_head set by the accepted push, writes no push.json beside it, and a rewind after it is `rewritten`. One break row each.",
+  "where": "next/tests/unit/test_fix_push_rewind.py::test_the_push_that_creates_the_branch_writes_the_witness and ::test_a_record_clone_with_team_off_notes_its_record; break rows branch-creation-witness-dropped and record-update-witness-refusal in next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "fix-push-rewind-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The solo witness is written through the store's atomic writer store.write_via_tmp (imported; store.py untouched) — whole or not at all. A witness that does not read — an OS error, bytes that do not decode, text that is no JSON, a value that is no object — answers `failed`, nothing pushed, with one sentence (_witness_fault) that names .factory/local/push.json, says the read fault once (the doubled prefix is gone), and names the remedy: remove the file and push again; the next push judges from what it fetches and writes the witness again. The read's FileNotFoundError stays the normal empty answer of a clone that never pushed. test_a_witness_that_cannot_be_written_is_named's write-fault half is reshaped from the chmod world (whose write the atomic writer legitimately succeeds at, replace over a read-only file being the directory's permission) to a failing os.replace — the ruling W5 turns that landed assertion over; old and new text named in the round's return.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_write_solo_witness, ::_solo_witness, ::_witness_fault and the StoreCorrupt handler in _push; next/tests/unit/test_fix_push_rewind.py::test_an_unreadable_witness_fails_the_push_with_one_sentence and ::test_a_witness_that_cannot_be_written_is_named; break rows witness-write-not-atomic, witness-read-os-error-silent, witness-read-json-fault-silent, witness-read-nonobject-silent"
+ },
+ {
+  "id": "fix-push-rewind-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The tracking read (_tracking_head, which _tracked_before now delegates to) runs rev-parse with check=True and catches GitError: git's quiet exit 1 for a ref that is not there is the one answer '', and every other fault rises to _push's handler as `failed`. The landed worktree-configuration-fault test got its third reader back: commits._tracked_before raises in the broken-config world.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_tracking_head and ::_tracked_before; next/tests/unit/test_records_locks_push.py::test_worktree_config_fault (third reader); break row tracking-read-fault-swallowed"
+ },
+ {
+  "id": "ORCH-904",
+  "outcome": "fixed",
+  "what_was_done": "The levelling of the ruling W2: every push that ends `synced`, pushed or not, leaves the witness at the head the remote then holds — at the synced/pushed=False return, where the remote's listed head equals the mount's head and the witness names another head, _note_pushed is called then (a fault answers `partial` with pushed true). With no record the levelling write takes no lock and is made whatever flush.lock holds; with a record and a busy lock the answer stays `synced` and the next push that ends `synced` makes the write. What stays is the ruling's own: a rewind that lands after a failed write and before any other push of this clone.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the synced/pushed=False return); next/tests/unit/test_fix_push_rewind.py::test_a_push_with_nothing_to_push_levels_the_witness (the write failed once) and ::test_a_busy_lock_leaves_the_write_to_the_next_push (the lock held once); break row levelling-write-dropped"
+ },
+ {
+  "id": "ORCH-905",
+  "outcome": "fixed",
+  "what_was_done": "(1) The witness read catches a decode error with the OS error and answers the one sentence of W5 — the not-UTF-8 world now answers `failed` naming .factory/local/push.json and the remedy, never 'push failed unexpectedly: UnicodeDecodeError(...)'. (2) The docstring of _solo_witness_path attributes the second home to the orchestrating session's ruling on this pass alone (its round fix-push-rewind-r2, 2026-12-06), and topics/state-commits.md gained the ruling's one sentence (W8) where the push is described; the spec lint reads 0 problems (the page 9023 of 16,384 bytes).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_solo_witness and ::_solo_witness_path; rewrite/spec/topics/state-commits.md (Push); next/tests/unit/test_fix_push_rewind.py::test_an_unreadable_witness_fails_the_push_with_one_sentence (the not-UTF-8 world)"
+ },
+ {
+  "id": "fix-push-rewind-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "No code change, as the entry's fix rules: the path line 'fix-push-rewind  hunk next/tests/cross/test_init_detect__records_locks.py' was read standing in rewrite/plans/widen/wave-3/paths.txt of the main checkout (line 5660), so check (8)'s 'your eight lines' holds for the hunk; the hunk of next/tests/cross/test_init_detect__records_locks.py is left as the round left it.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (read only, main checkout); next/tests/cross/test_init_detect__records_locks.py (unchanged hunk)"
+ }
+]

@@ -1,0 +1,355 @@
+[
+ {
+  "id": "tracking-ref-witness",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            judged = _judged_head(base)",
+  "new": "            judged = run_git(\n                base, \"rev-parse\", \"--verify\", \"--quiet\",\n                f\"refs/remotes/{remote}/{branch}\", check=False,\n            ).strip()",
+  "tests": [
+   "tests/unit/test_records_locks_push.py::test_rewound_remote",
+   "tests/unit/test_fix_push_rewind.py::test_a_fetch_by_hand_moves_nothing_of_the_verdict",
+   "tests/unit/test_fix_push_rewind.py::test_a_forced_push_from_this_clone_is_judged_like_any_other",
+   "tests/unit/test_fix_push_rewind.py::test_rewritten_at_every_push_until_a_way_out"
+  ],
+  "why": "The tracking ref read again in place of the witness, inline as the ref is read (fix-push-rewind-C1-4): a fetch or a push by hand moves the verdict, so the second ask of test_rewound_remote and the round's tests go red."
+ },
+ {
+  "id": "record-written-before-verdict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if listed == mounted_head:",
+  "new": "            _note_pushed(base, mounted_head)\n            if listed == mounted_head:",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_refused_push_writes_no_record"
+  ],
+  "why": "The witness written before the verdict: a push that is refused would leave a head the tool never judged, and the refused push's test reads a witness that must not be there."
+ },
+ {
+  "id": "fetch-writes-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if (\n                seen\n                and not _contains(run_git, base, seen, listed)\n                and _contains(run_git, base, seen, mounted_head)\n            ):",
+  "new": "            _note_pushed(base, listed)\n            if (\n                seen\n                and not _contains(run_git, base, seen, listed)\n                and _contains(run_git, base, seen, mounted_head)\n            ):",
+  "tests": [
+   "tests/unit/test_records_locks_push.py::test_rewound_remote"
+  ],
+  "why": "The witness written by the fetch that judges a push: the fetched head would stand in the witness as judged, so the rewound branch looks one push later like a fast-forward and the undo bug is back."
+ },
+ {
+  "id": "mount-contains-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if (\n                seen\n                and not _contains(run_git, base, seen, listed)\n                and _contains(run_git, base, seen, mounted_head)\n            ):",
+  "new": "            if (\n                seen\n                and not _contains(run_git, base, seen, listed)\n            ):",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_the_mount_rebuilt_on_the_remotes_history_pushes"
+  ],
+  "why": "The mount-contains clause of the rewritten verdict dropped: a person who moved the mount onto the remote's history is answered `rewritten` for ever, and the way out test of T-HISTORY reads no release."
+ },
+ {
+  "id": "rewritten-without-the-remotes-containment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if (\n                seen\n                and not _contains(run_git, base, seen, listed)\n                and _contains(run_git, base, seen, mounted_head)\n            ):",
+  "new": "            if (\n                seen\n                and _contains(run_git, base, seen, mounted_head)\n            ):",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_the_old_head_pushed_back_by_hand_releases_the_push"
+  ],
+  "why": "The rewritten verdict without the remote's containment: a remote restored to the judged head by a person's plain push would be answered `rewritten` still, and the way out T-HISTORY names is gone."
+ },
+ {
+  "id": "not-done-witness-write-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if _contains(run_git, base, mounted_head, again):\n            fault = _note_pushed(base, mounted_head)",
+  "new": "        if _contains(run_git, base, mounted_head, again):",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_push_git_does_not_report_still_notes_the_witness"
+  ],
+  "why": "The accepted push's write dropped from the not-done answer: a push git reported lost but the remote took leaves the witness at the older head, and the rewind after it is a fast-forward that puts the removed commits back."
+ },
+ {
+  "id": "solo-witness-under-the-lock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            return _write_solo_witness(root, head)\n        clone_update(root, note)",
+  "new": "            pass\n        clone_update(root, note)",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_busy_flush_lock_holds_back_no_solo_witness"
+  ],
+  "why": "The solo write put back under the record's lock (the ruling W2 of fix-push-rewind-r2; fix-push-rewind-C1-1): with no record the write enters clone_update, which takes flush.lock first, so a busy lock swallows the solo witness, which needs no lock — the witness stays at the older head and the rewind after it is a fast-forward that puts the removed commits back."
+ },
+ {
+  "id": "levelling-write-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if listed == mounted_head:\n                # The witness never stays behind a push that ended `synced`\n                # (the ruling W2 of fix-push-rewind-r2, ORCH-904): pushed or\n                # not, a push that ends `synced` leaves the witness at the\n                # head the remote then holds — written here where the\n                # witness names another head.\n                fault = _note_pushed(base, mounted_head) if judged != listed else \"\"\n                return _push_result(\n                    state=\"partial\" if fault else \"synced\",\n                    pushed=False, branch=branch, remote=remote,\n                    head=mounted_head, remote_head=listed, error=fault,\n                )",
+  "new": "            if listed == mounted_head:\n                return _push_result(\n                    state=\"synced\", pushed=False, branch=branch, remote=remote,\n                    head=mounted_head, remote_head=listed,\n                )",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_push_with_nothing_to_push_levels_the_witness",
+   "tests/unit/test_fix_push_rewind.py::test_a_busy_lock_leaves_the_write_to_the_next_push"
+  ],
+  "why": "The levelling taken out (the ruling W2 of fix-push-rewind-r2; ORCH-904): a push with nothing to push writes no witness, so the head a lost or busy write left behind stands for ever, and the rewound remote's commits are pushed back unasked."
+ },
+ {
+  "id": "starting-witness-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                fault = \"\"\n                if judged == \"\" and seen == start:\n                    # The verdict was reached from the starting witness (W3):\n                    # it is kept, so the same rewind is `rewritten` at every\n                    # push and not at the first alone.\n                    fault = _note_pushed(base, seen)",
+  "new": "                fault = \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_clone_with_no_witness_judges_by_what_it_fetched",
+   "tests/cross/test_init_detect__records_locks.py::test_second_checkout_mounted_by_the_real_init_judges_a_rewind"
+  ],
+  "why": "The starting witness not written at the verdict (the ruling W3 of fix-push-rewind-r2): a clone whose witness was empty judges the rewind from the tracking ref once, and at the next push — the ref now moved by the first push's own fetch — judges no rewrite, putting the removed commits back."
+ },
+ {
+  "id": "local-deletion-excluded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        commit_rels = [\n            rel for rel in state_rels if rel in differing and rel not in untracked_local\n        ]",
+  "new": "        commit_rels = [\n            rel\n            for rel in state_rels\n            if rel in differing\n            and not (rel.startswith(\"local/\") and rel not in local_held)\n        ]",
+  "tests": [
+   "tests/unit/test_team_sync_flush.py::test_flush_commits_a_deletion_under_local"
+  ],
+  "why": "The exclusion widened back to every local path that is not held (the ruling W4 of fix-push-rewind-r2; fix-push-rewind-C2-1): a gone path is never in the index's existing locals, so the person's deletion under local/ is staged and never committed — HEAD keeps the file, it rides every push, and the deletion test reads it."
+ },
+ {
+  "id": "witness-write-not-atomic",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        payload = (json.dumps({\"remote_head\": head}) + \"\\n\").encode(\"utf-8\")\n        write_via_tmp(path, payload)",
+  "new": "        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_text(json.dumps({\"remote_head\": head}) + \"\\n\", encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_that_cannot_be_written_is_named"
+  ],
+  "why": "The atomic writer replaced by a plain write_text (the ruling W5 of fix-push-rewind-r2; fix-push-rewind-C2-3): a failing replace is no longer met — the test's failing os.replace never runs, the write is lost unnamed and the push answers `synced` where `partial` is owed."
+ },
+ {
+  "id": "witness-read-os-error-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    except (OSError, UnicodeDecodeError) as exc:\n        raise _witness_fault(str(exc)) from exc",
+  "new": "    except (OSError, UnicodeDecodeError):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_an_unreadable_witness_fails_the_push_with_one_sentence",
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_that_cannot_be_written_is_named"
+  ],
+  "why": "The read's OS guard answering an empty witness (the ruling W5 of fix-push-rewind-r2; fix-push-rewind-C2-3): the push judges blind over a file it cannot read, where `failed` with the one sentence is owed."
+ },
+ {
+  "id": "witness-read-json-fault-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    except ValueError as exc:\n        raise _witness_fault(str(exc)) from exc",
+  "new": "    except ValueError:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_an_unreadable_witness_fails_the_push_with_one_sentence"
+  ],
+  "why": "The read's JSON guard answering an empty witness (the ruling W5 of fix-push-rewind-r2; fix-push-rewind-C2-3): torn or foreign text judges blind, where `failed` with the one sentence is owed."
+ },
+ {
+  "id": "witness-read-nonobject-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    if not isinstance(data, dict):\n        raise _witness_fault(\"the file holds no JSON object\")",
+  "new": "    if not isinstance(data, dict):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_an_unreadable_witness_fails_the_push_with_one_sentence"
+  ],
+  "why": "The non-object guard answering an empty witness (the ruling W5 of fix-push-rewind-r2; fix-push-rewind-C2-3): a file that holds no object judges blind, where `failed` with the one sentence is owed."
+ },
+ {
+  "id": "tracking-read-fault-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            f\"refs/remotes/{remote}/{branch}\",\n            check=True,",
+  "new": "            f\"refs/remotes/{remote}/{branch}\",\n            check=False,",
+  "tests": [
+   "tests/unit/test_records_locks_push.py::test_worktree_config_fault"
+  ],
+  "why": "The exit code of the tracking read not read (the ruling W7 of fix-push-rewind-r2; fix-push-rewind-C2-4): a git fault reads as `never tracked`, and the push recreates a branch somebody deleted where the fault must rise to the push's handler."
+ },
+ {
+  "id": "branch-creation-witness-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                outcome, last_error, fault = _run_push(\n                    run_git, state_base, remote, branch, mounted_head, lease=\"\", remaining=remaining\n                )\n                if fault:\n                    return _push_result(\n                        state=\"failed\", branch=branch, remote=remote, head=mounted_head,\n                        error=last_error,\n                    )\n                if outcome:\n                    fault = _note_pushed(base, mounted_head)",
+  "new": "                outcome, last_error, fault = _run_push(\n                    run_git, state_base, remote, branch, mounted_head, lease=\"\", remaining=remaining\n                )\n                if fault:\n                    return _push_result(\n                        state=\"failed\", branch=branch, remote=remote, head=mounted_head,\n                        error=last_error,\n                    )\n                if outcome:\n                    fault = \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_the_push_that_creates_the_branch_writes_the_witness"
+  ],
+  "why": "The write after a push that creates the branch dropped (fix-push-rewind-C2-2): a clone whose only accepted push created the branch has no witness, and a later rewind is pushed back."
+ },
+ {
+  "id": "record-update-witness-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        clone_update(root, note)\n        return \"\"",
+  "new": "        raise StoreRefused(\"no_record\", \"the clone record is not there\")",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_record_clone_with_team_off_notes_its_record"
+  ],
+  "why": "The update of a record that stands while team use is off replaced by a no_record refusal (fix-push-rewind-C2-2): the record's sync.remote_head stays at the older head and a solo witness is written beside it, so the rewind after the push is judged from a stale head and the removed commits are pushed back."
+ },
+ {
+  "id": "clone-new-back-in-note-pushed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            return _write_solo_witness(root, head)\n        clone_update(root, note)",
+  "new": "            from .clone import clone_new as _clone_new, default_label as _default_label\n\n            _clone_new(root, how=\"switched\", label=_default_label(), remote_head=head)\n            return \"\"\n        clone_update(root, note)",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_solo_push_makes_no_clone_record",
+   "tests/unit/test_fix_push_rewind.py::test_a_solo_push_leaves_the_switch_refusal_standing"
+  ],
+  "why": "The clone record made by the push again (fix-push-rewind-C1-1): a solo project gets a record, the stuck count travels and the open cycles order by kind, and the switch refusal is silenced — the new tests read both."
+ },
+ {
+  "id": "deleted-branch-reading-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                if seen or stored:",
+  "new": "                if judged:",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_deleted_remote_branch_stays_missing_without_a_witness"
+  ],
+  "why": "The tracking-ref existence reading dropped (fix-push-rewind-C1-2): a clone whose witness is empty recreates the deleted remote branch at its first push and undoes the deletion, so the missing-at-two-pushes test goes red. The reading reaches the answer through the starting witness read once before the loop and the stored mark of fix-push-rewind-r3-C1-1, so the break conditions on the marks alone."
+ },
+ {
+  "id": "untracked-local-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        commit_rels = [\n            rel for rel in state_rels if rel in differing and rel not in untracked_local\n        ]",
+  "new": "        commit_rels = [rel for rel in state_rels if rel in differing]",
+  "tests": [
+   "tests/unit/test_team_sync_flush.py::test_flush_leaves_a_persons_untracked_local_path_alone"
+  ],
+  "why": "The guard dropped from commit_rels (co-spec-delivery-team-C1-1): `commit --only` takes a named path from the worktree, so the person's untrack of a local path is undone at the flush and the file rides every later push."
+ },
+ {
+  "id": "team-token-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                    \"If both will run the factory, first turn team use on, on the clone \"\n                    \"that has the project\"",
+  "new": "                    \"If a second clone runs the factory: vsdd config set team.enabled true \"\n                    \"in your own terminal, then /vsdd-factory:status --fix\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_push_refusal_names_no_configuration_line"
+  ],
+  "why": "One of the three tokens (config set) back in the push refusal's sentence: the test that holds the wording rule of ORCH-94 fails."
+ },
+ {
+  "id": "fixed-sentence-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                error=str(exc).replace(\"run git config \", \"run git -C .factory config \"),",
+  "new": "                error=(\n                    \"the state branch has no remote chosen; run: \"\n                    f\"git -C .factory config branch.{branch}.remote <name>\"\n                ),",
+  "tests": [
+   "tests/unit/test_team_core_remotes.py::TestThePushRefusal::test_ambiguous_names_the_choice_command"
+  ],
+  "why": "The fixed sentence back in the push's refusal for its branch's remote: the refusal's own message is thrown away again, and the ambiguous status's test reads a sentence that is not the remedy."
+ },
+ {
+  "id": "forced-local-staging-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        local = [rel for rel in existing if rel.startswith(\"local/\")]",
+  "new": "        local = []",
+  "tests": [
+   "tests/unit/test_team_sync_flush.py::test_flush_team_off_commits_a_forced_local_path"
+  ],
+  "why": "The forced local path's staging dropped: the path rides into the base's add -A again, git refuses the ignored path and the team-off flush fails whole, so the test that commits it and the records beside it fails."
+ },
+ {
+  "id": "start-read-inside-the-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            seen = judged or start",
+  "new": "            seen = judged or _tracking_head(run_git, base, remote, branch)",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_the_start_witness_survives_the_pushs_own_fetch",
+   "tests/unit/test_fix_push_rewind.py::test_a_clone_with_no_witness_judges_by_what_it_fetched"
+  ],
+  "why": "The starting witness read again inside the attempt loop (fix-push-rewind-r2-C1-1): the push's own first fetch has moved the remote-tracking ref by the second attempt, the rewrite is invisible there, and the removed commits ride back at the push."
+ },
+ {
+  "id": "levelling-fault-answered-synced",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                fault = _note_pushed(base, mounted_head) if judged != listed else \"\"\n                return _push_result(\n                    state=\"partial\" if fault else \"synced\",",
+  "new": "                fault = _note_pushed(base, mounted_head) if judged != listed else \"\"\n                return _push_result(\n                    state=\"synced\",",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_the_levelling_write_carries_its_fault"
+  ],
+  "why": "The levelling write's fault answered `synced` (fix-push-rewind-r2-C1-2): a push with nothing to push that cannot write the witness reports success over a witness left behind, where `partial` with the fault named is owed."
+ },
+ {
+  "id": "keep-write-fault-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                if fault:\n                    error = f\"{error} ({fault})\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_the_kept_starting_witness_names_its_write_fault"
+  ],
+  "why": "The keep-write's fault dropped from the rewritten sentence (fix-push-rewind-r2-C1-2): a starting witness the push cannot keep is lost silently, where the rewritten answer carries the write fault."
+ },
+ {
+  "id": "start-read-git-fault-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        start = \"\" if judged else _tracking_head(run_git, base, remote, branch)",
+  "new": "        try:\n            start = \"\" if judged else _tracking_head(run_git, base, remote, branch)\n        except GitError:\n            start = \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_git_fault_of_the_start_read_fails_the_push"
+  ],
+  "why": "A git fault of the starting read swallowed as an empty witness (fix-push-rewind-r2-C1-2): the push goes on and judges from what it finds, where the fault must rise and answer `failed`, nothing pushed."
+ },
+ {
+  "id": "held-witness-read-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if judged:\n            try:\n                run_git(base, \"cat-file\", \"-e\", f\"{judged}^{{commit}}\")\n            except GitError as exc:\n                if exc.returncode not in (1, 128):\n                    raise\n                judged = \"\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_head_the_clone_does_not_hold_judges_rewritten",
+   "tests/unit/test_fix_push_rewind.py::test_a_record_head_the_clone_does_not_hold_judges_rewritten"
+  ],
+  "why": "The read of the stored witness's object taken out (the ruling X1 of fix-push-rewind-r3; ORCH-987): a witness that names a commit this clone does not hold is read as a mount the person moved, both containment reads answer no, the `rewritten` verdict is never reached, and the push puts the removed commit back at the first push — the two rewound worlds answer `synced`, pushed true."
+ },
+ {
+  "id": "witness-regular-file-test-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    if not stat.S_ISREG(mode):\n        raise _witness_fault(\"the path holds no regular file\")",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_fifo_witness_fails_the_push_at_once"
+  ],
+  "why": "The stat's regular-file test taken out (the ruling X2 of fix-push-rewind-r3; ORCH-988): the read opens whatever stands at the path, and opening a FIFO for reading waits for a writer — the push waits past the test's bound, where `failed` with the one sentence at once is owed."
+ },
+ {
+  "id": "stored-mark-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                if seen or stored:",
+  "new": "                if seen:",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_deleted_branch_stays_missing_when_the_witness_head_is_unknown",
+   "tests/unit/test_fix_push_rewind.py::test_a_deleted_branch_stays_missing_when_a_record_head_is_unknown",
+   "tests/unit/test_fix_push_rewind.py::test_a_deleted_branch_stays_missing_when_the_witness_names_a_tree"
+  ],
+  "why": "The stored mark dropped from the `missing` condition (fix-push-rewind-r3-C1-1): a stored witness set aside by the X1 read no longer marks that this clone saw the branch, so with the branch deleted and the tracking ref pruned the push recreates the branch with an empty lease and puts the removed commits back — the three deleted-branch worlds answer `synced`, pushed true."
+ },
+ {
+  "id": "witness-peel-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                run_git(base, \"cat-file\", \"-e\", f\"{judged}^{{commit}}\")",
+  "new": "                run_git(base, \"cat-file\", \"-e\", f\"{judged}\")",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_naming_the_mounts_tree_judges_rewritten",
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_naming_the_mounts_blob_judges_rewritten"
+  ],
+  "why": "The ^{commit} peel of the X1 read dropped (fix-push-rewind-r3-C1-2): a held tree or blob id reads as a witness again, both containment reads answer no for it, the `rewritten` verdict is never reached, and the push puts the removed commits back — the tree and blob worlds answer `synced`, pushed true."
+ },
+ {
+  "id": "witness-stat-made-lstat",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        mode = path.stat().st_mode",
+  "new": "        mode = path.lstat().st_mode",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_link_to_a_good_file_is_read_through",
+   "tests/unit/test_fix_push_rewind.py::test_a_dangling_witness_link_is_judged_as_absent"
+  ],
+  "why": "lstat in place of stat (fix-push-rewind-r3-C1-2): the link itself is stat'ed, so a link to a good witness file in another folder answers the fault sentence where it must be read through, and a dangling link answers the fault where it must be judged as absent."
+ },
+ {
+  "id": "witness-stat-oserror-answered-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    except OSError as exc:\n        raise _witness_fault(str(exc)) from exc",
+  "new": "    except OSError:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_witness_link_loop_fails_the_push"
+  ],
+  "why": "The stat's OSError swallowed as an empty witness (fix-push-rewind-r3-C1-2): a link loop is judged as no witness and the push judges blind, where `failed` with the one sentence is owed."
+ },
+ {
+  "id": "start-read-answered-outside-the-handler",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        start = \"\" if judged else _tracking_head(run_git, base, remote, branch)",
+  "new": "        try:\n            start = \"\" if judged else _tracking_head(run_git, base, remote, branch)\n        except GitError as exc:\n            return _push_result(state=\"failed\", error=repr(exc))",
+  "tests": [
+   "tests/unit/test_fix_push_rewind.py::test_a_git_fault_of_the_start_read_fails_the_push"
+  ],
+  "why": "The start read answered outside the push's one handler (the ruling X4 of fix-push-rewind-r3; fix-push-rewind-r2-C2-2): the `failed` answer carries no branch, no remote and no head and names no cause, so the test's assertions on the keys and the cause's words read red."
+ }
+]

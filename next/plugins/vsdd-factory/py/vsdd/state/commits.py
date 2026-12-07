@@ -18,7 +18,9 @@ flush run from a hook is not sandboxed.
 
 from __future__ import annotations
 
+import json
 import shlex
+import stat
 import time
 from pathlib import Path
 
@@ -285,9 +287,39 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         # a deletion staged by a killed flush (or by an earlier flush) is.
         existing = [rel for rel in state_rels if (base / rel).exists()]
         gone = [rel for rel in state_rels if not (base / rel).exists()]
+        # A path under local/ that the index already holds is staged alone
+        # with -f (co-spec-delivery-team-C1-1): git refuses an ignored path
+        # otherwise, and with team use off the whole flush failed with it,
+        # valid records and all. An untracked path under local/ is never
+        # added: T-LOCAL's refusal runs while team use is on, and a team-off
+        # flush adds none of them. A path under local/ that the index does
+        # not hold — the person's own `git rm --cached`, file kept — is kept
+        # out of the commit too: `commit --only` takes a named path from the
+        # worktree, and the untrack would be undone at this flush and ride
+        # every later push. The person's staged deletion stays in the index
+        # for their own commit. That exclusion covers an EXISTING path only
+        # (the ruling W4 of fix-push-rewind-r2): the deletion of a path
+        # under local/ that the last commit holds is committed with the
+        # records beside it, as the base committed it — a gone path is never
+        # in the index's existing locals, and the tool stages no deletion
+        # that it does not commit (fix-push-rewind-C2-1).
+        forced: list[str] = []
+        local_held: set[str] = set()
+        local = [rel for rel in existing if rel.startswith("local/")]
+        if local:
+            local_held = set(
+                run_git(base, "ls-files", "-z", "--", *local, env=_LITERAL_PATHSPECS)
+                .split("\0")
+            )
+            forced = [rel for rel in local if rel in local_held]
+            existing = [rel for rel in existing if rel not in local]
+        untracked_local = {rel for rel in local if rel not in local_held}
         for start in range(0, len(existing), 40):
             chunk = existing[start : start + 40]
             run_git(base, "add", "-A", "--", *chunk, env=_LITERAL_PATHSPECS)
+        for start in range(0, len(forced), 40):
+            chunk = forced[start : start + 40]
+            run_git(base, "add", "-f", "--", *chunk, env=_LITERAL_PATHSPECS)
         if gone:
             for start in range(0, len(gone), 40):
                 chunk = gone[start : start + 40]
@@ -306,7 +338,9 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         differing = set(
             run_git(base, "diff", "--cached", "--name-only", "--no-renames", "-z").split("\0")
         )
-        commit_rels = [rel for rel in state_rels if rel in differing]
+        commit_rels = [
+            rel for rel in state_rels if rel in differing and rel not in untracked_local
+        ]
         if not commit_rels:
             # Staging cancelled every valid change; only the rejected files,
             # unstaged, can stand between the tree and clean.
@@ -694,8 +728,11 @@ def _plugin_version() -> str:
 def push(root, *, budget: float = PUSH_BUDGET) -> dict:
     """Push the state branch when ``state.push`` allows it (decision D7).
 
-    One loop, twice at most, over T (the tracking ref before), H (the
-    remote's listed head) and L (the mount's head): H absent pushes with an
+    One loop, twice at most, over T (the head this clone last judged — the
+    clone record's `sync.remote_head`, or the solo witness
+    `.factory/local/push.json` where the clone has no record), H (the
+    remote's listed head) and L (the mount's head):
+    H absent pushes with an
     absent lease when this clone never saw the branch there, and is
     ``missing`` when it did; H is L is ``synced``; otherwise the remote is
     fetched and judged — T not contained in H is ``rewritten``, H contained
@@ -703,7 +740,15 @@ def push(root, *, budget: float = PUSH_BUDGET) -> dict:
     with the fresh-init command, and anything else is ``refused`` with the
     commits the remote holds and their authors. A push git did not report
     done lists again: L in the new head is ``synced``, the head unchanged is
-    ``refused``, a moved head goes round once more.
+    ``refused``, a moved head goes round once more. A clone whose witness is
+    empty judges, once, by the head the remote-tracking ref names before the
+    push's own fetch, and keeps it when the verdict is ``rewritten``; with
+    neither a witness nor a tracking ref it judges no rewrite. A stored head
+    that names no commit this clone holds is no witness, and the push judges
+    as a clone with none. A push that
+    ends ``synced``, pushed or not, leaves the witness at the head the
+    remote then holds; where a record stands and its ``flush.lock`` is
+    busy, that write is left to the next push that ends ``synced``.
 
     Never raises: a surprise is ``failed`` with its ``repr``; the budget
     spent is ``unreachable``; the configuration does not load or the mount's
@@ -829,23 +874,76 @@ def _push(root, *, budget: float, started: float) -> dict:
     try:
         try:
             remote = push_remote(base)
-        except StoreRefused:
-            remotes = _remotes(run_git, base)  # a GitError: the one handler below answers
-            # The remotes are listed; the choice stays the person's: <name> is a
-            # placeholder, not a proposal (finding WR-records-locks-7).
+        except StoreRefused as exc:
+            # The refusal's own message is the answer (WB-team-core-2, T-REMOTE):
+            # branch_remote's remedy, the command that corrects the case it
+            # names, addressed to the mount. A git fault of the readings rose
+            # as GitError out of push_remote, for the one handler below.
             return _push_result(
                 state="refused",
                 branch=branch,
                 head=mounted_head,
-                error=(
-                    f"the state branch has no remote chosen among {len(remotes)} "
-                    f"({', '.join(remotes)}); run: "
-                    f"git -C .factory config branch.{branch}.remote <name>"
-                ),
+                error=str(exc).replace("run git config ", "run git -C .factory config "),
             )
         if not remote:
             return _push_result(state="no_remote", branch=branch, head=mounted_head)
-        tracking = _tracking_head(run_git, base, remote, branch)
+        # The witness of the head this clone last judged (ORCH-101): the
+        # record's `sync.remote_head` — T-PUSH's `reads` — or, where the
+        # clone has no record (team use off), the solo witness the push
+        # itself keeps — and never git's tracking ref, which every fetch and
+        # push moves, the product's own fetch below among them.
+        try:
+            judged = _judged_head(base)
+        except StoreCorrupt as exc:
+            # A witness that cannot be read is a fault, not an empty answer:
+            # the push never judges blind (WR-records-locks-6, effect 3). The
+            # fault already carries the one sentence — the file by its path
+            # and the remedy that works — so nothing is prefixed here
+            # (fix-push-rewind-C2-3, the ruling W5).
+            return _push_result(
+                state="failed", branch=branch, remote=remote, head=mounted_head,
+                error=str(exc),
+            )
+        # The starting witness of a clone whose stored one is empty (the
+        # ruling W3 of fix-push-rewind-r2): a clone that has fetched the
+        # branch before judges by what it fetched — the head the
+        # remote-tracking ref names, read HERE, ONCE, before this push's own
+        # fetch or lease push moves it — and keeps it when the verdict is
+        # `rewritten`. A clone with neither a witness nor a tracking ref
+        # judges no rewrite (T-HISTORY's unmeasured row). The ref is read at
+        # no other place and is never the witness where a stored one stands
+        # (ORCH-101); read again inside the loop, it would name the head the
+        # push's own first fetch left there, and the removed commits would
+        # ride back at the second attempt (fix-push-rewind-r2-C1-1).
+        # A stored witness that names a commit this clone does not hold —
+        # the record's or the solo file's, changed by hand or copied from
+        # another clone (ORCH-987, the ruling X1 of fix-push-rewind-r3) —
+        # is NO WITNESS: both containment reads would answer no, the
+        # `rewritten` verdict would never be reached, and the push would go
+        # on under a lease and put a removed commit back. Such a push judges
+        # as a clone with no witness: by the starting witness read below,
+        # once, and the keep-write writes what it judged by, healing the
+        # store. Measured with git 2.43.0: with the ^{commit} peel, both an
+        # object this store lacks and one that is no commit answer 128
+        # (exit 1 comes only from the bare form); exit 128 and exit 1 read
+        # as "not held", and any other fault rises to the one handler. A
+        # witness that names a commit this clone HOLDS and the mount does
+        # not descend from is the ruled way out (T-HISTORY's rebuild) and
+        # pushes, whatever made it. The head is kept before the read: in
+        # the `missing` condition below, and there alone, it still marks
+        # that this clone saw the branch — the `rewritten` judgment stays
+        # as X1 rules it (fix-push-rewind-r3-C1-1) — so a set-aside witness
+        # with the branch deleted and the tracking ref pruned answers
+        # `missing` where an empty-lease push would recreate the branch.
+        stored = judged
+        if judged:
+            try:
+                run_git(base, "cat-file", "-e", f"{judged}^{{commit}}")
+            except GitError as exc:
+                if exc.returncode not in (1, 128):
+                    raise
+                judged = ""
+        start = "" if judged else _tracking_head(run_git, base, remote, branch)
         for _attempt in (1, 2):
             remaining = budget - (time.monotonic() - started)
             if remaining <= 0:
@@ -856,8 +954,24 @@ def _push(root, *, budget: float, started: float) -> dict:
                 return _network_fault(
                     branch=branch, remote=remote, head=mounted_head, exc=exc
                 )
+            seen = judged or start
             if listed is None:
-                if tracking:
+                # `missing` too where this clone's witness is empty but the
+                # remote-tracking ref stands: this clone has fetched or
+                # pushed the branch before, so a push would recreate it and
+                # undo a deletion somebody made (fix-push-rewind-C1-2,
+                # T-HISTORY's `missing`). The ref is read ONCE, before the
+                # loop, as the starting witness of a clone whose stored
+                # witness is empty — and from there it both starts the
+                # judgment of `rewritten` and marks that this clone saw the
+                # branch (the ruling X3 of fix-push-rewind-r3; ORCH-101):
+                # the dead second read of the same ref has no other work.
+                # A stored witness set aside by the X1 read above marks it
+                # too (`stored`): the judgment is X1's — such a witness is
+                # no witness — but the branch's having been seen is this
+                # clone's own past, and only neither mark reads as a clone
+                # that never saw the branch (fix-push-rewind-r3-C1-1).
+                if seen or stored:
                     return _push_result(
                         state="missing",
                         branch=branch,
@@ -879,9 +993,11 @@ def _push(root, *, budget: float, started: float) -> dict:
                         error=last_error,
                     )
                 if outcome:
+                    fault = _note_pushed(base, mounted_head)
                     return _push_result(
-                        state="synced", pushed=True, branch=branch, remote=remote,
-                        head=mounted_head, remote_head=mounted_head,
+                        state="partial" if fault else "synced",
+                        pushed=True, branch=branch, remote=remote,
+                        head=mounted_head, remote_head=mounted_head, error=fault,
                     )
                 # Not done and not a sandbox fault: what the remote says now
                 # is the answer, git's line only the error text (finding
@@ -894,9 +1010,16 @@ def _push(root, *, budget: float, started: float) -> dict:
                     return verdict
                 continue  # the branch appeared under us: round once more
             if listed == mounted_head:
+                # The witness never stays behind a push that ended `synced`
+                # (the ruling W2 of fix-push-rewind-r2, ORCH-904): pushed or
+                # not, a push that ends `synced` leaves the witness at the
+                # head the remote then holds — written here where the
+                # witness names another head.
+                fault = _note_pushed(base, mounted_head) if judged != listed else ""
                 return _push_result(
-                    state="synced", pushed=False, branch=branch, remote=remote,
-                    head=mounted_head, remote_head=listed,
+                    state="partial" if fault else "synced",
+                    pushed=False, branch=branch, remote=remote,
+                    head=mounted_head, remote_head=listed, error=fault,
                 )
             remaining = budget - (time.monotonic() - started)
             if remaining <= 0:
@@ -913,14 +1036,26 @@ def _push(root, *, budget: float, started: float) -> dict:
                 return _network_fault(
                     branch=branch, remote=remote, head=mounted_head, exc=exc
                 )
-            if tracking and not _contains(run_git, base, tracking, listed):
+            if (
+                seen
+                and not _contains(run_git, base, seen, listed)
+                and _contains(run_git, base, seen, mounted_head)
+            ):
+                fault = ""
+                if judged == "" and seen == start:
+                    # The verdict was reached from the starting witness (W3):
+                    # it is kept, so the same rewind is `rewritten` at every
+                    # push and not at the first alone.
+                    fault = _note_pushed(base, seen)
+                error = (
+                    f"the state branch on {remote} no longer contains "
+                    f"{seen[:12]}, the head this clone last saw there; nothing was pushed"
+                )
+                if fault:
+                    error = f"{error} ({fault})"
                 return _push_result(
                     state="rewritten", branch=branch, remote=remote,
-                    head=mounted_head, remote_head=listed,
-                    error=(
-                        f"the state branch on {remote} no longer contains "
-                        f"{tracking[:12]}, the head this clone last saw there; nothing was pushed"
-                    ),
+                    head=mounted_head, remote_head=listed, error=error,
                 )
             if _contains(run_git, base, listed, mounted_head):
                 remaining = budget - (time.monotonic() - started)
@@ -942,9 +1077,11 @@ def _push(root, *, budget: float, started: float) -> dict:
                         error=last_error,
                     )
                 if outcome:
+                    fault = _note_pushed(base, mounted_head)
                     return _push_result(
-                        state="synced", pushed=True, branch=branch, remote=remote,
-                        head=mounted_head, remote_head=mounted_head,
+                        state="partial" if fault else "synced",
+                        pushed=True, branch=branch, remote=remote,
+                        head=mounted_head, remote_head=mounted_head, error=fault,
                     )
                 # Not done under a lease either: the same rule judges what
                 # the push left behind (finding WR-records-locks-1).
@@ -995,8 +1132,8 @@ def _push(root, *, budget: float, started: float) -> dict:
                     f"the state branch on {remote} holds {count} commits this clone lacks, by "
                     f"{_names(names)}; nothing was pushed. If you moved between machines, run: "
                     f"git -C .factory merge refs/remotes/{remote}/{branch}, then vsdd sync. "
-                    "If a second clone runs the factory: vsdd config set team.enabled true "
-                    "in your own terminal, then /vsdd-factory:status --fix"
+                    "If both will run the factory, first turn team use on, on the clone "
+                    "that has the project"
                 ),
             )
         return _push_result(
@@ -1078,9 +1215,11 @@ def _push_not_done(
         except GitError:
             pass  # the listing stands; the commits answer below
         if _contains(run_git, base, mounted_head, again):
+            fault = _note_pushed(base, mounted_head)
             return _push_result(
-                state="synced", pushed=True, branch=branch, remote=remote,
-                head=mounted_head, remote_head=again,
+                state="partial" if fault else "synced",
+                pushed=True, branch=branch, remote=remote,
+                head=mounted_head, remote_head=again, error=fault,
             )
     if again == listed:
         return _push_result(
@@ -1161,10 +1300,12 @@ def _remotes(run_git, root) -> list[str]:
 
 
 def _tracking_head(run_git, root, remote, branch) -> str:
-    """The head of the tracking ref, ``''`` when there is none: git exits 1
-    quietly for a ref that is not there, and only that answer is ``none`` —
-    any other exit is a fault, never ``missing``'s witness (finding
-    WR-records-locks-6)."""
+    """The remote-tracking ref's head, ``''`` when the ref is not there.
+
+    Git's quiet exit 1 — a ref that is not there — is the one fault that
+    reads as ``''``: any other fault rises to the caller's handler
+    (fix-push-rewind-C2-4, the ruling W7), where a git fault of the tracking
+    read is `failed`, never a silent `never tracked`."""
     try:
         out = run_git(
             root,
@@ -1175,10 +1316,149 @@ def _tracking_head(run_git, root, remote, branch) -> str:
             check=True,
         )
     except GitError as exc:
-        if exc.returncode == 1:
-            return ""
-        raise
-    return out.strip()
+        if exc.returncode != 1:
+            raise
+        return ""
+    head = out.strip()
+    return head if _is_commit(head) else ""
+
+
+def _solo_witness_path(root) -> Path:
+    """The solo witness's one file: ``.factory/local/push.json``, holding
+    ``{"remote_head": "<commit>"}`` and nothing else (fix-push-rewind-C1-1;
+    the second home the orchestrating session ruled on the unit's further
+    pass, its round fix-push-rewind-r2 of 2026-12-06 — by that ruling alone;
+    its sentence stands in topics/state-commits.md). Under ``local/``, it
+    never leaves the clone, and no team reading takes it for a clone
+    record."""
+    return root_of(root) / ".factory" / "local" / "push.json"
+
+
+def _witness_fault(detail: str) -> StoreCorrupt:
+    """The one sentence a witness that does not read answers (the ruling W5
+    of fix-push-rewind-r2): the file by its path under the project, the read
+    fault said once, and the remedy that works — the file is removed and the
+    next push judges by what it fetches and writes the witness again."""
+    return StoreCorrupt(
+        "corrupt",
+        "the push witness .factory/local/push.json cannot be read "
+        f"({detail}): remove the file and push again; the next push judges "
+        "from what it fetches and writes the witness again",
+    )
+
+
+def _solo_witness(root) -> str:
+    """The solo witness's head, ``''`` while there is none: the file's
+    absence is the normal answer of a clone that has never pushed. A file
+    that is there but does not read — an OS error, bytes that do not decode,
+    text that is no JSON, a value that is no object — is a fault, never an
+    empty answer: the push does not judge blind (WR-records-locks-6,
+    effect 3)."""
+    path = _solo_witness_path(root)
+    # Only a regular file is read (the ruling X2 of fix-push-rewind-r3,
+    # ORCH-988): a link to one is read through; anything else that stands
+    # here — a FIFO, a socket, a device, a folder — answers the one
+    # sentence at once, for opening a FIFO would wait for a writer no push
+    # can supply.
+    try:
+        mode = path.stat().st_mode
+    except FileNotFoundError:
+        return ""  # never pushed: the absence is the normal answer
+    except OSError as exc:
+        raise _witness_fault(str(exc)) from exc
+    if not stat.S_ISREG(mode):
+        raise _witness_fault("the path holds no regular file")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""  # never pushed: the absence is the normal answer
+    except (OSError, UnicodeDecodeError) as exc:
+        raise _witness_fault(str(exc)) from exc
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        raise _witness_fault(str(exc)) from exc
+    if not isinstance(data, dict):
+        raise _witness_fault("the file holds no JSON object")
+    head = str(data.get("remote_head", ""))
+    return head if _is_commit(head) else ""
+
+
+def _judged_head(root) -> str:
+    """The head of the remote this clone last judged — `sync.remote_head` of
+    the clone record (T-PUSH's `reads`; T-HISTORY's one home), the solo
+    witness `.factory/local/push.json` where the clone has no record, as a
+    team-off clone has by design — ``''`` while neither names a head yet.
+    A witness that does not read is a fault, not an empty answer: it rises,
+    and the push answers ``failed`` rather than judge blind."""
+    from .clone import clone_read
+
+    record = clone_read(root)
+    if record:
+        head = str((record.get("sync") or {}).get("remote_head", ""))
+        return head if _is_commit(head) else ""
+    return _solo_witness(root)
+
+
+def _note_pushed(root, head: str) -> str:
+    """The accepted push's write of the witness — T-HISTORY's second place,
+    after the mount holds the commit: `sync.remote_head` of the clone record
+    where a record exists, the solo witness where it does not. The push
+    never makes a clone record (fix-push-rewind-C1-1): the record's
+    presence is team use's own reading — the stuck count that travels, the
+    order of the open cycles, the switch rows and the join's ``how`` all
+    read it — and a record of a solo push would turn those readings on.
+    Returns ``''`` when the witness stands, else the fault's sentence — a
+    witness that cannot be written is named, never silent — carried as each
+    caller answers it: an accepted push's fault is its ``error`` with
+    ``pushed`` true, the levelling write of a push with nothing to push is
+    its ``error`` with ``pushed`` false, and the keep-write of a
+    ``rewritten`` verdict is appended to the rewritten sentence. With no
+    record the solo witness is written directly, whatever ``flush.lock``
+    holds: it takes no lock (the ruling W2 of fix-push-rewind-r2). With a
+    record whose ``flush.lock`` is busy the write is left, ``''`` answered,
+    and the next push that ends ``synced`` — pushed or not, it levels the
+    witness — makes the write."""
+    from .clone import clone_read, clone_update
+
+    def note(record):
+        record.setdefault("sync", {})["remote_head"] = head
+
+    try:
+        if clone_read(root) is None:
+            # No record: the solo witness needs no lock — the record is read
+            # first, so the write never enters ``clone_update``, whose lock
+            # would take it and swallow it while a flush holds
+            # ``flush.lock`` (fix-push-rewind-C1-1, the ruling W2).
+            return _write_solo_witness(root, head)
+        clone_update(root, note)
+        return ""
+    except StoreRefused as exc:
+        if exc.code == "no_record":
+            return _write_solo_witness(root, head)
+        return f"the push witness could not be written: {exc}"
+    except StoreBusy:
+        # A flush of this clone holds the record's lock: the write is left
+        # and the answer stays `synced` (the ruling W2) — the next push that
+        # ends `synced` levels the witness to the head the remote holds.
+        return ""
+    except Exception as exc:  # named in the answer, never silent
+        return f"the push witness could not be written: {exc!r}"
+
+
+def _write_solo_witness(root, head: str) -> str:
+    """The witness is written whole or not at all, through the store's own
+    atomic writer (the ruling W5 of fix-push-rewind-r2): a kill mid-write
+    leaves the old file standing, never an empty or torn one."""
+    from .store import write_via_tmp
+
+    path = _solo_witness_path(root)
+    try:
+        payload = (json.dumps({"remote_head": head}) + "\n").encode("utf-8")
+        write_via_tmp(path, payload)
+        return ""
+    except OSError as exc:
+        return f"the push witness could not be written: {exc}"
 
 
 def _rc_push_command(remote: str) -> list[str]:

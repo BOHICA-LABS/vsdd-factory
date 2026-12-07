@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fix-push-rewind-C1-1",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_note_pushed lines 1245-1270: clone_new(root, how='switched', ...) on a clone with no record; _judged_head)",
+  "problem": "Caused by the fix of ORCH-101. With team use off the first accepted push of the state branch makes the clone record (.factory/local/clone.json, how='switched'). state.push defaults to true (tables/config-keys.toml) and `vsdd checkpoint` pushes (surveys/steps.py checkpoint_push), so every solo project with a remote gets a record at its first checkpoint, and every reader that takes the record's existence as the team era changes for it. Measured by the confirmer, base f0009f0e against the mark 79ca81eca, a project of the suite's fixture with a remote and state.push on: (1) stuck.travels(root) is False before the first push and True after it on the mark (False after it on the base), so cycles_open orders by kind instead of by opened: three open cycles came back ['feature-1', 'product-1', 'product-0'] before the push and ['product-0', 'product-1', 'feature-1'] after it (base: unchanged), and the runless streak of unit_outcome.failed_runs and surveys/outcome.failed_runs switches to the stored count (D33-15, read in the code); (2) T-SWITCH's refusal is skipped: after one solo push, team.enabled set true with delivery.ci not required, `vsdd sync` answers synced ok=True on the mark, where the base refuses 'team use cannot be turned on while delivery.ci is not required' — sync._sync_under_lock runs the switch rows (push_on, claims_sync.switch_refusal) only when the clone has no record; (3) read in sync.py 543-591: T-SOLO's join keeps the push-made how='switched' where the page gives 'joined'; (4) records/clone.md says the record 'does not exist while team use is off, so a project with one clone has nothing new on disk', and 'how' is 'switched on the clone that turned team use on'; (5) the write's faults are swallowed (`except Exception: return`): a flush.lock busy past its 5 s wait or an over-cap record leaves the witness at an older head, and a later rewind to a commit between that head and the pushed one is a fast-forward that puts the removed commits back.",
+  "proposed_resolution": "The push never makes the clone record. Keep `sync.remote_head` of the record as the witness where a record exists (team use; a record kept after team use was turned off). For a clone with no record the push keeps its witness in a solo-only store that no team reading takes for a record, ruled by the orchestrating session as a second home and said on a page (recommended: `.factory/local/push.json`, compact {\"remote_head\": \"<commit id>\"}, read by commits._judged_head when clone_read answers None, written by commits._note_pushed after an accepted push when clone_update answers no_record, never through clone_new; its sentence in topics/state-commits.md, since tables/sync-checks.toml has no room). A write that fails is not silent: the push's answer stays the measured one and its `error` names the witness that could not be written, or the next push refuses rather than pushes. Tests (in next/tests/unit/test_fix_push_rewind.py): after a solo push clone_read(root) is None and stuck.travels(root) is False and cycles_open keeps its order; after a solo push, team.enabled true with delivery.ci not required, run_sync(root, 'sync') answers refused with M-SWITCH; the rewind tests (a), (b), (c) stay rewritten at every push. Break: _note_pushed calling clone_new again turns the travels and switch tests red.",
+  "packages": ["S2b", "M6"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-push-rewind-C1-2",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push lines 890-918: `seen = judged`; `if listed is None: if seen:`)",
+  "problem": "Caused by the fix of ORCH-101. A clone whose witness is empty — a clone mounted by `vsdd init` from a remote with team use off (no record by design), every solo project made before this round, a lost record — no longer answers `missing` for a deleted remote state branch: the first push recreates it, which T-HISTORY forbids ('Nothing is pushed, because a push would create the branch again from this clone's copy and undo a deletion somebody made') and which the base refused at every push. Measured, base f0009f0e against the mark 79ca81eca: a second checkout of the project, mounted by the real `vsdd init` (record none, tracking ref present), the remote's state branch deleted: base `missing`, `missing`; mark `synced pushed=True` (the branch is back), then `synced`. The same with the record removed from a pushed project: base `missing`, `missing`; mark `synced pushed=True`. Same class, under the ruling (e) start: such a clone puts a rewound remote's commits back at its first push (mark: `synced pushed=True`, remote back at C2; base: `rewritten` once), though the init-mounted clone fetched before the rewind (T-HISTORY's unmeasured names only 'a rewrite made before this clone first fetched').",
+  "proposed_resolution": "A clone with no witness answers `missing` where the remote lists no state branch and this clone has fetched or pushed it before, so that no deletion is undone: the orchestrating session rules the reading (recommended: the tracking ref's existence alone, read only when the witness is empty and only for `missing`, never as the head that judges `rewritten`; or the solo witness of fix-push-rewind-C1-1 noted when `vsdd init` mounts a remote's state, which is cmd_init.py's and covers the rewind too). Test in next/tests/unit/test_fix_push_rewind.py: a second checkout mounted by `vsdd init` from the remote, team use off, the remote's state branch deleted: `missing` at two pushes, the branch still absent, the restoring push named; break: the reading dropped, the push recreates the branch (red).",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-C1-3",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "minor",
+  "where": "next/tests/cross/test_init_detect__records_locks.py::test_two_remotes",
+  "problem": "A file outside the unit's eight lines of rewrite/plans/widen/wave-3/paths.txt changed: test_two_remotes's pinned sentence ('no remote chosen among 2' -> 'has no upstream and 2 remotes') and its marker ('run: ' -> 'run '). The change is needed (WB-team-core-2 replaces the fixed sentence, so the old assertion fails on any faithful fix), is reported in the fixer's outcome record, and weakens nothing: the command is still run as written and the next push is synced. Check (8) of the notes ('your eight lines' files and nothing else') does not hold.",
+  "proposed_resolution": "No code change: keep the hunk. The orchestrating session sanctions it with the line `fix-push-rewind  hunk next/tests/cross/test_init_detect__records_locks.py` in rewrite/plans/widen/wave-3/paths.txt, or names the round that owns the cross test to take the two strings at its replay.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-C1-4",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_tracking_head line 1207); next/tests/unit/test_records_locks_push.py::test_rewound_remote (the comment before the rewind)",
+  "problem": "Left by the fix: commits._tracking_head has no product caller any more (its docstring says it stands 'for its test and for the reading's fault shape'; the break row tracking-ref-witness calls it); and test_rewound_remote's comment still says that on git 2.56 a push from this clone 'would already name the ancestor and the product would rightly answer `synced` (CI-8)', which the ruling (c) and the fix make untrue: such a rewind is `rewritten` too.",
+  "proposed_resolution": "Remove _tracking_head and its unit test (test_records_locks_push.py line 825), and write the break row tracking-ref-witness with the rev-parse inline; rewrite the comment to say the push judges by the record, so a push from this clone by the remote's path is `rewritten` on every git.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-C1-5",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py line 238 (push_on, the switch row)",
+  "problem": "Not caused by this unit; met while reading every message of commits.py and of the files it calls for ORCH-95's three tokens. commits.py holds none of '[team]', 'enabled', 'config set' in a message. sync.py's push_on (reached from commits.push through run_sync) answers 'no clone record and team use off at the fetched factory.toml: set team.enabled = true and run /vsdd-factory:status --fix', which names the line that turns team use on (decision D33, the wording rule of ORCH-94). Read in the code, its refusal is reachable only where the mounted configuration has team use off inside the team sync, which the sync's own gate does not let in, so it may be dead text. The M-SWITCH messages of claims.py (717, 774, 1148) and claims_sync.py (355, 360) name `vsdd config set team.enabled false`, the line that turns team use off, and are reached only with team use on.",
+  "proposed_resolution": "The round that holds sync.py (co-final-product-33, at work) or proof-team-3 gives push_on's refusal the wording of ORCH-94 ('team use is turned on first, on the clone that has the project'), or removes it if no path reaches it, with a test that holds none of the three tokens in it and a break that puts one back.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ }
+]

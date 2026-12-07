@@ -16,6 +16,7 @@ command was assembled twice, not run as written)."""
 from __future__ import annotations
 
 import io
+import json
 import subprocess
 from pathlib import Path
 
@@ -119,14 +120,72 @@ def test_two_remotes(tmp_path):
 
     result = commits.push(root)
     assert result["state"] == "refused"
-    assert "no remote chosen among 2" in result["error"]
+    # WB-team-core-2: the refusal carries branch_remote's own message, the
+    # command that corrects the ambiguous status, addressed to the mount.
+    assert "has no upstream and 2 remotes" in result["error"]
     assert f"git -C .factory config branch.{BRANCH}.remote <name>" in result["error"]
 
     # M2's command, run as written, with the person's choice in <name>.
-    _run_written(root, result["error"], "run: ", **{"<name>": "fork"})
+    _run_written(root, result["error"], "run ", **{"<name>": "fork"})
     assert fx.git_out(root, "config", "--get", f"branch.{BRANCH}.remote").strip() == "fork"
     result = commits.push(root)
     assert result["state"] == "synced" and result["pushed"] is True
     assert result["remote"] == "fork"
     head = fx.git_out(root / ".factory", "rev-parse", "HEAD").strip()
     assert fx.git_out(second, "rev-parse", f"refs/heads/{BRANCH}").strip() == head
+
+
+def test_second_checkout_mounted_by_the_real_init_judges_a_rewind(tmp_path):
+    """fix-push-rewind-r2 (W3): a second checkout mounted by the real
+    ``vsdd init`` — the mounted head, a tracking ref, no witness and no
+    record — answers `rewritten` at two pushes for a remote rewound after
+    the mount, the remote staying where the rewind left it, and the first
+    clone's push afterwards judges the same rewind: nothing the rewind
+    removed is put back unasked."""
+    src = fx.make_project(tmp_path / "orig", remote=True)
+    bare = src.parent / "remote.git"
+    set_keys(src, "state", push=True)
+    assert commits.push(src)["state"] == "synced"  # C1
+    (src / ".factory" / "notes.json").write_text(
+        '{\n  "notes": [ "second" ]\n}\n', encoding="utf-8"
+    )
+    assert commits.flush(src, "a second state commit")["state"] == "committed"
+    assert commits.push(src)["state"] == "synced"  # C2
+    ancestor = fx.git_out(src / ".factory", "rev-parse", "HEAD~1").strip()
+
+    # The second checkout: a clone of the project whose origin is the bare
+    # remote, mounted by the real init — team use unmeasured, so no record,
+    # and the mount writes no witness: the push judges from what it finds.
+    second = Path(tmp_path) / "second"
+    subprocess.run(
+        ["git", "clone", "-q", "--no-local", str(src), str(second)],
+        check=True, capture_output=True, env=fx.git_env(),
+    )
+    fx.git(second, "remote", "set-url", "origin", str(bare))
+    _init(second)
+    set_keys(second, "state", push=True)
+    assert not (second / ".factory" / "local" / "push.json").exists()
+    from vsdd.state.clone import clone_read
+
+    assert clone_read(second) is None
+
+    # The remote is rewound after the mount: `rewritten` at two pushes, the
+    # remote where the rewind left it, the starting witness kept.
+    fx.git(bare, "update-ref", f"refs/heads/{BRANCH}", ancestor)
+    for _ in (1, 2):
+        result = commits.push(second)
+        assert result["state"] == "rewritten", result
+        assert result["pushed"] is False
+        assert fx.git_out(bare, "rev-parse", f"refs/heads/{BRANCH}").strip() == ancestor
+    witness = json.loads(
+        (second / ".factory" / "local" / "push.json").read_text(encoding="utf-8")
+    )
+    assert witness["remote_head"] != ancestor  # not the rewound head
+    assert witness["remote_head"] == fx.git_out(
+        second / ".factory", "rev-parse", "HEAD"
+    ).strip()  # the head the tracking ref named before the first push's fetch
+
+    # The first clone's push afterwards judges the same rewind.
+    result = commits.push(src)
+    assert result["state"] == "rewritten", result
+    assert fx.git_out(bare, "rev-parse", f"refs/heads/{BRANCH}").strip() == ancestor

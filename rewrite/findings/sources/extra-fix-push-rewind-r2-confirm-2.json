@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-push-rewind-r2-C2-1",
+    "origin": "fix-push-rewind-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, the `missing` condition at line 935 and its comment at lines 928-934; _tracked_before); next/tests/unit/fix_push_rewind_breaks.json (row deleted-branch-reading-dropped)",
+    "problem": "Caused by this round's fix of fix-push-rewind-r2-C1-1. Off the path of ordinary use. The starting witness is now read once, before the loop (line 915), and `seen = judged or start` carries the mark that this clone fetched the branch before into the `missing` condition `if seen or _tracked_before(run_git, base, remote, branch):`. `_tracked_before` is evaluated only when the stored witness and the starting witness are both empty, which means the tracking ref was absent before the loop. It then reads the same ref again, so in ordinary use it always answers False. It answers True only when the branch appears and vanishes within one push: the first attempt's _push_not_done fetch makes the ref, and the second attempt's listing is absent. That needs overlapping calls. No test reaches it. Measured in a clone of the mark b34dbc88: the break `if seen:` leaves tests/unit/test_fix_push_rewind.py, tests/unit/test_records_locks_push.py, tests/unit/test_state_commits.py, tests/cross/test_init_detect__records_locks.py, tests/unit/test_team_sync_flush.py and tests/unit/test_team_core_remotes.py all green. The fixer repointed the row deleted-branch-reading-dropped to `if judged:` instead of testing or removing the read. The comment at lines 928-934 ('The ref is read only here, for this answer, and never as the head that judges `rewritten`') and _tracked_before's docstring are no longer true: the ref is read at line 915, and from there it judges `rewritten` (W3).",
+    "proposed_resolution": "In _push, make the condition `if seen:`. Delete _tracked_before. Return test_worktree_config_fault's third reader in tests/unit/test_records_locks_push.py to the base's own line `commits._tracking_head(gitrun.git, root, \"origin\", BRANCH)`; it is the base's text, so no assertion is weakened. Rewrite the comment at lines 928-934 to say that a clone whose witness is empty answers `missing` through the starting witness read once before the loop. Set the row deleted-branch-reading-dropped's `old` to `                if seen:` and keep its `new` as `                if judged:`. Rerun run_breaks.py over the table: all rows held. If the orchestrating session instead keeps the guard for the appear-and-vanish race, add a test with commits.remote_head monkeypatched to answer None, then a head, then None within one push, and a break row `if seen:` (red).",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-push-rewind-r2-C2-2",
+    "origin": "fix-push-rewind-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_push_rewind.py::test_a_git_fault_of_the_start_read_fails_the_push",
+    "problem": "Caused by this round's fix of fix-push-rewind-r2-C1-2, part (3). Off the path. The test holds only that the push is `failed`, that pushed is false and that the remote did not move. It does not hold that the fault reaches the push's one fault handler, which W7 requires ('rises to the push's handler'). That handler answers with branch, remote and head and names the cause through _cause. Measured in a clone of the mark b34dbc88: with the start read wrapped as `try: start = ... except GitError as exc: return _push_result(state=\"failed\", error=repr(exc))`, the answer has no branch, remote or head and its cause is unnamed, yet tests/unit/test_fix_push_rewind.py (25 tests), tests/unit/test_records_locks_push.py and tests/unit/test_state_commits.py all stay green.",
+    "proposed_resolution": "Add these assertions to test_a_git_fault_of_the_start_read_fails_the_push: `result[\"branch\"] == BRANCH`, `result[\"remote\"] == \"origin\"`, `result[\"head\"]` equal to the mount's head read before the push, `\"worktree configuration does not load\" in result[\"error\"]` and `\"unexpectedly\" not in result[\"error\"]`. Add a break row to next/tests/unit/fix_push_rewind_breaks.json: the start read wrapped with that early `_push_result(state=\"failed\", error=repr(exc))` return (red).",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-push-rewind-r2-C2-3",
+    "origin": "fix-push-rewind-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-commits.md (lines 77-78)",
+    "problem": "A spec sentence the unit's fix made stale. The unit's ORCH-101 witness made it stale; this round did not change it. Off the path. The paragraph opens with 'T, the head this clone last saw at the remote (the tracking ref)'. Its last sentence (lines 87-89, the W8 sentence), and the code (_judged_head), say T is `sync.remote_head` of the clone record, or `.factory/local/push.json` where the clone has no record. The tracking ref is T only for a clone whose witness is empty (W3), read once before the push's own fetch. The page contradicts itself about which head the push judges by.",
+    "proposed_resolution": "Strike the parenthetical '(the tracking ref)' at line 78, or replace it with '(the witness named at the end of this paragraph)'. W8 gave this page one sentence, so the orchestrating session rules whether this three-word change goes in this unit or in S2b. Then run spec_lint (0 problems) and give the page's byte count before and after (8,841 bytes now).",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

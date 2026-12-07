@@ -196,7 +196,6 @@ def test_solo_refused(tmp_path):
     assert commits.push(root)["state"] == "synced"
 
     before_head = _mount_head(root)
-    before_remote = _remote_head_of(bare)
     new_head = _advance_remote(bare, message="moved between machines")
 
     result = commits.push(root)
@@ -234,16 +233,23 @@ def test_rewound_remote(tmp_path):
     assert commits.flush(root, "a second state commit")["state"] == "committed"
     assert commits.push(root)["state"] == "synced"
     ancestor = fx.git_out(root / ".factory", "rev-parse", "HEAD~1").strip()
-    # The rewind is made where a rewind happens — outside the clone. A push
-    # from this clone by the bare repository's path moves this clone's
-    # tracking ref on git 2.56 (the pushed URL is a configured remote's), so
-    # the head the clone last saw would already name the ancestor and the
-    # product would rightly answer `synced` (CI-8). `update-ref` on the bare
-    # repository touches no ref of this clone, on every git.
+    # The rewind is made where a rewind happens — outside the clone. The
+    # push judges by the witness the tool itself keeps (ORCH-101: the solo
+    # witness `.factory/local/push.json` here, the clone record's
+    # `sync.remote_head` where a record exists), so a rewind pushed from
+    # this clone by the remote's path or name is `rewritten` on every git.
+    # `update-ref` on the bare repository touches no ref of this clone.
     fx.git(bare, "update-ref", f"refs/heads/{BRANCH}", ancestor)
     result = commits.push(root)
     assert result["state"] == "rewritten"
     assert _remote_head_of(bare) == ancestor  # the remote stays where it was
+    # Asked again, the answer holds: the witness is the clone record's
+    # `sync.remote_head` (ORCH-101), which the push's own fetch does not
+    # move — the second push is `rewritten` too, nothing pushed.
+    again = commits.push(root)
+    assert again["state"] == "rewritten"
+    assert again["pushed"] is False
+    assert _remote_head_of(bare) == ancestor  # still: the rewind stands
 
 
 def _run_as_written(root, error: str, marker: str, **subs) -> None:
@@ -283,10 +289,10 @@ def test_remote_branch_deleted(tmp_path):
 
 
 def test_remote_choice(tmp_path, monkeypatch):
-    """Several remotes, none chosen: `refused` with M2 naming the count, the
-    remotes and the config command with the `<name>` placeholder; the
-    command, run as written with a choice, makes the push `synced`
-    (T-REMOTE, M2)."""
+    """Several remotes, none chosen: `refused` with the refusal's own
+    message (WB-team-core-2, T-REMOTE) naming the count, the remotes and
+    the config command with the `<name>` placeholder; the command, run as
+    written with a choice, makes the push `synced`."""
     root = fx.make_project(tmp_path, remote=True)
     _push_on(root)
     second = _bare(tmp_path)
@@ -294,12 +300,12 @@ def test_remote_choice(tmp_path, monkeypatch):
 
     result = commits.push(root)
     assert result["state"] == "refused"
-    assert "no remote chosen among 2" in result["error"]
+    assert "has no upstream and 2 remotes" in result["error"]
     assert "fork, origin" in result["error"]  # the remotes, none proposed
     assert f"git -C .factory config branch.{BRANCH}.remote <name>" in result["error"]
     assert _remote_head_of(second) == ""  # nothing was pushed anywhere
 
-    _run_as_written(root, result["error"], "run: ", **{"<name>": "fork"})
+    _run_as_written(root, result["error"], "run ", **{"<name>": "fork"})
     assert fx.git_out(root, "config", "--get", f"branch.{BRANCH}.remote").strip() == "fork"
     result = commits.push(root)
     assert result["state"] == "synced" and result["pushed"] is True
@@ -313,7 +319,6 @@ def test_listing_is_exact(tmp_path):
     mistaken for the branch even though it sorts first (plan 5.4)."""
     root = fx.make_project(tmp_path, remote=True)
     _push_on(root)
-    bare = root.parent / "remote.git"
     assert commits.push(root)["state"] == "synced"
 
     # A decoy branch on the remote, its name ending in the state branch's,
@@ -809,11 +814,14 @@ def test_worktree_config_fault(tmp_path):
     assert result["state"] == "failed" and result["ok"] is False
     assert "config.worktree" in result["error"]
 
-    # The three readers answer the fault; none of them reads as `none`.
+    # The two readers answer the fault; none of them reads as `none`.
     with pytest.raises(GitError):
         commits.push_remote(root)
     with pytest.raises(GitError):
         commits._remotes(gitrun.git, root)
+    # The third reader (fix-push-rewind-C2-4, the ruling W7): a git fault of
+    # the tracking read rises to the push's handler as `failed`; only git's
+    # quiet exit 1 for a ref that is not there reads as `never tracked`.
     with pytest.raises(GitError):
         commits._tracking_head(gitrun.git, root, "origin", BRANCH)
 
@@ -855,20 +863,20 @@ def test_config_get_fault(tmp_path, monkeypatch):
 
 
 def test_tracking_fault(tmp_path, monkeypatch):
-    """The tracking read dying after a synced push is `failed` with the
+    """The witness read dying after a synced push is `failed` with the
     remote and the mount's head, not a silent recreation of the deleted
-    remote branch (finding WR-records-locks-6, effect 3)."""
+    remote branch (finding WR-records-locks-6, effect 3). The witness is the
+    clone record's `sync.remote_head` since ORCH-101 — the push never judges
+    blind, so a record that does not read is `failed`, not an empty answer."""
+    import vsdd.state.clone as clone_module
+    from vsdd.state.store import StoreCorrupt
+
     root = fx.make_project(tmp_path, remote=True)
     _push_on(root)
     assert commits.push(root)["state"] == "synced"
-    real = gitrun.git
 
-    def dying_rev_parse(cwd, *args, check=True, timeout=10, input=None):
-        if args and args[0] == "rev-parse" and any(
-            "refs/remotes/" in str(part) for part in args
-        ):
-            raise GitError("git rev-parse died: 128", 128, "")
-        return real(cwd, *args, check=check, timeout=timeout, input=input)
+    def dying_read(project):
+        raise StoreCorrupt("corrupt", "the clone record cannot be read: the disk is lava")
 
     (root / ".factory" / "notes.json").write_text(
         '{\n  "notes": [ "more work" ]\n}\n', encoding="utf-8"
@@ -881,7 +889,7 @@ def test_tracking_fault(tmp_path, monkeypatch):
         ["git", *AUTHOR, "commit", "-qm", "more work"], cwd=root / ".factory", check=True,
         capture_output=True, env=fx.git_env(),
     )
-    monkeypatch.setattr(gitrun, "git", dying_rev_parse)
+    monkeypatch.setattr(clone_module, "clone_read", dying_read)
     result = commits.push(root)
     assert result["state"] == "failed" and result["ok"] is False
     assert result["remote"] == "origin"

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-push-rewind-r3-C2-1",
+  "origin": "fix-push-rewind-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "problem": "The fixes of fix-push-rewind-r3-C1-1 and -C1-4 together caused this. It is off the path of ordinary use. (1) The sentence that C1-4 added to push()'s docstring (lines 746-748) reads: 'A stored head that names no commit this clone holds is no witness, and the push judges as a clone with none.' The same docstring says 'H absent pushes with an absent lease when this clone never saw the branch there'. Read together, they say that a set-aside witness, with the remote's branch absent and no tracking ref, recreates the branch. The C1-1 fix (`stored = judged` at line 938, `if seen or stored:` at line 974) answers `missing` there. Measured on the mark b0d872bf, solo witness 0123...4567 or the tree of C2, or a team-off record naming that id, the branch deleted on the bare remote and the tracking ref pruned: `missing` pushed=False at two pushes, the branch still absent. The same holds for a never-pushed clone holding a copied witness. (2) The comment above that condition (lines 963-965) says the tracking ref is read 'as the starting witness of a clone whose stored witness is empty'. Line 946 also reads it where the X1 read set a stored witness aside.",
+  "proposed_resolution": "In state/commits.py::push, change the docstring sentence to: 'A stored head that names no commit this clone holds is no witness for the judgment of ``rewritten``: the push judges as a clone with none. It still marks that this clone saw the branch, so with H absent the push is ``missing``.' In ::_push, make the comment at lines 963-965 say 'of a clone whose stored witness is empty or was set aside by the read above'. No code changes. The tests test_a_deleted_branch_stays_missing_when_the_witness_head_is_unknown, _when_a_record_head_is_unknown and _when_the_witness_names_a_tree already pin the behaviour, and the break row stored-mark-dropped turns them red. If the orchestrating session rules that the page's paragraph of T gains C1-4's clause (owner S2b), the clause carries the same `missing` exception.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ }
+]

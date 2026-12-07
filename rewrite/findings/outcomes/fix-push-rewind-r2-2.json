@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-push-rewind-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In _push the starting witness of a clone whose stored one is empty is now read once, before the attempt loop: `start = \"\" if judged else _tracking_head(run_git, base, remote, branch)` (inside the one fault handler's try, so a git fault of the read still answers `failed`); the loop top sets `seen = judged or start`, and the former in-loop read block is gone. The keep-write condition (`judged == \"\" and seen == start`), the `missing` check and the levelling stand as they were, and push()'s docstring sentence 'judges, once, by the head the remote-tracking ref names before the push's own fetch' is true again. New test test_the_start_witness_survives_the_pushs_own_fetch: a clone with no witness, tracking ref at C2, mount at C3, commits._run_push wrapped so its first call rewinds the bare to C1 while the push is in the air (git then refuses the lease) — the push answers rewritten, pushed False, the remote at C1, the witness at C2, exactly one lease call, and a second push is rewritten again. Break row start-read-inside-the-loop (the read moved back into the loop) is held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push); next/tests/unit/test_fix_push_rewind.py::test_the_start_witness_survives_the_pushs_own_fetch; next/tests/unit/fix_push_rewind_breaks.json row start-read-inside-the-loop"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Three tests added, one per numbered gap, each with its break row. (1) test_the_levelling_write_carries_its_fault: the accepted push's witness write fails once (os.replace monkeypatched), then a push with nothing to push whose levelling write also fails once answers partial, pushed False, the error naming 'the push witness could not be written', the witness unchanged; the next push levels it — break row levelling-fault-answered-synced (the levelling return's `state=\"partial\" if fault else \"synced\"` broken to `state=\"synced\"`). (2) test_the_kept_starting_witness_names_its_write_fault: a clone with no witness, tracking ref at C2, remote rewound to C1, os.replace failing once — rewritten, pushed False, the error carries the write fault in its parentheses, the remote at C1 — break row keep-write-fault-dropped (the `if fault: error = f\"{error} ({fault})\"` lines deleted). (3) test_a_git_fault_of_the_start_read_fails_the_push: commits._tracking_head monkeypatched to raise GitError(returncode 128) at the start read of a clone with an empty witness and a listed branch answers failed, nothing pushed — break row start-read-git-fault-swallowed (the read wrapped in `except GitError: start = \"\"`). Also corrected _note_pushed's docstring: it no longer says every fault is carried 'as partial with pushed true'; it now says how each caller carries the fault — the accepted push's error with pushed true, the levelling write's error with pushed false, the keep-write appended to the rewritten sentence.",
+  "where": "next/tests/unit/test_fix_push_rewind.py::test_the_levelling_write_carries_its_fault, ::test_the_kept_starting_witness_names_its_write_fault, ::test_a_git_fault_of_the_start_read_fails_the_push; next/plugins/vsdd-factory/py/vsdd/state/commits.py (_note_pushed docstring); next/tests/unit/fix_push_rewind_breaks.json rows levelling-fault-answered-synced, keep-write-fault-dropped, start-read-git-fault-swallowed"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The page's sentence in rewrite/spec/topics/state-commits.md is now the one W8 gives: 'The head the push judges by is `sync.remote_head` of the clone record where a record exists; a clone with no record keeps it at `.factory/local/push.json`, which never leaves the clone and is no clone record.' The levelling clause ('a push that ends synced, pushed or not, leaves the witness at the head the remote then holds') is dropped and the process prefix ('On the orchestrating session's ruling of the unit's further pass (2026-12-06):') with it. push()'s docstring narrowed accordingly: '... leaves the witness at the head the remote then holds; where a record stands and its `flush.lock` is busy, that write is left to the next push that ends `synced`.' spec_lint: 0 problems. Page byte count 9023 before, 8841 after.",
+  "where": "rewrite/spec/topics/state-commits.md (Push section); next/plugins/vsdd-factory/py/vsdd/state/commits.py (push docstring)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Of the row starting-witness-not-written's two identical \"new\" lines one was deleted; the table now parses with no duplicated key in any row (checked with an object_pairs_hook walk, 27 rows). Repairing that row surfaced a second fault of the table: the pre-existing row deleted-branch-reading-dropped had lost its grip (NOT HELD) because the r2-C1-1 fix now carries the tracking-ref existence into `seen` through the hoisted starting read — its break was repointed from `if seen:` to `if judged:` so it drops the reading's effect again, its why sentence extended to say so. Final whole-table run_breaks.py: 27 of 27 held, no control failure, exit 0.",
+  "where": "next/tests/unit/fix_push_rewind_breaks.json (row starting-witness-not-written)"
+ }
+]

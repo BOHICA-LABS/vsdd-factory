@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-push-rewind-C2-1",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_flush_locked, commit_rels, lines 334-339)",
+  "problem": "Caused by this round's fix of co-spec-delivery-team-C1-1. The new exclusion `not (rel.startswith(\"local/\") and rel not in local_held)` also drops the DELETION of a path under local/ that HEAD holds. local_held is read from `ls-files` over the existing local paths only, so a gone path is never in it. The flush itself stages the removal (`rm --cached`), then leaves it out of `commit --only`. It answers committed (or clean) without the path. HEAD keeps the file, so it rides every later push, and a staged deletion the tool made stays in the index. Bound (ii) of the round says a flush 'never drops' a valid change. Measured, team use off, local/x.txt committed by hand (add -f, commit), base / round 1 / mark. W1, the file deleted plus a record changed: base and round 1 commit ['cycles/product-1/cycle.json', 'local/x.txt', 'notes.json'] and HEAD no longer holds it; the mark commits ['cycles/product-1/cycle.json', 'notes.json'], HEAD holds local/x.txt, status 'D  local/x.txt', and the next flush answers clean. W2, the deletion alone: the same. W3, `git rm local/x.txt` plus a record: the same. W4 (rm --cached, file kept) and W5 (tracked file changed) behave as the finding asked.",
+  "proposed_resolution": "In _flush_locked, leave out of commit_rels only the paths under local/ that exist in the worktree and that the index does not hold: `untracked_local = {rel for rel in local if rel not in local_held}`, then `rel not in untracked_local`. A gone path under local/ keeps its staged deletion in the commit, as on the base. Test in next/tests/unit/test_team_sync_flush.py, team use off: hand-commit local/x.txt, delete the file (and, as a second case, `git rm` it), change a record, flush. Expected: committed with local/x.txt in files, HEAD no longer holds it, `git status --porcelain -- local` empty, the next flush clean. Break row: the exclusion widened back to every path under local/ that is not held, so the test turns red.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-C2-2",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, the accepted push with an absent lease, line 933; _note_pushed's record branch clone_update, line 1308)",
+  "problem": "New in this round: two writes of the witness have no test that fails without them. (1) The witness write after a push that creates the branch (the absent-lease branch, line 933). Replaced by `fault = \"\"` in a scratch clone of the mark, tests/unit/test_fix_push_rewind.py, test_records_locks_push.py and test_state_commits.py stay green: 62 passed. Every test pushes a second time, over a lease, before it rewinds. Without the write, a clone whose only accepted push created the branch has no witness, and a rewind after it is pushed back. (2) The update of the clone record where a record exists with team use off (a record kept after team use was turned off). With clone_update replaced by a no_record refusal, so the solo witness is written in the record's place while _judged_head reads the record, test_fix_push_rewind.py, test_records_locks_push.py, test_team_sync_outcomes.py, test_team_sync_survey.py, test_team_sync_record.py, test_team_core_config.py and test_team_core_remotes.py stay green: 168 passed.",
+  "proposed_resolution": "Add to next/tests/unit/test_fix_push_rewind.py: (a) a project whose one accepted push created the branch; the witness names that head; the remote rewound to the initial commit gives rewritten at two pushes. (b) A clone with a record and team use off (clone_new, then team.enabled false); an accepted push sets the record's sync.remote_head to the pushed head and writes no solo witness; a rewind after it gives rewritten. Add a row of fix_push_rewind_breaks.json for each: the first-push write dropped; clone_update replaced by the solo witness write.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-C2-3",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_write_solo_witness, line 1328; _solo_witness, lines 1252-1270; the read fault's answer, line 890)",
+  "problem": "New in this round. (1) The solo witness is written with `path.write_text`, which truncates the file and then writes it. The store's one atomic writer, store.write_via_tmp (tmp file and os.replace), is not used. A kill between the truncate and the write, or a disk that is full, leaves an empty or torn .factory/local/push.json. From then on every push answers failed, a state the next run cannot finish. Measured on the mark with an empty push.json, at two pushes, a new state commit between them: failed, 'the push witness cannot be read: the push witness cannot be read: Expecting value: line 1 column 1 (char 0)'. The prefix is doubled, and the message names neither the file nor a remedy. The base answered synced both times. (2) The read's guards against judging blind have no test. In a scratch clone, `return \"\"` in place of the ValueError branch (bad JSON) and in place of the not-an-object branch leaves test_fix_push_rewind.py, test_records_locks_push.py and test_state_commits.py green: 62 passed each. Only the OSError branch is tested.",
+  "proposed_resolution": "_write_solo_witness writes through store.write_via_tmp, so a reader sees the old witness or the new one, never a truncated one. The read fault is said once and names the file and the remedy, for example 'the push witness .factory/local/push.json cannot be read (<cause>): remove it and push again; the next push judges from what it finds'. The remedy sentence is the orchestrating session's to rule, with the second home of S2b-fix-push-rewind-2. Tests in next/tests/unit/test_fix_push_rewind.py: an empty file, a file that is not JSON and a JSON list each answer failed naming the path, nothing pushed; a write that fails at os.replace (monkeypatched) leaves the old witness readable and the push answers partial. Break rows: write_text back in place of write_via_tmp; each read guard answering ''.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-C2-4",
+  "origin": "fix-push-rewind, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_tracked_before, lines 1224-1240); next/tests/unit/test_records_locks_push.py::test_worktree_config_fault",
+  "problem": "Caused by the fixes of fix-push-rewind-C1-2 and C1-4. The new _tracked_before runs `rev-parse --verify --quiet` with check=False and answers bool(stdout). Every non-zero exit, a fault included, reads as 'never tracked'. Its docstring says 'A fault of the read is no answer: it rises to the caller's handler (WR-records-locks-6)'. The removed _tracking_head had the rule the docstring states (check=True; exit 1 alone is none, any other exit raises), and test_worktree_config_fault lost its third reader with it, with no reader of the new function in its place. Measured: commits._tracked_before(gitrun.git, <a folder that is no repository>, 'origin', 'factory-artifacts') answers False and does not raise. Where only this read faults, the push goes on and recreates a branch somebody deleted.",
+  "proposed_resolution": "_tracked_before calls run_git with check=True, catches GitError, answers False only for returncode 1, and lets every other fault rise to _push's handler, which answers failed. Test: test_worktree_config_fault gets its third reader back, `with pytest.raises(GitError): commits._tracked_before(gitrun.git, root, 'origin', BRANCH)`. Break row: check=False back, so the reader answers False and the test turns red.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ }
+]

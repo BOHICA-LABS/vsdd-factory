@@ -74,8 +74,8 @@ no file lock at all — not `flush.lock`, which it never holds for any step, and
 that moves nothing on the mount cannot collide with a run's writes, and the remote is moved only while a
 lease still names the head the push listed.
 
-The push is one loop, twice at most, over three commits: T, the head this clone last saw at the remote
-(the tracking ref), H, the remote's listed head, and L, the mount's head. H absent is a push that creates
+The push is one loop, twice at most, over three commits: T, the head this clone last judged at the
+remote, H, the remote's listed head, and L, the mount's head. H absent is a push that creates
 the branch with an empty lease when this clone never saw one there, and `missing` when it did. H equal to L
 is `synced`, nothing to do. Otherwise the remote is fetched — moving the tracking ref, never the mount —
 and judged by comparing commits, never by git's text: T not contained in H is `rewritten` (the branch lost
@@ -84,7 +84,10 @@ commits this clone built on); H contained in L is pushed as L with the lease H; 
 the commits the remote holds and their authors (T-SOLO: a second machine pushed state; nothing is
 combined or pushed unasked). A push git did not report done is listed and fetched again: L contained in the
 new head is `synced` whatever git said, an unchanged head is `refused` with git's line, and a moved head
-goes round once more.
+goes round once more. The head the push judges by is `sync.remote_head` of the clone record where a record
+exists; a clone with no record keeps it at `.factory/local/push.json`, which never leaves the clone and is
+no clone record; a clone with neither starts, once, from the head its tracking ref names before the push's
+own fetch.
 
 The push carries `-c core.hooksPath=/dev/null`, so the product's own hooks never run in the state tree, and
 `--force-with-lease=refs/heads/<branch>:<the listed head>`, so the remote takes it only while its head is

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-push-rewind-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In state/commits.py::_push the stored head is kept before the X1 read (`stored = judged` immediately above `if judged:`) and the `missing` condition reads `if seen or stored:` — in that condition, and there alone, a witness set aside by the X1 read still marks that this clone saw the branch; the `rewritten` judgment stays as X1 rules it (the set-aside witness judges nothing), and the comment above the condition says so. The three measured worlds — the solo witness naming an unknown id, a team-off clone record naming one, and the witness naming the held tree of the mount's head, each with the remote's branch deleted on the bare remote and the tracking ref pruned by `git fetch -q --prune origin` in the project — answer `missing` at two pushes, pushed false, the branch still absent, the sentence with the command to put it back. Tests in next/tests/unit/test_fix_push_rewind.py, red first on the tree as received ('synced' == 'missing'): test_a_deleted_branch_stays_missing_when_the_witness_head_is_unknown, test_a_deleted_branch_stays_missing_when_a_record_head_is_unknown, test_a_deleted_branch_stays_missing_when_the_witness_names_a_tree. Break row stored-mark-dropped turns `if seen or stored:` into `if seen:` and is red under the breaks tool. This narrows X1 by one case, for the orchestrating session to rule. The row deleted-branch-reading-dropped was re-anchored on the true line (`if seen or stored:`).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (stored = judged; if seen or stored:, with its comment); next/tests/unit/test_fix_push_rewind.py (three new tests); next/tests/unit/fix_push_rewind_breaks.json (row stored-mark-dropped; row deleted-branch-reading-dropped re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone in next/tests/unit/test_fix_push_rewind.py, through the real flush and push: (1) test_a_witness_naming_the_mounts_tree_judges_rewritten and test_a_witness_naming_the_mounts_blob_judges_rewritten — a witness naming the tree, and a blob, of the mount's head, the remote rewound: `rewritten` at two pushes, nothing pushed, the store healed (a held tree or blob is no witness through the ^{commit} peel); (2) test_a_witness_link_to_a_good_file_is_read_through — a link to a good witness file in another folder is read through (synced untouched; rewound, `rewritten` at two pushes) — and test_a_dangling_witness_link_is_judged_as_absent (judged as absent, the witness then written); (3) test_a_witness_link_loop_fails_the_push — a link loop answers `failed`, nothing pushed, the one sentence with the remedy, under the test's own bound. Three break rows in next/tests/unit/fix_push_rewind_breaks.json, each red under the breaks tool: witness-peel-dropped (the peel's `^{commit}` taken off the cat-file id — the tree/blob worlds then push, `synced` pushed true), witness-stat-made-lstat (lstat in place of stat — the link-through and dangling tests read red), witness-stat-oserror-answered-empty (the stat's OSError answered \"\" — the link loop is then judged as no witness).",
+  "where": "next/tests/unit/test_fix_push_rewind.py (five new tests); next/tests/unit/fix_push_rewind_breaks.json (rows witness-peel-dropped, witness-stat-made-lstat, witness-stat-oserror-answered-empty)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The row held-witness-read-dropped was re-anchored: its `old` is now the seven lines alone, from `        if judged:` to `                judged = \"\"`, each with its own trailing newline and no newline before the first; `new` stays empty. Applied, it leaves `start = \"\" if judged else _tracking_head(...)` standing and assigned, so the row measures the read and no longer a NameError: the breaks tool holds it with the two named tests failing by `synced` ('synced' == 'rewritten') and no NameError anywhere.",
+  "where": "next/tests/unit/fix_push_rewind_breaks.json (row held-witness-read-dropped, the old re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "(1) The comment above the X1 read in state/commits.py::_push no longer misstates the exit codes: it now says that measured with git 2.43.0, with the ^{commit} peel, both an object this store lacks and one that is no commit answer 128 (exit 1 comes only from the bare form), that exit 128 and exit 1 read as \"not held\", and that any other fault rises to the one handler. (2) push()'s docstring gains the sentence: a stored head that names no commit this clone holds is no witness, and the push judges as a clone with none. Whether the page's paragraph of T (rewrite/spec/topics/state-commits.md) gains the same clause is left to the orchestrating session's ruling (owner S2b) — no line of the page was changed for this finding; the page stands at its (X5) state, 8926 bytes, spec lint 0 problems.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the comment's exit-code sentences) and push() (the docstring sentence)"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-push-rewind-r2-C1-1",
+  "origin": "fix-push-rewind-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, the starting witness of the ruling W3 inside `for _attempt in (1, 2)`; push()'s docstring)",
+  "problem": "CAUSED BY THIS PASS'S FIX OF fix-push-rewind-C1-2 (W3), OFF THE PATH OF ORDINARY USE (it needs a rewind that lands between the push's listing and its lease push). W3 rules that the head the tracking ref names BEFORE this push's own fetch is the starting witness of this one judgment, read once. The code reads it again at each attempt (`start = \"\"` / `start = _tracking_head(...)` inside the loop). On the second attempt the tracking ref was already moved by this push's own fetch, and by _push_not_done's fetch, to the head the remote moved to. The base read the tracking ref ONCE before the loop (`tracking = _tracking_head(...)`). Measured with a play of my own on scratch clones of the base f0009f0e and of the mark 50719bd1. The clone has no witness, its tracking ref is at C2, and the mount is at C3. A wrapped commits._run_push moves the bare to C1 at its first call and answers not done ('! [rejected] stale info'), as a rewind landing during the push would. Base: rewritten, pushed False, remote at C1, one lease (C2). Mark: synced, pushed True, remote at C3, leases [C2, C1]: C2 is put back unasked, against bound (i). The same world on the mark with the stored witness at C2 answers rewritten, remote at C1. push()'s new docstring sentence ('judges, once, by the head the remote-tracking ref names before the push's own fetch') is untrue in this world. The notes rate a put-back as a blocker at the confirmation. I rate it major because it needs overlapping calls; raising it is the orchestrating session's call.",
+  "proposed_resolution": "In _push, read the starting witness once, before `for _attempt in (1, 2):`: `start = \"\" if judged else _tracking_head(run_git, base, remote, branch)`. In the loop, set `seen = judged or start`. Keep the keep-write condition (`judged == \"\" and seen == start`), the `missing` check and the levelling as they are. Test in next/tests/unit/test_fix_push_rewind.py: a clone with no witness, its tracking ref at C2, a new commit C3. Monkeypatch commits._run_push so that its first call runs `update-ref refs/heads/<branch> C1` on the bare and returns (False, '! [rejected] stale info', False), and later calls go to the real one. The push answers rewritten, pushed False, the remote at C1, the witness at C2, and a second push is rewritten again. Break row in fix_push_rewind_breaks.json: the read moved back into the loop (red).",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-2",
+  "origin": "fix-push-rewind-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push: the levelling return at `listed == mounted_head`; the W3 keep-write at the rewritten verdict; the W3 start read; _note_pushed's docstring); next/tests/unit/test_fix_push_rewind.py",
+  "problem": "CAUSED BY THIS PASS'S FIXES OF ORCH-904 (W2) AND fix-push-rewind-C1-2 (W3), OFF THE PATH. Three new branches of the witness's write and read have no test that fails without them. I broke each in a scratch clone of the mark 50719bd1 and ran tests/unit/test_fix_push_rewind.py, tests/unit/test_records_locks_push.py, tests/unit/test_state_commits.py and tests/cross/test_init_detect__records_locks.py. (1) The levelling write's fault answer, `state=\"partial\" if fault else \"synced\"` at the return where listed == mounted_head, replaced by `state=\"synced\"`: 73 passed. test_a_push_with_nothing_to_push_levels_the_witness fails the write at the accepted push, never at the levelling. (2) The W3 keep-write's fault, named in the rewritten error by `if fault: error = f\"{error} ({fault})\"`, with that line removed: 73 passed. (3) A git fault of the W3 start read reaching the push's handler as `failed` (W7), tested with the read wrapped in `except GitError: start = \"\"`: 73 passed. test_worktree_config_fault reads commits._tracked_before alone. Beside these: the fixer's account of ORCH-904 says a levelling fault answers partial with pushed true, but the code answers pushed False, which is right because nothing was pushed. _note_pushed's docstring still says every fault is carried 'as partial with pushed true'. At the levelling the fault is carried with pushed False, and at the W3 verdict it is carried inside the rewritten error.",
+  "proposed_resolution": "Add three tests to next/tests/unit/test_fix_push_rewind.py and one break row for each in fix_push_rewind_breaks.json. (1) The witness left behind (the accepted push's write failed once through a monkeypatched os.replace). Then a push with nothing to push whose levelling write also fails once: partial, pushed False, the error names 'the push witness could not be written', the witness is unchanged. The next push levels it. Break: `state=\"synced\"` at that return. (2) A clone with no witness, its tracking ref at C2, the remote rewound to C1, and os.replace failing once: rewritten, pushed False, the error carries 'the push witness could not be written', the remote is still at C1. Break: the `if fault:` line removed. (3) commits._tracking_head monkeypatched to raise GitError with returncode 128 at the start read of a clone with an empty witness and a listed branch: failed, nothing pushed. Break: the read wrapped in `except GitError`. Correct _note_pushed's docstring to say how each caller carries the fault.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-3",
+  "origin": "fix-push-rewind-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/state-commits.md (the sentence added after 'goes round once more.'); next/plugins/vsdd-factory/py/vsdd/state/commits.py (push()'s docstring, the last added sentence)",
+  "problem": "CAUSED BY THIS PASS'S FIXES OF ORCH-905 (W8) AND ORCH-904 (W2). The page's new sentence and push()'s docstring both promise: 'a push that ends synced, pushed or not, leaves the witness at the head the remote then holds'. That is untrue where a clone record stands and flush.lock is busy. There the push ends synced and leaves the write to the next push, which is W2's own exception. test_a_busy_lock_leaves_the_write_to_the_next_push asserts exactly that: the first push answers synced, pushed True, with the record's sync.remote_head still at C2. W2 rules that what stays is said in the return and on no page as a promise. W8 gives the page ONE sentence, the two homes of the head the push judges by, without a levelling clause. The page's sentence also opens with process words ('On the orchestrating session's ruling of the unit's further pass (2026-12-06):'), which no other sentence of the page carries.",
+  "proposed_resolution": "Make the page's sentence the one W8 gives: 'The head the push judges by is `sync.remote_head` of the clone record where a record exists; a clone with no record keeps it at `.factory/local/push.json`, which never leaves the clone and is no clone record.' Drop the levelling clause and the process prefix. Narrow push()'s docstring to: '... leaves the witness at the head the remote then holds; where a record stands and its flush.lock is busy, that write is left to the next push that ends synced.' Run python3 -B rewrite/tools/spec_lint.py: 0 problems. Give the page's byte count before and after.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-push-rewind-r2-C1-4",
+  "origin": "fix-push-rewind-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_push_rewind_breaks.json (row starting-witness-not-written, lines 90-91)",
+  "problem": "CAUSED BY THIS PASS'S FIX OF fix-push-rewind-C1-2. The row starting-witness-not-written holds the key \"new\" twice. Measured with json.load and an object_pairs_hook: 'duplicate keys [new] in row starting-witness-not-written'. json.load keeps the last copy, and the two copies are equal today, so the row applies and holds (run_breaks 23 of 23). A later edit of the first copy would be dropped without a word.",
+  "proposed_resolution": "Delete one of the two `\"new\": \"                fault = \\\"\\\"\",` lines of that row. Rerun run_breaks.py over the table: 23 of 23 held.",
+  "packages": ["S2b"],
+  "on_slice_path": false
+ }
+]

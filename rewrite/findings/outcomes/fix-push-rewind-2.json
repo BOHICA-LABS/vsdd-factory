@@ -1,0 +1,38 @@
+[
+ {
+  "id": "fix-push-rewind-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The push never makes the clone record: _note_pushed no longer calls clone_new in any branch. Where clone_update answers no_record it writes the ruled second home, the solo witness .factory/local/push.json ({\"remote_head\": \"<commit>\"}); the solo witness is read by _judged_head only when clone_read answers None, and an unwritable witness is named — the accepted push answers partial with pushed true and the fault in error (the landed shape blanks error on ok states, so silence was not an option), except a busy flush.lock, where the landed no-lock-over-network row wins and the write falls to the next accepted push. Tests: test_a_solo_push_makes_no_clone_record (clone_read None, stuck.travels False, cycles_open by opened, at a second push too), test_a_solo_push_leaves_the_switch_refusal_standing (team.enabled true with delivery.ci not required after solo pushes answers refused with M-SWITCH, and still no record), test_rewritten_at_every_push_until_a_way_out, test_a_witness_that_cannot_be_written_is_named; break row clone-new-back-in-note-pushed turns them red.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_judged_head, _note_pushed, _solo_witness_path, _solo_witness, _write_solo_witness, the three accepted-push answers); tests in next/tests/unit/test_fix_push_rewind.py; break row in next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "ORCH-101",
+  "outcome": "fixed",
+  "what_was_done": "Part (1): test_the_mount_moved_onto_the_remotes_history_pushes (rewind, then the mount reset --hard onto the tracking ref the judging fetch refreshed: synced pushed False; a new state commit pushes; the witness names it; a further rewind is rewritten) — red with the mount-contains clause removed; and test_the_old_head_pushed_back_by_hand_releases_the_push (rewind, then the person's plain push of the old head: the next push is synced). Part (2): test_a_push_git_does_not_report_still_notes_the_witness (monkeypatched _run_push runs the real push and answers (False, 'x', ''); the witness names the pushed head and a rewind after it is rewritten) — red with the _note_pushed call removed from _push_not_done. Part (3): the dead merge-base start is removed (a merge base is always contained in the fetched head and decided no verdict) and test (e) is retitled to what it measures, test_a_clone_with_no_witness_judges_no_rewrite (no record and no witness judges no rewrite; the first accepted push writes the witness and from then the same rewind is rewritten). Each has its row in the table of breaks: mount-contains-clause-dropped, rewritten-without-the-remotes-containment, not-done-witness-write-dropped.",
+  "where": "next/tests/unit/test_fix_push_rewind.py; the merge-base start removed and the witness writes hardened in next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push/_push_not_done; break rows in next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "fix-push-rewind-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "With an empty witness, the push answers `missing` for a remote state branch that is gone when the tracking ref refs/remotes/<remote>/<branch> exists — the mark that this clone has fetched or pushed the branch before — so no deletion is undone. The reading is the new _tracked_before, taken only at the `missing` check and never as the head that judges `rewritten`; a fault of the read rises to the push's handler. Test: test_a_deleted_remote_branch_stays_missing_without_a_witness (witness gone, the remote's branch deleted: missing at two pushes, the branch still absent, the restoring push named and run as written puts it back and the push goes on); break row deleted-branch-reading-dropped turns it red (the push recreates the branch).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_tracked_before, the `missing` check of _push); test in next/tests/unit/test_fix_push_rewind.py; break row in next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "co-spec-delivery-team-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The open part — the flush never takes back a path under local/ the person untracked — is closed: _flush_locked computes local_held once, and commit_rels (with it the committed files) leaves out every path under local/ that the index does not hold, so `commit --only` never takes the worktree file; the person's staged deletion stays in the index for their own commit. Test: test_flush_leaves_a_persons_untracked_local_path_alone (hand-commit local/x.txt, `git rm --cached`, a changed record, flush: committed with the record, local/x.txt not in files, `git ls-files local` empty, the next flush quiet); break row untracked-local-guard-dropped turns it red. The six settled parts stand as the round-1 confirm measured them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_flush_locked; test in next/tests/unit/test_team_sync_flush.py; break row in next/tests/unit/fix_push_rewind_breaks.json"
+ },
+ {
+  "id": "fix-push-rewind-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "No code change, as the finding directs: the hunk to next/tests/cross/test_init_detect__records_locks.py (test_two_remotes pins branch_remote's own message `has no upstream and 2 remotes` and the marker `run `, both owed to WB-team-core-2's refusal now carrying the remedy) stands unchanged from the first round. The orchestrating session still owes the sanction: the line `fix-push-rewind  hunk next/tests/cross/test_init_detect__records_locks.py` in rewrite/plans/widen/wave-3/paths.txt, or the naming of the round that owns the cross test to take the two strings at its replay. The file is not on my eight lines, so I did not add that line myself.",
+  "where": "next/tests/cross/test_init_detect__records_locks.py (kept, untouched this round); the sanction belongs in rewrite/plans/widen/wave-3/paths.txt of the main checkout"
+ },
+ {
+  "id": "fix-push-rewind-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "commits._tracking_head is removed with its last caller in the tests (the third reader of test_worktree_config_fault, whose comment now says the two readers); the break row tracking-ref-witness carries the tracking-ref read inline as `git rev-parse --verify --quiet refs/remotes/<remote>/<branch>` and stays red against test_rewound_remote and the round's tests; and test_rewound_remote's stale git-2.56 comment is rewritten: the push judges by the witness the tool itself keeps — the solo witness here, the clone record where a record exists — so a rewind pushed from this clone by the remote's path or name is `rewritten` on every git.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_tracking_head removed, _tracked_before is the one remaining ref reading); next/tests/unit/test_records_locks_push.py (test_rewound_remote's comment, test_worktree_config_fault); next/tests/unit/fix_push_rewind_breaks.json (row rewritten inline)"
+ }
+]

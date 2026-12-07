@@ -10,9 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from vsdd.state import mount, remotes
+from vsdd.state import commits, mount, remotes
 from vsdd.state.gitrun import GitError, git
 from vsdd.state.mount import STATE_BRANCH
+import tests.unit.state_fixtures as fx
+from tests.unit._repo import set_keys
 
 
 def _code_walk(code):
@@ -648,3 +650,94 @@ class TestHolderRefRule:
 
         monkeypatch.setattr(mount, "_git_dirs", boom)
         assert mount.remote_holders(root) == []
+
+
+class TestThePushRefusal:
+    """WB-team-core-2 through the push (``commits.push``): for every status
+    of ``remotes.branch_remote`` the refusal a person reads is the refusal's
+    own message — the command that corrects THAT status, addressed to the
+    mount (T-REMOTE). Run as written, it does not refuse again: no push that
+    passed is refused and none that was refused passes."""
+
+    def _project(self, tmp_path, *, remote: bool = True):
+        root = fx.make_project(tmp_path, remote=remote)
+        set_keys(root, "state", push=True)
+        return root
+
+    def _run_remedy(self, root, error: str, **subs) -> None:
+        _, _, tail = error.partition("run ")
+        assert tail.strip(), error
+        for placeholder, value in subs.items():
+            tail = tail.replace(placeholder, value)
+        subprocess.run(
+            ["sh", "-c", tail.strip()], cwd=str(root), check=True,
+            capture_output=True, env=fx.git_env(),
+        )
+
+    def test_upstream_pushes(self, tmp_path):
+        root = self._project(tmp_path)
+        fx.git(root, "config", f"branch.{STATE_BRANCH}.remote", "origin")
+        result = commits.push(root)
+        assert result["state"] == "synced" and result["pushed"] is True
+
+    def test_single_remote_without_upstream_pushes(self, tmp_path):
+        root = self._project(tmp_path)
+        result = commits.push(root)
+        assert result["state"] == "synced" and result["pushed"] is True
+
+    def test_none_is_no_refusal(self, tmp_path):
+        root = self._project(tmp_path, remote=False)
+        result = commits.push(root)
+        assert result["state"] == "no_remote" and result["ok"] is True
+        assert result["error"] == ""
+
+    def test_ambiguous_names_the_choice_command(self, tmp_path):
+        root = self._project(tmp_path)
+        second = tmp_path / "second.git"
+        subprocess.run(
+            ["git", "init", "-q", "--bare", str(second)],
+            check=True, capture_output=True, env=fx.git_env(),
+        )
+        fx.git(root, "remote", "add", "fork", str(second))
+        result = commits.push(root)
+        assert result["state"] == "refused", result
+        assert "has no upstream and 2 remotes" in result["error"]
+        assert f"git -C .factory config branch.{STATE_BRANCH}.remote <name>" in result["error"]
+        self._run_remedy(root, result["error"], **{"<name>": "origin"})
+        again = commits.push(root)
+        assert again["state"] == "synced", again
+
+    def test_no_remote_by_a_dot_names_the_choice_command(self, tmp_path):
+        root = self._project(tmp_path)
+        fx.git(root, "config", f"branch.{STATE_BRANCH}.remote", ".")
+        result = commits.push(root)
+        assert result["state"] == "refused", result
+        assert "no remote of this repository lists" in result["error"]
+        assert f"git -C .factory config branch.{STATE_BRANCH}.remote <name>" in result["error"]
+        self._run_remedy(root, result["error"], **{"<name>": "origin"})
+        again = commits.push(root)
+        assert again["state"] == "synced", again
+
+    def test_no_remote_by_an_unlisted_name_names_the_choice_command(self, tmp_path):
+        root = self._project(tmp_path)
+        fx.git(root, "config", f"branch.{STATE_BRANCH}.remote", "elsewhere")
+        result = commits.push(root)
+        assert result["state"] == "refused", result
+        assert "'elsewhere', which no remote of this repository lists" in result["error"]
+        assert f"git -C .factory config branch.{STATE_BRANCH}.remote <name>" in result["error"]
+        self._run_remedy(root, result["error"], **{"<name>": "origin"})
+        again = commits.push(root)
+        assert again["state"] == "synced", again
+
+    def test_other_ref_names_the_merge_command(self, tmp_path):
+        root = self._project(tmp_path)
+        fx.git(root, "config", f"branch.{STATE_BRANCH}.remote", "origin")
+        fx.git(root, "config", f"branch.{STATE_BRANCH}.merge", "refs/heads/main")
+        result = commits.push(root)
+        assert result["state"] == "refused", result
+        assert "refs/heads/main, not its own name" in result["error"]
+        command = f"git -C .factory config branch.{STATE_BRANCH}.merge refs/heads/{STATE_BRANCH}"
+        assert command in result["error"]
+        self._run_remedy(root, result["error"])
+        again = commits.push(root)
+        assert again["state"] == "synced", again

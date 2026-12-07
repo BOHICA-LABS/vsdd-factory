@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-987",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (X1) as written, its first way: in state/commits.py::_push, after the witness is read and before the starting-witness read, the stored head (the record's or the solo file's) is judged held only where `git cat-file -e <head>^{commit}` succeeds; exit 1 or 128 empties `judged`, so the push judges as a clone with no witness — by the starting witness of (W3), once — and the keep-write heals the store; any other exit rises to the push's one handler. Nothing else of the verdict moved: the mount-contains clause stands, and a held head the mount does not descend from still pushes (pinned by test_a_held_head_the_mount_does_not_descend_from_pushes). Tests in next/tests/unit/test_fix_push_rewind.py, red first on de29e028: test_a_witness_head_the_clone_does_not_hold_judges_rewritten (solo, rewound: `rewritten` at two pushes, the store healed), test_a_record_head_the_clone_does_not_hold_judges_rewritten (record with team use off), test_an_unknown_witness_head_with_the_remote_untouched_levels_it (passes on `since`: pins what holds), test_a_held_head_the_mount_does_not_descend_from_pushes (the world that stays), test_a_cat_file_fault_of_another_exit_code_rises_to_the_handler; break row held-witness-read-dropped takes the read out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the (X1) read); next/tests/unit/test_fix_push_rewind.py (five new tests); next/tests/unit/fix_push_rewind_breaks.json (row held-witness-read-dropped)"
+ },
+ {
+  "id": "ORCH-988",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (X2) as written: in state/commits.py::_solo_witness the path is stat'ed first — absent answers the normal empty witness, a link to a regular file is read through, and anything else that stands there (a FIFO, a socket, a device, a folder) answers (W5)'s one sentence at once with the detail 'the path holds no regular file'; another OS error of the stat answers the same sentence with the error as its detail. `import stat` stands at the module's head; no other line of _solo_witness and none of _witness_fault's sentence. Test in next/tests/unit/test_fix_push_rewind.py::test_a_fifo_witness_fails_the_push_at_once: a FIFO under the test's own tmp_path, no writer ever opened, the push bound by the test's own alarm (a push that waits fails the test), the sentence with the path and the remedy, then the folder world, then the remedy taken — red on de29e028, where the push waits past the bound; break row witness-regular-file-test-dropped takes the stat's test out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_solo_witness (the stat of (X2); import stat); next/tests/unit/test_fix_push_rewind.py::test_a_fifo_witness_fails_the_push_at_once; next/tests/unit/fix_push_rewind_breaks.json (row witness-regular-file-test-dropped)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (X3) as written: the `missing` condition reads `if seen:`; ::_tracked_before LEAVES with its last caller (chosen over keeping it: no test of this round needs the appear-and-vanish race, and no world of the play builds it — a plain delete of the dead read). The comment above the condition and the row now say what is true: the tracking ref is read once, before the loop, as the starting witness of a clone whose stored witness is empty, and from there it both starts the judgment and marks that this clone saw the branch. The row deleted-branch-reading-dropped is anchored again on the true line, its old now `                if seen:` and its new `                if judged:` (id, why and tests stand). The landed test of the worktree-configuration fault keeps its reader of the tracking read, returned to the base's own line: next/tests/unit/test_records_locks_push.py line 826 `commits._tracked_before(gitrun.git, root, \"origin\", BRANCH)` became `commits._tracking_head(gitrun.git, root, \"origin\", BRANCH)` (the base's own text at f0009f0e line 818); its assertion is untouched and the fault still rises. Table rerun whole through run_breaks.py: every row held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (the `missing` condition, its comment, ::_tracked_before gone); next/tests/unit/test_records_locks_push.py (the one reader line); next/tests/unit/fix_push_rewind_breaks.json (row deleted-branch-reading-dropped re-anchored)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (X4) as written, tests alone, no product line owed: test_a_git_fault_of_the_start_read_fails_the_push now also holds the answer's branch (`== BRANCH`), remote (`== \"origin\"`), head (equal to the mount's head read before the push) and the cause's words (`\"worktree configuration does not load\" in result[\"error\"]`, `\"unexpectedly\" not in result[\"error\"]`); every assertion that stood is kept. One break row, start-read-answered-outside-the-handler: the start read wrapped in its own `except GitError` that returns `_push_result(state=\"failed\", error=repr(exc))` with no key — under it the new assertions read red.",
+  "where": "next/tests/unit/test_fix_push_rewind.py::test_a_git_fault_of_the_start_read_fails_the_push; next/tests/unit/fix_push_rewind_breaks.json (row start-read-answered-outside-the-handler)"
+ },
+ {
+  "id": "fix-push-rewind-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The ruling (X5) as written, the one paragraph of rewrite/spec/topics/state-commits.md: `T, the head this clone last saw at the remote (the tracking ref)` became `T, the head this clone last judged at the remote`, and the paragraph's last sentence gained `a clone with neither starts, once, from the head its tracking ref names before the push's own fetch`. No other sentence of the page. Spec lint reads 0 problems; the page's bytes: 8841 before, 8926 after (16,384 is the ceiling).",
+  "where": "rewrite/spec/topics/state-commits.md (the paragraph of T)"
+ }
+]

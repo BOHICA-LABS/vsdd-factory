@@ -1,0 +1,32 @@
+[
+ {
+  "id": "S2b-fix-push-rewind-1",
+  "origin": "the round fix-push-rewind, from the work it did (ORCH-101's acceptance write)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/clone.py (the writers of the clone record); rewrite/spec/records/clone.md (Written by; the how field); next/plugins/vsdd-factory/py/vsdd/state/commits.py::_note_pushed (what stands in its place)",
+  "problem": "T-HISTORY (tables/sync-checks) puts the accepted push of the state branch among the two places the clone record's sync.remote_head is written ('when a push of this clone is accepted, to the pushed commit'), and the round fix-push-rewind built that write. The record page's Written by names 'The sync; vsdd init when a clone joins; and the function that settles a decision' \u2014 the push is missing from the list \u2014 and the schema's how enum (switched, joined, remade) has no value for a record an accepted push makes: a solo clone (team use off) that pushes has no record by design, and the first accepted push has to make one. The round used how=\"switched\" (the value the sync's own D1 path gives a record made in the team-off world, state/sync.py _give_record) and composed the write out of clone_update and clone_new in commits.py.",
+  "proposed_resolution": "clone.py gains one public function, clone_note_pushed(project, head: str) -> dict: create-or-update of the record's sync.remote_head to head under flush.lock, creating with the record page's how for a push-made record and answering the written record; commits._note_pushed collapses to that one call. The record page's Written by gains the accepted push of the state branch, team use off included ('and the accepted push of the state branch, which writes sync.remote_head to the pushed commit' \u2014 T-HISTORY in tables/sync-checks already says the write), and the how list says which value a push-made record carries.",
+  "packages": [
+   "S2b",
+   "M6"
+  ],
+  "unit": "fix-push-rewind",
+  "triaged": false,
+  "status": "superseded in shape by S2b-fix-push-rewind-2 (the push makes no record; the solo witness is the second home)"
+ },
+ {
+  "id": "S2b-fix-push-rewind-2",
+  "origin": "the round fix-push-rewind, second round (fix-push-rewind-C1-1's ruled second home)",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/state-commits.md (where the push and its witness are described); next/plugins/vsdd-factory/py/vsdd/state/commits.py::_solo_witness_path (the form)",
+  "problem": "The push's witness of the head it last judged now has two homes. Where a clone record exists it is sync.remote_head of the record (T-PUSH's reads, T-HISTORY) \u2014 unchanged. Where the clone has NO record \u2014 every solo project, team use off, where the record page says the record does not exist \u2014 the witness is the push's own solo store: .factory/local/push.json, compact {\"remote_head\": \"<commit>\"}, written by the accepted push (_note_pushed) and read by the push's judgment (_judged_head) only when clone_read answers None. No spec page says the second home exists: the pages name sync.remote_head of the clone record as the one home (T-PUSH, T-HISTORY of tables/sync-checks.toml), and the table is at its byte ceiling, so the round could not add the sentence. The ruling (the orchestrating session, 2026-12-06): the solo witness is the sanctioned second home; the push never makes a clone record.",
+  "proposed_resolution": "topics/state-commits.md gains one sentence where the push is described: 'The head the push judges by is the clone record's sync.remote_head where a record exists; a clone with no record \u2014 team use off \u2014 keeps its own witness at .factory/local/push.json, {\"remote_head\": \"<commit>\"}, written by the accepted push and read by the judgment; it never stands for a record, and no team reading takes it for one.' The record page's Written by keeps 'the accepted push of the state branch' for the record where one exists (the first round's S2b-fix-push-rewind-1, whose clone_note_pushed form is superseded: the push creates no record).",
+  "packages": [
+   "S2b",
+   "M6"
+  ],
+  "unit": "fix-push-rewind",
+  "triaged": false,
+  "status": "open"
+ }
+]

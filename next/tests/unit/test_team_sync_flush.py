@@ -233,3 +233,131 @@ def test_flush_stamp_reads_the_public_identity(monkeypatch, tmp_path):
         },
     )
     assert stamp(origin, {"team": {"enabled": True}}) == M_WHO
+
+
+def test_flush_team_off_commits_a_forced_local_path(tmp_path):
+    """co-spec-delivery-team-C1-1 — team use off, a path under
+    ``.factory/local/`` already in the index (a hand ``git add -f``): the
+    flush commits it and the valid records beside it, instead of failing
+    whole with git's ``paths are ignored`` text at this and every later
+    flush. An untracked path under ``local/`` is still never added, and
+    with nothing under ``local/`` in the index the flush is the base's."""
+    origin = make_project(tmp_path, remote=True)
+    _identity(origin)
+    local_file = origin / ".factory" / "local" / "tracked-accident.txt"
+    local_file.parent.mkdir(parents=True, exist_ok=True)
+    local_file.write_text("oops", encoding="utf-8")
+    git(origin / ".factory", "add", "-A", "-f")  # forced: the ignore file keeps local/ out
+    _cycle(origin, "alpha-1")
+    result = flush(origin, "test")
+    assert result["state"] == "committed", result
+    assert "local/tracked-accident.txt" in result["files"], result
+    assert "cycles/alpha-1/cycle.json" in result["files"], result
+    assert result["rejected"] == [], result
+    # the next flush is quiet: the committed path is no work to repeat
+    again = flush(origin, "test")
+    assert again["state"] == "clean" and again["files"] == [], again
+    # an untracked path under local/ is never added: the forced staging
+    # takes only a path the index already holds
+    stray = origin / ".factory" / "local" / "stray.txt"
+    stray.write_text("never added", encoding="utf-8")
+    _cycle(origin, "alpha-2")
+    third = flush(origin, "test")
+    assert third["state"] == "committed", third
+    assert "local/stray.txt" not in third["files"], third
+    assert "cycles/alpha-2/cycle.json" in third["files"], third
+
+
+def test_flush_leaves_a_persons_untracked_local_path_alone(tmp_path):
+    """co-spec-delivery-team-C1-1, the untrack: a path under ``local/`` that
+    HEAD holds and the person untracks with git's own remedy — ``git rm
+    --cached local/x.txt``, the file kept — is left out of the commit, so
+    ``commit --only`` never takes the worktree file back: the staged
+    deletion stays the person's, the records commit beside it, and no later
+    flush re-tracks the path."""
+    origin = make_project(tmp_path, remote=True)
+    _identity(origin)
+    local_file = origin / ".factory" / "local" / "x.txt"
+    local_file.parent.mkdir(parents=True, exist_ok=True)
+    local_file.write_text("mine", encoding="utf-8")
+    git(origin / ".factory", "add", "-A", "-f", "--", "local/x.txt")
+    git(
+        origin / ".factory", "-c", "user.name=Flush Test", "-c",
+        "user.email=flush@test", "commit", "-qm", "the person's local file",
+    )
+    # The person's untrack, git's own remedy: the index loses the path, the
+    # worktree keeps the file.
+    git(origin / ".factory", "rm", "--cached", "--", "local/x.txt")
+    _cycle(origin, "alpha-3")
+    result = flush(origin, "test")
+    assert result["state"] == "committed", result
+    assert "local/x.txt" not in result["files"], result
+    assert "cycles/alpha-3/cycle.json" in result["files"], result
+    assert git(origin / ".factory", "ls-files", "--", "local").strip() == ""
+    # The next flush is quiet: nothing re-tracks the path.
+    again = flush(origin, "test")
+    assert again["state"] == "clean" and again["files"] == [], again
+    assert git(origin / ".factory", "ls-files", "--", "local").strip() == ""
+
+
+def _hand_committed_local_file(root: Path, name: str, text: str) -> None:
+    """A path under ``local/`` committed by hand, the person's own: the
+    index and HEAD hold it, the worktree keeps the file."""
+    local_file = root / ".factory" / "local" / name
+    local_file.parent.mkdir(parents=True, exist_ok=True)
+    local_file.write_text(text, encoding="utf-8")
+    git(root / ".factory", "add", "-A", "-f", "--", f"local/{name}")
+    git(
+        root / ".factory", "-c", "user.name=Flush Test", "-c",
+        "user.email=flush@test", "commit", "-qm", f"the person's {name}",
+    )
+
+
+def test_flush_commits_a_deletion_under_local(tmp_path):
+    """fix-push-rewind-C2-1 (the ruling W4) — a deletion under ``local/``
+    that HEAD holds is committed as on the base, in the flush's three
+    forms: beside a changed record, alone, and by ``git rm``. The gone path
+    is never in the index's existing locals, so the person's untrack guard
+    must not swallow its deletion: HEAD no longer holds the file, the
+    status is clean, and the next flush is clean."""
+    # Beside a changed record: the deletion commits with the record.
+    origin = make_project(tmp_path / "beside", remote=True)
+    _identity(origin)
+    _hand_committed_local_file(origin, "x.txt", "mine")
+    (origin / ".factory" / "local" / "x.txt").unlink()
+    _cycle(origin, "alpha-1")
+    result = flush(origin, "test")
+    assert result["state"] == "committed", result
+    assert sorted(result["files"]) == [
+        "cycles/alpha-1/cycle.json", "local/x.txt"
+    ], result
+    assert git(origin / ".factory", "ls-files", "--", "local").strip() == ""
+    assert git(origin / ".factory", "status", "--porcelain").strip() == ""
+    again = flush(origin, "test")
+    assert again["state"] == "clean" and again["files"] == [], again
+
+    # The deletion alone: committed, and the next flush is quiet.
+    lone = make_project(tmp_path / "lone", remote=True)
+    _identity(lone)
+    _hand_committed_local_file(lone, "y.txt", "mine too")
+    (lone / ".factory" / "local" / "y.txt").unlink()
+    result = flush(lone, "test")
+    assert result["state"] == "committed", result
+    assert result["files"] == ["local/y.txt"], result
+    assert git(lone / ".factory", "status", "--porcelain").strip() == ""
+    again = flush(lone, "test")
+    assert again["state"] == "clean" and again["files"] == [], again
+
+    # By git rm: the file and its index entry go together, and the
+    # deletion is committed all the same.
+    removed = make_project(tmp_path / "removed", remote=True)
+    _identity(removed)
+    _hand_committed_local_file(removed, "z.txt", "also mine")
+    git(removed / ".factory", "rm", "-q", "--", "local/z.txt")
+    result = flush(removed, "test")
+    assert result["state"] == "committed", result
+    assert "local/z.txt" in result["files"], result
+    assert git(removed / ".factory", "ls-files", "--", "local").strip() == ""
+    assert git(removed / ".factory", "status", "--porcelain").strip() == ""
+    again = flush(removed, "test")
+    assert again["state"] == "clean" and again["files"] == [], again

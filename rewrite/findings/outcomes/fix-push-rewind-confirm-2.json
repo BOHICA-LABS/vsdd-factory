@@ -1,0 +1,20 @@
+[
+ {
+  "id": "fix-push-rewind-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) to (4) are fixed: the push makes no clone record (clone_read None, stuck.travels False, cycles_open by opened, the M-SWITCH refusal stands; the break row clone-new-back-in-note-pushed is red, 2 failed; the join makes its own record with how 'joined', sync.py 927). Part (5) is still open for a busy flush.lock. _note_pushed (commits.py 1314) answers '' on StoreBusy, so the push answers synced and leaves the witness at the older head. On a solo clone, clone_update takes flush.lock before it finds that there is no record, so the solo witness is skipped too, though writing it needs no lock. Measured on the mark: flush.lock held by another process; C3 and C4 committed; the push answers synced pushed True ok True, took 5.1 s, remote at C4, witness still C2; the remote is rewound to C3; the next push answers synced pushed True and C4 is back on the remote (the base: rewritten once, then synced). The comment 'the push neither blocks on it nor blocks it' is untrue: it waited 5.1 s.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_note_pushed, lines 1290-1321)"
+ },
+ {
+  "id": "fix-push-rewind-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The `missing` part is fixed. Measured with a second checkout mounted by the real vsdd init (mount C2, tracking ref C2, no witness, no record) and the remote's branch deleted: missing, missing, the branch still absent; the break row deleted-branch-reading-dropped is red. The same-class part that the finding names is still open: such a clone still puts a rewound remote's commits back at its first push. Measured: the init-mounted second checkout, then the remote rewound to C1 after it mounted. Base: rewritten (pushed False, remote C1), then synced pushed True. Mark: synced pushed True at the first push, remote back at C2, witness written to C2. A project made before this round (tracking ref present, no witness) behaves the same, and test_a_clone_with_no_witness_judges_no_rewrite asserts that put-back as T-HISTORY's unmeasured row. That row covers only 'a rewrite made before this clone first fetched'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, the witness start, lines 883-902); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (the mount of a remote's state branch); next/tests/unit/test_fix_push_rewind.py::test_a_clone_with_no_witness_judges_no_rewrite"
+ },
+ {
+  "id": "fix-push-rewind-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "No code change is owed, and the hunk stands unchanged this round (it is not in the diff 79ca81eca..9277b07fe); test_two_remotes is green in the round's pytest line. The sanction is still absent: the main checkout's rewrite/plans/widen/wave-3/paths.txt, lines 5294-5301, holds the eight lines of fix-push-rewind and no line for next/tests/cross/test_init_detect__records_locks.py, so check (8) still does not hold.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (main checkout); next/tests/cross/test_init_detect__records_locks.py"
+ }
+]
