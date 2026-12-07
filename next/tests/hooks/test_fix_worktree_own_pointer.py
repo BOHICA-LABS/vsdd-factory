@@ -838,7 +838,11 @@ def _c22_world(base: Path, scope: str):
     first = rest[:rest.find("[[repo]]", 8)]
     loop = first.replace('name = "api"', 'name = "loop"').replace(
         'path = "repos/api"', 'path = "repos/loop"')
-    assert loop != first and loop.count("loop") == 2, (first, loop)
+    # the two fragments the builder replaced, counted once each: the bare
+    # word would count the entry's url too, a path under the temp folder,
+    # whose name may itself hold the word (ORCH-1176)
+    assert (loop != first and loop.count('name = "loop"') == 1
+            and loop.count('path = "repos/loop"') == 1), (first, loop)
     config.write_text(head + loop + rest, encoding="utf-8")
     os.symlink("loop", hub / "repos" / "loop")
     tmp = base / "tmp"

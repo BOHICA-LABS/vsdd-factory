@@ -38,12 +38,9 @@
   "old": "    (git_dir / \"gitdir\").write_text(f\"{worktree / '.git'}\\n\", encoding=\"utf-8\")\n",
   "new": "",
   "tests": [
-   "tests/hooks/test_method_command_spelling_permits.py::test_the_git_spelling_is_permitted",
-   "tests/hooks/test_auto_allow_rows.py::test_row",
-   "tests/hooks/test_builder_sentence_permits.py::test_a_write_into_a_new_folder_is_not_blocked",
-   "tests/hooks/test_auto_allow_inputs.py::test_examples"
+   "tests/hooks/test_rules_secrets_auto_allow.py::test_t25_extended_read_row"
   ],
-  "why": "the landed helper's worktree carries the back pointer git itself writes: without the line the helper's worktree is no real linked worktree of the project under the round's condition and every permit the six resting files measure answers none"
+  "why": "the landed helper's worktree carries the back pointer git itself writes, and the auto-allow permit's judge vsdd.project._real_linked_worktree reads it: without the line the helper's worktree is no real linked worktree of the project and the implementer's in-worktree read answers no decision where the base answers allow — the four cells the row named before pass with the line deleted and hold nothing (co-final-product-143-C1-5)"
  },
  {
   "id": "fwop-own-empty-commondir",
