@@ -16715,5 +16715,41 @@
   "where": "the run wf_272d49fd-211 (task wgrq12tmo) of the further pass fix-gate-guard-blocks-r2: two passes, four agents, four transcripts; U/.check/fix-gate-guard-blocks-r2-report/out/transcripts.txt",
   "problem": "PROCESS, NO LINE OF THE PRODUCT. The run's agents gave 377 Bash commands (126, 89, 72 and 90 a transcript). Nineteen `until` loops (13 by the first fixer, 5 by the first confirmer, 1 by the second fixer) against the notes' one sleep and a look. The second fixer made two temp roots six seconds apart, wrote two fixed-name files under /tmp (/tmp/fix-gate-guard-blocks-root-location.txt, /tmp/fggb-root.txt) to carry its root between commands, removed the first root and one of the files by their exact paths, and made its scratch export by `tar` of the unit's worktree with .git left out (the rule names git archive or a clone; no pointer was carried). NOT FOUND: a real claude program, docker, tmux, --help to a tool of the orchestrating session, a pytest line of a file or more outside the queue, a removal by pattern, a copied worktree with its .git, a git command that writes in the worktree. THE PASS'S OWN MISS: neither fixer and neither confirmer carried a named line out with a word a shell reads (ORCH-NNN1): the unit's test of the line plays seven spellings, all of plain words.",
   "proposed_resolution": "The standing notes of a pass that prints a line for a person or an agent to type say: every such line is carried out as printed in a scratch folder with a recorder in the program's place, with words that hold `;`, `&`, `|`, `>`, a quote and a line feed (the report's carry_out.py is the form). No change of the product."
+ },
+ {
+  "id": "ORCH-1328",
+  "origin": "the report of fix-flag-cleanup-key (task w62hfrb8s, run wf_d1847959-e5c), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/fix-flag-cleanup-key-join/README-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_d1847959-e5c (round fix-flag-cleanup-key, four agents, 315 Bash commands), read from the run's transcripts by the report's scanner (U/.check/fix-flag-cleanup-key-report/tools/scan_transcripts.py; the counts: U/.check/fix-flag-cleanup-key-report/transcripts-scan.txt)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT: (1) 14 pytest lines of a file or more were started outside the queue (rewrite/tools/test_slot.py); the second confirmer started the round's whole line outside the queue at 15:36 local time with its output in the session's scratchpad; (2) seven until loops where the notes ask one wait and a look; (3) three files of a fixed name were written under the temp folder (/tmp/fix-flag-cleanup-key.root.txt, .root2.txt, .rootpath.txt) and three temp roots were left (/tmp/fix-flag-cleanup-key.nRGwUO, .PGGWrc, .X7PZAH); (4) one rm -rf of an own file by its exact path. NOT FOUND in the 315 commands: a real claude program, docker, tmux, the held leg script, a copied worktree, a clone, a removal by pattern, a tool given --help, a signal, a writing git command in the worktree, uv's own folder on a PATH. No signal and no removal in the unit's changed lines takes its target from a record.",
+  "proposed_resolution": "No round. The notes of later rounds keep saying it: every pytest line of a file or more goes through the queue, the confirmer's too; one wait and a look, never an until loop; one temp root an agent, its path kept in the agent's own notes and not in a file of a fixed name under the temp folder."
+ },
+ {
+  "id": "ORCH-1329",
+  "origin": "the report of fix-flag-cleanup-key (task w62hfrb8s, run wf_d1847959-e5c), taken by a fork of the orchestrating session on 2026-12-07 (U/.orch/fix-flag-cleanup-key-join/README-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "F3"
+  ],
+  "where": "next/plugins/vsdd-factory/policy/artifacts.toml ([flag] id = '^\\S(.*\\S)?$', compiled with re.ASCII) against next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_cleanup_text (the refusal of a value no one line of a story record's frontmatter carries) and next/plugins/vsdd-factory/py/vsdd/frontmatter.py (the reader splits its text at every boundary of str.splitlines)",
+  "problem": "THE FLAGS' RULE ADMITS A KEY WHOSE CLEANUP STORY CAN NEVER BE WRITTEN (the base's own; made plain by fix-flag-cleanup-key, which answers it in one sentence of its own where the base answered the reader's 'unterminated or badly escaped \"-quoted string'; minor, off the path of ordinary use: it takes a flag key that holds a control character). The flag kind's id rule admits any text with no blank at its ends, and under re.ASCII the characters U+000B, U+000C, U+001C, U+001D, U+001E, U+0085, U+2028 and U+2029 count as no blank and the carriage return may stand inside; the story record's frontmatter reader splits its text at each of them, so no form of the subset carries such a key on one line. `vsdd story new-fix --maintain` then answers at every run \"finding <key>: flag '<key>': the title value's character '<ch>' is a line break, which a story record's frontmatter carries on no one line\" (exit 1, no story), and the flag's removal never gets its story. Measured in-process on an export of the last mark 00e4dd1a: nine keys of that kind among 373 untidy keys of the rule's edge are refused in that sentence; the base's text for each was refused by the reader (the title's line split at the character), so the base refused them too (U/.check/fix-flag-cleanup-key-report/inproc-compare.txt and inproc-base-classes.txt). NOT SHOWN: that a project can hold such a flag at all: the report's world builder (tests/unit/flags_duties_project.py::make_removal_world) could not commit a world for 'a\\x1cb', 'a\\x85b', 'a\\u2028b', 'a\\rb' or 'a\\x0bb' on either tree (StoreRefused: some changed files stay uncommitted).",
+  "proposed_resolution": "For the close-out, tests first: measure through the real launcher whether a flag whose key holds one of these characters can be born (the flag's record written and committed). If it cannot, a test that says so and one sentence in the flags' page; if it can, the flag kind's id rule refuses a line-break character at the flag's birth, where a person can still choose another key, with a test and a row, and the cleanup's refusal stays as the second line of defence. The rider: for-leftovers/rider-orch-NNN2-the-flags-rule-admits-a-key-with-a-line-break-character-whose-cleanup-story-can-never-be-written.txt."
+ },
+ {
+  "id": "ORCH-1330",
+  "origin": "the orchestrating session, from the independent reviewer's answer on the tests-only repair of fix-green-judge-request-effect (the reviewer's two open points, taken as one entry)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E3"
+  ],
+  "where": "next/tests/unit/test_fix_green_judge_request_effect.py line 1658 (test_feature_delta_follows_no_replacement_ref, the repair of fix-green-judge-request-effect-r3-C2-1) and next/tests/e2e/proofs/green_checks.py lines 1405 to 1407 (the docstring of the tag's reader), on the unit as sealed 2bbb3c298aed1d95c7e8ccad90e28377ae2bfbd6",
+  "problem": "TWO SMALL THINGS THE INDEPENDENT REVIEWER OF THE REPAIR NAMED AS OPEN AND NO BLOCKER (its answer of 16:46 on 2026-12-07: CONFIRMED). (1) A hollow line of the new test: the check that 'does not resolve' is not in the text can never fail once the assertion before it holds (line 1286 of green_checks.py is the only passing return of feature_delta and its sentence cannot hold those words). (2) A stale docstring of the judge: the reader's docstring says feature_delta reads with the peel off; line 1263 calls it with the peel on, and the row FER49 holds peel=False as a break.",
+  "proposed_resolution": "Words and one test line, by the close-out with the judge's other riders: the hollow line is dropped or made to measure (the failing sentence of world (2) asserted whole); the docstring says what line 1263 does. No line of the judge's code moves; the table whole held after it."
  }
 ]
