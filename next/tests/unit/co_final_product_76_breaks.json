@@ -141,5 +141,15 @@
    "tests/unit/test_co_final_product_49_round.py::test_an_entry_whose_lstat_fails_for_another_reason_is_read_as_before"
   ],
   "why": "The reader's mapping of a read's own fault is taken out (co-final-product-76-J1, the red of the unit's join on 2026-12-06): an I/O error of the record's open leaves read_record, and with it runs_list, as a bare OSError where the base answered StoreCorrupt 'cannot be read: [Errno 5]'. The landed test of co-final-product-49 planted its fault on Path.read_text alone, which this unit's reader no longer calls, so it read the record and failed for the wrong reason; it now plants the fault at every door a reader opens the record's path through (os.open, io.open, builtins.open, Path.read_text) and holds the base's answer on this unit's reader."
+ },
+ {
+  "id": "co153-orch-1002-removed-in-the-wait-answers-corrupt",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+  "old": "                try:\n                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n                    break\n                except BlockingIOError:\n                    time.sleep(0.05)\n",
+  "new": "                try:\n                    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)\n                    break\n                except FileNotFoundError as gone:\n                    raise StoreCorrupt(\n                        \"corrupt\", f\"{path}: cannot be read: {gone}\"\n                    ) from gone\n                except BlockingIOError:\n                    time.sleep(0.05)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_76_round.py::test_while_the_lease_breaks_the_wait_retries_by_the_path"
+  ],
+  "why": "The wait loop's FileNotFoundError answered as corrupt (ORCH-1002; the break the round chose of the two the rider named): a record removed while the lease wait runs makes the loop's retried open raise FileNotFoundError, which now raises out of read_record as the StoreCorrupt 'cannot be read: [Errno 2]' where the test holds None on the removed leg — the replaced leg still reads to its new value, so it is the removed leg that faults."
  }
 ]

@@ -451,3 +451,56 @@ def test_the_lease_probe_skips_where_fcntl_has_no_lease(tmp_path, monkeypatch):
     second = _lease_unsupported(tmp_path)
     assert second
     assert "darwin" in second
+
+
+# ------------------------ the wait retries by the path (ORCH-1002) ---
+
+
+@pytest.mark.parametrize(
+    "leg, expected",
+    [
+        pytest.param("replace", {"a": 2}, id="replaced-record-reads-to-its-new-value"),
+        pytest.param("remove", None, id="removed-record-answers-none"),
+    ],
+)
+def test_while_the_lease_breaks_the_wait_retries_by_the_path(
+        tmp_path, monkeypatch, leg, expected):
+    """While another process's write lease on a record is breaking, the
+    wait's open is tried again BY THE PATH, so the read answers what
+    stands at the path when an open is given (ORCH-1002): a record
+    replaced meanwhile reads to its new value, a record removed meanwhile
+    answers None — the answer a read begun after the change gives, where
+    the base's blocking open, once begun, read the file it had begun to
+    open.  No real lease and no wait: the spy on os.open refuses the
+    record's first open with EAGAIN and, just before it lets an open
+    through, makes the leg's change at the path; time.sleep is stood in,
+    so the test takes no time.  The counter sees the spy reached and one
+    open given after the refusal — the retry the pin rests on."""
+    path = tmp_path / "breaking.json"
+    path.write_text('{"a": 1}', encoding="utf-8")
+    real_open = os.open
+    opened = []
+    acted = []
+
+    def spy(opened_path, flags, *args, **kwargs):
+        if os.fspath(opened_path) != os.fspath(path):
+            return real_open(opened_path, flags, *args, **kwargs)
+        opened.append(os.fspath(opened_path))
+        if len(opened) == 1:
+            raise BlockingIOError(errno.EAGAIN, os.strerror(errno.EAGAIN))
+        if not acted:
+            acted.append(True)
+            if leg == "replace":
+                standing = tmp_path / "breaking-next.json"
+                standing.write_text('{"a": 2}', encoding="utf-8")
+                os.replace(standing, path)
+            else:
+                path.unlink()
+        return real_open(opened_path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", spy)
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    assert read_record(path) == expected
+    assert len(opened) >= 2, (
+        "the spy was not reached, or no open was given after the refusal"
+    )
