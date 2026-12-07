@@ -12754,5 +12754,17 @@
   "where": "next/tests/unit/test_co_final_product_71_round.py::test_status_doctor_and_config_set_with_an_absolute_value (`run(\"doctor\")` with `env = git_env()`: the test process's own PATH)",
   "problem": "THE ROUND'S NEW TEST RUNS `vsdd doctor` WITH THE AMBIENT PATH AND ASSERTS NOTHING OF IT; THE DOCTOR ASKS `claude --version` TWICE. Under the linked-temp leg (refusing stand-ins first on the PATH) that one test made the two calls the stand-ins logged; under the queue the person's real claude is covered and the call meets 'permission denied'; on a machine where claude stands on the PATH and no cover stands, the test starts the real program for its version. The class of ORCH-953 (the doctor's landed tests hand the doctor the machine's own claude), in a test that landed after that finding was written.",
   "proposed_resolution": "Tests only: the call gets the PATH the round co-final-product-110 gives the doctor's tests (tests/unit/_doctor_support.py: a folder with uv alone), or the unasserted `run(\"doctor\")` line leaves and the status line keeps its assertion. After co-final-product-110 and co-final-product-71 are stacked; the close-out."
+ },
+ {
+  "id": "ORCH-1001",
+  "origin": "the orchestrating session at 16:11 on 2026-12-06, from the report of fix-worktree-own-pointer-r2 (U/.orch/fix-worktree-own-pointer-join/r3/); numbered at 18:13 before a sweep takes it",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hub.py::repo_of_tree (the skip of a member whose member_dir raises RuntimeError, ruled (T2) of fix-worktree-own-pointer)",
+  "problem": "THE SKIP OF A LOOPING MEMBER NAMES THE EXCEPTION'S CLASS, NOT THE LOOP. hub.py::repo_of_tree skips a member whose member_dir raises RuntimeError (a member whose path is a symbolic link loop raises it out of Path.resolve under Python 3.11 and 3.12 alone). A second raiser of RuntimeError inside member_dir for a member whose folder is SOUND would make the reader answer the hub's own tree for that member's files, and a walled caller would then read the member's source. Not reachable today: played by the report of fix-worktree-own-pointer-r2 with member_dir patched (the world patched-sound-member in U/.check/fix-worktree-own-pointer-r2-report/catch/). Off the path of ordinary use.",
+  "proposed_resolution": "The skip is taken only where the member's path is a loop (the same physical test under every Python: os.path.realpath with strict=True raising OSError with ELOOP, or the equal), and any other RuntimeError goes on as HubError('unusable_member') so that path_class raises and the hook blocks. One test (member_dir patched to raise RuntimeError for a sound member: the member's source is refused for both walled callers) and one break row that takes the narrowing out. Never wider than (T2): the looping member's cells answer as they do on the unit as joined."
  }
 ]
