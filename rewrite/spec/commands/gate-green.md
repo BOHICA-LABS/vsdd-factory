@@ -28,8 +28,24 @@ gate adds to it:
   after `commands` were filled in. A corrupted record is strict with `metrics.baseline_error`.
 - With the baseline, the suite's exit code fails the gate only when the report lists no failed case; the
   comparison is not built while the record is missing, and the result says so.
-- Every new finding is named: `new <part> finding: <tool> <rule> <path>:<line>`. A lint that failed at
-  the baseline and has no report cannot fail this gate.
+- Every new finding is named: `new <part> finding: <tool> <rule> <path>:<line>`. A finding part —
+  `lint`, `format` or `scan`, with its report key configured or not — that failed at
+  the baseline and has no report cannot fail this gate while the command exits with the status the
+  baseline recorded; another non-zero status is not excused, and refuses with one line that names both
+  statuses and the remedy (`commands.<key> failed (exit N): it exited <recorded> at the baseline, and
+  another status is not excused; configure commands.<report>, which compares findings by name`). For a
+  death by signal, or a command that did not run (exit -1), the line says so in place of the second
+  status. A command of such a part that cannot start at the story's head (exit 126 or 127) keeps its
+  failure line whatever the verdict: a tool that never ran is no inherited failure. The cost of the
+  status rule: a tool whose exit status counts or encodes its findings fails a story that changes that
+  status; the remedy is the part's report key. A tests part in mode `exit` refuses with a line that
+  says what happened: `commands.test failed (exit N)` with the judge's note, a present 126 or 127
+  included; for a suite that exited 0 while its report names failing cases, the line reads
+  `commands.test exited 0 and its report names failing cases` with the note. The remedy the line
+  names is this gate's: it measures the part again once it has kept a readable report of the suite
+  at the story's base, at the path `commands.test_report` names — the run that first keeps the
+  report measures the part at the next run — a record that holds a negative value included, and no
+  step named where the base's own suite cannot write one.
 
 `metrics.baseline` is `""`, `not applied` or the record's name; with a name the metrics also carry
 `inherited` (int), `fixed` (at most 50) and `notes`, and `flaky` in the result and the record. A

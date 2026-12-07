@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-811",
+  "outcome": "fixed",
+  "what_was_done": "judge_tests' recorded-alone arm (exit_code None) now refuses a recorded negative beside the recorded 126/127: every failing case is new; -1 says the did-not-run sentence of the baseline, another negative value says 'killed by signal N at the baseline'; both carry the tests' remedy (the fourth round's ruling (Y1)). New unit test test_judge_recorded_negative_alone_refuses (red before the line) and a wave test test_wave_record_holding_negative_tests_refuses through the real gate ingest and gate_wave.work with the tests part written {exit, -1} and {exit, -9}: the wave refuses 'the suite fails on what the baseline does not list' and the suite check's baseline_note names the signal or the command that did not run. Break row fbe-41 drops the condition. Docstring corrected.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (judge_tests); tests next/tests/unit/test_fix_baseline_exit.py::test_judge_recorded_negative_alone_refuses, ::test_wave_record_holding_negative_tests_refuses; break fbe-41"
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "_measure_part's report-configured branch answers _killed_at_base only for a finding row now: 'if row.measure == \"sarif\" and outcome.returncode < 0' (the fourth round's ruling (Y2)). The tests row keeps D2's rule and records {mode exit, exit N} with the negative value, which judge_tests refuses — with a status handed by the guard recorded > 0, without one by ORCH-811's new arm. _tests_refusal_note names a recorded negative as a death at the baseline (signal named), never a status. New tests: test_suite_killed_at_the_base_is_recorded (SIGKILL 9 and SIGTERM 15 behind exec at the base through the real take; head stranger failing with exit 1 and 2; the record holds {exit, -9}/{-15} after the gate; the refusal's line names the death at the baseline) and test_lint_killed_at_the_base_with_report_configured_not_measured (the finding rows' own rule kept: lint killed at the base with lint_report configured stays none with the signal's reason). Break rows fbe-42 (condition dropped to every row) and fbe-43 (the branch's check dropped).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_measure_part, _tests_refusal_note); tests next/tests/unit/test_fix_baseline_exit.py::test_suite_killed_at_the_base_is_recorded, ::test_lint_killed_at_the_base_with_report_configured_not_measured; breaks fbe-42, fbe-43"
+ },
+ {
+  "id": "fix-baseline-exit-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "gate_wave.py::_suite_baseline hands the suite's present status to both calls of baseline.judge_tests: exit_code=(ran.get(\"suite\") or Ran(-1, 0.0, \"\", \"\")).code — the first call and the rerun's call (the ruling (Y3), given). Nothing else of gate_wave.py changes. New parametrised test test_wave_suite_hands_its_status through the real gate ingest and gate_wave.work: the tests part written {exit, 1}, a head suite failing on tally/test_extra.py — exit 2 refuses with 'the suite fails on what the baseline does not list' and the note 'tests exited 1 at the baseline and 2 at this gate, and another status is not excused; configure the tests\\' report, which compares cases by name'; exit 1 passes as today. Break row fbe-44 drops the keyword.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_suite_baseline, the two judge_tests calls); test next/tests/unit/test_fix_baseline_exit.py::test_wave_suite_hands_its_status; break fbe-44"
+ },
+ {
+  "id": "ORCH-683",
+  "outcome": "fixed",
+  "what_was_done": "The open third rule of (R3), the excuse ends when the part first passes, now has its green-gate test through the real take: test_green_tests_excuse_ends_through_the_real_take takes the tests part {exit 1} by an exit-1 test command (as test_baseline_green.py::test_exit_mode_note does), leaves the red gate's kept base report standing, and a stranger failing at the head with exit 1: the gate refuses with the stranger's failed line, no excuse note stands, and the record's tests part reads ids after the gate (the prepare rose it). judge_tests' docstring corrected: the part rises to `ids` at the gate's prepare, and the exit arm is not reached. Break row fbe-45 on _risable_today's 'return _kept_report_parses(root, base)' made 'return False'.",
+  "where": "test next/tests/unit/test_fix_baseline_exit.py::test_green_tests_excuse_ends_through_the_real_take; break fbe-45 (product line unchanged, ruled as built)"
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "fbe-34 is anchored again by its old and new alone: old 'if exit_code == recorded and recorded > 0:' with the comment line after it, new 'if True:  # every handed status excused again' with the same comment line — the break its original why names, dropping this pass's negative guard only in effect; its tests are test_judge_tests_exit_rules and test_green_tests_exit_status_rules. The negative guard got its own row, fbe-48 (new 'if exit_code == recorded:'), measured by test_judge_negative_record_excuses_nothing. The table read whole: 48 rows, every row held. Two r3-era assertions were corrected to the new truth and are said in the round's return: test_judge_negative_record_excuses_nothing now reads the did-not-run sentence said of the baseline, and test_wave_tests_part_recorded_cannot_start_refuses reads the both-statuses refusal the handed status produces (verdict unchanged, wording per (Y2)/(Y3)).",
+  "where": "next/tests/unit/fix_baseline_exit_breaks.json (fbe-34 re-anchored, fbe-48 added); next/tests/unit/test_fix_baseline_exit.py (the two corrected assertions)"
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The tests part's refusal line at the green gate says what happened (the ruling (Y7)): for a present 126 or 127 the failures hold 'commands.test failed (exit N): <the cannot-start note>' (the not-in-(126,127) exclusion taken out of the line's condition); for a suite that exits 0 while its report names failing cases the line reads 'commands.test exited 0 and its report names failing cases: <the note>', never 'failed (exit 0)'. New parametrised test test_refusal_line_tests_says_what_happened through the real take and gate, both worlds, asserting the exact lines. One clause added to rewrite/spec/commands/gate-green.md's baseline bullet for the tests part in mode exit; spec_lint reads 0 problems (9779 and 5764 bytes after, against 9561 and 5445 before). Break rows fbe-46 (the exit-0 arm out) and fbe-47 (the exclusion back in).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, the tests refusal line); rewrite/spec/commands/gate-green.md; test next/tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened; breaks fbe-46, fbe-47"
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "SIGHUP_DEATH restores the default action before it kills itself: signal.signal(signal.SIGHUP, signal.SIG_DFL) ahead of os.kill, so the exec'd fake linter dies of SIGHUP even under a test process that ignores the signal. The three tests that use it — test_green_exec_signal_one_refuses, test_refusal_line_negative_says_the_note, test_measure_signal_death_at_the_base_not_measured — pass under nohup through the queue (3 passed).",
+  "where": "next/tests/unit/test_fix_baseline_exit.py (SIGHUP_DEATH); verified under nohup through the queue"
+ }
+]

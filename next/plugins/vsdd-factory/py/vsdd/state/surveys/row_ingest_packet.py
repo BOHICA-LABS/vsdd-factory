@@ -12,8 +12,12 @@ methods write it after the coverage sentence, WR-survey-upkeep-6);
 ``security`` record; ``recovered_contracts`` names the recovered contract
 set — the count and the ids, cut at an id with the count of what is left;
 ``baseline_parts`` lists the parts of the ingest's baseline with their
-mode, and for a part of mode ``none`` the ``[commands]`` key the part's
-command reads. An absent record or key gives ``survey-plan`` 5.1's line,
+mode, for a part of mode ``none`` the ``[commands]`` key the part's
+command reads, and for a finding part of mode ``exit`` whose command failed
+at the baseline and whose report key is not configured the key, the exit
+code, at which gates the excuse holds and when it ends, and what the
+command said at the base (ORCH-481; the rulings (2) and (6) of 2026-12-05).
+An absent record or key gives ``survey-plan`` 5.1's line,
 never an empty section — an absent baseline record says so by name; a
 baseline that cannot serve is the line ``baseline: <error>``.
 """
@@ -146,6 +150,57 @@ def recovered_contracts(root, cycle, detail) -> list:
     return [f"- {_clip_bytes(_scrub(line, project))}"]
 
 
+def _excuse_width(name: str, command: str) -> str:
+    """The excuse's width for the finding part ``name``, read from the gates'
+    own tables (the ruling (6) of 2026-12-05), never said by hand: the green
+    gate judges a part whose command its comparison runs (gatelib's
+    GREEN_COMMANDS), the wave gate its CHECKS row, and the release gate the
+    row whose target is the wave gate's own check object — the release gate's
+    scan row is the exit-alone check, which no report-readable arm excuses,
+    so where no gate judges the part with the excuse the width is empty
+    (ORCH-664: the packet says no gate excuses it)."""
+    from ...gates import gate_release, gate_wave
+    from ...gates.gatelib import GREEN_COMMANDS
+
+    gates: list[str] = []
+    if command in GREEN_COMMANDS:
+        gates.append("a story's green gate")
+    wave_targets = dict(gate_wave.CHECKS)
+    if name in wave_targets:
+        gates.append("the wave gate")
+    for _table, row, target in gate_release.ROWS:
+        if row == name and name in wave_targets and wave_targets[name] == target:
+            gates.append(f"the release gate's {name} row")
+    if not gates:
+        return ""
+    if len(gates) == 1:
+        return gates[0]
+    return ", ".join(gates[:-1]) + " and " + gates[-1]
+
+
+def _sarif_parts() -> set:
+    """The baseline part's names whose rows measure a SARIF report, read from
+    gates/baseline.py's ``PARTS`` the way ``_part_reports`` reads them: the
+    packet's excuse line is written for the three finding parts alone — the
+    tests part's gate refuses while its key is unset and its failing tests
+    fail a story's gate still, so the sentence would be false for it (the
+    confirm's C1-1 part 2)."""
+    from ...gates.baseline import PARTS
+
+    return {row.name for row in PARTS if row.measure == "sarif"}
+
+
+def _said_of(reason: str) -> str:
+    """What the command said at the base, as the part's reason kept it (the
+    ruling (6) of 2026-12-05): the tail after the reason's marker, quoted
+    into the packet's line."""
+    marker = "the command said: "
+    at = reason.find(marker)
+    if at < 0:
+        return ""
+    return reason[at + len(marker):].strip()
+
+
 def baseline_parts(root, cycle, detail) -> list:
     if not isinstance(detail, dict) or not _closing_frame(root, cycle):
         return []
@@ -163,6 +218,8 @@ def baseline_parts(root, cycle, detail) -> list:
         return [f"no baseline record stands for the {_INGEST} ingest: "
                 "the record was never created"]
     commands = _part_commands()
+    reports = _part_reports()
+    sarif_parts = _sarif_parts()
     lines: list[str] = []
     for part in record.parts.values():
         lines.append(f"- {_clip_bytes(_scrub(f'{part.name}: {part.mode}', project))}")
@@ -172,6 +229,46 @@ def baseline_parts(root, cycle, detail) -> list:
             # names the [commands] key, so the packet says what is not
             # measured and by which missing line.
             words = f"not measured: [commands] {commands[part.name]} is not set"
+            lines.append(f"- {_clip_bytes(_scrub(words, project))}")
+        if part.mode == "exit" and (part.exit or 0) != 0 \
+                and part.name in sarif_parts and part.name in commands \
+                and reports.get(part.name) \
+                and not _command_set(project, reports[part.name]):
+            # ORCH-481: a part measured by its exit status whose command
+            # failed at the baseline cannot fail a story's gate while the
+            # exit is the one recorded — the packet says at which gates the
+            # excuse holds (the ruling (6) of 2026-12-05: the width is read
+            # from the gates' tables, said per part), when it ends (the
+            # command first passes at a story's base, or the report key is
+            # configured), and what the command said at the base, where no
+            # exit status tells whether the tool ran. The line is written
+            # only while the key is unset (the confirm's C1-1): a part whose
+            # report key stands configured — its report unreadable at the
+            # base — gets no line, for the sentence would be false; and for
+            # the finding parts alone (C1-1 part 2), never for tests. Where
+            # no gate judges the part with the excuse, the line says that
+            # instead (ORCH-664: the green gate does not run commands.scan,
+            # and the release gate's scan row is the exit-alone check).
+            gates = _excuse_width(part.name, commands[part.name])
+            if gates:
+                words = (
+                    f"[commands] {commands[part.name]} failed at the baseline "
+                    f"(exit {part.exit}); excused, while {commands[part.name]} exits "
+                    f"{part.exit} as it did at the baseline, at {gates}; it ends "
+                    f"when {commands[part.name]} first passes at a story's base or "
+                    f"commands.{reports[part.name]} is configured"
+                )
+            else:
+                words = (
+                    f"[commands] {commands[part.name]} failed at the baseline "
+                    f"(exit {part.exit}); no gate excuses it: the green gate "
+                    f"does not run commands.{commands[part.name]}, and the "
+                    f"release gate's {part.name} row fails on a non-zero exit "
+                    f"while no report is readable"
+                )
+            said = _said_of(part.reason)
+            if said:
+                words += f"; the command said at the base: {said}"
             lines.append(f"- {_clip_bytes(_scrub(words, project))}")
     return lines
 
@@ -193,6 +290,15 @@ def _part_commands() -> dict:
     from ...gates.baseline import PARTS
 
     return {row.name: row.command for row in PARTS}
+
+
+def _part_reports() -> dict:
+    """The baseline part's name to the ``[commands]`` key its report reads,
+    as ``_part_commands`` reads the command's; the part whose row names no
+    report key (mutation) reads empty."""
+    from ...gates.baseline import PARTS
+
+    return {row.name: row.report for row in PARTS}
 
 
 def recovered_toolchain(root, cycle, detail) -> list:

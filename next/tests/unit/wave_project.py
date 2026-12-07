@@ -232,10 +232,13 @@ def baseline_stub(monkeypatch, *, judge_tests=None, judge_findings=None, load=No
                   baseline_error=False) -> types.ModuleType:
     """N2 (P3) stood in through ``sys.modules``: ``vsdd.gates.baseline``.
 
-    ``judge_tests(part, first, second=None, *, reference=None, own=...)``
+    ``judge_tests(part, first, second=None, *, reference=None, own=...,
+    exit_code=None)``
     answers ``_Verdict(new, flaky, inherited, rerun, note)`` from the stub's
     rule, default: a test whose identity holds ``new`` is new, one holding
-    ``flaky`` is flaky, everything else inherited and passing.
+    ``flaky`` is flaky, everything else inherited and passing. The wave's
+    suite hands the judge the suite's present status (the fourth round's
+    (Y3)); the stub accepts it and answers from its rule as before.
     """
     module = types.ModuleType("vsdd.gates.baseline")
 
@@ -255,7 +258,8 @@ def baseline_stub(monkeypatch, *, judge_tests=None, judge_findings=None, load=No
             return load(root, cycle)
         return _Baseline()
 
-    def _judge_tests(part, first, second=None, *, reference=None, own=frozenset()):
+    def _judge_tests(part, first, second=None, *, reference=None, own=frozenset(),
+                     exit_code=None):
         if judge_tests is not None:
             return judge_tests(part, first, second, reference=reference, own=own)
         new = [one for one in first if "new" in one]

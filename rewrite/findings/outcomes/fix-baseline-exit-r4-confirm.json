@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-baseline-exit-r3-C2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Both worlds the finding named hold on the mark 6391711c (tests recorded {exit 1}: a head exit 0 reads 'commands.test exited 0 and its report names failing cases: ...', a head exit 127 reads 'commands.test failed (exit 127): tests cannot start at this gate (exit 127): ...'; breaks fbe-46 and fbe-47 held). The ruling (Y7) says 'for a present 126 or 127 the failures hold commands.test failed (exit N): <the cannot-start note>' without a condition on the record, and gatelib._with_baseline still gates the line on codes['test'] != (tests_part.exit or 0). Played through the real take and the real green gate on the mark and on since dc75766a: the tests part taken {exit 127} (the test command exits 127 at the base), the head's command writes a report naming tests.mod::Suite::test_stranger failing and exits 127: the gate refuses and the failures hold only 'failed: tests.mod::Suite::test_stranger'; the cannot-start sentence stands in metrics.notes alone (the base 7c86aee0 passes this world). The same for a record {exit -9} and a head killed by SIGKILL after its report: only the failed line, the note 'tests was killed by signal 9 at the baseline, ...' in metrics.notes alone. The verdict refuses in both; the line only.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, the tests refusal line's condition)"
+ }
+]

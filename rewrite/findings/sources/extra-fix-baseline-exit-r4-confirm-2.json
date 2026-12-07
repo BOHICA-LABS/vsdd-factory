@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-baseline-exit-r4-C2-2",
+    "origin": "fix-baseline-exit-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_baseline_exit_breaks.json (row fbe-47-tests-refusal-line-cannot-start-dropped)",
+    "problem": "Caused by this round's second pass. The finding fix-baseline-exit-r3-C2-3 asked for a break row that drops the `in (126, 127) or` clause. The pass gave that break to the existing row fbe-47 in place of adding a row, so fbe-47 now applies a different break than before. Before the pass its new form added `and codes[\"test\"] not in (126, 127)`, dropping the cannot-start line in both worlds. Now it only drops `in (126, 127) or`. Under that break the world of record 1 and head 127 keeps its line. Applied by hand in a scratch clone of the mark 62b9c29e, test_refusal_line_tests_says_what_happened gives 1 failed ([127-127-recorded-cannot-start]) and 2 passed ([1-127-cannot-start] among them). The row's why still says 'the two codes are excluded from the refusal's line again', which is not what its break does now. No row of the table breaks the [1-127-cannot-start] world any more. The test still guards it: my own break (`and codes[\"test\"] not in (126, 127)` and `and codes[\"test\"] != (tests_part.exit or 0)` on two lines) fails both cannot-start cases. So only the table lost the row.",
+    "proposed_resolution": "Give fbe-47 back the break its why names. Keep its old form (the widened condition) and make its new form the two lines `and codes[\"test\"] not in (126, 127)` and `and codes[\"test\"] != (tests_part.exit or 0)):`. Its test stays test_refusal_line_tests_says_what_happened. Add a row fbe-50 for the pass's own break: it drops `in (126, 127) or` alone, with test test_refusal_line_tests_says_what_happened[127-127-recorded-cannot-start]. Run the table whole: every row holds.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-baseline-exit-r4-C2-3",
+    "origin": "fix-baseline-exit-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, the tests refusal line's condition); rewrite/spec/commands/gate-green.md (the tests part's line sentence)",
+    "problem": "The remainder of fix-baseline-exit-r3-C2-3, which its proposal left for the orchestrating session to rule, recorded here so that it has an owner. Played through the real take and the real green gate on the mark 62b9c29e. The record's tests part is {exit -9}: the suite was killed by SIGKILL behind exec at the take. At the head the suite writes its report naming tests.mod::Suite::test_stranger failing, and is then killed by SIGKILL (-9). The gate refuses, but its failures are ['failed: tests.mod::Suite::test_stranger'] alone. The sentence 'tests was killed by signal 9 at the baseline, and that is not excused; ...' stands in metrics.notes alone. With the same record and a head that exits 1, the line 'commands.test failed (exit 1): tests was killed by signal 9 at the baseline, ...' is kept. The cause is the condition `codes[\"test\"] != (tests_part.exit or 0)`: it drops the line when the present value equals the recorded negative. gate-green.md says 'A tests part in mode `exit` refuses with a line that says what happened', which does not hold in this world. No verdict moves.",
+    "proposed_resolution": "The orchestrating session rules whether a record that holds a negative value always keeps the line. If it does: the condition in gatelib._with_baseline gains `or (tests_part.exit or 0) < 0`. Add a case to test_refusal_line_tests_says_what_happened: the record is -9 by a suite killed behind exec at the take, and the head's suite writes its report and is then killed by SIGKILL. The case asserts the exact line 'commands.test failed (exit -9): tests was killed by signal 9 at the baseline, ...'. Add a break row that drops the clause. If it does not: gate-green.md's sentence names the world where only the case lines speak. Left for the builder of G6a; rides the close-out as a minor rider under ruling (6).",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-baseline-exit-r4-C2-4",
+    "origin": "fix-baseline-exit-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_measure_part's docstring); rewrite/spec/records/baseline.md (the sentence 'A command that cannot start at the base (exit 126 or 127) is no measure')",
+    "problem": "Found beside the fix of fix-baseline-exit-r4-C2-1, in the docstring it changed. It was not caused by this round: the sentence stands since the unit's second round (cfea1114). It is the same class as r4-C2-1: a sentence about every part that holds for the finding rows alone. _measure_part's docstring says 'a command that cannot start at the base (exit 126 or 127) is no measure, with its report key configured or not: the part stays none'. For the tests row with commands.test_report configured, the take records {mode exit, exit 127} by D2's rule. test_refusal_line_tests_says_what_happened[127-127-recorded-cannot-start] asserts that record. The code's own comment in the report-configured branch says 'The tests row keeps D2's own rule', and the bound's world G-suite-exits-127-at-the-base records it too. records/baseline.md says the same in general words ('A command that cannot start at the base (exit 126 or 127) is no measure: the part stays `none`'). Yet the page speaks of 'a recorded ... 126 or 127' for the tests part a few lines further down.",
+    "proposed_resolution": "Docstrings and page only, so no test. Make _measure_part's sentence say: a finding command that cannot start at the base is no measure (the part stays none); a suite that cannot start there is recorded in mode exit with its status, which the judge refuses. In records/baseline.md, the sentence begins 'A command of `lint`, `format` or `scan` that cannot start at the base'. Run spec_lint: 0 problems, and give `wc -c` of the page before and after. Left for the builder of G6a, as a close-out rider.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

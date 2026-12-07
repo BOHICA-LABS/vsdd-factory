@@ -17,8 +17,14 @@ items joined by newlines; ``count`` is the number of items.
 
 Parts rise ``none``, ``exit``, ``ids`` and never fall (D2): the judgement
 rules :func:`judge_tests` and :func:`judge_findings` are pure, so the gates
-and the wave gate (promise P3) can call them against any part row.
-``create`` and ``read`` run no git, because the importer's workspace holds
+and the wave gate (promise P3) can call them against any part row. A finding
+part whose command is configured and whose report key is not is measured as
+an exit status at the base (ORCH-481); the green gate's prepare measures a
+part that stands excused again at each story's base, and of such a
+re-measure only a pass is written, so the excuse ends when the part first
+passes there (ORCH-664); ``none`` stays the part
+whose command is unset, and a command that cannot start at the base is no
+measure. ``create`` and ``read`` run no git, because the importer's workspace holds
 ``.factory`` and no repository (P6).
 """
 
@@ -671,25 +677,28 @@ def _rise(old: str, new: str) -> bool:
 
 
 def take(ctx, name: str, commit: str, *, config, outputs, parts=None,
-         repo: str = "") -> dict:
+         repo: str = "", remeasure_excused: bool = False) -> dict:
     """Measure the parts of ``name`` that can rise at ``commit``, in a
     detached worktree, under ``baseline.lock`` over read, decision and write
     (5.2). Always answers ``{parts, changed, unmeasured, facts}``;
     ``StoreBusy``, ``JobTimeout`` and ``WorktreeError`` rise to the job
-    layer."""
+    layer. ``remeasure_excused`` is the green gate's prepare's keyword: a
+    finding part that stands excused is measured again at the commit (ORCH-664)."""
     root = root_of(ctx.root if not hasattr(ctx, "root") else ctx.root)
     with locked(root, "baseline.lock", wait=max(float(ctx.remaining()), 0.0)):
-        return _take_locked(ctx, name, commit, config, outputs, parts, repo=repo)
+        return _take_locked(ctx, name, commit, config, outputs, parts, repo=repo,
+                            remeasure_excused=remeasure_excused)
 
 
 def _take_locked(ctx, name: str, commit: str, config, outputs, parts,
-                 repo: str = "") -> dict:
+                 repo: str = "", remeasure_excused: bool = False) -> dict:
     root = root_of(ctx.root)
     _baseline_safe_segment(name, repo)
     stored = read(root, name, repo=repo)
     if stored is None:
         raise BaselineError("no_record", f"no baseline record for {name}")
-    risable = set(risable_parts(root, stored, config, commit))
+    risable = set(risable_parts(root, stored, config, commit,
+                                remeasure_excused=remeasure_excused))
     wanted = [row for row in PARTS
               if (parts is None or row.name in parts) and row.name in risable]
     facts = {"suite": stored.facts.get("suite"), "junit": stored.facts.get("junit")}
@@ -705,7 +714,19 @@ def _take_locked(ctx, name: str, commit: str, config, outputs, parts,
                 ctx, row, tree, config, outputs, commit
             )
             new_mode = answer["mode"]
-            if old is None or _rise(old.mode, new_mode):
+            re_measured = (remeasure_excused and old is not None and _excused(old)
+                           and not _report_relative(config, row))
+            if re_measured:
+                # ORCH-664: of such a re-measure only a pass is written — the
+                # status first recorded stays the recorded one, a status the
+                # trunk took on outside a gate is not excused by being
+                # measured again, and a command that cannot start writes
+                # nothing.
+                if answer["mode"] == "exit" and answer["exit"] == 0:
+                    _write_part(root, name, row.name, answer, items, sample,
+                                commit, repo=repo)
+                    changed = True
+            elif old is None or _rise(old.mode, new_mode):
                 _write_part(root, name, row.name, answer, items, sample, commit,
                             repo=repo)
                 changed = True
@@ -741,31 +762,71 @@ def _take_locked(ctx, name: str, commit: str, config, outputs, parts,
 
 
 def risable_parts(root, record, config, base: str, *,
-                  tests_need_kept_report: bool = False) -> list[str]:
+                  tests_need_kept_report: bool = False,
+                  remeasure_excused: bool = False) -> list[str]:
     """The part rows that can rise under today's configuration (D3): the
-    command and its report are configured and ``ids`` is never left. The
-    green gate's prepare asks for ``tests_need_kept_report`` besides — its
-    take of a ``tests`` part in ``exit`` pays one suite run at the base, and
-    is worth it only when the kept base report parses (the review's finding 1
-    part 2)."""
+    command and its report are configured — a finding part whose report key
+    is unset is the one exception, risable while it stands in ``none`` and,
+    asked with ``remeasure_excused``, while it stands excused (ORCH-664) —
+    and ``ids`` is never left. The green gate's prepare
+    asks for ``tests_need_kept_report`` besides — its take of a ``tests``
+    part in ``exit`` pays one suite run at the base, and is worth it only
+    when the kept base report parses (the review's finding 1 part 2). No
+    other take pays the re-measure's run: the keyword is default off."""
     out: list[str] = []
     for row in PARTS:
         old = record.parts.get(row.name)
         if old is not None and old.mode == "ids":
             continue
-        if _risable_today(root, row, old, config, base, tests_need_kept_report):
+        if _risable_today(root, row, old, config, base, tests_need_kept_report,
+                          remeasure_excused):
             out.append(row.name)
     return out
 
 
+def _excused(part) -> bool:
+    """Whether the part stands excused: measured by its exit status, the
+    command failed there, and — with the report key unset — no comparison by
+    findings is possible (ORCH-481)."""
+    return part.mode == "exit" and (part.exit or 0) != 0
+
+
+def _green_run_commands() -> tuple:
+    """The commands the green gate runs (gatelib's GREEN_COMMANDS): the
+    re-measure of an excused part is the green gate's prepare's asking, so a
+    part whose command the green gate never runs is measured no more at a
+    story's base (ORCH-664)."""
+    from .gatelib import GREEN_COMMANDS
+
+    return GREEN_COMMANDS
+
+
 def _risable_today(root, row: PartRow, old, config, base: str,
-                   tests_need_kept_report: bool) -> bool:
+                   tests_need_kept_report: bool,
+                   remeasure_excused: bool = False) -> bool:
     command = config.command(row.command)
     if row.measure == "mutation":
         return bool(command)  # the part reads scores; no report key of its own
     report_rel = _report_relative(config, row)
-    if not command or not report_rel:
+    if not command:
         return False  # nothing can rise today: the stored part stands
+    if not report_rel:
+        if row.measure != "sarif":
+            return False  # `tests` keeps D2's shape: none while a key is unset
+        # A finding part whose command is configured and whose report key is
+        # not is measured as an exit status at the base (ORCH-481;
+        # config-keys: "Without one, the check compares exit statuses"). It
+        # is risable while it stands in `none`, and — for the green gate's
+        # prepare, which asks with `remeasure_excused` — while it stands
+        # excused and its command is one the green gate runs: the re-measure
+        # is the green gate's prepare's, and a part whose command the gate
+        # never runs at a head gains nothing from it (ORCH-664; measured, the
+        # scan part paid a run at each story's base for no gate to compare
+        # it). The day the key is configured the part is risable again, as
+        # today.
+        return old is None or old.mode == "none" or (
+            remeasure_excused and _excused(old)
+            and row.command in _green_run_commands())
     if (tests_need_kept_report and row.name == "tests" and old is not None
             and old.mode == "exit"):
         return _kept_report_parses(root, base)
@@ -802,24 +863,115 @@ def _part_answer(part: Part) -> dict:
     }
 
 
+def _cannot_start(row: PartRow, code: int) -> tuple[dict, list[str], list[str], bool]:
+    """The answer for a finding part whose command cannot start at the base
+    (exit 126 or 127, the orchestrating session's ruling of 2026-12-05): no
+    measure, the part stays ``none`` — a tool that never ran is not excused
+    as an inherited failure. One helper for both measuring branches, the
+    report key's configured and its unconfigured one."""
+    return (
+        {
+            "mode": "none",
+            "count": 0,
+            "exit": None,
+            "reason": f"commands.{row.command} cannot start at the base "
+                      f"(exit {code}): not measured",
+        },
+        [],
+        [],
+        False,
+    )
+
+
+def _killed_at_base(row: PartRow, code: int) -> tuple[dict, list[str], list[str], bool]:
+    """The answer for a finding part whose command was killed by a signal at
+    the base (ORCH-811's closing rule of the third round: a negative value is
+    never a status, so a death by signal behind a runner that execs its
+    command is no measure either): the part stays ``none``, as for a command
+    that cannot start. One helper for both measuring branches, the report
+    key's configured and its unconfigured one; since the fourth round's (Y2)
+    it serves the finding rows alone — a suite killed at the base is recorded
+    in mode ``exit`` with the negative value."""
+    return (
+        {
+            "mode": "none",
+            "count": 0,
+            "exit": None,
+            "reason": f"commands.{row.command} was killed by signal "
+                      f"{abs(code)} at the base: not measured",
+        },
+        [],
+        [],
+        False,
+    )
+
+
 def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tuple[dict, list[str], list[str], bool]:
     """One part at ``tree``: its command run, its report read (D7). The
     answer is ``ids`` with the identity items, ``exit`` with the exit code and
-    a reason — never an empty ``ids`` (5.1) — or ``none`` when the command or
-    its report is not configured (D2)."""
+    a reason — never an empty ``ids`` (5.1) — or ``none`` when the command is
+    not configured (D2). A finding part whose report key is not configured is
+    measured as an exit status, the command's exit code alone (ORCH-481; D3's
+    take at the base); a command of ``lint``, ``format`` or ``scan`` that
+    cannot start at the base (exit 126 or 127) is no measure — the part stays
+    ``none``, and a non-zero exit of the command at a story's head fails the
+    gate, as for any part in ``none`` — and a suite that cannot start there
+    is recorded in mode ``exit`` with its status, which the judge refuses. A
+    finding command killed by a signal at the base — a negative returncode,
+    never a status (ORCH-811's closing rule of the third round) — is no
+    measure; a suite killed there is recorded in mode ``exit`` with the
+    negative value, which the judge refuses (the fourth round's (Y2))."""
     if row.measure == "mutation":
         from .checks import baseline_part
 
         return baseline_part.measure(ctx, tree, config, outputs, commit)
     command = config.command(row.command)
     report_rel = _report_relative(config, row)
-    if not command or not report_rel:
+    if not command or (row.measure != "sarif" and not report_rel):
         return (
             {
                 "mode": "none",
                 "count": 0,
                 "exit": None,
                 "reason": f"commands.{row.command} or commands.{row.report} is not configured",
+            },
+            [],
+            [],
+            False,
+        )
+    if not report_rel:
+        # The finding part's report key is unset: the exit code alone is the
+        # measure (ORCH-481). The part answers `exit` here at most once —
+        # `_risable_today` holds it in `none`'s risability — and the note the
+        # judgement gives speaks the excuse ("failed at the baseline and has
+        # no report").
+        output = ctx.root / ".factory" / "local" / "tmp" / f"{ctx.key}.{row.name}.out"
+        outcome = ctx.run(command, cwd=Path(tree), output=output)
+        try:
+            outputs.append(output.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            outputs.append("")
+        if outcome.returncode in (126, 127):
+            return _cannot_start(row, outcome.returncode)
+        if outcome.returncode < 0:
+            # ORCH-811's closing rule of the third round: a negative value is
+            # never a status — a command killed by a signal at the base (a
+            # linter behind `exec`) is no measure.
+            return _killed_at_base(row, outcome.returncode)
+        reason = f"commands.{row.report} is not configured: the part is " \
+                 "measured as an exit status"
+        said = _said(output)
+        if said:
+            # The ruling (6) of 2026-12-05: the reason keeps what the command
+            # itself said at the base, where no exit status tells whether the
+            # tool ran behind a runner.
+            reason += f"; the command said: {said}"
+        return (
+            {
+                "mode": "exit",
+                "count": 0,
+                "exit": outcome.returncode,
+                "reason": reason,
             },
             [],
             [],
@@ -838,12 +990,29 @@ def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tupl
         else:
             identities = _measure_sarif(tree, config, report_rel)
     except (ReportError, JUnitError) as exc:
+        if row.measure == "sarif" and outcome.returncode in (126, 127):
+            # The report key is configured but the command cannot start (the
+            # confirm's C1-2 part 1): no measure, the same answer as the
+            # unconfigured branch. The tests row keeps D2's own rule, whose
+            # facts read a command that cannot start as no suite.
+            return _cannot_start(row, outcome.returncode)
+        if row.measure == "sarif" and outcome.returncode < 0:
+            # ORCH-811's closing rule of the third round, narrowed by the
+            # fourth round's (Y2): the unmeasured answer for a command killed
+            # by a signal at the base is the finding rows' alone — the tests
+            # row keeps D2's rule and records {exit, N} with the negative
+            # value, which the judge refuses.
+            return _killed_at_base(row, outcome.returncode)
+        reason = f"no readable {row.name} report at {report_rel}: {exc}"
+        said = _said(output)
+        if said:
+            reason += f"; the command said: {said}"
         return (
             {
                 "mode": "exit",
                 "count": 0,
                 "exit": outcome.returncode,
-                "reason": f"no readable {row.name} report at {report_rel}: {exc}",
+                "reason": reason,
             },
             [],
             [],
@@ -1012,13 +1181,32 @@ def _fails_at(reference, identity: str) -> bool:
     return bool(case.failed or case.errored)
 
 
-def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset()) -> TestVerdict:
+def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset(),
+                exit_code: int | None = None, story_green: bool = False) -> TestVerdict:
     """The suite comparison (D4, D5). ``first`` and ``second`` are identity
     lists of the cases that failed, as ``junit.read_report`` gives them; the
     reference is the story's base report (``gatelib.base_cases``; ``None``
     when the base has none) and ``own`` the story's red record's tests and
     the tests of the files the frozen set lists. When ``rerun`` is not empty
-    the caller runs the suite again and calls again with ``second``."""
+    the caller runs the suite again and calls again with ``second``.
+    ``exit_code`` is the status the test command exited with now, handed by
+    the gates that hold it (the green gate hands it, and so does the wave
+    gate's suite at both of its calls — the fourth round's ruling (Y3); the
+    flag judge hands none and is answered by the recorded status alone) —
+    the tests part in mode ``exit`` is judged by the same three rules the
+    findings part is (ORCH-683, the ruling (R3) of 2026-12-06): the excuse
+    for the recorded status alone, the two cannot-start codes before the
+    equality whatever the record holds, the excuse ended when the part
+    first passes (the part then rises to `ids` at the gate's prepare, and
+    this arm is not reached). A record that holds a negative value excuses
+    nothing, handed a status or not — a negative value is never a status
+    (ORCH-811's closing rule of the third round; the fourth round's (Y1)).
+    ``story_green`` says that the caller is a story's green gate (the green
+    gate's ``_with_baseline`` hands it; no other caller does): it chooses
+    the refusal note's remedy sentence — the green gate's ``_tests_remedy``
+    at this gate, the wave gate's sentence at every other caller — and
+    nothing else of what the judge answers (the fifth round's (Z1) to
+    (Z3))."""
     first_unique = _uniq(first)
     base_ids = part.ids
     if part.mode == "none":
@@ -1031,6 +1219,63 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
             note=f"{part.name} is not measured: only the story's own tests can fail",
         )
     if part.mode == "exit" and (part.exit or 0) != 0:
+        recorded = part.exit or 0
+        if exit_code is not None:
+            if exit_code in (126, 127):
+                return TestVerdict(
+                    new=list(first_unique),
+                    flaky=[],
+                    inherited=[],
+                    fixed=[],
+                    rerun=[],
+                    note=f"{part.name} cannot start at this gate "
+                    f"(exit {exit_code}): a tool that did not run is not excused",
+                )
+            if exit_code == recorded and recorded > 0:
+                # ORCH-811's closing rule of the third round: a negative
+                # value is never a status — the equality excuses a positive
+                # recorded status alone, and the refusal note answers for a
+                # record that holds a negative value.
+                return TestVerdict(
+                    new=[one for one in first_unique if one in own],
+                    flaky=[],
+                    inherited=[],
+                    fixed=[],
+                    rerun=[],
+                    note=_excuse_note(part.name, recorded),
+                )
+            return TestVerdict(
+                new=list(first_unique),
+                flaky=[],
+                inherited=[],
+                fixed=[],
+                rerun=[],
+                note=_tests_refusal_note(part.name, recorded, exit_code, story_green),
+            )
+        if recorded in (126, 127):
+            return TestVerdict(
+                new=list(first_unique),
+                flaky=[],
+                inherited=[],
+                fixed=[],
+                rerun=[],
+                note=f"{part.name} cannot start at this gate "
+                f"(exit {recorded}): a tool that did not run is not excused",
+            )
+        if recorded < 0:
+            # (Y1) of the fourth round: a record that holds a negative value
+            # excuses nothing at any gate, handed a status or not — every
+            # failing case is new. The refusal note has its one home in
+            # `_tests_refusal_note`, the remedy with it (the fifth round's
+            # (Z1)).
+            return TestVerdict(
+                new=list(first_unique),
+                flaky=[],
+                inherited=[],
+                fixed=[],
+                rerun=[],
+                note=_tests_refusal_note(part.name, recorded, exit_code, story_green),
+            )
         return TestVerdict(
             new=[one for one in first_unique if one in own],
             flaky=[],
@@ -1072,6 +1317,106 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
                        rerun=rerun, note="")
 
 
+#: The commands key of each part's report, the remedy's address (the same
+#: rows :data:`PARTS` holds); a part outside the table reads the generic
+#: remedy.
+_REPORT_OF = {row.name: row.report for row in PARTS if row.report}
+
+#: Characters of the command's own last output line a reason keeps (the
+#: ruling (6) of 2026-12-05: the ingest's packet quotes it, because behind a
+#: runner no exit status tells whether the tool ran).
+SAID_CUT = 200
+
+
+def _excuse_note(name: str, recorded: int) -> str:
+    """The standing excuse's note: the landed words, which other code and
+    tests read, gone on with the status the excuse holds while (the ruling
+    (2) and (6) of 2026-12-05)."""
+    return (
+        f"{name} failed at the baseline and has no report: it cannot fail this "
+        f"gate while it exits {recorded} as it did at the baseline"
+    )
+
+
+def _report_remedy(name: str) -> str:
+    """The remedy sentence of a refusal: the report key that would let
+    findings be compared by name."""
+    key = _REPORT_OF.get(name, "")
+    if not key:
+        return "configure the part's report key, which compares findings by name"
+    return f"configure commands.{key}, which compares findings by name"
+
+
+def _tests_remedy(story_green: bool) -> str:
+    """The one home of the tests part's remedy (the fifth round's (Z1)): a
+    refusal of the tests part in mode ``exit`` names a step only where that
+    step, carried out as the line says it and nothing else, in the world the
+    line is written in, makes the same gate measure the part again or answer
+    otherwise. At a story's green gate the prepare measures the part again
+    once a readable report of the suite is kept at the story's base ((Z2);
+    its timing stated as built — the kept report is written by the gate's
+    own base run or by the red gate, so the run that first keeps it answers
+    with the line once more and the next run measures, the fifth round's
+    confirmation fix-baseline-exit-r5-C1-1); at every other caller no
+    command measures the part again once the specification is approved, and
+    the line says where the measuring happens and names no step ((Z3) way
+    (c)) — the report key stands already wherever the part is in mode
+    ``exit``, so no sentence sends anyone to configure a key, and none names
+    a gate the person cannot answer."""
+    if story_green:
+        return ("this gate measures the part again once it has kept a "
+                "readable report of the suite at the story's base, at the "
+                "path commands.test_report names (the run that first keeps "
+                "it measures the part at the next run)")
+    return ("the wave gate measures no part again: a story's green gate does, "
+            "once the suite writes a readable report at that story's base")
+
+
+def _tests_refusal_note(name: str, recorded: int, exit_code: int,
+                        story_green: bool = False) -> str:
+    """The refusal note of the tests part in mode ``exit`` at a status that
+    is no excuse (ORCH-683, the ruling (R3) of 2026-12-06), the sentences
+    the findings part's arms hold with the tests' remedy: a command that did
+    not run, a death by signal with the signal named, another status with
+    both statuses named. A record that holds a negative value is named a
+    death at the baseline, never a status (the fourth round's (Y2)). The
+    remedy is :func:`_tests_remedy`, the one home: the story's green gate's
+    sentence where the caller is one, the wave gate's sentence at every
+    other caller (the fifth round's (Z1) to (Z3))."""
+    if recorded < 0:
+        # the remedy of a record that holds a negative value, the one home
+        # (the fifth round's (Z1))
+        if recorded == -1:
+            return (f"{name} did not run at the baseline, or was killed by "
+                    f"signal 1: a tool that did not run is not excused; "
+                    f"{_tests_remedy(story_green)}")
+        return (f"{name} was killed by signal {-recorded} at the baseline, "
+                f"and that is not excused; {_tests_remedy(story_green)}")
+    if exit_code == -1:
+        return (f"{name} did not run at this gate, or was killed by "
+                f"signal 1: a tool that did not run is not excused; "
+                f"{_tests_remedy(story_green)}")
+    if exit_code < 0:
+        return (f"{name} was killed by signal {-exit_code} at this gate, "
+                f"and that is not excused; {_tests_remedy(story_green)}")
+    return (f"{name} exited {recorded} at the baseline and {exit_code} at "
+            f"this gate, and another status is not excused; "
+            f"{_tests_remedy(story_green)}")
+
+
+def _said(output) -> str:
+    """The command's last non-empty output line, whitespace collapsed and
+    bounded, for the part's reason to keep (the ruling (6) of 2026-12-05)."""
+    try:
+        text = Path(output).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = [one.strip() for one in text.splitlines() if one.strip()]
+    if not lines:
+        return ""
+    return " ".join(lines[-1].split())[:SAID_CUT]
+
+
 def judge_findings(part: Part, *, exit_code: int | None, now) -> FindingVerdict:
     """The findings comparison (D7). ``now`` is the identity list of the
     report the measured tree holds now, or ``None`` without a readable one.
@@ -1087,14 +1432,64 @@ def judge_findings(part: Part, *, exit_code: int | None, now) -> FindingVerdict:
         new = _expand(less, now)
         return FindingVerdict(failed=False, new=new, note="")
     if part.mode == "exit":
-        if (part.exit or 0) == 0:
+        recorded = part.exit or 0
+        if recorded == 0:
             failed = bool(exit_code)
             return FindingVerdict(failed=failed, new=[], note="")
+        if exit_code in (126, 127):
+            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are
+            # judged before the equality, whatever the record holds — a
+            # record that holds 127 itself excuses nothing.
+            return FindingVerdict(
+                failed=True,
+                new=[],
+                note=f"{part.name} cannot start at this gate "
+                f"(exit {exit_code}): a tool that did not run is not excused",
+            )
+        if exit_code == recorded and recorded > 0:
+            # ORCH-811's closing rule of the third round: a negative value is
+            # never a status, so a record written before the take's rule
+            # holds one excuses nothing — the equality is no excuse for it,
+            # and the refusal arms below answer instead.
+            return FindingVerdict(
+                failed=False,
+                new=[],
+                note=_excuse_note(part.name, recorded),
+            )
+        if exit_code == 0:
+            return FindingVerdict(failed=False, new=[], note="")
+        if exit_code is not None and (exit_code > 0 or exit_code < -1):
+            # Way (A) of ORCH-662 (the orchestrating session's ruling of
+            # 2026-12-05), narrowed by the ruling (R1) of 2026-12-06: the
+            # excuse is the recorded status's alone, so every other value is
+            # refused here — a death by signal, or a command that exits with
+            # another status.
+            if exit_code < 0:
+                return FindingVerdict(
+                    failed=True,
+                    new=[],
+                    note=f"{part.name} was killed by signal {-exit_code} at "
+                    f"this gate, and that is not excused; "
+                    f"{_report_remedy(part.name)}",
+                )
+            return FindingVerdict(
+                failed=True,
+                new=[],
+                note=f"{part.name} exited {recorded} at the baseline and "
+                f"{exit_code} at this gate, and another status is not excused; "
+                f"{_report_remedy(part.name)}",
+            )
+        # ORCH-811 (the ruling (R1) of 2026-12-06): what is left is no exit
+        # status at all — None, or a runner's -1, the "did not run" sentinels
+        # of gate_wave._lint_exit, checks/scan.py and treejob_lanes, or a
+        # linter killed by signal 1 behind `exec` — and it is refused: a
+        # tool that did not run is not excused.
         return FindingVerdict(
-            failed=False,
+            failed=True,
             new=[],
-            note=f"{part.name} failed at the baseline and has no report: "
-            "it cannot fail this gate",
+            note=f"{part.name} did not run at this gate, or was killed by "
+            f"signal 1: a tool that did not run is not excused; "
+            f"{_report_remedy(part.name)}",
         )
     return FindingVerdict(failed=bool(exit_code), new=[], note="")
 

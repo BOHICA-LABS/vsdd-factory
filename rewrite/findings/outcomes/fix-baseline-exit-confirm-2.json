@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-baseline-exit-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: on the mark the packet holds format's line and no 'until commands.lint_report is configured' (lint exits 1, lint_report configured and never written; measured through the real close, and red on the round-1 mark bd03aa7f). Part (2), the proposal's rule 'never write it for tests', is not built: baseline_parts has no sarif-row condition, it relies on the report key being configured at packet time. Measured on the mark through the real close: test exits 1 with test_report 'junit:build/never.xml' never written (the take records tests exit 1), test_report then set to '' before open_unit_decision; the packet holds '- [commands] test failed at the baseline (exit 1); it cannot fail a story's gate until commands.test_report is configured', which is false (the green gate refuses with 'commands.test_report must be junit:<path inside the worktree>' while the key is unset, and the story's own failing tests fail it once set). test_e's comment says the tests part never gets the line, but no assertion holds it. A corner off the ordinary path (the key changed between the take and the packet), so minor.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py"
+  }
+]

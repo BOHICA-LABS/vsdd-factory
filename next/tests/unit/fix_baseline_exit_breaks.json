@@ -1,0 +1,570 @@
+[
+  {
+    "id": "fbe-1-measure-part-none-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    if not command or (row.measure != \"sarif\" and not report_rel):",
+    "new": "    if not command or not report_rel:",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_measure_a_base_part_modes"
+    ],
+    "why": "_measure_part answers none again for a finding part whose report key is unset: the take's record holds format in none, so the entry's first measure case fails."
+  },
+  {
+    "id": "fbe-2-risable-today-false-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if row.measure != \"sarif\":\n            return False  # `tests` keeps D2's shape: none while a key is unset",
+    "new": "        return False",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_b_the_first_green_measures_what_the_ingest_did_not"
+    ],
+    "why": "_risable_today answers False again for a missing report key: the part never rises, the first green's prepare does not take it, and the gate fails with the command's line again."
+  },
+  {
+    "id": "fbe-3-risable-at-every-gate",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        return old is None or old.mode == \"none\" or (\n            remeasure_excused and _excused(old)\n            and row.command in _green_run_commands())",
+    "new": "        return old is None or old.mode == \"none\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_b_base_measure_once_over_two_gates"
+    ],
+    "why": "The re-measure of an excused part taken out of _risable_today again (the row's old text anchored again with the green-command condition of the confirm's round): the part that stands excused is risable no more, the green gate's prepare runs the command at the base never, and the count of base runs over the take and two gates is one, not three (ORCH-664's ruled rule undone)."
+  },
+  {
+    "id": "fbe-4-judge-excuses-passed-part",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if recorded == 0:\n            failed = bool(exit_code)",
+    "new": "        if recorded == 0:\n            failed = False",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_d_part_that_passed_at_base_fails_when_it_fails_now"
+    ],
+    "why": "judge_findings excuses a part that passed at the base: a command that failed there with exit 0 and fails at the head no longer fails the gate with its command's line."
+  },
+  {
+    "id": "fbe-5-cannot-start-rule-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if outcome.returncode in (126, 127):",
+    "new": "        if False:  # the ruling's rule taken out",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_d_command_that_cannot_start_stays_unmeasured"
+    ],
+    "why": "A command that cannot start at the base is measured as an inherited failure: the part answers exit 127, the gate excuses it, and a tool that never ran passes."
+  },
+  {
+    "id": "fbe-6-packet-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        if part.mode == \"exit\" and (part.exit or 0) != 0 \\\n                and part.name in sarif_parts and part.name in commands \\\n                and reports.get(part.name) \\\n                and not _command_set(project, reports[part.name]):",
+    "new": "        if part.mode == \"exit\" and (part.exit or 0) != 0 \\\n                and part.name in sarif_parts and part.name in commands \\\n                and reports.get(part.name):",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_e_packet_exit_sentence_through_the_real_close"
+    ],
+    "why": "The report-key condition dropped: the excuse line is written again for a part whose report key stands configured (its report unreadable at the base), and the case's packet names commands.lint_report as unconfigured though it is set."
+  },
+  {
+    "id": "fbe-7-page-baseline-record",
+    "file": "rewrite/spec/records/baseline.md",
+    "old": "that names the missing report key and keeps what the command said there; while it stands excused it is\nmeasured again at each story's base by the green gate's prepare — for `lint` and `format`, whose\ncommands the green gate runs (`scan` is not one, and no gate excuses it) — and of such a re-measure\nonly a pass\nis written, so the excuse ends when the part first passes at a story's base; it is measured the day\nthe key is configured as it is today.",
+    "new": "that names the missing report key; it is measured once.",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_f_the_pages_say_the_rule"
+    ],
+    "why": "The record page stops saying the rule of the round: the part whose report key is unset is back to unmeasured, and the page test fails."
+  },
+  {
+    "id": "fbe-8-page-gate-green",
+    "file": "rewrite/spec/commands/gate-green.md",
+    "old": "- Every new finding is named: `new <part> finding: <tool> <rule> <path>:<line>`. A finding part —\n  `lint`, `format` or `scan`, with its report key configured or not — that failed at\n  the baseline and has no report cannot fail this gate while the command exits with the status the\n  baseline recorded; another non-zero status is not excused, and refuses with one line that names both\n  statuses and the remedy (`commands.<key> failed (exit N): it exited <recorded> at the baseline, and\n  another status is not excused; configure commands.<report>, which compares findings by name`). For a\n  death by signal, or a command that did not run (exit -1), the line says so in place of the second\n  status. A command of such a part that cannot start at the story's head (exit 126 or 127) keeps its\n  failure line whatever the verdict: a tool that never ran is no inherited failure. The cost of the\n  status rule: a tool whose exit status counts or encodes its findings fails a story that changes that\n  status; the remedy is the part's report key.",
+    "new": "- Every new finding is named: `new <part> finding: <tool> <rule> <path>:<line>`. A lint that failed\n  at the baseline and has no report cannot fail this gate.",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_f_the_pages_say_the_rule"
+    ],
+    "why": "The green gate's page narrows the excuse to the lint part again: the bullet no longer holds for every finding part, with or without a report key, and its head rule of a command that cannot start is gone with it."
+  },
+  {
+    "id": "fbe-9-page-brownfield",
+    "file": "rewrite/spec/topics/brownfield.md",
+    "old": "(`<part> failed at the baseline and has no report: it cannot fail this gate while it exits <N> as it\ndid at the baseline`); a check whose report key is not\nconfigured is such a part, measured by its exit status alone,\nexcused at every gate that judges it with the excuse,\nand excused no more once the command first passes at a story's base. The rule is",
+    "new": "(`<part> failed at the baseline and has no report: it cannot fail this gate while it exits <N> as it\ndid at the baseline`): the rule is",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_f_the_pages_say_the_rule"
+    ],
+    "why": "The brownfield page stops naming a check whose report key is not configured as a part measured only as an exit status."
+  },
+  {
+    "id": "fbe-10-cannot-start-rule-report-configured",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if row.measure == \"sarif\" and outcome.returncode in (126, 127):",
+    "new": "        if False:  # the ruling's rule taken out of this branch",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_d_cannot_start_with_report_configured"
+    ],
+    "why": "The report-configured branch measures a command that cannot start as an inherited failure again: the part answers exit 127 with an unreadable report, the gate excuses it, and a tool that never ran passes."
+  },
+  {
+    "id": "fbe-11-head-cannot-start-keeps-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if codes[row.command] in (126, 127):",
+    "new": "        if False:  # the head block taken out",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_head_block_alone_keeps_the_tracked_line"
+    ],
+    "why": "The head block that ruling (1) ratified is gone (the first round's form, restored; its former note-break stands as fbe-23): where a part in `ids` reads a tracked report that still lists the baseline's findings, only the block keeps the command's line at the head, and the tracked-report case fails with the gate passing a lint that never ran."
+  },
+  {
+    "id": "fbe-12-page-baseline-judgement-head-rule",
+    "file": "rewrite/spec/records/baseline.md",
+    "old": "A command of a findings part that cannot start at the story's head (exit 126 or 127) is no\ninherited failure, and it is judged before the recorded status, whatever the record holds:",
+    "new": "A command of a findings part that cannot start at the story's head is judged by its verdict alone.",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_f_the_pages_say_the_rule"
+    ],
+    "why": "The Judgement stops saying that a command which cannot start at the head is no inherited failure."
+  },
+  {
+    "id": "fbe-13-page-baseline-none-rule",
+    "file": "rewrite/spec/records/baseline.md",
+    "old": "the part stays `none`, and a non-zero exit of the command\nfails the gate, as for any part in `none`;",
+    "new": "the part stays `none`, and the gate judges the command as it\ndoes today;",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_f_the_pages_say_the_rule"
+    ],
+    "why": "The record page judges the command by 'today' again: the specification sentence no longer states the fact, that a non-zero exit of the command fails the gate as for any part in `none` (re-anchored at the fifth round on the scoped cannot-start sentence, whose wording the (Z7) edit moved)."
+  },
+  {
+    "id": "fbe-14-way-a-equality-any-non-zero",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if exit_code == recorded and recorded > 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status, so a record written before the take's rule\n            # holds one excuses nothing — the equality is no excuse for it,\n            # and the refusal arms below answer instead.\n            return FindingVerdict(\n                failed=False,",
+    "new": "        if exit_code != 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status, so a record written before the take's rule\n            # holds one excuses nothing — the equality is no excuse for it,\n            # and the refusal arms below answer instead.\n            return FindingVerdict(\n                failed=False,",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_way_a_other_exit_refuses"
+    ],
+    "why": "Way (A)'s equality loosened to any non-zero status: a command that exits 3 where the record holds 1 is excused again, and the refusal world passes."
+  },
+  {
+    "id": "fbe-15-way-a-refusal-line-half",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                refusal_lines[row.command] = (\n                    f\"{_line_command(row.command, codes[row.command])}: it exited \"\n                    f\"{part.exit} at the baseline, and another status is not excused; \"\n                    f\"configure commands.{row.report}, which compares findings by name\"\n                )",
+    "new": "                refusal_lines[row.command] = _line_command(row.command, codes[row.command])",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_way_a_other_exit_refuses"
+    ],
+    "why": "The refusal's line keeps its beginning but loses the second half that names the recorded status and the remedy, and the case's exact-line assertion fails."
+  },
+  {
+    "id": "fbe-16-two-codes-excused-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if exit_code in (126, 127):\n            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are\n            # judged before the equality, whatever the record holds — a\n            # record that holds 127 itself excuses nothing.\n            return FindingVerdict(\n                failed=True,\n                new=[],\n                note=f\"{part.name} cannot start at this gate \"\n                f\"(exit {exit_code}): a tool that did not run is not excused\",\n            )",
+    "new": "        if exit_code in (126, 127):\n            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are\n            # judged before the equality, whatever the record holds — a\n            # record that holds 127 itself excuses nothing.\n            return FindingVerdict(\n                failed=False,\n                new=[],\n                note=_excuse_note(part.name, recorded),\n            )",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_wave_judges_the_head_status"
+    ],
+    "why": "The two cannot-start codes are excused again in the judge: the wave gate's 127 and 126 worlds pass, and the wave test's refusal fails."
+  },
+  {
+    "id": "fbe-17-remeasure-written-on-a-failure",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "            if answer[\"mode\"] == \"exit\" and answer[\"exit\"] == 0:",
+    "new": "            if answer[\"mode\"] == \"exit\":",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_remeasure_failure_leaves_record_as_it_stood"
+    ],
+    "why": "A failed re-measure is written whatever it answered: the recorded status follows the newest base, and the record-stands case fails."
+  },
+  {
+    "id": "fbe-18-remeasure-keyword-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                              tests_need_kept_report=True,\n                              remeasure_excused=True))",
+    "new": "                              tests_need_kept_report=True))",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_excuse_ends_when_part_first_passes"
+    ],
+    "why": "The green gate's prepare asks for no re-measure of an excused part: the part that passed at the story's base stays recorded as failed, and the excuse never ends."
+  },
+  {
+    "id": "fbe-19-packet-sarif-condition-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        if part.mode == \"exit\" and (part.exit or 0) != 0 \\\n                and part.name in sarif_parts and part.name in commands \\\n                and reports.get(part.name) \\\n                and not _command_set(project, reports[part.name]):",
+    "new": "        if part.mode == \"exit\" and (part.exit or 0) != 0 \\\n                and part.name in commands \\\n                and reports.get(part.name) \\\n                and not _command_set(project, reports[part.name]):",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_packet_tests_part_never_gets_the_line"
+    ],
+    "why": "The sarif-row condition dropped: the tests part whose key stands unset at the packet gets the false excuse sentence again."
+  },
+  {
+    "id": "fbe-20-two-codes-note-is-the-excuse",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if exit_code in (126, 127):\n            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are\n            # judged before the equality, whatever the record holds — a\n            # record that holds 127 itself excuses nothing.\n            return FindingVerdict(\n                failed=True,\n                new=[],\n                note=f\"{part.name} cannot start at this gate \"\n                f\"(exit {exit_code}): a tool that did not run is not excused\",\n            )",
+    "new": "        if exit_code in (126, 127):\n            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are\n            # judged before the equality, whatever the record holds — a\n            # record that holds 127 itself excuses nothing.\n            return FindingVerdict(\n                failed=False,\n                new=[],\n                note=_excuse_note(part.name, recorded),\n            )",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_d_cannot_start_at_the_head_keeps_the_line"
+    ],
+    "why": "The judge answers the excuse for the two codes beside the kept failure line: the cannot-start case carries the excuse's note again, and the C2-1 assertion fails."
+  },
+  {
+    "id": "fbe-21-packet-names-the-scan-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    if command in GREEN_COMMANDS:\n        gates.append(\"a story's green gate\")",
+    "new": "    if True:\n        gates.append(\"a story's green gate\")",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_the_packet_names_the_gates_that_judge_the_excuse"
+    ],
+    "why": "The width's green-gate membership is dropped (rewritten with the width read from the gates' tables; the row's former old text, the EXCUSED_GATES dict line, is gone with the dict): the scan part is named excused at a story's green gate, and the width test, held against the gates' own tables, fails."
+  },
+  {
+    "id": "fbe-22-excuse-note-loses-its-status",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        f\"{name} failed at the baseline and has no report: it cannot fail this \"\n        f\"gate while it exits {recorded} as it did at the baseline\"",
+    "new": "        f\"{name} failed at the baseline and has no report: it cannot fail this \"\n        \"gate\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_way_a_same_status_still_excused"
+    ],
+    "why": "The judge's excuse note says no status: the same-status world's note no longer says while the excuse holds, and the note's case fails."
+  },
+  {
+    "id": "fbe-23-note-beside-kept-line-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            keep_command.add(row.command)\n        if verdict.failed:",
+    "new": "            keep_command.add(row.command)\n            notes.append(f\"{row.name} failed at the baseline and has no report: \"\n                         \"it cannot fail this gate\")\n        if verdict.failed:",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_d_cannot_start_at_the_head_keeps_the_line"
+    ],
+    "why": "The green gate appends the excuse's note beside the kept failure line of a command that cannot start at the head again: the C2-1 assertion fails (fix-baseline-exit-C2-1 undone at this gate). The note-break the first pass once carried on fbe-11, given its own row."
+  },
+  {
+    "id": "fbe-24-negative-values-excused-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if exit_code is not None and (exit_code > 0 or exit_code < -1):",
+    "new": "        if exit_code is not None and exit_code > 0:",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_signal_death_at_the_head_refuses",
+      "tests/unit/test_fix_baseline_exit.py::test_judge_exit_values_answer_as_the_ruling_names"
+    ],
+    "why": "The negative values are excused again (the judge's arm back to every positive status): a command killed by a signal at the head, surfacing as a negative returncode behind a runner that execs it, is excused as the recorded failure, and the signal-death world and the judge's case fail."
+  },
+  {
+    "id": "fbe-25-unreadable-report-quote-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        reason = f\"no readable {row.name} report at {report_rel}: {exc}\"\n        said = _said(output)\n        if said:\n            reason += f\"; the command said: {said}\"",
+    "new": "        reason = f\"no readable {row.name} report at {report_rel}: {exc}\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_unreadable_report_says_what_the_command_said"
+    ],
+    "why": "The unreadable-report branch loses the quote of what the command said at the base: the case's reason no longer ends with the command's line."
+  },
+  {
+    "id": "fbe-26-remeasure-outside-the-green-commands",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        return old is None or old.mode == \"none\" or (\n            remeasure_excused and _excused(old)\n            and row.command in _green_run_commands())",
+    "new": "        return old is None or old.mode == \"none\" or (\n            remeasure_excused and _excused(old))",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_scan_base_runs_once_over_take_and_two_gates"
+    ],
+    "why": "The re-measure no longer asks whether the green gate runs the command: the scan part is measured at each story's base for no gate to compare it, and the one-run count fails."
+  },
+  {
+    "id": "fbe-27-excused-widened-to-mode-exit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    return part.mode == \"exit\" and (part.exit or 0) != 0",
+    "new": "    return part.mode == \"exit\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_not_excused_part_runs_at_the_base_once"
+    ],
+    "why": "`_excused` widened to every part in mode `exit`: a part recorded 0 is re-measured at each story's base, and the ruled count 'none more than today' fails."
+  },
+  {
+    "id": "fbe-28-takes-remeasure-default-on",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "def take(ctx, name: str, commit: str, *, config, outputs, parts=None,\n         repo: str = \"\", remeasure_excused: bool = False) -> dict:",
+    "new": "def take(ctx, name: str, commit: str, *, config, outputs, parts=None,\n         repo: str = \"\", remeasure_excused: bool = True) -> dict:",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_second_take_job_runs_no_base_command"
+    ],
+    "why": "The take's keyword is default on: every take pays the re-measure's run, and the second take through the job runs the excused command at the base again."
+  },
+  {
+    "id": "fbe-29-remeasure-ignores-the-report-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "            re_measured = (remeasure_excused and old is not None and _excused(old)\n                           and not _report_relative(config, row))",
+    "new": "            re_measured = (remeasure_excused and old is not None and _excused(old))",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_key_configured_later_names_the_new_finding"
+    ],
+    "why": "The re-measure fires with the report key configured: the only-a-pass rule swallows the part's rise to `ids`, and the new finding is named never."
+  },
+  {
+    "id": "fbe-30-hub-branch-loses-the-keyword",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable, repo=spec[\"repo\"],\n                         remeasure_excused=True)",
+    "new": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable, repo=spec[\"repo\"])",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_hub_members_green_gate_remeasures"
+    ],
+    "why": "The hub member's branch of the prepare passes no re-measure keyword: the member's excused part stays recorded as failed, and the member's record never reads the pass at the story's base."
+  },
+  {
+    "id": "fbe-31-packets-said-answer-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    marker = \"the command said: \"\n    at = reason.find(marker)\n    if at < 0:\n        return \"\"\n    return reason[at + len(marker):].strip()",
+    "new": "    return \"\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_packet_quotes_what_the_command_said"
+    ],
+    "why": "The packet's reader of what the command said answers empty: the packet's line loses the quote, and the through-the-close case fails."
+  },
+  {
+    "id": "fbe-32-did-not-run-excused-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        return FindingVerdict(\n            failed=True,\n            new=[],\n            note=f\"{part.name} did not run at this gate, or was killed by \"\n            f\"signal 1: a tool that did not run is not excused; \"\n            f\"{_report_remedy(part.name)}\",\n        )",
+    "new": "        return FindingVerdict(\n            failed=False,\n            new=[],\n            note=_excuse_note(part.name, recorded),\n        )",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_exit_values_answer_as_the_ruling_names",
+      "tests/unit/test_fix_baseline_exit.py::test_release_lint_row_did_not_run_refuses"
+    ],
+    "why": "ORCH-811 undone: the judge excuses the did-not-run values again (None, a runner's -1, a linter killed by signal 1 behind exec), and the judge's test and the release row's -1 case fail."
+  },
+  {
+    "id": "fbe-33-two-codes-behind-the-equality",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if exit_code in (126, 127):\n            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are\n            # judged before the equality, whatever the record holds — a\n            # record that holds 127 itself excuses nothing.\n",
+    "new": "        if False:  # the equality decides first again\n            # ORCH-812 (the ruling (R1) of 2026-12-06): the two codes are\n",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_recorded_cannot_start_refuses_whatever_the_record_holds",
+      "tests/unit/test_fix_baseline_exit.py::test_release_lint_row_recorded_cannot_start_refuses"
+    ],
+    "why": "ORCH-812 undone: the equality judges before the two codes, so a record written as exit 127 excuses the same code at the judge and at the release gate's lint row."
+  },
+  {
+    "id": "fbe-34-tests-part-another-status-excused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "            if exit_code == recorded and recorded > 0:\n                # ORCH-811's closing rule of the third round: a negative\n",
+    "new": "            if True:  # every handed status excused again\n                # ORCH-811's closing rule of the third round: a negative\n",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_tests_exit_rules",
+      "tests/unit/test_fix_baseline_exit.py::test_green_tests_exit_status_rules"
+    ],
+    "why": "ORCH-683 partly undone for the handed status: judge_tests excuses the tests part at any present status again, and the judge's both-statuses case fails."
+  },
+  {
+    "id": "fbe-35-tests-part-recorded-127-excused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if recorded in (126, 127):",
+    "new": "        if False:  # the recorded two codes excuse again",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_tests_exit_rules",
+      "tests/unit/test_fix_baseline_exit.py::test_wave_tests_part_recorded_cannot_start_refuses"
+    ],
+    "why": "ORCH-683 partly undone for the recorded two codes: the wave gate, which hands no present status, excuses a tests part recorded 127 again."
+  },
+  {
+    "id": "fbe-36-refusal-line-negative-another-status",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            if codes[row.command] < 0:",
+    "new": "            if False:  # every value reads as another status again",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_refusal_line_negative_says_the_note",
+      "tests/unit/test_fix_baseline_exit.py::test_signal_death_at_the_head_refuses"
+    ],
+    "why": "ORCH-813 (2) undone: the refusal's line for a negative value says 'another status' again, and both line-wording tests fail."
+  },
+  {
+    "id": "fbe-37-negative-record-excused-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if exit_code == recorded and recorded > 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n",
+    "new": "        if exit_code == recorded:\n            # ORCH-811's closing rule of the third round: a negative value is\n",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_negative_record_excuses_nothing",
+      "tests/unit/test_fix_baseline_exit.py::test_wave_record_holding_a_negative_refuses"
+    ],
+    "why": "ORCH-811's closing rule undone in the judge: the equality excuses a record that holds a negative value again — judge_findings answers the excuse's note for {-1, -1} and the wave gate excuses a lane's did-not-run answer against a record of -1."
+  },
+  {
+    "id": "fbe-38-take-writes-a-negative-exit-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if outcome.returncode in (126, 127):\n            return _cannot_start(row, outcome.returncode)\n        if outcome.returncode < 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status — a command killed by a signal at the base (a\n            # linter behind `exec`) is no measure.\n            return _killed_at_base(row, outcome.returncode)",
+    "new": "        if outcome.returncode in (126, 127):\n            return _cannot_start(row, outcome.returncode)",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_measure_signal_death_at_the_base_not_measured",
+      "tests/unit/test_fix_baseline_exit.py::test_measure_sigkill_at_the_base_not_measured"
+    ],
+    "why": "ORCH-811's closing rule undone at the take: the unconfigured-key branch measures a command killed by a signal at the base again, the record holds {mode exit, exit -1} or -9, and the part-none assertion fails."
+  },
+  {
+    "id": "fbe-39-tests-refusal-signal-arm-unreached",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    if exit_code < 0:\n        return (f\"{name} was killed by signal {-exit_code} at this gate, \"\n                f\"and that is not excused; {_tests_remedy(story_green)}\")",
+    "new": "    if False:  # the signal's arm never reached again\n        return (f\"{name} was killed by signal {-exit_code} at this gate, \"\n                f\"and that is not excused; {_tests_remedy(story_green)}\")",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_tests_exit_rules"
+    ],
+    "why": "ORCH-683's third-round check part 2 undone: the tests part's signal arm of _tests_refusal_note is broken, and the judge's killed-by-signal-11 case fails."
+  },
+  {
+    "id": "fbe-40-green-tests-status-hand-off-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        verdict = _bl.judge_tests(tests_part, failing_now, reference=reference,\n                                  own=_own_tests(spec, red_record, cases),\n                                  exit_code=codes.get(\"test\"), story_green=True)",
+    "new": "        verdict = _bl.judge_tests(tests_part, failing_now, reference=reference,\n                                  own=_own_tests(spec, red_record, cases),\n                                  story_green=True)",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_green_tests_exit_status_rules"
+    ],
+    "why": "ORCH-683's third-round check part 1 undone: the green gate hands the suite's present exit to the judge no more, so the tests part in mode exit is judged by the recorded status alone and the another-status world passes that the rule refuses."
+  },
+  {
+    "id": "fbe-41-recorded-negative-alone-excused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if recorded < 0:\n            # (Y1) of the fourth round: a record that holds a negative value\n            # excuses nothing at any gate, handed a status or not — every\n            # failing case is new.",
+    "new": "        if False:  # the recorded negative excuses again\n            # (Y1) of the fourth round: a record that holds a negative value\n            # excuses nothing at any gate, handed a status or not — every\n            # failing case is new.",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_recorded_negative_alone_refuses"
+    ],
+    "why": "ORCH-811's fourth-round arm (Y1) undone: a caller that hands no status (the flag judge's shape) is answered by the recorded status alone, and a record that holds a negative value excuses the failing cases again."
+  },
+  {
+    "id": "fbe-42-killed-tests-row-none-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if row.measure == \"sarif\" and outcome.returncode < 0:",
+    "new": "        if outcome.returncode < 0:",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_suite_killed_at_the_base_is_recorded"
+    ],
+    "why": "fix-baseline-exit-r3-C2-1's (Y2) condition dropped: the report-configured branch leaves a suite killed by a signal at the base `none` again, and the record-holds-{exit,-9} assertion fails."
+  },
+  {
+    "id": "fbe-43-killed-finding-row-measured-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        if row.measure == \"sarif\" and outcome.returncode < 0:",
+    "new": "        if False:  # the report-configured branch measures a death again",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_lint_killed_at_the_base_with_report_configured_not_measured"
+    ],
+    "why": "The report-configured branch's check dropped: a lint killed by a signal at the base, its report key configured, is measured as an unreadable-report exit again, and the part-none assertion fails."
+  },
+  {
+    "id": "fbe-44-wave-suite-status-not-handed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        verdict = bl.judge_tests(\n            record.parts[\"tests\"], failing, reference=getattr(scope, \"reference\", None) or None, own=scope.own,\n            exit_code=(ran.get(\"suite\") or Ran(-1, 0.0, \"\", \"\")).code,\n        )",
+    "new": "        verdict = bl.judge_tests(\n            record.parts[\"tests\"], failing, reference=getattr(scope, \"reference\", None) or None, own=scope.own\n        )",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_wave_suite_hands_its_status"
+    ],
+    "why": "fix-baseline-exit-r3-C1-2 (Y3) undone: the wave gate's suite hands no status, the tests part in mode exit is judged by the recorded status alone, and the another-status world passes that the rule refuses."
+  },
+  {
+    "id": "fbe-45-tests-rise-blocked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        return _kept_report_parses(root, base)",
+    "new": "        return False  # the kept report is no door to the rise",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_green_tests_excuse_ends_through_the_real_take"
+    ],
+    "why": "ORCH-683's open part (Y5) undone: the tests part in mode exit is risable no more at the green gate's prepare, the excuse never ends when the part first passes, and the through-the-real-take world passes that the rule refuses."
+  },
+  {
+    "id": "fbe-46-tests-refusal-line-exit-zero",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            if codes[\"test\"] == 0:\n                refusal_lines[\"test\"] = (\n                    f\"commands.test exited 0 and its report names failing \"\n                    f\"cases: {verdict.note}\")",
+    "new": "            if False:  # the exit-0 line says failed again\n                refusal_lines[\"test\"] = (\n                    f\"commands.test exited 0 and its report names failing \"\n                    f\"cases: {verdict.note}\")",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened"
+    ],
+    "why": "fix-baseline-exit-r3-C2-3 (Y7) undone for the exit-0 world: the line reads `commands.test failed (exit 0)` again, and the case's exact-line assertion fails."
+  },
+  {
+    "id": "fbe-47-tests-refusal-line-cannot-start-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] not in (126, 127)\n                     and codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened"
+    ],
+    "why": "fix-baseline-exit-r3-C2-3 (Y7) undone for the cannot-start world: the two codes are excluded from the refusal's line again, and the cannot-start line assertion fails."
+  },
+  {
+    "id": "fbe-48-tests-negative-guard-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "            if exit_code == recorded and recorded > 0:\n                # ORCH-811's closing rule of the third round: a negative\n",
+    "new": "            if exit_code == recorded:\n                # ORCH-811's closing rule of the third round: a negative\n",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_judge_negative_record_excuses_nothing"
+    ],
+    "why": "The negative guard of judge_tests' equality given its own row (the fourth round's (Y6)): a record that holds a negative value excuses the same handed value again, and the judge's negative-record case fails."
+  },
+  {
+    "id": "fbe-49-remedy-rise-left-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    return MODES.index(new) >= MODES.index(old)",
+    "new": "    if old == \"exit\" and new == \"ids\":\n        return False  # the remedy's rise is left out\n    return MODES.index(new) >= MODES.index(old)",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_remedy_of_a_negative_record_at_the_green_gate"
+    ],
+    "why": "The remedy of a record that holds a negative value left out of the green gate's rise: the take measures the part again but writes nothing over the recorded exit, the record keeps {exit, -9}, and the green gate's remedy test, which carries the remedy out and reads `ids` after, fails. (Leveled at the fifth round: the wave gate's remedy test asserts that nothing rises there — the (Z3) way (c) limit — so this row no longer names it.)"
+  },
+  {
+    "id": "fbe-50-tests-refusal-line-cannot-start-or-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened[127-127-recorded-cannot-start]"
+    ],
+    "why": "fix-baseline-exit-r4-C2-2: the fourth round's own break given its row — `in (126, 127) or` dropped alone, so the cannot-start line is lost in the [127-127-recorded-cannot-start] world alone (the [1-127-cannot-start] world keeps its line by the record's inequality), and the case's exact-line assertion fails."
+  },
+  {
+    "id": "fbe-51-green-remedy-constant-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    if story_green:\n        return (\"this gate measures the part again once it has kept a \"\n                \"readable report of the suite at the story's base, at the \"\n                \"path commands.test_report names (the run that first keeps \"\n                \"it measures the part at the next run)\")",
+    "new": "    return \"make the test command write its report at the base, then measure the record again at the head it holds (the ingest's gate, taken at that head)\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_remedy_of_a_negative_record_at_the_green_gate"
+    ],
+    "why": "The fifth round's remedy put back to the fourth round's words at a story's green gate: the refusal's line names the measured-again record and the ingest's gate instead of what this gate needs, and the green gate's remedy test, which asserts the (Z2) sentence in the refusal's line, fails (the row's old brought level with the r5-2 words: fix-baseline-exit-r5-C1-1.)"
+  },
+  {
+    "id": "fbe-52-wave-remedy-constant-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    return (\"the wave gate measures no part again: a story's green gate does, \"\n            \"once the suite writes a readable report at that story's base\")",
+    "new": "    return \"make the test command write its report at the base, then measure the record again at the head it holds (the ingest's gate, taken at that head)\"",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_remedy_of_a_record_holding_a_negative_value"
+    ],
+    "why": "The fifth round's remedy put back to the fourth round's words at the wave gate's suite: the note names the ingest's gate as a step, where the ruled sentence (the (Z3) way (c) limit) names no step, and the wave gate's remedy test, which asserts the wave's sentence and no word of the ingest's gate, fails."
+  },
+  {
+    "id": "fbe-53-story-green-keyword-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        verdict = _bl.judge_tests(tests_part, failing_now, reference=reference,\n                                  own=_own_tests(spec, red_record, cases),\n                                  exit_code=codes.get(\"test\"), story_green=True)\n        if verdict.rerun:\n            second = _rerun_suite(ctx, spec, report_rel, outputs)\n            if second is None:\n                # D5: not passed again — a suite that wrote no readable second\n                # report leaves every rerun identity new, and says so (the\n                # review's finding 3). The verdict's own news keep their line\n                # beside the rerun's (the review's finding C1-2): a story's\n                # own failing test is not silenced by a lost second report.\n                verdict = _bl.TestVerdict(\n                    new=list(verdict.new) + list(verdict.rerun), flaky=[],\n                    inherited=verdict.inherited, fixed=verdict.fixed, rerun=[],\n                    note=verdict.note,\n                )\n                missed.append(f\"the suite's second run wrote no JUnit report at {report_rel}\")\n            else:\n                verdict = _bl.judge_tests(\n                    tests_part, failing_now, second=second,\n                    reference=reference, own=_own_tests(spec, red_record, cases),\n                    exit_code=codes.get(\"test\"), story_green=True,\n                )",
+    "new": "        verdict = _bl.judge_tests(tests_part, failing_now, reference=reference,\n                                  own=_own_tests(spec, red_record, cases),\n                                  exit_code=codes.get(\"test\"))\n        if verdict.rerun:\n            second = _rerun_suite(ctx, spec, report_rel, outputs)\n            if second is None:\n                # D5: not passed again — a suite that wrote no readable second\n                # report leaves every rerun identity new, and says so (the\n                # review's finding 3). The verdict's own news keep their line\n                # beside the rerun's (the review's finding C1-2): a story's\n                # own failing test is not silenced by a lost second report.\n                verdict = _bl.TestVerdict(\n                    new=list(verdict.new) + list(verdict.rerun), flaky=[],\n                    inherited=verdict.inherited, fixed=verdict.fixed, rerun=[],\n                    note=verdict.note,\n                )\n                missed.append(f\"the suite's second run wrote no JUnit report at {report_rel}\")\n            else:\n                verdict = _bl.judge_tests(\n                    tests_part, failing_now, second=second,\n                    reference=reference, own=_own_tests(spec, red_record, cases),\n                    exit_code=codes.get(\"test\"),\n                )",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_remedy_of_a_negative_record_at_the_green_gate"
+    ],
+    "why": "The fifth round's keyword dropped from `_with_baseline`'s two calls of the judge: the green gate's caller tells the judge no more, the green gate reads the wave gate's sentence, and the green gate's remedy test, which asserts the (Z2) sentence in the refusal's line, fails."
+  },
+  {
+    "id": "fbe-54-negative-record-line-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0))):",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened[-9--9-recorded-negative-killed-at-this-gate]"
+    ],
+    "why": "fix-baseline-exit-r4-C2-3's ruled clause dropped: a record that holds a negative value and a head killed by the same signal after its report keeps the death sentence in `metrics.notes` alone, and the case's exact-line assertion fails."
+  },
+  {
+    "id": "fbe-55-kept-report-requirement-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                              tests_need_kept_report=True,\n                              remeasure_excused=True))",
+    "new": "                              remeasure_excused=True))",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_remedy_times_the_rise_by_the_kept_report"
+    ],
+    "why": "fix-baseline-exit-r5-C1-1: the kept-report requirement left out of the green gate's prepare — a tests part in mode `exit` is taken again at the story's base while no readable base report is kept, so the gate that first could keep one rises the part in the same breath and the remedy-timing test's gate 2, which answers the same refusal once more and reads `ids` only at the next gate, fails."
+  },
+  {
+    "id": "fbe-56-negative-clause-boundary-minus-one",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < -1)):",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened[-1--1-recorded-did-not-run-killed-by-1-at-this-gate]"
+    ],
+    "why": "fix-baseline-exit-r5-C2-1: the (Z5) clause narrowed to values below -1, so the boundary value -1 loses the refusal's line when the head's suite is killed by the same SIGHUP after its report (record and head both -1: the equality already stood) and the did-not-run case's exact line stands in metrics.notes alone."
+  }
+]

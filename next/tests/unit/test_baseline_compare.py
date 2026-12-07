@@ -155,7 +155,10 @@ def test_wave_suite_baseline_terms(tmp_path):
         root=root, cycle="_standing", reference_error="", reference=base_report,
         own=frozenset(), run=None, config=config, tree=str(root))
     metrics: dict = {}
-    state, failures, flaky = gate_wave._suite_baseline(scope, None, cases, metrics)
+    # the lanes left no result (`{}`): the suite's did-not-run stand-in the
+    # ruled hand-off reads — the part is in mode `ids`, so the answer does
+    # not move.
+    state, failures, flaky = gate_wave._suite_baseline(scope, {}, cases, metrics)
     assert (state, failures, flaky) == ("applied", [], []), (state, failures, flaky)
     assert metrics["inherited"] == 1  # the listed failing case is inherited
 

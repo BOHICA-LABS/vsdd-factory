@@ -376,8 +376,8 @@
   {
     "id": "hg-38",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-    "old": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable, repo=spec[\"repo\"])",
-    "new": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable)",
+    "old": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable, repo=spec[\"repo\"],\n                         remeasure_excused=True)",
+    "new": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable,\n                         remeasure_excused=True)",
     "tests": [
       "tests/unit/test_hub_gates.py::test_story"
     ],

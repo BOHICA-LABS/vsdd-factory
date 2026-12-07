@@ -38,7 +38,18 @@ integration is required at the write; the recovered or imported contract ids
 A part rises `none`, `exit`, `ids` and never falls; in `ids` it is never written again, but by a
 `create` that replaces the record. `tests` is `ids` when a report was read, `exit` when the command ran
 without one, `none` when `commands.test` or `commands.test_report` is unset; `lint`, `format` and `scan`
-likewise, the report a SARIF file. A part whose command is unset is recorded as not measured. A list
+likewise, the report a SARIF file — except that a part of these three whose command is configured and
+whose report key is not is measured in mode `exit` at the base, by the exit code alone, with a reason
+that names the missing report key and keeps what the command said there; while it stands excused it is
+measured again at each story's base by the green gate's prepare — for `lint` and `format`, whose
+commands the green gate runs (`scan` is not one, and no gate excuses it) — and of such a re-measure
+only a pass
+is written, so the excuse ends when the part first passes at a story's base; it is measured the day
+the key is configured as it is today. A command of `lint`, `format` or `scan` that cannot start at
+the base (exit 126 or 127) is no measure: the part stays `none`, and a non-zero exit of the command
+fails the gate, as for any part in `none`; a suite that cannot start there is recorded in mode
+`exit` with its status, which the judge refuses. A part whose command is unset is recorded as not
+measured. A list
 item is the first 16 hex digits of the SHA-256 of the identity's UTF-8; a contract id of at most 24
 characters is its own item; items are sorted, a repeated identity repeated, at most 400 to a page; the
 digest is the SHA-256 of the items joined by newlines.
@@ -55,7 +66,29 @@ is never rerun and never in `flaky`. A finding's identity is `tool|rule|path|` w
 whitespace collapsed, hashed — the line read in the measured tree, `""` without one — and a new finding
 is the multiset now less the baseline's. On a part measured only as an exit status that failed there,
 only the story's own tests fail; one that passed there is compared as an empty list (a findings part:
-a non-zero exit fails).
+a non-zero exit fails). The excuse of a part that failed at the baseline with no report key holds for
+one status alone, the one the record holds, at every gate that judges the part with the excuse; another
+non-zero status is a failure of another kind and fails the gate with one line that names both statuses
+and the remedy — configure the part's report key, which compares findings by name — and so do a command
+that did not run at the gate (the runners' -1, no outcome at all) and a death by signal, with the
+signal named. The cost of the status rule: a tool whose exit status counts or encodes its findings
+fails a story that changes that status, one that pays the debt off included; the remedy is the report
+key. The excuse ends when the command first passes at a story's base, or the part's report key is
+configured. A command of a findings part that cannot start at the story's head (exit 126 or 127) is no
+inherited failure, and it is judged before the recorded status, whatever the record holds: its failure
+line survives the comparison whatever the part's verdict, at every gate that judges the part with the
+excuse. A tests part in mode `exit` is judged by the same rules where the present status is judged: the green
+gate and the wave gate's suite hand the status the command exited with now, its
+excuse holds for the recorded status alone, a recorded or a present 126 or 127 is no excuse, and the
+refusal names both statuses and the remedy: at a story's green gate, this gate measures the part again
+once it has kept a readable report of the suite at the story's base, at the path `commands.test_report`
+names — the run that first keeps the report measures the part at the next run;
+at the wave gate the refusal names no step — the wave gate measures no part again, and a story's green
+gate measures the part once the suite writes a readable report at that story's base (a named limit of
+1.0).
+A negative value is never a status: the take leaves a finding command killed by a signal at the base
+unmeasured, records the suite a signal killed there as `exit` with the negative value, and a record
+that holds a negative value excuses nothing at any gate, handed a status or not.
 A corrupted record (a summary or page that fails [[schema:baseline]], a page missing, a
 count or digest not met) is strict: the gate fails on everything, and says so in
 `metrics.baseline_error`; `gate ingest` measures again. (This rule is D5 of the unit's plan, as built.

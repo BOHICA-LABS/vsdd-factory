@@ -1316,7 +1316,9 @@ def _baseline_prepare(ctx, spec: dict, metrics: dict):
     """Load the cycle's baseline and, in the job, take at the story's base the
     parts that can rise under today's configuration (D3), then read the
     record the take wrote: the gate compares against what it took, not
-    against the stale parts (the review's finding 1). A corrupt record leaves
+    against the stale parts (the review's finding 1). A part that stands
+    excused is measured again at the story's base (ORCH-664: the excuse ends
+    when the part first passes there). A corrupt record leaves
     the gate strict with ``metrics.baseline_error`` (3.5); the store's own
     failures rise to the job layer."""
     from . import baseline as _bl
@@ -1329,18 +1331,20 @@ def _baseline_prepare(ctx, spec: dict, metrics: dict):
             return None
         risable = _bl.story_parts(
             _bl.risable_parts(ctx.root, record, spec["config"], spec["base"],
-                              tests_need_kept_report=True))
+                              tests_need_kept_report=True,
+                              remeasure_excused=True))
         if risable:
             if spec.get("repo"):
                 # the member's record ingest.<repo> (the widening's
                 # WR-hub-gates-C2-2)
                 _bl.take(ctx, record.name, spec["base"], config=spec["config"],
-                         outputs=[], parts=risable, repo=spec["repo"])
+                         outputs=[], parts=risable, repo=spec["repo"],
+                         remeasure_excused=True)
             else:
                 # the base's call shape in a single project (the widening's
                 # WR-hub-gates-r1-C1-4): hub-state's take knows no repo
                 _bl.take(ctx, record.name, spec["base"], config=spec["config"],
-                         outputs=[], parts=risable)
+                         outputs=[], parts=risable, remeasure_excused=True)
             return (_bl.load(ctx.root, spec["cycle"], repo=str(spec.get("repo", "")))
                     if spec.get("repo")
                     else _bl.load(ctx.root, spec["cycle"]))
@@ -1357,9 +1361,15 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
     A ``failed:`` line survives when its identity is new or inherited by the
     verdict; the suite's exit-code line survives when the report lists no
     failed case (D6); a findings command's exit line survives when its verdict
-    failed, and a failed verdict with no exit line speaks for itself; every
-    new finding is added by name. Writes ``inherited``, ``fixed`` and
-    ``notes`` into ``metrics`` and answers ``(failures, flaky, name)``."""
+    failed, and a failed verdict with no exit line speaks for itself; a
+    findings command that cannot start (exit 126 or 127) keeps its line
+    whatever the verdict, and so does the tests part's command at a present
+    126 or 127, whoever the record matched (the fourth round's Y7); a findings
+    command whose exit is another status than the record holds refuses with
+    one line that names both statuses and the remedy (way (A) of ORCH-662);
+    every new finding is added by name.
+    Writes ``inherited``, ``fixed`` and ``notes`` into ``metrics`` and answers
+    ``(failures, flaky, name)``."""
     if record is None:
         return None
     from . import baseline as _bl
@@ -1372,14 +1382,19 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
     flaky: list[str] = []
     notes: list[str] = []
     inherited = 0
+    refusal_lines: dict[str, str] = {}
     fixed: list[str] = []
     failing_now = [one.identity for one in cases.values() if one.failed or one.harness_error]
 
     tests_part = record.parts.get("tests")
     if tests_part is not None and failing_now:
         reference = base_cases(ctx, spec, report_rel, outputs) or None
+        # ORCH-683 (the ruling (R3) of 2026-12-06): the gate hands the suite's
+        # present exit, so the tests part in mode `exit` is judged by the same
+        # three rules the findings part is.
         verdict = _bl.judge_tests(tests_part, failing_now, reference=reference,
-                                  own=_own_tests(spec, red_record, cases))
+                                  own=_own_tests(spec, red_record, cases),
+                                  exit_code=codes.get("test"), story_green=True)
         if verdict.rerun:
             second = _rerun_suite(ctx, spec, report_rel, outputs)
             if second is None:
@@ -1398,11 +1413,37 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
                 verdict = _bl.judge_tests(
                     tests_part, failing_now, second=second,
                     reference=reference, own=_own_tests(spec, red_record, cases),
+                    exit_code=codes.get("test"), story_green=True,
                 )
         keep_failed.update(verdict.new)
         flaky = list(verdict.flaky)
         inherited = len(verdict.inherited)
         fixed = list(verdict.fixed)[:50]
+        if (verdict.note and tests_part.mode == "exit"
+                and (tests_part.exit or 0) != 0 and codes.get("test") is not None
+                and (codes["test"] in (126, 127)
+                     or codes["test"] != (tests_part.exit or 0)
+                     or (tests_part.exit or 0) < 0)):
+            # ORCH-683's third-round check, part 3: the refusal's own line at
+            # this gate, the way (A) form the findings parts hold — beside
+            # the bare `failed:` lines, not in metrics.notes alone. It says
+            # what happened (the fourth round's Y7): a suite that exited 0
+            # while its report names failing cases is not said to have
+            # failed, and a cannot-start code keeps the command's line with
+            # the cannot-start sentence, whoever the record matched — the
+            # ruling puts no condition on the record for those two codes.
+            # The fifth round's (Z5): a record that holds a negative value
+            # keeps the line too, whatever the present value answers — the
+            # head killed by the same signal after its report included — so
+            # the death sentence is said in a failure line, not in
+            # metrics.notes alone. No verdict moves by the clause.
+            if codes["test"] == 0:
+                refusal_lines["test"] = (
+                    f"commands.test exited 0 and its report names failing "
+                    f"cases: {verdict.note}")
+            else:
+                refusal_lines["test"] = (f"{_line_command('test', codes['test'])}: "
+                                         f"{verdict.note}")
         if verdict.note:
             notes.append(verdict.note)
 
@@ -1427,6 +1468,34 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
                 now = None
             _bl._drop_report(tree, rel)  # D7: the report is deleted after it is read
         verdict = _bl.judge_findings(part, exit_code=codes[row.command], now=now)
+        if (verdict.failed and part.mode == "exit" and (part.exit or 0) != 0
+                and codes[row.command] not in (126, 127)
+                and codes[row.command] != (part.exit or 0)):
+            # Way (A) of ORCH-662: the refusal's one line at this gate — the
+            # command's line keeps its beginning, which other code and tests
+            # read, and names the status the record holds and the remedy. For
+            # a negative value the line says what the judge's note says (the
+            # ruling (R2) of 2026-12-06: a death by signal, or a command
+            # that did not run — never "another status").
+            if codes[row.command] < 0:
+                refusal_lines[row.command] = (
+                    f"{_line_command(row.command, codes[row.command])}: "
+                    f"{verdict.note}"
+                )
+            else:
+                refusal_lines[row.command] = (
+                    f"{_line_command(row.command, codes[row.command])}: it exited "
+                    f"{part.exit} at the baseline, and another status is not excused; "
+                    f"configure commands.{row.report}, which compares findings by name"
+                )
+        if codes[row.command] in (126, 127):
+            # A command that cannot start at the story's head is no inherited
+            # failure: the tool never ran, and a check may not pass because
+            # it could not be measured (ruling 1 of 2026-12-05, extended to
+            # the head by the confirm's C1-2 part 2). The failure line stays
+            # whatever the verdict reads, and the judge's note — the
+            # cannot-start sentence — is no excuse.
+            keep_command.add(row.command)
         if verdict.failed:
             keep_command.add(row.command)
             if _line_command(row.command, codes[row.command]) not in failures:
@@ -1452,7 +1521,8 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
                                    for one in cases.values()):
         survivors.add(_line_command("test", codes["test"]))  # D6: cases or exit
     survivors |= {_line_failed(one) for one in keep_failed}
-    survivors |= {_line_command(key, codes[key]) for key in keep_command}
+    survivors |= {_line_command(key, codes[key]) for key in keep_command
+                  if key not in refusal_lines}
 
     built: list[str] = []
     for line in failures:
@@ -1461,6 +1531,7 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
         built.append(line)
     built.extend(additions)
     built.extend(missed)
+    built.extend(refusal_lines.values())
     metrics["inherited"] = inherited
     metrics["fixed"] = fixed
     metrics["notes"] = [one for one in notes if one]
@@ -1527,6 +1598,14 @@ def _drop_finding_reports(spec: dict) -> None:
             _bl._drop_report(tree, rel)
 
 
+#: The commands the green gate runs, in order (D12) — the one table the
+#: widths read: ``_green_commands`` runs exactly these, and the ingest
+#: packet's excuse line and the baseline's re-measure of an excused part read
+#: the same tuple, so no gate is named that does not judge the part (ORCH-664).
+GREEN_COMMANDS = ("build", "test", "lint", "format_check", "ui_check",
+                  "docs_check")
+
+
 def _green_commands(ctx, spec, report_rel, outputs, metrics, red_record) -> list[str]:
     """Every configured command runs; each failure is named (D12). The suite
     passes on exit 0 and a report with no failed case."""
@@ -1539,14 +1618,8 @@ def _green_commands(ctx, spec, report_rel, outputs, metrics, red_record) -> list
         report.unlink()  # never an old report (D7)
     except FileNotFoundError:
         pass
-    for name, command in (
-        ("build", config.command("build")),
-        ("test", config.command("test")),
-        ("lint", config.command("lint")),
-        ("format_check", config.command("format_check")),
-        ("ui_check", config.command("ui_check")),
-        ("docs_check", config.command("docs_check")),
-    ):
+    for name in GREEN_COMMANDS:
+        command = config.command(name)
         if not command:
             if name in ("build", "lint", "format_check"):
                 metrics["skipped"].append(name)

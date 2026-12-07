@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-baseline-exit-r2-C1-1",
+  "origin": "fix-baseline-exit-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_baseline_exit_breaks.json; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline)",
+  "problem": "Caused by this round's fix. The first round's break row fbe-11-head-cannot-start-keeps-line was rewritten, not anchored again: its old text (`        if codes[row.command] in (126, 127):`) still stands once in gatelib.py, and the round replaced the row's break with another one (an excuse note appended), which the outcome does not report (the notes: the table is appended to; anchored rows and nothing else). The first round's break, applied by hand in a clone of the mark (`if False:` for that line), now turns no test: tests/unit/test_fix_baseline_exit.py and tests/unit/test_baseline_green.py, 49 passed, because the judge now refuses the two codes itself. So the head block ruling (1) ratified has no test of its own. It still decides one case: a findings part in mode ids whose report is tracked (kept by _drop_report, 5.3 (a)) and lists the baseline's findings, where the command cannot start at the head: the verdict does not fail, and only the block keeps the command's line.",
+  "proposed_resolution": "In next/tests/unit/fix_baseline_exit_breaks.json, give the round's note-break its own new row id, and restore fbe-11's first-round form (`if codes[row.command] in (126, 127):` -> `if False:`) as a row with a test where the block alone decides: lint with lint_report naming a tracked SARIF that holds the baseline's findings (the part in ids), lint exits 127 at the head; the green gate refuses with 'commands.lint failed (exit 127)'. Report the change of form in the outcome.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-baseline-exit-r3-C2-1",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "problem": "Caused by this pass's fix (a). baseline.py::_measure_part's report-configured branch now runs `_killed_at_base` for every row, the junit `tests` row included. The cannot-start rule in the same branch is limited to `row.measure == \"sarif\"`. So a suite killed by a signal at the base, behind `exec`, is written `tests: none`. judge_tests' `none` arm then excuses every failing case but the story's own, at any status and at every gate. Played through the real take and the real green gate: commands.test `exec <py> tools/maybe_die.py`; the base suite.json says die 9 (SIGKILL); at the head the own test passes, Suite::test_stranger fails, and the suite exits 1 or 2. Answers, base 7c86aee0 | since cfea1114 | first pass 4edd86fc | mark 10d0d46c: PASSES | PASSES | REFUSES | PASSES. At 4edd86fc the refusal read 'tests exited -9 at the baseline and 1 at this gate, and another status is not excused'. At the mark the gate passes with 'tests is not measured: only the story's own tests can fail'. This is a gate passing on what it cannot measure, in a world the rulings do not name and the first pass refused. It also contradicts rewrite/spec/records/baseline.md, which says `tests` is `none` only when commands.test or commands.test_report is unset. The new branch has no test either: with its five lines dropped (the second `if outcome.returncode < 0:` block), nothing fails across test_fix_baseline_exit.py, test_baseline_green.py, test_baseline_record.py and test_baseline_ingest.py (133 passed) or seven more files (70 passed). Off the path of ordinary use: it needs `exec` in commands.test and a suite killed by a signal at the base (dash hands 128+N without exec).",
+  "proposed_resolution": "Limit `_killed_at_base` in baseline.py::_measure_part's report-configured branch to the finding rows, as its cannot-start rule is: `if row.measure == \"sarif\" and outcome.returncode < 0:`. The tests row then keeps D2's own rule and records {exit, N}, which judge_tests refuses at every gate. When a status is handed, the `recorded > 0` guard already refuses it. When none is handed, ORCH-811's remaining part covers it. In _tests_refusal_note, name a recorded negative as a signal ('was killed by signal N at the baseline'), not as a status. Tests, through the real take and gate: the world above with head exit 1 and 2 refuses (measured with this change in a clone: both refuse, the record holds tests {exit -9}); and lint with lint_report configured and never written, killed by SIGKILL behind exec at the base, takes part `none` with the signal reason. Break rows: drop `row.measure == \"sarif\" and`; drop the configured branch's negative check. Then say in the Judgement paragraph of records/baseline.md that the take leaves a finding command killed by a signal at the base unmeasured.",
+  "packages": ["G6a", "G1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-2",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_baseline_exit_breaks.json",
+  "problem": "Caused by this pass. Its why says 'judge_tests excuses the tests part at any present status again, and the judge's both-statuses case fails'. On 4edd86fc its break did that: `if exit_code != recorded:` became `if False:`. The fixer inverted the arm and anchored the row again, but the new form `if exit_code == recorded and recorded > 0:` -> `if exit_code == recorded:` only drops this pass's negative guard. The breaks tool measured 'fbe-34-tests-part-another-status-excused held: 1 failed, 1 passed'. Its first test, test_judge_tests_exit_rules, passes under the break; only the added test_judge_negative_record_excuses_nothing fails. The row's ruled truth changed and the fixer's account does not say so. The table no longer holds ORCH-683's core rule. The rule itself is guarded: my own breaks `if True:` and `if recorded > 0:` on that line fail test_judge_tests_exit_rules and test_green_tests_exit_status_rules[2-refuses].",
+  "proposed_resolution": "Anchor fbe-34 again by its old and new alone, so that it breaks what its why says. old: the judge_tests line `            if exit_code == recorded and recorded > 0:` with the comment line after it. new: `            if True:  # every handed status excused again` with the same comment line. Its tests: test_judge_tests_exit_rules and test_green_tests_exit_status_rules. Give the negative guard of judge_tests a row of its own (new `if exit_code == recorded:`, test test_judge_negative_record_excuses_nothing). Run the table whole; every row held.",
+  "packages": ["G6a", "G1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-3",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "problem": "The tests part's refusal line at the green gate (gatelib.py::_with_baseline, ORCH-683 part 3 of this pass) has two forms that mislead. Both played through the real take and gate on the mark, with tests recorded {exit 1}. (1) The suite exits 0 while its report lists a stranger failing. The gate refuses, as (R3) rules, but the line reads 'commands.test failed (exit 0): tests exited 1 at the baseline and 0 at this gate, and another status is not excused; ...'. That calls a command that exited 0 failed. The base and since pass this world; 4edd86fc refused it without the line. (2) The suite exits 127 (or 126) with a report listing a failing case. The failures hold only 'failed: tests.mod::Suite::test_stranger'. The cannot-start sentence stands in metrics.notes alone, because the line excludes 126/127 and D6 drops the suite's exit line when cases failed. For a finding part the command's own line is kept for 126/127. rewrite/spec/commands/gate-green.md says nothing of the tests part's refusal line. Its sentence 'the suite's exit code fails the gate only when the report lists no failed case' no longer covers it.",
+  "proposed_resolution": "In _with_baseline: for 126/127, add the line `commands.test failed (exit N): <the cannot-start note>` (drop the 126/127 exclusion for the tests line). For exit 0, write a line that does not say the command failed, for example `commands.test exited 0: <the note>`, or have the orchestrating session rule that a suite exiting 0 is judged as exit 0 is for the finding parts. Test both worlds through the real take and gate, with a break row each. In gate-green.md, add one clause to the baseline bullet for the tests part in mode `exit`: another status refuses with `commands.test failed (exit N): <note>` beside the `failed:` lines. spec_lint 0 problems.",
+  "packages": ["G6a", "G1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-baseline-exit-r3-C2-4",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_baseline_exit.py",
+  "problem": "The unit's SIGHUP tests depend on the SIGHUP disposition they inherit. SIGHUP_DEATH calls os.kill(os.getpid(), SIGHUP) without restoring the default action. A test process started with SIGHUP ignored (nohup, or a runner that ignores it) passes the ignore on through exec to the fake linter, which then exits 0. Measured: my first run of the pytest line under nohup failed test_green_exec_signal_one_refuses, test_refusal_line_negative_says_the_note and test_measure_signal_death_at_the_base_not_measured. All three pass without nohup. test_green_exec_signal_one_refuses fails again alone under nohup (signal.getsignal(SIGHUP) reads 1, SIG_IGN, there). The SIGKILL and SIGSEGV tests are unaffected.",
+  "proposed_resolution": "In next/tests/unit/test_fix_baseline_exit.py::SIGHUP_DEATH, call `signal.signal(signal.SIGHUP, signal.SIG_DFL)` before the os.kill, so the death is real whatever the runner's disposition. Check: the three tests pass under `nohup` through the queue.",
+  "packages": ["G6a", "G1"],
+  "on_slice_path": false
+ }
+]

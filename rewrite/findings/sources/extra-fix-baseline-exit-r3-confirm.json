@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-baseline-exit-r3-C1-1",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/gate-green.md",
+  "problem": "A spec sentence this round's fix made stale (R2). The page says a finding part's 'another non-zero status is not excused, and refuses with one line that names both statuses and the remedy (`commands.<key> failed (exit N): it exited <recorded> at the baseline, and another status is not excused; configure commands.<report>, which compares findings by name`)'. Since the round, for a negative value the line names no second status: measured at the real green gate on the mark 4edd86fc, lint recorded 1 with lint_report configured and never written, the head's linter behind exec killed by signal 1 reads `commands.lint failed (exit -1): lint did not run at this gate, or was killed by signal 1: a tool that did not run is not excused; configure commands.lint_report, which compares findings by name`, and by signal 9 `commands.lint failed (exit -9): lint was killed by signal 9 at this gate, and that is not excused; configure commands.lint_report, ...`; format_check killed by signal 1 reads the same with format. The page says nothing of these two forms.",
+  "proposed_resolution": "In rewrite/spec/commands/gate-green.md, in the bullet 'Every new finding is named', one clause after the parenthesis, in the fewest words: for a death by signal or a command that did not run (exit -1), the line says so in place of the second status (`commands.<key> failed (exit N): <part> was killed by signal N at this gate ...` / `... did not run at this gate, or was killed by signal 1 ...`). Re-anchor next/tests/unit/fix_baseline_exit_breaks.json::fbe-8-page-gate-green by its old and new alone, extend tests/unit/test_fix_baseline_exit.py::test_f_the_pages_say_the_rule to read the new clause; spec_lint 0 problems and the page's wc -c said before and after.",
+  "packages": ["G6a", "G1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-baseline-exit-r3-C1-2",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "problem": "The rest of ORCH-683 that this unit's files cannot hold (gate_wave.py is not on fix-baseline-exit's lines of wave-3/paths.txt). gate_wave.py::_suite_baseline calls baseline.judge_tests (the first call and the rerun's) without `exit_code`, although `ran['suite'].code` is at hand, so the judge answers by the recorded status alone: a tests part in mode `exit` recorded 1 is excused at the wave gate whatever status the suite exits with now. Played (the real gate ingest, the record's tests part written as mode exit 1, a head suite `junit_runner.py || exit 2` failing on a case of no one's, tally/test_extra.py, then gate_wave.work): base 7c86aee0 passes, sealed cfea1114 passes, mark 4edd86fc passes, suite check note 'tests failed at the baseline and has no report: it cannot fail this gate'. The ruling (R3) of 2026-12-06 and ORCH-683's resolution want the excuse only while the test command exits with the recorded status, at every gate that calls the judge. A recorded 127 is refused there already (the judge's recorded rule).",
+  "proposed_resolution": "In gate_wave.py::_suite_baseline hand `exit_code=(ran.get('suite') or Ran(-1, 0.0, '', '')).code` to both bl.judge_tests calls (the unit that holds a gate_wave.py hunk and stands above fix-baseline-exit, fix-release-gate-baseline, or the next unit of G6a). Test through the real gate ingest and gate_wave.work: tests part recorded exit 1 (written as mode exit), head suite exiting 2 on a case of no one's: the wave refuses ('the suite fails on what the baseline does not list') and the suite check's baseline_note names both statuses and the tests' remedy; exiting 1 passes as today. Break: drop the keyword.",
+  "packages": ["G6a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-baseline-exit-r3-C1-3",
+  "origin": "fix-baseline-exit-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "problem": "The same rest of ORCH-683 at the F-ON comparison: gatelib.py::_flag_judge_of (outside _with_baseline and _baseline_prepare, which the notes of fix-baseline-exit-r3 keep as they stand) calls _bl.judge_tests without `exit_code`, so a story's on-run with a tests part in mode `exit` recorded 1 is excused whatever status the on-suite exits with (read from the code: `judge(failing_now, cases)` is handed no code; `_flag_suite` answers `(cases, code)` and the code is dropped). Not played: it needs a flag story over a base whose suite wrote no readable report.",
+  "proposed_resolution": "In gatelib.py::_flag_judge_of, the judge takes the on-run's exit code (the caller in flags/story_checks.py hands the code _flag_suite answers) and hands it to both judge_tests calls; test: a flag story whose on-run fails a case of no one's and exits 2 against a tests part recorded exit 1 refuses, exiting 1 passes; break: drop the keyword.",
+  "packages": ["F2"],
+  "on_slice_path": false
+ }
+]

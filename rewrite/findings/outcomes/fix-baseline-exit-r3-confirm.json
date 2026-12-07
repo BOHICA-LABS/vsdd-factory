@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-811",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed. The fix refuses -1, None and no outcome against a recorded positive status, but a record whose part holds a negative value excuses the same value at the head: baseline.py::_measure_part writes the base's returncode as the recorded status whatever its sign (a linter killed by signal 1 behind exec at the take is written {mode exit, exit -1}), and judge_findings/judge_tests compare by equality before they refuse -1. Played through the real take and gates (base 7c86aee0 | since cfea1114 | mark 4edd86fc): green gate, lint exec-killed by signal 1 at the base and at the head: refuses | passes | PASSES (note 'it cannot fail this gate while it exits -1 as it did at the baseline'); the wave gate's own work after the real gate ingest wrote lint exit -1, the lanes' result for lint taken out (no outcome: the runner's -1): refuses | passes | PASSES, and with the lanes saying -1: refuses | passes | PASSES; green gate, SIGKILL at the base and at the head: refuses | passes | passes. ORCH-811's resolution under (R1) says -1, None and no outcome are refused at every gate, and rewrite/spec/records/baseline.md now says so; the mark excuses them when the record holds -1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py"
+ },
+ {
+  "id": "ORCH-683",
+  "outcome": "not-fixed",
+  "what_was_done": "The judge holds the three rules and the product answers as ruled at the green gate (tests part taken in mode exit through the real take: head exit 2, 127, a genuine record of 127 all refuse on the mark, the recorded status passes), but (1) the green gate's hand-off of the suite's status, gatelib.py::_with_baseline `exit_code=codes.get(\"test\")`, has no test that fails without it: with the keyword removed from the first judge_tests call, tests/unit/test_fix_baseline_exit.py and tests/unit/test_baseline_green.py read 67 passed; (2) the tests part's signal sentence (_tests_refusal_note's `exit_code < 0` arm) is reached by no test: broken to `if False`, test_fix_baseline_exit.py reads 46 passed; (3) at the green gate the refusal's failure lines are the bare `failed: <id>` lines, and the sentence that names both statuses and the remedy stands in metrics.notes alone.",
+  "where": "next/tests/unit/test_fix_baseline_exit.py"
+ }
+]

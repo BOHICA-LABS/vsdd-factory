@@ -1865,8 +1865,11 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
         # None when the base wrote no report (D4, widen-baseline-r3-C1-1),
         # never an empty set a recorded failure would look new against.
         failing = [one.identity for one in cases.values() if one.failed or one.harness_error]
+        # (Y3) of the fourth round: the suite's own status is handed, so the
+        # tests part's excuse holds for the recorded status alone here too.
         verdict = bl.judge_tests(
-            record.parts["tests"], failing, reference=getattr(scope, "reference", None) or None, own=scope.own
+            record.parts["tests"], failing, reference=getattr(scope, "reference", None) or None, own=scope.own,
+            exit_code=(ran.get("suite") or Ran(-1, 0.0, "", "")).code,
         )
         if verdict.rerun and scope.run is not None:
             relative = gatelib.report_relative(scope.config)
@@ -1888,6 +1891,7 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
                         verdict = bl.judge_tests(
                             record.parts["tests"], failing, second=failing_second,
                             reference=getattr(scope, "reference", None) or None, own=scope.own,
+                            exit_code=(ran.get("suite") or Ran(-1, 0.0, "", "")).code,
                         )
                     except JUnitError:
                         pass

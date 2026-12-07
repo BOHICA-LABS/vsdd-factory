@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-baseline-exit-C2-1",
+    "origin": "fix-baseline-exit, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "Caused by the fix of C1-2 part 2. When a finding command cannot start at the story's head (exit 126 or 127), _with_baseline keeps the command's failure line, but it still appends the verdict's excuse note, so the result contradicts itself. Measured on the mark through the real take and the real green gate: format_check = '<python> tools/flagger.py', no format_report, exit 1 at the base (the take records format exit 1), exit 127 at the story's head. The answer is passed false, failures ['commands.format_check failed (exit 127)'], and metrics.notes ['format failed at the baseline and has no report: it cannot fail this gate']. The note says the part cannot fail the gate while the gate fails on that part's command.",
+    "proposed_resolution": "In gatelib._with_baseline's lint/format/scan loop, when codes[row.command] is 126 or 127, do not append verdict.note. Optionally write a note in its place that names the command and the exit, for example 'commands.format_check cannot start at the story's head (exit 127): not excused'. Test: extend tests/unit/test_fix_baseline_exit.py::test_d_cannot_start_at_the_head_keeps_the_line to assert that no note starts with 'format failed at the baseline'. Break: append verdict.note again on the 126/127 path; the test fails.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]
