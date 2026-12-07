@@ -396,31 +396,102 @@ def test_the_four_settings_have_one_home(tmp_path, monkeypatch):
     assert all(item is gitrun.LITERAL_PATHSPECS for item in handed if item)
 
 
+#: The case twins' contents at each commit: line 2 of each name changes,
+#: so the answer holds one added line apiece.
+_A_PY_AT_BASE = "u1\nu2\nu3\n"
+_A_PY_AT_HEAD = "u1\nU2\nu3\n"
+_UPPER_AT_BASE = "U1\nU2\nU3\n"
+_UPPER_AT_HEAD = "U1\nu2\nU3\n"
+
+
+def _git_piped(root, *args: str, stdin: bytes = b"") -> str:
+    """Run git with bytes on standard input and answer its own: the
+    case-twin world feeds ``hash-object`` and ``update-index`` their
+    bytes, and reads ``ls-tree`` back."""
+    env = dict(os.environ)
+    env.update(
+        {
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "GIT_TERMINAL_PROMPT": "0",
+        }
+    )
+    done = subprocess.run(
+        ["git", *args],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        input=stdin,
+        env=env,
+    )
+    return done.stdout.decode()
+
+
+def _stage_case_twins(root, plain: str, upper: bytes) -> None:
+    """One step of the case-twin world: ``a.py`` is written onto the disk
+    and added by its own name, and ``A.py`` enters git through the index
+    in bytes — ``git hash-object -w --stdin`` for the content, then ``git
+    update-index --add --index-info`` for the entry, the one line on
+    standard input, so that no process argument carries the name
+    (ORCH-1137)."""
+    (root / "a.py").write_text(plain)
+    _git(root, "add", "a.py")
+    blob = _git_piped(root, "hash-object", "-w", "--stdin", stdin=upper).strip()
+    entry = f"100644 {blob}\tA.py\n"
+    _git_piped(root, "update-index", "--add", "--index-info", stdin=entry.encode())
+
+
+def _icase_world(root) -> tuple[str, str]:
+    """The world of two names that differ by letter case alone, made to
+    stand on every disk: the second twin never stands on the disk, which
+    a disk that folds case would hold as one file for both. Answers the
+    base and head commits; each holds both entries."""
+    root.mkdir(parents=True, exist_ok=True)
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "config", "user.email", "factory@example.test")
+    _git(root, "config", "user.name", "Factory Test")
+    _stage_case_twins(root, _A_PY_AT_BASE, _UPPER_AT_BASE.encode())
+    _git(root, "commit", "-q", "-m", "base")
+    base = _rev(root, "HEAD")
+    _stage_case_twins(root, _A_PY_AT_HEAD, _UPPER_AT_HEAD.encode())
+    _git(root, "commit", "-q", "-m", "head")
+    return base, _rev(root, "HEAD")
+
+
 def test_an_inherited_icase_pathspec_setting_leaves_the_plain_answer(
     tmp_path, monkeypatch
 ):
     """Two files whose names differ by case alone, under an inherited
     ``GIT_ICASE_PATHSPECS=1``: the plain answer, the per-file call forcing
     the fourth setting off beside literal (the report's cell ``icase1``;
-    finding ORCH-882, tests only)."""
-    _git(tmp_path, "init", "-q", "-b", "main")
-    _git(tmp_path, "config", "user.email", "factory@example.test")
-    _git(tmp_path, "config", "user.name", "Factory Test")
-    (tmp_path / "a.py").write_text("u1\nu2\nu3\n")
-    (tmp_path / "A.py").write_text("U1\nU2\nU3\n")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "base")
-    base = _rev(tmp_path, "HEAD")
-    (tmp_path / "a.py").write_text("u1\nU2\nu3\n")
-    (tmp_path / "A.py").write_text("U1\nu2\nU3\n")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "head")
-    head = _rev(tmp_path, "HEAD")
+    finding ORCH-882, tests only). ``A.py`` enters git through the index
+    in bytes and never stands on the disk: a disk that folds case holds
+    one file for both names (ORCH-1137)."""
+    base, head = _icase_world(tmp_path)
     monkeypatch.setenv("GIT_ICASE_PATHSPECS", "1")
     assert SC.added_lines(tmp_path, base, head) == {
         "a.py": frozenset({2}),
         "A.py": frozenset({2}),
     }
+
+
+def test_the_icase_worlds_second_name_never_stands_on_the_disk(tmp_path):
+    """The repair holds on this machine (ORCH-1137): after the world is
+    built, the folder holds no two names equal under ``str.casefold`` and
+    no entry named ``A.py``, and each commit holds both entries."""
+    base, head = _icase_world(tmp_path)
+    names = [
+        str(p.relative_to(tmp_path))
+        for p in sorted(tmp_path.rglob("*"))
+        if ".git" not in p.parts
+    ]
+    assert names, "the world wrote nothing"
+    assert "a.py" in names
+    assert "A.py" not in names
+    assert len(names) == len({name.casefold() for name in names})
+    for commit in (base, head):
+        listed = _git_piped(tmp_path, "ls-tree", "-r", "--name-only", commit)
+        assert set(listed.splitlines()) == {"A.py", "a.py"}
 
 
 def test_an_inherited_noglob_pathspec_setting_leaves_the_plain_answer(

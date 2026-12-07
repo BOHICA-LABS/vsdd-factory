@@ -1,0 +1,12 @@
+[
+ {
+  "id": "orch-1137-icase-worlds-second-name-back-on-the-disk",
+  "file": "next/tests/unit/test_co_final_product_46_round.py",
+  "old": "    _stage_case_twins(root, _A_PY_AT_BASE, _UPPER_AT_BASE.encode())",
+  "new": "    (root / \"a.py\").write_text(_A_PY_AT_BASE)\n    (root / \"A.py\").write_text(_UPPER_AT_BASE)\n    _git(root, \"add\", \"-A\")",
+  "tests": [
+   "tests/unit/test_co_final_product_46_round.py::test_the_icase_worlds_second_name_never_stands_on_the_disk"
+  ],
+  "why": "with A.py written onto the disk the folder holds two names equal under str.casefold, one file on a disk that folds case, so the world the test means never stands (ORCH-1137)"
+ }
+]
