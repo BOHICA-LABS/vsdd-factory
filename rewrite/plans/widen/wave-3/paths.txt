@@ -7208,3 +7208,17 @@ co-final-product-117  hunk rewrite/spec/topics/worktrees.md
 
 co-final-product-170  hunk rewrite/spec/topics/hotfix-cycle.md
 co-final-product-170  hunk rewrite/spec/topics/worktrees.md
+
+# The round co-final-product-214 (2026-12-07; cut from the stack's top): four entries, tests alone, of the proofs' drivers'
+# tests after co-final-product-160: the fixture reads the environments a test hands to a child (ORCH-1123, the
+# orchestrating session's ruling of way (a)), three paths quoted in two scripts the tests write (ORCH-1124),
+# the reading guard's rule for the outermost expression (co-final-product-160-C2-2) and the odd root of the
+# two log tests (co-final-product-160-IC-1). No product line, no line of next/tests/e2e, and not the cross
+# file test_proof_drivers__proof_green.py (fix-green-judge-request-effect's). The files are
+# co-final-product-160's lines (stacked) until that unit is landed; nobody at work holds one
+# (U/.orch/sweeps/holders_of.py at the round's making).
+co-final-product-214  own  rewrite/findings/outcomes/co-final-product-214*.json
+co-final-product-214  hunk next/tests/unit/proof_drivers_world.py
+co-final-product-214  hunk next/tests/unit/test_proof_drivers_cmd.py
+co-final-product-214  hunk next/tests/unit/test_proof_drivers_driver.py
+co-final-product-214  hunk next/tests/unit/proof_drivers_breaks.json
