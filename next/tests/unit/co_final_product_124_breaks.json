@@ -1,0 +1,72 @@
+[
+ {
+  "id": "orch-994-decide-day-read-at-import",
+  "file": "next/tests/unit/test_flags_approve_decide.py",
+  "old": "def day(offset: int) -> str:\n    \"\"\"The day ``offset`` days from the stamp's day (the store's ``now`` is\n    UTC), as ISO. Read at the call (ORCH-994): a suite that crosses 00:00\n    UTC between this read and the command's own must not ask a lagged day.\"\"\"\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "TODAY = _dt.datetime.now(_dt.timezone.utc).date()\n\n\ndef day(offset: int) -> str:\n    \"\"\"The day ``offset`` days from the stamp's day (the store's ``now`` is\n    UTC), as ISO.\"\"\"\n    return (TODAY + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_fa_decide_cell_survives_a_turning_utc_day"
+  ],
+  "why": "ORCH-994's import-time day read restored: with the module's day pinned a day behind the judge's day, the cell asks until = the judge's today and is refused until_needed, so the round's crossing test fails."
+ },
+ {
+  "id": "orch-994-typed-day-read-at-import",
+  "file": "next/tests/hooks/test_flags_approve_typed.py",
+  "old": "def day(offset: int) -> str:\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "TODAY = _dt.datetime.now(_dt.timezone.utc).date()\n\n\ndef day(offset: int) -> str:\n    return (TODAY + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_ft_typed_cell_survives_a_turning_utc_day"
+  ],
+  "why": "ORCH-994's import-time day read restored: with the module's day pinned a day behind the judge's day, the typed settle asks until = the judge's today and is refused until_needed, so the round's crossing test fails."
+ },
+ {
+  "id": "orch-994-decide-day-read-at-import-renamed",
+  "file": "next/tests/unit/test_flags_approve_decide.py",
+  "old": "def day(offset: int) -> str:\n    \"\"\"The day ``offset`` days from the stamp's day (the store's ``now`` is\n    UTC), as ISO. Read at the call (ORCH-994): a suite that crosses 00:00\n    UTC between this read and the command's own must not ask a lagged day.\"\"\"\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "_DAY0 = _dt.datetime.now(_dt.timezone.utc).date()\n\n\ndef day(offset: int) -> str:\n    \"\"\"The day ``offset`` days from the stamp's day (the store's ``now`` is\n    UTC), as ISO.\"\"\"\n    return (_DAY0 + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_fa_decide_cell_survives_a_turning_utc_day"
+  ],
+  "why": "ORCH-994's import-time day read restored under another name (a module constant _DAY0, the spelling a rename would leave behind): the crossing test loads the module under a clock one day behind, so the frozen day is yesterday's, the cell asks until = the judge's today and is refused until_needed. Spelling named by co-final-product-124-C1-1; not caught by a pin of the name TODAY."
+ },
+ {
+  "id": "orch-994-typed-day-read-at-import-default-arg",
+  "file": "next/tests/hooks/test_flags_approve_typed.py",
+  "old": "def day(offset: int) -> str:\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "def day(offset: int, _t=_dt.datetime.now(_dt.timezone.utc).date()) -> str:\n    return (_t + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_ft_typed_cell_survives_a_turning_utc_day"
+  ],
+  "why": "ORCH-994's import-time day read restored as a default argument of day() (evaluated once, at the import): the crossing test loads the module under a clock one day behind, so the frozen day is yesterday's, the typed settle asks until = the judge's today and is refused until_needed. Spelling named by co-final-product-124-C1-1; not caught by a pin of the name TODAY."
+ },
+ {
+  "id": "orch-994-decide-day-frozen-from-the-stores-now",
+  "file": "next/tests/unit/test_flags_approve_decide.py",
+  "old": "def day(offset: int) -> str:\n    \"\"\"The day ``offset`` days from the stamp's day (the store's ``now`` is\n    UTC), as ISO. Read at the call (ORCH-994): a suite that crosses 00:00\n    UTC between this read and the command's own must not ask a lagged day.\"\"\"\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "from vsdd.state import store as _store\n\n_DAY0 = _dt.date.fromisoformat(_store.now()[:10])\n\n\ndef day(offset: int) -> str:\n    \"\"\"The day ``offset`` days from the stamp's day (the store's ``now`` is\n    UTC), as ISO.\"\"\"\n    return (_DAY0 + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_fa_decide_module_freezes_no_day"
+  ],
+  "why": "ORCH-994's import-time day read restored through the store's own clock (a module constant made from store.now()): the lagged datetime classes of the crossing test do not reach that clock and its cell stays green; the scan loads the module anew on the real clock and names the constant as a day of the run. Spelling named by co-final-product-124-C2-1."
+ },
+ {
+  "id": "orch-994-typed-day-frozen-from-time-gmtime",
+  "file": "next/tests/hooks/test_flags_approve_typed.py",
+  "old": "def day(offset: int) -> str:\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "import time as _time\n\n_T0 = _dt.date.fromisoformat(_time.strftime(\"%Y-%m-%d\", _time.gmtime()))\n\n\ndef day(offset: int) -> str:\n    return (_T0 + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_ft_typed_module_freezes_no_day"
+  ],
+  "why": "ORCH-994's import-time day read restored through time.gmtime (a module constant made by time.strftime of time.gmtime()): not reached by the crossing test's lagged datetime classes; the scan names the constant as a day of the run. Spelling named by co-final-product-124-C2-1."
+ },
+ {
+  "id": "orch-994-typed-day-frozen-as-a-default-from-the-stores-now",
+  "file": "next/tests/hooks/test_flags_approve_typed.py",
+  "old": "def day(offset: int) -> str:\n    return (_dt.datetime.now(_dt.timezone.utc).date()\n            + _dt.timedelta(days=offset)).isoformat()",
+  "new": "from vsdd.state import store as _store\n\n\ndef day(offset: int, _t=_store.now()[:10]) -> str:\n    return (_dt.date.fromisoformat(_t)\n            + _dt.timedelta(days=offset)).isoformat()",
+  "tests": [
+   "tests/unit/test_co_final_product_124_round.py::test_ft_typed_module_freezes_no_day"
+  ],
+  "why": "ORCH-994's import-time day read restored as a default argument of day() made from store.now() (a text that holds the day, evaluated once, at the import): not reached by the crossing test's lagged datetime classes; the scan walks the defaults of the module's own functions and names it. Spelling named by co-final-product-124-C2-1."
+ }
+]

@@ -26,11 +26,10 @@ ROW = RuleEntry(
 
 TAG = "decisions/"
 
-TODAY = _dt.datetime.now(_dt.timezone.utc).date()
-
 
 def day(offset: int) -> str:
-    return (TODAY + _dt.timedelta(days=offset)).isoformat()
+    return (_dt.datetime.now(_dt.timezone.utc).date()
+            + _dt.timedelta(days=offset)).isoformat()
 
 
 def call(root, args: str):

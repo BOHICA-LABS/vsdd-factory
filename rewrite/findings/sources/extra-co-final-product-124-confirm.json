@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-124-C1-1",
+  "origin": "co-final-product-124, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_124_round.py",
+  "problem": "The round's two crossing tests catch ORCH-994's defect only under the one name it had. They pin the module attribute TODAY one day back only `if hasattr(_decide, \"TODAY\")` / `if hasattr(_typed, \"TODAY\")`. They do not import the module under a clock one day behind. On the fixed tree that branch is never reached, and each test just plays the cell on the real clock. Measured in a scratch clone of mark 7b8e3ad1, with an import-time reading put back under two other spellings: (1) test_flags_approve_decide.py with `_DAY0 = _dt.datetime.now(_dt.timezone.utc).date()` at module level and day() returning `_DAY0 + timedelta`; (2) test_flags_approve_typed.py with `def day(offset, _t=_dt.datetime.now(_dt.timezone.utc).date())`. Result: test_fa_decide_cell_survives_a_turning_utc_day and test_ft_typed_cell_survives_a_turning_utc_day both PASS ('2 failed, 2 passed'; the 2 failed are the confirmer's reproduction below). The confirmer's reproduction runs exec_module on each module afresh, with datetime.datetime/date patched one day behind for the import only, then plays test_until / test_typed on the real clock. It is red on both spellings with the incident's own refusal: until_needed, 'rejecting a flag's removal needs a day after 2026-12-07'. It is red on base 422fda17, red under both table rows and green on the mark. So an import-time day under any name other than TODAY brings ORCH-994 back, and the tests meant to guard it stay green.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_124_round.py, model the crossing without naming any module attribute. Load each module afresh with importlib.util.spec_from_file_location(<name>_lagged, mod.__file__) and exec_module, inside monkeypatch.context() with datetime.datetime and datetime.date replaced by subclasses whose now()/utcnow()/today() return one day earlier. After the import, restore them and assert datetime.datetime is the real class. Then play the fresh module's test_until / test_typed on the real clock. Drop the hasattr branch. Keep the two landed rows and add two rows to next/tests/unit/co_final_product_124_breaks.json, one for each spelling above (a module constant of another name in test_flags_approve_decide.py; a default argument of day() in test_flags_approve_typed.py). Each must be held by rewrite/tools/run_breaks.py.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-124-C1-2",
+  "origin": "co-final-product-124, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_124_round.py",
+  "problem": "The rider asked how wide the midnight window is that a day read at the call still leaves. The round file's module docstring gets the size wrong: 'that window is the life of one command call (milliseconds)'. The outcome record says the same: 'milliseconds (spawn is 1-20 ms on this machine)'. Measured in a scratch clone of mark 7b8e3ad1: five real `vsdd decide --json merge.flag-checkout-v2@<cycle> reject until=<day(1)>` calls through test_flags_approve_decide._decide took 926, 795, 822, 741 and 744 ms, each counted from the day() read to the reply. test_until makes nine such calls. Seven of them read day() before the call, and four read it again after, in the assertions on the until value and on the message. So the window is about 0.8 s per call, and about 6 s of each day for the whole cell. That is roughly fifty times what the docstring says.",
+  "proposed_resolution": "Correct the module docstring of next/tests/unit/test_co_final_product_124_round.py. Say the window is one real bin/vsdd call, measured at about 0.75 to 0.93 s on the worker (give the commit and the date), and about 6 s a day across the seven calls of test_until that read a day. Do not call it milliseconds. No test change is needed for this part. If C1-1's rewrite replaces the docstring, carry the corrected sentence into it.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

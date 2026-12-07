@@ -23,8 +23,6 @@ from .test_flags_lifecycle_rm import (_ctx, _due, _removal,  # noqa: F401
                                       _removal_flag_config, _store_sweep)
 from vsdd.state import decisions as DEC
 
-TODAY = _dt.datetime.now(_dt.timezone.utc).date()
-
 NEXT = Path(__file__).resolve().parents[2]
 BIN_VSDD = NEXT / "plugins" / "vsdd-factory" / "bin" / "vsdd"
 
@@ -34,8 +32,10 @@ BASE_KEYS = {"decision", "error", "message", "choices"}
 
 def day(offset: int) -> str:
     """The day ``offset`` days from the stamp's day (the store's ``now`` is
-    UTC), as ISO."""
-    return (TODAY + _dt.timedelta(days=offset)).isoformat()
+    UTC), as ISO. Read at the call (ORCH-994): a suite that crosses 00:00
+    UTC between this read and the command's own must not ask a lagged day."""
+    return (_dt.datetime.now(_dt.timezone.utc).date()
+            + _dt.timedelta(days=offset)).isoformat()
 
 
 def _run_bin(root, *args, tty=True):
