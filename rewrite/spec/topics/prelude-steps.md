@@ -159,8 +159,9 @@ Without `o.each`, the answer that counts is the one of the step's own head, not 
 entry of the gate whose `sha` is the result's `head`, else the last entry, and a retry's note is
 built from the entry that counted — a builder that answered twice in one step, a failed run and
 then a green one at the head it left, is not sent round for the older failure (ORCH-708). A step
-whose head's answer failed is never taken; a step with no answer at its head is judged by its last
-answer.
+is taken only when the answer that counts passed at its head: a step whose last answer at its head
+failed is retried, and so is a step with no answer at its head, whose last answer gives the retry's
+note and nothing else.
 
 
 ## The gated step with `each`

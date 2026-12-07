@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-137-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, and this unit's fixer was right to leave it, so it is left-for-builder with the owner named. Measured on the worktree at mark 9ecf973f: grep -o finds 'The page is 11,040 of 16,384 bytes (was 11,034)' once in rewrite/findings/outcomes/co-final-product-137-2.json (line 5, the what_was_done of ORCH-1023). git show c27a7bb5e3f083a49b96f5392b23df481db1f201:rewrite/spec/topics/hook-platform-facts.md | wc -c gives 11074 and git show 96d0e8b9:rewrite/spec/topics/hook-platform-facts.md | wc -c gives 11034. So the 'was' is right and the 'is' is 34 bytes short. git diff --quiet b30dc6c6 shows the record and hook-platform-facts.md (11,590 bytes) unchanged, and spec_lint gives 0 problems. The record is on no co-final-spec-18 line: rewrite/plans/widen/wave-3/paths.txt lines 7267-7271 give only the own record co-final-spec-18*.json and hunks in hook-platform-facts.md, routes.toml, cycles.md and prelude-steps.md. So this unit's fixer cannot make the edit. Off the path of ordinary use: nothing fails, and only the record gives a number that no command gives. Owner: the orchestrating session's records pass of the close-out. It replaces 'The page is 11,040 of 16,384 bytes (was 11,034)' with 'The page is 11,074 of 16,384 bytes (was 11,034)' in that what_was_done and then reruns python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' on the file. Or, as the rider allows, it closes the rider as answered by the owner record of ORCH-1023. No further fix round of this unit is owed.",
+    "where": "rewrite/findings/outcomes/co-final-product-137-2.json (the what_was_done of ORCH-1023)"
+  }
+]

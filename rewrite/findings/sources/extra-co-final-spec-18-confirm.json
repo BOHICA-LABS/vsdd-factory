@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-18-C1-1",
+    "origin": "co-final-spec-18, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-18.json",
+    "problem": "The fix round's own record gives line ranges from the base for two of its entries, not the ranges on the tree it changed. (1) co-final-product-149-C1-2: 'where' says 'comment of the wave row (lines 149-158)'. On the worktree the comment is lines 149 to 160: grep -n finds '# At a hub the wave answer names' at 149 and '# `ingest`, with `args.repo` once another member's baseline stands.' at 160. The fix added two lines; 149-158 is the comment's range at b30dc6c6. (2) ORCH-1142: 'where' says 'the paragraph after the fenced prelude (lines 158-163)'. On the worktree the paragraph is lines 158 to 164: 'Without `o.each`' is at 158 and 'note and nothing else.' at 164. 158-163 is the base's range. The sentences, byte counts and code lines the record cites are right (sizes 12,065, 6,630 and 13,738 match wc -c; hub.py:463, feature.py:321-336 and prelude.js:4337 match). Nothing fails. The record names a range that a reader of the changed tree does not find whole. This is the same class as co-final-product-137-C2-1: a record giving a number no command on its tree gives. Not caused by a product line. Off the path of ordinary use.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-spec-18.json, on co-final-spec-18's own line, change the 'where' of co-final-product-149-C1-2 from 'lines 149-158' to 'lines 149-160' and the 'where' of ORCH-1142 from 'lines 158-163' to 'lines 158-164', as grep -n measures them on the tree. No spec, product or test line moves. Then rerun python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' rewrite/findings/outcomes/co-final-spec-18.json.",
+    "packages": ["S3", "B4a"],
+    "on_slice_path": false
+  }
+]

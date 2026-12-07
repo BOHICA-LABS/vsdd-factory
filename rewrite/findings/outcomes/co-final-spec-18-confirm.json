@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-137-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed still open, and the fixer's handling is right under the round's ruling (a file outside the lines is named and left). Measured on the worktree: rewrite/findings/outcomes/co-final-product-137-2.json still says 'The page is 11,040 of 16,384 bytes (was 11,034)' (grep -o finds that string once); git show c27a7bb5e3f083a49b96f5392b23df481db1f201:rewrite/spec/topics/hook-platform-facts.md | wc -c gives 11074 and git show 96d0e8b9:rewrite/spec/topics/hook-platform-facts.md | wc -c gives 11034, so the 'was' is right and the 'is' is 34 bytes short. git diff --name-only b30dc6c6 does not list the record or hook-platform-facts.md (11,590 bytes, unchanged), and spec_lint gives 0 problems. The record is not on co-final-spec-18's lines (wave-3/paths.txt grants rewrite/findings/outcomes/co-final-spec-18*.json and hunks in four spec pages), so this unit's fixer cannot make the edit. The rider allows two endings: a records pass of the close-out writes 'The page is 11,074 of 16,384 bytes (was 11,034)' in the what_was_done of ORCH-1023 in co-final-product-137-2.json and reruns the JSON parse check, or the orchestrating session closes the rider as answered by the owner record of ORCH-1023. Either is the orchestrating session's to do, not a second fix pass of this unit.",
+    "where": "rewrite/findings/outcomes/co-final-product-137-2.json (the what_was_done of ORCH-1023)"
+  }
+]
