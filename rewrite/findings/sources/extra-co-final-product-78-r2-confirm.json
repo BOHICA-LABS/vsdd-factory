@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-78-r2-C1-1",
+  "origin": "co-final-product-78-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::_scope_past_refused (called from ::items); next/tests/unit/test_co_final_product_78_round.py",
+  "problem": "A path of the fix that no test measures, and a second home of the scope's walk. _scope_past_refused is what items() answers for the parts a refused folder cannot hide whenever files_of raises (Python 3.11 to 3.13; under 3.14 is_file never raises, so the local run never reaches it). Its content is not asserted anywhere: with its body turned into `return []` (in a clone of the mark 23e57988), tests/unit/test_co_final_product_78_round.py reads 17 passed with bin/vsdd under 3.11.17, and 17 passed in the hosted shape under 3.11 (hosted_leg_here.sh on that clone, exit 0). The only test that reaches it, test_an_unreadable_specs_folder_names_itself, asserts items(root, 'spec', 'product') is not None, which [] satisfies (taking the items() catch out altogether IS caught there, in the hosted 3.11 leg alone). It also re-implements digests.spec_file_set plus _scenario_files (one home), and differs from scope_of in one respect: scenario files are filtered by the outside classes before the scenario globs, where scope_of's _scenario_files does not filter them.",
+  "proposed_resolution": "Make one tolerant walk in gate_spec.py (the file set read past the refused folders: every path whose own stat is refused left out, its folder's finding standing in) and use it from items() and from _measure/_flags_files (ORCH-960's remainder), matching scope_of exactly. Test in process with gate_spec.files_of (and digests.spec_file_set as gate_spec sees it) patched to raise PermissionError, so the 3.14 run and the break table take the path: in a world with .factory/specs/architecture at 0o444, items(root,'spec','scenarios') and items(root,'spec','product') equal the readable world's lists; with the holdout at 0o444, items(root,'spec','architecture') equals the readable world's. A break row that returns [] from the walk.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-78-r2-C1-2",
+  "origin": "co-final-product-78-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::_unreadable_folders.listed (the lstat's `except (FileNotFoundError, NotADirectoryError): continue`); next/tests/unit/test_co_final_product_78_round.py",
+  "problem": "A guard of this pass with no test that fails without it: the missing-entry branch of the new lstat (an entry gone between the listing and the lstat is no fault). Turned into `refuse(rel); return` in a clone of the mark 23e57988, the round's test file reads 17 passed under 3.14.10 and 17 passed with bin/vsdd under 3.11.17. The behaviour itself is right: played in process on the final tree with gate_spec's os.scandir replaced by a listing that unlinks the holdout's one file before yielding its entries, _unreadable_folders answers {} and _folder_findings answers [].",
+  "proposed_resolution": "Add an in-process test beside test_a_folder_gone_between_listing_and_read_is_no_fault, patching os.scandir as gate_spec.py sees it (the _ScandirOfGateSpec stand-in): the listing of .factory/holdout is taken, then its one file unlinked, then the entries yielded; assert _unreadable_folders(root, None) == {}, _folder_findings(root, None, '') == [] and items(root, 'spec', 'scenarios') == []. A break row in next/tests/unit/co_final_product_78_breaks.json that replaces `continue  # gone between the listing and the lstat` with `refuse(rel)` and `return`.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

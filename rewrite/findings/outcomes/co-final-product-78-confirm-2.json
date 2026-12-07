@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-78-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The behaviour is fixed. Measured through the real bin/vsdd on the base and the mark under 3.14: .factory/notes at mode 0 answers gate and close as on the base, with no holdout and with a readable one. In the mode-0 holdout world, items('product') and items('') answer as on the base, the close holds with 'the scenarios items cannot be read: ...' and no longer says 'the review verdict is failed (no_result)', metrics.items keeps architecture, product and ux, and --only product, architecture and ux answer as on the base. A .factory/specs/ux at mode 0 fails the gate naming .factory/specs/ux (owner ux-designer). Two parts of the fix still have no test that fails without them. I broke each in a scratch clone of the mark, and all 8 round tests passed: (1) the part filter of _folder_findings, replaced by `parts = list(hidden)` (C1-2 part 3); (2) the 'above a stem' clause `or stem.startswith(rel + \"/\")` of _hidden_parts, dropped. Without that clause the walk never enters .factory/specs, so an unreadable spec folder reads as an empty part again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py"
+ },
+ {
+  "id": "co-final-product-78-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "(1) and (4) are fixed. (2) is not fixed on every interpreter. World: the round's world with .factory/holdout/inner and the holdout at mode 0o644. Under bin/vsdd with 3.11.17 or 3.12.3, the gate answers failures [\"PermissionError: [Errno 13] Permission denied: '<root>/.factory/holdout/HS-77.md'\"] with findings [] and metrics {}, and the close's error opens with the same text: a hidden scenario's path leaks. It is raised in files_of, by digests.spec_file_set's is_file, before the folder findings are used. Under 3.14 and 3.15 the gate names .factory/holdout. test_a_holdout_that_refuses_traversal_names_the_holdout is red when bin/vsdd runs under 3.11 or 3.12. (3) Two branches of _unreadable_folders.listed have no test: the absent branch and the midway-enumeration branch. I broke each, and all 8 round tests passed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py"
+ }
+]

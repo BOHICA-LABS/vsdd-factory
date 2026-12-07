@@ -39,7 +39,10 @@ every problem, of every severity. S-METHOD judges every verification property wh
 `[paths].harness` is unset, on the property's own file, and its finding is the architect's.
 A problem whose severity is not `error` is a warning: it counts
 in `metrics.warnings` and does not fail the gate. With no file in scope the gate answers
-"nothing to check" and writes no record.
+"nothing to check" and writes no record. A folder of the scope that exists and cannot be
+listed or entered is an S-ITEMS error naming the folder's path and nothing inside it, the flag part
+and the parts it cannot hide excluded, and the spec gate's item list then answers that it
+cannot be read.
 
 ## Who may call it
 

@@ -1,0 +1,188 @@
+[
+ {
+  "id": "orch-832-items-unreadable-folder-catch-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        unreadable = _unreadable_folders(root, config)\n        wanted = [subject] if subject in PARTS else [\"product\", \"architecture\", \"ux\"]\n        if any(set(hidden) & set(wanted) for hidden in unreadable.values()):\n            return None\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_folder_that_cannot_be_listed_names_the_fault",
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_folder_that_cannot_be_listed_holds_the_close"
+  ],
+  "why": "The reader's one catch taken out of the listing again: a scope folder that exists and cannot be listed reads as an empty part, the reader answers [] instead of None, and the close opens the spec decision with no scenario review \u2014 the finding's fault (the gate test turns red on its reader assertions, the close test on its hold)."
+ },
+ {
+  "id": "orch-832-gate-folder-fault-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    folder_findings = _folder_findings(root, config, only, unreadable)",
+  "new": "    folder_findings: list = []",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_folder_that_cannot_be_listed_names_the_fault"
+  ],
+  "why": "The gate's fault read as an empty part again: the mode-0 folder costs no finding, the gate passes with no failure naming the folder's path, and the gate test turns red on the fault line, the finding and the wall's leak check."
+ },
+ {
+  "id": "orch-832-folder-named-inside-the-holdout",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    return _HOLDOUT_REL.rstrip(\"/\") if rel.startswith(_HOLDOUT_REL) else rel",
+  "new": "    return rel",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_subfolder_unreadable_names_only_the_folder"
+  ],
+  "why": "The fold to the wall's own folder taken out: a fault under .factory/holdout is named by its path inside the holdout again, and the subfolder test turns red on the subfolder's name leaking into the --only scenarios and whole-gate answers."
+ },
+ {
+  "id": "orch-832-walk-widened-to-the-whole-of-factory",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    stems = _scope_stems(config)",
+  "new": "    stems = {part: [\".factory\"] for part in PARTS}",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_folder_outside_the_scope_is_no_fault"
+  ],
+  "why": "The walk widened back to the whole of .factory: every folder under it is judged a scope folder, an unreadable .factory/notes fails the gate and the close where the base passes and opens the decision, and the notes test turns red on its gate assertion."
+ },
+ {
+  "id": "orch-832-flags-part-spare-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    if only == \"flags\":\n        return []\n    out: list[dict] = []",
+  "new": "    out: list[dict] = []",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_flags_part_answers_as_on_the_base"
+  ],
+  "why": "The flag part's spare taken out: the unreadable-folder findings ride into the --only flags answer, whose failures then differ from the readable world's, and the flags test turns red on the equality of the two answers."
+ },
+ {
+  "id": "co-final-product-78-r2-entries-lstat-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "                    try:\n                        entry.stat(follow_symlinks=False)\n                    except (FileNotFoundError, NotADirectoryError):\n                        continue  # gone between the listing and the lstat\n                    except OSError:\n                        refuse(rel)  # listable, not enterable\n                        return\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_of_mode_0444_holding_one_file_names_the_folder",
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_of_mode_0644_holding_one_file_names_the_folder",
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_two_deep_names_the_holdout_alone",
+   "tests/unit/test_co_final_product_78_round.py::test_an_unreadable_specs_folder_names_itself",
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_that_refuses_traversal_names_the_holdout"
+  ],
+  "why": "The entries' own lstat taken out of the listing again: a folder of the scope that can be listed and not entered is read by the exception of its listing alone, as the r2 pass found the sealed row orch-832-absence-read-from-exists-again guarding (superseded: that row's branch no longer executes for its world \u2014 the lstat refuses the holdout before its subfolder is entered \u2014 and the row was withdrawn here with its duty carried by this one). The files-alone and two-deep tests turn red on the gate's assertions under 3.14, and the traversal test on its reader's and gate's."
+ },
+ {
+  "id": "co-final-product-78-r2-absent-branch-refuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        except (FileNotFoundError, NotADirectoryError):\n            return  # gone between the listing and the read: an absent folder\n",
+  "new": "        except (FileNotFoundError, NotADirectoryError):\n            refuse(rel)\n            return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_folder_gone_between_listing_and_read_is_no_fault"
+  ],
+  "why": "The absent branch turned into a refusal: a folder of the scope that is gone between the listing and the read is named a fault, the reader answers None where an absent folder answers [], and the patched-absent test turns red on its reader assertions."
+ },
+ {
+  "id": "co-final-product-78-r2-midway-branch-passes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        except OSError:\n            refuse(rel)  # the enumeration broke midway: what the folder holds is unknown\n",
+  "new": "        except OSError:\n            pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_an_enumeration_that_breaks_midway_names_the_folder"
+  ],
+  "why": "The branch of an enumeration that breaks midway taken out: a folder whose iterator dies after the first entry reads as an empty one, nothing is refused, and the patched-midway test turns red on its judged and finding assertions."
+ },
+ {
+  "id": "co-final-product-78-r2-part-filter-unfiltered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        parts = [one for one in hidden if not only or one == only or only == \"flags\"]\n",
+  "new": "        parts = list(hidden)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_part_the_refused_folder_cannot_hide_answers_as_readable"
+  ],
+  "why": "The part filter of the folder findings taken out: a part the refused folder cannot hide carries the folder's fault, the --only architecture answer differs from the readable world's, and the part-filter test turns red on the equality of the two answers."
+ },
+ {
+  "id": "co-final-product-78-r2-above-a-stem-clause-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "            if rel == stem or rel.startswith(stem + \"/\") or stem.startswith(rel + \"/\"):\n",
+  "new": "            if rel == stem or rel.startswith(stem + \"/\"):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_folder_above_a_stem_is_walked"
+  ],
+  "why": "The clause of the hidden parts for a folder above a stem taken out: the walk never enters .factory/specs, an unreadable .factory/specs/ux reads as an empty part, and the above-a-stem test turns red on its gate, reader and close assertions."
+ },
+ {
+  "id": "co-final-product-78-r2-refusal-fold-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "            line = _message_of(exc) if refusal_line is None \\\n                else str(refusal_line(exc, keywords))\n",
+  "new": "            line = _message_of(exc)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_scenario_file_of_mode_zero_leaks_nothing_walled"
+  ],
+  "why": "The refusal's fold taken out of guarded: a refusal whose message names a path under .factory/holdout is printed in clear to a caller the wall does not admit, and the leak test turns red on the walled caller's answer carrying the scenario's file name."
+ },
+ {
+  "id": "orch-960-catch-decided-on-folder-findings-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        if not unreadable:\n            raise  # no folder of the scope is refused: the error rises as on the base\n",
+  "new": "        if not folder_findings:\n            raise\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_parts_the_refused_folder_cannot_hide_survive_a_raising_walk"
+  ],
+  "why": "The catch decided on the part-filtered findings again: for a part the refused folder cannot hide (and for the flag part) the walk's PermissionError rises out of the measure, the --only answers cease to equal the readable world's, and the raising-walk test turns red on the equality."
+ },
+ {
+  "id": "orch-960-flags-files-tolerant-read-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    try:\n        every = set(digests.spec_file_set(root))\n    except OSError:\n        # a folder of the scope is refused and this interpreter's file-set\n        # walk raises on it (3.11 to 3.13): the set is read past the\n        # refused folders with the one tolerant walk, as 3.14 reads it\n        every = set(_scope_past_refused(root, config))\n",
+  "new": "    every = set(digests.spec_file_set(root))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_parts_the_refused_folder_cannot_hide_survive_a_raising_walk"
+  ],
+  "why": "The tolerant read taken out of the flag part's file list: with the walk raising, _flags_files dies on spec_file_set's is_file and the --only flags answer carries the exception's text instead of the readable world's answer \u2014 the raising-walk test turns red on the flags equality."
+ },
+ {
+  "id": "co-final-product-78-r2c1-1-walk-returns-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    if not base.is_dir():\n        return out\n",
+  "new": "    if not base.is_dir():\n        return out\n    return out\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_items_read_past_a_refused_folder_match_the_readable_world",
+   "tests/unit/test_co_final_product_78_round.py::test_parts_the_refused_folder_cannot_hide_survive_a_raising_walk"
+  ],
+  "why": "The tolerant walk turned into an empty list: the reader answers [] for the parts a refused folder cannot hide instead of the readable world's lists, and the items test turns red on the equality; the --only parts test turns red with it."
+ },
+ {
+  "id": "co-final-product-78-r2c1-2-missing-entry-refuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "                    except (FileNotFoundError, NotADirectoryError):\n                        continue  # gone between the listing and the lstat\n",
+  "new": "                    except (FileNotFoundError, NotADirectoryError):\n                        refuse(rel)\n                        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_an_entry_gone_before_its_lstat_is_no_fault"
+  ],
+  "why": "The missing-entry branch turned into a refusal: an entry gone between the listing and its lstat names the folder a fault, the reader answers None instead of [], and the vanish test turns red on all three of its assertions."
+ },
+ {
+  "id": "co-final-product-78-r2c1-4-token-substitution-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    return f\"{type(exc).__name__}: {folder}: a file inside the holdout cannot be read\"",
+  "new": "    return _WALLED_PATH.sub(folder, text)",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_holdout_file_whose_name_holds_a_blank_leaks_nothing_walled"
+  ],
+  "why": "The token substitution restored: a holdout file whose name holds a blank leaks the remainder of its name past the token to a caller the wall does not admit, and the blank-name test turns red on '79' standing in the failure line."
+ },
+ {
+  "id": "co-final-product-78-r2c1-1-outside-class-filter-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "                and not any(one.fullmatch(rel) for one in outside):",
+  "new": "                and True:",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_the_tolerant_walk_leaves_the_outside_classes_out"
+  ],
+  "why": "co-final-product-78-r2-C1-1, its last part: the tolerant walk matches scope_of only with the outside classes taken out of the specification classes; with the filter out the brief under specs/product and the conventions under specs/architecture stand in the lists items() answers past a refused folder, where the readable world's lists hold neither (measured by the last confirmer: the round's file stayed green under this break; red since the report's repair)"
+ },
+ {
+  "id": "co-final-product-78-r2c2-1-read-past-with-no-folder-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        if not unreadable:\n            raise  # no folder of the scope is refused: the error rises as on the base",
+  "new": "        if False:\n            raise  # no folder of the scope is refused: the error rises as on the base",
+  "tests": [
+   "tests/unit/test_co_final_product_78_round.py::test_a_walk_that_raises_with_no_folder_refused_rises_as_on_the_base"
+  ],
+  "why": "co-final-product-78-r2-C2-1: the read past a refused folder is taken only where a folder of the scope is refused; with the condition out a walk that raises in a world where every folder of the scope can be listed and entered is read past nothing. THROUGH THE REAL GATE (bin/vsdd under Python 3.11 and 3.12, .factory/notes at 0o444, measured by the repair's independent confirmer): the flag, product and ux parts then answer 'nothing to check' with ok true where the base answers the error's line with ok false; the whole gate and --only architecture still answer the base's error line, because S-VALID and S-ITEMS reach state/artifacts.py::tree_rels, which raises on the same entry; no part passes. IN THE TEST'S STAGED WORLD (files_of raising, tree_rels quiet) the whole gate and architecture answer what the readable world answers (architecture: passed true; the whole gate the readable world's own line) where the base answers the error's line. The test pins the flag part first, then the two (measured by the pass's last confirmer: the round's file stayed green under this break; red since the report's repair)"
+ }
+]

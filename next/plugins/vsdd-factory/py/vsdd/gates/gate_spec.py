@@ -13,6 +13,8 @@ says who may see the findings.
 
 from __future__ import annotations
 
+import os
+import re
 from pathlib import Path
 
 from . import planlib as PL
@@ -48,6 +50,157 @@ def _matches(rel: str, globs: list) -> bool:
     return any(glob_regex(glob).fullmatch(rel) for glob in globs)
 
 
+def _scope_stems(config) -> dict[str, list[str]]:
+    """The literal folder each class glob's head names, by part: the
+    folders that can hold a file of the part (``.factory/specs/product``
+    for spec-product, ``.factory/holdout`` for holdout)."""
+    out: dict[str, list[str]] = {}
+    for part, globs in _class_globs(config).items():
+        stems: list[str] = []
+        for glob in globs:
+            head = glob.split("*", 1)[0].rstrip("/")
+            if head and head not in stems:
+                stems.append(head)
+        out[part] = stems
+    return out
+
+
+def _hidden_parts(rel: str, stems: dict[str, list[str]]) -> list[str]:
+    """The parts a folder can hide: those whose literal stem the folder
+    stands at, under or above."""
+    out: list[str] = []
+    for part, part_stems in stems.items():
+        for stem in part_stems:
+            if rel == stem or rel.startswith(stem + "/") or stem.startswith(rel + "/"):
+                out.append(part)
+                break
+    return out
+
+
+def _named_folder(rel: str) -> str:
+    """The folder a fault names: itself, but under the holdout wall the
+    holdout folder alone — the fault names the FOLDER's path and nothing
+    inside it (D4)."""
+    return _HOLDOUT_REL.rstrip("/") if rel.startswith(_HOLDOUT_REL) else rel
+
+
+#: A path under the holdout inside a refusal's text: the token that carries
+#: the folder's own name, absolute or project-relative, plus whatever of the
+#: tree under it follows. Kept for the break row that restores the token
+#: substitution; the fold itself asks only whether the message names the
+#: holdout at all — a token rule cannot carry a file's name across a blank
+#: without eating half the message, so nothing is substituted (r2-2, C1-4).
+_WALLED_PATH = re.compile(r"[^\s'\"]*" + re.escape(_HOLDOUT_REL) + r"\S*")
+
+
+def _refusal_line(exc, keywords) -> str:
+    """The failure line of a refusal or an error caught by ``guarded``
+    (co-final-product-78-C1-4, ruling (G3)): a caller the wall admits reads
+    the line of today; a caller the wall does not admit, whose text names
+    the holdout, reads a line built from the error's class and the FOLDER
+    alone — no file's name, no subfolder's name, no absolute path, no
+    scenario's id, and no substitution inside the message (a file whose
+    name holds a blank leaked the rest of its name through the token
+    rule). The fold has one home with the fault's own naming,
+    :func:`_named_folder`."""
+    text = PL._message_of(exc)
+    if keywords.get("holdout") or _HOLDOUT_REL.rstrip("/") not in text:
+        return text
+    folder = _named_folder(f"{_HOLDOUT_REL}inside")
+    return f"{type(exc).__name__}: {folder}: a file inside the holdout cannot be read"
+
+
+def _unreadable_folders(root: Path, config) -> dict[str, list[str]]:
+    """The folders of the scope that exist and cannot be listed (ORCH-832):
+    the walk of :func:`vsdd.state.artifacts.tree_rels` passes them over in
+    silence, so a scope folder the process cannot list would read as an
+    empty one and a specification would close with no scenario review.
+    Judges only the folders that can hold a file of the scope — those at,
+    under or above a class glob's literal stem (``.factory``,
+    ``.factory/specs``, the three spec folders, ``.factory/holdout``, every
+    folder under a stem): a folder outside them (``.factory/notes``,
+    ``.factory/local``) hides no file of the scope, and its unreadability
+    is no fault of the specification. Answers {project-relative folder:
+    [the parts it can hide]}, sorted. A folder that is absent answers
+    nothing, an absent folder being not a fault but an empty one; the
+    judgement is by the exception the listing raises, never by the folder's
+    presence afterwards — a folder whose entries cannot all be enumerated
+    and asked what they are is a fault on every interpreter."""
+    stems = _scope_stems(config)
+    judged: dict[str, list[str]] = {}
+    seen: set[str] = set()
+
+    def refuse(rel: str) -> None:
+        if rel not in seen:
+            seen.add(rel)
+            parts = _hidden_parts(rel, stems)
+            if parts:
+                judged[rel] = parts
+
+    def listed(abs_dir: Path, rel: str) -> None:
+        """Enumerate one folder of the scope; a folder whose entries cannot
+        all be enumerated is refused by name."""
+        try:
+            entries = os.scandir(abs_dir)
+        except (FileNotFoundError, NotADirectoryError):
+            return  # gone between the listing and the read: an absent folder
+        except OSError:
+            refuse(rel)  # this folder exists and cannot be listed
+            return
+        try:
+            with entries:
+                for entry in entries:
+                    # The listing alone is not proof: an entry's kind read
+                    # from the listing stands even where the folder would
+                    # refuse to give the entry up (the search bit taken
+                    # away), and a file system can give no kind at all —
+                    # every entry is asked its own lstat, and an OSError but
+                    # a missing entry refuses the folder. A folder that can
+                    # be listed and not entered is then the fault whatever
+                    # it holds, on every interpreter (G1 of the unit's r2).
+                    try:
+                        entry.stat(follow_symlinks=False)
+                    except (FileNotFoundError, NotADirectoryError):
+                        continue  # gone between the listing and the lstat
+                    except OSError:
+                        refuse(rel)  # listable, not enterable
+                        return
+                    if not entry.is_dir(follow_symlinks=False):
+                        continue
+                    child = f"{rel}/{entry.name}" if rel else entry.name
+                    if _hidden_parts(child, stems):
+                        listed(abs_dir / entry.name, child)
+        except OSError:
+            refuse(rel)  # the enumeration broke midway: what the folder holds is unknown
+
+    listed(root / ".factory", ".factory")
+    return {rel: judged[rel] for rel in sorted(judged)}
+
+
+def _folder_findings(root, config, only: str, unreadable: dict | None = None) -> list[dict]:
+    """The unreadable-folder findings the measure names (ORCH-832): the
+    flag part names none; a class part the folders that can hide its files;
+    the whole gate every folder of the scope. One finding a folder, owned
+    by the first part the folder can hide, and naming the folder's path and
+    nothing inside it. The judged folders may be handed in (the measure
+    asks the refusal set once and decides the catch on it whole)."""
+    if only == "flags":
+        return []
+    out: list[dict] = []
+    if unreadable is None:
+        unreadable = _unreadable_folders(root, config)
+    for rel, hidden in unreadable.items():
+        parts = [one for one in hidden if not only or one == only or only == "flags"]
+        if not parts:
+            continue
+        named = _named_folder(rel)
+        out.append(PL.finding(
+            named, "S-ITEMS:scope_folder_unreadable",
+            f"the folder {named} cannot be listed; the scope's file set is "
+            f"not whole", PL.owner_of(PARTS[parts[0]])))
+    return out
+
+
 def _scenario_files(root: Path, config) -> list[str]:
     from ..state.artifacts import tree_rels
 
@@ -64,6 +217,48 @@ def scope_of(project, config) -> list[str]:
     files = set(digests.spec_file_set(project))
     files |= set(_scenario_files(Path(project), config))
     return sorted(files)
+
+
+def _scope_past_refused(root: Path, config) -> list[str]:
+    """:func:`scope_of`, read past a folder of the scope the listing refused
+    (r2 of co-final-product-78, G2): the one tolerant walk of the file set,
+    shared with :func:`items`, ``_measure`` and ``_flags_files``, and
+    matching :func:`scope_of` file for file — the specification classes as
+    ``digests.spec_file_set`` reads them (the outside classes taken out of
+    them), plus the scenario files as ``_scenario_files`` reads them (no
+    outside classes taken out of those). The refused folder's own finding
+    stands in for its paths — an entry whose own stat is refused is left
+    out of the set, never asked again. The parts the refused folder cannot
+    hide then answer what a readable folder answers, on every
+    interpreter."""
+    from ..globs import glob_regex
+    from ..policy import load as load_policy
+    from ..state.digests import OUTSIDE_CLASSES, SPEC_CLASSES
+
+    classes = load_policy("classes")
+    outside = [glob_regex(one) for name in OUTSIDE_CLASSES
+               for one in classes.get(name, {}).get("globs", [])]
+    inside = [glob_regex(one) for name in SPEC_CLASSES
+              for one in classes.get(name, {}).get("globs", [])]
+    scenario = [glob_regex(one) for one in _class_globs(config)["scenarios"]]
+    base = root / ".factory"
+    out: list[str] = []
+    if not base.is_dir():
+        return out
+    for path in sorted(base.rglob("*")):
+        try:
+            standing = path.is_file()
+        except OSError:
+            continue  # the refused folder's paths: its finding stands in
+        if not standing:
+            continue
+        rel = path.relative_to(root).as_posix()
+        if any(one.fullmatch(rel) for one in scenario):
+            out.append(rel)
+        elif any(one.fullmatch(rel) for one in inside) \
+                and not any(one.fullmatch(rel) for one in outside):
+            out.append(rel)
+    return out
 
 
 def changed_files(root: Path, cycle: str) -> set[str]:
@@ -362,7 +557,43 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
     if only and only not in PARTS and only != "flags":
         raise Refuse(f"unknown part {only!r}; the parts are: "
                      f"{', '.join(sorted(PARTS))}, flags")
-    files, scope = files_of(root, config, full=bool(full), cycle=cycle_id)
+    # ORCH-832: a folder of the scope that exists and cannot be listed or
+    # entered is a named fault, not a silently empty part — the listing and
+    # each entry's own lstat tell it from an empty one, and the gate fails
+    # with the folder named. The decision to catch is whether ANY folder of
+    # the scope is refused, not whether the asked part carries a folder
+    # finding: under an interpreter whose file-set walk raises on the
+    # refused folder (3.11 to 3.13), the part the refused folder cannot
+    # hide and the flag part are read past it with the one tolerant walk
+    # (:func:`_scope_past_refused`) and measured as 3.14 measures them (G2
+    # of the unit's r2); the part the refused folder CAN hide answers the
+    # folder lines alone, through ::_split_walled as now, never with the
+    # exception's text.
+    unreadable = _unreadable_folders(root, config)
+    folder_findings = _folder_findings(root, config, only, unreadable)
+    sha = ""
+    try:
+        files, scope = files_of(root, config, full=bool(full), cycle=cycle_id)
+    except OSError:
+        if not unreadable:
+            raise  # no folder of the scope is refused: the error rises as on the base
+        if folder_findings:
+            # the refused folder can hide the asked part: the gate answers
+            # the folder lines alone (G2)
+            shown, walled, folder_failures = _split_walled(folder_findings, holdout)
+            metrics = _metrics("", only, 0, 0, walled)
+            _add_flags_metrics(metrics, root, config, only, None)
+            return PL.gate_result(
+                _GATE, _GATE, sha,
+                passed=False,
+                findings=shown,
+                failures=folder_failures,
+                metrics=metrics,
+            )
+        # a folder is refused, but cannot hide the asked part: the set is
+        # read past the refused folders, and the asked part is measured as
+        # 3.14 measures it (G2)
+        files, scope = _scope_past_refused(root, config), "full"
     if only and only != "flags":
         wanted = part_of(files, config)
         files = wanted[only]
@@ -370,18 +601,22 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
         # the flag part's own files (plan flags-plan 3.1): the toolchain
         # file, the decision record and the four contracts
         files = _flags_files(root, config)
-    sha = ""
     existing = [rel for rel in files if (root / rel).is_file()]
     if existing:
         sha = digests.digest(existing, root=root)
     if not files:
-        metrics = _metrics(scope, only, 0, 0, 0)
+        # the nothing-to-check return walls the folder findings as any other:
+        # a fault under the holdout wall is not named to a caller it does not
+        # admit (D4)
+        _shown, walled, folder_failures = _split_walled(folder_findings, holdout)
+        metrics = _metrics(scope, only, 0, 0, walled)
         _add_flags_metrics(metrics, root, config, only, None)
         return PL.gate_result(
             _GATE, _GATE, sha,
             passed=False,
             failures=[f"nothing to check: no file in the {scope} scope"
-                      + (f" of {only}" if only else "")],
+                      + (f" of {only}" if only else "")]
+            + folder_failures,
             metrics=metrics,
         )
     check_scope = {"root": root, "files": files, "config": config, "cycle": cycle_id,
@@ -389,7 +624,7 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
                    # part; no class part runs it (plan flags-plan 3.1)
                    "run_flags": only in ("", "flags"),
                    "flags_only": only == "flags"}
-    findings: list[dict] = []
+    findings: list[dict] = list(folder_findings)
     warnings = 0
     for check_id, check in CHECKS:
         if only == "flags" and check_id != "F-CHOICE":
@@ -467,7 +702,13 @@ def _flags_files(root: Path, config) -> list[str]:
     from ..state.artifacts import path_for
     from ..state.toolchain import TOOLCHAIN_REL
 
-    every = set(digests.spec_file_set(root))
+    try:
+        every = set(digests.spec_file_set(root))
+    except OSError:
+        # a folder of the scope is refused and this interpreter's file-set
+        # walk raises on it (3.11 to 3.13): the set is read past the
+        # refused folders with the one tolerant walk, as 3.14 reads it
+        every = set(_scope_past_refused(root, config))
     out = [rel for rel in every if rel == str(TOOLCHAIN_REL)]
     import tomllib
 
@@ -536,7 +777,20 @@ def items(project, workflow, subject) -> list[str] | None:
         root = Path(root_of(project))
         config = load(root / ".factory" / "factory.toml")
         cycle_id = PL.cycle_of(root)
-        files, _scope = files_of(root, config, full=True, cycle=cycle_id)
+        # ORCH-832: a folder of the scope that exists and cannot be listed
+        # or entered is not an empty part. The reader answers None when the
+        # folder can hide a file of the asked part — the list cannot be
+        # read, and the close's own fault holds — and the parts it cannot
+        # hide it answers as on the readable base: the set is read past the
+        # refused folder, whose paths the finding stands in for.
+        unreadable = _unreadable_folders(root, config)
+        wanted = [subject] if subject in PARTS else ["product", "architecture", "ux"]
+        if any(set(hidden) & set(wanted) for hidden in unreadable.values()):
+            return None
+        try:
+            files, _scope = files_of(root, config, full=True, cycle=cycle_id)
+        except OSError:
+            files = _scope_past_refused(root, config)
         parts = part_of(files, config)
         if subject in PARTS:
             return sorted(parts[subject])
@@ -557,7 +811,8 @@ def _refusal_subject(_project, _subject, _run, _keywords) -> str:
 # The gate name sits on the bare function before wrapping: ``guarded`` reads
 # ``fn.gate``, never the wrapper's attribute.
 _measure.gate = _GATE
-measure = PL.guarded(_measure, gate=_GATE, subject=_refusal_subject)
+measure = PL.guarded(_measure, gate=_GATE, subject=_refusal_subject,
+                     refusal_line=_refusal_line)
 
 from ..state.gate_evidence import register_gate  # noqa: E402
 

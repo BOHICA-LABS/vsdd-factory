@@ -147,7 +147,7 @@ def finding(rel: str, code: str, message: str, owner: str, *,
     }
 
 
-def guarded(fn, *, gate: str = "", subject=None):
+def guarded(fn, *, gate: str = "", subject=None, refusal_line=None):
     """Make a measure of this library: the wrapped function takes
     ``(project, subject, run, **keywords)`` and answers one gate result
     without raising for anything a caller causes (plan gate-plan.md 3.1). A
@@ -162,7 +162,14 @@ def guarded(fn, *, gate: str = "", subject=None):
     function before wrapping — never on the wrapper, which ``guarded``
     does not read), and ``subject`` is a callable
     ``(project, subject, run, keywords) -> str`` that fills the subject of
-    every refused path; without it the caller's subject echoes."""
+    every refused path; without it the caller's subject echoes.
+
+    ``refusal_line`` is optional and of the module too: a callable
+    ``(exception, keywords) -> str`` that answers the failure line of a
+    refused path in place of the class and message — the holdout wall's
+    fold of C1-4, where a message that names a path inside the wall is
+    read only by a caller the wall admits. Without it the line is the
+    class and the message, as everywhere else."""
 
     @functools.wraps(fn)
     def wrapper(project, subject_arg: str = "", run: str = "", **keywords):
@@ -176,13 +183,15 @@ def guarded(fn, *, gate: str = "", subject=None):
                                                   keywords) or "")
                 except REFUSALS:  # the subject's own read failing changes nothing
                     refusal_subject = subject_arg
+            line = _message_of(exc) if refusal_line is None \
+                else str(refusal_line(exc, keywords))
             return gate_result(
                 gate or getattr(fn, "gate", ""),
                 refusal_subject,
                 "",
                 ok=False,
                 passed=False,
-                failures=[_message_of(exc)],
+                failures=[line],
             )
 
     return wrapper

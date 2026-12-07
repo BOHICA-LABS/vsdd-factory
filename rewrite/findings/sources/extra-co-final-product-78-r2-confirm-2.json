@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-78-r2-C2-1",
+  "origin": "co-final-product-78-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::_measure (`if not unreadable: raise`); next/tests/unit/test_co_final_product_78_round.py",
+  "problem": "Made by the fix: the new condition that decides whether a walk error rises as on the base (no folder of the scope refused) has no test that fails without it. In a clone of the mark 5f2e30b2 with `if not unreadable:` turned into `if False:`, so that every OSError of files_of is read past with _scope_past_refused even when no folder is refused, tests/unit/test_co_final_product_78_round.py reads 23 passed and the 21 spec-gate test files of the line read 258 passed. The break changes answers: under 3.11 to 3.13, a folder outside the scope stems (for example .factory/notes) at 0o444 holding a file makes digests.spec_file_set raise. On the base that error rises as the gate's refusal line. With the break the gate reads past it and answers a measure.",
+  "proposed_resolution": "Add an in-process test beside test_parts_the_refused_folder_cannot_hide_survive_a_raising_walk. In a readable world (no folder refused), patch gate_spec.files_of, as gate_spec sees it, to raise PermissionError(13, 'Permission denied'). Assert that gate_spec.measure(root, '', '', full=True) and measure(..., only='architecture') answer ok False with failures ['PermissionError: [Errno 13] Permission denied'], the base's guarded line, and not the readable world's answer. Add a break row to co_final_product_78_breaks.json that turns `if not unreadable:` into `if False:`.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]
