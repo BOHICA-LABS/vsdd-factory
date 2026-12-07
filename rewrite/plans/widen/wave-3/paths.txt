@@ -6964,3 +6964,14 @@ co-final-product-201  own  next/tests/unit/co_final_product_201_breaks.json
 co-final-product-201  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py
 co-final-product-201  hunk rewrite/spec/tables/sync-checks.toml
 co-final-product-201  hunk next/tests/unit/test_team_claims_survey.py
+
+# The round co-final-product-210 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-210  own  rewrite/findings/outcomes/co-final-product-210*.json
+co-final-product-210  own  next/tests/unit/test_co_final_product_210_round.py
+co-final-product-210  own  next/tests/unit/co_final_product_210_breaks.json
+co-final-product-210  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
+co-final-product-210  hunk next/tests/unit/test_fix_blocked_step_opens.py
+co-final-product-210  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+co-final-product-210  hunk next/tests/unit/fix_blocked_step_opens_breaks.json
+co-final-product-210  hunk rewrite/spec/topics/human-stops.md
