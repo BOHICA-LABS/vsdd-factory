@@ -6975,3 +6975,7 @@ co-final-product-210  hunk next/tests/unit/test_fix_blocked_step_opens.py
 co-final-product-210  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
 co-final-product-210  hunk next/tests/unit/fix_blocked_step_opens_breaks.json
 co-final-product-210  hunk rewrite/spec/topics/human-stops.md
+
+# co-final-product-158: the two files its second pass changed outside its lines (the judge's test file: the five pins of test_merge_forms_tie; the judge's file: one comment, no line of code) and the report's tests-only repair in the first of them; both are held by fix-green-judge-request-effect too (three-way merge played: no stop).
+co-final-product-158  hunk next/tests/unit/test_proof_green_checks.py
+co-final-product-158  hunk next/tests/e2e/proofs/green_checks.py
