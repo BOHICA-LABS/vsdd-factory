@@ -6808,3 +6808,11 @@ co-final-spec-14  hunk rewrite/spec/topics/team-claims.md
 co-final-spec-16  own  rewrite/findings/outcomes/co-final-spec-16*.json
 co-final-spec-16  hunk rewrite/spec/commands/gate-plan.md
 co-final-spec-16  hunk rewrite/spec/topics/convergence.md
+
+# The round co-final-product-157 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-157  own  rewrite/findings/outcomes/co-final-product-157*.json
+co-final-product-157  own  next/tests/unit/test_co_final_product_157_round.py
+co-final-product-157  own  next/tests/unit/co_final_product_157_breaks.json
+co-final-product-157  hunk next/tests/unit/test_fix_spec_closes_on_failed_scenarios.py
+co-final-product-157  hunk next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json
