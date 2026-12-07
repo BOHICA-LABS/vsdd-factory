@@ -1,0 +1,38 @@
+[
+  {
+    "id": "co-final-product-184-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The fixture parameter is dropped from test_the_record_of_the_plays_groups_is_the_running_test_s_alone: the case asks no fixture by name (the autouse fixture still empties the record around every test). The row r3-played-groups-fixture-out now names BOTH ids in order, [plays] then [reads], which run_breaks plays in one pytest call: with the autouse out the record is not emptied between the ids, the pid [plays] left stands in the record, and [reads] is red at its own assert `assert _PLAYED_GROUPS == []`, never at a missing fixture. The row's why and the case's docstring say exactly that. Measured: run_breaks --only r3-played-groups-fixture-out reads 'held: 1 failed, 1 passed' (a failed test, not an error), and the case unbroken reads '2 passed'.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_record_of_the_plays_groups_is_the_running_test_s_alone); next/tests/unit/fix_proof_request_effects_breaks.json (r3-played-groups-fixture-out: tests and why)"
+  },
+  {
+    "id": "co-final-product-184-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The per-row judgement lives in one helper, _a_row_keeps_its_sources(source, row) -> bool: the break laid in leaves the file parsing, and len(_sources_that_compile(broken)) >= len(_sources_that_compile(source)). The walk of test_every_row_s_break_keeps_the_file_and_its_sources_compiling asserts the helper for every Python row, and its teeth call the helper with the body-less form of r3-fifo-writer-holds-the-path and assert False -- no call of _sources_that_compile is left outside the helper. The new row r3-sources-check-out takes the helper's comparison out (`return True`); under it the walk's asserts pass unanswered and the test is red on the teeth's assert. Measured: run_breaks --only r3-sources-check-out reads 'held: 1 failed'.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (_a_row_keeps_its_sources, test_every_row_s_break_keeps_the_file_and_its_sources_compiling); next/tests/unit/fix_proof_request_effects_breaks.json (r3-sources-check-out, a new row)"
+  },
+  {
+    "id": "ORCH-1203",
+    "outcome": "fixed",
+    "what_was_done": "The unguarded try-body kill is removed from test_the_record_of_the_plays_groups_is_the_running_test_s_alone[plays]: the one end of the play is the finally's, under _may_be_signalled, and the pid is one _play reaped already. Every os.kill and os.killpg of the file was read once more: _end_played_groups (guarded), the race case's finally (guarded, and only forks the gone-loop did not see gone), the session case's finally (guarded, not-gone only), the record case's finally (guarded), the laggers' clean-up (guarded) -- the remaining call sites are _play's own ends of its own child's group (maker.pid of the play, no record's id) and existence probes of 0, which are no signal.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_record_of_the_plays_groups_is_the_running_test_s_alone, the [plays] id)"
+  },
+  {
+    "id": "co-final-product-184-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN's fork is bounded to two seconds of scattering with a pause between the files (a run makes thousands, not 400,000), and STUB_SCATTERS_A_FORK's to a twenty-thousand-file cap with the same pause. The session case reads scatter-room.txt after each play, as its neighbour does; the race's outcome is made still in it -- the play's removal is answered by the raise the race produces (with the room's finalizer detached, so no pass of the collector removes the room besides) -- and its finally, after each fork is seen gone or killed, gathers every room by its own path (shutil.rmtree(room, ignore_errors=True)); the case's own end asserts that no room stands. The first case's removal is made still beside it: its cleanup is the real one where the play has ended the group already (the room's finalizer detached first), and the race's raise where the group -- the fork among it -- still stands, so the row r3-room-group-end-out is held every time, not by a coin toss (held in four --only runs and in two whole-table runs after the change). The new row r3-room-gathering-out (the gathering made `pass`) is held on the session case's end assert; r3-room-catch-out stays held, deterministically (red at the raise; held again in the --only runs and in the whole-table run).",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN, STUB_SCATTERS_A_FORK, test_a_fork_in_a_session_of_its_own_never_raises_the_removal, test_the_room_s_removal_never_raises's made-still cleanup); next/tests/unit/fix_proof_request_effects_breaks.json (r3-room-gathering-out, a new row)"
+  },
+  {
+    "id": "co-final-product-184-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "One new case under a pass-through recorder, test_the_player_s_ends_are_the_rule_s_alone: os.kill and os.killpg are replaced by a recorder that records every call and makes the real call only for an id the guard passes that is a play's own maker (an id of _PLAYED_GROUPS) or an existence probe of 0 -- no real call ever carries 0, 1, -1, the own pid or the own group. It plays the LAGGARD at timeout=2 and asserts that at the bound exactly one SIGKILL reaches the child's group and no poll runs; it plays a self-ending scatter stub and asserts one SIGKILL with the room gone after the play; and it plays the landed race case and the landed session case under the recorder, asserting no SIGKILL reaches any fork the gone-loop saw gone. Three new rows are held by it: r3-ended-flag-out (the finally's `ended` half out: a second SIGKILL and the poll appear at the bound), r3-standing-filter-out (the race case's standing filter out: the finally signals seen-gone forks), r3-session-standing-filter-out (the session case's `not gone and` out: the same there). All three read 'held: 1 failed' under run_breaks --only.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_player_s_ends_are_the_rule_s_alone, a new case); next/tests/unit/fix_proof_request_effects_breaks.json (r3-ended-flag-out, r3-standing-filter-out, r3-session-standing-filter-out, new rows)"
+  },
+  {
+    "id": "co-final-product-184-r2-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Words only, no test. (1) test_the_room_s_removal_never_raises's docstring now says the row that takes the finally's group's end out leaves the fork's room standing and is red on the room-gone assert, and that the catching is held by test_a_fork_in_a_session_of_its_own_never_raises_the_removal and r3-room-catch-out; the stale 'answers the race with the fork's OSError' is gone. (2) source_bytes's docstring names the two again: the open's non-blocking flag and the read's cap were taken out with the reason.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_room_s_removal_never_raises docstring; the docstring of source_bytes inside _CHILD_SOURCE)"
+  }
+]

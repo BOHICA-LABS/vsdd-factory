@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-184-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Built as proposed, but the new row does not hold what its why says. The judgement has one home, _a_row_keeps_its_sources (lines 2892-2906). The walk asserts it for every Python row (line 2937). The teeth hand it the body-less form of r3-fifo-writer-holds-the-path and assert False (line 2950). Row r3-sources-check-out turns the helper's comparison into `return True`. The tool reads 'held: 1 failed' (whole table, and again with --only). By hand in a clone of bf0d2509, though, the test is red at the walk's own assert on line 2936, `assert original.count(row[\"old\"]) == 1`, with \"AssertionError: ('r3-sources-check-out', \\\"the row's old\\\")\", 'assert 0 == 1'. It is never red at the teeth. Once the break is laid in, the row's own old no longer stands in the file, so the walk refuses that row before the teeth run. Measured: (a) the row and the teeth's assert made `assert True or ...` together are still red at the same line, so the row holds neither the teeth nor the comparison. Any row of this file that names the (V3) test is held the same way. (b) The row together with the count assert made `assert True or ...` is red at the teeth ('assert True is False'), so the teeth would hold it if they came first. The row's why ('the test is red on the teeth's assert') and the fixer's account are false.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_every_row_s_break_keeps_the_file_and_its_sources_compiling, lines 2909-2951); next/tests/unit/fix_proof_request_effects_breaks.json (r3-sources-check-out)"
+  }
+]

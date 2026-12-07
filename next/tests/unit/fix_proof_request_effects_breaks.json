@@ -198,8 +198,8 @@
   {
     "id": "c1-unreadable-under-passed-over",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "                    try:\n                        tree = ast.parse(path.read_bytes())\n                    except Exception as exc:\n                        seen[\"unreadable\"] = unreadable(path.as_posix(), exc)\n                        return",
-    "new": "                    try:\n                        tree = ast.parse(path.read_bytes())\n                    except Exception:\n                        continue",
+    "old": "                    try:\n                        tree = ast.parse(source_bytes(path))\n                    except Exception as exc:\n                        seen[\"unreadable\"] = unreadable(path.as_posix(), exc)\n                        return",
+    "new": "                    try:\n                        tree = ast.parse(source_bytes(path))\n                    except Exception:\n                        continue",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_a_file_under_under_that_cannot_be_read_is_named",
       "tests/unit/test_fix_proof_request_effects.py::test_the_import_finding_decides_the_same_way_twice"
@@ -219,8 +219,8 @@
   {
     "id": "c1-file-form-unparsable-named",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "    try:\n        tree = ast.parse(path.read_bytes())\n    except Exception as exc:\n        seen[\"unreadable\"] = unreadable(spec[\"file\"], exc)\n        return",
-    "new": "    tree = ast.parse(path.read_bytes())",
+    "old": "    try:\n        tree = ast.parse(source)\n    except Exception as exc:\n        seen[\"unreadable\"] = unreadable(spec[\"file\"], exc)\n        return",
+    "new": "    tree = ast.parse(source)",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_the_file_form_counts_a_plain_def_alone"
     ],
@@ -279,8 +279,8 @@
   {
     "id": "orch838-manifest-toml-named",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "    try:\n        data = tomllib.loads(path.read_text(encoding=\"utf-8\"))\n    except Exception as exc:\n        seen[\"toml\"] = unreadable(spec[\"file\"], exc)\n        return",
-    "new": "    data = tomllib.loads(path.read_text(encoding=\"utf-8\"))",
+    "old": "    try:\n        data = tomllib.loads(source.decode(\"utf-8\"))\n    except Exception as exc:\n        seen[\"toml\"] = unreadable(spec[\"file\"], exc)\n        return",
+    "new": "    data = tomllib.loads(source.decode(\"utf-8\"))",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_a_manifest_that_is_not_toml_is_named"
     ],
@@ -289,8 +289,8 @@
   {
     "id": "orch838-capture-both-streams-back",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "        maker = subprocess.Popen(\n            [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE,\n             json.dumps(envelope)],\n            cwd=cwd, stdout=subprocess.DEVNULL,\n            stderr=subprocess.DEVNULL, start_new_session=True,\n            env={\"PATH\": \"/usr/bin:/bin\"},\n        )\n        try:\n            code = maker.wait(timeout=timeout)",
-    "new": "        maker = subprocess.Popen(\n            [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE,\n             json.dumps(envelope)],\n            cwd=cwd, stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE, text=True, start_new_session=True,\n            env={\"PATH\": \"/usr/bin:/bin\"},\n        )\n        try:\n            maker.communicate(timeout=timeout)\n            code = maker.returncode",
+    "old": "        maker = subprocess.Popen(\n            [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE,\n             json.dumps(envelope)],\n            cwd=cwd, stdout=subprocess.DEVNULL,\n            stderr=subprocess.DEVNULL, start_new_session=True,\n            env={\"PATH\": \"/usr/bin:/bin\"},\n        )\n        _PLAYED_GROUPS.append(maker.pid)\n        try:\n            code = maker.wait(timeout=timeout)",
+    "new": "        maker = subprocess.Popen(\n            [sys.executable, \"-I\", \"-B\", \"-c\", _CHILD_SOURCE,\n             json.dumps(envelope)],\n            cwd=cwd, stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE, text=True, start_new_session=True,\n            env={\"PATH\": \"/usr/bin:/bin\"},\n        )\n        _PLAYED_GROUPS.append(maker.pid)\n        try:\n            maker.communicate(timeout=timeout)\n            code = maker.returncode",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_a_module_that_logs_non_utf8_still_answers"
     ],
@@ -299,8 +299,8 @@
   {
     "id": "c1-folder-guard-passed-over",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "                    try:\n                        tree = ast.parse(path.read_bytes())\n                    except Exception as exc:\n                        seen[\"unreadable\"] = unreadable(path.as_posix(), exc)\n                        return",
-    "new": "                    try:\n                        tree = ast.parse(path.read_bytes())\n                    except IsADirectoryError:\n                        continue\n                    except Exception as exc:\n                        seen[\"unreadable\"] = unreadable(path.as_posix(), exc)\n                        return",
+    "old": "                    try:\n                        tree = ast.parse(source_bytes(path))\n                    except Exception as exc:\n                        seen[\"unreadable\"] = unreadable(path.as_posix(), exc)\n                        return",
+    "new": "                    try:\n                        tree = ast.parse(source_bytes(path))\n                    except OSError:\n                        continue\n                    except Exception as exc:\n                        seen[\"unreadable\"] = unreadable(path.as_posix(), exc)\n                        return",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_a_file_under_under_that_cannot_be_read_is_named[a-folder-named-like-a-file]"
     ],
@@ -506,7 +506,7 @@
   {
     "id": "r2-answer-read-unbounded-and-following",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "            shown = os.lstat(into)\n            if not stat.S_ISREG(shown.st_mode):\n                raise OSError(\"the answer is not a regular file\")\n            if shown.st_size > _ANSWER_BOUND:\n                raise OSError(\"the answer is over a mebibyte\")\n            descriptor = os.open(into, os.O_RDONLY | os.O_NONBLOCK\n                                 | os.O_NOFOLLOW)\n            try:\n                raw = os.read(descriptor, _ANSWER_BOUND + 1)\n            finally:\n                os.close(descriptor)\n            if len(raw) > _ANSWER_BOUND:\n                raise OSError(\"the answer is over a mebibyte\")",
+    "old": "            shown = os.stat(into)\n            if not stat.S_ISREG(shown.st_mode):\n                raise OSError(\"the answer is not a regular file\")\n            descriptor = os.open(into, os.O_RDONLY | os.O_NONBLOCK\n                                 | os.O_NOFOLLOW)\n            try:\n                raw = os.read(descriptor, _ANSWER_BOUND + 1)\n            finally:\n                os.close(descriptor)\n            if len(raw) > _ANSWER_BOUND:\n                raise OSError(\"the answer is over a mebibyte\")",
     "new": "            raw = into.read_bytes()",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_the_answer_is_read_only_where_it_is_a_regular_file[a-fifo-at-the-answer-s-path]",
@@ -529,8 +529,8 @@
   {
     "id": "r2-shape-raised-bases-out",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "    if \"raised\" in answer:\n        raised = answer[\"raised\"]\n        if not (isinstance(raised, list) and len(raised) == 3\n                and isinstance(raised[1], str)\n                and strings(raised[2])):\n            return False",
-    "new": "    if False and \"raised\" in answer:\n        raised = answer[\"raised\"]\n        if not (isinstance(raised, list) and len(raised) == 3\n                and isinstance(raised[1], str)\n                and strings(raised[2])):\n            return False",
+    "old": "    if \"raised\" in answer:\n        raised = answer[\"raised\"]\n        if len(raised) != 3:\n            return False\n        if not (isinstance(raised[1], str)\n                and strings(raised[2])):\n            return False",
+    "new": "    if False and \"raised\" in answer:\n        raised = answer[\"raised\"]\n        if len(raised) != 3:\n            return False\n        if not (isinstance(raised[1], str)\n                and strings(raised[2])):\n            return False",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_every_arm_of_the_shape_check_holds_its_key[raised-names-str-bases]"
     ],
@@ -539,8 +539,8 @@
   {
     "id": "r3-shape-raised-message-str-out",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "                and isinstance(raised[1], str)\n                and strings(raised[2])):",
-    "new": "                and strings(raised[2])):",
+    "old": "        if not (isinstance(raised[1], str)\n                and strings(raised[2])):",
+    "new": "        if not (strings(raised[2])):",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_every_arm_of_the_shape_check_holds_its_key[raised-message-is-str]",
       "tests/unit/test_fix_proof_request_effects.py::test_a_raised_message_that_is_no_str_is_no_answer[a-message-that-is-5]",
@@ -557,17 +557,6 @@
       "tests/unit/test_fix_proof_request_effects.py::test_every_arm_of_the_shape_check_holds_its_key[values-is-a-list]"
     ],
     "why": "The arm that asks values and mapping_values as lists taken out (Z3 (iii), ruled, a row an arm): values 5 passes the shape check, and the arm's case is red."
-  },
-  {
-    "id": "r2-shape-comparator-out",
-    "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "    if \"comparator\" in answer and answer[\"comparator\"] is not None:\n        pair = answer[\"comparator\"]\n        if not (isinstance(pair, list) and len(pair) == 2\n                and all(isinstance(item, str) for item in pair)):\n            return False",
-    "new": "    if False and \"comparator\" in answer and answer[\"comparator\"] is not None:\n        pair = answer[\"comparator\"]\n        if not (isinstance(pair, list) and len(pair) == 2\n                and all(isinstance(item, str) for item in pair)):\n            return False",
-    "tests": [
-      "tests/unit/test_fix_proof_request_effects.py::test_every_arm_of_the_shape_check_holds_its_key[comparator-is-a-pair]",
-      "tests/unit/test_fix_proof_request_effects.py::test_every_arm_of_the_shape_check_holds_its_key[comparator-is-not-short]"
-    ],
-    "why": "The arm that asks the comparator's pair taken out (Z3 (iii), ruled, a row an arm): comparator 'x' passes the shape check, and the arm's case is red."
   },
   {
     "id": "r2-shape-str-keys-out",
@@ -666,8 +655,8 @@
   {
     "id": "r3-regular-check-out",
     "file": "next/tests/unit/test_fix_proof_request_effects.py",
-    "old": "            shown = os.lstat(into)\n            if not stat.S_ISREG(shown.st_mode):\n                raise OSError(\"the answer is not a regular file\")",
-    "new": "            shown = os.lstat(into)\n            if False and not stat.S_ISREG(shown.st_mode):\n                raise OSError(\"the answer is not a regular file\")",
+    "old": "            shown = os.stat(into)\n            if not stat.S_ISREG(shown.st_mode):\n                raise OSError(\"the answer is not a regular file\")",
+    "new": "            shown = os.stat(into)\n            if False and not stat.S_ISREG(shown.st_mode):\n                raise OSError(\"the answer is not a regular file\")",
     "tests": [
       "tests/unit/test_fix_proof_request_effects.py::test_the_read_of_the_answer_survives_the_race_s_windows[a-fifo-whose-bytes-would-answer]"
     ],
@@ -705,5 +694,229 @@
       "tests/unit/test_fix_proof_request_effects.py::test_whatever_stands_at_the_answer_s_path_is_no_answer[defined-an-int]"
     ],
     "why": "The defined-and-definers arm of the shape check taken out ((r3-ORCH-912) (iii), a row an arm): defined 5 passes the shape check and stands at the reader's answer in its place, and the arm's case is red."
+  },
+  {
+    "id": "r3-no-message-names-no-comparator",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    if \"message_not_of\" not in effect:\n        return None",
+    "new": "    if \"message_not_of\" not in effect:\n        return [\"NameError\", \"no message named\"]",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_an_effect_with_no_message_not_of_names_no_comparator"
+    ],
+    "why": "The branch of _the_scripts_comparator for an effect that names no message_not_of taken out ((r3-ORCH-912) part (4)): the answer's comparator pair is fabricated instead of None, and the effect-names-no-comparator case is red."
+  },
+  {
+    "id": "r3-quiet-expression-names-no-comparator",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    except Exception as other:\n        return [type(other).__name__, str(other)]\n    return None",
+    "new": "    except Exception as other:\n        return [type(other).__name__, str(other)]\n    return [\"NameError\", \"nothing raised\"]",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_an_expression_that_raises_nothing_names_no_comparator"
+    ],
+    "why": "The last branch of _the_scripts_comparator, for an expression that raises nothing, taken out ((r3-ORCH-912) part (4)): a quiet expression is answered with a fabricated pair instead of None, the expression-raises-nothing case is red, and on the base the branch is reached and answers None."
+  },
+  {
+    "id": "r3-comparator-arm-blind",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    except Exception as other:\n        return [type(other).__name__, str(other)]",
+    "new": "    except Exception:\n        return None",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_comparator_is_measured_before_the_projects_code"
+    ],
+    "why": "The comparator's own measurement taken out ((r3-ORCH-912) part (4)): an expression that raises is answered with no comparator, the spoiled forge is read MET, and the measured-before-the-project's-code case is red."
+  },
+  {
+    "id": "r3-defines-guard-narrowed",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    try:\n        answer = _decide_file_defines(name, observation)\n    except Exception:",
+    "new": "    try:\n        answer = _decide_file_defines(name, observation)\n    except KeyError:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_file_door_s_own_type_error_is_no_answer[defines-door]"
+    ],
+    "why": "The defines door's guard narrowed to KeyError ((r3-C1-1) (2)): where the shape check stands down, the door's own TypeError bursts out of the reader, and the door's breadth case is red."
+  },
+  {
+    "id": "r3-table-guard-narrowed",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    try:\n        answer = _decide_file_table(table, value, observation)\n    except Exception:",
+    "new": "    try:\n        answer = _decide_file_table(table, value, observation)\n    except KeyError:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_file_door_s_own_type_error_is_no_answer[table-door]"
+    ],
+    "why": "The table door's guard narrowed to KeyError ((r3-C1-1) (2)): where the shape check stands down, the door's own TypeError bursts out of the reader, and the door's breadth case is red."
+  },
+  {
+    "id": "r3-answer-read-cap-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "                raw = os.read(descriptor, _ANSWER_BOUND + 1)",
+    "new": "                raw = os.read(descriptor, 1 << 30)",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_answer_s_read_asks_no_more_than_the_bound"
+    ],
+    "why": "The cap of the answer's read made a read to the end ((r3-C1-1) (3), a row a layer): the answer file under the race's lie is over the bound, the read is asked a gigabyte where the bound and a mite stand, and the count case is red -- the answer itself is no answer either way, so the count is what the row is red on."
+  },
+  {
+    "id": "r3-shape-check-itself-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    if answer.get(\"seen\") not in (\"call\", \"file_defines\", \"file_table\"):\n        return False",
+    "new": "    return True",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_shape_check_holds_what_decides_the_answer[call-module-is-5]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_shape_check_holds_what_decides_the_answer[defines-file-is-5]"
+    ],
+    "why": "The shape check taken out ((r3-ORCH-912) (iii), one row for the differential): bent keys reach the deciders unchecked, some bent observations are read MET, and the differential's cases are red."
+  },
+  {
+    "id": "r3-child-source-bound-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    shown = os.lstat(path)\n    if not stat.S_ISREG(shown.st_mode):\n        raise OSError(\"not a regular file\")\n    if shown.st_size > _SOURCE_BOUND:\n        raise OSError(\"the source is over a mebibyte\")\n    handle = open(path, \"rb\")\n    try:\n        return handle.read()\n    finally:\n        handle.close()",
+    "new": "    return path.read_bytes()",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_source_the_child_cannot_carry_is_named[a-source-over-the-bound]",
+      "tests/unit/test_fix_proof_request_effects.py::test_a_source_the_child_cannot_carry_is_named[a-link-to-a-fifo]"
+    ],
+    "why": "The bound of the child's sources taken out (ORCH-1054): the source over a mebibyte is read whole and answered MET, and the bound case is red. The link to the FIFO is read through: its first play answers with the walk's count where the head names the entry, and its second play finds the writer gone, waits for a writer that never comes, and is answered by the child's own bound -- the row's play ends, slowly, red."
+  },
+  {
+    "id": "r3-child-source-lstat-made-stat",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    shown = os.lstat(path)",
+    "new": "    shown = os.stat(path)",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_link_to_a_regular_source_is_not_read_through"
+    ],
+    "why": "The child's ask of the kind made stat ((co-final-product-184-C1-3), a row a layer): the ask follows the link to the regular source and reads it through, the walk answers MET by the link's target and the file door by the link's copy, and the link case is red."
+  },
+  {
+    "id": "r3-room-group-end-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "        if maker is not None and ended:\n            try:\n                os.killpg(maker.pid, signal.SIGKILL)\n                deadline = time.monotonic() + 5\n                while time.monotonic() < deadline:\n                    try:\n                        os.killpg(maker.pid, 0)\n                    except OSError:\n                        break\n                    time.sleep(0.01)\n            except OSError:\n                pass\n        try:\n            room.cleanup()\n        except OSError:\n            pass",
+    "new": "        try:\n            room.cleanup()\n        except OSError:\n            pass",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_room_s_removal_never_raises"
+    ],
+    "why": "The finally's end of the child's group taken out ((ORCH-1093), the ruling (V4) of the pass co-final-product-184-r2): the fork that scatters into the room is never ended, the removal races it, the room is left standing over the removal's caught error, and the room case is red on the room-gone assert."
+  },
+  {
+    "id": "r3-room-catch-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "        try:\n            room.cleanup()\n        except OSError:\n            pass",
+    "new": "        room.cleanup()",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_fork_in_a_session_of_its_own_never_raises_the_removal"
+    ],
+    "why": "The catching of the room's removal taken out ((ORCH-1093), the ruling (V4) of the pass co-final-product-184-r2): a fork in a session of its own, whom no group's end reaches, meets the removal, an OSError bursts out of the reader, and the session case is red."
+  },
+  {
+    "id": "r3-played-groups-fixture-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "@pytest.fixture(autouse=True)\ndef _played_groups_of_this_test_alone():",
+    "new": "def _played_groups_of_this_test_alone():",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_record_of_the_plays_groups_is_the_running_test_s_alone[plays]",
+      "tests/unit/test_fix_proof_request_effects.py::test_the_record_of_the_plays_groups_is_the_running_test_s_alone[reads]"
+    ],
+    "why": "The record's autouse clearing taken out ((co-final-product-184-C1-1) (1), the ruling (V5) of the pass co-final-product-184-r2): the two ids are played in one pytest call, [plays] first, and with the autouse gone the record is not emptied between them -- the pid [plays] left stands in the record when [reads] begins, and [reads] is red at the assert its start, 'assert _PLAYED_GROUPS == []', never at a missing fixture."
+  },
+  {
+    "id": "r3-comparator-globals-module",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "        eval(effect[\"message_not_of\"], {})",
+    "new": "        eval(effect[\"message_not_of\"], globals())",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_comparator_s_eval_has_no_globals_of_its_own"
+    ],
+    "why": "The empty globals of _the_scripts_comparator's eval made the test module's own globals ((r3-ORCH-912) part (4)): the expression 'json' is defined there, it raises nothing, the comparator is None, and the empty-globals case turns from NOT MET to MET -- red."
+  },
+  {
+    "id": "r3-shape-raised-length-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "        if len(raised) != 3:",
+    "new": "        if False and len(raised) != 3:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_raised_of_another_length_is_no_observation[defines-door]",
+      "tests/unit/test_fix_proof_request_effects.py::test_a_raised_of_another_length_is_no_observation[table-door]"
+    ],
+    "why": "The length condition of the raised arm taken out ((co-final-product-184-C1-2)): a four-part raised beside the honest keys passes the shape check, the file doors' deciders read the honest keys beside it and answer MET where the base answered no answer, and the two door cases are red."
+  },
+  {
+    "id": "r3-fifo-writer-holds-the-path",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    while os.path.lexists(_into) and time.monotonic() - _began < 5:\n        time.sleep(0.01)",
+    "new": "    time.sleep(5)",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_read_of_the_answer_survives_the_race_s_windows[a-fifo-whose-bytes-would-answer]"
+    ],
+    "why": "The FIFO writer's hold of the write end untied from the path ((r3-C2-4)): the fork of each play sleeps five seconds instead of asking for the path, both plays' forks are still standing a second after their plays, and the case that waits for them is red."
+  },
+  {
+    "id": "r3-may-be-signalled-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    return (isinstance(number, int)\n            and number > 1\n            and number not in (os.getpid(), os.getpgrp()))",
+    "new": "    return True",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_only_an_id_the_helper_passes_is_signalled"
+    ],
+    "why": "The guard of the file's signals taken out ((ORCH-1203), the ruling (V6) of the pass co-final-product-184-r2): the helper answers yes to every id, and the guard's own case, played under its recorder alone, is red -- no other case plays a signal with the guard down."
+  },
+  {
+    "id": "r3-sources-check-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    whole = _sources_that_compile(source)\n    held = _sources_that_compile(broken)\n    return len(held) >= len(whole)",
+    "new": "    return True",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_every_row_s_break_keeps_the_file_and_its_sources_compiling"
+    ],
+    "why": "The comparison of the per-row judgement _a_row_keeps_its_sources taken out ((co-final-product-184-C1-4) (2), the ruling (V3), one row holds the test): the walk's per-row assert passes for every row unanswered, the teeth's body-less form of r3-fifo-writer-holds-the-path -- which the comparison alone refuses -- is answered True as well, and the test is red on the teeth's assert."
+  },
+  {
+    "id": "r3-ended-flag-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "        if maker is not None and ended:",
+    "new": "        if maker is not None:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_player_s_ends_are_the_rule_s_alone"
+    ],
+    "why": "The `ended` half of the finally's flag taken out ((co-final-product-184-r2-C1-2), the recorder case): the finally ends the child's group at the bound too, where the except branch ended it already -- the bound play records a second SIGKILL to the child's group and the finally's poll beside it, and the recorder case's bound counts are red."
+  },
+  {
+    "id": "r3-standing-filter-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "            if not gone:\n                standing.append(pid)",
+    "new": "            standing.append(pid)",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_player_s_ends_are_the_rule_s_alone"
+    ],
+    "why": "The race case's standing filter taken out ((co-final-product-184-r2-C1-2), the recorder case): the finally ends by pid forks the gone-loop saw gone, the race-shaped play records an os.kill to each of them where the rule records none, and the recorder case's race count is red."
+  },
+  {
+    "id": "r3-session-standing-filter-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "            if not gone and _may_be_signalled(pid):",
+    "new": "            if _may_be_signalled(pid):",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_the_player_s_ends_are_the_rule_s_alone"
+    ],
+    "why": "The session case's `not gone` filter taken out ((co-final-product-184-r2-C1-2), the recorder case): the finally ends by pid a fork the waiting saw gone, the session-shaped play records an os.kill to it where the rule records none, and the recorder case's session count is red."
+  },
+  {
+    "id": "r3-room-gathering-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "            for room in rooms:\n                _remove_a_room(tempfile.gettempdir(), room)",
+    "new": "            for room in rooms:\n                pass",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_a_fork_in_a_session_of_its_own_never_raises_the_removal"
+    ],
+    "why": "The gathering of the session case's rooms taken out ((co-final-product-184-r2-C1-1)): the fork's rooms stand after the plays -- whom no group's end reaches, no removal gathered -- and the case's own end assert that no room stands is red."
+  },
+  {
+    "id": "repair-room-rule-out",
+    "file": "next/tests/unit/test_fix_proof_request_effects.py",
+    "old": "    if not (os.path.isabs(written)\n            and \"..\" not in Path(written).parts\n            and not os.path.islink(written)\n            and place.parent == home\n            and place.name.startswith(\"effect-reader-\")\n            and place.is_dir()):",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_fix_proof_request_effects.py::test_only_a_reader_s_room_in_the_temp_folder_is_removed"
+    ],
+    "why": "The rule of the one remover of a path read from a record taken out ((co-final-product-184-r2-C2-2), ruled at the pass's report): the helper hands every path to the remover, and its own case, played under its recorder alone, is red on the first hostile path -- no other case plays a removal with the rule down."
   }
 ]

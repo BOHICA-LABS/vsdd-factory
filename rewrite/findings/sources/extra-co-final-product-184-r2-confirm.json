@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-184-r2-C1-1",
+    "origin": "co-final-product-184-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN, test_a_fork_in_a_session_of_its_own_never_raises_the_removal, lines 2504-2580)",
+    "problem": "Caused by the fix ((V4)'s new case). Every run of the new case leaves its two rooms in the temp folder, holding hundreds of thousands of files. The rule: a test leaves nothing behind outside what it removes. By design the removal fails (ENOTEMPTY, caught), and TemporaryDirectory's first cleanup detaches its finalizer. The fork, in a session of its own, keeps creating files until it reaches its cap of 200,000 or until the case's finally kills it after a 5 s wait. Nothing gathers the rooms: the stub writes scatter-room.txt, but the case never reads it. Measured on a251206a: (1) one unbroken run through the queue left 2 effect-reader-* rooms holding 395,602 files in TMPDIR; (2) one run of the whole table with an on-disk TMPDIR left, on disk, the control's two rooms (74,375 and 163,489 files), the r3-room-catch-out break's one room (199,804) and r3-room-group-end-out's two (248 and 1,070): 438,986 files in five rooms. The 'what counts is the number of files' rule of the notes names this worker's disk as the limit, and every full check of the landing commit plays this case.",
+    "proposed_resolution": "In test_a_fork_in_a_session_of_its_own_never_raises_the_removal, read scatter-room.txt after each play, as test_the_room_s_removal_never_raises does. In the finally, after each fork is seen gone or killed, remove each room by its own path (shutil.rmtree(room, ignore_errors=True)) and assert it is gone. Bound the fork's writing in STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN by time (for example 2 s from the fork, with a short pause between files) so that a run makes thousands of files and not 400,000. Measure again that r3-room-catch-out stays held 3 times out of 3 (it was 3 of 3 red on 'OSError: [Errno 39] Directory not empty' here). The test is the case's own end assert that no room it played stands. Break: the gathering taken out, after which the case is red.",
+    "packages": ["CO2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-184-r2-C1-2",
+    "origin": "co-final-product-184-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (_play's finally line 1049; the race case's finally lines 2418-2432; the session case's finally line 2575)",
+    "problem": "Caused by the fix. Three conditions the pass added turn no test when broken. (1) The (V1) flag: with `if maker is not None and ended:` made `if maker is not None:`, test_at_the_bound_what_the_child_started_ends_with_it, test_the_room_s_removal_never_raises, the session case and test_the_child_that_cannot_answer_is_said read '4 passed in 11.20s'. With c2-group-end-taken-out's break laid in as well, the bound case read '1 passed in 14.69s'. So the flag's loss shows only as c2-group-end-taken-out NOT HELD in a run of the whole table, never as a red test. (2) The race case's `if not gone: standing.append(pid)` (co-final-product-184-C2-2 (3)) and (3) the session case's `not gone and`, read in the code: they feed only the finally's SIGKILL, which no assertion observes, so making the finally kill every recorded fork turns nothing.",
+    "proposed_resolution": "One case under a pass-through recorder of os.killpg and os.kill. It records each call, then makes the real call only for an id that _may_be_signalled passes and that is a play's own maker.pid or a recorded fork's pid. The case plays the LAGGARD at timeout=2 and one self-ending stub, and asserts: at the bound exactly one SIGKILL to the child's group and no group poll; after the self-ended play, one SIGKILL to the child's group before the room's removal. A race-shaped play asserts that no SIGKILL goes to a pid the loop saw gone. Rows r3-ended-flag-out (`        if maker is not None and ended:` made `        if maker is not None:`) and r3-standing-filter-out (`            if not gone:\\n                standing.append(pid)` made `            standing.append(pid)`) are held by it. If such a case is not wanted, say in the table's whys that the flag is measured by c2-group-end-taken-out in the whole table, and remove the two not-gone filters as unmeasured.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-184-r2-C1-3",
+    "origin": "co-final-product-184-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_room_s_removal_never_raises's docstring, lines 2469-2471; source_bytes's docstring inside _CHILD_SOURCE, line 636)",
+    "problem": "Words the fix left stale. (1) test_the_room_s_removal_never_raises's docstring still reads 'The row that takes the finally's group's end and catching out answers the race with the fork's OSError, and is red'. After the (V4) split, r3-room-group-end-out takes out the group end alone, and the case is red on the room-gone assert (measured: AssertionError on room.exists()), not on an OSError. The catch's row, r3-room-catch-out, is held by the new session case. (2) source_bytes's docstring says '((co-final-product-184-C1-3), the two taken out with the reason', but the words 'the two' pointed at ('so the open keeps no non-blocking flag and the read no cap of its own') were removed, so 'the two' now names nothing.",
+    "proposed_resolution": "(1) Make the docstring say that the row taking the finally's group end out leaves the room standing and turns the room-gone assert red, and that the catch is held by test_a_fork_in_a_session_of_its_own_never_raises_the_removal and r3-room-catch-out. (2) Name them again, for example '((co-final-product-184-C1-3): the open's non-blocking flag and the read's cap were taken out with the reason -- ...'. Words alone; no test.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

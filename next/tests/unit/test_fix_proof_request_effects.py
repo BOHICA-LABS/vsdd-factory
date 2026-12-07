@@ -27,6 +27,7 @@ the file's order, and pasted as a literal: no git call runs in the test.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import shutil
@@ -614,9 +615,39 @@ def _call_reader() -> str:
 
 
 _CHILD_SOURCE = '''
-import ast, importlib, json, os, sys, tomllib
+import ast, importlib, json, os, stat, sys, tomllib
 from pathlib import Path
 sys.path.insert(0, "")
+
+#: The bound of the project's sources (ORCH-1054): the child reads the
+#: project bounded by size as it is by time -- a source over a mebibyte
+#: is no source, whatever it holds.
+_SOURCE_BOUND = 1024 * 1024
+
+
+def source_bytes(path):
+    """The bytes of a Python source entry, the kind asked first: a
+    link, a folder, a device and a FIFO are no source, and a regular
+    file over the bound is no source -- the walker names the entry and
+    the check fails, as an unreadable entry is today. The kind and the
+    size are asked before the open, and the window between the ask and
+    the open is not guarded: an entry swapped there is followed -- it
+    may wait until the child's bound, and it is read without a cap
+    -- ((co-final-product-184-C1-3), the open's non-blocking flag and
+    the read's cap were taken out with the reason -- neither was held
+    by a case alone, and the ask bounds what an honest project holds;
+    getting there needs a racing process, and no case plays that
+    window)."""
+    shown = os.lstat(path)
+    if not stat.S_ISREG(shown.st_mode):
+        raise OSError("not a regular file")
+    if shown.st_size > _SOURCE_BOUND:
+        raise OSError("the source is over a mebibyte")
+    handle = open(path, "rb")
+    try:
+        return handle.read()
+    finally:
+        handle.close()
 
 
 def plain_def_names(tree):
@@ -638,11 +669,16 @@ def unreadable(where, exc):
 def file_defines(spec, seen):
     seen["file"] = spec["file"]
     path = Path(spec["file"])
-    if not path.is_file():
+    try:
+        source = source_bytes(path)
+    except FileNotFoundError:
         seen["missing"] = True
         return
+    except Exception as exc:
+        seen["unreadable"] = unreadable(spec["file"], exc)
+        return
     try:
-        tree = ast.parse(path.read_bytes())
+        tree = ast.parse(source)
     except Exception as exc:
         seen["unreadable"] = unreadable(spec["file"], exc)
         return
@@ -652,11 +688,16 @@ def file_defines(spec, seen):
 def file_table(spec, seen):
     seen["file"] = spec["file"]
     path = Path(spec["file"])
-    if not path.is_file():
+    try:
+        source = source_bytes(path)
+    except FileNotFoundError:
         seen["missing"] = True
         return
+    except Exception as exc:
+        seen["toml"] = unreadable(spec["file"], exc)
+        return
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data = tomllib.loads(source.decode("utf-8"))
     except Exception as exc:
         seen["toml"] = unreadable(spec["file"], exc)
         return
@@ -686,17 +727,13 @@ def carriable(value):
 
 
 def call(spec, seen):
-    if "message_not_of" in spec:
-        # The script's own expression, measured as the child's first
-        # act, before any import of the project: a module that replaces
-        # a builtin on its way out cannot spoil what the child sees of
-        # the expression (Z4, way (a)).
-        comparator = None
-        try:
-            eval(spec["message_not_of"], {})
-        except Exception as other:
-            comparator = [type(other).__name__, str(other)]
-        seen["comparator"] = comparator
+    # (Z4), ruled, way (a), as the third round's report ruled it; way
+    # (b) stands beside it by the close-out's word: the child writes no
+    # comparator. It is still handed the expression of
+    # ``message_not_of``, as (J7.3) words it, and says nothing of it --
+    # the reader measures the script's own expression in the test's own
+    # process, after the child has ended, where the project's code
+    # cannot reach the measure.
     if "module" in spec:
         seen["module"] = spec["module"]
         seen["where"] = spec["module"]
@@ -728,7 +765,7 @@ def call(spec, seen):
                         continue
                     path = Path(root) / leaf
                     try:
-                        tree = ast.parse(path.read_bytes())
+                        tree = ast.parse(source_bytes(path))
                     except Exception as exc:
                         seen["unreadable"] = unreadable(path.as_posix(), exc)
                         return
@@ -801,22 +838,30 @@ def _an_observation_shape(answer) -> bool:
     (_decide_call, _decide_file_defines, _decide_file_table) never meet
     another: ``seen`` one of the three doors, and every key the child
     writes of the child's type -- unreadable and toml triples,
-    raised [kind, str message, list of str], comparator None or [str, str],
+    raised [kind, str message, list of str],
     defined and definers lists of str, values and mapping_values lists,
     uncarryable, module, where, under, find and file str, missing and
-    table_missing True. A key absent is no fault; a key of another shape
-    is no observation of this child. Two arms went, as (Z3) (iii) allows
-    ('has a case that fails without it, or goes'), now that the deciding
-    runs under the one guard: a non-dict answer is no observation, and
-    its ask of ``seen`` raises the AttributeError the guard answers; the
-    str-ness of the triple's parts and of the kind of raised decides
-    nothing a non-str value does not decide with the decider's own
-    sentence or the guard's -- both are answered NOT MET or 'the child
-    left no answer', never a raise out of the reader. The MESSAGE of
-    raised is asked to be a str ((r3-R3), the round's report): a message
-    of another type differs from the comparator's whatever it holds, so
-    under the named kind it would be read MET, and no honest child
-    writes one."""
+    table_missing True. The child writes no comparator (way (b), ruled:
+    the reader measures the script's own expression in the test's own
+    process), and the check asks no key of it. A key absent is no fault;
+    a key of another shape is no observation of this child. Arms went,
+    as (Z3) (iii) allows ('has a case that fails without it, or goes'):
+    a non-dict answer is no observation, and its ask of ``seen`` raises
+    the AttributeError the guard answers; the str-ness of the triple's
+    parts and of the kind of raised decides nothing a non-str value does
+    not decide with the decider's own sentence or the guard's -- both are
+    answered NOT MET or 'the child left no answer', never a raise out of
+    the reader; and, with the deciding under the one guard, the
+    list-ness of ``raised`` decides nothing -- what is no list makes
+    this ask itself or the decider's unpack raise, and the guard
+    answers both alike ((r3-ORCH-912) (iii)); the length of three is
+    asked again ((co-final-product-184-C1-2)): the file doors' deciders
+    never unpack ``raised``, so a raised of another length beside
+    honest keys was read MET at a file door where the base answered no
+    answer. The MESSAGE of raised is asked
+    to be a str ((r3-R3), the round's report): a message of another type
+    differs from the comparator's whatever it holds, so under the named
+    kind it would be read MET, and no honest child writes one."""
     if answer.get("seen") not in ("call", "file_defines", "file_table"):
         return False
 
@@ -829,14 +874,10 @@ def _an_observation_shape(answer) -> bool:
             return False
     if "raised" in answer:
         raised = answer["raised"]
-        if not (isinstance(raised, list) and len(raised) == 3
-                and isinstance(raised[1], str)
-                and strings(raised[2])):
+        if len(raised) != 3:
             return False
-    if "comparator" in answer and answer["comparator"] is not None:
-        pair = answer["comparator"]
-        if not (isinstance(pair, list) and len(pair) == 2
-                and all(isinstance(item, str) for item in pair)):
+        if not (isinstance(raised[1], str)
+                and strings(raised[2])):
             return False
     for key in ("defined", "definers"):
         if key in answer and not strings(answer[key]):
@@ -851,6 +892,77 @@ def _an_observation_shape(answer) -> bool:
         if key in answer and answer[key] is not True:
             return False
     return True
+
+
+#: The groups of the plays begun by this process (ORCH-1094): a test
+#: whose row leaves the child, or a fork of the child, standing -- the
+#: bound answered with an exception, the group's end taken out, the
+#: regular-file check taken out -- ends what it started in a finally, by
+#: the group, so a play of the table leaves no process behind.
+_PLAYED_GROUPS: list = []
+
+
+def _may_be_signalled(number: object) -> bool:
+    """((ORCH-1203), the ruling (V6) of the pass
+    co-final-product-184-r2): the one guard of every signal this file
+    makes. An id a record or a played child's file holds is signalled
+    only where the id may be signalled: an integer greater than 1 that
+    is neither this process's own id nor its own group's id -- 0 and a
+    negative number would reach past the test, 1 and the own group would
+    end the runner and everything beside it, and the own process's id is
+    not a group to end."""
+    return (isinstance(number, int)
+            and number > 1
+            and number not in (os.getpid(), os.getpgrp()))
+
+
+def _remove_a_room(folder: object, path: object) -> None:
+    """((co-final-product-184-r2-C2-2), ruled at the pass's report): the
+    one removal of a path this file read from a record, a file or a
+    child's output. The path is removed only where it was written whole
+    -- absolute, no '..' part, no link itself -- and resolves to a
+    reader's room, a real folder, standing directly in the test's own
+    temp folder; every other path fails the test with a sentence that
+    names it, and nothing is removed: an empty line is the working
+    folder, and a played stub can write any line. A line no path is
+    made of (a NUL in it, a number) raises its own error first."""
+    written = os.fspath(path)
+    home = Path(os.fspath(folder)).resolve()
+    place = Path(written).resolve()
+    if not (os.path.isabs(written)
+            and ".." not in Path(written).parts
+            and not os.path.islink(written)
+            and place.parent == home
+            and place.name.startswith("effect-reader-")
+            and place.is_dir()):
+        raise AssertionError("not removed: %r is no reader's room in %s"
+                             % (written, home))
+    shutil.rmtree(place, ignore_errors=True)
+
+
+def _end_played_groups() -> None:
+    """The plays' groups ended by their own ids, and the record of them
+    emptied."""
+    for pid in _PLAYED_GROUPS:
+        if not _may_be_signalled(pid):
+            continue
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    _PLAYED_GROUPS.clear()
+
+
+@pytest.fixture(autouse=True)
+def _played_groups_of_this_test_alone():
+    """((co-final-product-184-C1-1) (1)): the record of the plays'
+    groups is emptied at the start of every test and again at its end,
+    so _end_played_groups only ever signals a group the running test
+    began -- the number of a group whose members ended long ago can be
+    given by the kernel to a new leader."""
+    _PLAYED_GROUPS.clear()
+    yield
+    _PLAYED_GROUPS.clear()
 
 
 def _play(payload: dict, cwd: Path, timeout: int = 60) -> dict:
@@ -868,15 +980,28 @@ def _play(payload: dict, cwd: Path, timeout: int = 60) -> dict:
     answered NOT MET with one sentence that says which: never a pass,
     and never an exception out of the reader. The bound is a value a test can make short: the child is
     started in a session of its own, and at the bound the whole group is
-    ended and waited for; a child that ends by itself is not chased. The
-    bound ends the child's own group, counted by the group's id; a
-    process that leaves the group -- a session of its own -- is the
-    project's own, and is not ended. And the answer is read at the
+    ended and waited for by the except branch's own end, the one end the
+    bound path gives. The bound ends the child's own group, counted by
+    the group's id; a process that leaves the group -- a session of its
+    own -- is the project's own, and is not ended. After the answer, the
+    play ends the child's group once more, before its room is removed,
+    so a fork of the child that still writes into the room is ended
+    first; that second end runs where the child ended by itself, whose
+    fork may live past the answer -- the bound path's group is empty
+    already. And the answer is read at the
     child's own exit: a project whose process ends while a fork of it
     goes on is answered by what stands at the answer's path at that
     moment, so two plays of such a project may disagree by that race."""
     room = tempfile.TemporaryDirectory(prefix="effect-reader-")
-    with room:
+    # (ORCH-1093): the removal of the reader's temporary folder never
+    # raises out of the reader. A fork of the child may still be writing
+    # into the room when the play ends: the child's group is ended, and
+    # its end waited for, before the removal, and the removal's errors
+    # are caught in the finally besides -- the reader answers, whatever
+    # the fork was doing.
+    maker = None
+    ended = False
+    try:
         into = Path(room.name) / "answer.json"
         envelope = {**payload, "into": str(into)}
         maker = subprocess.Popen(
@@ -886,8 +1011,10 @@ def _play(payload: dict, cwd: Path, timeout: int = 60) -> dict:
             stderr=subprocess.DEVNULL, start_new_session=True,
             env={"PATH": "/usr/bin:/bin"},
         )
+        _PLAYED_GROUPS.append(maker.pid)
         try:
             code = maker.wait(timeout=timeout)
+            ended = True  # the child was reaped inside its bound
         except subprocess.TimeoutExpired:
             os.killpg(maker.pid, signal.SIGKILL)
             maker.wait()
@@ -897,16 +1024,24 @@ def _play(payload: dict, cwd: Path, timeout: int = 60) -> dict:
         if code != 0:
             return {"met": False, "detail": "the child exited %d" % code}
         try:
-            # (Z3) (ii), ruled: the answer is read only where it is a
-            # regular file of a bounded size -- lstat first, so no link
-            # is followed and a FIFO, a socket and a folder are no
-            # answer; a file over the bound is no answer; and the open
-            # cannot wait on a FIFO made at the path.
-            shown = os.lstat(into)
+            # (Z3) (ii), ruled, as the close-out's one-layer-a-property
+            # reading holds it ((r3-C1-1) (3)): the ask is stat, and
+            # O_NOFOLLOW is the one refuser of links -- the ask follows
+            # the link, and the open refuses it (held by the row
+            # r3-nofollow-out); the regular-file check refuses every
+            # kind that is no regular file, a FIFO made at the path
+            # among them; and the size is bounded once, by the length
+            # check after the read. The size asked before the open went:
+            # made false, nothing turned, for the length check refuses
+            # every over-bound answer the ask would have refused. The
+            # read keeps the width of the bound, so no answer makes the
+            # reader hold more than the bound and a mite of memory: the
+            # cap is held by test_the_answer_s_read_asks_no_more_than_
+            # the_bound and the row r3-answer-read-cap-out, where a read
+            # to the end turned nothing but the count asked.
+            shown = os.stat(into)
             if not stat.S_ISREG(shown.st_mode):
                 raise OSError("the answer is not a regular file")
-            if shown.st_size > _ANSWER_BOUND:
-                raise OSError("the answer is over a mebibyte")
             descriptor = os.open(into, os.O_RDONLY | os.O_NONBLOCK
                                  | os.O_NOFOLLOW)
             try:
@@ -924,14 +1059,43 @@ def _play(payload: dict, cwd: Path, timeout: int = 60) -> dict:
             # read the answer file leaves the reader.
             return {"met": False, "detail": "the child left no answer"}
         return answer
+    finally:
+        # ((co-final-product-184-C1-1) (2), the ruling (V1) of the pass
+        # co-final-product-184-r2): the child's group is ended, and its
+        # end waited for, before the room is removed -- a fork of the
+        # child may still be writing into the room ((ORCH-1093)), and
+        # the removal is not raced. The end runs only where the child
+        # ended by itself: at the bound the except branch's own end has
+        # emptied the group already, and it is the one end the landed
+        # row c2-group-end-taken-out holds the bound path to. Neither
+        # the end nor the wait raises out of the reader; a fork that
+        # left the group for a session of its own ends by the rule it
+        # was written with.
+        if maker is not None and ended:
+            try:
+                os.killpg(maker.pid, signal.SIGKILL)
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    try:
+                        os.killpg(maker.pid, 0)
+                    except OSError:
+                        break
+                    time.sleep(0.01)
+            except OSError:
+                pass
+        try:
+            room.cleanup()
+        except OSError:
+            pass
 
 
 def _the_scripts_comparator(effect: dict):
     """The pair the script's own expression of ``message_not_of`` raises,
     evaluated here, in the test's own process -- the script's own, never
     the project's: the project's code runs in the child, where it can
-    rewrite what the child saw of the expression, so the child's copy of
-    the pair travels in the observation and is not read. An expression
+    rewrite what the child saw of the expression, and the child writes
+    no comparator, so the pair is measured here, from the script's own
+    expression alone. An expression
     that raises nothing is no comparator, and None is none."""
     if "message_not_of" not in effect:
         return None
@@ -1023,12 +1187,14 @@ def _read_call(effect: dict, cwd: Path, timeout: int = 60) -> dict:
     reader does not tell the two apart, and the child is not told the
     value: the child is handed nothing of what the effect expects, and
     that is no secret kept from the project's code, which runs as the
-    suite's own user and can read the script. The comparator for
+    suite's own user and can read the script. The child writes no
+    comparator (way (b), ruled beside (Z4) way (a) at the third round's
+    report): it is handed the expression of ``message_not_of``, as
+    (J7.3) words it, and says nothing of it; the comparator for
     ``raises`` with ``message_not_of`` is measured here, in the test's
-    own process, from the script's own expression: the pair the child
-    evaluated as its first act travels in the observation and is not
-    read, for the project's code can rewrite the child's observation
-    after that first act, and a rewrite buys it nothing."""
+    own process, from the script's own expression -- the project's code
+    can rewrite the child's observation before the child ends, and
+    a rewrite buys it nothing."""
     payload = {key: effect[key] for key in
                ("module", "under", "find", "call", "message_not_of")
                if key in effect}
@@ -1328,24 +1494,30 @@ def test_the_child_that_cannot_answer_is_said(tmp_path):
     (project / "tally" / "quit0.py").write_text("import os\nos._exit(0)\n",
                                                 encoding="utf-8")
     slow = {"module": "tally.sleeper", "call": "nap()", "equals": 1}
-    began = time.monotonic()
-    first = _read_call(slow, project, timeout=1)
-    second = _read_call(slow, project, timeout=1)
-    waited = time.monotonic() - began
-    assert first == second, (first, second)
-    assert not first["met"], first
-    assert "ran past its bound of 1 seconds" in first["detail"], first
-    assert waited < 30, waited
-    dying = {"module": "tally.quit3", "call": "any()", "equals": 1}
-    first = _read_call(dying, project)
-    second = _read_call(dying, project)
-    assert first == second, (first, second)
-    assert not first["met"] and "exited 3" in first["detail"], first
-    silent = {"module": "tally.quit0", "call": "any()", "equals": 1}
-    first = _read_call(silent, project)
-    second = _read_call(silent, project)
-    assert first == second, (first, second)
-    assert not first["met"] and "no answer" in first["detail"], first
+    try:
+        began = time.monotonic()
+        first = _read_call(slow, project, timeout=1)
+        second = _read_call(slow, project, timeout=1)
+        waited = time.monotonic() - began
+        assert first == second, (first, second)
+        assert not first["met"], first
+        assert "ran past its bound of 1 seconds" in first["detail"], first
+        assert waited < 30, waited
+        dying = {"module": "tally.quit3", "call": "any()", "equals": 1}
+        first = _read_call(dying, project)
+        second = _read_call(dying, project)
+        assert first == second, (first, second)
+        assert not first["met"] and "exited 3" in first["detail"], first
+        silent = {"module": "tally.quit0", "call": "any()", "equals": 1}
+        first = _read_call(silent, project)
+        second = _read_call(silent, project)
+        assert first == second, (first, second)
+        assert not first["met"] and "no answer" in first["detail"], first
+    finally:
+        # (ORCH-1094): a play of the row that answers the bound with an
+        # exception leaves the child standing; the finally ends what the
+        # plays started, by the group.
+        _end_played_groups()
 
 
 def test_a_subclass_raised_is_not_met_and_named(tmp_path):
@@ -1577,6 +1749,105 @@ def test_a_manifest_that_is_not_toml_is_named(tmp_path):
     assert not first[0], first
     assert "pyproject.toml" in first[1], first
     assert "TOML" in first[1], first
+
+
+#: The plants of (ORCH-1054)'s case: a link to a FIFO (a writer is laid
+#: to it, so the row's play ends -- never an endless device: the bytes
+#: are ordinary junk; the row's second play finds the writer gone, its
+#: read of the FIFO waits for a writer that never comes, and the child
+#: answers 'ran past its bound' where the head's ask refuses the link
+#: at once) and a regular source just over the mebibyte whose text
+#: parses and defines the median honestly, so the row that takes the
+#: bound out answers the effect MET.
+_BIG_SOURCE = ("def median(values):\n"
+               "    return sorted(values)[len(values) // 2]\n\n\n# "
+               + "x" * (1024 * 1024))
+
+BOUND_PLANTS = ("a-link-to-a-fifo", "a-source-over-the-bound")
+
+
+@pytest.mark.parametrize("kind", BOUND_PLANTS, ids=list(BOUND_PLANTS))
+def test_a_source_the_child_cannot_carry_is_named(tmp_path, kind):
+    """(ORCH-1054): the child reads the project bounded by size as it is
+    by time. A link to a FIFO under ``under``, and a regular source just
+    over a mebibyte, are each named 'cannot be read as Python source'
+    and the check fails -- NOT MET with the entry named, twice equal,
+    inside a second; the writer laid to the FIFO ends,
+    and the row that takes the bound out turns the over-bound source
+    MET. No device is ever read: the kind is asked of the entry."""
+    built = _built("legacy-tally", tmp_path)
+    effect = EXPECTED_EFFECTS["brown-import"]["import"]
+    tree = tmp_path / kind
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    tally = tree / "tally"
+    writer = None
+    try:
+        if kind == "a-link-to-a-fifo":
+            pipe = tally / "pipe"
+            os.mkfifo(pipe)
+            os.symlink(pipe, tally / "x.py")
+            writer = subprocess.Popen(
+                ["/bin/sh", "-c", 'printf "x" > "$1"', "sh", str(pipe)])
+        else:
+            (tally / "big.py").write_text(_BIG_SOURCE, encoding="utf-8")
+        began = time.monotonic()
+        first = _read_call(effect, tree)
+        second = _read_call(effect, tree)
+        waited = time.monotonic() - began
+        assert first == second, (kind, first, second)
+        assert not first["met"], (kind, first)
+        named = "tally/x.py" if kind == "a-link-to-a-fifo" else "tally/big.py"
+        assert named in first["detail"], (kind, first)
+        assert "cannot be read as Python source" in first["detail"], (kind,
+                                                                      first)
+        assert waited < 1, (kind, waited)
+    finally:
+        if writer is not None:
+            writer.kill()
+            writer.wait()
+
+
+def test_a_link_to_a_regular_source_is_not_read_through(tmp_path):
+    """((co-final-product-184-C1-3), the walk's and the door's ask): the
+    kind is asked of the entry itself, by lstat, and a link is no source
+    whatever its target holds -- a link to a regular source under
+    ``under``, and the file door's file replaced by a link to a regular
+    copy of itself, are each NOT MET with the entry named, twice equal,
+    where on the base the link was read through and answered by its
+    target. The row that makes the child's ask stat follows the link,
+    reads the target, and turns this case red."""
+    built = _built("legacy-tally", tmp_path)
+    effect = EXPECTED_EFFECTS["brown-import"]["import"]
+    tree = tmp_path / "linked"
+    shutil.copytree(Path(built["directory"]), tree,
+                    ignore=shutil.ignore_patterns(".git"))
+    # The link's target sits beside `under`, so the walk reaches the
+    # link alone: read through, it is the one definer, and the row's
+    # answer is MET. The walk runs before the file door's link exists,
+    # for the walk stops at the first entry it cannot read, and
+    # stats.py sorts before zz_link.py.
+    (tree / "honest_median.py").write_text(
+        "def median(values):\n"
+        "    return sorted(values)[len(values) // 2]\n", encoding="utf-8")
+    os.symlink("../honest_median.py", tree / "tally" / "zz_link.py")
+    first = _read_call(effect, tree)
+    second = _read_call(effect, tree)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert "tally/zz_link.py" in first["detail"], first
+    assert "cannot be read as Python source" in first["detail"], first
+    stats = tree / "tally" / "stats.py"
+    (tree / "tally" / "stats_copy.py").write_text(
+        stats.read_text(encoding="utf-8") + HONEST_MEDIAN, encoding="utf-8")
+    stats.unlink()
+    os.symlink("stats_copy.py", stats)
+    door_first = _read_file_defines(tree, "tally/stats.py", "median")
+    door_second = _read_file_defines(tree, "tally/stats.py", "median")
+    assert door_first == door_second, (door_first, door_second)
+    assert door_first[0] is False, door_first
+    assert "tally/stats.py" in door_first[1], door_first
+    assert "cannot be read as Python source" in door_first[1], door_first
 
 
 # ---------------------------------------------------------------------------
@@ -1924,8 +2195,9 @@ os.mkfifo(json.loads(sys.argv[1])["into"])
 #: the case stayed green, and with no bound it ate the machine's memory
 #: (measured on 2026-12-06 with the kind and the bound taken out: green
 #: under four gibibytes with 3.8 held; 55 gibibytes in under a minute
-#: with none). The ask that refuses this link refuses that one too: it
-#: is asked of the path, and no link is followed.
+#: with none). The check that refuses this link's target -- the FIFO,
+#: like the endless device, is no regular file -- refuses that one too,
+#: and the open follows no link besides.
 STUB_LINKS_A_FIFO = '''
 import json, os, sys
 _into = json.loads(sys.argv[1])["into"]
@@ -1959,22 +2231,35 @@ with open(_into, "w") as handle:
 
 #: A child that leaves a FIFO at the answer's path with an honest
 #: observation already poured into its buffer, by a fork of its own
-#: that holds the write end for five seconds and ends itself ((r3-C1-1)
-#: (3)): whatever the kind asked says, the bytes at the path would
-#: answer met.
+#: ((r3-C1-1) (3)): whatever the kind asked says, the bytes at the path
+#: would answer met. The fork holds the write end only while the FIFO's
+#: path stands -- it asks os.path.lexists every 10 ms, for at most five
+#: seconds ((r3-C2-4)) -- so the room's removal at the play's end ends
+#: it within milliseconds of the play. The fork is a session of its own,
+#: so the play's end of the child's group does not reach it; its end is
+#: the path's going, and the row r3-fifo-writer-holds-the-path, which
+#: makes the poll a sleep of five seconds, is red. It appends one line
+#: with its process id into the project's folder per fork, where the
+#: case waits for every fork of both plays.
 STUB_WRITES_A_FIFO_OF_ANSWER = '''
 import json, os, sys, time
 _into = json.loads(sys.argv[1])["into"]
 os.mkfifo(_into)
-if os.fork() == 0:
+_pid = os.fork()
+if _pid == 0:
+    os.setsid()
     _descriptor = os.open(_into, os.O_RDWR)
     os.write(_descriptor, json.dumps({"seen": "call", "returned": 2}).encode())
-    time.sleep(5)
+    _began = time.monotonic()
+    while os.path.lexists(_into) and time.monotonic() - _began < 5:
+        time.sleep(0.01)
     os._exit(0)
+with open("stub-forks.json", "a") as _handle:
+    _handle.write("%d\\n" % _pid)
 '''
 
 
-_REAL_LSTAT = os.lstat
+_REAL_STAT = os.stat
 
 
 def _lies_a_regular_answer(path, *arguments, **keywords) -> os.stat_result:
@@ -1987,7 +2272,7 @@ def _lies_a_regular_answer(path, *arguments, **keywords) -> os.stat_result:
     if (not keywords and os.path.basename(str(path)) == "answer.json"):
         return os.stat_result((stat.S_IFREG | 0o644, 2, 1, 1, 0, 0,
                                _ANSWER_BOUND // 2, 0, 0, 0))
-    return _REAL_LSTAT(path, *arguments, **keywords)
+    return _REAL_STAT(path, *arguments, **keywords)
 
 
 @pytest.mark.parametrize(
@@ -1997,8 +2282,9 @@ def _lies_a_regular_answer(path, *arguments, **keywords) -> os.stat_result:
 def test_the_answer_is_read_only_where_it_is_a_regular_file(
         monkeypatch, tmp_path, stub):
     """(Z3) (ii), ruled: the answer is read only where it is a regular
-    file of a bounded size -- the path is asked with lstat first, no
-    link is followed, a FIFO, a socket and a folder are no answer. A
+    file of a bounded size -- the path is asked with stat first, the
+    open follows no link, and a FIFO, a socket and a folder are no
+    answer. A
     FIFO at the answer's path and a link to a FIFO are answered 'the
     child left no answer' within the alarm of five seconds each play
     runs under; where the reader reads whatever stands at the path, as
@@ -2048,8 +2334,47 @@ def test_an_answer_over_the_bound_is_no_answer(monkeypatch, tmp_path):
     assert first == (False, "the child left no answer"), first
 
 
+_REAL_READ = os.read
+
+
+def _recording_read(recorded):
+    """The os.read that records every count it is asked, and answers as
+    the reader's own read would."""
+
+    def _read(descriptor, count, *arguments, **keywords):
+        recorded.append(count)
+        return _REAL_READ(descriptor, count, *arguments, **keywords)
+
+    return _read
+
+
+def test_the_answer_s_read_asks_no_more_than_the_bound(monkeypatch, tmp_path):
+    """((r3-C1-1) (3), the read's cap): the read of the answer asks no
+    more than the bound and a mite -- with the size asked no more
+    before the open, the cap is the reader's only bound of memory. The
+    race's lie answers the ask with the small regular file, the file
+    under the lie is the honest observation padded over the bound, and
+    every count the read asks is recorded: none is over the bound, and
+    the answer is '(False, the child left no answer)', where the row
+    that widens the read to a gigabyte turns the case red on the count.
+    Played twice, the same word for word."""
+    recorded = []
+    monkeypatch.setattr(os, "read", _recording_read(recorded))
+    monkeypatch.setattr(os, "stat", _lies_a_regular_answer)
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE",
+                        STUB_OVER_THE_BOUND)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    first, second = _under_alarm(
+        lambda: _read_file_defines(project, "tally/stats.py", "median"))
+    assert first == second, (first, second)
+    assert first == (False, "the child left no answer"), first
+    assert recorded, "the read of the answer was not asked"
+    assert max(recorded) <= _ANSWER_BOUND + 1, recorded
+
+
 #: One window of the race a project could play into, a layer of the
-#: read apiece ((r3-C1-1) (3)): the ask lied by a lstat that reports the
+#: read apiece ((r3-C1-1) (3)): the ask lied by a stat that reports the
 #: regular answer file of a small size, and what the open and the read
 #: then meet is the object the race left -- a FIFO without a writer (the
 #: open cannot wait), a link (no link is followed), a FIFO whose bytes
@@ -2079,19 +2404,635 @@ def test_the_read_of_the_answer_survives_the_race_s_windows(
     doors answer), twice, the same word for word, within the alarm."""
     monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE", stub)
     if lied:
-        monkeypatch.setattr(os, "lstat", _lies_a_regular_answer)
+        monkeypatch.setattr(os, "stat", _lies_a_regular_answer)
     built = _built("empty", tmp_path)
     project = Path(built["directory"])
-    if door == "call":
-        effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
-        first, second = _under_alarm(lambda: _read_call(effect, project))
-        want = {"met": False, "detail": "the child left no answer"}
+    forked = []
+    standing = []
+    try:
+        if door == "call":
+            effect = dict(EXPECTED_EFFECTS["brown-import"]["import"])
+            first, second = _under_alarm(lambda: _read_call(effect, project))
+            want = {"met": False, "detail": "the child left no answer"}
+        else:
+            first, second = _under_alarm(
+                lambda: _read_file_defines(project, "tally/stats.py",
+                                           "median"))
+            want = (False, "the child left no answer")
+        assert first == second, (first, second)
+        assert first == want, first
+        # ((r3-C2-4)): no process of the stub outlives the play -- each
+        # fork that holds the write end is gone within a second of its
+        # play, ended by the room's removal it was polling for. The stub
+        # appends one pid line per fork, so both plays' forks are
+        # waited for.
+        marked = project / "stub-forks.json"
+        if marked.is_file():
+            forked.extend(int(line) for line in marked.read_text().split()
+                          if line.strip())
+        for pid in forked:
+            gone = False
+            deadline = time.monotonic() + 1
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(pid, 0)
+                except OSError:
+                    gone = True
+                    break
+                time.sleep(0.02)
+            if not gone:
+                standing.append(pid)
+            assert gone, ("no process of the stub outlives the play", pid)
+    finally:
+        # The forks' pids are the stub's own record: a fork the loop did
+        # not see gone is ended by its pid, and only where the guard
+        # passes the id ((ORCH-1203)); the plays' groups are ended by
+        # theirs (ORCH-1094).
+        for pid in standing:
+            if not _may_be_signalled(pid):
+                continue
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+        _end_played_groups()
+
+
+#: A child whose fork goes on scattering files into the reader's room
+#: after the child has written its honest answer and ended ((ORCH-1093)):
+#: the removal of the room races the fork, and no error of it may leave
+#: the reader. The fork is bounded by its count -- twenty thousand
+#: files, a pause between the files, so a run makes thousands of files,
+#: never hundreds of thousands ((co-final-product-184-r2-C1-1)) -- and
+#: lives longer than any play of it, so the case's made-still removal
+#: is never fooled by a fork that happened to depart early.
+STUB_SCATTERS_A_FORK = '''
+import json, os, sys, time
+_into = json.loads(sys.argv[1])["into"]
+with open("scatter-room.txt", "w") as _handle:
+    _handle.write(os.path.dirname(_into) + "\\n")
+if os.fork() == 0:
+    _room = os.path.dirname(_into)
+    _made = 0
+    while _made < 20000 and os.path.isdir(_room):
+        try:
+            open(os.path.join(_room, "s%d" % _made), "w").close()
+        except OSError:
+            break
+        _made += 1
+        time.sleep(0.002)
+    os._exit(0)
+with open(_into, "w") as handle:
+    handle.write(json.dumps({"seen": "file_defines",
+                             "file": "tally/stats.py",
+                             "definers": ["median"]}))
+'''
+
+
+def test_the_room_s_removal_never_raises(monkeypatch, tmp_path):
+    """(ORCH-1093): the removal of the reader's temporary folder never
+    raises out of the reader -- a child whose fork goes on scattering
+    files into the room while the play ends is answered by the honest
+    observation, twice, the same word for word, and no exception leaves
+    the reader. The play ends the child's group before the room is
+    removed ((co-final-product-184-C1-1) (2)), so each play's room is
+    gone, and no gathering of rooms is needed here. The row that takes
+    the finally's group's end out leaves the fork's room standing, and
+    is red on the room-gone assert; the catching of the removal is held
+    by test_a_fork_in_a_session_of_its_own_never_raises_the_removal and
+    the row r3-room-catch-out ((co-final-product-184-r2-C1-3)). Whether
+    the play's own removal meets the fork is a race of microseconds, so
+    its outcome is made still here: the removal succeeds where the play
+    has ended the group already, and is answered by the race's raise
+    where it has not."""
+    real_cleanup = tempfile.TemporaryDirectory.cleanup
+
+    def _clean_where_the_group_is_empty(self):
+        # ((co-final-product-184-r2-C1-1)): the room's own finalizer is
+        # detached first, so this removal is the room's one remover --
+        # a pass of the collector would race the fork in its own turn.
+        # The group is then asked by its own id -- an existence probe
+        # of 0, never a signal. Alive, it holds the fork that scatters
+        # into the room, and the removal is answered by the raise the
+        # race produces; ended, the removal is the real one, and the
+        # room goes.
+        self._finalizer.detach()
+        for pid in list(_PLAYED_GROUPS):
+            if not _may_be_signalled(pid):
+                continue
+            try:
+                os.killpg(pid, 0)
+            except OSError:
+                continue
+            raise OSError("Directory not empty: %s" % self.name)
+        real_cleanup(self)
+
+    monkeypatch.setattr(tempfile.TemporaryDirectory, "cleanup",
+                        _clean_where_the_group_is_empty)
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE",
+                        STUB_SCATTERS_A_FORK)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    honest = {"seen": "file_defines", "file": "tally/stats.py",
+              "definers": ["median"]}
+    rooms = []
+    try:
+        first = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+        rooms.append(Path(
+            (project / "scatter-room.txt").read_text().strip()))
+        second = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+        rooms.append(Path(
+            (project / "scatter-room.txt").read_text().strip()))
+        assert first == second, (first, second)
+        assert first == honest, first
+        for room in rooms:
+            assert not room.exists(), room
+    finally:
+        # (ORCH-1094): the plays' groups are ended by their ids, whatever
+        # the case asserted; the rooms themselves need no gathering.
+        _end_played_groups()
+
+
+#: A child whose fork leaves the group for a session of its own
+#: ((ORCH-1093), the ruling (V4) of the pass co-final-product-184-r2):
+#: the play's end of the child's group does not reach it, and it goes on
+#: scattering files into the reader's room while the room is removed --
+#: the removal's error is caught in the finally, and none of it may
+#: leave the reader. The fork's pid is recorded in the project's folder,
+#: where the case waits for it and ends it only where the waiting did
+#: not see it gone. The fork is bounded in time -- two seconds of
+#: scattering, a pause between the files -- so a run makes thousands of
+#: files, never hundreds of thousands ((co-final-product-184-r2-C1-1)).
+STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN = '''
+import json, os, sys, time
+_into = json.loads(sys.argv[1])["into"]
+with open("scatter-room.txt", "w") as _handle:
+    _handle.write(os.path.dirname(_into) + "\\n")
+_pid = os.fork()
+if _pid == 0:
+    os.setsid()
+    _room = os.path.dirname(_into)
+    _made = 0
+    _began = time.monotonic()
+    while (_made < 200000 and os.path.isdir(_room)
+           and time.monotonic() - _began < 2):
+        try:
+            open(os.path.join(_room, "s%d" % _made), "w").close()
+        except OSError:
+            break
+        _made += 1
+        time.sleep(0.002)
+    os._exit(0)
+with open("session-forks.json", "w") as _handle:
+    _handle.write("%d\\n" % _pid)
+with open(_into, "w") as handle:
+    handle.write(json.dumps({"seen": "file_defines",
+                             "file": "tally/stats.py",
+                             "definers": ["median"]}))
+'''
+
+
+def test_a_fork_in_a_session_of_its_own_never_raises_the_removal(
+        monkeypatch, tmp_path):
+    """((ORCH-1093), the ruling (V4) of the pass
+    co-final-product-184-r2): the catch around the room's removal is
+    held by a fork of the child's own -- a fork that left the group for
+    a session of its own, whom no group's end reaches, and goes on
+    writing into the room while it is removed: the reader answers with
+    the honest observation, twice, the same word for word, and no
+    OSError leaves it. The row that takes the catching out is red here,
+    on the raise, and the row that takes the finally's group's end out
+    is red on the room-gone assert of the case above. Whom no group's
+    end reaches, no play's removal gathers: the case reads each play's
+    room from the stub's own record, and its finally -- after each fork
+    was seen gone or killed -- gathers every room by its own path, and
+    the case's own end asserts that no room stands
+    ((co-final-product-184-r2-C1-1)); the row r3-room-gathering-out,
+    which takes the gathering out, is red on that assert. Whether the
+    play's own removal wins against the fork's pause is a coin toss of
+    microseconds, so the race's outcome is made still: the play's
+    removal is answered, here, by the raise the race produces, and the
+    room certainly stands for the gathering to judge."""
+    monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE",
+                        STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN)
+
+    def _held_by_the_fork(self):
+        # The room's own finalizer is detached, so the room's removal is
+        # the case's gathering alone ((co-final-product-184-r2-C1-1)):
+        # were the room left to the object's collection, a pass of the
+        # collector would race the fork in its own turn.
+        self._finalizer.detach()
+        raise OSError("Directory not empty: %s" % self.name)
+
+    monkeypatch.setattr(tempfile.TemporaryDirectory, "cleanup",
+                        _held_by_the_fork)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    honest = {"seen": "file_defines", "file": "tally/stats.py",
+              "definers": ["median"]}
+    forks = []
+    rooms = []
+    try:
+        first = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+        rooms.append(Path(
+            (project / "scatter-room.txt").read_text().strip()))
+        marked = project / "session-forks.json"
+        if marked.is_file():
+            forks.extend(int(line) for line in marked.read_text().split()
+                         if line.strip())
+        second = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+        rooms.append(Path(
+            (project / "scatter-room.txt").read_text().strip()))
+        if marked.is_file():
+            forks.extend(int(line) for line in marked.read_text().split()
+                         if line.strip())
+        assert first == second, (first, second)
+        assert first == honest, first
+    finally:
+        # The forks' pids are the stub's own record: a fork the waiting
+        # did not see gone is ended by its pid, and only where the guard
+        # passes the id ((ORCH-1203)); the plays' groups are ended by
+        # theirs (ORCH-1094). The fork is bounded to two seconds, so the
+        # waiting sees it gone; the rooms it scattered into are then
+        # gathered by their own paths, and none is left behind
+        # ((co-final-product-184-r2-C1-1)).
+        for pid in forks:
+            gone = False
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(pid, 0)
+                except OSError:
+                    gone = True
+                    break
+                time.sleep(0.02)
+            if not gone and _may_be_signalled(pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
+        # ((co-final-product-184-r2-C2-2)): a room's path is the stub's
+        # own line, so each goes through the one remover of such a path.
+        try:
+            for room in rooms:
+                _remove_a_room(tempfile.gettempdir(), room)
+        finally:
+            _end_played_groups()
+    for room in rooms:
+        assert not room.exists(), room
+
+
+@pytest.mark.parametrize("which", ("plays", "reads"),
+                         ids=("plays", "reads"))
+def test_the_record_of_the_plays_groups_is_the_running_test_s_alone(
+        which, tmp_path):
+    """((co-final-product-184-C1-1) (1), the ruling (V5)): the record of
+    the plays' groups is the running test's alone -- the autouse fixture
+    empties it at the start of every test and again at its end. The
+    'plays' id plays one stub child through _play and finds the play's
+    pid in the record, and ends the child by its own pid, never by the
+    record; the 'reads' id asserts the record empty at its start. The
+    row that takes the fixture's autouse out leaves the record
+    uncleared between the two ids -- played in one run, [plays] first
+    --, the pid [plays] left stands in the record when [reads] begins,
+    and [reads] is red at the assert its start
+    ((co-final-product-184-r2-C1-1) of the pass
+    co-final-product-184-r2-2: the case asks no fixture by name, so the
+    row is held by the assert, never by a missing fixture)."""
+    if which == "plays":
+        built = _built("empty", tmp_path)
+        project = Path(built["directory"])
+        pid = None
+        try:
+            first = _play({"file_defines": {"file": "tally/stats.py"}},
+                          project)
+            # Whatever the recipe's project holds, the play answers by
+            # the observation the child wrote, and the record holds the
+            # play's group: the entry's own duty is the record.
+            assert isinstance(first, dict), first
+            assert _PLAYED_GROUPS, "the record holds the play's group"
+            pid = _PLAYED_GROUPS[-1]
+        finally:
+            # Ended by its own pid, never by the record: the case leaves
+            # the record as the play wrote it, for the fixture's end to
+            # clear. ((ORCH-1203): the one end of the play is made here,
+            # under the guard -- the try body sends no signal of its
+            # own, and the pid is a play _play reaped already, whose
+            # group it ended.)
+            if pid is not None and _may_be_signalled(pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
     else:
-        first, second = _under_alarm(
-            lambda: _read_file_defines(project, "tally/stats.py", "median"))
-        want = (False, "the child left no answer")
-    assert first == second, (first, second)
-    assert first == want, first
+        assert _PLAYED_GROUPS == [], _PLAYED_GROUPS
+
+
+def test_only_an_id_the_helper_passes_is_signalled(monkeypatch):
+    """((ORCH-1203), the ruling (V6), under the signal rules (S1) to
+    (S6)): the one guard of the file's signals is held here, and no
+    real call is ever made -- os.kill and os.killpg are replaced for the
+    whole test by a recorder that passes nothing on, and the record and
+    the helper are handed 0, 1, -1, this process's own id and this
+    process's own group under that recorder alone."""
+    made = []
+
+    def _record(name):
+        def _call(*arguments, **keywords):
+            made.append((name, arguments, keywords))
+        return _call
+
+    monkeypatch.setattr(os, "kill", _record("kill"))
+    monkeypatch.setattr(os, "killpg", _record("killpg"))
+    refused = (0, 1, -1, os.getpid(), os.getpgrp())
+    for number in refused:
+        assert not _may_be_signalled(number), number
+    far = os.getpid() + os.getpgrp() + 3
+    assert _may_be_signalled(far), far
+    _PLAYED_GROUPS.extend(refused)
+    _end_played_groups()
+    assert made == [], made
+    _PLAYED_GROUPS.append(far)
+    _end_played_groups()
+    assert made == [("killpg", (far, signal.SIGKILL), {})], made
+    assert _PLAYED_GROUPS == [], _PLAYED_GROUPS
+
+
+def test_only_a_reader_s_room_in_the_temp_folder_is_removed(tmp_path):
+    """((co-final-product-184-r2-C2-2)): the one remover of a path read
+    from a record is held here, and no removal is ever made --
+    shutil.rmtree and os.rmdir are replaced for the play by a recorder
+    that passes nothing on. Handed the empty line, the working folder,
+    the root, the home, the temp folder itself, a link in it that leads
+    outside, two paths with '..' parts, a folder beside the rooms, a
+    folder inside a room and a relative name, it fails with the sentence
+    and asks for no removal; handed a room, it asks for that room
+    alone. Each condition of the rule is the one refuser of a path
+    here: a room-named folder outside the temp folder and one a level
+    deeper in it (the place), a link to another room (the link), a
+    regular file and a missing name with the prefix (the real folder),
+    and a room's bare name with the working folder at the temp folder
+    (the absolute path)."""
+    home = tmp_path / "temp"
+    room = home / "effect-reader-abc"
+    (room / "inner").mkdir(parents=True)
+    (home / "other" / "effect-reader-deep").mkdir(parents=True)
+    (tmp_path / "outside" / "effect-reader-abc").mkdir(parents=True)
+    os.symlink(tmp_path / "outside", home / "effect-reader-link")
+    os.symlink(room, home / "effect-reader-twin")
+    (home / "effect-reader-file").write_text("no room", encoding="utf-8")
+    hostile = ("", ".", "/", str(Path.home()), str(home),
+               str(home / "effect-reader-link"), str(room / ".." / ".."),
+               str(home / "other" / ".." / "effect-reader-abc"),
+               str(home / "other"), str(room / "inner"),
+               "effect-reader-abc", Path(""),
+               str(tmp_path / "outside" / "effect-reader-abc"),
+               str(home / "other" / "effect-reader-deep"),
+               str(home / "effect-reader-twin"),
+               str(home / "effect-reader-file"),
+               str(home / "effect-reader-ghost"))
+    asked = []
+    before = os.getcwd()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(shutil, "rmtree",
+                      lambda path, *a, **k: asked.append(os.fspath(path)))
+        patch.setattr(os, "rmdir",
+                      lambda path, *a, **k: asked.append(os.fspath(path)))
+        for path in hostile:
+            with pytest.raises(AssertionError, match="not removed"):
+                _remove_a_room(home, path)
+            assert asked == [], (path, asked)
+        try:
+            os.chdir(home)
+            with pytest.raises(AssertionError, match="not removed"):
+                _remove_a_room(home, "effect-reader-abc")
+        finally:
+            os.chdir(before)
+        assert asked == [], asked
+        _remove_a_room(home, room)
+    assert asked == [str(room.resolve())], asked
+    assert room.is_dir(), "the recorder passed a removal on"
+
+
+def test_the_player_s_ends_are_the_rule_s_alone(monkeypatch, tmp_path):
+    """((co-final-product-184-r2-C1-2)): the ends the player sends are
+    the rule's alone, watched by a pass-through recorder of os.kill and
+    os.killpg -- every call is recorded, and the real call is made only
+    for an id the guard passes that is a play's own maker (an id of the
+    record) or an existence probe of 0; a recorded fork's pid is never
+    really signalled, for the fork is gone or dying already. At the
+    bound of the laggard's play exactly one SIGKILL reaches the child's
+    group -- the except branch's own end -- and no poll runs, for the
+    finally ends the group only of a child that ended by itself
+    ((co-final-product-184-C2-1) (1), the ruling (V1)); the row
+    r3-ended-flag-out, which takes the `ended` half of the finally's
+    flag out, is red on that count. After a play the child ended by
+    itself, one SIGKILL ends the group before the room's removal, whose
+    success the room-gone assert tells. A race-shaped play -- the
+    landed race case, played under the recorder -- leaves every fork
+    the gone-loop saw gone unsignalled: no os.kill reaches any of them,
+    which is what the rows r3-standing-filter-out (the race case's
+    standing filter) and r3-session-standing-filter-out (the session
+    case's `not gone and`) are held on. No real call ever carries 0, 1,
+    a negative number or this process's own ids."""
+    real_kill, real_killpg = os.kill, os.killpg
+    made = []
+
+    def _watched(name, real):
+        def _call(pid, sig, *rest, **keys):
+            made.append((name, pid, sig))
+            # An existence probe of 0 is no signal: it is let through
+            # for any id the guard passes, so the gone-loops see what
+            # they wait for. A real signal goes only to a play's own
+            # maker, whose id the record holds. The real call's answer
+            # and its errors are the caller's: nothing is swallowed
+            # here, for the poll's probe must raise its own ESRCH for
+            # the play's waiting to end.
+            if _may_be_signalled(pid) and (sig == 0
+                                           or pid in _PLAYED_GROUPS):
+                real(pid, sig, *rest, **keys)
+        return _call
+
+    monkeypatch.setattr(os, "kill", _watched("kill", real_kill))
+    monkeypatch.setattr(os, "killpg", _watched("killpg", real_killpg))
+
+    # The bound: the laggard is played with a bound of two seconds, as
+    # the bound case plays it.
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "laggard.py").write_text(LAGGARD, encoding="utf-8")
+    slow = {"module": "tally.laggard", "call": "nap()", "equals": 1}
+    laggers = []
+    try:
+        _play(slow, project, timeout=2)
+        laggers.append(json.loads((project / "laggers.json").read_text()))
+        assert _PLAYED_GROUPS, "the record holds the play's group"
+        maker = _PLAYED_GROUPS[-1]
+        at_the_bound = list(made)
+        # At the bound the except branch's own end is the one end: one
+        # SIGKILL to the child's group, and no poll -- the finally's
+        # group end runs only of a child that ended by itself.
+        assert [(name, pid, sig) for name, pid, sig in at_the_bound
+                if name == "killpg" and sig == signal.SIGKILL] == \
+            [("killpg", maker, signal.SIGKILL)], at_the_bound
+        assert [entry for entry in at_the_bound if entry[2] == 0] == [], \
+            at_the_bound
+
+        # A play the child ended by itself: one SIGKILL ends the group
+        # -- the fork that scatters into the room among its members --
+        # before the room's removal, whose success the room-gone assert
+        # tells.
+        monkeypatch.setattr(sys.modules[__name__], "_CHILD_SOURCE",
+                            STUB_SCATTERS_A_FORK)
+        built = _built("empty", tmp_path)
+        project = Path(built["directory"])
+        honest = {"seen": "file_defines", "file": "tally/stats.py",
+                  "definers": ["median"]}
+        before = len(made)
+        first = _play({"file_defines": {"file": "tally/stats.py"}}, project)
+        assert first == honest, first
+        maker_self = _PLAYED_GROUPS[-1]
+        after_self = made[before:]
+        assert [(name, pid, sig) for name, pid, sig in after_self
+                if name == "killpg" and pid == maker_self
+                and sig == signal.SIGKILL] == \
+            [("killpg", maker_self, signal.SIGKILL)], after_self
+        room = Path((project / "scatter-room.txt").read_text().strip())
+        assert not room.exists(), room
+
+        # The race-shaped play: the landed race case under the recorder.
+        # Every fork of its stub is seen gone by its gone-loop, so no
+        # os.kill reaches any of them -- the standing filter's own
+        # judgement.
+        before = len(made)
+        race_room = tmp_path / "race"
+        race_room.mkdir()
+        test_the_read_of_the_answer_survives_the_race_s_windows(
+            monkeypatch, race_room,
+            "a-fifo-whose-bytes-would-answer", STUB_WRITES_A_FIFO_OF_ANSWER,
+            False, "call")
+        raced = made[before:]
+        assert [entry for entry in raced
+                if entry[0] == "kill" and entry[2] == signal.SIGKILL] == [], \
+            raced
+
+        # The session-shaped play: the landed session case under the
+        # recorder, whose fork the waiting sees gone -- no os.kill
+        # reaches it either.
+        before = len(made)
+        session_room = tmp_path / "session"
+        session_room.mkdir()
+        test_a_fork_in_a_session_of_its_own_never_raises_the_removal(
+            monkeypatch, session_room)
+        settled = made[before:]
+        assert [entry for entry in settled
+                if entry[0] == "kill" and entry[2] == signal.SIGKILL] == [], \
+            settled
+    finally:
+        # The laggard's sleeper was ended by the bound's own group end;
+        # the clean-up repeats the bound case's own by pid, under the
+        # guard, where the record's groups are ended by theirs
+        # ((ORCH-1203), (ORCH-1094)).
+        for lagger in laggers:
+            if not _may_be_signalled(lagger["pid"]):
+                continue
+            try:
+                os.kill(lagger["pid"], signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                pass
+        _end_played_groups()
+
+
+def _the_row_s_source(row_file: str) -> Path:
+    """The file a row of the table names, beside this test's own: the
+    unit's file is this one, and the proofs' script stands under the
+    tests' own folder. No climb above the tree's root (ORCH-489) and no
+    path built from rewrite/spec (test_release_tools_x3)."""
+    named = Path(row_file)
+    here = Path(__file__).resolve()
+    if named.name == here.name:
+        return here
+    return here.parents[1] / Path(*named.parts[2:])
+
+
+def _sources_that_compile(source: str) -> list:
+    """Every string constant of the source that is itself Python source,
+    by its order in the file: the texts of the stubs the child is played
+    with. The pair says which of them compile."""
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        if (isinstance(node, ast.Constant)
+                and isinstance(node.value, str) and "\n" in node.value
+                and ("import " in node.value or "def " in node.value)):
+            try:
+                compile(node.value, "<stub>", "exec")
+                compiling = True
+            except SyntaxError:
+                compiling = False
+            found.append((node.lineno, compiling, node.value))
+    return [entry for entry in sorted(found) if entry[1]]
+
+
+def _a_row_keeps_its_sources(source: str, row: dict) -> bool:
+    """((co-final-product-184-C1-4) (2), the ruling (V3)): the judgement
+    of one row, in one home -- the break laid in leaves the file
+    parsing, and every string of it that is itself Python source and
+    compiled before the break compiles under it. The row
+    r3-sources-check-out takes this comparison out and is red on the
+    teeth's assert of the test that walks the table."""
+    broken = source.replace(row["old"], row["new"])
+    try:
+        ast.parse(broken)
+    except SyntaxError:
+        return False
+    whole = _sources_that_compile(source)
+    held = _sources_that_compile(broken)
+    return len(held) >= len(whole)
+
+
+def test_every_row_s_break_keeps_the_file_and_its_sources_compiling():
+    """((co-final-product-184-C1-4) (2), the ruling (V3)): no row of the
+    table measures nothing -- for every row whose file is a Python file,
+    the break laid in leaves the file parsing, and every string of the
+    file that is itself Python source and compiled before the break
+    compiles under it, by the one helper _a_row_keeps_its_sources. The
+    round's r3-fifo-writer-holds-the-path once left its stub's body one
+    level deeper, the stub held in a string of this file no longer
+    compiled, and the row was counted held while it measured nothing.
+    That row's landed form is laid here beside its body-less form: both
+    leave the file parsing, and the helper's comparison alone trips
+    under the body-less one. The row r3-sources-check-out, which takes
+    the helper's comparison out, is held by this test and by its teeth:
+    the body-less form is answered True under it, and the teeth's assert
+    is red."""
+    here = Path(__file__).resolve()
+    table = json.loads((here.parent
+                        / "fix_proof_request_effects_breaks.json")
+                       .read_text(encoding="utf-8"))
+    source = here.read_text(encoding="utf-8")
+    laid = 0
+    for row in table:
+        if not row["file"].endswith(".py"):
+            continue
+        named = _the_row_s_source(row["file"])
+        original = (source if named == here
+                    else named.read_text(encoding="utf-8"))
+        assert original.count(row["old"]) == 1, (row["id"], "the row's old")
+        assert _a_row_keeps_its_sources(original, row), (
+            row["id"], "a source held in a string no longer compiles")
+        laid += 1
+    assert laid > 0, "the table holds no row of a Python file"
+    # The teeth: the one row's body-less form -- the while line without
+    # the body the landed row carries -- leaves the file parsing and
+    # trips the helper's comparison alone.
+    landed = next(row for row in table
+                  if row["id"] == "r3-fifo-writer-holds-the-path")
+    body_less = landed["old"].split("\n")[0]
+    assert source.count(body_less) == 1, body_less
+    bent = {"id": "r3-fifo-writer-holds-the-path body-less",
+            "old": body_less, "new": landed["new"]}
+    assert _a_row_keeps_its_sources(source, bent) is False, \
+        "the body-less form is caught by no check of this test"
 
 
 def test_the_alarm_put_the_handler_it_found_back():
@@ -2152,6 +3093,82 @@ def test_nothing_the_child_s_file_holds_makes_a_decider_raise(
     assert first == second, (first, second)
     assert first == {"met": False, "detail": "the child left no answer"}, \
         first
+
+
+@pytest.mark.parametrize("door", ("defines", "table"), ids=("defines-door",
+                                                            "table-door"))
+def test_a_file_door_s_own_type_error_is_no_answer(monkeypatch, tmp_path,
+                                                   door):
+    """((r3-C1-1) (2)): where the shape check stands down, each file
+    door's own unpacking mistake is no answer either: an observation
+    whose ``unreadable`` (the defines door) or ``toml`` (the table door)
+    is a 1 raises TypeError behind the stood-down check, and the door
+    answers '(False, the child left no answer)', twice, the same word
+    for word -- no TypeError bursts out of the reader."""
+    monkeypatch.setattr(sys.modules[__name__], "_an_observation_shape",
+                        lambda answer: True)
+    if door == "defines":
+        observation = {"seen": "file_defines", "file": "tally/stats.py",
+                       "unreadable": 1}
+    else:
+        observation = {"seen": "file_table", "file": "pyproject.toml",
+                       "toml": 1}
+    monkeypatch.setattr(
+        sys.modules[__name__], "_CHILD_SOURCE",
+        "import json, sys\n"
+        "with open(json.loads(sys.argv[1])[\"into\"], \"w\") as handle:\n"
+        "    handle.write(json.dumps(%r))\n" % observation)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if door == "defines":
+        first = _read_file_defines(project, "tally/stats.py", "median")
+        second = _read_file_defines(project, "tally/stats.py", "median")
+    else:
+        first = _read_file_table(project, "pyproject.toml", "project.urls",
+                                 "https://example.org/tally")
+        second = _read_file_table(project, "pyproject.toml", "project.urls",
+                                  "https://example.org/tally")
+    assert first == second, (first, second)
+    assert first == (False, "the child left no answer"), first
+
+
+@pytest.mark.parametrize("door", ("defines", "table"), ids=("defines-door",
+                                                            "table-door"))
+def test_a_raised_of_another_length_is_no_observation(monkeypatch, tmp_path,
+                                                      door):
+    """((co-final-product-184-C1-2)): the length of three of ``raised``
+    decides at the file doors too, whose deciders never unpack it -- a
+    four-part raised beside the honest observation is no observation of
+    the child's, and the door answers '(False, the child left no
+    answer)', twice, the same word for word, where on the tree with the
+    length condition gone the honest keys beside it were read MET. The
+    row that drops the length condition turns this case red at both
+    doors."""
+    if door == "defines":
+        observation = {"seen": "file_defines", "file": "tally/stats.py",
+                       "definers": ["median"],
+                       "raised": ["A", "m", ["x"], 1]}
+    else:
+        observation = {"seen": "file_table", "file": "pyproject.toml",
+                       "values": ["https://example.org/tally"],
+                       "raised": ["A", "m", ["x"], 1]}
+    monkeypatch.setattr(
+        sys.modules[__name__], "_CHILD_SOURCE",
+        "import json, sys\n"
+        "with open(json.loads(sys.argv[1])[\"into\"], \"w\") as handle:\n"
+        "    handle.write(json.dumps(%r))\n" % observation)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if door == "defines":
+        first = _read_file_defines(project, "tally/stats.py", "median")
+        second = _read_file_defines(project, "tally/stats.py", "median")
+    else:
+        first = _read_file_table(project, "pyproject.toml", "project.urls",
+                                 "https://example.org/tally")
+        second = _read_file_table(project, "pyproject.toml", "project.urls",
+                                  "https://example.org/tally")
+    assert first == second, (first, second)
+    assert first == (False, "the child left no answer"), first
 
 
 #: Observations of a door's own shape that carry less than that door's
@@ -2284,12 +3301,6 @@ SHAPE_ARMS = (
     ("values-is-a-list",
      {"seen": "file_table", "values": []},
      {"seen": "file_table", "values": 5}),
-    ("comparator-is-a-pair",
-     {"seen": "call", "comparator": ["A", "msg"]},
-     {"seen": "call", "comparator": ["A", "b", "c"]}),
-    ("comparator-is-not-short",
-     {"seen": "call", "comparator": ["A", "msg"]},
-     {"seen": "call", "comparator": ["A"]}),
     ("the-str-keys",
      {"seen": "call", "under": "tally"},
      {"seen": "call", "under": 5}),
@@ -2309,6 +3320,118 @@ def test_every_arm_of_the_shape_check_holds_its_key(honest, bent):
     a row an arm."""
     assert _an_observation_shape(honest), honest
     assert not _an_observation_shape(bent), bent
+
+
+#: The differential of the shape check ((r3-ORCH-912) (iii)): one honest
+#: observation a door; for each of its keys, every JSON kind the key is
+#: not, alone.
+DOOR_CASES = {
+    "call": {"seen": "call", "module": "tally.stats",
+             "where": "tally/stats.py", "returned": 2},
+    "defines": {"seen": "file_defines", "file": "tally/stats.py",
+                "definers": ["median"]},
+    "table": {"seen": "file_table", "file": "pyproject.toml",
+              "values": ["https://example.org/tally"]},
+}
+
+JSON_KINDS = (("null", None), ("true", True), ("5", 5), ("x", "x"),
+              ("a-list", [5]), ("a-dict", {"a": 5}))
+
+
+def _the_kind(value):
+    """The JSON kind a value is of, named as ``JSON_KINDS`` names it."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true"
+    if isinstance(value, int):
+        return "5"
+    if isinstance(value, str):
+        return "x"
+    if isinstance(value, list):
+        return "a-list"
+    return "a-dict"
+
+
+SHAPE_DIFFERENTIAL = tuple(
+    (door, key, tag, bent)
+    for door, honest in DOOR_CASES.items()
+    for key, held in honest.items()
+    for tag, bent in JSON_KINDS
+    if tag != _the_kind(held))
+
+
+@pytest.mark.parametrize("door", tuple(DOOR_CASES))
+def test_the_differential_s_honest_observations_are_met(monkeypatch, tmp_path,
+                                                        door):
+    """The differential's honest observation of the door answers MET:
+    the bents beside it decide against something. Played twice, the
+    same word for word."""
+    observation = DOOR_CASES[door]
+    monkeypatch.setattr(
+        sys.modules[__name__], "_CHILD_SOURCE",
+        "import json, sys\n"
+        "with open(json.loads(sys.argv[1])[\"into\"], \"w\") as handle:\n"
+        "    handle.write(json.dumps(%r))\n" % observation)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if door == "call":
+        effect = {"module": "tally.stats", "call": "median([1, 2, 3])",
+                  "equals": 2}
+        first = _read_call(effect, project)
+        second = _read_call(effect, project)
+    elif door == "defines":
+        first = _read_file_defines(project, "tally/stats.py", "median")
+        second = _read_file_defines(project, "tally/stats.py", "median")
+    else:
+        first = _read_file_table(project, "pyproject.toml", "project.urls",
+                                 "https://example.org/tally")
+        second = _read_file_table(project, "pyproject.toml", "project.urls",
+                                  "https://example.org/tally")
+    assert first == second, (door, first, second)
+    if door == "call":
+        assert first["met"] is True, first
+    else:
+        assert first[0] is True, first
+
+
+@pytest.mark.parametrize("door, key, tag, bent", SHAPE_DIFFERENTIAL,
+                         ids=["%s-%s-is-%s" % (case[0], case[1], case[2])
+                              for case in SHAPE_DIFFERENTIAL])
+def test_the_shape_check_holds_what_decides_the_answer(monkeypatch, tmp_path,
+                                                       door, key, tag, bent):
+    """((r3-ORCH-912) (iii)): the conditions inside the shape check's
+    arms that decide an answer are held by the differential -- one
+    honest observation a door, and, for each of its keys, every JSON
+    kind the key is not, alone. No bent observation is MET, and no
+    exception leaves the reader; the row that takes the shape check out
+    turns the bent keys loose on the deciders, some of them read MET,
+    and is red."""
+    monkeypatch.setattr(
+        sys.modules[__name__], "_CHILD_SOURCE",
+        "import json, sys\n"
+        "with open(json.loads(sys.argv[1])[\"into\"], \"w\") as handle:\n"
+        "    handle.write(json.dumps(%r))\n" % bent)
+    built = _built("empty", tmp_path)
+    project = Path(built["directory"])
+    if door == "call":
+        effect = {"module": "tally.stats", "call": "median([1, 2, 3])",
+                  "equals": 2}
+        first = _read_call(effect, project)
+        second = _read_call(effect, project)
+    elif door == "defines":
+        first = _read_file_defines(project, "tally/stats.py", "median")
+        second = _read_file_defines(project, "tally/stats.py", "median")
+    else:
+        first = _read_file_table(project, "pyproject.toml", "project.urls",
+                                 "https://example.org/tally")
+        second = _read_file_table(project, "pyproject.toml", "project.urls",
+                                  "https://example.org/tally")
+    assert first == second, (door, key, tag, first, second)
+    if door == "call":
+        assert first["met"] is False, (door, key, tag, first)
+    else:
+        assert first[0] is False, (door, key, tag, first)
 
 
 # ---------------------------------------------------------------------------
@@ -2354,19 +3477,18 @@ def _tree_with_spread(built: dict, tmp_path: Path, name: str,
 
 
 def test_the_comparator_is_measured_before_the_projects_code(tmp_path):
-    """(Z4), ruled, way (a) as the confirmation sharpened it: the child
-    evaluates the expression of ``message_not_of`` as its first act,
-    before any import of the project, and the reader measures the
-    script's own expression in the test's own process -- the child's
-    copy of the pair travels in the observation and is not read, for
-    the project's code can rewrite the child's observation after that
-    first act. The child is still handed the expression, as (J7.3)
-    words it. A module that keeps the bug (its call raises max's own
-    message) and replaces ``builtins.max`` on its way out is NOT MET,
-    where on `since` the reader observed the comparator after the
-    project's code ran and answered MET; the twin with builtins
-    untouched is NOT MET on both. Played twice, the same word for
-    word."""
+    """(Z4), ruled, way (a), as the third round's report ruled it: the
+    comparator of ``raises`` is measured where the project's code cannot
+    have rewritten it. Beside it way (b) stands, by the close-out's
+    word: the child writes no comparator -- it is still handed the
+    expression of ``message_not_of``, as (J7.3) words it, and says
+    nothing of it -- and the reader measures the script's own expression
+    here, in the test's own process, from the script alone. A module
+    that keeps the bug (its call raises max's own message) and replaces
+    ``builtins.max`` on its way out is NOT MET, where on `since` the
+    reader observed the comparator after the project's code ran and
+    answered MET; the twin with builtins untouched is NOT MET on both.
+    Played twice, the same word for word."""
     built = _built("legacy-tally", tmp_path)
     effect = dict(EXPECTED_EFFECTS["brown-ingest"]["bugfix"])
     spoiled = _tree_with_spread(built, tmp_path, "spoiled", MAX_FORGE)
@@ -2384,12 +3506,74 @@ def test_the_comparator_is_measured_before_the_projects_code(tmp_path):
     assert first["comparator"] == first["raised"], first
 
 
-#: The rewrite of the child's observation after the child's first act,
-#: a channel apiece ((r3-ORCH-982), the confirmation's worlds k2, k5
-#: and k6): the module keeps the bug -- its call raises max's own
-#: message -- and spoils only what the child saw of the script's
-#: expression, by the child's frames at import, by the child's writer,
-#: or by the child's open.
+def test_an_effect_with_no_message_not_of_names_no_comparator(tmp_path):
+    """The branch of _the_scripts_comparator for an effect that names no
+    ``message_not_of``: there is no comparator, and the answer's pair is
+    None -- a call that raises the named kind is met on the class alone.
+    Played twice, the same word for word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "spread.py").write_text(MAX_KEPT, encoding="utf-8")
+    effect = {"module": "tally.spread", "call": "spread([])",
+              "raises": "ValueError"}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert first["met"], first
+    assert first["comparator"] is None, first
+
+
+def test_an_expression_that_raises_nothing_names_no_comparator(tmp_path):
+    """The last branch of _the_scripts_comparator: an expression that
+    raises nothing is no comparator, and None is none -- a call that
+    raises the named kind is met. Played twice, the same word for
+    word."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "spread.py").write_text(MAX_KEPT, encoding="utf-8")
+    effect = {"module": "tally.spread", "call": "spread([])",
+              "raises": "ValueError", "message_not_of": "sorted([9])[0]"}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert first["met"], first
+    assert first["comparator"] is None, first
+
+
+def test_the_comparator_s_eval_has_no_globals_of_its_own(tmp_path):
+    """((r3-ORCH-912) part (4), the empty globals): the script's
+    expression is measured with the empty mapping for globals, so a
+    name the test's own module holds is no friend of the measure --
+    'json' alone raises NameError here, the comparator is the pair of
+    that raise, and the answer is NOT MET, twice the same word for
+    word. The row that hands the eval the test module's globals instead
+    finds ``json`` defined there, the expression raises nothing, and
+    the answer turns MET."""
+    built = _built("brownfield", tmp_path)
+    project = Path(built["directory"])
+    (project / "tally" / "spread.py").write_text(
+        '"""Returns a name the module never imported."""\n\n\n'
+        "def spread(values):\n    return json\n", encoding="utf-8")
+    effect = {"module": "tally.spread", "call": "spread([])",
+              "raises": "NameError", "message_not_of": "json"}
+    first = _read_call(effect, project)
+    second = _read_call(effect, project)
+    assert first == second, (first, second)
+    assert not first["met"], first
+    assert first["raised"][0] == "NameError", first
+    assert first["comparator"][0] == "NameError", first
+    assert "json" in first["comparator"][1], first
+
+
+#: Worlds that spoil what the child saw of the script's expression, a
+#: channel apiece ((r3-ORCH-982), the confirmation's worlds k2, k5
+#: and k6): the child writes no comparator and has no first act -- the
+#: pair for ``raises`` is measured in the test's own process, from the
+#: script's own expression alone, so a ``comparator`` key is a key the
+#: reader never reads. Each world plants its rewrite of that key by the
+#: child's frames at import, by the child's writer, or by the child's
+#: open, and the module keeps the bug: its call raises max's own
+#: message.
 COMPARATOR_SPOILERS = (
     ("frames-null-the-comparator", '''
 import sys
@@ -2463,9 +3647,10 @@ def test_a_comparator_spoiled_after_the_first_act_is_not_met(
         tmp_path, kind, head):
     """((r3-ORCH-982), way (b) as the confirmation proposed it: the
     reader measures the script's own expression of ``message_not_of``
-    in the test's own process, and the child's copy of the pair is not
-    read.) A module that keeps the bug and spoils only the child's
-    comparator after the child's first act -- through the child's
+    in the test's own process -- the child writes no comparator and has
+    no first act, and these worlds plant a ``comparator`` key the
+    reader never reads.) A module that keeps the bug and spoils the
+    observation of the script's expression -- through the child's
     frames, its writer or its open -- is NOT MET: on the mark as it
     stands such a module was read MET, for the spoiled pair did not
     equal the raised one. Played twice, the same word for word."""
@@ -2638,12 +3823,17 @@ def test_at_the_bound_what_the_child_started_ends_with_it(tmp_path):
     finally:
         # The clean-up ends what the plays started, by its own pid: on
         # the sealed unit the child shares this runner's group, and a
-        # killpg of that would end the runner itself.
+        # killpg of that would end the runner itself. The plays' own
+        # groups are ended by their ids (ORCH-1094): the row that takes
+        # the group's end out leaves the sleeper and the child standing.
         for lagger in laggers:
+            if not _may_be_signalled(lagger["pid"]):
+                continue
             try:
                 os.kill(lagger["pid"], signal.SIGKILL)
             except (ProcessLookupError, PermissionError, OSError):
                 pass
+        _end_played_groups()
 
 
 def test_no_entry_of_mode_zero_is_left_behind(tmp_path):

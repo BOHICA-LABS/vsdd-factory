@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-184-r2-C2-1",
+    "origin": "co-final-product-184-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (_a_row_keeps_its_sources lines 2899-2903; the teeth of test_every_row_s_break_keeps_the_file_and_its_sources_compiling lines 2941-2951)",
+    "problem": "NEW, caused by the fix of co-final-product-184-C1-4. The helper's refusal of a break that does not parse is held by no test. Before the fix the walk called ast.parse(broken) bare, so it failed closed. Now `except SyntaxError: return False` is a branch that no case reaches. Measured in a clone of bf0d2509: with `return False` under the except made `return True`, the (V3) test read '1 passed in 8.26s'. No row's break and neither tooth fails to parse. The teeth also stopped asserting that the body-less form parses (the round's teeth called ast.parse(bent)). So the docstring's 'both leave the file parsing, and the helper's comparison alone trips' is no longer checked. Not on the path of ordinary use.",
+    "proposed_resolution": "In the teeth, assert ast.parse(source.replace(body_less, landed['new'])) as before. Add a second tooth: a row whose new does not parse (old a plain `def` line of the file, new 'def (') handed to the helper, asserting False. Break: `return False` under `except SyntaxError` made `return True`; the (V3) test must be red at that tooth. Play it by hand in a clone (no row is needed if C1-4's repair adds none).",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-184-r2-C2-2",
+    "origin": "co-final-product-184-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_a_fork_in_a_session_of_its_own_never_raises_the_removal, lines 2613-2614, 2620-2621, 2650-2651)",
+    "problem": "NEW, caused by the fix of co-final-product-184-r2-C1-1. The new gathering is a delete on a path that a played child wrote, with no check of the path. This is the form ORCH-1203 named for signals. The case reads each room from project/scatter-room.txt, a file STUB_SCATTERS_IN_A_SESSION_OF_ITS_OWN writes, and runs shutil.rmtree(room, ignore_errors=True) on it. Nothing asks that the path is a reader's room (absolute, directly under tempfile.gettempdir(), named effect-reader-*, a folder and not a link). A record holding '/', the home or an empty line (Path('') is '.', the tree's next/) would be removed silently. Read in the code only: no stub writes such a path today, and no row of the table changes the stub's write (read: only r3-room-gathering-out touches these lines). Not on the path of ordinary use.",
+    "proposed_resolution": "Add one helper beside _may_be_signalled, e.g. _a_reader_room(path) -> bool: absolute; its parent resolves to Path(tempfile.gettempdir()).resolve(); its name starts with 'effect-reader-'; it is a folder and not a link. The gathering removes only a room that the helper passes. The helper's own test, with shutil.rmtree replaced by a recorder that passes nothing on, hands it '/', the home, '', tmp_path and a link to a room and asserts that none is removed. One row takes the check out (`return True`) and names only that test.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

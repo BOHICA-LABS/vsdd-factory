@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-184-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) is done and held. ::_play's finally ends the child's group and waits for it to end before room.cleanup(), and test_the_room_s_removal_never_raises asserts that each play's room is gone. With the finally's group end taken out alone, in a clone of the mark ae61d8da, the case was red 3 times out of 3 (AssertionError: PosixPath('/tmp/effect-reader-...'); assert not True). Part (1) has the autouse fixture _played_groups_of_this_test_alone, but no test fails without it. Only _end_played_groups reads _PLAYED_GROUPS (lines 906-911), and it swallows every error. With the fixture's decorator taken out, the whole file read 203 passed in the clone.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py::_played_groups_of_this_test_alone"
+  },
+  {
+    "id": "co-final-product-184-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (4) hold. With row r3-shape-raised-message-str-out applied, the whole file read 3 failed, 200 passed, and the 3 are exactly its named cases. The table ends with a newline. Part (2) is not fixed. Row r3-fifo-writer-holds-the-path replaces only the while line, so its body '        time.sleep(0.01)' is left one level deeper and the stub does not compile. The case turns red on AssertionError: {'detail': 'the child exited 1', 'met': False}, not on the fork, and run_breaks would count that row HELD. A break that replaces the while line and its body with '    time.sleep(5)' makes the case red for the right reason: ('no process of the stub outlives the play', 597248). The stub's one pid line per fork stands. Part (3) is half done. The three named texts are corrected, but the same stale wording stands in two more places: the comment above COMPARATOR_SPOILERS (line 2992, 'after the child's first act') and the docstring of test_a_comparator_spoiled_after_the_first_act_is_not_met (lines 3069-3076: 'the child's copy of the pair is not read', 'spoils only the child's comparator after the child's first act').",
+    "where": "next/tests/unit/fix_proof_request_effects_breaks.json (row r3-fifo-writer-holds-the-path); next/tests/unit/test_fix_proof_request_effects.py (COMPARATOR_SPOILERS, test_a_comparator_spoiled_after_the_first_act_is_not_met)"
+  }
+]

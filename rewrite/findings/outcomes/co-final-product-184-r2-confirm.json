@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-product-184-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is still held by no assertion. The case test_the_record_of_the_plays_groups_is_the_running_test_s_alone asks the fixture _played_groups_of_this_test_alone by name, so: (a) with only autouse taken out (`@pytest.fixture(autouse=True)` made `@pytest.fixture`), [plays] and [reads] read '2 passed in 0.67s'. Nothing holds the autouse, which is the property the finding is about. (b) The row r3-played-groups-fixture-out is HELD by a setup error and never by the assert: '[reads] ERROR ... fixture '_played_groups_of_this_test_alone' not found, 1 error in 0.53s'; the whole table reads 'r3-played-groups-fixture-out held: 1 error in 0.54s'. The row's why and the fixer's outcome both say '[reads] is red at the assert its start', and that is false. (c) The finding's own form, measured in a one-commit export of a251206a: the fixture argument dropped from the case's parameters read 2 passed unbroken; with the row laid in as well and [plays] then [reads] played in one run, [reads] was red AT ITS ASSERT ('assert [1378097] == []', the pid [plays] left in the record).",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_record_of_the_plays_groups_is_the_running_test_s_alone, lines 2583-2622); next/tests/unit/fix_proof_request_effects_breaks.json (r3-played-groups-fixture-out)"
+  },
+  {
+    "id": "co-final-product-184-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2) and (3) hold. Row r3-fifo-writer-holds-the-path is red on \"('no process of the stub outlives the play', 1651480)\" by hand, and the table reads 'held: 1 failed in 1.78s'. The words above COMPARATOR_SPOILERS and in its test's docstring are corrected. The (V3) test also catches the round's body-less row: with that row's one-line old laid back into the table, it is red on \"('r3-fifo-writer-holds-the-path', 'a source held in a string no longer compiles', ...)\". Still wrong: the ruling (V3) asks for 'one row holds the test (its check of the strings taken out)', and the table has no such row. As built, that check is held by nothing. With the per-row check made `assert True or len(held) >= len(whole), (` (line 2714), the test read '1 passed in 7.30s'. The test's teeth call _sources_that_compile directly and go round the per-row assert; with the helper's filter taken out they are red ('the body-less form is caught by no check of this test').",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_every_row_s_break_keeps_the_file_and_its_sources_compiling, _sources_that_compile, lines 2667-2731); next/tests/unit/fix_proof_request_effects_breaks.json (no row for the test)"
+  },
+  {
+    "id": "ORCH-1203",
+    "outcome": "not-fixed",
+    "what_was_done": "The guard is built and held. Row r3-may-be-signalled-out is red by hand and in the table. Three breaks of my own were each red under the recorder alone, with no real call: `> 1` made `> 0`, the own-group half taken out, and the guard's call in _end_played_groups taken out (which recorded killpg of 0, 1, -1, the own pid and the own group). But one real signal in the file still takes an id from the record and asks no guard. In test_the_record_of_the_plays_groups_is_the_running_test_s_alone[plays], line 2607 reads `pid = _PLAYED_GROUPS[-1]` and line 2609 sends `os.kill(pid, signal.SIGKILL)` in the try body, unguarded. The finally then sends the same SIGKILL a second time under the guard (line 2618). Both go to a pid that _play has already reaped, and whose group it has already ended (the ended path): the number is free again, which is the form this finding names. The fixer's outcome says every such signal asks the guard.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py (test_the_record_of_the_plays_groups_is_the_running_test_s_alone, lines 2607-2611)"
+  }
+]

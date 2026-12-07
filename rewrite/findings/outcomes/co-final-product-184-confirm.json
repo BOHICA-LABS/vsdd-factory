@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-66-r3-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) holds: rows r3-defines-guard-narrowed and r3-table-guard-narrowed are held by the breaks tool (76 of 76 held). Part (3) is not done in two of its three named layers of ::_play's read of the answer. (a) The ask with lstat has no row of its own: os.lstat(into) made os.stat(into) alone, with O_NOFOLLOW standing, leaves the 16 read cases green (-k 'link or regular_file or race_s_windows or whatever_stands or over_the_bound or room_s': 16 passed). The new row r3-ask-with-lstat-out takes out two layers together (lstat made stat and O_NOFOLLOW cleared). The comment and the row's why both say the ask is 'the one refuser of links', but O_NOFOLLOW is held alone by row r3-nofollow-out. (b) The read's cap is neither held nor gone: os.read(descriptor, _ANSWER_BOUND + 1) made os.read(descriptor, 1 << 30), and the whole file reads 198 passed. The comment says 'The read's own refusal went with them', but the read is unchanged. With the size ask gone, the cap is the only bound on the reader's memory.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py"
+  },
+  {
+    "id": "ORCH-912",
+    "outcome": "not-fixed",
+    "what_was_done": "The entry's own two repairs stand on the base (rows c2-answer-object-check-narrowed and c2-group-end-taken-out held). The differential of (iii) is built, and row r3-shape-check-itself-out is held. The rider's part (4), which rides 'with part (2)', is half undone. The branch for an effect with no message_not_of has a case and a row (via co-final-product-66-r3-C2-2). The empty globals of _the_scripts_comparator's eval have neither a case nor a row, and the docstring says nothing of them: eval(effect['message_not_of'], {}) made eval(..., globals()) leaves the whole file at 198 passed.",
+    "where": "next/tests/unit/test_fix_proof_request_effects.py"
+  }
+]
