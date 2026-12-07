@@ -15244,5 +15244,103 @@
   "where": "the run wf_eb6325de-554 (round co-final-product-128, two passes, five agents: the first fixer, the first confirmer twice (its first life was cut by the machine-wide stop at 04:17:59 after nineteen commands), the second fixer, the second confirmer; its first command at 02:05 and its last at 08:40 on 2026-12-07): the 296 Bash commands of the run folder's five agent transcripts",
   "problem": "PROCESS, NO LINE OF THE PRODUCT. (1) THE SECOND CONFIRMER RAN THE ROUND'S WHOLE PYTEST LINE OUTSIDE THE QUEUE: six words, tests/lint among them, 1,972 tests, 1,012 s, by `uv run --no-sync python -B -m pytest` in the worktree; its return says it read the task's sentence against running anything in the main checkout as forbidding the queue's tool (rewrite/tools/test_slot.py stands there). (2) BOTH CONFIRMERS BEGAN THE LINE WITH ONE COMMAND SHAPE THAT WRITES ITS LOG INTO THE SESSION'S SHARED SCRATCHPAD (`mkdir -p <the scratchpad> && cd <the worktree>/next && (uv run ... pytest ...) > <the scratchpad>/...`): the first stopped it after eleven seconds and ran the line through the queue; the second stopped it after about two minutes, removed the log by its exact path and ran the line again directly with TMPDIR under its own root. Each stopped its own process by its own pid (`pkill -P <its pid>`, then `kill <its pid>`): no group, no other process. (3) Fifteen commands wait in an `until` loop (the first fixer four, the first confirmer two, the second fixer six, the second confirmer three). SEARCHED FOR AND NOT FOUND in the 296 commands: a removal by pattern (the four rm -rf name each agent's own mktemp roots by their exact paths), a copy of the worktree, a clone without --no-hardlinks, a PATH that names uv's own folder, the real claude program (the first fixer ran its own refusing stand-in once with --version to see it refuse), a container leg, tmux, a write to git's global configuration, a remote, a push. Left behind: /tmp/co-final-product-128.Fs2UYj (44 KiB, the cut first confirmer's root, last written at 04:17) and one numbered folder under /tmp/pytest-of-<user> that the first confirmer's eleven-second start may have made (left standing by it and by the report).",
   "proposed_resolution": "No round. The confirmer's task text says in one sentence that the queue's tool stands in the main checkout and is the one thing run from there, and that a line's log goes under the agent's own temp root; the notes keep the sentence on waiting."
+ },
+ {
+  "id": "ORCH-1207",
+  "origin": "the report of co-final-product-173, taken by a fork of the orchestrating session on 2026-12-07 at 10:08 (task wl1fh47pk, run wf_bcef7141-e76); README-report.txt of U/.orch/co-final-product-173-join; the records: U/.check/co-final-product-173-report/plays",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "M3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories, the ORCH-809 block of the round co-final-product-173 (`raise Stop(claims.m_held(...))` for a child whose claim reads elsewhere)",
+  "problem": "THE ROUND'S STOP ENDS A FRAME'S CHECKPOINT WHERE THE BASE WENT ON WITH THE RUN'S OTHER UNITS (caused by the round co-final-product-173; the unit is sealed under its label and not joined; off the path of ordinary use: team use on, a story of this clone's live feature or verify run taken over by another clone, and that story already delivered). Measured through the dispatcher on exports of the base 36b89b3e and of the round's last mark 2388ea68, on the landed pr overlay and gh double: where the child another clone took is DELIVERED, the base's frame assessment writes nothing for it, apply_assessment's own claim ask (TC-2) passes it over, and the checkpoint goes on: exit 0, ok true, status partial, the other child's closure written and its claim released, one commit added and pushed. On the mark the block raises the frame's Stop at that child: exit 1, ok false, status and next empty, sync null, nothing committed or pushed, the run ended; where an earlier child was assessed first its closure is written and left uncommitted in the state mount. 10 of 64 feature worlds and 11 of 56 verify worlds (the verify run holding the cycle's claim); the same 10 on the lay over the stack's top co-final-product-204. T-HOLD (rewrite/spec/tables/work-claim-checks.toml) says 'a run with other units goes on with those'; the entry ORCH-809 asked for a pass-over.",
+  "proposed_resolution": "A further pass of the unit (U/.orch/co-final-product-173-join/r2/entry-r2-proposed-by-the-report.txt, (P0) to (P8)): the child held elsewhere is passed over before the frame's assessment in child_stories and in the walks of surveys/outcome.py that call the writing assessment; the checkpoint goes on with the run's other children, its stages, its commit and its push; what the answer says of the held child is the orchestrating session's to rule ((P2): M-HELD as the run's error everywhere, or the base's answer wherever the base passed). Else the unit is left out of 1.0 and ORCH-809 stays a rider."
+ },
+ {
+  "id": "ORCH-1208",
+  "origin": "the report of co-final-product-173, taken by a fork of the orchestrating session on 2026-12-07 at 10:08 (task wl1fh47pk, run wf_bcef7141-e76); README-report.txt of U/.orch/co-final-product-173-join; the records: U/.check/co-final-product-173-report/plays",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py::run_checkpoint, the end a frame's Stop takes; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories (the round co-final-product-173's stop)",
+  "problem": "ON THE JOINED TREE THE HELD CHILD'S STOP ANSWERS THE EMPTY next AND NO run_id WHERE THE TOP'S FAULT NAMES THE ROUTE (met at the report of co-final-product-173 on the lay over co-final-product-204, which holds co-final-product-169). In the 60 worlds of the report's grid where the base and the mark both end exit 1 at a held child, the top's answer carries run_id and, since ORCH-734, the route read after the release as its next (for one waiting child: kind human, 'the decisions: merge.<story>'); the lay's answer, a checked stop, carries no run_id and the empty next. On the unit's own base the next is empty on both trees and only run_id leaves the answer. The kind is ORCH-1186's (a checked stop under the lock answers the empty next).",
+  "proposed_resolution": "Falls away if the further pass of co-final-product-173 turns the stop into a pass-over (the answer is then the checkpoint's ordinary end: (P6) of its proposed entry asks a test of next and run_id). If the unit is joined with a stop, the stop's end reads the route after the release as the three other lock-releasing ends do: with ORCH-1186's rider, in surveys/__init__.py."
+ },
+ {
+  "id": "ORCH-1209",
+  "origin": "the report of co-final-product-173, taken by a fork of the orchestrating session on 2026-12-07 at 10:08 (task wl1fh47pk, run wf_bcef7141-e76); README-report.txt of U/.orch/co-final-product-173-join; the records: U/.check/co-final-product-173-report/plays",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_bcef7141-e76 (round co-final-product-173, two passes, five agents: the second fixer's first start was cut by the machine-wide stop at 04:17:59 on 2026-12-07 and it was started again at 06:21) and its report",
+  "problem": "PROCESS, NO HARM FOUND. The run's agents made 306 commands: no real claude asked, no copy of a worktree, no removal fed by a pattern, no PATH built from the session's PATH or uv's folder, no pytest line outside the queue, no git command that writes in the worktree but the unit tool's, no tmux, no container leg; 28 `until` loops (the brief asks one until-loop a wait); the first fixer re-anchored a row of a table outside its lines (named in its return, put back by the second pass). THE REPORT'S OWN SLIPS: four shards of its play raced to lay one file into an export and three ended at once with 'File exists' (started again within ten seconds, nothing lost); its first lint line on the lay read four reds of the lay's own making (the sample project's ignored files not tracked, no root workflow in the export, the play file left in the tree) and was read again after the lay was repaired; its verify worlds of the first grid held no claim on the cycle and ended on a refusal of their own making (played again with the claim taken: the second grid).",
+  "proposed_resolution": "No change of the product. The report-taking brief could say that a play file is laid into an export once, before any shard starts, and taken out before the lay's lint line."
+ },
+ {
+  "id": "ORCH-1210",
+  "origin": "the report of co-final-product-197, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G3"
+  ],
+  "where": "next/tests/unit/co_final_product_197_breaks.json, the row co-final-product-197-run-order-random-suffix, its `why`",
+  "problem": "THE WHY OF THE ROUND'S ONE BREAK ROW SAYS WHAT THE TREE NO LONGER HOLDS. next/tests/unit/co_final_product_197_breaks.json, the row co-final-product-197-run-order-random-suffix: its `new` reverses the whole sort of runs_list (reverse=True) and is held by test_runs_of_different_start_read_by_start, which is right for arm (b); but its `why` opens \"ORCH-993's coin toss put back in runs_list: the record file's write time in nanoseconds leaves the tie of equal `start`, and two runs ... order by the id's random suffix again\": that is the first pass's row (the write-time tie-break taken out), and on the last mark no write time stands in runs_list and the toss was never taken out. Only the why's last sentence ('Under the round's arm (b) the row anchors the order runs_list keeps ...') says what the row measures. Made by the round's second pass (the row was re-anchored, its why kept and added to); the second confirmer did not raise it. No test and no product line is touched by it.",
+  "proposed_resolution": "The close-out's last test pass, a rider (rider-ORCH-NNN1-the-why-of-the-rounds-break-row-opens-with-the-first-passs-arm.txt): the row's why says only what the row measures (the whole order of runs_list reversed: runs of different `start` no longer read oldest first; a tie of equal `start` has no defined order and no row pins one); id, old, new and the named test stand."
+ },
+ {
+  "id": "ORCH-1211",
+  "origin": "the report of co-final-product-197, taken by a fork of the orchestrating session on 2026-12-07",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_6ea46aa7-c55 (round co-final-product-197, two passes; five agent transcripts: the first fixer, the first confirmer, the second fixer cut by the machine-wide stop of 04:17:59 on 2026-12-07 after 17 commands, the second fixer again, the second confirmer): 272 Bash commands by the report's counter (U/.check/co-final-product-197-report/transcripts-scan.txt: 74, 71, 17, 66, 44)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. (1) EIGHT PYTEST CALLS OF A WHOLE FILE OUTSIDE THE QUEUE (U/.check/co-final-product-197-report/transcripts-pytest-outside-the-queue.txt): the round's own three-test file seven times (the first fixer twice, the second fixer three times, the second confirmer twice, once of them with its plugin that makes os.fsync a no-op) and the second confirmer's own play file once; each a few seconds; every whole line of the round went through the queue. (2) Fifteen until loops (the first fixer two, the first confirmer one, the second fixer eight, the second confirmer four). (3) Five removals of an agent's own temp root by its exact path with rm -rf, two of them after 07:26 on 2026-12-07 (the second fixer at 08:12, the second confirmer at 09:07), when a folder over about 200 MiB goes to the removal queue: the round's notes were written before that rule; the sizes were not kept. NOT FOUND: a real claude program started (no output prints a version of Claude Code), a PATH that names uv's own folder, a copy of a worktree (both scratch trees were made by git clone --no-hardlinks and every writing git command ran in them), a removal by pattern, a container or a hosted-shape leg, tmux, a group signal, --help to a tool, a writing git command in the unit's worktree. The run left no folder under /tmp.",
+  "proposed_resolution": "No round. The notes of later rounds keep the sentence that a pytest call of a file or more goes through the queue, a single named test (file::test) alone outside it, and since 07:26 on 2026-12-07 the removal queue for a temp root."
+ },
+ {
+  "id": "ORCH-1212",
+  "origin": "the fork of the orchestrating session that made fix-release-gate-baseline ready for its join on 2026-12-07 (U/.orch/fix-release-gate-baseline-join/README-join-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G7",
+   "G6a"
+  ],
+  "where": "next/tests/unit/test_fix_release_gate_baseline.py: NOTE_NO_REPORT (lines 52 and 53, asserted at line 322 by test_l6_exit_one_at_base_passes) and the literal of test_p4_exit_one_at_base_no_failed_case_passes (line 856); the words they pin: next/plugins/vsdd-factory/py/vsdd/gates/baseline.py, the excused note of a part in mode exit as fix-baseline-exit writes it",
+  "problem": "ABOVE fix-baseline-exit TWO OF THE UNIT'S OWN TESTS ARE RED BY A PINNED NOTE ALONE (the unit is sealed on c669c294, older than ORCH-664's words). Laid over the stack's top co-final-product-177 1d17eecf567930c821764d5ba5021fb32a0c4e07 (no stop), test_l6_exit_one_at_base_passes and test_p4_exit_one_at_base_no_failed_case_passes fail at their last assertion: the row passes, its failures are empty and its baseline reads applied, as each test asserts before; the note reads 'lint failed at the baseline and has no report: it cannot fail this gate while it exits 1 as it did at the baseline' (and 'tests failed ...' the same) where the tests pin the sentence without its last clause. The other thirty-nine tests of the file pass. The unit's second report said so beforehand for test_l6 (README-r2-report.txt point 5). A join as the unit is sealed gives a red suite: 2 failed.",
+  "proposed_resolution": "At the join, after the unit is synced onto the top (it lays with no stop): the two pinned sentences brought level with the judge's words, tests only, two places of one file (U/.orch/fix-release-gate-baseline-join/repair-proposed/way-A1-the-two-pinned-notes-alone.patch; measured on the lay: the file 41 passed, the table's control green for r3-excuse-dropped). No assertion is weakened: both stay equalities on the whole note."
+ },
+ {
+  "id": "ORCH-1213",
+  "origin": "the fork of the orchestrating session that made fix-release-gate-baseline ready for its join on 2026-12-07 (U/.orch/fix-release-gate-baseline-join/README-join-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G7"
+  ],
+  "where": "next/tests/unit/fix_release_gate_baseline_breaks.json, the row a-second-lint-rule (its new, its tests, its why); next/tests/unit/test_fix_release_gate_baseline.py::test_lint_row_answers_as_the_wave_judge (its docstring's last sentences); the lines it breaks: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_restore_exit_line, the lint branch behind `if not applied or outcome.failures: return outcome`",
+  "problem": "ABOVE fix-baseline-exit THE ROW a-second-lint-rule CHANGES NO ANSWER IN ANY WORLD AND IS NOT HELD (16 of 17 on the lay with the pins level; 17 of 17 on the unit's own tree). Its break adds a rule in the release gate that fails a lint part in mode exit at another status than the record's. On the unit's own tree the wave gate's judge passed such a world (exit 3) and the pin turned red. Above fix-baseline-exit the judge itself fails every world at another status (ORCH-662, ORCH-663), and the gate returns the judge's failing answer before it reaches the broken line; at the record's own status the break's condition is false. So the break is reached in no world where it could change the row, and the named test passes on it. The suite stays green (the row still applies once), but the table no longer says that a second lint rule in the release gate would be seen. The test's docstring ('On this tree all four worlds pass on both sides ... this case turns red on the exit-3 world') is untrue of the stack.",
+  "proposed_resolution": "The row cut anew at the join, with the pins (way A2: U/.orch/fix-release-gate-baseline-join/repair-proposed/way-A2-the-two-pinned-notes-and-the-row-cut-anew.patch): its old stands; its new is a second rule the judge does not hold, failing a lint part in mode exit AT THE RECORD'S OWN STATUS with the command's exit line; its test is the pin's exit-1 world; its why and the test's docstring say so. Measured on the lay: the row held ('1 failed'), the table 17 of 17, the file 41 passed. Or, under way A1, a rider for the close-out's last test pass beside fix-release-gate-baseline-r2-C2-2 (for-leftovers/ in the join folder holds it, not placed)."
+ },
+ {
+  "id": "ORCH-1214",
+  "origin": "the fork of the orchestrating session that made fix-release-gate-baseline ready for its join on 2026-12-07 (U/.orch/fix-release-gate-baseline-join/README-join-report.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "rewrite/tools/test_slot.py (the queue; its head says 'The command also ends when this process is killed'); the join report's own lines of 2026-12-07 under /tmp/fix-release-gate-baseline.p4iR9e",
+  "problem": "PROCESS AND TOOLS, NO LINE OF THE PRODUCT. (1) A QUEUE LINE THAT IS ENDED BY A TERMINATE SIGNAL LEAVES ITS TEST PROCESS RUNNING: I ended my own slow line (the queue process 1852728, by its exact id) at 09:47:42; the queue process answered 143 and its slot was free, and the pytest process it had started (2186374, the tree's own interpreter, working in my lay) ran on until I ended it by its exact id three minutes later. bwrap's --die-with-parent ends bwrap, not the command behind it, where no process namespace is unshared; a second line then runs beside the first in a slot the queue counts as free. (2) MY OWN SLIPS, each corrected: my two scratch repositories were made from an export by `git add -A`, which leaves out the tracked files an ignore line names (next/tests/e2e/sample-project/.factory): the breaks tool, which clones the repository, read 13 control failures that were my repository's (added with -f, the table played again); my export held next/ and three folders of rewrite/ and not the repository's root .github, which the cutover layout test reads (3 failed and 9 errors that were my export's: 13 passed, 1 skipped, 1 xfailed with the folder there); the unit's line as one process ran sixteen tests a minute under a load of 200 and was stopped at 4 percent and played as ten processes side by side; the first static check's last lines were lost and it was run again alone; the first form of the second part of the proposed repair (an assertion on the failure's words) could not hold the row and was replaced by the row cut anew. No real claude (the stand-ins' log: see the report), no container, no tmux, no copied worktree.",
+  "proposed_resolution": "(1) The queue ends the command's whole process group when it is ended itself (start the command in a session of its own and signal that group from the handler, or unshare the process namespace once the two tests that read their own process group in it are level): the orchestrating session's tool. (2) No round. A fork that needs a repository for the breaks tool makes it from the export with `git add -A -f`, and exports the repository's root .github with next/ where its line holds tests/unit/test_release_tools_x3.py."
  }
 ]
