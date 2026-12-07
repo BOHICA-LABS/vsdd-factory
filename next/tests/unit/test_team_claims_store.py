@@ -82,12 +82,13 @@ def test_covering_of_an_evaluation_name_asks_the_writer_s_whole_form(project):
     # form story.<id>-<n>.json — <n> digits alone, <id> a story id by the
     # identifiers table's Story row. A name with no number
     # (story.S-1.01.json), one whose suffix is not the counter (-a, -x),
-    # and one whose id is not a story id fall under the cycle's claim
+    # one whose counter is emptied (story.S-1.01-.json), and one whose id
+    # is not a story id fall under the cycle's claim
     # with the folder's other files; the writer's forms, -1 as -12, are
     # the story's alone.
     others = ("story.S-1.01.json", "story.S-1.01-a.json",
               "story.S-1.01-x.json", "story.tsk-1.json",
-              "Story.S-1.01-1.json")
+              "Story.S-1.01-1.json", "story.S-1.01-.json")
     for name in others:
         found = claims.covering(f"holdout/evaluations/c1/{name}")
         pairs = {(scope, kind) for scope, _cycle, kind in found}
@@ -942,6 +943,40 @@ def test_guard_numberless_evaluation_name_is_the_cycles(project):
         assert target.read_bytes() == b"{}\n"
     finally:
         claim_path.unlink(missing_ok=True)
+        target.unlink(missing_ok=True)
+
+
+def test_guard_letter_suffix_evaluation_name_is_the_cycles(project):
+    # ORCH-800's letter-suffix cells (the rider of the close-out's last
+    # pass, the fourth gap): a name whose base reading was a real story
+    # (story.S-1.01-a.json) is judged under the cycle's claim alone. With
+    # another clone's claim laid for the story and the cycle free the
+    # write passes; with another clone's claim laid for the cycle it is
+    # refused claim_not_held with the cycle's words, whoever holds the
+    # story.
+    _team_mount(project)
+    factory = Path(project) / ".factory"
+    target = factory / "holdout" / "evaluations" / "c1" / "story.S-1.01-a.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    story_claim = _laid_claim(project, "c1", "story.S-1.01", "story", "S-1.01")
+    try:
+        write_via_tmp(target, b"{}\n")
+        assert target.read_bytes() == b"{}\n"
+        cycle_claim = _laid_claim(project, "c1", "cycle", "wave", "W-01")
+        try:
+            with pytest.raises(StoreRefused) as exc:
+                write_via_tmp(target, b"changed\n")
+            assert exc.value.code == "claim_not_held"
+            assert "belongs to cycle" in str(exc.value)
+            story_claim.unlink()  # and with the story's claim gone as well
+            with pytest.raises(StoreRefused) as exc:
+                write_via_tmp(target, b"changed\n")
+            assert exc.value.code == "claim_not_held"
+            assert "belongs to cycle" in str(exc.value)
+        finally:
+            cycle_claim.unlink(missing_ok=True)
+    finally:
+        story_claim.unlink(missing_ok=True)
         target.unlink(missing_ok=True)
 
 

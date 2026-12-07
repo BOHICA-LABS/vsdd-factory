@@ -82,10 +82,11 @@ def test_the_sid_literal_agrees_with_the_identifiers_row():
     # is red on S-1.001, which the row refuses.
     row = load_policy("artifacts")["story"]["id"]
     row = row.removeprefix("^").removesuffix("$")
-    covers = [glob for glob in claims.parse_scope("story.<id>").covers_paths
-              if "<sid>" in glob]
-    assert covers == ["holdout/evaluations/<cycle>/story.<sid>-<n>.json"]
-    cover = claims._compile(covers[0])
+    # co-final-product-39-C2-1 (ORCH-69): the cell is named and no whole
+    # listing of a table field later rounds add to is asserted.
+    cell = "holdout/evaluations/<cycle>/story.<sid>-<n>.json"
+    assert cell in claims.parse_scope("story.<id>").covers_paths
+    cover = claims._compile(cell)
     for sid, accept in (("S-1.01", True), ("S-12.34", True),
                         ("S-1.1", False), ("S-1.001", False),
                         ("s-1.01", False), ("S-1.01a", False)):

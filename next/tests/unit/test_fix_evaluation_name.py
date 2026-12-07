@@ -3,10 +3,10 @@ round fix-evaluation-name): ``holdout/evaluations/<cycle>/story.<id>-<n>.json``
 for a story, ``wave.<id>-<n>.json`` for a wave — the names the claims' scope
 table (rewrite/spec/tables/work-claim-scopes.toml, its typed view
 ``state/claims.py``) and the identifiers table give the file. The story scope
-covers ``story.<id>-*.json``; the cycle scope covers every other ``*.json`` of
-the folder. The writer named a story's file by the bare story id
-(``S-1.01-1.json``), so it fell under the cycle's claim and never under its
-story's.
+covers ``story.<sid>-<n>.json``, the writer's whole form (ORCH-800); the
+cycle scope covers every other ``*.json`` of the folder. The writer named
+a story's file by the bare story id (``S-1.01-1.json``), so it fell under
+the cycle's claim and never under its story's.
 
 Measured on the base this round is cut from (925ac88a, 2026-12-06, the fork's
 probes through the queue): with A holding its own story and B the cycle, the

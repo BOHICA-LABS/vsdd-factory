@@ -54,5 +54,26 @@
       "tests/unit/test_co_final_product_39_round.py::test_the_sid_literal_agrees_with_the_identifiers_row"
     ],
     "why": "co-final-product-39-C1-1: the <sid> literal widened to {2,} takes S-1.001, which the [story] row's id of py/vsdd/policy/artifacts.toml refuses, so the tie test that holds the literal and the row to the same sample ids goes red."
+  },
+  {
+    "id": "cfp39-n-counter-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "out.append(\"(?P<n>[0-9]+)\")",
+    "new": "out.append(\"(?P<n>[0-9]*)\")",
+    "tests": [
+      "tests/unit/test_team_claims_store.py::test_covering_of_an_evaluation_name_asks_the_writer_s_whole_form"
+    ],
+    "why": "the rider's third gap (co-final-product-39-C2's pass): with the counter emptied the writer's whole form also takes the numberless name holdout/evaluations/<cycle>/story.S-1.01-.json, which is the cycle's claim with the folder's other files, so nothing of the round's files holds that any more."
+  },
+  {
+    "id": "cfp39-n-counter-took-the-suffix",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "out.append(\"(?P<n>[0-9]+)\")",
+    "new": "out.append(\"(?P<n>[0-9a-z]+)\")",
+    "tests": [
+      "tests/unit/test_team_claims_store.py::test_guard_letter_suffix_evaluation_name_is_the_cycles",
+      "tests/unit/test_co_final_product_126_round.py::test_release_reader_covers_the_letter_suffix_name_with_the_cycle"
+    ],
+    "why": "the rider's fourth and fifth gaps (co-final-product-39-C2's pass): with the counter widened to a letter the letter-suffix name story.S-1.01-a.json reads as the writer's story form, so the guard refuses the free cycle's file for the story's claim and the release's reader (_covered) publishes it with the story's release instead of the cycle's."
   }
 ]
