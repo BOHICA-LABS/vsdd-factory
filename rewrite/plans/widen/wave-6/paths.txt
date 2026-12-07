@@ -657,3 +657,7 @@ team-delivery  hunk next/tests/unit/test_fix_story_owner_sentence.py
 # tree: the unit's verdicts.py holds the same text in a second place); nobody holds the file (U/.orch/sweeps/holders_of.py at 00:18).
 hand-commits  hunk next/tests/unit/flags_story_breaks.json
 
+# hand-commits, its sync round (2026-12-07 01:10): two landed test files of other units that the join meets (the reds (e2) and (e3)
+# of trial/reds-on-the-settled-tree.txt); nobody holds either (U/.orch/sweeps/holders_of.py at 01:05).
+hand-commits  hunk next/tests/unit/test_hub_run_gates.py
+hand-commits  hunk next/tests/unit/test_flags_lifecycle_rel.py
