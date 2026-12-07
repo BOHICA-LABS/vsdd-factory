@@ -1,0 +1,56 @@
+[
+ {
+  "id": "fix-plan-owner-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "next/plugins/vsdd-factory/workflows/plan.js: the cap sentence M3 tells the fix rounds the run spent: with two spent it is the landed sentence byte for byte ('The plan gate still fails after 2 fix rounds: ...'), with fewer it reads 'The plan gate fails with findings no fix step of the plan run can cure (<n> fix rounds spent): ...'; the schedule-report step's brief carries the same sentence. Measured by the report on 232 runs (the mark's node files and its own worlds, the mark's script against the base's under one harness): nothing else moves; 47 sentences checked against the fix steps really asked, none differing; nine one-token breaks of M3 each held. THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js (M3); next/tests/workflows/plan_owner.test.mjs (architect-stranded, po-cured-architect-left); next/tests/unit/fix_plan_owner_breaks.json; rewrite/spec/workflows/plan.md"
+ },
+ {
+  "id": "fix-plan-owner-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The node cases of the cap give the real checkpoint's close for the records they play (realBlockedClose, REAL_PARTIAL_CLOSE), a new case plays the report step answering done, and test_replayed_caps_match_the_stand_in_closes ties the stand-in closes to the real checkpoint by replay (three worlds; played again by the report: blocked with spec-gap.plan and the person next for the two blocked worlds, partial with no decision and the plan run next for the done world); arbitrate.md and story.md name the report step in their When lines; the page says the cap as built in the two places the entry named. What the confirmers left of its class are rows of their own: co-final-product-165-C2-1, -C2-2 and -C2-3. THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/plan_owner.test.mjs; next/tests/workflows/plan_scenario.mjs; next/tests/unit/test_fix_plan_owner.py; next/tests/unit/fix_plan_owner_breaks.json; next/plugins/vsdd-factory/methods/arbitrate.md; next/plugins/vsdd-factory/methods/story.md; rewrite/spec/workflows/plan.md"
+ },
+ {
+  "id": "co-final-product-165-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The node case po-cured-architect-left plays the one-round instance and reads '(1 fix rounds spent)' in the summary and in the report step's brief; the break `fixRounds.n === 2` turned to `>= 1` fails it (the report's own break B1, and the table's row). THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/plan_owner.test.mjs; next/tests/unit/fix_plan_owner_breaks.json"
+ },
+ {
+  "id": "co-final-product-165-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The node cases architect-stranded and cap-report-done play the SCENARIOS worlds the replay test dumps (capReportArchitectBlocked, capReportDone). The two other cap cases are co-final-product-165-C2-2. THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/plan_owner.test.mjs; next/tests/workflows/plan_scenario.mjs; next/tests/unit/fix_plan_owner_breaks.json"
+ },
+ {
+  "id": "co-final-product-165-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left open at the round's end (major by the checklist's rule for a stale page sentence of a class a fixed finding was about; off the path of ordinary use; the clause stood on the base; its pass was the round's last). Measured by the report on three worlds through the real checkpoint: a later cap asks no step and closes partial with no decision, its next move the plan run again, where the page says blocked. The old and new sentences and the tests: r3/entry-r3-proposed-by-the-report.txt point (P1); its rider. THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/workflows/plan.md (the schedule paragraph); next/tests/unit/test_fix_plan_owner.py"
+ },
+ {
+  "id": "co-final-product-165-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left open at the round's end (minor, tests only). cap-summary and cap-report still build inline worlds the replay does not dump; the report replayed the inline world: the same status, decision id and next as the stand-in. Its rider; the entry's point (P3). THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/plan_owner.test.mjs; next/tests/workflows/plan_scenario.mjs"
+ },
+ {
+  "id": "co-final-product-165-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "It reached no fixer (the second confirmer's sources file alone; minor, tests only, not this unit's file). The landed node case cap-reported-once asserts a blocked close at a later cap; the report replayed the case's exact world through the real checkpoint: partial, no decision, next the plan run. Its rider; the entry's point (P4). THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/tests/workflows/plan_schedule_loop.test.mjs"
+ },
+ {
+  "id": "ORCH-1182",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report (minor, words of one method): the product-owner's report step is given the method holdout-scenarios, whose When line does not name the report step; the two other report methods name it since this round. Its rider; the entry's point (P5). THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md"
+ },
+ {
+  "id": "ORCH-1184",
+  "outcome": "left-for-builder",
+  "what_was_done": "A finding of the report (minor, words, the round's own sentence): the page's parenthesis says a report step that answers anything but blocked leaves the close partial with no decision; a report step that fails ends the run failed. Its rider; the entry's point (P2). THE WHOLE SUITE OF THE JOINED TREE d66fa1cade752a3d3504dc258ab7192c19347523 (co-final-product-165-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 17661, 'skipped': 51, 'xfailed': 6} failed 0.",
+  "where": "rewrite/spec/workflows/plan.md"
+ }
+]

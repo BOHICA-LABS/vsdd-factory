@@ -7137,3 +7137,55 @@ co-final-product-179  hunk next/plugins/vsdd-factory/methods/retrospective.md
 co-final-product-179  hunk rewrite/spec/commands/release.md
 
 co-final-product-185  hunk next/tests/unit/test_co_final_product_110_round.py
+
+# The round co-final-product-212 (2026-12-07; cut from the stack's top): ORCH-1173 and ORCH-1174, tests only: the suite-wide refusal
+# of a name that is no UTF-8 (next/tests/conftest.py::_install_non_utf8_name_refusal, the hunk of
+# fix-hosted-15, stacked) takes every spelling the real call takes, and its test plays every one of the
+# nine wrapped calls with a row a wrapper. The three files are fix-hosted-15's lines until that unit is
+# landed; nobody else holds them (U/.orch/sweeps/holders_of.py at the round's making).
+co-final-product-212  own  rewrite/findings/outcomes/co-final-product-212*.json
+co-final-product-212  hunk next/tests/conftest.py
+co-final-product-212  hunk next/tests/lint/test_fix_hosted_15_names_and_tools.py
+co-final-product-212  hunk next/tests/lint/fix_hosted_15_breaks.json
+
+# The round co-final-product-213 (2026-12-07; cut from the stack's top): the five leftovers of co-final-product-165 by the
+# orchestrating session's ruling of way (b): two sentences and one parenthesis of the plan workflow's page,
+# one clause of the product-owner's method, the plan cases' stand-ins and one landed node case of the
+# schedule loop, with their pytest file and its table. No line of workflows/plan.js. The files are
+# co-final-product-165's, -183's and -59's lines (each stacked or landed) until those units are landed;
+# nobody at work holds one (U/.orch/sweeps/holders_of.py at the round's making).
+co-final-product-213  own  rewrite/findings/outcomes/co-final-product-213*.json
+co-final-product-213  hunk rewrite/spec/workflows/plan.md
+co-final-product-213  hunk next/tests/workflows/plan_owner.test.mjs
+co-final-product-213  hunk next/tests/workflows/plan_scenario.mjs
+co-final-product-213  hunk next/tests/unit/test_fix_plan_owner.py
+co-final-product-213  hunk next/tests/unit/fix_plan_owner_breaks.json
+co-final-product-213  hunk next/tests/workflows/plan_schedule_loop.test.mjs
+co-final-product-213  hunk next/plugins/vsdd-factory/methods/holdout-scenarios.md
+
+# The round co-final-product-178 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-178  own  rewrite/findings/outcomes/co-final-product-178*.json
+co-final-product-178  own  next/tests/unit/test_co_final_product_178_round.py
+co-final-product-178  own  next/tests/unit/co_final_product_178_breaks.json
+co-final-product-178  hunk next/plugins/vsdd-factory/methods/story.md
+co-final-product-178  hunk next/tests/unit/test_co_final_product_75_round.py
+co-final-product-178  hunk next/tests/unit/co_final_product_75_breaks.json
+co-final-product-178  hunk next/tests/lint/fix_story_kind_words_breaks.json
+
+# The round co-final-product-211 (2026-12-07; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-211  own  rewrite/findings/outcomes/co-final-product-211*.json
+co-final-product-211  own  next/tests/unit/test_co_final_product_211_round.py
+co-final-product-211  own  next/tests/unit/co_final_product_211_breaks.json
+co-final-product-211  hunk next/plugins/vsdd-factory/workflows/discover.js
+co-final-product-211  hunk next/tests/workflows/discover.test.mjs
+co-final-product-211  hunk next/tests/workflows/discover_scenario.mjs
+co-final-product-211  hunk next/tests/unit/co_final_product_167_breaks.json
+co-final-product-211  hunk rewrite/spec/workflows/discover.md
+# co-final-product-211 is the round of ORCH-1144 and co-final-product-167-C2-2 on the close of the discover script
+# (discover.js::end()), by the ruling of the orchestrating session: U/.orch/co-final-product-211-join/ruling.txt.
+# co-final-product-211: one more hunk than its riders name, added by co_final_product_211.py: a landed table with four rows anchored in
+# discover.js::end() and in fitSummary (B22, B44, B50, B51): the round anchors a row again where its change
+# moves the text the row stands on (its old and new alone), and adds no row there.
+co-final-product-211  hunk next/tests/unit/wf_spike_discover_breaks.json
