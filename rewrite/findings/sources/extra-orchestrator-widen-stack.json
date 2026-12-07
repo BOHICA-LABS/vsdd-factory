@@ -15696,5 +15696,17 @@
   "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (the column `after`); next/tests/hooks/test_fix_holdout_git_wall.py::test_the_table_holds_every_ruled_form_and_both_kinds_of_caller, ::test_every_cell_answers_as_ruled",
   "problem": "TESTS' RECORD, NO LINE OF THE PRODUCT. The cases table holds 3,238 cells; its column `after` (what the cell answers on the unit's tree) says `none` for 30 cells whose `base` is `block` and whose `ruled` is `base` (s24 main at both scopes; q4p06, q4p07, q4f17, q4f18, q4g05, q4s25 for the implementer, the holdout-evaluator and the product owner: the base's refusal is another rule's, bash-git/family_not_granted, bash-git/ai_attribution_coauthor or gate-guard/tool_only). The test asserts for such a cell that the answer is the base's kind and code (a block), and asserts of `after` only that it is one of three words: the cells are green and the column is untrue for them. A reader who takes the bound from the table (cells whose base is block and whose after is not) finds 30 cells that look lost and are not.",
   "proposed_resolution": "In the unit's next round (the proposed (G3)): the column is written by the play that measures the cells and asserted equal to the answer's kind, or dropped. With no round: a rider for the close-out's tests pass."
+ },
+ {
+  "id": "ORCH-1244",
+  "origin": "the report of co-final-product-163-r2 (a fork of the orchestrating session, 12:09 on 2026-12-07)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_446f8b8e-946 (the further pass co-final-product-163-r2: two passes, four agents, four transcripts); counted by the report's fork from the transcripts (U/.check/co-final-product-163-r2-report/transcripts-count.txt)",
+  "problem": "PROCESS, NO LINE OF THE PRODUCT. The Bash commands of the run's four agents: 285 in all (first fixer 123, first confirmer 69, second fixer 32, second confirmer 61). (1) Fourteen `until` loops (first fixer 9, first confirmer 1, second fixer 2, second confirmer 2), where the notes' machine paragraph says one sleep and a look. (2) Three removals of own temp roots by `rm -rf` after the rule of 07:26, each by its exact mktemp path and none by a pattern: the first fixer's two roots at 09:57 (96 MiB each by its own account, under the 200 MiB the rule leaves to the maker) and the second fixer's one at 11:20 (its size was printed by du in the same command and not read by the report); the two large roots were queued for the bounded remover as the rule says. NOT FOUND: a start of the real claude program, a container, tmux, a copy of a worktree (every scratch tree was a git archive export or a clone with --no-hardlinks, and each agent read its scratch tree's git dir before writing there), a removal fed by a pattern, a pytest line outside the queue, an owner tool or a session tool given --help, uv's own folder on a built PATH. The stand-ins of the report itself were called 0 times.",
+  "proposed_resolution": "No row and no rider: the count stands for the record. The notes of a round already carry both rules; nothing of the unit moves."
  }
 ]
