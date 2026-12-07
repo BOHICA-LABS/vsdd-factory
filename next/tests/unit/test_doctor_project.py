@@ -71,10 +71,11 @@ def test_sentinel_claude_behind_the_standins_never_runs(tmp_path, home):
     standin.chmod(standin.stat().st_mode | 0o755)
     # the order under test is base_environ's OWN default PATH: the stand-ins
     # first, /usr/bin:/bin last. The sentinel folder is spliced in directly
-    # behind /usr/bin:/bin — the place a claude installed in the system's
-    # program folders would be reached from — so the test measures the real
-    # order base_environ builds, not a PATH of its own invention (ORCH-1083,
-    # C1-1). Held: exactly one /usr/bin:/bin in the default to splice behind.
+    # in front of /usr/bin:/bin, behind the stand-ins and the uv link — the
+    # place a claude installed in the system's program folders would be
+    # reached from — so the test measures the real order base_environ
+    # builds, not a PATH of its own invention (ORCH-1083, C1-1). Held:
+    # exactly one /usr/bin:/bin in the default to splice the sentinel in front of.
     default = sup.base_environ(home)["PATH"]
     assert default.count("/usr/bin:/bin") == 1
     behind = default.replace("/usr/bin:/bin",

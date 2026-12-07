@@ -643,10 +643,11 @@ def test_another_subjects_record_is_not_taken_by_a_prefix(tmp_path):
 def test_a_corrupt_record_of_any_subject_takes_the_left_open_lines_out(tmp_path):
     """A step record of the run's workflow, of any subject, that does not
     parse takes the left-open lines out of the packet and no error rises —
-    the walk raises for the whole list and the line maker's catches hold,
-    as one of the run's own subject's records does on the base (the break
-    ``r3-c1-2-corrupt-record-catch-dropped`` takes the catch around the
-    own line's walk out and this test fails under it)."""
+    the walk raises for the whole list and the line maker's catches hold:
+    both walks read the workflow's whole list; before the unit's third
+    round such a record took out only the line of the loop whose subject
+    holds it (the break ``r3-c1-2-corrupt-record-catch-dropped`` takes the
+    catch around the own line's walk out and this test fails under it)."""
     def corrupt(root, run_id):
         target = next((Path(root) / ".factory" / "local" / "runs"
                        / str(run_id) / "steps" / "feature" / "scenarios"
