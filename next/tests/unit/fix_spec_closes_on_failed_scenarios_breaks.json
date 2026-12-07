@@ -129,5 +129,25 @@
    "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_feature_fast_route_is_judged_by_no_verdict_row"
   ],
   "why": "the fast route's stages row reads the scenario loop's verdict and marks review not done, though no review runs on a fast route"
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C2-1-subject-member-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    if str(step.get(\"subject\", \"\") or \"\") in _WALLED_SUBJECTS:\n        return True",
+  "new": "    if False:  # fix-spec-closes-on-failed-scenarios-C2-1\n        return True",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_walled_loop_mask_holds_by_each_member_alone"
+  ],
+  "why": "the mask decides by the record's agent alone, so the product-owner's blocked steps of the scenario loop (spec.js: scenarios-check and fix-scenarios-l1-p<n>, subject 'scenarios', agent product-owner) lose the wall and their reason stands in clear in the packet"
+ },
+ {
+  "id": "fix-spec-closes-on-failed-scenarios-C2-1-agent-member-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    return agent == verdicts._PLUGIN_PREFIX + \"scenario-reviewer\"",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_walled_loop_mask_holds_by_each_member_alone"
+  ],
+  "why": "the mask decides by the step's subject alone, so the scenario reviewer's blocked record whose subject is none of the walled loop's loses the wall and its reason stands in clear in the packet"
  }
 ]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-157-C1-1",
+  "origin": "co-final-product-157, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_walled_loop",
+  "problem": "The remainder of fix-spec-closes-on-failed-scenarios-C2-1 that its rider set aside for a product round and that this tests-only round could not make (the round's rulings: no product line moves). packet.py::_walled_loop's agent member spells the scenario reviewer's agent rule a second time, `return agent == verdicts._PLUGIN_PREFIX + \"scenario-reviewer\"` (packet.py line 483 at the mark ccb89aff), reading another module's underscore name; the rule's first home is verdicts.py::is_walled (`if agent_type == _PLUGIN_PREFIX + \"scenario-reviewer\":`, line 1070). The two agree today (a second definition that agrees today: minor). Recorded here so that the remainder keeps an owner once C2-1's outcome `fixed` closes its ledger entry: no other ledger entry carries it (a search of rewrite/findings/ledger.json for _PLUGIN_PREFIX finds C2-1 alone). Not on the path of ordinary use: the scenario reviewer's own records meet both members.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/verdicts.py give the agent rule one public name (for example a predicate `is_scenario_reviewer(agent_type: str) -> bool`, or a constant `SCENARIO_REVIEWER = _PLUGIN_PREFIX + \"scenario-reviewer\"`) and have both verdicts.is_walled and packet.py::_walled_loop read it; packet.py then imports no underscore name of verdicts. The test that holds it is the landed tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_walled_loop_mask_holds_by_each_member_alone (its second cell, ({'subject': ''}, {'agent_type': 'vsdd-factory:scenario-reviewer'}) is True); its break is the public name's value changed (for example to `vsdd-factory:scenario-review`), which must turn that cell red together with a test of verdicts.is_walled; the two landed rows fix-spec-closes-on-failed-scenarios-C2-1-agent-member-taken-out (fix_spec_closes_on_failed_scenarios_breaks.json) and any row anchored on the old spelling are brought level (their `old` and `new` alone).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

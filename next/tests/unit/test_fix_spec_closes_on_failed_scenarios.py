@@ -334,9 +334,9 @@ def test_the_next_survey_enters_the_review_stage_again(tmp_path):
 
 def test_a_third_clean_scenario_pass_closes(tmp_path):
     """The hold is no dead end: a third scenario pass stored clean, and the
-    checkpoint closes with the ``spec`` decision and the packet as
-    fix-spec-close-packet's — 'ready to approve', the scenario loop's line
-    converged with its counts."""
+    checkpoint closes with the ``spec`` decision — three scenario passes on
+    one head stand at the cap (fix-spec-close-packet), so the packet names
+    the cap and its open finding count, not 'ready to approve'."""
     home = tmp_path
     root = _spec_root(tmp_path)
     answer = _survey(root, home)
@@ -430,6 +430,25 @@ def test_a_blocked_scenario_reviewers_reason_stands_behind_the_wall(tmp_path):
     for secret in ("HS-001", ".factory/holdout", "median of [1, 2]"):
         assert secret not in packet, (secret, packet)
     _no_scenario_finding_in_clear(root, CYCLE, packet, json.dumps(data, default=str))
+
+
+def test_the_walled_loop_mask_holds_by_each_member_alone():
+    """fix-spec-closes-on-failed-scenarios-C2-1: :func:`._walled_loop`'s
+    mask is held a member at a time. The subject member covers the
+    product-owner's steps of the scenario loop (spec.js: scenarios-check
+    and fix-scenarios-l1-p<n>, subject ``scenarios``, agent
+    product-owner); the agent member covers the scenario reviewer's
+    records of any subject; a record of neither is unwalled. Every blocked
+    record the landed tests store carries both, so the mask is called
+    directly, a cell a member."""
+    from vsdd.state.surveys import packet
+
+    assert packet._walled_loop({"subject": "scenarios"},
+                               {"agent_type": "vsdd-factory:product-owner"})
+    assert packet._walled_loop({"subject": ""},
+                               {"agent_type": "vsdd-factory:scenario-reviewer"})
+    assert not packet._walled_loop(
+        {"subject": ""}, {"agent_type": "vsdd-factory:adversary"})
 
 
 def test_the_stuck_limit_opens_blocked_and_the_packet_names_the_scenario_loop(tmp_path):
