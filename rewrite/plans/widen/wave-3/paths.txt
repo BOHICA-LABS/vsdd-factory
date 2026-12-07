@@ -7261,3 +7261,11 @@ co-final-product-198  hunk next/tests/unit/co_tests_late_2_breaks.json
 
 # co-final-product-198: THE LANDED TEST THE TESTS-ONLY REPAIR (way R1 of the report, ruled by the orchestrating session at 11:44 on 2026-12-07) TURNS: origin-report's test of the hook's whole answer; nobody else holds the file.
 co-final-product-198  hunk next/tests/hooks/test_origin_report_briefing.py
+
+# The round co-final-spec-18 (2026-12-07; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-18  own  rewrite/findings/outcomes/co-final-spec-18*.json
+co-final-spec-18  hunk rewrite/spec/topics/hook-platform-facts.md
+co-final-spec-18  hunk rewrite/spec/tables/routes.toml
+co-final-spec-18  hunk rewrite/spec/topics/cycles.md
+co-final-spec-18  hunk rewrite/spec/topics/prelude-steps.md
