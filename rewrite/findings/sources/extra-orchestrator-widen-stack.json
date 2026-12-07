@@ -15840,5 +15840,17 @@
   "where": "the run wf_77ef7add-878 (task w069cr8pg) of the round co-final-product-207: two fixers and two confirmers, four transcripts",
   "problem": "PROCESS, NO LINE OF THE PRODUCT. Read by a scan of every Bash command of the run's four transcripts (338 commands; the scan's patterns, not every command read by eye): (1) the second confirmer cloned the unit's worktree with `git clone --local` (not --no-hardlinks) five times into folders it made with mktemp in the session's scratchpad (17:55 and 17:56 UTC), fetched the mark into each and ran its breaks there; it removed them afterwards; its later clones (17:59 on) are --no-hardlinks under its own temp root with the git dir checked; (2) nine commands run pytest on a file or more without the queue (the first confirmer's stopped line of 16 s that it reports itself is among them; the rest are single files in the confirmer's clones); (3) sixteen until loops; (4) five rm -rf of own temp roots or clones, all by exact path; (5) six ordinary searches with the bare words grep and find, none in a play. NOT FOUND: a real claude program, docker, tmux, a copied worktree (cp, rsync, tar), a removal fed by a pattern, uv's own folder on a built PATH, git config in a worktree (three `git config user.*` calls stand in scratch repositories made by git init under /tmp), --help to a tool. NOBODY OF THE RUN PLAYED A HELD LINK AT A TEXT PLACE OR A WHOLE SYNC OVER A LINK AT A FOLDER'S PLACE, which is where the report found its two points.",
   "proposed_resolution": "No row and no rider. The clone rule (--no-hardlinks, under the agent's own temp root, never the session's scratchpad) stands in the machine paragraph already; nothing to add."
+ },
+ {
+  "id": "ORCH-1256",
+  "origin": "the orchestrating session, from the job times of the hosted run 47873764429 at the landing of the sixty levels (USER rows 108 and 109)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "next/.github/workflows/ci.yml (the job `unit`, its limit of 75 minutes) and the generated root workflow; the hosted run 47873764429 of check/10 on 2026-12-07",
+  "problem": "THE macOS LEG unit-2 OF THE HOSTED RUN TOOK 71.4 MINUTES OF ITS 75-MINUTE LIMIT (green), where the other macOS unit legs took 34 to 43 minutes and the macOS hooks leg 43. The next run of that leg may be ended by the limit with nothing wrong in the product: a red by time alone, on the one platform the worker cannot play. Read from the run's job times; which tests of the part unit-2 take the time on macOS is not yet read (the leg's log prints counts, not durations).",
+  "proposed_resolution": "Before the next check branch: read the leg's slowest tests (pytest --durations on a macOS leg of a check branch), then split the part unit-2 in two or raise the job's limit for macOS, in next/.github/workflows/ci.yml with the generated root workflow brought level (gen_next_yml.py); a hosted repair round as fix-hosted-15 and -16 were."
  }
 ]
