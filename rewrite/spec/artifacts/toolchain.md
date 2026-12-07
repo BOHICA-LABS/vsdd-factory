@@ -23,7 +23,15 @@ command holds the `{seconds}` hole of `limits.fuzz_seconds`, refused by the load
 where the file is read. A `[paths]` value that is an absolute path — a slash, a backslash, a tilde,
 or a colon as its second character, a drive letter's form — classes no file, so the file's own check
 refuses the file whole (D9), the sentence naming the key, and the `[[repo]]` entry where it is a
-member's, never the value.
+member's, never the value. The kinds widen by one predicate at both seats (ORCH-915 (i)): an empty or
+blank value, one led by a blank or a tab, one holding `$`, a tilde anywhere, a scheme (`name://`) or a
+`..` segment is refused at the file's check and at the load alike, and a leading `./` is read away so
+the applied line is the plain form (ORCH-915 (ii)). At the application, a `[paths].source` line that
+would replace the catch-all init wrote is held back while the planned `[paths]` as a whole, with the
+precedence of [[table:path-classes]], classes no file of the project `source`: nothing is refused, the
+catch-all stands, the plan's `waited` line says that `[paths].source` waits and why, a plan that only
+waits reads current, and the first survey after a file of the class exists applies the line
+(ORCH-915 (iii)).
 For an empty repository —
 no baseline stands, no standing ingest or import is in progress (its standing closure, written at its
 first survey, stands unclosed), no open cycle's record stores a baseline, and `factory.toml` holds no
@@ -55,9 +63,13 @@ Read from the toolchain file are `[commands]` — the keys of the project config
 flags-core and is skipped; any other key is refused. Unset in `factory.toml` means: absent or `""` for a
 command, absent or `[]` for a path class, and for an `env` key absent — an env value the person set to
 `""` is a set value and is never overwritten, and a `[paths]` value detection filled is set, never
-overridden — but for the class `source` alone the value `["**"]` exactly, the catch-all `vsdd init` writes
-when it finds no source folder, counts as unset: the toolchain's line replaces it in place and its planned
-line says so (D39, answer 2, as amended); a toolchain file that names no `[paths].source` leaves it, and a
+overridden — but for the class `source` alone the catch-all `vsdd init` writes when it finds no source
+folder counts as unset: its values are `["**"]` and `["./**"]` — a leading `./` is read away at the load, so
+`./**` is the catch-all's own value (ORCH-915 (ii)) — and the toolchain's line replaces it in place and its
+planned line says so (D39, answer 2, as amended); while the planned `[paths].source` classes no file of the
+project the line waits — nothing is refused, the catch-all stands, and the plan's line and the packet a
+person approves by say that it waits and why (ORCH-915 (iii)); a toolchain file that
+names no `[paths].source` leaves it, and a
 person keeps it on purpose by writing it as a value of their own, `source = ["**/*"]`. The placement follows
 the file's grammar: the value replaces an unset line's value; a key
 with no line goes after the region's last non-blank line; a missing table is appended. The result is

@@ -57,6 +57,8 @@ __all__ = [
     "TEXT_KINDS",
     "absolute_path_faults",
     "is_absolute_path",
+    "path_class_fault",
+    "read_dot_slash_away",
     "is_table_key",
     "load",
     "loads",
@@ -946,6 +948,7 @@ def loads(text: str, path: Path | None = None) -> Config:
         _refresh_protected_paths(data)
     data["flags"] = _flags(raw, repo_flags, data)
     _check_placeholders(data)
+    _settle_path_classes(data)
     return Config(data, path)
 
 
@@ -968,8 +971,9 @@ def is_absolute_path(value: object) -> bool:
     a colon as its second character (a drive letter's form: ``C:/x``,
     ``C:\\x``, ``C:x``) — the law ``state.sync._local_paths_of`` holds for a
     pushed ``factory.toml``, a backslash root beside it. A leading ``./``
-    and a glob that holds ``..`` stay what they are today: not absolute, and
-    not judged here."""
+    is read away by :func:`read_dot_slash_away` and a glob that holds ``..``
+    is its own fault kind of :func:`path_class_fault`; neither is judged
+    here."""
     if not isinstance(value, str) or not value:
         return False
     if value[0] in "/~\\":
@@ -977,17 +981,77 @@ def is_absolute_path(value: object) -> bool:
     return len(value) > 1 and value[1] == ":"
 
 
+def read_dot_slash_away(value: str) -> str:
+    """ORCH-915 (ii): a leading ``./``, however often, is no part of a glob
+    relative to the project's root — ``./tally/**`` classes what
+    ``tally/**`` classes, so the loader reads it away and every reader of
+    the loaded ``[paths]`` sees the plain form. One home (the loader and the
+    toolchain file's check call it; no glob compiler reads it)."""
+    while value.startswith("./"):
+        value = value[2:]
+    return value
+
+
+def path_class_fault(value: object) -> str:
+    """ORCH-915 (i), the one widened predicate: the KIND of the ``[paths]``
+    value that is no glob relative to the project's root, or ``""``. A
+    value is at fault where it is absolute (as
+    :func:`is_absolute_path` reads it: a slash, a backslash, a drive
+    letter, or a tilde at its start), or is empty or blank, is led by a
+    blank or a tab, holds ``$`` (a variable), holds a tilde anywhere, holds
+    a scheme (``name://``), or holds a ``..`` segment — any ``..`` segment,
+    read after a leading ``./`` is taken off: a glob relative to the
+    project's root needs none. A backslash after the value's first
+    character is no fault of its own (it is no separator a glob needs, and
+    it is not judged). One home: ``absolute_path_faults`` reads it, and so
+    do both seats that refuse the file whole — the toolchain file's own
+    check (``state.toolchain._validate``, co-final-product-62) and the
+    loader's ``[paths]`` seat (``_settle_path_classes``, ORCH-847)."""
+    if not isinstance(value, str):
+        return ""  # the shape is another check's
+    if not value.strip():
+        return "an empty value"
+    if value[0] in " \t":
+        return "a value led by a blank"
+    if is_absolute_path(value):
+        if len(value) > 1 and value[1] == ":":
+            return "a drive letter"
+        if value[0] == "~":
+            return "a path that begins with a tilde"
+        return "an absolute path"
+    if "$" in value:
+        return "a variable"
+    if "~" in value:
+        return "a tilde"
+    if "://" in value:
+        return "a scheme"
+    if ".." in read_dot_slash_away(value).replace("\\", "/").split("/"):
+        return "a path that climbs out of the project"
+    return ""
+
+
+def paths_sentence(where: str, kind: str) -> str:
+    """The one refusal's sentence both seats raise, ORCH-847's ruling: it
+    names the key (a member's override with the member's name, in
+    ``where``), the value's KIND and the remedy — a glob relative to the
+    project's root — never the value as typed (it can hold a person's home
+    folder, D33-21). The loader's sentence carries its remedy itself: the
+    team sync's ``failed`` answer has no remedy field."""
+    return (f"{where} holds {kind}: a path class holds globs "
+            "relative to the project's root; the file is refused whole (D9)")
+
+
 def absolute_path_faults(data: dict) -> list:
     """The ``[paths]`` values of the parsed ``data`` — the top level or one
-    of its ``[[repo]]`` entries — that are absolute paths, as ``(entry,
-    key)`` pairs: ``entry`` ``""`` at the top level, else the entry's
-    ``name``. Every class, a bare string or a list member. One predicate
-    (fix-toolchain-source-catch-all-C2-1): the toolchain file's own check
-    reads it today; the loader's seat — a person's own ``factory.toml`` —
-    is a later round's, and this function is written once for both. The
-    value itself is never returned: the fault's sentence names the key, and
-    the machine's path stays out of the text a person approves by
-    (D33-21)."""
+    of its ``[[repo]]`` entries — that are no glob relative to the project's
+    root (:func:`path_class_fault`'s kinds, ORCH-915 (i), the widening of
+    the absolute-path predicate of fix-toolchain-source-catch-all-C2-1), as
+    ``(entry, key)`` pairs: ``entry`` ``""`` at the top level, else the
+    entry's ``name``. Every class, a bare string or a list member. One
+    predicate: both seats that refuse the file whole read it — the
+    toolchain file's own check and the loader. The value itself is never
+    returned: the fault's sentence names the key, and the machine's path
+    stays out of the text a person approves by (D33-21)."""
     sections: list = [("", data.get("paths"))]
     repo = data.get("repo")
     for entry in (repo if isinstance(repo, list) else []):
@@ -999,9 +1063,45 @@ def absolute_path_faults(data: dict) -> list:
             continue
         for key, value in section.items():
             members = value if isinstance(value, list) else [value]
-            if any(is_absolute_path(one) for one in members):
+            if any(path_class_fault(one) for one in members):
                 faults.append((entry, str(key)))
     return faults
+
+
+def _settle_path_classes(data: dict) -> None:
+    """ORCH-847's seat and ORCH-915 (i), (ii), in the loader: at the load, a
+    ``[paths]`` value that is no glob relative to the project's root refuses
+    the file whole — the top level and a ``[[repo]]`` entry's override
+    alike, every class, a list member each — with the sentence
+    :func:`paths_sentence` builds; and a leading ``./``, however often, is
+    read away, so every reader of the loaded ``[paths]`` sees the plain
+    form. One condition, called once, after the sections fold (the member's
+    name, which the sentence owes, is read here)."""
+    _settle_one_paths_table(data.get("paths"), "")
+    repo = data.get("repo")
+    for entry in (repo if isinstance(repo, list) else []):
+        if isinstance(entry, dict):
+            _settle_one_paths_table(
+                entry.get("paths"), str(entry.get("name", "")))
+
+
+def _settle_one_paths_table(section: object, entry: str) -> None:
+    """One ``[paths]`` table — the top level's (``entry`` ``""``) or a
+    member's — refused whole and read to the plain form."""
+    if not isinstance(section, dict):
+        return
+    for key, value in section.items():
+        if not isinstance(value, list):
+            continue
+        where = f"[[repo]] {entry}: [paths].{key}" if entry else f"[paths].{key}"
+        for one in value:
+            kind = path_class_fault(one)
+            if kind:
+                raise ConfigError(paths_sentence(where, kind))
+        section[key] = [
+            read_dot_slash_away(one) if isinstance(one, str) else one
+            for one in value
+        ]
 
 
 # ------------------------------------------------------- settable keys ---

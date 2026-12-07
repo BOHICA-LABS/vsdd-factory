@@ -12,11 +12,12 @@ Two pins of the base's behaviour this round keeps:
   ``cfp62-scoping-wide-open-handler`` in co_final_product_62_breaks.json
   holds the ruling: widening the handler is the break, the pinned rise
   turns red.
-- the loader takes a ``factory.toml`` whose ``[paths]`` holds an absolute
-  glob (fix-toolchain-source-catch-all-C2-1, the ruling of 07:07 on
-  2026-12-06, ``PUT INTO FORM`` at 07:36: the loader's seat is NOT made in
-  this round — ``config.py`` gains the predicate and nothing else). This
-  pin is what the later round turns over, by its ruling.
+- the loader's ``[paths]`` seat (the round below): this round wrote the
+  predicate and left the loader as it was, pinning that a ``factory.toml``
+  with an absolute glob loads. That pin is turned over by the later round
+  co-final-product-71, by the orchestrating session's ruling of 08:15 on
+  2026-12-06 (ORCH-847, way (x)): the loader refuses such a file whole, and
+  reads a leading ``./`` away (ORCH-915 (ii)).
 """
 
 from __future__ import annotations
@@ -64,14 +65,19 @@ def test_green_minimum_rises_over_a_store_it_cannot_read(tmp_path):
         green_minimum_absent_refusal(root)
 
 
-@pytest.mark.parametrize("value", ABSOLUTE_MATRIX + RELATIVE_MATRIX)
+@pytest.mark.parametrize("value", ABSOLUTE_MATRIX + RELATIVE_MATRIX
+                         + ("../above/**",))
 def test_factory_toml_with_each_paths_value_loads(tmp_path, value):
-    """The loader pin of fix-toolchain-source-catch-all-C2-1: this round the
-    loader does not call the predicate, so a ``factory.toml`` whose
-    ``[paths]`` holds each matrix value — the absolute shapes included —
-    loads exactly as on the base (the later round turns this pin over, by
-    its ruling)."""
-    from vsdd.config import load
+    """The loader pin of fix-toolchain-source-catch-all-C2-1, as turned over
+    by co-final-product-71 (ORCH-847, way (x); ORCH-915 (i), (ii)): on this
+    round's base every matrix value loaded as typed; now the absolute
+    shapes and the ``..`` segment refuse the file whole at the load, the
+    remaining relative shapes load, and a leading ``./`` loads read away to
+    the plain form. OLD (this round's pin): every value loaded and
+    ``config.get`` answered ``[value]`` as typed, ``../above/**`` and
+    ``./tally/**`` included. NEW: the refusal for the absolute shapes and
+    for ``../above/**``; the plain form for ``./tally/**``."""
+    from vsdd.config import ConfigError, load
 
     path = tmp_path / "factory.toml"
     # literal (single-quoted) TOML strings: a backslash inside a basic
@@ -80,6 +86,17 @@ def test_factory_toml_with_each_paths_value_loads(tmp_path, value):
         f"schema = 1\n[paths]\ntests = ['{value}']\nharness = ['{value}']\n",
         encoding="utf-8",
     )
-    config = load(path)
-    assert config.get("paths", "tests") == [value]
-    assert config.get("paths", "harness") == [value]
+    if value in ("./tally/**",):
+        config = load(path)
+        assert config.get("paths", "tests") == ["tally/**"]
+        assert config.get("paths", "harness") == ["tally/**"]
+        return
+    if value in RELATIVE_MATRIX:
+        config = load(path)
+        assert config.get("paths", "tests") == [value]
+        assert config.get("paths", "harness") == [value]
+        return
+    with pytest.raises(ConfigError) as refuse:
+        load(path)
+    assert "[paths].tests" in str(refuse.value), refuse
+    assert value not in str(refuse.value), refuse

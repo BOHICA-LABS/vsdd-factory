@@ -1,0 +1,102 @@
+[
+  {
+    "id": "cfp71-loader-top-seat-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "    _settle_one_paths_table(data.get(\"paths\"), \"\")",
+    "new": "    pass  # the loader's top-level [paths] seat taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_each_non_project_relative_kind_top_level"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-847, way (x): the loader refuses a [paths] value that is no glob relative to the project's root, the file whole, at the top level. With the seat out, the absolute shapes load as on the base and the kind test is red."
+  },
+  {
+    "id": "cfp71-loader-member-seat-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "            _settle_one_paths_table(\n                entry.get(\"paths\"), str(entry.get(\"name\", \"\")))",
+    "new": "            pass  # the member's [paths] seat taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_loader_refuses_the_absolute_in_a_member_entry"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-847 at the override: a [[repo]] entry's [paths] value is refused by the same sentence, the member's name in it. With the member's seat out, the override loads as on the base and the member test is red."
+  },
+  {
+    "id": "cfp71-loader-leaves-the-dot-slash",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "        section[key] = [\n            read_dot_slash_away(one) if isinstance(one, str) else one\n            for one in value\n        ]",
+    "new": "        pass  # the leading ./ read away no more",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_loader_takes_the_relative_controls"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-915 (ii): a leading ./, however often, is read away at the load, so every reader of the loaded [paths] sees the plain form. Taken out, ./tally/** loads as typed and classes no file."
+  },
+  {
+    "id": "cfp71-predicate-shrunk-to-the-absolute",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "    if \"$\" in value:\n        return \"a variable\"",
+    "new": "    if False:\n        return \"a variable\"",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_one_predicate_answers_the_kind"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-915 (i), the widened predicate in its one home: a value holding $ is the kind `a variable`, beside the absolute forms of co-final-product-62. Shrinking the predicate back answers the kind wrongly, and the kind matrix is red."
+  },
+  {
+    "id": "cfp71-packet-waits-row-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            waited.append(_WAITED_SENTENCE)\n            if skip_approval:",
+    "new": "            waited.append(_WAITED_SENTENCE)\n            if False:  # the packet's waits row taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_greenfield_spec_close_packet_prints_the_waits_line",
+      "tests/unit/test_co_final_product_71_round.py::test_the_ingest_packet_prints_the_waits_line"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-915 (X3), the confirm's finding (a): the packet a person approves by still shows the held-back source row, its note naming the wait. With the packet's row out, the held-back line vanishes from the packets and both waits-line tests are red."
+  },
+  {
+    "id": "cfp71-classes-a-file-file-branch-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            stem_relative = os.path.relpath(str(start), root_str)\n            if (start.is_file()\n                    and any(regex.fullmatch(stem_relative)\n                            for regex in regexes)\n                    and path_class(str(start), root=root,\n                                   config=synthetic) == \"source\"):\n                return True\n            continue",
+    "new": "            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_literal_stem_file_is_judged"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-71-C1-1 (1): a glob with no wildcard part whose literal stem names an existing file is judged directly. With the file branch out, the walk skips it as it did before (not start.is_dir(): continue), a class that classes an existing file waits for ever, and the literal-stem test is red."
+  },
+  {
+    "id": "cfp71-classes-a-file-except-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            except OSError:\n                # co-final-product-71-C1-1 (2): a folder that cannot be read\n                # is skipped — the class waits rather than the plan being\n                # refused, and no path of the machine rides into the error.\n                continue",
+    "new": "            except ZeroDivisionError:  # the OSError arm taken out\n                continue",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_an_unreadable_folder_is_skipped_not_refused"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-71-C1-1 (2): a folder that cannot be read is skipped, the class waits. With the OSError arm out, the PermissionError rises and plan and apply answer refused with the machine's path, and the unreadable-folder test is red."
+  },
+  {
+    "id": "cfp71-toolchain-dot-slash-member-branch-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    tables += [\n        entry.get(\"paths\")\n        for entry in (given.get(\"repo\") or [])\n        if isinstance(entry, dict)\n    ]",
+    "new": "    tables += []  # the member's branch taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_dot_slash_is_read_away_in_a_member_row_too"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-71-C1-2 (1): the toolchain file's ./ reading reaches a [[repo]] entry's [paths] as well as the top level. With the member branch out, a member row spelled ./x/** is planned as typed and the member test is red."
+  },
+  {
+    "id": "cfp71-absolute-kind-out-of-the-predicate",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "        return \"an absolute path\"",
+    "new": "        return \"\"",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s22_one_machines_data"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-847 at the team proof's scenario 22 (co-final-product-71-J1, the join's red): a [paths] value that is an absolute path is refused by the configuration's loader, so config set writes nothing and names the key. With the absolute kind out of the one predicate the value loads as on the base, config set answers exit 0, and the scenario's first leg is red."
+  }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-71-J1",
+  "origin": "co-final-product-71, the whole suite of its joined tree d4a5ae12fbd8a13808261619cea2a562ca593000 (the join's red: 16,678 passed, 1 failed), read by the orchestrating session at 18:33 on 2026-12-06; repaired by a fork of the orchestrating session",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_base.py::test_s22_one_machines_data (the team proof's scenario 22, rewrite/spec/packaging/proof-team.md item 22)",
+  "problem": "A LANDED TEST OF THE TEAM PROOF'S BASE IS RED WITH THE UNIT, BY THE UNIT'S RULED BEHAVIOUR. Scenario 22's first leg ran `vsdd config set paths.tests <an absolute path>`, expected exit 0 and then a sync refused by T-LOCAL naming paths.tests. With ORCH-847 the configuration's loader refuses a [paths] value that is an absolute path, the file whole: `config set` answers exit 2 with '[paths].tests holds an absolute path: a path class holds globs relative to the project's root; the file is refused whole (D9)' and writes nothing. The page's sentence ('A factory.toml with an absolute path is not pushed and the key is named') still holds; the test's mechanism was stale. The round's own line did not hold tests/team, and its report's lay ran the round's line with tests/lint and sixteen nearby files, so the whole suite at the join was the first to show it. Tests only; no line of the product is at fault.",
+  "proposed_resolution": "The scenario's first leg is turned in the test alone: (1) `config set paths.tests <absolute>` is refused with exit 2, names [paths].tests and the kind, does not print the value, leaves factory.toml as it stood, and nothing of it is pushed; (2) the same value typed into .factory/factory.toml by hand and committed fails the sync at the load ('does not load', the key named), the remote unmoved, and `config set` puts the key right; (3) T-LOCAL's own refusal is asked under a key the loader does not judge (delivery.protected_paths), with the scenario's old assertions. One break row takes the absolute kind out of the loader's predicate, under which leg (1) is red.",
+  "packages": [
+   "S1"
+  ],
+  "on_slice_path": false
+ }
+]

@@ -1601,6 +1601,11 @@ def test_the_catch_all_source_is_replaced_in_place(tmp_path):
             '[paths]\ntests = ["tests/**"]\nsource = ["tally/**"]\n')
 
     root = _mounted(tmp_path)
+    # the class the file names holds a file of its own (the world a real
+    # project is in when the class is right; ORCH-915 (iii): a class that
+    # classes no file is held back at the application)
+    (root / "tally").mkdir(exist_ok=True)
+    (root / "tally" / "stats.py").write_text("X = 1\n", encoding="utf-8")
     factory = (root / ".factory" / "factory.toml").read_text(encoding="utf-8")
     assert 'source = ["**"]' in factory, factory
     _write_toolchain(root, body)

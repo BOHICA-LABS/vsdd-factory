@@ -911,7 +911,11 @@ def test_no_merge_base_is_refused(tmp_path):
 def test_tlocal_at_the_push_through_sync(tmp_path):
     """o:push / B20 — T-LOCAL's two halves are judged through ``sync``: a
     tracked path under local/ refuses with the remote unmoved, and so does
-    a ``~/`` path key in the pushed factory.toml (finding WR-team-sync-16)."""
+    a ``~/`` path key in the pushed factory.toml (finding WR-team-sync-16).
+    The key is ``delivery.protected_paths`` now: the loader refuses a
+    ``[paths]`` value that holds a tilde before the sync's own rule runs
+    (ORCH-847, way (x)), and T-LOCAL keeps the keys the loader does not
+    judge."""
     ns = pair(tmp_path)
     assert sync(ns.origin, "sync")["state"] == "synced"
     _join_b(ns)
@@ -925,13 +929,14 @@ def test_tlocal_at_the_push_through_sync(tmp_path):
     assert answer["state"] == "refused", answer["error"]
     assert "T-LOCAL" in answer["error"] and "local/x.txt" in answer["error"]
     assert _git(ns.bare, "rev-parse", F) == remote_before
-    # a `~/` path key in the configuration the push would publish
+    # a `~/` path key in the configuration the push would publish, under a
+    # key the loader does not judge: T-LOCAL's own refusal
     (work / "local" / "x.txt").unlink()
     _git(work, "add", "-A")
     _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "drop scratch")
     from tests.unit._repo import set_keys
 
-    set_keys(ns.clone, "paths", tests=["~/notes"])
+    set_keys(ns.clone, "delivery", protected_paths=["~/notes"])
     _git(work, "add", "-A")
     _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "tilde key")
     refused = sync(ns.clone, "sync")
@@ -942,6 +947,19 @@ def test_tlocal_at_the_push_through_sync(tmp_path):
     record = _record(ns.clone)
     assert record["sync"]["state"] == "refused", record["sync"]
     assert "T-LOCAL" in record["sync"]["error"]
+    # and a `~/` value under [paths] stops at the load: the sync answers
+    # failed with the loader's sentence before any fetch or push, the
+    # remote unmoved (ORCH-847, way (x))
+    set_keys(ns.clone, "paths", tests=["~/notes"])
+    _git(work, "add", "-A")
+    _git(work, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "the paths tilde")
+    failed = sync(ns.clone, "sync")
+    assert failed["state"] == "failed", failed["error"]
+    assert "does not load" in failed["error"], failed["error"]
+    assert "[paths].tests" in failed["error"], failed["error"]
+    assert "tilde" in failed["error"], failed["error"]
+    assert "~/notes" not in failed["error"], failed["error"]
+    assert _git(ns.bare, "rev-parse", F) == remote_before
 
 
 def test_corrupt_record_names_the_removal_then_is_remade(tmp_path):

@@ -532,8 +532,25 @@ class _Refused(Exception):
         self.file = file
 
 
-def _result(state: str, lines, text: str, error: str, file: str = "") -> dict:
+#: ORCH-915 (X3), the plan's own waited sentence, and the note the
+#: held-back row carries where the packets read the plan
+#: (:func:`planned_lines`) — the packet a person approves by says that
+#: ``[paths].source`` waits and why.
+_WAITED_SENTENCE = ("[paths].source waits: it classes no file of the project "
+                    "yet; the catch-all init wrote stands until one exists")
+_WAITS_NOTE = ("waits: it classes no file of the project yet; the catch-all "
+               "init wrote stands until one exists")
+
+
+def _result(state: str, lines, text: str, error: str, file: str = "",
+            waited=()) -> dict:
     answer = {"state": state, "lines": list(lines), "text": text, "error": error}
+    if waited:
+        # ORCH-915 (iii): the plan's own line a person reads — the
+        # application holds the source line back and the catch-all stands
+        # until the class classes a file. A plan that only waits reads
+        # current, so this rides outside `lines`.
+        answer["waited"] = list(waited)
     if file:
         answer["file"] = file
     return answer
@@ -563,6 +580,7 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
         # lock, hub and factory.toml refusals do not.
         raise _Refused(refusal, file=TOOLCHAIN_REL)
     given = tomllib.loads(toolchain_text)
+    _read_dot_slash_of_given(given)
 
     if not skip_approval:
         approved, reason = spec_approved(project)
@@ -581,6 +599,44 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
         raise _Refused(str(exc)) from exc
     data = getattr(config, "data", config)
     pending = _unset_lines(data, given)
+    # ORCH-915 (iii), at the application: the line that would take the
+    # place of init's catch-all is held back while the class it names
+    # classes no file of the project — the invariant that the source wall
+    # of the callers denied source is never opened by a source class that
+    # classes none. Nothing is refused, the catch-all stands, every other
+    # line applies as today, and the first survey after a file of the class
+    # exists applies the line (surveys.settle._apply_toolchain asks the
+    # application at every survey of a frame with a lock). A held-back line
+    # makes no plan pending by itself: a plan that only waits reads
+    # current, or every survey would write again.
+    waited: list[str] = []
+    kept: list[dict] = []
+    # the planned [paths] as a whole: the loaded table with every planned
+    # line's value set — the precedence of [_product] reads this table, so
+    # a source glob whose files a class of higher precedence claims classes
+    # no file (the ruling's test: a source glob that matches test files
+    # alone)
+    planned_paths = dict(data.get("paths") or {})
+    for item in pending:
+        if item.get("table") == "paths" and not item.get("repo"):
+            planned_paths[str(item.get("key", ""))] = list(item["value"])
+    for item in pending:
+        if (item.get("table") == "paths" and item.get("key") == "source"
+                and item.get("note")
+                and not _classes_a_file(project, item["value"], data,
+                                        planned_paths)):
+            waited.append(_WAITED_SENTENCE)
+            if skip_approval:
+                # ORCH-915 (X3), the confirm's finding (a): the packet a
+                # person approves by still shows the row, a note of its own
+                # naming the wait — the plan holds the line back, the
+                # packet says so. toolchain_plan and toolchain_apply keep
+                # holding it back (skip_approval False), and a plan that
+                # only waits still reads current.
+                kept.append(dict(item, note=_WAITS_NOTE))
+            continue
+        kept.append(item)
+    pending = kept
     hub_groups = _entry_groups(data, given)
     from .. import hub as vh
 
@@ -590,11 +646,11 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
         for item in group["items"]:
             pending.append(dict(item, repo=group["name"]))
     if not pending:
-        return _result("current", [], "", "")
+        return _result("current", [], "", "", waited=waited)
     candidate = _candidate(text, _top_pending(pending))
     if hub_groups:
         candidate = _entry_candidate(candidate, hub_groups)
-    return _result("pending", pending, candidate, "")
+    return _result("pending", pending, candidate, "", waited=waited)
 
 
 def _top_pending(pending: list[dict]) -> list[dict]:
@@ -621,24 +677,34 @@ def _validate(given: dict, SPECS: dict) -> None:
             raise _Refused("[[repo]] of the toolchain file needs a name")
         for table in ("commands", "paths"):
             _check_table(table, planned.get(table), SPECS)
-    from ..config import absolute_path_faults
+    from ..config import absolute_path_faults, path_class_fault, paths_sentence
 
-    # fix-toolchain-source-catch-all-C2-1: a [paths] value that is an
-    # absolute path classes no file — the class the file would set holds
-    # nothing, and where the class is `source` an application over init's
+    # fix-toolchain-source-catch-all-C2-1, widened by ORCH-915 (i): a
+    # [paths] value that is no glob relative to the project's root (an
+    # absolute path; an empty value; one led by a blank; a variable; a
+    # tilde; a scheme; a path that climbs out of the project) classes no
+    # file — and where the class is `source` an application over init's
     # catch-all opens the source wall of the callers denied source. The
-    # predicate's one home is config.py (the loader's seat is a later
-    # round's); the refusal names the key — and the entry, where it is a
-    # member's — and never the value (D33-21: the sentence is printed in
+    # predicate's one home is config.py, shared with the loader's seat; the
+    # refusal names the key, the value's kind — and the entry, where it is
+    # a member's — and never the value (D33-21: the sentence is printed in
     # two packets a person approves by). The file is refused whole (D9).
     faults = absolute_path_faults(given)
     if faults:
         entry, key = faults[0]
-        where = f"[[repo]] {entry}: [paths].{key}" if entry else f"[paths].{key}"
-        raise _Refused(
-            f"{where} holds an absolute path: a path class holds globs "
-            "relative to the project's root; the file is refused whole (D9)"
+        section = given.get("paths") if not entry else next(
+            (one.get("paths") for one in given.get("repo") or []
+             if isinstance(one, dict) and str(one.get("name", "")) == entry),
+            {},
         )
+        members = section.get(key) if isinstance(section, dict) else None
+        kinds = [
+            path_class_fault(one)
+            for one in (members if isinstance(members, list) else [members])
+        ]
+        kind = next((one for one in kinds if one), "an absolute path")
+        where = f"[[repo]] {entry}: [paths].{key}" if entry else f"[paths].{key}"
+        raise _Refused(paths_sentence(where, kind))
     for key in given:
         if key not in ("commands", "paths", "flags", "repo"):
             raise _Refused(f"the toolchain file carries the top-level key {key!r}")
@@ -763,6 +829,33 @@ def _check_table(table: str, section, SPECS: dict) -> None:
             raise _Refused(f"[paths].{key} must be a list of strings, got {value!r}")
 
 
+def _read_dot_slash_of_given(given: dict) -> None:
+    """ORCH-915 (ii) at this seat: a leading ``./``, however often, is read
+    away from every ``[paths]`` member — the top level and a ``[[repo]]``
+    entry's override — with the loader's own
+    :func:`vsdd.config.read_dot_slash_away`, so the planned value is the
+    plain form ``./tally/**`` classes: the applied file's line is what the
+    loader reads, and a plan of the applied file reads current instead of
+    rewriting the same bytes in a loop."""
+    from ..config import read_dot_slash_away
+
+    tables = [given.get("paths")]
+    tables += [
+        entry.get("paths")
+        for entry in (given.get("repo") or [])
+        if isinstance(entry, dict)
+    ]
+    for table in tables:
+        if not isinstance(table, dict):
+            continue
+        for key, value in table.items():
+            if isinstance(value, list):
+                table[key] = [
+                    read_dot_slash_away(one) if isinstance(one, str) else one
+                    for one in value
+                ]
+
+
 def _unset_lines(data: dict, given: dict) -> list[dict]:
     """The planned lines whose ``factory.toml`` value is unset (D9): absent
     or ``""`` for a command, absent or ``[]`` for a path class, and for an
@@ -869,8 +962,10 @@ def _unset_line_re(item: dict) -> re.Pattern:
     unset = r'(?:""|\[\])'
     if item["table"] == "paths" and item["key"] == "source":
         # ORCH-440: the catch-all line init wrote is the unset line of the
-        # class `source`, its value replaced in place.
-        unset = r'(?:""|\[\]|\["\*\*"\])'
+        # class `source`, its value replaced in place — and, ORCH-915 (ii),
+        # so is the person's `["./**"]` spelling of it: the loader reads
+        # `./**` as `**`, the catch-all's own value.
+        unset = r'(?:""|\[\]|\["\*\*"\]|\["\./\*\*"\])'
     return re.compile(
         rf"(?P<indent>\s*){re.escape(item['key'])}\s*=\s*{unset}\s*$"
     )
@@ -1250,3 +1345,87 @@ def _lines_kept(old_text: str, new_text: str, pending: list[dict], candidate: st
                 candidate,
             )
         position = found + 1
+
+
+def _classes_a_file(project, globs, data, planned) -> bool:
+    """ORCH-915 (iii), the ruling's ask: whether the planned ``[paths]`` as
+    a whole, with the precedence of ``[_product]``, classes a file of the
+    project ``source`` — asked of the files, as the judgment reads it: a
+    file is of the class when ``vsdd.project.path_class`` (S1's one
+    precedence resolver) answers ``source`` for it under a configuration
+    whose ``[paths]`` is the planned table (``planned`` carries it, the
+    source class taken from ``globs``). A glob that matches only files
+    which a class of higher precedence claims classes no file, and the
+    line is held back. The plain match of the globs is the pre-filter (a
+    file no glob matches as written classes nothing); the walk from each
+    glob's literal stem prunes git's folder, the state directory and
+    nested worktrees, and ends at the first file of the class. A literal
+    stem that names an existing file (a glob with no wildcard part) is
+    judged directly (co-final-product-71-C1-1), and a folder that cannot
+    be read is skipped: the class waits, nothing is refused."""
+    import os
+
+    from ..globs import glob_regex
+    from ..project import path_class
+
+    root = root_of(project)
+    root_str = str(root)
+    synthetic = dict(data)
+    synthetic["paths"] = dict(planned)
+    synthetic["paths"]["source"] = list(globs)
+    regexes = [glob_regex(str(one)) for one in globs]
+    starts = set()
+    for one in globs:
+        parts = []
+        for part in str(one).replace("\\", "/").split("/"):
+            if any(mark in part for mark in "*?[{"):
+                break
+            if part and part not in (".", ".."):
+                parts.append(part)
+        starts.add(root.joinpath(*parts) if parts else root)
+    if root in starts:
+        starts = {root}
+    for start in sorted(starts):
+        if not start.is_dir():
+            # co-final-product-71-C1-1 (1): a glob with no wildcard part is
+            # its own literal stem — when that names an existing file, the
+            # file is judged directly (the regex pre-filter, then the
+            # class), so a source class that classes one existing file is
+            # not held back for ever with a waited line that lies.
+            stem_relative = os.path.relpath(str(start), root_str)
+            if (start.is_file()
+                    and any(regex.fullmatch(stem_relative)
+                            for regex in regexes)
+                    and path_class(str(start), root=root,
+                                   config=synthetic) == "source"):
+                return True
+            continue
+        stack = [str(start)]
+        while stack:
+            here = stack.pop()
+            try:
+                with os.scandir(here) as entries:
+                    listed = list(entries)
+            except OSError:
+                # co-final-product-71-C1-1 (2): a folder that cannot be read
+                # is skipped — the class waits rather than the plan being
+                # refused, and no path of the machine rides into the error.
+                continue
+            for entry in listed:
+                if entry.is_dir(follow_symlinks=False):
+                    if entry.name in (".git", ".factory") or os.path.exists(
+                        os.path.join(entry.path, ".git")
+                    ):
+                        continue
+                    stack.append(entry.path)
+                    continue
+                relative = os.path.relpath(entry.path, root_str)
+                if not any(
+                    regex.fullmatch(relative) for regex in regexes
+                ):
+                    continue
+                if path_class(
+                    entry.path, root=root, config=synthetic
+                ) == "source":
+                    return True
+    return False

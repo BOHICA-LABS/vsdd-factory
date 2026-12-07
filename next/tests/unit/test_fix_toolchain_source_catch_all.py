@@ -64,9 +64,52 @@ ABSOLUTE_MATRIX = (
 )
 
 #: The relative shapes the bound keeps taken: a plain glob, the catch-all,
-#: its keeper spelling, and a leading ``./`` — and a glob that holds ``..``
-#: is not ruled by the finding (it answers today as it always has: taken).
-RELATIVE_MATRIX = ("tally/**", "**", "**/*", "./tally/**", "../above/**")
+#: its keeper spelling, and a leading ``./``.
+RELATIVE_MATRIX = ("tally/**", "**", "**/*", "./tally/**")
+
+#: The refused relative shape (C1-2 (4)): ORCH-915 (i) refuses any ``..``
+#: segment, so ``../above/**`` keeps its place in the predicate matrix —
+#: the three readers compared, the sync's law included — as a refused cell
+#: beside the absolute matrices (on the base it was taken).
+REFUSED_RELATIVE = ("../above/**",)
+
+#: The file's refusal sentence for each refused matrix value, written out
+#: word for word (C1-2 (3)): the expectation is pinned in the test's own
+#: words, not computed from the product's own
+#: ``path_class_fault``/``paths_sentence``, so a wording change is a
+#: reading, not a pass.
+FILE_SENTENCE_OF = {
+    "/tally/**":
+        "[paths].tests holds an absolute path: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)",
+    "\\tally\\**":
+        "[paths].tests holds an absolute path: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)",
+    "~/tally/**":
+        "[paths].tests holds a path that begins with a tilde: a path class "
+        "holds globs relative to the project's root; the file is refused "
+        "whole (D9)",
+    "~amy/tally/**":
+        "[paths].tests holds a path that begins with a tilde: a path class "
+        "holds globs relative to the project's root; the file is refused "
+        "whole (D9)",
+    "C:/tally/**":
+        "[paths].tests holds a drive letter: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)",
+    "C:\\tally\\**":
+        "[paths].tests holds a drive letter: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)",
+    "C:x":
+        "[paths].tests holds a drive letter: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)",
+    "1:x":
+        "[paths].tests holds a drive letter: a path class holds globs "
+        "relative to the project's root; the file is refused whole (D9)",
+    "../above/**":
+        "[paths].tests holds a path that climbs out of the project: a path "
+        "class holds globs relative to the project's root; the file is "
+        "refused whole (D9)",
+}
 
 EVALUATOR = "vsdd-factory:holdout-evaluator"
 SCENARIO = "vsdd-factory:scenario-reviewer"
@@ -133,6 +176,10 @@ def _close_catch_all(tmp_path, monkeypatch, toolchain: str):
     from .state_fixtures import open_cycle
 
     root = _mounted(tmp_path)
+    # the class the file names holds a file of its own before the close
+    # reads its packet (ORCH-915 (iii): a class that classes no file is
+    # held back at the application)
+    _sample_files(root)
     open_cycle(root)
     spp.approve_brief(root)
     _write_toolchain(root, toolchain)
@@ -261,11 +308,11 @@ def test_the_hook_judges_by_the_configuration_alone(tmp_path, monkeypatch):
 
 def test_the_cells_of_the_clause(tmp_path):
     """ORCH-440, term (i), as the rider has it and no wider: the catch-all
-    is replaced for the class `source` alone, the value `["**"]` exactly;
-    every other set value stands; `[]` is the unset key, planned with no
-    note; a file that names no source, and one whose own source is the
-    catch-all, leave it; `docs = ["**"]` and `tests = ["**"]` are never
-    replaced."""
+    is replaced for the class `source` alone, the value `["**"]` and its
+    `./` spelling (ORCH-915 (ii)); every other set value stands; `[]` is
+    the unset key, planned with no note; a file that names no source, and
+    one whose own source is the catch-all, leave it; `docs = ["**"]` and
+    `tests = ["**"]` are never replaced."""
     from .state_fixtures import approve_spec, open_cycle
     from vsdd.state.toolchain import toolchain_apply, toolchain_plan
 
@@ -285,7 +332,8 @@ def test_the_cells_of_the_clause(tmp_path):
         ('["**/*"] (a value of the person\'s own)', ["**/*"],
          '[paths]\nsource = ["tally/**"]\n', None, ["**/*"]),
         ('["./**"]', ["./**"],
-         '[paths]\nsource = ["tally/**"]\n', None, ["./**"]),
+         '[paths]\nsource = ["tally/**"]\n', (["tally/**"], NOTE),
+         ["tally/**"]),
         ("[] is the unset key, no note", [],
          '[paths]\nsource = ["tally/**"]\n',
          (["tally/**"], None), ["tally/**"]),
@@ -299,6 +347,8 @@ def test_the_cells_of_the_clause(tmp_path):
     ]
     for i, (name, given, paths_body, planned, after) in enumerate(cells):
         root = _mounted(tmp_path / f"c{i}", name=f"c{i}")
+        # each fixture gains one file of the class it names (ORCH-915 (iii))
+        _sample_files(root)
         if given is not None:
             set_keys(root, "paths", source=given)
         _write_toolchain(root, COMMANDS_ONLY + "\n" + paths_body)
@@ -320,6 +370,7 @@ def test_the_cells_of_the_clause(tmp_path):
     # another class set to the catch-all is never replaced: the clause is
     # the class source alone
     root = _mounted(tmp_path / "docs", name="docs")
+    _sample_files(root)
     set_keys(root, "paths", docs=["**"])
     _write_toolchain(
         root,
@@ -330,17 +381,24 @@ def test_the_cells_of_the_clause(tmp_path):
     approve_spec(root)
     plan = toolchain_plan(root)
     # the person's docs = ["**"] is a set value of another class: no docs
-    # row is planned, and the class source alone is replaced
+    # row is planned. OLD: the class source alone was replaced. NEW
+    # (ORCH-915 (iii)): docs = ["**"] claims the whole tree, so the planted
+    # tally file classes docs and the source line WAITS — the catch-all
+    # stands, the plan's waited line says so, and nothing is applied.
     assert all(row.get("key") != "docs" for row in plan["lines"]), plan["lines"]
-    assert [(row["value"], row.get("note")) for row in plan["lines"]
-            if row.get("key") == "source"] == [(["tally/**"], NOTE)], plan["lines"]
+    assert all(row.get("key") != "source" for row in plan["lines"]), plan["lines"]
+    assert plan.get("waited"), plan
     applied = toolchain_apply(root)
+    # the file's [commands] rows are pending and applied; the source line
+    # waits (C1-2 (2): the state is named exactly, not as a tuple)
     assert applied["state"] == "applied", applied
-    assert _source(root) == ["tally/**"], _line(root)
+    assert _source(root) == ["**"], _line(root)
     assert _line(root, "docs") == 'docs = ["**"]', _line(root, "docs")
 
-    # and `tests = ["**"]` likewise: a set value of another class stands
+    # and `tests = ["**"]` likewise: a set value of another class stands,
+    # and the source line waits while it claims the whole tree
     root = _mounted(tmp_path / "tests", name="tests")
+    _sample_files(root)
     set_keys(root, "paths", tests=["**"])
     _write_toolchain(
         root,
@@ -351,9 +409,12 @@ def test_the_cells_of_the_clause(tmp_path):
     approve_spec(root)
     plan = toolchain_plan(root)
     assert all(row.get("key") != "tests" for row in plan["lines"]), plan["lines"]
+    assert all(row.get("key") != "source" for row in plan["lines"]), plan["lines"]
+    assert plan.get("waited"), plan
     applied = toolchain_apply(root)
+    # the [commands] rows applied, the source line waits (C1-2 (2))
     assert applied["state"] == "applied", applied
-    assert _source(root) == ["tally/**"], _line(root)
+    assert _source(root) == ["**"], _line(root)
     assert _line(root, "tests") == 'tests = ["**"]', _line(root, "tests")
 
 
@@ -386,17 +447,24 @@ def test_the_keeper_spelling_classes_the_same_files(tmp_path):
 # ---------------------------------------------------------- the ingest frame ---
 
 
-def _ingest_world(tmp_path, *, source, body):
+def _ingest_world(tmp_path, *, source, body, plants=("tally/stats.py",
+                                                     "tools/lint.py")):
     """The ingest frame's world: a recovered baseline's close with the
     configuration's source class set to `source` and the toolchain file's
     `body` written — a str, or a callable of the project root returning the
-    file's text, for a body that names the project's own path. Returns
+    file's text, for a body that names the project's own path. The fixture
+    gains one file of the class the body names (ORCH-915 (iii): a class
+    that classes no file is held back at the application). Returns
     ``(root, run_id, lines)``, the lines the row answers, asked in
     process."""
     from vsdd.state.surveys.row_ingest_packet import recovered_toolchain
 
     root = sup.make(tmp_path)
     set_keys(root, "paths", source=source)
+    for rel in plants:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("X = 1\n", encoding="utf-8")
     run_id = _run(root)
     _write_toolchain(root, body(root) if callable(body) else body)
     return root, run_id, recovered_toolchain(root, "_standing", {})
@@ -499,7 +567,8 @@ def test_the_ingest_paths_line_is_clipped_and_scrubbed(tmp_path):
     wide = '[paths]\nsource = [' + ", ".join(
         f'"g{n:03d}/**"' for n in range(150)) + ']\n'
     _more_root, _run_id_two, clipped = _ingest_world(
-        tmp_path / "wide", source=["**"], body=wide)
+        tmp_path / "wide", source=["**"], body=wide,
+        plants=("g000/m000.py",))
     assert len(clipped) == 1, clipped
     line = clipped[0]
     assert line.endswith(" …"), line
@@ -536,6 +605,11 @@ def test_the_standing_approval_applies_the_recovered_source(tmp_path):
 
     root = sup.make(tmp_path)
     set_keys(root, "paths", source=["**"])
+    # the class the recovered file names holds its files (ORCH-915 (iii))
+    (root / "tally").mkdir(exist_ok=True)
+    (root / "tally" / "stats.py").write_text("X = 1\n", encoding="utf-8")
+    (root / "tools").mkdir(exist_ok=True)
+    (root / "tools" / "lint.py").write_text("X = 1\n", encoding="utf-8")
     _write_toolchain(
         root,
         TOOLCHAIN_VALID.rstrip("\n")
@@ -601,8 +675,12 @@ def test_the_pages_say_how_to_keep_the_catch_all():
     toolchain_page = design_path("artifacts/toolchain.md").read_text(
         encoding="utf-8")
     assert "Unset in `factory.toml` means" in toolchain_page
-    assert 'for the class `source` alone the value `["**"]` exactly' \
-        in toolchain_page
+    # OLD: 'for the class `source` alone the value `["**"]` exactly'; NEW
+    # (ORCH-915 (b), the confirm's finding: the page names both values of
+    # the catch-all, `./**` read away at the load, and the waits sentence)
+    assert 'its values are `["**"]` and `["./**"]`' in toolchain_page
+    assert "is the catch-all's own value" in toolchain_page
+    assert ("say that it waits and why" in toolchain_page)
     assert "counts as unset" in toolchain_page
     assert "the toolchain's line replaces it in place" in toolchain_page
     assert "names no `[paths].source` leaves it" in toolchain_page
@@ -764,33 +842,45 @@ def _sync_refusal(root, value: str) -> str:
     return _local_paths_of(repo, "HEAD")
 
 
-@pytest.mark.parametrize("value", ABSOLUTE_MATRIX + RELATIVE_MATRIX)
+@pytest.mark.parametrize("value", ABSOLUTE_MATRIX + REFUSED_RELATIVE
+                         + RELATIVE_MATRIX)
 def test_the_predicate_matrix(tmp_path, value):
     """Every matrix value through the three readers that must not drift
     apart: the predicate, the file's own check, and the sync's law for a
-    pushed factory.toml (``_local_paths_of``). Refused where absolute, taken
-    where relative — and the file's law is never weaker than the sync's law
-    for the same value (the sync's law predates the backslash root, which
-    the ruling adds for the file's check alone; the sync's own message names
-    the value — D33-21 forbids that only for the toolchain file's sentence)."""
+    pushed factory.toml (``_local_paths_of``). Refused where no glob
+    relative to the project's root — the absolute shapes and, beside them,
+    the refused relative cell ``../above/**`` (C1-2 (4): it keeps its
+    three-reader comparison) — and taken where relative. The file's law is
+    never weaker than the sync's law for the same value (the sync's law
+    predates the backslash root, which the ruling adds for the file's check
+    alone; the sync's own message names the value — D33-21 forbids that
+    only for the toolchain file's sentence). OLD: the file's sentence was
+    pinned to the words ``an absolute path``, then (ORCH-915 (i)) recomputed
+    from the product's own ``path_class_fault``/``paths_sentence``; NEW
+    (C1-2 (3)) it is written out word for word per value, the tilde and
+    drive-letter cells with them, so the pinned words are the test's own."""
     from vsdd.config import absolute_path_faults, is_absolute_path
     from vsdd.state.toolchain import file_refusal
 
-    absolute = value in ABSOLUTE_MATRIX
+    in_absolute = value in ABSOLUTE_MATRIX
+    refused = in_absolute or value in REFUSED_RELATIVE
     given = tomllib.loads(f"[paths]\ntests = ['{value}']\n")
     faults = absolute_path_faults(given)
-    assert bool(faults) is absolute, (value, faults)
-    assert is_absolute_path(value) is absolute, value
+    assert bool(faults) is refused, (value, faults)
+    assert is_absolute_path(value) is in_absolute, value
 
     body = COMMANDS_ONLY + f"\n[paths]\ntests = ['{value}']\n"
     file_answer = file_refusal(body)
-    assert ("an absolute path" in file_answer) is absolute, (value, file_answer)
+    if refused:
+        assert file_answer == FILE_SENTENCE_OF[value], (value, file_answer)
+    else:
+        assert file_answer == "", (value, file_answer)
 
     sync = _sync_refusal(_mounted(tmp_path / value.replace("/", "_")
                                  .replace("\\", "_").replace(":", "_")
                                  .replace("~", "u")), value)
     if sync:
-        assert absolute, (value, sync)
+        assert in_absolute, (value, sync)
     if value in ("/tally/**", "~/tally/**", "C:/tally/**"):
         assert sync.startswith("paths.tests holds "), (value, sync)
 
@@ -813,30 +903,52 @@ def test_absolute_path_faults_on_the_shapes_the_file_check_refuses_first():
     assert absolute_path_faults({}) == []
 
 
+#: The kind of each absolute matrix value, in the test's own words
+#: (C1-2 (3)): the expectation below spells the whole sentence out and
+#: reads nothing from the product's own
+#: ``path_class_fault``/``paths_sentence``.
+KIND_WORD_OF = {
+    "/tally/**": "an absolute path",
+    "\\tally\\**": "an absolute path",
+    "~/tally/**": "a path that begins with a tilde",
+    "~amy/tally/**": "a path that begins with a tilde",
+    "C:/tally/**": "a drive letter",
+    "C:\\tally\\**": "a drive letter",
+    "C:x": "a drive letter",
+    "1:x": "a drive letter",
+}
+
+
 @pytest.mark.parametrize("value", ABSOLUTE_MATRIX)
 @pytest.mark.parametrize("placement", ("top", "member"))
 @pytest.mark.parametrize("cls", ("tests", "harness", "ci", "repo_config",
                                  "manifests", "docs", "source"))
 def test_the_file_check_refuses_an_absolute_paths_value(cls, placement, value):
     """The file's own check, over every class of [paths] and a member's
-    entry: an absolute value refuses the file whole (D9), the sentence
-    naming the key — and the entry, where it is a member's — never the
-    value (D33-21)."""
+    entry: a value that is no glob relative to the project's root refuses
+    the file whole (D9), the sentence naming the key — and the entry, where
+    it is a member's — never the value (D33-21). OLD: every sentence said
+    ``an absolute path``, then (ORCH-915 (i)) the expectation was computed
+    from the product's own builders; NEW (C1-2 (3)) it is written out in
+    the test's own words, the tilde and drive-letter cells naming their
+    kind."""
     from vsdd.config import SPECS
     from vsdd.state.toolchain import file_refusal
 
     assert cls in SPECS["paths"]
     body = COMMANDS_ONLY + f"\n[paths]\n{cls} = ['{value}']\n"
     expected = (
-        f"[paths].{cls} holds an absolute path: a path class holds globs "
-        "relative to the project's root; the file is refused whole (D9)"
+        f"[paths].{cls} holds {KIND_WORD_OF[value]}: a path class holds "
+        "globs relative to the project's root; the file is refused whole (D9)"
     )
     if placement == "member":
         body = (COMMANDS_ONLY + f"\n[[repo]]\nname = \"sub\"\n"
                 f"[repo.paths]\n{cls} = ['{value}']\n")
-        expected = ("[[repo]] sub: [paths]." + cls + " holds an absolute "
-                    "path: a path class holds globs relative to the "
-                    "project's root; the file is refused whole (D9)")
+        expected = (
+            f"[[repo]] sub: [paths].{cls} holds {KIND_WORD_OF[value]}: a "
+            "path class holds globs relative to the project's root; the "
+            "file is refused whole (D9)"
+        )
     answer = file_refusal(body)
     assert answer == expected, (body, answer)
 
@@ -844,9 +956,10 @@ def test_the_file_check_refuses_an_absolute_paths_value(cls, placement, value):
 @pytest.mark.parametrize("value", RELATIVE_MATRIX)
 def test_the_file_check_takes_the_relative_globs(value):
     """The bound: no relative glob is refused — a plain glob, the catch-all,
-    its keeper spelling, a leading ``./``, and a glob that holds ``..`` (not
-    ruled by the finding: it answers today as it always has) — in every
-    class and in a member's entry."""
+    its keeper spelling, and a leading ``./`` (ORCH-915 (ii) reads it away
+    and classes what the plain form classes) — in every class and in a
+    member's entry. A glob that holds ``..`` is refused now, and is pinned
+    in test_co_final_product_71_round.py."""
     from vsdd.config import SPECS
     from vsdd.state.toolchain import file_refusal
 

@@ -82,7 +82,7 @@
   {
     "id": "ftsc-toolchain-page-sentence-out",
     "file": "rewrite/spec/artifacts/toolchain.md",
-    "old": "overridden — but for the class `source` alone the value `[\"**\"]` exactly, the catch-all `vsdd init` writes\nwhen it finds no source folder, counts as unset: the toolchain's line replaces it in place and its planned\nline says so (D39, answer 2, as amended); a toolchain file that names no `[paths].source` leaves it, and a\nperson keeps it on purpose by writing it as a value of their own, `source = [\"**/*\"]`. The placement follows",
+    "old": "overridden — but for the class `source` alone the catch-all `vsdd init` writes when it finds no source\nfolder counts as unset: its values are `[\"**\"]` and `[\"./**\"]` — a leading `./` is read away at the load, so\n`./**` is the catch-all's own value (ORCH-915 (ii)) — and the toolchain's line replaces it in place and its\nplanned line says so (D39, answer 2, as amended); while the planned `[paths].source` classes no file of the\nproject the line waits — nothing is refused, the catch-all stands, and the plan's line and the packet a\nperson approves by say that it waits and why (ORCH-915 (iii)); a toolchain file that\nnames no `[paths].source` leaves it, and a\nperson keeps it on purpose by writing it as a value of their own, `source = [\"**/*\"]`. The placement follows",
     "new": "overridden. The placement follows",
     "tests": [
       "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_pages_say_how_to_keep_the_catch_all"
@@ -147,5 +147,39 @@
     ],
     "runner": "pytest",
     "why": "co-final-product-62-C1-2, part (2): with a bare-string value's members emptied, absolute_path_faults answers no fault for the two shapes the file's own check cannot reach (a [paths] value that is a bare string, a [[repo]] member that is not a table), and the direct-call test on both shapes is red."
+  },
+  {
+    "id": "ftsc-r71-application-holds-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        if (item.get(\"table\") == \"paths\" and item.get(\"key\") == \"source\"\n                and item.get(\"note\")\n                and not _classes_a_file(project, item[\"value\"], data,\n                                        planned_paths)):",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_application_holds_the_source_line_back"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-915 (iii): the line that would take the place of init's catch-all is held back while the planned [paths] as a whole classes no file source, the catch-all standing until one exists. With the hold-back out, the empty class is applied over the catch-all and opens the source wall, and the greenfield world of the round's test is red."
+  },
+  {
+    "id": "ftsc-r71-placement-dotted-catch-all",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        unset = r'(?:\"\"|\\[\\]|\\[\"\\*\\*\"\\]|\\[\"\\./\\*\\*\"\\])'",
+    "new": "        unset = r'(?:\"\"|\\[\\]|\\[\"\\*\\*\"\\])'",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_dot_catch_all_is_replaced_in_place",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_cells_of_the_clause"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-915 (ii), the ruling's added play: the loader reads a person's [\"./**\"] as the catch-all, so the application replaces it in place as it replaces [\"**\"]. Without the dotted spelling in the placement, the write in place cannot find the line and the measurement refuses."
+  },
+  {
+    "id": "ftsc-r71-given-keeps-the-dotted-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    given = tomllib.loads(toolchain_text)\n    _read_dot_slash_of_given(given)",
+    "new": "    given = tomllib.loads(toolchain_text)",
+    "tests": [
+      "tests/unit/test_co_final_product_71_round.py::test_the_dot_catch_all_is_replaced_in_place"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-915 (ii) at this seat: the toolchain file's own leading ./ is read away with the loader's one function, so the planned and applied value is the plain form and the plan of the applied file reads current instead of rewriting the same bytes."
   }
 ]

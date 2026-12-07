@@ -592,25 +592,74 @@ def _doctor_addresses(clone) -> dict:
 def test_s22_one_machines_data(tmp_path: Path):
     """A ``factory.toml`` with an absolute path is not pushed and the key
     is named; a path under ``local/`` in a commit C pushed is refused
-    [T-LOCAL]."""
+    [T-LOCAL]. The absolute path has two homes of refusal (ORCH-847): a
+    ``[paths]`` value stops at the configuration's loader -- ``config set``
+    refuses it and writes nothing, and typed into the file by hand it
+    fails the sync before any push -- and a path key the loader does not
+    judge (``delivery.protected_paths``) is refused at the push by
+    T-LOCAL."""
     team = _synced_team(tmp_path)
     try:
         absolute = tmp_path / "elsewhere" / "tests"
         absolute.mkdir(parents=True, exist_ok=True)
+        config = team.a.root / ".factory" / "factory.toml"
+        stood = config.read_text(encoding="utf-8")
+
+        # a [paths] value: `config set` refuses it and names the key, the
+        # file stands as it was, and nothing of it is pushed
         named = team.a.vsdd(
             "config", "set", "paths.tests", json.dumps([str(absolute)]), "--json", who="person"
+        )
+        assert named.code == 2, named.err or named.out
+        said = named.out + named.err
+        assert "[paths].tests" in said and "an absolute path" in said, said
+        assert str(absolute) not in said, said
+        assert config.read_text(encoding="utf-8") == stood
+        assert W.synced(team.a).get("state") == "synced"
+        assert str(absolute) not in _bare_text(team, "factory.toml")
+
+        # the same value typed into the file by hand and committed: the
+        # sync fails at the load and names the key, the remote unmoved
+        remote_head = W.bare_git(team.bare, "rev-parse", F)
+        typed = 'tests = ["tests/**"]'
+        assert stood.count(typed) == 1, stood
+        config.write_text(
+            stood.replace(typed, "tests = " + json.dumps([str(absolute)])), encoding="utf-8"
+        )
+        team.a.git("-C", str(config.parent), "add", "factory.toml")
+        team.a.git("-C", str(config.parent), "commit", "-qm", "hand: an absolute path class")
+        failed = W.synced(team.a)
+        assert failed.get("state") == "failed", failed
+        error = str(failed.get("error", ""))
+        assert "does not load" in error and "[paths].tests" in error, failed
+        assert str(absolute) not in error, failed
+        assert W.bare_git(team.bare, "rev-parse", F) == remote_head
+
+        # the key set right again, the sync publishes
+        clear = team.a.vsdd(
+            "config", "set", "paths.tests", json.dumps(["tests"]), "--json", who="person"
+        )
+        assert clear.code == 0, clear.err or clear.out
+        assert W.synced(team.a).get("state") == "synced"
+        assert str(absolute) not in _bare_text(team, "factory.toml")
+
+        # a path key the loader does not judge: `config set` takes it, and
+        # T-LOCAL refuses it at the push and names the key
+        named = team.a.vsdd(
+            "config", "set", "delivery.protected_paths", json.dumps([str(absolute)]),
+            "--json", who="person",
         )
         assert named.code == 0, named.err or named.out
         answer = W.synced(team.a)
         assert answer.get("state") == "refused", answer
         assert "T-LOCAL" in str(answer.get("error", "")), answer
-        assert "paths.tests" in str(answer.get("error", "")), answer
+        assert "delivery.protected_paths" in str(answer.get("error", "")), answer
         remote = _bare_text(team, "factory.toml")
         assert str(absolute) not in remote, remote
 
         # the key set right again, the sync publishes
         clear = team.a.vsdd(
-            "config", "set", "paths.tests", json.dumps(["tests"]), "--json", who="person"
+            "config", "set", "delivery.protected_paths", json.dumps([]), "--json", who="person"
         )
         assert clear.code == 0, clear.err or clear.out
         assert W.synced(team.a).get("state") == "synced"
