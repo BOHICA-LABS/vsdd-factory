@@ -23,7 +23,8 @@ is started under bwrap with the whole tree bound as it is and each such gh cover
 executed. A test that builds its own PATH of /usr/bin:/bin then meets 'permission denied' and not the real
 host: on a tree older than the round ci-tool-path one test of the delivery asked GitHub with the person's
 login. A double, which is a script of the tree, is not touched. TEST_SLOT_SHIELD=0 turns it off; where bwrap
-or such a gh is missing nothing is done. The command also ends when this process is killed.
+or such a gh is missing nothing is done. The command also ends when this process is killed, and when this process is
+stopped by a terminate signal or an interrupt the command's whole tree is ended with it (end_line).
 THE PERSON'S REAL claude IS COVERED THE SAME WAY (since 2026-12-04, ORCH-417): a program file claude at a usual place
 (~/.local/bin/claude on the worker, where the person is signed in) cannot be executed by a test line. Eight times on
 that day a test of the proofs' driver, called with no stand-in, started a real session on the person's login, which
@@ -223,6 +224,81 @@ def shielded(command, memory=None):
     return [bwrap, '--die-with-parent', '--dev-bind', '/', '/'] + binds + ram + ['--'] + command
 
 
+def _stat_of(pid):
+    """(parent's id, start time) of a process, read from /proc; raises OSError where it is gone."""
+    with open(f'/proc/{pid}/stat') as handle:
+        rest = handle.read()
+    rest = rest[rest.rindex(')') + 2:].split()
+    return int(rest[1]), rest[19]
+
+
+def line_tree(root):
+    """The line's processes: the command and every living descendant of it, each as (id, start time), read from
+    /proc BEFORE anything is signalled (a child whose parent has died can no longer be found through it)."""
+    children = {}
+    try:
+        entries = [entry for entry in os.listdir('/proc') if entry.isdigit()]
+    except OSError:
+        return []
+    for entry in entries:
+        try:
+            parent, began = _stat_of(int(entry))
+        except (OSError, ValueError, IndexError):
+            continue
+        children.setdefault(parent, []).append((int(entry), began))
+    try:
+        tree, todo = [(root, _stat_of(root)[1])], [root]
+    except (OSError, ValueError, IndexError):
+        return []
+    while todo:
+        for pid, began in children.get(todo.pop(), []):
+            tree.append((pid, began))
+            todo.append(pid)
+    return tree
+
+
+def end_line(child):
+    """THE LINE ENDS WITH THIS PROCESS (since 2026-12-07, ORCH-1214): when the queue's process is stopped while the
+    command runs, the command's whole tree is ended, not its first process alone. Before, the sandbox ended its own
+    child (uv) and the pytest under that ran on for minutes outside the queue, in a slot the queue counted as free
+    (three reports met it). Each process is held by a handle, its start time is read again before the signal, and
+    nothing is sent where it differs; never an id of 1 or less, never this process; a terminate signal first, the
+    kill signal to what still stands three seconds later. Where /proc or handles are missing only the command itself
+    is ended, as before."""
+    held = []
+    for pid, began in line_tree(child.pid):
+        if pid <= 1 or pid == os.getpid():
+            continue
+        try:
+            handle = os.pidfd_open(pid)
+        except (OSError, AttributeError):
+            continue
+        try:
+            if _stat_of(pid)[1] != began:
+                os.close(handle)
+                continue
+            signal.pidfd_send_signal(handle, signal.SIGTERM)
+            held.append(handle)
+        except (OSError, ValueError, IndexError, AttributeError):
+            os.close(handle)
+    if not held:
+        child.kill()
+    try:
+        child.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        pass
+    for handle in held:
+        try:
+            signal.pidfd_send_signal(handle, signal.SIGKILL)
+        except (OSError, AttributeError):
+            pass
+        os.close(handle)
+    try:
+        child.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        child.kill()
+
+
 def main(argv):
     given, name = 0, ''
     while argv and argv[0] != '--':
@@ -268,7 +344,12 @@ def main(argv):
         print(f'test_slot: the line\'s temp folder stands in memory at {memory[0]}: what the line writes there is gone '
               f'at its end (TEST_SLOT_RAM=0 keeps it on the disk)', file=sys.stderr, flush=True)
     try:
-        return subprocess.call(shielded(command, memory), env=line_environment(memory))
+        child = subprocess.Popen(shielded(command, memory), env=line_environment(memory))
+        try:
+            return child.wait()
+        except BaseException:   # the queue's process is being stopped (a terminate signal, an interrupt)
+            end_line(child)
+            raise
     finally:
         if memory and memory[1]:
             try:
