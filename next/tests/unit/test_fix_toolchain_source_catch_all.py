@@ -1023,3 +1023,62 @@ def test_the_file_check_refuses_a_list_with_one_absolute_member(
     assert answer == expected, (body, answer)
     for one in members:  # never the value as typed
         assert one not in answer, (one, answer)
+
+
+SHAPE_REFUSAL = "[paths].source must be a list of strings, got a string"
+
+
+def test_the_shape_refusal_names_the_kind_never_the_value(tmp_path):
+    """ORCH-916: the shape check's refusal of a ``[paths]`` value that is no
+    list of strings names the KIND it got and never the value (D33-21: the
+    sentence is printed in the packets a person approves by, and the value
+    can hold the project's absolute path). OLD: the sentence carried the
+    value under ``{value!r}`` — a bare string, a nested list or a table
+    holding the project's own path printed the machine's path into the
+    plan's error and the ingest row; NEW it carries the kind (a string, a
+    list that holds a list, a table, a number, a boolean, and TOML's date
+    and time kinds: a date, a date and time, a time — the fallback's
+    ``type(value).__name__`` spelled ``got date``, a Python type name).
+    Through ``toolchain_plan`` and the ingest row, the project's path
+    standing in neither."""
+    from vsdd.state.toolchain import toolchain_plan
+
+    root = sup.make(tmp_path)
+    _write_toolchain(root, COMMANDS_ONLY + f'\n[paths]\nsource = "{root}/tally/**"\n')
+    plan = toolchain_plan(root)
+    assert plan["state"] == "refused", plan
+    assert plan["error"] == SHAPE_REFUSAL, plan
+    assert str(root) not in plan["error"], plan
+
+    _other, _run_id, lines = _ingest_world(
+        tmp_path / "row", source=["**"],
+        body=lambda project: COMMANDS_ONLY
+        + f'\n[paths]\nsource = "{project}/tally/**"\n')
+    assert len(lines) == 1, lines
+    assert lines[0].startswith(
+        "- the recovered toolchain would be refused at its application: "
+        ".factory/specs/architecture/toolchain.toml: " + SHAPE_REFUSAL), lines
+    assert str(tmp_path) not in lines[0], lines
+    assert "/tally/**" not in lines[0], lines
+
+    # the kind in the test's own words for every shape the check refuses,
+    # each pinned, none of the sentences carrying a value
+    from vsdd.state.toolchain import file_refusal
+
+    for raw, kind in (
+        ('"x/**"', "a string"),
+        ("5", "a number"),
+        ("true", "a boolean"),
+        ('{ a = "x" }', "a table"),
+        ('[["x/**"]]', "a list that holds a list"),
+        ('["x/**", 5]', "a list that holds a number"),
+        ('[{ a = "x" }]', "a list that holds a table"),
+        ('["x/**", [5]]', "a list that holds a list that holds a number"),
+        ("1979-05-27", "a date"),
+        ("1979-05-27T07:32:00Z", "a date and time"),
+        ("07:32:00", "a time"),
+        ("[1979-05-27]", "a list that holds a date"),
+    ):
+        answer = file_refusal(COMMANDS_ONLY + f"\n[paths]\nsource = {raw}\n")
+        assert answer == f"[paths].source must be a list of strings, got {kind}", (
+            raw, answer)

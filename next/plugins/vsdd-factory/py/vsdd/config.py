@@ -43,6 +43,7 @@ unknown name.
 from __future__ import annotations
 
 import dataclasses
+import posixpath
 import re
 import tomllib
 from pathlib import Path
@@ -747,6 +748,9 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
     ``[repo.release.version_files]``, ``[repo.delivery.protected_paths]`` —
     and the same ranges), so a hub project's per-repo release settings are a
     valid configuration, not one that silently drops every section to defaults.
+    A name is written once per hub, and so is a path: a second entry whose
+    path is another's is refused, in the reading of
+    :func:`vsdd.hub.member_dir` (ORCH-711).
     """
     if layout != "hub":
         raise ConfigError(
@@ -757,6 +761,7 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
         raise ConfigError(f"[[repo]] must be a list of tables, got {_type(incoming)}")
     repos: list[dict] = []
     seen: set[str] = set()
+    settled_paths: dict[str, str] = {}
     for index, entry in enumerate(incoming):
         item_where = f"[[repo]][{index}]"
         if not isinstance(entry, dict):
@@ -767,6 +772,19 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
         if entry["name"] in seen:
             raise ConfigError(f"{item_where}: duplicate repo name {entry['name']!r}")
         seen.add(entry["name"])
+        # One path, one member (ORCH-711): every measure of the hub would
+        # count one repository once per entry that names it. The fold is
+        # member_dir's own reading of a member path against the hub root,
+        # spelled lexically: a leading `./`, a trailing slash and a doubled
+        # slash fold away, the loader reads no disk, so a path that is
+        # another's only through a link on disk is not asked here.
+        settled = posixpath.normpath(entry["path"])
+        holder = settled_paths.get(settled)
+        if holder is not None:
+            raise ConfigError(
+                f"{item_where}: the path {entry['path']} is the member {holder}'s"
+            )
+        settled_paths[settled] = entry["name"]
         cleaned: dict = {"name": entry["name"], "path": entry["path"], "url": entry["url"]}
         for key in entry:
             if key not in ("name", "path", "url") and key not in _REPO_OVERRIDES:

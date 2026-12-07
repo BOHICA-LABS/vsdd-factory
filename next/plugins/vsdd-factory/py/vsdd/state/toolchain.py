@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import re
 import tomllib
+from datetime import date, datetime, time
 
 from ..policy import load as _load_policy
 from .store import StoreError, root_of
@@ -806,6 +807,38 @@ def _check_fuzz_hole(given: dict) -> None:
         raise _Refused(f"{exc}; the file is refused whole (D9)") from exc
 
 
+def _shape_kind(value: object) -> str:
+    """The KIND of a ``[paths]`` value that is no list of strings, for the
+    shape check's sentence (ORCH-916): the sentence names the kind and
+    never the value, which can hold the project's absolute path a person
+    approves the packet by (D33-21) — the form of co-final-product-71's
+    refusals. A list's kind names the member that is no string. TOML's
+    date and time values are kinds too (a date, a date and time, a time);
+    :class:`~datetime.datetime` is asked before :class:`~datetime.date`,
+    which it subclasses. The last line is kept for a value tomllib cannot
+    write, that no test reaches."""
+    if isinstance(value, bool):
+        return "a boolean"
+    if isinstance(value, (int, float)):
+        return "a number"
+    if isinstance(value, str):
+        return "a string"
+    if isinstance(value, list):
+        for one in value:
+            if not isinstance(one, str):
+                return "a list that holds " + _shape_kind(one)
+        return "a list"
+    if isinstance(value, dict):
+        return "a table"
+    if isinstance(value, datetime):
+        return "a date and time"
+    if isinstance(value, date):
+        return "a date"
+    if isinstance(value, time):
+        return "a time"
+    return type(value).__name__
+
+
 def _check_table(table: str, section, SPECS: dict) -> None:
     """D9's shapes of one planned table, top level or ``[[repo]]`` entry."""
     if section is None:
@@ -833,7 +866,10 @@ def _check_table(table: str, section, SPECS: dict) -> None:
         if table == "paths" and (
             not isinstance(value, list) or not all(isinstance(item, str) for item in value)
         ):
-            raise _Refused(f"[paths].{key} must be a list of strings, got {value!r}")
+            # ORCH-916: the kind it got, never the value (D33-21).
+            raise _Refused(
+                f"[paths].{key} must be a list of strings, got {_shape_kind(value)}"
+            )
 
 
 def _read_dot_slash_of_given(given: dict) -> None:

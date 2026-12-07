@@ -23,7 +23,9 @@ command holds the `{seconds}` hole of `limits.fuzz_seconds`, refused by the load
 where the file is read. A `[paths]` value that is an absolute path — a slash, a backslash, a tilde,
 or a colon as its second character, a drive letter's form — classes no file, so the file's own check
 refuses the file whole (D9), the sentence naming the key, and the `[[repo]]` entry where it is a
-member's, never the value. The kinds widen by one predicate at both seats (ORCH-915 (i)): an empty or
+member's, never the value. A `[paths]` value that is no list of strings is refused by the shape
+check with the kind it holds — a string, a list that holds a list, a table, a number — and never the
+value (ORCH-916, D33-21). The kinds widen by one predicate at both seats (ORCH-915 (i)): an empty or
 blank value, one led by a blank or a tab, one holding `$`, a tilde anywhere, a scheme (`name://`) or a
 `..` segment is refused at the file's check and at the load alike, and a leading `./` is read away so
 the applied line is the plain form (ORCH-915 (ii)). At the application, a `[paths].source` line that

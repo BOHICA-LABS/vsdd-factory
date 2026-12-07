@@ -192,5 +192,27 @@
     ],
     "runner": "pytest",
     "why": "ORCH-917: a [paths] list that holds ONE absolute member among relative ones is refused. With `all` read for `any`, only a list whose every member is at fault refuses the file, a list of one absolute member among relative ones loads as on the base, and the mixed-list test is red (the matrix tests gave every value as a list of one member, so they cannot tell any from all)."
+  },
+  {
+    "id": "ftsc-shape-sentence-carries-the-value-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            raise _Refused(\n                f\"[paths].{key} must be a list of strings, got {_shape_kind(value)}\"\n            )",
+    "new": "            raise _Refused(f\"[paths].{key} must be a list of strings, got {value!r}\")",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_shape_refusal_names_the_kind_never_the_value"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-916: the shape check's sentence is printed in the packets a person approves by and must name the KIND it got, never the value, which can hold the project's absolute path (D33-21); the value put back red-flags the test that reads the project's own path out of toolchain_plan's error and the ingest row."
+  },
+  {
+    "id": "ftsc-shape-date-branch-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if isinstance(value, datetime):\n        return \"a date and time\"\n    if isinstance(value, date):\n        return \"a date\"\n",
+    "new": "    if isinstance(value, datetime):\n        return \"a date and time\"\n",
+    "tests": [
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_shape_refusal_names_the_kind_never_the_value"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-128-C1-1: TOML's date and time values are kinds in the shape check's sentence — a bare date answers `a date`, a datetime `a date and time`, a time `a time` (measured on the round's base before the fix: `got date`, `got datetime`, `got time`, `a list that holds date`, the fallback's Python type names). The date branch taken out sends a bare date and a list that holds one to the fallback, and the kind table's two date rows are red."
   }
 ]

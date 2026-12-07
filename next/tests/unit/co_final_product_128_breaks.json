@@ -1,0 +1,14 @@
+[
+ {
+  "id": "cofp128-duplicate-path-refusal-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+  "old": "        settled = posixpath.normpath(entry[\"path\"])\n        holder = settled_paths.get(settled)\n        if holder is not None:\n            raise ConfigError(\n                f\"{item_where}: the path {entry['path']} is the member {holder}'s\"\n            )\n        settled_paths[settled] = entry[\"name\"]",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_128_round.py::test_a_second_entry_that_names_one_path_is_refused",
+   "tests/unit/test_co_final_product_128_round.py::test_the_twin_cell_refused_by_the_real_commands"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-711: the loader must refuse a second [[repo]] entry whose path, folded as hub.py::member_dir folds it, is another entry's; with the refusal taken out the play's cell h-twice loads again and `vsdd gate spec --json --only flags` names THREE members, api, web, api2, answering the flag choice once per name on the same head, exit 0 (measured on the base 930f7645), which both tests red-flag."
+ }
+]

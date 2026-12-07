@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-128-C1-1",
+  "origin": "co-final-product-128, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "problem": "Caused by the fix of ORCH-916. The new helper _shape_kind (toolchain.py:809-828) ends in the fallback `return type(value).__name__`. TOML's date and time values reach it, and no test does. Measured on the tree with file_refusal(COMMANDS_ONLY + '\\n[paths]\\nsource = <raw>\\n'): raw `1979-05-27` answers `[paths].source must be a list of strings, got date`; `1979-05-27T07:32:00Z` answers `... got datetime`; `07:32:00` answers `... got time`; `[1979-05-27]` answers `... got a list that holds date`. Each of these is a Python type name and not the sentence's `a <kind>` form (a string, a number, a boolean, a table). No value is printed, so D33-21 holds. The kind table of test_the_shape_refusal_names_the_kind_never_the_value pins eight shapes and none of them is a date or a time, so a branch no test reaches stands beside the fix (REVIEW-CHECKLIST confirmer step 3).",
+  "proposed_resolution": "In toolchain.py::_shape_kind, name TOML's three remaining kinds before the fallback: datetime.datetime gives `a date and time`, tested before datetime.date because datetime is date's subclass; datetime.date gives `a date`; datetime.time gives `a time` (import datetime inside the helper or at the module head). Keep `type(value).__name__` only as the last line, or drop it if nothing else can reach it from tomllib. Add four rows to the kind table of next/tests/unit/test_fix_toolchain_source_catch_all.py::test_the_shape_refusal_names_the_kind_never_the_value: ('1979-05-27', 'a date'), ('1979-05-27T07:32:00Z', 'a date and time'), ('07:32:00', 'a time'), ('[1979-05-27]', 'a list that holds a date'). Add one row to next/tests/unit/fix_toolchain_source_catch_all_breaks.json that takes the date branch out, so `got date` comes back and the test turns red.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

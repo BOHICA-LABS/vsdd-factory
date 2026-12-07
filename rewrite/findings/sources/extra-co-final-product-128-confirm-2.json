@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-128-C2-1",
+  "origin": "co-final-product-128, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "problem": "Not caused by the fix: the base's own, and the rider of ORCH-916 kept it standing on purpose by its bound ('every other refusal's sentence ... answer as today'). It is a second case of ORCH-916's class on the same mechanism. The class is a shape refusal of the toolchain file's check that prints the value, and the mechanism is toolchain.py::_check_table, the one caller of the changed _shape_kind. Line 865 raises `[commands].{key} must be a string, got {value!r}`, so a [commands] value that is no string and holds the project's absolute path puts that path into the text a person approves by (D33-21), as the [paths] sentence did before ORCH-916. Measured on the tree (mark e3a34f6e) with file_refusal(COMMANDS_ONLY with its lint line replaced): `lint = [\"/home/someone/proj/run-lint.sh\"]` answers `[commands].lint must be a string, got ['/home/someone/proj/run-lint.sh']`; `lint = { a = \"/home/someone/proj\" }` answers `[commands].lint must be a string, got {'a': '/home/someone/proj'}`. No test under next/tests pins this sentence and no break row anchors it (grep for `must be a string` in tests/: none). Not on the path of ordinary use: a command is a string in every file that init or the ingest writes.",
+  "proposed_resolution": "Use one rule for every shape sentence of toolchain.py::_check_table: the sentence names the kind through _shape_kind and never the value. Line 865 becomes `[commands].{key} must be a string, got {_shape_kind(value)}`, so a list of strings reads `got a list` (_shape_kind answers `a list` for a list whose members are all strings), a table `got a table` and a number `got a number`. Add a test to next/tests/unit/test_fix_toolchain_source_catch_all.py, beside test_the_shape_refusal_names_the_kind_never_the_value. It writes a [commands] value that holds the project's root, a list and then a table, and goes through toolchain_plan and the ingest row. It asserts the sentence with the kind and that str(root) stands in neither. Add a kind table for [commands] as well: a list of strings, a table, a number, a boolean, a date. Add a row to next/tests/unit/fix_toolchain_source_catch_all_breaks.json that puts `{value!r}` back on line 865, so the test turns red. Every other refusal's sentence and every taken file answer as today.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]
