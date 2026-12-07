@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+import stat
 import tomllib
 from dataclasses import dataclass
 from datetime import date
@@ -254,9 +255,13 @@ def integration_head(project, config, repo: str = "") -> str:
     :class:`~vsdd.state.gitrun.GitError`: the caller makes it
     ``unmeasured`` (finding WR-flags-plan-3). At a
     member the git is the member's own (the widening's hub-gates, 3.2: the
-    flag checks of the plan read over ``site.git``)."""
-    from ..state.gitrun import GitError, git
-
+    flag checks of the plan read over ``site.git``). A name git
+    ``check-ref-format`` refuses can be no branch (ORCH-1061, ruling
+    (Y2) way (a)): the name is asked first, and where a file stands at
+    its path under the git directory it is answered as any ref that is
+    there and reads no commit id, while where nothing stands the branch
+    is absent — a configured integration branch is a branch's name, and
+    never a revision read for another tree."""
     root = Path(project)
     if repo:
         from ..state import hub as SH
@@ -268,6 +273,50 @@ def integration_head(project, config, repo: str = "") -> str:
     if isinstance(branches, dict):
         integration = str(branches.get("integration", "develop") or "develop")
     ref = f"refs/heads/{integration}"
+    from ..state.gitrun import GitError, git
+
+    try:
+        git(root, "check-ref-format", ref)
+    except GitError as format:
+        if format.returncode != 1:
+            raise
+        # no ref of that name can stand (measured on git 2.43.0 and on
+        # the floor 2.34.1: exit 1 for every name that is no branch):
+        # where a file stands at its path under the git directory the
+        # name is a ref that is there and reads no commit id, and where
+        # nothing stands the branch is absent (ORCH-1061, ruling (Y2)
+        # way (a))
+        if _ref_stands(root, ref):
+            raise GitError(f"{ref} is there and reads no commit id",
+                           1, "") from format
+        return ""
+    return _head_of(root, ref)
+
+
+def _head_of(root: Path, ref: str) -> str:
+    """The commit id ``ref`` names, asked of git, never judged from the
+    ref file's bytes (co-final-product-85-C2-2, over ORCH-710). The
+    peeled verify answers the standing head. Past its exit 1, the
+    unpeeled verify names a ref that holds an object no commit peels
+    from, and ``git symbolic-ref --quiet`` is asked what the ref is:
+    exit 1 is answered by :func:`_ref_stands` — a ref that stands read
+    no commit id, and nothing stands and the branch is absent — and
+    exit 0 hands the target it printed over: ``symbolic-ref`` resolves
+    a chain of symbolic refs itself and prints the chain's end (a
+    chain of three prints its end, a self-running chain and a chain
+    deeper than git follows exit 128 "No such ref": measured on git
+    2.43.0 and on the floor 2.34.1), so the printed end is judged once.
+    A target that begins with ``refs/`` is judged by the same steps; any
+    other target is never handed to a verify, whose search of tags,
+    branches and remote branches would answer another ref's commit
+    (ORCH-1060) — it is read where git reads it, at the top of the git
+    directory, and answers the unmeasured line when something stands
+    there and the absent branch when nothing does. Any other exit of
+    the two git questions (a broken ref file, a symbolic chain deeper
+    than git follows, a ref in a folder the reader cannot search) is
+    the unmeasured line."""
+    from ..state.gitrun import GitError, git
+
     try:
         out = git(root, "rev-parse", "--verify", "--quiet",
                   f"{ref}^{{commit}}", check=True)
@@ -275,11 +324,10 @@ def integration_head(project, config, repo: str = "") -> str:
         if exc.returncode != 1:
             raise
         # exit 1 is the branch's absence and a ref that is there and reads
-        # no commit id alike (ORCH-710): the unpeeled ref and the ref file
-        # tell the two apart. The unpeeled verify exits 0 exactly when the
-        # ref names an object that is no commit — a tree's id, or an id
-        # whose object is gone, loose or packed — and 1 for the absent
-        # branch and for the spellings the loose file settles below.
+        # no commit id alike (ORCH-710): the unpeeled verify and the
+        # symbolic-ref question tell the two apart. The unpeeled verify
+        # exits 0 exactly when the ref names an object that is no commit —
+        # a tree's id, or an id whose object is gone, loose or packed.
         try:
             git(root, "rev-parse", "--verify", "--quiet", ref, check=True)
         except GitError as unpeeled:
@@ -288,25 +336,80 @@ def integration_head(project, config, repo: str = "") -> str:
         else:
             raise GitError(f"{ref} is there and reads no commit id", 1,
                            "") from exc
-        where = git(root, "rev-parse", "--git-path", ref, check=True).strip()
-        path = Path(where)
-        if not path.is_absolute():
-            path = root / path
-        if path.is_file():  # absent or a directory: the absent branch
-            try:
-                content = path.read_bytes()
-            except OSError as read_exc:
-                raise GitError(f"{ref} is there and reads no commit id",
-                               1, "") from read_exc
-            if not content.startswith(b"ref: "):
-                # zero bytes, a blank line, a file that is not UTF-8 and
-                # text that names no object alike: the branch's ref is
-                # there and reads no commit id (ORCH-710)
-                raise GitError(f"{ref} is there and reads no commit id",
-                               1, "") from exc
-        return ""  # an absent or unborn branch (fact 3); a symbolic ref
-        # that reads no commit stays the absent branch too (C1-1)
+        try:
+            target = git(root, "symbolic-ref", "--quiet", ref, check=True)
+        except GitError as symbolic:
+            if symbolic.returncode == 1:
+                # not a symbolic ref: a ref of the name may still stand
+                if _ref_stands(root, ref):
+                    raise GitError(f"{ref} is there and reads no commit id",
+                                   1, "") from exc
+                return ""  # an absent or unborn branch (fact 3)
+            # any other exit: git reads no ref where one may stand — a
+            # broken loose ref or packed line, a symbolic chain deeper
+            # than git follows, a ref the reader may not reach — never
+            # the branch's absence
+            raise GitError(f"{ref} is there and reads no commit id",
+                           1, "") from symbolic
+        target = target.strip()
+        if target.startswith("refs/"):
+            # a full ref name is judged by the same steps: git resolved
+            # the chain and printed its end
+            return _head_of(root, target)
+        # a target that is no full ref name is read where git reads it,
+        # at the top of the git directory — never searched for
+        # (ORCH-1060, ruling (Y1))
+        if _ref_stands(root, target):
+            raise GitError(f"{target} is there and reads no commit id",
+                           1, "") from exc
+        return ""  # nothing stands at the target: the absent branch
     return out or ""
+
+
+def _ref_stands(root: Path, ref: str) -> bool:
+    """Whether a ref of the name stands at all, read for the one question
+    (co-final-product-85-C2-2): git's own listing answers it by no exit
+    code — a broken loose ref is ``for-each-ref``'s successful no-op with
+    a warning on standard error, a packed line that names the ref with no
+    id is a silent success — so the loose file and packed-refs are read
+    here, after ``git symbolic-ref --quiet`` has answered "not symbolic"
+    (exit 1). The ref stands when its loose file is a regular file or
+    cannot be stat'ed (an OSError short of the ref's absence: a folder
+    the reader cannot search is answered before this reader, by git's
+    exit 128 "No such ref" — measured on 2.43.0), or when packed-refs
+    names it. A missing file and a name under a plain file (ENOTDIR) are
+    the branch's absence, as git reads them."""
+    from ..state.gitrun import git
+
+    where = git(root, "rev-parse", "--git-path", ref, check=True).strip()
+    path = Path(where)
+    if not path.is_absolute():
+        path = root / path
+    try:
+        mode = path.stat().st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        # no loose file: packed-refs is still to be read. ENOTDIR is an
+        # absence too, git's own reading (a name under a plain file —
+        # measured: both verifies and `symbolic-ref --quiet` exit 1, and
+        # git's files backend answers the ref as missing)
+        pass
+    except OSError:
+        return True
+    else:
+        if stat.S_ISREG(mode):
+            return True
+    packed = Path(git(root, "rev-parse", "--git-path", "packed-refs",
+                      check=True).strip())
+    if not packed.is_absolute():
+        packed = root / packed
+    try:
+        lines = packed.read_text(encoding="utf-8",
+                                 errors="replace").splitlines()
+    except OSError:
+        return False
+    return any(not line.startswith(("#", "^")) and
+               (line == ref or line.endswith(f" {ref}"))
+               for line in lines)
 
 
 def required_empty(config, keys) -> list[str]:

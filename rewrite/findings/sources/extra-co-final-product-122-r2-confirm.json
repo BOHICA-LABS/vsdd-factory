@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-122-r2-C1-1",
+  "origin": "co-final-product-122-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py::_head_of (`if target.startswith(\"refs/\"):`); next/tests/unit/test_co_final_product_85_round.py; next/tests/unit/co_final_product_85_breaks.json",
+  "problem": "Left by the ORCH-1060 fix: no test holds the edge of the full-name guard of ruling (Y1). The code is right, but every short-target test uses a target that does not begin with `refs` (cfp122-short, origin/cfp122-short, heads/cfp122-short). Measured in a clone of the last mark 98573d5f: with the guard loosened to `if target.startswith(\"ref\"):`, all 30 tests of test_co_final_product_85_round.py pass. In the world `git tag refsx HEAD; git symbolic-ref refs/heads/develop refsx` (branch dropped first; both verifies exit 1 and `symbolic-ref --quiet` prints `refsx`), the loosened tree hands `refsx` to the verify again. PC.integration_head then answers the tag's commit, PC.choice answers that head with counts keyed 1 and no finding, and the fill fills with that head and scans it. That is ORCH-1060 again. The mark answers the absent branch here, as the base 422fda17 does. The same gap holds for `startswith(\"refs\")` without the slash, which would also take a target `refsx` or `refs-x`. Off the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_85_round.py add test_a_short_target_that_begins_with_refs_is_the_absent_branch, built as test_a_short_target_that_a_tag_bears_is_the_absent_branch but with the short target `refsx` borne by a tag (`_bent_to_a_short_target(root, branch, \"refsx\", lambda root: _git(root, \"tag\", \"refsx\", \"HEAD\"))`). PC.choice must answer head '' with counts ZEROS, no unmeasured line and the runbook finding alone. Add one break row to next/tests/unit/co_final_product_85_breaks.json, id r2-c1-1-the-full-name-guard-loosened: old '        if target.startswith(\"refs/\"):\\n', new '        if target.startswith(\"refs\"):\\n', tests naming the new test. The row must hold, and no other row may move.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-122-r2-C1-2",
+  "origin": "co-final-product-122-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py::integration_head (`if format.returncode != 1:\\n            raise`); next/tests/unit/test_co_final_product_85_round.py; next/tests/unit/co_final_product_85_breaks.json",
+  "problem": "Caused by the ORCH-1061 fix: the new guard's re-raise of a check-ref-format exit other than 1 is a branch no test reaches. The fixer's record says that non-1 exit 'stays a git fault (the unmeasured line)' and that no branch is left that no test reaches, but no test makes `git check-ref-format` fail. Measured in a clone of the last mark 98573d5f: with `if format.returncode != 1:\\n            raise\\n` changed to `if False:\\n            raise\\n`, all 106 tests of test_co_final_product_85_round.py, test_flags_plan_choice.py, test_flags_plan_fill.py, test_flags_plan_ready.py, test_fix_hub_flag_scan.py and test_hub_gates.py pass. With that break, a git fault in check-ref-format alone (a timeout, a signal) on a project whose branch is absent is read as a name that can be no branch. _ref_stands then finds nothing, and the choice answers the absent branch's findings at zeros where the unmeasured line is due. Off the path of ordinary use: only a git fault reaches it.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_85_round.py add test_a_failing_check_ref_format_is_unmeasured, built as test_a_third_failure_of_the_unpeeled_verify_is_unmeasured. Drop the integration branch (`_drop_branch`), then monkeypatch vsdd.state.gitrun.git with a stand-in that answers `(\"check-ref-format\", f\"refs/heads/{branch}\")` with GitError(\"git check-ref-format exited 128: a third failure\", 128, \"fatal: a third failure\") and passes every other call to the real git. PC.choice must answer the unmeasured line through _is_the_unmeasured_head, its text holding 'a third failure', and the stand-in must have been asked once. Add a break row r2-c1-2-the-check-ref-format-fault-swallowed: old '        if format.returncode != 1:\\n            raise\\n', new '        if False:\\n            raise\\n', tests naming the new test. With the break the absent branch's zeros come back, so the row holds.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ }
+]

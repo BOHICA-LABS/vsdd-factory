@@ -70,7 +70,9 @@ When the project's local integration branch is absent, the head is an empty tree
 and, with `detected = true`, the patterns match nothing on it — the same findings at counts of zero, and a
 project before its first commit (`detected = false`) keeps its zeros. A branch whose ref is there and reads
 no commit id cannot be measured: the check says so in an unmeasured line, and what cannot be measured never
-passes by default. It also counts what the patterns find on the integration head: keyed reads, unkeyed reads
+passes by default. A symbolic ref is followed as far as git follows one: a chain that ends in an absent ref
+reads as the absent branch, and a chain that ends in a ref that is there and reads no commit id is such an
+unmeasured line. It also counts what the patterns find on the integration head: keyed reads, unkeyed reads
 and matches of a bypass pattern outside the interface. The `spec` packet prints the three numbers."""
 unmeasured = "Whether the patterns find every read, and whether a reason the record gives holds. The adversary checks both in `review-specs` ([[table:flag-duties]])"
 

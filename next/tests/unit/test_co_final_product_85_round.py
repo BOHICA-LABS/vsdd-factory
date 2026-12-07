@@ -435,6 +435,116 @@ def test_the_twelve_ref_spellings(tmp_path):
                 (name, outcome.findings)
 
 
+# -------------------------------------------- a symbolic ref, asked of git ---
+# (co-final-product-85-C2-2: the reader asks git whether the branch's ref
+# stands and what it is; the loose file's bytes no longer say. One dangling
+# symbolic ref answers one way in its three spellings, and a chain of
+# symbolic refs that ends in a ref that is there and reads no commit id is
+# the unmeasured line. Measured on git 2.43.0 and on the floor 2.34.1:
+# `git symbolic-ref --quiet` exits 0 for each spelling of the dangling ref
+# and prints refs/heads/nowhere, and exits 128 "No such ref" where it reads
+# no ref at all.)
+
+
+def test_the_three_symbolic_spellings_are_one_dangling_answer(tmp_path):
+    """One dangling symbolic ref, three spellings — spaced, none and a tab
+    after ``ref:``: the absent branch's findings at zeros, no unmeasured
+    line, the way the reader answers the spaced spelling. Git reads the
+    three spellings as the same ref; the bytes test read the other two as
+    refs that read no commit id."""
+    for name, spelling in (("none", b"ref:refs/heads/nowhere\n"),
+                           ("tab", b"ref:\trefs/heads/nowhere\n"),
+                           ("spaced", b"ref: refs/heads/nowhere\n")):
+        from vsdd.state import hub as SH
+
+        root = project(tmp_path / name)
+        branch = SH.site(root).branch
+        _git(root, "checkout", "-q", "--detach")
+        (Path(root) / ".git" / "refs" / "heads" / branch).write_bytes(
+            spelling)
+        outcome = PC.choice(root)
+        assert outcome.metrics["head"] == "", (name, outcome.metrics)
+        assert outcome.metrics["counts"] == ZEROS, (name, outcome.metrics)
+        assert outcome.metrics["unmeasured"] == [], (name, outcome.metrics)
+        assert [one["key"].split(":")[1] for one in outcome.findings] \
+            == ["runbook"], (name, outcome.findings)
+
+
+def test_a_symbolic_ref_to_a_ref_of_text_is_unmeasured(tmp_path):
+    """A symbolic ref whose target is there and reads no commit id —
+    ``ref: refs/heads/cfp85-other`` and the target holds text: the chain
+    ends in a ref that is there and reads no commit id, so the choice
+    holds the counts back and says the head cannot be read, never the
+    absent branch's zeros (co-final-product-85-C2-2, over ORCH-710)."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    heads = Path(root) / ".git" / "refs" / "heads"
+    (heads / "cfp85-other").write_bytes(b"garbage\n")
+    (heads / branch).write_bytes(b"ref: refs/heads/cfp85-other\n")
+    outcome = PC.choice(root)
+    _is_the_unmeasured_head(outcome, "a symbolic ref to a ref of text")
+    assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
+def test_an_unreachable_refs_folder_is_unmeasured(tmp_path):
+    """The folder ``refs/heads`` of mode 000, the branch's ref inside it
+    sound: no Python of the product may mistake the branch for absent on
+    that account — the unmeasured line. Measured on git 2.43.0: git's own
+    ``symbolic-ref --quiet`` exits 128 "No such ref" here, before any
+    stat of the reader's own, so the answer is the same on 3.11 to 3.15
+    and no branch of the reader depends on whether ``Path.is_file``
+    raises (it swallows the error from 3.13 on and raises it before).
+    Root searches any folder, so the world cannot be built by root."""
+    import pytest
+    from vsdd.state import hub as SH
+
+    if os.geteuid() == 0:
+        pytest.skip("root searches a folder of mode 000")
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _break_ref(root, branch)
+    ref = Path(root) / ".git" / "refs" / "heads" / branch
+    ref.write_text(_git(root, "rev-parse", "HEAD").stdout, encoding="utf-8")
+    heads = ref.parent
+    heads.chmod(0)
+    try:
+        outcome = PC.choice(root)
+    finally:
+        heads.chmod(0o755)
+    _is_the_unmeasured_head(outcome, "a folder of mode 000")
+    assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
+def test_a_packed_line_with_no_id_is_unmeasured(tmp_path):
+    """A packed-refs line that names the integration ref and holds no id,
+    no loose file beside it: git's two verifies exit 1 and git's listing
+    answers nothing at all, yet the ref stands — the unmeasured line,
+    never the absent branch's zeros (co-final-product-85-C2-2). The line
+    is put where the refname sorts, as git's own pack-refs writes the
+    file."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    _git(root, "pack-refs", "--all")
+    packed = Path(root) / ".git" / "packed-refs"
+    lines = [f"this-is-no-id refs/heads/{branch}\n"
+             if line.rstrip().endswith(f" refs/heads/{branch}") else line
+             for line in packed.read_text().splitlines(True)]
+    packed.write_text("".join(lines), encoding="utf-8")
+    assert not (Path(root) / ".git" / "refs" / "heads" / branch).is_file()
+    outcome = PC.choice(root)
+    _is_the_unmeasured_head(outcome, "a packed line with no id")
+    assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
 # ------------------------------------------------------------------ the row ---
 
 
@@ -507,6 +617,39 @@ def test_a_third_failure_of_the_unpeeled_verify_is_unmeasured(
         outcome.metrics
 
 
+def test_a_failing_check_ref_format_is_unmeasured(tmp_path, monkeypatch):
+    """The ruled guard of ORCH-1061: a fault of `git check-ref-format`
+    alone (a timeout, a signal) is not exit 1, and exit 1 is all the
+    absent branch is — the stand-in answers only the check-ref-format
+    call with exit 128 and passes every other call to the real git. With
+    the re-raise out the failed check reads as a name that can be no
+    branch and the absent branch's zeros are answered where the counts
+    are withheld."""
+    from vsdd.state import gitrun
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _drop_branch(root, branch)
+    real = gitrun.git
+    asked = []
+
+    def stand_in(cwd, *args, **kwargs):
+        if args == ("check-ref-format", f"refs/heads/{branch}"):
+            asked.append(args)
+            raise gitrun.GitError(
+                "git check-ref-format exited 128: a third failure",
+                128, "fatal: a third failure")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(gitrun, "git", stand_in)
+    outcome = PC.choice(root)
+    assert len(asked) == 1, asked
+    _is_the_unmeasured_head(outcome, "a third failure")
+    assert "a third failure" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
 def test_a_ref_file_that_cannot_be_read_is_unmeasured(tmp_path):
     """A loose ref file of mode 000: git reads no commit id from it and the
     reader cannot open it either. The ref is there, so the head cannot be
@@ -551,3 +694,441 @@ def test_a_folder_in_the_refs_place_is_the_absent_branch(tmp_path):
     assert outcome.metrics["unmeasured"] == [], outcome.metrics
     assert [one["key"].split(":")[1] for one in outcome.findings] \
         == ["runbook"], outcome.findings
+
+
+# -------------------------------------- the standing question's own arms ---
+# (co-final-product-122-C1-2, co-final-product-122-C1-3: the loose-file
+# arms of ``_ref_stands`` are reached by no world git builds by itself —
+# git answers a regular ref file "No such ref" (exit 128) before the
+# reader's stat — so each arm is held through PC.choice with ``Path.stat``
+# standing in for the file system, and a row of the table takes each out.
+# A name under a plain file is the branch's absence, as git reads
+# ENOTDIR: measured on 2.43.0, both verifies and ``symbolic-ref
+# --quiet`` exit 1 there.)
+
+
+def test_a_chain_ending_in_a_packed_line_with_no_id_is_unmeasured(tmp_path):
+    """A symbolic ref whose target stands only in packed-refs, in a line
+    that holds no id: ``refs/heads/<branch>`` reads ``ref:
+    refs/heads/cfp122-target``, the target's packed line holds
+    ``this-is-no-id`` in its sorted place among the other lines and no
+    loose file stands for it. ``symbolic-ref --quiet`` answers the
+    chain's end (exit 0), the target stands in the reader's packed
+    question, and the choice says the head cannot be read, naming the
+    target, the counts held back (co-final-product-122-C1-2). With the
+    follow out the first reader answers the absent branch's zeros."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    _git(root, "branch", "cfp122-target", "HEAD")
+    _git(root, "pack-refs", "--all")
+    packed = Path(root) / ".git" / "packed-refs"
+    lines = ["this-is-no-id refs/heads/cfp122-target\n"
+             if line.rstrip().endswith(" refs/heads/cfp122-target") else line
+             for line in packed.read_text().splitlines(True)]
+    packed.write_text("".join(lines), encoding="utf-8")
+    assert not (Path(root) / ".git" / "refs" / "heads"
+                / "cfp122-target").exists()
+    (Path(root) / ".git" / "refs" / "heads" / branch).write_text(
+        "ref: refs/heads/cfp122-target\n", encoding="utf-8")
+    outcome = PC.choice(root)
+    _is_the_unmeasured_head(outcome, "a chain ending in a packed line")
+    assert "refs/heads/cfp122-target" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
+def test_a_regular_ref_file_makes_the_ref_stand(tmp_path, monkeypatch):
+    """The loose-file arm of the standing question: a regular file at the
+    ref's path means the ref stands, whichever way git's exit fell out.
+    With the branch absent, ``symbolic-ref --quiet`` answers "not
+    symbolic" (exit 1, measured) and ``Path.stat`` standing in for the
+    file system answers a regular file, the choice says the head cannot
+    be read, never the absent branch's zeros (co-final-product-122-C1-2).
+    With the regular-file test out the reader falls to packed-refs and
+    answers the absent branch."""
+    import types
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _drop_branch(root, branch)
+    real_stat = Path.stat
+
+    def fake_stat(self):
+        if str(self).endswith(f"refs/heads/{branch}"):
+            return types.SimpleNamespace(st_mode=0o100644)
+        return real_stat(self)
+
+    monkeypatch.setattr(Path, "stat", fake_stat)
+    outcome = PC.choice(root)
+    _is_the_unmeasured_head(outcome, "a regular ref file")
+    assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
+def test_an_erroring_stat_does_not_read_the_ref_absent(tmp_path,
+                                                       monkeypatch):
+    """The loose-file arm's OSError side: a stat that fails short of the
+    ref's absence is a ref that stands. With the branch absent,
+    ``symbolic-ref --quiet`` answers "not symbolic" (exit 1, measured)
+    and ``Path.stat`` made to raise PermissionError at the ref's path,
+    the choice says the head cannot be read, never the absent branch's
+    zeros (co-final-product-122-C1-2; no world git builds by itself
+    reaches the arm, a folder of mode 000 being answered first by git's
+    exit 128). With the arm out the reader answers the absent branch."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _drop_branch(root, branch)
+    real_stat = Path.stat
+
+    def fake_stat(self):
+        if str(self).endswith(f"refs/heads/{branch}"):
+            raise PermissionError(13, "stat barred")
+        return real_stat(self)
+
+    monkeypatch.setattr(Path, "stat", fake_stat)
+    outcome = PC.choice(root)
+    _is_the_unmeasured_head(outcome, "an erroring stat")
+    assert "reads no commit id" in outcome.metrics["unmeasured"][0], \
+        outcome.metrics
+
+
+def test_a_name_under_a_plain_file_is_the_absent_branch(tmp_path):
+    """``[branches].integration = '<branch>/x'`` while the branch
+    ``<branch>`` stands: the ref's path runs under a plain file. git
+    reads ENOTDIR as the ref's absence — measured on 2.43.0, both
+    verifies and ``symbolic-ref --quiet`` exit 1 — so the choice answers
+    the absent branch, the runbook finding at zeros and no unmeasured
+    line (co-final-product-122-C1-3). Read as a standing ref the choice
+    would say ``refs/heads/<branch>/x is there and reads no commit
+    id``."""
+    from tests.unit._repo import set_keys
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    set_keys(root, "branches", integration=f"{branch}/x")
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+# -------------------------- a symbolic target that is no full ref name ---
+# (ORCH-1060, ruling (Y1): after `git symbolic-ref --quiet` exits 0, a
+# target that begins with `refs/` is judged by the same steps; any other
+# target is never handed to a verify, whose search of tags, branches and
+# remote branches answers another ref's commit where the base refused —
+# it is read where git reads it, at the top of the git directory, and
+# answers the unmeasured line when something stands there and the absent
+# branch when nothing does. Measured on git 2.43.0: both verifies of the
+# integration ref exit 1 for each such world, `symbolic-ref --quiet`
+# prints the short target, and `rev-parse --git-path <short name>`
+# answers `<git dir>/<short name>`.
+
+
+def _bent_to_a_short_target(root, branch, target, plant):
+    """The round's project detached, the bearers planted and the
+    integration branch's ref bent into a symbolic ref of the short
+    target by git itself. Answers the commit ``target`` resolves to."""
+    _git(root, "checkout", "-q", "--detach")
+    if plant is not None:
+        plant(root)
+    _git(root, "symbolic-ref", f"refs/heads/{branch}", target)
+    other = _git(root, "rev-parse", "--verify", "--quiet", target,
+                 check=False)
+    assert other.returncode == 0 and other.stdout.strip(), target
+    return other.stdout.strip()
+
+
+def test_a_short_target_that_a_branch_bears_is_the_absent_branch(tmp_path):
+    """A dangling symbolic ref made by git whose target is a short name a
+    BRANCH bears: the absent branch's findings at zeros, never the other
+    branch's commit (ORCH-1060)."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _bent_to_a_short_target(
+        root, branch, "cfp122-short",
+        lambda root: _git(root, "branch", "cfp122-short", "HEAD"))
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+def test_a_short_target_that_a_tag_bears_is_the_absent_branch(tmp_path):
+    """A dangling symbolic ref whose target is a short name a TAG bears:
+    the absent branch's findings at zeros, never the tag's commit."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _bent_to_a_short_target(
+        root, branch, "cfp122-short",
+        lambda root: _git(root, "tag", "cfp122-short", "HEAD"))
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+def test_a_short_target_that_begins_with_refs_is_the_absent_branch(tmp_path):
+    """A dangling symbolic ref whose target begins with `refs` but is no
+    full ref name (`refsx`, borne by a tag): the full-name guard takes the
+    slash into account, so the target is never handed to a verify, whose
+    search of tags, branches and remote branches would answer the tag's
+    commit — the absent branch's findings at zeros (ORCH-1060, ruling
+    (Y1)'s edge)."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _bent_to_a_short_target(
+        root, branch, "refsx",
+        lambda root: _git(root, "tag", "refsx", "HEAD"))
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+def test_a_short_target_that_a_remote_branch_bears_is_the_absent_branch(
+        tmp_path):
+    """A dangling symbolic ref whose target is a short name a
+    remote-tracking branch bears (`origin/cfp122-short`): the absent
+    branch's findings at zeros, never the remote branch's commit."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _bent_to_a_short_target(
+        root, branch, "origin/cfp122-short",
+        lambda root: _git(root, "update-ref",
+                          "refs/remotes/origin/cfp122-short", "HEAD"))
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+def test_a_short_target_written_by_hand_is_the_absent_branch(tmp_path):
+    """`ref: heads/cfp122-short` written into the ref file by hand while
+    a branch bears the name: the target is no full ref name, so it is
+    never searched for — the absent branch's findings at zeros."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    _git(root, "branch", "cfp122-short", "HEAD")
+    (Path(root) / ".git" / "refs" / "heads" / branch).write_bytes(
+        b"ref: heads/cfp122-short\n")
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+def test_a_short_target_whose_path_is_packed_is_the_absent_branch(tmp_path):
+    """A short target whose name a PACKED branch bears: nothing stands at
+    the target's path at the top of the git directory (packed-refs holds
+    full names alone), so the absent branch's findings at zeros — never
+    the packed branch's commit read through a search."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    _git(root, "branch", "cfp122-short", "HEAD")
+    _git(root, "pack-refs", "--all")
+    assert not (Path(root) / ".git" / "refs" / "heads"
+                / "cfp122-short").is_file()
+    _git(root, "symbolic-ref", f"refs/heads/{branch}", "cfp122-short")
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == "", outcome.metrics
+    assert outcome.metrics["counts"] == ZEROS, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert [one["key"].split(":")[1] for one in outcome.findings] \
+        == ["runbook"], outcome.findings
+
+
+def test_a_short_target_whose_path_stands_is_unmeasured(tmp_path,
+                                                        monkeypatch):
+    """A short target whose path at the top of the git directory is a
+    regular file: the chain's printed end is no full ref name and
+    something stands where git reads it, so the head cannot be measured
+    (ORCH-1060, ruling (Y1)). No git-built world reaches the arm — where
+    the target file stands and holds a commit's id, git's own first
+    verify answers it, and where it holds text git's symbolic-ref exits
+    128 (measured on 2.43.0) — so ``Path.stat`` stands in for the file
+    system, as the neighbouring guards of the standing question do."""
+    import types
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _git(root, "checkout", "-q", "--detach")
+    _git(root, "symbolic-ref", f"refs/heads/{branch}", "cfp122-short")
+    assert not (Path(root) / ".git" / "cfp122-short").exists()
+    real_stat = Path.stat
+
+    def fake_stat(self):
+        if str(self).endswith("/.git/cfp122-short"):
+            return types.SimpleNamespace(st_mode=0o100644)
+        return real_stat(self)
+
+    monkeypatch.setattr(Path, "stat", fake_stat)
+    outcome = PC.choice(root)
+    _is_the_unmeasured_head(outcome, "a short target whose path stands")
+    assert "cfp122-short" in outcome.metrics["unmeasured"][0], outcome.metrics
+
+
+def test_a_short_target_full_name_control_answers_that_head(tmp_path):
+    """The control: the same symbolic ref with the target's FULL name
+    `refs/heads/cfp122-short` answers that branch's head, as today and
+    as the base — git resolves it at the first verify."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    other = _bent_to_a_short_target(
+        root, branch, "refs/heads/cfp122-short",
+        lambda root: _git(root, "branch", "cfp122-short", "HEAD"))
+    outcome = PC.choice(root)
+    assert outcome.metrics["head"] == other, outcome.metrics
+    assert outcome.metrics["counts"] == \
+        {"keyed": 1, "unkeyed": 0, "bypasses": 0}, outcome.metrics
+    assert outcome.metrics["unmeasured"] == [], outcome.metrics
+    assert list(outcome.findings) == [], outcome.findings
+
+
+def test_a_short_target_never_passes_the_command(tmp_path):
+    """Once through the real command (`vsdd gate spec --json --only
+    flags`): with the integration branch's ref a symbolic ref whose
+    target is no full ref name, the command exits 1 with the absent
+    branch's runbook finding — never a head counted (ORCH-1060)."""
+    from vsdd.state import hub as SH
+
+    root = project(tmp_path)
+    branch = SH.site(root).branch
+    _bent_to_a_short_target(
+        root, branch, "cfp122-short",
+        lambda root: _git(root, "branch", "cfp122-short", "HEAD"))
+    code, _answer, rows = _single_command(root, "--only", "flags",
+                                          tmp=tmp_path)
+    assert code == 1, rows
+    assert [one["title"] for one in rows] == \
+        ["the runbook 'docs/runbook.md' is not on the integration head"], \
+        rows
+
+
+# ----------------- a configured name that can be no branch (ORCH-1061) ---
+# (Ruling (Y2) way (a): integration_head asks git `check-ref-format
+# refs/heads/<name>` FIRST; a name it refuses is the absent branch where
+# nothing stands at its path under the git directory, and the unmeasured
+# line where a file stands there — the ruling's amendment of 2026-12-06
+# 23:51. Measured on git 2.43.0: check-ref-format exits 1 for each of the
+# twelve spellings below and 0 for every valid name. The four revision
+# spellings move from a head to the absent branch's answer: a configured
+# integration branch is a branch's name and never a revision, so the
+# parent's commit is no longer judged as the integration head.)
+
+
+def _projects(tmp_path, names):
+    """One fresh project per integration name, its factory.toml set to
+    the name, yielded beside the name."""
+    from tests.unit._repo import set_keys
+
+    for number, name in enumerate(names):
+        root = project(tmp_path / f"w{number}")
+        set_keys(root, "branches", integration=name)
+        yield root, name
+
+
+def test_a_name_that_can_be_no_branch_is_the_absent_branch(tmp_path):
+    """The eight invalid spellings of the report: the absent branch's
+    findings at zeros and no unmeasured line — no sentence of the answer
+    says a ref `is there` where nothing stands (ORCH-1061)."""
+    from vsdd.state import hub as SH
+
+    probe = project(tmp_path / "probe")
+    branch = SH.site(probe).branch
+    names = ("a b", "a..b", "a*", "a:b", "a//b", "a\\b", ".hidden",
+             f"{branch}.lock")
+    for root, name in _projects(tmp_path, names):
+        outcome = PC.choice(root)
+        assert outcome.metrics["head"] == "", (name, outcome.metrics)
+        assert outcome.metrics["counts"] == ZEROS, (name, outcome.metrics)
+        assert outcome.metrics["unmeasured"] == [], (name, outcome.metrics)
+        assert [one["key"].split(":")[1] for one in outcome.findings] \
+            == ["runbook"], (name, outcome.findings)
+
+
+def test_a_revision_spelling_is_never_read_as_a_head(tmp_path):
+    """The four revision spellings: the absent branch's answer, never the
+    parent's or the branch's own commit — the ruled move (ORCH-1061,
+    ruling (Y2) way (a))."""
+    from vsdd.state import hub as SH
+
+    probe = project(tmp_path / "probe")
+    branch = SH.site(probe).branch
+    parent = _git(probe, "rev-parse", f"{branch}~1").stdout.strip()
+    own = _git(probe, "rev-parse", branch).stdout.strip()
+    names = (f"{branch}~1", f"{branch}^", f"{branch}@{{0}}",
+             f"{branch}^{{commit}}")
+    for root, name in _projects(tmp_path, names):
+        outcome = PC.choice(root)
+        assert outcome.metrics["head"] == "", (name, outcome.metrics)
+        assert outcome.metrics["head"] not in (parent, own), \
+            (name, outcome.metrics)
+        assert outcome.metrics["counts"] == ZEROS, (name, outcome.metrics)
+        assert outcome.metrics["unmeasured"] == [], (name, outcome.metrics)
+        assert [one["key"].split(":")[1] for one in outcome.findings] \
+            == ["runbook"], (name, outcome.findings)
+
+
+def test_the_climbing_spellings_stay_unmeasured(tmp_path):
+    """The three spellings the base answers unmeasured stay the
+    unmeasured line: a trailing slash and two names that climb with
+    `..` are refused by `check-ref-format`, and a FILE stands at their
+    path under the git directory — the reader says, as the base, that
+    the ref is there and reads no commit id, and the counts are held
+    back."""
+    from vsdd.state import hub as SH
+
+    probe = project(tmp_path / "probe")
+    branch = SH.site(probe).branch
+    names = (f"{branch}/", "../tags/cfp122-tag", f"../heads/{branch}")
+
+    def plant_tag(root):
+        _git(root, "tag", "cfp122-tag", "HEAD")
+
+    for number, name in enumerate(names):
+        root = project(tmp_path / f"c{number}")
+        if number == 1:
+            plant_tag(root)
+        from tests.unit._repo import set_keys
+
+        set_keys(root, "branches", integration=name)
+        outcome = PC.choice(root)
+        _is_the_unmeasured_head(outcome, name)
+        assert "is there" in outcome.metrics["unmeasured"][0], \
+            (name, outcome.metrics)

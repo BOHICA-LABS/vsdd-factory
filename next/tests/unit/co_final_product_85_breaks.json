@@ -13,8 +13,8 @@
  {
   "id": "orch-710-the-unreadable-ref-absent-again",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "            if not content.startswith(b\"ref: \"):\n",
-  "new": "            if False and not content.startswith(b\"ref: \"):\n",
+  "old": "            raise GitError(f\"{ref} is there and reads no commit id\",\n                           1, \"\") from symbolic\n",
+  "new": "            return \"\"\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_s_badref_an_unreadable_ref_is_unmeasured",
    "tests/unit/test_co_final_product_85_round.py::test_h_badref_is_titled_for_the_member"
@@ -34,18 +34,31 @@
  {
   "id": "orch-710-the-no-peel-clause-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "            git(root, \"rev-parse\", \"--verify\", \"--quiet\", ref, check=True)\n",
-  "new": "            git(root, \"rev-parse\", \"--verify\", \"--quiet\", ref + \"^{commit}\", check=True)\n",
+  "old": "        try:\n            git(root, \"rev-parse\", \"--verify\", \"--quiet\", ref, check=True)\n        except GitError as unpeeled:\n            if unpeeled.returncode != 1:\n                raise\n        else:\n            raise GitError(f\"{ref} is there and reads no commit id\", 1,\n                           \"\") from exc\n        try:\n            target = git(root, \"symbolic-ref\", \"--quiet\", ref, check=True)\n        except GitError as symbolic:\n            if symbolic.returncode == 1:\n                # not a symbolic ref: a ref of the name may still stand\n                if _ref_stands(root, ref):\n                    raise GitError(f\"{ref} is there and reads no commit id\",\n                                   1, \"\") from exc\n                return \"\"  # an absent or unborn branch (fact 3)\n            # any other exit: git reads no ref where one may stand — a\n            # broken loose ref or packed line, a symbolic chain deeper\n            # than git follows, a ref the reader may not reach — never\n            # the branch's absence\n            raise GitError(f\"{ref} is there and reads no commit id\",\n                           1, \"\") from symbolic\n        target = target.strip()\n        if target.startswith(\"refs/\"):\n            # a full ref name is judged by the same steps: git resolved\n            # the chain and printed its end\n            return _head_of(root, target)\n        # a target that is no full ref name is read where git reads it,\n        # at the top of the git directory — never searched for\n        # (ORCH-1060, ruling (Y1))\n        if _ref_stands(root, target):\n            raise GitError(f\"{target} is there and reads no commit id\",\n                           1, \"\") from exc\n        return \"\"  # nothing stands at the target: the absent branch\n",
+  "new": "        try:\n            git(root, \"rev-parse\", \"--verify\", \"--quiet\",\n                ref + \"^{commit}\", check=True)\n        except GitError as unpeeled:\n            if unpeeled.returncode != 1:\n                raise\n        else:\n            raise GitError(f\"{ref} is there and reads no commit id\", 1,\n                           \"\") from exc\n        where = git(root, \"rev-parse\", \"--git-path\", ref,\n                    check=True).strip()\n        path = Path(where)\n        if not path.is_absolute():\n            path = root / path\n        if path.is_file():  # absent or a directory: the absent branch\n            content = path.read_bytes()\n            if not content.startswith(b\"ref: \"):\n                raise GitError(f\"{ref} is there and reads no commit id\",\n                               1, \"\") from exc\n        return \"\"\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_twelve_ref_spellings"
   ],
   "why": "ORCH-710, the second pass: the unpeeled verify is what tells a packed ref naming no commit — a tree's id, an id whose object is gone — apart from the absent branch; with the no-peel clause out the packed spellings go back to the absent branch's answer."
  },
  {
+  "id": "c2-2-the-bytes-prefix-test-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        try:\n            target = git(root, \"symbolic-ref\", \"--quiet\", ref, check=True)\n        except GitError as symbolic:\n            if symbolic.returncode == 1:\n                # not a symbolic ref: a ref of the name may still stand\n                if _ref_stands(root, ref):\n                    raise GitError(f\"{ref} is there and reads no commit id\",\n                                   1, \"\") from exc\n                return \"\"  # an absent or unborn branch (fact 3)\n            # any other exit: git reads no ref where one may stand — a\n            # broken loose ref or packed line, a symbolic chain deeper\n            # than git follows, a ref the reader may not reach — never\n            # the branch's absence\n            raise GitError(f\"{ref} is there and reads no commit id\",\n                           1, \"\") from symbolic\n        target = target.strip()\n        if target.startswith(\"refs/\"):\n            # a full ref name is judged by the same steps: git resolved\n            # the chain and printed its end\n            return _head_of(root, target)\n        # a target that is no full ref name is read where git reads it,\n        # at the top of the git directory — never searched for\n        # (ORCH-1060, ruling (Y1))\n        if _ref_stands(root, target):\n            raise GitError(f\"{target} is there and reads no commit id\",\n                           1, \"\") from exc\n        return \"\"  # nothing stands at the target: the absent branch\n",
+  "new": "        where = git(root, \"rev-parse\", \"--git-path\", ref,\n                    check=True).strip()\n        path = Path(where)\n        if not path.is_absolute():\n            path = root / path\n        if path.is_file():  # absent or a directory: the absent branch\n            content = path.read_bytes()\n            if not content.startswith(b\"ref: \"):\n                raise GitError(f\"{ref} is there and reads no commit id\",\n                               1, \"\") from exc\n        return \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_three_symbolic_spellings_are_one_dangling_answer",
+   "tests/unit/test_co_final_product_85_round.py::test_a_symbolic_ref_to_a_ref_of_text_is_unmeasured",
+   "tests/unit/test_co_final_product_85_round.py::test_an_unreachable_refs_folder_is_unmeasured",
+   "tests/unit/test_co_final_product_85_round.py::test_a_packed_line_with_no_id_is_unmeasured"
+  ],
+  "why": "co-final-product-85-C2-2: the reader asks git whether the ref stands and what it is; with the loose file's bytes-prefix test put back in its place one dangling symbolic ref answers two ways again, a symbolic ref to a ref that reads no commit id reads as the absent branch, and the ref that stands in packed-refs or behind a folder of mode 000 is missed."
+ },
+ {
   "id": "orch-710-the-bytes-read-back-to-read-text",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "        if path.is_file():  # absent or a directory: the absent branch\n            try:\n                content = path.read_bytes()\n            except OSError as read_exc:\n                raise GitError(f\"{ref} is there and reads no commit id\",\n                               1, \"\") from read_exc\n            if not content.startswith(b\"ref: \"):\n",
-  "new": "        try:\n            content = path.read_text(encoding=\"utf-8\").strip()\n        except (OSError, UnicodeDecodeError):\n            content = \"\"\n        if content and not content.startswith(\"ref: \"):\n",
+  "old": "            raise GitError(f\"{ref} is there and reads no commit id\",\n                           1, \"\") from symbolic\n",
+  "new": "            return \"\"\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_twelve_ref_spellings"
   ],
@@ -54,8 +67,8 @@
  {
   "id": "c1-1-the-symbolic-clause-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "            if not content.startswith(b\"ref: \"):\n",
-  "new": "            if content:\n",
+  "old": "            return _head_of(root, target)\n",
+  "new": "            raise GitError(f\"{ref} is there and reads no commit id\", 1, \"\")\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_twelve_ref_spellings"
   ],
@@ -74,8 +87,8 @@
  {
   "id": "c2-1-the-unreadable-file-read-as-symbolic",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "            except OSError as read_exc:\n                raise GitError(f\"{ref} is there and reads no commit id\",\n                               1, \"\") from read_exc\n",
-  "new": "            except OSError as read_exc:\n                content = b\"ref: \"\n",
+  "old": "            raise GitError(f\"{ref} is there and reads no commit id\",\n                           1, \"\") from symbolic\n",
+  "new": "            return \"\"\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_a_ref_file_that_cannot_be_read_is_unmeasured"
   ],
@@ -84,11 +97,97 @@
  {
   "id": "c2-1-a-folder-read-as-a-ref",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "        if path.is_file():  # absent or a directory: the absent branch\n",
-  "new": "        if path.exists():  # absent or a directory: the absent branch\n",
+  "old": "        if stat.S_ISREG(mode):\n",
+  "new": "        if True:\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_a_folder_in_the_refs_place_is_the_absent_branch"
   ],
   "why": "Finding co-final-product-85-C2-1 (3): a folder at refs/heads/<integration> (a branch <integration>/x stands) is no ref of that name: the absent branch; with any path taken for a ref file the folder cannot be read and an absent branch becomes an unmeasured line."
+ },
+ {
+  "id": "c1-2-the-follow-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            return _head_of(root, target)\n",
+  "new": "            return \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_chain_ending_in_a_packed_line_with_no_id_is_unmeasured"
+  ],
+  "why": "Finding co-final-product-122-C1-2 (1): the exit-0 follow decides a reachable world — a symbolic ref whose target stands in packed-refs with no id is answered by the target's steps; with the follow out the first reader answers the absent branch's zeros."
+ },
+ {
+  "id": "c1-2-the-erroring-stat-reads-absent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    except OSError:\n        return True\n",
+  "new": "    except OSError:\n        return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_an_erroring_stat_does_not_read_the_ref_absent"
+  ],
+  "why": "Finding co-final-product-122-C1-2 (2): a stat that fails short of the ref's absence is a ref that stands; with the arm out the erroring stat reads as the branch's absence and the choice answers the runbook finding at zeros."
+ },
+ {
+  "id": "c1-2-the-regular-file-reads-absent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if stat.S_ISREG(mode):\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_regular_ref_file_makes_the_ref_stand"
+  ],
+  "why": "Finding co-final-product-122-C1-2 (2): a regular file at the ref's path means the ref stands, whichever way git's exit fell out; with the regular-file test out the reader falls to packed-refs and answers the absent branch."
+ },
+ {
+  "id": "c1-3-enotdir-reads-standing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    except (FileNotFoundError, NotADirectoryError):\n",
+  "new": "    except FileNotFoundError:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_name_under_a_plain_file_is_the_absent_branch"
+  ],
+  "why": "Finding co-final-product-122-C1-3: a name under a plain file (ENOTDIR) is the branch's absence, as git reads it; taken for a standing ref the choice says refs/heads/<branch>/x is there and reads no commit id where the runbook finding at zeros is due."
+ },
+ {
+  "id": "r2-or1060-the-full-name-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if target.startswith(\"refs/\"):\n            # a full ref name is judged by the same steps: git resolved\n            # the chain and printed its end\n            return _head_of(root, target)\n        # a target that is no full ref name is read where git reads it,\n        # at the top of the git directory — never searched for\n        # (ORCH-1060, ruling (Y1))\n        if _ref_stands(root, target):\n            raise GitError(f\"{target} is there and reads no commit id\",\n                           1, \"\") from exc\n        return \"\"  # nothing stands at the target: the absent branch\n",
+  "new": "        return _head_of(root, target.strip())\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_that_a_branch_bears_is_the_absent_branch",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_that_a_tag_bears_is_the_absent_branch",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_that_a_remote_branch_bears_is_the_absent_branch",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_written_by_hand_is_the_absent_branch",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_is_packed_is_the_absent_branch",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_never_passes_the_command"
+  ],
+  "why": "ORCH-1060, ruling (Y1): a printed target that is no full ref name is never handed to a verify; with the full-name guard out the short target goes to `rev-parse --verify` again and git's search of tags, branches and remote branches answers another ref's commit where the absent branch's findings at zeros are due."
+ },
+ {
+  "id": "r2-or1061-the-check-ref-format-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    try:\n        git(root, \"check-ref-format\", ref)\n    except GitError as format:\n        if format.returncode != 1:\n            raise\n        # no ref of that name can stand (measured on git 2.43.0 and on\n        # the floor 2.34.1: exit 1 for every name that is no branch):\n        # where a file stands at its path under the git directory the\n        # name is a ref that is there and reads no commit id, and where\n        # nothing stands the branch is absent (ORCH-1061, ruling (Y2)\n        # way (a))\n        if _ref_stands(root, ref):\n            raise GitError(f\"{ref} is there and reads no commit id\",\n                           1, \"\") from format\n        return \"\"\n    return _head_of(root, ref)\n",
+  "new": "    return _head_of(root, ref)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_name_that_can_be_no_branch_is_the_absent_branch",
+   "tests/unit/test_co_final_product_85_round.py::test_a_revision_spelling_is_never_read_as_a_head"
+  ],
+  "why": "ORCH-1061, ruling (Y2) way (a): `git check-ref-format refs/heads/<name>` is asked first and exit 1 is the branch's absence where nothing stands at its path; with the guard out the eight invalid names are told as a ref that is there and reads no commit id, and the four revision spellings are read as revisions, a head that is no branch's."
+ },
+ {
+  "id": "r2-c1-1-the-full-name-guard-loosened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if target.startswith(\"refs/\"):\n",
+  "new": "        if target.startswith(\"refs\"):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_that_begins_with_refs_is_the_absent_branch"
+  ],
+  "why": "ORCH-1060, the edge of the full-name guard: a target that begins with `refs` but is no full ref name (`refsx`, borne by a tag) must not reach a verify either; with the guard loosened to the bare prefix the tag's commit is handed back as the integration head where the absent branch's findings at zeros are due."
+ },
+ {
+  "id": "r2-c1-2-the-check-ref-format-fault-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if format.returncode != 1:\n            raise\n",
+  "new": "        if False:\n            raise\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_failing_check_ref_format_is_unmeasured"
+  ],
+  "why": "ORCH-1061's ruled guard: a fault of `git check-ref-format` alone (a timeout, a signal) is an unmeasured line, never a name that can be no branch; with the re-raise out the failed check reads as exit 1 and the absent branch's zeros are answered where the counts are withheld."
  }
 ]
