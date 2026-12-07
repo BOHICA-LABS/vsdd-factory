@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-111-C1-1",
+  "origin": "co-final-product-111, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_80_breaks.json (the product line next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py::_lost_member_words, line 234)",
+  "problem": "The product line this round changed has no row of breaks (the round's ruling (5): 'A PRODUCT LINE YOU CHANGE HAS A TEST THAT FAILS WITHOUT IT AND A ROW OF BREAKS'; the rider: 'AND A ROW OF BREAKS (the rider's table ...)'; the notes: 'the row in the landed table next/tests/unit/co_final_product_80_breaks.json'). The fixer counted the landed row cfp80-851 as the row, but cfp80-851 anchors the call site in _integration_head and replaces it by `words = None`: it reverts the whole ORCH-851 rewording to the library's `--repo` sentence and does not touch the ORCH-941 tail. A break of the tail alone (wave.py line 234 back to `\"hub's factory.toml: put its entry back, or end the run\")`) is in no table: measured by the confirmer in a scratch clone of the mark 967275de, that break turns red test_fix_hub_wave_close.py::test_checkpoint_of_a_member_the_configuration_lost, ::test_the_lost_members_remedy_runs_the_wave_again and test_co_final_product_80_round.py::test_the_lost_members_sentence_names_the_subject_and_the_member (3 failed), so the test exists and only the row that lets the breaks tool measure it again at the join is missing. The breaks tool over co_final_product_80_breaks.json answers 3 of 3 held, none of them this break.",
+  "proposed_resolution": "Add one row to next/tests/unit/co_final_product_80_breaks.json (no row moved or deleted): id cfp111-941-lost-member-tail-reverts, file next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py, old `            \"hub's factory.toml: put its entry back and run the wave again\")` (stands once in the file), new `            \"hub's factory.toml: put its entry back, or end the run\")`, tests the three named above, why 'ORCH-941: the lost member's sentence asks again for the run's end the refused checkpoint has already done'. Run python3 -B rewrite/tools/run_breaks.py co-final-product-111 <worktree>/next/tests/unit/co_final_product_80_breaks.json --timeout 1800 whole: 4 of 4 held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-111-C1-2",
+  "origin": "co-final-product-111, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_hub_wave_close.py::test_the_lost_members_remedy_runs_the_wave_again",
+  "problem": "The new test's docstring holds the sentence's premise in two parts, 'The refused checkpoint has ended its own run already (the run record's ``ended`` stamp, the lock gone)', but only the lock is asserted. The premise is what makes 'run the wave again' true in place of 'end the run' (the finding: 'after the refusal the run record carries its `ended` stamp and the lock file is gone'). Measured by the confirmer in a scratch clone of the mark 967275de: with the run_end try-block deleted from next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::release_quietly (the lock still released, the run left without its `ended` stamp) the test stays green (1 passed); with the release itself skipped in surveys/__init__.py::_fault the lock assertion turns it red, so that half is live. The bound play on base 4b3f6845 and mark shows the run does end on both trees (run_read(...)['ended'] set, the run's lock gone, plain and --json, in-process and through real bin/vsdd), so the product is right; the test does not hold the half the docstring names.",
+  "proposed_resolution": "In test_the_lost_members_remedy_runs_the_wave_again, after the refused checkpoint, add `from vsdd.state.runs import run_read` and `assert (run_read(hub, run) or {}).get(\"ended\"), run_read(hub, run)` beside the lock assertion (no other assertion moves). Break: delete the `try: run_end(ctx.root, ctx.run_id) ... except` block of steps.py::release_quietly in a scratch clone: the test turns red. A row for it may join co_final_product_80_breaks.json (old: the four lines of that try-block in release_quietly, new: empty; tests: the new test).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

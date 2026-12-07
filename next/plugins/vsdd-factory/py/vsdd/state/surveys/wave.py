@@ -231,7 +231,7 @@ def _lost_member_words(words: str, repo: str, subject: str) -> str | None:
         return None
     whose = f"of this run's subject {subject}" if subject else "of this run"
     return (f"the member {repo} {whose} is no [[repo]] entry of the "
-            "hub's factory.toml: put its entry back, or end the run")
+            "hub's factory.toml: put its entry back and run the wave again")
 
 
 def _preconditions(ctx) -> None:

@@ -329,9 +329,10 @@ def test_checkpoint_of_a_member_the_configuration_lost(tmp_path, monkeypatch):
     checkpoint answers the true sentence — and ORCH-851's words name the
     run's subject and the member and say what to do, ``the member api of
     this run's subject W-01.api is no [[repo]] entry of the hub's
-    factory.toml: put its entry back, or end the run`` (the departure's
-    words had named ``--repo api``, an option the call never typed; the
-    base's words said the call named no member while the run's own did).
+    factory.toml: put its entry back and run the wave again`` (the
+    departure's words had named ``--repo api``, an option the call never
+    typed; the base's words said the call named no member while the run's
+    own did).
     Held in both shapes: the member alone, and with another member's story
     of the wave open beside it (where the base answered ``partial`` and
     closed nothing)."""
@@ -346,11 +347,55 @@ def test_checkpoint_of_a_member_the_configuration_lost(tmp_path, monkeypatch):
         assert data["ok"] is False, (label, data)
         expected = ("the wave checkpoint could not finish: the member api"
                     " of this run's subject W-01.api is no [[repo]] entry"
-                    " of the hub's factory.toml: put its entry back, or"
-                    " end the run")
+                    " of the hub's factory.toml: put its entry back and"
+                    " run the wave again")
         assert expected in str(data.get("error")), (label, data)
         assert "the integration worktree of a hub names a member" \
             not in str(data.get("error")), (label, data)
+
+
+def test_the_lost_members_remedy_runs_the_wave_again(tmp_path, monkeypatch):
+    """ORCH-941: the refusal's remedy, played as the sentence says it,
+    through the real checkpoint. The refused checkpoint has ended its own
+    run already (the run record's ``ended`` stamp, the lock gone), so the
+    remedy is the entry put back and the wave run again: the entry put
+    back, the member's wave surveyed again — a new run — its gate passed,
+    and the new run's checkpoint answers ``done``."""
+    from vsdd.state.cycles import closure_find
+
+    hub, _stories = _wave_world(tmp_path, members=("api",))
+    run, _head = _prepared(hub, tmp_path, monkeypatch,
+                           verdict_head=lambda own: own)
+    config = hub / ".factory" / "factory.toml"
+    kept = config.read_text(encoding="utf-8")
+    _cut_member_entry(hub, "api")
+    code, data, err = _checkpoint_wave(hub, tmp_path, run, "W-01.api")
+    assert code == 1, (data, err)
+    assert "put its entry back and run the wave again" \
+        in str(data.get("error")), data
+    # the refusal ended its own run: no lock stands over it any more, and
+    # the run record carries its `ended` stamp
+    lock_path = hub / ".factory" / "local" / "lock.json"
+    assert not lock_path.exists() or all(
+        entry.get("run") != run
+        for entry in json.loads(lock_path.read_text(encoding="utf-8"))
+        .get("locks", [])), lock_path
+    from vsdd.state.runs import run_read
+    assert (run_read(hub, run) or {}).get("ended"), run_read(hub, run)
+    # the remedy: the entry put back
+    config.write_text(kept, encoding="utf-8")
+    # ... the member's wave surveyed again — a new run
+    new_run = _member_wave_run(hub, tmp_path)
+    assert new_run and new_run != run, (run, new_run)
+    # ... its gate passed
+    _gate_passes(hub, new_run)
+    # ... and the new run's checkpoint answers done
+    code, data, err = _checkpoint_wave(hub, tmp_path, new_run, "W-01.api")
+    assert code == 0, (data, err)
+    assert data["ok"] is True, data
+    assert data["status"] == "done", data
+    closure = closure_find(hub, "wave", "W-01.api") or {}
+    assert closure.get("state") == "closed", closure
 
 
 def _stampless(payload):

@@ -28,5 +28,27 @@
    "tests/unit/test_co_final_product_80_round.py::test_integration_head_reraises_other_refusals"
   ],
   "why": "confirmation C1-1: the clause's bare `raise` is gone — every WorktreeError that is not the lost member's (the hub's own `hub` refusal among them) is swallowed and _integration_head answers the empty head instead of refusing"
+ },
+ {
+  "id": "cfp111-941-lost-member-tail-reverts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "            \"hub's factory.toml: put its entry back and run the wave again\")",
+  "new": "            \"hub's factory.toml: put its entry back, or end the run\")",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_checkpoint_of_a_member_the_configuration_lost",
+   "tests/unit/test_fix_hub_wave_close.py::test_the_lost_members_remedy_runs_the_wave_again",
+   "tests/unit/test_co_final_product_80_round.py::test_the_lost_members_sentence_names_the_subject_and_the_member"
+  ],
+  "why": "ORCH-941: the sentence asks again for the run's end that the refused checkpoint has already done — the ORCH-941 tail alone reworded back, the second remedy is 'or end the run' while the run record carries its `ended` stamp and the lock is gone, and the door test, the remedy test and the sentence test each name the tail"
+ },
+ {
+  "id": "cfp111-941-remedy-test-holds-the-ended-stamp",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    faults: list[str] = []\n    try:\n        lock_release(ctx.root, run=ctx.run_id)\n    except Exception as exc:\n        faults.append(f\"the lock could not be released: {exc}\")\n    try:\n        run_end(ctx.root, ctx.run_id)\n    except Exception as exc:\n        faults.append(f\"the run could not be ended: {exc}\")\n    return \"; \".join(faults)",
+  "new": "    faults: list[str] = []\n    return \"; \".join(faults)",
+  "tests": [
+   "tests/unit/test_fix_hub_wave_close.py::test_the_lost_members_remedy_runs_the_wave_again"
+  ],
+  "why": "the remedy test holds the refusal's own end — the lock released and the run record stamped `ended` — and release_quietly is where both are written; taking the body's release out leaves the lock standing and the run live, and the test answers red (the `ended` stamp alone cannot be isolated: lock_release ends the run itself, so the run's end stands in two places on this path)"
  }
 ]

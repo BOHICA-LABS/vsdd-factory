@@ -104,11 +104,12 @@ def test_the_lost_members_sentence_names_the_subject_and_the_member():
     refusal = "--repo api is no [[repo]] entry"
     assert _lost_member_words(refusal, "api", "W-01.api") == (
         "the member api of this run's subject W-01.api is no [[repo]] entry"
-        " of the hub's factory.toml: put its entry back, or end the run")
+        " of the hub's factory.toml: put its entry back and run the wave"
+        " again")
     # a member that rode no subject (a survey's site set it) names the run
     assert _lost_member_words(refusal, "api", "") == (
         "the member api of this run is no [[repo]] entry of the hub's"
-        " factory.toml: put its entry back, or end the run")
+        " factory.toml: put its entry back and run the wave again")
     # every other refusal stands as it stood
     hub_sentence = ("the integration worktree of a hub names a member: "
                     "integration_path takes the member's repo")
